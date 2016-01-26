@@ -243,6 +243,61 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		return ''
 
 
+class _OutputSettingsWidget(Qg.QGroupBox):
+	def __init__(self, parent, project):
+		super(_OutputSettingsWidget, self).__init__(parent)
+		self.project = project
+		vbox = Qg.QVBoxLayout()
+		self.setLayout(vbox)
+		hbox = Qg.QHBoxLayout()
+		vbox.addLayout(hbox)
+
+		lab = Qg.QLabel("Output Folder:")
+		lab.setStyleSheet('color:rgb(188,188,188)')
+		self.outputEditorial = Qg.QRadioButton('Editorial (default)', self)
+		self.outputEditorial.setChecked(True)
+		self.outputDailies   = Qg.QRadioButton('Dailies', self)
+		self.outputCustom    = Qg.QRadioButton('Custom', self)
+		hbox.addWidget(lab)
+		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
+			hbox.addWidget(x)
+			x.clicked.connect(self._onChecked)
+		hbox.addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
+	                                Qg.QSizePolicy.Minimum))
+		self.customPath = pathWidget.PathWidget(self)
+		self.customPath.setEnabled(False)
+		vbox.addWidget(self.customPath)
+
+
+	def _onChecked(self, *x):
+		outType = self.outputType()
+		self.customPath.setEnabled(True)
+		if outType == 'editorial':
+			self.customPath.setEnabled(False)
+			self.customPath.setText(self.project['path_root']+'/editorial')
+		elif outType == 'dailies':
+			self.customPath.setText(self.project['path_root']+'/editorial/%s'\
+			                        % dt.datetime.now().strftime('%Y-%m-%d'))
+		else:
+			self.customPath.setText('')
+
+
+	def outputType(self):
+		outType = 'editorial'
+		if self.outputDailies.isChecked():
+			outType = 'dailies'
+			self.customPath
+		elif self.outputCustom.isChecked():
+			outType = 'custom'
+		return outType
+
+
+	def path(self):
+		if self.outputType() != 'editorial':
+			return self.customPath.text()
+		return ''
+
+
 if __name__ == "__main__":
 	app = Qg.QApplication([])
 	mainWidget = Qg.QWidget()

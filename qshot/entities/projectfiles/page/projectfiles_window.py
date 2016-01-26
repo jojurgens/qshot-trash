@@ -1,54 +1,58 @@
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import os,sys,imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
-import projectfiles_tab 
-import qshot 
-from qshot.qt import QtGui, QtCore, Qt, mayaWindow
-import qshot.qt.darkscheme as dar
+import projectfiles_tab  
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
+import qshot.gui.widgets as widgets
+import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget 
+ 
 
+class ProjectFilesWindow(qshot.qt.window.MainWindow):
 
-class StupidHack(QtGui.QMainWindow):
-
-	def __init__(self, parent, pageConfig, entity_type='', projectname='knutsen'):
-		super(StupidHack, self).__init__(parent)
+	def __init__(self, parent, pageConfig, project=None):
+		super(ProjectFilesWindow, self).__init__(parent, 
+		                                         _refactor_restoreSettings = True,
+		                                         app_id=['qshot','ProjectFilesWindow'])
 		self.pageConfig = pageConfig
-		self.projectname = projectname
-		self.page_type = entity_type
+		project = project or self.qsettings().value('project')
+		if isinstance(project, basestring):
+			self.project = {'code': project}	
+		else:
+			self.project = project
+			
+		self.page_type = 'Asset'
 		self.setWindowTitle('Create Files & Folders')
 		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
 		self.build()
-
+		
 	def build(self):
 		self.widget = QtGui.QWidget(self)
 		self.setCentralWidget(self.widget)
 		layout = QtGui.QHBoxLayout(self.widget)
+		
+		self.projectButton = widgets.ProjectMenuButton(self)
+		if self.project:
+			self.projectButton.setProject(self.project['code'])
+			self.projectButton.setText(self.project.get('name', self.project['code']))
+		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
 
-		self.assetList = xtreewidget.assetList(self.projectname)
+		self.assetList = xtreewidget.assetList(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self.onListClicked(*x))
-		layout.addWidget(self.assetList)
+
+		leftLayout = QtGui.QVBoxLayout(None)
+		leftLayout.addWidget(self.projectButton)
+		leftLayout.addWidget(self.assetList)
+		layout.addLayout(leftLayout)
 
 		self.projectFilesTab = \
 	        projectfiles_tab.SmCutsTab(self, self.pageConfig, 'qtake')
 		self.projectFilesTab.content.HACKSHIT_EntityTabWidget_Page = self
 		layout.addWidget(self.projectFilesTab)
-		dar.applyScheme(self)
 
 	def onListClicked(self, item, column):
-		entity = item.data(0,0).copy()
-		entity.update({
-	        'projectname': 'knutsen',
-	        'entity_type': 'Asset'
-	    })
+		entity = item.data(0,0)
 		self.loadSubTab([entity])
-
+		
 	def loadSubTab(self, entities):
 		self.projectFilesTab.load(entities)
 
@@ -56,49 +60,47 @@ class StupidHack(QtGui.QMainWindow):
 		self.projectFilesTab.reloadShit()				
 
 	def selectedEntities(self):
-		return self.projectFilesTab.content.selectedEntities()
+		return self.projectFilesTab.content
 
+	def setProject(self, projectname):
+		if not isinstance(projectname, basestring):
+			projectname = projectname['code']
+		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
 
-def _demo(parent, entity_type, projectname):
-	import qshot.qt.darkscheme as dar
+	def settingsWrite(self):	
+		qsettings = super(ProjectFilesWindow, self).settingsWrite()
+		qsettings.setValue('project', self.project['code'])
+
+##	def restoreSettings(self):
+##		qsettings = super(ProjectFilesWindow, self).restoreSettings()	
+##		if not self.project:
+##			if qsettings.value('project'):
+##				self.setProject(qsettings.value('project'))
+			
+
+def _demo():
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
-		          'auto_load': True,
-		          'classes2': {},
-		          'config_global': {'app_id': ('qScripts', 'qShot_2.2.3'),
-		                            'app_id_REFACTOR_2015': ('qScripts', 'qShot_2.2.3')},
-		          'project': {u'code': u'solan2',
-		                      u'id': 409,
-		                      u'name': u'Solan og Ludvig 2',
-		                      u'project_type': u'Feature Film',
-		                      u'status': u'Active'},
-		          'projectname': u'solan2',
-		          'viewLayout_box': False,
-		          'viewLayout_card': False}
-	stupidHack = StupidHack(parent, pageConfig, entity_type, projectname)
+	               'auto_load': True,
+	               'classes2': {},
+	               'config_global': {},
+	               'project': {u'code': u'solan2',
+	                           u'id': 409,
+	                           u'name': u'Solan og Ludvig 2',
+	                           u'project_type': u'Feature Film',
+	                           u'status': u'Active'},
+	               'projectname': u'solan2',
+	               'viewLayout_box': False,
+	               'viewLayout_card': False}
+	stupidHack = ProjectFilesWindow(None, pageConfig, 'elias')
 	stupidHack.resize(1200, 750)
+
+	import qshot.qt.darkscheme as dar
 	dar.applyScheme(stupidHack)
 
-##	stupidHack.loadSubTab([{'code': u'ludvigsen',
-##		                    'entity_type': 'Asset',
-##		                    'id': 4215,
-##		                    'projectname': u'knutsen'}])
+	stupidHack.show()	
 	return stupidHack
-
-def loadWindow(entity_type, projectname):
-	if qshot.EXECUTABLE == 'maya':
-		window = _demo(mayaWindow(), entity_type, projectname)
-		import qshot.configg.colors.dark as dark
-		stylesheet = dark.default_stylesheet()
-		window.setStyleSheet(stylesheet)
-		window.show()
-		return window
-	else:
-		app = QtGui.QApplication([])
-		import qshot.qt.darkscheme as dar
-		gui = _demo(None, entity_type, projectname)
-		dar.applyScheme(gui)
-		gui.show()
-		app.exec_()
-
+	
 if __name__=='__main__':
-	loadWindow('Asset', 'knutsen')
+	app = QtGui.QApplication([])
+	_demo()
+	app.exec_()

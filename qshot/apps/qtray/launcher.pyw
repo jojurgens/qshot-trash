@@ -48,6 +48,7 @@ if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
+NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 
 PROGRAMS  = {
 		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
@@ -56,48 +57,38 @@ PROGRAMS  = {
                               '-', 'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta'],
 		    'nuke_default': 'Nuke 9',
             'nuke': {
-##		        'Nuke 7':  [qicons.logos.nuke7,
-##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-##		        'NukeX 7': [qicons.logos.nuke7,
-##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-##		        'Nuke 8':  [qicons.logos.nuke8,
-##		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-##		        'NukeX 8': [
-##                    qicons.logos.nuke8,
-##                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-
 
 		        'Nuke 9':  {
                     'icon': qicons.logos.nuke9,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'},
+                    'execute': NUKE_BAT + ' nuke9'},
 
 		        'NukeX 9': {
-                        'icon': qicons.logos.nukeX9,
-                        'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukex'},
+                    'icon': qicons.logos.nukeX9,
+                    'execute': NUKE_BAT + ' nuke9 --nukex'},
 
-		        'NukeX 9 Assist': {
-                    'icon': qicons.logos.nuke9,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukeassist'},
+##		        'NukeX 9 Assist': {
+##                    'icon': qicons.logos.nuke9,
+##                    'execute': NUKE_BAT + ' nuke9 --nukeassist'},
 
 		        'Nuke 9 (no scripts/plugins)': {
                     'buttonLabel': 'N Default',
                     'icon': qicons.logos.nuke9grey,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --safe -V'},
+                    'execute': NUKE_BAT + ' nuke9 --safe -V'},
 
 		        'Nuke Studio': {
                     'buttonLabel': 'N Studio',
                     'icon': qicons.logos.nukeStudio,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --studio'},
+                    'execute': NUKE_BAT + ' nuke9 --studio'},
 
                 'Nuke 9/Qshot 3 beta': {
                     'buttonLabel': 'N9-beta',
                     'icon': qicons.logos.nuke9,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat'},
+                    'execute': NUKE_BAT + ' nuke9beta'},
 
 		        'NukeX 9/Qshot 3 beta': {
                     'buttonLabel': 'N9X-beta',
                     'icon': qicons.logos.nukeX9,
-                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat --nukex'},
+                    'execute': NUKE_BAT + ' nuke9beta --nukex'},
 		        },
 
 		    'qshot': {
@@ -280,6 +271,8 @@ class QLaunch(_base):
 			if version == '-':
 				self.menu_nuke.addSeparator()
 				continue
+			if version not in self.config['nuke']:
+				continue
 			cnf = self.config['nuke'][version]
 			if isinstance(cnf, list):
 				icon, path = cnf
@@ -342,7 +335,7 @@ class QLaunch(_base):
 				self.gui.l_maya2.setText('')
 			else:
 				self.gui.l_maya2.setText(version)
-				
+
 		if what == 'qshot':
 			self.versions['qshot'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')
@@ -352,7 +345,7 @@ class QLaunch(_base):
 				self.gui.l_qshot2.setText('')
 			else:
 				self.gui.l_qshot2.setText(version)
-				
+
 		if what == 'qube':
 			self.versions['qube'] = version
 			settings = QtCore.QSettings('qscripts', 'qtray')

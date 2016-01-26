@@ -22,10 +22,12 @@ class MainWindow(QtGui.QMainWindow):
 		         width=None,
 		         height=None,
 	             app_id = None,
+	             _refactor_restoreSettings = False, 
 		         **swallow):
 		super(MainWindow, self).__init__(parent)
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
-
+		self._app_id_refactor = app_id
+		self._refactor_restoreSettings = _refactor_restoreSettings
 		if not app_id and not hasattr(self, '_app_id'):
 			print Exception('missing app_id')
 
@@ -200,9 +202,12 @@ class MainWindow(QtGui.QMainWindow):
 			              (resolution.height() / 2) - (self.frameSize().height() / 2))
 
 
+	def qsettings(self):
+		return QtCore.QSettings(*self._app_id_refactor)
+		
 	def settingsWrite(self):
 		#print 'DEPRECATED window.settingsWrite()',
-		settings = QtCore.QSettings(*self._app_id)
+		settings = self.qsettings()
 		settings.beginGroup("MainWindow")
 
 		# http://pastebin.com/FCH5Wbk3
@@ -213,24 +218,22 @@ class MainWindow(QtGui.QMainWindow):
 		settings.endGroup()
 		return settings
 
-
 	def restoreWindowSettings(self):
-		pass
+		if self._refactor_restoreSettings:
+			self.restoreSettings()
 
 	def restoreSettings(self):
 		try:
-			settings = QtCore.QSettings(*self._app_id)
-			settings.beginGroup("MainWindow")
-			geometry = settings.value('geometry', None)
+			qsettings = QtCore.QSettings(*self._app_id_refactor)
+			qsettings.beginGroup("MainWindow")
+			geometry = qsettings.value('geometry', None)
 			if geometry:
-				self.restoreGeometry(settings.value('geometry', None))#.toByteArray())
-				self.restoreState(settings.value('state', 1))#.toByteArray())
-			settings.endGroup()
-			return settings
+				self.restoreGeometry(qsettings.value('geometry', None))#.toByteArray())
+				self.restoreState(qsettings.value('state', 1))#.toByteArray())
+			qsettings.endGroup()
+			return qsettings
 		except:
 			pass
-
-
 
 class Dialog(QtGui.QMainWindow):
 	clickedOk = QtCore.pyqtSignal()

@@ -1634,6 +1634,7 @@ def _install_events():
 				                        retval=True, active_history=False, propagate=True)
 
 _install_events()
+<<<<<<< HEAD
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 if __name__=='__main__':
 	pr = Project('aaa')
@@ -1652,3 +1653,6 @@ UPDATE Task SET link_type=''  WHERE link_type IS NULL
 
 
 """
+=======
+_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
+>>>>>>> 2_3_3
