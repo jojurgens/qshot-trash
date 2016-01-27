@@ -1,11 +1,14 @@
 2.5.3
-2.5.3i
+2.5.3j
 doc:2.5.3
 released:2016-01-12
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+
+Qshot 2.5.3j - 2016-01-18
+* Replace Nuke bats in Qshot Hakkebakke shotmenu
 
 Qshot 2.5.3i - 2016-01-18
 * Replace Nuke bats in QLaunch
