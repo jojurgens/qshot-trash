@@ -1252,7 +1252,8 @@ if PUBLISH_TABLE:
 
 
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  cap('PublishEvent')
+		#__tablename__ =  'PublishEvent')
+		__tablename__ =  'PublishEvent'
 
 		name       = sq.Column(sq.String(256))
 
@@ -1275,15 +1276,26 @@ if PUBLISH_TABLE:
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
 		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
-	# many2many link to same table
-	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
-	pub2pub = sq.Table('x_published_self', DeclarativeBase.metadata,
-	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True),
-	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True))
+
+		snapshot_files  = sq.relationship("ProjectFile",
+			                              primaryjoin=("and_(PublishEvent.id==ProjectFile.publishevent_id, "
+			                                           "ProjectFile.category=='workfile')"))
+		release_files  = sq.relationship("ProjectFile",
+			                             primaryjoin=("and_(PublishEvent.id==ProjectFile.publishevent_id, "
+			                                          "ProjectFile.category=='release')"))
+		public_files   = sq.relationship("ProjectFile",
+			                             primaryjoin=("and_(PublishEvent.id==ProjectFile.publishevent_id, "
+			                                          "ProjectFile.category=='public')"))
 
 
-	class PublishFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'PublishFile'
+##	# many2many link to same table
+##	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
+##	pub2pub = sq.Table('x_published_self', DeclarativeBase.metadata,
+##	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True),
+##	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True))
+
+
+class _File(object):
 		id = sq.Column(sq.Integer, primary_key=True)
 		name           = sq.Column(sq.Unicode(256),
 		                           doc = ('Friendly representation of the file path. '
@@ -1309,30 +1321,64 @@ if PUBLISH_TABLE:
 		file_size_bytes = sq.Column(sq.BigInteger) # long enough?
 		file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
 		file_ext        = sq.Column(sq.String(16))
-
-		# pipeline stuff
-		#release       = sq.Column(sq.String(256))
-		#anim_release  = sq.Column(sq.Integer)
-		#render_release= sq.Column(sq.Integer)
 		comments      = sq.Column(sq.String(9999))
 
 		data     = sq.Column(sq.PickleType, info={'no_events': True})
 		audit    = sq.Column(sq.String(256))
 		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
-		# children # Downstream PublishFile records ( ma > mb )
-		# parents # Upstream PublishFile records ( mb > ma )
-		children = sq.relationship("PublishFile",
-			                       secondary     = pub2pub,
-			                       primaryjoin   = (id == pub2pub.c.parent_id),
-			                       secondaryjoin = (id == pub2pub.c.child_id),
-			                       backref       = "parents")
+class WorkFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin, _File):
+	__tablename__ =  'WorkFile'
 
-	# sqh.setup_one_to_many(PublishEvent,  PublishFile)
 
-	def __setattr__(self, k, v):
-		self
+class PublishFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin, _File):
+	__tablename__ =  'PublishFile'
 
+
+##		# children # Downstream PublishFile records ( ma > mb )
+##		# parents # Upstream PublishFile records ( mb > ma )
+##		children = sq.relationship("PublishFile",
+##			                       secondary     = pub2pub,
+##			                       primaryjoin   = (id == pub2pub.c.parent_id),
+##			                       secondaryjoin = (id == pub2pub.c.child_id),
+##			                       backref       = "parents")
+
+##	def __setattr__(self, k, v):
+##		self
+
+class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin, _File):
+	__tablename__ =  'ProjectFile'
+
+	id = sq.Column(sq.Integer, primary_key=True)
+	name           = sq.Column(sq.Unicode(256),
+                               doc = ('Friendly representation of the file path. '
+                                      'Usually just the file name, '
+                                      'or parent folder/file name'))
+
+	path_base  = sq.Column(sq.String(256))
+	master        = sq.Column(sq.Boolean)
+
+	link_type  = sq.Column(sq.Unicode(32))
+	link_code     = sq.Column(sq.Unicode(256),
+                              info={'no_events': True},
+                              doc = ('Helper column - this uses actual entity names (at the time the'
+                                     'connection is made). Should not be used in production'))
+	step          = sq.Column(sq.String(256))
+	category      = sq.Column(sq.String(64))
+	tagstr        = sq.Column(sq.String(2048))
+
+	file_created    = sq.Column(sq.DateTime)
+	file_modified   = sq.Column(sq.DateTime)
+	file_exists     = sq.Column(sq.Boolean)
+	file_last_seen  = sq.Column(sq.DateTime)
+	file_size_bytes = sq.Column(sq.BigInteger) # long enough?
+	file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
+	file_ext        = sq.Column(sq.String(16))
+	comments      = sq.Column(sq.String(9999))
+
+	data     = sq.Column(sq.PickleType, info={'no_events': True})
+	audit    = sq.Column(sq.String(256))
+	_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
@@ -1500,14 +1546,22 @@ if PUBLISH_TABLE:
 	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
 	#x_Sequence_Pevent = sqh.setup_many_to_many(Sequence, PublishEvent,   second_attr='publish_events', lazy='select')
 	#x_Shot_Pevent     = sqh.setup_many_to_many(Shot,     PublishEvent,   second_attr='publish_events', lazy='select')
+	x_Pevent_Projectfile   = sqh.setup_many_to_many(PublishEvent, ProjectFile, 
+	                                                first_attr='publish_events', 
+	                                                second_attr='work_files', 
+	                                                lazy='select')
+
 	x_Pevent_Pfile   = sqh.setup_many_to_many(PublishEvent, PublishFile,first_attr='publish_events', second_attr='published_files', lazy='select')
 	x_Asset_Pfile    = sqh.setup_many_to_many(Asset,        PublishFile,                             second_attr='published_files', lazy='select')
-	x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,     PublishFile,                             second_attr='published_files', lazy='select')
-	x_Shot_Pfile     = sqh.setup_many_to_many(Shot,         PublishFile,                             second_attr='published_files', lazy='select')
+	#x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,     PublishFile,                             second_attr='published_files', lazy='select')
+	#x_Shot_Pfile     = sqh.setup_many_to_many(Shot,         PublishFile,                             second_attr='published_files', lazy='select')
 
 	sqh.setup_one_to_many(Asset,    PublishEvent, many_attr='publish_event')
 	sqh.setup_one_to_many(Sequence, PublishEvent, many_attr='publish_event')
 	sqh.setup_one_to_many(Shot,     PublishEvent, many_attr='publish_event')
+	#sqh.setup_one_to_many(WorkFile, PublishFile,  many_attr='publish_event')
+	#sqh.setup_one_to_many(PublishEvent, Snapshot)
+	#sqh.setup_one_to_many(WorkFile,     Snapshot)
 
 
 ##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
