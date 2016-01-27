@@ -10,20 +10,18 @@ _LOGNAME = get_logname(__file__)
 
 
 IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 
-
-	def __init__(self, projectname=None, **swallow):
+	def __init__(self, **swallow):
 		self.__debug('')
-		self._columnConfigSource = self.getConfig(projectname)
+		self._columnConfigSource = self.getConfig()
 		colWidths = self.getColumnWidths()
 		self.args = self.getArgs(colWidths)
 		self.setupColumns(self._columnConfigSource)
 
 
-	def getConfig(self, projectname=''):
-		SM = projectname in ('hakkebakke','solan3')
+	def getConfig(self, *x, **xx):
 		columnConfig = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 
 		                                                    'private':True}),

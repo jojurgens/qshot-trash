@@ -1,7 +1,7 @@
 import projectfiles_tab  
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.gui.widgets as widgets
+import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget 
  
@@ -29,7 +29,7 @@ class ProjectFilesWindow(qshot.qt.window.MainWindow):
 		self.setCentralWidget(self.widget)
 		layout = QtGui.QHBoxLayout(self.widget)
 		
-		self.projectButton = widgets.ProjectMenuButton(self)
+		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if self.project:
 			self.projectButton.setProject(self.project['code'])
 			self.projectButton.setText(self.project.get('name', self.project['code']))

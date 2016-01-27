@@ -1,3 +1,11 @@
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import os,sys,imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -128,7 +136,7 @@ def _demo():
 	               'projectname': u'solan2',
 	               'viewLayout_box': False,
 	               'viewLayout_card': False}
-	stupidHack = PublishedWindow(None, pageConfig, 'elias')
+	stupidHack = PublishedWindow(None, pageConfig)
 	stupidHack.resize(1200, 750)
 
 	import qshot.qt.darkscheme as dar
@@ -140,4 +148,4 @@ def _demo():
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	_demo()
-	app.exec_()
+	sys.exit(app.exec_())

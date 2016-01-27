@@ -7,7 +7,7 @@ import qshot.projectpaths.projectpaths as prp
 
 
 
-def get_shotdir(db=False, *args):
+def get_shotdir(*args, **swallow):
 	"""
 	You can call the function in several ways: ::
 
@@ -35,12 +35,12 @@ def get_shotdir(db=False, *args):
 	the default folder. If a custom shot has been defined, *but* ``db` is False,
 	``get_shotdir`` will simply return the default folder, even though this is wrong.
 	"""
-
+	
 	# a bunch of argument magic
 	projectname, seqname, shotname = '','',''
-	if db not in (None,False,True,1,0):
-		args = [db] + list(args)
-		db = None
+##	if db not in (None,False,True,1,0):
+##		args = [db] + list(args)
+##		db = None
 	if len(args)==1:
 		projectname = args[0]['projectname']
 		seqname = args[0]['seqname']
@@ -57,17 +57,22 @@ def get_shotdir(db=False, *args):
 	import time
 	tm = time.time()
 	projectpaths = prp.ProjectPaths(projectname, seqname, shotname)
-	print 'projectpaths',round(time.time()-tm, 3)
+	#print 'projectpaths',round(time.time()-tm, 3)
 	return projectpaths.get('shotdir')
+
+
+if __name__=='__main__':
+	def test(*args):
+		result = get_shotdir(*args)
+		assert result == 'N:/Odd/footage/q002.0/shots/q002.0_s001.0'
+	test('odd', 'q002.0_s001.0')
+	test('odd', 'q002.0', 'q002.0_s001.0')
+	test('odd', 'q002.0', 'q002.0_s001.0')
 
 
 def get_versiondir(version, *x, **xx):
 	return Path(version['path_root'], version['path_base']).parent
 
-if __name__=='__main__':
-	print get_shotdir('knutsen', 'q002.0_s001.0')
-	print get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0')
-	print get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', db=True)
 	#s3 = get_shotdir('knutsen', 'q002.0_s001.0', projectpaths=pp)
 	#s4 = get_shotdir('knutsen', 'q002.0', 'q002.0_s001.0', projectpaths=pp)
 
@@ -112,7 +117,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 		return asset[0].thumbnail['thumbnail_path']
 	return ''
 
-def get_task_statuses(projectname, step):
+def get_task_statuses(projectname, step=''):
 	"""
 	Get a list of statuses for given step, as they've been configured on
 	given project.
