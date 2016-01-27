@@ -210,12 +210,16 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 
 	if x['one_lower'].endswith('y'):
 		x['one_plural']  = '%sies' % x['one_lower'][:-1]
+	elif x['one_lower'].endswith('s'):
+		x['one_plural']  = x['one_lower']
 	else:
 		x['one_plural']  = '%ss' % x['one_lower']
 
 	#if not many_attr:
 	if x['many_lower'].endswith('y'):
 		x['many_plural']  = '%sies' % x['many_lower'][:-1]
+	elif x['many_lower'].endswith('s'):
+		x['many_plural']  = x['many_lower']
 	else:
 		x['many_plural']  = '%ss' % x['many_lower']
 	#backref = backref or x['many_plural']
@@ -226,7 +230,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print prent
+		print ('.'*80),'\n',prent
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',
@@ -259,6 +263,8 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 
 	getattr(Many, x['one_lower']+'_id').__doc__ = doc + ' (foreign key)'
 	getattr(Many, x['one_lower']).__doc__ = doc + ' (relationship)'
+
+
 def format_query(statement, bind=None, pretty=True):
 	"""
 	http://stackoverflow.com/questions/5631078/sqlalchemy-print-the-actual-query
