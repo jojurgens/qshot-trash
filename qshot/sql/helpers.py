@@ -129,8 +129,13 @@ def setup_many_to_many(First, Second,
 	                     back_populates = '{first_attr}',
 	                     secondary = '{secondary_table_name}',
 	                     post_update = True,
-	                     lazy = '{lazy_first}',
-	                     doc = '{doc}'))'''.format(**locals())
+	                     lazy = '{lazy}',
+	                     doc = '{doc}'))'''.format(second_attr=x['second_attr'],
+		                                           second_name=x['second_name'],
+		                                           first_attr=x['first_attr'],
+		                                           first_name=x['first_name'],
+		                                           secondary_table_name=secondary_table_name,
+		                                           lazy=lazy_first, doc=doc)
 
 	setattr(First, x['second_attr'],
 		    relationship(x['second_name'],
