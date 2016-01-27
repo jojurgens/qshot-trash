@@ -1,10 +1,10 @@
-import published_tab
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
+import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 
 
 class PublishedWindow(qshot.qt.window.MainWindow):
@@ -41,13 +41,27 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.publishEventPage = publishevent_page.standalone(self, None)
 		layout.addWidget(self.publishEventPage.widget)
 
-		self.projectFilesTab = \
-	        published_tab.SmCutsTab(self, self.pageConfig, 'qtake')
-		self.projectFilesTab.content.HACKSHIT_EntityTabWidget_Page = self
+		self.publishEventPage.GRID.CONTROLLER.\
+		    signal_afterSelectionChanged_DATA.connect(self._onPublishEventSelected)
 
-		# hacky ugliness
+		self.publishFilePage = publishfile_page.standalone(self, None)
+		# hacky ugliness 1
 		self.publishEventPage.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.projectFilesTab)
+		    .addWidget(self.publishFilePage.widget)
+
+		panel = QtGui.QLabel("""
+<h3>Info about the stuff</h3>
+<br>preproduction/Elias Assets/.../ 
+<br>assets/02_movie01/model/props/BAR2 
+<br>qpublish_version: 11245
+<br>maya_version: 2016
+<br>hostname: knut
+<br>pyblish_version: 1.2.3
+<br>qshot_version: 3.0
+<br>user: joju""")
+		self.publishFilePage.GUI.page_layout.mainSplitter_rightLayout\
+		    .addWidget(panel)
+
 
 	def _buildSidebar(self):
 		self.projectButton = projectmenu.ProjectMenuButton(self)
@@ -58,16 +72,21 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.assetList = xtreewidget.assetList(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
-		self.assetList.itemClicked.connect(lambda *x: self.onListClicked(*x))
+		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
 
 
-	def onListClicked(self, item, column):
+	def _onAssetListClicked(self, item, column):
 		entity = item.data(0,0)
 		self.loadSubTab([entity])
 
+	def _onPublishEventSelected(self, view, rowdata):
+		self.publishFilePage.load(rowdata)
+
 	def loadSubTab(self, entities):
 		self.publishEventPage.load(entities[0])
-		self.projectFilesTab.load(entities)
+		v = self.publishEventPage.GRID.view()
+		v.selectRows(0)
+		#self.projectFilesTab.load(entities)
 
 	def reloadSubtabs(self):
 		self.projectFilesTab.reloadShit()
