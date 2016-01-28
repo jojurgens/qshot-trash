@@ -48,39 +48,67 @@ assets = {
     'odd': Asset('odd', project=project),
     'gunn':Asset('gunn',project=project)}
 
+def do_daddy(i, name, asset):
+	baff = {'name': name,
+            'v': '00%i' % (i+1),
+            'now': dt.datetime.now().strftime('%Y-%m-%d_%H.%M')+'.0%i'%i}
 
-for name, asset in assets.items():
-	publishes = 10 if name=='odd' else 6
-	for i in range(publishes):
-		baff = {'name': name,
-		        'v': '00%i' % (i+1),
-		        'now': dt.datetime.now().strftime('%Y-%m-%d_%H.%M')+'.0%i'%i}
+	pub = PublishEvent(name+'_model_pub%03d' % (i+1),
+	                   asset = asset)
 
-		pub = PublishEvent(name+'_model_pub%03d' % (i+1))
+	# search for existing record
+	workfile = ProjectFile.find(
+	    ProjectFile.code==X+'{name}/dev/{name}_model_{v}.ma'.format(**baff))
 
-		workfile_name = X+'{name}/dev/{name}_model_{v}.ma'.format(**baff)
-		workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma',
+	if workfile:
+		workfile = workfile[0]
+	else:
+		workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma'.format(**baff),
 		                       category='workfile',
-		                       )
-		workfile.publish_events.append(pub)
+		                       asset = asset,
+		                       publish_event = pub)
+		workfile.add_to_session()
+	workfile.publish_event = pub
+	workfile.published = False
 
-		published_files = []
-		for name in (X+'{name}/model/{name}_model.mb'.format(**baff),
-			         X+'{name}/model/{name}_model.abc'.format(**baff),
-			         X+'{name}/model/{name}_model.yaml'.format(**baff)):
-			backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(name, now)
-			published_files.append(ProjectFile(name,
-				                               category = 'release',
-				                               publish_events = pub,
-				                               backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(name, now),
-				                               parents=[workfile]))
-		if i in (3,7):
-			published_files.append(ProjectFile(X+'{name}/{name}.mb'.format(**baff),
-			                                   category='public',
-				                               publish_events = pub,
-			                                   backup=backup,
-				                               parents=[workfile]))
+	published_files = []
+	for name in (X+'{name}/model/{name}_model.mb'.format(**baff),
+                 X+'{name}/model/{name}_model.abc'.format(**baff),
+                 X+'{name}/model/{name}_model.yaml'.format(**baff)):
+		backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(**baff)
+		published_files.append(ProjectFile(name,
+		                                   category = 'release',
+		                                   backup = backup,
+		                                   asset = asset,
+		                                   publish_event = pub,
+		                                   parents=[workfile]))
+	if i in (3,7):
+		published_files.append(ProjectFile(X+'{name}/{name}.mb'.format(**baff),
+	                                       category = 'public',
+		                                   backup = backup,
+		                                   asset = asset,
+	                                       publish_event = pub,
+	                                       parents=[workfile]))
+		
+	# pretend we do a save as
+	baff['v'] = 'v00%i' % (i+2)
+	new_workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma'.format(**baff),
+		                       category='workfile',
+		                       asset = asset)
 
+	pub.add_to_session()
+	return {'publish_event': pub, 
+	        'published_workfile': workfile, 
+	        'published_files':published_files, 
+	        'new_workfile': new_workfile}
+
+PUBLISHES = []
+for name, asset in assets.items():
+	count = 10 if name=='odd' else 6
+	for i in range(count):
+		PUBLISHES.append(do_daddy(i, name, asset))
+PublishEvent.commit()
+pub
 
 
 ##pub = PublishEvent('odd_model_pub01')

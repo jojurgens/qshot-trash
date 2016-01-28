@@ -1317,6 +1317,7 @@ if PUBLISH_TABLE:
 				                      info={'no_events': True},
 				                      doc = ('Helper column - this uses actual entity names (at the time the'
 				                             'connection is made). Should not be used in production'))
+			published     = sq.Column(sq.Boolean,default=False)
 			step          = sq.Column(sq.String(256))
 			category      = sq.Column(sq.String(64))
 			tagstr        = sq.Column(sq.String(2048))
