@@ -8,10 +8,12 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import Path
 from qshot.api import find
-
-ASSET_TEMPLATE = 'assetlist.html'
-HEADER = 'assetlist_page.html'
+HERE = Path(__file__).parent
+ASSET_TEMPLATE = HERE / 'assetlist.html'
+ASSET_HEADER   = HERE / 'assetlist_page.html'
+SHOT_TEMPLATE  = HERE / 'shot_gallery.html'
 
 try:
 	import jinja2
@@ -21,6 +23,9 @@ except:
 from jinja2 import Template
 
 def print_assets(entities):
+	tpl_header = ASSET_HEADER.read()
+	tpl_content = ASSET_TEMPLATE.read()
+
 	config = [{'code': 'thumbnail',   'width': 40},
 		      {'code': 'code',        'width': 150},
 		      {'code': 'type',        'width': 120},
@@ -48,18 +53,20 @@ def print_assets(entities):
 				entry['thumbnail'] = ''
 
 		data.append(entry)
-	template = Template(ASSET_TEMPLATE)
+	template = Template(tpl_content)
 	text = template.render(data=data, config=config)
 
 	from qshot import Path
 	f = Path(r'c:\qvisten_pipeline\qshot\qshot\apps\print_list\assets.html')
-	f.write(ASSET_HEADER % text)
+	f.write(tpl_header % text)
 	f.startfile()
-	return f, ASSET_HEADER % text
+	return f, tpl_header % text
 
 
 
 def print_shots(entities):
+	entities = find.find('Shot', id=[x['id'] for x in entities])['records']
+	shots_html = []
 	for ent in entities:
 		entry = {}
 ##		for column in config:
@@ -85,9 +92,19 @@ def print_shots(entities):
 	@img src="file:///%s" /$
 	@b$%s@/b$ - %s (%sf)
 @/li$
-"""	% (entry['thumbnail'],ent['code'],ent['title'], ent['cut_duration'])
+"""	% (entry['thumbnail'],ent['code'],
+		  ent['title'] or '', 
+		  ent['cut_duration'])
+
 		html = html.replace('@','<').replace('$','>')
-		print html
+		shots_html.append(html)
+
+	html = SHOT_TEMPLATE.read().replace('PUT SHOTS HERE', '\n'.join(shots_html))	
+
+	f = Path(r'c:\qvisten_pipeline\shot_gallery.html')
+	f.write(html)
+	f.startfile()
+	return f, html
 
 if __name__=='__main__':
 	#ENTITIES = find('Asset', projectname='hakkebakke')

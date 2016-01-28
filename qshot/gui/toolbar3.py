@@ -252,3 +252,51 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
+
+
+
+class ExportMenu(QtGui.QMenu):
+
+	def __init__(self, parent):
+		super(ExportMenu, self).__init__(parent)
+		import qshot.help as qhelp
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		exportCommand = shot_actions.batchExportMoviesWindow2
+		self.actions = []
+
+		self.mainWindow =  parent.mainWindow()
+		self.page = self.mainWindow.currentPage()
+		self.entity_type = self.page.page_type
+
+		self.setTitle('Export')
+		self.setIcon(qicons2.actions.export.getQIcon())
+
+		if self.entity_type=='Shot':
+			ac1 = qth.makeAction(self, "Batch Export All to Quicktime",
+			                     lambda: exportCommand(self.page.widget, 
+			                                           self.page.ENTITY_LIST2),
+			                     icon = qicons2.apps.qube,
+			                     tooltip = qhelp.shot_export_mov)
+			ac2 = qth.makeAction(self, "Batch Export Selected to Quicktime",
+			                     lambda: exportCommand(self.page.widget, 
+			                                           self.page.selectedEntities()),
+			                     icon = qicons2.apps.qube,
+			                     tooltip = qhelp.shot_export_mov_selected)
+			self.actions.extend([ac1,ac2])
+
+		if self.entity_type in ('Shot', 'Asset'):
+			label = 'Shot Gallery WebPage...' if self.entity_type=='Shot' \
+			    else 'Asset List WebPage'
+			self.addSeparator()
+			ac = qth.makeAction(self, label,  
+			                    lambda *x: self.printShit(),
+			                    icon=qicons2.filetypes.webpage)
+			self.actions.append(ac)
+
+
+	def printShit(self):
+		import qshot.apps.print_list as print_list
+		if self.entity_type=='Asset':
+			print_list.print_assets(self.page.ENTITY_LIST2)
+		elif self.entity_type=='Shot':
+			print_list.print_shots(self.page.ENTITY_LIST2)

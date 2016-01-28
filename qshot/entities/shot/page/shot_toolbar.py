@@ -112,6 +112,12 @@ class ToolBar(tb3.ToolBar,
 ##					                                 text='Weekly Output',
 ##					                                 mainWindow=mainWindow)
 
+				self.exportMenu	= tb3.ExportMenu(parent)
+				#self.addMenu(self.exportMenu)
+				self.addSeparator()
+				for ac in self.exportMenu.actions:
+					self.addAction(ac)
+
 		self.toolbutton.setMenu(Menu(self))
 ##		self._add_create_button()
 ##		self._add_edit_button()

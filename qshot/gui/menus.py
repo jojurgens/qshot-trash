@@ -215,12 +215,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
-		if self.parent_page().daddy.page_type in ('Asset',):
-			self.makeAction('Print...', # show_multi_edit_gui
-		                    lambda *x: self.printShit(),
-		                    icon=qicons.actions.printer)
-
-
 
 	def add_items(self):
 		self.__debug('')
@@ -237,6 +231,11 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
+		
+		if self.entity_type in ('Asset', 'Shot'):
+			self.exportMenu = ExportMenu(self, self.entity_type, self.entities())
+			self.addMenu(self.exportMenu)
+
 		entity_type = self.first.sourcedata['entity_type']
 		if entity_type in CONFIG2.pages['has_retire']\
 		   and entity_type not in CONFIG2.pages['has_editMenu']:
@@ -387,12 +386,7 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
-
-
-	def printShit(self):
-		slecte = self.selectedEntities()
-		import qshot.apps.print_list as print_list
-		print_list.print_assets(slecte)
+			
 
 
 
@@ -1032,3 +1026,39 @@ class FolderMenu(QtGui.QMenu):
 ##				#path = self.first.sourcedata['parent']
 ##				if path and path.exists():
 ##					path.startfile()
+
+class ExportMenu(QtGui.QMenu):
+
+	def __init__(self, parent, entity_type, entities):
+		super(ExportMenu, self).__init__(parent)
+		self.entity_type = entity_type
+		self.entities = entities
+
+		self.setTitle('Export')
+		self.setIcon(qicons2.actions.export.getQIcon())
+
+		if entity_type=='Shot':
+			makeAction(self, "Batch Export Selected to Quicktime",
+				       lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
+				       icon = qicons2.apps.qube,
+				       tooltip = qhelp.shot_export_mov_selected)
+			makeAction(self, "Batch Export All to Quicktime",
+				       lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
+				       icon = qicons2.apps.qube,
+				       tooltip = qhelp.shot_export_mov)
+
+		if entity_type in ('Shot', 'Asset'):
+			label = 'Shot Gallery WebPage...' if self.entity_type=='Shot' \
+			    else 'Asset List WebPage'
+			self.addSeparator()
+			makeAction(self, label,  
+			           lambda *x: self.printShit(),
+			           icon=qicons.filetypes.webpage)
+
+
+	def printShit(self):
+		import qshot.apps.print_list as print_list
+		if self.entity_type=='Asset':
+			print_list.print_assets(self.entities)
+		elif self.entity_type=='Shot':
+			print_list.print_shots(self.entities)

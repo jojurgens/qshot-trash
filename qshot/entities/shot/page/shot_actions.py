@@ -298,6 +298,13 @@ def batchExportMoviesWindow(parent, selectedOnly=False):
 	parent._EXPORT_MOVIES_GUI.show()
 
 
+def batchExportMoviesWindow2(parent, shots):
+	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+	reload(gui)
+	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
+	parent._EXPORT_MOVIES_GUI.show()
+
+
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
 ##	take = resolve('Take', menu.first.sourcedata, joinedload=['shots'])
