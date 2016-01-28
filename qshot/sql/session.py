@@ -147,7 +147,7 @@ if 0:# and 'qshot-dev' in __file__:
 def init(database  = database_config.DATABASE,
          in_memory = database_config.IN_MEMORY,
          dbpath    = database_config.SQLITE_PATH,
-         echo      = True,
+         echo      = False,
          create    = False,
          event_logging = True):
 

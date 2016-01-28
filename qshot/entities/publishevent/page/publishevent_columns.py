@@ -10,16 +10,15 @@ class ColumnConfig(projectfiles_columns.ColumnConfig):
 		columnConfig = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
-			('name',          '',         'str',   False,  {}),
-			('path_base',     'Path',     'str',   False,  {'width':250,
+			('code',          'Name',     'str',   False,  {'width':250,
 		                                                    'cellClass': projectfiles_cell.ProjectFilesIconCell,
 		                                                    'cellDelegateClass': projectfiles_cell.ProjectFileIconDelegate}),
-			('link_type',     '',         'str',   False,  {'hidden':True}),
-			('link_code',     'Link',     'str',   False,  {'hidden':True}),
-			('step',          '',         'str',   False,  {'hidden':True, 'private':True}),
-		    ('tagstr',        '',         'str',   False,  {'hidden':True})
+			('link_type',     '',         'str',   False,  {'hidden':False}),
+			('link_code',     'Link',     'str',   False,  {'hidden':False}),
+			('step',          '',         'str',   False,  {'hidden':False, 'private':True}),
+		    ('tagstr',        '',         'str',   False,  {'hidden':False})
 		]
 		return columnConfig
-	
+
 	def getColumnWidths(self):
 		return {' ': 30}

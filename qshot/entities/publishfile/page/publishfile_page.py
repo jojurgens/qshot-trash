@@ -20,7 +20,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# qucikfix with SqlAlchemy
 		pevent = publishEvents[0].sourcedata
 		pevent = PublishEvent.find_one(PublishEvent.id==pevent['id'])
-		files = pevent.published_files
+		files = pevent.files
 		files = [x.extract() for x in files]
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='ProjectFiles Page.load')

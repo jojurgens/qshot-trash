@@ -24,7 +24,10 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 		#if code=='status' and self._rowSourceData['closed']:
 		#	img = _ICONS['status']['closed']
 		if self.value:
-			if code=='category':
+			if code == 'code' \
+			   and self._columnConfig.gridConfig['config_page']['page_type'] == 'PublishEvent':
+				img = qicons.qshot.qpublish16
+			elif code=='category':
 				if data == 'Master':
 					img = qicons.gui.checkbox_12_blue
 				elif data == 'Public':

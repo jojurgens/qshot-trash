@@ -39,14 +39,18 @@ SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
 
 import os
 import datetime as dt
-os.environ['QSHOT_SQLITE'] = 'True'
+#os.environ['QSHOT_SQLITE'] = 'True'
 from qshot.sql.model import PublishEvent, ProjectFile, SnapShot, Project, Asset
 X = 'N:/odd/asset/char/odd/'
 
-project = Project('odd')
-assets = {
-    'odd': Asset('odd', project=project),
-    'gunn':Asset('gunn',project=project)}
+if os.getenv('QSHOT_SQLITE'):
+	project = Project('odd')
+	assets = {
+		'odd': Asset('odd', project=project),
+		'gunn':Asset('gunn',project=project)}
+else:
+	project = Project.find_one(Project.code=='odd')
+	assets = dict((x.code,x) for x in project.assets if not x.retired)
 
 def do_daddy(i, name, asset):
 	baff = {'name': name,
@@ -54,6 +58,9 @@ def do_daddy(i, name, asset):
             'now': dt.datetime.now().strftime('%Y-%m-%d_%H.%M')+'.0%i'%i}
 
 	pub = PublishEvent(name+'_model_pub%03d' % (i+1),
+	                   step = 'model',
+	                   link_type = 'Asset',
+	                   link_code = asset.code,
 	                   asset = asset)
 
 	# search for existing record
@@ -63,33 +70,40 @@ def do_daddy(i, name, asset):
 	if workfile:
 		workfile = workfile[0]
 	else:
-		workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma'.format(**baff),
+		path = X+'{name}/dev/{name}_model_{v}.ma'.format(**baff)
+		workfile = ProjectFile(path,
+		                       name = path.split('/')[-1],
 		                       category='workfile',
-		                       asset = asset,
+		                       path_base = path.replace('N:/odd/',''),
+		                       #asset = asset,
 		                       publish_event = pub)
 		workfile.add_to_session()
 	workfile.publish_event = pub
 	workfile.published = False
 
 	published_files = []
-	for name in (X+'{name}/model/{name}_model.mb'.format(**baff),
+	for path in (X+'{name}/model/{name}_model.mb'.format(**baff),
                  X+'{name}/model/{name}_model.abc'.format(**baff),
                  X+'{name}/model/{name}_model.yaml'.format(**baff)):
 		backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(**baff)
-		published_files.append(ProjectFile(name,
+		published_files.append(ProjectFile(path,
+		                                   name = path.split('/')[-1],
+		                                   path_base = path.replace('N:/odd/',''),
 		                                   category = 'release',
 		                                   backup = backup,
-		                                   asset = asset,
+		                                   #asset = asset,
 		                                   publish_event = pub,
-		                                   parents=[workfile]))
+		                                   #parents=[workfile])
+		                                   ))
 	if i in (3,7):
 		published_files.append(ProjectFile(X+'{name}/{name}.mb'.format(**baff),
 	                                       category = 'public',
 		                                   backup = backup,
-		                                   asset = asset,
+		                                   #asset = asset,
 	                                       publish_event = pub,
-	                                       parents=[workfile]))
-		
+	                                       #parents=[workfile]
+		                                   ))
+
 	# pretend we do a save as
 	baff['v'] = 'v00%i' % (i+2)
 	new_workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma'.format(**baff),
@@ -97,18 +111,30 @@ def do_daddy(i, name, asset):
 		                       asset = asset)
 
 	pub.add_to_session()
-	return {'publish_event': pub, 
-	        'published_workfile': workfile, 
-	        'published_files':published_files, 
-	        'new_workfile': new_workfile}
+	result =  {'publish_event': pub,
+	           'published_workfile': workfile,
+	           'published_files':published_files,
+	           'new_workfile': new_workfile}
+	print result
+	return result
 
+from random import randint
 PUBLISHES = []
 for name, asset in assets.items():
-	count = 10 if name=='odd' else 6
+	#count = 10 if name=='odd' else 6
+	if asset.type=='set':
+		count = randint(10,50)
+	elif asset.type=='char':
+		count = randint(23,112)
+	else:
+		count = randint(1,5)
 	for i in range(count):
 		PUBLISHES.append(do_daddy(i, name, asset))
 PublishEvent.commit()
-pub
+
+
+##import qshot.gui.main
+##qshot.gui.main.main()
 
 
 ##pub = PublishEvent('odd_model_pub01')
