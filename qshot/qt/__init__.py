@@ -183,8 +183,18 @@ def loadUi(path, parent):
 		uifile.open(QtCore.QFile.ReadOnly)
 		return loader.load(uifile, parent)
 	else:
-		import PyQt4.uic
-		return PyQt4.uic.loadUi(path, parent)
+		import logging
+		import PyQt4.uic as uic
+		currentLevel = uic.properties.logger.level
+		uic.properties.logger.setLevel(logging.WARNING)
+		uic.uiparser.logger.setLevel(logging.WARNING)
+		widget = uic.loadUi(path, parent)
+		uic.properties.logger.setLevel(currentLevel)
+		uic.uiparser.logger.setLevel(currentLevel)
+		
+		#import qshot.loggers
+		#qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
+		return widget
 
 
 def mayaWindow():

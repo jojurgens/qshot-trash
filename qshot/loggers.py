@@ -374,12 +374,24 @@ def get_logname(path):
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	for thing in ('qscripts','qshot','qload','qrender'):
+	for thing in ('qscripts','qshot','qload','qrender','qpublish'):
 		if thing in path2:
 			path2 = path2.split('/%s/' % thing)[-1]
 			print '.'+thing+path2.replace('/','.')
 	return path2
 
+def setLevel(level):
+	import logging
+	rootLogger = logging.getLogger()
+	rootLogger.level
+	rootLogger.setLevel(level)
+
+	#LOG = register_logger('qshot.loggers')
+	#LOG.debug('log level 10 - DEBUG')
+	#LOG.info('log level 20 - INFO')
+	#LOG.warn('log level 30 - WARN')
+	#LOG.error('log level 40 - ERROR')
+	#LOG.critical('log level 50 - CRITICAL')
 
 
 def _make_sidebar_loggers(name): # qshot only

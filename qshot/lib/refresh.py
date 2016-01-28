@@ -178,6 +178,11 @@ class Refresher(object):
             self.logger = logging.root
         else:
             self.logger = logger
+##        # no logging
+##        class NoLog(object):
+##            def debug(*x): pass
+##            def info(*x): pass
+##        self.logger = NoLog()
 
 
     #########################################################################
