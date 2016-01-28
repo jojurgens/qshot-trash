@@ -7,7 +7,9 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot.qt import QtGui, QtCore, Qt
+import qshot
 import qshot.icons2 as qicons
+import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
@@ -16,13 +18,17 @@ import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 
 
 class PublishedWindow(qshot.qt.window.MainWindow):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
 
 	def __init__(self, parent, pageConfig, project=None):
 		super(PublishedWindow, self).__init__(parent,
-		                                         _refactor_restoreSettings = True,
-		                                         app_id=['qshot','PublishedWindow'])
+		                                      _refactor_restoreSettings = True,
+		                                      app_id=self.__id__)
+
+		self.config_global = main_config.Config(self, app_id=self.__id__)
+
 		self.pageConfig = pageConfig
-		project = project or self.qsettings().value('project')
+		project = project or (self.qsettings().value('project') or 'odd')
 		if isinstance(project, basestring):
 			self.project = {'code': project}
 		else:
@@ -59,8 +65,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		panel = QtGui.QLabel("""
 <h3>Info about the stuff</h3>
-<br>preproduction/Elias Assets/.../ 
-<br>assets/02_movie01/model/props/BAR2 
+<br>preproduction/Elias Assets/.../
+<br>assets/02_movie01/model/props/BAR2
 <br>qpublish_version: 11245
 <br>maya_version: 2016
 <br>hostname: knut
@@ -106,10 +112,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if not isinstance(projectname, basestring):
 			projectname = projectname['code']
 		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
+		self.settingsWrite()
 
 	def settingsWrite(self):
 		qsettings = super(PublishedWindow, self).settingsWrite()
 		qsettings.setValue('project', self.project['code'])
+		self.config_global.save_widgets(qsettings)
+		self.config_global.save_grids(qsettings)
+		self.assetList.saveSettings(qsettings)
 
 ##	def restoreSettings(self):
 ##		qsettings = super(PublishedWindow, self).restoreSettings()
@@ -124,6 +134,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##		widget.setHeaderItem(header)
 
 def _demo():
+	from qshot.gui.main_config import Config
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
 	               'auto_load': True,
 	               'classes2': {},
