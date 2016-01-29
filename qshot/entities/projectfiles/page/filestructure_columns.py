@@ -5,7 +5,7 @@ from qshot.loggers import register_logger, get_logname
 import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.qgrid.columns as qgrid_columns
-import projectfiles_cell as prfile_cell
+import filestructure_cell as fstruct_cell
 _LOGNAME = get_logname(__file__)
 
 
@@ -23,21 +23,21 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def getConfig(self, *x, **xx):
 		columnConfig = [
-			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 
+			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True,
 		                                                    'private':True}),
-			('code',          'Path',     'str',   False,  {'cellClass':         prfile_cell.ProjectFilesIconCell,
-		                                                    'cellDelegateClass': prfile_cell.ProjectFileIconDelegate}),
+			('code',          'Path',     'str',   False,  {'cellClass':         fstruct_cell.ProjectFilesIconCell,
+		                                                    'cellDelegateClass': fstruct_cell.ProjectFileIconDelegate}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
-			('step',          '',         'str',   False,  {'cellClass':         prfile_cell.ProjectFilesIconCell,
-		                                                    'cellDelegateClass': prfile_cell.ProjectFileIconDelegate}),
+			('step',          '',         'str',   False,  {'cellClass':         fstruct_cell.ProjectFilesIconCell,
+		                                                    'cellDelegateClass': fstruct_cell.ProjectFileIconDelegate}),
 			('is_master',     'Master',   'str',   False,  {'hidden':True, 'private':True}),
 			('is_public',     'Public',   'str',   False,  {'hidden':True, 'private':True}),
 			('is_file',       'File',     'str',   False,  {'hidden':True, 'private':True}),
 			('is_dir',        'Folder',   'str',   False,  {'hidden':True, 'private':True}),
 		    ('type',          '',         'str',   False,  {'hidden':True}),
 		    ('category',      '',         'str',   False,  {'hidden':True}),
-##		                                                    'cellClass': prfile_cell.ProjectFilesIconCell,
-##		                                                    'cellDelegateClass': prfile_cell.ProjectFileIconDelegate}),
+##		                                                    'cellClass': fstruct_cell.ProjectFilesIconCell,
+##		                                                    'cellDelegateClass': fstruct_cell.ProjectFileIconDelegate}),
 			('exists',        '',         'bool',  False,  {'hidden':True}),
 			('date',          '',         'str',   False,  {}),
 			('file_type',     '',         'str',   False,  {'hidden':True})
@@ -78,9 +78,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				col = {
 					'code':     code,
 					'name':     code,
-				    'cellDelegateClass': config.get('cellDelegateClass', 
-				                                    prfile_cell.ProjectFileDelegate),
-				    #'cellClass': prfile_cell.ProjectFilesIconCell,
+				    'cellDelegateClass': config.get('cellDelegateClass',
+				                                    fstruct_cell.ProjectFileDelegate),
+				    #'cellClass': fstruct_cell.ProjectFilesIconCell,
 ##				    'tooltip': cuts.HELP.get(code,''),
 ##				    #'toolTip': cuts.HELP.get('code',''),
 ##					#'grouping': code not in  no_grouping,

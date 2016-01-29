@@ -6,7 +6,7 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.gui.toolbar3 as tb3
-import qshot.entities.projectfiles.page.projectfiles_actions as pr_actions
+import filestructure_actions as fstruct_actions
 
 
 class ToolBar(tb3.ToolBar):
@@ -59,9 +59,9 @@ class ToolBar(tb3.ToolBar):
 	"""
 		def showCreateFilesDialog(self, *x):
 		page = self.toolbarParentPage#.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		
+
 		self.createFilesDialog = \
-		    pr_actions.CreateFilesDialog(page.widget,
+		    fstruct_actions.CreateFilesDialog(page.widget,
 		                                 page.HACKSHIT_EntityTabWidget_Page, page.projectname)
 		self.createFilesDialog.signal_create_files.connect(
 		    lambda steps: self._createFilesCommand(steps))
@@ -70,9 +70,9 @@ class ToolBar(tb3.ToolBar):
 	def showCreateFilesDialog(self, *x):
 		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
 		entities = topPage.selectedEntities()
-	
+
 		self.createFilesDialog = \
-		    pr_actions.CreateFilesDialog(topPage.widget, topPage.page_type, topPage.projectname)
+		    fstruct_actions.CreateFilesDialog(topPage.widget, topPage.page_type, topPage.projectname)
 		self.createFilesDialog.signal_create_files.connect(
 		    lambda steps: self._createFilesCommand(steps))
 		self.createFilesDialog.show()
@@ -83,7 +83,7 @@ class ToolBar(tb3.ToolBar):
 		if rootdir.exists():
 			rootdir.startfile()
 		else:
-			QtGui.QMessageBox.warning(self, 'Error', 
+			QtGui.QMessageBox.warning(self, 'Error',
 			                          'Cannot find folder %s' % rootdir,
 			                          QtGui.QMessageBox.Ok)
 
@@ -99,7 +99,7 @@ class ToolBar(tb3.ToolBar):
 			                          QtGui.QMessageBox.Ok)
 			return
 
-		pr_actions.createFilesAction(self, entities, steps)
+		fstruct_actions.createFilesAction(self, entities, steps)
 
 		topPage = self.page.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
 		topPage.reloadSubtabs()

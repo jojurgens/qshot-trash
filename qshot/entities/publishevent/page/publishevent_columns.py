@@ -1,6 +1,6 @@
 from qshot.loggers import register_logger, get_logname
-import qshot.entities.projectfiles.page.projectfiles_columns as projectfiles_columns
-import qshot.entities.projectfiles.page.projectfiles_cell as projectfiles_cell
+import qshot.entities.filestructure.page.filestructure_ as projectfiles_columns
+import qshot.entities.filestructure.page.filestructure_cell as projectfiles_cell
 
 
 class ColumnConfig(projectfiles_columns.ColumnConfig):

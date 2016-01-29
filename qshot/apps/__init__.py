@@ -1,4 +1,4 @@
 def projectFilesWindow(entity_type, projectname):
-	import qshot.entities.projectfiles.page.projectfiles_window as gui
+	import qshot.entities.filestructure.page.filestructure_window as gui
 	reload(gui)
 	return gui.loadWindow(entity_type, projectname)
