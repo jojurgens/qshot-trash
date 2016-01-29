@@ -13,9 +13,10 @@ class ColumnConfig(projectfiles_columns.ColumnConfig):
 			('hack',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',             '',       'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
 			('name',           '',       'str',   False,  {}),
-			('code',      'Path',   'str',   False,  {'width':250,
+			('code',      'Path',   'str',   False,       {'width':250,
 		                                                   'cellClass': prfile_cell.ProjectFilesIconCell,
 		                                                   'cellDelegateClass': prfile_cell.ProjectFileIconDelegate}),
+			('category',       '',       'str',   False,  {}),
 			('link_type',      '',       'str',   False,  {'hidden':True}),
 			('link_code',      'Link',   'str',   False,  {'hidden':True}),
 			('step',           '',       'str',   False,  {'hidden':True, 'private':True}),

@@ -1,10 +1,13 @@
+import os,sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
-	import os,sys,imp; x = os.path.dirname(__file__)
+	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
+
+os.environ['QSHOT_SQLITE'] = 'True'
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot
@@ -133,30 +136,34 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##		header = QtGui.QTreeWidgetItem(['',"Name"])
 ##		widget.setHeaderItem(header)
 
-def _demo():
-	from qshot.gui.main_config import Config
-	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
-	               'auto_load': True,
-	               'classes2': {},
-	               'config_global': {},
-	               'project': {u'code': u'solan2',
-	                           u'id': 409,
-	                           u'name': u'Solan og Ludvig 2',
-	                           u'project_type': u'Feature Film',
-	                           u'status': u'Active'},
-	               'projectname': u'solan2',
-	               'viewLayout_box': False,
-	               'viewLayout_card': False}
-	stupidHack = PublishedWindow(None, pageConfig)
-	stupidHack.resize(1200, 750)
+def gui(run=False):
+	if run:
+		app = QtGui.QApplication([])
+
+##	from qshot.gui.main_config import Config
+##	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
+##	               'auto_load': True,
+##	               'classes2': {},
+##	               'config_global': {},
+####	               'project': {u'code': u'solan2',
+####	                           u'id': 409,
+####	                           u'name': u'Solan og Ludvig 2',
+####	                           u'project_type': u'Feature Film',
+####	                           u'status': u'Active'},
+##	               'projectname': u'solan2',
+##	               'viewLayout_box': False,
+##	               'viewLayout_card': False}
+	stupidHack = PublishedWindow(None, None)#, pageConfig)
+	stupidHack.resize(1800, 750)
 
 	import qshot.qt.darkscheme as dar
 	dar.applyScheme(stupidHack)
 
 	stupidHack.show()
+
+	if run:
+		sys.exit(app.exec_())
 	return stupidHack
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	_demo()
-	sys.exit(app.exec_())
+	gui()

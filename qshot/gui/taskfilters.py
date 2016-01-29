@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
@@ -64,7 +65,7 @@ class TaskFilters(QtGui.QWidget):
 		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
 		if os.getenv('QSHOT_SQLITE'):
 			self._userQueryThread.run()
-		else:		
+		else:
 			self._userQueryThread.start()
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
 		return []

@@ -221,6 +221,7 @@ def resolve(entity_type, argument,
 	if entities:
 		return entities[0]
 
+resolve_db = resolve
 
 def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
                    joinedload=None, precommit=True, declarative=True, connection=None):

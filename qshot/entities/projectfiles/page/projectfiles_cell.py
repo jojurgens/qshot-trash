@@ -41,6 +41,8 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 					img = qicons.filetypes.ma
 				elif data.lower().endswith('.mb'):
 					img = qicons.filetypes.mb
+				elif data.lower().endswith('.abc'):
+					img = qicons.filetypes.abc
 				elif data.lower().endswith('.xgen'):
 					img = qicons.filetypes.txt
 				elif data.lower().endswith('.yaml'):

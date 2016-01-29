@@ -1309,7 +1309,7 @@ if PUBLISH_TABLE:
 				                              'Usually just the file name, '
 				                              'or parent folder/file name'))
 
-			path_base  = sq.Column(sq.String(256))
+			#path_base  = sq.Column(sq.String(256))
 			master        = sq.Column(sq.Boolean)
 
 			link_type  = sq.Column(sq.Unicode(32))
@@ -1342,6 +1342,7 @@ if PUBLISH_TABLE:
 			                            primaryjoin   = (id == pub2pub.c.parent_id),
 			                            secondaryjoin = (id == pub2pub.c.child_id),
 			                            backref       = 'parents')
+			publish_event = None
 
 
 		class SnapShot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
@@ -1381,18 +1382,22 @@ if PUBLISH_TABLE:
 			_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
-		sqh.setup_one_to_many(Asset,    PublishEvent, print_=True, many_attr='publish_event')
-		sqh.setup_one_to_many(Sequence, PublishEvent, print_=True, many_attr='publish_event')
-		sqh.setup_one_to_many(Shot,     PublishEvent, print_=True, many_attr='publish_event')
+		# Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
+		# It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
+		sqh.setup_many_to_many(Asset,    PublishEvent,  print_=True, second_attr='publish_events')
+		sqh.setup_many_to_many(Sequence, PublishEvent,  print_=True, second_attr='publish_events')
+		sqh.setup_many_to_many(Shot,     PublishEvent,  print_=True, second_attr='publish_events')
 
-		sqh.setup_one_to_many(Asset,    ProjectFile, print_=True, many_attr='project_files')
-		sqh.setup_one_to_many(Sequence, ProjectFile, print_=True, many_attr='project_files')
-		sqh.setup_one_to_many(Shot,     ProjectFile, print_=True, many_attr='project_files')
+		sqh.setup_many_to_many(Asset,    ProjectFile, print_=True, second_attr='project_files')
+		sqh.setup_many_to_many(Sequence, ProjectFile, print_=True, second_attr='project_files')
+		sqh.setup_many_to_many(Shot,     ProjectFile, print_=True, second_attr='project_files')
 
-		sqh.setup_one_to_many(PublishEvent, ProjectFile, print_=True, one_attr='publish_event', many_attr='files')
-		sqh.setup_one_to_many(ProjectFile,  SnapShot,    print_=True, one_attr='source_file')
-		sqh.setup_one_to_many(PublishEvent, SnapShot,    print_=True, one_attr='publish_event')
-		sq
+		# PublishEvent > ProjectFile must be m2m, sineecv the public mb file may be published multiple times
+		# Also, with the Qvisten ppeline up til now, we onoly have one workfile and will publish it several times
+		sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='files', second_attr='publish_events')
+##		sqh.setup_many_to_many(ProjectFile,  SnapShot,    one_attr='source_file')
+##		sqh.setup_many_to_many(PublishEvent, SnapShot,    one_attr='publish_event')
+
 
 	else:
 		class _File(object):
@@ -1714,28 +1719,30 @@ del(Name, name, table)
 
 
 TABLES = {
-    'Config': Config,
-    'Project': Project,
-    'User': User,
-    'Asset': Asset,
-    'Assetfile': Assetfile,
-##    'Element': Element,
-    'Note': Note,
-    'Reply': Reply,
-    'Recipient': Recipient,
-    'Sequence': Sequence,
-    'Scene': Scene,
-    'Shot': Shot,
-    'Audiofile': Audiofile,
-    'Playlist': Playlist,
+    'Config':      Config,
+    'Project':     Project,
+    'User':        User,
+    'Asset':       Asset,
+    'Assetfile':   Assetfile,
+##    'Element':   Element,
+    'Note':        Note,
+    'Reply':       Reply,
+    'Recipient':   Recipient,
+    'Sequence':    Sequence,
+    'Scene':       Scene,
+    'Shot':        Shot,
+    'Audiofile':   Audiofile,
+    'Playlist':    Playlist,
     'Playlistentry': Playlistentry,
-    'Shotgroup': Shotgroup,
-    'Task': Task,
+    'Shotgroup':   Shotgroup,
+    'Task':        Task,
 ##    'Tag': Tag,
-    'Media': Media,
-    'Movie': Movie,
-    'Version': Version,
-    'Take': Take
+    'Media':       Media,
+    'Movie':       Movie,
+    'Version':     Version,
+    'Take':        Take,
+    'ProjectFile':  ProjectFile,
+    'PublishEvent': PublishEvent
 }
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 

@@ -84,7 +84,7 @@ def setup_many_to_many(First, Second,
                        secondary_table_name='',
                        join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
-                       prnt=False):
+                       print_=False):
 	"""Set up a many to many relationship. ::
 
 	    >>> from qshot.model import Shot, Asset
@@ -123,19 +123,14 @@ def setup_many_to_many(First, Second,
 	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
 	        % (First.__tablename__, x['second_attr'], x['second_name'], x['first_attr']))
 
-	if prnt:
+	if print_:
+		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
 		print '''setattr({first_name}, '{second_attr}',
-		    relationship({second_name},
-	                     back_populates = '{first_attr}',
-	                     secondary = '{secondary_table_name}',
-	                     post_update = True,
-	                     lazy = '{lazy}',
-	                     doc = '{doc}'))'''.format(second_attr=x['second_attr'],
-		                                           second_name=x['second_name'],
-		                                           first_attr=x['first_attr'],
-		                                           first_name=x['first_name'],
-		                                           secondary_table_name=secondary_table_name,
-		                                           lazy=lazy_first, doc=doc)
+		relationship({second_name},
+		             back_populates = '{first_attr}',
+		             secondary = '{secondary_table_name}',
+		             post_update = True,
+		             lazy = '{lazy}'))'''.format(**x)
 
 	setattr(First, x['second_attr'],
 		    relationship(x['second_name'],
@@ -145,16 +140,19 @@ def setup_many_to_many(First, Second,
 		                 lazy = lazy_first,
 	                     doc = doc))
 
-	if prnt:
-		print '''setattr({Second}, {first_attr},
-	relationship({second_name},
-	             back_populates = {second_attr},
-	             extension = events.AttributeExtension_ManyToMany(),
-	             secondary = {secondary_table_name},
-	             lazy = {lazy_second}))'''.format(**locals())
+	if print_:
+		x.update({'Second':Second, 'secondary_table_name':secondary_table_name,
+		          'lazy_second':lazy_second})
+		print '''setattr({second_name}, {first_attr},
+		relationship({second_name},
+		             back_populates = {second_attr},
+		             extension = events.AttributeExtension_ManyToMany(),
+		             secondary = {secondary_table_name},
+		             lazy = {lazy_second}))'''.format(**x)
 
 	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
 	       % (Second.__tablename__, x['first_attr'], x['first_name'], x['second_attr']))
+
 	setattr(Second, x['first_attr'],
 		    relationship(x['first_name'],
 		                 back_populates = x['second_attr'],

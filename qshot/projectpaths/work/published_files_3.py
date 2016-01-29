@@ -39,13 +39,16 @@ SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
 
 import os
 import datetime as dt
+from qshot import Path
 os.environ['QSHOT_SQLITE'] = 'True'
+import qshot.projectpaths.resolve_path as resolve_path
+
+import qshot.api as api
 from qshot.sql.model import PublishEvent, ProjectFile, SnapShot, Project, Asset
 X = 'N:/odd/asset'
-from qshot import Path
 
 if os.getenv('QSHOT_SQLITE'):
-	project = Project('odd')
+	project = Project('odd', name='FLESKETRYNE')
 	assets = {
 		'odd': Asset('odd', project=project),
 		'gunn':Asset('gunn',project=project)}
@@ -67,163 +70,120 @@ def _update_filedata(projectfile):
 			projectfile.file_exists = False
 
 
-def register_workfile(entity_type, project, parent_entity, category, step, workfile, parent_file=None):
+def register_workfile(entity_type, project, parent_entities, category, step, workfile,
+                      parent_file=None, add_to_session=True, commit=True):
+	if not add_to_session and commit:
+		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+
 	if isinstance(workfile, ProjectFile):
-		path = Path(workfile.code)
+		path = Path(project.scenes, workfile.code)
+		base_path = workfile.code
 	else:
 		path = Path(workfile)
+		# Remove drive and project folder from path. This assumes that the path
+		# is C:/myProject or similar
+		base_path = resolve_path.chop_project(path)
 
-		# search for existing record
+		# Search for existing record
 		workfile = ProjectFile.find(ProjectFile.code==path, precommit=False)
 		if workfile:
 			workfile = workfile[0]
 		else:
-			workfile = ProjectFile(path, project = project,
-				                   name = path.split('/')[-1],
+			# No record exists - create it
+			workfile = ProjectFile(code     = base_path,
+				                   name     = path.split('/')[-1],
+			                       step     = step,
 				                   category = category,
-			                       step = step,
-				                   path_base = path.replace('N:/odd/',''))
-			workfile.add_to_session()
-			if entity_type == 'Asset':
-				workfile.asset = parent_entity
+			                       project  = project)
+			if add_to_session:
+				workfile.add_to_session()
+
+			# Shot>PublishEvent needs to be m2m, since one file may contain
+			# multiple shots. It is perhaps overkill for Sequence and Asset,
+			# but we use m2m there as well for consistency
+			# TODO: Add to existing records
+			if entity_type=='Asset':
+				workfile.assets = parent_entities
 			if entity_type == 'Shot':
-				workfile.shots = parent_entity
+				work22222file.shots = parent_entities # not implemented
+
 	if parent_file:
 		workfile.parents.append(parent_file)
+
+	# Add file creation date, size etc
 	_update_filedata(workfile)
+
+	if commit:
+		workfile.commit()
 	return workfile
 
-##workfile_template = 'N:/odd/asset/{type}/{name}/dev/{name}_model_01_v{v:>03d}.ma'
-##for type, name, step, version, publish, save_public,  in [
-##    ('char', 'odd', 'model', 1, False, False),
-##    ('char', 'odd', 'model', 2, True, False),
-##    ('char', 'odd', 'model', 3, True, False),
-##    ('char', 'odd', 'model', 4, True, False),
-##    ('char', 'odd', 'model', 5, True, True)]:
-##	path = workfile_template.format(type=type, name=name, step=step, v=version)
-##	print path
-w1      = register_workfile('Asset', project, assets['odd'], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v001.ma')
-w2      = register_workfile('Asset', project, assets['odd'], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v002.ma')
-w3      = register_workfile('Asset', project, assets['odd'], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v003.ma')
-w3_rel1 = register_workfile('Asset', project, assets['odd'], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v003.mb',  w3)
-w3_rel2 = register_workfile('Asset', project, assets['odd'], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v003.abc', w3)
-w3_rel3 = register_workfile('Asset', project, assets['odd'], 'public',   'rig', 'N:/odd/asset/char/odd/odd_01.mb', w3)
-w4      = register_workfile('Asset', project, assets['odd'], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v004.ma')
-w4_rel1 = register_workfile('Asset', project, assets['odd'], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v004.mb',  w4)
-w4_rel2 = register_workfile('Asset', project, assets['odd'], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v004.abc', w4)
-w4_rel3 = register_workfile('Asset', project, assets['odd'], 'public',   'rig', 'N:/odd/asset/char/odd/odd_01.mb', w4)
 
-def do_daddy(i, name, asset):
+def register_publish(workfile, release_files, public_files,
+                     use_workfile_date=True, add_to_session=True, commit=True):
+	workfile      = api.resolve('ProjectFile', workfile)
+	release_files = api.resolve('ProjectFile', release_files)
+	public_files  = api.resolve('ProjectFile', public_files)
+	path = Path(workfile.code)
+	isinstance(workfile, ProjectFile)
 
-	path = X+'{name}/dev/{name}_model_{v}.ma'.format(**baff)
-	baff = {'name': name,
-            'v': '00%i' % (i+1),
-            'now': dt.datetime.now().strftime('%Y-%m-%d_%H.%M')+'.0%i'%i}
+	# You'd expect that a file can be published only once (as in Shotgun),
+	# but the traditional Qvisten pipe insists on this
+	##if workfile.publish_event:
+	##    raise qshot.DatabaseError('WorkFile %s has already been published')
 
-	pub = PublishEvent(name+'_model_pub%03d' % (i+1),
-	                   step = 'model',
-	                   link_type = 'Asset',
-	                   link_code = asset.code,
-	                   asset = asset)
+	if not add_to_session and commit:
+		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+	path = Path(workfile.code)
 
-	# search for existing record
-	workfile = ProjectFile.find(
-	    ProjectFile.code==X+'{name}/dev/{name}_model_{v}.ma'.format(**baff))
+	pub = PublishEvent(path.name,
+	                   name = path.name,
+	                   step = workfile.step,
+	                   link_type = workfile.link_type, # gabba gabba
+	                   link_code = workfile.assets[0].code, # gabba gabba
+	                   project = workfile.project,
+	                   assets = workfile.assets # gabba gabba
+	                   )
+	pub.files = [workfile]
 
-	if workfile:
-		workfile = workfile[0]
-	else:
-		path = X+'{name}/dev/{name}_model_{v}.ma'.format(**baff)
-		workfile = ProjectFile(path,
-		                       name = path.split('/')[-1],
-		                       category='workfile',
-		                       path_base = path.replace('N:/odd/',''),
-		                       #asset = asset,
-		                       publish_event = pub)
-		workfile.add_to_session()
-	workfile.publish_event = pub
-	workfile.published = False
+	for x in [release_files, public_files]:
+		if isinstance(x, list):
+			pub.files.extend(x)
+		elif x is not None:
+			pub.files.append(x)
 
-	published_files = []
-	for path in (X+'{name}/model/{name}_model.mb'.format(**baff),
-                 X+'{name}/model/{name}_model.abc'.format(**baff),
-                 X+'{name}/model/{name}_model.yaml'.format(**baff)):
-		backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(**baff)
-		prf = ProjectFile(path,
-		                  name = path.split('/')[-1],
-		                  path_base = path.replace('N:/odd/',''),
-		                  category = 'release',
-		                  backup = backup,
-		                  asset = asset,
-		                  publish_event = pub,
-		                  parents=[workfile])
-		published_files.append(prf)
-
-	if i in (3,7):
-		prf = ProjectFile(X+'{name}/{name}.mb'.format(**baff),
-	                                       category = 'public',
-		                                   backup = backup,
-		                                   asset = asset,
-	                                       publish_event = pub,
-	                                       parents = [workfile])
-		published_files.append(prf)
-
-	# pretend we do a save as
-	baff['v'] = 'v00%i' % (i+2)
-	new_workfile = ProjectFile(X+'{name}/dev/{name}_model_{v}.ma'.format(**baff),
-		                       category='workfile',
-		                       asset = asset)
-
-	pub.add_to_session()
-	result =  {'publish_event':      pub,
-	           'published_workfile': workfile,
-	           'published_files':    published_files,
-	           'new_workfile':       new_workfile}
-	print result
-	return result
-
-from random import randint
-PUBLISHES = []
-for name, asset in assets.items():
-	#count = 10 if name=='odd' else 6
-	if asset.type=='set':
-		count = randint(10,50)
-	elif asset.type=='char':
-		count = randint(23,112)
-	else:
-		count = randint(1,5)
-	for i in range(count):
-		PUBLISHES.append(do_daddy(i, name, asset))
-PublishEvent.commit()
+	if add_to_session:
+		pub.add_to_session()
+	pub.commit()
+	return pub
 
 
-import qshot.gui.main
-qshot.gui.main.main()
+def test():
+	w1        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v001.ma')
+	w2        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v002.ma')
+	w3        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v003.ma')
+	w3_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v003.mb',  w3)
+	w3_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v003.abc', w3)
+	w3_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_01.mb', w3)
+	w4        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v004.ma')
+	w4_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v004.mb',  w4)
+	w4_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v004.abc', w4)
+	w5        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v005.ma')
+	w6        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v006.ma')
+	w7        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/dev/odd_rig_01-v007.ma')
+	w7_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v007.mb',  w7)
+	w7_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/odd_rig_01-v007.abc', w7)
+	w7_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_01.mb', w7)
 
+	pub1 = register_publish(w3, [w3_rel_mb, w3_rel_ab], w3_pub_mb)
+	pub2 = register_publish(w4, [w4_rel_mb, w4_rel_ab], None)
+	pub3 = register_publish(w7, [w7_rel_mb, w7_rel_ab], w7_pub_mb)
 
-##pub = PublishEvent('odd_model_pub01')
-##X = 'N:/odd/asset/char/odd/'
-##
-##workfile = ProjectFile(X+'odd/dev/odd_model.ma',
-##                         category='workfile')
-##workfile.publish_events.append(pub)
-##
-##snapshot = SnapShot(X+'odd/dev/odd_model.ma',
-##                    projectfile = workfile,
-##                    publishevent = pub)
-##
-##
-##backup = X+'odd/model/publish_backup/odd_model_2016-01-27_14.33.21.zip'
-##release1 = ProjectFile(X+'odd/model/odd_model.mb',   category='release', publish_event=pub, backup=backup, parents=[workfile])
-##release2 = ProjectFile(X+'odd/model/odd_model.abc',  category='release', publish_event=pub, backup=backup, parents=[workfile])
-##release3 = ProjectFile(X+'odd/model/odd_model.yaml', category='release', publish_event=pub, backup=backup, parents=[workfile])
-##public   = ProjectFile(X+'odd.mb',                   category='public',  publish_event=pub, backup=backup, parents=[workfile])
+	w1
 
+if __name__=='__main__':
+	test()
+	import qshot.apps.published as pub
+	pub.gui(run=True)
 
-pub.add_to_session()
-pub.commit()
-pub
-
-
-workfile
-
+##	import qshot.gui.main
+##	qshot.gui.main.main()
