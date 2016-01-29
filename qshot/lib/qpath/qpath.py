@@ -313,12 +313,12 @@ class PathStr(_base):
 		return self
 
 	def __exit__(self, exc_type, exc_val, exc_tb): # > PathStr
-		'''Used by context managers, eg...
+		'''Used by context managers.
 
 		  with Path().temdir() as temp:
 		    # do stuff
 
-		__exit__ is called when exiting context, and the temp dir/file is deleted.'''
+		Whn used with tempfiles, the temp dir/file is deleted.'''
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
 			if self.isdir():

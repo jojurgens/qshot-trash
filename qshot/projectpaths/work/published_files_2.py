@@ -86,23 +86,24 @@ def do_daddy(i, name, asset):
                  X+'{name}/model/{name}_model.abc'.format(**baff),
                  X+'{name}/model/{name}_model.yaml'.format(**baff)):
 		backup = X+'{name}/model/publish_backup/{name}_model_{v}.zip'.format(**baff)
-		published_files.append(ProjectFile(path,
-		                                   name = path.split('/')[-1],
-		                                   path_base = path.replace('N:/odd/',''),
-		                                   category = 'release',
-		                                   backup = backup,
-		                                   #asset = asset,
-		                                   publish_event = pub,
-		                                   #parents=[workfile])
-		                                   ))
+		prf = ProjectFile(path,
+		                  name = path.split('/')[-1],
+		                  path_base = path.replace('N:/odd/',''),
+		                  category = 'release',
+		                  backup = backup,
+		                  asset = asset,
+		                  publish_event = pub,
+		                  parents=[workfile])
+		published_files.append(prf)
+
 	if i in (3,7):
-		published_files.append(ProjectFile(X+'{name}/{name}.mb'.format(**baff),
+		prf = ProjectFile(X+'{name}/{name}.mb'.format(**baff),
 	                                       category = 'public',
 		                                   backup = backup,
-		                                   #asset = asset,
+		                                   asset = asset,
 	                                       publish_event = pub,
-	                                       #parents=[workfile]
-		                                   ))
+	                                       parents = [workfile])
+		published_files.append(prf)
 
 	# pretend we do a save as
 	baff['v'] = 'v00%i' % (i+2)
@@ -111,10 +112,10 @@ def do_daddy(i, name, asset):
 		                       asset = asset)
 
 	pub.add_to_session()
-	result =  {'publish_event': pub,
+	result =  {'publish_event':      pub,
 	           'published_workfile': workfile,
-	           'published_files':published_files,
-	           'new_workfile': new_workfile}
+	           'published_files':    published_files,
+	           'new_workfile':       new_workfile}
 	print result
 	return result
 

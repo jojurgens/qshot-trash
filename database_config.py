@@ -7,6 +7,7 @@ if os.getenv('QSHOT_SQLITE', False):
 	SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
 	IN_MEMORY = not SQLITE_PATH
 	mysql_test_database = True
+	mysql_hostname = 'sqlite'
 
 else:
 	DATABASE = 'MySql'
