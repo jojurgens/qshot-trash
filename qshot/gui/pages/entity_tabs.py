@@ -38,7 +38,7 @@ TABNAMES = {
     'shotcards': 'ShotCards',
     'smcuts': 'SmCuts',
     'take': 'Take',
-    'projectfiles': 'ProjectFiles',
+    'filestructure': 'FileStructure',
     'ASSLIST_ON_SHOTPAGE': 'LinkedAssets',
     'ASSLIST_ON_SEQPAGE': 'LinkedAssets-seq',
     'ASSSHOTLIST_ON_SEQPAGE': 'LinkedAssets-shot',
@@ -635,10 +635,10 @@ class TabConfig(object):
 		   and not (pageType=='Shot' and STOPMOTION):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
 
-		# ProjectFiles
+		# FileStructure
 		if pageType == 'Asset'\
-		   and qshot.BETA_26['projectfiles']:
-			TABS.append([TABNAMES['projectfiles'], self._addProjectFiles])
+		   and qshot.BETA_26['filestructure']:
+			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
 
 ##		# Project > Users/FileSizes
 ##		if pageType == 'Project':
@@ -727,7 +727,7 @@ class TabConfig(object):
 	def _addProjectFiles(self):
 		# todo 2015-03-06 make sure tecchnique is included in project dict
 		import qshot.entities.filestructure.page.filestructure_tab as tab
-		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['projectfiles'],
+		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['filestructure'],
 		                      'Folder Structure',
 				              qicons2.filetypes.folders.filestructure.getQIcon())
 

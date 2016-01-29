@@ -41,7 +41,7 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'filestructure':  USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    USERNAME in ('jo','joju','carl')
 }

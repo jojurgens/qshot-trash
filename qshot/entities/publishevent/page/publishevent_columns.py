@@ -1,9 +1,9 @@
 from qshot.loggers import register_logger, get_logname
-import qshot.entities.filestructure.page.filestructure_ as projectfiles_columns
-import qshot.entities.filestructure.page.filestructure_cell as projectfiles_cell
+import qshot.entities.filestructure.page.filestructure_cell as fcell
+import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 
 
-class ColumnConfig(projectfiles_columns.ColumnConfig):
+class ColumnConfig(fcolumns.ColumnConfig):
 	__debug = register_logger(get_logname(__file__) + '.ColumnConfig').debug
 
 	def getConfig(self, **x):
@@ -11,8 +11,8 @@ class ColumnConfig(projectfiles_columns.ColumnConfig):
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
 			('code',          'Name',     'str',   False,  {'width':250,
-		                                                    'cellClass': projectfiles_cell.ProjectFilesIconCell,
-		                                                    'cellDelegateClass': projectfiles_cell.ProjectFileIconDelegate}),
+		                                                    'cellClass': fcell.ProjectFilesIconCell,
+		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 			('link_type',     '',         'str',   False,  {'hidden':False}),
 			('link_code',     'Link',     'str',   False,  {'hidden':False}),
 			('step',          '',         'str',   False,  {'hidden':False, 'private':True}),

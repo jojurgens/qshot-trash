@@ -6,14 +6,11 @@ import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.gui.toolbar3 as tb3
-import filestructure_actions as fstruct_actions
+import qshot.entities.filestructure.page.filestructure_actions as fstruct_actions
 
 
 class ToolBar(tb3.ToolBar):
-	page_type = 'ProjectFiles'
-	#signal_export_audio = QtCore.pyqtSignal()
-	#signal_create_xsheets = QtCore.pyqtSignal()
-	#signal_open_xsheets_dir = QtCore.pyqtSignal()
+	page_type = 'FileStructure'
 
 	def add_items(self):
 		super(ToolBar, self).add_items()

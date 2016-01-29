@@ -1,9 +1,9 @@
-import filestructure_tab
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
+import filestructure_tab
 
 
 class ProjectFilesWindow(qshot.qt.window.MainWindow):

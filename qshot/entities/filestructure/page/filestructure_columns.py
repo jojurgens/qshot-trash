@@ -5,7 +5,7 @@ from qshot.loggers import register_logger, get_logname
 import qshot.qgrid.data
 import qshot.qgrid.delegates
 import qshot.qgrid.columns as qgrid_columns
-import filestructure_cell as fstruct_cell
+import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 _LOGNAME = get_logname(__file__)
 
 

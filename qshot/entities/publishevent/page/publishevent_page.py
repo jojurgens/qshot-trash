@@ -22,7 +22,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		publishevents = asset.publish_events
 		publishevents = [x.extract() for x in publishevents]
 		self.GRID._afterLoad(publishevents, emit_selection_changed=True,
-		                     caller='ProjectFiles Page.load')
+		                     caller='FileStructure Page.load')
 
 
 

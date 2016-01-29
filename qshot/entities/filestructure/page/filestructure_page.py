@@ -1,7 +1,7 @@
 import qshot.gui.pages.entity_page
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	page_type = 'ProjectFiles'
+	page_type = 'FileStructure'
 	_config_overrides = {
 	    'config': {
 	        'auto_load': True,
@@ -11,12 +11,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 ##	def __init__(self, parent, *args, **kwargs):
-##		self.parentPage = parentPage		
+##		self.parentPage = parentPage
 ##		super(Page, self).__init__(parent, *args, **kwargs)
-		
+
 	def selectedEntities(self):
 		return self._parentPageAssets_hackBang
-		
+
 	def entities(self):
 		return self.parentPage.ENTITY_LIST2
 
@@ -32,7 +32,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		for p in paths:
 			p['_entity'] = assets[0]
 		self.GRID._afterLoad(paths, emit_selection_changed=True,
-		                     caller='ProjectFiles Page.load')
+		                     caller='FileStructure Page.load')
 		return paths
 
 	def reloadGrid(self, *args, **kwargs):

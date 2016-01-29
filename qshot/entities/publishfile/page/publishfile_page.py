@@ -23,7 +23,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		files = pevent.files
 		files = [x.extract() for x in files]
 		self.GRID._afterLoad(files, emit_selection_changed=True,
-		                     caller='ProjectFiles Page.load')
+		                     caller='FileStructure Page.load')
 
 
 

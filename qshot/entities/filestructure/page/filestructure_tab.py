@@ -8,7 +8,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 	def __init__(self, parent, config_page, _WIDGETNAMEX2=''):
 		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
-		super(SmCutsTab, self).__init__(parent, 'ProjectFiles', config_page,
+		super(SmCutsTab, self).__init__(parent, 'FileStructure', config_page,
 		                                initialView='gridView',
 		                                grouping_NEW_CONFIG = 'step',
 		                                toolbar_module = None)
@@ -68,7 +68,7 @@ class AudioFileView(QtGui.QTreeView):
 			else:
 				path = path.split('footage')[0] + '/footage'
 		index = self.model().setRootPath(path)
-		self.setRootIndex(index)	
+		self.setRootIndex(index)
 
 	def selectionChanged(self, *x):
 		super(AudioFileView, self).selectionChanged(*x)
