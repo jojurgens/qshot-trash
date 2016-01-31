@@ -2,18 +2,16 @@
 import os, sys, time
 import datetime as dt
 import warnings
+import sys
 # ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 # ------------------------------------------------------------------------------
 
+# Various session error messages
 '''
 Lost connection to MySQL server during query
 Can't reconnect until invalid transaction is rolled back
@@ -42,21 +40,18 @@ ResourceClosedError: This transaction is closed
 InvalidRequestError: This transaction is inactive
 This session is in 'prepared' state; no further SQL can be emitted within this transaction."
 '''
-import sys
+import database_config
 import qshot
+import qshot.config
+import qshot.sql.config as config
 import sqlalchemy
 import sqlalchemy.orm
-import qshot.sql.config as config
-import database_config
 
 TEST_DB = False
 CHARSET = '?charset=utf8'
 
 USE_DEBUG_SESSION = True
 CONNECTION_POOLING = True
-
-class SessionError(BaseException):
-	pass
 
 
 # ------------------------------------------------------------------------------
@@ -80,7 +75,7 @@ if 0:# and 'qshot-dev' in __file__:
 		import qshot.sql.session
 		def on_execute(statement_str, statement, parameters, result):
 			# do something
-	  qshot.sql.session.CALLBACK = on_execute
+	  qshot.sql.session.QUERY_CALLBACK = on_execute
 
 	Yes, yes, I'm sure there's a better way
 	"""
@@ -131,7 +126,7 @@ if 0:# and 'qshot-dev' in __file__:
 		if QUERIES is not None:
 			QUERIES.append((statement_str, statement, parameters, result))
 
-	def override_queries(state):
+	def __override_queries(state):
 		if state:
 			DefaultDialect.do_execute = do_execute
 			DefaultDialect.do_executemany = do_executemany
@@ -139,7 +134,7 @@ if 0:# and 'qshot-dev' in __file__:
 			DefaultDialect.do_execute = _DO_EXECUTE_ORIG
 			DefaultDialect.do_executemany = _DO_EXECUTE_MANY_ORIG
 
-	override_queries(True)
+	__override_queries(True)
 
 
 # ------------------------------------------------------------------------------
@@ -154,21 +149,15 @@ def init(database  = database_config.DATABASE,
 	engine = None
 	if database == 'sqlite':
 		if in_memory:
-			# broken
 			engine = sqlalchemy.create_engine('sqlite:///:memory:')
 			create = True
 		else:
 			url_sqlite = 'sqlite:///' + dbpath
-			create = True#not os.path.exists(dbpath)
+			create = True
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
-			#if not os.path.exists(dbpath):
-			#	create = True # create .db file with all tables if it doesnt exist
-
 	else:
-		mysql_url = database_config.mysql_url
-		# +'?charset=utf8'
+		mysql_url = database_config.mysql_url # +'?charset=utf8'
 
-		import qshot.config
 		if CONNECTION_POOLING:
 			from sqlalchemy.pool import QueuePool
 			poolclass = QueuePool
@@ -208,20 +197,20 @@ def init(database  = database_config.DATABASE,
 
 	return session
 
-def fetch_all(query): # NOT IN USE
-	try:
-		result = query.all()
-	except Exception as err:
-		print 'ERROR 9882: '+str(err)
-		query.session.rollback()
-		query.session.close()
-		try:
-			result = query.all()
-		except Exception as err:
-			print 'ERROR 3912: '+str(err)
-			from qshot import DatabaseError
-			raise DatabaseError(err)
-	return result
+##def fetch_all(query): # NOT IN USE
+##	try:
+##		result = query.all()
+##	except Exception as err:
+##		print 'ERROR 9882: '+str(err)
+##		query.session.rollback()
+##		query.session.close()
+##		try:
+##			result = query.all()
+##		except Exception as err:
+##			print 'ERROR 3912: '+str(err)
+##			from qshot import DatabaseError
+##			raise DatabaseError(err)
+##	return result
 
 
 def _init_events(): # huh?
@@ -257,9 +246,8 @@ def _save_session_info():
 	env = get_environment()
 	import qshot.api.db as db
 	import qshot.sql.session as sess
-	shitbang = [('code', 'qshot'),
+	data = [('code', 'qshot'),
 	            ('version', qshot.__detailed_version__),
-	            #('error_log', ERROR_LOG),
 	            ('hostname', _SESSION['hostname']),
 	            ('username', os.getenv('USERNAME', os.getenv('USER'))),
 	            ('started', str(_SESSION['started'])),
@@ -269,7 +257,7 @@ def _save_session_info():
 	            ('path', qshot.ROOT),
 	            ('result', '')]
 	cols, values = [],[]
-	for col, value in shitbang:
+	for col, value in data:
 		cols.append(col)
 		if isinstance(value, basestring):
 			values.append("'%s'" % value)
@@ -283,7 +271,7 @@ def _save_session_info():
 		print 'Save db session error:',repr(err)
 		print '   '+statement
 		return
-	#print round(time.time()-tm, 3), result.lastrowid, statement
+##	print '_save_session_info', round(time.time()-tm, 3)
 
 	_SESSION['id'] = result
 	return result
@@ -304,19 +292,15 @@ def _update_session_info(column, value):
 
 if __name__=='__main__':
 	init(create=True)
+else:
+	# The main session
+	SESSION = init()
 
-# The main session
-SESSION = init()
+	try:
+		_init_events()
+	except:
+		print 'SQL SESSION INIT EVENTS FAILED'
 
-try:
-	_init_events()
-except:
-	print 'SQL SESSION INIT EVENTS FAILED'
-
-# The eventlog session. This is in a separate session so that main session
-# commits are faster. Probably completely pointless.
-EVENTLOG_SESSION = init(event_logging=False)
-
-
-if __name__=='__main__':
-	init(create=True)
+	# The eventlog session. This is in a separate session so that main session
+	# commits are faster. Probably completely pointless.
+	EVENTLOG_SESSION = init(event_logging=False)
