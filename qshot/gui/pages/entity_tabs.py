@@ -1350,7 +1350,7 @@ class LinkedTakesTab(EntityTab):
 			pass
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>!>Shot.id', 'is', [s['id'] for s in data]],
+		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in data]],
 				        #['project_id','is', self.parent_page_config['project']['id']],
 				        ['status','is_not', 'planned']]
 ##		if hasattr(self.content.toolBar, 'subtabLabel'):

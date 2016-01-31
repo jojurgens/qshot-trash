@@ -416,37 +416,6 @@ class Config(_b.EntityBase, DeclarativeBase):
 
 # ==============================================================================
 
-"""
-create table `computer` (
-	`id` int (11),
-	`code` varchar (768),
-	`created_by_str` varchar (192),
-	`updated_by_str` varchar (192),
-	`created_at` datetime ,
-	`updated_at` datetime ,
-	`retired` tinyint (1),
-	`device_type` varchar (72),
-	`production` tinyint (1),
-	`qshot` varchar (72),
-	`qshot_beta` varchar (72),
-	`qshot_alpha` varchar (72),
-	`rv` varchar (72),
-	`primary_owner_name` varchar (384),
-	`ip_address` varchar (192),
-	`last_boot_up_time` datetime ,
-	`location` varchar (384),
-	`manufacturer` varchar (384),
-	`number_of_processors` int (11),
-	`processor_type` varchar (384),
-	`raw_model` varchar (384),
-	`human_readable_memory` varchar (48),
-	`spiceworks_id` varchar (48),
-	`spiceworks_sync` varchar (48),
-	`comment` varchar (6144),
-	`updated_by_id` int (11),
-	`created_by_id` int (11)
-);
-"""
 class Computer(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Computer'
 	device_type         = sq.Column(sq.String(72),  default='')  #lc
@@ -1384,17 +1353,18 @@ if PUBLISH_TABLE:
 
 		# Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
 		# It is perhaps overkill for Sequence and Asset, but we'll use m2m there as well for consistency
-		sqh.setup_many_to_many(Asset,    PublishEvent,  print_=True, second_attr='publish_events')
-		sqh.setup_many_to_many(Sequence, PublishEvent,  print_=True, second_attr='publish_events')
-		sqh.setup_many_to_many(Shot,     PublishEvent,  print_=True, second_attr='publish_events')
+		sqh.setup_many_to_many(Asset,    PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
+		sqh.setup_many_to_many(Sequence, PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
+		sqh.setup_many_to_many(Shot,     PublishEvent,  print_=False, second_attr='publish_events', lazy='select')
 
-		sqh.setup_many_to_many(Asset,    ProjectFile, print_=True, second_attr='project_files')
-		sqh.setup_many_to_many(Sequence, ProjectFile, print_=True, second_attr='project_files')
-		sqh.setup_many_to_many(Shot,     ProjectFile, print_=True, second_attr='project_files')
+		sqh.setup_many_to_many(Asset,    ProjectFile, print_=False, second_attr='project_files', lazy='select')
+		sqh.setup_many_to_many(Sequence, ProjectFile, print_=False, second_attr='project_files', lazy='select')
+		sqh.setup_many_to_many(Shot,     ProjectFile, print_=False, second_attr='project_files', lazy='select')
 
 		# PublishEvent > ProjectFile must be m2m, sineecv the public mb file may be published multiple times
 		# Also, with the Qvisten ppeline up til now, we onoly have one workfile and will publish it several times
-		sqh.setup_many_to_many(PublishEvent, ProjectFile, first_attr='files', second_attr='publish_events')
+		sqh.setup_many_to_many(PublishEvent, ProjectFile, print_=False, first_attr='publish_events', second_attr='files', lazy='select')
+		sqh
 ##		sqh.setup_many_to_many(ProjectFile,  SnapShot,    one_attr='source_file')
 ##		sqh.setup_many_to_many(PublishEvent, SnapShot,    one_attr='publish_event')
 
@@ -1585,69 +1555,24 @@ Version.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 
 #sqh.setup_one_to_many(Take,  Version)
 
-sqh.setup_one_to_many(Sequence,  Shot)#,  lazy='select')
-sqh.setup_one_to_many(Scene,     Shot)#,  lazy='select')
+sqh.setup_one_to_many(Sequence, Shot)
+sqh.setup_one_to_many(Scene,    Shot)
 
 x_Shot_Asset      = sqh.setup_many_to_many(Shot,     Asset,    lazy='select')
 x_Sequence_Asset  = sqh.setup_many_to_many(Sequence, Asset,    lazy='select')
 x_Scene_Asset     = sqh.setup_many_to_many(Scene,    Asset,    lazy='select')
-##x_Asset_Element  = sqh.setup_many_to_many(Asset,    Element,  lazy='select') # todo: not lazy on Element side
-##x_Sequence_Element=sqh.setup_many_to_many(Sequence, Element,  lazy='select') # todo: not lazy on Element side
-##x_Scene_Element  = sqh.setup_many_to_many(Scene,    Element,  lazy='select') # todo: not lazy on Element side
-##x_Shot_Element   = sqh.setup_many_to_many(Shot,     Element,  lazy='select') # todo: not lazy on Element side
 x_Shot_Playlist      = sqh.setup_many_to_many(Shot, Playlist, lazy='select')
 x_Project_User   = sqh.setup_many_to_many(Project,  User,     lazy='select')
 x_Task_User      = sqh.setup_many_to_many(Task,     User,     lazy_first='subquery', lazy_second='select')
 x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
-#x_Sequence_Take  = sqh.setup_many_to_many(Sequence, Take,     lazy='select')
 
-##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
-##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
 x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
 x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
 x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
 x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
-##x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
 x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
 x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
-#x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
 x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
-
-if PUBLISH_TABLE:
-	def __publish_relations():pass
-	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
-	#x_Sequence_Pevent = sqh.setup_many_to_many(Sequence, PublishEvent,   second_attr='publish_events', lazy='select')
-	#x_Shot_Pevent     = sqh.setup_many_to_many(Shot,     PublishEvent,   second_attr='publish_events', lazy='select')
-##	if SINGLE_FILE_TABLE:
-##		x_PubEvent_Projectfile   = sqh.setup_many_to_many(PublishEvent, ProjectFile,
-##		                                                  first_attr='publish_events',
-##		                                                  second_attr='files',
-##		                                                  lazy='select')
-##	else:
-##		x_Pevent_Pfile   = sqh.setup_many_to_many(PublishEvent, PublishFile, first_attr='publish_events', second_attr='published_files', lazy='select')
-##		x_Asset_Pfile    = sqh.setup_many_to_many(Asset,        PublishFile,                             second_attr='published_files', lazy='select')
-##		#x_Sequence_Pfile = sqh.setup_many_to_many(Sequence,     PublishFile,                             second_attr='published_files', lazy='select')
-##		#x_Shot_Pfile     = sqh.setup_many_to_many(Shot,         PublishFile,                             second_attr='published_files', lazy='select')
-
-	#sqh.setup_one_to_many(WorkFile, PublishFile,  many_attr='publish_event')
-	#sqh.setup_one_to_many(PublishEvent, Snapshot)
-	#sqh.setup_one_to_many(WorkFile,     Snapshot)
-
-
-##x_Tag_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
-##x_Tag_User       = sqh.setup_many_to_many(Tag,      User,     lazy='select')
-##x_Tag_Asset      = sqh.setup_many_to_many(Tag,      Asset,    lazy='select')
-##x_Tag_Assetfile  = sqh.setup_many_to_many(Tag,      Assetfile,lazy='select')
-##x_Tag_Sequence   = sqh.setup_many_to_many(Tag,      Sequence, lazy='select')
-##x_Tag_Scene      = sqh.setup_many_to_many(Tag,      Scene,    lazy='select')
-##x_Tag_Shot       = sqh.setup_many_to_many(Tag,      Shot,     lazy='select')
-###x_Tag_Take       = sqh.setup_many_to_many(Tag,      Take,     lazy='select')
-##x_Tag_Task       = sqh.setup_many_to_many(Tag,      Task,     lazy='select')
-
-##x_Sequence_Playlist  = sqh.setup_many_to_many(Playlist, Sequence, lazy_first='subquery', lazy_second='select')
-##x_Version_Playlist   = sqh.setup_many_to_many(Playlist, Version,  lazy_first='subquery', lazy_second='select')
-##x_Take_Playlist      = sqh.setup_many_to_many(Playlist, Take,     lazy_first='subquery', lazy_second='select')
-
 # ..............................................................................
 
 # Gallery > Asset

@@ -125,6 +125,8 @@ def setup_many_to_many(First, Second,
 
 	if print_:
 		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
+		print ('-'*80),('\n#setup_many_to_many: {first_name}.{second_attr} > '
+		                '{second_name}.{first_attr}').format(**x)
 		print '''setattr({first_name}, '{second_attr}',
 		relationship({second_name},
 		             back_populates = '{first_attr}',
@@ -228,7 +230,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print ('.'*80),'\n',prent
+		print ('-'*80),'\n#setup_one_to_many\n',prent
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',

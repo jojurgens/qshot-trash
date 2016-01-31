@@ -546,8 +546,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 
-
-from qshot.entities.task.page.task_summary import TASK_DISPLAY
 class TaskDisplayMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
@@ -565,6 +563,7 @@ class TaskDisplayMenu(QtGui.QMenu):
 				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=TASK_DISPLAY[key])
 
 	def setOption(self, what):
+		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
 		TASK_DISPLAY[what] = not TASK_DISPLAY[what]
 		#if what == 'show_all_tasks' and TASK_DISPLAY[what]:
 		#	TASK_DISPLAY.update({

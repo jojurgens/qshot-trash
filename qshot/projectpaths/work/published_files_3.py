@@ -40,7 +40,7 @@ SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
 import os
 import datetime as dt
 from qshot import Path
-os.environ['QSHOT_SQLITE'] = 'True'
+#os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api

@@ -31,6 +31,7 @@ import qshot.sql._sqlalchemy_imports as sqa
 
 import qshot.sql.model as model
 import qshot.sql.model as m
+from qshot.sql.helpers import print_query, format_query
 # tm = _print_time('sql.model', tm)
 
 from _base import *

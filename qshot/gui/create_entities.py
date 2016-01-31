@@ -595,7 +595,7 @@ class CreateShots(CreateEntity):
 		setText('\n'.join(new_names))
 
 	def get_next_shotnumber(self, insert_after=None):
-		import qshot.api.shots as api_shots
+		import qshot.api.shot as api_shots
 		return api_shots.get_next_shotnumber(self.shots)
 
 	def shotname(self, num):

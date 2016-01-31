@@ -20,7 +20,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# qucikfix with SqlAlchemy
 		asset = Asset.find_one(Asset.id==asset['id'])
 		publishevents = asset.publish_events
-		publishevents = [x.extract() for x in publishevents]
+
+		# infinite recurse on extract() - fuck it
+		publishevents = [x.__dict__ for x in publishevents]
+		for x in publishevents:
+			x['entity_type'] = 'PublishEvent'
+
 		self.GRID._afterLoad(publishevents, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
 
