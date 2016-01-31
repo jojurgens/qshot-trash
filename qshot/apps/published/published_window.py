@@ -7,7 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-os.environ['QSHOT_SQLITE'] = 'True'
+#os.environ['QSHOT_SQLITE'] = 'True'
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot
@@ -55,16 +55,24 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		leftLayout.addWidget(self.assetList)
 		layout.addLayout(leftLayout)
 
+		self.fileList = publishfile_page.standalone(self, None)
+		layout.addWidget(self.fileList.widget)
+
 		self.publishEventPage = publishevent_page.standalone(self, None)
+		# hacky ugliness 1
+		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
+		    .addWidget(self.publishEventPage.widget)
+
+		"""
 		layout.addWidget(self.publishEventPage.widget)
 
 		self.publishEventPage.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(self._onPublishEventSelected)
 
-		self.publishFilePage = publishfile_page.standalone(self, None)
 		# hacky ugliness 1
 		self.publishEventPage.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.publishFilePage.widget)
+		    .addWidget(self.fileList.widget)
+		"""
 
 		panel = QtGui.QLabel("""
 <h3>Info about the stuff</h3>
@@ -76,7 +84,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 <br>pyblish_version: 1.2.3
 <br>qshot_version: 3.0
 <br>user: joju""")
-		self.publishFilePage.GUI.page_layout.mainSplitter_rightLayout\
+		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(panel)
 
 
@@ -94,18 +102,18 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onAssetListClicked(self, item, column):
 		entity = item.data(0,0)
-		self.loadSubTab([entity])
+		self.loadFileList([entity])
 
 	def _onPublishEventSelected(self, view, rowdata):
-		self.publishFilePage.load(rowdata)
+		self.fileList.load(rowdata)
 
-	def loadSubTab(self, entities):
-		self.publishEventPage.load(entities[0])
-		v = self.publishEventPage.GRID.view()
+	def loadFileList(self, entities):
+		self.fileList.load(entities[0])
+		v = self.fileList.GRID.view()
 		v.selectRows(0)
 		#self.projectFilesTab.load(entities)
 
-	def reloadSubtabs(self):
+	def reloadFileLists(self):
 		self.projectFilesTab.reloadShit()
 
 	def selectedEntities(self):
@@ -166,4 +174,4 @@ def gui(run=False):
 	return stupidHack
 
 if __name__=='__main__':
-	gui()
+	gui(True)

@@ -89,7 +89,7 @@ class ToolBar(QtGui.QToolBar):
 			pagetype = self.config_page['page_type']
 
 			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile',
-			                'Playlist','PublishEvent'):
+			                'Playlist','PublishEvent','ProjectFile','PublishFile'):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:

@@ -54,14 +54,9 @@ class QuerySet(object):
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs):
-		#__debug('1: %s, %s' % (projectname, seqname
-		for x in ('exclude_omitted', 'comments', 'sequences', 'all_seqs', 'precommit', 'called_from'):
-			if x in kwargs:
-				raise_debug_error(x)
-
 		self._query_name = query_name or caller
 		if not self._query_name:
-			self._query_name
+			self._query_name # breakpoint 2016-01-30
 
 		if not columns:
 			columns = []
@@ -121,7 +116,8 @@ class QuerySet(object):
 				elif '>' in f[0]:
 					raise ArgumentError('>')
 				elif '>!>' in f[0]:
-					joins.append(fancyfilters.pop(i))
+					raise ArgumentError('>!>')
+					#joins.append(fancyfilters.pop(i))
 
 			conditions = {
 			    'operator': 'and',
@@ -159,12 +155,12 @@ class QuerySet(object):
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
 
-		if joins:
-			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
-			self.add_joins(joins) # breakpoint 2015-04-27
+##		if joins:
+##			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
+##			self.add_joins(joins) # breakpoint 2015-04-27
 
 		if joins2:
-			self.add_joins2(joins2)
+			self.add_joins(joins2)
 
 		if text_search:
 			self.add_text_search(entity_type, text_search)
@@ -287,6 +283,9 @@ class QuerySet(object):
 
 
 	def include_ids(self, ids):
+		"""List of ids for entities that MUST be loaded, regardless of what other
+		entities are returned by the query. This is set by grid.reload(), nuit not
+		sure it's in use"""
 		self.args['include_ids'].append(ids)
 		query_ids = self.table.query().filter(self.table.id.in_(ids))
 		self.query = self.query.union(query_ids)
@@ -303,6 +302,28 @@ class QuerySet(object):
 
 
 	def add_joins(self, joins):
+		if len(joins)>1:
+			raise ArgumentError('only one join for now')
+		#if '>!>' in joins[0][0]:
+		# many to many
+		attr, other = joins[0][0].split('>#>')
+		attr = getattr(self.table, attr)
+		other_type, other_attr = other.split('.')
+		other_attr =  getattr(m.TABLES[other_type], other_attr)
+		#print '%s > %s' % (attr, other_attr)
+
+		comparison, value = joins[0][1:]
+		if comparison != 'is':
+			raise ArgumentError('only is')
+		if not isinstance(value, list):
+			raise ArgumentError('value must be list')
+
+		self.query = self.query.join(attr)\
+	                                 .filter(other_attr.in_(value))\
+	                                 .group_by(self.table.id)
+		return self.query
+
+	def __add_joins(self, joins):
 		#print('deprecating Query.add_joins()') # BREAKPOINT! 2015-04-27
 		if len(joins)>1:
 			raise ArgumentError('only one join for now')
@@ -339,7 +360,7 @@ class QuerySet(object):
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
-	def add_joins2(self, joins):
+	def __add_joins2(self, joins):
 		if '>' in joins[0][0]:
 			# many to many
 			attr, other = joins[0][0].split('>#>')
@@ -419,14 +440,6 @@ class QuerySet(object):
 
 	def add_filter(self, *args):
 		self.query = self.query.filter(*args)
-		return self.query
-
-	def join(self, attrs, filters=None):
-		assert isinstance(attrs, list)
-		assert filters is None or isinstance(filters, list)
-		self.query = self.query.join(*attrs)
-		if filters:
-			self.query = self.query.filter(*filters)
 		return self.query
 
 

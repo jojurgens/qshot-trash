@@ -1,5 +1,7 @@
 from qshot.qt import QtGui,QtCore,Qt
+import qshot.api as api
 import qshot.gui.pages.entity_page
+import publishfile_scratch as scratch
 from qshot._config._default_projects import DEFAULT_PROJECTS
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
@@ -15,15 +17,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	def load(self, publishEvents):
-		from qshot.sql.model import PublishEvent
-		# qucikfix with SqlAlchemy
-		pevent = publishEvents[0].sourcedata
-		pevent = PublishEvent.find_one(PublishEvent.id==pevent['id'])
-		files = pevent.files
-		files = [x.extract() for x in files]
+	"""
+	SELECT * ProjectFile.code AS ProjectFile_code, ProjectFile.created_by_str ...
+	FROM ProjectFile, x_Asset_ProjectFile
+	WHERE 1 = x_Asset_ProjectFile.Asset_id
+	  AND ProjectFile.id = x_Asset_ProjectFile.ProjectFile_id;
+	"""
+	def load(self, parentEntity):
+		reload(scratch)
+		files = scratch.load(parentEntity)
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
+
 
 
 
