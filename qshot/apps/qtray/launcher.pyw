@@ -59,48 +59,6 @@ PROGRAMS  = {
                               '-', 'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta'],
 		    'nuke_default': 'Nuke 9',
             'nuke': {
-####		        'Nuke 7':  [qicons.logos.nuke7,
-####		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'],
-####		        'NukeX 7': [qicons.logos.nuke7,
-####		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx.bat'],
-####		        'Nuke 8':  [qicons.logos.nuke8,
-####		                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE8.bat'],
-####		        'NukeX 8': [
-####                    qicons.logos.nuke8,
-####                    r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKEx8.bat'],
-##
-##		        'Nuke 9':  {
-##                    'icon': qicons.logos.nuke9,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat'},
-##
-##		        'NukeX 9': {
-##                        'icon': qicons.logos.nukeX9,
-##                        'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukex'},
-##
-##		        'NukeX 9 Assist': {
-##                    'icon': qicons.logos.nuke9,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --nukeassist'},
-##
-##		        'Nuke 9 (no scripts/plugins)': {
-##                    'buttonLabel': 'N Default',
-##                    'icon': qicons.logos.nuke9grey,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --safe -V'},
-##
-##		        'Nuke Studio': {
-##                    'buttonLabel': 'N Studio',
-##                    'icon': qicons.logos.nukeStudio,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9.bat --studio'},
-##
-##                'Nuke 9/Qshot 3 beta': {
-##                    'buttonLabel': 'N9-beta',
-##                    'icon': qicons.logos.nuke9,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat'},
-##
-##		        'NukeX 9/Qshot 3 beta': {
-##                    'buttonLabel': 'N9X-beta',
-##                    'icon': qicons.logos.nukeX9,
-##                    'execute': r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE9-qshot_beta.bat --nukex'},
-##		        },
 
 		        'Nuke 9':  {
                     'icon': qicons.logos.nuke9,
@@ -133,6 +91,16 @@ PROGRAMS  = {
                     'buttonLabel': 'N9X-beta',
                     'icon': qicons.logos.nukeX9,
                     'execute': NUKE_BAT + ' nuke9beta --nukex'},
+
+##                'Nuke 10/Qshot 3 beta': {
+##                    'buttonLabel': 'N9-beta',
+##                    'icon': qicons.logos.nuke9,
+##                    'execute': NUKE_BAT + ' nuke10beta'},
+##
+##		        'NukeX 10/Qshot 3 beta': {
+##                    'buttonLabel': 'N9X-beta',
+##                    'icon': qicons.logos.nukeX9,
+##                    'execute': NUKE_BAT + ' nuke10beta --nukex'},
 		        },
 
 

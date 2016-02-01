@@ -6,6 +6,7 @@ released:XXXX
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 
 ================================================================================
+# 2.5.4
 
 * Much improved Qucktime export
 * Improved searching for shots by partial name, wildcards
@@ -84,9 +85,8 @@ Cleanup
   sql.model - remove deprecated stuff
   qt.window - remove deprectaed NoChrome functionality
 
-Qshot 2.5.4 beta - 2016-01-12
 --------------------------
-
+* Replace Nuke bats in Qshot Hakkebakke shotmenu
 
 Qshot 2.5.3i - 2016-01-18
 * Replace Nuke bats in QLaunch
