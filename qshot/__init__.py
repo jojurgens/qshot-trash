@@ -33,7 +33,7 @@ opd = _os.path.dirname
 BETA_26 = {
     'note_email':    False,
     'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
-    'sql_published': USERNAME in ('jo','joju','raymond','frode'),
+    'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    USERNAME in ('jo','joju','carl')
 }
 
@@ -64,7 +64,7 @@ __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.5-b1')
+__id__ = ('qshot', '2.5.4')
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
