@@ -40,7 +40,7 @@ SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
 import os
 import datetime as dt
 from qshot import Path
-os.environ['QSHOT_SQLITE'] = 'True'
+#os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api
@@ -146,12 +146,14 @@ def register_publish(workfile, release_files, public_files, name='',
 	path = Path(workfile.code)
 
 	pub = PublishEvent(path.name,
-	                   name = name or path.name,
-	                   step = workfile.step,
+	                   name      = name or path.stem,
+	                   step      = workfile.step,
 	                   link_type = workfile.link_type, # gabba gabba
 	                   link_code = workfile.assets[0].code, # gabba gabba
-	                   project = workfile.project,
-	                   assets = workfile.assets # gabba gabba
+	                   project   = workfile.project,
+	                   assets    = workfile.assets, # gabba gabba,
+	                   release   = release_files not in (None, []),
+	                   public    = public_files not in (None, []),
 	                   )
 	pub.files = [workfile]
 

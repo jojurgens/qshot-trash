@@ -1211,16 +1211,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 if PUBLISH_TABLE:
 	def __publish_sheeet(): pass
-	"""
-	DROP TABLE `qshot4`.`x_asset_publishfile`;
-	DROP TABLE `qshot4`.`x_published_self`;
-	DROP TABLE `qshot4`.`x_publishevent_publishfile`;
-	DROP TABLE `qshot4`.`x_sequence_publishfile`;
-	DROP TABLE `qshot4`.`x_shot_publishfile`;
-	DROP TABLE `qshot4`.`publishfile`;
-	DROP TABLE `qshot4`.`publishevent`;
-	"""
-
 
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		#__tablename__ =  'PublishEvent')
@@ -1236,9 +1226,9 @@ if PUBLISH_TABLE:
 		                                 'connection is made). Should not be used in production'))
 
 		# pipeline stuff
-		#release        = sq.Column(sq.String(256))
-		#anim_release  = sq.Column(sq.Integer)
-		#render_release = sq.Column(sq.Integer)
+		master         = sq.Column(sq.Boolean)
+		release        = sq.Column(sq.Boolean)
+		public         = sq.Column(sq.Boolean)
 		step           = sq.Column(sq.String(256))
 		tagstr         = sq.Column(sq.String(2048))
 		comments       = sq.Column(sq.String(9999))

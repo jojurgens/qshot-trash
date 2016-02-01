@@ -25,7 +25,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	"""
 	def load(self, parentEntity):
 		reload(scratch)
-		files = scratch.load(parentEntity)
+		filters = self.toolBar.getValues()
+		files = scratch.load(parentEntity, **filters)
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
 

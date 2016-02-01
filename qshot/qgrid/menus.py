@@ -549,6 +549,9 @@ class ViewContextMenu(QtGui.QMenu):
 class TaskDisplayMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
+		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
+		self.TASK_DISPLAY = TASK_DISPLAY
+
 		qth.makeAction(self, 'This menu doesnt work. Sorry')
 		self.addSeparator()
 		for label, key in [('Show All Tasks',          'show_all_tasks'),
@@ -560,11 +563,10 @@ class TaskDisplayMenu(QtGui.QMenu):
 			if not label:
 				self.addSeparator()
 			else:
-				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=TASK_DISPLAY[key])
+				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=self.TASK_DISPLAY[key])
 
 	def setOption(self, what):
-		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
-		TASK_DISPLAY[what] = not TASK_DISPLAY[what]
+		self.TASK_DISPLAY[what] = not self.TASK_DISPLAY[what]
 		#if what == 'show_all_tasks' and TASK_DISPLAY[what]:
 		#	TASK_DISPLAY.update({
 		self.VIEW.model().layoutChanged.emit()
