@@ -36,7 +36,7 @@ class ToolBar(ToolBar):
 		    ['all_releases',     QtGui.QRadioButton('All Releases')      ],
 		    ['latest_releases',  QtGui.QRadioButton('Latest Releases')   ],
 		    ['public',           QtGui.QRadioButton('Public')            ]]
-		self.radioButtons[1].setChecked(True)
+		self.radioButtons[1][1].setChecked(True)
 		for name, rb in self.radioButtons:
 			lay.addWidget(rb)
 
@@ -47,7 +47,7 @@ class ToolBar(ToolBar):
 
 	def getFilters(self):
 		rb = [k for k,w in self.radioButtons if w.isChecked()]
-		return {'loadWhat': rb}
+		return {'loadWhat': rb[0]}
 
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()

@@ -36,11 +36,22 @@ SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
             'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialAnimation_test.mb',
             'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialAnimation_test2.ma',]
 
+THUMBNAIL = {'thumbnail_date': '2016-02-01 16:22:11',
+             'thumbnail_fit': 'square',
+             'thumbnail_origin': 'C:/Users/joju/Desktop/maya.png',
+             'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/test_project2/Assetfile/10739/maya_16-9_320.png',
+             'thumbnail_sizes': [(320, 180)],
+             'thumbnail_source': u'S:/pipeline/qshot_storage2/attachments/test_project2/Assetfile/10739/maya.png',
+             'thumbnail_source_date': '2016-02-01 16:21:44',
+             'thumbnail_source_dimensions': (1280, 720),
+             'thumbnail_source_filesize': 363.69}
+THUMBNAIL = str(THUMBNAIL)
+
 
 import os
 import datetime as dt
 from qshot import Path
-#os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api
@@ -50,8 +61,8 @@ X = 'N:/odd/asset'
 if os.getenv('QSHOT_SQLITE'):
 	project = Project('odd', name='FLESKETRYNE')
 	assets = {
-		'odd': Asset('odd', project=project),
-		'gunn':Asset('gunn',project=project)}
+		'odd': Asset('odd', type='Char', project=project),
+		'gunn':Asset('gunn',type='Char', project=project)}
 else:
 	project = Project.find_one(Project.code=='odd')
 	assets = dict((x.code,x) for x in project.assets if not x.retired)
@@ -68,6 +79,7 @@ def _update_filedata(projectfile):
 			projectfile.file_size_mb    = size / 1024
 		else:
 			projectfile.file_exists = False
+		projectfile.file_ext = f.ext[1:]
 
 
 def register_workfile(entity_type, project, parent_entities, category, step, workfile,
@@ -84,6 +96,12 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 		# is C:/myProject or similar
 		base_path = resolve_path.chop_project(path)
 
+		try:
+			version_number = int(path.stem.split('-v')[1].split('-')[0].split('_')[0])
+		except:
+			version_number = None
+
+
 		# Search for existing record
 		workfile = ProjectFile.find(ProjectFile.code==path, precommit=False)
 		if workfile:
@@ -91,10 +109,13 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 		else:
 			# No record exists - create it
 			workfile = ProjectFile(code     = base_path,
-				                   name     = path.split('/')[-1],
+				                   file_name = path.split('/')[-1],
+				                   name     = path.stem.split('-v')[0],
+				                   version  = version_number,
 			                       step     = step,
 				                   category = category,
-			                       project  = project)
+			                       project  = project,
+			                       _thumbnail = THUMBNAIL)
 			if add_to_session:
 				workfile.add_to_session()
 
@@ -103,6 +124,8 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 			# but we use m2m there as well for consistency
 			# TODO: Add to existing records
 			if entity_type=='Asset':
+				workfile.link_type = 'Asset'
+				workfile.link_code = parent_entities[0].code
 				workfile.assets = parent_entities
 			if entity_type == 'Shot':
 				work22222file.shots = parent_entities # not implemented
@@ -146,14 +169,15 @@ def register_publish(workfile, release_files, public_files, name='',
 	path = Path(workfile.code)
 
 	pub = PublishEvent(path.name,
-	                   name      = name or path.stem,
-	                   step      = workfile.step,
-	                   link_type = workfile.link_type, # gabba gabba
-	                   link_code = workfile.assets[0].code, # gabba gabba
-	                   project   = workfile.project,
-	                   assets    = workfile.assets, # gabba gabba,
-	                   release   = release_files not in (None, []),
-	                   public    = public_files not in (None, []),
+	                   name       = name or path.stem,
+	                   step       = workfile.step,
+	                   link_type  = workfile.link_type, # gabba gabba
+	                   link_code  = workfile.assets[0].code, # gabba gabba
+	                   project    = workfile.project,
+	                   assets     = workfile.assets, # gabba gabba,
+	                   release    = release_files not in (None, []),
+	                   public     = public_files not in (None, []),
+	                   _thumbnail = THUMBNAIL
 	                   )
 	pub.files = [workfile]
 
@@ -246,7 +270,7 @@ def test():
 if __name__=='__main__':
 	test()
 	import qshot.apps.published as pub
-	pub.gui(run=True)
+	gggui = pub.gui(run=True)
 
 ##	import qshot.gui.main
 ##	qshot.gui.main.main()

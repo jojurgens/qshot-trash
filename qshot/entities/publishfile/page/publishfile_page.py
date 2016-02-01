@@ -12,6 +12,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_toolbar': True,
 	        'has_sidebar': False,
 	        'has_subtabs': False,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
 	    }
 	}
 	def __init__(self, parent, *args, **kwargs):
@@ -24,9 +27,39 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	  AND ProjectFile.id = x_Asset_ProjectFile.ProjectFile_id;
 	"""
 	def load(self, parentEntity):
-		reload(scratch)
-		filters = self.toolBar.getValues()
-		files = scratch.load(parentEntity, **filters)
+		#reload(scratch)
+		filters = self.toolBar.getFilters()
+
+		def scratch_load(parent_entity, load_all=False, loadWhat='latest_workFiles'):
+			from qshot.sql.model import Asset, ProjectFile
+			def get_latest_files(files):
+				filedict = {}
+				for f in files:
+					key = f['name'].split('-v')[0]
+					filedict.setdefault(key, [])
+					filedict[key].append(f)
+				ffiles = [x[-1] for x in filedict.values()]
+				return ffiles
+
+			asset = Asset.find(Asset.id==parent_entity['id'])[0]
+
+			all_files = [x.__dict__ for x in asset.project_files]
+			all_files = sorted(all_files, key=lambda x: x['name'])
+			[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
+
+			files_by_category = {}
+			for f in all_files:
+				files_by_category.setdefault(f['category'], [])
+				files_by_category[f['category']].append(f)
+
+			if loadWhat ==  'all_workFiles':
+				files = [f for f in files_by_category['workfile']]
+			elif loadWhat == 'latest_workFiles':
+				files = get_latest_files(files_by_category['workfile'])
+			return files
+
+		files = scratch_load(parentEntity, **filters)
+
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
 

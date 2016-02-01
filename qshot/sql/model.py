@@ -1263,10 +1263,11 @@ if PUBLISH_TABLE:
 			#publishevent_id = sq.Column(sq.Integer)
 
 			id = sq.Column(sq.Integer, primary_key=True)
-			name           = sq.Column(sq.Unicode(256),
-				                       doc = ('Friendly representation of the file path. '
-				                              'Usually just the file name, '
-				                              'or parent folder/file name'))
+##			name           = sq.Column(sq.Unicode(256),
+##				                       doc = ('Friendly representation of the file path. '
+##				                              'Usually just the file name, '
+##				                              'or parent folder/file name'))
+			name        = sq.Column(sq.Unicode(256))
 
 			#path_base  = sq.Column(sq.String(256))
 			master        = sq.Column(sq.Boolean)
@@ -1277,10 +1278,12 @@ if PUBLISH_TABLE:
 				                      doc = ('Helper column - this uses actual entity names (at the time the'
 				                             'connection is made). Should not be used in production'))
 			published     = sq.Column(sq.Boolean,default=False)
+			version       = sq.Column(sq.Integer)
 			step          = sq.Column(sq.String(256))
 			category      = sq.Column(sq.String(64))
 			tagstr        = sq.Column(sq.String(2048))
 
+			file_name   = sq.Column(sq.Unicode(256))
 			file_created    = sq.Column(sq.DateTime)
 			file_modified   = sq.Column(sq.DateTime)
 			file_exists     = sq.Column(sq.Boolean)

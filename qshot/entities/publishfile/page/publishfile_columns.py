@@ -1,7 +1,10 @@
 from qshot.loggers import register_logger, get_logname
+import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
+from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
+import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
 
 class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, cell):
@@ -18,22 +21,41 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
+class PublishFileSummaryCell(qgrid_data.Cell):
+	def setCellData(self):
+		reload(publishfile_scratch)
+		return publishfile_scratch.summaryCell_setCelldata(self)
+
+
 class ColumnConfig(fstruct_columns.ColumnConfig):
 
 	def getConfig(self, **x):
 		columnConfig = [
 			('hack',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True}),
+		    FilmStripColumn(width=128),
+			('summary',        '',       'str',   False,  {'width':350,
+		                                                   'html': True,
+		                                                   'wordwrap': True,
+		                                                   'cellClass': PublishFileSummaryCell}),
+			('code',           '',       'str',   False,  {'width':350,
+		                                                   'html': True,
+		                                                   'wordwrap': True}),
+
 			('id',             '',       'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
-			('published',      '',       'bool',   False,  {}),
+			('published',      '',       'bool',  False,  {}),
 			('name',           '',       'str',   False,  {}),
-			('code',      'Path',   'str',   False,       {'width':250,
-		                                                   'cellClass': fstruct_cell.ProjectFilesIconCell,
-		                                                   'cellDelegateClass': PublishFileDelegate}),
+##			('code',           'Path',   'str',   False,  {'width':250,
+##		                                                   'cellClass': fstruct_cell.ProjectFilesIconCell,
+##		                                                   'cellDelegateClass': PublishFileDelegate}),
+			('version',        '',       'int',   False,  {}),
+			('file_name',      '',       'str',   False,  {}),
 			('category',       '',       'str',   False,  {}),
 			('link_type',      '',       'str',   False,  {'hidden':True}),
 			('link_code',      'Link',   'str',   False,  {'hidden':True}),
+			('version',        '',       'int',   False,  {'hidden':True}),
 			('step',           '',       'str',   False,  {'hidden':False}),
 		    ('tagstr',         '',       'str',   False,  {'hidden':True}),
+			('file_ext',       '',       'str',   False,  {'hidden': True}),
 		    ('file_created',   '',       'str',   False,  {'hidden':False}),
 		    ('file_modified',  '',       'str',   False,  {'hidden':False}),
 		    ('file_exists',    '',       'str',   False,  {'hidden':True}),

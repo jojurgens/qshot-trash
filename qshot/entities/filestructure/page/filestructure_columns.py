@@ -70,6 +70,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 	def setupColumns(self, columnConfig):
 		self.columns = []
 		columnconfig = []
+		columnWidths = self.args.get('defaultColumnWidths',{})
 		for entry in columnConfig:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
@@ -102,8 +103,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			else:
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
-				if entry.code in columns_width:
-					entry.width = columns_width[entry.code]
+				if entry.code in columnWidths:
+					entry.width = columnWidths[entry.code]
 				self.columns.append(entry)
 
 		self._columns_config = columnConfig

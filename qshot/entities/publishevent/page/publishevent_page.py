@@ -10,16 +10,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_toolbar': True,
 	        'has_sidebar': False,
 	        'has_subtabs': False,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
 	    }
 	}
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	def load(self, asset):
-		from qshot.sql.model import Asset
+	def load(self, projectfile):
+		if not projectfile:
+			self.clear()
+			return
+		from qshot.sql.model import ProjectFile
 		# qucikfix with SqlAlchemy
-		asset = Asset.find_one(Asset.id==asset['id'])
-		publishevents = asset.publish_events
+		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile[0].sourcedata['id'])
+		publishevents = projectfile.assets[0].publish_events
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__ for x in publishevents]

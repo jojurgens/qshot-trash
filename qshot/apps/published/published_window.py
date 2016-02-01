@@ -53,24 +53,27 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		leftLayout = QtGui.QVBoxLayout(None)
 		leftLayout.addWidget(self.projectButton)
 		leftLayout.addWidget(self.assetList)
+		self.assetList.setMinimumWidth(150)
 		layout.addLayout(leftLayout)
 
 		self.fileList = publishfile_page.standalone(self, None)
 		layout.addWidget(self.fileList.widget)
 
-		self.publishEventPage = publishevent_page.standalone(self, None)
+		self.publishList = publishevent_page.standalone(self, None)
 		# hacky ugliness 1
 		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.publishEventPage.widget)
+		    .addWidget(self.publishList.widget)
+		self.fileList.GRID.CONTROLLER.\
+		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
 		"""
-		layout.addWidget(self.publishEventPage.widget)
+		layout.addWidget(self.publishList.widget)
 
-		self.publishEventPage.GRID.CONTROLLER.\
+		self.publishList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(self._onPublishEventSelected)
 
 		# hacky ugliness 1
-		self.publishEventPage.GUI.page_layout.mainSplitter_rightLayout\
+		self.publishList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(self.fileList.widget)
 		"""
 
@@ -104,8 +107,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		entity = item.data(0,0)
 		self.loadFileList([entity])
 
+	def _onFileListClicked(self, view, rowdata):
+		self.publishList.load(rowdata)
+
 	def _onPublishEventSelected(self, view, rowdata):
-		self.fileList.load(rowdata)
+		print '_onPublishEventSelected'
 
 	def loadFileList(self, entities):
 		self.fileList.load(entities[0])
@@ -170,8 +176,10 @@ def gui(run=False):
 	stupidHack.show()
 
 	if run:
+		app.goddamnWidget = stupidHack
 		sys.exit(app.exec_())
-	return stupidHack
+	else:
+		return stupidHack
 
 if __name__=='__main__':
 	gui(True)
