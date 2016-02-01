@@ -8,7 +8,7 @@ __all__ = [ 'AND' , 'Activity' , 'Asset' , 'Assetfile' , 'Audiofile' , 'Base' , 
 
 
 _INCLUDE_DEPRECATED = False
-PUBLISH_TABLE = True
+PUBLISH_TABLE = False
 import os, time, sys
 import datetime
 # ------------------------------------------------------------------------------
@@ -1186,98 +1186,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		data = super(Movie, self).extract()
 		data['size_pretty'] = self.size
 		return data
-
-if PUBLISH_TABLE:
-	"""
-	DROP TABLE `qshot4`.`x_asset_publishfile`; 
-	DROP TABLE `qshot4`.`x_published_self`; 
-	DROP TABLE `qshot4`.`x_publishevent_publishfile`; 
-	DROP TABLE `qshot4`.`x_sequence_publishfile`; 
-	DROP TABLE `qshot4`.`x_shot_publishfile`; 
-	DROP TABLE `qshot4`.`publishfile`; 
-	DROP TABLE `qshot4`.`publishevent`; 
-	"""
-
-
-	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  cap('PublishEvent')
-
-		name       = sq.Column(sq.String(256))
-
-		path_base  = sq.Column(sq.String(256))
-		link_type  = sq.Column(sq.Unicode(32))
-		link_code      = sq.Column(sq.Unicode(256),
-		                          info={'no_events': True},
-		                          doc = ('Helper column - this uses actual entity names (at the time the'
-		                                 'connection is made). Should not be used in production'))
-
-		# pipeline stuff
-		#release        = sq.Column(sq.String(256))
-		#anim_release  = sq.Column(sq.Integer)
-		#render_release = sq.Column(sq.Integer)
-		step           = sq.Column(sq.String(256))
-		tagstr         = sq.Column(sq.String(2048))
-		comments       = sq.Column(sq.String(9999))
-		data           = sq.Column(sq.PickleType, info={'no_events': True})
-		audit    = sq.Column(sq.String(256))
-		data     = sq.Column(sq.PickleType, info={'no_events': True})
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-
-	# many2many link to same table
-	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
-	pub2pub = sq.Table('x_published_self', DeclarativeBase.metadata,
-	                   sq.Column("parent_id", sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True),
-	                   sq.Column("child_id",  sq.Integer, sq.ForeignKey("PublishFile.id"), primary_key=True))
-
-
-	class PublishFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		__tablename__ =  'PublishFile'
-		id = sq.Column(sq.Integer, primary_key=True)
-		name           = sq.Column(sq.Unicode(256),
-		                           doc = ('Friendly representation of the file path. '
-		                                  'Usually just the file name, '
-		                                  'or parent folder/file name'))
-
-		path_base  = sq.Column(sq.String(256))
-		master        = sq.Column(sq.Boolean)
-
-		link_type  = sq.Column(sq.Unicode(32))
-		link_code     = sq.Column(sq.Unicode(256),
-		                          info={'no_events': True},
-		                          doc = ('Helper column - this uses actual entity names (at the time the'
-		                                 'connection is made). Should not be used in production'))
-		step          = sq.Column(sq.String(256))
-		category      = sq.Column(sq.String(64))
-		tagstr        = sq.Column(sq.String(2048))
-
-		file_created    = sq.Column(sq.DateTime)
-		file_modified   = sq.Column(sq.DateTime)
-		file_exists     = sq.Column(sq.Boolean)
-		file_last_seen  = sq.Column(sq.DateTime)
-		file_size_bytes = sq.Column(sq.BigInteger) # long enough?
-		file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
-		file_ext        = sq.Column(sq.String(16))
-
-		# pipeline stuff
-		#release       = sq.Column(sq.String(256))
-		#anim_release  = sq.Column(sq.Integer)
-		#render_release= sq.Column(sq.Integer)
-		comments      = sq.Column(sq.String(9999))
-
-		data     = sq.Column(sq.PickleType, info={'no_events': True})
-		audit    = sq.Column(sq.String(256))
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
-
-		# children # Downstream PublishFile records ( ma > mb )
-		# parents # Upstream PublishFile records ( mb > ma )
-		children = sq.relationship("PublishFile",
-			                       secondary     = pub2pub,
-			                       primaryjoin   = (id == pub2pub.c.parent_id),
-			                       secondaryjoin = (id == pub2pub.c.child_id),
-			                       backref       = "parents")
-
-	# sqh.setup_one_to_many(PublishEvent,  PublishFile)
-
 
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):

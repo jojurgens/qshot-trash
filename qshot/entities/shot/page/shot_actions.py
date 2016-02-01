@@ -290,7 +290,7 @@ def batchExportMoviesWindow(parent, selectedOnly=False):
 		if selectedOnly:
 			shots = parent.selectedEntities()
 		else:
-			shots = parent.entities()
+			shots = parent.entities
 
 	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
 	reload(gui)

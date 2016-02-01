@@ -25,7 +25,7 @@ class MainWindow(QtGui.QMainWindow):
 		         height=None,
 	             app_id = None,
 	             frameLess = False,
-	             _refactor_restoreSettings = False, 
+	             _refactor_restoreSettings = False,
 		         **swallow):
 		super(MainWindow, self).__init__(parent)
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
@@ -201,11 +201,17 @@ class MainWindow(QtGui.QMainWindow):
 
 
 	def qsettings(self):
-		return QtCore.QSettings(*self._app_id_refactor)
-		
+		if self._app_id_refactor:
+			return QtCore.QSettings(*self._app_id_refactor)
+		else:
+			print 'app id not set #034848'
+			return None
+
 	def settingsWrite(self):
 		#print 'DEPRECATED window.settingsWrite()',
 		settings = self.qsettings()
+		if not settings:
+			return
 		settings.beginGroup("MainWindow")
 
 		# http://pastebin.com/FCH5Wbk3

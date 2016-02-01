@@ -301,7 +301,7 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(False)
 				previous_page._after_page_selected('unused_argument', **after_switch_args)
 				headerWidget.setActive(True)
-			return
+			return previous_page
 
 
 		if 0:

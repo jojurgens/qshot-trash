@@ -231,7 +231,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
-		
+
 		if self.entity_type in ('Asset', 'Shot'):
 			self.exportMenu = ExportMenu(self, self.entity_type, self.entities())
 			self.addMenu(self.exportMenu)
@@ -386,7 +386,7 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
-			
+
 
 
 
@@ -1031,6 +1031,8 @@ class ExportMenu(QtGui.QMenu):
 
 	def __init__(self, parent, entity_type, entities):
 		super(ExportMenu, self).__init__(parent)
+		import qshot.entities.shot.page.shot_actions as shot_actions
+
 		self.entity_type = entity_type
 		self.entities = entities
 
@@ -1051,9 +1053,15 @@ class ExportMenu(QtGui.QMenu):
 			label = 'Shot Gallery WebPage...' if self.entity_type=='Shot' \
 			    else 'Asset List WebPage'
 			self.addSeparator()
-			makeAction(self, label,  
+			makeAction(self, label,
 			           lambda *x: self.printShit(),
 			           icon=qicons.filetypes.webpage)
+
+	def selectedEntities(self):
+		return self.parent().selectedEntities() # assumes parent is ViewContextMenu
+
+	def entities(self):
+		return self.parent().entities() # assumes parent is ViewContextMenu
 
 
 	def printShit(self):

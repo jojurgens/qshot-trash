@@ -490,7 +490,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
         'hex_42': '2a2a2a',
         'hex_60': '3c3c3c',
         'hex_68': '444444',
-        'bgcolor': 'BGCOLOR="#%s"' % cellcolor
+        'bgcolor':'BGCOLOR="#%s"' % cellcolor
     }
 	boxColors['bgcolor'] = ''
 
@@ -514,11 +514,11 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		self.editable = False
 
 		transparent = qicons.gui.transparent
-		self._icons = {'status':{None: transparent, '':transparent},
+		self._icons = {'status':      {None: transparent, '':transparent},
 		               'project_type':{None: transparent, '':transparent},  # project specific
-		               'technique':{None: transparent, '':transparent},    # project specific
+		               'technique':   {None: transparent, '':transparent},    # project specific
 		               'transparent': transparent,
-		               'black_1pix': qicons2.gui.black_1pix}
+		               'black_1pix':  qicons2.gui.black_1pix}
 
 
 	def setDimensions(self, imageWidth):
