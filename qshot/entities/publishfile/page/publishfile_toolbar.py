@@ -12,14 +12,9 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		lay = self.mainLayout
 
-		lab = QtGui.QLabel("WorkFiles")
-		lab.setStyleSheet('font-weight:bold')
-		lay.addWidget(lab)
-
-##		self._add_create_button(force=True, blue=True)
-##		self.add_spacer(20,1,False)
-##
-##		lay.addWidget(QtGui.QLabel('   Search: '))
+##		lab = QtGui.QLabel("WorkFiles")
+##		lab.setStyleSheet('font-weight:bold')
+##		lay.addWidget(lab)
 
 		self.searchLine = ClearableLineEdit()
 		self.searchLine.setDelay(0.1)
@@ -30,17 +25,25 @@ class ToolBar(ToolBar):
 		#lay.addWidget(self.searchLine)
 
 		#lay.addWidget(QtGui.QLabel('   Show: '))
-		self.radioButtons = [
-		    ['all_workFiles',    QtGui.QRadioButton('All WorkFiles')     ],
-		    ['latest_workFiles', QtGui.QRadioButton('Latest WorkFiles')  ],
-		    ['all_releases',     QtGui.QRadioButton('All Releases')      ],
-		    ['latest_releases',  QtGui.QRadioButton('Latest Releases')   ],
-		    ['public',           QtGui.QRadioButton('Public')            ]]
-		self.radioButtons[1][1].setChecked(True)
-		self.radioButtons[2][1].hide()
-		self.radioButtons[3][1].hide()
-		for name, rb in self.radioButtons:
-			lay.addWidget(rb)
+		self.combo = QtGui.QComboBox(self)
+		for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
+		                    ['all_workFiles',    'All WorkFiles'    ],
+		                    ['all_releases',     'All Releases'     ],
+		                    ['latest_releases',  'Latest Releases'  ],
+		                    ['public',           'Public'           ]):
+			#item = QtGui.QStandardItem(label)
+			#item.CODE = code
+			self.combo.addItem(label)
+
+		lay.addWidget(self.combo)
+		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+
+##		self.radioButtons[1][1].setChecked(True)
+##		self.radioButtons[2][1].hide()
+##		self.radioButtons[3][1].hide()
+##		for name, rb in self.radioButtons:
+##			lay.addWidget(rb)
+##			rb.clicked.connect(lambda *x: self.filters_changed.emit({}))
 
 	def add_items_first(self):
 		pass
@@ -48,8 +51,7 @@ class ToolBar(ToolBar):
 		pass
 
 	def getFilters(self):
-		rb = [k for k,w in self.radioButtons if w.isChecked()]
-		return {'loadWhat': rb[0]}
+		return {'loadWhat': self.combo.currentText().lower().replace(' ','_')}
 
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()

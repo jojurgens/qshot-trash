@@ -5,34 +5,50 @@ import qshot.ui.icons_gui.gui_qrc
 
 
 
-##def load(parent_entity, load_all=False, loadWhat='latest_workFiles'):
-##	from qshot.sql.model import Asset, ProjectFile
-##	def get_latest_files(files):
-##		filedict = {}
-##		for f in files:
-##			key = f['name'].split('-v')[0]
-##			filedict.setdefault(key, [])
-##			filedict[key].append(f)
-##		ffiles = [x[-1] for x in filedict.values()]
-##		return ffiles
-##
-##	asset = Asset.find(Asset.id==parent_entity['id'])[0]
-##
-##	all_files = [x.__dict__ for x in asset.project_files]
-##	all_files = sorted(all_files, key=lambda x: x['name'])
-##	[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
-##
-##	files_by_category = {}
-##	for f in all_files:
-##		files_by_category.setdefault(f['category'], [])
-##		files_by_category[f['category']].append(f)
-##
-##	if loadWhat ==  'all_workFiles':
-##		files = [f for f in files_by_category['workfile']]
-##	elif loadWhat == 'latest_workFiles':
-##		files = get_latest_files(files_by_category['workfile'])
-##	return files
+def load(parent_entity, loadWhat='latest_workFiles'):
+	import qshot.api as api
+	from qshot.sql.model import ProjectFile as Prf
+	if isinstance(parent_entity, basestring):
+		return [] # should return files for all assets of type
+	if not parent_entity:
+		return []
 
+	query = Prf.query()\
+	    .filter(Prf.assets.any(id=parent_entity['id']))
+
+	if 'workfiles' in loadWhat:
+		query = query.filter(Prf.category=='workfile')
+	elif loadWhat=='public':
+		query = query.filter(Prf.category=='public')
+
+	api.print_query(query)
+	all_files = api.ConnectionWrapper().execute(query)
+	if not all_files:
+		return []
+
+	def get_latest_files(files):
+		filedict = {}
+		for f in files:
+			key = f['name'].split('-v')[0]
+			filedict.setdefault(key, [])
+			filedict[key].append(f)
+		ffiles = [x[-1] for x in filedict.values()]
+		return ffiles
+
+	[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
+
+	files_by_category = {}
+	for f in all_files:
+		files_by_category.setdefault(f['category'], [])
+		files_by_category[f['category']].append(f)
+
+	if loadWhat ==  'all_workFiles':
+		files = [f for f in files_by_category['workfile']]
+	elif loadWhat == 'latest_workfiles':
+		files = get_latest_files(files_by_category['workfile'])
+	else:
+		files = all_files
+	return files
 
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
@@ -52,8 +68,11 @@ def summaryCell_setCelldata(self):
 
 	try:
 		if data.get('version'):
-			data['version'] = '<font color=#C8C8C8>(v%03d)</font>' % data['version']
-		text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} -  {icon_ip}'.format(**data)
+			data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
+		else:
+			data['version'] = ''
+
+		text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} - {icon_ip}'.format(**data)
 
 		text += ('<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)<br>'
 		         '<img src=":/icons/transparent" width=1000 height=5>'

@@ -14,6 +14,7 @@ import qshot
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
@@ -38,6 +39,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.project = project
 
 		self.page_type = 'Asset'
+		self.currentEntity = None
 		self.setWindowTitle('Create Files & Folders')
 		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
 		self.build()
@@ -59,24 +61,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList = publishfile_page.standalone(self, None)
 		layout.addWidget(self.fileList.widget)
 
-		self.publishList = publishevent_page.standalone(self, None)
-		# hacky ugliness 1
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.publishList.widget)
-		self.fileList.GRID.CONTROLLER.\
-		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
-
-		"""
-		layout.addWidget(self.publishList.widget)
-
-		self.publishList.GRID.CONTROLLER.\
-		    signal_afterSelectionChanged_DATA.connect(self._onPublishEventSelected)
-
-		# hacky ugliness 1
-		self.publishList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.fileList.widget)
-		"""
-
 		panel = QtGui.QLabel("""
 <h3>Info about the stuff</h3>
 <br>preproduction/Elias Assets/.../
@@ -89,6 +73,17 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 <br>user: joju""")
 		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(panel)
+
+		self.publishList = publishevent_page.standalone(self, None)
+		# hacky ugliness 1
+		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
+		    .addWidget(self.publishList.widget)
+		self.fileList.GRID.CONTROLLER.\
+		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
+
+		self.fileList.toolBar.filters_changed.connect(
+		    lambda *x: self._onFileListFiltersChanged())
+
 
 
 	def _buildSidebar(self):
@@ -104,8 +99,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def _onAssetListClicked(self, item, column):
-		entity = item.data(0,0)
-		self.loadFileList([entity])
+		self.currentEntity = item.data(0,0)
+		self.loadFileList([self.currentEntity])
+
+	def _onFileListFiltersChanged(self):
+		self.loadFileList([self.currentEntity])
 
 	def _onFileListClicked(self, view, rowdata):
 		self.publishList.load(rowdata)
@@ -145,28 +143,53 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##				self.setProject(qsettings.value('project'))
 
 
-##class PublishList(xtreewidget.XTreeWidget):
-##	def __init__(self, parent):
-##		header = QtGui.QTreeWidgetItem(['',"Name"])
-##		widget.setHeaderItem(header)
+"""
+layout w splitters
+
+	def build(self):
+		self.widget = QtGui.QWidget(self)
+		self.setCentralWidget(self.widget)
+		layout = QtGui.QHBoxLayout(self.widget)
+
+		self._buildSidebar() # ads self.projectButton, self.assetList
+
+		self.mainFileList = publishfile_page.standalone(self, None)
+		self.childFileList = publishfile_page.standalone(self, None)
+		self.publishList = publishevent_page.standalone(self, None)
+
+		panel = QtGui.QLabel('BOING')
+
+		# LAYOUT ---------------------------------------------------------------
+
+		leftLayout = QtGui.QVBoxLayout(None)
+		leftLayout.addWidget(self.projectButton)
+		leftLayout.addWidget(self.assetList)
+		self.assetList.setMinimumWidth(150)
+		layout.addLayout(leftLayout)
+
+		splitter1 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter1')
+		splitter1.setOrientation(Qt.Horizontal)
+		layout.addWidget(splitter1)
+
+		splitter2 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter2')
+		splitter2.setOrientation(Qt.Vertical)
+		splitter1.addWidget(splitter2)
+		splitter1.addWidget(self.publishList.widget)
+
+		splitter2.addWidget(self.mainFileList.widget)
+		splitter2.addWidget(self.childFileList.widget
+
+		self.mainFileList.GRID.CONTROLLER.\
+		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
+
+		self.mainFileList.toolBar.filters_changed.connect(
+		    lambda *x: self._onFileListFiltersChanged())
+"""
 
 def gui(run=False):
 	if run:
 		app = QtGui.QApplication([])
 
-##	from qshot.gui.main_config import Config
-##	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
-##	               'auto_load': True,
-##	               'classes2': {},
-##	               'config_global': {},
-####	               'project': {u'code': u'solan2',
-####	                           u'id': 409,
-####	                           u'name': u'Solan og Ludvig 2',
-####	                           u'project_type': u'Feature Film',
-####	                           u'status': u'Active'},
-##	               'projectname': u'solan2',
-##	               'viewLayout_box': False,
-##	               'viewLayout_card': False}
 	stupidHack = PublishedWindow(None, None)#, pageConfig)
 	stupidHack.resize(1800, 750)
 
