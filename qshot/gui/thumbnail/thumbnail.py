@@ -602,12 +602,12 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 
 	import qshot.thumbnail.convert as tconvert
 	convert = tconvert.convert_image_th25(source, target, fit,
-	                                      source_width=width,
-	                                      source_hight=height,
-	                                      target_width=target_width,
-	                                      target_height=target_height,
-	                                      fill=entity_type=='User',
-	                                      rotate=rotate)
+	                                      source_width = width,
+	                                      source_height = height,
+	                                      target_width = target_width,
+	                                      target_height = target_height,
+	                                      fill = entity_type=='User',
+	                                      rotate = rotate)
 
 ##	if Path(target).parent.exists():
 ##		prinxt 'Photoshop temp hack'

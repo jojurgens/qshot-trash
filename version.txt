@@ -1,9 +1,7 @@
 2.5.4
 2.5.4
 doc:2.5.4
-released:XXXX
-
-https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
+released:2016-02-02
 
 ================================================================================
 # 2.5.4
@@ -23,6 +21,7 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 * Project page: Auto switch project when selecting rows
 * Added projexui.xlistwidget
 * Explorer tab bugfixes and improvements. Link buttons work better
+* Hakke 5k submit separate file
 
 
 BETA (not released yet), except to test users
@@ -34,47 +33,47 @@ BETA (not released yet), except to test users
  * Search: Use OmniBar in shot search lineEdit
 
 
-Editorial/Audio: 
+Editorial/Audio:
   Hakkebakke audio export works, but a few singleshot hacks
   Hakkebakke audio refactored to work with Odd
   Animatic - megaclean, logging, report. pickle
   Split shot script
-Misc: 
+Misc:
   Explorer - Stately splitter for info panel
   Batch import elias; elias screengrab
-Paths: 
+Paths:
   Extract shot path functionality to new class - GetShotPath()
   projectpaths: get() sets self.seqname, self.shotname, self.step (if passed)
   Explorer
        Use project.path_root when relative path on asset
        Hakke Explorer fixes
        Hide folder buttons on Explorer in Task page
-SQL: 
+SQL:
   PublishEvent/ProjectFile tables, oh man, oh man
   cls.session.DONT_EVEN_THINK_ABOUT_IT to disable commits completely
   model - cleaning; deprecated Element, Tag, Cut
   only auto-capitalize first charof table name; keep the rest as is
   setup_one_to_many
-Search: 
+Search:
   ClearableLineEdit
     Cleanup signals - not using delay hit enter/looseFocus works
     Emit textEditDone on reset
-Search: 
+Search:
   Doing shotname matching (rewrite yesterday's version)
   Mega shot wildcard search - wip
   api.scratch.expand_shotname - replacing with api.shot.shot_searchstring
   look/shading step is the same
-api: 
+api:
   Moved get_next_shotnumber() to create_entities
   Note query, query by id; cheap_editorial_hack
   Notes: Show editorial Notes to Jo/Carl
   Added api.asset.batch_create()
   Table.columns() method from 3.0 to 2.5 - includes relationships argument
-Thumbnail: 
+Thumbnail:
   Added temp_create_thumbnail() that Raymond can use
   create() - modify arguments; did elias thumbnails
   Getting rid of gui/thumbnails - use api.thumbnail for drag drop asset thumbnail
-Bugfixes: 
+Bugfixes:
   Dont load everything when empty filters - why the hell did that happen
   Dont pop custom_search_filter attr from filters, child classes may need it
   Empty filters fixes; dont get  confused by filters['uid']
@@ -1423,3 +1422,7 @@ BACK IN THE DAY (svn):
 12340 - 2014-04-24 - PUBLISH 2.2 to beta
 12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
 12436 - 2014-05-02 - PUBLISH 2.2.1
+
+
+
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
