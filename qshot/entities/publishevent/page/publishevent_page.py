@@ -21,14 +21,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, projectfile):
 		if not projectfile:
 			self.clear()
-			return
+		return
 		from qshot.sql.model import ProjectFile
 		# qucikfix with SqlAlchemy
-		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile[0].sourcedata['id'])
+		projfile_id = projectfile[0].sourcedata['id']
+		projectfile = ProjectFile.find_one(ProjectFile.id==projfile_id)
 		publishevents = projectfile.assets[0].publish_events
 
 		# infinite recurse on extract() - fuck it
-		publishevents = [x.__dict__ for x in publishevents]
+		publishevents = [x.__dict__.copy() for x in publishevents]
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
 

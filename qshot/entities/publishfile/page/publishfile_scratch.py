@@ -40,13 +40,24 @@ def summaryCell_setCelldata(self):
 		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
 	else:
 		data['step_icon'] = ''
+	data['icon_ip'] = qicons.getStatusIcon('ip')
+
+	data['file_icon']= '<img src=":/filetypes/document">'
+	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
+		if isinstance(ext, str):
+			if data['code'].lower().endswith(ext):
+				data['file_icon']= '<img src=":/filetypes/%s">' % ext
+		elif data['code'].lower().endswith(ext[0]):
+			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
 
 	try:
 		if data.get('version'):
-			text = '{step_icon} <font color=lightblue><b>{name}</b></font> <font color=grey>(v{version:>03d})</font> - {step}'.format(**data)
-		else:
-			text = '{step_icon} <font color=lightblue><b>{name}</b></font>  - {step}'.format(**data)
-		text += '<br>{code}<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)'.format(**data)
+			data['version'] = '<font color=#C8C8C8>(v%03d)</font>' % data['version']
+		text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} -  {icon_ip}'.format(**data)
+
+		text += ('<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)<br>'
+		         '<img src=":/icons/transparent" width=1000 height=5>'
+		         '{file_icon} <font color=#B4B4B4>{code}</font><br>').format(**data)
 		self.value = self.value_display = text
 	except Exception as err:
 		self.value = self.value_display = repr(err)

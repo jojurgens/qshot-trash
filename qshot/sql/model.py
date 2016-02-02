@@ -1211,6 +1211,18 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 if PUBLISH_TABLE:
 	def __publish_sheeet(): pass
+	"""
+DROP TABLE `qshot4`.`x_asset_projectfile`;
+DROP TABLE `qshot4`.`x_asset_publishevent`;
+SHOW FULL TABLES FROM `qshot4` WHERE table_type = 'BASE TABLE';
+DROP TABLE `qshot4`.`x_publishevent_projectfile`;
+DROP TABLE `qshot4`.`x_sequence_projectfile`;
+DROP TABLE `qshot4`.`x_sequence_publishevent`;
+DROP TABLE `qshot4`.`x_shot_projectfile`;
+DROP TABLE `qshot4`.`x_shot_publishevent`;
+DROP TABLE `qshot4`.`x_published_self`;
+DROP TABLE `qshot4`.`projectfile`;
+DROP TABLE `qshot4`.`publishevent`; """
 
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		#__tablename__ =  'PublishEvent')

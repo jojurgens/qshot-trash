@@ -45,7 +45,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 			all_files = [x.__dict__ for x in asset.project_files]
 			all_files = sorted(all_files, key=lambda x: x['name'])
+
 			[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
+			[(x.pop('DATA'), x.pop('ID'), x.pop('_sa_instance_state')) for x in all_files]
 
 			files_by_category = {}
 			for f in all_files:
@@ -59,6 +61,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			return files
 
 		files = scratch_load(parentEntity, **filters)
+		for i, f in enumerate(files):
+			files[i] = api.Entity(f)
+
 
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
@@ -77,10 +82,10 @@ def standalone(parent, config_global):
                 projectname = DEFAULT_PROJECTS['no_project']['code'],
                 config_global = config_global)
 	page.build()
-	page.toolBar.view_buttons.hide()
-	page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
-	page.toolBar.view_buttons_menuButton.hide()
-	page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
+##	page.toolBar.view_buttons.hide()
+##	page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
+##	page.toolBar.view_buttons_menuButton.hide()
+##	page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
 	return page
 
 

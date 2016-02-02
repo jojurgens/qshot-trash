@@ -29,7 +29,7 @@ class ToolBar(ToolBar):
 		self.searchLine.setEnabled(False)
 		#lay.addWidget(self.searchLine)
 
-		lay.addWidget(QtGui.QLabel('   Show: '))
+		#lay.addWidget(QtGui.QLabel('   Show: '))
 		self.radioButtons = [
 		    ['all_workFiles',    QtGui.QRadioButton('All WorkFiles')     ],
 		    ['latest_workFiles', QtGui.QRadioButton('Latest WorkFiles')  ],
@@ -37,6 +37,8 @@ class ToolBar(ToolBar):
 		    ['latest_releases',  QtGui.QRadioButton('Latest Releases')   ],
 		    ['public',           QtGui.QRadioButton('Public')            ]]
 		self.radioButtons[1][1].setChecked(True)
+		self.radioButtons[2][1].hide()
+		self.radioButtons[3][1].hide()
 		for name, rb in self.radioButtons:
 			lay.addWidget(rb)
 

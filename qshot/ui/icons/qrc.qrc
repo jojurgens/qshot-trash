@@ -67,5 +67,17 @@
     <file alias="sim">step/fur.png</file>
     <file alias="focus">step/focus.png</file>
     <file alias="cloth">step/cloth.png</file>
+    <file alias="look">step/shading.png</file>
+  </qresource>
+  <qresource prefix="filetypes">
+    <file alias="abc">../../../icons/fileicons/ext/abc.png</file>
+    <file alias="csv">../../../icons/fileicons/ext/csv.png</file>
+    <file alias="ma">../../../icons/fileicons/ext/ma.png</file>
+    <file alias="mb">../../../icons/fileicons/ext/mb.png</file>
+    <file alias="py">../../../icons/fileicons/ext/py.png</file>
+    <file alias="document">../../../icons/fileicons/ext/document.png</file>
+    <file alias="xml">../../../icons/fileicons/ext/xml.png</file>
+    <file alias="jpg">../../../icons/fileicons/ext/jpg.png</file>
+    <file alias="png">../../../icons/fileicons/ext/png.png</file>
   </qresource>
 </RCC>

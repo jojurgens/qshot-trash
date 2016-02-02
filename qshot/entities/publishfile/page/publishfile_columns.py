@@ -23,7 +23,7 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 class PublishFileSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
-		reload(publishfile_scratch)
+		#reload(publishfile_scratch)
 		return publishfile_scratch.summaryCell_setCelldata(self)
 
 
@@ -35,7 +35,7 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		    FilmStripColumn(width=128),
 			('summary',        '',       'str',   False,  {'width':350,
 		                                                   'html': True,
-		                                                   'wordwrap': True,
+		                                                   'wordwrap': False,
 		                                                   'cellClass': PublishFileSummaryCell}),
 			('code',           '',       'str',   False,  {'width':350,
 		                                                   'html': True,
