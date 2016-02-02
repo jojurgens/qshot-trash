@@ -29,7 +29,12 @@ The frames are resized to 2k."""[1:]
 
 take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
-The frames are <i>not</i> resized."""[1:]
+The frames are not resized."""[1:]
+if 'qshot-dev' in __file__:
+	_x = ('\n\ntake_actions.submit_denoise > '
+	      'qshot.apps.sm_raw_to_exr.denoise')
+	take_submit_denoise += _x
+	take_submit_denoise_5k += _x
 
 #--------------------------------------------------
 take_check_conform = """
