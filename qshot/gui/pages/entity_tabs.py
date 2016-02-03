@@ -489,9 +489,8 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'gridConfig':{
 				'sortBy': sortBy,
 				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
-				'columnWidth_overrideShitbang': {
-				    'thumbnail': 50
-				}}
+		        'columnOverrides': {'widthOverride': {'thumbnail': 30}}
+		    }
 		}
 
 		if toolbar_module:

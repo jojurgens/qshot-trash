@@ -248,11 +248,12 @@ class Details(QtGui.QWidget):
 		config_page = self.config_page.copy()
 		config_page.update({
 		    'gridConfig': {
-		        'columnWidth_overrideShitbang': {'thumbnail': 30},
-		        'alwaysHideColumns': ['task:layout','task:block', 'screenplay', 'movie_date',
-		                              'task:anim', 'task:cleanup',
-		                              'task:comp', 'task:light', 'frames',
-		                              'version_latest','version_latest'],
+		        'columnOverrides': {'widthOverride': {'thumbnail': 30},
+		                            'privateOverride': ['screenplay', 'movie_date',
+		                                                'task:layout','task:block',
+		                                                'task:anim', 'task:cleanup',
+		                                                'task:comp', 'task:light', 'frames',
+		                                                'version_latest','version_latest']},
 		    },
 		    'has_details': False,
 		    'name':  self.config_page['page_type']+'/DetailsPage',

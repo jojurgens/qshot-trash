@@ -88,7 +88,7 @@ class Controller(QtCore.QObject):
 	signal_delayedLoad    = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self,
-		         parent=None,
+		         parent = None,
 		         classes = None,
 		         name='',
 		         app_id = None,
@@ -141,17 +141,18 @@ class Controller(QtCore.QObject):
 	             # SWALLOW
 	             columnWidth_overrideShitbang = qshot.NO_VALUE,
 	             alwaysHideColumns = qshot.NO_VALUE,
+	             overrides = qshot.NO_VALUE,
 		         fiskeFett = qshot.NO_VALUE,
 
 	             **swallow
 		         ):
-		"""
-		:param dict columnWidth_overrideShitbang: Override default column widths.
-		:param list alwaysHideColumns: Override column visibility.
-		                               This takes precedence over saved settings.
-
-		"""
 		self.__debug('')
+		if app_id: raise qshot.ArgumentError('app_id')
+		if sortBy: raise qshot.ArgumentError('sortBy')
+		if groupBy: raise qshot.ArgumentError('groupBy')
+		if alwaysHideColumns: raise qshot.ArgumentError('alwaysHideColumns')
+		if columnWidth_overrideShitbang: raise qshot.ArgumentError('columnWidth_overrideShitbang')
+
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
 
