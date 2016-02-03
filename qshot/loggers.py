@@ -164,7 +164,10 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		if not msg:
 			msg = prefix
 		else:
-			msg = prefix + ' -- ' + msg
+			try:
+				msg = '%s - %s' % (prefix, str(msg))
+			except:
+				msg = 'LOGGING ERROR'
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 	if LOCALS:
 		try:

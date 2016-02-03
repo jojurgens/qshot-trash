@@ -119,6 +119,18 @@ class Status(sdict):
 			self.id = self.__class__.STATUS_IDS
 			self.__class__.STATUS_IDS += 1
 
+##	def __add__(self, other):
+##		if isinstance(other, basestring):
+##			return self.code + other
+##		elif isinstance(other, self.__class__):
+##			return self.code + other.code
+##		else:
+##			raise TypeError("cannot concatenate '%s' and '%s' objects" \
+##			                % (self.__class__.__name__, other.__class__.__name__))
+
+	def __str__(self):
+		return self.code
+
 	def __repr__(self):
 		if qshot.config.NEW_STYLE_STATUSES:
 			if self.id:

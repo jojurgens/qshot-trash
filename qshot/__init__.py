@@ -189,9 +189,9 @@ def catch_errors(func):
 	return wrapper
 
 def swallow(func):
-##	if 'qshot-dev' in __file__:
-##		res = func(*args, **kw)
 	def wrapper(*args, **kw):
+		if 'qshot-dev' in __file__:
+			res = func(*args, **kw)
 		try:
 			res = func(*args, **kw)
 		except Exception as err:
