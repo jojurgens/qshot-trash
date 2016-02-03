@@ -50,10 +50,10 @@ class StatusCell(Cell):
 	setGridDatax = set_data
 
 
-	def get_icon(self, status):
+	def get_icon(self, status, iconOnly_ohButWhy__bugfix_blahhrgg=False):
 		if not status:
 			self.url = ''
-			return '',''
+			return '' if iconOnly_ohButWhy__bugfix_blahhrgg else '',''
 
 		status_icon = ''
 		img = self._icons.get(status)
@@ -73,9 +73,11 @@ class StatusCell(Cell):
 		else:
 			status_nicename = qshot.config_tasks.STATUSES.get(status).name
 
-		return status_icon, status_nicename
+		return status_icon if iconOnly_ohButWhy__bugfix_blahhrgg \
+		       else (status_icon, status_nicename)
 
 
+	#@qshot.catch_errors
 	def PIXMAP(self, img):
 		if img not in self.pixmaps:
 			self.pixmaps[img] = QtGui.QPixmap(img)
