@@ -109,7 +109,6 @@ class EntityTabWidget(SplitTabWidget):
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
@@ -174,7 +173,7 @@ class EntityTabWidget(SplitTabWidget):
 			#daddy.setMinimumHeight(0)
 
 	def _getTabConfig(self):
-		return TabConfig(self)
+		return self._TabConfig_class(self)
 
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
@@ -786,6 +785,11 @@ class TabConfig(object):
 		#self.tabs['Movie']  = self.movieTab
 		self.daddy.addLazyTab(movie_widgets.MoviePanel, 'Movie', 'Movie',
 				              qicons2.filetypes.mov.getQIcon())
+
+
+EntityTabWidget._TabConfig_class = TabConfig
+
+#-------------------------------------------------------------------------------
 
 class CockWidget(QtGui.QWidget):
 	def __init__(self, parent, *x, **xx):
