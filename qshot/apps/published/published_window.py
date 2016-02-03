@@ -191,7 +191,7 @@ def gui(run=False):
 		app = QtGui.QApplication([])
 
 	stupidHack = PublishedWindow(None, None)#, pageConfig)
-	stupidHack.resize(1800, 750)
+	stupidHack.resize(1100, 750)
 
 	import qshot.qt.darkscheme as dar
 	dar.applyScheme(stupidHack)

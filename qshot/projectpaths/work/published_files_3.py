@@ -1,3 +1,12 @@
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import os,sys,imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+
 CHILDREN = ['N:/Odd/asset/char/odd/model/odd_model.abc',
             'N:/Odd/asset/char/odd/model/odd_model.fbx',
             'N:/Odd/asset/char/odd/model/odd_model.mb',
@@ -51,7 +60,7 @@ THUMBNAIL = str(THUMBNAIL)
 import os
 import datetime as dt
 from qshot import Path
-#os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api
