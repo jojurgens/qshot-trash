@@ -107,12 +107,12 @@ PROGRAMS  = {
 		    'qshot': {
 		        'Qshot':        [qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
+		        'Qshot Debug':[qicons.launcher.qshot,
+                               r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py log"'],
 		        'Qshot 3 Alpha':[qicons.launcher.qshot,
 		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
 		        'Qshot Dev':    [qicons.launcher.qshot,
                                  r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
-		        'Qshot Debug':  [qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py"'],
 		        'Qshot 2.5.0':  [qicons.launcher.qshot,
                                 "S:\pipeline\qscripts\deploy\qshot_2_5_0\qshot\MAIN.pyw"],
 		        'Qshot 2.5.1':  [qicons.launcher.qshot,
@@ -385,11 +385,15 @@ class QLaunch(_base):
 
 	def _launch_qshot(self, *x):
 		version = self.versions['qshot']
-		puke = self.config['qshot'][version]
-		if not Path(puke[1].replace('"','')).exists():
-			# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
-			puke = self.config['qshot']['Qshot']
-		startfile(puke[1])
+		if version == 'Qshot Debug':
+			startfile(self.config['qshot'][version][1], write_bat=True)
+		else:
+			puke = self.config['qshot'][version]
+			if not Path(puke[1].replace('"','')).exists():
+				# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
+				puke = self.config['qshot']['Qshot']
+			startfile(puke[1])
+
 		if POPUPWIDGET:
 			self.hide()
 

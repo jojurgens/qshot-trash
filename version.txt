@@ -22,6 +22,7 @@ released:2016-02-02
 * Added projexui.xlistwidget
 * Explorer tab bugfixes and improvements. Link buttons work better
 * Hakke 5k submit separate file
+* Debug logging to file
 
 
 BETA (not released yet), except to test users
@@ -1426,3 +1427,10 @@ BACK IN THE DAY (svn):
 
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
+
+
+Diff Viewer:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
+
+Merge Tool:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname
