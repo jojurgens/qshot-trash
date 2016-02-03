@@ -13,7 +13,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_sidebar': False,
 	        'has_subtabs': False,
 	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
+	            'thumbnailRatio': 1.77777777,
+	            'hello_0': 'Page._config_overrides'
 	        }
 	    }
 	}
@@ -42,7 +43,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 
-def standalone(parent, config_global):
+def standalone(parent, config_global, config_page=None, gridConfig=None):
 	if not config_global:
 		from qshot.gui.main_config import Config
 		config_global = Config(parent)
@@ -51,7 +52,9 @@ def standalone(parent, config_global):
                 app_id = ('qScripts', 'PublishFilePage'),
                 project = DEFAULT_PROJECTS['no_project'],
                 projectname = DEFAULT_PROJECTS['no_project']['code'],
-                config_global = config_global)
+	            config_page = {'hello': 'publishfile_page.standalone()'},
+                config_global = config_global,
+                gridConfig = {'tiss': 'promp'})
 	page.build()
 ##	page.toolBar.view_buttons.hide()
 ##	page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True

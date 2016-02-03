@@ -774,7 +774,7 @@ class EntityPage(object):
 
 	def __grid_rows_selected():pass
 
-		# dont think this is used
+	# dont think this is used
 ##	def __new_rows(self, ids):
 ##		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
 ##
@@ -1663,17 +1663,42 @@ class PageConfig(sdict):
 		self._config_overrides = config_overrides
 		self._page = owner
 
+		gridConfig = gridConfig or {}
 		config_page_passed = config_page_passed or {}
-		if gridConfig:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-		gridConfig = {}
-		if not gridConfig and 'gridConfig' in config_page_passed:
-			gridConfig = config_page_passed.pop('gridConfig')
-		if gridConfig and 'gridConfig' in config_page_passed:
-			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
+
+		# ----------------------------------------------------------------------
+		# Preserving backwards compatibility - gridConfig can be passed several ways.
+
+		# gridConfig can be passed both through `gridConfig` and `config_page`
+		# arguments, which of course is stupid, buit we won't fix that just yet
+		if 'gridConfig' in config_page_passed:
+			dupe_keys = []
+			for k,v in config_page_passed['gridConfig'].items():
+				if k in gridConfig.keys():
+					dupe_keys.append(k)
+				else:
+					gridConfig[k] = v
+			if dupe_keys:
+				raise qshot.ArgumentError(('Received multiple gridConfigs with '
+				                           'identical keys: %s') % ', '.join(dupe_keys))
+
+		# gridConfig can also be set in `Page._config_overrides['gridConfig']`.
+		# Configs that are passed to __init__ take precedense
+		if 'gridConfig' in config_overrides \
+		   and 'gridConfig' in config_overrides.get('config',{}):
+			raise qshot.ArgumentError('thats just too many gridConfigs, man')
+
+		default_gridConfig_overrides = config_overrides.pop('gridConfig', {})\
+		    or config_overrides.get('config',{}).pop('gridConfig', {})
+		h.dict_update(gridConfig, default_gridConfig_overrides)
+
+		self.gridConfig = gridConfig
+		gridConfig['config_page'] = self
+		# ----------------------------------------------------------------------
+
 		if config_page_passed:
 			if owner.page_type != 'Version':
-				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
+				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2016-02-02
 			self.update(config_page_passed)
 
 		config_page = self.__dict__
@@ -1686,18 +1711,18 @@ class PageConfig(sdict):
 		#	if k not in config_page:
 		#		config_page[k] = v
 
-		# this sucks:
-		if 'gridConfig' in self._config_overrides.get('config', {}):
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides['config']['gridConfig'].items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
-		elif 'gridConfig' in self._config_overrides:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides.items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
+##		# this sucks:
+##		if 'gridConfig' in self._config_overrides.get('config', {}):
+##			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+##			#for k,v in self._config_overrides['config']['gridConfig'].items():
+##			#	if k not in gridConfig:
+##			#		gridConfig[k] = v
+##		elif 'gridConfig' in self._config_overrides:
+##			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+##			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+##			#for k,v in self._config_overrides.items():
+##			#	if k not in gridConfig:
+##			#		gridConfig[k] = v
 
 		config_page.update({
 		    'page_type':    owner.page_type,
