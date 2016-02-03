@@ -431,7 +431,7 @@ class GridLoader(object):
 			parent.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
-			self.DADDY.clear_subtabs()
+			self.DADDY.clearSubtabs()
 
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,

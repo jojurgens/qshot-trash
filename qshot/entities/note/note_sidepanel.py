@@ -374,7 +374,7 @@ class NoteWidget(_widgetOrQGroup):
 				    app_id_REFACTOR_2015 = qshot.__id__,
 				    gridConfig     = {
 				        'showGridLines': False,
-				        'fiskeFett': 3242342,
+				        'called_from': 'NoteWidget._build_grid',
 				        'junior': True}
 				    )
 		self.GRID = NoteGrid(**args)

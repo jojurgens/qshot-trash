@@ -13,8 +13,9 @@ IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 
-	def __init__(self, **swallow):
+	def __init__(self, gridConfig=None, **swallow):
 		self.__debug('')
+		self.gridConfig = gridConfig
 		self._columnConfigSource = self.getConfig()
 		colWidths = self.getColumnWidths()
 		self.args = self.getArgs(colWidths)

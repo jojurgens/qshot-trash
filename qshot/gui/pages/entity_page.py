@@ -287,7 +287,7 @@ class EntityPage(object):
 	_config_overrides = {}
 	#_defaults = {}
 	_column_config = None
-	_PAGE_IDS = {}
+##	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
@@ -308,36 +308,35 @@ class EntityPage(object):
 	             objectName = '',
 	             **swallow):
 		tm = ttm()
-		self.__log.critical('%s.__init__()' % self.__class__.__name__)
+		self.__log.info('-----------------------------------------')
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
-		self._PAGE_IDS[len(self._PAGE_IDS)] = self
-		self._PAGE_ID = len(self._PAGE_IDS)
+##		self._PAGE_IDS[len(self._PAGE_IDS)] = self
+##		self._PAGE_ID = len(self._PAGE_IDS)
 		self._pageWindows = {}
 
 		self._initialLoadDone = False
 		if 'widget_name' in swallow:
 			raise qshot.ArgumentError('widget_name')
+		if objectName:
+			objectName # breakpoint 2016-02-02
 		if pageObjectName:
-			self._NAME = pageObjectName
+			self._NAME = pageObjectName # breakpoint 2016-02-02
 			if self._NAME in self._PAGES_BY_NAMES:
 				raise Exception('pageObjectName %s already registered') # breakpoint 2015-06-18
 		elif project:
 			#self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 			if self._NAME in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered' # breakpoint 2015-06-18
+				print 'widget name %s already registered' # breakpoint 2016-02-02
 			else:
 				self._PAGES_BY_NAMES[self._NAME] = self
 		else:
 			self._NAME = 'x-%s' % (self.page_type)
 
-		if not app_id:
-			app_id = config_global['app_id']
-
-		self._app_id = app_id
+		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
-		#self._current_filters = qshot.NO_VALUE
 		self._is_loading = False
 		self._parentPage = parentPage
 
@@ -347,7 +346,6 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_global = config_global
-		#self._set_config(config_page, initialView, is_subtab, gridConfig)
 		self.config_page = PageConfig(self, config_page, initialView, is_subtab,
 		                              gridConfig, config_global, self._config_overrides)
 		self.loadManager  = self._loadManagerClass(self)
@@ -361,11 +359,6 @@ class EntityPage(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
-
-
-	#@property
-	#def _built(self):
-	#	return self._built___YES_YOU_FUCKER
 
 
 	def build(self):
@@ -392,9 +385,7 @@ class EntityPage(object):
 		pass
 
 
-
 	def sourceDataX(self, grid=None):
-		"""Used by 2.4 only"""
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.GRID.ENTITY_LIST2)
 		id_cont = id(self.CONTROLLER.DATA.sourceData)
@@ -499,13 +490,8 @@ class EntityPage(object):
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
-		def _afterLoad(*x):
-			raise Exception('yeah okay')
-			self.__log.debug('EntityPage > call self.GRID._afterLoad')
-			self.GRID._afterLoad(*x)
-		self.widget.data_loaded.connect(_afterLoad) # when is this used?
-
 		if hasattr(self, '_mixin__init_slots_after_build'):
+			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
 
 
@@ -520,12 +506,6 @@ class EntityPage(object):
 		return self.HACKSHIT_EntityTabWidget_Page
 
 
-
-
-
-
-
-	# 2.5
 	def __currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
@@ -572,7 +552,6 @@ class EntityPage(object):
 		return self._NAME
 
 
-
 	def __data():pass
 
 
@@ -594,6 +573,7 @@ class EntityPage(object):
 	def ENTITY_LIST2(self):
 		return self.GRID.ENTITY_LIST2
 
+
 	def length(self, entity_list=None):
 		if Q2:
 			return len(self.GRID.ENTITY_LIST2)
@@ -603,6 +583,7 @@ class EntityPage(object):
 				return len(entity_list)
 			else:
 				return len(entity_list._raw) # query iter
+
 
 	def iter(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -632,8 +613,8 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-	#@qshot.swallow
-	def clear_subtabs(self):
+
+	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
@@ -782,10 +763,8 @@ class EntityPage(object):
 			self.views().clear()
 			self.view2().setCursor(Qt.ArrowCursor)
 
-			if hasattr(self, 'clear_subtabs'):
-				self.clear_subtabs()
-				#except Exception as err:
-				#	print 'ERROR: self.clear_subtabs', err
+			if hasattr(self, 'clearSubtabs'):
+				self.clearSubtabs()
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			#detailsTab = self.GUI.detailsTab()
@@ -795,20 +774,20 @@ class EntityPage(object):
 
 	def __grid_rows_selected():pass
 
-	def __new_rows(self, ids):
 		# dont think this is used
-		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
-
-		indexes = []
-		view = self.view()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-		view.selectRows(indexes)
+##	def __new_rows(self, ids):
+##		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
+##
+##		indexes = []
+##		view = self.view()
+##		for index in view.getRows(indexes=True):
+##			item = index.internalPointer()
+##			if item.isGroupingRow:
+##				continue
+##			id = item.get('id')['value']
+##			if id in ids:
+##				indexes.append(index)
+##		view.selectRows(indexes)
 
 	def selectRows(self, entities, scrollTo=True):
 		"""3.0 only - not tested with 2.5"""
