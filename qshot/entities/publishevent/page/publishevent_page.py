@@ -11,11 +11,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_sidebar': False,
 	        'has_subtabs': False,
 	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777,
-	            'hello-#722-B': 'publishevent_page.Page._config_overrides'
+	            'thumbnailRatio': 1.77777777
 	        }
-	    },
-	    'gridConfig': {'yet_another_one': 'ha ha ha'}
+	    }
 	}
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)

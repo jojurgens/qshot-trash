@@ -11,7 +11,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_toolbar': True,
 	        'has_sidebar': False,
-	        'has_subtabs': False,
+	        'has_subtabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777,
 	            'hello_0': 'Page._config_overrides'
@@ -52,7 +52,7 @@ def standalone(parent, config_global, config_page=None, gridConfig=None):
                 app_id = ('qScripts', 'PublishFilePage'),
                 project = DEFAULT_PROJECTS['no_project'],
                 projectname = DEFAULT_PROJECTS['no_project']['code'],
-	            config_page = {'hello': 'publishfile_page.standalone()'},
+	            #config_page = {'hello': 'publishfile_page.standalone()'},
                 config_global = config_global,
                 gridConfig = {'tiss': 'promp'})
 	page.build()
