@@ -1,4 +1,5 @@
 from _import_modules import *
+import qshot.lib.helpers as h
 import qshot.loggers
 
 from qshot.lib.dicts import DictMixin
@@ -83,17 +84,18 @@ class ColumnConfig(object):
 		    'nicename': name or self.get_nicename(code),
 		    'datatype': datatype,
 		    'editable': editable,
-		    #'private':  Fsal,
-		    #'hidden':   config.get('hidden', False),
 		    'width':    defaultWidths.get(code, 50)
 		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 		}
 		col.update(kwargs)
+		h.dict_update(col, {'private': False, 'hidden': False})
 		return col
 
 
 	def applyOverrides(self, entry):
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
+		if not hasattr(self, 'gridConfig'):
+			return
 		if not self.gridConfig.get('columnOverrides')\
 		   and not self.gridConfig.get('columnOverrideAlways'):
 			return

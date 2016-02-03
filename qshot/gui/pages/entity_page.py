@@ -1773,15 +1773,10 @@ class PageConfig(sdict):
 			# configs that are passed explicitely to this constructor trump everything else
 			for k, v in config_page.items():
 				if isinstance(v, dict):
-					if config_page.get(k, -38837837) is None:
-						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
-						raise Exception('bug 2014-08-21 qshot 2.2.6')
-						config_page[k] = v # breakpoint 2015-06-13
-					else:
-						# eh, so should we update the dict if values not present or what?
-						config_page.setdefault(k, {})
-						for kk, vv in v.items():
-							config_page[k][kk] = vv
+					# eh, so should we update the dict if values not present or what?
+					config_page.setdefault(k, {})
+					for kk, vv in v.items():
+						config_page[k][kk] = vv
 				else:
 					config_page[k] = v
 

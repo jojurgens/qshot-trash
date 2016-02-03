@@ -98,8 +98,8 @@ class Controller(QtCore.QObject):
 	             config_page = None,
 
 		         # view arguments
-		         sortBy = '',
-		         groupBy = '',
+		         sortBy  = qshot.NULL,
+		         groupBy = qshot.NULL,
 
 		         # viewManager configs
 		         initialView = '',
@@ -139,19 +139,19 @@ class Controller(QtCore.QObject):
 		         lazy = False,
 
 	             # SWALLOW
-	             columnWidth_overrideShitbang = qshot.NO_VALUE,
-	             alwaysHideColumns = qshot.NO_VALUE,
-	             overrides = qshot.NO_VALUE,
-		         fiskeFett = qshot.NO_VALUE,
+	             columnWidth_overrideShitbang = qshot.NULL,
+	             alwaysHideColumns = qshot.NULL,
+	             overrides = qshot.NULL,
+		         fiskeFett = qshot.NULL,
 
 	             **swallow
 		         ):
 		self.__debug('')
-		if app_id: raise qshot.ArgumentError('app_id')
-		if sortBy: raise qshot.ArgumentError('sortBy')
-		if groupBy: raise qshot.ArgumentError('groupBy')
-		if alwaysHideColumns: raise qshot.ArgumentError('alwaysHideColumns')
-		if columnWidth_overrideShitbang: raise qshot.ArgumentError('columnWidth_overrideShitbang')
+		if app_id            not in (None, qshot.NULL): raise qshot.ArgumentError('app_id')
+		if sortBy            not in (None, qshot.NULL): raise qshot.ArgumentError('sortBy')
+		if groupBy           not in (None, qshot.NULL): raise qshot.ArgumentError('groupBy')
+		if alwaysHideColumns not in (None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')
+		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
 
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)

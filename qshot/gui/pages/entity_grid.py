@@ -77,11 +77,11 @@ class Grid(entity_grid_inject.GridInject):
 		                                    junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
-		    name = '%s/%s' % (self._name, self.projectname),
-		    app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
-		    parent = self._parent_widget,
-		    classes = self._classes,
-		    columnConfig = columnconfig.columns,
+		                        name = '%s/%s' % (self._name, self.projectname),
+		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
+		                        parent = self._parent_widget,
+		                        classes = self._classes,
+		                        columnConfig = columnconfig.columns,
 		                        **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 

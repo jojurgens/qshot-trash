@@ -317,7 +317,6 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			return
-		entity_tabs = self._import_module('entity_tabs')
 
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
@@ -337,7 +336,9 @@ class EntityPage_Gui(object):
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
-			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
+
+			module = self._import_module('entity_tabs')
+			sub_tabs = module.EntityTabWidget(self.widget, SUBTAB_ARGS,
 			                                       HACK_SHIT_daddy_Page = self.page,
 			                                       hideOnTearOff = parent_widget,
 			                                       parentLayout = parent_layout,
