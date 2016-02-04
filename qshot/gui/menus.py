@@ -784,70 +784,8 @@ class CopyMenu(QtGui.QMenu):
 			self.setClipBoard('\n'.join(codes))
 		#self.showPopupMessage(' You can now paste the names wherever. ')
 
-	def copyColumns(self, visibleOnly):
-		view = self.parent().parent()
-		columnList = view.columns()
-		if visibleOnly:
-			columnConfigs = columnList.getVisible()
-		else:
-			columnConfigs = columnList.getColumns(hidden=True)
-
-##		for c in columnConfigs:
-##			print c.datatype.ljust(10), c.nicename.ljust(10), c.code
-		columns = []
-		for c in columnConfigs:
-			if c.datatype in ('filmstrip','task')\
-			   or c.code in ('version_latest',):
-				continue
-			else:
-				columns.append(c)
-		headers = [c.nicename for c in columns]
-		codes = [c.code for c in columns]
-
-		sourceData = self.getData()
-		rows = []
-		for row in sourceData:
-			data = []
-			for c in codes:
-				if c not in row:
-					value = '?'
-				else:
-					value = row[c]
-					if value is None:
-						value = '""'
-					elif value is True:
-						value = '"yes"'
-					elif value is False:
-						value = '"no"'
-					elif isinstance(value, basestring):
-						value = value.replace('"',r'\"')
-						try:
-							value = u'"%s"' % value
-						except:
-							from qshot.lib.helpers import unicode_hack
-							value = u'"DECODE ERROR %s"' % unicode_hack(value)
-						#value = unicode(value, 'utf8', "strict")
-					else:
-						value = '"%s"' % value
-				data.append(value)
-			rows.append(data)
-
-##		import qshot.lib.prettytable
-##		table = qshot.lib.prettytable.PrettyTable(headers)
-##		for row in rows:
-##			table.add_row(row)
-
-		text = ['\t'.join(headers)]
-		text.extend(['\t'.join(row) for row in rows])
-		text = '\n'.join(text)
-		self.setClipBoard(text)
-		#print text
-
-##		f = Path(__file__).parent / 'kuk.txt'
-##		Path.write
-##		f.write(text, 'latin1')
-
-		self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
+	def copyColumns(self, visibleOnly, excel=False):
+		return copyColumns(self, visibleOnly, excel)
 
 	def copySqlCommand(self, *x):
 		ids = [x['id'] for x in self.getData()]
@@ -954,8 +892,6 @@ class CopyMenu(QtGui.QMenu):
 			text.append(l[0]+'\t'+l[2])
 		self.setClipBoard('\n'.join(text))
 
-
-
 	def showPopupMessage(self, message):
 		view = self.parent().parent()
 		pos = self.mapTo(view, self.pos())
@@ -963,6 +899,73 @@ class CopyMenu(QtGui.QMenu):
 		                      showWhileMouseDown = False,
 		                      timeout = 2000)
 
+if 1:
+	def copyColumns(self, visibleOnly, excel=False):
+		view = self.parent().parent()
+		columnList = view.columns()
+		if visibleOnly:
+			columnConfigs = columnList.getVisible()
+		else:
+			columnConfigs = columnList.getColumns(hidden=True)
+
+##		for c in columnConfigs:
+##			print c.datatype.ljust(10), c.nicename.ljust(10), c.code
+		columns = []
+		for c in columnConfigs:
+			if c.datatype in ('filmstrip','task')\
+			   or c.code in ('version_latest',):
+				continue
+			else:
+				columns.append(c)
+		headers = [c.nicename for c in columns]
+		codes = [c.code for c in columns]
+
+		sourceData = self.getData()
+		rows = []
+		for row in sourceData:
+			data = []
+			for c in codes:
+				if c not in row:
+					value = '?'
+				else:
+					value = row[c]
+					if value is None:
+						value = '""'
+					elif value is True:
+						value = '"yes"'
+					elif value is False:
+						value = '"no"'
+					elif isinstance(value, basestring):
+						value = value.replace('"',r'\"')
+						try:
+							value = u'"%s"' % value
+						except:
+							from qshot.lib.helpers import unicode_hack
+							value = u'"DECODE ERROR %s"' % unicode_hack(value)
+						#value = unicode(value, 'utf8', "strict")
+					else:
+						value = '"%s"' % value
+				data.append(value)
+			rows.append(data)
+
+##		import qshot.lib.prettytable
+##		table = qshot.lib.prettytable.PrettyTable(headers)
+##		for row in rows:
+##			table.add_row(row)
+
+		if excel:
+			return headers, rows
+		text = ['\t'.join(headers)]
+		text.extend(['\t'.join(row) for row in rows])
+		text = '\n'.join(text)
+		self.setClipBoard(text)
+		#print text
+
+##		f = Path(__file__).parent / 'kuk.txt'
+##		Path.write
+##		f.write(text, 'latin1')
+
+		self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
 
 class FolderMenu(QtGui.QMenu):
 
@@ -1035,6 +1038,7 @@ class ExportMenu(QtGui.QMenu):
 
 		self.entity_type = entity_type
 		self.entities = entities
+		self.useSelectedRows = False
 
 		self.setTitle('Export')
 		self.setIcon(qicons2.actions.export.getQIcon())
@@ -1058,6 +1062,11 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, 'Shot Gallery WebPage',
 			           lambda *x: self.printShit('Shot Gallery WebPage'),
 			           icon=qicons.filetypes.webpage)
+			self.addSeparator()
+			makeAction(self, 'Export to Excel (beta)',
+			           lambda *x: self.exportExcel(),
+			           icon=qicons.filetypes.xls)
+
 		elif entity_type	== 'Asset':
 			makeAction(self, 'AssetList WebPage',
 			           lambda *x: self.printShit('AssetList WebPage'),
@@ -1078,3 +1087,27 @@ class ExportMenu(QtGui.QMenu):
 			print_list.print_shotlist(self.entities)
 		else:
 			print_list.print_assetlist(self.entities)
+
+
+	def getData(self):
+		if self.useSelectedRows:
+			return [x.sourcedata for x in self.parent().selected]
+		else:
+			return [it._sourceData_ for it in self.parent().parent().getItems()]
+
+
+	def exportExcel(self):
+		headers, data = copyColumns(self, True, True)
+		import qshot.apps.print_list.export_excel as export_excel
+		for row in data:
+			for i, col in enumerate(row):
+				row[i] = col[1:-1]
+		export_excel.write_excel(headers, data)
+		self.showPopupMessage(' Fuck yeah. ')
+
+	def showPopupMessage(self, message):
+		view = self.parent().parent()
+		pos = self.mapTo(view, self.pos())
+		view.showPopupMessage(message,
+		                      showWhileMouseDown = False,
+		                      timeout = 2000)
