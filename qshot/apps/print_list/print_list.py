@@ -105,9 +105,8 @@ def print_shotlist(entities):
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
-		_shot_thumbnail(ent, entry)
+		entry['thumbnail'] = _shot_thumbnail(ent, 128)
 		# ----------------------------------------------------------------------
-
 		data.append(entry)
 
 	template = Template(tpl_content)
@@ -121,22 +120,24 @@ def print_shotlist(entities):
 	return f, tpl_header % text
 
 
-def _shot_thumbnail(ent, entry):
+def _shot_thumbnail(ent, size):
+	thumbnail = ''
 	try:
 		# 3.0
 		if ent.thumbnail:
-			entry['thumbnail'] = ent.thumbnail_path()
+			thumbnail = ent.thumbnail_path()
 		else:
-			entry['thumbnail'] = ''
+			thumbnail = ''
 	except:
 		try:
 			if ent['thumbnail'] not in (None,'','deferred'):
-				entry['thumbnail'] = ent['thumbnail']['thumbnail_path']
+				thumbnail = ent['thumbnail']['thumbnail_path']
 			else:
 				thumbnail = eval(ent['version_latest']['_thumbnail'])
-				entry['thumbnail'] = thumbnail['thumbnail_path'] % 128
+				thumbnail = thumbnail['thumbnail_path'] % size
 		except:
-			entry['thumbnail'] = ''
+			pass
+	return thumbnail
 
 
 def _task_summary_cell(ent, entry, projectname):
@@ -176,59 +177,19 @@ def print_shot_gallery(entities):
 	shots_html = []
 	for ent in entities:
 		entry = {}
-##		for column in config:
-##			k = column['code']
-##			v = ent.get(k)
-##			if v in (None, -1):
-##				v = ''
-##			entry[k] = v
-		try:
-			# 3.0
-			if ent.thumbnail:
-				entry['thumbnail'] = ent.thumbnail_path()
-			else:
-				entry['thumbnail'] = ''
-		except:
-			if ent['thumbnail']:
-				entry['thumbnail'] = ent['thumbnail']['thumbnail_path'] % 512
-			else:
-				entry['thumbnail'] = ''
+		thumbnail = _shot_thumbnail(ent, 512)
 
 		data = {}
-		for step in STEPS:
-			Step = step.capitalize()
-			if step=='rend':
-				task = tasks.get('render')
-			else:
-				task = tasks.get(step)
-			if task:
-				user,status = task['usernames'],task['status']
-				d[Step] = '%s (%s)' % (user,status)
-			else:
-				d[Step] = ''
-		entry['tasks'] = []
-		STEPS = ['anim','light','rend','vfx','comp']
-		data = {}
-		for step in STEPS:
-			Step = step.capitalize()
-			if step=='rend':
-				task = tasks.get('render')
-			else:
-				task = tasks.get(step)
-			if task:
-				user,status = task['usernames'],task['status']
-				d[Step] = '%s (%s)' % (user,status)
-			else:
-				d[Step] = ''
 
 		html = """
-@li$
-	@img src="file:///%s" /$
-	@b$%s@/b$ - %s (%sf)
-@/li$
-"""	% (entry['thumbnail'],ent['code'],
-		  ent['title'] or '',
-		  ent['cut_duration'])
+		@li$
+		    @img src="file:///%s" /$
+		    @b$%s@/b$ - %s (%sf)
+		@/li$
+		"""	 % (thumbnail,
+		        ent['code'],
+		        ent['title'] or '',
+		        ent['cut_duration'])
 
 		html = html.replace('@','<').replace('$','>')
 		shots_html.append(html)

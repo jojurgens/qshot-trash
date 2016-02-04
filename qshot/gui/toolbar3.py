@@ -1,6 +1,6 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.gui.widgets as widgets
@@ -109,7 +109,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			self.createButton = butt = QtGui.QPushButton(self)
 			butt.setText('Add '+self.config_page['page_type'])
-			butt.setIcon(qicons2.actions.new.getQIcon())
+			butt.setIcon(qicons.actions.new.getQIcon())
 			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 			self.mainLayout.addWidget(butt)
 
@@ -117,7 +117,7 @@ class ToolBar(QtGui.QToolBar):
 	def _add_edit_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
 			butt = widgets.FlatHoverButt(self,
-				                         icon=qicons2.actions.edit_document.getQIcon())
+				                         icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
@@ -126,7 +126,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = widgets.FlatHoverButt(self,
 			                             tip = 'Open folder(s) - Control+O',
-			                             icon=qicons2.actions.nounproject_folder_open.getQIcon())
+			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
@@ -153,11 +153,11 @@ class ToolBar(QtGui.QToolBar):
 	def setPlayerIcon(self, *x):
 		b = self.playback_menu_button
 		if 'djv' in self.config_global['playback'].get('play_with'):
-			b.setIcon(qicons2.apps.djv.getQIcon())
+			b.setIcon(qicons.apps.djv.getQIcon())
 		elif self.config_global['playback'].get('play_with') != 'rv':
-			b.setIcon(qicons2.apps.quicktime.getQIcon())
+			b.setIcon(qicons.apps.quicktime.getQIcon())
 		else:
-			b.setIcon(qicons2.apps.rv.getQIcon())
+			b.setIcon(qicons.apps.rv.getQIcon())
 
 	def add_view_buttons(self):
 		if not self.view_controller:
@@ -269,34 +269,43 @@ class ExportMenu(QtGui.QMenu):
 		self.entity_type = self.page.page_type
 
 		self.setTitle('Export')
-		self.setIcon(qicons2.actions.export.getQIcon())
+		self.setIcon(qicons.actions.export.getQIcon())
 
 		if self.entity_type=='Shot':
 			ac1 = qth.makeAction(self, "Batch Export All to Quicktime",
-			                     lambda: exportCommand(self.page.widget, 
+			                     lambda: exportCommand(self.page.widget,
 			                                           self.page.ENTITY_LIST2),
-			                     icon = qicons2.apps.qube,
+			                     icon = qicons.apps.qube,
 			                     tooltip = qhelp.shot_export_mov)
 			ac2 = qth.makeAction(self, "Batch Export Selected to Quicktime",
-			                     lambda: exportCommand(self.page.widget, 
+			                     lambda: exportCommand(self.page.widget,
 			                                           self.page.selectedEntities()),
-			                     icon = qicons2.apps.qube,
+			                     icon = qicons.apps.qube,
 			                     tooltip = qhelp.shot_export_mov_selected)
 			self.actions.extend([ac1,ac2])
-
-		if self.entity_type in ('Shot', 'Asset'):
-			label = 'Shot Gallery WebPage...' if self.entity_type=='Shot' \
-			    else 'Asset List WebPage'
 			self.addSeparator()
-			ac = qth.makeAction(self, label,  
-			                    lambda *x: self.printShit(),
-			                    icon=qicons2.filetypes.webpage)
-			self.actions.append(ac)
+
+		if self.entity_type	== 'Shot':
+			ac1 = qth.makeAction(self, 'ShotList WebPage',
+			                     lambda *x: self.printShit('ShotList WebPage'),
+			                     icon=qicons.filetypes.webpage)
+			ac2 = qth.makeAction(self, 'Shot Gallery WebPage',
+			                     lambda *x: self.printShit('Shot Gallery WebPage'),
+			                     icon=qicons.filetypes.webpage)
+			self.actions.extend([ac1,ac2])
+
+		elif self.entity_type	== 'Asset':
+			ac = qth.makeAction(self, 'AssetList WebPage',
+			                    lambda *x: self.printShit('AssetList WebPage'),
+			                    icon=qicons.filetypes.webpage)
+			self.actions.extend([ac1,ac2])
 
 
-	def printShit(self):
+	def printShit(self, what):
 		import qshot.apps.print_list as print_list
-		if self.entity_type=='Asset':
-			print_list.print_assets(self.page.ENTITY_LIST2)
-		elif self.entity_type=='Shot':
-			print_list.print_shots(self.page.ENTITY_LIST2)
+		if what == 'Shot Gallery WebPage':
+			print_list.print_shot_gallery(self.page.ENTITY_LIST2)
+		elif what == 'ShotList WebPage':
+			print_list.print_shotlist(self.page.ENTITY_LIST2)
+		else:
+			print_list.print_assetlist(self.page.ENTITY_LIST2)

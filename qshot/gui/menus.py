@@ -1049,12 +1049,18 @@ class ExportMenu(QtGui.QMenu):
 				       icon = qicons2.apps.qube,
 				       tooltip = qhelp.shot_export_mov)
 
-		if entity_type in ('Shot', 'Asset'):
-			label = 'Shot Gallery WebPage...' if self.entity_type=='Shot' \
-			    else 'Asset List WebPage'
+		if entity_type in  ('Shot', 'Asset'):
 			self.addSeparator()
-			makeAction(self, label,
-			           lambda *x: self.printShit(),
+		if entity_type	== 'Shot':
+			makeAction(self, 'ShotList WebPage',
+			           lambda *x: self.printShit('ShotList WebPage'),
+			           icon=qicons.filetypes.webpage)
+			makeAction(self, 'Shot Gallery WebPage',
+			           lambda *x: self.printShit('Shot Gallery WebPage'),
+			           icon=qicons.filetypes.webpage)
+		elif entity_type	== 'Asset':
+			makeAction(self, 'AssetList WebPage',
+			           lambda *x: self.printShit('AssetList WebPage'),
 			           icon=qicons.filetypes.webpage)
 
 	def selectedEntities(self):
@@ -1064,9 +1070,11 @@ class ExportMenu(QtGui.QMenu):
 		return self.parent().entities() # assumes parent is ViewContextMenu
 
 
-	def printShit(self):
+	def printShit(self, what):
 		import qshot.apps.print_list as print_list
-		if self.entity_type=='Asset':
-			print_list.print_assets(self.entities)
-		elif self.entity_type=='Shot':
-			print_list.print_shots(self.entities)
+		if what == 'Shot Gallery WebPage':
+			print_list.print_shot_gallery(self.entities)
+		elif what == 'ShotList WebPage':
+			print_list.print_shotlist(self.entities)
+		else:
+			print_list.print_assetlist(self.entities)
