@@ -917,6 +917,7 @@ if 1:
 				continue
 			else:
 				columns.append(c)
+
 		headers = [c.nicename for c in columns]
 		codes = [c.code for c in columns]
 
@@ -929,12 +930,20 @@ if 1:
 					value = '?'
 				else:
 					value = row[c]
+
 					if value is None:
 						value = '""'
 					elif value is True:
 						value = '"yes"'
 					elif value is False:
 						value = '"no"'
+
+					elif isinstance(value, list) and isinstance(value[0], dict):
+						try:
+							value = '"%s"' % ', '.join([x['code'] for x in value])
+						except:
+							value = '"Error"'
+
 					elif isinstance(value, basestring):
 						value = value.replace('"',r'\"')
 						try:
@@ -1103,7 +1112,7 @@ class ExportMenu(QtGui.QMenu):
 			for i, col in enumerate(row):
 				row[i] = col[1:-1]
 		export_excel.write_excel(headers, data)
-		self.showPopupMessage(' Fuck yeah. ')
+		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
 
 	def showPopupMessage(self, message):
 		view = self.parent().parent()

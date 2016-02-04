@@ -11,7 +11,6 @@ import qshot
 from qshot import Path
 import qshot.config_tasks as conftasks
 
-ENTITIES = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\print_list\shots.pcl').read(pickle=True)
 HEADERS = ['Name',
            'Title',
            'Frames',
