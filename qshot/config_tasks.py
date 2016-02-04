@@ -152,14 +152,14 @@ class Status(sdict):
 
 
 class Statuses(sdict):
-	class NoneStatus(object):
+	class _NoneStatus(object):
 		code = None
 		icon = None
 		name = None
 		steps = None
 		weight = 666
 
-	_none = NoneStatus()
+	_none = _NoneStatus()
 
 	_statuses = STATUS_CODES_NAMES
 	_projects = {}
@@ -576,6 +576,18 @@ def get_status_color(status, projectname=''):
 
 if __name__=='__main__':
 	sta = get_statuses('Task','odd','projection')
+
+
+def get_status_name_icon_weight(status, imgsrc=False):
+	statusobj = STATUSES.get(status)
+	if isinstance(statusobj, Statuses._NoneStatus):
+		return status.capitalize(), '', 666
+
+	status_icon = statusobj.icon.url if imgsrc else statusobj.icon
+	if status_icon and imgsrc:
+		status_icon = '<img src="%s">' % status_icon
+
+	return statusobj.name, status_icon, statusobj.weight
 
 if __name__=='__main__':
 	#all_statuses  = get_statuses('', '',  '')
