@@ -49,6 +49,14 @@ _DEFAULT_PROJECTS = {
         'technique': '3d',
         'project_type': 'Short Film',
         'hello238': '2534weq222',
+        'status': 'Active'},
+    'elias': {
+        'code': 'odd',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
         'status': 'Active'}
 }
 

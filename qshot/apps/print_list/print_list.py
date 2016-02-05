@@ -149,6 +149,10 @@ def _shot_thumbnail(ent, size):
 
 
 def _task_summary_cell(ent, entry, projectname):
+	if ent['tasks'] in (None, [], 'deferred_load'):
+		entry['tasks'] = {'id': 'tasks', 'value': ''}
+		return
+
 	tasks = dict((t['step'], t) for t in ent['tasks'])
 	entry['tasks'] = ['<table style="font-size:12px;" border=0>']
 	if projectname == 'hakkebakke':
