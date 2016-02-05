@@ -26,7 +26,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		self.thumbSucker = daddy.gui.thumbSucker23
 		self.DADDY = daddy
 		self.splitter = splitter
-		self.webView.hide()
+		self.webView.hide(secretArgument=34378734)
 		#self.setStyleSheet('background-color:red')
 
 	def setDefaultSize(self, width, height):
@@ -131,7 +131,7 @@ class WebView(QtWebKit.QWebView):
 
 
 	def load(self, rows):
-		self.__debug('')
+		self.__debug('Load movie')
 		if not isinstance(rows, list):
 			rows = [rows]
 		change_movie = False
@@ -185,10 +185,25 @@ class WebView(QtWebKit.QWebView):
 			self._currentMovie = ''
 			movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
 			change_movie = True
+		if not self.PANEL.CONFIG['has_webview']:
+			self.__debug('Panel does not have a WebView; abort')
+		else:
+			if self._currentMovie == movie_path:
+				self.__debug('Movie already set')
+				print 'Movie already set', movie_path
+				#self.gui.thumbSucker23.hide() # FAEN
+				self.WEBVIEW.show()
+			else:
+				print 'Set movie', movie_path
+				#self.gui.thumbSucker23.hide() # FAEN
+				self.set_webview(movie_path)
 
-		if self._currentMovie != movie_path and self.PANEL.CONFIG['has_webview']:
-			self.set_webview(movie_path)
-
+	def hide(self, clear=True, secretArgument=None):
+		if secretArgument != 34378734:
+			x = 'breakpoint 2016-02-05'
+		self.setHtml('')
+		self._currentMovie = ''
+		super(WebView, self).hide()
 
 
 # FilmStrip/Thumbnail methods. Thios needs some refactor real bad
@@ -201,17 +216,18 @@ class ThumbnailController(object):
 		self.panel = panel
 
 	def show(self):
-		self.__debug('')
+		"""Show thumbnail and hide/clear WebView"""
+		self.__debug(self.show.__doc__)
 		panel = self.panel
-		panel.gui.webView.hide()
-
-		panel.gui.thumbSucker23.initialShowHack = True
-		panel.gui.webView.setHtml('')
+		panel.gui.webView.hide(secretArgument=34378734)
+##		panel.gui.thumbSucker23.initialShowHack = True
+		panel.gui.thumbSucker23.show()
+		panel.gui.thumbSucker23.repaint()
 
 	def setThumbnail(self, entity):
-		self.__debug('')
 		panel = self.panel
 		if not entity:
+			self.__debug('Set thumbnail - no entity')
 			panel.gui.thumbSucker23.setSource(None, None, None)
 			return
 		entity = entity or panel.current_entity
@@ -219,17 +235,21 @@ class ThumbnailController(object):
 		if entity['_thumbnail']:
 			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
 			#                               entity['thumbnail']['filmstrip'])
-			if entity['thumbnail'] in ('deferred',{},None):
+			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
 				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+				self.__debug('Set thumbnail')
 				panel.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-			                                     entity['thumbnail']['filmstrip'],
-			                                     entity['thumbnail'].get('movie'))
-		else:
-			panel.gui.thumbSucker23.setSource(None,None,None)
+				                                  entity['thumbnail']['filmstrip'],
+				                                  entity['thumbnail'].get('movie'),
+				                                  reallyDoShowHaha = False)
+				self.show()
+				return
+		self.__debug('Set thumbnail - no thumbnail')
+		panel.gui.thumbSucker23.setSource(None,None,None)
 
 
 # ------------------------------------------------------------------------------
@@ -239,7 +259,7 @@ class ThumbnailController(object):
 def _resize_thumb_webview(parentWidget, size='auto'):
 	thumb = parentWidget.gui.thumbSucker23
 	width,height = thumb.width(), thumb.height()
-	w,h = 12,12
+	w,h = 12,22
 
 ##	resized = False
 ##	if (width, height) != parentWidget._webView_current_size:
