@@ -583,7 +583,7 @@ class NotePanelHeader(_widgetOrQGroup):
 		layout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = note_widgets.EllideLabel(self)
-		self.titleLabel.setText('tits')
+		self.titleLabel.setText('')
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 		font = QtGui.QFont()

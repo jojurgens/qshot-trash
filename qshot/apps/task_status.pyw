@@ -10,6 +10,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 
@@ -732,7 +733,8 @@ class StatusWindow(MainWindow):
 	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
 
 	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
-		super(StatusWindow, self).__init__(parent)
+		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
+		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
 
 		self.setWindowTitle('Schedule/Status')
