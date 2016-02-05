@@ -83,6 +83,8 @@ class WebView(QtWebKit.QWebView):
 ##			size = self.PANEL.get_preview_area_size()
 
 		width, height, resized = _resize_thumb_webview(self.PANEL, size)
+		# bloody hell
+		height -= 20
 		self.WEBVIEW.show()
 
 		if movie_path or resize_only:
@@ -108,7 +110,7 @@ class WebView(QtWebKit.QWebView):
 				args['starttime'] = 'STARTTIME=00:00:00:02'
 
 			html = """
-		    <body bgcolor="#444444" padding=0 border=0 margin=0>
+		    <body bgcolor="#414141" padding=0 border=0 margin=0>
 		    <embed src="file:///{movie_path}"
 		           width="{width}" height="{height}"
 		           scale=tofit
@@ -119,8 +121,8 @@ class WebView(QtWebKit.QWebView):
 		           showlogo=false
 		           margin=0
 		           padding=0
-		           BGCOLOR = #444444
-		           autoplay={auto_play}></embed><br> {width} {height}
+		           bgcolor = #414141
+		           autoplay={auto_play}></embed>
 		    </body></html>""".format(**args)
 			self._currentMovie = movie_path # wheres this supposed to be set?
 			self.WEBVIEW.setHtml(html)
@@ -206,7 +208,7 @@ class WebView(QtWebKit.QWebView):
 		super(WebView, self).hide()
 
 
-# FilmStrip/Thumbnail methods. Thios needs some refactor real bad
+# FilmStrip/Thumbnail methods. This needs some refactor real bad
 
 class ThumbnailController(object):
 	__debug = register_logger(_LOGNAME+'.ThumbnailController').debug
@@ -231,10 +233,10 @@ class ThumbnailController(object):
 			panel.gui.thumbSucker23.setSource(None, None, None)
 			return
 		entity = entity or panel.current_entity
-		#if hasattr(panel.gui, 'thumbSucker'):
+##		if hasattr(panel.gui, 'thumbSucker'):
 		if entity['_thumbnail']:
-			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-			#                               entity['thumbnail']['filmstrip'])
+##			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+##			                              entity['thumbnail']['filmstrip'])
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
@@ -254,12 +256,12 @@ class ThumbnailController(object):
 
 # ------------------------------------------------------------------------------
 # A couple of methods for setting size of panel. Dont really belong here, but
-# easier to have it all in oneplace
+# easier to have it all in one place
 
 def _resize_thumb_webview(parentWidget, size='auto'):
 	thumb = parentWidget.gui.thumbSucker23
 	width,height = thumb.width(), thumb.height()
-	w,h = 12,22
+	w,h = 12,-10
 
 ##	resized = False
 ##	if (width, height) != parentWidget._webView_current_size:
@@ -267,7 +269,7 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 ##			parentWidget.gui.TOP_SHITBANG.setMinimumHeight(height+20)
 ##			parentWidget.gui.TOP_SHITBANG.setMaximumHeight(height+20)
 	#parentWidget.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height+h))
+	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height))
 	resized = True
 	parentWidget._webView_current_size = (width, height)
 
