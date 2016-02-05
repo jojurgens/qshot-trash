@@ -726,7 +726,7 @@ class CopyMenu(QtGui.QMenu):
 		           lambda *x: self.copyNames(True))
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data',
-		           lambda *x: copyColumns(view, setClipboard=True))
+		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -903,9 +903,6 @@ class CopyMenu(QtGui.QMenu):
 
 
 
-def copyColumns(view, setClipboard=False):
-	reload(menu_scratch)
-	return menu_scratch.copyData(view, setClipboard=setClipboard)
 
 class FolderMenu(QtGui.QMenu):
 
@@ -970,7 +967,7 @@ class FolderMenu(QtGui.QMenu):
 ##				if path and path.exists():
 ##					path.startfile()
 
-import qshot.gui.menus_scratch as menu_scratch
+
 class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
@@ -984,27 +981,48 @@ class ExportMenuController(QtCore.QObject):
 		self.menu.signal_command.connect(lambda *x: self.signal_command.emit(*x))
 
 	def makeActions(self):
-		reload(menu_scratch)
-		menu_scratch.exportMenu__makeActions(self, self.entity_type)
+		entity_name = self.entity_type.capitalize()
+		entity_plural = self.entity_type + 's'
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		self.actions = {
+			'export_selected_mov': {
+			    'label':    "Batch Export Selected to Quicktime",
+			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
+			    'icon':     qicons.apps.qube,
+			    'tooltip':  qhelp.shot_export_mov_selected},
 
-	def selectedEntities(self):
-		reload(menu_scratch)
-		return menu_scratch.selectedEntities() # assumes parent is ViewContextMenu
+			'export_all_mov': {
+			    'label':    "Batch Export All to Quicktime",
+			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
+			    'icon':     qicons.apps.qube,
+			    'tooltip':  qhelp.shot_export_mov},
 
-	def entities(self):
-		return self.parent().entities() # assumes parent is ViewContextMenu
+			'export_entitylist_webpage': {
+			    'label':    'Export '+entity_name+"List WebPage",
+			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
+			    'icon':     qicons.filetypes.webpage,
+			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
+			                 'including thumbnails and an area where thos who prefer \n'
+			                 'analogue can write comments.') % entity_plural},
 
-	def printShit(self, what):
-		import qshot.apps.print_list as print_list
-		if what == 'Shot Gallery WebPage':
-			print_list.print_shot_gallery(self.entities())
-		elif what == 'ShotList WebPage':
-			print_list.print_shotlist(self.entities())
-		else:
-			print_list.print_assetlist(self.entities())
+			'export_entity_gallery_webpage': {
+			    'label':    'Export '+entity_name+" Gallery",
+			    'callback': lambda: self.signal_command.emit('export_entity_gallery_webpage', {}),
+			    'icon':     qicons.filetypes.webpage,
+			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
+			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
+
+			'export_excel': {
+			    'label':    'Export to Excel (beta)',
+			    'callback': lambda: self.exportExcel(),
+			    'icon':     qicons.filetypes.excel,
+			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			}
+
 
 	def exportExcel(self):
-		headers, data, x = copyColumns(self.parent().parent(), setClipboard=False)
+		controller = self.parent().parent().CONTROLLER
+		headers, data, x = controller.copyData(setClipboard=False)
 		import qshot.apps.print_list.export_excel as export_excel
 		for row in data:
 			for i, col in enumerate(row):
@@ -1012,9 +1030,16 @@ class ExportMenuController(QtCore.QObject):
 		self.signal_command.emit('export_excel', {'headers': headers, 'data': data})
 		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
 
+
 	def showPopupMessage(self, message):
-		reload(menu_scratch)
-		menu_scratch.exportMenu__showPopupMessage(self, message)
+		if self.where == 'contextMenu':
+			menu, view = self.parent(),self.parent().parent()
+			view = self.parent().parent()
+			pos = menu.mapTo(view, menu.pos())
+			view.showPopupMessage(message,
+				                  showWhileMouseDown = False,
+				                  timeout = 4000)
+
 
 
 class ExportMenu(QtGui.QMenu):
@@ -1038,76 +1063,3 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):
 			makeAction(self, **actions['export_entitylist_webpage'])
 			makeAction(self, **actions['export_entity_gallery_webpage'])
-
-
-class __ExportMenu(QtGui.QMenu):
-
-	def __init__(self, parent, entity_type, entities):
-		super(ExportMenu, self).__init__(parent)
-		import qshot.entities.shot.page.shot_actions as shot_actions
-
-		self.entity_type = entity_type
-		self.entities = entities
-		self.useSelectedRows = False
-
-		self.setTitle('Export')
-		self.setIcon(qicons2.actions.export.getQIcon())
-
-		if entity_type=='Shot':
-			makeAction(self, "Batch Export Selected to Quicktime",
-				       lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
-				       icon = qicons2.apps.qube,
-				       tooltip = qhelp.shot_export_mov_selected)
-			makeAction(self, "Batch Export All to Quicktime",
-				       lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
-				       icon = qicons2.apps.qube,
-				       tooltip = qhelp.shot_export_mov)
-
-		if entity_type in  ('Shot', 'Asset'):
-			self.addSeparator()
-		if entity_type	== 'Shot':
-			makeAction(self, 'ShotList WebPage',
-			           lambda *x: self.printShit('ShotList WebPage'),
-			           icon=qicons.filetypes.webpage)
-			makeAction(self, 'Shot Gallery WebPage',
-			           lambda *x: self.printShit('Shot Gallery WebPage'),
-			           icon=qicons.filetypes.webpage)
-			self.addSeparator()
-			makeAction(self, 'Export to Excel (beta)',
-			           lambda *x: self.exportExcel(),
-			           icon=qicons.filetypes.xls)
-
-		elif entity_type	== 'Asset':
-			makeAction(self, 'AssetList WebPage',
-			           lambda *x: self.printShit('AssetList WebPage'),
-			           icon=qicons.filetypes.webpage)
-
-	def selectedEntities(self):
-		return self.parent().selectedEntities() # assumes parent is ViewContextMenu
-
-	def entities(self):
-		return self.parent().entities() # assumes parent is ViewContextMenu
-
-
-	def printShit(self, what):
-		import qshot.apps.print_list as print_list
-		if what == 'Shot Gallery WebPage':
-			print_list.print_shot_gallery(self.entities)
-		elif what == 'ShotList WebPage':
-			print_list.print_shotlist(self.entities)
-		else:
-			print_list.print_assetlist(self.entities)
-
-
-	def getData(self):
-		if self.useSelectedRows:
-			return [x.sourcedata for x in self.parent().selected]
-		else:
-			return [it._sourceData_ for it in self.parent().parent().getItems()]
-
-	def showPopupMessage(self, message):
-		view = self.parent().parent()
-		pos = self.mapTo(view, self.pos())
-		view.showPopupMessage(message,
-		                      showWhileMouseDown = False,
-		                      timeout = 2000)

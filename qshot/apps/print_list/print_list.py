@@ -180,13 +180,11 @@ def _task_summary_cell(ent, entry, projectname):
 	                  'value': ''.join(entry['tasks']) + '</table>'}
 
 def print_shot_gallery(entities):
-	#entities = find.find('Shot', id=[x['id'] for x in entities])['records']
 	entity_type = entities[0]['entity_type']
 	shots_html = []
 	for ent in entities:
 		entry = {}
 		thumbnail = _shot_thumbnail(ent, 512)
-
 		data = {}
 
 		if entity_type == 'Shot':
