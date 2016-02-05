@@ -1,3 +1,4 @@
+from __future__ import division
 import sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
@@ -9,6 +10,7 @@ from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
+WEBVIEW_ADD_HEIGHT = 0 # 20  # compensate for movie scrub bar when setting height
 
 class _AutoResizeScrollArera(QtGui.QScrollArea):
 	resized = QtCore.Signal()
@@ -34,7 +36,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
-		w,h = self.width(), self.height()-10
+		w,h = self.width(), self.height()-WEBVIEW_ADD_HEIGHT
 		h2 = int(w / 1.777777)
 		if h2 > h:
 			w2 = int(h * 1.777777)
@@ -83,8 +85,12 @@ class WebView(QtWebKit.QWebView):
 ##			size = self.PANEL.get_preview_area_size()
 
 		width, height, resized = _resize_thumb_webview(self.PANEL, size)
-		# bloody hell
-		height -= 20
+##		if WEBVIEW_ADD_HEIGHT==0: # hhaaaaa
+##			width = width / 100 * 97
+##			height = height / 100 * 97
+##		# bloody hell
+		width = width / 100 * 95
+		height += WEBVIEW_ADD_HEIGHT # compensate for scrub bar
 		self.WEBVIEW.show()
 
 		if movie_path or resize_only:
@@ -110,7 +116,7 @@ class WebView(QtWebKit.QWebView):
 				args['starttime'] = 'STARTTIME=00:00:00:02'
 
 			html = """
-		    <body bgcolor="#414141" padding=0 border=0 margin=0>
+		    <body bgcolor="#414141" style="margin:0; padding:0">
 		    <embed src="file:///{movie_path}"
 		           width="{width}" height="{height}"
 		           scale=tofit
@@ -159,12 +165,15 @@ class WebView(QtWebKit.QWebView):
 			elif rows and self.projectname=='odd':
 				import qshot.projectpaths.projectpaths as projectpaths
 				shot = rows[0]
-				ppaths = projectpaths.ProjectPaths(shot['project'],
-				                                   shot['seqname'],
-				                                   shot['code'],
-				                                   step=shot['version_latest']['step'])
-				movie_path = ppaths.movie_shot
-				#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
+				if shot['version_latest'] in ('',None,'deferred_load'):
+					movie_path = None
+				else:
+					ppaths = projectpaths.ProjectPaths(shot['project'],
+						                               shot['seqname'],
+						                               shot['code'],
+						                               step=shot['version_latest']['step'])
+					movie_path = ppaths.movie_shot
+					#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
@@ -261,7 +270,7 @@ class ThumbnailController(object):
 def _resize_thumb_webview(parentWidget, size='auto'):
 	thumb = parentWidget.gui.thumbSucker23
 	width,height = thumb.width(), thumb.height()
-	w,h = 12,-10
+	w,h = 12, WEBVIEW_ADD_HEIGHT
 
 ##	resized = False
 ##	if (width, height) != parentWidget._webView_current_size:
@@ -269,7 +278,7 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 ##			parentWidget.gui.TOP_SHITBANG.setMinimumHeight(height+20)
 ##			parentWidget.gui.TOP_SHITBANG.setMaximumHeight(height+20)
 	#parentWidget.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height))
+	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height+WEBVIEW_ADD_HEIGHT))
 	resized = True
 	parentWidget._webView_current_size = (width, height)
 
