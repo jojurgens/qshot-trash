@@ -9,11 +9,13 @@ __all__ = ['AND', 'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Base',
 
 # ------------------------------------------------------------------------------
 _INCLUDE_DEPRECATED = False
-PUBLISH_TABLE = False
-SINGLE_FILE_TABLE = True
+
 import os, time, sys
 import datetime
 import datetime as dt
+
+PUBLISH_TABLE = True#os.getenv('USER') in ('jo','joju')
+SINGLE_FILE_TABLE = True
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

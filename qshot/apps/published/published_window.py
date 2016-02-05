@@ -186,15 +186,20 @@ layout w splitters
 		    lambda *x: self._onFileListFiltersChanged())
 """
 
-def gui(run=False):
+def gui(parent=None, run=False):
+	if 'maya' in sys.executable:
+		run = False
+		if parent is None:
+			from qshot.qt import mayaWindow
+			parent = mayaWindow()
 	if run:
 		app = QtGui.QApplication([])
 
-	stupidHack = PublishedWindow(None, None)#, pageConfig)
+	stupidHack = PublishedWindow(parent, None)#, pageConfig)
 	stupidHack.resize(1100, 750)
 
 	import qshot.qt.darkscheme as dar
-	dar.applyScheme(stupidHack)
+	dar.applyScheme(stupidHack.widget)
 
 	stupidHack.show()
 
@@ -205,4 +210,4 @@ def gui(run=False):
 		return stupidHack
 
 if __name__=='__main__':
-	gui(True)
+	gui(None, True)

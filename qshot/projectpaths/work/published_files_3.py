@@ -1,5 +1,7 @@
+import sys
+MAYA = 'maya' in sys.executable
 # ------------------------------------------------------------------------------
-if __name__=='__main__':
+if not MAYA and __name__=='__main__':
 	import os,sys,imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
@@ -275,6 +277,14 @@ def test():
 			[register_publish(wf_ma, release, pub_mb, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(6)]
 		else:
 			[register_publish(wf_ma, release, None, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(4)]
+
+"""
+MAYA:
+import qshot.projectpaths.work.published_files_3 as pub3
+pub3.test()
+import qshot.apps.published as pub
+gggui = pub.gui()
+"""
 
 if __name__=='__main__':
 	test()

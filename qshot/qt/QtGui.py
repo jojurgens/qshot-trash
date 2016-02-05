@@ -48,7 +48,7 @@ if PYSIDE or qt5:
 			for w in windows:
 				if isinstance(w, qshot.gui.main.QshotWindow):
 					return w
-			raise Exception('The topLevelWidget method is not supported in PySide and PyQt4')
+			raise Exception('The topLevelWidget method is not supported in PySide')
 		return windows[0]
 
 	QVBoxLayout.setMargin = _setMargin
