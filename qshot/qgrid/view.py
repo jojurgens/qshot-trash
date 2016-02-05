@@ -18,7 +18,7 @@ __all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'G
  'ListView' , 'MSG' , 'ModelError' , 'POINT' , 'Path' , 'Property' , 'ResizeImage_mixin' ,
  'SIGNAL' , 'SLOT' , 'Signal' , 'Slot' , 'TreeModel' , 'TreeView' , 'TreeViewHeader' ,
  'ViewBase' , 'ViewError' ]
- 
+
 import os, time
 import pprint
 tm = time.time()
@@ -720,13 +720,15 @@ class ResizeImage_mixin(object):
 ##			# TODO: store ratio in thumbnail
 ##			ratio = 1.7777777
 
-		# very very cheap hack - switch to square images for certain entity types
-		try:
-			if self.paXrent().page.page_type in ('Asset', 'User'):
-				ratio = 1
-		except:
-			pass
-		self.CONTROLLER.sourceData()
+##		# very very cheap hack - passing thumnbnail ratio isnt working properkly everywhere
+##		try:
+##			if self.paXrent().page.page_type in ('Asset', 'User'):
+##				ratio = 1
+##			elif self.paXrent().page.page_type in ('PublishEvent', 'PublishFile'):
+##				ratio = 1
+##		except:
+##			pass
+##		self.CONTROLLER.sourceData()
 
 		rowHeight = int((displayWidth/ratio))
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:

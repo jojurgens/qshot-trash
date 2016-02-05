@@ -291,7 +291,7 @@ def _update_session_info(column, value):
 
 
 if __name__=='__main__':
-	init(create=True)
+	init(create=True, echo=True)
 else:
 	# The main session
 	SESSION = init()

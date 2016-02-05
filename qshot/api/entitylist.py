@@ -619,6 +619,16 @@ class NoteList(EntityList):
 			note['replies'].append(rep)
 		return self
 
+##class ProjectFileEntity(Entity):
+##	entity_type = 'ProjectFile'
+##
+##class ProjectFileList(EntityList):
+##	entity_type = 'ProjectFile'
+##
+##	def find_by_parent(self, parent_entity, **kwargs):
+##		self
+
+
 def __ENTITY_TYPES(): pass
 
 ENTITY_TYPES = {
