@@ -155,12 +155,12 @@ class WebView(QtWebKit.QWebView):
 				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='odd':
-				import qshot.projectpaths.projectpaths_new as prpnew
+				import qshot.projectpaths.projectpaths as projectpaths
 				shot = rows[0]
-				ppaths = prpnew.ProjectPaths(shot['project'],
-				                             shot['seqname'],
-				                             shot['code'],
-				                             step=shot['version_latest']['step'])
+				ppaths = projectpaths.ProjectPaths(shot['project'],
+				                                   shot['seqname'],
+				                                   shot['code'],
+				                                   step=shot['version_latest']['step'])
 				movie_path = ppaths.movie_shot
 				#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
 
