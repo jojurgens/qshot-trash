@@ -903,7 +903,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what == 'export_excel':
 			page = self.page()
-			controller = self.parent().parent().CONTROLLER
+			controller = page.CONTROLLER
 			headers, data, x = controller.copyData(setClipboard=False)
 ##			import qshot.apps.print_list.export_excel as export_excel
 ##			for row in data:
