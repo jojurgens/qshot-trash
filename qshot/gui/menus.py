@@ -233,9 +233,8 @@ class ViewContextMenu(QtGui.QMenu):
 		self.__debug('')
 
 		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
-		                        'Note', 'Task', 'Version'
-		                        ):
-			self.exportMenu = ExportMenuController(self, 'contextMenu')
+		                        'Note', 'Task', 'Version'):
+			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
 			self.exportMenu.signal_command.connect(
 			    lambda *x: self.signal_command.emit(*x))
 			self.addMenu(self.exportMenu.menu)
@@ -972,10 +971,10 @@ class ExportMenuController(QtCore.QObject):
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in conetxct menus and toolbar menus
-	def __init__(self, parent, where):
+	def __init__(self, parent, entity_type, where):
 		super(ExportMenuController, self).__init__(parent)
 		self.where = where
-		self.entity_type = parent.entity_type
+		self.entity_type = entity_type
 		self.makeActions()
 		self.menu = ExportMenu(parent, self.entity_type, self.actions)
 		self.menu.signal_command.connect(lambda *x: self.signal_command.emit(*x))
@@ -1021,13 +1020,7 @@ class ExportMenuController(QtCore.QObject):
 
 
 	def exportExcel(self):
-		controller = self.parent().parent().CONTROLLER
-		headers, data, x = controller.copyData(setClipboard=False)
-		import qshot.apps.print_list.export_excel as export_excel
-		for row in data:
-			for i, col in enumerate(row):
-				row[i] = col[1:-1]
-		self.signal_command.emit('export_excel', {'headers': headers, 'data': data})
+		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
 		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
 
 

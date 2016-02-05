@@ -104,7 +104,6 @@ class ToolBar(QtGui.QToolBar):
 	def add_items(self):
 		pass
 
-
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			self.createButton = butt = QtGui.QPushButton(self)
@@ -252,60 +251,3 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
-
-
-
-class ExportMenu(QtGui.QMenu):
-
-	def __init__(self, parent):
-		super(ExportMenu, self).__init__(parent)
-		import qshot.help as qhelp
-		import qshot.entities.shot.page.shot_actions as shot_actions
-		exportCommand = shot_actions.batchExportMoviesWindow2
-		self.actions = []
-
-		self.mainWindow =  parent.mainWindow()
-		self.page = self.mainWindow.currentPage()
-		self.entity_type = self.page.page_type
-
-		self.setTitle('Export')
-		self.setIcon(qicons.actions.export.getQIcon())
-
-		if self.entity_type=='Shot':
-			ac1 = qth.makeAction(self, "Batch Export All to Quicktime",
-			                     lambda: exportCommand(self.page.widget,
-			                                           self.page.ENTITY_LIST2),
-			                     icon = qicons.apps.qube,
-			                     tooltip = qhelp.shot_export_mov)
-			ac2 = qth.makeAction(self, "Batch Export Selected to Quicktime",
-			                     lambda: exportCommand(self.page.widget,
-			                                           self.page.selectedEntities()),
-			                     icon = qicons.apps.qube,
-			                     tooltip = qhelp.shot_export_mov_selected)
-			self.actions.extend([ac1,ac2])
-			self.addSeparator()
-
-		if self.entity_type	== 'Shot':
-			ac1 = qth.makeAction(self, 'ShotList WebPage',
-			                     lambda *x: self.printShit('ShotList WebPage'),
-			                     icon=qicons.filetypes.webpage)
-			ac2 = qth.makeAction(self, 'Shot Gallery WebPage',
-			                     lambda *x: self.printShit('Shot Gallery WebPage'),
-			                     icon=qicons.filetypes.webpage)
-			self.actions.extend([ac1,ac2])
-
-		elif self.entity_type	== 'Asset':
-			ac = qth.makeAction(self, 'AssetList WebPage',
-			                    lambda *x: self.printShit('AssetList WebPage'),
-			                    icon=qicons.filetypes.webpage)
-			self.actions.extend([ac1,ac2])
-
-
-	def printShit(self, what):
-		import qshot.apps.print_list as print_list
-		if what == 'Shot Gallery WebPage':
-			print_list.print_shot_gallery(self.page.ENTITY_LIST2)
-		elif what == 'ShotList WebPage':
-			print_list.print_shotlist(self.page.ENTITY_LIST2)
-		else:
-			print_list.print_assetlist(self.page.ENTITY_LIST2)
