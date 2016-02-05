@@ -320,6 +320,7 @@ def write_excel(headers, data):
 	worksheet = workbook.add_worksheet()
 
 	format_blue = workbook.add_format({'color': 'blue'})
+	format_greytext = workbook.add_format({'color': '#C0C0C0'})
 	format_header = workbook.add_format({'bold': True, 'bg_color': '#C0C0C0', 'color': 'green'})
 	format_blue_green = workbook.add_format({'bold': True, })
 
@@ -331,23 +332,36 @@ def write_excel(headers, data):
 	# Start from the first cell. Rows and columns are zero indexed.
 	row = 0
 	col = 0
+	if 'id' in headers:
+		workbook.add_format({'locked': headers.index('id')})
+		workbook.add_format({'hidden': headers.index('id')})
 
-	# Iterate over the data and write it out row by row.
+	if 'Name' in headers:
+		code_index = headers.index('Name')
+	elif 'code' in headers:
+		code_index = headers.index('code')
+	else:
+		code_index = -1
+
 	for row, rowdata in enumerate(expenses):
 		for i, value in enumerate(rowdata):
-			format = format_blue if i==0 else None
-			format = format_header if row==0 else format
+			if i == code_index:
+				format = format_blue
+			elif row==0:
+				format = format_header
+			else:
+				format = None
 			worksheet.write(row, i, value, format)
 
-	##worksheet.conditional_format(0, len(data), headers.index('Deflicker'), headers.index('Deflicker')+1,
-	##                             {'type':     'cell',
-	##                              'criteria': '=',
-	##                              'value':    'yes',
-	##                              'format':   format_blue})
+##	worksheet.conditional_format(0, len(data), headers.index('Deflicker'), headers.index('Deflicker')+1,
+##	                             {'type':     'cell',
+##	                              'criteria': '=',
+##	                              'value':    'yes',
+##	                              'format':   format_blue})
 
-	# Write a total using a formula.
-	#worksheet.write(row, 0, 'Total')
-	#worksheet.write(row, 1, '=SUM(B1:B4)')
+##	# Write a total using a formula.
+##	worksheet.write(row, 0, 'Total')
+##	worksheet.write(row, 1, '=SUM(B1:B4)')
 
 	workbook.close()
 	f.startfile()

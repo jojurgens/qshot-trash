@@ -71,6 +71,7 @@ def print_assetlist(entities):
 
 
 def print_shotlist(entities):
+	entity_type = entities[0]['entity_type']
 	tpl_header = (
 	    '<html>\n'
 	    '    <head>\n'
@@ -100,8 +101,15 @@ def print_shotlist(entities):
 			if v in (None, -1):
 				v = ''
 			entry[k] = {'id': k, 'value': v}
-		entry['summary'] = {'id': 'summary',
-		                    'value': '<b>{code}</b></br>{title}<br>{cut_duration} fr'.format(**ent)}
+
+		if entity_type == 'Shot':
+			entry['summary'] = {'id': 'summary',
+				                'value': '<b>{code}</b></br>{title}<br>{cut_duration} fr'.format(**ent)}
+		else:
+			entry['summary'] = {'id': 'summary',
+				                'value': ('<b>{code}</b></br>'
+			                              '{title}<br>{cut_duration} frames, {seconds} sec<br>'
+			                              '{shot_count} shots').format(**ent)}
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
@@ -170,10 +178,10 @@ def _task_summary_cell(ent, entry, projectname):
 
 	entry['tasks'] = {'id': 'tasks',
 	                  'value': ''.join(entry['tasks']) + '</table>'}
-	print entry['tasks']
 
 def print_shot_gallery(entities):
 	#entities = find.find('Shot', id=[x['id'] for x in entities])['records']
+	entity_type = entities[0]['entity_type']
 	shots_html = []
 	for ent in entities:
 		entry = {}
@@ -181,15 +189,29 @@ def print_shot_gallery(entities):
 
 		data = {}
 
-		html = """
-		@li$
-		    @img src="file:///%s" /$
-		    @b$%s@/b$ - %s (%sf)
-		@/li$
-		"""	 % (thumbnail,
-		        ent['code'],
-		        ent['title'] or '',
-		        ent['cut_duration'])
+		if entity_type == 'Shot':
+			html = """
+			@li$
+			    @img src="file:///%s" /$
+			    @b$%s@/b$ - %s (%sf)
+			@/li$
+			"""	 % (thumbnail, ent['code'], ent['title'] or '', ent['cut_duration'])
+
+		elif entity_type == 'Asset':
+			html = """
+			@li$
+			    @img src="file:///%s" /$
+			    @b$%s@/b$ (%s)
+			@/li$
+			"""	 % (thumbnail, ent['code'], ent['type'])
+
+		elif entity_type == 'Sequence':
+			html = """
+			@li$
+			    @img src="file:///%s" /$
+			    @b$%s@/b$%s - (%ssec)
+			@/li$
+			"""	 % (thumbnail, ent['code'], ent['title'] or '', ent['seconds'])
 
 		html = html.replace('@','<').replace('$','>')
 		shots_html.append(html)

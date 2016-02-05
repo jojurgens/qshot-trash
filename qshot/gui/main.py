@@ -895,6 +895,19 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='pasteLink':
 			self.pasteLink(**args)
 
+		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
+			page = self.page()
+			entities = page.ENTITY_LIST2
+			import qshot.commands
+			qshot.commands.export_webpage(what, entities)
+
+		elif what == 'export_excel':
+			#entities = self.page().ENTITY_LIST2
+			import qshot.commands
+			def callback(x):
+				print x
+			qshot.commands.export_excel(what, callback=callback, **args)
+
 	def copyLink(self, page, secretArgument, **kwargs):
 		if secretArgument!=2309309:
 			raise Exception('Not supposed to happen')
