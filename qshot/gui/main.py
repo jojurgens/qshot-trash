@@ -482,10 +482,10 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
-		if qshot.BETA_26['copy_paste']:
+		if qshot.BETA_26['copy_paste_hotkeys']:
 			self._hotkeyActions.extend([
-			    ('Ctrl+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
-			    ('Ctrl+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
+			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
 
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
@@ -902,18 +902,33 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.commands.export_webpage(what, entities)
 
 		elif what == 'export_excel':
-			#entities = self.page().ENTITY_LIST2
+			page = self.page()
+			controller = self.parent().parent().CONTROLLER
+			headers, data, x = controller.copyData(setClipboard=False)
+##			import qshot.apps.print_list.export_excel as export_excel
+##			for row in data:
+##				for i, col in enumerate(row):
+##					row[i] = col[1:-1]
+
 			import qshot.commands
 			def callback(x):
 				print x
-			qshot.commands.export_excel(what, callback=callback, **args)
+			qshot.commands.export_excel(what, headers, data, callback)
 
-	def copyLink(self, page, secretArgument, **kwargs):
+
+	def copyLink(self, secretArgument, **kwargs):
 		if secretArgument!=2309309:
 			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
-		entities = page.get_selected_entities(quiet=True)
+		page = self.page()
+		try:
+			entities = page.get_selected_entities(quiet=True)
+		except:
+			entities = []
+		if not entities:
+			self.show_message2('warning', 'Error', 'Nothing Selected')
+			return
 		return qshot.scratch.copyLink(self, entities, **kwargs)
 
 	def pasteLink(self, secretArgument):
