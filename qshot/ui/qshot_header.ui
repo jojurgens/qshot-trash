@@ -2854,6 +2854,42 @@ QPushButton:focus:pressed {
                 </widget>
                </item>
                <item>
+                <widget class="QPushButton" name="linkButton_2">
+                 <property name="maximumSize">
+                  <size>
+                   <width>67</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton{
+               color:rgb(64,64,64);
+               background-color: transparent;
+}
+QPushButton:hover{color:orange;}</string>
+                 </property>
+                 <property name="text">
+                  <string>Links</string>
+                 </property>
+                 <property name="icon">
+                  <iconset>
+                   <normaloff>../../icons/icons/link24.png</normaloff>../../icons/icons/link24.png</iconset>
+                 </property>
+                 <property name="iconSize">
+                  <size>
+                   <width>18</width>
+                   <height>18</height>
+                  </size>
+                 </property>
+                 <property name="flat">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
                 <widget class="QPushButton" name="login_button">
                  <property name="minimumSize">
                   <size>

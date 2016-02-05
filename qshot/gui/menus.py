@@ -226,12 +226,6 @@ class ViewContextMenu(QtGui.QMenu):
 			self.selectionMenu.setTitle('Selection')
 			self.selectionMenu.setIcon(qicons2.actions.select_row.getQIcon())
 
-		if self.parent_page().daddy.page_type in ('Asset',):
-			self.makeAction('Print...', # show_multi_edit_gui
-		                    lambda *x: self.printShit(),
-		                    icon=qicons.actions.printer)
-
-
 
 	def add_items(self):
 		self.__debug('')
@@ -248,6 +242,14 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
+
+		if self.entity_type in ('Project', 'User', 'Asset', 'Shot', 'Sequence',
+		                        'Note', 'Task', 'Version'):
+			self.exportMenu = ExportMenuController(self, self.entity_type, 'contextMenu')
+			self.exportMenu.signal_command.connect(
+			    lambda *x: self.signal_command.emit(*x))
+			self.addMenu(self.exportMenu.menu)
+
 		entity_type = self.first.sourcedata['entity_type']
 		if entity_type in CONFIG2.pages['has_retire']\
 		   and entity_type not in CONFIG2.pages['has_editMenu']:
@@ -398,11 +400,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 		self.addMenu(self.thumbnailMenu)
 
-
-	def printShit(self):
-		slecte = self.selectedEntities()
-		import qshot.apps.print_list as print_list
-		print_list.print_assets(slecte)
 
 
 
@@ -882,6 +879,7 @@ class CopyMenu(QtGui.QMenu):
 		super(CopyMenu, self).__init__(parent)
 		self.config_page = config_page
 		self.page_type = self.parent().first['sourcedata']['entity_type']
+		view = self.parent().parent()
 
 		if self.page_type in ('Shot','Asset')\
 		   and qshot.BETA_26['copy_paste']:
@@ -902,10 +900,10 @@ class CopyMenu(QtGui.QMenu):
 		makeAction(self, 'Copy %s Names (comma separated)' % self.page_type,
 		           lambda *x: self.copyNames(True))
 		self.addSeparator()
-		makeAction(self, 'Copy Visible Columns',
-		           lambda *x: self.copyColumns(visibleOnly=True))
-		makeAction(self, 'Copy All Columns',
-		           lambda *x: self.copyColumns(visibleOnly=False))
+		makeAction(self, 'Copy Column Data',
+		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
+##		makeAction(self, 'Copy All Columns',
+##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
 
 		# tasks
@@ -968,61 +966,6 @@ class CopyMenu(QtGui.QMenu):
 		else:
 			self.setClipBoard('\n'.join(codes))
 		#self.showPopupMessage(' You can now paste the names wherever. ')
-
-	def copyColumns(self, visibleOnly):
-		view = self.parent().parent()
-		columnList = view.columns()
-		if visibleOnly:
-			columnConfigs = columnList.getVisible()
-		else:
-			columnConfigs = columnList.getColumns(hidden=True)
-
-##		for c in columnConfigs:
-##			print c.datatype.ljust(10), c.nicename.ljust(10), c.code
-		columns = []
-		for c in columnConfigs:
-			if c.datatype in ('filmstrip','task')\
-			   or c.code in ('version_latest',):
-				continue
-			else:
-				columns.append(c)
-		headers = [c.nicename for c in columns]
-		codes = [c.code for c in columns]
-
-		sourceData = self.getData()
-		rows = []
-		for row in sourceData:
-			data = []
-			for c in codes:
-				if c not in row:
-					value = '?'
-				else:
-					value = row[c]
-					if value is None:
-						value = '""'
-					elif value is True:
-						value = '"yes"'
-					elif value is False:
-						value = '"no"'
-					elif isinstance(value, basestring):
-						value = value.replace('"',r'\"')
-						try:
-							value = u'"%s"' % value
-						except:
-							from qshot.lib.helpers import unicode_hack
-							value = u'"DECODE ERROR %s"' % unicode_hack(value)
-						#value = unicode(value, 'utf8', "strict")
-					else:
-						value = '"%s"' % value
-				data.append(value)
-			rows.append(data)
-
-		text = ['\t'.join(headers)]
-		text.extend(['\t'.join(row) for row in rows])
-		text = '\n'.join(text)
-		self.setClipBoard(text)
-
-		self.showPopupMessage(' You can now paste the data into Excel or a text document. ')
 
 	def copySqlCommand(self, *x):
 		ids = [x['id'] for x in self.getData()]
@@ -1129,14 +1072,14 @@ class CopyMenu(QtGui.QMenu):
 			text.append(l[0]+'\t'+l[2])
 		self.setClipBoard('\n'.join(text))
 
-
-
 	def showPopupMessage(self, message):
 		view = self.parent().parent()
 		pos = self.mapTo(view, self.pos())
 		view.showPopupMessage(message,
 		                      showWhileMouseDown = False,
 		                      timeout = 2000)
+
+
 
 
 class FolderMenu(QtGui.QMenu):
@@ -1201,3 +1144,94 @@ class FolderMenu(QtGui.QMenu):
 ##				#path = self.first.sourcedata['parent']
 ##				if path and path.exists():
 ##					path.startfile()
+
+
+class ExportMenuController(QtCore.QObject):
+	signal_command = QtCore.Signal(str, dict)
+
+	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
+	def __init__(self, parent, entity_type, where):
+		super(ExportMenuController, self).__init__(parent)
+		self.where = where
+		self.entity_type = entity_type
+		self.makeActions()
+		self.menu = ExportMenu(parent, self.entity_type, self.actions)
+		self.menu.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+	def makeActions(self):
+		entity_name = self.entity_type.capitalize()
+		entity_plural = self.entity_type + 's'
+		import qshot.entities.shot.page.shot_actions as shot_actions
+		self.actions = {
+			'export_selected_mov': {
+			    'label':    "Batch Export Selected to Quicktime",
+			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
+			    'icon':     qicons.apps.qube,
+			    'tooltip':  qhelp.shot_export_mov_selected},
+
+			'export_all_mov': {
+			    'label':    "Batch Export All to Quicktime",
+			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
+			    'icon':     qicons.apps.qube,
+			    'tooltip':  qhelp.shot_export_mov},
+
+			'export_entitylist_webpage': {
+			    'label':    'Export '+entity_name+"List WebPage",
+			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
+			    'icon':     qicons.filetypes.webpage,
+			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
+			                 'including thumbnails and an area where thos who prefer \n'
+			                 'analogue can write comments.') % entity_plural},
+
+			'export_entity_gallery_webpage': {
+			    'label':    'Export '+entity_name+" Gallery",
+			    'callback': lambda: self.signal_command.emit('export_entity_gallery_webpage', {}),
+			    'icon':     qicons.filetypes.webpage,
+			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
+			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
+
+			'export_excel': {
+			    'label':    'Export to Excel (beta)',
+			    'callback': lambda: self.exportExcel(),
+			    'icon':     qicons.filetypes.excel,
+			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			}
+
+
+	def exportExcel(self):
+		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
+		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline ')
+
+
+	def showPopupMessage(self, message):
+		if self.where == 'contextMenu':
+			menu, view = self.parent(),self.parent().parent()
+			view = self.parent().parent()
+			pos = menu.mapTo(view, menu.pos())
+			view.showPopupMessage(message,
+				                  showWhileMouseDown = False,
+				                  timeout = 4000)
+
+
+
+class ExportMenu(QtGui.QMenu):
+	signal_command = QtCore.Signal(str, dict)
+
+	def __init__(self, parent, entity_type, actions):
+		super(ExportMenu, self).__init__(parent)
+		self.useSelectedRows = False
+
+		self.setTitle('Export')
+		self.setIcon(qicons2.actions.export.getQIcon())
+
+		if entity_type=='Shot':
+			makeAction(self, **actions['export_all_mov'])
+			makeAction(self, **actions['export_selected_mov'])
+			self.addSeparator()
+
+		makeAction(self, **actions['export_excel'])
+		self.addSeparator()
+
+		if entity_type	in ('Shot', 'Asset', 'Sequence'):
+			makeAction(self, **actions['export_entitylist_webpage'])
+			makeAction(self, **actions['export_entity_gallery_webpage'])

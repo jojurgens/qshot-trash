@@ -494,3 +494,11 @@ if __name__=='__main__':
 	shots.expire()
 	shots
 """
+
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='odd',
+##		                m.Shot.seqname=='q016.0')
+##	for s in shots:
+##		s.audio = r'N:/Odd/editorial/sequences/q016.0/audio/shots/%s_v003.wav' % s.code
+##		s.audio_offset = 0
+##m.Shot.commit()

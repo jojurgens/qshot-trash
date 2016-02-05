@@ -159,7 +159,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	elif entity_type=='Version':
 		text = text.replace('*','%').replace('%%','%').replace('\\','/')
-		text = expand_shotname(text)
+		#text = expand_shotname(text)
 		text = '%{0}%'.format(text)
 		text = text.replace('%%','%')
 

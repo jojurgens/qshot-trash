@@ -336,17 +336,15 @@ def applyScheme(gui, dark=True, style=look['style'],
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		if style:
-			QApplication.setStyle(style)
-
-		print '\nApply', round(time.time()-tm, 3)
-		if applyNewStyleSheet_yesReally:
+		print '\nApply', round(time.time()-tm, 3)		
+		tm = time.time()
+		if CUSTOM_STYLESHEETS:
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
 			if stylesheet:
 				QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			print '\nStylesheet', round(time.time()-tm, 3)
+			print '\nApply Stylesheet', round(time.time()-tm, 3)
 
 	return colorScheme
 

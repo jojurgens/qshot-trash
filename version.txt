@@ -6,10 +6,11 @@ released:2025-xx-xx
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
+# 2.5.4
 
-
-* Copy/paste URLs
 * Much improved Qucktime export
+* Improved searching for shots by partial name, wildcards
+* Search for takes by name, animator, dop, etc
 * Merged some code with Qshot 3.0, for easier coding
 * Maya:
   - Major redesign of the Maya script loading system that runs on startup
@@ -17,84 +18,77 @@ https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
   - Support for single shot audio files; porting the audio system used on Solan2
     and Hakkebakke for use with Maya
 
+* ToolTips in right click menus, with correct offsets
+* Audio export system from Hakke/Solan being tested on Odd.
+* Project page: Auto switch project when selecting rows
+* Added projexui.xlistwidget
+* Explorer tab bugfixes and improvements. Link buttons work better
+* Hakke 5k submit separate file
+* Debug logging to file
 
-FEATURE: Added CSV import widget. Almost works already
-FEATURE: Downported menu tooltips from 3.0 - correct offset
-FEATURE: Export mov mega upgrade - custom paths; denoise/cleanup
-FEATURE: Improved audio export system. Works on Odd
-FEATURE: Project page: Auto switch project when selecting rows; project_page._afterSelectionChanged_DATA() - rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
-FEATURE: ProjectFiles tab - auto set grouping to step; nice delegates; cleaning
-FEATURE: Replacing wildcard shot search
-FEATURE: Take text search query
-Editorial/Audio: Hakkebakke audio export works, including refactor
-Editorial/Audio: ODD Dragonframe audio hack (tab in sequence page)
-Editorial/Audio: PUBLISH TO CARL - audio xsheet fix
-Editorial/Audio: SM audio/xsheets - works, but a few singleshot hacks
-Editorial: Import animatic - megaclean, logging, report. pickle Imported Hakkebakke q001.0 v3 q003.0 v2 q004.0 v2 q010.0 v2 q011.0 v2 q013.0 v2 q015.5 v2 q017.0 v2 q018.0 v3 q019.0 v2 q020.4 v2 q021.0 v2 q022.0 v3
-Editorial: Improved split shot functionality
-Gui: Explorer - Stately splitter for info panel
-Misc: batch import elias
-Misc: elias screengrab
-Misc: merge down a lot of basic stuff from 3.0
-Misc: pickle'able hack
-Paths: Extract shot path functionality to new class - GetShotPath()
-Paths: PublishEvent, PublishFile schema
-Paths: Starting ProjectFiles tab
-Paths: fileBrowser - use project.path_root when relative path on asset
-Paths: hakke Explorer fixes; not folder buttons on Explorer in Task page
-Paths: projectpaths: get() sets self.seqname, self.shotname, self.step (if passed)
-SQL: Publish almost fine, oh man, oh man
-SQL: cls.session.DONT_EVEN_THINK_ABOUT_IT to disable commits completely
-SQL: model - cleaning; deprecated Element, Tag, Cut
-SQL: only auto-capitalize first charof table name; keep the rest as is
-SQL: setup_one_to_many
-Search Beta: Adding OmniBar to Qshot sidebar
-Search Beta: OmniBar - downported from 3.0
-Search Beta: Shot OmniBar w wildcard filters WORKS
-Search Beta: Shots OmniBar - moved a lot to main omniBar module; cleaning
-Search: ClearableLineEdit cleanup signals - not using delay hit enter/looseFocus works
-Search: ClearableLineEdit emit textEditDone on reset
-Search: Doing shotname matching (rewrite yesterday's version)
-Search: Mega shot wildcard search - wip
-Search: api.scratch.expand_shotname - replacing with api.shot.shot_searchstring
-Search: dont be fancy with the wildcards
-Steps: look/shading step is the same
-Thumbnail: Getting rid of gui/thumbnails - use api.thumbnail for drag drop asset thumbnail
-Url Beta: Doing qshot url; replaced stupid textsearch with new wildcard search
-Url Beta: Track whether editors are open - closeEditor() / View.isEditing
-api: Moved get_next_shotnumber() to create_entities
-api: Note query, query by id; cheap_editorial_hack
-api: Notes: Show editorial Notes to Jo/Carl
-api: added api.asset.batch_create()
-api: qshot.copy_data(entity) - Extracts a copy of the __dict__ on an Entity instance, or just copies it if given entity is a dict already
-sql: Table.columns() method from 3.0 to 2.5 - includes relationships argument
-sql: added Published table (still testing)
-sql: model - taking out a lot of  trash (all deprecated columns)
-thumbnail: added temp_create_thumbnail() that Raymond can use
-thumbnail: create() - modify arguments; did elias thumbnails; getting rid of gui/thumbnails
-thumbnail: restore signature to create();
-Beta Copy/Paste: URL commands - QshotWindow.copyUrl()/pasteUrl()
-Beta Copy/Paste: fixes; dont pass entities (reeeeeal sloooooow)
-Beta Copy/Paste: urls - also allow code (not done)
-Beta Note Email: doing Note email, wohoo
-Beta Note Email: mail works
-Beta Note Email: send mail qt thread
-Beta Note: NOTE EMAIL - goddamn beautiful
-Beta: Doing QProject cleanup
-Beta: Optional beta features (copy/paste, projectfiles, send note mail)
-Beta: QGRID columns - Show column config in tooltip (should be header only)
-Beta: obfuscating
-Bugfix: Copy Paste notes only fires/received on EntityPage
-Bugfix: Dont load everything when empty filters - why the hell did that happen
-Bugfix: Dont pop custom_search_filter attr from filters, child classes may need it
-Bugfix: Empty filters fixes; dont get  confused by filters['uid']
-Bugfix: Signals emitted from subtabs arent sent up to MainWindow. Not sure if we won't get double calls in places, if we just fix it, so only do it for stuff we really need
-Bugfix: project details thumbnail: use Project._thumbnail; not deprecated path_thumbnail; 'Go to Project' right click command works; hide thumbnail when more than one project selected
-Bugfix: sys.path insert 'C:\qvisten_pipeline\python\py27-x64'
 
-Qshot 2.5.4 beta - 2016-01-12
+BETA (not released yet), except to test users
+ * Copy/Paste URL commands - QshotWindow.copyUrl()/pasteUrl()
+ * Send email when someone replies to notes
+ * ProjectFiles tab
+ * Obfuscated code
+ * CSV import widget
+ * Search: Use OmniBar in shot search lineEdit
+
+
+Editorial/Audio:
+  Hakkebakke audio export works, but a few singleshot hacks
+  Hakkebakke audio refactored to work with Odd
+  Animatic - megaclean, logging, report. pickle
+  Split shot script
+Misc:
+  Explorer - Stately splitter for info panel
+  Batch import elias; elias screengrab
+Paths:
+  Extract shot path functionality to new class - GetShotPath()
+  projectpaths: get() sets self.seqname, self.shotname, self.step (if passed)
+  Explorer
+       Use project.path_root when relative path on asset
+       Hakke Explorer fixes
+       Hide folder buttons on Explorer in Task page
+SQL:
+  PublishEvent/ProjectFile tables, oh man, oh man
+  cls.session.DONT_EVEN_THINK_ABOUT_IT to disable commits completely
+  model - cleaning; deprecated Element, Tag, Cut
+  only auto-capitalize first charof table name; keep the rest as is
+  setup_one_to_many
+Search:
+  ClearableLineEdit
+    Cleanup signals - not using delay hit enter/looseFocus works
+    Emit textEditDone on reset
+Search:
+  Doing shotname matching (rewrite yesterday's version)
+  Mega shot wildcard search - wip
+  api.scratch.expand_shotname - replacing with api.shot.shot_searchstring
+  look/shading step is the same
+api:
+  Moved get_next_shotnumber() to create_entities
+  Note query, query by id; cheap_editorial_hack
+  Notes: Show editorial Notes to Jo/Carl
+  Added api.asset.batch_create()
+  Table.columns() method from 3.0 to 2.5 - includes relationships argument
+Thumbnail:
+  Added temp_create_thumbnail() that Raymond can use
+  create() - modify arguments; did elias thumbnails
+  Getting rid of gui/thumbnails - use api.thumbnail for drag drop asset thumbnail
+Bugfixes:
+  Dont load everything when empty filters - why the hell did that happen
+  Dont pop custom_search_filter attr from filters, child classes may need it
+  Empty filters fixes; dont get  confused by filters['uid']
+  Signals emitted from subtabs arent sent up to MainWindow. Not sure if we won't get double calls in places, if we just fix it, so only do it for stuff we really need
+  project details thumbnail: use Project._thumbnail; not deprecated path_thumbnail; 'Go to Project' right click command works; hide thumbnail when more than one project selected
+  sys.path insert 'C:\qvisten_pipeline\python\py27-x64'
+Cleanup
+  sql.model - remove deprecated stuff
+  qt.window - remove deprectaed NoChrome functionality
+
 --------------------------
-
+* Replace Nuke bats in Qshot Hakkebakke shotmenu
 
 Qshot 2.5.3i - 2016-01-18
 * Replace Nuke bats in QLaunch
@@ -1431,3 +1425,14 @@ BACK IN THE DAY (svn):
 12340 - 2014-04-24 - PUBLISH 2.2 to beta
 12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
 12436 - 2014-05-02 - PUBLISH 2.2.1
+
+
+
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
+
+
+Diff Viewer:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
+
+Merge Tool:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

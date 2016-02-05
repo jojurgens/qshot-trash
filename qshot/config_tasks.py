@@ -119,6 +119,20 @@ class Status(sdict):
 			self.id = self.__class__.STATUS_IDS
 			self.__class__.STATUS_IDS += 1
 
+
+
+##	def __add__(self, other):
+##		if isinstance(other, basestring):
+##			return self.code + other
+##		elif isinstance(other, self.__class__):
+##			return self.code + other.code
+##		else:
+##			raise TypeError("cannot concatenate '%s' and '%s' objects" \
+##			                % (self.__class__.__name__, other.__class__.__name__))
+
+	def __str__(self):
+		return self.code
+
 	def __repr__(self):
 		if config.NEW_STYLE_STATUSES:
 			if self.id:
@@ -140,14 +154,14 @@ class Status(sdict):
 
 
 class Statuses(sdict):
-	class NoneStatus(object):
+	class _NoneStatus(object):
 		code = None
 		icon = None
 		name = None
 		steps = None
 		weight = 666
 
-	_none = NoneStatus()
+	_none = _NoneStatus()
 
 	_statuses_ = STATUS_CODES_NAMES
 	_projects = {}
@@ -660,6 +674,17 @@ tm = _loggers._time_load('  config_tasks.STEPS3', tm)
 
 
 
+
+def get_status_name_icon_weight(status, imgsrc=False):
+	statusobj = STATUSES.get(status)
+	if isinstance(statusobj, Statuses._NoneStatus):
+		return status.capitalize(), '', 666
+
+	status_icon = statusobj.icon.url if imgsrc else statusobj.icon
+	if status_icon and imgsrc:
+		status_icon = '<img src="%s">' % status_icon
+
+	return statusobj.name, status_icon, statusobj.weight
 
 if __name__=='__main__':
 

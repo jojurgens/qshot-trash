@@ -37,8 +37,25 @@ test_data
 /pyqt
 /qshot/apps/solan_flask/static/storage
 trash/
-*.mpp
+/docs/bootstrap
+/docs_api_build
+/external/loremipsum
 /external/qube
+/generated
+/qshot/WNIG*
+/qshot/api/docs
+/icons/qshot/projectx
+*.BASE.*
+*.REMOTE.*
+*.LOCAL.*
+* - Copy*
+/qshot/apps/edl_reader
+/qshot/editorial/checkpoints
+/qshot/entities/computer/scripts/output
+/qshot/lib/spyder/_qtawesome_hack
+/splashscreens/krinkmazz
+/splashscreens/sploink
+/qshot/qgrid/New folder/external/qube
 /docs_api/genindex.html
 /qshot/programs/dragon/shotcards2/weekly_overview.html
 /qshot/qt/projexui/fuckoff

@@ -35,15 +35,24 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 ##	if USERNAME in ('jo','joju'):
 ##		QT_VERSION = 'PyQt4'
 
+
+if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
+	LOG_TO_FILE = True
+	print 'Enable LOG_TO_FILE'
+else:
+	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
+	print 'Enable LOG_TO_FILE'
+
 # ==============================================================================
 
 # enable beta features
 
 BETA_26 = {
     'note_email':    False,
-    'filestructure':  USERNAME in ('jo','joju','raymond','frode'),
-    'sql_published': USERNAME in ('jo','joju','raymond','frode'),
-    'copy_paste':    USERNAME in ('jo','joju','carl')
+    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
+    'copy_paste':    'qshot-dev' in __file__,
+    'copy_paste_hotkeys': False
 }
 
 _version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'

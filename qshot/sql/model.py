@@ -9,7 +9,7 @@ __all__ = ['AND', 'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Base',
 
 # ------------------------------------------------------------------------------
 _INCLUDE_DEPRECATED = False
-PUBLISH_TABLE = True
+PUBLISH_TABLE = False
 SINGLE_FILE_TABLE = True
 import os, time, sys
 import datetime
@@ -1425,7 +1425,6 @@ DROP TABLE `qshot4`.`publishevent`; """
 
 		##	def __setattr__(self, k, v):
 		##		self
-
 
 class Media(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Media')
