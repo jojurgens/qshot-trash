@@ -9,8 +9,7 @@ import qshot
 import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 
-import qshot.qgrid
-import qshot.qgrid.config as qgrid_config
+import config as qgrid_config
 import view as _view
 import view_manager
 import model as _model
@@ -250,7 +249,7 @@ class Controller(QtCore.QObject):
 		self.cardView = None
 
 		if guiConfig.fancy_tooltip:
-			import qshot.qgrid._dependencies.areatips as areatips
+			import _dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
@@ -339,7 +338,7 @@ class Controller(QtCore.QObject):
 		self.MODEL = model
 
 ##		if guiConfig.fancy_tooltip:
-##			import qshot.qgrid._dependencies.areatips as areatips
+##			import _dependencies.areatips as areatips
 ##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 ##			self.MODEL.VIEW = self.gridView
 
@@ -853,7 +852,7 @@ class Controller(QtCore.QObject):
 		for row in data:
 			row
 			for k, cell in row.items():
-				if isinstance(cell, qshot.qgrid.data.Cell):
+				if isinstance(cell, data.Cell):
 					if hasattr(cell, '_cellTime') and cell._cellTime:
 						try:
 							timing[cell.colName][0] += cell._cellTime

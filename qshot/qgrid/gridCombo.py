@@ -281,7 +281,7 @@ def connectComboToGrid(grid, combo, key='code'):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	from qshot.qgrid.controller import Controller
+	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',

@@ -186,7 +186,7 @@ class Column(DictMixin):
 	**nicename**               str                   The column's display name.
 	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
 	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
-	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
+	**cellClass**              class                 The cell class to use. Default is ``qgrid.data.cell``.
 	**wordwrap**               bool       False      Draw the text as html with wordwrap.
 	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
 	**editable**               bool       False      Make column editable.

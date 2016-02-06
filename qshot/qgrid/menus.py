@@ -70,7 +70,7 @@ class ViewMenu(BaseMenu):
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
 
-	__logname = 'qshot.qgrid.menus.ViewMenu'
+	__logname = 'qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	TIMING = qshot.loggers.TIMING['menu']
@@ -249,9 +249,8 @@ class ViewMenu(BaseMenu):
 
 
 	def showDragnDropOptions(self, *x):
-		import qshot.qgrid.view_drag_drop as drag
-		reload(drag)
-		dlg = drag.DragDropDialog(self)
+		import view_drag_drop
+		dlg = view_drag_drop.DragDropDialog(self)
 		dlg.show()
 
 
@@ -310,7 +309,7 @@ class ViewMenu(BaseMenu):
 
 
 class ColumnsMenu(BaseMenu):
-	__logname = 'qshot.qgrid.menus.ColumnsMenu'
+	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
@@ -326,7 +325,7 @@ class ColumnsMenu(BaseMenu):
 		self.addItems()
 
 	def addItems(self):
-		# import qshot.qgrid.scratch as scratch  reload(scratch)  scratch.columnMenu_addItems(self)
+		# import scratch  reload(scratch)  scratch.columnMenu_addItems(self)
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 		members = []
@@ -410,7 +409,7 @@ class GroupingMenu(BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	__logname = 'qshot.qgrid.menus.ColumnsMenu'
+	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
@@ -508,7 +507,7 @@ class GroupingMenu(BaseMenu):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	__logname = 'qshot.qgrid.menus.ViewContextMenu'
+	__logname = 'qgrid.menus.ViewContextMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
