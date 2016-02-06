@@ -80,11 +80,8 @@ import qshot.qgrid.delegates
 class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left``'''
-
-
-		cell = self.getData(index, True)
-
-		if cell['isGroupingRow']:
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
 		painter.save() # fastgrid

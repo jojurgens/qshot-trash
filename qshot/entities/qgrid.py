@@ -21,8 +21,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
 		item, cell = self.getData(index)
-
-		if cell['isGroupingRow']:
+		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
 		painter.save()

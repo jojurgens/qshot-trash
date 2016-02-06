@@ -268,7 +268,10 @@ class GridLoader(object):
 			if isinstance(grouping, basestring):
 				return grouping.startswith('task')
 			else:
-				return any([c.startswith('task') for c in grouping['columns']])
+				if self.parent.CONTROLLER.__version__ == 1:
+					return any([c.startswith('task') for c in grouping['columns']])
+				else:
+					return any([c['column'].startswith('task') for c in grouping])
 		return False
 
 	def _loadProgressively__versions(self, entity_list, inject, time_load, time_build):
