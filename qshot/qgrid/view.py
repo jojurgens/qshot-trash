@@ -16,7 +16,7 @@ Card view
 '''
 __all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'GuiError' ,
  'ListView' , 'MSG' , 'ModelError' , 'POINT' , 'Path' , 'Property' , 'ResizeImage_mixin' ,
- 'SIGNAL' , 'SLOT' , 'Signal' , 'Slot' , 'TreeModel' , 'TreeView' , 'TreeViewHeader' ,
+ 'SIGNAL' , 'SLOT' , 'Signal' , 'Slot' ,  'TreeView' , 'TreeViewHeader' ,
  'ViewBase' , 'ViewError' ]
 
 import os, time
@@ -32,9 +32,9 @@ import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
+
 import delegates
-from model import TreeModel
-import menus
+import menus as qgrid_menus
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -1245,14 +1245,12 @@ class ViewBase(DragDropMixin):
 		if qshotConfig.debug['reload_menu']:
 			reload(menus) #r
 
-		menu = menus.ViewMenu(
-	                   parent,
-	                   view = self,
-	                   columns = self.columns(),
-	                   gridConfig = self.gridConfig,
-	                   tearOff = False,
-		               itemAt = itemAt
-	    )
+		menu = qgrid_menus.ViewMenu(parent,
+		                            view = self,
+		                            columns = self.columns(),
+		                            gridConfig = self.gridConfig,
+		                            tearOff = False,
+		                            itemAt = itemAt)
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))

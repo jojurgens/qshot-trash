@@ -6,7 +6,7 @@ from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
 import qshot.loggers
 import qshot.config as qsconfig
 import config as qgrid_config
-import view
+import view as qgrid_view
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 SYNC_SELECTION = False
@@ -88,10 +88,10 @@ class ViewManager(object):
 ##		self.gridView.header().setModel(self.controller.MODEL) # not in use, i think
 ##		self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		self.boxView = view.ListView(parent = self._parent,
-		                             controller = self.controller,
-		                             classes = self.classes,
-		                             gridConfig = self.gridConfig)
+		self.boxView = qgrid_view.ListView(parent = self._parent,
+		                                   controller = self.controller,
+		                                   classes = self.classes,
+		                                   gridConfig = self.gridConfig)
 		self.boxView.setModel(self.controller.MODEL)
 
 ##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))

@@ -130,12 +130,13 @@ def _log_time(x):
 def _log_startup(x):
 	pass
 
-def _time_load(text, tm):
+def _time_load(text, tm, print_=False):
 	now = time.time()
 	tm = now-tm
 	if tm > 0.001:
 		TIMING['startup'].append((text, round(tm, 4)))
-	#print text, round(tm, 4)
+	if print_:
+		print text, round(tm, 4)
 	return now
 
 def timing(what, text, tm): # 2.4 only

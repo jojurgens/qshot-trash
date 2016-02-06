@@ -11,7 +11,7 @@ import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
-from columns import *
+#from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
 

@@ -13,19 +13,18 @@ import time
 
 import qshot
 import qshot.config as qsconfig
-import qshot.configg.gui as guiConfig
+import qshot.configg.gui as qshot_guiconfig
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 
 from _import_modules import *
-import editors
+import editors as qgrid_editors
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
-import qshot.configg.gui as config_gui
 
 
 TIMING = {
@@ -71,7 +70,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.underCursor = underCursor
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
-		self._transparent_png = qicons2.gui.transparent.getQPixmap()
+		self._transparent_png = qicons.gui.transparent.getQPixmap()
 
 		self.setScheme(colors, dark, gradiated)
 
@@ -93,7 +92,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def setScheme(self, colors=None, dark=None, gradiated=None):
 		self.dark = 'dark' in qshot._color_scheme()
-		gridColors = config_gui.look['colors']['grid']
+		gridColors = qshot_guiconfig.look['colors']['grid']
 
 		self._CACHED_COLORS = {
 			  'rowVerticalSelect': Color2(gridColors['rowSelected']).hsvChange(0, 20, 0),
@@ -214,15 +213,15 @@ class EditDelegate_mixin(object):
 			# huh:
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
-##		self.eeditor = editors.TagEditor(parent, item)
+##		self.eeditor = qgrid_editors.TagEditor(parent, item)
 ##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
-			self.eeditor = editors.PlainTextEditor(parent,
+			self.eeditor = qgrid_editors.PlainTextEditor(parent,
 			                                        self.columnSingle.lineBreaks,
 			                                        readOnly = not self.editable)
 		else:
-			self.eeditor = editors.TextLineEditor(parent,
+			self.eeditor = qgrid_editors.TextLineEditor(parent,
 			                                        readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft

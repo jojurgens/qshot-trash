@@ -1,8 +1,8 @@
 import time
-import data
+import data as qgrid_data
 
 
-class HideZeroCell(data.Cell):
+class HideZeroCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 
 	def setCellData(self):
@@ -19,7 +19,7 @@ class HideZeroCell(data.Cell):
 
 
 
-class DateCell(data.Cell):
+class DateCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 
 	def setCellData(self):
@@ -35,7 +35,7 @@ class DateCell(data.Cell):
 
 
 
-##class TaskDateCell(data.Cell):
+##class TaskDateCell(qgrid_data.Cell):
 ##
 ##	def setCellData(self):
 ##		tm = time.time()
@@ -49,7 +49,7 @@ class DateCell(data.Cell):
 ##
 ##		self._cellTime = time.time()-tm
 ##
-##class TaskDateCell2(data.Cell):
+##class TaskDateCell2(qgrid_data.Cell):
 ##
 ##	def setCellData(self):
 ##		tm = time.time()

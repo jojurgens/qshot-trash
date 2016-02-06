@@ -1,12 +1,13 @@
 import os, sys, time
 from datetime import datetime, timedelta
 import pprint
-from _import_modules import *
-import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
 from qshot.qt.color import Color2 # temp backw compatible hack
+
+from _import_modules import *
+import _import_modules as CONFIG
 
 import qshot.loggers
 from qshot.loggers import get_logname, register_logger

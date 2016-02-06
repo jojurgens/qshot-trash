@@ -1,8 +1,7 @@
 from _import_modules import *
 import qshot.lib.helpers as h
-import qshot.loggers
-
 from qshot.lib.dicts import DictMixin
+import qshot.loggers
 
 class ColumnConfig(object):
 	"""

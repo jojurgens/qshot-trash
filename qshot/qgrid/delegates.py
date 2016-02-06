@@ -17,8 +17,8 @@ import qshot.icons2 as qicons2
 import qshot.configg.gui as guiConfig
 
 from _import_modules import *
-import editors
 import qshot.config as qshot_config
+
 from delegates_base import BaseDelegate, GridDelegate
 import delegates_filmstrip
 import delegates_scratch

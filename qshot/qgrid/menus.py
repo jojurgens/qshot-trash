@@ -3,7 +3,6 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 import qshot.loggers
 import qshot.config as QCONFIG
 #from _import_modules import *
@@ -358,7 +357,7 @@ class ColumnsMenu(BaseMenu):
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu._MEMBERS = []
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					menu.setTearOffEnabled(True)
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
@@ -446,7 +445,7 @@ class GroupingMenu(BaseMenu):
 				if 'Tasks' not in self.columnGroupMenus:
 					menu = QtGui.QMenu('Tasks')
 					menu.setTearOffEnabled(True)
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus['Tasks'] = menu
 				taskColumns.append(col)
@@ -457,7 +456,7 @@ class GroupingMenu(BaseMenu):
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu.setTearOffEnabled(True)
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
 				menu = self.columnGroupMenus[colgroup]

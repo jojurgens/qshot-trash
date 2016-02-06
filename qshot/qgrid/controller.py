@@ -7,17 +7,17 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
 import qshot.config as QCONFIG
-import qshot.configg.gui as guiConfig
+import qshot.configg.gui as _guiConfig
 
-import config as qgrid_config
-import view as _view
-import view_manager
-import model as _model
-import data as _data
-import columns as _columns
-import menus
+import config as _qgrid_config
+import view as _qgrid_view
+import view_manager as _view_manager
+import model as _qgrid_model
+import data as _qgrid_data
+import columns as _qgrid_columns
+import menus as _qgrid_menus
 
-HEADER_STATE = False
+_HEADER_STATE = False
 
 class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
@@ -111,22 +111,22 @@ class Controller(QtCore.QObject):
 	             grouping_NEW_CONFIG = None,
 		         thumbnailRatio = 1,
 
-		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
-		         highlightSelectedRow = qgrid_config.delegate_defaults['highlightSelectedRow'],
-		         hoverCells           = qgrid_config.delegate_defaults['hoverCells'],
-		         hoverRows            = qgrid_config.delegate_defaults['hoverRows'],
-		         minimumColumnWidth   = qgrid_config.delegate_defaults['minimumColumnWidth'],
-		         minimumRowHeight     = qgrid_config.delegate_defaults['minimumRowHeight'],
+		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
+		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
+		         hoverCells           = _qgrid_config.delegate_defaults['hoverCells'],
+		         hoverRows            = _qgrid_config.delegate_defaults['hoverRows'],
+		         minimumColumnWidth   = _qgrid_config.delegate_defaults['minimumColumnWidth'],
+		         minimumRowHeight     = _qgrid_config.delegate_defaults['minimumRowHeight'],
 		         maximumRowHeight     = None,
-		         rowHeight            = None,#qgrid_config.delegate_defaults['minimumRowHeight'],
-		         cardWidth            = qgrid_config.delegate_defaults['cardWidth'],
+		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
+		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
 	             prettyBlue           = False,
 	             #forceRowHeight       = None,
 
 		         # grid delegate
-		         showHorizontalLines  = qgrid_config.delegate_defaults['showHorizontalLines'],
-		         showVerticalLines    = qgrid_config.delegate_defaults['showVerticalLines'],
-		         showGridLines        = qgrid_config.delegate_defaults['showGridLines'],
+		         showHorizontalLines  = _qgrid_config.delegate_defaults['showHorizontalLines'],
+		         showVerticalLines    = _qgrid_config.delegate_defaults['showVerticalLines'],
+		         showGridLines        = _qgrid_config.delegate_defaults['showGridLines'],
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
@@ -218,13 +218,13 @@ class Controller(QtCore.QObject):
 
 		# fix uppercase stupidity
 		self._classes.update({
-			'View':    self._classes.get('View',    self._classes.get('view',    _view.TreeView)),
-			'Model':   self._classes.get('Model',   self._classes.get('model',   _model.TreeModel)),
-			'Data':    self._classes.get('Data',    self._classes.get('data',    _data.DisplayData)),
-			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _columns.ColumnList)),
+			'View':    self._classes.get('View',    self._classes.get('view',    _qgrid_view.TreeView)),
+			'Model':   self._classes.get('Model',   self._classes.get('model',   _qgrid_model.TreeModel)),
+			'Data':    self._classes.get('Data',    self._classes.get('data',    _qgrid_data.DisplayData)),
+			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _qgrid_columns.ColumnList)),
 
-			'GridContextMenuX':        self._classes.get('GridContextMenuX',       menus.ViewContextMenu),
-			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',menus) # temp hack
+			'GridContextMenuX':        self._classes.get('GridContextMenuX',       _qgrid_menus.ViewContextMenu),
+			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
 		})
 		self.__debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
@@ -248,7 +248,7 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if guiConfig.fancy_tooltip:
+		if _guiConfig.fancy_tooltip:
 			import _dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
@@ -275,7 +275,7 @@ class Controller(QtCore.QObject):
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
 		                                        self.savedSettings.get('columnOrder'),
 		                                        gridConfig = self.gridConfig)
-		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
+		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 
 	def _setupData(self, data, inject=False):
@@ -337,7 +337,7 @@ class Controller(QtCore.QObject):
 		model = self._setupModel(caller=caller)
 		self.MODEL = model
 
-##		if guiConfig.fancy_tooltip:
+##		if _guiConfig.fancy_tooltip:
 ##			import _dependencies.areatips as areatips
 ##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 ##			self.MODEL.VIEW = self.gridView
@@ -413,7 +413,7 @@ class Controller(QtCore.QObject):
 		else:
 			args['initialView'] = self.args['initialView']
 
-		self.viewManager = view_manager.ViewManager(**args)
+		self.viewManager = _view_manager.ViewManager(**args)
 
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
@@ -771,7 +771,7 @@ class Controller(QtCore.QObject):
 
 		qsettings = self._qsettings()
 
-		if HEADER_STATE:
+		if _HEADER_STATE:
 			qsettings.setValue('headerState', self.gridView.header().saveState())
 		else:
 			columnsWidth_current = self.gridView.getColumnWidths().items()
