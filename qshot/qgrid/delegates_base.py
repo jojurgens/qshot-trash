@@ -8,17 +8,20 @@ MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
+import time
+import datetime as dt
+
+import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
-from qshot.qgrid._import_modules import *
-import time
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
-import qshot.qgrid.editors
-from qshot.qgrid.config import colors as COLORS
-import datetime as dt
+from config import colors as COLORS
+
+from _import_modules import *
+import editors
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -214,15 +217,15 @@ class EditDelegate_mixin(object):
 			# huh:
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
-##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
+##		self.eeditor = editors.TagEditor(parent, item)
 ##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
-			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
+			self.eeditor = editors.PlainTextEditor(parent,
 			                                        self.columnSingle.lineBreaks,
 			                                        readOnly = not self.editable)
 		else:
-			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent,
+			self.eeditor = editors.TextLineEditor(parent,
 			                                        readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft

@@ -18,7 +18,7 @@ __all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'G
  'ListView' , 'MSG' , 'ModelError' , 'POINT' , 'Path' , 'Property' , 'ResizeImage_mixin' ,
  'SIGNAL' , 'SLOT' , 'Signal' , 'Slot' , 'TreeModel' , 'TreeView' , 'TreeViewHeader' ,
  'ViewBase' , 'ViewError' ]
- 
+
 import os, time
 import pprint
 tm = time.time()
@@ -222,7 +222,7 @@ class DragDropMixin(QtCore.QObject):
 	def _startDragging(self, event):
 		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
 		from qshot import Path
-		import qshot.qgrid.view_drag_drop as view_drag_drop
+		import view_drag_drop
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 

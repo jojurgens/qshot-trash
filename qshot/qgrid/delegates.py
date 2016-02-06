@@ -16,15 +16,16 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
-from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-import qshot.qgrid.editors
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
-from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
+
+from _import_modules import *
+from delegates_base import BaseDelegate, GridDelegate
+import editors
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
@@ -211,8 +212,8 @@ class DateDelegate(BaseDelegate):
 		if index.internalPointer().isGroupingRow:
 			return
 
-		import qshot.qgrid.camelot_editors
-		self.eeditor = qshot.qgrid.camelot_editors.DateEditor(parent)
+		raise Exception('camelot_editors')
+		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 		return self.eeditor
 
@@ -315,7 +316,7 @@ class ImageDelegate(BaseDelegate):
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
-		import qshot.qgrid.scratch as scratch
+		import scratch
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
 		scratch._paintImage(self, painter, option, index, data, pth)
@@ -368,7 +369,7 @@ class _FilmStripMixin(object):
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
 
-		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+		import delegates_filmstrip
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(delegates_filmstrip)#
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
@@ -581,7 +582,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##				html = self._get_html__infoBox(img, item, doc)
 ##			else:
 ##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
-##				import qshot.qgrid.scratch as scratch
+##				import scratch
 ##				scratch.doOldStyleThing(**locals())
 
 ##			if not img or img == 'Loading...': # deprecate Loading...
@@ -611,7 +612,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##							pass # Doesnt use FilmStrip. Fix later
 ##
 ##			# draw thumbnail\
-##			import qshot.qgrid.scratch as scratch
+##			import scratch
 ##			if 'jsj' in __file__:
 ##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
@@ -648,7 +649,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
 ##
 ##			data._rowSourceData[imageColumns[0].code] = sourcedata
-##		elif isinstance(sourcedata, qshot.qgrid.data.Cell):
+##		elif isinstance(sourcedata, data.Cell):
 ##			return self.value
 ##		return sourcedata
 
@@ -714,7 +715,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		return text
 
 	def _get_html__infoBox(self, img, item, doc):
-		import qshot.qgrid.delegates_scratch as scratch
+		import delegates_scratch as scratch
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
 		return scratch.paint_info_fucker(self, img, item, doc)

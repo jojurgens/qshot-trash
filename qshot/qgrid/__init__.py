@@ -16,7 +16,7 @@
 
 
 ##
-##from qshot.qgrid._import_modules import *
+##from _import_modules import *
 ### print round(time.time()-tm, 3), 'delegates 1'
 ##from qshot.qt import QtCore, QtGui, Qt
 ### print round(time.time()-tm, 3), 'delegates 2'
@@ -26,11 +26,11 @@
 ### print round(time.time()-tm, 3), 'delegates 4'
 ##import qshot.icons2 as qicons2
 ### print round(time.time()-tm, 3), 'delegates 5'
-##import qshot.qgrid.editors
+##import editors
 ### print round(time.time()-tm, 3), 'delegates 6'
 ##import qshot.config as CONFIG
 ### print round(time.time()-tm, 3), 'delegates 7'
 ##import qshot.configg.gui as guiConfig
 ### print round(time.time()-tm, 3), 'delegates 8'
-##from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
+##from delegates_base import BaseDelegate, GridDelegate
 ### print round(time.time()-tm, 3), 'delegates 9'

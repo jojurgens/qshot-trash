@@ -59,7 +59,6 @@ import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 
 from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 import qshot.gui.scratch as scrath
 
 from qshot.gui.main_config import Config, _DEFAULT_PROJECTS

@@ -9,6 +9,8 @@ import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
 import qshot.scratch
+import delegates_scratch
+
 SOLAN = False
 TIMING = {
     'total': 0,
@@ -191,8 +193,7 @@ if 1:
 			thumbBox_paintText(self, painter, option, index, cell,
 			                   imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
-			import qshot.qgrid.delegates_scratch as scratch
-			doc, HTML = scratch._paintCardText(self, '', index, None)
+			doc, HTML = delegates_scratch._paintCardText(self, '', index, None)
 			doc.setHtml(HTML)
 
 			if clipRect:

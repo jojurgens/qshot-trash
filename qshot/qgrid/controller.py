@@ -4,7 +4,7 @@ from qshot.qt.QtCore import Qt
 
 import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
-import qshot.qgrid.config as qgrid_config
+import config as qgrid_config
 import view as _view
 import view_manager
 import model as _model
@@ -240,7 +240,7 @@ class Controller(QtCore.QObject):
 		self.cardView = None
 
 		if guiConfig.fancy_tooltip:
-			import qshot.qgrid._dependencies.areatips as areatips
+			import _dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
@@ -323,7 +323,7 @@ class Controller(QtCore.QObject):
 ##		if QCONFIG.IS_DEV:
 ##			print 'Install ModelTest'
 ##			tm = time.time()
-##			import qshot.qgrid._ModelTest as m
+##			import _ModelTest as m
 ##			model._running_modelTest = True
 ##			m.ModelTest(model)
 ##			model._running_modelTest = False
@@ -337,7 +337,7 @@ class Controller(QtCore.QObject):
 		self.MODEL = model
 
 ##		if guiConfig.fancy_tooltip:
-##			import qshot.qgrid._dependencies.areatips as areatips
+##			import _dependencies.areatips as areatips
 ##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 ##			self.MODEL.VIEW = self.gridView
 
