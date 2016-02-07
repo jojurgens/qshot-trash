@@ -19,7 +19,7 @@ import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
-
+import qshot.qt.tank.debug as qtdb
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
@@ -42,12 +42,70 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = None
 		self.setWindowTitle('Create Files & Folders')
 		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
-		self.build()
 
-
-	def build(self):
 		self.widget = QtGui.QWidget(self)
 		self.setCentralWidget(self.widget)
+		self.build()
+
+	def closeEvent(self, event):
+		if 'maya' in sys.executable:
+			self.hide()
+			print 'DONT DIE ON ME, ARGENTINA'
+			event.ignore()
+		else:
+			super(PublishedWindow, self).closeEvent(event)
+
+##class PublishedDialog(QtGui.QDialog):
+##	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
+##
+##	def __init__(self, parent, pageConfig, project=None):
+##		super(PublishedDialog, self).__init__(parent)
+####		                                      _refactor_restoreSettings = True,
+####		                                      app_id=self.__id__)
+##
+##		self.config_global = main_config.Config(self, app_id=self.__id__)
+##
+##		self.pageConfig = pageConfig
+##		project = project or 'odd'
+####		project = project or (self.qsettings().value('project') or 'odd')
+##		if isinstance(project, basestring):
+##			self.project = {'code': project}
+##		else:
+##			self.project = project
+##
+##		self.page_type = 'Asset'
+##		self.currentEntity = None
+##		self.setWindowTitle('Create Files & Folders')
+##		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
+##
+##		self.widget = self
+##		#self.build()
+##
+##	def closeEvent(self, event):
+##		self.hide()
+##		print 'DONT DIE ON ME, ARGENTINA'
+##		event.ignore()
+##
+##	@qtdb.dbg_info
+##	def exec_(self):
+##		super(PublishedDialog, self).exec_()
+##		self.deleteLater()
+####		def getChildren(widgets):
+####			if not isinstance(widgets, list):
+####				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
+####			else:
+####				for w in widgets:
+####					if isinstance(w, QtGui.QWidget):
+####						qtdb.monitor_qobject_lifetime(w, str(w))
+####						getChildren(w.children())
+####					elif isinstance(w, QtCore.QObject):
+####						qtdb.monitor_qobject_lifetime(w, str(w))
+####		getChildren(self.children())
+####
+####		super(PublishedDialog, self).exec_()
+
+##class PublishedWindow(PublishedWindow):
+	def build(self):
 		layout = QtGui.QHBoxLayout(self.widget)
 
 		self._buildSidebar() # ads self.projectButton, self.assetList
@@ -186,28 +244,68 @@ layout w splitters
 		    lambda *x: self._onFileListFiltersChanged())
 """
 
-def gui(parent=None, run=False):
-	if 'maya' in sys.executable:
-		run = False
-		if parent is None:
-			from qshot.qt import mayaWindow
-			parent = mayaWindow()
-	if run:
-		app = QtGui.QApplication([])
 
-	stupidHack = PublishedWindow(parent, None)#, pageConfig)
-	stupidHack.resize(1100, 750)
+SINGLETON_WIDGETS = {}
 
-	import qshot.qt.darkscheme as dar
-	dar.applyScheme(stupidHack.widget)
+def gui(class_, parent=None, *args, **kwargs):
+	name = str(class_)
+	if name in SINGLETON_WIDGETS:
+		SINGLETON_WIDGETS[name].show()
+		return SINGLETON_WIDGETS[name]
 
-	stupidHack.show()
+	if 'maya' in sys.executable and parent is None:
+		from qshot.qt import mayaWindow
+		parent = mayaWindow()
 
-	if run:
-		app.goddamnWidget = stupidHack
-		sys.exit(app.exec_())
-	else:
-		return stupidHack
+
+	def _trackObjects(window):
+		def getChildren(widgets):
+			if not isinstance(widgets, list):
+				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
+			else:
+				for w in widgets:
+					if isinstance(w, QtGui.QWidget):
+						qtdb.monitor_qobject_lifetime(w, str(w))
+						getChildren(w.children())
+					elif isinstance(w, QtCore.QObject):
+						qtdb.monitor_qobject_lifetime(w, str(w))
+
+		getChildren(window.children())
+
+	@qtdb.dbg_info
+	def launch(class_, *args):
+		widget = class_(*args)
+		_trackObjects(widget.widget)
+		widget.show()
+		return widget
+	widget = launch(PublishedWindow, None, None)
+	SINGLETON_WIDGETS[name] = widget
+	return widget
+
+##	import weakref
+##	window = weakref.proxy(PublishedWindow(None, None))
+##	window.exec_()
+##	wrapper = qtdb.dbg_info(window.exec_)
+##	window = wrapper(None, None)
+##	_trackObjects(window)
+##
+##	import qshot.qt.darkscheme as dar
+##	dar.applyScheme(window.widget)
+##	window.exec_()
+	#garbageCheck.teardown()
+
+##	if run:
+##		#app.goddamnWidget = window
+##		app.exec_()
+##		print 'CLOSE APP'
+##		sys.exit(0)
+##	else:
+##		return window
+
 
 if __name__=='__main__':
-	gui(None, True)
+	app = QtGui.QApplication([])
+	window1 = gui(None, True)
+	window2 = gui(None, True)
+	window3 = gui(None, True)
+	sys.exit(app.exec_())

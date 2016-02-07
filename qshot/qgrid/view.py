@@ -32,6 +32,7 @@ import _import_modules as CONFIG
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
+import qshot.qt.tank.debug as qtdb
 
 import delegates
 import menus as qgrid_menus
@@ -798,9 +799,16 @@ class ViewBase(DragDropMixin):
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 
-	def __init__(self, controller, viewManager, gridConfig, classes, groupBy, sortBy, **swallow):
+	def __init__(self, controller, viewManager, gridConfig, classes, groupBy, sortBy, objectName='', **swallow):
 
 		self.DICT = self.__dict__
+		if not objectName:
+			print 'WARNING: View has no objectName'
+			self.setObjectName(str(self))
+		else:
+			self.setObjectName('%s-%s' % (objectName, self.__class__.__name__))
+		qtdb.monitor_qobject_lifetime(self, self.objectName())
+
 
 		self.CONTROLLER = controller
 		self.viewManager = viewManager
@@ -1415,7 +1423,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		         uniformRowHeights = True,
 
 		         gridConfig = None,
-
+	             objectName = '',
 		         #acceptDrops = False
 		         ):
 		loc = locals().copy()

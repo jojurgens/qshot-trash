@@ -313,7 +313,8 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 		    caller = caller,
-		    GROUPING_2015 = self.grouping()
+		    GROUPING_2015 = self.grouping(),
+		    objectName = self._name
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -407,6 +408,7 @@ class Controller(QtCore.QObject):
 			sortBy = self.getSort(),
 			groupBy = self.grouping(),
 			gridConfig = self.gridConfig, # merge
+		    objectName = self._name
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']

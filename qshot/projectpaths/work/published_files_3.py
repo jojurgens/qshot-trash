@@ -217,8 +217,8 @@ def test():
 		                           'N:/odd/asset/char/gunn/%s/dev/gunn_%s.ma' % (step,step))
 
 		# Doing snapshot
-		m.Snapshot('lalalal', source=wf_ma,
-		           publish_event=pub)
+		#m.Snapshot('lalalal', source=wf_ma,
+		#          publish_event=pub)
 
 		release =  []
 		if step in ('model','rig'):

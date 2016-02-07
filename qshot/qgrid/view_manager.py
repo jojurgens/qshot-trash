@@ -35,6 +35,7 @@ class ViewManager(object):
 	             gridConfig = None,
 	             setupLayout = True,
 	             initialView = 'gridView',
+	             objectName = '',
 	             **kwargs):
 		self.__debug('')
 		if kwargs:
@@ -49,6 +50,7 @@ class ViewManager(object):
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
+		self._objectName = objectName
 
 		self.setupTreeViews(**kwargs)
 
@@ -77,7 +79,8 @@ class ViewManager(object):
 			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
-		    'gridConfig': self.gridConfig
+		    'gridConfig': self.gridConfig,
+		    'objectName': self._objectName
 			}
 		self.gridView = self.classes['View'](**args)
 

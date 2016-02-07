@@ -14,6 +14,7 @@ from qshot.lib.helpers import str_plural
 #from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
+import qshot.qt.tank.debug as qtdb
 
 import config as qgrid_config
 qgrid_config.MODELTEST = False
@@ -928,7 +929,8 @@ class TreeModel(TreeModelCore):
 		         modelGroupByFORFUCKSSAKE = '',
 		         parent=None,
 		         darkScheme = False,
-	             caller = ''):
+	             caller = '',
+	             objectName = ''):
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
@@ -938,6 +940,8 @@ class TreeModel(TreeModelCore):
 		self.controller = controller
 
 		super(TreeModel, self).__init__(parent)
+		self.setObjectName(objectName+'-Model' or str(self))
+		qtdb.monitor_qobject_lifetime(self, self.objectName())
 
 ##		self.__critical("data<len: %s>, groupBy='%s', sortBy='%s', parent=%s, **kwargs" % (data and len(data) or 0, groupBy, sortBy, parent))
 

@@ -13,6 +13,9 @@ class MainWindow(QtGui.QMainWindow):
 	   * And a bunch of small helper methods.
 	'''
 	windowIcon = ''
+	afterShown = QtCore.Signal(object)
+	afterClosed = QtCore.Signal(object)
+	#afterDestroyed = QtCore.Signal(object)
 
 	def __init__(self, parent=None,
 	             splashScreen = None,
@@ -22,7 +25,7 @@ class MainWindow(QtGui.QMainWindow):
 		         width=None,
 		         height=None,
 	             app_id = None,
-	             _refactor_restoreSettings = False, 
+	             _refactor_restoreSettings = False,
 		         **swallow):
 		super(MainWindow, self).__init__(parent)
 		del(swallow) # so fokkin stupid - whatabout args to gui class, bitch?
@@ -92,7 +95,12 @@ class MainWindow(QtGui.QMainWindow):
 
 	def showEvent(self, event):
 		'''Called *after* window is shown'''
-		pass
+		super(MainWindow, self).showEvent(event)
+		self.afterShown.emit(self)
+
+	#def destroyed(self):
+	#	super(MainWindow, self).destroyed()
+	#	self.afterDestroyed.emit(self)
 
 
 	def closeEvent(self, event):
@@ -104,6 +112,14 @@ class MainWindow(QtGui.QMainWindow):
 
 		self.settingsWrite()
 		super(MainWindow, self).closeEvent(event)
+		self.afterClosed.emit(self)
+		#import qshot.qt.tank.debug as qtdb
+		#qtdb.report_non_destroyed_qobjects()
+
+##	def close(self):
+##		super(MainWindow, self).close()
+##		#self.afterClosed.emit(self)
+##		self
 
 
 	def toggleMaximize(self, restorePosition=True):
