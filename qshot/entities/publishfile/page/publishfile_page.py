@@ -21,26 +21,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	"""
-	SELECT * ProjectFile.code AS ProjectFile_code, ProjectFile.created_by_str ...
-	FROM ProjectFile, x_Asset_ProjectFile
-	WHERE 1 = x_Asset_ProjectFile.Asset_id
-	  AND ProjectFile.id = x_Asset_ProjectFile.ProjectFile_id;
-	"""
 	def load(self, parentEntity):
-		reload(scratch)
-		filters = self.toolBar.getFilters()
-		files = scratch.load(parentEntity, **filters)
-
+		raise Exception('curremtly implemented in PublishWindow only')
+##		reload(scratch)
+##		filters = self.toolBar.getFilters()
 ##		files = scratch.load(parentEntity, **filters)
-##		for i, f in enumerate(files):
-##			files[i] = api.Entity(f)
-
-
-		self.GRID._afterLoad(files, emit_selection_changed=True,
-		                     caller='FileStructure Page.load')
-
-
+##
+##		self.GRID._afterLoad(files, emit_selection_changed=True,
+##		                     caller='FileStructure Page.load')
 
 
 def standalone(parent, config_global, config_page=None, gridConfig=None):

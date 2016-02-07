@@ -170,7 +170,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		print '_onPublishEventSelected'
 
 	def loadFileList(self, entities):
-		self.fileList.load(entities[0])
+		#self.fileList.load(entities[0])
+		import qshot.entities.publishfile.page.publishfile_scratch as scratch
+		reload(scratch)
+
+		filters = self.projectFilesTab.toolBar.getFilters()
+		files = scratch.load(parentEntity, **filters)
+
+		self.projectFilesTab.GRID._afterLoad(files, emit_selection_changed=True,
+		                                     caller='FileStructure Page.load')
+
 		v = self.fileList.GRID.view()
 		v.selectRows(0)
 		#self.projectFilesTab.load(entities)
@@ -247,7 +256,7 @@ layout w splitters
 
 SINGLETON_WIDGETS = {}
 
-def gui(class_, parent=None, *args, **kwargs):
+def gui(class_, parent=None, run=True, *args, **kwargs):
 	name = str(class_)
 	if name in SINGLETON_WIDGETS:
 		SINGLETON_WIDGETS[name].show()
@@ -256,6 +265,8 @@ def gui(class_, parent=None, *args, **kwargs):
 	if 'maya' in sys.executable and parent is None:
 		from qshot.qt import mayaWindow
 		parent = mayaWindow()
+	if run:
+		app = QtGui.QApplication([])
 
 
 	def _trackObjects(window):
@@ -274,13 +285,21 @@ def gui(class_, parent=None, *args, **kwargs):
 
 	@qtdb.dbg_info
 	def launch(class_, *args):
-		widget = class_(*args)
-		_trackObjects(widget.widget)
-		widget.show()
-		return widget
-	widget = launch(PublishedWindow, None, None)
-	SINGLETON_WIDGETS[name] = widget
-	return widget
+		window = class_(*args)
+		_trackObjects(window.widget)
+
+		if qshot.STANDALONE:
+			import qshot.qt.darkscheme as dar
+			dar.applyScheme(window.widget)
+		window.show()
+		return window
+
+	window = launch(PublishedWindow, None, None)
+	SINGLETON_WIDGETS[name] = window
+	if run:
+		app.exec_()
+	else:
+		return window
 
 ##	import weakref
 ##	window = weakref.proxy(PublishedWindow(None, None))

@@ -799,7 +799,8 @@ class ViewBase(DragDropMixin):
 	    'header': 'QTreeView QHeaderView:section{}'
 	}
 
-	def __init__(self, controller, viewManager, gridConfig, classes, groupBy, sortBy, objectName='', **swallow):
+	def __init__(self, controller, viewManager, gridConfig, classes,
+	             groupBy, sortBy, objectName='', **swallow):
 
 		self.DICT = self.__dict__
 		if not objectName:
@@ -1985,7 +1986,7 @@ class ListView(QtGui.QListView, ViewBase):
 	             classes = None,
 	             gridConfig = None,
 	             columnConfig = None,
-	             thumbnailRatio = 1  # FIX
+	             objectName = '',
 	             ):
 		loc = locals().copy()
 		del(loc['self'])

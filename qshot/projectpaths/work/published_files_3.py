@@ -209,7 +209,7 @@ def test():
 	for step in ('model','look','rig'):
 		# The main workfile - eg bobby_model.ma
 
-		# THe main workdfile may or may not have been registered previously - so
+		# The main workdfile may or may not have been registered previously - so
 		# ``register_workfile`` will search for existing database records for the
 		# file. If it exists, we just add snapshots, publishes and release/public
 		# files (if they're new) to it
@@ -301,7 +301,9 @@ gggui = pub.gui()
 if __name__=='__main__':
 	test()
 	import qshot.apps.published as pub
-	gggui = pub.gui(run=True)
+	gggui = pub.gui(None, run=True)
+
+
 
 ##	import qshot.gui.main
 ##	qshot.gui.main.main()

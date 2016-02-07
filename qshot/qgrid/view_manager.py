@@ -94,7 +94,8 @@ class ViewManager(object):
 		self.boxView = qgrid_view.ListView(parent = self._parent,
 		                                   controller = self.controller,
 		                                   classes = self.classes,
-		                                   gridConfig = self.gridConfig)
+		                                   gridConfig = self.gridConfig,
+		                                   objectName = self._objectName)
 		self.boxView.setModel(self.controller.MODEL)
 
 ##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))

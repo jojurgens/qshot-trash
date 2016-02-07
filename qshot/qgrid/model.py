@@ -940,6 +940,7 @@ class TreeModel(TreeModelCore):
 		self.controller = controller
 
 		super(TreeModel, self).__init__(parent)
+
 		self.setObjectName(objectName+'-Model' or str(self))
 		qtdb.monitor_qobject_lifetime(self, self.objectName())
 

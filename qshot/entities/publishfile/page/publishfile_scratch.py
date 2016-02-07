@@ -21,7 +21,7 @@ def load(parent_entity, loadWhat='latest_workFiles'):
 	elif loadWhat=='public':
 		query = query.filter(Prf.category=='public')
 
-	api.print_query(query)
+	#api.print_query(query)
 	all_files = api.ConnectionWrapper().execute(query)
 	if not all_files:
 		return []
