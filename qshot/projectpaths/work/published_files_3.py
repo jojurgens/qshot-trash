@@ -205,6 +205,38 @@ def register_publish(workfile, release_files, public_files, name='',
 
 
 def test():
+	# gunn - normal qvisten way
+	for step in ('model','look','rig'):
+		# The main workfile - eg bobby_model.ma
+
+		# THe main workdfile may or may not have been registered previously - so
+		# ``register_workfile`` will search for existing database records for the
+		# file. If it exists, we just add snapshots, publishes and release/public
+		# files (if they're new) to it
+		wf_ma  = register_workfile('Asset', project, [assets['gunn']], 'workfile', step,
+		                           'N:/odd/asset/char/gunn/%s/dev/gunn_%s.ma' % (step,step))
+
+		# Doing snapshot
+		m.Snapshot('lalalal', source=wf_ma,
+		           publish_event=pub)
+
+		release =  []
+		if step in ('model','rig'):
+			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.mb' % (step,step), wf_ma))
+		if step == 'model':
+			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.abc' % (step,step), wf_ma))
+		if step=='look':
+			release.extend([register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_assignment.yaml', wf_ma),
+			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look.xgen', wf_ma),
+			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_materials.mb', wf_ma),
+			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_pref.py', wf_ma)])
+		if step=='rig':
+			pub_mb  = register_workfile('Asset', project, [assets['gunn']], 'public', step, 'N:/odd/asset/char/gunn/gunn.mb', wf_ma)
+			[register_publish(wf_ma, release, pub_mb, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(6)]
+		else:
+			[register_publish(wf_ma, release, None, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(4)]
+
+
 
 	for i, publish in enumerate([0, 2, 1, 0, 0, 1]):
 		wf = register_workfile('Asset', project, [assets['odd']], 'workfile', 'model', 'N:/odd/asset/char/odd/model/dev/odd_model_01-v%03d.ma' % (i+1))
@@ -257,26 +289,6 @@ def test():
 	wb3_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_02-v003.abc', wb3)
 	wb3_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_02.mb',           wb3)
 	pub_b3 = register_publish(wb3, [wb3_rel_mb, wb3_rel_ab], wb3_pub_mb)
-
-
-	# gunn *normal qvisten way
-	for step in ('model','look','rig'):
-		wf_ma  = register_workfile('Asset', project, [assets['gunn']], 'workfile', step, 'N:/odd/asset/char/gunn/%s/dev/gunn_%s.ma' % (step,step))
-		release =  []
-		if step in ('model','rig'):
-			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.mb' % (step,step), wf_ma))
-		if step == 'model':
-			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.abc' % (step,step), wf_ma))
-		if step=='look':
-			release.extend([register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_assignment.yaml', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look.xgen', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_materials.mb', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_pref.py', wf_ma)])
-		if step=='rig':
-			pub_mb  = register_workfile('Asset', project, [assets['gunn']], 'public', step, 'N:/odd/asset/char/gunn/gunn.mb', wf_ma)
-			[register_publish(wf_ma, release, pub_mb, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(6)]
-		else:
-			[register_publish(wf_ma, release, None, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(4)]
 
 """
 MAYA:

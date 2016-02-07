@@ -348,6 +348,11 @@ def applyScheme(gui, dark=True, style=look['style'],
 				QtGui.QApplication.instance().setStyleSheet(stylesheet)
 			print '\nApply Stylesheet', round(time.time()-tm, 3)
 
+		if style:
+			# Apply style. Default is Plastique. This should not be done in Maya
+			QtGui.QApplication.instance().setStyle(style)
+
+
 	return colorScheme
 
 '''Menu with modified palette, where disabled actions only have dimmed text,

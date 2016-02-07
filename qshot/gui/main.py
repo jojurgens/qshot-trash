@@ -753,6 +753,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 			if 'qshot-dev' in __file__:
+				import qshot
 				self.setWindowTitle('Qshot %s - %s %ss' \
 			                    	% (qshot.__version_string__.replace('_', ' '),
 			                      	   projectname, self.currentPage().page_type))

@@ -1651,6 +1651,7 @@ del(Name, name, table)
 
 TABLES = {
     'Config':      Config,
+    'Computer':      Computer,
     'Project':     Project,
     'User':        User,
     'Asset':       Asset,
