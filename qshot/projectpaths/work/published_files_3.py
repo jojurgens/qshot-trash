@@ -57,7 +57,7 @@ THUMBNAIL = {'thumbnail_date': '2016-02-01 16:22:11',
              'thumbnail_source_dimensions': (1280, 720),
              'thumbnail_source_filesize': 363.69}
 THUMBNAIL = str(THUMBNAIL)
-
+AUTO_COMMIT = False
 
 import os
 import datetime as dt
@@ -94,7 +94,7 @@ def _update_filedata(projectfile):
 
 
 def register_workfile(entity_type, project, parent_entities, category, step, workfile,
-                      parent_file=None, add_to_session=True, commit=True):
+                      parent_file=None, add_to_session=True, commit=AUTO_COMMIT):
 	if not add_to_session and commit:
 		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
 
@@ -123,13 +123,13 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 		else:
 			# No record exists - create it
 			workfile = ProjectFile(code     = base_path,
-				                   file_name = path.split('/')[-1],
-				                   name     = path.stem.split('-v')[0],
-				                   version  = version_number,
-			                       step     = step,
-				                   category = category,
-			                       project  = project,
-			                       _thumbnail = THUMBNAIL)
+						           file_name = path.split('/')[-1],
+						           name     = path.stem.split('-v')[0],
+						           version  = version_number,
+						           step     = step,
+						           category = category,
+						           project  = project,
+						           _thumbnail = THUMBNAIL)
 			if add_to_session:
 				workfile.add_to_session()
 
@@ -156,8 +156,8 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 	return workfile
 
 
-def register_publish(workfile, release_files, public_files, name='',
-                     use_workfile_date=True, add_to_session=True, commit=True):
+def register_publish(workfile, release_files, public_files, name='', message='',
+                     use_workfile_date=True, add_to_session=True, commit=AUTO_COMMIT):
 	workfile      = api.resolve('ProjectFile', workfile)
 	release_files = api.resolve('ProjectFile', release_files)
 	public_files  = api.resolve('ProjectFile', public_files)
@@ -184,16 +184,17 @@ def register_publish(workfile, release_files, public_files, name='',
 	path = Path(workfile.code)
 
 	pub = PublishEvent(path.name,
-	                   name       = name or path.stem,
-	                   step       = workfile.step,
-	                   link_type  = workfile.link_type, # gabba gabba
-	                   link_code  = workfile.assets[0].code, # gabba gabba
-	                   project    = workfile.project,
-	                   assets     = workfile.assets, # gabba gabba,
-	                   release    = release_files not in (None, []),
-	                   public     = public_files not in (None, []),
-	                   _thumbnail = THUMBNAIL
-	                   )
+		               name       = name,
+		               step       = workfile.step,
+		               link_type  = workfile.link_type, # gabba gabba
+		               link_code  = workfile.assets[0].code, # gabba gabba
+		               project    = workfile.project,
+		               assets     = workfile.assets, # gabba gabba,
+		               release    = release_files not in (None, []),
+		               public     = public_files not in (None, []),
+		               message    = message,
+		               _thumbnail = THUMBNAIL
+		               )
 	pub.files = [workfile]
 
 	for x in [release_files, public_files]:
@@ -204,41 +205,64 @@ def register_publish(workfile, release_files, public_files, name='',
 
 	if add_to_session:
 		pub.add_to_session()
-	pub.commit()
+	if commit:
+		pub.commit()
 	return pub
 
 
+
+import svnlog_extract as svn
 def test_singleversion():
 	# gunn - normal qvisten way
-	for step in ('model','look','rig'):
-		# The main workfile - eg bobby_model.ma
+	for code in ('odd','gunn'):
+		ass = [assets[code]]
+		assdir = 'N:/odd/asset/char/%s/' % code
+		for step in ('model','look','rig'):
+			# The main workfile may or may not have been registered previously - so
+			# ``register_workfile`` will search for existing database records for the
+			# file. If it exists, we just add snapshots, publishes and release/public
+			# files (if they're new) to it
+			workfile  = register_workfile('Asset', project, ass,
+			                              'workfile', step,
+			                              assdir+'{step}/dev/{code}_{step}.ma'.format(code=code,step=step))
 
-		# The main workdfile may or may not have been registered previously - so
-		# ``register_workfile`` will search for existing database records for the
-		# file. If it exists, we just add snapshots, publishes and release/public
-		# files (if they're new) to it
-		wf_ma  = register_workfile('Asset', project, [assets['gunn']], 'workfile', step,
-		                           'N:/odd/asset/char/gunn/%s/dev/gunn_%s.ma' % (step,step))
 
-		# Doing snapshot
-		#m.Snapshot('lalalal', source=wf_ma,
-		#          publish_event=pub)
+			commits = svn.get_log(code, step)
+			for i, commit in enumerate(commits):
+				# By default, a publish is just equivalent to svn commit/snapshot/whatev
+				# But it can ALSO be a publish
+				#    So we should name it something else, i guess?
+				#    Or should snapshot be separate from publish?
+				#	 Whatabout loading data for both in gui?
+				# We're going to save a snapshot at this point, implement soon
+				pub = register_publish(workfile,
+								       release_files = None,
+								       public_files = None,
+								       name = '{i:>03d}'.format(code=code,step=step,i=i+1),
+								       message = 'svn %s: %s' % (commit['revision'], commit['message']))
+				pub.created_at = commit['date']
+				pub.created_by_str = commit['author'] # HACK
 
-		release =  []
-		if step in ('model','rig'):
-			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.mb' % (step,step), wf_ma))
-		if step == 'model':
-			release.append(register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/%s/gunn_%s.abc' % (step,step), wf_ma))
-		if step=='look':
-			release.extend([register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_assignment.yaml', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look.xgen', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_materials.mb', wf_ma),
-			                register_workfile('Asset', project, [assets['gunn']], 'release', step, 'N:/odd/asset/char/gunn/look/gunn_look_pref.py', wf_ma)])
-		if step=='rig':
-			pub_mb  = register_workfile('Asset', project, [assets['gunn']], 'public', step, 'N:/odd/asset/char/gunn/gunn.mb', wf_ma)
-			[register_publish(wf_ma, release, pub_mb, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(6)]
-		else:
-			[register_publish(wf_ma, release, None, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(4)]
+				if commit['published']:
+					pub.publish = True
+					pub.release = True
+					release =  []
+					if step in ('model','rig'):
+						pub.release_files = [register_workfile('Asset', project, ass, 'release', step,
+						                                       assdir+'{step}/{code}_%s.mb'.format(code=code,step=step), workfile)]
+					if step == 'model':
+						pub.release_files.append(register_workfile('Asset', project, ass, 'release', step,
+						                                           assdir+'{step}/{code}_%s.abc'.format(code=code,step=step), workfile))
+					if step=='look':
+						pub.release_files = [register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_assignment.yaml'.format(code=code), workfile),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look.xgen'.format(code=code), workfile),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_materials.mb'.format(code=code), workfile),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_pref.py'.format(code=code), workfile)]
+					if AUTO_COMMIT:
+						pub.commit()
+
+	PublishEvent.commit()
+
 
 def test_multiversion():
 	for i, publish in enumerate([0, 2, 1, 0, 0, 1]):
@@ -257,10 +281,10 @@ def test_multiversion():
 		wf_xgen = register_workfile('Asset', project, [assets['odd']], 'child',    'look', 'N:/odd/asset/char/odd/look/dev/odd_look_01-v%03d.xgen' % (i+1), wf)
 		if publish:
 			public = [
-			    register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-assignment-v%03d.yaml' % (i+1),  wf),
-			    register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-v%03d.xgen' % (i+1),  wf_xgen),
-			    register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-materials-v%03d.mb' % (i+1),  wf),
-			    register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-pref-v%03d.py' % (i+1),  wf)]
+				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-assignment-v%03d.yaml' % (i+1),  wf),
+				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-v%03d.xgen' % (i+1),  wf_xgen),
+				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-materials-v%03d.mb' % (i+1),  wf),
+				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-pref-v%03d.py' % (i+1),  wf)]
 			register_publish(wf, public, None)
 
 
@@ -303,9 +327,9 @@ gggui = pub.gui()
 
 if __name__=='__main__':
 	test_singleversion()
-	test_multiversion()
+	#test_multiversion()
 	import qshot.apps.published as pub
-	gggui = pub.gui(None, run=True)
+	pub.gui(None, run=True)
 
 
 

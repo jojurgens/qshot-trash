@@ -1226,8 +1226,12 @@ DROP TABLE `qshot4`.`x_published_self`;
 DROP TABLE `qshot4`.`projectfile`;
 DROP TABLE `qshot4`.`publishevent`; """
 
+	# FileLog?
+	# FileSave?
+	# FileCommit?
+	# ChangeSet?
+
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
-		#__tablename__ =  'PublishEvent')
 		__tablename__ =  'PublishEvent'
 
 		name       = sq.Column(sq.String(256))
@@ -1240,16 +1244,17 @@ DROP TABLE `qshot4`.`publishevent`; """
 		                                 'connection is made). Should not be used in production'))
 
 		# pipeline stuff
-		master         = sq.Column(sq.Boolean)
-		release        = sq.Column(sq.Boolean)
-		public         = sq.Column(sq.Boolean)
-		step           = sq.Column(sq.String(256))
-		tagstr         = sq.Column(sq.String(2048))
-		comments       = sq.Column(sq.String(9999))
-		data           = sq.Column(sq.PickleType, info={'no_events': True})
-		audit    = sq.Column(sq.String(256))
-		data     = sq.Column(sq.PickleType, info={'no_events': True})
-		_thumbnail = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
+		publish        = sq.Column(sq.Boolean,       default=False)
+		master         = sq.Column(sq.Boolean,       default=False)
+		release        = sq.Column(sq.Boolean,       default=False)
+		public         = sq.Column(sq.Boolean,       default=False)
+		step           = sq.Column(sq.String(256),   default='')
+		tagstr         = sq.Column(sq.String(2048),  default='')
+		message        = sq.Column(sq.Unicode(9999), default=u'')
+		data           = sq.Column(sq.PickleType,    info={'no_events': True})
+		audit          = sq.Column(sq.String(256),   info={'no_events': True})
+		data           = sq.Column(sq.PickleType,    info={'no_events': True})
+		_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
 
 ##		snapshot_files  = sq.relationship("ProjectFile",
@@ -1277,10 +1282,10 @@ DROP TABLE `qshot4`.`publishevent`; """
 			#publishevent_id = sq.Column(sq.Integer)
 
 			id = sq.Column(sq.Integer, primary_key=True)
-##			name           = sq.Column(sq.Unicode(256),
-##				                       doc = ('Friendly representation of the file path. '
-##				                              'Usually just the file name, '
-##				                              'or parent folder/file name'))
+			name           = sq.Column(sq.Unicode(256),
+				                       doc = ('Friendly representation of the file path. '
+				                              'Usually just the file name, '
+				                              'or parent folder/file name'))
 			name        = sq.Column(sq.Unicode(256))
 
 			#path_base  = sq.Column(sq.String(256))
