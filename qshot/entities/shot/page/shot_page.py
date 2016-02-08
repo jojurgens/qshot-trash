@@ -248,12 +248,21 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _command_delegator(self, what, args):
 		if what == 'ROTATE:180':
 			import qshot.entities.shot.shot_commands as shtcmd
+
 			shtcmd.rotate_shots(self.get_selected_entities())
 			self.reloadGrid('ROTATE:180', emit_selection_changed=True)
+
 		elif what=='finish_shoot_command':
 			self._set_shoot_finished('fin')
+
 		elif what=='approve_shoot_command':
 			self._set_shoot_finished('apr')
+
+		elif what in ('export_selected_mov', 'export_all_mov'):
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			reload(shot_actions)
+			shot_actions.showExportMovieWindow2016(self, what)
+			
 		else:
 			super(Page, self)._command_delegator(what, args)
 

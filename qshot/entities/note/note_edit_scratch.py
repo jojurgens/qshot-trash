@@ -528,11 +528,9 @@ def NOTEEDIT_reload_grid_after_save(self, creating_new, note, step):
 			# highlight new rows
 			rows = self.DADDY.GRID.view().getRows()
 			for row in self.DADDY.GRID.view().getRows():
-				#try:
-				if row.internalPointer().itemGetCell('id').get('value')==note.id:
+				# highlight new note's row
+				if row.internalPointer().getRowCellValue('id')==note.id:
 					self.DADDY.GRID.data().highlightRows([row])
-				#except AttributeError as err:
-				#	print repr(err),'02e02i92'
 
 
 		if step not in (None, -1):
@@ -614,15 +612,24 @@ def NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 		#raise Exception('fisk i farta')
 		return
 
-	reply_id = DATA_save_reply(self._note_values['id'], reply_text)
+	reply = DATA_save_reply(self._note_values['id'], reply_text)
 	self.signal_request_reload.emit(current_node_id)
 	# dont think this does anything
-	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
+	self.signal_reply_saved.emit(self._note_values['id'], reply['id'],
+	                             'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
+
+	QtGui.QApplication.processEvents() # ok
+
+	if qshot.BETA_26['note_email']:
+		import qshot.api.mail as mail
+		reload(mail)
+		email = mail.send_message_when_reply_added(reply['id'])
+		self._emailThreads.append(email.thread)
 
 def DATA_save_reply(note_id, reply_text):
 	LOG('')
@@ -633,7 +640,7 @@ def DATA_save_reply(note_id, reply_text):
 	note = find_note(m.Note.id==note_id)
 	note.replies.append(reply)
 	reply.commit()
-	return reply.id
+	return reply
 
 
 

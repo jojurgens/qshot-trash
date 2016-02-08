@@ -403,6 +403,8 @@ class SplitTabWidget(QtGui.QSplitter):
             self._selected_hotspot = hs
 
     def _drop(self, pos, stab_w, stab):
+        #if not hasattr(self, '_rband'):
+        #   print 'SplitTabWidget drop fail - attr _rband not set')
         self._rband.hide()
 
         # Get the destination locations.

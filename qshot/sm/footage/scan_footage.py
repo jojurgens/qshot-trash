@@ -580,8 +580,18 @@ if __name__=='__main__':
 		for t in takes:
 			scan_platedir(t, projectname,
 			              refresh_thumbnail = None,
-			              commit = True, 
+			              commit = True,
+			              five_k = False)
+			scan_platedir(t, projectname,
+			              refresh_thumbnail = None,
+			              commit = True,
 			              five_k = True)
 	else:
 		raise Exception('First argument must be take, plate, denoise or cleanup')
-##	 {'project': 'hakkebakke', 'what': 'doFuckSHit', 
+
+"""
+entities/version/scan_folders_command_4.py  hakkebakke comp q007.0_s010.0
+sm/footage/scan_footage.py denoise hakkebakke q007.0_s010.0 x x
+sm/footage/scan_footage.py cleanup hakkebakke q007.0_s010.0 x x
+
+"""

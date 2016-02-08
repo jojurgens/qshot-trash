@@ -24,6 +24,6 @@ class ToolBar(ToolBar):
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc
-			reloadButtn = misc.setup_reload_button(__file__)
+			reloadButtn = misc.setup_reload_button(self, __file__)
 			layout.addWidget(reloadButtn)
 		self.add_spacer(1,1,True)

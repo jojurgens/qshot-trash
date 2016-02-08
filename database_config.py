@@ -6,6 +6,8 @@ if os.getenv('QSHOT_SQLITE', False):
 	DATABASE = 'sqlite'
 	SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
 	IN_MEMORY = not SQLITE_PATH
+	mysql_test_database = True
+	mysql_hostname = 'sqlite'
 
 else:
 	DATABASE = 'MySql'
@@ -19,8 +21,10 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
+		#--------------------------------------------------
 		# Change TEST_DB here to manually override env vars
-		TEST_DB = False
+		TEST_DB = 1
+		#--------------------------------------------------
 
 		if TEST_DB:
 			# Super safeguards against using test database on any other machine than Stasjon70

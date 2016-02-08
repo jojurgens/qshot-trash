@@ -6,7 +6,7 @@ By default, LOGGING is set to False, in which case we just use an empty lambda
 in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
-import time, sys, os
+import time, sys, os, socket
 LOGGING = False # 'qshot-dev' in __file__
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
@@ -15,7 +15,7 @@ if 'maya' in sys.executable.lower():
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
-
+import qshot
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running
@@ -130,12 +130,13 @@ def _log_time(x):
 def _log_startup(x):
 	pass
 
-def _time_load(text, tm):
+def _time_load(text, tm, print_=False):
 	now = time.time()
 	tm = now-tm
 	if tm > 0.001:
 		TIMING['startup'].append((text, round(tm, 4)))
-	#print text, round(tm, 4)
+	if print_:
+		print text, round(tm, 4)
 	return now
 
 def timing(what, text, tm): # 2.4 only
@@ -266,6 +267,17 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if not annoying_logging['Accordion.mouseMove'] \
 	   and fn in ('AccordionItem.leaveEvent','AccordionItem.enterEvent'):
 		return
+
+	if qshot.LOG_TO_FILE:
+		prefix = '- [%s, %i] - %s' % (fn.split('qshot')[-1][1:], lno, func)
+		if not msg:
+			msg = prefix
+		else:
+			try:
+				msg = '%s - %s' % (prefix, str(msg))
+			except:
+				msg = 'LOGGING ERROR'
+
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 	if LOCALS:
 		try:
@@ -299,6 +311,9 @@ def register_logger(name):
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
+	
+	if qshot.LOG_TO_FILE:
+		_setup_log_to_file()
 
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
@@ -327,6 +342,26 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 
 	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 	rootLogger.addHandler(socketHandler)
+
+def _setup_log_to_file():
+	logdir = r'C:\qvisten_pipeline\qshot_logs'
+	if not os.path.exists(logdir):
+		try:
+			os.mkdir(logdir)
+		except:
+			qshot.LOG_TO_FILE = False
+			return
+
+	logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
+		        % (logdir, qshot.__version__,
+	               socket.gethostname(),
+		           os.environ.get('USER', os.environ.get('USERNAME')),
+		           time.strftime("%Y-%m-%d %I-%M%p")))
+
+	logging.basicConfig(filename=logfile,
+	                    level=0,
+	                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	                    format='%(asctime)s %(message)s')
 
 def stop():
 	global LOGGING
@@ -374,12 +409,24 @@ def get_logname(path):
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	for thing in ('qscripts','qshot','qload','qrender'):
+	for thing in ('qscripts','qshot','qload','qrender','qpublish'):
 		if thing in path2:
 			path2 = path2.split('/%s/' % thing)[-1]
 			print '.'+thing+path2.replace('/','.')
 	return path2
 
+def setLevel(level):
+	import logging
+	rootLogger = logging.getLogger()
+	rootLogger.level
+	rootLogger.setLevel(level)
+
+	#LOG = register_logger('qshot.loggers')
+	#LOG.debug('log level 10 - DEBUG')
+	#LOG.info('log level 20 - INFO')
+	#LOG.warn('log level 30 - WARN')
+	#LOG.error('log level 40 - ERROR')
+	#LOG.critical('log level 50 - CRITICAL')
 
 
 def _make_sidebar_loggers(name): # qshot only

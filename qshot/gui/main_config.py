@@ -19,6 +19,14 @@ DRAGDROP_HACK_USJA_BUSJA = {}
         'technique': '3d',
         'project_type': 'Short Film',
         'hello238': '2534weq222',
+        'status': 'Active'},
+    'elias': {
+        'code': 'odd',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
         'status': 'Active'}
 """
 
@@ -348,7 +356,9 @@ class Config(DictMixin):
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
-				widget.saveSettings()
+				if 'XTreeWidget' not in str(widget):
+					widget.saveSettings()
+
 			elif hasattr(widget, 'saveSidebarSettings'):
 				if hasattr(widget, 'saveSettings'):
 					raise Exception('saveSettings')

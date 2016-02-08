@@ -1,10 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 # FAEN
+__all__ = [ 'execute' , 'format_query' , 'print_query' , 'setup_many_to_many' , 'setup_one_to_many' , 'whore' ]
 
 import time
 import qshot
-from qshot.sql import cap
+from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
 import logging, logging.handlers
 rootLogger = logging.getLogger('')
@@ -83,7 +84,7 @@ def setup_many_to_many(First, Second,
                        secondary_table_name='',
                        join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
-                       prnt=False):
+                       print_=False):
 	"""Set up a many to many relationship. ::
 
 	    >>> from qshot.model import Shot, Asset
@@ -101,71 +102,77 @@ def setup_many_to_many(First, Second,
 
 	# todo: first_attr/second_attr arguments are confusing. second_attr is set on
 	# first table and vice versa
-	first_name  = First.__tablename__
-	second_name = Second.__tablename__
 
-	first_plural  = '%ss' % first_name.lower()
-	second_plural = '%ss' % second_name.lower()
-	first_attr  = first_attr  or first_plural
-	second_attr = second_attr or second_plural
+	x = {}
+	x['first_name']    = First.__tablename__
+	x['second_name']   = Second.__tablename__
+	x['first_plural']  = '%ss' % x['first_name'].lower()
+	x['second_plural'] = '%ss' % x['second_name'].lower()
+	x['first_attr']    = first_attr  or x['first_plural']
+	x['second_attr']   = second_attr or x['second_plural']
 
 	# lazy_first/lazy_second not tested yet!
 	lazy_first = lazy_first or lazy
 	lazy_second = lazy_second or lazy
 
-	if second_plural=='medias':
-		second_plural = 'media'
+	if x['second_plural']=='medias':
+		x['second_plural'] = 'media'
 
-	secondary_table_name = secondary_table_name or 'x_%s_%s' % (first_name, second_name)
+	secondary_table_name = secondary_table_name or 'x_%s_%s' % (x['first_name'], x['second_name'])
 
 	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
-	        % (First.__tablename__, second_attr, second_name, first_attr))
+	        % (First.__tablename__, x['second_attr'], x['second_name'], x['first_attr']))
 
-	if prnt:
+	if print_:
+		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
+		print ('-'*80),('\n#setup_many_to_many: {first_name}.{second_attr} > '
+		                '{second_name}.{first_attr}').format(**x)
 		print '''setattr({first_name}, '{second_attr}',
-		    relationship({second_name},
-	                     back_populates = '{first_attr}',
-	                     secondary = '{secondary_table_name}',
-	                     post_update = True,
-	                     lazy = '{lazy_first}',
-	                     doc = '{doc}'))'''.format(**locals())
+		relationship({second_name},
+		             back_populates = '{first_attr}',
+		             secondary = '{secondary_table_name}',
+		             post_update = True,
+		             lazy = '{lazy}'))'''.format(**x)
 
-	setattr(First, second_attr,
-		    relationship(second_name,
-		                 back_populates = first_attr,
+	setattr(First, x['second_attr'],
+		    relationship(x['second_name'],
+		                 back_populates = x['first_attr'],
 		                 secondary = secondary_table_name,
 		                 post_update = True,
 		                 lazy = lazy_first,
 	                     doc = doc))
 
-	if prnt:
-		print '''setattr({Second}, {first_attr},
-	relationship({second_name},
-	             back_populates = {second_attr},
-	             extension = events.AttributeExtension_ManyToMany(),
-	             secondary = {secondary_table_name},
-	             lazy = {lazy_second}))'''.format(**locals())
+	if print_:
+		x.update({'Second':Second, 'secondary_table_name':secondary_table_name,
+		          'lazy_second':lazy_second})
+		print '''setattr({second_name}, {first_attr},
+		relationship({second_name},
+		             back_populates = {second_attr},
+		             extension = events.AttributeExtension_ManyToMany(),
+		             secondary = {secondary_table_name},
+		             lazy = {lazy_second}))'''.format(**x)
 
 	doc = ('Relationship between ``%s.%s`` and ``%s.%s``'\
-	       % (Second.__tablename__, first_attr, first_name, second_attr))
-	setattr(Second, first_attr,
-		    relationship(first_name,
-		                 back_populates = second_attr,
+	       % (Second.__tablename__, x['first_attr'], x['first_name'], x['second_attr']))
+
+	setattr(Second, x['first_attr'],
+		    relationship(x['first_name'],
+		                 back_populates = x['second_attr'],
 		                 extension = events.AttributeExtension_ManyToMany(),
 		                 secondary = secondary_table_name,
 		                 lazy = lazy_second,
 	                     doc = doc))
 	if not join_table:
 		join_table = Table(secondary_table_name, DeclarativeBase.metadata,
-		                   Column(cap(first_name)+"_id", Integer, ForeignKey(first_name+".id")),
-		                   Column(cap(second_name)+"_id", Integer, ForeignKey(second_name+".id")))
+		                   Column(capitalize(x['first_name'])+"_id", Integer, ForeignKey(x['first_name']+".id")),
+		                   Column(capitalize(x['second_name'])+"_id", Integer, ForeignKey(x['second_name']+".id")))
 
-	TABLES_JOIN[(first_name, second_name)] = join_table
-	TABLES_JOIN[(second_name, first_name)] = join_table
+	TABLES_JOIN[(x['first_name'], x['second_name'])] = join_table
+	TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
 	return join_table
 
 
-def setup_one_to_many(One, Many, print_=False, backref=''):
+def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_attr=''):
 	"""Set up a one to many relationship.
 
 	For example: ::
@@ -195,35 +202,40 @@ def setup_one_to_many(One, Many, print_=False, backref=''):
 	from sqlalchemy.orm import relationship, backref
 	import qshot.sql.events as _events
 
-	one_name  = One.__tablename__
-	many_name = Many.__tablename__
-	one_lower  = one_name.lower()
-	many_lower = many_name.lower()
+	x = {}
+	x['one_name']   = One.__tablename__
+	x['many_name']  = Many.__tablename__
+	x['one_lower']  = one_attr  or x['one_name'].lower()
+	x['many_lower'] = many_attr or x['many_name'].lower()
 
-	if one_lower.endswith('y'):
-		one_plural  = '%sies' % one_lower[:-1]
+	if x['one_lower'].endswith('y'):
+		x['one_plural']  = '%sies' % x['one_lower'][:-1]
+	elif x['one_lower'].endswith('s'):
+		x['one_plural']  = x['one_lower']
 	else:
-		one_plural  = '%ss' % one_lower
+		x['one_plural']  = '%ss' % x['one_lower']
 
-	if many_lower.endswith('y'):
-		many_plural  = '%sies' % many_lower[:-1]
+	#if not many_attr:
+	if x['many_lower'].endswith('y'):
+		x['many_plural']  = '%sies' % x['many_lower'][:-1]
+	elif x['many_lower'].endswith('s'):
+		x['many_plural']  = x['many_lower']
 	else:
-		many_plural  = '%ss' % many_lower
-	backref = backref or many_plural
+		x['many_plural']  = '%ss' % x['many_lower']
+	#backref = backref or x['many_plural']
 
-	x = locals()
 	if print_:
 		prent = "{many_name}.{one_lower}_id = Column('".format(**x)
 		x['space'] = ' '*len(prent)
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print prent
+		print ('-'*80),'\n#setup_one_to_many\n',prent
 
 	# --------------------------------------------------------------------------
-	setattr(Many, one_lower+'_id',
-	        Column(one_lower+'_id', Integer,
-	               ForeignKey(one_name+'.id', use_alter=True,
+	setattr(Many, x['one_lower']+'_id',
+	        Column(x['one_lower']+'_id', Integer,
+	               ForeignKey(x['one_name']+'.id', use_alter=True,
 	                          name='{many_name}_{one_name}'.format(**x))))
 	# --------------------------------------------------------------------------
 	if print_:
@@ -236,22 +248,21 @@ def setup_one_to_many(One, Many, print_=False, backref=''):
 		          "\n{space}backref = '{many_plural}'))").format(**x)
 		print prent
 	# --------------------------------------------------------------------------
-	setattr(Many, one_lower,
-	        relationship(one_name,
+	setattr(Many, x['one_lower'],
+	        relationship(x['one_name'],
 	                     primaryjoin = '{many_name}.{one_lower}_id=={one_name}.id'.format(**x),
 	                     extension = _events.ChildrenAttributeExtension(),
 	                     post_update = True,
 	                     uselist = False ,
-	                     backref = many_plural,
-	                     order_by = 'desc(%s.code)' % many_name)) # @3922 order_by doesnt work
+	                     backref = x['many_plural'],
+	                     order_by = 'desc(%s.code)' % x['many_name'])) # @3922 order_by doesnt work
 	# --------------------------------------------------------------------------
 
 	doc = 'One to many: ``%s.%s`` / ``%s.%s``' \
-	    % (one_name, many_plural, many_name, one_lower)
+	    % (x['one_name'], x['many_plural'], x['many_name'], x['one_lower'])
 
-	getattr(Many, one_lower+'_id').__doc__ = doc + ' (foreign key)'
-	getattr(Many, one_lower).__doc__ = doc + ' (relationship)'
-	# titfuck, anal style
+	getattr(Many, x['one_lower']+'_id').__doc__ = doc + ' (foreign key)'
+	getattr(Many, x['one_lower']).__doc__ = doc + ' (relationship)'
 
 
 def format_query(statement, bind=None, pretty=True):

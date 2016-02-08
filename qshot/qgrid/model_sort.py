@@ -189,8 +189,8 @@ if 1:
 		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 		    }
 			if FASTGRID:
-				import qshot.qgrid.data
-				groupRow = qshot.qgrid.data.GroupingRow(groupCellData)# fastgrid
+				import data
+				groupRow = data.GroupingRow(groupCellData)# fastgrid
 			else:
 				rowData = {}
 				for col in columnNames:
@@ -206,7 +206,7 @@ if 1:
 
 				self.rows[groupValue] = item
 			else:
-				import qshot.qgrid.model as model
+				import model
 				item = model.GroupItem(rowData,
 				                       columnNames=columnNames,
 				                       isGroupingRow=True,

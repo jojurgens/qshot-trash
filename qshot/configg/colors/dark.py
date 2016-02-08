@@ -300,7 +300,11 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		#dark_tab_line   = css_color(c_base-5)
 		window          = css_color(look.colors['window'])
 		stylesheet = stylesheet.replace('[BASE]', base)\
+		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
 		                       .replace('[WINDOW]', window)\
+				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
+				               .replace('{QHEADER_COLOR]', 'pink')\
+				               .replace('{QHEADER_TEXTCOLOR]', 'pink')\
 		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
 		return stylesheet
 	else:

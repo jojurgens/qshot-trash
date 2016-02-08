@@ -693,12 +693,12 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 		playlist = rv.get_playlist_from_tasks(entities,
 	                                          options['format']=='proxy',
 		                                      error_callback=error_callback)
-		if playlist is False:
-			return False, False
 	else:
 		options, playlist = rv.get_playlist_from_shotlist(None, entities,
 		                                                  PAGE_TYPE=entity_type,
 		                                                  OPTIONS=playback_settings)
+	if playlist in (None, (None,None), False, (False, False)):
+		return False, False
 
 	if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
 		if not playlist and entity_type == 'Sequence':

@@ -89,6 +89,8 @@ def print_assets(entities):
 			if v in (None, -1):
 				v = ''
 			entry[k] = v
+		entry['description'] = entry['description'].replace('\n','<br>')
+		entry['comments'] = entry['comments'].replace('\n','<br>')
 		try:
 			# 3.0
 			if ent.thumbnail:
@@ -112,5 +114,5 @@ def print_assets(entities):
 	return f, HEADER % text
 
 if __name__=='__main__':
-	ENTITIES = find('Asset', projectname='hakkebakke')
+	ENTITIES = find('Asset', projectname='elias')
 	print_assets(ENTITIES)

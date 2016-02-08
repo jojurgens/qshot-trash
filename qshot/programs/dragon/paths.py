@@ -273,6 +273,7 @@ def get_paths(projectname = '',
 
 	# hack haha
 	args['nuke_denoise_template'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
+	args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
 	args['nuke_cleanup_template'] = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
 	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
 

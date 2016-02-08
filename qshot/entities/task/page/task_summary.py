@@ -10,7 +10,6 @@ import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
 import qshot.qgrid.delegates
-import qshot.entities.task.page.task_menu as task_menu
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -630,7 +629,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 def _build_datewidget(self):
-	from qshot.entities.task.page.task_menu import Ui_Form
+	import qshot.entities.task.page.task_menu as task_menu # avoid circular
 
 	def on_set_date(x):
 		self.close()
@@ -641,9 +640,8 @@ def _build_datewidget(self):
 	self.addMenu(submenu)
 
 	if self.data['entity_type']=='Task':
-		self.form = Ui_Form(submenu, **self.data)
+		self.form = task_menu.Ui_Form(submenu, **self.data)
 	elif self.columnConfig.step=='breakdown':
-		import qshot.entities.task.page.task_menu as task_menu
 
 		try:
 			kwargs = dict((str(k), v) for k,v in self.data.items())
@@ -664,12 +662,12 @@ def _build_datewidget(self):
 			if tasks:
 				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
 				data = dict((str(k),v) for k, v in tasks[0].items())
-				self.form = Ui_Form(submenu, **data)
+				self.form = task_menu.Ui_Form(submenu, **data)
 			else:
-				self.form = Ui_Form(submenu)
+				self.form = task_menu.Ui_Form(submenu)
 				submenu.setDisabled(True)
 		else:
-			self.form = Ui_Form(submenu)
+			self.form = task_menu.Ui_Form(submenu)
 		# todo: assert that tasks exist, dim if not
 
 	if self.first.sourcedata['projectname'] == 'solan2':
@@ -678,7 +676,6 @@ def _build_datewidget(self):
 		self.form.deadlineLabel.setText('Shoot Date')
 		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
 
-
 	self.form.signal_set_task_multiple_values.connect(on_set_date)
 	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
 
@@ -686,6 +683,7 @@ def _build_datewidget(self):
 	wac.setDefaultWidget(self.form)
 	submenu.addAction(wac)
 	self.parent_menu.addSeparator()
+
 
 def pretty_date(date, date_format='%B %d'):
 	if not date:
@@ -715,15 +713,16 @@ def pretty_date(date, date_format='%B %d'):
 
 
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
-	_defaults = {
-	    'datatype': 'task',
-	    'editable': False,
-	    'cellClass': TaskSummaryCell,
-	    'cellDelegateClass': TaskSummaryDelegate,
-	    'cellContextMenu': task_menu.TaskSummaryMenu,
-	    'showMenuOnDoubleClick': True
-	}
 	def __init__(self, step, **kwargs):
+		import task_menu
+		self._defaults = {
+		    'datatype': 'task',
+		    'editable': False,
+		    'cellClass': TaskSummaryCell,
+		    'cellDelegateClass': TaskSummaryDelegate,
+		    'cellContextMenu': task_menu.TaskSummaryMenu,
+		    'showMenuOnDoubleClick': True
+		}
 		kwargs.pop('width',None)
 		super(TaskSummaryColumn, self).__init__(code = 'task:'+step.code,
 		                                        name = 'task:'+step.code,

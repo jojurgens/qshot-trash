@@ -3,7 +3,6 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 import qshot.loggers
 import qshot.config as QCONFIG
 #from _import_modules import *
@@ -70,7 +69,7 @@ class ViewMenu(BaseMenu):
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
 
-	__logname = 'qshot.qgrid.menus.ViewMenu'
+	__logname = 'qgrid.menus.ViewMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	TIMING = qshot.loggers.TIMING['menu']
@@ -249,9 +248,8 @@ class ViewMenu(BaseMenu):
 
 
 	def showDragnDropOptions(self, *x):
-		import qshot.qgrid.view_drag_drop as drag
-		reload(drag)
-		dlg = drag.DragDropDialog(self)
+		import view_drag_drop
+		dlg = view_drag_drop.DragDropDialog(self)
 		dlg.show()
 
 
@@ -310,7 +308,7 @@ class ViewMenu(BaseMenu):
 
 
 class ColumnsMenu(BaseMenu):
-	__logname = 'qshot.qgrid.menus.ColumnsMenu'
+	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	sig_showHideColumn = QtCore.pyqtSignal(str)
@@ -326,7 +324,7 @@ class ColumnsMenu(BaseMenu):
 		self.addItems()
 
 	def addItems(self):
-		# import qshot.qgrid.scratch as scratch  reload(scratch)  scratch.columnMenu_addItems(self)
+		# import scratch  reload(scratch)  scratch.columnMenu_addItems(self)
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
 		members = []
@@ -359,7 +357,7 @@ class ColumnsMenu(BaseMenu):
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu._MEMBERS = []
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					menu.setTearOffEnabled(True)
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
@@ -410,7 +408,7 @@ class GroupingMenu(BaseMenu):
 	sig_expandGroups    = QtCore.pyqtSignal()
 	sig_collapseGroups  = QtCore.pyqtSignal()
 
-	__logname = 'qshot.qgrid.menus.ColumnsMenu'
+	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
 	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
@@ -447,7 +445,7 @@ class GroupingMenu(BaseMenu):
 				if 'Tasks' not in self.columnGroupMenus:
 					menu = QtGui.QMenu('Tasks')
 					menu.setTearOffEnabled(True)
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus['Tasks'] = menu
 				taskColumns.append(col)
@@ -458,7 +456,7 @@ class GroupingMenu(BaseMenu):
 				if colgroup not in self.columnGroupMenus:
 					menu = QtGui.QMenu(colgroup)
 					menu.setTearOffEnabled(True)
-					menu.setIcon(qicons2.arrow.thin_right_8.getQIcon())
+					menu.setIcon(qicons.arrow.thin_right_8.getQIcon())
 					self.addAction(menu.menuAction())
 					self.columnGroupMenus[colgroup] = menu
 				menu = self.columnGroupMenus[colgroup]
@@ -508,7 +506,7 @@ class GroupingMenu(BaseMenu):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	__logname = 'qshot.qgrid.menus.ViewContextMenu'
+	__logname = 'qgrid.menus.ViewContextMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
@@ -546,11 +544,12 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 
-
-from qshot.entities.task.page.task_summary import TASK_DISPLAY
 class TaskDisplayMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(TaskDisplayMenu, self).__init__(parent)
+		from qshot.entities.task.page.task_summary import TASK_DISPLAY # avoid circular
+		self.TASK_DISPLAY = TASK_DISPLAY
+
 		qth.makeAction(self, 'This menu doesnt work. Sorry')
 		self.addSeparator()
 		for label, key in [('Show All Tasks',          'show_all_tasks'),
@@ -562,10 +561,10 @@ class TaskDisplayMenu(QtGui.QMenu):
 			if not label:
 				self.addSeparator()
 			else:
-				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=TASK_DISPLAY[key])
+				qth.makeAction(self, label, lambda: self.setOption(key), enabled=False, checked=self.TASK_DISPLAY[key])
 
 	def setOption(self, what):
-		TASK_DISPLAY[what] = not TASK_DISPLAY[what]
+		self.TASK_DISPLAY[what] = not self.TASK_DISPLAY[what]
 		#if what == 'show_all_tasks' and TASK_DISPLAY[what]:
 		#	TASK_DISPLAY.update({
 		self.VIEW.model().layoutChanged.emit()

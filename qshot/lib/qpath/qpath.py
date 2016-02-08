@@ -23,6 +23,11 @@ details s/he doesn't care about.  This makes applications more self-documenting
 and less cluttered.
 """
 
+__all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
+           'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
+           'fakk', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
+           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
+
 import time
 import os
 try:
@@ -308,12 +313,12 @@ class PathStr(_base):
 		return self
 
 	def __exit__(self, exc_type, exc_val, exc_tb): # > PathStr
-		'''Used by context managers, eg...
+		'''Used by context managers.
 
 		  with Path().temdir() as temp:
 		    # do stuff
 
-		__exit__ is called when exiting context, and the temp dir/file is deleted.'''
+		Whn used with tempfiles, the temp dir/file is deleted.'''
 
 		if self.parent == self.gettempdir(): # hngh; os access, but okay
 			if self.isdir():
@@ -3367,3 +3372,8 @@ def read_large_file(filename, mode = 'rs', size = '1024'):
                 break
             yield data
 """
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and callable(globals()[x])])

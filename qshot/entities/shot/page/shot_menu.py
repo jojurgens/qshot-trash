@@ -50,7 +50,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_right_12)
+	                    icon = qicons2.arrow.thin_right_12,
+		                tooltip = qhelp.shot_load_all_shots_in_seq)
 		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
@@ -61,7 +62,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_path_actions()
 		self.addSeparator()
 
-		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
 		makeAction(editMenu, "Delete Shot",
@@ -72,31 +72,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
-	                    qicons2.actions.search)
-
-	def addActions_export(self):
-		if qshot.USERNAME not in ('jo','carl'):
-			return
-		xmenu = QtGui.QMenu(self)
-		xmenu.setTitle('Export')
-		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
-		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
-		self.addAction(xmenu.menuAction())
-##		makeAction(xmenu, "MovieDrop...",
-##		           lambda: shot_actions.showExportMovieWindow(self),
-##		           icon = qicons2.apps.quicktime)
-		makeAction(xmenu, "Batch Export Selected to Quicktime",
-		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
-		           icon = qicons2.apps.qube)
-		makeAction(xmenu, "Batch Export All to Quicktime",
-		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
-		           icon = qicons2.apps.qube)
-##		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
-##		           lambda: shot_actions.batchExportMovies(self, 'comp'),
-##		           icon = qicons2.apps.qube)
-##		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
-##		           lambda: shot_actions.batchExportMovies('render'),
-##		           icon = qicons2.apps.qube)
+	                    qicons2.actions.search)	
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)

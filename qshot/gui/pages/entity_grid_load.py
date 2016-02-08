@@ -178,7 +178,7 @@ class GridLoader(object):
 			for e in entity_list:
 				# fastgrid-------------------------------------------------------------------------------
 				if 'tasks' not in e:
-					if not qshot.QGRID_ENTITY: # @ent_or_dict 
+					if not qshot.QGRID_ENTITY: # @ent_or_dict
 						# Using plain dicts, not Entity - havent quite decided yet
 						e['tasks'] = 'deferred_load' # @ent_or_dict
 				# fastgrid-------------------------------------------------------------------------------
@@ -268,7 +268,10 @@ class GridLoader(object):
 			if isinstance(grouping, basestring):
 				return grouping.startswith('task')
 			else:
-				return any([c.startswith('task') for c in grouping['columns']])
+				if self.parent.CONTROLLER.__version__ == 1:
+					return any([c.startswith('task') for c in grouping['columns']])
+				else:
+					return any([c['column'].startswith('task') for c in grouping])
 		return False
 
 	def _loadProgressively__versions(self, entity_list, inject, time_load, time_build):
@@ -370,7 +373,9 @@ class GridLoader(object):
 		:param bool clear:       Clear grid before reloading. Default ``False``.
 		:param list filters:     Usually none, then we use ``self._current_filters``.
 		:param list force_load:  Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
-		:param list include_ids: List of ids for shit that MUST be loaded. Useful if change excludes filters haha
+		:param list include_ids: List of ids for entities that MUST be loaded,
+	                             regardless of what other entities are returned by the query.
+                                 Useful if change excludes filters haha
 		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
@@ -429,7 +434,7 @@ class GridLoader(object):
 			parent.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
-			self.DADDY.clear_subtabs()
+			self.DADDY.clearSubtabs()
 
 
 	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,

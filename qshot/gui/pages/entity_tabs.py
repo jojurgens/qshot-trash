@@ -38,6 +38,7 @@ TABNAMES = {
     'shotcards': 'ShotCards',
     'smcuts': 'SmCuts',
     'take': 'Take',
+    'filestructure': 'FileStructure',
     'ASSLIST_ON_SHOTPAGE': 'LinkedAssets',
     'ASSLIST_ON_SEQPAGE': 'LinkedAssets-seq',
     'ASSSHOTLIST_ON_SEQPAGE': 'LinkedAssets-shot',
@@ -108,7 +109,6 @@ class EntityTabWidget(SplitTabWidget):
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-
 	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
@@ -173,7 +173,7 @@ class EntityTabWidget(SplitTabWidget):
 			#daddy.setMinimumHeight(0)
 
 	def _getTabConfig(self):
-		return TabConfig(self)
+		return self._TabConfig_class(self)
 
 	def setGeometry(self, *x):
 		super(EntityTabWidget, self).setGeometry(*x)
@@ -323,7 +323,7 @@ class EntityTabWidget(SplitTabWidget):
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
 			else:
-				self.LOAD(tab.load, loadData)
+				self.LOAD(tab.load, allData)
 
 
 	def loadExploreTab(self, page_type, what, data, dev=False):
@@ -454,7 +454,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         parent_page_config,
 		         initialView = 'boxView',
 		         sortBy = '',
-		         groupBy = '',
+		         grouping_NEW_CONFIG = '',
 		         #config_page = None,
 		         toolbar_module = None):
 		tm = time.time()
@@ -487,10 +487,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			'main_area_tabs': False,
 			'gridConfig':{
 				'sortBy': sortBy,
-				'groupBy': groupBy,
-				'columnWidth_overrideShitbang': {
-				    'thumbnail': 50
-				}}
+				'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+		        'columnOverrides': {'widthOverride': {'thumbnail': 30}}
+		    }
 		}
 
 		if toolbar_module:
@@ -634,6 +633,11 @@ class TabConfig(object):
 		   and not (pageType=='Shot' and STOPMOTION):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
 
+		# FileStructure
+		if pageType == 'Asset'\
+		   and qshot.BETA_26['filestructure']:
+			TABS.append([TABNAMES['filestructure'], self._addProjectFiles])
+
 ##		# Project > Users/FileSizes
 ##		if pageType == 'Project':
 ##			# try:
@@ -718,6 +722,12 @@ class TabConfig(object):
 		self.daddy.addLazyTab(AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.parentPageType)
+	def _addProjectFiles(self):
+		# todo 2015-03-06 make sure tecchnique is included in project dict
+		import qshot.entities.filestructure.page.filestructure_tab as tab
+		self.daddy.addLazyTab(tab.SmCutsTab, TABNAMES['filestructure'],
+		                      'Folder Structure',
+				              qicons2.filetypes.folders.filestructure.getQIcon())
 
 	def _addLinkedShotsTab(self):
 		self.daddy.addLazyTab(LinkedShotsTab, 'Shot',
@@ -775,6 +785,11 @@ class TabConfig(object):
 		#self.tabs['Movie']  = self.movieTab
 		self.daddy.addLazyTab(movie_widgets.MoviePanel, 'Movie', 'Movie',
 				              qicons2.filetypes.mov.getQIcon())
+
+
+EntityTabWidget._TabConfig_class = TabConfig
+
+#-------------------------------------------------------------------------------
 
 class CockWidget(QtGui.QWidget):
 	def __init__(self, parent, *x, **xx):
@@ -1163,19 +1178,27 @@ class LinkedTasksTab(EntityTab):
 			elif data['link_type'] == 'Asset':
 				#ids = set([e['asset_id'] for e in data])
 				result = api.find('Task', Task.asset_id==data['asset_id'])
+				result2 = api.find('Task', ['asset_id','is',ids])
+				print 'LinkedTasksTab.load() - extra debug query 1'
+				assert result == result2
 
 			elif data['link_type'] == 'Shot':
 				result = api.find('Task', Task.shot_id==data['shot_id'])
-
-
-
+				result2 = api.find('Task', ['shot_id','is',ids])
+				print 'LinkedTasksTab.load() - extra debug query 2'
+				assert result == result2
 
 		elif page_type=='Asset':
 			result = api.find('Task', Task.asset_id.in_(ids))
-
+			result2 = api.find('Task', ['asset_id','is',ids])
+			print 'LinkedTasksTab.load() - extra debug query 3'
+			assert result == result2
 
 		elif page_type=='Shot':
 			result = api.find('Task', Task.shot_id.in_(ids))
+			result2 = api.find('Task', ['shot_id','is',ids])
+			print 'LinkedTasksTab.load() - extra debug query 4'
+			assert result == result2
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
@@ -1184,18 +1207,37 @@ class LinkedTasksTab(EntityTab):
 			if asset_ids and shot_ids:
 				result = api.find('Task', _or(Task.asset_id.in_(asset_ids),
 								              Task.shot_id.in_(shot_ids)))
+				result2 = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				                                            ['asset_id','is',asset_ids]],
+								            'operator': 'or'})
+				print 'LinkedTasksTab.load() - extra debug query 5'
+				assert result == result2
+
 			elif asset_ids:
 				result = api.find('Task', Task.asset_id.in_(asset_ids))
+				result2 = api.find('Task', ['asset_id','is',asset_ids])
+				print 'LinkedTasksTab.load() - extra debug query 6'
+				assert result == result2
+
 			elif shot_ids:
 				result = api.find('Task', Task.shot_id.in_(shot_ids))
+				result2 = api.find('Task', ['shot_id','is',shot_ids])
+				print 'LinkedTasksTab.load() - extra debug query 7'
+				assert result == result2
 
 		elif page_type=='Movie':
 			shot_ids = set([x['shot_id'] for x in data])
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
+			result2 = api.find('Task', ['shot_id','is',shot_ids])
+			print 'LinkedTasksTab.load() - extra debug query 8'
+			assert result == result2
 
 		elif page_type=='Version':
 			shot_ids = set([x['shot_id'] for x in data])
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
+			result2 = api.find('Task', ['shot_id','is',shot_ids])
+			print 'LinkedTasksTab.load() - extra debug query 9'
+			assert result == result2
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
@@ -1274,9 +1316,16 @@ class LinkedAssetsTab(EntityTab):
 			assets = Asset.query(joinedload=['tasks'])\
 				.filter(Asset.shots.any(Shot.id.in_(ids))).all()
 
-		#find(Asset.shot_id.in_(ids))
+		# no, you twat
+		##self.content.loadManager.megaLoad(
+		##    [[self.linked_entity_type.lower()+'_id','is',ids]])
+
 		assets = [a.extract() for a in assets]
-		self.content.GRID._afterLoad(assets, caller='LinkedAssetsTab.load')
+		import api.entitylist
+		asset_entities = map(api.entitylist.AssetEntity, assets)
+		assetlist = api.entitylist.AssetList()
+		assetlist._inject_data(asset_entities)
+		self.content.GRID._afterLoad(assetlist, caller='LinkedAssetsTab.load')
 
 
 
@@ -1304,7 +1353,7 @@ class LinkedTakesTab(EntityTab):
 			pass
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>Shot.id', 'is', [s['id'] for s in data]],
+		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in data]],
 				        #['project_id','is', self.parent_page_config['project']['id']],
 				        ['status','is_not', 'planned']]
 ##		if hasattr(self.content.toolBar, 'subtabLabel'):

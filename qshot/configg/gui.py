@@ -69,6 +69,8 @@ grids = {
                       'Project', 'User'],
     'thumbnailRatio': {'default': 1,
                        'Project': 1.7777777,
+                       'PublishEvent': 1.7777777,
+                       'PublishFile': 1.7777777,
                        'Shot': 1.7777777,
                        'Scene': 1.7777777,
                        'Sequence': 1.7777777,

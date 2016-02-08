@@ -277,6 +277,10 @@ def copy_shit(menu):
 	qshot.scratch.copy_shit(menu)
 
 
+
+
+# may ways of doing this:
+
 def showExportMovieWindow(parent, *x):
 	import qshot.entities.shot.shot_commands_branch_fail as sc
 	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
@@ -285,18 +289,41 @@ def batchExportMovies(parent, step):
 	import qshot.entities.shot.shot_commands_branch_fail as sc
 	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
 
-def batchExportMoviesWindow(parent, selectedOnly=False):
+def batchExportMoviesWindow(parent, shots):
 	if isinstance(parent, QtGui.QMenu):
 		if selectedOnly:
-			shotnames = [x['code'] for x in parent.selectedEntities()]
+			shots = parent.selectedEntities()
 		else:
-			shotnames = [x['code'] for x in parent.entities()]
-		projectname = parent.first.sourcedata['projectname']
+			shots = parent.entities
 
 	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-	parent._EXPORT_MOVIES_GUI = gui.Window(parent, projectname, shots=shotnames)
+	#reload(gui)
+	window = gui.Window(parent, shots=shots)
+	#parent._EXPORT_MOVIES_GUI.show()
+	window.show()
+	return window
+
+
+def batchExportMoviesWindow2(parent, shots):
+	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+	reload(gui)
+	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
 	parent._EXPORT_MOVIES_GUI.show()
 
+
+# now, THIS is the newest
+def showExportMovieWindow2016(page, what):
+	shots = page.ENTITY_LIST2 if what == 'export_all_mov' \
+	    else page.selectedEntities()
+
+	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+	reload(gui)
+	window = gui.Window(page.widget, shots=shots)
+	window.show()
+	page._pageWindows.setdefault('ExportMovieWindow', [])
+	# use weakref here
+	page._pageWindows['ExportMovieWindow'].append(window)
+	return window
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve

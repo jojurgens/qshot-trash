@@ -1,3 +1,5 @@
+__all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
+
 import sys, os, time
 ttm = time.time
 
@@ -315,7 +317,6 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
 			return
-		entity_tabs = self._import_module('entity_tabs')
 
 		def on_subtabs_tearoff(parent_widget):
 			parent_widget.hide()
@@ -335,8 +336,10 @@ class EntityPage_Gui(object):
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
 				           'config_global': self.config_global}
-			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page = self,
+
+			module = self._import_module('entity_tabs')
+			sub_tabs = module.EntityTabWidget(self.widget, SUBTAB_ARGS,
+			                                       HACK_SHIT_daddy_Page = self.page,
 			                                       hideOnTearOff = parent_widget,
 			                                       parentLayout = parent_layout,
 			                                       positionInLayout = 0)
@@ -421,7 +424,14 @@ class EntityPage_Gui(object):
 		else:
 			def thatThingWasDone_diddleDiddle():
 				print 'DINGBAT DILDO--------------------------------------------'
-				sidebar._emit_filters_changed()
+				# this is bound to be buggy
+				filters = sidebar.get_filters()
+				filters.pop('uid', None)
+				if filters == {'custom_search_filter': False, 'text_search': u''}:
+					self.clear()
+					return
+				else:
+					sidebar._emit_filters_changed()
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
 		                            lambda text: thatThingWasDone_diddleDiddle())
 
@@ -570,7 +580,9 @@ class EntityPage_Gui(object):
 			                                 config_global = self.config_global,
 			                                 config_page = self.config_page,
 			                                 #is_subtab = self.is_subtab,
-			                                 view_controller = self.CONTROLLER) # todo: self.classes
+			                                 view_controller = self.CONTROLLER,
+			                                 toolbarParentPage = self, # 2016-01-23 # e38378973
+			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
@@ -625,7 +637,7 @@ class EntityPage_Gui(object):
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
-		            app_id_REFACTOR_2015 = self.config_global['app_id_REFACTOR_2015'],
+		            #app_id_REFACTOR_2015 = self.config_global['app_id_REFACTOR_2015'],
 
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],

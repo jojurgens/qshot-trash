@@ -21,61 +21,101 @@ no_fuck_bang = ['id','sg','code','project_id', 'projectname', 'retired',
                 'created_at', 'created_by_id','created_by_str',
                 'updated_at','updated_by_id','updated_by_str']
 
-def split_shot(project, shot, start_second=1897):
-	Shot.columns(False)
+def split_shot(project, shot, start_second=1897, second_shot_name='', versions=None):
 	project = resolve('Project', project)
 	shot = resolve('Shot', shot, project)
-	versions = shot.versions
-	version = shot.versions[0]
-	sequence = shot.sequence
+	if versions:
+		if not isinstance(versions, (list,tuple)):
+			versions = [versions]
+		versions = resolve('Version', versions)
+	else:
+		versions = shot.versions
+	#version = shot.versions[0]
+	#sequence = shot.sequence
 	shot_columns = shot.columns(relationships=False)
-	version_columns = version.columns(relationships=False)
+	version_columns = versions[0].columns(relationships=False)
 
-	new_shot = Shot(code = shot.code+'-DUPE',
-	                sequence = sequence,
-	                project = project)
-	new_shot.add_to_session()
+	new_shot = Shot(code = second_shot_name or shot.code+'-DUPE',
+	                assets = shot.assets,
+	                sequence = shot.sequence,
+	                project = project,
+	                cut_in = start_second,
+	                edit_in = start_second)
+	print new_shot
+	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
+		print '    ',k.ljust(20), getattr(new_shot, k)
 
-	print '\nShot', new_shot
 	for code in sorted(shot_columns.keys()):
 		column = shot_columns[code]
-		if code in no_fuck_bang:
-			continue
-		# more when splitting
-		if code in ['title']: # edit_in edit_out cut_in cut_out title
+		if code in no_fuck_bang\
+		   or code in ['title','cut_in','edit_in',
+		               'cut_duration']:
 			continue
 		value = getattr(shot, code)
 		if value not in (None, ''):
 			print '    ',code.ljust(20), value
 			setattr(new_shot, code, value)
 
-	new_version = Version(version.code + '-duplicate',
+	new_versions = []
+	for version in versions:
+		new_version = Version(version.code + '-duplicate',
 	                      shot = new_shot,
 	                      project = project)
-	new_version.add_to_session()
+		new_versions.append(new_version)
+##		print new_version
 
-	print '\nVERSION', version
-	for code in sorted(version_columns.keys()):
-		column = version_columns[code]
-		if code in no_fuck_bang:
-			continue
-		# more when splitting
-		if code in 'code length shot_id'.split(' '): #  source_in source_out
-			continue
-		value = getattr(version, code)
-		if value not in (None, ''):
-			print '    ',code.ljust(20), value
-			setattr(new_version, code, value)
+		#print '\nVERSION', version
+		for code in sorted(version_columns.keys()):
+			column = version_columns[code]
+			if code in no_fuck_bang\
+			   or code in ('length','shot_id','source_in'):
+				continue
+			value = getattr(version, code)
+			if value not in (None, ''):
+				print '    ',code.ljust(20), value
+				setattr(new_version, code, value)
+		new_version.source_in = start_second
+		new_version.shot = new_shot
+##		print '    ','source_in'.ljust(20), new_version.source_in
+##		print '    ','length'.ljust(20), new_version.length
+##		print '    ','shot'.ljust(20), new_version.shot
+
+	versions = versions + new_versions
 
 	shot.cut_out = start_second - 1
 	shot.edit_out = start_second - 1
 	version.source_out = start_second - 1
 
-	new_shot.cut_in = start_second
-	new_shot.edit_in = start_second
-	new_version.source_in = start_second
-	new_version.shot = new_shot
+##	for new_version in new_versions:
+##		new_version.source_in = start_second
+##		new_version.shot = new_shot
 
+	print '-'*80
+	print 'Old shot/versions:'
+	print '  '+shot.code+'.cut_in:      ', shot.cut_in
+	print '  '+shot.code+'.cut_out:     ', shot.cut_out
+	print '  '+shot.code+'.edit_out:    ', shot.edit_out
+	print '  '+shot.code+'.cut_duration:', shot.cut_duration
+	for v in shot.versions:
+		print
+		print '  '+v.code+'.source_in: ', v.source_in
+		print '  '+v.code+'.source_out:', v.source_out
+		print '  '+v.code+'.length:    ', v.source_out - v.source_in + 1
+
+	print '-'*80
+	print 'New shot/versions:'
+	print '  '+new_shot.code+'.cut_in:      ', new_shot.cut_in
+	print '  '+new_shot.code+'.cut_out:     ', new_shot.cut_out
+	print '  '+new_shot.code+'.edit_out:    ', new_shot.edit_out
+	print '  '+new_shot.code+'.cut_duration:', new_shot.cut_duration
+	for v in new_shot.versions:
+		print
+		print '  '+v.code+'.source_in: ', v.source_in
+		print '  '+v.code+'.source_out:', v.source_out
+		print '  '+v.code+'.length:    ', v.source_out - v.source_in + 1
+
+
+	new_shot.add_to_session()
 	Shot.commit()
 
 ##shots = Shot.find(Shot.projectname=='hakkebakke',
@@ -87,4 +127,5 @@ def split_shot(project, shot, start_second=1897):
 ##Shot.commit()
 
 if __name__=='__main__':
-	split_shot('hakkebakke', 'q018.0_s033.0', 3497)
+	split_shot('hakkebakke', 'q020.4_s079.0', 5227, 'q020.4_s079.5',
+	           ['q020.4_s079.0_animatic1_v002'])

@@ -21,7 +21,7 @@ if 1:
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
 
-		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids]
+		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids] # join2
 		all_linked_entities = _find(other_type, filters)
 		print '    %s QUERY: %s sec' % (other_type, round(time.time()-tm, 3))
 		takes_by_id = dict((t.id, t) for t in all_linked_entities)##
@@ -64,7 +64,7 @@ if 1:
 
 		tm = time.time()
 		all_linked_entities = _find('Take',
-		                            ['shots>#>Shot.id', 'is', this_ids])
+		                            ['shots>#>Shot.id', 'is', this_ids]) # join2
 		print '    TAKE QUERY', round(time.time()-tm, 3)
 		takes_by_id = dict((t.id, t) for t in all_linked_entities)
 

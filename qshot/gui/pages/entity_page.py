@@ -287,7 +287,7 @@ class EntityPage(object):
 	_config_overrides = {}
 	#_defaults = {}
 	_column_config = None
-	_PAGE_IDS = {}
+##	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
@@ -308,36 +308,35 @@ class EntityPage(object):
 	             objectName = '',
 	             **swallow):
 		tm = ttm()
-		self.__log.critical('%s.__init__()' % self.__class__.__name__)
+		self.__log.info('-----------------------------------------')
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
-		self._PAGE_IDS[len(self._PAGE_IDS)] = self
-		self._PAGE_ID = len(self._PAGE_IDS)
+##		self._PAGE_IDS[len(self._PAGE_IDS)] = self
+##		self._PAGE_ID = len(self._PAGE_IDS)
 		self._pageWindows = {}
 
 		self._initialLoadDone = False
 		if 'widget_name' in swallow:
 			raise qshot.ArgumentError('widget_name')
+		if objectName:
+			objectName # breakpoint 2016-02-02
 		if pageObjectName:
-			self._NAME = pageObjectName
+			self._NAME = pageObjectName # breakpoint 2016-02-02
 			if self._NAME in self._PAGES_BY_NAMES:
 				raise Exception('pageObjectName %s already registered') # breakpoint 2015-06-18
 		elif project:
 			#self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 			if self._NAME in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered' # breakpoint 2015-06-18
+				print 'widget name %s already registered' # breakpoint 2016-02-02
 			else:
 				self._PAGES_BY_NAMES[self._NAME] = self
 		else:
 			self._NAME = 'x-%s' % (self.page_type)
 
-		if not app_id:
-			app_id = config_global['app_id']
-
-		self._app_id = app_id
+		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
-		#self._current_filters = qshot.NO_VALUE
 		self._is_loading = False
 		self._parentPage = parentPage
 
@@ -347,7 +346,6 @@ class EntityPage(object):
 		# ----------------------------------------------------------------------
 		# this is passed to all children
 		self.config_global = config_global
-		#self._set_config(config_page, initialView, is_subtab, gridConfig)
 		self.config_page = PageConfig(self, config_page, initialView, is_subtab,
 		                              gridConfig, config_global, self._config_overrides)
 		self.loadManager  = self._loadManagerClass(self)
@@ -361,11 +359,6 @@ class EntityPage(object):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
-
-
-	#@property
-	#def _built(self):
-	#	return self._built___YES_YOU_FUCKER
 
 
 	def build(self):
@@ -392,9 +385,7 @@ class EntityPage(object):
 		pass
 
 
-
 	def sourceDataX(self, grid=None):
-		"""Used by 2.4 only"""
 		id_grid = id(self.ENTITY_LIST2)
 		id_page = id(self.GRID.ENTITY_LIST2)
 		id_cont = id(self.CONTROLLER.DATA.sourceData)
@@ -499,13 +490,8 @@ class EntityPage(object):
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
 
-		def _afterLoad(*x):
-			raise Exception('yeah okay')
-			self.__log.debug('EntityPage > call self.GRID._afterLoad')
-			self.GRID._afterLoad(*x)
-		self.widget.data_loaded.connect(_afterLoad) # when is this used?
-
 		if hasattr(self, '_mixin__init_slots_after_build'):
+			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
 
 
@@ -520,12 +506,6 @@ class EntityPage(object):
 		return self.HACKSHIT_EntityTabWidget_Page
 
 
-
-
-
-
-
-	# 2.5
 	def __currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
@@ -572,7 +552,6 @@ class EntityPage(object):
 		return self._NAME
 
 
-
 	def __data():pass
 
 
@@ -594,6 +573,7 @@ class EntityPage(object):
 	def ENTITY_LIST2(self):
 		return self.GRID.ENTITY_LIST2
 
+
 	def length(self, entity_list=None):
 		if Q2:
 			return len(self.GRID.ENTITY_LIST2)
@@ -603,6 +583,7 @@ class EntityPage(object):
 				return len(entity_list)
 			else:
 				return len(entity_list._raw) # query iter
+
 
 	def iter(self, entity_list=None):
 		entity_list = entity_list or self.ENTITY_LIST2
@@ -632,14 +613,21 @@ class EntityPage(object):
 			self.toolBar.gridLoaded(sourceData)
 
 
-	#@qshot.swallow
-	def clear_subtabs(self):
+
+	def clearSubtabs(self):
+		# this only affects bottom subtabs, or what?
 		self.__log.debug('')
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
 		if self.GUI.detailsTabActive() and self.gui.isMainTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
+
+	def reloadSubtabs(self):
+		# Cheap hack
+		v = self.GRID.view2()
+		rows = self.ENTITY_LIST2
+		self._after_grid_selection_changed_DATA(v, rows)
 
 
 	def getPageFilters(self, caller='?'):
@@ -775,10 +763,8 @@ class EntityPage(object):
 			self.views().clear()
 			self.view2().setCursor(Qt.ArrowCursor)
 
-			if hasattr(self, 'clear_subtabs'):
-				self.clear_subtabs()
-				#except Exception as err:
-				#	print 'ERROR: self.clear_subtabs', err
+			if hasattr(self, 'clearSubtabs'):
+				self.clearSubtabs()
 			self.widget.signal_set_window_title.emit('CLEAR') # todo: not if subtab
 
 			#detailsTab = self.GUI.detailsTab()
@@ -788,20 +774,20 @@ class EntityPage(object):
 
 	def __grid_rows_selected():pass
 
-	def __new_rows(self, ids):
-		# dont think this is used
-		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
-
-		indexes = []
-		view = self.view()
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			id = item.get('id')['value']
-			if id in ids:
-				indexes.append(index)
-		view.selectRows(indexes)
+	# dont think this is used
+##	def __new_rows(self, ids):
+##		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
+##
+##		indexes = []
+##		view = self.view()
+##		for index in view.getRows(indexes=True):
+##			item = index.internalPointer()
+##			if item.isGroupingRow:
+##				continue
+##			id = item.get('id')['value']
+##			if id in ids:
+##				indexes.append(index)
+##		view.selectRows(indexes)
 
 	def selectRows(self, entities, scrollTo=True):
 		"""3.0 only - not tested with 2.5"""
@@ -845,6 +831,8 @@ class EntityPage(object):
 		rows = self.view2().getSelected() # something selected signal
 		return [row.sourcedata for row in rows]
 
+	def selectedEntities(self):
+		return self.get_selected_entities(quiet=True)
 
 	def custom_filter(self):
 		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
@@ -1111,14 +1099,19 @@ class EntityPage(object):
 		else:
 			w,h, fit = 320, 180, '16:9'
 
+
 		import qshot._shameful_hacks as shame
 		# qshot.gui.thumbnail.save_thumbnail
 		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
-		                                     self, self.page_type,
-		                                     self.projectname, id,
-		                                     dropped[0],
-		                                     fit=fit, widget=self, fancy_return=True,
-		                                     target_width=w,target_height=h)
+		                                     projectname = self.projectname,
+		                                     entity_type = self.page_type,
+		                                     entity_id = id,
+		                                     source = dropped[0],
+		                                     fit = fit,
+		                                     error_callback = lambda *x: self.show_error(*x),
+		                                     target_width = w,
+		                                     target_height = h,
+		                                     secret_argument = '2398238')
 		self.reloadGrid(_caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
@@ -1320,6 +1313,17 @@ class EntityPage(object):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
+		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
+			return
+		if hotkey == 'Ctrl+C':
+			self.widget.signal_command.emit('copyLink',
+			                                {'page': self,
+			                                 'time_called': time.time(),
+			                                 'secretArgument':2309309})
+		if hotkey == 'Ctrl+V':
+			self.widget.signal_command.emit('pasteLink',
+			                                 {'secretArgument':2309309})
+
 		if not hasattr(self, 'sidebar'):
 			return
 		if self.notePanel() \
@@ -1659,17 +1663,42 @@ class PageConfig(sdict):
 		self._config_overrides = config_overrides
 		self._page = owner
 
+		gridConfig = gridConfig or {}
 		config_page_passed = config_page_passed or {}
-		if gridConfig:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-		gridConfig = {}
-		if not gridConfig and 'gridConfig' in config_page_passed:
-			gridConfig = config_page_passed.pop('gridConfig')
-		if gridConfig and 'gridConfig' in config_page_passed:
-			raise qshot.ArgumentError('gridConfig passed separately and in config_page')
+
+		# ----------------------------------------------------------------------
+		# Preserving backwards compatibility - gridConfig can be passed several ways.
+
+		# gridConfig can be passed both through `gridConfig` and `config_page`
+		# arguments, which of course is stupid, buit we won't fix that just yet
+		if 'gridConfig' in config_page_passed:
+			dupe_keys = []
+			for k,v in config_page_passed['gridConfig'].items():
+				if k in gridConfig.keys():
+					dupe_keys.append(k)
+				else:
+					gridConfig[k] = v
+			if dupe_keys:
+				raise qshot.ArgumentError(('Received multiple gridConfigs with '
+				                           'identical keys: %s') % ', '.join(dupe_keys))
+
+		# gridConfig can also be set in `Page._config_overrides['gridConfig']`.
+		# Configs that are passed to __init__ take precedense
+		if 'gridConfig' in config_overrides \
+		   and 'gridConfig' in config_overrides.get('config',{}):
+			raise qshot.ArgumentError('thats just too many gridConfigs, man')
+
+		default_gridConfig_overrides = config_overrides.pop('gridConfig', {})\
+		    or config_overrides.get('config',{}).pop('gridConfig', {})
+		h.dict_update(gridConfig, default_gridConfig_overrides)
+
+		self.gridConfig = gridConfig
+		gridConfig['config_page'] = self
+		# ----------------------------------------------------------------------
+
 		if config_page_passed:
 			if owner.page_type != 'Version':
-				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2015-06-09
+				print 'config_page_passed: Aha, so you ARE passing shit there' # breakpoint 2016-02-02
 			self.update(config_page_passed)
 
 		config_page = self.__dict__
@@ -1682,18 +1711,18 @@ class PageConfig(sdict):
 		#	if k not in config_page:
 		#		config_page[k] = v
 
-		# this sucks:
-		if 'gridConfig' in self._config_overrides.get('config', {}):
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides['config']['gridConfig'].items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
-		elif 'gridConfig' in self._config_overrides:
-			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
-			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
-			#for k,v in self._config_overrides.items():
-			#	if k not in gridConfig:
-			#		gridConfig[k] = v
+##		# this sucks:
+##		if 'gridConfig' in self._config_overrides.get('config', {}):
+##			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+##			#for k,v in self._config_overrides['config']['gridConfig'].items():
+##			#	if k not in gridConfig:
+##			#		gridConfig[k] = v
+##		elif 'gridConfig' in self._config_overrides:
+##			print 'WARNING: gridConfig should be passed through config_page' # breakpoint 2015-06-13
+##			h.dict_update(gridConfig, self._config_overrides['config']['gridConfig'])
+##			#for k,v in self._config_overrides.items():
+##			#	if k not in gridConfig:
+##			#		gridConfig[k] = v
 
 		config_page.update({
 		    'page_type':    owner.page_type,
@@ -1744,15 +1773,10 @@ class PageConfig(sdict):
 			# configs that are passed explicitely to this constructor trump everything else
 			for k, v in config_page.items():
 				if isinstance(v, dict):
-					if config_page.get(k, -38837837) is None:
-						# hmmm... how did this happen? bug 2014-08-21 qshot 2.2.6
-						raise Exception('bug 2014-08-21 qshot 2.2.6')
-						config_page[k] = v # breakpoint 2015-06-13
-					else:
-						# eh, so should we update the dict if values not present or what?
-						config_page.setdefault(k, {})
-						for kk, vv in v.items():
-							config_page[k][kk] = vv
+					# eh, so should we update the dict if values not present or what?
+					config_page.setdefault(k, {})
+					for kk, vv in v.items():
+						config_page[k][kk] = vv
 				else:
 					config_page[k] = v
 

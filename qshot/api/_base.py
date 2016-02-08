@@ -221,6 +221,7 @@ def resolve(entity_type, argument,
 	if entities:
 		return entities[0]
 
+resolve_db = resolve
 
 def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
                    joinedload=None, precommit=True, declarative=True, connection=None):
@@ -307,12 +308,17 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 		return []
 
 	if isinstance(patterns, entitylist.EntityList):
-		return table.find(table.id.in_([x.id for x in pattern]),
+		return table.find(table.id.in_([x.id for x in patterns]),
 		                  joinedload=joinedload)
 
 	if not isinstance(patterns, (list, tuple)):
 		patterns = [patterns]
 	resolved = []
+
+	if all([isinstance(x, entitylist.Entity) for x in patterns]):
+		return table.find(table.id.in_([x.id for x in patterns]),
+		                  joinedload=joinedload)
+
 
 	project_id = None
 	if project:
@@ -412,6 +418,7 @@ def resolve_user(pattern, records=None, errors='strict'):
 		records_by_code = dict((r.code, r) for r in records)
 		records_by_shortname = dict((r.shortname, r) for r in records)
 
+		# qvisten hacks
 		if 'Martin Skarb' in pattern:
 			pattern = 'Martin Skarbo'
 		if 'verlie' in pattern:

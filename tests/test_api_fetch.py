@@ -4,7 +4,7 @@ import os
 os.environ['QSHOT_SQLITE'] = 'True'
 
 SESSION = {}
-SQLITE = 1
+SQLITE = True
 if SQLITE:
 	os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
@@ -31,9 +31,7 @@ class _fetchtst(unittest.TestCase):
 		run this with every test method; only after running method that change the
 		data"""
 		if SQLITE:
-			print '-'*80
-			SESSION['session'] = m.set_sqlite_session()
-			assert qshot.sql.session.SESSION is SESSION['session']
+			SESSION['session'] = qshot.sql.session.init(create=True)
 
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)

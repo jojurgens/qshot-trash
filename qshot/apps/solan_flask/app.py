@@ -56,12 +56,14 @@ SEQS = dict((s['code'], s) for s in SEQS).values()
 SEQS = sorted(SEQS, key=lambda x:x['code'])
 
 for q in SEQS:
-	if '%' in q['thumbnail']['thumbnail_path']:
-		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
+	if q['thumbnail'].get('thumbnail_path'):
+		if '%' in q['thumbnail']['thumbnail_path']:
+			q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
+		else:
+			q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
+		q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
 	else:
-		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
-	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
-
+		q['thumbnail_path'] = ''
 for s in SHOTS:
 	if '%' in q['thumbnail']['thumbnail_path']:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64

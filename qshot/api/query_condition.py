@@ -61,7 +61,7 @@ def do_condition(E, condition):
 			    and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
 			   or (isinstance(cond, list)\
 			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
-			            or '>#>' in cond[0])):
+			            or '>#>' in cond[0])): # join2
 				# 9786976 -relational condition removed
 				continue
 

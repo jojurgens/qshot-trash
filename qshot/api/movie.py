@@ -436,9 +436,9 @@ if __name__=='__main__':
 		_batch_update_solan()
 		_batch_update_knutsen()
 		#print 'Set info on %i movies' % len(movs)
-		movs = Movie.find(Movie._info==None,
+		movs = Movie.find(Movie.projectname==projectname,
 		                  or_(Movie.info_date==None,
-		                      Movie.info_date < Movie.file_date))
+			                  Movie.info_date < Movie.file_date))
 
 	set_movie_info(movs)
 	print 'Done'

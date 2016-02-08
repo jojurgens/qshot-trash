@@ -2,7 +2,7 @@
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
-import db as db
+import _all as api
 import _base as base
 Note = m.Note
 from qshot import Path
@@ -126,6 +126,7 @@ def create(subject        = '',
 			NOTE.linked_entity_type = 'Asset'
 			NOTE.link_code = ','.join([x.code for x in assets])
 		elif shots:
+			shots = api.resolve('Shot', shots)
 			linked = NOTE.shots = shots
 			NOTE.linked_entity_type = 'Shot'
 		else:
@@ -326,7 +327,7 @@ class NoteList(UserList):
 		if not self.data:
 			return self
 		notedict = dict((x['id'],x) for x in self.data)
-		connection = connection or db.ConnectionWrapper()
+		connection = connection or api.db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
 		                             % ','.join(map(str,notedict.keys())),
 		                             query_name = 'NoteList.fetch_replies')
@@ -391,7 +392,7 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	if return_query:
 		return query
 
-	connection = db.ConnectionWrapper()
+	connection = api.db.ConnectionWrapper()
 	notes = connection.execute(query, entity_type='Note',
 	                           query_name = 'find_notes_by_linked_entity')
 	notes = NoteList(notes)

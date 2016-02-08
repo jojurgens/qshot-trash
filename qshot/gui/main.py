@@ -1,5 +1,6 @@
 # -*- coding: utf-
 # 3.0
+__all__ = ['main','QshotWindow']
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -439,6 +440,11 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
+		if qshot.BETA_26['copy_paste_hotkeys']:
+			self._hotkeyActions.extend([
+			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
+
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
 			# disabled (meaning another page is already loading).
@@ -747,6 +753,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 			if 'qshot-dev' in __file__:
+				import qshot
 				self.setWindowTitle('Qshot %s - %s %ss' \
 			                    	% (qshot.__version_string__.replace('_', ' '),
 			                      	   projectname, self.currentPage().page_type))
@@ -765,12 +772,48 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what=='copyLink':
 			self.copyLink(**args)
 
-	def copyLink(self, entities=None):
+		elif what=='pasteLink':
+			self.pasteLink(**args)
+
+		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
+			page = self.page()
+			entities = page.ENTITY_LIST2
+			import qshot.commands
+			qshot.commands.export_webpage(what, entities)
+
+		elif what == 'export_excel':
+			page = self.page()
+			controller = self.parent().parent().CONTROLLER
+			headers, data, x = controller.copyData(setClipboard=False)
+##			import qshot.apps.print_list.export_excel as export_excel
+##			for row in data:
+##				for i, col in enumerate(row):
+##					row[i] = col[1:-1]
+
+			import qshot.commands
+			def callback(x):
+				print x
+			qshot.commands.export_excel(what, headers, data, callback)
+
+
+	def copyLink(self, secretArgument, **kwargs):
+		if secretArgument!=2309309:
+			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
-		return qshot.scratch.copyLink(self, entities)
+		page = self.page()
+		try:
+			entities = page.get_selected_entities(quiet=True)
+		except:
+			entities = []
+		if not entities:
+			self.show_message2('warning', 'Error', 'Nothing Selected')
+			return
+		return qshot.scratch.copyLink(self, entities, **kwargs)
 
-	def pasteLink(self):
+	def pasteLink(self, secretArgument):
+		if secretArgument!=2309309:
+			raise Exception('Not supposed to happen')
 		import qshot.scratch
 		reload(qshot.scratch)
 		return qshot.scratch.pasteLink(self)

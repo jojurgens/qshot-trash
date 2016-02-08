@@ -1,21 +1,27 @@
+__all__ = [ 'Column' , 'ColumnConfig' , 'ColumnError' , 'ColumnList' , 'DataError' ,
+            'DictMixin' , 'GuiError' , 'ModelError' , 'TreeItem' , 'TreeModel' ,
+            'TreeModelCore' , 'ViewError' ]
+
 import time
 import datetime as dt
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot
 import qshot.config as qsconfig
-import qshot.qgrid.config as QGRID_CONFIG2
-QGRID_CONFIG2.MODELTEST = False
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
-from columns import *
+#from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
-import qshot.qgrid.model_sort as model_sort
+import qshot.qt.tank.debug as qtdb
 
-if qsconfig.FASTGRID:
-	import qshot.qgrid.data
+import config as qgrid_config
+qgrid_config.MODELTEST = False
+import model_sort
+
+##if qsconfig.FASTGRID:
+##	import qshot.qgrid.data
 
 DEFAULT_COLNUM = 1
 
@@ -183,7 +189,7 @@ class TreeItem(object):
 			if colNum < 0: # grouping branch
 				# Qt -1 is not the same as Python -1
 				# is this ever reached?
-				if not QGRID_CONFIG2.MODELTEST:
+				if not qgrid_config.MODELTEST:
 					print 'TreeItem.data() got colNum',colNum
 				return None
 		return self.itemData[colNum]
@@ -328,7 +334,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if colNum < 0:
 			# Qt -1 is not the same as Python -1
 			# Is this ever reached?
-			if not QGRID_CONFIG2.MODELTEST:
+			if not qgrid_config.MODELTEST:
 				print 'TreeItem.data() got colNum',colNum
 			return None
 
@@ -361,7 +367,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
-			if QGRID_CONFIG2.MODELTEST:
+			if qgrid_config.MODELTEST:
 				if isinstance(cell, basestring):
 					return cell
 			_timing('data', tm) if TIMING else None
@@ -597,7 +603,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
-			if not QGRID_CONFIG2.MODELTEST:
+			if not qgrid_config.MODELTEST:
 				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
 			if qshot.loggers.annoying_logging['Model.index']:
 				self.__nag('index() negative row and column numbers')
@@ -632,7 +638,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# This is to avoid thousands of calls to parentItem.child(row)
 			if parentItem.childItems:
 				if row >= len(parentItem.childItems):  # ModelTest
-					if not QGRID_CONFIG2.MODELTEST:
+					if not qgrid_config.MODELTEST:
 						print 'Called Model.index() with too high row number (%i/%i)' \
 						      % (row, len(parentItem.childItems))
 					_timing('index3', tm) if TIMING else None
@@ -756,7 +762,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		if not parentItem:
-			if qsconfig.debugging.printInvalidParentItem and not QGRID_CONFIG2.MODELTEST:
+			if qsconfig.debugging.printInvalidParentItem and not qgrid_config.MODELTEST:
 				print 'TreeModelCore.parent() - invalid parentItem'
 			if __logging: nag('%i d - invalid parentItem' % count)
 			_timing('parent', tm) if TIMING else None
@@ -923,7 +929,8 @@ class TreeModel(TreeModelCore):
 		         modelGroupByFORFUCKSSAKE = '',
 		         parent=None,
 		         darkScheme = False,
-	             caller = ''):
+	             caller = '',
+	             objectName = ''):
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
@@ -933,6 +940,9 @@ class TreeModel(TreeModelCore):
 		self.controller = controller
 
 		super(TreeModel, self).__init__(parent)
+
+		self.setObjectName(objectName+'-Model' or str(self))
+		qtdb.monitor_qobject_lifetime(self, self.objectName())
 
 ##		self.__critical("data<len: %s>, groupBy='%s', sortBy='%s', parent=%s, **kwargs" % (data and len(data) or 0, groupBy, sortBy, parent))
 
@@ -1045,7 +1055,6 @@ class TreeModel(TreeModelCore):
 
 	def setupModelData_addRow(self, rowData, parent, columnNames,
 	                          isGroupingRow, groupSortValue=None):#, key):
-		import qshot.qgrid.model_sort as model_sort
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
 		                                        isGroupingRow, groupSortValue)
@@ -1115,7 +1124,7 @@ class TreeModel(TreeModelCore):
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
-		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
+		model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
 	def getIndexes(self, colNum=DEFAULT_COLNUM):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
@@ -1152,7 +1161,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
-	from qshot.qgrid.controller import Controller
+	from controller import Controller
 	t,e,c,s = 'type', 'entity_type', 'code', 'status'
 	DATA = [
 	    {t: 'Set',  e:'Ass', c: 'Boat',     s: 'Final'},
@@ -1210,7 +1219,7 @@ if __name__=='__main__':
 	                                  {'code': 'code', 'nicename':'Name'},
 	                                  {'code': 'status', 'nicename':'Status'}],
 	                  data = DATA)
-	import qshot.qgrid._ModelTest as m
+	import _ModelTest as m
 	# ModelTest doesnt work w grouping
 	#m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)

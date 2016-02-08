@@ -257,6 +257,8 @@ class ConfigMenu(QtGui.QMenu):
 
 	def get_settings(self):
 		self.__debug('')
+		if not self._app_id:
+			return
 		qsettings = QtCore.QSettings(*self._app_id)
 
 		settings = {
@@ -264,7 +266,7 @@ class ConfigMenu(QtGui.QMenu):
 			'page': qsettings.value('page'),
 		}
 		return settings
-
+	settings = get_settings
 
 	def show_logwindow(self, *x):
 		self.__debug('')
@@ -725,7 +727,7 @@ def setup_restart_button(window):
 	                                             pyw='qshot-dev' not in __file__))
 	return button
 
-def setup_reload_button(what='Qshot'):
+def setup_reload_button(parent, what='Qshot'):
 	button = QtGui.QPushButton()
 	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')

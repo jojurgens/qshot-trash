@@ -282,7 +282,7 @@ class GridInject(object):
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
 # fastgrid----------------------------------------------------------------------
-			cell    = row.rowGet(key, None)
+			cell    = row.rowGetCell(key, None)
 			if not cell:
 				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
 				return
@@ -304,7 +304,8 @@ class GridInject(object):
 					ent[key]= data.get(ID)
 # / end fastgrid-----------------------------------------------------------------
 
-			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
+			if CONFIG.VIEW_GROUPING and key=='version_latest' \
+			   and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
 				version = data.get(ID, [])
 				cell.inject(version)

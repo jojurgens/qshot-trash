@@ -3,6 +3,7 @@
 """
 Extends the base QTreeWidget class with additional methods.
 """
+# This is used by xmultitagedit
 
 # define authorship information
 __authors__         = ['Eric Hulser']

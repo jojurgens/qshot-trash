@@ -56,7 +56,8 @@ def thumbnail_route_saves_hackbang(what, *args, **kwargs):
 		import qshot.thumbnail.entity_types as th25_entity_types
 		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
 
-	elif what in ('gallery_create', 'CreateAsset'):
+	elif what in ('gallery_create', 'CreateAsset',
+	              'EntityPage__on_received_drop'):
 		import qshot.api.thumbnail as api_thumbnail
 		return api_thumbnail.create(*args, **kwargs)
 
@@ -210,3 +211,14 @@ def __thumbnailX_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		return (STORAGE_SERVER + 'placeholders/',
 		        '%s_%%s.png' % placeholder, [290])
 	return []
+
+def obfus_headerButton_contextMenu(self):
+	def contextMenuEvent(entity_type, event, button):
+		self._page_switch_menu.ENTITY_TYPE = entity_type
+		self._page_switch_menu.exec_(event.globalPos())
+
+	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
+	              'Version', 'Assetfile', 'Take'):
+		button = getattr(self, 'pageLink_'+thing)
+		button.contextMenuEvent = \
+	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)

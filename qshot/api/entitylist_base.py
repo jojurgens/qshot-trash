@@ -85,7 +85,7 @@ class _basebase(object):
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
 		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
 
-		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids]
+		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids] # join2
 		all_linked_entities = _find(other_type, filters)
 		print '    %s QUERY: %s sec' % (other_type, round(time.time()-tm, 3))
 		takes_by_id = dict((t.id, t) for t in all_linked_entities)##
@@ -675,8 +675,14 @@ class EntityList(_List_BaseClass, _basebase):
 				self._by_code_[x['code']] = x
 
 
-
 	def _inject_data(self, data, raw=True, make_nice=True):
+		"""
+		assets = [a.extract() for a in assets]
+		import api.entitylist
+		asset_entities = map(api.entitylist.AssetEntity, assets)
+		assetlist = api.entitylist.AssetList()
+		assetlist._inject_data(asset_entities)
+		"""
 		self._raw = data
 		self._expired = True
 		self._count = len(data)

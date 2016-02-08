@@ -1,5 +1,6 @@
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.qgrid.menus
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
@@ -45,6 +46,33 @@ class ToolBar(ToolBar):
 ##			#cb.setChecked(True)
 ##			cb.setFocusPolicy(Qt.NoFocus)
 ##			cb.clicked.connect(self._emitChanged)
+
+		def tryToGetMultiGroupingToWork(button, level, code):
+			button.setText('%s: %s' % (level+1, code))
+			self.view_controller.setMultiGrouping(level, code)
+		#columns = config_columns.ColumnConfig()
+		self.groupingButtons = []
+		for i in range(3):
+			groupButt = QtGui.QPushButton('Group %i' % (i+1))
+			menu = qshot.qgrid.menus.GroupingMenu(self, self.view_controller.COLUMNS,
+			                                      view = self.view_controller.viewManager.gridView)
+			menu.sig_setGrouping.connect(
+			    lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+			groupButt.setMenu(menu)
+			self.addWidget(groupButt)
+			self.groupingButtons.append(groupButt)
+
+		import qshot.qt.qtwidgets as qtwidgets
+		def clearPriority():
+			self.view_controller.setGroupingNEW('turnOffMotherFucker')
+			for i,w in enumerate(self.groupingButtons):
+				w.setText('Group %i' % (i+1))
+
+		removeGrouping = \
+		    qtwidgets.FlatHoverButt2(self, text='x',
+		                             parentLayout = self,
+		                             fixedSize = (20,20),
+		                             clicked=clearPriority)
 		self.add_spacer(1,1,True)
 
 	def add_last(self):
@@ -53,7 +81,7 @@ class ToolBar(ToolBar):
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
 		from qshot.gui.misc import setup_reload_button
-		butt = setup_reload_button()
+		butt = setup_reload_button(self)
 		self.addWidget(butt)
 
 	def _emitChanged(self, *x):

@@ -307,6 +307,9 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+
 		rowData = cell._rowSourceData
 
 		if '_note_count' not in rowData \
@@ -336,7 +339,9 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
-		cell = self.getData(index, True)
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
 
 		note_count = cell._rowSourceData['note_count'] # task.lazy: .get('note_count')
 		if note_count:

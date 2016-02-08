@@ -3,10 +3,10 @@ import os, time
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import QSettings, QObject, SIGNAL
 from qshot.qt.QtGui import QMessageBox, QVBoxLayout, QListView
-import qshot.qgrid.view
 import qshot.loggers
 import qshot.config as qsconfig
-import qshot.qgrid.config as qgrid_config
+import config as qgrid_config
+import view as qgrid_view
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 SYNC_SELECTION = False
@@ -35,6 +35,7 @@ class ViewManager(object):
 	             gridConfig = None,
 	             setupLayout = True,
 	             initialView = 'gridView',
+	             objectName = '',
 	             **kwargs):
 		self.__debug('')
 		if kwargs:
@@ -49,6 +50,7 @@ class ViewManager(object):
 		self.which = ''
 		self.GROUPINGCOCK = None
 		self.currentView = None
+		self._objectName = objectName
 
 		self.setupTreeViews(**kwargs)
 
@@ -77,7 +79,8 @@ class ViewManager(object):
 			'viewManager': self,
 			'classes': self.classes,
 			'model': self.controller.MODEL,
-		    'gridConfig': self.gridConfig
+		    'gridConfig': self.gridConfig,
+		    'objectName': self._objectName
 			}
 		self.gridView = self.classes['View'](**args)
 
@@ -88,10 +91,11 @@ class ViewManager(object):
 ##		self.gridView.header().setModel(self.controller.MODEL) # not in use, i think
 ##		self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		self.boxView = qshot.qgrid.view.ListView(parent = self._parent,
-		                                         controller = self.controller,
-		                                         classes = self.classes,
-		                                         gridConfig = self.gridConfig)
+		self.boxView = qgrid_view.ListView(parent = self._parent,
+		                                   controller = self.controller,
+		                                   classes = self.classes,
+		                                   gridConfig = self.gridConfig,
+		                                   objectName = self._objectName)
 		self.boxView.setModel(self.controller.MODEL)
 
 ##		self.gridView.signal_command.connect(lambda *x: self.signal_command.emit(*x))

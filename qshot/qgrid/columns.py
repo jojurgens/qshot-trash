@@ -1,7 +1,7 @@
 from _import_modules import *
-import qshot.loggers
-
+import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
+import qshot.loggers
 
 class ColumnConfig(object):
 	"""
@@ -10,9 +10,8 @@ class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
 		self.columns = []
 		defaultWidths = self.args['defaultColumnWidths']
-		widthOverrides = self.args['gridConfig'].get('columnWidth_overrideShitbang', {})
-		alwaysHideColumns = self.args['gridConfig'].get('alwaysHideColumns', {})
-
+##		widthOverrides = self.args['gridConfig'].get('columnOverrides', {}).get('width', {})
+		widthOverrides = None
 		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
@@ -26,56 +25,47 @@ class ColumnConfig(object):
 ##					print "ERROR: '%s' column width is 0" % col['code']
 					col['width'] = 50
 
+				self.applyOverrides(col)
 				self.columns.append(col)
 			else:
+				code  = entry.code
 				if not isinstance(entry, Column):
 					raise TypeError(str(entry))
-				if entry.code in widthOverrides:
-					entry.width = widthOverrides[entry.code]
-				elif entry.code in defaultWidths:
+##				if entry.code in widthOverrides:
+##					entry.width = widthOverrides[entry.code]
+				if entry.code in defaultWidths:
 					entry.width = defaultWidths[entry.code]
 
 				if entry.width == 0 and entry.code not in ('hack',' '):
 ##					print 'ERROR: %s width is 0' % entry.code
 					entry.width = 50
 
+				self.applyOverrides(entry)
 				self.columns.append(entry)
-##				debug = {
-##				    'orig': entry.width,
-##				    'widthOverrides': widthOverrides.get(code),
-##				    'defaults': defaultWidths.get(code)
-##				}
-##
-##				if entry.code in widthOverrides:
-##					entry.width = widthOverrides[entry.code]
-##				else:
-##					entry.width = defaultWidths.get(entry.code, 50)
 
 		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
-
-		for col in self.columns:
-			if col['code'] in alwaysHideColumns:
-				col['hidden'] = True
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 		self.set_colors()
 		self.set_tooltip()
 
+
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None):#, insertAfter=None):
+		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
 	        ('created_by_str',    'Created by',  'userlist'),
 	        ('created_at',        'Created on',  'date'),
 	        ('updated_by_str',    'Updated by',  'userlist'),
 	        ('updated_at',        'Updated on',  'date')]:
-
-			entry = self._create_column_entry(code, name, datatype, defaultWidths,
-			                                  False, widthOverrides,
-			                                  hidden=True,
-			                                  auditing=True,
-			                                  columnGroup='Auditing')
+			if code not in colummn_names:
+				entry = self._create_column_entry(code, name, datatype, defaultWidths,
+					                              False, widthOverrides,
+					                              hidden=True,
+					                              auditing=True,
+					                              columnGroup='Auditing')
 			self.columns.append(entry)
 
 
@@ -84,7 +74,8 @@ class ColumnConfig(object):
 		if 'args' not in vars(self):
 			self.args = {'no_grouping': []}
 		defaultWidths = defaultWidths or {}
-		widthOverrides = widthOverrides or {}
+		if widthOverrides:
+			raise DeprecationWarning('widthOverrides')
 		col = {
 		    'code':     code,
 		    'name':     code,
@@ -92,13 +83,32 @@ class ColumnConfig(object):
 		    'nicename': name or self.get_nicename(code),
 		    'datatype': datatype,
 		    'editable': editable,
-		    'private':  False,
-		    #'hidden':   config.get('hidden', False),
-		    'width':    widthOverrides.get(code, defaultWidths.get(code, 50))
+		    'width':    defaultWidths.get(code, 50)
 		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 		}
 		col.update(kwargs)
+		h.dict_update(col, {'private': False, 'hidden': False})
 		return col
+
+
+	def applyOverrides(self, entry):
+		# 2016-02-03 passing overrides in a new, maybe cleaner way
+		if not hasattr(self, 'gridConfig'):
+			return
+		if not self.gridConfig.get('columnOverrides')\
+		   and not self.gridConfig.get('columnOverrideAlways'):
+			return
+
+		overrides = self.gridConfig.get('columnOverrides', [])
+		overrides = overrides.copy()
+		overrides.update(self.gridConfig.get('columnOverrideAlways', {}))
+
+		code = entry['code']
+		if 'hiddenOverride' in overrides and code in overrides['hiddenOverride']:
+			entry['hidden'] = True
+		if 'privateOverride' in overrides and code in overrides['privateOverride']:
+			entry['hidden'] = True
+			entry['private'] = True
 
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
@@ -175,7 +185,7 @@ class Column(DictMixin):
 	**nicename**               str                   The column's display name.
 	**name**                   str                   Same as ``code``, but it *should* be the same as ``nicename``.
 	**datatype**               str                   *str, int, float, bool* - any others? Rename to dataType.
-	**cellClass**              class                 The cell class to use. Default is ``qshot.qgrid.data.cell``.
+	**cellClass**              class                 The cell class to use. Default is ``qgrid.data.cell``.
 	**wordwrap**               bool       False      Draw the text as html with wordwrap.
 	**lineBreaks**             bool       False      Allow line breaks when editing the cell's value.
 	**editable**               bool       False      Make column editable.

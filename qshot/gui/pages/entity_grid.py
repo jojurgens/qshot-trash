@@ -77,14 +77,12 @@ class Grid(entity_grid_inject.GridInject):
 		                                    junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
-		    name = '%s/%s' % (self._name, self.projectname),
-		    #app_id = self._app_id,
-		    app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
-		    parent = self._parent_widget,
-		    classes = self._classes,
-		    columnConfig = columnconfig.columns,
-		    **self.gridConfig
-		)
+		                        name = '%s/%s' % (self._name, self.projectname),
+		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
+		                        parent = self._parent_widget,
+		                        classes = self._classes,
+		                        columnConfig = columnconfig.columns,
+		                        **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
@@ -123,7 +121,7 @@ class Grid(entity_grid_inject.GridInject):
 		# validate_save entity_type  key
 		#               Asset        code
 		#               Take         status
-		if self.page_type=='Asset' and column.code=='code':
+		if self.page_type=='Asset' and column['code']=='code':
 			message = ('Are you absolutely sure that you want to rename this asset?\n'
 			           'If any work has been done on it, or tasks have already been\n'
 			           'this may cause a lot of problems.\n\n'
@@ -141,7 +139,6 @@ class Grid(entity_grid_inject.GridInject):
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 2'
 		print '\n',('-'*80),'Grid._on_data_edited()\n'
-
 
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?

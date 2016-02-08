@@ -1,17 +1,19 @@
-3.0 alpha 4
-3.0_alpha_4
+3.0 alpha 5
+3.0_alpha_5
 3.0
 2.5_beta_8c
 doc:2.5x
-released:2016-01-07
+released:2016-02-08
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
 
-3.0 alpha 4- 2016-01-14
-Publish to EVERYONE - works with Qscripts 2
+3.0 alpha 5 - 2016-02-08
+Published to EVERYONE - works with Qshot 2.5.4
 
+3.0 alpha 4 - 2016-01-14
+Published to EVERYONE - works with Qscripts 2
 
 3.0 alpha 3 - 2016-01-07
 Released to Morten, Yaprak
@@ -20,15 +22,112 @@ Released to Morten, Yaprak
 Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
-Qshot 2.5.3e - 2015-01-04
+# 2.5.4
 
+* Much improved Qucktime export
+* Improved searching for shots by partial name, wildcards
+* Search for takes by name, animator, dop, etc
+* Merged some code with Qshot 3.0, for easier coding
+* Maya:
+  - Major redesign of the Maya script loading system that runs on startup
+  - Starting redesign of the shot publishing system for Maya
+  - Support for single shot audio files; porting the audio system used on Solan2
+    and Hakkebakke for use with Maya
+
+* ToolTips in right click menus, with correct offsets
+* Audio export system from Hakke/Solan being tested on Odd.
+* Project page: Auto switch project when selecting rows
+* Added projexui.xlistwidget
+* Explorer tab bugfixes and improvements. Link buttons work better
+* Hakke 5k submit separate file
+* Debug logging to file
+
+
+BETA (not released yet), except to test users
+ * Copy/Paste URL commands - QshotWindow.copyUrl()/pasteUrl()
+ * Send email when someone replies to notes
+ * ProjectFiles tab
+ * Obfuscated code
+ * CSV import widget
+ * Search: Use OmniBar in shot search lineEdit
+
+
+Editorial/Audio:
+  Hakkebakke audio export works, but a few singleshot hacks
+  Hakkebakke audio refactored to work with Odd
+  Animatic - megaclean, logging, report. pickle
+  Split shot script
+Misc:
+  Explorer - Stately splitter for info panel
+  Batch import elias; elias screengrab
+Paths:
+  Extract shot path functionality to new class - GetShotPath()
+  projectpaths: get() sets self.seqname, self.shotname, self.step (if passed)
+  Explorer
+       Use project.path_root when relative path on asset
+       Hakke Explorer fixes
+       Hide folder buttons on Explorer in Task page
+SQL:
+  PublishEvent/ProjectFile tables, oh man, oh man
+  cls.session.DONT_EVEN_THINK_ABOUT_IT to disable commits completely
+  model - cleaning; deprecated Element, Tag, Cut
+  only auto-capitalize first charof table name; keep the rest as is
+  setup_one_to_many
+Search:
+  ClearableLineEdit
+    Cleanup signals - not using delay hit enter/looseFocus works
+    Emit textEditDone on reset
+Search:
+  Doing shotname matching (rewrite yesterday's version)
+  Mega shot wildcard search - wip
+  api.scratch.expand_shotname - replacing with api.shot.shot_searchstring
+  look/shading step is the same
+api:
+  Moved get_next_shotnumber() to create_entities
+  Note query, query by id; cheap_editorial_hack
+  Notes: Show editorial Notes to Jo/Carl
+  Added api.asset.batch_create()
+  Table.columns() method from 3.0 to 2.5 - includes relationships argument
+Thumbnail:
+  Added temp_create_thumbnail() that Raymond can use
+  create() - modify arguments; did elias thumbnails
+  Getting rid of gui/thumbnails - use api.thumbnail for drag drop asset thumbnail
+Bugfixes:
+  Dont load everything when empty filters - why the hell did that happen
+  Dont pop custom_search_filter attr from filters, child classes may need it
+  Empty filters fixes; dont get  confused by filters['uid']
+  Signals emitted from subtabs arent sent up to MainWindow. Not sure if we won't get double calls in places, if we just fix it, so only do it for stuff we really need
+  project details thumbnail: use Project._thumbnail; not deprecated path_thumbnail; 'Go to Project' right click command works; hide thumbnail when more than one project selected
+  sys.path insert 'C:\qvisten_pipeline\python\py27-x64'
+Cleanup
+  sql.model - remove deprecated stuff
+  qt.window - remove deprectaed NoChrome functionality
+
+--------------------------
+* Replace Nuke bats in Qshot Hakkebakke shotmenu
+
+Qshot 2.5.3i - 2016-01-18
+* Replace Nuke bats in QLaunch
+
+Qshot 2.5.3h - 2016-01-18
+* Downgrade movie export window from 2.5.4
+
+Qshot 2.5.3g - 2016-01-12
+* Play Quicktime hack on Kristin's machine
+
+Qshot 2.5.3f - 2016-01-05
+* Fix 5k bug on searching for denoise/cleanup versions
+* Fix FileBrowser Task/cleanup
+
+
+Qshot 2.5.3e - 2016-01-04
 * Repaired task summary tooltip (icon fail)
 * Added qicons.Resources(), getStatusIcon(), getStepIcon()
 * Fixed help.take_submit_denoise_5k - stopped take menu from working
 * Skip some tasks in card view (needs config)
 
 
-Qshot 2.5.3d - 2015-01-04
+Qshot 2.5.3d - 2016-01-04
 
 * Submit 5k denoise
 * QTray/QLaunch - changed icon back; added Adobe CC dialog
@@ -1342,3 +1441,14 @@ BACK IN THE DAY (svn):
 12340 - 2014-04-24 - PUBLISH 2.2 to beta
 12143 - 2014-04-07 - PUBLISH 2.1.2c, a few things unsynced above
 12436 - 2014-05-02 - PUBLISH 2.2.1
+
+
+
+https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
+
+
+Diff Viewer:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %base %mine /title1=%bname /title2=%yname /leftreadonly
+
+Merge Tool:
+"C:\Program Files\Beyond Compare 4\BComp.exe" %mine %theirs %base %merged /title1=%yname /title2=%tname /title3=%bname /title4=%mname

@@ -1,3 +1,12 @@
+import os, sys
+HERE = os.path.dirname(__file__)
+if (HERE+'\\projex') not in sys.path:
+    sys.path.append(HERE)
+    sys.path.append(HERE+'\\projex')
+    sys.path.append(HERE+'\\projexui')
+
+
+
 def COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit):
     print 'focusNextPrevChild'
     def next_completion(self):

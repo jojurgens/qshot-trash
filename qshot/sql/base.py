@@ -1,7 +1,8 @@
 # -*- coding: utf-8-*-
-__all__ = ['RequiredFieldMissing' , 'Base' , 'EntityBase' , 'DeclarativeBase' ,
- 		   'extract_thumbnail' , 'ProjectLink_mixin' , 'SequenceLink_mixin' ,
- 		   'ShotLink_mixin' ]
+__all__ = ['ArgumentError', 'Base', 'DeclarativeBase', 'ERROR', 'EntityBase',
+           'ProjectLink_mixin', 'SequenceLink_mixin', 'ShotLink_mixin',
+           'extract_thumbnail', 'RequiredFieldMissing']
+
 import time
 import datetime as dt
 import qshot
@@ -108,10 +109,10 @@ class Base(object):
 
 	@classmethod
 	def _one_to_many__remote_id(cls, code, other_side):
-		this_side = whore(cls.__tablename__)
+		name =  '%s.%s_id' % (whore(cls.__tablename__), code)
 		return sq.Column(code+'_id', sq.Integer,
 						 sq.ForeignKey(other_side+'.id', use_alter=True,
-									   name='%(this_side)s.%(code)s_id'%locals() ))
+									   name=name))
 
 
 
@@ -432,7 +433,7 @@ class Base(object):
 					load_options = [load_options]
 
 				if load_options==-1: # no_value break
-					'no_value break'
+					print 'no_value break'
 				elif load_options != qshot.NO_VALUE:
 					for name in load_options:
 						query = query.options(function(name))
@@ -501,33 +502,8 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
-		"""
-		DEAL WITH THIS:
-		.. versionchanged:: 0.6
-            ``one()`` fully fetches all results instead of applying
-            any kind of limit, so that the "unique"-ing of entities does not
-            conceal multiple object identities.
-		"""
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
 
-
-	"""
-
-
-		.. raw:: html
-
-		    <pre>
-			>>> Q = Sequence
-			>>> Q.find_columns(Q.code,
-			...                Q.projectname=='big_buck_bunny')
-			[u'08_a-team', u'09_tree_trunk']
-			>>> Q.find_columns([Q.code, Q.title],
-			...                [Q.projectname=='big_buck_bunny',
-			Q.code.like('%08%')])
-			[{'code': u'08_a-team', 'title': None}]
-			</pre>
-
-	"""
 	@classmethod
 	def find_fields(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
 		"""Returns a list of dict with column names/values from records matching filters.

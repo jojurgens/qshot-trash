@@ -7,20 +7,20 @@ _LOGNAME = _loggers.get_logname(__file__)
 
 import qshot
 import qshot.config as QCONFIG
-import qshot.configg.gui as guiConfig
+import qshot.configg.gui as _guiConfig
 
-import qshot.qgrid
-import qshot.qgrid.config as qgrid_config
-import view as _view
-import view_manager
-import model as _model
-import data as _data
-import columns as _columns
-import menus
+import config as _qgrid_config
+import view as _qgrid_view
+import view_manager as _view_manager
+import model as _qgrid_model
+import data as _qgrid_data
+import columns as _qgrid_columns
+import menus as _qgrid_menus
 
-HEADER_STATE = False
+_HEADER_STATE = False
 
 class Controller(QtCore.QObject):
+	__version__ = 1
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
 	__warn    = _loggers.register_logger(_LOGNAME).warn
@@ -88,7 +88,7 @@ class Controller(QtCore.QObject):
 	signal_delayedLoad    = QtCore.pyqtSignal(str, dict)
 
 	def __init__(self,
-		         parent=None,
+		         parent = None,
 		         classes = None,
 		         name='',
 		         app_id = None,
@@ -98,8 +98,8 @@ class Controller(QtCore.QObject):
 	             config_page = None,
 
 		         # view arguments
-		         sortBy = '',
-		         groupBy = '',
+		         sortBy  = qshot.NULL,
+		         groupBy = qshot.NULL,
 
 		         # viewManager configs
 		         initialView = '',
@@ -112,22 +112,22 @@ class Controller(QtCore.QObject):
 	             grouping_NEW_CONFIG = None,
 		         thumbnailRatio = 1,
 
-		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
-		         highlightSelectedRow = qgrid_config.delegate_defaults['highlightSelectedRow'],
-		         hoverCells           = qgrid_config.delegate_defaults['hoverCells'],
-		         hoverRows            = qgrid_config.delegate_defaults['hoverRows'],
-		         minimumColumnWidth   = qgrid_config.delegate_defaults['minimumColumnWidth'],
-		         minimumRowHeight     = qgrid_config.delegate_defaults['minimumRowHeight'],
+		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
+		         highlightSelectedRow = _qgrid_config.delegate_defaults['highlightSelectedRow'],
+		         hoverCells           = _qgrid_config.delegate_defaults['hoverCells'],
+		         hoverRows            = _qgrid_config.delegate_defaults['hoverRows'],
+		         minimumColumnWidth   = _qgrid_config.delegate_defaults['minimumColumnWidth'],
+		         minimumRowHeight     = _qgrid_config.delegate_defaults['minimumRowHeight'],
 		         maximumRowHeight     = None,
-		         rowHeight            = None,#qgrid_config.delegate_defaults['minimumRowHeight'],
-		         cardWidth            = qgrid_config.delegate_defaults['cardWidth'],
+		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
+		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
 	             prettyBlue           = False,
 	             #forceRowHeight       = None,
 
 		         # grid delegate
-		         showHorizontalLines  = qgrid_config.delegate_defaults['showHorizontalLines'],
-		         showVerticalLines    = qgrid_config.delegate_defaults['showVerticalLines'],
-		         showGridLines        = qgrid_config.delegate_defaults['showGridLines'],
+		         showHorizontalLines  = _qgrid_config.delegate_defaults['showHorizontalLines'],
+		         showVerticalLines    = _qgrid_config.delegate_defaults['showVerticalLines'],
+		         showGridLines        = _qgrid_config.delegate_defaults['showGridLines'],
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
@@ -139,19 +139,20 @@ class Controller(QtCore.QObject):
 		         lazy = False,
 
 	             # SWALLOW
-	             columnWidth_overrideShitbang = qshot.NO_VALUE,
-	             alwaysHideColumns = qshot.NO_VALUE,
-		         fiskeFett = qshot.NO_VALUE,
+	             columnWidth_overrideShitbang = qshot.NULL,
+	             alwaysHideColumns = qshot.NULL,
+	             overrides = qshot.NULL,
+		         fiskeFett = qshot.NULL,
 
 	             **swallow
 		         ):
-		"""
-		:param dict columnWidth_overrideShitbang: Override default column widths.
-		:param list alwaysHideColumns: Override column visibility.
-		                               This takes precedence over saved settings.
-
-		"""
 		self.__debug('')
+		if app_id            not in (None, qshot.NULL): raise qshot.ArgumentError('app_id')
+		if sortBy            not in (None, qshot.NULL): raise qshot.ArgumentError('sortBy')
+		if groupBy           not in (None, qshot.NULL): raise qshot.ArgumentError('groupBy')
+		if alwaysHideColumns not in (None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')
+		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
 
@@ -218,13 +219,13 @@ class Controller(QtCore.QObject):
 
 		# fix uppercase stupidity
 		self._classes.update({
-			'View':    self._classes.get('View',    self._classes.get('view',    _view.TreeView)),
-			'Model':   self._classes.get('Model',   self._classes.get('model',   _model.TreeModel)),
-			'Data':    self._classes.get('Data',    self._classes.get('data',    _data.DisplayData)),
-			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _columns.ColumnList)),
+			'View':    self._classes.get('View',    self._classes.get('view',    _qgrid_view.TreeView)),
+			'Model':   self._classes.get('Model',   self._classes.get('model',   _qgrid_model.TreeModel)),
+			'Data':    self._classes.get('Data',    self._classes.get('data',    _qgrid_data.DisplayData)),
+			'Columns': self._classes.get('ColumnList', self._classes.get('columnlist', _qgrid_columns.ColumnList)),
 
-			'GridContextMenuX':        self._classes.get('GridContextMenuX',       menus.ViewContextMenu),
-			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',menus) # temp hack
+			'GridContextMenuX':        self._classes.get('GridContextMenuX',       _qgrid_menus.ViewContextMenu),
+			'GridContextMenuX_module': self._classes.get('GridContextMenuX_module',_qgrid_menus) # temp hack
 		})
 		self.__debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
@@ -248,8 +249,8 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if guiConfig.fancy_tooltip:
-			import qshot.qgrid._dependencies.areatips as areatips
+		if _guiConfig.fancy_tooltip:
+			import _dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
@@ -275,7 +276,7 @@ class Controller(QtCore.QObject):
 		self.COLUMNS = self._classes['Columns'](columnConfig, None,
 		                                        self.savedSettings.get('columnOrder'),
 		                                        gridConfig = self.gridConfig)
-		isinstance(self.COLUMNS, _columns.ColumnList) # wing ide
+		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 
 	def _setupData(self, data, inject=False):
@@ -313,7 +314,8 @@ class Controller(QtCore.QObject):
 			sortConfig = self.getSort(),
 			darkScheme = True, # fix!
 		    caller = caller,
-		    GROUPING_2015 = self.grouping()
+		    GROUPING_2015 = self.grouping(),
+		    objectName = self._name
 		)
 
 		model.DATA_EDITED.connect(lambda *x:
@@ -337,8 +339,8 @@ class Controller(QtCore.QObject):
 		model = self._setupModel(caller=caller)
 		self.MODEL = model
 
-##		if guiConfig.fancy_tooltip:
-##			import qshot.qgrid._dependencies.areatips as areatips
+##		if _guiConfig.fancy_tooltip:
+##			import _dependencies.areatips as areatips
 ##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 ##			self.MODEL.VIEW = self.gridView
 
@@ -407,13 +409,14 @@ class Controller(QtCore.QObject):
 			sortBy = self.getSort(),
 			groupBy = self.grouping(),
 			gridConfig = self.gridConfig, # merge
+		    objectName = self._name
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']
 		else:
 			args['initialView'] = self.args['initialView']
 
-		self.viewManager = view_manager.ViewManager(**args)
+		self.viewManager = _view_manager.ViewManager(**args)
 
 		for view in self.viewManager.views():
 			if QCONFIG.EMIT_DATA:
@@ -771,7 +774,7 @@ class Controller(QtCore.QObject):
 
 		qsettings = self._qsettings()
 
-		if HEADER_STATE:
+		if _HEADER_STATE:
 			qsettings.setValue('headerState', self.gridView.header().saveState())
 		else:
 			columnsWidth_current = self.gridView.getColumnWidths().items()
@@ -852,7 +855,7 @@ class Controller(QtCore.QObject):
 		for row in data:
 			row
 			for k, cell in row.items():
-				if isinstance(cell, qshot.qgrid.data.Cell):
+				if isinstance(cell, data.Cell):
 					if hasattr(cell, '_cellTime') and cell._cellTime:
 						try:
 							timing[cell.colName][0] += cell._cellTime
@@ -884,3 +887,124 @@ class Controller(QtCore.QObject):
 		print 'initial cellCount   ', _loggers.TIMING['qgrid.data']['initial cellCount']
 		print 'delayed cellCount   ', _loggers.TIMING['qgrid.data']['delayed cellCount']
 		print 'row total   ',         _loggers.TIMING['qgrid.data']['row total']
+
+
+
+	def copyData(self, visibleOnly=True, selectedOnly=False, setClipboard=False):
+		view = self.VIEW
+		if selectedOnly:
+			sourceData = [x.sourcedata for x in view.getSelected()]
+		else:
+			sourceData = self.sourceData()
+		entity_type = sourceData[0]['entity_type']
+
+		columnList = view.columns()
+		if visibleOnly:
+			columnConfigs = columnList.getVisible()
+		else:
+			columnConfigs = columnList.getColumns(hidden=True)
+
+		##for c in columnConfigs:
+		##	print c.datatype.ljust(10), c.nicename.ljust(10), c.code
+		columns = []
+		for c in columnConfigs:
+			if c.datatype in ('filmstrip','task')\
+		       or c.code in ('version_latest','Summary','Project/Entity','Auth/Date')\
+		       or '_html_summary_' in c.code:
+				continue
+			else:
+				columns.append(c)
+
+		headers = [c.nicename for c in columns]
+		codes = [c.code for c in columns]
+
+
+		if entity_type=='Note':
+			headers, codes = [], []
+			force_columns = [('id','id'),
+		                     ('linked_entity_type', 'Ent.Type'),
+		                     ('link_code', 'Entity'),
+		                     ('author','Author'),
+		                     ('created_at', 'Date'),
+		                     ('step','Step'),
+		                     ('type','Type'),
+		                     ('subject','Subject'),
+		                     ('content', 'Content'),
+		                     ('closed', 'Closed')]
+			for c, h in force_columns:
+				codes.append(c)
+				headers.append(h)
+
+		elif entity_type=='Task':
+			headers, codes = [], []
+			force_columns = [('id','id'),
+		                     #('link_code', 'Entity'),
+		                     ('step', 'Step'),
+		                     ('code', 'Name'),
+		                     ('usernames', 'Artist'),
+		                     ('status', 'Status'),
+		                     ('bid_days','Default Days'),
+		                     #('duration','Estimated Days'),
+		                     ('worked', 'Worked Days'),
+		                     ('remaining', 'Remaining Days'),
+		                     ('start_date', 'Start Date'),
+		                     ('due_date', 'Deadline'),
+		                     ('projectname', 'Project'),
+		                     ('link_type', 'Ent.Type'),]
+			for c, h in force_columns:
+				codes.append(c)
+				headers.append(h)
+
+		elif 'id' not in codes:
+			headers = ['id'] + headers
+			codes = ['id'] + codes
+
+		rows = []
+		for row in sourceData:
+			data = []
+			for c in codes:
+				if c not in row:
+					value = '?'
+				else:
+					value = row[c]
+
+					if value is None:
+						value = '""'
+					elif value is True:
+						value = '"yes"'
+					elif value is False:
+						value = '"no"'
+
+					elif isinstance(value, list) and isinstance(value[0], dict):
+						try:
+							value = '"%s"' % ', '.join([x['code'] for x in value])
+						except:
+							value = '"Error"'
+
+					elif isinstance(value, basestring):
+						value = value.replace('"',r'\"')
+						try:
+							value = u'"%s"' % value
+						except:
+							from qshot.lib.helpers import unicode_hack
+							value = u'"DECODE ERROR %s"' % unicode_hack(value)
+						#value = unicode(value, 'utf8', "strict")
+					else:
+						value = '"%s"' % value
+				data.append(value)
+			rows.append(data)
+
+	##		import qshot.lib.prettytable
+	##		table = qshot.lib.prettytable.PrettyTable(headers)
+	##		for row in rows:
+	##			table.add_row(row)
+
+		text = ['\t'.join(headers)]
+		text.extend(['\t'.join(row) for row in rows])
+		text = '\n'.join(text)
+
+		if setClipboard:
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(text)
+
+		return headers, rows, text

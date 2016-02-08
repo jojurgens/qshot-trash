@@ -1,13 +1,11 @@
 # -*- coding: utf-8-*-
 
 import os,sys,time
-# ------------------------------------------------------------------------------
+
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
 
 import _all as api
 import qshot.sql.model as m
@@ -21,6 +19,23 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
+
+
+#api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
+#api.thumbnail.create(Shot('q001.0_s001.0'))
+
+def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
+	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
+	import qshot.sql.helpers as sqh
+	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
+                 % (entity_type, code, projectname))
+	print querystr
+	result = sqh.execute(querystr)
+	if not result:
+		raise qshot.FindOneError('Found no matching entities')
+	if len(result) > 1:
+		raise qshot.FindOneError('Found more han one matching entity')
+	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
 
 
 def create(entity=None, projectname='', entity_type='', entity_id=None,
@@ -37,7 +52,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            error_callback=None,
            thumbnail_data=None,
            save_to_database=True,
-           secret_argument=None):
+           secret_argument=None,
+           caller = ''):
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
 		secret_argument
@@ -59,10 +75,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# TODO: Do æøå handling here!
 		str(source)
 	except Exception as err:
-		message = (u'The selected image or a parent folder contains silly characters,\n'
-		           u'such as æ, ø, å. Please rename it first.')
+		message = (u'The sælæcted image år æ pærent følder cåntæins silly chæræcters,\n'
+		           u'such æs Æ, Ø, Å. Please renæme it først.')
 		if error_callback:
-			error_callback('ÆØÅ',message)
+			error_callback(message)
 			return False
 		else:
 			print message
@@ -141,10 +157,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	})
 
 	if save_to_database:
-		if entity:
-			entity = api.resolve_entity(entity_type, entity)
-		else:
-			entity = api.resolve_entity(entity_type, entity_id)
+		#if entity:
+		#	entity = api.resolve_entity(entity_type, entity)
+		#else:
+		entity = api.resolve_entity(entity_type, entity_id)
 
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
@@ -495,3 +511,40 @@ def clear_thumbnails(SELF, entities):
 		rec._thumbnail = ''
 	table.commit()
 	SELF.GRID.reload(caller='clear_thumbnails')
+
+if __name__=='__main__':
+	temp_create_thumbnail('Asset','test_project2','thing_01',
+	                      r"C:\Users\joju\OneDrive\Pictures\shoot-head-suicide-an-hero.png")
+
+
+# elias thumbnails
+##if __name__=='__main__':
+##	files = {}
+##	for f in Path(r'C:\qvisten_pipeline\elias\01_season01').files('*.png'):
+##		stem = f.split(';')[-2]
+##		if not f.endswith('.ma.png') and not f.endswith('.mb.png'):
+##			print f
+##		files.setdefault(stem, [])
+##		files[stem].append(f)
+##
+##	import qshot.sql.helpers as sqh
+##	assets = sqh.execute("SELECT id, code, path_root FROM Asset WHERE projectname='elias'")
+##	for ass in assets:
+##		if ass['code'] in files:
+##			for f in files[ass['code']]:
+##				target = Path(ass['path_root']+'/_'+f.split(';')[-1])
+##				if not target.exists():
+##					Path(f).copy(target)
+####		if ass['code'] in files:
+####			prevs = dict((f.split('.')[-3].split('_')[-1], f)
+####			             for f in files[ass['code']])
+####			if 'HI' in prevs:
+####				img = prevs['HI']
+####			elif 'LO' in prevs:
+####				img = prevs['LO']
+####			elif 'RN' in prevs:
+####				img = prevs['RN']
+####			else:
+####				img = prevs.values()[0]
+####			print ass['code']
+####			create('Asset','elias',ass['id'], img)

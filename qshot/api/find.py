@@ -81,8 +81,13 @@ def find(entity_type,
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
 
+	if conditions and isinstance(conditions['conditions'], dict):
+		# sanitize - condition dict with another condition dict inside
+		conditions = conditions['conditions']
+		assert 'conditions' in conditions
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
+
 
 	if project not in (None,'',_NO_VALUE):
 		# Add the project argument to filters or conditions. Note that if neither is
@@ -161,6 +166,9 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 	if 'BinaryExpression' in str(magic):
 		expressions.append(magic)
 
+	elif 'BooleanClauseList' in str(type(magic)):
+		expressions.append(magic)
+
 	elif isinstance(magic, (int, long)):
 		if fancyfilters or conditions or text_search:
 			raise qshot.ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
@@ -168,9 +176,14 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 
 	elif isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
-		conditions   = magic.pop('conditions', None)
+		if 'conditions' in magic and ('operator' in magic or len(magic)==1):
+			# magic is a single condition
+			conditions = {'conditions': magic.pop('conditions'),
+			              'operator': magic.pop('operator','all')}
+		else:
+			conditions   = magic.pop('conditions', None)
 		fancyfilters = magic.pop('fancyfilters', None)
-		if any([x!='uuid' for x in magic.keys()]):
+		if any([x not in ('uuid', 'url') for x in magic.keys()]):
 			raise ArgumentError('Unable to extract text_search, conditions or fancyfilters from first positional argument')
 
 	elif isinstance(magic, list):

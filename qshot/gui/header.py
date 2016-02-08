@@ -135,7 +135,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                    lambda *x: self._parent.settingsWrite())
 
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button()
+			reloadButtn = misc.setup_reload_button(self)
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:
@@ -149,6 +149,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if SHOW_RESTARTBUTT:
 			restartButtn = misc.setup_restart_button(self._parent)
 			buttonLayout.addWidget(restartButtn)
+
 		if SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			buttonLayout.addWidget(newButtn)
@@ -179,8 +180,17 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		buttonLayout.addWidget(qtrayButton)
 
 
-
 		buttonLayout.addWidget(self.login_button)
+
+		if not qshot.BETA_26['copy_paste']:
+			self.linkButton_2.hide()
+		else:
+			buttonLayout.addWidget(self.linkButton_2)
+			self.linkMenu = Linkmenu(self._parent)
+			self.linkMenu.copyLink.connect( lambda: self._parent.copyLink(2309309))
+			self.linkMenu.pasteLink.connect(lambda: self._parent.pasteLink(2309309))
+			self.linkButton_2.setMenu(self.linkMenu)
+
 		buttonLayout.addWidget(self.toolButton)
 		self.button_open_projectdir.setMenu(linksMenu(self))
 
@@ -394,6 +404,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if 'pelle' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
+		elif 'elias' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.elias.getQIcon())
 		elif 'knutsen' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
@@ -543,6 +555,23 @@ def linksMenu(widget):
 	qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
 	return pisseMENY
 
+class Linkmenu(QtGui.QMenu):
+	copyLink = QtCore.Signal()
+	pasteLink = QtCore.Signal()
+	def __init__(self, parent):
+		super(Linkmenu, self).__init__(parent)
+		from qshot.qt.qthelpers import makeAction
+		ac1 = makeAction(self, 'Copy Link',
+		                lambda *x: self.copyLink.emit(),
+		                qicons.icons.link24)
+		ac2 = makeAction(self, 'Paste Link',
+		                 lambda *x: self.pasteLink.emit(),
+		                 qicons.icons.link24)
+
+		#ac1.setShortcut('Alt-c')
+		#ac2.setShortcut('Alt-c')
+		#self.addAction(ac1)
+		#self.addAction(ac2)
 
 # GODDAMN BIZARRO BUTTFUCKER
 """

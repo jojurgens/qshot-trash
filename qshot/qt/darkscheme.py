@@ -314,6 +314,8 @@ class DarkScheme(object):
 
 def applyScheme(gui, dark=True, style=look['style'],
                 applyNewStyleSheet_yesReally=True):
+	if 'maya' in sys.executable.lower():
+		return
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()
@@ -336,17 +338,20 @@ def applyScheme(gui, dark=True, style=look['style'],
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		if style:
-			QApplication.setStyle(style)
-
 		print '\nApply', round(time.time()-tm, 3)
+		tm = time.time()
 		if applyNewStyleSheet_yesReally:
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
 			if stylesheet:
 				QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			print '\nStylesheet', round(time.time()-tm, 3)
+			print '\nApply Stylesheet', round(time.time()-tm, 3)
+
+		if style:
+			# Apply style. Default is Plastique. This should not be done in Maya
+			QtGui.QApplication.instance().setStyle(style)
+
 
 	return colorScheme
 

@@ -10,16 +10,18 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
-from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-import qshot.qgrid.editors
-import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
-from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
-import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+
+from _import_modules import *
+import qshot.config as qshot_config
+
+from delegates_base import BaseDelegate, GridDelegate
+import delegates_filmstrip
+import delegates_scratch
 
 TIMING = {
     'HtmlDelegate-total': 0,
@@ -350,7 +352,7 @@ class SpinBoxDelegate(BaseDelegate):
 ##			spinBox.lineEdit().setText('kik')
 
 	def setModelData(self, spinBox, model, index):
-		if CONFIG.PRINT_SETTING_DATA:
+		if qshot_config.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (int)'
 		spinBox.interpretText()
 		value = spinBox.value()
@@ -373,13 +375,13 @@ class DateDelegate(BaseDelegate):
 		if index.internalPointer().isGroupingRow:
 			return
 
-		import qshot.qgrid.camelot_editors
-		self.eeditor = qshot.qgrid.camelot_editors.DateEditor(parent)
+		raise Exception('import camelot_editors')
+		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
-		if CONFIG.PRINT_SETTING_DATA:
+		if qshot_config.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (date)'
 		value = editor.get_value()
 		model.setData(index, value, QtCore.Qt.EditRole)
@@ -477,7 +479,6 @@ class ImageDelegate(BaseDelegate):
 	def _paintImage(self, painter, option, index, cell, pth=''):
 # fastgrid----------------------------------------------------------------------
 		try:
-			import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
 			delegates_filmstrip._paintImage(self, painter, option, index, cell, pth)
 		except:
 			self.paintText(painter, option, index, cell, None, '#-21')
@@ -567,7 +568,7 @@ class PixmapThread(QtCore.QThread):
 						self.LOADED[key] = False
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
-						if CONFIG.THUMBNAIL_QIMAGE:
+						if qshot_config.THUMBNAIL_QIMAGE:
 							#if '%' in pathTemplate:
 							self.LOADED[key] = pixmap
 							#else:
@@ -632,8 +633,7 @@ class _FilmStripMixin(BaseDelegate):
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
-		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
-		if CONFIG.debug['reload_paint_thumbnail']:
+		if qshot_config.debug['reload_paint_thumbnail']:
 			reload(delegates_filmstrip)#
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
@@ -765,7 +765,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
         'hex_42': '2a2a2a',
         'hex_60': '3c3c3c',
         'hex_68': '444444',
-        'bgcolor': 'BGCOLOR="#%s"' % cellcolor
+        'bgcolor':'BGCOLOR="#%s"' % cellcolor
     }
 	boxColors['bgcolor'] = ''
 
@@ -791,11 +791,11 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self.editable = False
 
 		transparent = qicons.gui.transparent
-		self._icons = {'status':{None: transparent, '':transparent},
+		self._icons = {'status':      {None: transparent, '':transparent},
 		               'project_type':{None: transparent, '':transparent},  # project specific
-		               'technique':{None: transparent, '':transparent},    # project specific
+		               'technique':   {None: transparent, '':transparent},    # project specific
 		               'transparent': transparent,
-		               'black_1pix': qicons2.gui.black_1pix}
+		               'black_1pix':  qicons2.gui.black_1pix}
 
 
 	def setDimensions(self, imageWidth):
@@ -873,7 +873,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				html = self._get_html__infoBox(img, item, doc)
 ##			else:
 ##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
-##				import qshot.qgrid.scratch as scratch
+##				import scratch
 ##				scratch.doOldStyleThing(**locals())
 
 ##			if not img or img == 'Loading...': # deprecate Loading...
@@ -918,7 +918,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##							pass # Doesnt use FilmStrip. Fix later
 ##
 ##			# draw thumbnail\
-##			import qshot.qgrid.scratch as scratch
+##			import scratch
 ##			if 'jsj' in __file__:
 ##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
@@ -956,7 +956,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
 ##
 ##			data._rowSourceData[imageColumns[0].code] = sourcedata
-##		elif isinstance(sourcedata, qshot.qgrid.data.Cell):
+##		elif isinstance(sourcedata, data.Cell):
 ##			return self.value
 ##		return sourcedata
 
@@ -964,8 +964,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
 
 	def _getCardHtml(self, item, doc):
-		import qshot.qgrid.delegates_scratch as scratch
-		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
+		html, data = delegates_scratch.getCardHtml(self, item.sourceData(), doc)
 
 		if not doc:
 			doc = QtGui.QTextDocument(self)
@@ -1033,10 +1032,9 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		return text
 
 	def _get_html__infoBox(self, img, item, doc):
-		import qshot.qgrid.delegates_scratch as scratch
-		if CONFIG.debug['reload_paint_thumbnail']:
-			reload(scratch)#
-		return scratch.paint_info_fucker(self, img, item, doc)
+		if qshot_config.debug['reload_paint_thumbnail']:
+			reload(delegates_scratch)#
+		return delegates_scratch.paint_info_fucker(self, img, item, doc)
 
 
 	def _paintGroupRow(self, option, painter):
@@ -1278,7 +1276,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 
 	def setModelData(self, editor, model, index):
-		if CONFIG.PRINT_SETTING_DATA:
+		if qshot_config.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (progressBar)'
 		import qshot.qt.qthelpers as qth
 		value = qth.getValue(editor)
@@ -1379,7 +1377,7 @@ class CompleterDelegate(BaseDelegate):
 			# todo: post commit action?
 
 	def setModelData(self, value):
-		if CONFIG.PRINT_SETTING_DATA:
+		if qshot_config.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (completer)'
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
 
@@ -1478,7 +1476,7 @@ class ComboDelegate(BaseDelegate):
 			# todo: post commit action?
 
 	def setModelData(self, value):
-		if CONFIG.PRINT_SETTING_DATA:
+		if qshot_config.PRINT_SETTING_DATA:
 			print '\n$edit: setModelData (combo)'
 		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
 

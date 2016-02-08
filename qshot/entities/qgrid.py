@@ -21,8 +21,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##			font.setUnderline(True)
 ##			painter.setFont(font)
 		item, cell = self.getData(index)
-
-		if cell['isGroupingRow']:
+		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
 		painter.save()
@@ -37,7 +36,8 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			# closed notes textColor hack
 			fontColor = QtGui.QColor(188,188,188)
 		else:
-			fontColor = QtGui.QColor(self._CACHED_COLORS['fontQColor'])
+			fontColor, bacgr = self.getColors(painter, option, index, cell)
+			#fontColor = QtGui.QColor(*COLORS['text'][1])
 		painter.setPen(fontColor.toRgb())
 
 		r = option.rect
@@ -62,7 +62,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
 				# cheap hack - dont draw both lines pof text when row height is < 30
 				value = value.split('\n')[0]
-			if r.width() > 50:#hack
+			if r.width() > 49:#hack
 				painter.drawText(r.x() + 22,
 					             r.y() + 2,
 					             r.width() - 6,
