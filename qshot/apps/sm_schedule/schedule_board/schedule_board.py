@@ -699,14 +699,23 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 	def mousePressEvent(self, event):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
+
+		if not self._shot:
+			# let's just assume user pressed an empty box
+			# todo: I forgot how self._shot is set
+			super(ShotBox, self).mousePressEvent(event)
+			return
+
 		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			self.repaint()
 			self.play()
+
 		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
 			hahahaha_what_a_lazy_bastard = \
 			    self.parent().parent().parent().parent().parent().parent().parent().parent()
 			hahahaha_what_a_lazy_bastard.signal_loadShot.emit([self._shot])
+
 		elif self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
@@ -725,6 +734,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 			if not drag.exec_():
 				pass#self._accordionWidget.emitItemDragFailed(self)
+
 		super(ShotBox, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):

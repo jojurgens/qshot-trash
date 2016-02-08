@@ -153,6 +153,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 
+		if not dropped:
+			raise qshot.ArgumentError('dropped is %s' % dropped)
+
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
 			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')

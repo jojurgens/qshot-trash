@@ -1,7 +1,7 @@
 """
-Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities 
-between the two. By default, it will select PyQt4 - except when running inside 
-Maya or Nuke, in which case PySide will be preferred. PyQt5 can also be used, if 
+Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
+between the two. By default, it will select PyQt4 - except when running inside
+Maya or Nuke, in which case PySide will be preferred. PyQt5 can also be used, if
 it is installed.
 
    >>> from qshot.qt import QtGui
@@ -24,7 +24,7 @@ You can change the default, as long as you do it *before* importing Qt: ::
 
 When importing PyQt, qshot automatically sets ``sip.api`` to version 2.
 
-To load ui files, qshot provides a wrapper function that uses the appropiate 
+To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
 
    >>> import qshot.qt
@@ -34,12 +34,12 @@ The same goes for finding the main Maya window: ::
 
    from qshot.qt import mayaWindow
    mayaWindow()
-   # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> # 
+   # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
 
 This will use ``sip`` or ``shiboken``, depending on which Qt
 version has been chosen. It will return ``None`` when used in standalone
 Maya, so the same code can run in standalone Python.
-	   
+
 """
 
 # Hiero Python 2.6.5
@@ -116,16 +116,16 @@ if QtCore.PYSIDE:
 	PYSIDE = True
 	import PySide as PyQt_or_PySide
 	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = ('PySide', 
-	               PyQt_or_PySide.__version__, 
+	__version__ = ('PySide',
+	               PyQt_or_PySide.__version__,
 	               PyQt_or_PySide.QtCore.__version__,
 	               __file_original__)
 else:
 	PYSIDE = False
 	import PyQt4 as PyQt_or_PySide
 	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = ('PyQt4', 
-	               QtCore.PYQT_VERSION_STR, 
+	__version__ = ('PyQt4',
+	               QtCore.PYQT_VERSION_STR,
 	               QtCore.QT_VERSION_STR,
 	               __file_original__)
 del(PyQt_or_PySide)
@@ -180,6 +180,7 @@ def setPasteBuffer(command, force=False):
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:
+		from PySide import QtUiTools
 		loader = QtUiTools.QUiLoader()
 		uifile = QtCore.QFile(path)
 		uifile.open(QtCore.QFile.ReadOnly)
@@ -203,4 +204,3 @@ def mayaWindow():
 		import sip
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)
-	
