@@ -135,7 +135,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                    lambda *x: self._parent.settingsWrite())
 
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button()
+			reloadButtn = misc.setup_reload_button(self)
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:

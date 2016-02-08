@@ -30,6 +30,9 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 		raise Exception('must end with /')
 
 # ------------------------------------------------------------------------------
+# 2016-02-08
+NO_CROME = True
+# ------------------------------------------------------------------------------
 
 # debug KeyValue when setting data
 

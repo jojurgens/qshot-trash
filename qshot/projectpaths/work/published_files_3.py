@@ -112,9 +112,12 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 		except:
 			version_number = None
 
-
 		# Search for existing record
+		# When using a version-control/snapshot workflow, the workfile is registered
+		# more or less immediately after it has been created, and all publishes are
+		# done from that one file.
 		workfile = ProjectFile.find(ProjectFile.code==path, precommit=False)
+
 		if workfile:
 			workfile = workfile[0]
 		else:
@@ -142,6 +145,7 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 				work22222file.shots = parent_entities # not implemented
 
 	if parent_file:
+		# Should workfiles have parent files? What if it's v002, should b001 be the parent?
 		workfile.parents.append(parent_file)
 
 	# Add file creation date, size etc
@@ -204,7 +208,7 @@ def register_publish(workfile, release_files, public_files, name='',
 	return pub
 
 
-def test():
+def test_singleversion():
 	# gunn - normal qvisten way
 	for step in ('model','look','rig'):
 		# The main workfile - eg bobby_model.ma
@@ -236,8 +240,7 @@ def test():
 		else:
 			[register_publish(wf_ma, release, None, name='gunn_%s_pub%03d' % (step, i+1)) for i in range(4)]
 
-
-
+def test_multiversion():
 	for i, publish in enumerate([0, 2, 1, 0, 0, 1]):
 		wf = register_workfile('Asset', project, [assets['odd']], 'workfile', 'model', 'N:/odd/asset/char/odd/model/dev/odd_model_01-v%03d.ma' % (i+1))
 		if publish:
@@ -299,7 +302,8 @@ gggui = pub.gui()
 """
 
 if __name__=='__main__':
-	test()
+	test_singleversion()
+	test_multiversion()
 	import qshot.apps.published as pub
 	gggui = pub.gui(None, run=True)
 

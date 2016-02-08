@@ -20,6 +20,7 @@ import menus as _qgrid_menus
 _HEADER_STATE = False
 
 class Controller(QtCore.QObject):
+	__version__ = 1
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
 	__warn    = _loggers.register_logger(_LOGNAME).warn

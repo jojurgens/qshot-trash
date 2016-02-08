@@ -19,6 +19,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
 	def load(self, projectfile):
+		raise Exception('sljksdksldlskldksldlk')
 		if not projectfile:
 			self.clear()
 		return

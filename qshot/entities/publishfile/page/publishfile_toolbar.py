@@ -1,5 +1,6 @@
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.gui.misc
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
@@ -12,16 +13,13 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		lay = self.mainLayout
 
-##		lab = QtGui.QLabel("WorkFiles")
-##		lab.setStyleSheet('font-weight:bold')
-##		lay.addWidget(lab)
-
-		self.searchLine = ClearableLineEdit()
+		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('')
 		self.searchLine.setMaximumWidth(220)
 		self.searchLine.textEditedDelayed.connect(self._emitChanged)
 		self.searchLine.setEnabled(False)
+		self.searchLine.hide()
 		#lay.addWidget(self.searchLine)
 
 		#lay.addWidget(QtGui.QLabel('   Show: '))
@@ -38,12 +36,8 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.combo)
 		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 
-##		self.radioButtons[1][1].setChecked(True)
-##		self.radioButtons[2][1].hide()
-##		self.radioButtons[3][1].hide()
-##		for name, rb in self.radioButtons:
-##			lay.addWidget(rb)
-##			rb.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		self.reloadButton = qshot.gui.misc.setup_reload_button(self)
+		lay.addWidget(self.reloadButton)
 
 	def add_items_first(self):
 		pass

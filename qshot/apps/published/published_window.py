@@ -17,6 +17,8 @@ import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
+import projexui.widgets.xtreewidget.xtreewidget as _ide_nav_helper # IDE navigation helper
+import qshot.gui.misc
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
@@ -55,56 +57,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			super(PublishedWindow, self).closeEvent(event)
 
-##class PublishedDialog(QtGui.QDialog):
-##	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
-##
-##	def __init__(self, parent, pageConfig, project=None):
-##		super(PublishedDialog, self).__init__(parent)
-####		                                      _refactor_restoreSettings = True,
-####		                                      app_id=self.__id__)
-##
-##		self.config_global = main_config.Config(self, app_id=self.__id__)
-##
-##		self.pageConfig = pageConfig
-##		project = project or 'odd'
-####		project = project or (self.qsettings().value('project') or 'odd')
-##		if isinstance(project, basestring):
-##			self.project = {'code': project}
-##		else:
-##			self.project = project
-##
-##		self.page_type = 'Asset'
-##		self.currentEntity = None
-##		self.setWindowTitle('Create Files & Folders')
-##		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
-##
-##		self.widget = self
-##		#self.build()
-##
-##	def closeEvent(self, event):
-##		self.hide()
-##		print 'DONT DIE ON ME, ARGENTINA'
-##		event.ignore()
-##
-##	@qtdb.dbg_info
-##	def exec_(self):
-##		super(PublishedDialog, self).exec_()
-##		self.deleteLater()
-####		def getChildren(widgets):
-####			if not isinstance(widgets, list):
-####				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
-####			else:
-####				for w in widgets:
-####					if isinstance(w, QtGui.QWidget):
-####						qtdb.monitor_qobject_lifetime(w, str(w))
-####						getChildren(w.children())
-####					elif isinstance(w, QtCore.QObject):
-####						qtdb.monitor_qobject_lifetime(w, str(w))
-####		getChildren(self.children())
-####
-####		super(PublishedDialog, self).exec_()
-
-##class PublishedWindow(PublishedWindow):
 	def build(self):
 		layout = QtGui.QHBoxLayout(self.widget)
 
@@ -120,15 +72,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.fileList.widget)
 
 		panel = QtGui.QLabel("""
-<h3>Info about the stuff</h3>
-<br>preproduction/Elias Assets/.../
-<br>assets/02_movie01/model/props/BAR2
-<br>qpublish_version: 11245
-<br>maya_version: 2016
-<br>hostname: knut
-<br>pyblish_version: 1.2.3
-<br>qshot_version: 3.0
-<br>user: joju""")
+<h3>Info about the stuff</h3><br>preproduction/Elias Assets/.../<br>assets/02_movie01/model/props/BAR2
+<br>qpublish_version: 11245<br>maya_version: 2016<br>hostname: knut<br>pyblish_version: 1.2.3
+<br>qshot_version: 3.0<br>user: joju""")
 		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(panel)
 
@@ -163,26 +109,45 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
 
-	def _onFileListClicked(self, view, rowdata):
-		self.publishList.load(rowdata)
-
-	def _onPublishEventSelected(self, view, rowdata):
-		print '_onPublishEventSelected'
-
 	def loadFileList(self, entities):
+		page = self.fileList
 		#self.fileList.load(entities[0])
 		import qshot.entities.publishfile.page.publishfile_scratch as scratch
 		reload(scratch)
 
-		filters = self.projectFilesTab.toolBar.getFilters()
-		files = scratch.load(parentEntity, **filters)
+		filters = page.toolBar.getFilters()
+		files = scratch.load(entities[0], **filters)
 
-		self.projectFilesTab.GRID._afterLoad(files, emit_selection_changed=True,
+		page.GRID._afterLoad(files, emit_selection_changed=True,
 		                                     caller='FileStructure Page.load')
 
-		v = self.fileList.GRID.view()
+		v = page.GRID.view()
 		v.selectRows(0)
-		#self.projectFilesTab.load(entities)
+
+	def _onFileListClicked(self, view, rowdata):
+		page = self.publishList
+		if not rowdata:
+			page.clear()
+			return
+		projectfile = rowdata[0]
+
+		from qshot.sql.model import ProjectFile
+
+		# quickfix with SqlAlchemy
+		projfile_id = projectfile.sourcedata['id']
+		projectfile = ProjectFile.find_one(ProjectFile.id==projfile_id)
+		publishevents = projectfile.assets[0].publish_events
+
+		# infinite recurse on extract() - fuck it
+		publishevents = [x.__dict__.copy() for x in publishevents]
+		for x in publishevents:
+			x['entity_type'] = 'PublishEvent'
+
+		page.GRID._afterLoad(publishevents, emit_selection_changed=True,
+		                     caller='FileStructure Page.load')
+
+	def _onPublishEventSelected(self, view, rowdata):
+		print '_onPublishEventSelected'
 
 	def reloadFileLists(self):
 		self.projectFilesTab.reloadShit()
@@ -291,6 +256,12 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		if qshot.STANDALONE:
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(window.widget)
+
+		# preselect gunn
+		index = window.assetList.model().index(0,0).child(1, 0)
+		window.assetList.setCurrentIndex(index)
+		window._onAssetListClicked(window.assetList.currentItem(), 1)
+
 		window.show()
 		return window
 
@@ -300,26 +271,6 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		app.exec_()
 	else:
 		return window
-
-##	import weakref
-##	window = weakref.proxy(PublishedWindow(None, None))
-##	window.exec_()
-##	wrapper = qtdb.dbg_info(window.exec_)
-##	window = wrapper(None, None)
-##	_trackObjects(window)
-##
-##	import qshot.qt.darkscheme as dar
-##	dar.applyScheme(window.widget)
-##	window.exec_()
-	#garbageCheck.teardown()
-
-##	if run:
-##		#app.goddamnWidget = window
-##		app.exec_()
-##		print 'CLOSE APP'
-##		sys.exit(0)
-##	else:
-##		return window
 
 
 if __name__=='__main__':
