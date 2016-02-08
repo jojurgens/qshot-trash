@@ -317,7 +317,7 @@ class ConfigMenu(QtGui.QMenu):
 		import socket
 		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
 			qth.makeAction(self, 'Qshot Junior',
-				           self.show_junior,
+				           lambda *x:show_junior(self.mainWindow()),
 			               checkable=True,)
 			self.addSeparator()
 
@@ -475,31 +475,30 @@ class ConfigMenu(QtGui.QMenu):
 	def mainWindow(self):
 		return self.parent()
 
-	def show_junior(self, *x):
-		window = self.mainWindow()
-		lay = window.gui.button_open_projectdir.parent().layout()
-		lay.addWidget(window.gui.toolButton)
-		window.gui.toolButton.setStyleSheet('color:white')
-		window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
+def show_junior(window):
+	lay = window.gui.button_open_projectdir.parent().layout()
+	lay.addWidget(window.gui.toolButton)
+	window.gui.toolButton.setStyleSheet('color:white')
+	window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
 
-		if not getattr(self, 'JUNIOR_HACK', False):
-			window.gui.top_navBar_scrollArea.hide()
-			self.JUNIOR_HACK = True
-		else:
-			window.gui.top_navBar_scrollArea.show()
-			self.JUNIOR_HACK = False
+	if not getattr(window, 'JUNIOR_HACK', False):
+		window.gui.top_navBar_scrollArea.hide()
+		window.JUNIOR_HACK = True
+	else:
+		window.gui.top_navBar_scrollArea.show()
+		window.JUNIOR_HACK = False
 
-		page = window.currentPage()
-		try:
-			det = page.detailsTab()
-			det2 = page.tab_details
-			det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
-			det2.gui.widget_2.setContentsMargins(0,0,0,0)
-			det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
-			det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
-		except:
-			pass
-		window.currentPage().GUI.pageLayout.kakkakak.setContentsMargins(0, 0, 0, 0)
+	page = window.currentPage()
+	try:
+		det = page.detailsTab()
+		det2 = page.tab_details
+		det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
+		det2.gui.widget_2.setContentsMargins(0,0,0,0)
+		det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
+		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+	except:
+		pass
+	#window.page().pageLayout.kakkakak.setContentsMargins(0, 0, 0, 0)
 ##		except:
 ##			pass
 
@@ -728,7 +727,7 @@ def setup_restart_button(window):
 	return button
 
 def setup_reload_button(parent, what='Qshot'):
-	button = QtGui.QPushButton()
+	button = QtGui.QPushButton(parent)
 	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 
@@ -744,27 +743,39 @@ def setup_reload_button(parent, what='Qshot'):
 	return button
 
 
-def setup_fullscreen_button(self):
-	button = QtGui.QPushButton()
+def setup_wing_button(parent):
+	button = QtGui.QPushButton(parent)
+	button.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon)
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip('Debug in WingIDE')
+	button.setStatusTip('Debug in WingIDE')
+	button.clicked[bool].connect(lambda *x: wingDebug())
+	return button
+
+
+def setup_fullscreen_button(parent):
+	button = QtGui.QPushButton(parent)
 	button.setIcon(qicons.actions.fullscreen.getQIcon())
 	button.setFlat(True)
 	button.resize(16, 16)
 	button.setToolTip('Show in FullScreen')
 	button.setStatusTip('Show in FullScreen')
-	self.FULLSCREEN = False
+	parent.FULLSCREEN = False
 	def command(*x):
-		if not self.FULLSCREEN:
-			self.showFullScreen()
+		show_junior(parent)
+		if not parent.FULLSCREEN:
+			parent.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
 			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			self.FULLSCREEN = True
+			parent.FULLSCREEN = True
 		else:
-			self.showNormal()
+			parent.showNormal()
 			button.setToolTip('Return from FullScreen')
 			button.setStatusTip('Return from FullScreen')
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			self.FULLSCREEN = False
+			parent.FULLSCREEN = False
 	button.clicked[bool].connect(command)
 	return button
 

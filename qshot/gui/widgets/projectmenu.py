@@ -187,7 +187,7 @@ class DataLoader(loader.LoaderThread):
 class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
 	useGetValue = True
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)

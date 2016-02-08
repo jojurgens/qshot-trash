@@ -17,6 +17,7 @@ import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.projexui.xtreewidget as xtreewidget
+import qshot.qt.qtwidgets as qtw
 import projexui.widgets.xtreewidget.xtreewidget as _ide_nav_helper # IDE navigation helper
 import qshot.gui.misc
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
@@ -42,10 +43,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-		self.setWindowTitle('Create Files & Folders')
-		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
+		self.setWindowTitle('Qshot Loader')
+		self.setWindowIcon(qicons.launcher.launch.QIcon)
 
-		self.widget = QtGui.QWidget(self)
+		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
 		self.build()
 
@@ -58,15 +59,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			super(PublishedWindow, self).closeEvent(event)
 
 	def build(self):
-		layout = QtGui.QHBoxLayout(self.widget)
+		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
 		self._buildSidebar() # ads self.projectButton, self.assetList
 
-		leftLayout = QtGui.QVBoxLayout(None)
-		leftLayout.addWidget(self.projectButton)
-		leftLayout.addWidget(self.assetList)
+		self.leftLayout = qtw.qVBoxLayout(None, 'sideBarLayout')
+		self.leftLayout.addWidget(self.projectButton)
+		self.leftLayout.addWidget(self.assetList)
 		self.assetList.setMinimumWidth(150)
-		layout.addLayout(leftLayout)
+		layout.addLayout(self.leftLayout)
 
 		self.fileList = publishfile_page.standalone(self, None)
 		layout.addWidget(self.fileList.widget)
@@ -134,9 +135,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		from qshot.sql.model import ProjectFile
 
 		# quickfix with SqlAlchemy
-		projfile_id = projectfile.sourcedata['id']
-		projectfile = ProjectFile.find_one(ProjectFile.id==projfile_id)
-		publishevents = projectfile.assets[0].publish_events
+		#projfile_id = projectfile.sourcedata['id']
+		projectfile = ProjectFile.find_one(
+		    ProjectFile.id==projectfile.sourcedata['id'])
+
+		# Get ALL the PublishEvents on given file. This is completely stupid,
+		# since normally we only want the LATEST event, but fuckit
+		publishevents = projectfile.publish_events
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__.copy() for x in publishevents]
@@ -223,7 +228,7 @@ SINGLETON_WIDGETS = {}
 
 def gui(class_, parent=None, run=True, *args, **kwargs):
 	name = str(class_)
-	if name in SINGLETON_WIDGETS:
+	if 'maya' in sys.executable and name in SINGLETON_WIDGETS:
 		SINGLETON_WIDGETS[name].show()
 		return SINGLETON_WIDGETS[name]
 
@@ -258,7 +263,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 			dar.applyScheme(window.widget)
 
 		# preselect gunn
-		index = window.assetList.model().index(0,0).child(1, 0)
+		index = window.assetList.model().index(0,0).child(0, 0)
 		window.assetList.setCurrentIndex(index)
 		window._onAssetListClicked(window.assetList.currentItem(), 1)
 
@@ -266,16 +271,16 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		return window
 
 	window = launch(PublishedWindow, None, None)
-	SINGLETON_WIDGETS[name] = window
+	if 'maya' in sys.executable:
+		SINGLETON_WIDGETS[name] = window
 	if run:
-		app.exec_()
+		sys.exit(app.exec_())
 	else:
 		return window
 
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	window1 = gui(None, True)
-	window2 = gui(None, True)
-	window3 = gui(None, True)
+	window = PublishedWindow(None, None)
+	window.show()
 	sys.exit(app.exec_())

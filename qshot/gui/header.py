@@ -135,11 +135,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                    lambda *x: self._parent.settingsWrite())
 
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button(self)
+			reloadButtn = misc.setup_reload_button(self._parent)
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:
-			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
 			                    'WingIDE debug',  misc.wingDebug)
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
@@ -153,7 +153,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
 			buttonLayout.addWidget(newButtn)
-
 
 		bugButton = QtGui.QPushButton()
 		bugButton.setIcon(qicons.icons.bug.getQIcon())
@@ -180,6 +179,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		buttonLayout.addWidget(qtrayButton)
 
 
+
+
+		fullshit = misc.setup_fullscreen_button(self._parent)
+		buttonLayout.addWidget(fullshit)
 		buttonLayout.addWidget(self.login_button)
 
 		if not qshot.BETA_26['copy_paste']:

@@ -357,6 +357,56 @@ class PushButton(QtGui.QPushButton, _Base):
 		if clicked:
 			self.clicked[bool].connect(clicked)
 """
+
+
+
+class _QtBase(object):
+	def __init__(self, parent,
+	             objectName = '',
+	             parentLayout = None,
+	             margin = 0,
+	             spacing = 0):
+		super(_QtBase, self).__init__(parent)
+		if isinstance(parentLayout, basestring):
+			raise TypeError('parentLayout - expected Qt layout; got string')
+		if objectName and not isinstance(objectName, basestring):
+			raise TypeError('objectName')
+
+		self.DICT = self.__dict__
+		self._parent = parent
+		self._parentLayout = parentLayout
+		if parentLayout:
+			parentLayout.addWidget(self)
+
+		self.setObjectName(objectName)
+		if not objectName:
+			objectName # breakpoint
+		#if not _DEBUG:
+		if hasattr(self, 'setMargin'):
+			self.setMargin(margin)
+			#self.setContentsMargins(0,0,0,0)
+		if hasattr(self, 'setSpacing'):
+			self.setSpacing(spacing)
+
+
+class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
+	pass
+
+class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
+	pass
+
+
+class qWidget(_QtBase, QtGui.QWidget):
+
+	def spacer(self, layout, width, height):
+		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
+	                                   QtGui.QSizePolicy.Minimum)
+		layout.addItem(spacerItem)
+		return spacerItem
+
+
+
+
 if __name__=='__main__':
 	app = q.QApplication([])
 	def callback():
