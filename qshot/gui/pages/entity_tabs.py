@@ -27,7 +27,6 @@ from qshot.configg.gui import scheme
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 
 TABNAMES = {
     'explore': 'fileBrowser',
@@ -53,14 +52,20 @@ SPACE = 0
 
 
 SPLITTABWIDGET = CONFIG.SPLITTABWIDGET
+
 if SPLITTABWIDGET:
-	class _lazyWidgetBase(_TabWidget):
+	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
+	class __LazyWidgetBase(_TabWidget):
+		pass
+	class __EntityTabWidgetBase(SplitTabWidget):
 		pass
 else:
-	class _lazyWidgetBase(QtGui.QWidget):
+	class __LazyWidgetBase(QtGui.QWidget):
+		pass
+	class __EntityTabWidgetBase(QtGui.QTabWidget):
 		pass
 
-class LazyWidget(_lazyWidgetBase):
+class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
 
 	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
@@ -81,6 +86,7 @@ class LazyWidget(_lazyWidgetBase):
 			self.build()
 
 	def build(self):
+		return
 		tm = time.time()
 		if not self._built:
 			tm = time.time()
@@ -101,7 +107,7 @@ class LazyWidget(_lazyWidgetBase):
 
 
 
-class EntityTabWidget(SplitTabWidget):
+class EntityTabWidget(QtGui.QTabWidget):
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
@@ -123,7 +129,7 @@ class EntityTabWidget(SplitTabWidget):
 
 		if not SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setFrameStyle(QtGui.QFrame.NoFrame)
+			self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
