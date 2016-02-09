@@ -10,6 +10,11 @@ class ToolBar(ToolBar):
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
+
+##	def __init__(self, *args, **kwargs):
+##		super(ToolBar, self).__init__(*args, **kwargs)
+##		self.randomWidgets = []
+
 	def add_items(self):
 		lay = self.mainLayout
 
@@ -36,8 +41,21 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.combo)
 		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 
+
+		self.contextCombo = QtGui.QComboBox(self)
+		for label in ['Asset','Animate','Light','Comp']:
+			self.contextCombo.addItem(label)
+
+		self._contextLabel = QtGui.QLabel(' Context:', self)
+		lay.addWidget(self._contextLabel)
+		lay.addWidget(self.contextCombo)
+
 		self.reloadButton = qshot.gui.misc.setup_reload_button(self)
 		lay.addWidget(self.reloadButton)
+
+		self.wingButton = qshot.gui.misc.setup_wing_button(self)
+		lay.addWidget(self.wingButton)
+
 
 	def add_items_first(self):
 		pass

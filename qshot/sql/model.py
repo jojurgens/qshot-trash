@@ -1677,10 +1677,11 @@ TABLES = {
     'Media':       Media,
     'Movie':       Movie,
     'Version':     Version,
-    'Take':        Take,
-    'ProjectFile':  ProjectFile,
-    'PublishEvent': PublishEvent
+    'Take':        Take
 }
+if PUBLISH_TABLE:
+	TABLES.update({'ProjectFile':  ProjectFile,
+	               'PublishEvent': PublishEvent})
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 

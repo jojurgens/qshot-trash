@@ -260,10 +260,10 @@ def test_singleversion():
 					release =  []
 					if step in ('model','rig'):
 						pub.release_files = [register_workfile('Asset', project, ass, 'release', step,
-						                                       assdir+'{step}/{code}_%s.mb'.format(code=code,step=step), workfile)]
+						                                       assdir+'{step}/{code}_{step}.mb'.format(code=code,step=step), workfile)]
 					if step == 'model':
 						pub.release_files.append(register_workfile('Asset', project, ass, 'release', step,
-						                                           assdir+'{step}/{code}_%s.abc'.format(code=code,step=step), workfile))
+						                                           assdir+'{step}/{code}_{step}.abc'.format(code=code,step=step), workfile))
 					if step=='look':
 						pub.release_files = [register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_assignment.yaml'.format(code=code), workfile),
 						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look.xgen'.format(code=code), workfile),
@@ -318,7 +318,6 @@ def test_multiversion():
 	pub1 = register_publish(w3, [w3_rel_mb, w3_rel_ab], w3_pub_mb)
 	pub2 = register_publish(w4, [w4_rel_mb, w4_rel_ab], None)
 	pub3 = register_publish(w7, [w7_rel_mb, w7_rel_ab], w7_pub_mb)
-
 
 	wb1        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_02-v001.ma')
 	wb2        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_02-v002.ma')

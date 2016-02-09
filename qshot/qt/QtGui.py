@@ -9,7 +9,6 @@ if QT_VERSION.lower() == 'pyside':
 	import PySide.QtGui as PyQt_or_PySide
 
 else:
-	#import qshot.qt._set_pyqt_api2
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtGui import *
 		from PyQt5.QtWidgets import *

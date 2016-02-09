@@ -70,6 +70,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addLayout(self.leftLayout)
 
 		self.fileList = publishfile_page.standalone(self, None)
+		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
 		panel = QtGui.QLabel("""
@@ -107,8 +108,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = item.data(0,0)
 		self.loadFileList([self.currentEntity])
 
+
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
+
+
+	def onFileListDoubleClick(self, thing, thang):
+		import qshot.entities.publishfile.page.publishfile_scratch as scratch
+		reload(scratch)
+		scratch.onFileListDoubleClick(self, thing, thang)
+
 
 	def loadFileList(self, entities):
 		page = self.fileList
@@ -236,7 +245,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		from qshot.qt import mayaWindow
 		parent = mayaWindow()
 	if run:
-		app = QtGui.QApplication([])
+		app = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 
 	def _trackObjects(window):

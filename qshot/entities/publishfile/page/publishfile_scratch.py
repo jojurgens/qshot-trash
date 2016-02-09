@@ -1,3 +1,4 @@
+import qshot
 from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
 import qshot.ui.icons.qrc
@@ -50,21 +51,23 @@ def load(parent_entity, loadWhat='latest_workFiles'):
 		files = all_files
 	return files
 
+
+
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
 	if 'step' in data:
-		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
+		data['step_icon'] = ""#qicons.getStepIcon(data['step'], html=False)
 	else:
 		data['step_icon'] = ''
-	data['icon_ip'] = qicons.getStatusIcon('ip')
+	data['icon_ip'] = ""#qicons.getStatusIcon('ip')
 
 	data['file_icon']= '<img src=":/filetypes/document">'
 	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
 		if isinstance(ext, str):
 			if data['code'].lower().endswith(ext):
-				data['file_icon']= '<img src=":/filetypes/%s">' % ext
+				data['file_icon']= ""#'<img src=":/filetypes/%s">' % ext
 		elif data['code'].lower().endswith(ext[0]):
-			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
+			data['file_icon']= ""#'<img src=":/filetypes/%s">' % ext[1]
 
 	try:
 		if data.get('version'):
@@ -81,3 +84,15 @@ def summaryCell_setCelldata(self):
 	except Exception as err:
 		self.value = self.value_display = repr(err)
 	return self.value_display
+
+
+
+def onFileListDoubleClick(self, view, index):
+	from qshot import Path
+	item = index.internalPointer()
+	data = item.sourceData()
+	filepath = Path('n:/odd/'+data['code'])
+	if qshot.EXECUTABLE == 'maya':
+		qshot
+	else:
+		filepath.selectfile()

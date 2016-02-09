@@ -33,7 +33,7 @@ if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 ##if USERNAME in ('jo','joju'):
 ##	QT_VERSION = 'PyQt4'
 
-PYSIDE_CRASH = QT_VERSION == 'PySide'
+PYSIDE_CRASH = False#QT_VERSION == 'PySide'
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc
@@ -43,9 +43,11 @@ if PYSIDE_CRASH:
 if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
 	LOG_TO_FILE = True
 	print 'Enable LOG_TO_FILE'
-else:
-	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
+elif _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
+	LOG_TO_FILE = True
 	print 'Enable LOG_TO_FILE'
+else:
+	LOG_TO_FILE = False
 
 # ==============================================================================
 
