@@ -129,6 +129,8 @@ def monitor_qobject_lifetime(obj, name=""):
     else:
         print '%s has no destroyed' % name
 
+import qshot
+KEEP_ALIVE = []
 def _on_qobject_destroyed(name, uid):
     """
     Slot triggered whenever a monitored qobject is destroyed - reports to debug that the object
@@ -140,6 +142,9 @@ def _on_qobject_destroyed(name, uid):
     # app = sgtk.platform.current_bundle()
     # app.log_debug("%s destroyed" % name)
     print("DESTROYED %s" % name)
+    if qshot.PYSIDE_CRASH:
+        KEEP_ALIVE.append(name)
+        return
     global _g_monitored_qobjects
     if uid in _g_monitored_qobjects:
         del _g_monitored_qobjects[uid]

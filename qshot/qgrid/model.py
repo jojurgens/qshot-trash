@@ -291,7 +291,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = lambda x: x #qshot.loggers.register_logger(__logname).warn
+	__nag     = lambda *x: x #qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
@@ -654,7 +654,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if childItem:
 			if qshot.loggers.annoying_logging['Model.index']:
-				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
+				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, colNum, childItem))
 			index = self.createIndex(row, colNum, childItem)
 			_timing('index>createIndex', tm) if TIMING else None
 			return index
@@ -705,7 +705,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if __logging:
 			# insane amount of __logging due to lots of crashing when
 			# performing removeRows
-			nag = nag
+			nag = self.__nag
 			self._call_counter['parent'] += 1
 			count = self._call_counter['parent']
 			nag('%i %s' % (count, index))
@@ -898,7 +898,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('columnCount', tm) if TIMING else None
 		return self.rootItem.columnCount()
 
-
+if qshot.PYSIDE_CRASH:
+	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
 class TreeModel(TreeModelCore):
 	"""
@@ -931,6 +932,8 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False,
 	             caller = '',
 	             objectName = ''):
+		if qshot.PYSIDE_CRASH:
+			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks

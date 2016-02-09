@@ -1,8 +1,6 @@
 QGRID_ENTITY = True
-NEW_FILTERS = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
-HIDE_OFFLINE = True # 3.0 compatibility hack
 import os as _os
 import sys as _sys
 
@@ -27,13 +25,19 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
+QT_VERSION = 'PySide'
 if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
-##	if USERNAME in ('jo','joju'):
-##		QT_VERSION = 'PyQt4'
+##if USERNAME in ('jo','joju'):
+##	QT_VERSION = 'PyQt4'
+
+PYSIDE_CRASH = QT_VERSION == 'PySide'
+if PYSIDE_CRASH:
+	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
+	import gc
+	gc.disable() # oh maaaaan
 
 
 if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
@@ -49,7 +53,7 @@ else:
 
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'filestructure':  USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False

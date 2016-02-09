@@ -361,7 +361,12 @@ class EntityPage(object):
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 
+
 	def build(self):
+		if qshot.PYSIDE_CRASH:
+			self.butt = QtGui.QPushButton('butt')
+			return
+
 		self.GUI = self._guiClass(self)
 		self.GUI.build()
 		self.GRID = self.GUI.GRID
