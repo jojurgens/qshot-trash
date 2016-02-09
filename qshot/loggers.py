@@ -311,7 +311,7 @@ def register_logger(name):
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
-	
+
 	if qshot.LOG_TO_FILE:
 		_setup_log_to_file()
 
@@ -334,14 +334,15 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
-		ch = logging.StreamHandler(sys.stdout)
-		ch.setLevel(logging.DEBUG)
-		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-		ch.setFormatter(formatter)
-		rootLogger.addHandler(ch)
+		handler = logging.StreamHandler(sys.stdout)
+		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+		#handler.setLevel(logging.DEBUG)
+	else:
+		handler = logging.handlers.SocketHandler('localhost', 9020)
 
-	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
-	rootLogger.addHandler(socketHandler)
+	formatter = logging.Formatter('LOGFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	handler.setFormatter(formatter)
+	rootLogger.addHandler(handler)
 
 def _setup_log_to_file():
 	logdir = r'C:\qvisten_pipeline\qshot_logs'

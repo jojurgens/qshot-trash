@@ -57,6 +57,9 @@ class Row(DictMixin):
 		if isinstance(key, int):
 			key = self._columns._columns_[key].code
 
+		if key=='tasks' and 'tasks' not in self.__dict__:
+			print 'Pull yourself together'
+			return None
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
 			if eager:

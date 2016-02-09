@@ -98,21 +98,30 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 	if not add_to_session and commit:
 		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
 
+	"""
+	Get ProjectFile record for workfile, or create new one. Normally, the
+	workfile argument is just the path to file, but it can also be an actual
+	WorkFile database record."""
 	if isinstance(workfile, ProjectFile):
+		# workfile has already been registered
 		path = Path(project.scenes, workfile.code)
 		base_path = workfile.code
 	else:
-		path = Path(workfile)
+		# Create new ProjectFile record for given workfile path
 		# Remove drive and project folder from path. This assumes that the path
-		# is C:/myProject or similar
+		# is C:/myProject, N:/mahMoovi or similar
+		path = Path(workfile)
 		base_path = resolve_path.chop_project(path)
 
+		# Try to extract version number from file name
 		try:
-			version_number = int(path.stem.split('-v')[1].split('-')[0].split('_')[0])
+			split_version
+			version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
+			                     .split('_')[0].split('-')[0])
 		except:
 			version_number = None
 
-		# Search for existing record
+		# Search for existing record.
 		# When using a version-control/snapshot workflow, the workfile is registered
 		# more or less immediately after it has been created, and all publishes are
 		# done from that one file.
@@ -146,6 +155,7 @@ def register_workfile(entity_type, project, parent_entities, category, step, wor
 
 	if parent_file:
 		# Should workfiles have parent files? What if it's v002, should b001 be the parent?
+		# oh, and what if workfile has been define previously
 		workfile.parents.append(parent_file)
 
 	# Add file creation date, size etc
@@ -218,10 +228,11 @@ def test_singleversion():
 		ass = [assets[code]]
 		assdir = 'N:/odd/asset/char/%s/' % code
 		for step in ('model','look','rig'):
+			# Find or create WorkFile
 			# The main workfile may or may not have been registered previously - so
 			# ``register_workfile`` will search for existing database records for the
-			# file. If it exists, we just add snapshots, publishes and release/public
-			# files (if they're new) to it
+			# file. If it exists already exists in the db, we just add snapshots,
+			# publishes and release/public files (whhere applicable) to it
 			workfile  = register_workfile('Asset', project, ass,
 			                              'workfile', step,
 			                              assdir+'{step}/dev/{code}_{step}.ma'.format(code=code,step=step))
