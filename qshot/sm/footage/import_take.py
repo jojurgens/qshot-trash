@@ -152,9 +152,9 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 if __name__=='__main__':
 	target_take = {'projectname': 'hakkebakke',
 	               'seqname': 'q021.0',
-	               'shotname': 'q021.0_s023.0',
-	               'layer': 'bg',
+	               'shotname': 'q021.0_s021.0',
+	               'layer': 'anim1',
 	               'takenum': 1}
 	import_take(target_take,
-	            sourcedir = r'\\Smunit10\qvisten\hakkebakke\shooting\q021-0_s021-0.dgn\q021-0_s021-0_Take_moco1-t1',
+	            sourcedir = r'\\Smunit05\qvisten\hakkebakke\shooting\q021-0_s023-0.dgn\q021-0_s023-0_Take_anim1-t2',
 	            dry_run = False)
