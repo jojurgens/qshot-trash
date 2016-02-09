@@ -476,17 +476,24 @@ class ConfigMenu(QtGui.QMenu):
 		return self.parent()
 
 def show_junior(window):
-	lay = window.gui.button_open_projectdir.parent().layout()
-	lay.addWidget(window.gui.toolButton)
+	subBarLayout = window.gui.button_open_projectdir.parent().layout()
+	pageLayout = window.page().GUI.page_layout
 	window.gui.toolButton.setStyleSheet('color:white')
 	window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
 
 	if not getattr(window, 'JUNIOR_HACK', False):
 		window.gui.top_navBar_scrollArea.hide()
+		window.gui.widget.setFixedHeight(30)
 		window.JUNIOR_HACK = True
+		subBarLayout.addWidget(window.gui.fullScreenButton)
+		subBarLayout.addWidget(window.gui.toolButton)
+
+		#pageLayout.mainContentLayout.setContentsMargins(0,0,0,0)
 	else:
 		window.gui.top_navBar_scrollArea.show()
+		window.gui.widget.setFixedHeight(90)
 		window.JUNIOR_HACK = False
+		#pageLayout.mainContentLayout.setContentsMargins(10,0,0,0)
 
 	page = window.currentPage()
 	try:
@@ -498,9 +505,6 @@ def show_junior(window):
 		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
 	except:
 		pass
-	#window.page().pageLayout.kakkakak.setContentsMargins(0, 0, 0, 0)
-##		except:
-##			pass
 
 
 
@@ -764,6 +768,7 @@ def setup_fullscreen_button(parent):
 	parent.FULLSCREEN = False
 	def command(*x):
 		show_junior(parent)
+		parent.setUpdatesEnabled(False)
 		if not parent.FULLSCREEN:
 			parent.showFullScreen()
 			button.setToolTip('Show in FullScreen')
@@ -776,6 +781,7 @@ def setup_fullscreen_button(parent):
 			button.setStatusTip('Return from FullScreen')
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
 			parent.FULLSCREEN = False
+		parent.setUpdatesEnabled(True)
 	button.clicked[bool].connect(command)
 	return button
 

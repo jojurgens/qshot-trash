@@ -1,5 +1,20 @@
 # -*- coding: utf-
 # 3.0
+"""
+In that Empire, the Art of Cartography attained such Perfection that the map
+of a single Province occupied the entirety of a City, and the map of the
+Empire, the entirety of a Province. In time, those Unconscionable Maps no
+longer satisfied, and the Cartographers Guilds struck a Map of the Empire
+whose size was that of the Empire, and which coincided point for point with
+it. The following Generations, who were not so fond of the Study of
+Cartography as their Forebears had been, saw that that vast Map was Useless,
+and not without some Pitilessness was it, that they delivered it up to the
+Inclemencies of Sun and Winters. In the Deserts of the West, still today,
+there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
+all the Land there is no other Relic of the Disciplines of Geography.
+"""
+
+
 __all__ = ['main','QshotWindow']
 
 import os, sys, time
@@ -235,7 +250,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
-		self.gui.url.hide()
+		#self.gui.url.hide()
 
 	def __build(self): pass
 
@@ -529,7 +544,9 @@ class QshotWindow(qtwindow.MainWindow):
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
+			if 'profile' not in sys.argv \
+			   and 'coverage' not in sys.argv\
+			   and 'python' in qshot.EXECUTABLE:
 				sys.exit(0)
 
 
@@ -661,6 +678,13 @@ class QshotWindow(qtwindow.MainWindow):
 		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self.__debug('on_view_selection_changed()')
 		self.statusbar_contents.set_info('', page) #
+		url = self.copyLink(2309309, setClipboard=False)
+		if len(url)>160:
+			self.gui.url.setText(url[:150]+'...')
+		else:
+			self.gui.url.setText(url)
+		#self.gui.url.setStyleSheet('background-color:rgb(65,65,65);color: rgb(139, 139, 139);')
+		self.gui.url_frame.hide()
 
 	def on_after_selection_changed_DATA(self, page, view, selected):
 		self
@@ -796,7 +820,7 @@ class QshotWindow(qtwindow.MainWindow):
 			qshot.commands.export_excel(what, headers, data, callback)
 
 
-	def copyLink(self, secretArgument, **kwargs):
+	def copyLink(self, secretArgument, setClipboard=True, **kwargs):
 		if secretArgument!=2309309:
 			raise Exception('Not supposed to happen')
 		import qshot.scratch
@@ -806,10 +830,10 @@ class QshotWindow(qtwindow.MainWindow):
 			entities = page.get_selected_entities(quiet=True)
 		except:
 			entities = []
-		if not entities:
+		if setClipboard and not entities:
 			self.show_message2('warning', 'Error', 'Nothing Selected')
 			return
-		return qshot.scratch.copyLink(self, entities, **kwargs)
+		return qshot.scratch.copyLink(self, entities, setClipboard)
 
 	def pasteLink(self, secretArgument):
 		if secretArgument!=2309309:

@@ -32,34 +32,9 @@ import time
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
-def copyLink(widget, entities):
-	if not entities:
-		entities = widget.currentPage().get_selected_entities()
-	entity_type = set([x['entity_type'] for x in entities])
-	projectname = set([x.get('projectname') for x in entities])
-	ids = map(str, [x['id'] for x in entities])
-	url = 'qshot://%s/%s/id=%s' % (list(projectname)[0],
-	                               list(entity_type)[0], ','.join(ids))
-	clipboard = QtGui.QApplication.clipboard()
-	clipboard.setText(url)
-	widget.show_info_popup(('<b>Copied URL for %i selected entities '
-	                        'to memory:</b><br>%s') % (len(entities), url), 3000)
-	print url
 
-def pasteLink(widget):
-	text = QtGui.QApplication.clipboard().text()
-	if text.startswith('qshot://'):
-		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
-		QtGui.QApplication.processEvents()
 
-		projectname, entity_type, values = \
-			text.strip().replace('qshot://','').split('/')
-		widget.setPage(entity_type, projectname,
-			           after_switch_args={'setUrl': text})
-	else:
-		widget.show_info_popup(('No Qshot URL in paste'), 2000)
-
-def copyLink(widget, entities, **kwargs):
+def copyLink(widget, entities, setClipboard=True, **kwargs):
 	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
 	if 'time_called' in kwargs:
 		' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
@@ -89,17 +64,19 @@ def copyLink(widget, entities, **kwargs):
 	#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
 	url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
 
-	clipboard = QtGui.QApplication.clipboard()
-	clipboard.setText(url)
-	print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+	if setClipboard:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(url)
+		print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
 
-	urlText = url
-	if len(url)>80:
-		urlText = url[:80]+'...'
-	message = ('<b>Copied URL for %i selected %s '
-	           'to memory:</b><br>%s') \
-	          % (len(entities), entity_type.lower()+'s', urlText)
-	widget.show_info_popup(message, 3000)
+		urlText = url
+		if len(url)>80:
+			urlText = url[:80]+'...'
+		message = ('<b>Copied URL for %i selected %s '
+			       'to memory:</b><br>%s') \
+			      % (len(entities), entity_type.lower()+'s', urlText)
+		widget.show_info_popup(message, 3000)
+	return url
 
 def pasteLink(widget):
 	text = QtGui.QApplication.clipboard().text()

@@ -12,7 +12,7 @@ from qshot import Path
 ##import qshot.gui.misc as misc
 #from qshot.gui.main import *
 
-extra_header_shit = True#'qshot-dev' in __file__#os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit =  os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -111,21 +111,22 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _setup_chrome(self):
+		def button(icon, tip, clicked, fixedSize=None):
+			fixedSize = fixedSize or (30, 16)
+			return Button(self._parent, '', icon,
+		                    flat=True, fixedSize=fixedSize,
+		                    toolTip = tip,
+		                    clicked = clicked,
+		                    parentLayout = lay)
+
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
 		self.window_maximizeButton.hide()
 
-		buttonLayout = QtGui.QHBoxLayout()
-		buttonLayout.setMargin(0)
-		self.horizontalLayout_3.insertLayout(1, buttonLayout)
+		lay = self.buttonLayout = QtGui.QHBoxLayout()
+		lay.setMargin(0)
+		self.horizontalLayout_3.insertLayout(1, lay)
 		Button = qtwidgets.PushButton
-
-		def button(icon, tip, clicked):
-			return Button(self._parent, '', icon,
-		                    flat=True, fixedSize=(30, 16),
-		                    toolTip = tip,
-		                    clicked = clicked,
-		                    parentLayout = buttonLayout)
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 		                    lambda x: self._parent.pages.setPageXXX(None, 'Help'))
@@ -136,7 +137,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if SHOW_RELOADBUTT:
 			reloadButtn = misc.setup_reload_button(self._parent)
-			buttonLayout.addWidget(reloadButtn)
+			lay.addWidget(reloadButtn)
 
 		if extra_header_shit:
 			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
@@ -148,21 +149,25 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if SHOW_RESTARTBUTT:
 			restartButtn = misc.setup_restart_button(self._parent)
-			buttonLayout.addWidget(restartButtn)
+			lay.addWidget(restartButtn)
 
 		if SHOW_DUPE_BUTTON:
 			newButtn = misc.setup_new_qshot_button(self.parent())
-			buttonLayout.addWidget(newButtn)
+			lay.addWidget(newButtn)
 
-		bugButton = QtGui.QPushButton()
-		bugButton.setIcon(qicons.icons.bug.getQIcon())
-		bugButton.setFlat(True)
-		bugButton.resize(30, 36)
-		bugButton.setToolTip('Report Bug')
-		bugButton.setStatusTip('Report Bug')
-		bugButton.setStyleSheet('color:rgb(100,100,100)')
-		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-		buttonLayout.addWidget(bugButton)
+		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
+		                        lambda *x: misc.report_bug(self._parent, self._parent),
+		                        (30, 36))
+
+		#QtGui.QPushButton()
+##		bugButton.setIcon(qicons.icons.bug.getQIcon())
+##		bugButton.setFlat(True)
+##		bugButton.resize(30, 36)
+##		bugButton.setToolTip('Report Bug')
+##		bugButton.setStatusTip('Report Bug')
+##		bugButton.setStyleSheet('color:rgb(100,100,100)')
+##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
+##		lay.addWidget(bugButton)
 
 		qtrayIcon = qicons.qvistenIcons.qvistenGreen
 		qtrayIcon = qicons.qvistenIcons.qvisten_bw
@@ -176,26 +181,23 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		qtrayButton.setStatusTip('Show Qlaunch')
 		qtrayButton.setStyleSheet('color:rgb(100,100,100)')
 		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
-		buttonLayout.addWidget(qtrayButton)
+		lay.addWidget(qtrayButton)
 
-
-
-
-		fullshit = misc.setup_fullscreen_button(self._parent)
-		buttonLayout.addWidget(fullshit)
-		buttonLayout.addWidget(self.login_button)
+		self.fullScreenButton = misc.setup_fullscreen_button(self._parent)
+		lay.addWidget(self.fullScreenButton)
+		lay.addWidget(self.login_button)
 
 		if not qshot.BETA_26['copy_paste']:
 			self.linkButton_2.hide()
 		else:
-			buttonLayout.addWidget(self.linkButton_2)
+			lay.addWidget(self.linkButton_2)
 			self.linkMenu = Linkmenu(self._parent)
 			self.linkMenu.copyLink.connect( lambda: self._parent.copyLink(2309309))
 			self.linkMenu.pasteLink.connect(lambda: self._parent.pasteLink(2309309))
 			self.linkButton_2.setMenu(self.linkMenu)
 
-		buttonLayout.addWidget(self.toolButton)
-		self.button_open_projectdir.setMenu(linksMenu(self))
+		lay.addWidget(self.toolButton)
+		self.pushButton_5.setMenu(linksMenu(self))
 
 		def show_qtray_man(parent, button):
 			import qshot.apps.qtray.launcher as launcher
