@@ -64,9 +64,9 @@ class ShotCache(object):
 		return class_._projects[project_id]
 
 
-def ApiCacheThread(parent, entity_type, project_id):
-	from qshot.qt import QtCore
-	class ApiCacheThread(QtCore.QThread):
+def __ApiCacheThread(parent, entity_type, project_id):
+	from qshot.qt import QtCore, NoCrashThread
+	class ApiCacheThread(NoCrashThread):
 		found_entities = QtCore.pyqtSignal(list)
 
 		def __init__(self, parent, entity_type, project_id):

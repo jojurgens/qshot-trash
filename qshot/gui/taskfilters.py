@@ -1,6 +1,6 @@
 import os
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -19,7 +19,7 @@ import qshot.gui.widgets.statusCombo as statusCombo
 LABEL_WIDTH = 65 # move to config
 SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
 
-class UsersPerStepThread(QtCore.QThread):
+class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent, entity_type, projectname):
@@ -63,10 +63,7 @@ class TaskFilters(QtGui.QWidget):
 
 	def _get_things_from_db(self):
 		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
-		if os.getenv('QSHOT_SQLITE'):
-			self._userQueryThread.run()
-		else:
-			self._userQueryThread.start()
+		self._userQueryThread.startOrRun(checkSqlite=True)
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
 		return []
 

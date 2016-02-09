@@ -2,7 +2,7 @@ import time
 from socket import gethostname
 HOSTNAME = gethostname().lower()
 
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, PIXMAP_THREAD
 from qshot import Path
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
@@ -32,6 +32,8 @@ REPLACE_IMAGE = False
 LOCAL_CACHE = False #if HOSTNAME in ('qlap01','knut'):
 
 def _useTheading(self):
+	if not PIXMAP_THREAD:
+		return False
 	if not TCNF['thread']:
 		return False
 	if TCNF['mouseDown'] \
@@ -65,9 +67,9 @@ if 1:
 		if self._guiType == 'QStyledItemDelegate':
 		# When this is called by a delegate, the QPixmap loading *may* be
 		# done in a separate thread
-			threaded = _useTheading(self)
+			useThreading = _useTheading(self)
 
-			if not threaded:
+			if not useThreading:
 				# Not threaded load; instance QImage directly
 				if '%' in path_template:
 					img = QtImageClass(path_template % thumbOrigWidth)

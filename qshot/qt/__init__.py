@@ -191,7 +191,7 @@ def loadUi(path, parent):
 		widget = uic.loadUi(path, parent)
 		uic.properties.logger.setLevel(currentLevel)
 		uic.uiparser.logger.setLevel(currentLevel)
-		
+
 		#import qshot.loggers
 		#qshot.loggers.register_logger('BANANA BOOGIE').debug("loadUi('%s'" % path)
 		return widget
@@ -211,3 +211,23 @@ def mayaWindow():
 		import sip
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+
+PIXMAP_THREAD = False
+MAYA_THREADING = False
+class NoCrashThread(QtCore.QThread):
+	def start(self, secretArgument=None):
+		if secretArgument!=939202:
+			raise Exception('Whats the secret: %s' % self.__class__.__name__)
+		if not MAYA_THREADING and 'maya' in sys.executable:
+			raise Exception('No threading in Maya: %s' % self.__class__.__name__)
+		super(NoCrashThread, self).start()
+
+	def startOrRun(self, checkSqlite=False):
+		print 'Run thread %s' % self.__class__.__name__
+		self.run()
+##		if checkSqlite and os.getenv('QSHOT_SQLITE'):
+##			self.run()
+##		elif 'maya' in sys.executable:
+##			self.run()
+##		else:
+##			self.start()

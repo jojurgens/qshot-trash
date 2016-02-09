@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 import os, time, sys
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.api.db as db
@@ -1188,7 +1188,7 @@ class NoteCountLabel(QtGui.QLabel):
 
 
 
-class NoteCountThread(QtCore.QThread):
+class NoteCountThread(NoCrashThread):
 	got_count = QtCore.pyqtSignal(list, list)
 	def __init__(self, parent):
 		super(NoteCountThread, self).__init__(parent)

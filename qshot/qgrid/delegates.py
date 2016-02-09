@@ -10,6 +10,7 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
@@ -399,7 +400,7 @@ class DateDelegate(BaseDelegate):
 BACKGROUND_IMAGE_LOAD = False
 if BACKGROUND_IMAGE_LOAD:
 	import time
-	class PixThread(QtCore.QThread):
+	class PixThread(QtCo re.QTh read):
 		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
 		def __init__(self, parent):
 			super(PixThread, self).__init__(parent)
@@ -529,7 +530,7 @@ class ImageDelegate(BaseDelegate):
 
 
 
-class PixmapThread(QtCore.QThread):
+class PixmapThread(qshot.qt.NoCrashThread):
 	PENDING = []
 	LOADED = {}
 	loadedPixmap = QtCore.Signal(str, int, int, int)
@@ -586,50 +587,54 @@ class PixmapThread(QtCore.QThread):
 				except AttributeError as err:
 					break # probably shutting down
 				except Exception as err:
-					print 'WHAT TEH SHITFUCK', repr(err)
+					print 'WHAT THE SHITFUCK', repr(err)
 
 
 class _FilmStripMixin(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}
-		self._pixmapThread = PixmapThread(self)
-		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
-		self._pixmapThread.start()
-		self._loadedPixmaps = self._pixmapThread.LOADED
-
-	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-		if '%' in pathTemplate:
-			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+		if qshot.qt.PIXMAP_THREAD:
+			self._pixmapThread = PixmapThread(self)
+			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+			self._pixmapThread.startOrRun()
+			self._loadedPixmaps = self._pixmapThread.LOADED
 		else:
-			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
+			self._loadedPixmaps = {}
 
-		#self.parent().model().layoutChanged.emit()
-		#self.parent().repaint()
+	if qshot.qt.PIXMAP_THREAD:
+		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+			if '%' in pathTemplate:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+			else:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		def dooba(index):
-			self.parent().model().layoutChanged.emit()
+			#self.parent().model().layoutChanged.emit()
 			#self.parent().repaint()
-			#self.parent().model().dataChanged.emit(index, index)
 
-		index = self.parent().model().index(row, column)
+			def dooba(index):
+				self.parent().model().layoutChanged.emit()
+				#self.parent().repaint()
+				#self.parent().model().dataChanged.emit(index, index)
 
-		# model.layoutChanged emits may be swallowed if Qt is busy processing
-		# thumbnails, so keep banging the model
-		dooba(index)
-		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-		else:
-			QtCore.QTimer.singleShot(250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(5000, lambda: dooba(index))
+			index = self.parent().model().index(row, column)
+
+			# model.layoutChanged emits may be swallowed if Qt is busy processing
+			# thumbnails, so keep banging the model
+			dooba(index)
+			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			else:
+				QtCore.QTimer.singleShot(250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView

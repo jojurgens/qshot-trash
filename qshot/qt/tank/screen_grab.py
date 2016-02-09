@@ -178,7 +178,7 @@ class ScreenGrabber(QtGui.QDialog):
 
 
 
-class ExternalCaptureThread(QtCore.QThread):
+class ExternalCaptureThread(NoCrashThread):
     """
     Wrap external screenshot call in a thread just to be on the safe side!
     This helps avoid the os thinking the application has hung for
@@ -188,7 +188,7 @@ class ExternalCaptureThread(QtCore.QThread):
         """
         :param path: Path to write the screenshot to
         """
-        QtCore.QThread.__init__(self)
+        NoCrashThread.__init__(self)
         self._path = path
         self._error = None
 
@@ -225,7 +225,7 @@ def _external_screenshot():
     """
     Use an external approach for grabbing a screenshot.
     Linux and macosx support only.
-    
+
     :returns: Captured image
     :rtype: :class:`~PySide.QtGui.QPixmap`
     """
@@ -284,7 +284,7 @@ def screen_capture():
         # so transparent windows aren't supported. With macosx there
         # are known issues with some multi-diplay setups. In both
         # these cases, fall back onto a traditional approach where
-        # an external application is used to grab the screenshot.  
+        # an external application is used to grab the screenshot.
         return _external_screenshot()
     else:
         tool = ScreenGrabber()
@@ -318,7 +318,7 @@ class ScreenGrabButton(QtGui.QPushButton):
         super(ScreenGrabButton, self).__init__(parent)
         self.setFlat(True)
         self.setText('Capture Screen')
-        self.setFixedSize(150,150)   
+        self.setFixedSize(150,150)
         self.clicked.connect(lambda *x: self.capture())
 
     def capture(self):
@@ -335,7 +335,7 @@ class ScreenGrabButton(QtGui.QPushButton):
 
         self.capturedPixmap.save(filepath, 'png')
         self.grabbedImage.emit(filepath)
-        
+
         scaled = self.capturedPixmap.scaled(150,150,
                                             QtCore.Qt.KeepAspectRatio,
                                             QtCore.Qt.SmoothTransformation)
@@ -343,8 +343,8 @@ class ScreenGrabButton(QtGui.QPushButton):
         self.setIcon(icon)
         self.setText('')
         self.setIconSize(QtCore.QSize(150,150))
-        
-        
+
+
 
 if __name__=='__main__':
     app = QtGui.QApplication([])
@@ -354,7 +354,7 @@ if __name__=='__main__':
     screenCapButton.grabbedImage.connect(onCapture)
     screenCapButton.show()
 ##    def capture(button):
-##                                                
+##
 ##        capture = screen_capture()
 ##        scaled = capture.scaled(150,150,
 ##                               QtCore.Qt.KeepAspectRatio,
@@ -364,11 +364,11 @@ if __name__=='__main__':
 ##        button.setText('')
 ##        button.setIconSize(QtCore.QSize(150,150))
 ##        return filepath
-##    
+##
 ##    screenCapButton = QtGui.QPushButton()
 ##    screenCapButton.setFlat(True)
 ##    screenCapButton.setText('Capture Screen')
-##    screenCapButton.setFixedSize(150,150)   
+##    screenCapButton.setFixedSize(150,150)
 ##    screenCapButton.clicked.connect(lambda *x: capture(screenCapButton))
 ##    #capture.save('C:/qvisten_pipeline/tass.png','png')
 ##    screenCapButton.show()

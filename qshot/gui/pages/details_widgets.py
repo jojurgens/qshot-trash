@@ -586,7 +586,8 @@ class DroppableButt(Qg.QPushButton):
 
 def setup_shot_completer(widget):
 	from qshot.sql.helpers import execute
-	class LoaderThread(Qc.QThread):
+	from qshot.qt import NoCrashThread
+	class LoaderThread(NoCrashThread):
 		found_shit = Qc.pyqtSignal(list)
 
 		def run(self):
@@ -601,7 +602,7 @@ def setup_shot_completer(widget):
 
 	thread = LoaderThread(widget)
 	thread.found_shit.connect(on_found_shit)
-	thread.start()
+	thread.startOrRun()
 
 
 
@@ -736,7 +737,7 @@ def AssetContextMenu(*args, **kwargs):
 		def __init__(self, parent, *args, **kwargs):
 			projectname = parent.CONTROLLER.sourceData()[0]['projectname']
 			import qshot.gui.pages.details_config as details_config
-			self.pconfig  = details_config.getPageConfig(projectname)				
+			self.pconfig  = details_config.getPageConfig(projectname)
 			super(AssetContextMenuClass, self).__init__(parent, *args, **kwargs)
 
 		def add_items(self):
@@ -834,7 +835,7 @@ class EditMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Schedule Board',
 				               lambda: shot_actions.showScheduleBoard(window),
 				               qicons.view.calendar.getQIcon())
-	
+
 			qth.makeAction(self, 'Export Html Shotlist',
 				           lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
 

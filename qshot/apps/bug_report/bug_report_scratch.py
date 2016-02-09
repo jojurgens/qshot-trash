@@ -110,7 +110,7 @@ if 1:
 		self.send_mail_thread = SendMailThread(self, **mail)
 		self.send_mail_thread.mailSent.connect(
 		    lambda: show_info_popup2(self, 'Sent email'))
-		self.send_mail_thread.run()
+		self.send_mail_thread.startOrRun()
 
 
 	def show_info_popup(self, message, timeout=2000):
@@ -153,7 +153,7 @@ if 1:
 
 
 
-class SendMailThread(QtCore.QThread):
+class SendMailThread(QtCore.NoCrashThread):
 	sendingMail = QtCore.pyqtSignal()
 	mailSent = QtCore.pyqtSignal()
 

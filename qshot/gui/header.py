@@ -81,7 +81,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		try:
 			self.noteCountLabel.setup(self._parent)
 			if NOTE_COUNT_THREAD:
-				self.noteCountLabel.noteCountThread.start()
+				self.noteCountLabel.noteCountThread.startOrRun()
 		except:
 			self.noteCountLabel.setText('?')
 
