@@ -1072,6 +1072,24 @@ class Take(_b.EntityBase, DeclarativeBase,
 					version.master = True
 		return value
 
+	'''
+	I am FINALLY fixing it so that anim1 takes are set to main automatically. Sorry this has taken so long
+
+	Would it make sense to only set it to main after, say, one second has been shot, so it's not just a single frame flashing by
+
+	Morten suggested continuing to play the animatic when Rv runs out of shoot frajmes to play, but this is actually fairly complicated to do, so will have to wait
+
+	There could also be an option to continue playing
+
+	@sq.orm.validates('layer')
+	def _validate_layer(self, key, value):
+		"""Set Take.main to True on anim1 takes automatically"""
+
+		if value=='anim1' and not self.main:
+			self.main = True
+		return value
+
+	'''
 
 # ==============================================================================
 
