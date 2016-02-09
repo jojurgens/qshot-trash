@@ -43,7 +43,6 @@ class HtmlDelegate(BaseDelegate):
 	if REUSE:
 		def __init__(self, *args, **kwargs):
 			super(HtmlDelegate, self).__init__(*args, **kwargs)
-##			self._pens = QtGui.QPen(QtGui.QColor(222,222,2))
 			self._metrics = None
 			self._lineHeight = 0
 
@@ -245,6 +244,10 @@ class HtmlDelegate(BaseDelegate):
 			TMD =  time.time() - TMD
 			TIMING['HtmlDelegate'][self.columnSingle['code']+'-DOC'] += TMD
 			TIMING['HtmlDelegate-DOC-total'] += TMD
+
+	def createEditor(self, parent, option, index):
+		# BaseDelegate's createEditor isn't called by PySide for some reason
+		pass
 
 
 ##	def createEditor(self, parent, option, index):
@@ -737,6 +740,10 @@ class FilmStripDelegate(_FilmStripMixin):
 
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
+
+	def createEditor(self, parent, option, index):
+		# BaseDelegate's createEditor isn't called by PySide for some reason
+		pass
 
 
 # ------------------------------------------------------------------------------

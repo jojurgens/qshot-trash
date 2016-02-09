@@ -213,8 +213,6 @@ class EditDelegate_mixin(object):
 			# huh:
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
-##		self.eeditor = qgrid_editors.TagEditor(parent, item)
-##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qgrid_editors.PlainTextEditor(parent,
@@ -266,7 +264,6 @@ class EditDelegate_mixin(object):
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
-##			print 'IS EDITING'
 			return
 
 		if value is None: # original db field is NULL
@@ -638,8 +635,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					backgroundColor = self._CACHED_COLORS['rowHover']
 			self.__colorWhere = 8
 
-		# user specified color
 		elif cell['backgroundColor']:
+			# user specified color
 			color = cell['backgroundColor']
 			self.__colorWhere = 4
 
@@ -653,8 +650,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				color = color.alternateRow
 				self.__colorWhere = 6
 
-		# standard
 		else:
+			# default colors
 			if self.delegateConfig['alternatingRowColors']:
 				# alternating light/self.dark rows
 				if index.row()%2==0:
