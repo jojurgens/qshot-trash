@@ -285,9 +285,7 @@ class EntityPage(object):
 	_loadlog2 = _loggers.LOADLOG2
 
 	_config_overrides = {}
-	#_defaults = {}
 	_column_config = None
-##	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
 	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
@@ -311,13 +309,9 @@ class EntityPage(object):
 		self.__log.info('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
-##		self._PAGE_IDS[len(self._PAGE_IDS)] = self
-##		self._PAGE_ID = len(self._PAGE_IDS)
 		self._pageWindows = {}
 
 		self._initialLoadDone = False
-		if 'widget_name' in swallow:
-			raise qshot.ArgumentError('widget_name')
 		if objectName:
 			objectName # breakpoint 2016-02-02
 		if pageObjectName:
@@ -325,7 +319,6 @@ class EntityPage(object):
 			if self._NAME in self._PAGES_BY_NAMES:
 				raise Exception('pageObjectName %s already registered') # breakpoint 2015-06-18
 		elif project:
-			#self._NAME_REALLY_REALLY = '%s-%s' % (projectname, self.page_type)
 			self._NAME = '%s-%s' % (projectname, self.page_type)
 			if self._NAME in self._PAGES_BY_NAMES:
 				print 'widget name %s already registered' # breakpoint 2016-02-02
@@ -356,16 +349,18 @@ class EntityPage(object):
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
-		# will be set to True when page contents are built, upon selecting the page
+		# _built will be set to True when page contents are built, upon selecting the page
 		self._built = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 
 
 	def build(self):
-		if qshot.PYSIDE_CRASH:
-			self.butt = QtGui.QPushButton('butt')
-			return
+##		if qshot.PYSIDE_CRASH:
+##			self.butt = QtGui.QPushButton('butt')
+##			self.sidebar = None
+##			self.toolBar = None
+##			return
 
 		self.GUI = self._guiClass(self)
 		self.GUI.build()
@@ -1228,11 +1223,13 @@ class EntityPage(object):
 
 
 	def SAVE_PREFERENCES_AND_MAYBE_CRASH(self):
-		"""Emitting `page_selected` will make Qshot save preferences. This made Qshot
+		"""
+		Emitting `page_selected` will make Qshot save preferences. This made Qshot
 		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
 		Let's see how it goes."""
-		if CONFIG.CRASH_BANG_BOOM:
-			self.widget.signal_command.emit('page_selected', {})
+		#if not qshot.PYSIDE_CRASH:
+		self.widget.signal_command.emit('page_selected', {})
+
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')

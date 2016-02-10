@@ -4104,10 +4104,10 @@ QPushButton:hover{color:orange;}</string>
          </size>
         </property>
         <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
+         <enum>Qt::ClickFocus</enum>
         </property>
         <property name="styleSheet">
-         <string notr="true">color: rgb(139, 139, 139);</string>
+         <string notr="true">color: rgb(139, 139, 139); background-color:rgb(55,55,55)</string>
         </property>
         <property name="frame">
          <bool>false</bool>
@@ -4132,14 +4132,19 @@ QPushButton:hover{color:orange;}</string>
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(200,200,200);
-    border: solid 1px #20538D;
-    border-radius: 2px;
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
-	color: black;
- }</string>
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
         </property>
         <property name="text">
          <string>Copy Link</string>
@@ -4164,14 +4169,19 @@ QPushButton::hover {
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(200,200,200);
-    border: solid 1px #20538D;
-    border-radius: 2px;
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
-	color: black;
- }</string>
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
         </property>
         <property name="text">
          <string>Paste Link</string>
@@ -4196,14 +4206,19 @@ QPushButton::hover {
          <string notr="true">QPushButton {
 	padding: 2px;
     background: rgb(80,80,80);
-    color: rgb(200,200,200);
-    border: solid 1px #20538D;
-    border-radius: 2px;
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
-	color: black;
- }</string>
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
         </property>
         <property name="text">
          <string>Favorites</string>

@@ -61,7 +61,6 @@ MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
 TAB_NAVIGATION = False
-CRASH_BANG_BOOM = True #_socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
 SHOW_GRID_FOCUS = False
 
 # debug and beta settings

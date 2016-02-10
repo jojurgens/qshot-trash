@@ -23,6 +23,7 @@ import qshot.gui.misc
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
+import qshot.entities.publishfile.page.publishfile_scratch as scratch
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
@@ -71,6 +72,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.fileList = publishfile_page.standalone(self, None)
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
+		#############self.fileList.GRID.CONTROLLER\
+		#############    .signal_doubleClick.connect(lambda *x: self._onFileListClicked(*x))
 		layout.addWidget(self.fileList.widget)
 
 		panel = QtGui.QLabel("""
@@ -84,6 +87,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# hacky ugliness 1
 		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(self.publishList.widget)
+
+
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
@@ -114,7 +119,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def onFileListDoubleClick(self, thing, thang):
-		import qshot.entities.publishfile.page.publishfile_scratch as scratch
 		reload(scratch)
 		scratch.onFileListDoubleClick(self, thing, thang)
 
@@ -122,7 +126,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def loadFileList(self, entities):
 		page = self.fileList
 		#self.fileList.load(entities[0])
-		import qshot.entities.publishfile.page.publishfile_scratch as scratch
 		reload(scratch)
 
 		filters = page.toolBar.getFilters()
@@ -133,6 +136,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		v = page.GRID.view()
 		v.selectRows(0)
+
+
+	#############def _onFileListDoubleClicked(self, view, index):
+	#############	scratch.onFileListDoubleClick(self, view, index)
+
 
 	def _onFileListClicked(self, view, rowdata):
 		page = self.publishList
@@ -159,6 +167,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		page.GRID._afterLoad(publishevents, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
+
 
 	def _onPublishEventSelected(self, view, rowdata):
 		print '_onPublishEventSelected'
@@ -279,7 +288,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		window.show()
 		return window
 
-	window = launch(PublishedWindow, None, None)
+	window = launch(PublishedWindow, parent, None)
 	if 'maya' in sys.executable:
 		SINGLETON_WIDGETS[name] = window
 	if run:
@@ -289,7 +298,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	app = QtGui.QApplication.instance() or QtGui.QApplication([])
 	window = PublishedWindow(None, None)
 	window.show()
 	sys.exit(app.exec_())

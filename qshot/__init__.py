@@ -30,10 +30,8 @@ if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
-##if USERNAME in ('jo','joju'):
-##	QT_VERSION = 'PyQt4'
 
-PYSIDE_CRASH = False#QT_VERSION == 'PySide'
+PYSIDE_CRASH = False #QT_VERSION == 'PySide'
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc

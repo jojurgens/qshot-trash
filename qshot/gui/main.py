@@ -534,6 +534,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.resize(width, height-1)
 		qshot.startup._update_session_info('result', 'started')
 		qshot.startup.check_drive_mapping(self)
+
+
 	def closeEvent(self, event):
 		self.__debug('')
 		self.settingsWrite()
@@ -565,7 +567,6 @@ class QshotWindow(qtwindow.MainWindow):
 		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
 
-
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
 		cnf = self.config_global.get('main_window')
@@ -589,7 +590,7 @@ class QshotWindow(qtwindow.MainWindow):
 	                    point=None):
 		self.__debug('')
 		if timeout<100:
-			print 'timeout is in microseconds, you monkey'
+			print 'Warning: timeout is in microseconds, you monkey'
 		import qshot.qt.gpl.message as pop
 
 		if isinstance(message, (list,tuple)):

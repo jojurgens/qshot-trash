@@ -1555,8 +1555,8 @@ class Ui_MainWindow(object):
 
 		self.url = QtGui.QLineEdit(self.centralwidget)
 		self.url.setMinimumSize(QtCore.QSize(0, 18))
-		self.url.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139);"))
+		self.url.setFocusPolicy(QtCore.Qt.ClickFocus)
+		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139); background-color:rgb(55,55,55)"))
 		self.url.setFrame(False)
 		self.url.setObjectName(_fromUtf8("url"))
 
@@ -1567,14 +1567,19 @@ class Ui_MainWindow(object):
 		self.pushButton_3.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(200,200,200);\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 2px;\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }"))
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
 		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
 
 		self.horizontalLayout_10.addWidget(self.pushButton_3)
@@ -1584,14 +1589,19 @@ class Ui_MainWindow(object):
 		self.pushButton_4.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(200,200,200);\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 2px;\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }"))
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
 		self.pushButton_4.setObjectName(_fromUtf8("pushButton_4"))
 
 		self.horizontalLayout_10.addWidget(self.pushButton_4)
@@ -1601,14 +1611,19 @@ class Ui_MainWindow(object):
 		self.pushButton_5.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 2px;\n"
 "    background: rgb(80,80,80);\n"
-"    color: rgb(200,200,200);\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 2px;\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }"))
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
 		self.pushButton_5.setObjectName(_fromUtf8("pushButton_5"))
 
 		self.horizontalLayout_10.addWidget(self.pushButton_5)

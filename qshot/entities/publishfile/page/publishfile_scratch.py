@@ -59,15 +59,15 @@ def summaryCell_setCelldata(self):
 		data['step_icon'] = ""#qicons.getStepIcon(data['step'], html=False)
 	else:
 		data['step_icon'] = ''
-	data['icon_ip'] = ""#qicons.getStatusIcon('ip')
+	data['icon_ip'] = qicons.getStatusIcon('ip')
 
 	data['file_icon']= '<img src=":/filetypes/document">'
 	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
 		if isinstance(ext, str):
 			if data['code'].lower().endswith(ext):
-				data['file_icon']= ""#'<img src=":/filetypes/%s">' % ext
+				data['file_icon']= '<img src=":/filetypes/%s">' % ext
 		elif data['code'].lower().endswith(ext[0]):
-			data['file_icon']= ""#'<img src=":/filetypes/%s">' % ext[1]
+			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
 
 	try:
 		if data.get('version'):

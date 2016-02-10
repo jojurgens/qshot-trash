@@ -277,10 +277,20 @@ class Config(DictMixin):
 
 		for k, v in self.items():
 			if k.startswith('_') or k.startswith('OVERRIDE'):
+##				print 'remove:  ',k,v
 				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
+			elif k == 'initial_project':
+##				print 'setValue:',k,v.code
+				try:
+					qsettings.setValue('initial_project', v['code'])
+				except Exception as err:
+					print 'Failed to save initial_project setting:', repr(err)
+			elif 'Entity' in str(v):
+				raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
+##				print 'setValue:',k,v
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
