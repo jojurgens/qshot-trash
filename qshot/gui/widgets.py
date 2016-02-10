@@ -1066,9 +1066,14 @@ class ProjectMenu(QtGui.QMenu):
 			def run(self):
 				tm = time.time()
 				from qshot.sql.helpers import execute
-				assets = execute(("SELECT id, code, name, project_type, agency, client, "
-				                  "year, technique, status FROM Project"),
-				                 scoped_session=True)
+				if qshot.LOCATION=='animondo':
+					assets = execute(("SELECT id, code, name, project_type, agency, client, "
+						              "year, technique, status FROM Project WHERE tagstr='animondo'"),
+						             scoped_session=True)
+				else:
+					assets = execute(("SELECT id, code, name, project_type, agency, client, "
+						              "year, technique, status FROM Project"),
+						             scoped_session=True)
 				for ass in assets:
 					subject = (ass['name'] or ass['code'])
 					item = QtGui.QStandardItem(subject)

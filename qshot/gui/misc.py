@@ -285,6 +285,7 @@ class LoginMenu(QtGui.QMenu):
 		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
 		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
 		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
+		animondo = [usr for usr in users.users  if usr['location'] and usr['location'].lower() == 'animondo']
 		#units    = [usr for usr in users.shooting_units]
 		def make_menu(menu, users):
 			for usr in users:
@@ -297,12 +298,12 @@ class LoginMenu(QtGui.QMenu):
 					self.user = usr
 					self.signal_user_selected.emit(usr)
 		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Oslo')
+		submenu.setTitle('Qvisten Oslo')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, oslo)
 
 		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Grini')
+		submenu.setTitle('Qvisten Grini')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, grini)
 
@@ -310,6 +311,13 @@ class LoginMenu(QtGui.QMenu):
 		submenu.setTitle('External')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, external)
+
+		if 'qshot-dev' in __file__\
+			or qshot.LOCATION=='animondo':
+			submenu = QtGui.QMenu(self)
+			submenu.setTitle('Animondo')
+			self.addAction(submenu.menuAction())
+			make_menu(submenu, animondo)
 
 		submenu = QtGui.QMenu(self)
 		submenu.setTitle('Inactive')
@@ -363,7 +371,7 @@ class ConfigMenu(QtGui.QMenu):
 			'page': qsettings.value('page'),
 		}
 		return settings
-	settings = get_settings	
+	settings = get_settings
 
 	def show_logwindow(self, *x):
 		self.__debug('')

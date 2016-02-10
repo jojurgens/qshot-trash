@@ -32,6 +32,11 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
+
+if USERNAME=='frode':
+	# Frode was fired for stealing cookies, and got a new job at Animondo
+	LOCATION = 'animondo'
+
 opd = _os.path.dirname
 
 # ==============================================================================

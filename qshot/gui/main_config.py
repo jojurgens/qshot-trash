@@ -51,7 +51,7 @@ _DEFAULT_PROJECTS = {
         'hello238': '2534weq222',
         'status': 'Active'},
     'elias': {
-        'code': 'odd',
+        'code': 'elias',
         'id': 1001,
         'name': 'Elias',
         'technique': '3d',

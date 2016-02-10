@@ -60,7 +60,7 @@ SPLASH.showMessage('Loaded misc', True)
 
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
-
+import qshot.hooks
 from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
 
 from qshot.loggers import register_logger, get_logname
@@ -522,6 +522,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __pages(self):
 		pass
 
+
 	def set_project(self, project=None, set_page=True):
 
 		self.__debug('')
@@ -531,6 +532,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			project = self.project or self.config_global['initial_project']
 			self.__debug('project:'+project['code'])
+
+		project = qshot.hooks.before_set_project(project)
 
 		self.projectname = project['code']
 		self.project = project
