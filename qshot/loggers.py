@@ -3,7 +3,7 @@ import time, sys, os, socket
 import qshot
 import qshot.config as CONFIG
 
-LOGGING = 'qshot-dev' in __file__#qshot.LOG_TO_FILE # 'qshot-dev' in __file__
+LOGGING = qshot.LOG_TO_FILE
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1

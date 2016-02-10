@@ -14,6 +14,8 @@ class open_takefolder(qshot.Command):
 
 	def main(self):
 		self.paths = self.get_paths()
+		if self.paths is False:
+			return
 		if self.paths is None:
 			raise Exception('No paths')
 
@@ -37,7 +39,7 @@ class open_takefolder(qshot.Command):
 			#take = fancyfind('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
 				self.warning('This shot has no takes')
-				return None
+				return False
 
 			take = takequery.data[0]
 		else:

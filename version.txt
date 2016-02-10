@@ -1,10 +1,14 @@
 2.5.4
-2.5.4
+2.5.4b
 doc:2.5.4
-released:2016-02-02
+released:2016-02-08
 
 ================================================================================
-# 2.5.4
+# 2.5.4b - 2016-02-10
+* Hide stuff from Animondo
+
+
+# 2.5.4 - 2016-02-08
 
 * Much improved Qucktime export
 * Improved searching for shots by partial name, wildcards
