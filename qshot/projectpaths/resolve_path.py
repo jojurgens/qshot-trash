@@ -1,11 +1,10 @@
 import os
-import qshot
-from qshot import Path
+from qpath import Path
 
 class ResolveError(Exception):
 	pass
 
-def resolve_path(what, path):
+def resolve_path(what, path=''):
 	"""Helper function that can extract the names of project, asset, sequence
 	and shot from a path.
 	::
@@ -25,6 +24,10 @@ def resolve_path(what, path):
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
+	if not path and qshot.EXECUTABLE=='maya':
+		import pymel.core as pc
+		path = pc.sceneName()
+
 	what = what.lower()
 	if what == 'project':
 		return project(path)
@@ -117,13 +120,25 @@ def project(path):
 def split_project(path):
 	"""Splits the path after the project root folder. ::
 
+	This will use the PROJECTDIR environment variable if it has been set;
+	otherwise, we will attempt to split acording to the standard Qvisten folder
+	structure - {drive}/{projectname} - eg N:/knutsen
+
 	   >>> split_project('N:/knutsen/footage/q001.0/shots')
-	   ['N:/knutsen', 'footage/q001.0/shots']
+	   [Path('N:/knutsen'), 'footage/q001.0/shots']
 	"""
 	path = _normpath(path)
-	splat = path.partition(project(path))
-	return [Path(splat[0] + splat[1]),
-	        splat[2][1:]]
+
+	if os.getenv('PROJECTDIR'):
+		splat = path.partition(_normpath(os.getenv('PROJECTDIR')))
+		if splat[1][1] == '/':
+			splat[1] = splat[1][1:]
+		return [Path(splat[0]), splat[2][1:]]
+	else:
+		splat = path.partition(project(path))
+
+	return [Path(splat[0] + splat[1]),  splat[2][1:]]
+
 
 def split_asset_root(path):
 	"""Returns the remainder of the path after the asset root folder. ::
