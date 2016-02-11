@@ -1213,18 +1213,6 @@ class Movie(_b.EntityBase, DeclarativeBase,
 
 if PUBLISH_TABLE:
 	def __publish_sheeet(): pass
-	"""
-DROP TABLE `qshot4`.`x_asset_projectfile`;
-DROP TABLE `qshot4`.`x_asset_publishevent`;
-SHOW FULL TABLES FROM `qshot4` WHERE table_type = 'BASE TABLE';
-DROP TABLE `qshot4`.`x_publishevent_projectfile`;
-DROP TABLE `qshot4`.`x_sequence_projectfile`;
-DROP TABLE `qshot4`.`x_sequence_publishevent`;
-DROP TABLE `qshot4`.`x_shot_projectfile`;
-DROP TABLE `qshot4`.`x_shot_publishevent`;
-DROP TABLE `qshot4`.`x_published_self`;
-DROP TABLE `qshot4`.`projectfile`;
-DROP TABLE `qshot4`.`publishevent`; """
 
 	# FileLog?
 	# FileSave?
@@ -1291,18 +1279,18 @@ DROP TABLE `qshot4`.`publishevent`; """
 			#path_base  = sq.Column(sq.String(256))
 			master        = sq.Column(sq.Boolean)
 
-			link_type  = sq.Column(sq.Unicode(32))
-			link_code     = sq.Column(sq.Unicode(256),
-				                      info={'no_events': True},
-				                      doc = ('Helper column - this uses actual entity names (at the time the'
-				                             'connection is made). Should not be used in production'))
-			published     = sq.Column(sq.Boolean,default=False)
-			version       = sq.Column(sq.Integer)
-			step          = sq.Column(sq.String(256))
-			category      = sq.Column(sq.String(64))
-			tagstr        = sq.Column(sq.String(2048))
+			link_type       = sq.Column(sq.Unicode(32))
+			link_code       = sq.Column(sq.Unicode(256),
+			                            info={'no_events': True},
+			                            doc = ('Helper column - this uses actual entity names (at the time the'
+			                                   'connection is made). Should not be used in production'))
+			published       = sq.Column(sq.Boolean,default=False)
+			version         = sq.Column(sq.Integer)
+			step            = sq.Column(sq.String(256))
+			category        = sq.Column(sq.String(64))
+			tagstr          = sq.Column(sq.String(2048))
 
-			file_name   = sq.Column(sq.Unicode(256))
+			file_name       = sq.Column(sq.Unicode(256))
 			file_created    = sq.Column(sq.DateTime)
 			file_modified   = sq.Column(sq.DateTime)
 			file_exists     = sq.Column(sq.Boolean)
@@ -1310,7 +1298,7 @@ DROP TABLE `qshot4`.`publishevent`; """
 			file_size_bytes = sq.Column(sq.BigInteger) # long enough?
 			file_size_mb    = sq.Column(sq.Float, info={'no_events': True})
 			file_ext        = sq.Column(sq.String(16))
-			comments      = sq.Column(sq.String(9999))
+			comments        = sq.Column(sq.String(9999))
 
 			data     = sq.Column(sq.PickleType, info={'no_events': True})
 			audit    = sq.Column(sq.String(256))

@@ -327,10 +327,10 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
 	logging.Logger.debugv = debugv
 
-	LOADLOG = register_logger('loading').warn
-	LOADLOG2 = register_logger('loading').info
-	_timelog = register_logger('timer').info
-	_startup = register_logger('startup').info
+	LOADLOG = register_logger('loading').info
+	LOADLOG2 = register_logger('loading').debug
+	_timelog = register_logger('timer').debug
+	_startup = register_logger('startup').debug
 
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:

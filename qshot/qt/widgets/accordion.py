@@ -101,7 +101,7 @@ class AccordionItem(QGroupBox):
 ##		else:
 		icon = qicons.Icon(os.path.split( __file__ )[0] + '/icons/closeTriangle.png')
 		self._pixmap = icon.getQPixmap(invert='maybe')
-		#QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
+##		QPixmap( os.path.split( __file__ )[0] + '/icons/closeTriangle.png' )
 
 		self._default_close_icon = self._pixmap
 		self._clear = QPixmap( os.path.split( __file__ )[0] + '/icons/clear.png' )
@@ -122,8 +122,6 @@ class AccordionItem(QGroupBox):
 		self.custom_icon = self._pixmap != self._default_close_icon
 
 		self.clearButton = ClearButton(self)
-
-		#self.fitte = QPixmap(r"C:\Users\joju\Google Drive\qScripts_jj2\qscripts\packages\gui\resources\icons\gray-close-10.png")
 
 		# set common properties
 		self.tits = title
@@ -356,7 +354,7 @@ class AccordionItem(QGroupBox):
 			rect = QtCore.QRect( x+1, y+1, w-1, y+25) # how to fill rounded?
 			# paint the header blue when clear button is showing
 			if self._showClearButton and color_whole_header:
-				#painter.fillRect(rect, QColor(*COLORS['highlightColor']))
+##				painter.fillRect(rect, QColor(*COLORS['highlightColor']))
 				painter.fillRect(rect, QColor(54,106,60))
 			else:
 				painter.fillRect(rect, makeColor(COLORS['headerColor']))
@@ -559,7 +557,7 @@ class AccordionWidget( QScrollArea ):
 		item.setDragDropMode( self.dragDropMode() )
 		layout	= self.widget().layout()
 		layout.insertWidget( layout.count() - 1, item )
-		#layout.setStretchFactor( item, 0 )
+##		layout.setStretchFactor( item, 0 )
 
 		if ( collapsed ):
 			item.setCollapsed(collapsed)
@@ -678,7 +676,7 @@ class AccordionWidget( QScrollArea ):
 
 
 def demo(GroupBox):
-	#GroupBox.setFlat(True)
+##	GroupBox.setFlat(True)
 	verticalLayout = QVBoxLayout(GroupBox)
 	verticalLayout.setMargin(19)
 

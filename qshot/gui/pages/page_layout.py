@@ -268,11 +268,11 @@ class PageLayout(qWidget):
 
 							self.centerSplitter_topWidget, self.centerSplitter_topLayout = \
 						        _silly_frame(self, u'centerSplitter_top', self.centerSplitter,
-						                     tip = 'fitteberg')
+						                     tip = 'centerSplitter_top here')
 
 							self.centerSplitter_bottomWidget, self.centerSplitter_bottomLayout = \
 						        _silly_frame(self, u'centerSplitter_bottom', self.centerSplitter,
-						                     tip = 'fittefjell')
+						                     tip = 'centerSplitter_bottom')
 
 							self.spacer(self.mainSplitter_leftLayout, 1, 10)
 

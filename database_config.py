@@ -23,7 +23,7 @@ else:
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
 		#--------------------------------------------------
 		# Change TEST_DB here to manually override env vars
-		TEST_DB = 1
+		TEST_DB = 'qshot-dev' in __file__
 		#--------------------------------------------------
 
 		if TEST_DB:

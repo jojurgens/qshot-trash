@@ -299,7 +299,7 @@ for shot in shots:
 
 def hasShots(): # deprecate
 	WARN('Deprecated function: hasShots()')
-	print 'DEPRECATED: commands.hasShots()'
+	print 'DEPRECATED: sequencer_commands.hasShots()'
 	shots = p.ls(type='shot')
 	return len(shots)>0
 
@@ -619,7 +619,7 @@ def tempIsolateSelectNoneHack(onOff):
 
 def doShit(cutData): # deprecate
 	WARN('Deprecated function: doShit()')
-	print 'DEPRECATED: commands.doShit()'
+	print 'DEPRECATED: sequencer_commands.doShit()'
 	print pprint.pformat(cutData)
 	if len(p.ls(type='shot')):
 		setGlobalRange(cutData['edit_in'], cutData['edit_out'])

@@ -19,9 +19,6 @@ PRINT_TIMING_OH_YEAH = True
 class GridLoader(object):
 	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
 	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
-	__critical = loggers.register_logger(_LOGNAME+'.LoadGrid').critical
-	__signal = loggers.register_logger(_LOGNAME+'.LoadGrid.signals').warn
-	__error = loggers.register_logger(_LOGNAME+'.LoadGrid').error
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 

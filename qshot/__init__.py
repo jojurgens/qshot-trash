@@ -25,7 +25,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PySide'
+QT_VERSION = 'PyQt4'
 if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):

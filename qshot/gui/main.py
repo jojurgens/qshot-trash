@@ -13,8 +13,6 @@ Inclemencies of Sun and Winters. In the Deserts of the West, still today,
 there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
 all the Land there is no other Relic of the Disciplines of Geography.
 """
-
-
 __all__ = ['main','QshotWindow']
 
 import os, sys, time

@@ -11,6 +11,22 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+# remove test tables
+"""
+DROP TABLE `qshot4`.`x_asset_projectfile`;
+DROP TABLE `qshot4`.`x_asset_publishevent`;
+DROP TABLE `qshot4`.`x_publishevent_projectfile`;
+DROP TABLE `qshot4`.`x_sequence_projectfile`;
+DROP TABLE `qshot4`.`x_sequence_publishevent`;
+DROP TABLE `qshot4`.`x_shot_projectfile`;
+DROP TABLE `qshot4`.`x_shot_publishevent`;
+DROP TABLE `qshot4`.`x_published_self`;
+DROP TABLE `qshot4`.`projectfile`;
+DROP TABLE `qshot4`.`publishevent`;
+SHOW FULL TABLES FROM `qshot4` WHERE table_type = 'BASE TABLE';
+"""
+
+
 # Various session error messages
 '''
 Lost connection to MySQL server during query

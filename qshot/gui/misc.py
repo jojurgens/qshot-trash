@@ -1083,7 +1083,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	grid = Controller(histWindow,
 		              lazy = False,
 		              name = 'qshot_eventlog2',
-		              app_id = ['qshot', 'eventlog2'],
+		              #app_id = ['qshot', 'eventlog2'],
 		              columnConfig = columns,
 		              data = data)
 	histWindow.setCentralWidget(grid.VIEW)

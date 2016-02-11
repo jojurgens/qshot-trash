@@ -40,7 +40,7 @@ class ToolBar(ToolBar):
 
 		lay.addWidget(self.combo)
 		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-
+		self.combo.hide()
 
 		self.contextCombo = QtGui.QComboBox(self)
 		for label in ['Asset','Animate','Light','Comp']:
