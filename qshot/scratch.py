@@ -34,6 +34,26 @@ import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
 
 
+def HAHAHHAHAHAHAH(self, projectfile, publishevents):
+	self.infoPanel.setHtml('bang bong bing')
+	return
+	import pprint
+	metadata = publishevents[-1]['data']
+	data = projectfile.DATA.copy()
+	data.update(publishevents[-1].copy())
+	data['screengrab'] = publishevents[-1]['data'].get('screengrab', '').replace('\\','/')
+	html = """
+<body style="color:rgb(222,222,222)">
+<table>
+    <tr><td><b>file_created</b>     </td><td>{file_created}</td></tr>
+</table>
+<img src="file:///{screengrab}">""".format(**data)
+	print html
+	self.infoPanel.setHtml(html)
+
+
+
+
 def copyLink(widget, entities, setClipboard=True, **kwargs):
 	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
 	if 'time_called' in kwargs:

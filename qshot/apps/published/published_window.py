@@ -9,7 +9,7 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, QtWebKit
 import qshot
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
@@ -76,12 +76,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#############    .signal_doubleClick.connect(lambda *x: self._onFileListClicked(*x))
 		layout.addWidget(self.fileList.widget)
 
-		panel = QtGui.QLabel("""
-<h3>Info about the stuff</h3><br>preproduction/Elias Assets/.../<br>assets/02_movie01/model/props/BAR2
-<br>qpublish_version: 11245<br>maya_version: 2016<br>hostname: knut<br>pyblish_version: 1.2.3
-<br>qshot_version: 3.0<br>user: joju""")
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(panel)
+		self.infoPanel = QtGui.QPushButton('skldjklskdlskldksl')
+		#self.infoPanel.setHtml('skjdksjkdsjkdjskjd')
+		self.fileList.GUI.page_layout.mainSplitter_rightLayout.addWidget(self.infoPanel)
 
 		self.publishList = publishevent_page.standalone(self, None)
 		# hacky ugliness 1
@@ -147,14 +144,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if not rowdata:
 			page.clear()
 			return
-		projectfile = rowdata[0]
+		projectfile = rowdata[0].sourcedata
 
 		from qshot.sql.model import ProjectFile
 
 		# quickfix with SqlAlchemy
 		#projfile_id = projectfile.sourcedata['id']
-		projectfile = ProjectFile.find_one(
-		    ProjectFile.id==projectfile.sourcedata['id'])
+		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile['id'])
+		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile['id'])
 
 		# Get ALL the PublishEvents on given file. This is completely stupid,
 		# since normally we only want the LATEST event, but fuckit
@@ -167,6 +164,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		page.GRID._afterLoad(publishevents, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.HAHAHHAHAHAHAH(self, projectfile, publishevents)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
@@ -291,6 +291,8 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 	window = launch(PublishedWindow, parent, None)
 	if 'maya' in sys.executable:
 		SINGLETON_WIDGETS[name] = window
+		import qshot.configg.colors.dark_stylesheet as sheet
+		window.setStyleSheet(sheet.QHEADER)
 	if run:
 		sys.exit(app.exec_())
 	else:
@@ -300,5 +302,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 if __name__=='__main__':
 	app = QtGui.QApplication.instance() or QtGui.QApplication([])
 	window = PublishedWindow(None, None)
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(window)
 	window.show()
 	sys.exit(app.exec_())

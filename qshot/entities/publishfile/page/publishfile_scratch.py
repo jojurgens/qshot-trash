@@ -91,8 +91,9 @@ def onFileListDoubleClick(self, view, index):
 	from qshot import Path
 	item = index.internalPointer()
 	data = item.sourceData()
-	filepath = Path('n:/odd/'+data['code'])
+	filepath = Path('S:/pipeline/test_projects/qshot_test_project/'+data['code'])
 	if qshot.EXECUTABLE == 'maya':
-		qshot
+		import qshot.programs.maya.scene as scene
+		scene.openFile(filepath)
 	else:
 		filepath.selectfile()
