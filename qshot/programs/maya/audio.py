@@ -7,11 +7,11 @@ try:
 	# Pqshot 3
 	from qshot.api import find
 	import pymel.all as p
-	db_shots = find('Shot', projectname='odd', seqname='q009.0')
+	db_shots = find('Shot', projectname='odd', seqname='q015.0')
 except:
 	# qshot 2.4
 	from qshot.api.find import find
-	db_shots = find('Shot', projectname='odd', seqname='q009.0')
+	db_shots = find('Shot', projectname='odd', seqname='q015.0')
 	db_shots.execute()
 db_shots = dict((s['code'],s) for s in db_shots)
 
@@ -44,7 +44,7 @@ for shotname, (shotNode, dbShot, audioNode) in shots.items():
 		#def connectAudio(shotNode, audioNode, audioType='Sequence', setOffset=False):
 		sequencer_setup.connectAudio(shotNode, audioNode, 'Shot', setOffset=True)
 		shotAudioNodes.append(audioNode)
-
+p.sceneName()
 p.fileInfo['audio_per_shot'] = True
 
 

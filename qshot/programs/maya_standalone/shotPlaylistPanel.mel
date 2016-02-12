@@ -58,10 +58,10 @@ global proc string[] getCameraChoicesForShots()
 }
 
 
-python "import sequencer_commands as qmc";
-python "import sequencer_setup as qmc2";
-python "import menus as qc_menus";
-python "import playlist as qplaylist";
+python "import maya_qvisten.sequencer_commands as qmc";
+python "import maya_qvisten.sequencer_setup as qmc2";
+python "import maya_qvisten.menus as qc_menus";
+python "import maya_qvisten.playlist as qplaylist";
 
 python "reload(qmc)";
 python "reload(qc_menus)";
