@@ -87,7 +87,7 @@ def summaryCell_setCelldata(self):
 
 
 
-def onFileListDoubleClick(self, view, index):
+def __onFileListDoubleClick(self, view, index):
 	from qshot import Path
 	item = index.internalPointer()
 	data = item.sourceData()

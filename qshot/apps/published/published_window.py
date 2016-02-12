@@ -24,6 +24,7 @@ import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
 import qshot.entities.publishfile.page.publishfile_scratch as scratch
+import hooks
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
@@ -72,8 +73,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.fileList = publishfile_page.standalone(self, None)
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
-		#############self.fileList.GRID.CONTROLLER\
-		#############    .signal_doubleClick.connect(lambda *x: self._onFileListClicked(*x))
 		layout.addWidget(self.fileList.widget)
 
 		self.infoPanel = QtGui.QPushButton('skldjklskdlskldksl')
@@ -93,7 +92,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    lambda *x: self._onFileListFiltersChanged())
 
 
-
 	def _buildSidebar(self):
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if self.project:
@@ -101,19 +99,19 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.projectButton.setText(self.project.get('name', self.project['code']))
 		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
 
-		self.assetList = xtreewidget.assetList(self.project.get('code'))
+		self.assetList = xtreewidget.AssetTocWidget(self)
+		self.assetList.load(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
+
 
 
 	def _onAssetListClicked(self, item, column):
 		self.currentEntity = item.data(0,0)
 		self.loadFileList([self.currentEntity])
 
-
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
-
 
 	def onFileListDoubleClick(self, thing, thang):
 		reload(scratch)
@@ -133,11 +131,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		v = page.GRID.view()
 		v.selectRows(0)
-
-
-	#############def _onFileListDoubleClicked(self, view, index):
-	#############	scratch.onFileListDoubleClick(self, view, index)
-
 
 	def _onFileListClicked(self, view, rowdata):
 		page = self.publishList
@@ -181,7 +174,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def setProject(self, projectname):
 		if not isinstance(projectname, basestring):
 			projectname = projectname['code']
-		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
+		self.assetList.load(projectname)
 		self.settingsWrite()
 
 	def settingsWrite(self):
