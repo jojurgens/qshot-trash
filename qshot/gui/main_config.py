@@ -366,7 +366,7 @@ class Config(DictMixin):
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
-				if 'XTreeWidget' not in str(widget):
+				if 'xtreewidget' not in str(widget):
 					widget.saveSettings()
 
 			elif hasattr(widget, 'saveSidebarSettings'):

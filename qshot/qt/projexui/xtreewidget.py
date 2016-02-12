@@ -45,17 +45,19 @@ from projexui.widgets.xtreewidget import *
 class AssetTocWidget(XTreeWidget):
 	def __init__(self, parent):
 		super(AssetTocWidget, self).__init__(parent)
-		widget = self
+		self = self
 		header = QtGui.QTreeWidgetItem(['',"Name"])
-		widget.setHeaderItem(header)
-		widget.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
-		#widget.header().hide()
+		self.setHeaderItem(header)
+		self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
+		#self.header().hide()
 
-		widget.setColumnWidth(0, 40)
-		widget.setMouseTracking(True)
-		widget._hoverHack = True
-		widget.setHoverMode(XTreeWidget.HoverMode.HoverItems)
-		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		self.setColumnWidth(0, 40)
+		self.setMouseTracking(True)
+		self._hoverHack = True
+		self.setHoverMode(XTreeWidget.HoverMode.HoverRows)
+		#self.setHoverBackground
+		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
 		self.setItemDelegateForColumn(0, QCustomDelegate(self))
 		self.setItemDelegateForColumn(1, QCustomDelegate(self))
@@ -95,42 +97,45 @@ class AssetTocWidget(XTreeWidget):
 class QCustomDelegate (QtGui.QItemDelegate):
 
 	def paint (self, painter, option, index):
-		#super(QCustomDelegate, self).paint(painter, option, index)
+		# Avoid ugly stipled selection border
+		option.state &= ~QtGui.QStyle.State_HasFocus
+		super(QCustomDelegate, self).paint(painter, option, index)
+
 		m = index.model()
 		column = index.column()
 		rect = option.rect
 		x,y = rect.x(), rect.y()
 		if column == 0:
 			data = m.data(index, QtCore.Qt.EditRole)
-			if data:
-				painter.drawPixmap (x, y,
-					                QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\fileicons\folders\folder_grey.png"))
-				painter.drawText(x+18, y+12, data)
+# dont paint folder icon - have to implement too much paint hover shit
+##			if data:
+##				painter.drawPixmap (x, y,
+##					                QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\fileicons\folders\folder_grey.png"))
+##				#painter.drawText(x+18, y+12, data)
 		elif column == 1:
-			#text = m.data(index, QtCore.Qt.DisplayRole)
+##			text = m.data(index, QtCore.Qt.DisplayRole)
 			data = m.data(index, QtCore.Qt.EditRole)
 			if data['entity_type'] == 'Asset':
 				painter.drawPixmap (x, y,
 				                    QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png"))
 				painter.drawText(x+16, y+12, data['code'])
 			else:
-				painter.drawPixmap(x+16, y, data['step_icon'].QPixmap)
+				try:
+					pixmap = data['step_icon'].QPixmap
+				except:
+					# wtf, error in Maya, fix later
+					pixmap = data['step_icon'] = QtGui.QPixmap(data['step_icon'])
+				# paint the step icon
+				painter.drawPixmap(x+16, y, pixmap)
+
+				# paint the step text
 				painter.drawText(x+34, y+10, data['step'])
-				#painter.drawPixmap(rect.width()-16, y, data['status_icon'].QPixmap)
-				offset = 100 if self.parent().projectname=='knutsen' else 110
+
+				# paintthe status icon (to the right)
+				offset = 100
 				if data['status_icon']:
 					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
-
-			#print m.data(m.index(index.row(), 0))
-
-##			data = index.model().data(index, 0)
-##			painter.drawPixmap (
-##				option.rect.x(),
-##				option.rect.y(),
-##				QtGui.QPixmap(textQString).scaled(180, 180, QtCore.Qt.KeepAspectRatio))
-##		else:
-##			QtGui.QItemDelegate.paint(self, painter, option, index)
 
 def fetch_assets_tasks(projectname):
 	try:
@@ -170,6 +175,11 @@ def fetch_assets_tasks(projectname):
 		for ass in assets1:
 			for task in ass['tasks']:
 				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+				try:
+					task['step_icon'].QPixmap
+				except:
+					task['step_icon']
+
 				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
 				task['status_icon'] = icon
 	return assets_sorted
