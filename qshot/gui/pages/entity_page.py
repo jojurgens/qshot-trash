@@ -49,7 +49,7 @@ if qshot.__version__.startswith('2'):
 	if compatibilityshit.exists():
 		[p.delete() for p in compatibilityshit.parent.files('*.pyc')]
 		compatibilityshit.parent.rmdir()
-		raise Exception('Restart, bitch')
+		raise Exception('An error occurred. Please restart')
 from qshot.gui.widgets import RotatedLabel
 
 SPLASH.showMessage('Loaded qshot.gui.widgets')
