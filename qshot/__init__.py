@@ -42,13 +42,10 @@ PYSIDE_CRASH = QT_VERSION == 'PySide'
 
 if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
 	LOG_TO_FILE = True
-	print 'Enable LOG_TO_FILE'
-elif _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE"):
-	LOG_TO_FILE = True
-	print 'Enable LOG_TO_FILE'
 else:
-	LOG_TO_FILE = False
-
+	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
+if LOG_TO_FILE:
+	print 'Enable LOG_TO_FILE'
 # ==============================================================================
 
 # enable beta features

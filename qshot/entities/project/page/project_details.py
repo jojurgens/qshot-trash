@@ -451,7 +451,7 @@ class Details(QtGui.QWidget):
 	def _set_thumbnail(self, rows):
 		if len(rows) > 1:
 			self.thumbnail.setImage(None)
-		elif rows[0]['_thumbnail']:
+		elif rows and rows[0]['_thumbnail']:
 			import datetime
 			thumbnail = eval(rows[0]['_thumbnail'])
 			if '%' in thumbnail['thumbnail_path']:

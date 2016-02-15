@@ -1,3 +1,4 @@
+from __future__ import division
 import sys
 import qshot
 from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
@@ -9,6 +10,7 @@ from qshot import Path
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
+WEBVIEW_ADD_HEIGHT = 0 # 20  # compensate for movie scrub bar when setting height
 
 class _AutoResizeScrollArera(QtGui.QScrollArea):
 	resized = QtCore.Signal()
@@ -26,7 +28,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 		self.thumbSucker = daddy.gui.thumbSucker23
 		self.DADDY = daddy
 		self.splitter = splitter
-		self.webView.hide()
+		self.webView.hide(secretArgument=34378734)
 		#self.setStyleSheet('background-color:red')
 
 	def setDefaultSize(self, width, height):
@@ -34,7 +36,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
-		w,h = self.width(), self.height()-10
+		w,h = self.width(), self.height()-WEBVIEW_ADD_HEIGHT
 		h2 = int(w / 1.777777)
 		if h2 > h:
 			w2 = int(h * 1.777777)
@@ -83,6 +85,12 @@ class WebView(QtWebKit.QWebView):
 ##			size = self.PANEL.get_preview_area_size()
 
 		width, height, resized = _resize_thumb_webview(self.PANEL, size)
+##		if WEBVIEW_ADD_HEIGHT==0: # hhaaaaa
+##			width = width / 100 * 97
+##			height = height / 100 * 97
+##		# bloody hell
+		width = width / 100 * 95
+		height += WEBVIEW_ADD_HEIGHT # compensate for scrub bar
 		self.WEBVIEW.show()
 
 		if movie_path or resize_only:
@@ -108,7 +116,7 @@ class WebView(QtWebKit.QWebView):
 				args['starttime'] = 'STARTTIME=00:00:00:02'
 
 			html = """
-		    <body bgcolor="#444444" padding=0 border=0 margin=0>
+		    <body bgcolor="#414141" style="margin:0; padding:0">
 		    <embed src="file:///{movie_path}"
 		           width="{width}" height="{height}"
 		           scale=tofit
@@ -119,8 +127,8 @@ class WebView(QtWebKit.QWebView):
 		           showlogo=false
 		           margin=0
 		           padding=0
-		           BGCOLOR = #444444
-		           autoplay={auto_play}></embed><br> {width} {height}
+		           bgcolor = #414141
+		           autoplay={auto_play}></embed>
 		    </body></html>""".format(**args)
 			self._currentMovie = movie_path # wheres this supposed to be set?
 			self.WEBVIEW.setHtml(html)
@@ -131,7 +139,7 @@ class WebView(QtWebKit.QWebView):
 
 
 	def load(self, rows):
-		self.__debug('')
+		self.__debug('Load movie')
 		if not isinstance(rows, list):
 			rows = [rows]
 		change_movie = False
@@ -155,14 +163,17 @@ class WebView(QtWebKit.QWebView):
 				comp_path = 'N:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='odd':
-				import qshot.projectpaths.projectpaths_new as prpnew
+				import qshot.projectpaths.projectpaths as projectpaths
 				shot = rows[0]
-				ppaths = prpnew.ProjectPaths(shot['project'],
-				                             shot['seqname'],
-				                             shot['code'],
-				                             step=shot['version_latest']['step'])
-				movie_path = ppaths.movie_shot
-				#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
+				if shot['version_latest'] in ('',None,'deferred_load'):
+					movie_path = None
+				else:
+					ppaths = projectpaths.ProjectPaths(shot['project'],
+						                               shot['seqname'],
+						                               shot['code'],
+						                               step=shot['version_latest']['step'])
+					movie_path = ppaths.movie_shot
+					#movie_path = 'N:/odd/editorial/sequences/%s/shots/layout/%s_layout.mov' % (rows[0]['seqname'], rows[0]['code'])
 
 			elif rows and self.projectname=='solan2_animatic35':
 				# "N:\solan2_animatic35\editorial\sequences\q005.0\shots\animatic\q005.0_s001.0_animatic35.mov"
@@ -185,13 +196,28 @@ class WebView(QtWebKit.QWebView):
 			self._currentMovie = ''
 			movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
 			change_movie = True
+		if not self.PANEL.CONFIG['has_webview']:
+			self.__debug('Panel does not have a WebView; abort')
+		else:
+			if self._currentMovie == movie_path:
+				self.__debug('Movie already set')
+				print 'Movie already set', movie_path
+				#self.gui.thumbSucker23.hide() # FAEN
+				self.WEBVIEW.show()
+			else:
+				print 'Set movie', movie_path
+				#self.gui.thumbSucker23.hide() # FAEN
+				self.set_webview(movie_path)
 
-		if self._currentMovie != movie_path and self.PANEL.CONFIG['has_webview']:
-			self.set_webview(movie_path)
+	def hide(self, clear=True, secretArgument=None):
+		if secretArgument != 34378734:
+			x = 'breakpoint 2016-02-05'
+		self.setHtml('')
+		self._currentMovie = ''
+		super(WebView, self).hide()
 
 
-
-# FilmStrip/Thumbnail methods. Thios needs some refactor real bad
+# FilmStrip/Thumbnail methods. This needs some refactor real bad
 
 class ThumbnailController(object):
 	__debug = register_logger(_LOGNAME+'.ThumbnailController').debug
@@ -201,45 +227,50 @@ class ThumbnailController(object):
 		self.panel = panel
 
 	def show(self):
-		self.__debug('')
+		"""Show thumbnail and hide/clear WebView"""
+		self.__debug(self.show.__doc__)
 		panel = self.panel
-		panel.gui.webView.hide()
-
-		panel.gui.thumbSucker23.initialShowHack = True
-		panel.gui.webView.setHtml('')
+		panel.gui.webView.hide(secretArgument=34378734)
+##		panel.gui.thumbSucker23.initialShowHack = True
+		panel.gui.thumbSucker23.show()
+		panel.gui.thumbSucker23.repaint()
 
 	def setThumbnail(self, entity):
-		self.__debug('')
 		panel = self.panel
 		if not entity:
+			self.__debug('Set thumbnail - no entity')
 			panel.gui.thumbSucker23.setSource(None, None, None)
 			return
 		entity = entity or panel.current_entity
-		#if hasattr(panel.gui, 'thumbSucker'):
+##		if hasattr(panel.gui, 'thumbSucker'):
 		if entity['_thumbnail']:
-			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
-			#                               entity['thumbnail']['filmstrip'])
-			if entity['thumbnail'] in ('deferred',{},None):
+##			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
+##			                              entity['thumbnail']['filmstrip'])
+			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):
 				# this shouldnt happen here, thats a bug, sir
 				import qshot.sql.base as sql
 				entity['thumbnail'] = sql.extract_thumbnail(entity['_thumbnail'])
 
 			if entity['thumbnail'] and entity['thumbnail']['thumbnail']:
+				self.__debug('Set thumbnail')
 				panel.gui.thumbSucker23.setSource(entity['thumbnail']['thumbnail'],
-			                                     entity['thumbnail']['filmstrip'],
-			                                     entity['thumbnail'].get('movie'))
-		else:
-			panel.gui.thumbSucker23.setSource(None,None,None)
+				                                  entity['thumbnail']['filmstrip'],
+				                                  entity['thumbnail'].get('movie'),
+				                                  reallyDoShowHaha = False)
+				self.show()
+				return
+		self.__debug('Set thumbnail - no thumbnail')
+		panel.gui.thumbSucker23.setSource(None,None,None)
 
 
 # ------------------------------------------------------------------------------
 # A couple of methods for setting size of panel. Dont really belong here, but
-# easier to have it all in oneplace
+# easier to have it all in one place
 
 def _resize_thumb_webview(parentWidget, size='auto'):
 	thumb = parentWidget.gui.thumbSucker23
 	width,height = thumb.width(), thumb.height()
-	w,h = 12,12
+	w,h = 12, WEBVIEW_ADD_HEIGHT
 
 ##	resized = False
 ##	if (width, height) != parentWidget._webView_current_size:
@@ -247,7 +278,7 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 ##			parentWidget.gui.TOP_SHITBANG.setMinimumHeight(height+20)
 ##			parentWidget.gui.TOP_SHITBANG.setMaximumHeight(height+20)
 	#parentWidget.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height+h))
+	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height+WEBVIEW_ADD_HEIGHT))
 	resized = True
 	parentWidget._webView_current_size = (width, height)
 

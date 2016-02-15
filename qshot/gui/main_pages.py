@@ -16,6 +16,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.hooks
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
@@ -244,7 +245,6 @@ class PageManager(QtGui.QWidget):
 		self.__debug('add_entity_page done')
 		return page
 
-
 	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False,
 	             select_initial_entity=None, caller=''):
@@ -254,6 +254,8 @@ class PageManager(QtGui.QWidget):
 
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
+		project = qshot.hooks.before_set_project(project)
 
 		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project

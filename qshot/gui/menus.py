@@ -1193,7 +1193,7 @@ class ExportMenuController(QtCore.QObject):
 			'export_excel': {
 			    'label':    'Export to Excel (beta)',
 			    'callback': lambda: self.exportExcel(),
-			    'icon':     qicons.filetypes.excel,
+			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
 

@@ -416,10 +416,12 @@ QPushButton::menu-indicator {
 			except:
 				entity = None
 
-		self.setThumbnail(entity)
-		self.showThumbnail()
+		self.setThumbnail(entity, secretArgument=938398383)
+		#self.showThumbnail()
 
-	def setThumbnail(self, entity):
+	def setThumbnail(self, entity, secretArgument=None):
+		if secretArgument!=938398383:
+			secretArgument = 'breakpoint 2016-02-05'
 		self.thumbController.setThumbnail(entity)
 
 
@@ -840,11 +842,11 @@ class _FormBase(object):
 
 
 	def set_dirty(self, dirty=None, caller=''):
-		self.__debug('')
+		#self.__debug('')
 		if dirty is None:
 			dirty = self.is_dirty()
 
-		self.__debug2('set_dirty %s %s' % (dirty, caller))
+		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
 ##			self.DADDY._sig_hide_info_popup.emit()
 

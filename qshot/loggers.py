@@ -7,7 +7,8 @@ in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
 import time, sys, os, socket
-LOGGING = 'qshot-dev' in __file__
+import qshot
+
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
@@ -15,7 +16,9 @@ if 'maya' in sys.executable.lower():
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
-import qshot
+else:
+	LOGGING = qshot.LOG_TO_FILE # 'qshot-dev' in __file__
+
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running

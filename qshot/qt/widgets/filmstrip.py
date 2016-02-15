@@ -15,14 +15,14 @@ class FilmStrip(object):
 		self.offset = 240
 		self.repaint()
 
-	def setSource(self, thumbail, filmstrip, movie=None):
+	def setSource(self, thumbail, filmstrip, movie=None, reallyDoShowHaha=True):
 		self._thumbnail = thumbail
 		self._filmstrip = filmstrip
 		self._movie = movie
 		self._showQuicktimeIcon = movie is not None
-		if thumbail or filmstrip:
+		if reallyDoShowHaha and (thumbail or filmstrip):
 			self.show()
-		self.repaint()
+			self.repaint()
 
 
 	def paintEvent( self, event ):
