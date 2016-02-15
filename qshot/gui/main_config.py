@@ -10,25 +10,6 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
-"""
-
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'elias': {
-        'code': 'odd',
-        'id': 1001,
-        'name': 'Elias',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'}
-"""
 
 
 class Config(DictMixin):
@@ -41,7 +22,6 @@ class Config(DictMixin):
 	    'initial_project': CONFIG.default_project,
 	    'fontSize': None,
 	    'panelFontSize': {},
-	    #'fast_load': True,
 	    'widgets': {},
 	    'main_window': {
 	        'geometry': None,
@@ -138,27 +118,16 @@ class Config(DictMixin):
 					# possibly a QVariant error, or switching PySide/PyQt
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
-
-		# gui crashes in WingIde, and NOT standalone.
-		# bunch of code existed here for fixing; look in the git history 2014-10-05
-		# git history 2014-10-05
-		# 3.0
-
 		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__
-		"""
-		2.5
-		if settings.get('last_version_used') != qshot.__version__:
-			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
-		"""
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
 		if settings.get('doc_version') != qshot.__doc_version__:
-			# show docs if they have been updated since last time qshot ran on this machine
+			# Show docs on startup if they have been updated since last time
+			# Qshot ran on this machine
 			settings.pop('initial_page', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
@@ -171,7 +140,6 @@ class Config(DictMixin):
 			settings['dragDrop'] = self._defaults['dragDrop']
 		self._saved_settings = settings
 
-		# 239
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
@@ -181,7 +149,7 @@ class Config(DictMixin):
 		try:
 			settings['initial_project'] = self.projects.get(prj)
 		except qshot.FindOneError:
-			# if spanking new db, no project exists
+			# If spanking new db, no project exists
 			settings['initial_project'] = None
 
 		self._saved_settings = settings
@@ -190,6 +158,7 @@ class Config(DictMixin):
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 # doesnt work?
+# bunch of code existed here for fixing crashes; look in the git history 2014-10-05
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
@@ -205,7 +174,6 @@ class Config(DictMixin):
 ##			#	settings[k] = previous_qsettings.value(k)
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
-	# bunch of code existed here for fixing; look in the git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')
@@ -332,24 +300,27 @@ class Config(DictMixin):
 			import qshot.gui.pages.sidebar_seqlist as sb
 			entitylists = []
 			widgets = []
+			__other_stuff = []
 			def recurse_children(widget):
 				if hasattr(widget, 'saveSettings')\
 					or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
-				if isinstance(widget, sb.SeqListWidget):
+				elif isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
+				else:
+					__other_stuff.append(widget)
 				try:
 					for c in widget.children():
 						recurse_children(c)
 				except:
 					pass
 			recurse_children(topWidget)#, is_stateful)
-			return entitylists, widgets
+			return entitylists, widgets, __other_stuff
 
 		# Remember EntityList selection hack @38k39x
 		# This is used to save seqlists and similar in Sidebars.
 		# Will be deprecated once we get rid of that ugly old Sidebar
-		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		entitylists, widgets, __other_stuff = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
 		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
 		for entlist in entitylists:
@@ -366,10 +337,13 @@ class Config(DictMixin):
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
+				# call the saveSettings method on each widget that has one
 				if 'xtreewidget' not in str(widget):
 					widget.saveSettings()
 
 			elif hasattr(widget, 'saveSidebarSettings'):
+				# sidebars curretly have a silly name for the saveSettings method
+				# thats just to make searching tyhe code easier
 				if hasattr(widget, 'saveSettings'):
 					raise Exception('saveSettings')
 				widget.saveSidebarSettings()
