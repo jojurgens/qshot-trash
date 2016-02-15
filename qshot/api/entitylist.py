@@ -562,8 +562,16 @@ class GalleryList(EntityList):
 class TaskEntity(Entity):
 	entity_type = 'Task'
 	_meta = {# fastgrid
-	    'custom_columns': ['note_count']
+	    'custom_columns': ['note_count', 'status_name', 'status_icon',
+	                       'weight', 'step_icon']
 	}
+	def __init__(self, *args, **kwargs):
+		super(TaskEntity, self).__init__(*args, **kwargs)
+		import qshot.config_tasks
+		self.status_name, self.status_icon, self.weight = \
+		    qshot.config_tasks.get_status_name_icon_weight(self.status)
+		self.step_icon = qshot.config_tasks.get_step_icon(self.step)
+		self
 
 	@property
 	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
@@ -571,6 +579,23 @@ class TaskEntity(Entity):
 	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
 	@property
 	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
+
+##	@property
+##	def step_icon(self):
+##		import qshot.config_tasks
+##		return qshot.config_tasks.get_step_icon(self.step)
+##
+##	@property
+##	def status_icon(self):
+##		import qshot.config_tasks as cnf
+##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
+##		return icon
+##
+##	@property
+##	def weight(self):
+##		import qshot.config_tasks as cnf
+##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
+##		return weight
 
 	"""Not sure where thumbnails are decoded - clean up later"""
 ##	@property
@@ -595,6 +620,15 @@ class TaskList(EntityList):
 		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
 		return other_side
 
+	def __sort_by_step(self):
+		"""Sorts first by entity (same as AssetList/ShotList default sort)
+		then by step weight. This is the default"""
+		raise NotImplementedError
+
+	def __sort_by_status(self):
+		"""Sorts first by entity (same as AssetList/ShotList default sort)
+		then by status weight"""
+		raise NotImplementedError
 
 class NoteEntity(Entity):
 	entity_type = 'Note'
