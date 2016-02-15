@@ -401,27 +401,42 @@ USER_SIGNATURES = {
 
 class Command(object):
 	#command_run = QtCore.Signal(str, object)
+	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=False, **kwargs):
+	def __init__(self, parent=None, lazy=None, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.parent = parent
 		self.args = kwargs
+		if lazy is None:
+			lazy = self._lazy
 		if not lazy:
 			#self.before()
-			self.main()
+			self.execute()
 			#self.after()
 			#self.command_run.emit(self.__class__.__name__, self.__dict__)
 			if self._report:
 				self.report()
 
-	def main(self, *args, **kwargs):
+	def execute(self, *args, **kwargs):
+		self.main()
+		if self._report:
+			self.report()
 		raise Exception('The main() method must be implemented on the subclass')
 
+	def before(self):
+		pass
+
+	def main(self):
+		raise Exception('The main() method must be implemented on the subclass')
+
+	def after(self):
+		pass
+
 	def warning(self, message):
-		from qshot.qt import QtGui
 		if self.parent and message:
+			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 				                      message,
 			                          QtGui.QMessageBox.Ok)

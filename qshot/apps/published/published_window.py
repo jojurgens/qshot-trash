@@ -9,7 +9,7 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-from qshot.qt import QtGui, QtCore, QtWebKit
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
@@ -24,7 +24,7 @@ import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
 import qshot.entities.publishfile.page.publishfile_scratch as scratch
-import hooks
+import actions
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
@@ -35,6 +35,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      app_id=self.__id__)
 
 		self.config_global = main_config.Config(self, app_id=self.__id__)
+		self._actions = {
+		    'open': actions.OpenAction(self),
+		}
 
 		self.pageConfig = pageConfig
 		project = project or (self.qsettings().value('project') or 'odd')
@@ -46,7 +49,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.page_type = 'Asset'
 		self.currentEntity = None
 		self.setWindowTitle('Qshot Loader')
-		self.setWindowIcon(qicons.launcher.launch.QIcon)
+		self.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\published\load4.png").QIcon)
+		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
@@ -84,7 +88,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
 		    .addWidget(self.publishList.widget)
 
-
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
@@ -105,17 +108,18 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
 
 
-
 	def _onAssetListClicked(self, item, column):
-		self.currentEntity = item.data(0,0)
+		self.currentEntity = item.data(1,Qt.EditRole)
 		self.loadFileList([self.currentEntity])
 
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
 
 	def onFileListDoubleClick(self, thing, thang):
-		reload(scratch)
-		scratch.onFileListDoubleClick(self, thing, thang)
+		self._actions['open'].execute_from_grid(thing, thang)
+		#reload(hooks)
+		#self.hooks = hooks.SceneOperation(self)
+		#self.hooks.this_gonna_be_an_action('open', thing, thang)
 
 
 	def loadFileList(self, entities):
@@ -133,6 +137,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		v.selectRows(0)
 
 	def _onFileListClicked(self, view, rowdata):
+		return
 		page = self.publishList
 		if not rowdata:
 			page.clear()
