@@ -40,17 +40,12 @@ class NukeActions(QtCore.QObject):
 			               "Error 38382: "+repr(err), enabled=False)
 			return
 
-		comp_files, clnp_files = [],[]
+		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
-		if self.comp_dir_exists:
-			comp_files = [f for f in self.paths['comp_dir'].files('*.nk')
-			              if 'cleanup' not in f]# and 'carl' not in f.lower() and 'eva' not in f.lower()]
-			clnp_files = [f for f in self.paths['comp_dir'].files('*.nk')
-			              if 'cleanup' in f]#  if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
-
-		self.comp_files = comp_files
-		self.cleanup_files = clnp_files
+		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
+			self.comp_files    = self.paths['comp_dir'].files('*_comp*.nk')
+			self.cleanup_files = self.paths['comp_dir'].files('*_cleanup*.nk')
 
 	def createOrLaunchComp(self):
 		label = 'Launch Nuke Comp'
