@@ -10,44 +10,7 @@ if not MAYA and __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-
-CHILDREN = ['N:/Odd/asset/char/odd/model/odd_model.abc',
-            'N:/Odd/asset/char/odd/model/odd_model.fbx',
-            'N:/Odd/asset/char/odd/model/odd_model.mb',
-            'N:/Odd/asset/char/odd/model/odd_model.mtl',
-            'N:/Odd/asset/char/odd/model/odd_model.obj',
-            'N:/Odd/asset/char/odd/model/Odd_newUVs_allsubtools_assembled.ZTL'],
-
-PREVIEWS = ['N:/Odd/asset/char/odd/model/dev/capture/odd_sculpt_002.mpg',
-            'N:/Odd/asset/char/odd/model/dev/capture/odd_turntable_001.mpg',
-            'N:/Odd/asset/char/odd/model/dev/work_Christer/3dmodel_Odd_wip_006.jpg',
-            'N:/Odd/asset/char/odd/model/dev/work_Christer/3dmodel_Odd_wip_007.jpg',
-            'N:/Odd/asset/char/odd/model/dev/work_Christer/Odd_3D.JPG',
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialANimation_test2.mov']
-
-EXPORT = ['N:/Odd/asset/char/odd/model/dev/work_Christer/odd_allmodels_01.FBX',
-          'N:/Odd/asset/char/odd/model/dev/work_Christer/odd_allmodels_01.obj',
-          'N:/Odd/asset/char/odd/model/dev/odd_model.mtl',
-          'N:/Odd/asset/char/odd/model/dev/odd_model.obj',
-          'N:/Odd/asset/char/odd/model/dev/odd_model.fbx',
-          'N:/Odd/asset/char/odd/model/dev/work_nicolas/ref.obj']
-
-SNAPSHOT = ['N:/Odd/asset/char/odd/model/dev/odd_model-78.ma',
-            'N:/Odd/asset/char/odd/model/dev/odd_model-81.ma',
-            'N:/Odd/asset/char/odd/model/dev/odd_model-89.ma',
-            'N:/Odd/asset/char/odd/model/dev/odd_model_nicolas.ma',
-            'N:/Odd/asset/char/odd/model/dev/odd_sculpt_026_deletingOldHeads.ZTL',
-            'N:/Odd/asset/char/odd/model/dev/odd_sculpt_0453.ZTL',
-            'N:/Odd/asset/char/odd/model/dev/odd_sculpt_0454.ZTL',
-            'N:/Odd/asset/char/odd/model/dev/work_Christer/odd_displacement_maps.rar',
-            'N:/Odd/asset/char/odd/model/dev/work_Christer/zsculpt_Odd_16.ZTL',
-            'N:/Odd/asset/char/odd/model/dev/work_nicolas/Odd_Facial_Nicolas_V11.ma',
-            'N:/Odd/asset/char/odd/model/dev/work_nicolas/Odd_Facial_Nicolas_V12.ma',
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/Odd_Facial_Nicolas_V09_movement_test.ma'
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/Odd_body_test.ma',
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialAnimation_test.ma',
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialAnimation_test.mb',
-            'N:/Odd/asset/char/odd/model/dev/work_yaprak/facialAnimation_test2.ma',]
+PRJ = 'S:/pipeline/test_projects/qshot_test_project/'
 
 THUMBNAIL = {'thumbnail_date': '2016-02-01 16:22:11',
              'thumbnail_fit': 'square',
@@ -69,16 +32,25 @@ os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api
-from qshot.sql.model import PublishEvent, ProjectFile, SnapShot, Project, Asset
-X = 'N:/odd/asset'
+from qshot.sql.model import PublishEvent, ProjectFile, SnapShot, Project, Asset, Task
+X = PRJ+'asset'
 
 if os.getenv('QSHOT_SQLITE'):
-	project = Project('odd', name='FLESKETRYNE')
+	project = Project('qshot_test_project', name='Qshot Test Project')
 	assets = {
-		'odd': Asset('odd', type='Char', project=project),
-		'gunn':Asset('gunn',type='Char', project=project)}
+		'bob': Asset('bob', type='Char', project=project),
+		'billy':Asset('billy',type='Char', project=project)}
+	tasks = [Task('bob_model',  status='apr', step='model',  project=project, asset=assets['bob']),
+	         Task('bob_look',   status='ip',  step='look',   project=project, asset=assets['bob']),
+	         Task('bob_shapes', status='rdy', step='shapes', project=project, asset=assets['bob']),
+	         Task('bob_rig',    status='ip',  step='shapes', project=project, asset=assets['bob']),
+
+	         Task('billy_model',  status='rej', step='model',  project=project, asset=assets['billy']),
+	         Task('billy_look',   status='hld', step='look',   project=project, asset=assets['billy']),
+	         Task('billy_shapes', status='rdy', step='shapes', project=project, asset=assets['billy']),
+	         Task('billy_rig',    status='hld', step='shapes', project=project, asset=assets['billy'])]
 else:
-	project = Project.find_one(Project.code=='odd')
+	project = Project.find_one(Project.code=='bob')
 	assets = dict((x.code,x) for x in project.assets if not x.retired)
 
 def _update_filedata(dbfile, path):
@@ -253,10 +225,10 @@ def register_publish(workfile, release_files, public_files,
 
 import svnlog_extract as svn
 def test_singleversion():
-	# gunn - normal qvisten way
-	for code in ('odd','gunn'):
+	# billy - normal qvisten way
+	for code in ('bob','billy'):
 		ass = [assets[code]]
-		assdir = 'N:/odd/asset/char/%s/' % code
+		assdir = PRJ+'asset/char/%s/' % code
 		for step in ('model','look','rig'):
 			# Find or create WorkFile
 			# The main workfile may or may not have been registered previously - so
@@ -307,54 +279,54 @@ def test_singleversion():
 
 def test_multiversion():
 	for i, publish in enumerate([0, 2, 1, 0, 0, 1]):
-		wf = register_workfile('Asset', project, [assets['odd']], 'workfile', 'model', 'N:/odd/asset/char/odd/model/dev/odd_model_01-v%03d.ma' % (i+1))
+		wf = register_workfile('Asset', project, [assets['bob']], 'workfile', 'model', PRJ+'asset/char/bob/model/dev/bob_model_01-v%03d.ma' % (i+1))
 		if publish:
-			wf_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_model_01-v%03d.mb' % (i+1),  wf)
-			wf_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_model_01-v%03d.abc' % (i+1), wf)
+			wf_rel_mb = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_model_01-v%03d.mb' % (i+1),  wf)
+			wf_rel_ab = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_model_01-v%03d.abc' % (i+1), wf)
 			if publish==2:
-				wf_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_block_01.mb', wf)
+				wf_pub_mb = register_workfile('Asset', project, [assets['bob']], 'public',   'rig', PRJ+'asset/char/bob/bob_block_01.mb', wf)
 				register_publish(wf, [wf_rel_mb, wf_rel_ab], wf_pub_mb)
 			else:
 				register_publish(wf, [wf_rel_mb, wf_rel_ab], None)
 
 	for i, publish in enumerate([0, 0, 1, 0, 0, 0, 1]):
-		wf      = register_workfile('Asset', project, [assets['odd']], 'workfile', 'look', 'N:/odd/asset/char/odd/look/dev/odd_look_01-v%03d.ma' % (i+1))
-		wf_xgen = register_workfile('Asset', project, [assets['odd']], 'child',    'look', 'N:/odd/asset/char/odd/look/dev/odd_look_01-v%03d.xgen' % (i+1), wf)
+		wf      = register_workfile('Asset', project, [assets['bob']], 'workfile', 'look', PRJ+'asset/char/bob/look/dev/bob_look_01-v%03d.ma' % (i+1))
+		wf_xgen = register_workfile('Asset', project, [assets['bob']], 'child',    'look', PRJ+'asset/char/bob/look/dev/bob_look_01-v%03d.xgen' % (i+1), wf)
 		if publish:
 			public = [
-				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-assignment-v%03d.yaml' % (i+1),  wf),
-				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-v%03d.xgen' % (i+1),  wf_xgen),
-				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-materials-v%03d.mb' % (i+1),  wf),
-				register_workfile('Asset', project, [assets['odd']], 'release',  'look', 'N:/odd/asset/char/odd/look/odd_look_01-pref-v%03d.py' % (i+1),  wf)]
+				register_workfile('Asset', project, [assets['bob']], 'release',  'look', PRJ+'asset/char/bob/look/bob_look_01-assignment-v%03d.yaml' % (i+1),  wf),
+				register_workfile('Asset', project, [assets['bob']], 'release',  'look', PRJ+'asset/char/bob/look/bob_look_01-v%03d.xgen' % (i+1),  wf_xgen),
+				register_workfile('Asset', project, [assets['bob']], 'release',  'look', PRJ+'asset/char/bob/look/bob_look_01-materials-v%03d.mb' % (i+1),  wf),
+				register_workfile('Asset', project, [assets['bob']], 'release',  'look', PRJ+'asset/char/bob/look/bob_look_01-pref-v%03d.py' % (i+1),  wf)]
 			register_publish(wf, public, None)
 
 
-	w1        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v001.ma')
-	w2        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v002.ma')
-	w3        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v003.ma')
-	w3_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v003.mb',  w3)
-	w3_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v003.abc', w3)
-	w3_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_01.mb',                 w3)
-	w4        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v004.ma')
-	w4_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v004.mb',  w4)
-	w4_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v004.abc', w4)
-	w5        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v005.ma')
-	w6        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v006.ma')
-	w7        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_01-v007.ma')
-	w7_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v007.mb',  w7)
-	w7_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_01-v007.abc', w7)
-	w7_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_02.mb',                 w7)
+	w1        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v001.ma')
+	w2        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v002.ma')
+	w3        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v003.ma')
+	w3_rel_mb = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v003.mb',  w3)
+	w3_rel_ab = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v003.abc', w3)
+	w3_pub_mb = register_workfile('Asset', project, [assets['bob']], 'public',   'rig', PRJ+'asset/char/bob/bob_01.mb',                 w3)
+	w4        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v004.ma')
+	w4_rel_mb = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v004.mb',  w4)
+	w4_rel_ab = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v004.abc', w4)
+	w5        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v005.ma')
+	w6        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v006.ma')
+	w7        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_01-v007.ma')
+	w7_rel_mb = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v007.mb',  w7)
+	w7_rel_ab = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_01-v007.abc', w7)
+	w7_pub_mb = register_workfile('Asset', project, [assets['bob']], 'public',   'rig', PRJ+'asset/char/bob/bob_02.mb',                 w7)
 
 	pub1 = register_publish(w3, [w3_rel_mb, w3_rel_ab], w3_pub_mb)
 	pub2 = register_publish(w4, [w4_rel_mb, w4_rel_ab], None)
 	pub3 = register_publish(w7, [w7_rel_mb, w7_rel_ab], w7_pub_mb)
 
-	wb1        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_02-v001.ma')
-	wb2        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_02-v002.ma')
-	wb3        = register_workfile('Asset', project, [assets['odd']], 'workfile', 'rig', 'N:/odd/asset/char/odd/model/dev/odd_rig_02-v003.ma')
-	wb3_rel_mb = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_02-v003.mb',  wb3)
-	wb3_rel_ab = register_workfile('Asset', project, [assets['odd']], 'release',  'rig', 'N:/odd/asset/char/odd/model/odd_rig_02-v003.abc', wb3)
-	wb3_pub_mb = register_workfile('Asset', project, [assets['odd']], 'public',   'rig', 'N:/odd/asset/char/odd/odd_02.mb',           wb3)
+	wb1        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_02-v001.ma')
+	wb2        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_02-v002.ma')
+	wb3        = register_workfile('Asset', project, [assets['bob']], 'workfile', 'rig', PRJ+'asset/char/bob/model/dev/bob_rig_02-v003.ma')
+	wb3_rel_mb = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_02-v003.mb',  wb3)
+	wb3_rel_ab = register_workfile('Asset', project, [assets['bob']], 'release',  'rig', PRJ+'asset/char/bob/model/bob_rig_02-v003.abc', wb3)
+	wb3_pub_mb = register_workfile('Asset', project, [assets['bob']], 'public',   'rig', PRJ+'asset/char/bob/bob_02.mb',           wb3)
 	pub_b3 = register_publish(wb3, [wb3_rel_mb, wb3_rel_ab], wb3_pub_mb)
 
 """

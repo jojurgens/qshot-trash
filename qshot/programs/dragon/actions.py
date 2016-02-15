@@ -49,6 +49,7 @@ class CreateXsheet(qshot.Command):
 
 
 class ExportAudio(qshot.Command):
+	_lazy = False
 
 	def main(self, *x):
 		widget = self.parent

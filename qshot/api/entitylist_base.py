@@ -253,8 +253,7 @@ class Entity(_basebase):
 	def __getitem__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		else:
-			raise AttributeError(key)
+		return getattr(self, key)
 
 	def __repr__(self):
 		classname = self.__class__.__name__

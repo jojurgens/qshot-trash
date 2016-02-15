@@ -1,7 +1,7 @@
 from qshot.loggers import register_logger, get_logname
 import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.delegates as qgrid_delegates
-from qshot.gui.datatypes.thumbnail import FilmStripColumn
+import qshot.gui.datatypes.thumbnail
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
 import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
@@ -23,8 +23,32 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 class PublishFileSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
-		#reload(publishfile_scratch)
+		reload(publishfile_scratch)
 		return publishfile_scratch.summaryCell_setCelldata(self)
+
+class FilmStripCell(qshot.gui.datatypes.thumbnail.FilmStripCell):
+
+	def setCellData(self):
+		super(FilmStripCell, self).setCellData()
+		if not self.value:
+			# Show a default Maya thumbnail (screengrab of empty Maya)
+			self.value = {'thumbnail_date': '1916-02-01 16:22:11',
+			              'thumbnail_fit': 'square',
+			              'thumbnail_origin': 'C:/Users/joju/Desktop/maya.png',
+			              'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/test_project2/Assetfile/10739/maya_16-9_320.png',
+			              'thumbnail_sizes': [(320, 180)],
+			              'thumbnail_source': u'S:/pipeline/qshot_storage2/attachments/test_project2/Assetfile/10739/maya.png',
+			              'thumbnail_source_date': '2016-02-01 16:21:44',
+			              'thumbnail_source_dimensions': (1280, 720),
+			              'thumbnail_source_filesize': 363.69}
+			self.value['thumbnail'] = dict((k[10:], v) for k,v in self.value.items())
+			self.value['filmstrip'] = {}
+
+
+class FilmStripColumn(qshot.gui.datatypes.thumbnail.FilmStripColumn):
+	pass
+FilmStripColumn._defaults['cellClass'] = FilmStripCell
+
 
 
 class ColumnConfig(fstruct_columns.ColumnConfig):
@@ -35,7 +59,7 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		    FilmStripColumn(width=128),
 			('summary',        '',       'str',   False,  {'width':350,
 		                                                   'html': True,
-		                                                   'wordwrap': False,
+		                                                   'wordwrap': True,
 		                                                   'cellClass': PublishFileSummaryCell}),
 			('code',           'Path',   'str',   False,  {'width':350,
 		                                                   'html': True,

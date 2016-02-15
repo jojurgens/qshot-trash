@@ -89,7 +89,7 @@ if 1:
 		try:
 			self.set_load_id()
 		except Exception as err:
-			print 'Failed to set load_id', repr(err)
+##			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 
 		if self.GUI.sub_tabs is not None:

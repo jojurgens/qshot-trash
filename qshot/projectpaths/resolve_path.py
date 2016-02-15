@@ -1,5 +1,5 @@
 import os
-from qpath import Path
+from qshot import Path
 
 class ResolveError(Exception):
 	pass

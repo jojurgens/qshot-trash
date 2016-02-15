@@ -665,7 +665,7 @@ def get_svn_revision(scene=None):
 
 def openFile(path):
 	"""Uses Maya's standard ``performFileAction``, so that all
-	preferences are respected *reference loading, for example)"""
+	preferences are respected (reference loading, for example)"""
 	savePrompt()
 	path = path.replace('\\','/')
 	operationMode = 'Open'

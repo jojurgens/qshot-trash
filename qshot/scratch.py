@@ -35,7 +35,7 @@ import qshot.icons2 as qicons2
 
 
 def HAHAHHAHAHAHAH(self, projectfile, publishevents):
-	self.infoPanel.setHtml('bang bong bing')
+	self.infoPanel.setText('bang bong bing')
 	return
 	import pprint
 	metadata = publishevents[-1]['data']

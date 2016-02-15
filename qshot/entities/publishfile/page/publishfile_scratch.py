@@ -3,29 +3,32 @@ from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
+import qshot.api as api
+from qshot.sql.model import ProjectFile as Prf
 
 
 
-def load(parent_entity, loadWhat='latest_workFiles'):
-	import qshot.api as api
-	from qshot.sql.model import ProjectFile as Prf
-	if isinstance(parent_entity, basestring):
+def load(entity, loadWhat='latest_workFiles', steps=None):
+	if isinstance(entity, basestring):
 		return [] # should return files for all assets of type
-	if not parent_entity:
+	if not entity:
 		return []
 
+	# get all projectfiles linked to given asset
 	query = Prf.query()\
-	    .filter(Prf.assets.any(id=parent_entity['id']))
+	    .filter(Prf.assets.any(id=entity['id']))
 
+	# The default query gives us all the projectfiles on given asset - filter by
+	# workfile, release or public
 	if 'workfiles' in loadWhat:
 		query = query.filter(Prf.category=='workfile')
 	elif loadWhat=='public':
 		query = query.filter(Prf.category=='public')
 
-	#api.print_query(query)
+	# execute the query
 	all_files = api.ConnectionWrapper().execute(query)
-	if not all_files:
-		return []
+	#if not all_files:
+	#	return []
 
 	def get_latest_files(files):
 		filedict = {}
@@ -38,7 +41,7 @@ def load(parent_entity, loadWhat='latest_workFiles'):
 
 	[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
 
-	files_by_category = {}
+	files_by_category = {'workfile':[],'release':[],'public':[]}
 	for f in all_files:
 		files_by_category.setdefault(f['category'], [])
 		files_by_category[f['category']].append(f)
@@ -49,14 +52,47 @@ def load(parent_entity, loadWhat='latest_workFiles'):
 		files = get_latest_files(files_by_category['workfile'])
 	else:
 		files = all_files
+
+	db_files_by_code = dict((f['code'],f) for f in files)
+
+	"""HACKY CODE ALERT"""
+	# Now we have all the files that have been registered/published.
+	# Get the default paths for files that DONT exist.
+	# This uses the projectpaths.assetpath module, which is kind of weak
+	# and will be refactored a lot at some point
+	import qshot.projectpaths.assetpath as asspth
+	#asspaths = asspth.assetdir(entity['project'], entity)
+
+	default_paths = asspth.get_all(entity['project'], entity,
+	                               flatten=True, qshot_gui_hack=True)
+	default_paths = [p for p in default_paths if p['master'] and p['code'] not in db_files_by_code]
+
+	files.extend(default_paths)
+
+
+	"""HACKY CODE ALERT 2"""
+	# Add entity to each file instance
+	# Gonna do some fancy context stuff with this
+	# This is just soooo hacky
+	for f in files:
+		tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
+
+		f['context'] = {
+		   'entity_type': 'Asset',
+		   'entity': entity,
+		   'step': {'code': f['step'], 'name': f['step'].capitalize()},
+		   'project': entity['project'],
+		   'task': tasks_w_step[0] if tasks_w_step else None
+		}
 	return files
 
 
 
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
+	data['code'] = data['code'].replace('\\','/')
 	if 'step' in data:
-		data['step_icon'] = ""#qicons.getStepIcon(data['step'], html=False)
+		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
 	else:
 		data['step_icon'] = ''
 	data['icon_ip'] = qicons.getStatusIcon('ip')
@@ -75,11 +111,18 @@ def summaryCell_setCelldata(self):
 		else:
 			data['version'] = ''
 
-		text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} - {icon_ip}'.format(**data)
+		# '<!--<img src=":/icons/transparent" width=1000 height=5>'
 
-		text += ('<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)<br>'
-		         '<img src=":/icons/transparent" width=1000 height=5>'
-		         '{file_icon} <font color=#B4B4B4>{code}</font><br>').format(**data)
+		if data['file_exists']:
+			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
+			       ' {version} - {icon_ip}'
+			       '<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)<br>'
+			       '<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
+		else:
+			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
+			       ' {version} - {icon_ip}'
+			       '<font color=grey><br>No file registered<br>'
+			       '<!--{file_icon}--> {code}</font><br>').format(**data)
 		self.value = self.value_display = text
 	except Exception as err:
 		self.value = self.value_display = repr(err)
@@ -87,7 +130,7 @@ def summaryCell_setCelldata(self):
 
 
 
-def __onFileListDoubleClick(self, view, index):
+def onFileListDoubleClick(self, view, index):
 	from qshot import Path
 	item = index.internalPointer()
 	data = item.sourceData()

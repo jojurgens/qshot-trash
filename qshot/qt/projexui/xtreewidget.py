@@ -80,7 +80,7 @@ class AssetTocWidget(XTreeWidget):
 				assetItem.setData(1, Qt.DisplayRole, ass['code'])
 				assetItem.setData(1, Qt.EditRole, ass)
 				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
-				for task in ass['tasks']:
+				for task in ass['_tasks']:
 					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
 					name = task['step'].capitalize()
 					#taskItem.setData(1, Qt.DisplayRole, ass['code'])
@@ -123,25 +123,31 @@ class QCustomDelegate (QtGui.QItemDelegate):
 				try:
 					pixmap = data['step_icon'].QPixmap
 				except:
-					# wtf, error in Maya, fix later
-					pixmap = data['step_icon'] = QtGui.QPixmap(data['step_icon'])
+					data['step_icon'].QPixmap
+##				except:
+##					# wtf, error in Maya, fix later
+##					pixmap = data['step_icon'] = QtGui.QPixmap(data['step_icon'])
 				# paint the step icon
 				painter.drawPixmap(x+16, y, pixmap)
 
 				# paint the step text
 				painter.drawText(x+34, y+10, data['step'])
 
-				# paintthe status icon (to the right)
+				# paint the status icon (to the right)
 				offset = 100
 				if data['status_icon']:
 					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
-
+USE_CACHE = False
 def fetch_assets_tasks(projectname):
+	from qshot import Path
+	cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+	#assets_sorted = cache.read(pickle=True)
 	try:
-		from _assets_tasks_2testdata import DATA
-		assets_sorted = DATA
-	except:
+		if not USE_CACHE:
+			raise Exception('USE_CACHE')
+		assets_sorted = cache.read(pickle=True)
+	except Exception as err:
 		import qshot.api.find as find
 		assets = find('Asset', projectname='just testing')
 
@@ -157,32 +163,52 @@ def fetch_assets_tasks(projectname):
 		assets_sorted = dict((x.type, []) for x in assets)
 		for x in assets:
 			assets_sorted[x.type].append(x)
-		for typ in sorted(assets_sorted):
-			assets = sorted(assets_sorted[typ], key=lambda x: x.code.lower())
-			assets_sorted[typ] = assets
-			asstasks = []
-			for i, asset in enumerate(assets):
-				assetdata = dict((k,asset[k]) for k in ('id','code','type','entity_type'))
-				assetdata['tasks'] = []
-				for task in asset.tasks:
-					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
-										                  'usernames','link_type', 'entity_type'))
-					assetdata['tasks'].append(taskdata)
-				assetdata['tasks'] = config_tasks.sort_tasks_by_step(assetdata['tasks'])
-				assets[i] = assetdata
-
-	for assets1 in assets_sorted.values():
-		for ass in assets1:
-			for task in ass['tasks']:
-				task['step_icon'] = config_tasks.get_step_icon(task['step'])
-				try:
-					task['step_icon'].QPixmap
-				except:
-					task['step_icon']
-
-				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
-				task['status_icon'] = icon
+		cache.write(assets_sorted, pickle=True)
 	return assets_sorted
+##
+##	# add pixmaps to task entity data (hackety splot)
+##	for typ, assets in assets_sorted.items():
+##		for ass in assets:
+##			for task in ass._tasks:
+##				# move this to task entity
+##
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##
+####		# Use dicts with only main data, instead of complete entities
+####		#
+####		for typ in sorted(assets_sorted):
+####			assets = sorted(assets_sorted[typ], key=lambda x: x.code.lower())
+####			assets_sorted[typ] = assets
+####			asstasks = []
+####			for i, asset in enumerate(assets):
+####				assetdata = dict((k,asset[k]) for k in ('id','code','type','entity_type', 'project'))
+####				assetdata['tasks'] = []
+####				for task in asset.tasks:
+####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
+####										                  'usernames','link_type', 'entity_type'))
+####					assetdata['tasks'].append(taskdata)
+####				assetdata['tasks'] = config_tasks.sort_tasks_by_step(assetdata['tasks'])
+####				assets[i] = assetdata
+####
+##	for assets1 in assets_sorted.values():
+##		for ass in assets1:
+##			for task in ass['tasks']:
+##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				try:
+##					task['step_icon'].QPixmap
+##				except:
+##					task['step_icon']
+##
+##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				task['status_icon'] = icon
+##	return assets_sorted
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])

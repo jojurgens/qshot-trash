@@ -42,6 +42,14 @@ DEFAULT_PROJECTS = {
         'project_type': 'Short Film',
         'hello238': '2534weq222',
         'status': 'Active'},
+    'elias': {
+        'code': 'elias',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
 
     'big_buck_bunny': {
         'code': 'big_buck_bunny',

@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 
 SVNLOG = {
-    'gunn': {'look': [{'author': 'ove',
+    'billy': {'look': [{'author': 'ove',
                        'date': 1446459062.135123,
                        'message': 'i did everything in one go',
                        'published': True,
@@ -221,7 +221,7 @@ SVNLOG = {
                       'revision': '2525'},
                      {'author': 'Frode',
                       'date': 1446738998.3592179,
-                      'message': 'working on shapes for gunn',
+                      'message': 'working on shapes for billy',
                       'revision': '2407'},
                      {'author': 'Frode',
                       'date': 1446737278.774277,
@@ -248,7 +248,7 @@ SVNLOG = {
                       'message': 'added lattices on the eyes',
                       'published': True,
                       'revision': '2397'}]},
-    'odd': {'look': [{'author': 'Raymond',
+    'bob': {'look': [{'author': 'Raymond',
                       'date': 1451987102.2116389,
                       'message': '',
                       'revision': '3195'},
@@ -704,7 +704,7 @@ SVNLOG = {
                      'revision': '2203'},
                     {'author': 'Frode',
                      'date': 1446131461.3854051,
-                     'message': 'alrighty, added subassets for odd',
+                     'message': 'alrighty, added subassets for bob',
                      'revision': '2198'},
                     {'author': 'Frode',
                      'date': 1446131220.457315,
@@ -877,6 +877,6 @@ def get_log(asset, step):
 	return sorted(messages, key=lambda x: int(x['revision']))
 
 if __name__=='__main__':
-	get_log('odd','model')
+	get_log('bob','model')
 
 
