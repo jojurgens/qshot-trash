@@ -26,25 +26,25 @@ projectdir
 					  asset_publish
 """
 
-def projectdir(project=None, project_type='', client='', **swallow):
-	projectname, root_dir, project_type, client = \
-		_resolve_project_arguments(project, project_type, client)
+def projectdir(project=None, project_type='', **swallow):
+	projectname, root_dir, project_type = \
+		_resolve_project_arguments(project, project_type)
 
-	if not project_type or not projectname or not client:
-		raise ArithmeticError('Must pass entity or project_type, projectname and client')
+	if not project_type or not projectname:
+		raise ArithmeticError('Must pass entity or project_type/projectname')
 
 	if _TEST:
 		return Path('C:/assetpath', projectname)
 	else:
 		if project_type in ('commercial', 'pitch', 'promotion'):
-			return Path(COMMERCIAL, client, projectname)
+			return Path(COMMERCIAL, projectname)
 		else:
 			return Path(FEATURE, projectname)
 
 get_projectdir = projectdir
 
 
-def _resolve_project_arguments(project, project_type, client):
+def _resolve_project_arguments(project, project_type):
 	if isinstance(project, basestring):
 		projectname = project
 		project = None
@@ -56,14 +56,8 @@ def _resolve_project_arguments(project, project_type, client):
 		root_dir = project.get('root_dir')
 		if not project_type:
 			project_type = project['project_type']
-		if not client:
-			client = project.get('client')
 
-
-	if project_type=='feature':
-		client = -1
-
-	return projectname, root_dir, project_type, client
+	return projectname, root_dir, project_type
 
 
 class _AssetPathBase(Path):
@@ -79,7 +73,6 @@ class _AssetPathBase(Path):
 	def __init__(self,
 		         projectname = '',
 		         project_type = '',
-		         project_client = '',
 		         projectdir = '',
 		         code = '',
 		         asset_type = '',
@@ -94,7 +87,7 @@ class _AssetPathBase(Path):
 		         ):
 		loc = locals().copy()
 		del(loc['self'], loc['master'])
-		if not any([project_type, project_client, projectdir, code, asset_type,
+		if not any([project_type, projectdir, code, asset_type,
 		            root, step, stepdir, master, ASSET_ROOT, projectdata, assetdata]):
 			return
 
@@ -118,8 +111,7 @@ class _AssetPathBase(Path):
 
 		if not kwargs.get('projectdir'):
 			kwargs['projectdir'] = get_projectdir(kwargs['projectname'],
-						                          kwargs['project_type'],
-						                          kwargs.get('project_client'))
+						                          kwargs['project_type'])
 
 		kwargs['stepdir'] = ''
 		step = kwargs.get('step')
@@ -197,7 +189,7 @@ class _AssetPathBase(Path):
 		imseqs = imseq.extract_sequences(files)
 		return imseqs
 
-	def _handle_error(self, exception_type, message, level=''):	
+	def _handle_error(self, exception_type, message, level=''):
 		level = level or self.error_level
 		if level == 'strict':
 			raise exception_type(message)
@@ -213,7 +205,7 @@ class _AssetPathBase(Path):
 
 
 class AssetPath(_AssetPathBase):
-	is_dir, is_file = True, False	
+	is_dir, is_file = True, False
 	is_master, is_public = False, False
 	def __getattr__(self, key):
 		if key=='dev':
@@ -347,7 +339,7 @@ class Image(Path):
 	is_dir, is_file = False, True
 	is_master, is_public = False, False
 	pass
-	
+
 
 class MayaScene(_MayaScene):
 	is_dir, is_file = False, True
@@ -383,7 +375,7 @@ class MayaScene(_MayaScene):
 			pass
 		return self
 
-def _handle_error(self, exception_type, message, level=''):	
+def _handle_error(self, exception_type, message, level=''):
 	level = level or self.error_level
 	if level == 'strict':
 		raise exception_type(message)
@@ -523,27 +515,50 @@ class AssetShading(AssetLook):
 class AssetRig(AssetStepDir):
 	TYPE = 'AssetRig'
 
-def _resolve(project, asset):
+def _resolve(project, asset, connection=None):
+	# Cheap hack - `project` and `asset` may be string, int, sql record, Entity,
+	# CachedEntity or dict, so first just see if certain columns that we need
+	# are present. If so , simply use that and hope for the best
+	resolved_project, resolved_asset = None, None
+	try:
+		assert all([x in project for x in ('code','id','path_root','project_type','technique')])
+		resolved_project = project
+	except:
+		resolved_project = None
+
+	try:
+		assert all([x in asset for x in ('code','id','type')])
+		resolved_asset = asset
+	except:
+		resolved_asset = None
+
+	if resolved_project and resolved_asset:
+		return resolved_project, resolved_asset
+
 	import time
 	from qshot.api._base import resolve
 	tm =  time.time()
 	import qshot.api.db as db
-	connection = db.ConnectionWrapper()
-	if qshot.__version__.startswith('2'):
-		project = resolve('Project', project)
-		#print 'Fetch project', round(time.time()-tm, 3), project['code']
-		asset =  resolve('Asset', asset, project=project)
-			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
-	else:
-		project = resolve('Project', project, declarative=False, connection=connection)
-		#print 'Fetch project', round(time.time()-tm, 3), project['code']
-		asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
-			#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
 
-	connection.close()
+	if not connection:
+		connection = db.ConnectionWrapper()
+		close_connection=True
+	else:
+		close_connection=False
+
+	if not resolved_project:
+		resolved_project = resolve('Project', project, declarative=False, connection=connection)
+		#print 'Fetch project', round(time.time()-tm, 3), project['code']
+
+	if not resolved_asset:
+		resolved_asset =  resolve('Asset', asset, project=project, declarative=False, connection=connection)
+		#print 'Fetch asset', round(time.time()-tm, 3), asset['code']
+
+	if close_connection:
+		connection.close()
 	#print 'close', round(time.time()-tm, 3), asset['code']
 
-	return project, asset
+	return resolved_project, resolved_asset
 
 """
 WWORKS:
@@ -582,7 +597,6 @@ def assetdir(project, asset, step='', db=True):
 		print 'Resolved in %s sec: %s, %s' % (round(time.time()-tm, 3), project, asset)
 	ARGS = dict(projectname = project['code'],
 	            project_type = project['project_type'],
-	            project_client = project['client'],
 	            projectdir = project['path_root'],
 	            code = asset['code'],
 	            asset_type = asset['type'],
@@ -596,7 +610,7 @@ def assetdir(project, asset, step='', db=True):
 	return path
 
 def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
-	# Very hacky. 	
+	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
 	steps = steps or ['design','model','look','rig']
 	assdir = assetdir(project, asset)
@@ -613,7 +627,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	    'rig.dirs':      assdir.rig.default_dirs(),
 	    'rig.files':     assdir.rig.default_files()
 	}
-	    
+
 	if flatten:
 		flat = []
 		for x in paths.values():
@@ -631,21 +645,22 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				else:
 					f_date = ''
 				data.append({
-				    'code': f.str,
-				    'id': i,
 				    'entity_type': 'ProjectFile',
-				    'step': f.step,
-				    'master': '.ma' in f,
-				    'exists': f_exists,
-				    'category': 'Master' if f.is_master else ('Public' if f.is_public else ''),
-				    'type': 'File' if f.isfile else ('Folder' if f.isdir else ''),
-				    'exists': f_exists,
-				    'date': f_date,
-				    'file_type': '',
-				    'obj': f})
+				    'code':        f.str,
+				    'name':        f.stem,
+				    'id':          i,
+				    'step':        f.step,
+				    'master':      '.ma' in f,
+				    'exists':      f_exists,
+				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
+				    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),
+				    'file_exists': f_exists,
+				    'date':        f_date,
+				    'file_type':   '',
+				    'obj':         f})
 				if f.isfile:
 					data[-1]['file_type'] = f.ext[1:]
-					
+
 			return data
 		return flat
 	else:
@@ -660,15 +675,15 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	return paths
 
 
-def create_default_files(project, entities, steps, create_dirs='NA', 
+def create_default_files(project, entities, steps, create_dirs='NA',
                          create_master_files='NA', create_public_files='NA'):
 	result = {'exists': [],
 	          'created': []}
 	for entity in entities:
 		paths = get_all(project, entity, steps, flatten=False)
-		for step in steps:		
+		for step in steps:
 			for f in paths[step]:
-				if f.exists():					
+				if f.exists():
 					result['exists'].append(f)
 				else:
 					f.create()
