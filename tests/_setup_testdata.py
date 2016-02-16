@@ -33,18 +33,20 @@ def project_seq_shots(commit=True, num_shots=5):
 	seq1 = m.Sequence('seq1', project=project)
 	seq2 = m.Sequence('seq1', project=project)
 
-	shots2 = [m.Shot('seq2_shot%i' % (i+1),
-	                 cut_in=0, cut_out=10,
-	                 project=project, sequence=seq2) for i in range(num_shots)]
 	shots1 = [m.Shot('seq1_shot%i' % (i+1),
 	                 cut_in=0, cut_out=10,
 	                 project=project, sequence=seq1) for i in range(num_shots)]
+
+	shots2 = [m.Shot('seq2_shot%i' % (i+1),
+	                 cut_in=0, cut_out=10,
+	                 project=project, sequence=seq2) for i in range(num_shots)]
 	if commit:
 		project.commit()
 
 	return {
 	    'project': project,
-	    'seq1': seq1, 'seq2': seq2,
+	    'seq1': seq1,
+	    'seq2': seq2,
 	    'shots1': shots1,
 	    'shots2': shots2}
 

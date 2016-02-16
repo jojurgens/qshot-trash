@@ -277,10 +277,11 @@ class ShotList(EntityList, _TaskMixin):
 		for x in entities:
 			entities_by_shot.setdefault(x.shot_id, [])
 			entities_by_shot[x['shot_id']].append(x)
-			x['shot'] = self._by_id[x.shot_id]
+			x.set_relationship_attr('shot', self._by_id[x.shot_id])
 		for s in self:
 			# only do this if no filters
-			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
+			s.set_relationship_attr(entity_type.lower()+'s',
+			                        entities_by_shot.get(s['id'], []))
 		return entities
 
 	def fetch_versions(self):

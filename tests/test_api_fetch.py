@@ -52,31 +52,29 @@ class test_One_to_Many(_fetchtst):
 		          'seq1_shot1_anim2_t1_denoise',
 		          'seq1_shot1_anim2_t1_cleanup',
 		          'seq1_shot1_clean1_t1_shoot']
-		[u'seq1_shot1_anim1_t1_denoise',
-		 u'seq1_shot1_anim1_t1_shoot',
-		 u'seq1_shot1_anim1_t2_shoot',
-		 u'seq1_shot1_anim2_t1_cleanup',
-		 u'seq1_shot1_anim2_t1_denoise',
-		 u'seq1_shot1_anim2_t1_shoot',
-		 u'seq1_shot1_clean1_t1_shoot']
-		shots1 = api.find('Shot', project=self.data['project']) # [s.code for s in shots1]
+
+		p,q = self.data['project'], self.data['seq2']
+		shots1 = api.find('Shot', project=self.data['project'], seqname=q.code) # [s.code for s in shots1]
 		versions1 = shots1._fetch_one_to_many('Version')
 		assert [v.code for v in versions1] == expect
+		assert [v.code for v in shots1[0]._versions] == expect
+		assert [v._shot == shots1[0] for v in versions1]
 
 		shots2 = api.find('Shot', project=self.data['project'])
 		versions2 = shots2._fetch_other_side('Version')
 		assert [v.code for v in versions2] == expect
+# _fetch_other_side() has no backref
+##		assert [v.code for v in shots2[0]._versions] == expect
+##		assert [v._shot == shots2[0] for v in versions2]
 
 		self.startSession()
 
-		shots2 = api.find('Shot', project=self.data['project'])
-		versions2 = shots2._fetch_other_side('Version')
-		assert [v.code for v in versions2] == expect
+		shots3 = api.find('Shot', project=self.data['project'])
+		versions3 = shots3.fetch_versions()
+		assert [v.code for v in versions3] == expect
+		assert [v.code for v in shots3[0]._versions] == expect
+		assert [v._shot == shots3[0] for v in versions3]
 
-		versions
-
-
-		versions
 
 class test_Api_Take_fetch(_fetchtst):
 	def test_takelist_versions(self):
@@ -215,8 +213,8 @@ class test_Api_Task_fetch(_fetchtst):
 
 def run():
 	run_test(test_One_to_Many)
-	#run_test(test_Api_Take_fetch)
-	#run_test(test_Api_Task_fetch)
+	run_test(test_Api_Take_fetch)
+	run_test(test_Api_Task_fetch)
 
 if __name__=='__main__':
 	run()

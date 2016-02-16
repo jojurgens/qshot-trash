@@ -104,6 +104,7 @@ class _basebase(object):
 
 
 	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
+		# 2016-02-16 - BIGGY: put underscore first, ie ShotEntity._assets
 		tm = time.time()
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
@@ -114,8 +115,10 @@ class _basebase(object):
 			return return_class(empty=True)
 
 		tm = time.time()
-		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
-		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
+
+		there_backref = self.entity_type.lower()+'s'  # eg '_assets' (ShotEntity._assets)
+		here_backref  = other_type.lower()+'s'        # eg '_shots'  (AssetEntity._shots)
+
 		# link table
 		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
 		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
@@ -129,6 +132,7 @@ class _basebase(object):
 		tm = time.time()
 		ids_str = ','.join(map(str, this_ids))
 
+		# todo2016-02-16: Using raw sql query to get relatives - should use api for that
 		relations = _db.execute('SELECT * FROM %s WHERE %s in (%s)' \
 		                        % (jointable, here_id, ids_str))
 		print '    %s RELATIONS: %s sec' % (other_type, round(time.time()-tm, 3))
@@ -148,7 +152,7 @@ class _basebase(object):
 			this_id, other_id = rel[here_id], rel[there_id]
 			if other_id in takes_by_id:
 				TAKES.append(takes_by_id[other_id])
-				here_backref_list = getattr(this_by_id[this_id], here_backref) # eg Asset.shots
+				here_backref_list = getattr(this_by_id[this_id], '_'+here_backref) # eg Asset.shots
 				here_backref_list.append(takes_by_id[other_id])
 		print '    %s THINGS: %s sec' % (other_type, round(time.time()-tm, 3))
 
@@ -251,10 +255,9 @@ class Entity(_basebase):
 		self._KoLuMnS[key] = 'setattr'
 
 	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
-		# fastgrid
-		if use_list and inject_hack_shit:
+		if use_list and inject_hack_shit: # fastgrid
 			raise Exception('use_list and inject_hack_shit')
-		# /fastgrid
+
 		if use_list:
 			if not value:
 				elist = []
