@@ -490,20 +490,18 @@ class Command(object):
 		raise type(err), err, _sys.exc_info()[2]
 
 
-	def show_traceback(self, x):
+	def show_traceback(self, exception):
 		from qshot.qt import QtGui
-		if isinstance(x, (OSError, WindowsError)):
-			message = unicode(x)
-		else:
-			message = repr(x)
+		message = u'%s: %s' % (exception.__class__.__name__,
+	                          unicode(exception))
 
 		from qshot.lib.error_handling import stacktrace
-		stack = stacktrace(x)
+		stack = stacktrace(exception)
 
 		import qshot.programs.dragon.create_take_gui as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
 				        message, more_text='\n'.join(stack))
-		self.raise_exception(x)
+		self.raise_exception(exception)
 
 	def registerGuiToMainWindow(self, what, gui):
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT

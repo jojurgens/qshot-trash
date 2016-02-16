@@ -648,7 +648,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    'entity_type': 'ProjectFile',
 				    'code':        f.str,
 				    'name':        f.stem,
-				    'id':          i,
+				    'id':          None,
 				    'step':        f.step,
 				    'master':      '.ma' in f,
 				    'exists':      f_exists,

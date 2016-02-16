@@ -1,6 +1,7 @@
 import qshot
-from qshot.gui.main_config import _DEFAULT_PROJECTS
+from qshot.config import default_projects as _default_projects
 
+#def override_set_project(project):
 def before_set_project(project):
 	"""Change which project will be set"""
 	if qshot.LOCATION == 'animondo':
@@ -8,7 +9,7 @@ def before_set_project(project):
 			project = _DEFAULT_PROJECTS['elias']
 	return project
 
-
+#def override_projectcache_query_clauses(query):
 def projectcache_query_clauses(query):
 	if qshot.LOCATION == 'animondo':
 		if 'WHERE' not in query:

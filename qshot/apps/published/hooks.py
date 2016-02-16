@@ -43,6 +43,7 @@ class HookFolderMissingError(Exception):
 _ERROR_MESSAGES = {
     'file_and_folder_missing': "Neither the file '%s' or its parent folder exist",
     'file_missing': "The file '%s' does not exist",
+    'cannot_create_existing_file': "Cannot create '%s'. File already exists"
 }
 def _check_error_message(message, which):
 	default_message = _ERROR_MESSAGES[which].split("'%s'")
@@ -221,4 +222,19 @@ def create_maya_scene(filepath, context):
 
 	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
 	This function and that method will be merged."""
-	template = context.project_root
+
+	if filepath.exists():
+		raise HookError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
+
+	# Use the project's default template if any exists
+	if filepath.ext == '.ma':
+		maya_ass_tpl, maya_shot_tpl= '',''
+		templatedir = context.project_root / '.config/templates'
+		maya_ass_tpl = templatedir / 'asset.ma'
+
+		if not maya_ass_tpl.exists():
+			# use default template
+			maya_ass_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
+			maya_ass_tpl.copy(filepath)
+		return True
+	raise NotImplemented('create_maya_scene - mb?')

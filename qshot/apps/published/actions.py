@@ -50,7 +50,6 @@ class OpenAction(_Action):
 
 class CreateAction(_Action):
 	def execute(self, filepath, context):
+		filepath = Path(filepath)
 		self.hooks.execute('create', filepath, context)
 
-		# Use the project's default template if any exists
-		#templatedir = Path(context['project']['path_root']

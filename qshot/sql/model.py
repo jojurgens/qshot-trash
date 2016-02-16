@@ -12,7 +12,7 @@ import os, time, sys
 import datetime
 import datetime as dt
 
-PUBLISH_TABLE = os.getenv('USER') in ('jo','joju')
+PUBLISH_TABLE = os.getenv('USERNAME') in ('jo','joju')
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)

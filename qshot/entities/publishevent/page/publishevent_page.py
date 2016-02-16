@@ -1,6 +1,6 @@
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.gui.pages.entity_page
-from qshot._config._default_projects import DEFAULT_PROJECTS
+from qshot.config import default_projects as _default_projects
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
@@ -46,8 +46,8 @@ def standalone(parent, config_global):
 
 	page = Page(parent,
                 app_id = ('qScripts', 'PublishEventPage'),
-                project = DEFAULT_PROJECTS['no_project'],
-                projectname = DEFAULT_PROJECTS['no_project']['code'],
+                project = _default_projects['no_project'],
+                projectname = _default_projects['no_project']['code'],
                 config_global = config_global)
 	page.build()
 	page.toolBar.view_buttons.hide()
