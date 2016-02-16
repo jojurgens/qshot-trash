@@ -35,6 +35,11 @@ from qshot import Path
 
 class HookError(Exception):
 	pass
+class HookFileMissingError(Exception):
+	pass
+class HookFolderMissingError(Exception):
+	pass
+
 _ERROR_MESSAGES = {
     'file_and_folder_missing': "Neither the file '%s' or its parent folder exist",
     'file_missing': "The file '%s' does not exist",
@@ -90,46 +95,66 @@ class SceneOperation(object):
 		                        all others     - None
 		"""
 		# /tank
-		filepath = Path(filepath)#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
+		filepath = Path(filepath).fslash
+		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
+
 		if operation == "current_path":
-			if MAYA:
-				return p.sceneName()
-			if NUKE:
-				return nuke.root().name()
-			if RV:
-				# not sure - maybe return current session file?
-				pass
-			if PYTHON:
-				return ''
+			return self.current_path(filepath, context)
 
 		elif operation == "open":
-			if PYTHON:
-				if not filepath.exists():
-					if filepath.parent.exists():
-						filepath.parent.startfile()
-					else:
-						raise HookError(_ERROR_MESSAGES['file_and_folder_missing'] % filepath)
-				else:
-					filepath.select_file()
-
-			if not filepath.exists():
-				raise HookError(_ERROR_MESSAGES['file_missing'] % filepath)
-
-			if MAYA:
-				scene.openFile(filepath)
-			if NUKE:
-				nuke.scriptOpen(filepath)
+			return self.open(filepath, context)
 
 		elif operation == 'save':
-			if NUKE:
-				nuke.scriptSave()
+			return self.save(filepath, context)
 
 		elif operation == 'create':
-			if Path(filepath.exists()):
-				raise HookError("File exists: '%s'" % filepath)
-			create_maya_scene(context['project'], filepath)
+			return self.create(filepath, context)
 
 		raise NotImplementedError(operation)
+
+
+	def current_path(self, filepath, context):
+		if MAYA:
+			return p.sceneName()
+		if NUKE:
+			return nuke.root().name()
+		if RV:
+			# not sure - maybe return current session file?
+			pass
+		if PYTHON:
+			return ''
+		raise NotImplementedError('current_path')
+
+
+	def open(self, filepath, context):
+		if not filepath.exists():
+			raise HookFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
+
+		if PYTHON:
+			return filepath.selectfile()
+
+		if MAYA:
+			return scene.openFile(filepath)
+
+		if NUKE:
+			return nuke.scriptOpen(filepath)
+		raise NotImplementedError('open')
+
+
+	def save(self, filepath, context):
+		if NUKE:
+			return nuke.scriptSave()
+		raise NotImplementedError('save')
+
+
+	def create(self, filepath, context):
+		# copy default ma or nk file, depending on extension
+		if filepath.ext in ('.ma','.mb'):
+			if NUKE or RV:
+				raise HookError('What exactly do you want to accomplish with this?')
+			create_maya_scene(filepath, context)
+			return self.open(filepath, context)
+		raise NotImplementedError('create')
 # tank
 ##            # do new scene as Maya doesn't like opening
 ##            # the scene it currently has open!
@@ -186,7 +211,8 @@ class SceneOperation(object):
 ##			return True
 # /tank
 
-def create_maya_scene(project, asset):
+
+def create_maya_scene(filepath, context):
 	"""Creates a default Maya scene file for an asset.
 
 	If a template file exists in "", that file will be used.
@@ -195,4 +221,4 @@ def create_maya_scene(project, asset):
 
 	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
 	This function and that method will be merged."""
-	template = Path
+	template = context.project_root
