@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot
+import qshot.sql.model as m
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -20,11 +21,13 @@ import qshot.qt.projexui.xtreewidget as xtreewidget
 import qshot.qt.qtwidgets as qtw
 import projexui.widgets.xtreewidget.xtreewidget as _ide_nav_helper # IDE navigation helper
 import qshot.gui.misc
+
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
 import qshot.entities.publishfile.page.publishfile_scratch as scratch
 import actions
+import context
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
@@ -38,6 +41,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._actions = {
 		    'open': actions.OpenAction(self),
 		}
+		self.context = None
 
 		self.pageConfig = pageConfig
 		project = project or (self.qsettings().value('project') or 'odd')
@@ -107,6 +111,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
 
+	def setContext(self, rowdata):
+		self.context = context.Context(**rowdata['context_data'])
+		return self.context
+
+	def clearContext(self):
+		self.context = None
 
 	def _onAssetListClicked(self, item, column):
 		self.currentEntity = item.data(1,Qt.EditRole)
@@ -115,11 +125,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
 
-	def onFileListDoubleClick(self, thing, thang):
-		self._actions['open'].execute_from_grid(thing, thang)
-		#reload(hooks)
-		#self.hooks = hooks.SceneOperation(self)
-		#self.hooks.this_gonna_be_an_action('open', thing, thang)
+	def onFileListDoubleClick(self, view, index):
+		item = index.internalPointer()
+		data = item.sourceData()
+		self.setContext(data)
+		filepath = data['code']
+
+		self._actions['open'].execute(filepath, self.context)
 
 
 	def loadFileList(self, entities):
@@ -136,24 +148,27 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		v = page.GRID.view()
 		v.selectRows(0)
 
-	def _onFileListClicked(self, view, rowdata):
-		return
+
+	def _onFileListClicked(self, view, itemData):
 		page = self.publishList
-		if not rowdata:
+		if not itemData:
+			self.clearContext()
 			page.clear()
 			return
-		projectfile = rowdata[0].sourcedata
+		sourceData = itemData[0]['sourcedata']
+		self.setContext(sourceData)
 
-		from qshot.sql.model import ProjectFile
-
+		if sourceData['id'] is None:
+			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
+			page.clear()
+			return
 		# quickfix with SqlAlchemy
-		#projfile_id = projectfile.sourcedata['id']
-		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile['id'])
-		projectfile = ProjectFile.find_one(ProjectFile.id==projectfile['id'])
+		# projfile_id = projectfile.sourcedata['id']
+		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
 
 		# Get ALL the PublishEvents on given file. This is completely stupid,
 		# since normally we only want the LATEST event, but fuckit
-		publishevents = projectfile.publish_events
+		publishevents = projectfile_db.publish_events
 
 		# infinite recurse on extract() - fuck it
 		publishevents = [x.__dict__.copy() for x in publishevents]
@@ -164,7 +179,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                     caller='FileStructure Page.load')
 		import qshot.scratch
 		reload(qshot.scratch)
-		qshot.scratch.HAHAHHAHAHAHAH(self, projectfile, publishevents)
+		qshot.scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
