@@ -239,6 +239,8 @@ if __name__=='__main__':
 	get_seqnames('hakkebakke', task_status = 'ip')
 
 
+# unittest 78393
+# Called by _TaskMixin.fetch_tasks
 def _fetch_linked_tasks(link_type,
                         entity_list,
                         inject = False,
@@ -250,7 +252,7 @@ def _fetch_linked_tasks(link_type,
 	tm = time.time()
 	if not entity_list:
 		return {}
-	if not caller:# != '_TaskMixin.fetch_tasks':
+	if caller != '_TaskMixin.fetch_tasks':
 		caller # breakpoint 2015-04-27
 
 	# hopefully works w api 2: dont fail on nonezero

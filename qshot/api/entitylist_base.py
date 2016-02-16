@@ -32,7 +32,39 @@ class _basebase(object):
 		return self._projectcache
 
 
-	def _fetch_other_side(self, link_type, return_class,
+	def _fetch_one_to_many(self, other_type, filters=None, backref=None):
+		"""
+		# *self* is one, *other* is many
+
+		ShotList.fetch_versions()
+		ShotList.fetch_movies()
+		TakeList.fetch_versions()
+		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		entity_type = self.entity_type.lower()
+		pk = entity_type+'_id'
+		entities = _find(other_type,
+		                 order_by = order_by[other_type],
+		                 **{pk: [s['id'] for s in self]})
+
+		entities_by_parent_id = {}
+		for x in entities:
+			entities_by_parent_id.setdefault(x[pk], [])
+			entities_by_parent_id[x[pk]].append(x)
+			x.set_relationship_attr(entity_type, self._by_id[x[pk]])
+
+		if backref is not False:
+			if filters:
+				raise _qshot.ArgumentError('Cannot use backref when also using filters')
+			for x in self:
+				otherside_entities = entities_by_parent_id.get(x['id'], [])
+				x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
+
+		return entities
+
+
+	def _fetch_other_side(self, link_type, return_class=None,
 	                      relation_column='', connection=None):
 		"""
 		* _ShotMixin.fetch_shots()
@@ -40,6 +72,8 @@ class _basebase(object):
 		   * Sequence.shots
 		   * Version.shots
 		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
 		if isinstance(self, EntityList) and self._raw == []:
 			return return_class(empty=True)
 
@@ -48,7 +82,8 @@ class _basebase(object):
 		    if isinstance(self, EntityList) else [self.id]
 
 		other_side = _find(link_type,
-		                   [[relation_column, 'is', this_side_ids]])
+		                   [[relation_column, 'is', this_side_ids]],
+		                   order_by = order_by[link_type],)
 		return other_side
 
 
@@ -56,6 +91,7 @@ class _basebase(object):
 	                           relation_column='', connection=None):
 		"""
 		TaskList.fetch_assets()
+		ShotList.fetch_sequences()
 		"""
 		if isinstance(self, EntityList) and self.data == []:
 			return return_class(empty=True)

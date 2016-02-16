@@ -30,8 +30,10 @@ class _TaskMixin(object):
 		self._debug_task_property = True
 		return self._tasks
 
+	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
-	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False):
+	# calls reader2._fetch_linked_tasks()
+	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False, caller=''):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
@@ -96,7 +98,7 @@ class _ShotParentMixin(object):
 			self._shots = self.fetch_shots()
 		return self._shots
 
-	def fetch_shots(self, connection=None):
+	def fetch_shots(self):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
@@ -265,7 +267,7 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
-	def _fetcjh_o2m(self, entity_type):
+	def _fetch_one_to_many_1(self, entity_type):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
 		entities = _api.find(entity_type,
@@ -282,10 +284,10 @@ class ShotList(EntityList, _TaskMixin):
 		return entities
 
 	def fetch_versions(self):
-		return self._fetcjh_o2m('Version')
+		return self._fetch_one_to_many_1('Version')
 
 	def fetch_movies(self):
-		return self._fetcjh_o2m('Movie')
+		return self._fetch_one_to_many_1('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
@@ -518,7 +520,7 @@ class TakeList(EntityList):
 	entity_type = 'Take'
 	# __entity_class__ = TakeEntity
 
-	def _fetcjh_o2m(self, other_type):
+	def _fetch_one_to_many_2(self, other_type):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
 		etyp = self.entity_type.lower()
@@ -547,7 +549,7 @@ class TakeList(EntityList):
 		return self._versions
 
 	def fetch_versions(self):
-		return self._fetcjh_o2m('Version')
+		return self._fetch_one_to_many_2('Version')
 
 
 def __gallery_task_note_tag(): pass
