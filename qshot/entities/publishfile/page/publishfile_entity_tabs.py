@@ -1,6 +1,6 @@
 from qshot.gui.pages.entity_tabs import *
 import qshot.entities.projectfile2.page.projectfile2_page as projectfile2_page
-from qshot._config._default_projects import DEFAULT_PROJECTS
+from qshot.config import default_projects
 
 class ProjectFile_TabConfig(TabConfig):
 	def _addExploreTab(self):
@@ -31,8 +31,8 @@ class ChildFilesTab(EntityTab):
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
 		self.content = projectfile2_page.Page(self,
 		                                      app_id = ('qshot', '3.0-PublishedWindow'),
-		                                      project = DEFAULT_PROJECTS['no_project'],
-		                                      projectname = DEFAULT_PROJECTS['no_project']['code'],
+		                                      project = default_projects['no_project'],
+		                                      projectname = default_projects['no_project']['code'],
 		                                      config_global = config_global,
 		                                      gridConfig = {'tiss': 'promp'})
 		#page.build()

@@ -6,7 +6,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
-from qshot.config import no_project
+from qshot.config import default_projects
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger
@@ -342,8 +342,8 @@ class ProjectWindow(QtGui.QMainWindow):
 
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = no_project,
-		                 projectname = no_project['code'],
+		                 project = default_projects['no_project'],
+		                 projectname = default_projects['no_project']['code'],
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
 		self.page.build()

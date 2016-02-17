@@ -324,7 +324,7 @@ class SeqListWidget(QtGui.QListWidget):
 	def load(self, sequences=None, step='', order_by=''):
 		self._debug('load 1')
 		import qshot.config_tasks as cnf
-		c = cnf.status_colors
+		c = cnf.STATUS_COLORS
 		step = step or self.step
 		order_by = order_by or self.order_by
 		sequences = sequences or self.fetchSequences(step, order_by)

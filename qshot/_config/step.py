@@ -1,3 +1,7 @@
+__all__ = ['Step', 'Steps3', 'STEPS3',
+           'get_artists', 'get_steps3', 'get_steps', 'get_steps_all',
+           'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import time,os,sys,imp

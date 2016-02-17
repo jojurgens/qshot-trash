@@ -1,2 +1,2 @@
-from _config.status import *
-from _config.step import *
+from qshot._config.status import *
+from qshot._config.step import *

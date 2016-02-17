@@ -1,5 +1,6 @@
 from qshot._config import *
 from qshot._config import _set_color, _set_frame, _set_tooltip
+import qshot._config.debugging as debugging
 import qshot._config.status as status
 import qshot._config.step as step
 import qshot._config.tasks as tasks

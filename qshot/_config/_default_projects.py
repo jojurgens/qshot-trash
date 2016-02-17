@@ -98,5 +98,6 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
-
 }
+
+default_projects['default'] = default_projects['hakkebakke']

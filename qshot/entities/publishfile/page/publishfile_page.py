@@ -2,7 +2,7 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.api as api
 import qshot.gui.pages.entity_page
 import publishfile_scratch as scratch
-from qshot._config._default_projects import DEFAULT_PROJECTS
+from qshot.config import default_projects
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
@@ -38,8 +38,8 @@ def standalone(parent, config_global, config_page=None, gridConfig=None):
 
 	page = Page(parent,
                 app_id = ('qScripts', 'PublishFilePage'),
-                project = DEFAULT_PROJECTS['no_project'],
-                projectname = DEFAULT_PROJECTS['no_project']['code'],
+                project = default_projects['no_project'],
+                projectname = default_projects['no_project']['code'],
 	            #config_page = {'hello': 'publishfile_page.standalone()'},
                 config_global = config_global,
                 gridConfig = {'tiss': 'promp'})

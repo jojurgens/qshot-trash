@@ -1,7 +1,7 @@
 import time
 TM_TOTAL = TM_IMPORT = time.time()
 from qshot.qt import QtGui,QtCore,Qt
-from qshot.config import no_project
+from qshot.config import default_projects
 
 
 
@@ -80,6 +80,7 @@ class Window(QtGui.QMainWindow):
 			'config_global': self.config_global}
 
 		tm = TM = time.time()
+		no_project = default_projects['no_project']
 		self.page = Page(None,
 		                 project = no_project,
 		                 projectname = no_project['code'],
