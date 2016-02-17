@@ -82,7 +82,7 @@ class DarkScheme(object):
 			self.palette = palette
 
 		BASE_COLOR = self.getColor('base')
-		BAS_BRIGHTNESS = BASE_COLOR.red()
+		BASE_BRIGHTNESS = BASE_COLOR.red()
 		BASE_BRUSH = QtGui.QBrush(BASE_COLOR)
 		WINDOW_BRUSH = self.makeBrush('window')
 
