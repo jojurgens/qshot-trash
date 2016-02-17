@@ -1,3 +1,6 @@
+__all__ = ['Step', 'Steps', 'Steps2', 'Steps3', 'STEPS', 'STEPS2', 'STEPS3',
+           'get_artists', 'get_steps', 'get_steps2', 'get_steps3', 'get_steps_all',
+           'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons

@@ -678,7 +678,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	DRAW_CENTERED = True
 
 	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES\
+	if QCONFIG.status.NEW_STYLE_STATUSES\
 	   and data.value \
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\

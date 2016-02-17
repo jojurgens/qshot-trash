@@ -1,3 +1,6 @@
+__all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses',
+           'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
+           'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES']
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -228,26 +231,26 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##	if entity_type == 'Shot':
 ##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
 ##		#if not status_list:
-##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
+##		status_list = _get_cached_statuses('Shot', projectname) # figure out statuses.
 
 	if entity_type=='Task':
 		task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
 		codes = task_statuses.get(step)
 		if not codes:
 			codes = CONFIG.tasks.default.status
-		status_list = map_statuslist(codes, step=step)
+		status_list = _map_statuslist(codes, step=step)
 
 	elif entity_type=='Version':
 		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
 		if not status_list:
-			status_list = get_cached_statuses('Version', projectname)
+			status_list = _get_cached_statuses('Version', projectname)
 	else:
-		status_list = get_cached_statuses(entity_type, projectname)
+		status_list = _get_cached_statuses(entity_type, projectname)
 ##		STATUSES._projects.setdefault(projectname, sdict())
 ##		status_list = STATUSES._projects[projectname].get('Take', [])
 ##		if not status_list:
 ##			status_list = CONFIG.status.default.Take
-##			status_list = map_statuslist(status_list)
+##			status_list = _map_statuslist(status_list)
 ##			for i, st in enumerate(status_list):
 ##				print i, st, st.code, st.progress
 ##			STATUSES._projects[projectname]['Take'] = status_list
@@ -267,7 +270,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 STATUSES = Statuses()
 GALLERY_STATUSES = GalleryStatuses()
 
-def get_cached_statuses(entity_type, projectname):
+def _get_cached_statuses(entity_type, projectname):
 	# NOTE: Status is only really used on Task? Should we call it Stage elsewhere? Nah
 	from qshot.config_tasks import get_steps3
 	# first see if a specific list of statuses have been defined for entities
@@ -291,12 +294,12 @@ def get_cached_statuses(entity_type, projectname):
 			status_list.extend(get_steps3(entity_type, projectname))
 			status_list.extend(['fin', 'omt', 'hld'])
 	# cast entries to Status, and set weight
-	status_list = map_statuslist(status_list, unique=True)
+	status_list = _map_statuslist(status_list, unique=True)
 	cached_statuses.setdefault(projectname, sdict())
 	cached_statuses[projectname][entity_type] = status_list
 	return status_list
 
-def map_statuslist(status_list, step='', unique=False):
+def _map_statuslist(status_list, step='', unique=False):
 	from qshot.config_tasks import Step
 	for i, st in enumerate(status_list):
 		if isinstance(st, str) and st in STATUSES and unique:
@@ -346,10 +349,10 @@ def map_statuslist(status_list, step='', unique=False):
 
 
 import qshot.configg.colors.dark as _scheme
-status_colors = _scheme.look['colors']['task_status']
+STATUS_COLORS = _scheme.look['colors']['task_status']
 
 def get_status_color(status, projectname=''):
-	c = status_colors
+	c = STATUS_COLORS
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):
