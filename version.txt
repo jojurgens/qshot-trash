@@ -1,16 +1,19 @@
 2.5.4
-2.5.4c
+2.5.4d
 doc:2.5.4
-released:2016-02-10
+released:2016-02-17
 
 ================================================================================
+
+2.5.4d - 2016-02-17
+* Bugfix: was using qshot3 db for shot count in TaskWindow
+
 2.5.4c - 2016-02-15
-Create Nuke comp file: Removed old hack - from now on, comp files MUST be named comp
+Create Nuke comp file: Removed old hack - comp files MUST be named comp
 Fix Overview page fail if trying to load none-existent project
 
 # 2.5.4b - 2016-02-10
 * Hide stuff from Animondo
-
 
 # 2.5.4 - 2016-02-08
 * Much improved Qucktime export

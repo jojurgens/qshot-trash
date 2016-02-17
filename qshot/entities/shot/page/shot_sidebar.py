@@ -37,6 +37,7 @@ import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
+import qshot._shameful_hacks as shame
 
 # Shot S:\pipeline\qscripts\qshot\qshot_2_3_6\qshot\gui
 class SideBar(sidebar.SideBar):
@@ -136,8 +137,9 @@ class SideBar(sidebar.SideBar):
 ##				print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
 					lambda *x: self._emit_filters_changed(*x))
-			self.accordions[code].clear_selection.connect(
-				lambda b=box: b.clear_selection(blockSignals=False))
+			shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
+			#self.accordions[code].clear_selection.connect(
+			#	lambda b=box: b.clear_selection(blockSignals=False))
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \

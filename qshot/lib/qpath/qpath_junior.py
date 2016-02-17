@@ -2,13 +2,28 @@
 import time
 import os
 import qshot.lib.qpath.qpath as qpath
-from qshot.lib.qpath.qpath import (_pathstr, _base, _getcwd, _os, os_path, _isfile,
-                                   _isdir, _split, _splitext, NT, DEFAULT_ENCODING,
-                                   _textmode, FILETYPES_IMAGE, FILETYPES_MOVIE, FILETYPES_DOCUMENT,
+try:
+	import qshot.lib.qpath.pathstr as _pathstr
+except:
+	import pathstr as _pathstr
+
+from qshot.lib.qpath.qpath import (FILETYPES_IMAGE, FILETYPES_MOVIE, FILETYPES_DOCUMENT,
                                    PathWalkWarning, PathWalkWarning, _handleException)
 
 import socket as _socket
-
+_os = os
+os_path = os.path
+_base = os.path.supports_unicode_filenames and unicode or str
+_getcwd = os.getcwd
+_isfile = os.path.isfile
+_isdir = os.path.isdir
+_split = os.path.split
+_splitext = os.path.splitext
+NT = os.name == 'nt'
+DEFAULT_ENCODING = 'utf-8'
+_textmode = 'r'
+if hasattr(file, 'newlines'):
+	_textmode = 'U'
 
 class PathJunior(_base):
 	BACKSLASH = False

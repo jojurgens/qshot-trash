@@ -1015,6 +1015,7 @@ class LinkedTasksTab(EntityTab):
 		if not ids:
 			self.content.clear()
 			return
+		records = None
 		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):

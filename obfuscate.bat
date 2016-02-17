@@ -20,3 +20,8 @@ C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\sql\model.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\thumbnail.py
+
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\programs\rv\rv.py
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\task.py
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\retire.py
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py

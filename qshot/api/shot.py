@@ -1,5 +1,5 @@
-___all__ = [ 'TABLE' , 'add_master_version_to_shot' , 'create' , 'find' , 'get_next_shotnumber' ,
- 'shot_searchstring' ]
+__all__ = ['TABLE', 'add_master_version_to_shot', 'create', 'find',
+           'get_next_shotnumber', 'shot_searchstring']
 
 import time
 import qshot
