@@ -1276,7 +1276,7 @@ def runPageTest(window):
 	#for i, tab in enumerate(page.sub_tabs.tabs):
 	#	page.sub_tabs.setCurrentIndex(i)
 
-	window.set_project(main_config._DEFAULT_PROJECTS['big_buck_bunny'])
+	window.set_project(CONFIG.default_projects['big_buck_bunny'])
 	QTest.mouseClick(window.gui.pageLink_Overview, Qt.LeftButton)
 	testAsset()
 	setPage('Sequence')

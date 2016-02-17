@@ -1,11 +1,11 @@
 import qshot
-from qshot.gui.main_config import _DEFAULT_PROJECTS
+from qshot.config import default_projects
 
 def before_set_project(project):
 	"""Change which project will be set"""
 	if qshot.LOCATION == 'animondo':
 		if project and 'elias' not in project['code']:
-			project = _DEFAULT_PROJECTS['elias']
+			project = default_projects['elias']
 	return project
 
 

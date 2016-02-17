@@ -8,58 +8,8 @@ _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 
-DRAGDROP_HACK_USJA_BUSJA = {}
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'hakkebakke': {
-        'code': 'hakkebakke',
-        'id': 958,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': 'dad3w2dwqd',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'},
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'elias': {
-        'code': 'elias',
-        'id': 1001,
-        'name': 'Elias',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'}
-}
 
+DRAGDROP_HACK_USJA_BUSJA = {}
 
 class Config(DictMixin):
 	__shared_state = {}
@@ -172,7 +122,7 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
+		prj  = settings.get('initial_project', CONFIG.default_projects['solan2'])
 		if prj and 'technique' not in prj:
 			if prj['code'] in ('solan','solan2','hakkebakke'):
 				prj['technique'] = 'Stop Motion'

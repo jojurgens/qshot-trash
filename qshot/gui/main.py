@@ -61,7 +61,7 @@ SPLASH.showMessage('Loaded misc', True)
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
 import qshot.hooks
-from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
+from qshot.gui.main_config import Config
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -173,7 +173,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if load_entity: # 2014-08-21 not finished
-			self.set_project(_DEFAULT_PROJECTS['solan2'], set_page=False)
+			self.set_project(CONFIG.default_projects['solan2'], set_page=False)
 			self.pages.set_page(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
@@ -335,8 +335,8 @@ class QshotWindow(qtwindow.MainWindow):
 
 		def _toggle_project(*x):
 			self.__debug('')
-			default = _DEFAULT_PROJECTS['hakkebakke']
-			alternate = _DEFAULT_PROJECTS['odd']
+			default = CONFIG.default_projects['hakkebakke']
+			alternate = CONFIG.default_projects['odd']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
 			elif self.projectname==alternate['code']:
@@ -594,7 +594,7 @@ class QshotWindow(qtwindow.MainWindow):
 		"""Now, THIS is the way to do it"""
 		project = project or self.project
 		if isinstance(project, basestring):
-			project = _DEFAULT_PROJECTS[project]
+			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.set_project(project, set_page=False)
 		return self.pages.setPage(project, page_type, after_switch_args)
