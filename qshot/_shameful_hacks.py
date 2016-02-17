@@ -212,7 +212,14 @@ def __thumbnailX_path(entity_type='', id=None, sizes=None, thumbnail=True,
 		        '%s_%%s.png' % placeholder, [290])
 	return []
 
-def obfus_headerButton_contextMenu(self):
+
+
+def _obfuscate_MainWindow_initSlots_setPage(self, typ, button):
+	callback = lambda x, t=typ: self.pages.set_page(self.project, t)
+	button.clicked[bool].connect(callback)
+
+
+def _obfuscate_headerButton_contextMenu(self):
 	def contextMenuEvent(entity_type, event, button):
 		self._page_switch_menu.ENTITY_TYPE = entity_type
 		self._page_switch_menu.exec_(event.globalPos())
@@ -222,3 +229,70 @@ def obfus_headerButton_contextMenu(self):
 		button = getattr(self, 'pageLink_'+thing)
 		button.contextMenuEvent = \
 	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
+
+
+def _obfuscate_ShotSidebar__accordionClearSelection(self, box, code):
+	self.accordions[code].clear_selection.connect(
+	    lambda b=box: b.clear_selection(blockSignals=False))
+
+
+def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(action, widget):
+	# pyobfuscate lambda hack
+	def focusBunny(widget):
+		widget.setFocus()
+	action.triggered[bool].connect(lambda x, w=widget: focusBunny(widget)) # pyobfuscate
+
+
+def _obfuscate_ShotDetails__connect_valueChanged_to_save(widget, name, DADDY):
+	widget.valueChanged.connect(
+        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+
+
+def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
+	from qshot.qt import QtGui,QtCore,Qt
+	import qshot.gui.pages.details_widgets as details_widgets
+	import qshot.gui.pages.details_scratch as scratch
+	for name, widget in self.widgets().items():
+		if 'thumbnail' in name:
+			continue
+		hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+
+		if hotkey:
+			def focusBunny(widget):
+				widget.setFocus()
+			action = QtGui.QAction(DADDY)
+			action.setShortcut(hotkey)
+			action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+			DADDY.addAction(action)
+
+		if isinstance(widget, details_widgets.ComboBox):
+			# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+			# Use this for all editable combos
+			# do we need editFinished or does it emit currentIndexChanged
+			widget.valueChanged.connect(
+		        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+
+		elif isinstance(widget, QtGui.QComboBox):
+			widget.currentIndexChanged[str].connect(
+		        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+
+		elif isinstance(widget, (details_widgets.CompletionTextEdit,
+	                             details_widgets.LineEdit)):
+			widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
+			widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
+
+		elif isinstance(widget, (QtGui.QCheckBox)):
+			widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+
+		elif isinstance(widget, details_widgets.TagWidget):
+			widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+
+		else:
+			print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+		                    % (name, str(widget)))
+
+	for rb, value in [(self.gui.rb_dialogueUnknown, None),
+                  (self.gui.rb_dialogueNo, False),
+                  (self.gui.rb_dialogueYes, True)]:
+		rb.clicked.connect(lambda w=rb, v=value, *x:
+	                           scratch.save(DADDY, w, 'has_dialogue', v))

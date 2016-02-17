@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+__all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
+           'find_notes_by_linked_entity']
 import sys
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -82,7 +84,7 @@ def create(
 	project = base.resolve_entity('Project', project)
 
 	#if type=='sticky':
-	#	check_sticky_count(assets, shots, tasks)
+	#	_check_sticky_count(assets, shots, tasks)
 
 	for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
 		if len(things)>1:
@@ -171,7 +173,7 @@ def create(
 
 	return NOTE
 
-def check_sticky_count(assets, shots, tasks, error_callback=None):
+def _check_sticky_count(assets, shots, tasks, error_callback=None):
 	if tasks:
 		tasks = tasks[0].get_siblings()
 	if tasks:
@@ -329,7 +331,7 @@ def _save_note_thumbnail(note, path): # bitch2
 ##	return True
 
 
-def find_notes_by_linked_entity(link_type, 
+def find_notes_by_linked_entity(link_type,
                                 parent_entity,
                                 extract=False,
                                 caller='',

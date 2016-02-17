@@ -3,7 +3,8 @@ __all__ = [ 'AND' , 'Activity' , 'Asset' , 'Assetfile' , 'Audiofile' , 'Base' , 
             'Config' , 'DeclarativeBase' , 'Media' , 'Movie' , 'NOT' , 'Note' , 'OR' ,
             'Playlist' , 'Playlistentry' , 'Project' , 'Recipient' , 'Reply' , 'Retired' ,
             'Scene' , 'Sequence' , 'Shot' , 'Shotgroup' , 'Take' , 'Task' , 'User' ,
-            'Version' , 'Versionfiles' , 'TABLES' , '_PROJECTABLE' ]
+            'Version' , 'Versionfiles' , 'TABLES' , '_PROJECTABLE',
+            'func' ]
 
 
 

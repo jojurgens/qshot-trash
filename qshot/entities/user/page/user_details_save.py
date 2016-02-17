@@ -136,7 +136,7 @@ def get_values(self):
 			continue
 
 		if v==-1: # no_value break
-			'no_value break'
+			print 'no_value break 3839833'
 		if v in (-1, '', qshot.NO_VALUE):
 			v = None
 
@@ -195,7 +195,7 @@ def save(self, parent_gui, values):
 			original_value = getattr(PROJECT, k, None)
 
 			if v==-1: # no_value break
-				'no_value break'
+				print 'no_value break 3938'
 			if v in (-1, qshot.NO_VALUE):
 				'dont do nothing'
 				continue

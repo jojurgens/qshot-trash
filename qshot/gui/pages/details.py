@@ -13,6 +13,7 @@ import qshot.gui.pages.details_widgets as details_widgets
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
+import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
 
@@ -1058,9 +1059,11 @@ class Form(_FormBase):
 		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
 
 
-
+	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
+		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
+		"""
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
@@ -1105,6 +1108,7 @@ class Form(_FormBase):
 	                  (self.gui.rb_dialogueYes, True)]:
 			rb.clicked.connect(lambda w=rb, v=value, *x:
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
+		"""
 
 
 	def _connect_puppet_widgets(self):

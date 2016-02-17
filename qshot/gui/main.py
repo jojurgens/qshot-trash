@@ -60,6 +60,7 @@ SPLASH.showMessage('Loaded misc', True)
 
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
+import qshot._shameful_hacks as shame
 import qshot.hooks
 from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
 
@@ -327,8 +328,9 @@ class QshotWindow(qtwindow.MainWindow):
 ##			if button:
 ##				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
 			if button:
-				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
-				button.clicked[bool].connect(callback)
+				shame._obfuscate_MainWindow_initSlots_setPage(self, typ, button)
+##				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
+##				button.clicked[bool].connect(callback)
 
 		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
 

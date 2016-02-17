@@ -122,7 +122,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._page_switch_menu = ProjectMenuHackbang(self.widget, self._parent, None)
 		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
-		shame.obfus_headerButton_contextMenu(self)
+		shame._obfuscate_headerButton_contextMenu(self)
 
 ##		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
 ##		              'Version', 'Assetfile', 'Take'):
