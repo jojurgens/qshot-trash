@@ -2,7 +2,7 @@ import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look, NO_CHROME
 import debugging
-from _default_projects import DEFAULT_PROJECTS as default_projects
+from _default_projects import default_projects
 no_project = default_projects['no_project']
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 

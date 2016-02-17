@@ -61,6 +61,8 @@ def copyLink(widget, entities, setClipboard=True, **kwargs):
 	tm = time.time()
 	if not entities:
 		entities = widget.currentPage().get_selected_entities()
+	if not entities:
+		return ''
 	entity_type = set([x['entity_type'] for x in entities])
 	if len(entity_type) > 1:
 		QtGui.QMessageBox.warning(widget, 'Warning',
