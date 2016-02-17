@@ -1,9 +1,12 @@
 2.5.4
-2.5.4c
+2.5.4d
 doc:2.5.4
-released:2016-02-10
+released:2016-02-17
 
 ================================================================================
+
+2.5.4d - 2016-02-17
+* Bugfix: was using qshot3 db for shot count in TaskWindow
 
 2.5.4c - 2016-02-15
 Create Nuke comp file: Removed old hack - comp files MUST be named comp
