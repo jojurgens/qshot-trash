@@ -1,0 +1,414 @@
+from qshot.lib.dicts import sdict, odict
+_ = sdict
+import qshot.icons2 as _qicons
+import qshot._config as _config
+from qshot.configg.step_status_config import CONFIG, get_step_icon, STATUS_CODES_NAMES
+
+NEW_STYLE_STATUSES = False
+WAITING = ['wtg','rdy','omt']
+WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
+FINAL = ['fin','omt']
+NOT_FINAL = WAITING + WORKING + ['rev']
+
+
+class Status(sdict):
+	entity_type = 'Status'
+	STATUS_IDS = 0
+	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
+		import qshot.icons2 as _qicons
+		_status_icons = _qicons.Shotgun().status
+
+		self.code = code
+		self.name = name or code
+		self.progress = None
+		self._args = locals().copy()
+
+		if code=='wtg':
+			self.icon = _qicons.qshot.waiting_to_start
+		elif code=='ip':
+			self.icon = _qicons.qshot.sg_ip
+		elif code=='hld':
+			self.icon = _qicons.qshot.stop
+		elif code=='tchk':
+			self.icon = _qicons.qshot.techCheck
+		elif code in ('shoot_done','denoised','resized'):
+			self.icon = _qicons.qshot.shoot_done
+			self.icon = _qicons.icons.very_happy
+			self.icon = _qicons.qshot.sg_task
+		#if code=='xsheet':
+		#	self.icon = _qicons.filetypes.xml
+		elif code=='view':
+			self.icon = _qicons.qshot.view
+		elif code=='tfix':
+			self.icon = _qicons.qshot.techFix
+		elif code == 'ign':# ('ign', 'Omit'):
+			self.icon = _qicons.shotgun.omt
+		elif code == 'urg':# ('ign', 'Omit'):
+			self.icon = _qicons.qshot.urgent
+		elif code=='vwd':
+			self.icon = _qicons.qshot.green_check12
+		elif code=='purge':
+			self.icon = _qicons.actions.kill
+		elif code=='moved':
+			self.icon = _qicons.actions.move_files
+		elif code=='audio_xsheet_error':
+			self.icon = _qicons.qshot.audio_error
+		elif code=='audio_error':
+			self.icon = _qicons.qshot.audio_skip
+		elif code=='audio_fixed':
+			self.icon = _qicons.qshot.audio_fx
+		elif code=='tv_crowd':
+			self.icon = _qicons.qshot.tv_crowd
+		elif code=='length_change':
+			self.icon = _qicons.qshot.shot_length_change
+		elif code=='merge_shots':
+			self.icon = _qicons.qshot.shot_merge
+		elif code=='split_shots':
+			self.icon = _qicons.qshot.shot_split
+		elif code=='retime':
+			self.icon = _qicons.qshot.shot_retime
+		elif code in ('edit_error', 'in_edit'):
+			self.icon = _qicons.qshot.edit_error
+		elif code=='conform_error':
+			self.icon = _qicons.qshot.conform_error
+		elif code=='conform_error_fixed':
+			self.icon = _qicons.qshot.conform_error_fixed
+		elif code in ('cleanup',):
+			self.icon = _qicons.qshot.processing
+		elif code == 'missing':
+			self.icon = _qicons.qshot.movie_missing
+		elif code == 'wish':
+			self.icon = _qicons.qshot.wish
+		elif code == 'new':
+			self.icon = _qicons.icons.star
+		elif code == 'test':
+			self.icon = _qicons.qshot.watermark
+		elif code == 'paused':
+			self.icon = _qicons.qshot.paused
+		elif code == 'unknown':
+			self.icon = _qicons.icons.questionmark
+		elif code == 'use_cleanup':
+			self.icon = _qicons.tasks.cleanup_12
+		elif code == 'deflickered':
+			self.icon = _qicons.qshot.focus
+		elif code == 'autocrop':
+			self.icon = _qicons.actions.crop_darkbg
+		elif code.lower() == 'design':
+			self.icon = _qicons.qshot.design
+		elif code.lower() == 'build':
+			self.icon = _qicons.actions.hammer_wrench_20x16
+		elif code.lower() == 'fix':
+			self.icon = _qicons.qshot.stop
+		elif code.lower() == 'anim_ready':
+			self.icon = _qicons.icons.very_happy
+		else:
+			self.icon = icon or _status_icons(code)
+
+		if not self.icon:
+			self.icon = _qicons.gui.transparent
+
+		self.steps = steps
+		self.weight = weight
+
+		if NEW_STYLE_STATUSES:
+			if not unique:
+				self.id = self.__class__.STATUS_IDS
+				self.__class__.STATUS_IDS += 1
+			else:
+				self.id = None
+		else:
+			self.id = self.__class__.STATUS_IDS
+			self.__class__.STATUS_IDS += 1
+
+##	def __add__(self, other):
+##		if isinstance(other, basestring):
+##			return self.code + other
+##		elif isinstance(other, self.__class__):
+##			return self.code + other.code
+##		else:
+##			raise TypeError("cannot concatenate '%s' and '%s' objects" \
+##			                % (self.__class__.__name__, other.__class__.__name__))
+
+	def __str__(self):
+		return self.code
+
+	def __repr__(self):
+		if NEW_STYLE_STATUSES:
+			if self.id:
+				return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+			else:
+				return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
+		else:
+			return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
+
+	def __deepcopy__(self, memo):
+		#return Status(self.code, self.name, self.weight)
+		return {'code': self.code, 'name': self.name,
+		        'entity_type': 'Status', 'id': self.id}
+
+	@property
+	def ID(self):
+		return {'entity_type': self.entity_type, 'code': self.code, 'id': self.id}
+
+
+
+class Statuses(sdict):
+	class _NoneStatus(object):
+		code = None
+		icon = None
+		name = None
+		steps = None
+		weight = 666
+
+	_none = _NoneStatus()
+
+	_statuses = STATUS_CODES_NAMES
+	_projects = {}
+	_tasks = []
+
+	def __init__(self, statuses=None, version=1):
+		statuses =  statuses or self._statuses
+		self._status_by_code, self._status_by_name, self._status_by_weight = {}, {}, []
+		for i, s in enumerate(statuses):
+			kwargs = len(s)==3 and s[2] or {}
+			if version==2:
+				s = Status2(code=s[0], name=s[1], weight=i+1, **kwargs)
+			else:
+				s = Status(code=s[0], name=s[1], weight=i+1, **kwargs)
+			self._status_by_code[s.code] = s
+			self._status_by_name[s.name] = s
+			self._status_by_weight.append(s)
+
+		self._icons = dict((st.code, st.icon) \
+		                    for st in self._status_by_code.values())
+		# add all step icons
+		self._icons.update(get_step_icon(None))
+
+		self.__dict__.update(self._status_by_code)
+		self.__dict__.update(self._status_by_name)
+
+	def get_statuses(self, statuses):
+		return [getattr(self, st) for st in statuses]
+
+	def get_icons(self, statuses):
+		return [getattr(self, st) for st in statuses]
+
+	def get(self, key, default=None):
+		if default is None:
+			default = self._none
+		return self.__dict__.get(key, default)
+
+
+class GalleryStatuses(Statuses):
+	_statuses = [
+		('rev',  'To Approval'),
+	    ('view', 'View'),
+	    ('vwd',  'Viewed'),
+		('apr',  'Approved'),
+		('rej',  'Rejected'),
+		('ign',  'Ignore'),
+	]
+	def statuses(self):
+		statuses = []
+		for k in self._statuses:
+			statuses.append(self[k[0]])
+		return statuses
+
+import time
+##STATUS_TOTAL_TIME = 0
+# todo: gettings task statuses over and over again. Need to chache it
+def get_statuses(entity_type, projectname, step='', caller=''):
+##	global STATUS_TOTAL_TIME
+	tm = time.time()
+	#print 'get_statuses', caller
+	from qshot.sql.model import TABLES
+##	if entity_type not in TABLES.keys():
+##		raise qshot.ArgumentError('entity_type')
+
+##	if entity_type == 'Shot':
+##		#status_list = STATUSES._projects.get(projectname, {}).get('Shot', []) # first see if a specific list of statuses have been defined for entities of given type on given project
+##		#if not status_list:
+##		status_list = get_cached_statuses('Shot', projectname) # figure out statuses.
+
+	if entity_type=='Task':
+		task_statuses = CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
+		codes = task_statuses.get(step)
+		if not codes:
+			codes = CONFIG.tasks.default.status
+		status_list = map_statuslist(codes, step=step)
+
+	elif entity_type=='Version':
+		status_list = STATUSES._projects.get(projectname, {}).get('Version', [])
+		if not status_list:
+			status_list = get_cached_statuses('Version', projectname)
+	else:
+		status_list = get_cached_statuses(entity_type, projectname)
+##		STATUSES._projects.setdefault(projectname, sdict())
+##		status_list = STATUSES._projects[projectname].get('Take', [])
+##		if not status_list:
+##			status_list = CONFIG.status.default.Take
+##			status_list = map_statuslist(status_list)
+##			for i, st in enumerate(status_list):
+##				print i, st, st.code, st.progress
+##			STATUSES._projects[projectname]['Take'] = status_list
+
+	# Annoying bug on knutsen/shot status - fix later
+	for i, st in enumerate(status_list):
+		if st is None:
+			status_list.pop(i)
+
+	# do some standard cleanup (hacky)
+	if step=='design':
+		status_list = [st for st in status_list if st.code not in ['tchk','tfix']]
+##	STATUS_TOTAL_TIME += round(time.time()-tm, 3)
+##	print 'STATUS_TOTAL_TIME', STATUS_TOTAL_TIME, '%s %s %s - caller: %s' % (entity_type, projectname, step, caller)
+	return status_list
+
+STATUSES = Statuses()
+GALLERY_STATUSES = GalleryStatuses()
+
+def get_cached_statuses(entity_type, projectname):
+	# NOTE: Status is only really used on Task? Should we call it Stage elsewhere? Nah
+	from qshot.config_tasks import get_steps3
+	# first see if a specific list of statuses have been defined for entities
+	# of given type on given project
+	cached_statuses = STATUSES.__class__._projects
+	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
+	if status_list:
+		return status_list
+	status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	# was in get_statuses
+	#status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	if status_list:
+		status_list = status_list[:]
+	else: # Just use the default statuses, if any have been defined
+		status_list = CONFIG.status.get('default', {}).get(entity_type)
+		if not status_list:
+			# on most none-task entity types, we use the task steps as statuses
+			tm = str(time.time()).split('.')[0]
+			ID = 'DEFAULT %s STATUS - %s' % (entity_type, tm)
+			status_list = [ID, 'wtg', 'rdy']
+			status_list.extend(get_steps3(entity_type, projectname))
+			status_list.extend(['fin', 'omt', 'hld'])
+	# cast entries to Status, and set weight
+	status_list = map_statuslist(status_list, unique=True)
+	cached_statuses.setdefault(projectname, sdict())
+	cached_statuses[projectname][entity_type] = status_list
+	return status_list
+
+def map_statuslist(status_list, step='', unique=False):
+	from qshot.config_tasks import Step
+	for i, st in enumerate(status_list):
+		if isinstance(st, str) and st in STATUSES and unique:
+			#if unique: # copy existing status to make new unique one
+			status_list[i] = Status(code = st,
+		                            name = STATUSES[st].name,
+		                            weight = i,
+		                            icon = STATUSES[st].icon,
+		                            unique = True)
+		elif isinstance(st, str) and st in STATUSES:
+			#else: # reuse existing status
+			status_list[i] = STATUSES[st]
+		elif isinstance(st, str): # create new status, only name was given
+				status_list[i]  =  Status(code = st.lower().replace(' ','_'),
+			                              name = st,
+			                              weight = i,
+			                              icon = None,
+			                              unique = True)
+		elif (isinstance(st, Status) and unique)\
+	         or isinstance(st, Step):
+			status_list[i]  =  Status(code = st.code,
+		                              name = st.name,
+		                              weight = i,
+		                              icon = st.icon,
+		                              unique = True)
+		elif isinstance(st, Status):
+			pass
+
+	#-----------------------------------------------------------------------
+	old_range = (0 - len(status_list)+3)
+	new_range = (100 - 0)
+
+	progresses = []
+	if step.lower()=='editorial':
+		# dunno, something haspppens with audio task steps. them not have fin hld etc
+		for i, st in enumerate(status_list):
+			status_list[i].progress = 0
+	else:
+		for i, st in enumerate(status_list[:-2]):
+			progress = (((i - 0) * new_range) / old_range) + 0
+			progresses.append(progress * -1)
+		#progresses.reverse()
+		for i, pr in enumerate(progresses):
+			status_list[i].progress = pr
+
+	return status_list
+
+
+import qshot.configg.colors.dark as _scheme
+status_colors = _scheme.look['colors']['task_status']
+
+def get_status_color(status, projectname=''):
+	c = status_colors
+	show_apr_as_fin = projectname != 'solan2'
+
+	if status in ('hld','paused'):
+		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+	elif status in ('wish','fin'):
+		return c['fin']
+	elif status == ('apr'):
+		color = (c['ip'], c['fin'])[show_apr_as_fin]
+		return color
+	elif status in WAITING or status=='omt':
+		return 180,180,180
+	elif status in WORKING:
+		return c['ip']
+	else:
+		return _scheme.look['colors']['text']
+
+if __name__=='__main__':
+	sta = get_statuses('Task','odd','projection')
+
+
+def get_status_name_icon_weight(status, imgsrc=False):
+	statusobj = STATUSES.get(status)
+	if isinstance(statusobj, Statuses._NoneStatus):
+		return status.capitalize(), '', 666
+
+	status_icon = statusobj.icon.url if imgsrc else statusobj.icon
+	if status_icon and imgsrc:
+		status_icon = '<img src="%s">' % status_icon
+
+	return statusobj.name, status_icon, statusobj.weight
+
+
+if __name__=='__main__':
+	all_statuses  = get_statuses('', '',  '')
+
+	task_statuses_knutsen  = get_statuses('Task', 'knutsen')
+	task_statuses_knutsen_rf  = get_statuses('Task', 'knutsen_REFACTOR')
+	task_statuses_knutsen_rf_comp  = get_statuses('Task', 'knutsen_REFACTOR', 'comp')
+	task_statuses_solan    = get_statuses('Task', 'solan2')
+	take_statuses_solan    = get_statuses('Take', 'solan2')
+	shot_statuses_solan    = get_statuses('Shot', 'solan2')
+	version_statuses_solan = get_statuses('Version', 'solan2')
+
+	shot_statuses_knut    = get_statuses('Shot', 'knutsen')
+	version_statuses_knut = get_statuses('Version', 'knutsen')
+
+
+	task_statuses = get_statuses('Task', 'knutsen')
+
+
+	print 'solan take:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in take_statuses_solan])
+	print 'solan shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_solan])
+	print 'solan version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_solan])
+
+	print 'knuts shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_knut])
+	print 'knuts version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_knut])
+
+	print 'tasks:        \n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in task_statuses])
+
+	# assert all are same instances
+	for i, st in enumerate(get_statuses('Take', 'solan2')):
+		assert st is take_statuses_solan[i]
