@@ -102,7 +102,13 @@ class ProjectMenu(QtGui.QMenu):
 		return self._project
 
 	def findProject(self, projectname):
-		return api_cache.ProjectCache().get(projectname)
+		try:
+			return api_cache.ProjectCache().get(projectname)
+		except:
+			# probably unittesting and given project doesnt exist. Or it's been
+			# renamed or deleted. Doesn't matter
+			import qshot.config
+			return qshot.config.default_projects['default']
 
 	def _add_project_actions(self, parent, projects):
 		for prj in projects:

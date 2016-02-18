@@ -83,6 +83,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		   'project': entity['project'],
 		   'task': tasks_w_step[0] if tasks_w_step else None
 		}
+
 	return files
 
 

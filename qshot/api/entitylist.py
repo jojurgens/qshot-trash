@@ -45,7 +45,8 @@ class _TaskMixin(object):
 		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      columns = columns,
 		                                      _return_locals = True)
-
+		if not taskresult:
+			return []
 		all_tasks = TaskList()._inject_data(taskresult['data'])
 
 		if _inject_debug_data:

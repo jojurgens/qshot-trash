@@ -32,11 +32,14 @@ os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.projectpaths.resolve_path as resolve_path
 
 import qshot.api as api
-from qshot.sql.model import PublishEvent, ProjectFile, SnapShot, Project, Asset, Task
+from qshot.sql.model import PublishEvent, ProjectFile, Project, Asset, Task
 X = PRJ+'asset'
 
 if os.getenv('QSHOT_SQLITE'):
-	project = Project('qshot_test_project', name='Qshot Test Project')
+	project = Project('odd',
+	                  name = 'Qshot Test Project',
+	                  status = 'Active',
+	                  project_type = 'Feature Film')
 	assets = {
 		'bob': Asset('bob', type='Char', project=project),
 		'billy':Asset('billy',type='Char', project=project)}
@@ -257,6 +260,7 @@ def test_singleversion():
 				pub.created_by_str = commit['author'] # HACK
 
 				if commit['published']:
+					pub.public = commit['published'] == 'public'
 					pub.publish = True
 					pub.release = True
 					release =  []

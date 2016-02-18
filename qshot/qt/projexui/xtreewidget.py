@@ -67,6 +67,8 @@ class AssetTocWidget(XTreeWidget):
 		widget = self
 		widget.clear()
 		assets_sorted = fetch_assets_tasks(projectname)
+		if not assets_sorted:
+			return []
 
 		for typ, assets in assets_sorted.items():
 			typeItem = QtGui.QTreeWidgetItem(widget, [typ])

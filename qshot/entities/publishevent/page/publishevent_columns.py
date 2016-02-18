@@ -1,7 +1,54 @@
+import time
+from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
+import qshot.icons2 as qicons
+import qshot.qgrid.data as qgrid_data
+import qshot.entities.qgrid as qqgrid
 import qshot.entities.filestructure.page.filestructure_cell as fcell
 import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 
+
+class IconCell(qgrid_data.Cell):
+
+	def __init__(self, *args, **kwargs):
+		self.PIXMAP = {}
+		super(IconCell, self).__init__(*args, **kwargs)
+
+	def setCellData(self):
+		tm = time.time()
+
+		code = self._columnConfig.code
+		data = self._rowSourceData
+		savetype = ''
+		img = None
+		if data['publish']:
+			img = qicons.qshot.qpublish16
+		else:
+			img = qicons.actions.save_grey
+
+		if img:
+			if img not in self.PIXMAP:
+				self.PIXMAP[img] = QtGui.QPixmap(img)
+			self.pixmap = self.PIXMAP[img] # do it like other delegates, should be a method
+
+		self.value =  data['code'] #dict((k,data[k]) for k in ('public', 'publish', 'release'))
+		if 'svn' in data['message']:
+			splat = data['message'].split(': ')
+			num = '%04d' % int(splat[0].strip().split(' ')[1])
+			data['message'] = splat[-1]
+		else:
+			num = '%04d' % data['code']
+
+		if data['publish']:
+			if data['public']:
+				self.value_display = '%s - Public' % num
+			else:
+				self.value_display = '%s - Release' % num
+		else:
+			self.value_display = '%s - Snapshot' % num
+
+		self._time = time.time()-tm
+		return self.value_display
 
 class ColumnConfig(fcolumns.ColumnConfig):
 	__debug = register_logger(get_logname(__file__) + '.ColumnConfig').debug
@@ -10,12 +57,18 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		columnConfig = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it}),
+		    # `code` column shows  publish/snapshot state - not actual code column.
+		    # Just a cheap hack in 0order to get default sort working
+		    ('code',          'Type',     'str',   False,  {'hidden': False,
+		                                                    'width':30,
+		                                                    'cellClass': IconCell,
+		                                                    'cellDelegateClass': qqgrid.IconTextDelegate}),
 		    ('created_at',    'Date',     'str',   False,  {'hidden':False}),
 		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
-			('code',          '',         'str',   False,  {'hidden': True,
-		                                                    'width':250,
-		                                                    'cellClass': fcell.ProjectFilesIconCell,
-		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
+##			('code',          '',         'str',   False,  {'hidden': True,
+##		                                                    'width':250,
+##		                                                    'cellClass': fcell.ProjectFilesIconCell,
+##		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 			('name',          'Revision',  'str',  False,  {'width':150,
 		                                                    'cellClass': fcell.ProjectFilesIconCell,
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),

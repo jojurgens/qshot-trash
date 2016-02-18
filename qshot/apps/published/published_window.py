@@ -30,7 +30,7 @@ import actions
 import context
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow2'
 
 	def __init__(self, parent, pageConfig, project=None):
 		super(PublishedWindow, self).__init__(parent,
@@ -119,8 +119,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.context = None
 
 	def _onAssetListClicked(self, item, column):
-		self.currentEntity = item.data(1,Qt.EditRole)
-		self.loadFileList([self.currentEntity])
+		if item:
+			self.currentEntity = item.data(1,Qt.EditRole)
+			self.loadFileList([self.currentEntity])
+		else:
+			self.fileList.clear()
 
 	def _onFileListFiltersChanged(self):
 		self.loadFileList([self.currentEntity])
@@ -175,7 +178,25 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
 
-		page.GRID._afterLoad(publishevents, emit_selection_changed=True,
+
+		#-----------------------------------------------------------------------
+		""" HACKY CODE ALERT"""
+		# `code` column is replaced with a number counting from newest record and down
+		# worst hack of the week, to get sorting to work
+		shatapp = dict((x['created_at'], x) for x in publishevents)
+		dates = sorted(shatapp.keys())
+		#dates.reverse()
+		files2 = []
+		for i, d in enumerate(dates):
+			x = shatapp[d]
+			x['_CODE'] = x['code']
+			x['code'] = i
+			files2.append(x)
+		files2.reverse()
+		#publishevents =
+		#-----------------------------------------------------------------------
+
+		page.GRID._afterLoad(files2, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
 		import qshot.scratch
 		reload(qshot.scratch)
@@ -203,6 +224,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
 		self.assetList.saveSettings(qsettings)
+##		self.restoreSettings()
+
+
 
 ##	def restoreSettings(self):
 ##		qsettings = super(PublishedWindow, self).restoreSettings()
