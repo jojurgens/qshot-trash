@@ -664,34 +664,6 @@ class EntityPage(object):
 		}
 
 
-	def get_sequences(self, projectname, emit=True):
-		'''Returns list of sequence names for current project.
-		Used by Shot, Task, Version pages.
-		Fills the sidebar seqlist'''
-		return
-		# Note: we end up here in a rather roundabout weay. Check the trace
-		if not projectname:
-			self.__log.debug('get_sequences > no projectname')
-			return
-		self.__log.debug('')
-		tm = ttm()
-
-		import qshot.reader2
-		self.sequences = qshot.reader2.get_seqnames(projectname, status=True,
-		                                            title=True, caller='Shotpage.get_sequences')
-
-		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(ttm()-tm, 4))
-		self.__log.critical(message)
-		print message
-
-		if emit:
-			self.__log.debug("Page.get_sequences > emit got_sequences([%s])" \
-			                 % len(self.sequences))
-			self.widget.signal_got_sequence_list.emit(self.sequences)
-
-		return self.sequences
-
-
 	def get_info(self):
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''

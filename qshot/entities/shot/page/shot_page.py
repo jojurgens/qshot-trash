@@ -44,8 +44,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 		# a whole bunch of stuff that should be deprecated
 		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps
-		self.seqname = ''
-		self.sequences = []
+		self.__seqname = ''
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
@@ -57,7 +56,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.__debug('')
 		super(Page, self)._afterBuild()
 
-		self.get_sequences(self.projectname)
 		page_settings = self.config_global.pages['Shot'].get(self.projectname)
 
 		if page_settings:
@@ -86,11 +84,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		if 'projectname' in vars(self) and projectname==self.projectname:
 			self.__debug('abort set_projectname - nothing to do')
 			return
-
-		# get the list of sequences. This will emit the got_sequence_list signal,
-		# which fills the toolbar Sequence combo
-		self.__debug('fill seq combo')
-		self.get_sequences(projectname)
 		super(Page, self).set_projectname(projectname)
 
 	#---------------------------------------------------------------------------
