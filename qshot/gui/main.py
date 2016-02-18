@@ -15,6 +15,22 @@ all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
 
+
+"""
+Qshot is run in a single window, which contains a number of default pages -
+Projects, Users, Tasks, Notes, and then an infinite number of project
+pages - for example
+Project1 > Assets, Sequences, Shots
+Project2 > Assets, Sequences, Shots
+
+There is one app for the main gui, and individual apps for each page.
+
+app_main - MainWindow
+     app - Page
+           Dialog
+           Panel
+"""
+
 import os, sys, time
 TOTAL_TIME = time.time()
 print sys.executable
@@ -87,16 +103,20 @@ class QshotWindow(qtwindow.MainWindow):
 	signal_project_changed              = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
 	signal_data_loaded                  = QtCore.pyqtSignal(object) # fastgrid - signal_data_loaded emits object
 
+	bump_to_parent = QtCore.Signal(str, object)
+
 	def __init__(self,
 	             parent=None,
-	             projectname='',
-	             seqname='',
-	             step='',
+	             APP = None,
+	             projectname = '',
+	             seqname = '',
+	             step = '',
 	             clear_settings = False,
 	             loadEntity = None,
 	             junior = False,
 
 	             **kwargs):
+		self.APP = APP
 		if not parent and qshot.EXECUTABLE=='nuke':
 			# attach to Nuke window
 			parent = QtGui.QApplication.activeWindow()
@@ -112,7 +132,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if not hasattr(QtGui.QApplication.instance(), 'dark'):
 			QtGui.QApplication.instance().dark = True
-
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, True) # don't animate combo dropdown
 
 		self._hotkeyActions = None
@@ -146,10 +165,15 @@ class QshotWindow(qtwindow.MainWindow):
 		self.config_global = main_config.Config(self, clear_settings)
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = junior
+		self.config_global.APP = APP
 		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
+
+		self.bump_to_parent.emit('guiConfig', self.config_global)
+		self.bump_to_parent.emit('pageLoader', self.pageLoader)
+		self.config_global.APP = APP
 
 		# show tooltips when hovering, even if window doesnt have focus
 		self.setAttribute(Qt.WA_AlwaysShowToolTips)
@@ -544,7 +568,8 @@ class QshotWindow(qtwindow.MainWindow):
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0
-			if 'profile' not in sys.argv \
+			if not self.APP\
+			   and 'profile' not in sys.argv \
 			   and 'coverage' not in sys.argv\
 			   and 'python' in qshot.EXECUTABLE:
 				sys.exit(0)

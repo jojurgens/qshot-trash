@@ -99,6 +99,7 @@ class PageManager(QtGui.QWidget):
 		self.DICT = self.__dict__
 
 		self.config_global = config_global
+		self.APP = config_global.APP
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -233,6 +234,10 @@ class PageManager(QtGui.QWidget):
 
 		# default_args
 		args = {
+		    'MEGA': {
+		        'APP': self.APP,
+		        'ENGINE': self.APP
+		    },
 		    'app_id': self._app_id,
 		    'project': project,
 		    'projectname': project['code'],

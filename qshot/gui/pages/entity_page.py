@@ -292,6 +292,7 @@ class EntityPage(object):
 
 	def __init__(self, parent,
 	             project = None,
+	             MEGA = None,
 	             projectname = '',
 	             app_id = None,
 	             beta = None,
@@ -309,9 +310,15 @@ class EntityPage(object):
 		self.__log.info('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
-		self._pageWindows = {}
 
+		if MEGA:
+			self.__dict__.update(MEGA)
+		else:
+			self.__dict__.update({'APP':None})
+
+		self._pageWindows = {}
 		self._initialLoadDone = False
+
 		if objectName:
 			objectName # breakpoint 2016-02-02
 		if pageObjectName:
@@ -1816,6 +1823,7 @@ class PageConfig(sdict):
 class Wrapper(object):
 	def __init__(self, page):
 		p = self.page = page
+		#self.APP = p.APP
 		self.pageWidget = page.widget
 		self.pageConfig = page.config_page
 		self.project = p.project
@@ -1825,10 +1833,17 @@ class Wrapper(object):
 		self.sideBar = page.sidebar
 		self.subTabs = page.sub_tabs
 		self.grid = page.GRID
-		self.controller = page.CONTROLLER
+		self.gridController = page.CONTROLLER
 		self.toolBar = page.toolBar
-
 		self.sidePanelLayout = page.GUI.page_layout.mainSplitter_rightLayout
+
+		if p.APP:
+			key = '%s/%s' % (p.projectname, p.page_type)
+			if p.isSubTab():
+				p.APP.SUBPAGES[key] = p, self
+			else:
+				p.APP.PAGES[key] = p, self
+		self
 
 ##		self.notePanel = None
 ##		self.notePanelParent = None

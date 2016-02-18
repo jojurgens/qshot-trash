@@ -244,6 +244,8 @@ class Config(DictMixin):
 		self.main_window['state'] = self._parent.saveState(1)
 
 		for k, v in self.items():
+			if k=='APP':
+				continue
 			if k.startswith('_') or k.startswith('OVERRIDE'):
 ##				print 'remove:  ',k,v
 				qsettings.remove(k)
