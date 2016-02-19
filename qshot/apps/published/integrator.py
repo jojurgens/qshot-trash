@@ -27,17 +27,17 @@ else:
 from qshot import Path
 
 ##import sgtk
-##from sgtk import Hook
+##from sgtk import Integrator
 ##from sgtk import TankError
 ##from sgtk.platform.qt import QtGui
 # C:\tank\polly\tank\install\core\python\tank\hook.py
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
-class HookError(Exception):
+class IntegratorError(Exception):
 	pass
-class HookFileMissingError(Exception):
+class IntegratorFileMissingError(Exception):
 	pass
-class HookFolderMissingError(Exception):
+class IntegratorFolderMissingError(Exception):
 	pass
 
 _ERROR_MESSAGES = {
@@ -52,8 +52,8 @@ def _check_error_message(message, which):
 
 class SceneOperation(object):
 	"""
-	Hook called to perform an operation with the
-	current scene
+	Integrator called to perform an operation with the
+	current scene (equivalent to hooks in Tank)
 	"""
 
 	def __init__(self, parent):
@@ -129,7 +129,7 @@ class SceneOperation(object):
 
 	def open(self, filepath, context):
 		if not filepath.exists():
-			raise HookFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
+			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
 		if PYTHON:
 			return filepath.selectfile()
@@ -152,7 +152,7 @@ class SceneOperation(object):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
 			if NUKE or RV:
-				raise HookError('What exactly do you want to accomplish with this?')
+				raise IntegratorError('What exactly do you want to accomplish with this?')
 			create_maya_scene(filepath, context)
 			return self.open(filepath, context)
 		raise NotImplementedError('create')
@@ -224,7 +224,7 @@ def create_maya_scene(filepath, context):
 	This function and that method will be merged."""
 
 	if filepath.exists():
-		raise HookError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
+		raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
 
 	# Use the project's default template if any exists
 	if filepath.ext == '.ma':
