@@ -1432,8 +1432,7 @@ class EntityPage(object):
 			self.reloadPanel('Task')
 		else:
 			self.widget.signal_command.emit('snarke-telefon', args)
-			window = self.config_global['mainwindow_instance']
-			window._command_delegator(what, args)
+			self.APP.mainWindow._command_delegator(what, args)
 
 ##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
 ##			self.cmd_open_dir()

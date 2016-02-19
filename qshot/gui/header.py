@@ -572,6 +572,7 @@ class Linkmenu(QtGui.QMenu):
 		ac2 = makeAction(self, 'Paste Link',
 		                 lambda *x: self.pasteLink.emit(),
 		                 qicons.icons.link24)
+		self.setObjectName('Linkmenu')
 
 		#ac1.setShortcut('Alt-c')
 		#ac2.setShortcut('Alt-c')

@@ -512,6 +512,7 @@ def show_junior(window):
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(DebugMenu, self).__init__(parent)
+		self.DICT = self.__dict__
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
@@ -535,9 +536,9 @@ class DebugMenu(QtGui.QMenu):
 		               parent.show_shell,
 		               qicons.icons.command_prompt_16)
 
-##		qth.makeAction(submenu, 'ObjBrowser',
-##		               self.objBrowser,
-##		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
+		qth.makeAction(submenu, 'ObjBrowser',
+		               self.objBrowser,
+		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
 	                parent.show_logwindow,
@@ -553,6 +554,12 @@ class DebugMenu(QtGui.QMenu):
 
 		self.shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
+
+		self.shitACtion = qth.makeAction(self, 'app.windows()',
+		                            lambda *x: self.mainWindow().APP.windows())
+
+		self.shitACtion = qth.makeAction(self, 'app.orphans()',
+		                            lambda *x: self.mainWindow().APP.orphans())
 
 
 
@@ -630,16 +637,23 @@ class DebugMenu(QtGui.QMenu):
 		sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
 		from objbrowser import ObjectBrowser
 		import qshot
+		parent = self.parent()
+		window = self.mainWindow()
 		data = {'CONFIG_MENU': parent,
-	            'WINDOW': parent.owner,
-	            'WINDOW_DICT': parent.owner.__dict__,
-	            'PAGE': parent.owner.currentPage(),
-	            'PAGE_DICT': parent.owner.currentPage().__dict__,
-	            'WINDOW_DICT': parent.owner.__dict__,
+	            'WINDOW': window,
+	            'WINDOW_DICT': window.__dict__,
+	            'APP': window.APP,
+	            'PAGE': window.currentPage(),
+	            'PAGE_DICT': window.currentPage().__dict__,
 	            'QSHOT': qshot,
 	            'CONFIG': CONFIG}
-		self.objBrowser = ObjectBrowser(data)
+		self.objBrowser = ObjectBrowser(data,
+		                                show_routine_attributes=False,
+		                                show_special_attributes=False)
 		self.objBrowser.show()
+
+	def mainWindow(self):
+		return self.parent().parent()
 
 
 

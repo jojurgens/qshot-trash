@@ -500,7 +500,10 @@ def internalShell(parent, commands=None):
 		import pprint
 		import qshot
 		glob['qs'] = parent
+		glob['window'] = parent
 		def refreshGlobals(*x):
+			glob['app'] = glob['qs'].APP
+			glob['gui'] = glob['qs'].APP
 			glob['page'] = glob['qs'].currentPage()
 			glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
 			glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
@@ -513,11 +516,15 @@ def internalShell(parent, commands=None):
 					glob[k] = None
 			glob['subtabs'] = glob['page'].__dict__.get('subtabs')
 			glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
+
 			print ("""Welcome to the Qshot shell.
 A couple of globals:
 qs          {qs}
+window      {window}
+app         {app}
+gui         {gui} (app.gui)
 page        {page}
-data        dict
+data        <list>
 subtabs     {subtabs}
 noteWidget  {noteWidget}
 controller  {controller}

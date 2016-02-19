@@ -116,6 +116,8 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 
 	             **kwargs):
+		if not APP:
+			APP = App()
 		self.APP = APP
 		if not parent and qshot.EXECUTABLE=='nuke':
 			# attach to Nuke window
@@ -1103,11 +1105,14 @@ class PageLoader(object):
 		self.exec_(QtGui.QCursor.pos())
 
 
+class App(object):
+	THINGS = {}
+	PAGES = {}
+	SUBPAGES = {}
 
 class Wrapper(object):
 	def __init__(self, window):
-		w = self.mainWindow = window
-		w.windows = []
+		w = self.window = window
 		self.guiConfig = w.config_global
 		self.pageManager = w.pages
 		self.header = w.gui
@@ -1119,7 +1124,8 @@ class Wrapper(object):
 		w.APP.gui = self
 		APP = w.APP
 		APP._app_id = w._app_id
-		w
+		APP.mainWindow = w
+
 
 	@property
 	def project(self):
