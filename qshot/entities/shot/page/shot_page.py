@@ -49,7 +49,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.__log.debug('')
 		super(Page, self)._afterBuild()
 
-		page_settings = self.config_global.pages['Shot'].get(self.projectname)
+		page_settings = self.config_global.savedQsettings\
+		    ['pages']['Shot'].get(self.projectname)
 
 		if page_settings:
 			if self.projectname=='solan2' and page_settings['step']=='anim':

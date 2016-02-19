@@ -10,9 +10,9 @@ import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
+_marker = object
 
-
-class Config(DictMixin):
+class Config(object):
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
 	projects = api_cache.ProjectCache()
@@ -88,16 +88,24 @@ class Config(DictMixin):
 		self.app_id_REFACTOR_2015 = self.app_id
 
 		if clear_settings:
-			self._saved_settings = {}
+			self.savedQsettings = {}
 		else:
 			self.get_saved_settings()
 		self.set_defaults()
 
-		self.playback['audio_offset'] = 0
+		self.savedQsettings['playback']['audio_offset'] = 0
 
 	def __repr__(self):
 		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s'
 		        % (self.app_id, self.app_id_REFACTOR_2015))
+
+	def get(self, key, default = _marker):
+		if default != _marker:
+			return self.savedQsettings.get(key, default)
+		return self.savedQsettings.get(key)
+
+	def __getitem__(self, key):
+		return self.savedQsettings.get(key)
 
 	def get_saved_settings(self):
 		tm = time.time()
@@ -138,7 +146,6 @@ class Config(DictMixin):
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
-		self._saved_settings = settings
 
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
@@ -152,9 +159,9 @@ class Config(DictMixin):
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
 
-		self._saved_settings = settings
+		self.savedQsettings = settings
 
-		self.__dict__.update(settings)
+		#self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 # doesnt work?
@@ -188,25 +195,25 @@ class Config(DictMixin):
 				elif k not in slef:
 					slef[k] = v
 			return slef
-		set_values(self, self._defaults)
+		set_values(self.savedQsettings, self._defaults)
 
-		if 'pages' not in self:
-			self.pages = {}
+		if 'pages' not in self.savedQsettings:
+			self.savedQsettings['pages'] = {}
 
 		import qshot.gui.main_pages as main_pages
 		for page_type in main_pages.PageManager.pages:
-			self.pages.setdefault(page_type, {})
+			self.savedQsettings['pages'].setdefault(page_type, {})
 
 		for k,v in self._defaults['playback'].items():
-			if k not in self.playback:
-				self.playback[k] = v
+			if k not in self.savedQsettings['playback']:
+				self.savedQsettings['playback'][k] = v
 
-		handle_length = self.playback.get('handle_length')
+		handle_length = self.savedQsettings['playback'].get('handle_length')
 		if not handle_length or isinstance(handle_length, (int,long)):
-			self.playback['handle_length'] = self._defaults['playback']['handle_length']
+			self.savedQsettings['playback']['handle_length'] = self._defaults['playback']['handle_length']
 
-		if 'quicktime' not in self.playback:
-			self.playback['quicktime'] = {
+		if 'quicktime' not in self.savedQsettings['playback']:
+			self.savedQsettings['playback']['quicktime'] = {
 			    'play_with_rv': False,
 			    'play_with_quicktime': True,
 			    'auto_load': False,
@@ -214,14 +221,15 @@ class Config(DictMixin):
 			    'loop': False,
 			    'play_audio': True
 			}
-		self.playback.setdefault('play_audio', True)
-		self.playback.pop('audio', None)
-		self.playback['quicktime'].setdefault('play_audio', True)
+		self.savedQsettings['playback'].setdefault('play_audio', True)
+		self.savedQsettings['playback'].pop('audio', None)
+		self.savedQsettings['playback']['quicktime'].setdefault('play_audio', True)
 
 
 	def save(self):
 		self.__debug('')
 		tm = time.time()
+		SAVE = self.savedQsettings
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults. don't save prefs if that's the
@@ -234,16 +242,16 @@ class Config(DictMixin):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			self.initial_page = self._parent.currentPage().page_type
-			self.initial_project = self._parent.project
+			SAVE['initial_page'] = self._parent.currentPage().page_type
+			SAVE['initial_project'] = self._parent.project
 
 			if self._parent._unMaximisedSize:
 				self._parent.hide()
 				self._parent.toggleMaximize()
-		self.main_window['geometry'] = self._parent.saveGeometry()
-		self.main_window['state'] = self._parent.saveState(1)
+		SAVE['main_window']['geometry'] = self._parent.saveGeometry()
+		SAVE['main_window']['state'] = self._parent.saveState(1)
 
-		for k, v in self.items():
+		for k, v in SAVE.items():
 			if k=='APP':
 				continue
 			if k.startswith('_') or k.startswith('OVERRIDE'):
@@ -268,7 +276,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
-		qsettings.setValue('dragDrop', self.dragDrop)
+		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 
@@ -276,7 +284,7 @@ class Config(DictMixin):
 	def save_pages(self, qsettings):
 		page_settings = qsettings.value('pages')
 		if not page_settings:
-			page_settings = self.pages
+			page_settings = self.savedQsettings['pages']
 
 		# save default step for each Shot page
 		for projectname, shotpage in self._parent.pages.pages['Shot'].items():
@@ -353,9 +361,9 @@ class Config(DictMixin):
 				widget.save_settings()
 
 		widgetdata = stateful.getStates(self._parent.centralWidget())
-		savedata = qsettings.value('widgets', {})
-		savedata.update(widgetdata)
-		qsettings.setValue('widgets', savedata)
+		SAVE = qsettings.value('widgets', {})
+		SAVE.update(widgetdata)
+		qsettings.setValue('widgets', SAVE)
 
 
 	def save_grids(self, qsettings):

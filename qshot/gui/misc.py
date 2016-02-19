@@ -284,7 +284,7 @@ class ConfigMenu(QtGui.QMenu):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
-		settings = self.parent().config_global._saved_settings
+		settings = self.parent().config_global.savedQsettings
 		from copy import deepcopy
 		settingss = {'views':{},'widgets':{}}
 		for k,v in settings.items():

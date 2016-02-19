@@ -1106,11 +1106,20 @@ class PageLoader(object):
 
 class Wrapper(object):
 	def __init__(self, window):
-		w = self.window = window
-		self.globalConfig = w.config_global
+		w = self.mainWindow = window
+		w.windows = []
+		self.guiConfig = w.config_global
 		self.pageManager = w.pages
 		self.header = w.gui
 		self.headerWidget = w.gui.widget
+		self.pages = w.pages.pages
+		self.pages2 = w.APP.PAGES
+		self.subPages = w.APP.SUBPAGES
+		self.things = w.APP.THINGS
+		w.APP.gui = self
+		APP = w.APP
+		APP._app_id = w._app_id
+		w
 
 	@property
 	def project(self):
