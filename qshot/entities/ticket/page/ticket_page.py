@@ -43,7 +43,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 class Page(note_page.Page):
 	page_type = 'Ticket'
-	_guiClass = EntityPage_Gui
 	_loadManagerClass = ThisIsSuchShit
 
 	def load(self, *args, **kwargs):

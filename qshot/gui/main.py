@@ -322,7 +322,7 @@ class QshotWindow(qtwindow.MainWindow):
 			# initial_load again from here
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
-			page._initialLoadDone = True
+			page._internal['initialLoadDone'] = True
 
 
 

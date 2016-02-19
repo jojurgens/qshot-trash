@@ -118,7 +118,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Note'
-	_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 	    'classes': {

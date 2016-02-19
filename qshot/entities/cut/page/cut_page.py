@@ -63,7 +63,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 class Page(shot_page.Page):
 	page_type = 'Cut'
-	#_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 		'classes': {

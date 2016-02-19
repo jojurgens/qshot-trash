@@ -285,9 +285,7 @@ class EntityPage(object):
 	_loadlog2 = _loggers.LOADLOG2
 
 	_config_overrides = {}
-	_column_config = None
 	_loadManagerClass = LoadManager
-	_guiClass = entity_page_gui.EntityPage_Gui
 	_PAGES_BY_NAMES = {}
 
 	def __init__(self, parent,
@@ -317,7 +315,6 @@ class EntityPage(object):
 			self.__dict__.update({'APP':None})
 
 		self._pageWindows = {}
-		self._initialLoadDone = False
 
 		if objectName:
 			objectName # breakpoint 2016-02-02
@@ -337,11 +334,14 @@ class EntityPage(object):
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
-		self._is_loading = False
 		self._parentPage = parentPage
 
-		self.args = locals().copy()
-		del(self.args['self'], self.args['projectname'])
+		# self._internal['built'] will be set to True when page contents
+		# are built, upon selecting the page
+
+		self._internal = {'built': False,
+		                  'is_loading': False,
+		                  'initialLoadDone': False}
 
 		# ----------------------------------------------------------------------
 		# this is passed to all children
@@ -356,20 +356,15 @@ class EntityPage(object):
 		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 
-		# _built will be set to True when page contents are built, upon selecting the page
-		self._built = False
+		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 
 
 	def build(self):
-##		if qshot.PYSIDE_CRASH:
-##			self.butt = QtGui.QPushButton('butt')
-##			self.sidebar = None
-##			self.toolBar = None
-##			return
-
-		self.GUI = self._guiClass(self)
+		guiClass = self._config_overrides.get('classes',{}).get('gui')\
+		    or entity_page_gui.EntityPage_Gui
+		self.GUI = guiClass(self)
 		self.GUI.build()
 		self.GRID = self.GUI.GRID
 		self.CONTROLLER = self.GUI.CONTROLLER
@@ -381,7 +376,7 @@ class EntityPage(object):
 		self.panels = self.GUI.panels
 		self._init_slots_after_build()
 		self._afterBuild()
-		self._built = True
+		self._internal['built'] = True
 		self.wrapper = Wrapper(self)
 
 	def _debug_info(self):
@@ -530,30 +525,32 @@ class EntityPage(object):
 			else:
 				return self.tab_details
 
-	def __detailsTabActive(self):
-		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
-		if hasattr(self, 'tab_details'):
-			return self.currentMainTab(errors='ignore') is self.tab_details
-		return False
-
-	def __detailsTab(self):
-		if hasattr(self, '_parentPage'):
-			return self
-		if self.hasMainTabs():
-			return self.tab_details
-	def __setObjectName(self, project, projectname, widget_name): # FROM 2.5
-		if project:
-			self._NAME = '%s-%s' % (projectname, self.page_type)
-		else:
-			self._NAME = 'x-%s' % (self.page_type)
-		#if widget_name:
-		#	print 'widget_name passed',widget_name
-
-		if self._NAME in self._PAGES_BY_NAMES:
-			print 'widget name %s already registered'
-		else:
-			self._PAGES_BY_NAMES[self._NAME] = self
+##	def __detailsTabActive(self):
+##		if hasattr(self, 'PARENT_DETAILS_PAGE'):
+##			return self.PARENT_DETAILS_PAGE.DADDY.detailsTabActive()
+##		if hasattr(self, 'tab_details'):
+##			return self.currentMainTab(errors='ignore') is self.tab_details
+##		return False
+##
+##	def __detailsTab(self):
+##		if hasattr(self, '_parentPage'):
+##			return self
+##		if self.hasMainTabs():
+##			return self.tab_details
+##
+##
+##	def __setObjectName(self, project, projectname, widget_name): # FROM 2.5
+##		if project:
+##			self._NAME = '%s-%s' % (projectname, self.page_type)
+##		else:
+##			self._NAME = 'x-%s' % (self.page_type)
+##		#if widget_name:
+##		#	print 'widget_name passed',widget_name
+##
+##		if self._NAME in self.__pages_by_name:
+##			print 'widget name %s already registered'
+##		else:
+##			self.__pages_by_name[self._NAME] = self
 
 	def objectName(self):
 		return self._NAME
@@ -738,7 +735,7 @@ class EntityPage(object):
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self.__log.debug('')
 
-		if self._built:
+		if self._internal['built']:
 			self.views().clear()
 			self.view2().setCursor(Qt.ArrowCursor)
 
@@ -884,15 +881,15 @@ class EntityPage(object):
 		caller += '/_on_sidebar_filters_changed'
 
 		#caller += 'shot.Page._on_sidebar_filters_changed > '
-		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
+		# Set isLoading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong.
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self.page_type == 'Shot':
-			if self._is_loading:
-				return
-			self._is_loading = True
+			if self._internal['is_loading']:
+				raise Exception('so now we know')
+			self._internal['is_loading'] = True
 			def self_loading_false():
-				self._is_loading = False
+				self._internal['is_loading'] = False
 			QtCore.QTimer.singleShot(1000, self_loading_false)
 
 		if self.page_type in ('Take','Version','Movie')\
@@ -929,7 +926,7 @@ class EntityPage(object):
 			                          caller=caller)
 
 		if self.page_type in ('Shot','Task'):
-			self._is_loading = False
+			self._internal['is_loading'] = False
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
@@ -1116,7 +1113,7 @@ class EntityPage(object):
 		self.clear()
 		self.projectname = projectname
 
-		if self._built:
+		if self._internal['built']:
 			# save current project's view settings???
 			self.load("%s.set_projectname('%s')" % (self.__class__.__name__, projectname))
 			self._view_settings_apply() # this not exist
@@ -1150,20 +1147,6 @@ class EntityPage(object):
 			_loggers.timing('Build', '%s %s' % (self.projectname,
 			                                    self.config_page['page_type']), tm)
 
-		if kwargs.get('names'):
-			raise Exception('That wasnt supposed to happen')
-			self.__log.debug('syncing Shot/Take page; set toolbar stuff')
-			self.GUI.toolBar.clear(blockSignals=True)
-			self.GUI.toolBar.custom.setChecked(True)
-			self.GUI.toolBar.custom.show()
-			qth.setValue(self.GUI.toolBar.custom, True, True)
-			qth.setValue(self.GUI.toolBar.shotnames, ','.join(kwargs['names']), True)
-
-			# unset seqname - maybe we could have synced that, but keep it simple
-			# TODO: seriously, is seqname actually used anywhere?
-			self.__log.debug("self.seqname=''")
-			self.seqname = ''
-
 		# ----------------------------------------------------------------------
 		# Do initial load (if needed)
 
@@ -1174,7 +1157,7 @@ class EntityPage(object):
 			initial_load_ok = True
 			if kwargs.get('cancel_initial_load'):
 				initial_load_ok = False
-			if self._initialLoadDone:
+			if self._internal['initialLoadDone']:
 				initial_load_ok = False
 
 		window = self.widget.parent().parent().parent()
@@ -1723,16 +1706,11 @@ class PageConfig(sdict):
 		config_page['classes2'] = _DEFAULT_CLASSES.copy()
 		config_page['classes2'].update(self._config_overrides.get('classes', {}))
 
-	##		for k, v in self._defaults.items():
-	##			if self.args.get(k) is None:
-	##				print 'HEY, its in use after all'
-	##				self.args[k] = config_page['page_type'] in values
-
 		for key, pages in gui_config.pages.items():
 			# Some gui settings are stored in qshot.configg.gui
 			#   has_retire has_details_tabXXX has_text_search has_notes has_edit_entity
 			#	has_add_entity has_tabs has_movie has_open_dir
-			# Add thse if they haven't been passed or set in page override
+			# Add these if they haven't been passed or set in page override
 			if key not in config_page:
 				config_page[key] = config_page['page_type'] in pages
 

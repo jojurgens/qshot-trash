@@ -41,10 +41,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __init__(self, parent, projectname, **kwargs):
 		self.__critical('%s.__init__()' % self.__class__.__name__)
-
-		# a whole bunch of stuff that should be deprecated
-		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps
-		self.__seqname = ''
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
@@ -73,20 +69,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self)._init_slots_after_build()
 		if self.toolBar:
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
-	#---------------------------------------------------------------------------
-
-	def __navigation():pass
-
-
-	def set_projectname(self, projectname):
-		self.__debug('')
-		projectname = str(projectname) # sip
-		if 'projectname' in vars(self) and projectname==self.projectname:
-			self.__debug('abort set_projectname - nothing to do')
-			return
-		super(Page, self).set_projectname(projectname)
-
-	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
 	def __misc(): pass
@@ -315,7 +297,7 @@ class EmbeddedPage(Page):
 		self.panels = None#self.GUI.panels
 		self._init_slots_after_build()
 		self._afterBuild()
-		self._built = True
+		self._internal['built'] = True
 		self.wrapper = None#Wrapper(self)
 
 	def _after_grid_selection_changed_DATA(self, view, rows):
