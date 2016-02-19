@@ -44,7 +44,7 @@ class ToolBar(tb3.ToolBar):
 			tip += ('<pre>\nqshot.programs.dragon.actions.CreateXsheet >'
 			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
 
-		betaLabel = QtGui.QLabel('  This is a beta. I Wrote this on the weekend, so dont complain!')
+		betaLabel = QtGui.QLabel('  Beta!')
 		betaLabel.setStyleSheet('color:grey')
 		self.addWidget(betaLabel)
 

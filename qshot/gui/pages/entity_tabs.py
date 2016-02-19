@@ -51,9 +51,9 @@ LOAD_LAST = False
 SPACE = 0
 
 
-SPLITTABWIDGET = CONFIG.SPLITTABWIDGET
 
-if SPLITTABWIDGET:
+
+if CONFIG.SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 	class __LazyWidgetBase(_TabWidget):
 		pass
@@ -86,7 +86,6 @@ class LazyWidget(__LazyWidgetBase):
 			self.build()
 
 	def build(self):
-		return
 		tm = time.time()
 		if not self._built:
 			tm = time.time()
@@ -107,7 +106,7 @@ class LazyWidget(__LazyWidgetBase):
 
 
 
-class EntityTabWidget(QtGui.QTabWidget):
+class EntityTabWidget(__EntityTabWidgetBase):
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
@@ -127,7 +126,7 @@ class EntityTabWidget(QtGui.QTabWidget):
 		super(EntityTabWidget, self).__init__(parent,
 				                              objectName=self._WIDGETNAMEX)
 
-		if not SPLITTABWIDGET:
+		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
 			self.setFrameStyle(QtGui.QFrame.NoFrame)
 
@@ -1457,7 +1456,7 @@ class ShotCardTab(EntityTab):
 		webbrowser.open_new_tab(page)
 
 _base = qshot.qt.widgets.stateful.StatefulFrame
-if SPLITTABWIDGET:
+if CONFIG.SPLITTABWIDGET:
 	_base = _TabWidget
 
 class ExploreTab(_base):
@@ -1487,7 +1486,7 @@ class ExploreTab(_base):
 
 
 _base = QtGui.QWidget
-if SPLITTABWIDGET:
+if CONFIG.SPLITTABWIDGET:
 	_base = _TabWidget
 class ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
@@ -1565,7 +1564,7 @@ class ProjectFileSizes(_base):
 def demo():
 	mainWidget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(mainWidget)
-	if SPLITTABWIDGET:
+	if CONFIG.SPLITTABWIDGET:
 		tabWidget = TearOffableTabWidget(mainWidget)
 	else:
 		tabWidget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
@@ -1573,12 +1572,12 @@ def demo():
 	layout.addWidget(tabWidget)
 
 	tabWidget.setContentsMargins(5,5,5,5)
-	if not SPLITTABWIDGET:
+	if not CONFIG.SPLITTABWIDGET:
 		tabBar = tabWidget.tabBar()
 		tabBar.setExpanding(True)
 
 	qwidget = QtGui.QWidget
-	if SPLITTABWIDGET:
+	if CONFIG.SPLITTABWIDGET:
 		qwidget = _TabWidget
 	#widget.setDocumentMode(True)
 	for x in ('a','b','c','d','e'):

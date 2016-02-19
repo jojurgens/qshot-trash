@@ -444,8 +444,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 
-		    ('Ctrl+C',     lambda: self.copyLink(), 'Copy Link'),
-		    ('Ctrl+V',     lambda: self.pasteLink(), 'Paste Link'),
+		    ('Ctrl+C',     lambda: self.copyLink(secretArgument=2309309),   'Copy Link'),
+		    ('Ctrl+V',     lambda: self.pasteLink(secretArgument=2309309),  'Paste Link'),
 		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
 		    ('Alt+Q',      lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
 		    ('Alt+S',      lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
