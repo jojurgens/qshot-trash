@@ -40,7 +40,18 @@ if 'qshot-dev' in __file__:
 else:
 	RELOAD = lambda x: x
 
+"""
+EntityPage CODE CLEAN - deprecate...
+  guiClass
+  _column_config
+  set_projectname()
+  override_modules
+  args
+  kwargs.get('names') debug Exception
+move...
+  _built, is_loading, initialLoadDone to self._internal
 
+"""
 class LoadObject(object):
 	def __init__(self,
 	             filters=None,

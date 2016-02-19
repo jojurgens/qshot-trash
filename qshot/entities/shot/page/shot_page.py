@@ -34,13 +34,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'sidebar_width': 280
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, parent, projectname, **kwargs):
-		self.__critical('%s.__init__()' % self.__class__.__name__)
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
@@ -49,7 +46,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
-		self.__debug('')
+		self.__log.debug('')
 		super(Page, self)._afterBuild()
 
 		page_settings = self.config_global.pages['Shot'].get(self.projectname)
@@ -75,7 +72,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def set_step(self, step):
-		self.__debug(step)
+		self.__log.debug(step)
 		if not step:
 			step = 'date'
 		if '{' in step:
@@ -103,7 +100,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.step = step
 
 		if not self.ENTITY_LIST2:
-			self.__debug('no shotlist; abort')
+			self.__log.debug('no shotlist; abort')
 			return
 
 		self.GRID.LOADER.reload('set_step')
@@ -170,7 +167,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'
-		self.__debug(text)
+		self.__log.debug(text)
 
 ##		if CONFIG.IS_DEV:
 ##			return str(round(time.time()-tm,2)) + 's ' + text
@@ -237,7 +234,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			reload(shot_actions)
 			shot_actions.showExportMovieWindow2016(self, what)
-			
+
 		else:
 			super(Page, self)._command_delegator(what, args)
 

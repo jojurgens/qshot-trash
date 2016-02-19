@@ -16,7 +16,7 @@ class ThisIsSuchShit(entity_page.LoadManager):
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 	def _set_toolbar(self):
-		#self.__debug('')
+		#self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,

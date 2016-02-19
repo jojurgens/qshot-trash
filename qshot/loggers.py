@@ -343,7 +343,7 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	else:
 		handler = logging.handlers.SocketHandler('localhost', 9020)
 
-	formatter = logging.Formatter('LOGFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
 	handler.setFormatter(formatter)
 	rootLogger.addHandler(handler)
 

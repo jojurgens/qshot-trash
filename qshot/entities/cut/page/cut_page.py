@@ -80,10 +80,8 @@ class Page(shot_page.Page):
 		    'sidebar_width': 280
 		}
 	}
+	__log = register_logger(_LOGNAME+'.Page')
 
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	def __init__(self, *args, **kwargs):
 		self._orig_data = None
 		self.currentEdl = ''
@@ -423,7 +421,7 @@ class CutListWindow(QtGui.QMainWindow):
 			self.addAction(action)
 
 		def set_thumbnail_size(sz):
-			self.__debug('set_thumbnail_size %i'%sz)
+			self.__log.debug('set_thumbnail_size %i'%sz)
 			self.currentPage()._set_thumbnail_size(sz)
 
 	def cmd_play(self, slectedOnly):

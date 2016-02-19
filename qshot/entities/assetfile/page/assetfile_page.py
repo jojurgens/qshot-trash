@@ -105,7 +105,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			conditions.append(['comment', 'contains', filters['comment']])
 
 
-		#self.__debug(str(conditions))
+		#self.__log.debug(str(conditions))
 
 		conditions = {
 			'conditions': {
@@ -134,10 +134,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	            }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		self.subtab = kwargs.pop('subtab', None)
@@ -157,7 +154,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step=''):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.critica("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 		entities = self.loadManager.load(**args)
 
@@ -180,7 +177,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def	_set_toolbar(self):
-		self.__debug('')
+		self.__log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
@@ -229,9 +226,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Nope, can\'t do, sorry')
 			return
 		try:
-			self.__signal(unicode(dropped))
+			self.__log.info(unicode(dropped))
 		except:
-			self.__signal('')
+			self.__log.info('')
 		# todo: receive cell or index?
 		reload(qshot.gui.thumbnail.thumbnail)#r
 
@@ -286,17 +283,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.info('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		if current_selection[0]['format'] == 'document'\
 		   or (current_selection[0]['format']=='movie' \
 		       and self.config_global['playback']['quicktime_in_rv']==False):
-			self.__debug('open file')
+			self.__log.debug('open file')
 			os.startfile(current_selection[0]['path'])
 			return
 
 		if str(current_selection[0]['format']) in ('imseq','movie'):
-			self.__debug('start rv')
+			self.__log.debug('start rv')
 			import qconfig.environment as qenv
 			rv = qenv.get_rv()
 			import subprocess
@@ -321,7 +318,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			images.append(img)
 
 		import qshot.qt.imageviewer as imageviewer
-		self.__debug('load %i images in ImageViewer' % len(images))
+		self.__log.debug('load %i images in ImageViewer' % len(images))
 		imageviewer.load(None, self, images, startAt)
 
 ##	def _load_imageViewer(self, images, startAt):

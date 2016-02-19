@@ -20,7 +20,7 @@ class Page(EntityPage):
 	        #}
 	    }
 	}
-	__debug = register_logger(_LOGNAME).debug
+	__log = register_logger(_LOGNAME)
 
 
 class AssetWindow(QtGui.QMainWindow):

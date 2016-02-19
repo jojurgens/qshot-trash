@@ -31,11 +31,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
-
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args,**kwargs):
 		super(Page, self).__init__(*args,**kwargs)
@@ -51,7 +47,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	def _after_grid_selection_changed(self, view, rows):
 		super(Page, self)._after_grid_selection_changed(view, rows)
 		if rows:
-			self.__debug('emit signal_go_to_project')
+			self.__log.debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(
 			    rows[0]['sourcedata']['project'], False)
 		shots_selected = any([row.sourcedata['link_type']=='Shot' for row in rows])

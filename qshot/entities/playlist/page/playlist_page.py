@@ -31,10 +31,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
