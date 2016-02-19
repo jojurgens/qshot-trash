@@ -1,11 +1,14 @@
 2.5.4
 2.5.4d
 doc:2.5.4
-released:2016-02-17
+released:2016-02-19
 
 ================================================================================
 
 2.5.4d - 2016-02-17
+* Mega clean denoise submit.
+  Use qrender 2.3-beta2
+  Use pyCmdrange with callbacks
 * Bugfix: was using qshot3 db for shot count in TaskWindow
 
 2.5.4c - 2016-02-15

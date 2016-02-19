@@ -48,7 +48,7 @@ OMINIBAR_SHOTSEARCH = False
 CREATE_TAKE_REFACTOR = False #'qshot-dev' in __file__
 ASSTOOL_TEST = False
 NOTE_REDESIGN = False
-VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
+VERSION_PATHXX_SPLIT_ROOT = True
 
 
 RV_FULLSCREEN = False #'qshot-dev' in __file__

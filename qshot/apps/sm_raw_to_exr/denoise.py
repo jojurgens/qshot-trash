@@ -31,7 +31,7 @@ CHUNKS  = 1
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
 
-def submit_denoise(take, paths, exposure=1, jobspecific_args=None, five_k=False):
+def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 	frameranges = _get_frameranges(take, paths)
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
 	nukefile = paths['nuke_denoise_template']
@@ -83,7 +83,7 @@ def submit_denoise(take, paths, exposure=1, jobspecific_args=None, five_k=False)
 		            ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
 			        },
 		        'env': {
-		            ##'NAP_TIME': '600',
+		            #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
 		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
 		            'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
 		            'NUKE_STARTFRAME':    str(framerange[0]),
@@ -98,60 +98,16 @@ def submit_denoise(take, paths, exposure=1, jobspecific_args=None, five_k=False)
 		            'qshot_version':      qshot.__detailed_version__,
 		            },
 		}
+
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
 
-		_add_to_args('denoise_nuke', args, jobspecific_args)
+		_add_to_args('denoise_nuke', args, default_args)
 
 		job = qb.submit(args)[0]
 		jobs.append(job)
 	return jobs
-
-
-def _add_to_args(what, args, jobspecific_args):
-	"""
-	Add default render parameters to ``args``.
-
-	First jobspecific_args - which usually contains prod_custom/dept/seq etc.
-	Then ``rconfig.qube_defaults[what]`` - eg *denoise_nuke*, *denoise_rvio*.
-
-	Also converts all unicode strings to string
-	"""
-	for k,v in jobspecific_args.items():
-		if k!='package_defaults' and k not in args:
-			args[k] = v
-
-	for k,v in jobspecific_args['package_defaults'].items():
-		args['package'][k] = v
-		args[k] = v
-
-	if what in rconfig.qube_defaults:
-		for k,v in rconfig.qube_defaults[what].items():
-			if k not in args:
-				args[k] = v
-
-	for x in ('cpus','prototype','priority','groups','reservations'):
-		assert x in rconfig.qube_defaults[what]
-
-	for argdict in (args, args['package'], args.get('env',{})):
-		for k, v in argdict.items():
-			if isinstance(v, unicode):
-				argdict[k] = str(v)
-			if isinstance(k, unicode):
-				argdict[str(k)] = argdict.pop(k)
-
-
-def _get_frameranges(take, paths):
-	"""If this is a X2/X3/etc take, check the real frame range on disk, as the
-	DOP may have chosen to only shoot a subrange of the take with multiple
-	exposures"""
-	import qshot.lib.helpers as h
-	files = paths['exposure_dir'].files('*.cr2')
-	framenums = map(int, [f.splitnum()[1] for f in files])
-	frameranges = h.group_ranges(framenums)
-	return frameranges
-
 # G:/hakkebakke/footage/q006.5/shots/q006.5_s034.0/take/q006-5_s034-0.dgn/q006-5_s034-0_Take_anim1-t1/q006-5_s034-0_anim1-t1_X1
 
 
@@ -231,11 +187,51 @@ def submit_qshot(projectname, take_name, step='denoise',
 
 	_add_to_args('denoise_qshot', args, renderargs)
 
-	for k,v in rconfig.qube_defaults['denoise_nuke'].items():
-		if k not in default_render_args:
-			default_render_args[k] = v
-
 	return qb.submit(args)[0]
+
+
+
+def _add_to_args(what, args, default_args):
+	"""
+	Add default render parameters to ``args``.
+
+	First default_args - which usually contains prod_custom/dept/seq etc.
+	Then ``rconfig.qube_defaults[what]`` - eg *denoise_nuke*, *denoise_rvio*.
+
+	Also converts all unicode strings to string"""
+	for k,v in default_args.items():
+		if k!='package_defaults' and k not in args:
+			args[k] = v
+
+	for k,v in default_args['package_defaults'].items():
+		if k not in args['package']:
+			args['package'][k] = v
+			args[k] = v # stupid man, where does prod_show etc go?
+
+	if what in rconfig.qube_defaults:
+		for k,v in rconfig.qube_defaults[what].items():
+			if k not in args:
+				args[k] = v
+
+	for argdict in (args, args['package'], args.get('env',{})):
+		for k, v in argdict.items():
+			if isinstance(v, unicode):
+				argdict[k] = str(v)
+			if isinstance(k, unicode):
+				argdict[str(k)] = argdict.pop(k)
+
+
+def _get_frameranges(take, paths):
+	"""
+	If this is a X2/X3/etc take, check the real frame range on disk, as the
+	DOP may have chosen to only shoot a subrange of the take with multiple
+	exposures"""
+	import qshot.lib.helpers as h
+	files = paths['exposure_dir'].files('*.cr2')
+	framenums = map(int, [f.splitnum()[1] for f in files])
+	frameranges = h.group_ranges(framenums)
+	return frameranges
+
 
 
 def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
