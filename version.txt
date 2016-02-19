@@ -3,13 +3,18 @@
 doc:2.5.4
 released:2016-02-19
 
-================================================================================
+==================================================
 
-2.5.4d - 2016-02-17
+2.5.4d - 2016-02-19
+* Odd Qread 2d_color support
 * Mega clean denoise submit.
   Use qrender 2.3-beta2
   Use pyCmdrange with callbacks
 * Bugfix: was using qshot3 db for shot count in TaskWindow
+* Bugfix: Create Project
+* Bugfix: Show ScheduleBoard from button menu in ShotDetails
+* Obfuscating
+
 
 2.5.4c - 2016-02-15
 Create Nuke comp file: Removed old hack - comp files MUST be named comp
