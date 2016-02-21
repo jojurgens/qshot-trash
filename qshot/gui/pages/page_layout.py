@@ -47,12 +47,20 @@ class _QtBase(object):
 		self.setObjectName(objectName)
 		if not objectName:
 			objectName # breakpoint
-		if not _DEBUG:
+		if _DEBUG:
+			self.setContentsMargins(2,2,2,2)
+		else:
 			if hasattr(self, 'setMargin'):
 				self.setMargin(0)
 			if hasattr(self, 'setSpacing'):
 				self.setSpacing(0)
 			self.setContentsMargins(0,0,0,0)
+
+	def __repr__(self):
+		rep = super(_QtBase, self).__repr__()
+		return "%s '%s' at %s>" % (rep.split(' ')[0],
+		                           self.objectName(),
+		                           hex(id(self)).upper().replace('X', 'x'))
 
 
 class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
@@ -62,10 +70,8 @@ class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
 	pass
 
 class qWidget(_QtBase, QtGui.QWidget):
-##	def __init__(self, parent, *args, **kwargs):
-##		QtGui.QWidget.__init__(self, parent)
-##		_QtBase.__init__(self, parent, *args, **kwargs)
-##
+	def __init__(self, parent, *args, **kwargs):
+		super(qWidget, self).__init__(parent, *args, **kwargs)
 ##		self.setMouseTracking(True)
 
 ##	def enterEvent(self,event):
@@ -216,11 +222,18 @@ class PageLayout(qWidget):
 
 
 	def _add_splitter_main_vertical__rightSplitter(self):
-		self.mainSplitter_rightWidget, self.mainSplitter_rightLayout = \
-            _silly_frame(self, u'mainSplitter_right',
-                             self.splitter_main_vertical,
-                             'vertical',
-                             tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
+
+		self.mainSplitter_rightWidget = Panel(self, 'mainSplitter_right', 'vertical',
+		                                      'mainSplitter_right #384 parent: splitter_main_vertical')
+		self.mainSplitter_rightLayout = self.mainSplitter_rightWidget.layout()
+		self.splitter_main_vertical.addWidget(self.mainSplitter_rightWidget)
+##		self.mainSplitter_rightWidget, self.mainSplitter_rightLayout = \
+##            _silly_frame(self, u'mainSplitter_right',
+##		                 self.splitter_main_vertical,
+##		                 'vertical',
+##		                 _debug = True,
+##		                 tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
+		#self.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
 		# space above NotePanel
 ##		if self.page.GUI.hasMainTabs():
 ##			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
@@ -356,12 +369,12 @@ class PageLayout(qWidget):
 		self.sidebar_widget.setMaximumWidth(width)
 
 
-def _silly_frame(owner, name, parent, direction='vertical', tip=''):
+def _silly_frame(owner, name, parent, direction='vertical', tip='', _debug=_DEBUG):
 	if direction=='vertical':
 		arrow = u'→'
 	else:
 		arrow = u'↓'
-	if _DEBUG:
+	if _debug:
 		widget = qGroupBox(owner, '2213 - '+name)
 		widget.setTitle(name.split('.')[-1]+arrow)
 		widget.setStyleSheet("""
@@ -377,10 +390,12 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 		}""")
 	else:
 		widget = qWidget(owner)
-		if not _DEBUG:
+		if not _debug:
 			widget.setContentsMargins(0,0,0,0)
 
 	if _DEBUG_COLORS:
+		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
+			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
 			                % ','.join(map(str, color)))
@@ -395,7 +410,7 @@ def _silly_frame(owner, name, parent, direction='vertical', tip=''):
 
 	widget.setLayout(layout)
 	widget.setObjectName(name) # 2.5 oct 30
-	if not _DEBUG:
+	if not _debug:
 		layout.setContentsMargins(0,0,0,0)
 	#print widget,widget.objectName(), layout, layout.objectName()
 	if tip:
@@ -525,6 +540,65 @@ class SidebarWidget(qWidget):
 
 		if not self.config_page['has_text_search']:
 			self.search_lineedit_UGLY.setDisabled(True)
+
+
+
+class Panel(qWidget):
+	def __init__(self, parent, objectName, direction, tip):
+		super(Panel, self).__init__(parent)
+		self._stuff = {}
+		self.setObjectName(objectName)
+		if direction == 'vertical':
+			layout = self._stuff['_mainLayout'] = qVBoxLayout(self, objectName)
+		else:
+			layout = self._stuff['_mainLayout']  = qHBoxLayout(self, name)
+		self.setLayout(self._stuff['_mainLayout'])
+
+		if _DEBUG:
+			self.setStyleSheet('border: 1px solid yellow;')
+			self.setToolTip(tip)
+			layout.setContentsMargins(5,5,5,5)
+
+			arrow = u'→' if direction=='vertical' else u'↓'
+			label = self._stuff['_debugLabel'] = QtGui.QLabel(arrow+objectName, self)
+			#label.setStyleSheet('color:pink; border: 0px solid transparent;')
+			if direction=='vertical':
+				label.setMaximumHeight(20)
+			else:
+				label.setMaximumWidth(20)
+			layout.addWidget(label)
+		else:
+			self.setContentsMargins(0,0,0,0)
+			layout.setContentsMargins(0,0,0,0)
+
+	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
+	                    tabPosition=QtGui.QTabWidget.North):
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.tabWidget = entity_tabs.SidebarRight(self, config, HACK_SHIT_daddy_Page)
+##		                                          {'config_page': self.config_page,
+##		                                           'projectname': self.config_page['projectname'],
+##		                                           'page_type':   self.config_page['page_type'],
+##		                                           'app_id':      self.config_global['app_id'],
+##		                                           'config_global': self.config_global},
+##		                                          self)
+		self.tabWidget.setTabPosition(tabPosition)
+		return self.tabWidget
+
+	def _uglyHack_injectSplitter(self, pageLayout, objectName):
+		"""
+		Unbelievably ugly hack: Creating the splitter for right side panel here.
+		This makes no sense, but thew hole pageLayout class just gives me nose bleeds,
+		so leave as is for now"""
+		import qshot.qt.widgets.stateful as stateful
+		self._splitter = \
+		    stateful.StatefulSplitter(pageLayout, objectName,
+		                              initialSize = (None, 100),
+		                              stretchFactor = [(0,1),(1,0)])
+
+		#rightSplitter = pageLayout.mainSplitter_right_horSplitter
+		self._splitter.addWidget(self.tabWidget)
+		pageLayout.mainSplitter_rightLayout.addWidget(self._splitter)
+
 
 def spacer(layout, width, height):
 	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,

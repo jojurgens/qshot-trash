@@ -36,9 +36,6 @@ import qshot.gui.pages.entity_grid as entity_grid
 LABELS = False
 SPACE = 0
 
-#
-
-
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
 
@@ -219,7 +216,8 @@ class EntityPage_Gui(object):
 
 			if (config['has_details']) \
 		       or config.get('has_notes') \
-			   or config.get('has_movie')\
+			   or config.get('has_movie') \
+			   or config.get('has_right_sidebar')\
 			   and not config.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
@@ -227,34 +225,23 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.sidePanel = entity_tabs.SidebarRight(self.widget,
-		                                          {'config_page':self.config_page,
-		                                           'projectname': self.config_page['projectname'],
-		                                           'page_type': self.config_page['page_type'],
-		                                           'app_id': self.config_global['app_id'],
-		                                           'config_global': self.config_global},
-		                                          self)
-		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
-		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
-
-		import qshot.qt.widgets.stateful as stateful
-		self.page_layout.mainSplitter_right_horSplitter = \
-		    stateful.StatefulSplitter(self.page_layout,
-		                              self.config_page['name']+'/splitter_center',
-		                              initialSize = (None, 100),
-		                              stretchFactor = [(0,1),(1,0)])
-
-		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
-		rightSplitter.addWidget(self.sidePanel)
-		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
-		return self.sidePanel
+		panel = self.page_layout.mainSplitter_rightWidget
+		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
+		                                   'projectname': self.config_page['projectname'],
+		                                   'page_type':   self.config_page['page_type'],
+		                                   'app_id':      self.config_global['app_id'],
+		                                   'config_global': self.config_global},
+		                                  HACK_SHIT_daddy_Page = self.page,
+		                                  tabPosition = QtGui.QTabWidget.East)
+		panel._uglyHack_injectSplitter(self.page_layout,
+		                               self.config_page['name']+'/splitter_center')
+		return tabWidget
 
 
 	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()
-		self.__log.critical('Build %sPage' % self.page_type)
+		self.__log.info('Build %sPage' % self.page_type)
 
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
@@ -300,7 +287,7 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.info('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
 

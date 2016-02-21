@@ -462,6 +462,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         grouping_NEW_CONFIG = '',
 		         #config_page = None,
 		         toolbar_module = None):
+		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
+		# parent_page_config and page_type is already set as _widget_namex
+
+		if page_type != self._widget_namex:
+			print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))
+			# initialView != 'boxView' or toolbar_module
+		if grouping_NEW_CONFIG and page_type!='FileStructure':
+			raise qshot.ArgumentError('bla bla bla')
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')
@@ -776,6 +784,9 @@ class TabConfig(object):
 						          'Edit', 'Edit',
 						          qicons2.actions.edit_document.getQIcon())
 		else:
+			class CockWidget(QtGui.QWidget):
+				def __init__(self, parent, *x, **xx):
+					super(CockWidget, self).__init__(parent)
 			self.daddy.addLazyTab(CockWidget,
 						          'AnalSverd', 'AnalSverd',
 						          qicons2.icons.bug.getQIcon())
@@ -796,9 +807,6 @@ EntityTabWidget._TabConfig_class = TabConfig
 
 #-------------------------------------------------------------------------------
 
-class CockWidget(QtGui.QWidget):
-	def __init__(self, parent, *x, **xx):
-		super(CockWidget, self).__init__(parent)
 
 class SidebarRight(EntityTabWidget):
 
@@ -828,7 +836,16 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-			self.TABS.append(['AnalSverd', self._addWhateverTab])
+##			#self.TABS.append(['AnalSverd', self._addWhateverTab])
+			if self.parentPageType=='PublishFile':
+				# I know - how to actually add tabs is pretty confusing and done in several ways
+				self.TABS.append(['PublishEvent', self._addPublishEventTab])
+
+		def _addPublishEventTab(self):
+			import qshot.entities.publishfile.page.publishfile_entity_tabs as tabs
+			self.daddy.addLazyTab(tabs.PublishEventTab,
+				                  'PublishEvent', 'Publish/Save',
+				                  qicons.actions.save_grey.getQIcon())
 
 
 	def _getTabConfig(self):
