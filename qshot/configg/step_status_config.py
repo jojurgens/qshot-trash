@@ -102,7 +102,7 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', 'fx', VFX,'comp','plate','mocap',
-                      'shoot', 'clean','slap', 'offline'],
+                      'shoot', 'clean','slap', 'offline', 'color2d'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
