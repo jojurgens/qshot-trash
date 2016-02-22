@@ -60,6 +60,8 @@ QTreeView::branch:open:has-children {
 
 class XTreeWidget(QtGui.QTreeWidget):
     """ Advanced QTreeWidget class. """
+    projexui = True
+    XTreeWidget = True
 
     __designer_icon__ = resources.find('img/ui/tree.png')
 
