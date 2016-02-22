@@ -407,24 +407,69 @@ class qWidget(_QtBase, QtGui.QWidget):
 
 
 
+class Label(_Base, QtGui.QLabel):
+	# args can be text, parent- or just parent
+	def __init__(self, *args, **kwargs):
+		QtGui.QLabel.__init__(self, *args)
+		_Base.__init__(self, **kwargs)
+##		if len(args)==2:
+##			assert isinstance(args[0], basestring)
+##			assert isinstance(args[1], QtGui.QWidget)
+##			parent, text = args
+##		elif len(args) == 1:
+##			text = args[0]
+##			super(Label, self).__init__(args[0], **kwargs)
+##			self.setText(text)
+##			if isinstance(args[0], basestring):
+##				super(Label, self).__init__(
+##		super(EllideLabel, self).__init__(parent, **kwargs)
+##		self._text = ''
+
+
+class EllideLabel(Label):
+	"""http://stackoverflow.com/a/11764662/378409"""
+	def __init__(self, *args, **kwargs):
+		self._text = args[0] if isinstance(args[0],basestring) else ''
+		super(EllideLabel, self).__init__(*args, **kwargs)
+
+	def setText(self, text):
+		self._text = text
+		self.repaint()
+
+	def paintEvent( self, event ):
+		painter = QtGui.QPainter(self)
+
+		metrics = QtGui.QFontMetrics(self.font())
+		elided  = metrics.elidedText(self._text, Qt.ElideRight, self.width())
+
+		painter.drawText(self.rect(), self.alignment(), elided)
+
+
 if __name__=='__main__':
 	app = q.QApplication([])
-	def callback():
-		print 'CLICKED'
-	b = FlatHoverButt2(None, text='Hello, shitbrain', flat=True,
-	                   styleSheet='color:blue', objectName='balle',
-	                   clicked=callback)
-	#fb = FlatHoverButt(None, 'fittekule')
-
-	b.show()
-##	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
-##	w1.setValue(QtCore.QDate.currentDate(), True)
-##	def onChanged(x):
-##		print x
-##	w1.dateChanged.connect(onChanged)
-##	w1.show()
-####	w2 = SpinBox(value=10101)
-####	w2.show()
-####	w3 = LineEdit(value='abcdefg')
-####	w3.show()
+	w = QtGui.QWidget()
+##	lab1 = EllideLabel(w)
+##	lab1.show()
+	lab2 = QtGui.QLabel('xsdksjdkjskdjskdjksjd', w)
+	lab2.show()
+	lab3 = EllideLabel('xsdksjdk djskdjksjdx sdksjdkjskdjskdjksj ojkjikjk jk jk jkjjjjkjkj asduiohwx xsdksjdk djskdjksjdx sdksjdkjskdjskdjksj ojkjikjk jk jk jkjjjjkjkj asduiohwx')
+	lab3.show()
+##	def callback():
+##		print 'CLICKED'
+##	b = FlatHoverButt2(None, text='Hello, shitbrain', flat=True,
+##	                   styleSheet='color:blue', objectName='balle',
+##	                   clicked=callback)
+##	#fb = FlatHoverButt(None, 'fittekule')
+##
+##	#b.show()
+####	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
+####	w1.setValue(QtCore.QDate.currentDate(), True)
+####	def onChanged(x):
+####		print x
+####	w1.dateChanged.connect(onChanged)
+####	w1.show()
+######	w2 = SpinBox(value=10101)
+######	w2.show()
+######	w3 = LineEdit(value='abcdefg')
+######	w3.show()
 	app.exec_()
