@@ -53,6 +53,7 @@ ii = {'i': 0, 'getItem': 666} # grouping
 # jadda jadda, refactor again - using decorator
 TIMING2 = {
     'count': 0,
+    'print': False,
     'TreeItem.child': [0,0],
     'TreeItem.parent': [0,0],
     'TreeModel.data': [0,0],
@@ -63,11 +64,12 @@ TIMING2 = {
     'TreeModel.columnCount': [0,0],
     'TreeModel.setupModelData': [0,0],
 }
+
 def timing2(func):
 	def print_line(timing, count, what):
 		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
 	def do_print():
-		if TIMING2['count'] % 5000 == 0:
+		if TIMING2['print'] and TIMING2['count'] % 5000 == 0:
 			TIMING2['count'] = 0
 			print '-'*80
 			print 'TIMING2:'

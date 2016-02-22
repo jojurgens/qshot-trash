@@ -299,8 +299,10 @@ class Base(object):
 		if not cls._SESSION:
 			_LOG.info('init session')
 			import qshot.sql.session
+			_LOG.info('init session 1')
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			#cls._SHITBANG.append((cls, id(cls._SESSION)))
+			_LOG.info('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
 		if config.PRINT_SESSION_ID:
 			print 'get', str(cls._SESSION).split(' ')[-1][:-1]

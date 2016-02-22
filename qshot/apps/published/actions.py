@@ -26,11 +26,10 @@ class OpenAction(_Action):
 	def execute(self, path, context):
 		try:
 			self.integrator.execute('open', path, context)
-		except integrator.HookFileMissingError as err:
+		except integrator.IntegratorFileMissingError as err:
 			#if 'python' in qshot.EXECUTABLE:
 			if integrator._check_error_message(str(err), 'file_and_folder_missing')\
 		       or integrator._check_error_message(str(err), 'file_missing'):
-				print 'create folder here'
 				self.offfer_to_create_file(path, context)
 		except Exception as err:
 			self.show_traceback(err)

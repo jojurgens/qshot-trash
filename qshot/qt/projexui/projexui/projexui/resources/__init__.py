@@ -19,17 +19,5 @@ import os
 import logging
 
 def find(what):
-    print 'BAH', what
-### define globals
-##from projexui import qt
-##from projexui.xresourcemanager import XResourceManager
-##from .rc import __plugins__
-##
-##mgr = XResourceManager('projexui',
-##                       os.path.dirname(__file__),
-##                       __plugins__,
-##                       defaults={'img': 'default'},
-##                       logger=logging.getLogger(__name__))
-##
-##mgr.setup(globals())
-
+    #print 'xtreewidget missing resource', what
+    pass

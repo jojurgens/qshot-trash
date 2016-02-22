@@ -27,8 +27,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 
 	# execute the query
 	all_files = api.ConnectionWrapper().execute(query)
-	#if not all_files:
-	#	return []
+	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
 
 	def get_latest_files(files):
 		filedict = {}
@@ -36,11 +35,11 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 			key = f['name'].split('-v')[0]
 			filedict.setdefault(key, [])
 			filedict[key].append(f)
-		ffiles = [x[-1] for x in filedict.values()]
+		ffiles = [f[-1] for f in filedict.values()]
 		return ffiles
 
-	[x.__setitem__('entity_type', 'ProjectFile') for x in all_files]
-
+	# order files into dict by category (workfile, release, public). We will be
+	# displayig only some of these categories, depending on ``loadWhat``
 	files_by_category = {'workfile':[],'release':[],'public':[]}
 	for f in all_files:
 		files_by_category.setdefault(f['category'], [])
@@ -52,6 +51,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		files = get_latest_files(files_by_category['workfile'])
 	else:
 		files = all_files
+	del(all_files, loadWhat)
 
 	db_files_by_code = dict((f['code'],f) for f in files)
 
@@ -63,11 +63,13 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 	import qshot.projectpaths.assetpath as asspth
 	#asspaths = asspth.assetdir(entity['project'], entity)
 
-	default_paths = asspth.get_all(entity['project'], entity,
-	                               flatten=True, qshot_gui_hack=True)
-	default_paths = [p for p in default_paths if p['master'] and p['code'] not in db_files_by_code]
+	default_paths = [f for f in asspth.get_all(entity['project'], entity,
+	                                           flatten=True, qshot_gui_hack=True)
+	                 if f['master']]
 
-	files.extend(default_paths)
+	for f in default_paths:
+		if f['code'].replace(entity['project']['path_root']+'/', '') not in db_files_by_code:
+			files.append(f)
 
 
 	"""HACKY CODE ALERT 2"""
@@ -83,7 +85,6 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		   'project': entity['project'],
 		   'task': tasks_w_step[0] if tasks_w_step else None
 		}
-
 	return files
 
 

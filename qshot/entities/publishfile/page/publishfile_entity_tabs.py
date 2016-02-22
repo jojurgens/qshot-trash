@@ -1,20 +1,28 @@
 from qshot.gui.pages.entity_tabs import *
+import qshot.gui.pages.entity_tabs as tabs
+import qshot.icons2 as qicons
 import qshot.entities.projectfile2.page.projectfile2_page as projectfile2_page
 from qshot.config import default_projects
 
 class ProjectFile_TabConfig(TabConfig):
+
+	def _tabConfig(self):
+		self.TABS.append([TABNAMES['explore'], self._addExploreTab])
+		self.TABS.append(['cocksucker', self._addChildFilesTab])
+##		self.TABS.append(['publishEvents', self._addPublishEventTab])
+
 	def _addExploreTab(self):
 		self.daddy.addLazyTab(ExploreTab,
 		                      TABNAMES['explore'],
 		                      'File Browser',
 				              qicons.filetypes.folders.folder_grey.getQIcon())
-
-	def _tabConfig(self):
-		self.TABS.append([TABNAMES['explore'], self._addChildFilesTab])
-
 	def _addChildFilesTab(self):
 		self.daddy.addLazyTab(ChildFilesTab, 'childFiles', 'Related Files',
-				              qicons2.apps.dragon_scenefolder_16.getQIcon())
+				              qicons.apps.dragon_scenefolder_16.getQIcon())
+
+##	def _addPublishEventTab(self):
+##		self.daddy.addLazyTab(PublishEventTab, 'publishEvents', 'Snapshots/Publishes',
+##				              qicons.actions.save_grey.getQIcon())
 
 
 EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
@@ -56,3 +64,11 @@ class ChildFilesTab(EntityTab):
 			f.pop('_sa_instance_state', None)
 		self.content.GRID._afterLoad(files, emit_selection_changed=True,
 		                             caller='ChildFilesTab.load')
+
+
+class PublishEventTab(EntityTab):
+	_widget_namex = 'PublishEvent'
+
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/PublishEvent'
+		super(PublishEventTab, self).__init__(parent, 'PublishEvent', config_page)

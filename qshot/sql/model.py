@@ -132,6 +132,17 @@ class Project(_b.EntityBase, DeclarativeBase):
 			value = value.replace('Tape_','')
 		return value
 
+	@sq.orm.validates('path_root')
+	def validate_path_root(self, key, value):
+		if not value:
+			return ''
+		value = value.replace('\\','/')
+		while value.endswith('/'): # strip trailing slash
+			value = value[:-1]
+		if os.name=='nt' and value[1]==':': # upper case drive letter
+			value = value[0].upper() + value[1:]
+		return value
+
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):

@@ -403,8 +403,10 @@ class SplitTabWidget(QtGui.QSplitter):
             self._selected_hotspot = hs
 
     def _drop(self, pos, stab_w, stab):
-        #if not hasattr(self, '_rband'):
-        #   print 'SplitTabWidget drop fail - attr _rband not set')
+        if not hasattr(self, '_rband') \
+           or self._rband is None:
+            print 'SplitTabWidget drop fail - attr _rband not set'
+            return
         self._rband.hide()
 
         # Get the destination locations.
@@ -1020,7 +1022,8 @@ class _DragState(object):
 
     def drag(self, pos):
         """ Handle the movement of the cloned tab during dragging. """
-
+        if not self._clone:
+            return
         self._clone.move(self._tab_bar.mapToGlobal(pos) + self._clone_offset)
         self._root._select(self._tab_bar.mapTo(self._root,
                                                pos + self._centre_offset))

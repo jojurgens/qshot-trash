@@ -17,7 +17,7 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = qshot.LOG_TO_FILE # 'qshot-dev' in __file__
+	LOGGING = qshot.LOG_TO_FILE or 'qshot-dev' in __file__
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
@@ -147,7 +147,6 @@ def timing(what, text, tm): # 2.4 only
 	TIMING.setdefault(what, [])
 	TIMING[what].append((text, tm))
 	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
-	print message
 	_log_time(message)
 	return time.time()
 

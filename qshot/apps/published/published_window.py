@@ -9,7 +9,7 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 import qshot.sql.model as m
 import qshot.icons2 as qicons
@@ -30,13 +30,13 @@ import actions
 import context
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow2'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 
 	def __init__(self, parent, pageConfig, project=None):
 		super(PublishedWindow, self).__init__(parent,
 		                                      _refactor_restoreSettings = True,
 		                                      app_id=self.__id__)
-
+		set_windows_app_id('PublishedWindow')
 		self.config_global = main_config.Config(self, app_id=self.__id__)
 		self._actions = {
 		    'open': actions.OpenAction(self),
@@ -83,20 +83,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		self.infoPanel = QtGui.QPushButton('skldjklskdlskldksl')
-		#self.infoPanel.setHtml('skjdksjkdsjkdjskjd')
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout.addWidget(self.infoPanel)
-
-		self.publishList = publishevent_page.standalone(self, None)
-		# hacky ugliness 1
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.publishList.widget)
-
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
+
+		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 
 
 	def _buildSidebar(self):
@@ -109,7 +102,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList = xtreewidget.AssetTocWidget(self)
 		self.assetList.load(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
-		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
+		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 
 	def setContext(self, rowdata):
 		self.context = context.Context(**rowdata['context_data'])
@@ -118,9 +111,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def clearContext(self):
 		self.context = None
 
-	def _onAssetListClicked(self, item, column):
+	def _onAssetListClicked(self, widget, item, column):
 		if item:
-			self.currentEntity = item.data(1,Qt.EditRole)
+			key = item.data(1,Qt.EditRole)
+			self.currentEntity = widget.mod
 			self.loadFileList([self.currentEntity])
 		else:
 			self.fileList.clear()
@@ -153,17 +147,23 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def _onFileListClicked(self, view, itemData):
-		page = self.publishList
 		if not itemData:
 			self.clearContext()
-			page.clear()
+
+		if not self.publishPanelVisible():
+			return
+		panel = self.publishPanel()
+		page = panel.content
+
+		if not itemData:
+			panel.clear()
 			return
 		sourceData = itemData[0]['sourcedata']
 		self.setContext(sourceData)
 
 		if sourceData['id'] is None:
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
-			page.clear()
+			panel.clear()
 			return
 		# quickfix with SqlAlchemy
 		# projfile_id = projectfile.sourcedata['id']
@@ -225,6 +225,19 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.config_global.save_grids(qsettings)
 		self.assetList.saveSettings(qsettings)
 ##		self.restoreSettings()
+
+	def publishPanel(self):
+		self.__publishPanel = self.fileList.sidePanel.tabs['PublishEvent']
+		return self.__publishPanel
+
+	def publishPanelVisible(self):
+		panel = self.publishPanel()
+		#if 'LazyWidget' in str(panel):
+		#	return False
+		yes = panel.isVisible() and panel.width() > 20 and panel.width() > 20
+		print 'publishPanelVisible', yes
+		return yes
+
 
 
 

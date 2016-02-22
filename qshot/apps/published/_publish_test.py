@@ -39,6 +39,7 @@ if os.getenv('QSHOT_SQLITE'):
 	project = Project('odd',
 	                  name = 'Qshot Test Project',
 	                  status = 'Active',
+	                  path_root = 'N:/odd',
 	                  project_type = 'Feature Film')
 	assets = {
 		'bob': Asset('bob', type='Char', project=project),
@@ -81,6 +82,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	Get ProjectFile record for workfile, or create new one. Normally, the
 	workfile argument is just the path to file, but it can also be an actual
 	WorkFile database record."""
+
 	missing_args = [x for x,y in (('entity_type',entity_type), ('project',project),
 	                              ('entity',entity), ('category',category), ('step',step),
 	                              ('workfile',workfile)) if y in ('',None)]
@@ -104,7 +106,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		# When using a version-control/snapshot workflow, the workfile is registered
 		# more or less immediately after it has been created, and all publishes are
 		# done from that one file.
-		workfile = ProjectFile.find(ProjectFile.code==base_path, precommit=True)
+		workfile = ProjectFile.find(ProjectFile.code==base_path, precommit=False)
 
 		if workfile:
 			workfile = workfile[0]
@@ -115,7 +117,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 			if not isinstance(entity, (list,set,tuple, api.EntityList)):
 				entity = [entity]
-			project = api.resolve('Project', project)
+			project = api.resolve('Project', project, precommit=False)
 			entity  = api.resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
@@ -159,6 +161,15 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	_update_filedata(workfile, path)
 	if commit:
 		workfile.commit()
+		print 'COMMIT WORKFILE'
+
+	try:
+		_msg = "register_workfile('{entity_type}', {project.code}, {entity[0].code}, '{category}', '{step}, '{workfile.code}')"
+		print(_msg.format(**locals()))
+	except:
+		print("register_workfile(<{workfile}>)".format(**locals()))
+
+
 	return workfile
 
 
@@ -168,13 +179,20 @@ def register_publish(workfile, release_files, public_files,
                      add_to_session = True,
                      commit = AUTO_COMMIT,
                      **swallow):
-	workfile      = api.resolve('ProjectFile', workfile) # expects user to pass vase_path; need to handle full paths
+	try:
+		_msg = "register_publish('{workfile.code}', {release_files}, {public_files}, '{name}', '{message}, '{step}')"
+		print(_msg.format(**locals()))
+	except:
+		print("register_workfile(<{workfile}>)".format(**locals()))
+
+	# expects user to pass base_path; need to handle full paths:
+	workfile  = api.resolve('ProjectFile', workfile, precommit=False)
 
 	def check_args(what, data):
 		if data:
 			if not isinstance(data, (list, set, tuple, api.EntityList)):
 				raise TypeError(what+' must be list, set, tuple or api.EntityList')
-			return api.resolve('ProjectFile', data)
+			return api.resolve('ProjectFile', data, precommit=False)
 		else:
 			return []
 	release_files = check_args('release_files', release_files)
@@ -222,11 +240,12 @@ def register_publish(workfile, release_files, public_files,
 		pub.add_to_session()
 	if commit:
 		pub.commit()
+		print 'COMMIT PUBLISH'
 	return pub
 
 
 
-import svnlog_extract as svn
+import _svnlog
 def test_singleversion():
 	# billy - normal qvisten way
 	for code in ('bob','billy'):
@@ -238,12 +257,11 @@ def test_singleversion():
 			# ``register_workfile`` will search for existing database records for the
 			# file. If it exists already exists in the db, we just add snapshots,
 			# publishes and release/public files (whhere applicable) to it
+			path = assdir+'{step}/dev/{code}_{step}.ma'.format(code=code,step=step)
 			workfile  = register_workfile('Asset', project, ass,
-			                              'workfile', step,
-			                              assdir+'{step}/dev/{code}_{step}.ma'.format(code=code,step=step))
+			                              'workfile', step, path, commit=False)
 
-
-			commits = svn.get_log(code, step)
+			commits = _svnlog.get_log(code, step)
 			for i, commit in enumerate(commits):
 				# By default, a publish is just equivalent to svn commit/snapshot/whatev
 				# But it can ALSO be a publish
@@ -255,9 +273,21 @@ def test_singleversion():
 								       release_files = None,
 								       public_files = None,
 								       name = '{i:>03d}'.format(code=code,step=step,i=i+1),
-								       message = 'svn %s: %s' % (commit['revision'], commit['message']))
+								       message = 'svn %s: %s' % (commit['revision'], commit['message']),
+				                       commit = False)
 				pub.created_at = commit['date']
 				pub.created_by_str = commit['author'] # HACK
+
+				"""
+				(entity_type='', project='', entity='', category='', step='', workfile='',
+                      data=None,
+                      parent_file=None, add_to_session=True, commit=AUTO_COMMIT,
+                      **kwargs):
+				"""
+				def do_register_workfile(path, parent_file=''):
+					return register_workfile('Asset', project, ass, 'release', step,
+					                         workfile=path, parent_file = parent_file,
+					                         commit=False)
 
 				if commit['published']:
 					pub.public = commit['published'] == 'public'
@@ -265,18 +295,25 @@ def test_singleversion():
 					pub.release = True
 					release =  []
 					if step in ('model','rig'):
-						pub.release_files = [register_workfile('Asset', project, ass, 'release', step,
-						                                       assdir+'{step}/{code}_{step}.mb'.format(code=code,step=step), workfile)]
+						path = assdir+'{step}/{code}_{step}.mb'.format(code=code, step=step)
+						pub.release_files = [do_register_workfile(path)]
+
+##						pub.release_files = [register_workfile('Asset', project, ass,
+##						                                       'release', step,
+##						                                       path, commit=False)]
+
 					if step == 'model':
-						pub.release_files.append(register_workfile('Asset', project, ass, 'release', step,
-						                                           assdir+'{step}/{code}_{step}.abc'.format(code=code,step=step), workfile))
+						path = assdir+'{step}/{code}_{step}.mb'.format(code=code, step=step)
+						pub.release_files.append(register_workfile('Asset', project, ass,
+						                                           'release', step,
+						                                           path, workfile, commit=False))
 					if step=='look':
-						pub.release_files = [register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_assignment.yaml'.format(code=code), workfile),
-						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look.xgen'.format(code=code), workfile),
-						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_materials.mb'.format(code=code), workfile),
-						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_pref.py'.format(code=code), workfile)]
-					if AUTO_COMMIT:
-						pub.commit()
+						pub.release_files = [register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_assignment.yaml'.format(code=code), workfile, commit=False),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look.xgen'.format(code=code),            workfile, commit=False),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_materials.mb'.format(code=code),    workfile, commit=False),
+						                     register_workfile('Asset', project, ass, 'release', step, assdir+'look/{code}_look_pref.py'.format(code=code),         workfile, commit=False)]
+##					if AUTO_COMMIT:
+##						pub.commit()
 
 	PublishEvent.commit()
 

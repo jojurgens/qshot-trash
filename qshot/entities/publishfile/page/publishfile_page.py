@@ -11,6 +11,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'auto_load': True,
 	        'has_toolbar': True,
 	        'has_sidebar': False,
+	        'has_right_sidebar': True,
+	        'has_notes': True,
 	        'has_subtabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777,
@@ -22,7 +24,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
 	def load(self, parentEntity):
-		raise Exception('curremtly implemented in PublishWindow only')
+		raise Exception('currently implemented in PublishWindow only')
 ##		reload(scratch)
 ##		filters = self.toolBar.getFilters()
 ##		files = scratch.load(parentEntity, **filters)
@@ -54,6 +56,9 @@ def standalone(parent, config_global, config_page=None, gridConfig=None):
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	page = standalone(None, None)
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(page.widget)
 	page.GRID.view().show()
 	page.widget.show()
+	page.widget.resize(900, 600)
 	app.exec_()

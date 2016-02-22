@@ -70,6 +70,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 ##		                                                    'cellClass': fcell.ProjectFilesIconCell,
 ##		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 			('name',          'Revision',  'str',  False,  {'width':150,
+		                                                    'hidden': True,
 		                                                    'cellClass': fcell.ProjectFilesIconCell,
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 			('publish',       '',         'bool',  False,  {'width':30}),
