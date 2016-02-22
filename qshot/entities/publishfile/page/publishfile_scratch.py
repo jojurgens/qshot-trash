@@ -78,7 +78,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 	# This is just soooo hacky
 	for f in files:
 		tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
-
+		f['project'] =  entity['project']
 		f['context_data'] = {
 		   'entity': entity,
 		   'step': {'code': f['step'], 'name': f['step'].capitalize()},

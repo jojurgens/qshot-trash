@@ -73,7 +73,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		                                                    'hidden': True,
 		                                                    'cellClass': fcell.ProjectFilesIconCell,
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
-			('publish',       '',         'bool',  False,  {'width':30}),
+			('publish',       '',         'bool',  False,  {'hidden':True, 'width':30}),
 			('message',       '',         'str',   False,  {'width':250}),
 			('link_type',     '',         'str',   False,  {'hidden':True}),
 			('link_code',     'Link',     'str',   False,  {'hidden':True}),

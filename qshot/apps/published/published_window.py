@@ -17,17 +17,15 @@ import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
-import qshot.qt.projexui.xtreewidget as xtreewidget
 import qshot.qt.qtwidgets as qtw
-import projexui.widgets.xtreewidget.xtreewidget as _ide_nav_helper # IDE navigation helper
 import qshot.gui.misc
-
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
 import qshot.entities.publishfile.page.publishfile_scratch as scratch
 import actions
 import context
+import sidebar
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -58,6 +56,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
+		self.resize(800, 500)
 		self.build()
 
 	def closeEvent(self, event):
@@ -83,6 +82,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
+		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
@@ -99,13 +101,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.projectButton.setText(self.project.get('name', self.project['code']))
 		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
 
-		self.assetList = xtreewidget.AssetTocWidget(self)
+		self.assetList = sidebar.AssetTocWidget(self)
 		self.assetList.load(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 
-	def setContext(self, rowdata):
-		self.context = context.Context(**rowdata['context_data'])
+
+	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
+		self.context = context.Context(entity, project, task, version, step)
+		self.contextLabel.setText("Context: %s %s %s %s '%s'" \
+		                          % (entity, project, task, version, step))
 		return self.context
 
 	def clearContext(self):
@@ -114,7 +119,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onAssetListClicked(self, widget, item, column):
 		if item:
 			key = item.data(1,Qt.EditRole)
-			self.currentEntity = widget.mod
+			if not key:
+				self.clearContext()
+				self.fileList.clear()
+				return
+			self.currentEntity = widget.lazyAssModelHack[key]
+			self.setContext(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
 		else:
 			self.fileList.clear()
@@ -212,10 +222,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def selectedEntities(self):
 		return self.projectFilesTab.content
 
-	def setProject(self, projectname):
-		if not isinstance(projectname, basestring):
-			projectname = projectname['code']
-		self.assetList.load(projectname)
+	def setProject(self, project):
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		self.project = project
+		self.setContext(project, project)
+		self.assetList.load(project['code'])
 		self.settingsWrite()
 
 	def settingsWrite(self):
@@ -238,9 +250,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		print 'publishPanelVisible', yes
 		return yes
 
-
-
-
 ##	def restoreSettings(self):
 ##		qsettings = super(PublishedWindow, self).restoreSettings()
 ##		if not self.project:
@@ -248,49 +257,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 ##				self.setProject(qsettings.value('project'))
 
 
-"""
-layout w splitters
 
-	def build(self):
-		self.widget = QtGui.QWidget(self)
-		self.setCentralWidget(self.widget)
-		layout = QtGui.QHBoxLayout(self.widget)
-
-		self._buildSidebar() # ads self.projectButton, self.assetList
-
-		self.mainFileList = publishfile_page.standalone(self, None)
-		self.childFileList = publishfile_page.standalone(self, None)
-		self.publishList = publishevent_page.standalone(self, None)
-
-		panel = QtGui.QLabel('BOING')
-
-		# LAYOUT ---------------------------------------------------------------
-
-		leftLayout = QtGui.QVBoxLayout(None)
-		leftLayout.addWidget(self.projectButton)
-		leftLayout.addWidget(self.assetList)
-		self.assetList.setMinimumWidth(150)
-		layout.addLayout(leftLayout)
-
-		splitter1 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter1')
-		splitter1.setOrientation(Qt.Horizontal)
-		layout.addWidget(splitter1)
-
-		splitter2 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter2')
-		splitter2.setOrientation(Qt.Vertical)
-		splitter1.addWidget(splitter2)
-		splitter1.addWidget(self.publishList.widget)
-
-		splitter2.addWidget(self.mainFileList.widget)
-		splitter2.addWidget(self.childFileList.widget
-
-		self.mainFileList.GRID.CONTROLLER.\
-		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
-
-		self.mainFileList.toolBar.filters_changed.connect(
-		    lambda *x: self._onFileListFiltersChanged())
-"""
-
+##class _Gui(qtw.qWidget):
+##	def __init__(self, parent, objectName):
+##		super(_Gui, self).__init__(parent, objectName)
+##		self.build()
 
 SINGLETON_WIDGETS = {}
 
@@ -333,7 +304,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		# preselect gunn
 		index = window.assetList.model().index(0,0).child(0, 0)
 		window.assetList.setCurrentIndex(index)
-		window._onAssetListClicked(window.assetList.currentItem(), 1)
+		window._onAssetListClicked(window.assetList, window.assetList.currentItem(), 1)
 
 		window.show()
 		return window

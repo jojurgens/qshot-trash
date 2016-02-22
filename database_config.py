@@ -1,7 +1,7 @@
 import os, sys, socket
 _hostname = socket.gethostname().lower()
 
-if os.getenv('QSHOT_SQLITE', False):
+if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
 	# Use SqLite instead of MySql. This is only used by unit tests
 	DATABASE = 'sqlite'
 	SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)

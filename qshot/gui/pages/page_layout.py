@@ -410,7 +410,9 @@ def _silly_frame(owner, name, parent, direction='vertical', tip='', _debug=_DEBU
 
 	widget.setLayout(layout)
 	widget.setObjectName(name) # 2.5 oct 30
-	if not _debug:
+	if _debug:
+		layout.setContentsMargins(10,10,10,10)
+	else:
 		layout.setContentsMargins(0,0,0,0)
 	#print widget,widget.objectName(), layout, layout.objectName()
 	if tip:
