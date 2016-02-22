@@ -1,0 +1,200 @@
+import qshot
+from qshot import Path
+import _all as api
+from qshot.sql.model import PublishEvent, ProjectFile
+import qshot.projectpaths.resolve_path as resolve_path
+AUTO_COMMIT = False
+
+def register_workfile(entity_type='', project='', entity='', category='', step='', workfile='',
+                      data=None, thumbnail='',
+                      parent_file=None, add_to_session=True, commit=AUTO_COMMIT,
+                      **kwargs):
+	"""
+	Get ProjectFile record for workfile, or create new one. Normally, the
+	workfile argument is just the path to file, but it can also be an actual
+	WorkFile database record."""
+
+	missing_args = [x for x,y in (('entity_type',entity_type), ('project',project),
+	                              ('entity',entity), ('category',category), ('step',step),
+	                              ('workfile',workfile)) if y in ('',None)]
+
+	if missing_args:
+		# Stupid Python doesn't understand positional args when they're passed through **kwargs
+		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
+
+	if isinstance(workfile, ProjectFile):
+		# User passed an existing ProjectFile instance, so just use that
+		path = Path(project.scenes, workfile.code)
+		base_path = workfile.code
+	else:
+		# Create new ProjectFile record for given workfile path
+		# Remove drive and project folder from path. This assumes that the path
+		# is C:/myProject, N:/mahMoovi or similar
+		path = Path(workfile)
+		base_path = resolve_path.chop_project(path)
+
+		# Search for existing record.
+		# When using a version-control/snapshot workflow, the workfile is registered
+		# more or less immediately after it has been created, and all publishes are
+		# done from that one file.
+		workfile = ProjectFile.find(ProjectFile.code==base_path, precommit=False)
+
+		if workfile:
+			workfile = workfile[0]
+		else:
+			# No record exists - create it
+			if not add_to_session and commit:
+				raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+
+			if not isinstance(entity, (list,set,tuple, api.EntityList)):
+				entity = [entity]
+			project = api.resolve('Project', project, precommit=False)
+			entity  = api.resolve(entity_type, entity, project, precommit=False)
+
+			# Try to extract version number from file name
+			try:
+				version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
+					                 .split('_')[0].split('-')[0])
+			except:
+				version_number = None
+
+			if isinstance(thumbnail, dict):
+				thumbnail = str(thumbnail)
+			workfile = ProjectFile(code     = base_path,
+						           file_name= path.split('/')[-1],
+						           name     = path.stem.split('-v')[0],
+						           version  = version_number,
+						           step     = step,
+						           category = category,
+						           project  = project,
+						           _thumbnail = thumbnail,
+			                       **kwargs)
+			if add_to_session:
+				workfile.add_to_session()
+
+			# Shot>PublishEvent needs to be m2m, since one file may contain
+			# multiple shots. It is perhaps overkill for Sequence and Asset,
+			# but we use m2m there as well for consistency
+			# TODO: Add to existing records
+			if entity_type=='Asset':
+				workfile.link_type = 'Asset'
+				workfile.link_code = entity[0].code
+				workfile.assets = entity
+			if entity_type == 'Shot':
+				work22222file.shots = entity # not implemented
+
+	if parent_file:
+		# Should workfiles have parent files? What if it's v002, should
+		# v001 be the parent? Oh, and what if workfile has been define previously?
+		# Decisions, decisions...
+		if parent_file not in workfile.parents:
+			workfile.parents.append(parent_file)
+
+	# Add file creation date, size etc
+	update_filedata(workfile, path)
+	if commit:
+		workfile.commit()
+		print 'COMMIT WORKFILE'
+
+	try:
+		_msg = "register_workfile('{entity_type}', {project.code}, {entity[0].code}, '{category}', '{step}, '{workfile.code}')"
+		print(_msg.format(**locals()))
+	except:
+		print("register_workfile(<{workfile}>)".format(**locals()))
+
+
+	return workfile
+
+
+def register_publish(workfile, release_files, public_files,
+                     name='', message='', data=None, step='',
+                     use_workfile_date = True,
+                     add_to_session = True,
+                     thumbnail = '',
+                     commit = AUTO_COMMIT,
+                     **swallow):
+	try:
+		_msg = "register_publish('{workfile.code}', {release_files}, {public_files}, '{name}', '{message}, '{step}')"
+		print(_msg.format(**locals()))
+	except:
+		print("register_workfile(<{workfile}>)".format(**locals()))
+
+	# expects user to pass base_path; need to handle full paths:
+	workfile  = api.resolve('ProjectFile', workfile, precommit=False)
+
+	def check_args(what, data):
+		if data:
+			if not isinstance(data, (list, set, tuple, api.EntityList)):
+				raise TypeError(what+' must be list, set, tuple or api.EntityList')
+			return api.resolve('ProjectFile', data, precommit=False)
+		else:
+			return []
+	release_files = check_args('release_files', release_files)
+	public_files   = check_args('public_files', public_files)
+
+	path = Path(workfile.code)
+	isinstance(workfile, ProjectFile) # WingIDE
+
+	workfile.published = True
+##	for f in release_files:
+##		f.published = True
+##	if public_files:
+##		if not isinstance(public_files, (list, api.EntityList)):
+##			public_files = [public_files]
+##		for f in release_files:
+##			f.published = True
+
+
+	# TODO: Single/multi version workflow - raise if re-publishing with multi workflow
+	##if workfile.publish_event:
+	##    raise qshot.DatabaseError('WorkFile %s has already been published')
+
+	if not add_to_session and commit:
+		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+	path = Path(workfile.code)
+
+	if isinstance(thumbnail, dict):
+		thumbnail = str(thumbnail)
+
+	pub = PublishEvent(path.name,
+		               name       = name,
+		               step       = step or workfile.step,
+		               link_type  = workfile.link_type, # gabba gabba
+		               link_code  = workfile.assets[0].code, # gabba gabba
+		               project    = workfile.project,
+		               assets     = workfile.assets, # gabba gabba,
+		               release    = release_files not in (None, []),
+		               public     = public_files not in (None, []),
+		               message    = message,
+	                   data       = data,
+		               _thumbnail = thumbnail)
+	pub.files = [workfile]
+
+	for x in [release_files, public_files]:
+		pub.files.extend(x)
+
+	if add_to_session:
+		pub.add_to_session()
+	if commit:
+		pub.commit()
+		print 'COMMIT PUBLISH'
+	return pub
+
+
+
+
+def update_filedata(dbfile, path):
+	if not isinstance(dbfile, ProjectFile):
+		raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
+	with Path(path) as f:
+		if f.exists():
+			size = f.size_bytes()
+			dbfile.file_exists     = True
+			dbfile.file_created    = f.created().datetime
+			dbfile.file_modified   = f.modified().datetime
+			dbfile.file_last_seen  = dt.datetime.now()
+			dbfile.file_size_bytes = size
+			dbfile.file_size_mb    = size / 1024 / 1024
+		else:
+			dbfile.file_exists = False
+		dbfile.file_ext = f.ext[1:]
