@@ -3,6 +3,7 @@ import sys, os
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.config_tasks as config_tasks
+from qshot.loggers import register_logger, get_logname
 
 import inspect
 import __init__
@@ -43,13 +44,19 @@ tm = time.time()
 from projexui.widgets.xtreewidget import *
 
 class AssetTocWidget(XTreeWidget):
+	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	def __init__(self, parent):
 		super(AssetTocWidget, self).__init__(parent)
+		self._log.info('')
 		self = self
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		self.setHeaderItem(header)
 		self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
-		#self.header().hide()
+		self.header().hide()
+
+		# hackety hock - we set task/asset id on each item, then will use
+		# these two dicts to get hold of actual entity data
+		self.lazyAssModelHack = {}
 
 		self.setColumnWidth(0, 40)
 		self.setMouseTracking(True)
@@ -63,6 +70,7 @@ class AssetTocWidget(XTreeWidget):
 		self.setItemDelegateForColumn(1, QCustomDelegate(self))
 
 	def load(self, projectname):
+		self._log.info("AssetTocWidget.load('%s')" % projectname)
 		self.projectname = projectname
 		widget = self
 		widget.clear()
@@ -80,16 +88,17 @@ class AssetTocWidget(XTreeWidget):
 			for ass in assets:
 				assetItem = QtGui.QTreeWidgetItem(typeItem)#, ['', ass['code']])
 				assetItem.setData(1, Qt.DisplayRole, ass['code'])
-				assetItem.setData(1, Qt.EditRole, ass)
+				assetItem.setData(1, Qt.EditRole, ('Asset',ass['id']))
+				self.lazyAssModelHack[('Asset',ass['id'])] = ass
 				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
 				for task in ass['_tasks']:
 					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
 					name = task['step'].capitalize()
-					#taskItem.setData(1, Qt.DisplayRole, ass['code'])
+					self.lazyAssModelHack[('Task',task['id'])] = ass
 
 					taskItem = QtGui.QTreeWidgetItem(assetItem)
-					taskItem.setData(1, Qt.EditRole, task)
-
+					taskItem.setData(1, Qt.DisplayRole, ass['code'])
+					taskItem.setData(1, Qt.EditRole, ('Task',task['id']))
 
 		widget.expandToDepth(0)
 		return assets
@@ -104,19 +113,17 @@ class QCustomDelegate (QtGui.QItemDelegate):
 		super(QCustomDelegate, self).paint(painter, option, index)
 
 		m = index.model()
+##		lazyAssModelHack = self.parent().lazyAssModelHack
+
 		column = index.column()
 		rect = option.rect
 		x,y = rect.x(), rect.y()
 		if column == 0:
-			data = m.data(index, QtCore.Qt.EditRole)
-# dont paint folder icon - have to implement too much paint hover shit
-##			if data:
-##				painter.drawPixmap (x, y,
-##					                QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\fileicons\folders\folder_grey.png"))
-##				#painter.drawText(x+18, y+12, data)
+			pass
+			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
-##			text = m.data(index, QtCore.Qt.DisplayRole)
-			data = m.data(index, QtCore.Qt.EditRole)
+			key = index.model().data(index, QtCore.Qt.EditRole)
+			data = self.parent().lazyAssModelHack[key]
 			if data['entity_type'] == 'Asset':
 				painter.drawPixmap (x, y,
 				                    QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png"))
