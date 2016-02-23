@@ -1,74 +1,99 @@
 import qshot
 from qshot import Path
 import _all as api
-from qshot.sql.model import PublishEvent, ProjectFile
+import qshot.sql.model as m
+from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
 AUTO_COMMIT = False
 
 def register_workfile(entity_type='', project='', entity='', category='', step='', workfile='',
-                      data=None, thumbnail='',
-                      parent_file=None, add_to_session=True, commit=AUTO_COMMIT,
+                      data=None, thumbnail='', parent_file=None,
+                      workfile_records = None,
+                      add_to_session=True, commit=AUTO_COMMIT,
                       **kwargs):
 	"""
-	Get ProjectFile record for workfile, or create new one. Normally, the
+	Get ProjectFile record for workfile (matches on project-relative path), or create new one. Normally, the
 	workfile argument is just the path to file, but it can also be an actual
 	WorkFile database record."""
+	# kwargs['force_create_new_record'] = True  # debug danger!
 
+	# Check arguments
+	# Stupid Python doesn't understand positional args when they're passed through **kwargs
 	missing_args = [x for x,y in (('entity_type',entity_type), ('project',project),
 	                              ('entity',entity), ('category',category), ('step',step),
 	                              ('workfile',workfile)) if y in ('',None)]
-
 	if missing_args:
-		# Stupid Python doesn't understand positional args when they're passed through **kwargs
 		raise qshot.ArgumentError('Missing required argument: %s' % ', '.join(missing_args))
+	if not isinstance(entity, (list,set,tuple, api.EntityList)):
+		entity = [entity]
+	assert isinstance(entity_type, (type(None), basestring)), TypeError('entity_type')
+	#assert api.is_resolveable(project), TypeError('project')
+	#assert isinstance(entity[0], m.Asset), TypeError('entity')
+	assert isinstance(workfile, (basestring, m.ProjectFile)), TypeError('workfile')
+	if isinstance(thumbnail, dict):
+		thumbnail = str(thumbnail)
+	if not add_to_session and commit:
+		raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
+	#---------------------------------------------------------------------------
 
 	if isinstance(workfile, ProjectFile):
 		# User passed an existing ProjectFile instance, so just use that
-		path = Path(project.scenes, workfile.code)
-		base_path = workfile.code
+		path = Path(project.path_root, workfile.path_base)
+		path_base = workfile.path_base
 	else:
 		# Create new ProjectFile record for given workfile path
 		# Remove drive and project folder from path. This assumes that the path
 		# is C:/myProject, N:/mahMoovi or similar
 		path = Path(workfile)
-		base_path = resolve_path.chop_project(path)
+		path_base = resolve_path.chop_project(workfile, project.path_root)
 
-		# Search for existing record.
-		# When using a version-control/snapshot workflow, the workfile is registered
-		# more or less immediately after it has been created, and all publishes are
-		# done from that one file.
-		workfile = ProjectFile.find(ProjectFile.code==base_path, precommit=False)
+		if  kwargs.get('force_create_new_record'):
+			# Note: ONLY use `force_create_new_record` when testing, or when you are
+			# absolutely certain that no record exists - or when you WANT to have
+			# duplicate records for some reason (eg file existed at an earlier stage
+			# and was deleted, but has now been recreated)
+			workfile = None
+		else:
+			if workfile_records:
+				# User passed a list of existing database records, so look for workfile
+				# there first. This reduces the amount of database queries, and is highy
+				# reccomended when batch adding workfiles
+				raise NotImplementedError('workfile_records')
+
+			# Search for existing record.
+			# When using a version-control/snapshot workflow, the workfile is registered
+			# more or less immediately after it has been created, and all publishes are
+			# done from that one file.
+			workfile = ProjectFile.find(ProjectFile.path_base==path_base,
+				                        ProjectFile.project_id==project.id,
+				                        precommit=False)
 
 		if workfile:
-			workfile = workfile[0]
+			workfile = workfile[0] # huh, why list? Must be wrongness
 		else:
 			# No record exists - create it
-			if not add_to_session and commit:
-				raise qshot.ArgumentError('`add_to_session` cannot be True when `commit` is False')
-
-			if not isinstance(entity, (list,set,tuple, api.EntityList)):
-				entity = [entity]
 			project = api.resolve('Project', project, precommit=False)
 			entity  = api.resolve(entity_type, entity, project, precommit=False)
 
 			# Try to extract version number from file name
+			# Justan ugly temp hack this
 			try:
 				version_number = int(path.stem.split('-v')[1].split('_v')[0].split('.v')[0]\
 					                 .split('_')[0].split('-')[0])
 			except:
 				version_number = None
 
-			if isinstance(thumbnail, dict):
-				thumbnail = str(thumbnail)
-			workfile = ProjectFile(code     = base_path,
-						           file_name= path.split('/')[-1],
-						           name     = path.stem.split('-v')[0],
-						           version  = version_number,
-						           step     = step,
-						           category = category,
-						           project  = project,
-						           _thumbnail = thumbnail,
-			                       **kwargs)
+			kwargs.update({'code':       str(path),
+			               'path_base':  path_base,
+			               'file_name':  path.split('/')[-1],
+			               'name':       path.stem.split('-v')[0],
+			               'version':    version_number,
+			               'step':       step,
+			               'category':   category,
+			               'project':    project,
+			               '_thumbnail': thumbnail})
+
+			workfile = ProjectFile(**kwargs)
 			if add_to_session:
 				workfile.add_to_session()
 
@@ -85,7 +110,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 	if parent_file:
 		# Should workfiles have parent files? What if it's v002, should
-		# v001 be the parent? Oh, and what if workfile has been define previously?
+		# v001 be the parent? Oh, and what if workfile has been defined previously?
 		# Decisions, decisions...
 		if parent_file not in workfile.parents:
 			workfile.parents.append(parent_file)
@@ -101,7 +126,6 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		print(_msg.format(**locals()))
 	except:
 		print("register_workfile(<{workfile}>)".format(**locals()))
-
 
 	return workfile
 
@@ -119,7 +143,7 @@ def register_publish(workfile, release_files, public_files,
 	except:
 		print("register_workfile(<{workfile}>)".format(**locals()))
 
-	# expects user to pass base_path; need to handle full paths:
+	# expects user to pass path_base; need to handle full paths:
 	workfile  = api.resolve('ProjectFile', workfile, precommit=False)
 
 	def check_args(what, data):

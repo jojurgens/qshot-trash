@@ -71,12 +71,12 @@ def test_singleversion(project, assets):
 	# billy - normal qvisten way
 	for code in ('bob','billy'):
 		ass = [assets[code]]
-		assdir = PRJ+'asset/char/%s/' % code
+		assdir = project.path_root + '/asset/char/%s/' % code
 		for step in ('model','look','rig'):
 			# Find or create WorkFile
 			# The main workfile may or may not have been registered previously - so
 			# ``register_workfile`` will search for existing database records for the
-			# file. If it exists already exists in the db, we just add snapshots,
+			# file. If it already exists in the db, we just add snapshots,
 			# publishes and release/public files (whhere applicable) to it
 			path = assdir+'{step}/dev/{code}_{step}.ma'.format(code=code,step=step)
 			workfile  = publish.register_workfile('Asset', project, ass, 'workfile',

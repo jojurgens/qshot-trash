@@ -3,6 +3,7 @@ import qshot.api as api
 import qshot.gui.pages.entity_page
 import publishfile_scratch as scratch
 from qshot.config import default_projects
+import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
@@ -24,13 +25,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
 	def load(self, parentEntity):
-		raise Exception('currently implemented in PublishWindow only')
-##		reload(scratch)
-##		filters = self.toolBar.getFilters()
-##		files = scratch.load(parentEntity, **filters)
-##
-##		self.GRID._afterLoad(files, emit_selection_changed=True,
-##		                     caller='FileStructure Page.load')
+		reload(publishfile_scratch)
+		filters = self.toolBar.getFilters()
+		files = publishfile_scratch.load(parentEntity, **filters)
+
+		self.GRID._afterLoad(files, emit_selection_changed=True,
+		                     caller='publishfile_page.Page.load')
+
+		# Select first, unless a previously saved selection has already been applied
+		if not self.GRID.CONTROLLER.selectedItems():
+			self.GRID.view().selectRows(0)
 
 
 def standalone(parent, config_global, config_page=None, gridConfig=None):

@@ -22,7 +22,6 @@ import qshot.gui.misc
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
-import qshot.entities.publishfile.page.publishfile_scratch as scratch
 import actions
 import context
 import sidebar
@@ -143,17 +142,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def loadFileList(self, entities):
 		page = self.fileList
-		#self.fileList.load(entities[0])
-		reload(scratch)
-
-		filters = page.toolBar.getFilters()
-		files = scratch.load(entities[0], **filters)
-
-		page.GRID._afterLoad(files, emit_selection_changed=True,
-		                                     caller='FileStructure Page.load')
-
-		v = page.GRID.view()
-		v.selectRows(0)
+		self.fileList.load(entities[0])
 
 
 	def _onFileListClicked(self, view, itemData):
@@ -169,7 +158,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			panel.clear()
 			return
 		sourceData = itemData[0]['sourcedata']
-		self.setContext(sourceData)
+		self.setContext(**sourceData['context_data'])
 
 		if sourceData['id'] is None:
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
@@ -208,9 +197,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		page.GRID._afterLoad(files2, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
-		import qshot.scratch
-		reload(qshot.scratch)
-		qshot.scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)
+##		reload(qshot.publishfile_scratch)
+##		qshot.publishfile_scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)
 
 
 	def _onPublishEventSelected(self, view, rowdata):

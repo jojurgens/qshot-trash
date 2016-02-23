@@ -13,6 +13,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		return [] # should return files for all assets of type
 	if not entity:
 		return []
+	path_root = entity['project']['path_root'].replace('\\', '/')+'/'
 
 	# get all projectfiles linked to given asset
 	query = Prf.query()\
@@ -53,7 +54,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		files = all_files
 	del(all_files, loadWhat)
 
-	db_files_by_code = dict((f['code'],f) for f in files)
+	db_files_by_relpath = dict((f['code'],f) for f in files)
 
 	"""HACKY CODE ALERT"""
 	# Now we have all the files that have been registered/published.
@@ -68,7 +69,8 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 	                 if f['master']]
 
 	for f in default_paths:
-		if f['code'].replace(entity['project']['path_root']+'/', '') not in db_files_by_code:
+		base_path = f['code'].replace('\\', '/').replace(path_root, '')
+		if base_path not in db_files_by_relpath:
 			files.append(f)
 
 
