@@ -1,9 +1,12 @@
 2.5.4
-2.5.4d
+2.5.4e
 doc:2.5.4
-released:2016-02-19
+released:2016-02-23
 
 ==================================================
+
+2.5.4e - 2016-02-23
+* Odd color2d fixes; Version code highlight bugfixes (color, animatic1)
 
 2.5.4d - 2016-02-19
 * Odd Qread 2d_color support
