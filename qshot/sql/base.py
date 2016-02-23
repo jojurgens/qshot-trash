@@ -650,11 +650,8 @@ class EntityBase(Base):
 		super(EntityBase, self).__init__(**kwargs)
 
 		columns = self.__table__.columns._data
-		if code:
-			if 'code' in columns:
-				self.code = code
-			else:
-				raise ValueError('NO NO NO this table doesnt have code')
+
+		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
 		if project:
 			if 'project_id' in columns:
 				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
@@ -663,7 +660,12 @@ class EntityBase(Base):
 			else:
 				raise ValueError('%s has no relations to Project' % self.__tablename__)
 
-		#self._vissvass = {'columns':{}, 'unknown':{}, 'related': {}}
+		if code:
+			if 'code' in columns:
+				self.code = code
+			else:
+				raise ValueError("This table doesn't have a 'code' column")
+
 
 
 	@sq.orm.reconstructor

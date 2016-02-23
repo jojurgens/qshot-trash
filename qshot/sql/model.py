@@ -1215,6 +1215,15 @@ if PUBLISH_TABLE:
 
 	class ProjectFile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'ProjectFile'
+		def __init__(self, *args, **kwargs):
+			# Set project first; since we will need in order to remove project path root from file path
+			if 'project' not in kwargs:
+				raise qshot.ArgumentError("'project' must be passed when initializing ProjectFile records")
+			if kwargs.get('path_base'):
+				# We normally extract path_base from code, unless it's passed explicitely
+				self.path_base = kwargs.pop('path_base')
+			super(ProjectFile, self).__init__(*args, **kwargs)
+
 
 		id = sq.Column(sq.Integer, primary_key=True)
 		name           = sq.Column(sq.Unicode(256),
@@ -1223,7 +1232,8 @@ if PUBLISH_TABLE:
 	                                      'or parent folder/file name'))
 		name        = sq.Column(sq.Unicode(256))
 
-		#path_base  = sq.Column(sq.String(256))
+		# code is absolute path to file; path_base is project relative
+		path_base     = sq.Column(sq.String(256))
 		master        = sq.Column(sq.Boolean)
 
 		link_type       = sq.Column(sq.Unicode(32))
@@ -1259,6 +1269,16 @@ if PUBLISH_TABLE:
 	                                secondaryjoin = (id == prfile_2_prfile.c.child_id),
 	                                backref       = 'parents')
 		publish_event = None
+
+		@sq.orm.validates('code')
+		def _validate_data(self, key, value):
+			# code is usually the entire absolute path.
+			# We extract path_base from it, unless it already has been set
+			value = str(value).replace('\\','/')
+			if not self.path_base:
+				import qshot.projectpaths.resolve_path as resolve_path
+				self.path_base = resolve_path.chop_project(value, self.project.path_root)
+			return value
 
 
 	# Shot>PublishEvent needs to be m2m, since one file may contain multiple shots
