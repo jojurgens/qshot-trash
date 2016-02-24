@@ -361,9 +361,13 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				resolved.append(_find_one(table, table.code, pattern, project_id,
 				                          errors, joinedload, precommit, declarative, connection) )
 
-
 		else:
-			raise TypeError('pattern')
+			try:
+				# maybe CachedEntity - handle later
+				resolved.append( _find_one(table, table.id, pattern['id'], project_id,
+					                       errors, joinedload, precommit, declarative, connection) )
+			except:
+				raise TypeError('pattern')
 
 	return resolved
 
