@@ -348,7 +348,7 @@ class Config(object):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
 				# call the saveSettings method on each widget that has one
-				if 'xtreewidget' not in str(widget):
+				if not hasattr(widget, 'XTreeWidget'):
 					widget.saveSettings()
 
 			elif hasattr(widget, 'saveSidebarSettings'):

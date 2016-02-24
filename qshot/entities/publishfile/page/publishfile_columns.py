@@ -66,7 +66,7 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		                                                   'hidden': True,
 		                                                   'wordwrap': True}),
 
-			('id',             '',       'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it
+			('id',             '',       'id',    False,  {'width':15, 'hidden':True}),
 			('published',      '',       'bool',  False,  {'hidden': True}),
 			('name',           '',       'str',   False,  {'hidden': True}),
 			('version',        '',       'int',   False,  {'hidden': True}),

@@ -7,6 +7,24 @@ __all__ = ['AND', 'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Base',
            'Versionfiles', 'commit']
 
 
+
+
+"""
+UPDATE Project SET path_root = '' WHERE path_root IS  NULL;
+SELECT * FROM Project WHERE path_root LIKE '%/';
+
+UPDATE Activity SET `group` = 'version_purge'  WHERE CODE LIKE '%purged_version%' OR CODE LIKE '%version_already_purged%';
+UPDATE Activity SET `group` = 'xsheet_create'  WHERE CODE LIKE '%Created Xsheet%';
+UPDATE Activity SET `group` = 'audio_create'   WHERE CODE LIKE '%Exported audio%';
+UPDATE Activity SET `group` = 'version_move'   WHERE CODE LIKE '%moved_version%';
+UPDATE Activity SET `group` = 'shot_create'    WHERE CODE LIKE '%Created Shot%';
+UPDATE Activity SET `group` = 'version_create' WHERE CODE LIKE '%Created version%';
+UPDATE Activity SET `group` = 'take_create'    WHERE CODE LIKE '%Created Take%';
+UPDATE Activity SET `group` = 'editorial_change_shot_length' WHERE CODE LIKE 'Changed length%';
+UPDATE Activity SET `group` = 'schedule_week'  WHERE CODE LIKE '%schedule_week%';
+UPDATE Activity SET `group` = 'sequence_tasks_update'  WHERE CODE LIKE 'update_sequence_tasks%';
+"""
+
 # ------------------------------------------------------------------------------
 import os, time, sys
 import datetime
@@ -1368,8 +1386,6 @@ class Retired(_b.EntityBase, DeclarativeBase):
 	restored        = sq.Column(sq.Boolean, default=False)
 	entity_id       = sq.Column(sq.Integer, nullable=True)
 	data            = sq.Column(sq.PickleType, nullable=True)
-
-
 
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'

@@ -5,7 +5,7 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.config_tasks as config_tasks
 from qshot.loggers import register_logger, get_logname
 
-from qshot.qt.projexui.widgets import xtreewidget
+from qshot.qt.projexui.xwidgets import xtreewidget
 
 ##IMPORTS = []
 ##import inspect
