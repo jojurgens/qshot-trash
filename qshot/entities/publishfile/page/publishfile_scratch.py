@@ -54,7 +54,7 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 		files = all_files
 	del(all_files, loadWhat)
 
-	db_files_by_relpath = dict((f['code'],f) for f in files)
+	db_files_by_relpath = dict((f['path_base'],f) for f in files)
 
 	"""HACKY CODE ALERT"""
 	# Now we have all the files that have been registered/published.
@@ -132,14 +132,15 @@ def summaryCell_setCelldata(self):
 	return self.value_display
 
 
-
-def onFileListDoubleClick(self, view, index):
-	from qshot import Path
-	item = index.internalPointer()
-	data = item.sourceData()
-	filepath = Path('S:/pipeline/test_projects/qshot_test_project/'+data['code'])
-	if qshot.EXECUTABLE == 'maya':
-		import qshot.programs.maya.scene as scene
-		scene.openFile(filepath)
-	else:
-		filepath.selectfile()
+def register_new_workfile(self, step, filepath):
+	import qshot.api.publish as publish
+	ctx = self.context
+	wf_record = publish.register_workfile(ctx.entity_type, ctx.project, ctx.entity,
+	                                      'workfile', step, filepath)
+	pub_record = publish.register_publish(wf_record,
+	                                      release_files = None,
+	                                      public_files = None,
+	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	                                      message = 'Default file created by Qshot Loader',
+	                                      thumbnail = '')
+	self.loadFileList([self.currentEntity]) # reload

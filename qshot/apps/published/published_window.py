@@ -11,6 +11,7 @@ if __name__=='__main__':
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
+from qshot import Path
 import qshot.sql.model as m
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
@@ -138,6 +139,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		filepath = data['code']
 
 		self._actions['open'].execute(filepath, self.context)
+
+		if not data['file_exists'] and Path(filepath).exists():
+			# Kind'a hacky - if the file didn't exist, gui wil have offered to create it.
+			# If user accepted, the file now exists and needs to be registered.
+			# FURTHERmore, file may have existed all along, but hasnt been registered yet, sojust do that now
+			# This needs to be handled in a more sensible place
+			import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
+			reload(publishfile_scratch)
+			publishfile_scratch.register_new_workfile(self, data['step'], filepath)
 
 
 	def loadFileList(self, entities):
