@@ -208,18 +208,18 @@ def register_publish(workfile, release_files, public_files,
 
 
 
-def update_filedata(dbfile, path):
-	if not isinstance(dbfile, ProjectFile):
-		raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
+def update_filedata(filedata, path):
+	#if not isinstance(dbfile, ProjectFile):
+	#	raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
 	with Path(path) as f:
 		if f.exists():
 			size = f.size_bytes()
-			dbfile.file_exists     = True
-			dbfile.file_created    = f.created().datetime
-			dbfile.file_modified   = f.modified().datetime
-			dbfile.file_last_seen  = dt.datetime.now()
-			dbfile.file_size_bytes = size
-			dbfile.file_size_mb    = size / 1024 / 1024
+			filedata['file_exists']     = True
+			filedata['file_created']    = f.created().datetime
+			filedata['file_modified']   = f.modified().datetime
+			filedata['file_last_seen']  = dt.datetime.now()
+			filedata['file_size_bytes'] = size
+			filedata['file_size_mb']    = size / 1024 / 1024
 		else:
-			dbfile.file_exists = False
-		dbfile.file_ext = f.ext[1:]
+			filedata['file_exists'] = False
+		filedata['file_ext'] = f.ext[1:]

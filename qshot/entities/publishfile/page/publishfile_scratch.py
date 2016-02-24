@@ -3,6 +3,7 @@ from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
+from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
 
@@ -40,7 +41,7 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 		return ffiles
 
 	# order files into dict by category (workfile, release, public). We will be
-	# displayig only some of these categories, depending on ``loadWhat``
+	# displaying only some of these categories, depending on ``loadWhat``
 	files_by_category = {'workfile':[],'release':[],'public':[]}
 	for f in all_files:
 		files_by_category.setdefault(f['category'], [])
@@ -84,6 +85,14 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 		f['full_path'] = f['code']
 		if f['project']['path_root'] not in f['full_path']:
 			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
+
+##		if not f['file_exists']:
+##			print 'update_filedata', f['full_path']
+##			api.publish.update_filedata(f, f['full_path'])
+##			if f['file_exists']:
+##				print 'Found unregistered file', f['full_path']
+
+
 		f['context_data'] = {
 		   'entity': entity,
 		   'step': {'code': f['step'], 'name': f['step'].capitalize()},
@@ -98,7 +107,6 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 
 # Check file exists/date in thread
 """
-from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
 class _ScanFilesThread(NoCrashThread):
 	scannedFiles = QtCore.Signal(list)
@@ -126,24 +134,23 @@ def scan_files(widget, context, filepaths):
 	scanner = _ScanFilesThread(widget, filepaths)
 	scanner.scannedFiles.connect(found_files_callback)
 	scanner.start(secretArgument=939202)
-"""
+	"""
 
+import qshot.lib.helpers as h
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
 	data['code'] = data['code'].replace('\\','/')
-	if 'step' in data:
-		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
-	else:
-		data['step_icon'] = ''
-	data['icon_ip'] = qicons.getStatusIcon('ip')
+	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
+	                     if data['step'] else '')
+	if data['file_exists']:
+		data['file_age'] = h.time_ago(data['file_modified'])
 
-	data['file_icon']= '<img src=":/filetypes/document">'
-	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
-		if isinstance(ext, str):
-			if data['code'].lower().endswith(ext):
-				data['file_icon']= '<img src=":/filetypes/%s">' % ext
-		elif data['code'].lower().endswith(ext[0]):
-			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
+	data['icon_ip'] = ''#qicons.getStatusIcon('ip')
+	data['artist'] = ''
+	if data['file_exists']:
+		data['file_modified_str'] = data['file_modified'].strftime('%Y-%m-%d, %H:%M')
+
+	data = _getFileIcon(data)
 
 	try:
 		if data.get('version'):
@@ -155,11 +162,11 @@ def summaryCell_setCelldata(self):
 
 		if data['file_exists']:
 			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
-			       ' {version} - {icon_ip}'
-			       '<br><b>Raymond</b>, 2016-02-01 17:46:28 (2 days ago)<br>'
+			       ' {version}{icon_ip}'
+			       '<br><b>{artist}</b>{file_modified_str} ({file_age})<br>'
 			       '<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
 		else:
-			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
+			text = ('{step_icon} <font color=grey><b>{name}</b></font>'
 			       ' {version} - {icon_ip}'
 			       '<font color=grey><br>No file exists<br>'
 			       '<!--{file_icon}--> {code}</font><br>').format(**data)
@@ -167,6 +174,16 @@ def summaryCell_setCelldata(self):
 	except Exception as err:
 		self.value = self.value_display = repr(err)
 	return self.value_display
+
+def _getFileIcon(data):
+	data['file_icon']= '<img src=":/filetypes/document">'
+	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
+		if isinstance(ext, str):
+			if data['code'].lower().endswith(ext):
+				data['file_icon']= '<img src=":/filetypes/%s">' % ext
+		elif data['code'].lower().endswith(ext[0]):
+			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
+	return data
 
 
 def register_new_workfile(self, step, filepath):

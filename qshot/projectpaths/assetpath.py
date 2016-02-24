@@ -614,6 +614,7 @@ def assetdir(project, asset, step='', db=True):
 def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
+	import qshot.api.publish
 	steps = steps or ['design','model','look','rig']
 	assdir = assetdir(project, asset)
 	paths = {
@@ -653,15 +654,16 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    'id':          None,
 				    'step':        f.step,
 				    'master':      '.ma' in f,
-				    'exists':      f_exists,
+				    #'exists':      f_exists,
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
 				    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),
-				    'file_exists': f_exists,
-				    'date':        f_date,
-				    'file_type':   '',
+				    #'file_exists': f_exists,
+				    #'date':        f_date,
+				    #'file_type':   '',
 				    'obj':         f})
 				if f.isfile:
 					data[-1]['file_type'] = f.ext[1:]
+					qshot.api.publish.update_filedata(data[-1], f)
 
 			return data
 		return flat
