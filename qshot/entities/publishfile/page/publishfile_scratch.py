@@ -8,7 +8,7 @@ from qshot.sql.model import ProjectFile as Prf
 
 
 
-def load(entity, loadWhat='latest_workFiles', steps=None):
+def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	if isinstance(entity, basestring):
 		return [] # should return files for all assets of type
 	if not entity:
@@ -81,15 +81,52 @@ def load(entity, loadWhat='latest_workFiles', steps=None):
 	for f in files:
 		tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
+		f['full_path'] = f['code']
+		if f['project']['path_root'] not in f['full_path']:
+			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
 		f['context_data'] = {
 		   'entity': entity,
 		   'step': {'code': f['step'], 'name': f['step'].capitalize()},
 		   'project': entity['project'],
 		   'task': tasks_w_step[0] if tasks_w_step else None
 		}
+
+	# Check file exists/date in thread
+	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
 	return files
 
 
+# Check file exists/date in thread
+"""
+from qshot import Path
+from qshot.qt import QtGui,QtCore,Qt,NoCrashThread
+class _ScanFilesThread(NoCrashThread):
+	scannedFiles = QtCore.Signal(list)
+
+	def __init__(self, parent, files):
+		super(_ScanFilesThread, self).__init__(parent)
+		self._files = files
+
+	def run(self):
+		result = []
+		for f in self._files:
+			result.append((f, Path(f['full_path']).exists()))
+		self.scannedFiles.emit(result)
+		del(self._files)
+
+
+
+def scan_files(widget, context, filepaths):
+	def found_files_callback(files):
+		changes = []
+		for f, exists in files:
+			if f['file_exists'] != exists:
+				widget
+
+	scanner = _ScanFilesThread(widget, filepaths)
+	scanner.scannedFiles.connect(found_files_callback)
+	scanner.start(secretArgument=939202)
+"""
 
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
@@ -124,7 +161,7 @@ def summaryCell_setCelldata(self):
 		else:
 			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
 			       ' {version} - {icon_ip}'
-			       '<font color=grey><br>No file registered<br>'
+			       '<font color=grey><br>No file exists<br>'
 			       '<!--{file_icon}--> {code}</font><br>').format(**data)
 		self.value = self.value_display = text
 	except Exception as err:
