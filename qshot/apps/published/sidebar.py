@@ -87,17 +87,20 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 			for ass in assets:
 				assetItem = QtGui.QTreeWidgetItem(typeItem)#, ['', ass['code']])
 				assetItem.setData(1, Qt.DisplayRole, ass['code'])
-				assetItem.setData(1, Qt.EditRole, ('Asset',ass['id']))
-				self.lazyAssModelHack[('Asset',ass['id'])] = ass
+				key = ('Asset',ass['id'])
+				assetItem.setData(1, Qt.EditRole, key)
+
+				self.lazyAssModelHack[key] = ass
 				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
 				for task in ass['_tasks']:
 					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
 					#name = task['step'].capitalize()
-					self.lazyAssModelHack[('Task',task['id'])] = task
+					key = ('Task',task['id'])
+					self.lazyAssModelHack[key] = task
 
 					taskItem = QtGui.QTreeWidgetItem(assetItem)
 					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
-					taskItem.setData(1, Qt.EditRole, ('Task',task['id']))
+					taskItem.setData(1, Qt.EditRole, key)
 
 		widget.expandToDepth(0)
 		return assets
@@ -122,6 +125,10 @@ class QCustomDelegate (QtGui.QItemDelegate):
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
 			key = index.model().data(index, QtCore.Qt.EditRole)
+			if QtGui.PYSIDE:
+				# Strange bug - tuple is transformed to list
+				key = tuple(key)
+
 			data = self.parent().lazyAssModelHack[key]
 			if data['entity_type'] == 'Asset':
 				painter.drawPixmap (x, y,

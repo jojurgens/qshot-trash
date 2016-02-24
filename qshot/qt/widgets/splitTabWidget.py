@@ -49,7 +49,9 @@ class SplitTabWidget(QtGui.QSplitter):
         self._tabPosition = None
         self.removeTabWidgets()
 
-        QtCore.QObject.connect(QtGui.qApp,
+        if not QtGui.PYSIDE:
+            assert QtGui.QApplication.instance() is QtGui.qApp
+        QtCore.QObject.connect(QtGui.QApplication.instance(),
                 QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
                 self._focus_changed)
 

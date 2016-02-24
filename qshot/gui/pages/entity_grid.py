@@ -64,7 +64,7 @@ class Grid(entity_grid_inject.GridInject):
 		return self.ENTITY_LIST2
 
 	def _afterLoad(self, *args, **kwargs):
-		print 'DONT CALL GRID._afterLoad'
+		#print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):

@@ -21,10 +21,16 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
-		#--------------------------------------------------
+		# =================================================
 		# Change TEST_DB here to manually override env vars
-		TEST_DB = 'qshot-dev' in __file__
-		#--------------------------------------------------
+		# =================================================
+		# CAREFUL!!!
+		if 1:
+			if 1:
+				if 1:
+					if 1:
+						TEST_DB = '!!!qshot-dev' in __file__
+		# =================================================
 
 		if TEST_DB:
 			# Super safeguards against using test database on any other machine than Stasjon70

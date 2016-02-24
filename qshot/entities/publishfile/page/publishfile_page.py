@@ -24,10 +24,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	def load(self, parentEntity):
+	def load(self, parentEntity, context):
 		reload(publishfile_scratch)
 		filters = self.toolBar.getFilters()
-		files = publishfile_scratch.load(parentEntity, **filters)
+		files = publishfile_scratch.load(self, parentEntity, context, **filters)
 
 		self.GRID._afterLoad(files, emit_selection_changed=True,
 		                     caller='publishfile_page.Page.load')

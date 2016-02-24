@@ -109,8 +109,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
 		self.context = context.Context(entity, project, task, version, step)
-		self.contextLabel.setText("Context: %s %s %s %s '%s'" \
-		                          % (entity, project, task, version, step))
+		self.contextLabel.setText(self.context.info(html=False))
+		self.contextLabel.setToolTip(self.context.info(html=True))
+
 		return self.context
 
 	def clearContext(self):
@@ -119,10 +120,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onAssetListClicked(self, widget, item, column):
 		if item:
 			key = item.data(1,Qt.EditRole)
+
 			if not key:
 				self.clearContext()
 				self.fileList.clear()
 				return
+
+			if QtGui.PYSIDE:
+				# Strange bug - tuple is transformed to list
+				key = tuple(key)
+
 			self.currentEntity = widget.lazyAssModelHack[key]
 			self.setContext(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
@@ -152,7 +159,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def loadFileList(self, entities):
 		page = self.fileList
-		self.fileList.load(entities[0])
+		self.fileList.load(entities[0], self.context)
 
 
 	def _onFileListClicked(self, view, itemData):

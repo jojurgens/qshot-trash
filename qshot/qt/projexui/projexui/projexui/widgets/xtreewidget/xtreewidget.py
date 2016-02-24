@@ -1151,7 +1151,7 @@ class XTreeWidget(QtGui.QTreeWidget):
         hitem = self.hoveredItem()
         hcol  = self.hoveredColumn()
 
-        if ( hitem != None ):
+        if hitem is not None:
             self._hoveredItem   = None
             self._hoveredColumn = -1
 

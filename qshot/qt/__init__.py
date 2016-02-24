@@ -169,11 +169,12 @@ def setPasteBuffer(command, force=False):
 
 def isdeleted(widget):
 	if QtCore.PYSIDE:
-		import shiboken
-		return shiboken.isValid(widget)
+		import PySide.shiboken
+		return PySide.shiboken.isValid(widget)
 	else:
 		import sip
 		return sip.isdeleted(widget)
+isValid = isdeleted
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:

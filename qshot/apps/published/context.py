@@ -68,8 +68,39 @@ class Context(object):
 ##			text += ", <Task {0}/{1} ({2}/{3})>".format(self.task['code'],
 ##			                                            self.task['id'],
 ##			                                            self.task['step'],
-##			                                            self.task['status'])
+##			                  	                          self.task['status'])
 ##		text += ')'
 		return text
 
+	def info(self, html=False):
+		data = {
+		    'project': ['Project', self.project['code'], self.project['id']],
+		    'entity':  [self.entity_type, self.entity['code'], self.entity['id']]}
+		if self.task:
+			data['task'] = ['Task', self.task['code'], self.task['id']]
+			data['step'] = self.task['step']
+		else:
+			data.update({'task':[], 'step':''})
+		if self.version:
+			data['version'] = ['Version', self.version['code'], self.version['id']]
+		else:
+			data['version'] = []
+
+		#if html:
+		text = "<b>Project</b>: {0}/{1}".format(self.project['code'],
+	                                                self.project['id'])
+		if self.entity:
+			text += "<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
+		                                                self.entity['code'],
+		                                                self.entity['id'])
+		if self.task:
+			text += "<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
+		                                                        self.task['id'],
+		                                                        self.task['step'],
+		                                                        self.task['status'])
+		if not html:
+			text = text.replace('<br>', ' - ')
+			for x in ('<b>','</b>'):
+				text = text.replace(x, '')
+		return text
 

@@ -109,7 +109,7 @@ def pasteLink(widget):
 		projectname, entity_type, values = \
 			text.strip().replace('qshot://','').split('/')
 		widget.setPage(entity_type, projectname,
-			           after_switch_args={'setUrl': text})
+			           after_switch_args={'setUrl': values})
 	else:
 		widget.show_info_popup(('No Qshot URL in paste'), 2000)
 

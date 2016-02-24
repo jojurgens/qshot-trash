@@ -94,7 +94,7 @@ if 1:
 
 		if self.GUI.sub_tabs is not None:
 			if self.page_type=='PublishFile':
-				print 'HACK: self.loadManager.loadSubtabs(rows)'
+				#print 'HACK: self.loadManager.loadSubtabs(rows)'
 				return
 			self.loadManager.loadSubtabs(rows)
 

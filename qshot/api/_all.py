@@ -72,6 +72,7 @@ import note
 import playlist
 import project
 import retire
+import publish
 import requests
 import sequence
 import shot

@@ -83,6 +83,7 @@ def test_singleversion(project, assets):
 			                                      step, path, thumbnail=THUMBNAIL, commit=False)
 
 			commits = _svnlog.get_log(code, step)
+			commits = []
 			for i, commit in enumerate(commits):#[-6:]):
 				# By default, a publish is just equivalent to svn commit/snapshot/whatev
 				# But it can ALSO be a publish
