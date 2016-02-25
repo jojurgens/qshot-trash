@@ -338,6 +338,7 @@ class PlayBlast(object):
 		print '-'*80
 
 
+
 	@qshot.catch_errors
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
 		print ("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "

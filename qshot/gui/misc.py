@@ -16,7 +16,7 @@ _LOG = register_logger(_LOGNAME).debug
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
-	args = {'python': qshot.PYTHON,
+	args = {'python': r'c:\python26\python.exe',
 	        'root': qshot.ROOT,
 	        'projectname': rows[0]['sourcedata']['projectname'],
 	        'steps': steps,

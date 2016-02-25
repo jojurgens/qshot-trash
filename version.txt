@@ -5,6 +5,28 @@ doc:2.5x
 released:2025-xx-xx
 
 ================================================================================
+
+3.0 alpha 6 - 2016-02-08
+Published to EVERYONE - works with Qshot 2.5.4
+* Export Movie bugfixes; works with Hakkebakke
+* PLAYBLAST Use scan_folders4 - Maya refresh Qshot was broken
+* Shitty thumbnail/scan_versions bugfixes
+
+3.0 alpha 5 - 2016-02-08
+Published to EVERYONE - works with Qshot 2.5.4
+
+3.0 alpha 4 - 2016-01-14
+Published to EVERYONE - works with Qscripts 2
+
+3.0 alpha 3 - 2016-01-07
+Released to Morten, Yaprak
+
+3.0 alpha 2 - 2015-11-25
+Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
+
+
+================================================================================
+
 **2.5.4c - 2016-02-15**
 * Create Nuke comp file: Removed old hack - from now on, comp files MUST be named comp
 * Fix Overview page fail if trying to load none-existent project
