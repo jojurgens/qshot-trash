@@ -335,6 +335,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __signals(self): pass
 
 	def _setupSignals(self):
+		# shame._obfuscate_MainWindow_initSlots_setPage(self, typ, button)
 		if hasattr(self, 'DATABASE_ERROR'):
 			return
 		self.__debug('QshotWindow > super')

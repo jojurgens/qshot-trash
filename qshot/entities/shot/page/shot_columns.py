@@ -189,7 +189,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			    ('Version>name',           'Ver Name',              'int',    False,    {}),
 			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
 			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
-			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
+			    ('Version>step',           'Ver Step',           'str',    False,    {}),
+			    ('Version>length',         'Ver Length',         'int',    False,    {}),
 
 			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
 			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),

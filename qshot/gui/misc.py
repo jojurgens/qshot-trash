@@ -21,6 +21,8 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	        'projectname': rows[0]['sourcedata']['projectname'],
 	        'steps': steps,
 	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+	if args['projectname'] == 'odd':
+		args['steps'] += ',color2d'
 	if args['projectname'] in ('solan2','hakkebakke'):
 		args['steps'] = 'comp'
 

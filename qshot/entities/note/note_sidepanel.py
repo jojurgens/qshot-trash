@@ -215,7 +215,7 @@ class NoteWidget(_widgetOrQGroup):
 		# just fetch all notes again
 		# tightly coupled hackshit
 		if current_note_id == -1:
-			'no_value break' # breakpoint 2015-09-01
+			print 'no_value break 989797' # breakpoint 2015-09-01
 		if current_note_id in (-1, qshot.NO_VALUE):
 			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
 			if current_selection:

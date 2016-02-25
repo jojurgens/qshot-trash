@@ -1330,7 +1330,7 @@ class Rv(object):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
-			'no_value break'
+			print 'no_value break 989898'
 		if input_string in (-1, qshot.NO_VALUE):
 			return
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():

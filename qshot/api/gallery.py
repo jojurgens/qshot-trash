@@ -1,3 +1,5 @@
+__all__ = ['find', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
+
 # fail rb16 rb25
 if __name__=='__main__':
 	import os, sys, imp
@@ -91,8 +93,8 @@ def create(entity, dropped,
 		dropped = [dropped]
 	files = map(Path, dropped)
 
-	# Exclude items in ``files`` that have already been added to given ``entity``
-	new_files, existing_files = exclude_existing(entity, files)
+	# Exclude items in ``files`` that have already been added to given ``entity``	
+	new_files, existing_files = _exclude_existing(entity, files)
 
 	records = []
 	temp = []
@@ -270,7 +272,7 @@ def check_unc(f):
 		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 	return True
 
-def exclude_existing(entity, files):
+def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
 	relation_column = getattr(AF, entity['entity_type'].lower()+'_id')

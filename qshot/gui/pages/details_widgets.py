@@ -832,9 +832,14 @@ class EditMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		if parent.projectname == 'hakkebakke':
-			qth.makeAction(self, 'Schedule Board',
-				               lambda: shot_actions.showScheduleBoard(window),
-				               qicons.view.calendar.getQIcon())
+			def showSchedBoard(*x):
+				import qshot.gui.actions as actions
+				actions.showScheduleWindow(
+				    window, entity_type='Weekly',
+				    projectname='hakkebakke')
+
+			qth.makeAction(self, 'Schedule Board',showSchedBoard,
+			               qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, 'Export Html Shotlist',
 				           lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)

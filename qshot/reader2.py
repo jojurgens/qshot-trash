@@ -71,7 +71,7 @@ if 1:
 
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
-			'no_value break'
+			# no_value break
 			filters = {}
 		elif filters == NO_VALUE:
 			print 'Warning: load filters not set'

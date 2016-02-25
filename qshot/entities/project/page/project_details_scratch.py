@@ -527,7 +527,7 @@ def get_values(self):
 			continue
 
 		if v==-1:
-			'no_value break'
+			print 'no_value break 38389'
 		if v in (-1, '', qshot.NO_VALUE):
 			v = None
 
