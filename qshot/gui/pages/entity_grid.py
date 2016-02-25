@@ -186,10 +186,19 @@ class Grid(entity_grid_inject.GridInject):
 ##		if not MULTI_SAVE:
 ##			rowdata = [rowdata]
 		self.__debug('call requests.set_value)')
-		changed_records = requests.set_value(rowdata[0]['entity_type'],
-	                                         [d['id'] for d in rowdata],
-	                                         column['code'],
-	                                         value)
+		try:
+			changed_records = requests.set_value(rowdata[0]['entity_type'],
+				                                 [d['id'] for d in rowdata],
+				                                 column['code'],
+				                                 value)
+		except:
+			print 'BUG WHORE 34983478'
+			rowdata = [rowdata]
+			changed_records = requests.set_value(rowdata[0]['entity_type'],
+				                                 [d['id'] for d in rowdata],
+				                                 column['code'],
+				                                 value)
+
 
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'
