@@ -1,26 +1,4 @@
-# 2.5.2
-# to execute inside Nuke:
-"""
-# 3.0
-import os, sys, time, imp, uuid, socket
-if socket.gethostname()=='knut' and '-dev' in __file__:
-	class FakeQube:
-		def submit(self, args):
-			args = args.copy()
-			args['id'] = -1
-			return [args]
-		def genchunks(self, *args, **kwargs):
-			return 'XXX'
-	qb = FakeQube()
-else:
-	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
-	import apps.qube as qb
-	sys.path.pop(0)
-try:
-	from qrender import config as rconfig
-except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
-	from qrender import config as rconfig
+import os, sys, time, imp, uuid
 
 if __name__=='__main__':
 	x = os.path.dirname(__file__)
@@ -28,80 +6,39 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-import qshot
-import qshot.programs.dragon.paths as take_paths
-from qshot import Path
-
-USERNAME = os.getenv('USERNAME',os.getenv('USER'))
-UUID = str(uuid.uuid1())
-CHUNKS = 10
-GUI DENOISE
-
-from qshot.api.find import fancyfind
-take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='hakkebakke').data[0]
-import qshot.programs.dragon.paths as take_paths
-
-
-args = take.copy()
-args['exposure_num'] = 1
-paths = take_paths.get_paths(**args)
-exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
-output = paths['plate_dir'] / paths['plate_name'][:-3]
-q200 = 'q200' in take['code']
-print {
-    'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
-    'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
-    'NUKE_STARTFRAME':  '1',
-    'NUKE_ENDFRAME':    str(take['length_real']),
-    'NUKE_OUTPUT_EXR':  str(output)+'.exr',
-    'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
-    'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
-    'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
-    'NUKE_DISABLE_NODES': ''
-}
-
-nuke.scriptClear()
-nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
-
-"""
-
-
-import os, sys, time, imp, uuid
-sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+_QSCRIPTS =  r'S:\pipeline\qscripts\qScripts_beta\qscripts'
+sys.path.insert(0, _QSCRIPTS)
 import apps.qube as qb
 sys.path.pop(0)
 
-try:
-	from qrender import config as rconfig
-except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
-	from qrender import config as rconfig
-
-if __name__=='__main__':
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+"""
+# import newer api version
+# this doesnt work: job submission denied - license resource nuke doesn't exist.
+# sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+# import qb
+# sys.path.pop(0)
+"""
+qrender = imp.load_source('qrender', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\__init__.py')
+rconfig = imp.load_source('rconfig', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\config.py')
 
 import qshot
 import qshot.programs.dragon.paths as take_paths
 from qshot import Path
 
 USERNAME = os.getenv('USERNAME',os.getenv('USER'))
-UUID = str(uuid.uuid1())
-CHUNKS = 3
+UUID     = str(uuid.uuid1())
+CHUNKS  = 1
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
 
 
-def submit_denoise(take, paths, exposure=1, renderargs=None, five_k=False):
-	frameranges = get_framerange(take, paths)
-	#nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8.0v6/Nuke8.0.exe'
+def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
+	frameranges = _get_frameranges(take, paths)
 	nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
-	nukefile = paths['nuke_denoise_template'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
+	nukefile = paths['nuke_denoise_template']
 	output = paths['plate_dir'] / paths['plate_name'][:-3]
 	if five_k:
 		# quick'n easy 5k hack
-		nukefile = paths['nuke_denoise_template_5k'] #"C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk"
+		nukefile = paths['nuke_denoise_template_5k']
 		output = output.replace('/plate/', '/plate_5k/')
 		if 'plate_5k' not in output:
 			raise Exception("'plate_5k' not in output")
@@ -126,12 +63,12 @@ def submit_denoise(take, paths, exposure=1, renderargs=None, five_k=False):
 		args = {
 			    'name':           jobname,
 			    'agenda':         qb.genchunks(chunks, framerange_str),
-			    'cpus':           6,
-			    'prototype':      rconfig.prototype['nuke'],
-			    'priority':       rconfig.priorities['nuke_denoise'],
-			    'groups':         'nuke',
-			    'hostorder':      '+host.cores.avail1',
-			    'reservations':   rconfig.reservations['nuke'],
+			    ##'cpus':           6,
+			    ##'prototype':      rconfig.prototype['nuke'],
+			    ##'priority':       rconfig.priorities['nuke_denoise'],
+			    ##'groups':         'nuke',
+			    ##'hostorder':      '+host.cores.avail1',
+			    ##'reservations':   rconfig.reservations['nuke'],
 		        'package': {
 			        'executable':     nuke_exe,
 			        'cmdline':        cmd,
@@ -141,13 +78,12 @@ def submit_denoise(take, paths, exposure=1, renderargs=None, five_k=False):
 			        'rangeExecution': 'chunks:%i'%chunks,
 			        'range':          framerange_str,
 			        'allNodes_Write': 'WriteEXR,WriteJPEG',
-##		            'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
-##		            'regex_outputPaths': r'Writing (.*).jpeg took [0-9.\-]+ seconds',
-		            'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
-
+		            'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
+		            ##'regex_outputPaths': r'Writing (.*).jpeg took [0-9.\-]+ seconds',
+		            ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
 			        },
 		        'env': {
-		            #'NAP_TIME': '600',
+		            #'NAP_TIME': '600', Make job run long enough for it to be killed by Qube
 		            'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
 		            'NUKE_INPUT':         str(paths['frame'].replace('%s','cr2')).replace('X%i', 'X%i'%exposure),
 		            'NUKE_STARTFRAME':    str(framerange[0]),
@@ -157,46 +93,21 @@ def submit_denoise(take, paths, exposure=1, renderargs=None, five_k=False):
 		            'NUKE_ROTATE':        ['0','1'][take['rotate']==180],
 		            'NUKE_PATH':         'S:/pipeline/qscripts/qscripts_current/qscripts/apps/nuke',
 		            'NUKE_ENABLE_NODES':  ['', 'TURN'][0], # not implemented, but should work in hakke template
-		            #'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
+		            ##'NUKE_DISABLE_NODES': ['','Reformat1'][five_k],
 		            'FOUNDRY_LICENSE':    '\\\\qlicense\\license\\foundry_client.lic',
 		            'qshot_version':      qshot.__detailed_version__,
 		            },
 		}
+
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'
 		                 'FRAMERANGE: {NUKE_STARTFRAME}-{NUKE_ENDFRAME}').format(**args['env'])
 
-		_add_to_args(args, renderargs)
+		_add_to_args('denoise_nuke', args, default_args)
 
 		job = qb.submit(args)[0]
 		jobs.append(job)
 	return jobs
-
-
-def _add_to_args(args, default_renderargs):
-		for k,v in default_renderargs.items():
-			if k!='piss' and k not in args:
-				args[k] = v
-		for k,v in default_renderargs['piss'].items():
-			args['package'][k] = v
-			args[k] = v
-
-		for damnit in (args, args['package'], args.get('env',{})):
-			for k, v in damnit.items():
-				if isinstance(v, unicode):
-					damnit[k] = str(v)
-
-
-def get_framerange(take, paths):
-	"""If this is a X2/X3/etc take, check the real frame range on disk, as the
-	DOP may have chosen to only shoot a subrange of the take with multiple
-	exposures"""
-	import qshot.lib.helpers as h
-	files = paths['exposure_dir'].files('*.cr2')
-	framenums = map(int, [f.splitnum()[1] for f in files])
-	frameranges = h.group_ranges(framenums)
-	return frameranges
-
 # G:/hakkebakke/footage/q006.5/shots/q006.5_s034.0/take/q006-5_s034-0.dgn/q006-5_s034-0_Take_anim1-t1/q006-5_s034-0_anim1-t1_X1
 
 
@@ -214,20 +125,20 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	Path(movie_path).parent.mkdir()
 
 	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
+
 	args = {
 	    'name':           jobname,
-		'cpus':           1,
-		'prototype':      'cmdline',
-	    'priority':       30,
-	    'groups':         'sm',
-		'reservations':  'host.processors=1+,global.rvio=1',
+		##'cpus':           1,
+		##'prototype':      'cmdline',
+	    ##'priority':       30,
+	    ###'groups':         'sm',
+		##'reservations':  'host.processors=1+,global.rvio=1',
 	    'package': {'cmdline': str(rvio_command),
 	                '-v': 1,  # verbose
 		            'executable':        'S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe',
 		            'rangeExecution':    'individual',
 		            'simpleCmdType':     'RV (rvio)',
 	                'regex_errors':      rconfig.get_regex_errors('rvio'),
-		            'regex_errors':      rconfig.get_regex_errors('rvio'),
 		            'regex_highlights':  rconfig.regex_highlights['rvio'],
 		            'regex_outputPaths': r'^(W|w)riting (.*mov)$',
 	                'qshot_version':     qshot.__detailed_version__,
@@ -240,7 +151,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 		args['dependency'] =  'link-complete-job-%s' % dependencies
 		args['notes'] += '\n\ndependency: %i' % dependencies
 
-	_add_to_args(args, renderargs)
+	_add_to_args('denoise_rvio', args, renderargs)
 
 	return qb.submit(args)[0]
 
@@ -274,9 +185,53 @@ def submit_qshot(projectname, take_name, step='denoise',
 			args['dependency'] +=  'link-complete-job-%s,' % dep
 		#args['notes'] += '\n\ndependency: %s' % dependencies
 
-	_add_to_args(args, renderargs)
+	_add_to_args('denoise_qshot', args, renderargs)
 
 	return qb.submit(args)[0]
+
+
+
+def _add_to_args(what, args, default_args):
+	"""
+	Add default render parameters to ``args``.
+
+	First default_args - which usually contains prod_custom/dept/seq etc.
+	Then ``rconfig.qube_defaults[what]`` - eg *denoise_nuke*, *denoise_rvio*.
+
+	Also converts all unicode strings to string"""
+	for k,v in default_args.items():
+		if k!='package_defaults' and k not in args:
+			args[k] = v
+
+	for k,v in default_args['package_defaults'].items():
+		if k not in args['package']:
+			args['package'][k] = v
+			args[k] = v # stupid man, where does prod_show etc go?
+
+	if what in rconfig.qube_defaults:
+		for k,v in rconfig.qube_defaults[what].items():
+			if k not in args:
+				args[k] = v
+
+	for argdict in (args, args['package'], args.get('env',{})):
+		for k, v in argdict.items():
+			if isinstance(v, unicode):
+				argdict[k] = str(v)
+			if isinstance(k, unicode):
+				argdict[str(k)] = argdict.pop(k)
+
+
+def _get_frameranges(take, paths):
+	"""
+	If this is a X2/X3/etc take, check the real frame range on disk, as the
+	DOP may have chosen to only shoot a subrange of the take with multiple
+	exposures"""
+	import qshot.lib.helpers as h
+	files = paths['exposure_dir'].files('*.cr2')
+	framenums = map(int, [f.splitnum()[1] for f in files])
+	frameranges = h.group_ranges(framenums)
+	return frameranges
+
 
 
 def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
@@ -286,22 +241,25 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 		else:
 			exposures = [1]
 
-	default_render_args = {'omitgroups':     'hq',
-	                       'agenda_timeout': 120,
-	                       'retrysubjob':     -1,
-	                       'retrywork_delay':  5,
-	                       'retrywork':       -1,
-	                       'label':          UUID,
-	                       'piss': {
-	                           'prod_show':      str(take['projectname']),
-	                           'prod_seq':       str(take['seqname']),
-	                           'prod_shot':      str(take['shotname']),
-	                           'prod_dept':      'denoise',
-	                           'prod_custom3':   'Take:%i' % take['id'],
-	                           'prod_custom4':   'Shot:%i' % take.get('Shot>id')}}
-	for k,v in rconfig.qube_defaults.items():
-		if k not in default_render_args:
-			default_render_args[k] = v
+	default_render_args = {
+##	    'omitgroups':     'hq',
+##	    'agenda_timeout': 120,
+##	    'retrysubjob':     -1,
+##	    'retrywork_delay':  5,
+##	    'retrywork':       -1,
+##	    'callbacks': [{'code': 'fail-subjob-self',
+##	                   'language': 'qube',
+##	                   'triggers': 'timeout-subjob-self-*'},
+##	                  {'code': 'fail-work-self',
+##	                   'language': 'qube',
+##	                   'triggers': 'timeout-work-self-*'}],
+	    'package_defaults': {
+	        'prod_show':      str(take['projectname']),
+	        'prod_seq':       str(take['seqname']),
+	        'prod_shot':      str(take['shotname']),
+	        'prod_dept':      'denoise',
+	        'prod_custom3':   'Take:%i' % take['id'],
+	        'prod_custom4':   'Shot:%i' % take.get('Shot>id')}}
 
 	jobs = []
 ##	nuke = False
@@ -414,3 +372,73 @@ if __name__=='__main__':
 ####		print take['code']
 ####		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
 ####		#submit(takes.data[0], nuke=True, rvio='anim' in take['code'], qshot=False)
+
+
+
+# to execute inside Nuke:
+"""
+# 3.0
+import os, sys, time, imp, uuid, socket
+if socket.gethostname()=='knut' and '-dev' in __file__:
+	class FakeQube:
+		def submit(self, args):
+			args = args.copy()
+			args['id'] = -1
+			return [args]
+		def genchunks(self, *args, **kwargs):
+			return 'XXX'
+	qb = FakeQube()
+else:
+	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
+	import apps.qube as qb
+	sys.path.pop(0)
+try:
+	from qrender import config as rconfig
+except:
+	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+	from qrender import config as rconfig
+
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot
+import qshot.programs.dragon.paths as take_paths
+from qshot import Path
+
+USERNAME = os.getenv('USERNAME',os.getenv('USER'))
+UUID = str(uuid.uuid1())
+CHUNKS = 10
+GUI DENOISE
+
+from qshot.api.find import fancyfind
+take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='hakkebakke').data[0]
+import qshot.programs.dragon.paths as take_paths
+
+
+args = take.copy()
+args['exposure_num'] = 1
+paths = take_paths.get_paths(**args)
+exr_frame = paths['plate_dir'] / paths['plate_name'].replace('%s','jpeg')
+output = paths['plate_dir'] / paths['plate_name'][:-3]
+q200 = 'q200' in take['code']
+print {
+    'NUKE_EXECUTE_ON_STARTUP': 'solan2_denoise',
+    'NUKE_INPUT':       str(paths['frame'].replace('%s','cr2')),
+    'NUKE_STARTFRAME':  '1',
+    'NUKE_ENDFRAME':    str(take['length_real']),
+    'NUKE_OUTPUT_EXR':  str(output)+'.exr',
+    'NUKE_OUTPUT_JPEG': str(output)+'.jpeg',
+    'NUKE_ROTATE':      ['0','1'][take['rotate']==180],
+    'NUKE_ENABLE_NODES': ['', 'TURN'][q200],
+    'NUKE_DISABLE_NODES': ''
+}
+
+nuke.scriptClear()
+nuke.scriptOpen('C:/qvisten/solan2/footage/templates/solan2_denoise_template_v002.nk')
+
+"""
+
+

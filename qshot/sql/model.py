@@ -66,7 +66,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	client      = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
-	pitch       = sq.Column(sq.Boolean,       default='')
+	pitch       = sq.Column(sq.Boolean,       default=False)
 	due         = sq.Column(sq.Date,          default='')
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
@@ -77,13 +77,13 @@ class Project(_b.EntityBase, DeclarativeBase):
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
-	pitch       = sq.Column(sq.Boolean,       default='')
+	pitch       = sq.Column(sq.Boolean,       default=False)
 
-	credits       = sq.Column(sq.Unicode(2345), default=u'')  #uc
-	crew_director = sq.Column(sq.Unicode(64), default=u'')    #uc
-	crew_art_director = sq.Column(sq.Unicode(64), default=u'')#uc
-	crew_producer = sq.Column(sq.Unicode(64), default=u'')    #uc
-	crew_supervisor = sq.Column(sq.Unicode(64), default=u'')  #uc
+	credits           = sq.Column(sq.Unicode(2345), default=u'') #uc
+	crew_director     = sq.Column(sq.Unicode(64),   default=u'') #uc
+	crew_art_director = sq.Column(sq.Unicode(64),   default=u'') #uc
+	crew_producer     = sq.Column(sq.Unicode(64),   default=u'') #uc
+	crew_supervisor   = sq.Column(sq.Unicode(64),   default=u'') #uc
 	crew_production_manager = sq.Column(sq.Unicode(64), default=u'') #uc
 
 	project_id     = sq.Column(sq.Integer)
