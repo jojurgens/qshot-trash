@@ -142,7 +142,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def onFileListDoubleClick(self, view, index):
 		item = index.internalPointer()
 		data = item.sourceData()
-		self.setContext(data)
+		self.setContext(**data['context_data'])
 		filepath = data['code']
 
 		self._actions['open'].execute(filepath, self.context)
@@ -163,23 +163,26 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def _onFileListClicked(self, view, itemData):
+		publishPage, panel = None, None
+		if self.publishPanelVisible():
+			panel = self.publishPanel()
+			publishPage = panel.content
+			panel.clear()
+
+			if not itemData:
+				panel.clear()
+
 		if not itemData:
 			self.clearContext()
-
-		if not self.publishPanelVisible():
+			if panel:
+				panel.clear()
 			return
-		panel = self.publishPanel()
-		page = panel.content
 
-		if not itemData:
-			panel.clear()
-			return
 		sourceData = itemData[0]['sourcedata']
 		self.setContext(**sourceData['context_data'])
 
 		if sourceData['id'] is None:
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
-			panel.clear()
 			return
 		# quickfix with SqlAlchemy
 		# projfile_id = projectfile.sourcedata['id']
@@ -212,7 +215,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#publishevents =
 		#-----------------------------------------------------------------------
 
-		page.GRID._afterLoad(files2, emit_selection_changed=True,
+		publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 		                     caller='FileStructure Page.load')
 ##		reload(qshot.publishfile_scratch)
 ##		qshot.publishfile_scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)

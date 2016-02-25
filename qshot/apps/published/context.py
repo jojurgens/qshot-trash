@@ -13,7 +13,10 @@ class Context(object):
 
 		self.task = task
 		if step:
-			self.step = step
+			try:
+				self.step = step['code']
+			except:
+				self.step = step
 		elif task:
 			self.step = task['step']
 		else:
@@ -98,6 +101,7 @@ class Context(object):
 		                                                        self.task['id'],
 		                                                        self.task['step'],
 		                                                        self.task['status'])
+		text += "<br><b>Step</b>: %s" % self.step
 		if not html:
 			text = text.replace('<br>', ' - ')
 			for x in ('<b>','</b>'):

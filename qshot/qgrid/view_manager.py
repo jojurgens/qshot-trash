@@ -359,7 +359,9 @@ class ViewManager(object):
 			view.clearSelection(blockSignals=not emit_selection_changed)
 			return
 
-		# goddamn bug
+		if any([id is None for id in ids]):
+			# We cant reselect rows if id isnt set on all rows
+			return
 		ids = map(int, ids)
 
 		indexes, items = [], []
