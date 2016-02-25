@@ -57,12 +57,12 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
                                             create_thumbnail = True,
                                             create_filmstrip = True,
                                             commit=True):
-	#create_thumbnail, create_filmstrip= True, True
+	raise Exception('THIS PIECE OF SHIT IS COMPLETELY OUT OF DATE (i think)')
 
 	if not create_thumbnail and not create_filmstrip:
 		print 'Warning: create_thumbnail and create_filmstrip are both False'
 		return
-	v = resolve_entity('Version', version)
+	v = api.resolve_entity('Version', version)
 
 	# if rotate is None, use same value as has previosly been set on the Version (if any)
 	v.rotate if rotate is None else rotate
@@ -152,8 +152,22 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 ##		gapsize
 
 	# todooodelidoo: Reuse whatever path is set on thumbnail
-	# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to amother function
-	targetdir = thumbnail_path_2015('Version', v.projectname, v.id)
+	# TODO 2015-04-21: Extract frame functionality and checking and gaps etc to another function
+	thumbpaths = thumbnail_path_2015('Version', v.projectname, v.id)
+	"""
+	TODO 2016-02-25
+	c:\qvisten_pipeline\qshot_64\qshot\gui\thumbnail\filmstrip.py
+	thumbnail path returns:
+	  {'base': 'odd/Version/39008/thumbnail_%i.{0}',
+	  'cache': None,
+	  'path': Path(u'S:/pipeline/qshot_storage2/thumbnails/odd/Version/39008/thumbnail_%i.{0}'),
+	  'root': Path(u'S:/pipeline/qshot_storage2/thumbnails')}
+
+	So thumbnail name will be thumbnail_320.jpg
+
+	But we want q001.0_s001.0_thumbnail_320.jpeg etc for Version thumbnails
+	"""
+	targetdir = thumbpaths['path'].parent
 	targetdir.mkdir()
 
 	# GONNA REFACTOR FILENAME AND FOLDER
