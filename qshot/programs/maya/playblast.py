@@ -70,7 +70,7 @@ class PlayBlast(object):
 	             head = 0,
 	             tail = 0,
 	             **swallow):
-		self.__log.warn('')
+		self.__log.info('INIT PLAYBLAST CLASS')
 		self.blasts = []
 		self.TEST = test
 		self.step = step
@@ -143,7 +143,7 @@ class PlayBlast(object):
 
 
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
-		self.__log.warn('')
+		self.__log.info('Playblast.run()')
 		currentSelection = m.ls(sl=1)
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
@@ -318,17 +318,16 @@ class PlayBlast(object):
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
-		if CONFIG.IS_DEV:
-			import qshot.entities.version.scan_folders3 as scan_folders3
-			reload(scan_folders3)
-			scan_folders3.scan_shot(projectname, self.step, shotName,
+		if qshot.USERNAME=='jo':
+			import qshot.entities.version.scan_folders4 as scan_folders4
+			#reload(scan_folders4)
+			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
 			try:
-				import qshot.entities.version.scan_folders3 as scan_folders3
-				reload(scan_folders3)
-				scan_folders3.scan_shot(projectname, self.step, shotName,
-			                            create_thumbnails=self.config['updateThumbnails'])
+				import qshot.entities.version.scan_folders4 as scan_folders4
+				scan_folders4.scan_shot(projectname, shotName, self.step,
+					                    refresh_thumbnail=self.config['updateThumbnails'])
 			except Exception as err:
 				try:
 					error_handling.ERROR(err, 'warn', mail=True)
