@@ -1,5 +1,5 @@
-3.0 alpha 5
-3.0_alpha_5
+3.0 alpha 6
+3.0_alpha_6
 3.0
 2.5_beta_8c
 doc:2.5x
@@ -8,6 +8,12 @@ released:2016-02-08
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
+
+3.0 alpha 6 - 2016-02-08
+Published to EVERYONE - works with Qshot 2.5.4
+* Export Movie bugfixes; works with Hakkebakke
+* PLAYBLAST Use scan_folders4 - Maya refresh Qshot was broken
+* Shitty thumbnail/scan_versions bugfixes
 
 3.0 alpha 5 - 2016-02-08
 Published to EVERYONE - works with Qshot 2.5.4
