@@ -63,7 +63,7 @@ class Window(QtGui.QMainWindow):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot Machines', '2.4')
+		self._app_id = ('Qshot Machines', '3.0')
 		self.config_global = main_config.Config(self, standalone=True)
 		self.config_global.app_id_REFACTOR_2015 = self._app_id
 		print 'load config', round(time.time()-tm, 3)
@@ -75,9 +75,9 @@ class Window(QtGui.QMainWindow):
 				                                              'sm_schedule_board':[]}
 
 	def build(self):
-		ARGS = {
-			'app_id': qshot.__id__,
-			'config_global': self.config_global}
+##		ARGS = {
+##			'app_id': ['qshot', 'ComputerPage-1'],
+##			'config_global': self.config_global}
 
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
@@ -89,7 +89,7 @@ class Window(QtGui.QMainWindow):
 				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
 		                                'project': no_project,
 		                                'projectname': no_project['code']},
-				         gridConfig = {'grouping_NEW_CONFIG': 'link'})
+				         gridConfig = {})#'grouping_NEW_CONFIG': 'type'})
 		self.page.build()
 		#self.applyColorScheme()
 		scheme.applyScheme(self)

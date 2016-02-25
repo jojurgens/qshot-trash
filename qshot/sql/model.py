@@ -445,18 +445,20 @@ class Config(_b.EntityBase, DeclarativeBase):
 
 class Computer(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Computer'
-	device_type         = sq.Column(sq.String(72),  default='')  #lc
+	name                = sq.Column(sq.String(256),  default='')  #lc
+	category            = sq.Column(sq.String(32),  default='')  #lc
+	device_type         = sq.Column(sq.String(72),   default='')  #lc
 	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
-	location            = sq.Column(sq.VARCHAR(128),  default='')  #lc
+	location            = sq.Column(sq.VARCHAR(128), default='')  #lc
 	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
 	raw_model           = sq.Column(sq.String(128),  default='')  #lc
 	processor_type      = sq.Column(sq.String(128),  default='')  #lc
-	human_readable_memory = sq.Column(sq.String(128),  default='')  #lc
+	human_readable_memory = sq.Column(sq.String(128),default='')  #lc
 	location            = sq.Column(sq.String(128),  default='')  #lc
 	ip_address          = sq.Column(sq.String(128),  default='')  #lc
 	last_boot_up_time   = sq.Column(sq.DateTime)
-	number_of_processors= sq.Column(sq.Integer,     default=0)
-	spiceworks_id       = sq.Column(sq.Integer,     default=0)
+	number_of_processors= sq.Column(sq.Integer,      default=0)
+	spiceworks_id       = sq.Column(sq.Integer,      default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
 
 # ==============================================================================
