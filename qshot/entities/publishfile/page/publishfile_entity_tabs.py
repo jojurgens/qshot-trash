@@ -2,6 +2,7 @@ from qshot.gui.pages.entity_tabs import *
 import qshot.gui.pages.entity_tabs as tabs
 import qshot.icons2 as qicons
 import qshot.entities.projectfile2.page.projectfile2_page as projectfile2_page
+import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
 
 class ProjectFile_TabConfig(TabConfig):
@@ -37,12 +38,12 @@ class ChildFilesTab(EntityTab):
 
 	def build(self):
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
-		self.content = projectfile2_page.Page(self,
-		                                      app_id = ('qshot', '3.0-PublishedWindow'),
-		                                      project = default_projects['no_project'],
-		                                      projectname = default_projects['no_project']['code'],
-		                                      config_global = config_global,
-		                                      gridConfig = {'tiss': 'promp'})
+		self.content = filestructure_page.Page(self,
+		                                       app_id = ('qshot', '3.0-PublishedWindow'),
+		                                       project = default_projects['no_project'],
+		                                       projectname = default_projects['no_project']['code'],
+		                                       config_global = config_global,
+		                                       gridConfig = {'tiss': 'promp'})
 		#page.build()
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page

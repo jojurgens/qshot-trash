@@ -25,7 +25,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PySide'
+QT_VERSION = 'PyQt4'
 if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	print 'WARNING: PySide for Python 2.6 is not reccomended'
 if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
@@ -396,7 +396,10 @@ USER_SIGNATURES = {
 	'martin':  'mask'
 }
 
+
+import qshot.loggers as _loggers
 class Command(object):
+	__log = _loggers.register_logger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
 	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']
@@ -404,6 +407,7 @@ class Command(object):
 
 	def __init__(self, parent=None, lazy=None, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent
 		self.args = kwargs
 		if lazy is None:
@@ -417,6 +421,7 @@ class Command(object):
 				self.report()
 
 	def execute(self, *args, **kwargs):
+		self.__log.info('')
 		self.main()
 		if self._report:
 			self.report()
@@ -432,6 +437,7 @@ class Command(object):
 		pass
 
 	def warning(self, message):
+		self.__log.warning('')
 		if self.parent and message:
 			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
@@ -453,6 +459,7 @@ class Command(object):
 			                          message, QtGui.QMessageBox.Ok)"""
 
 	def messageBox(self, level, message, title=''):
+		self.__log.debug('%s %s' % (level, message))
 		from qshot.qt import QtGui
 		if level=='info':
 			box = QtGui.QMessageBox.information
@@ -469,6 +476,7 @@ class Command(object):
 
 
 	def report(self, message='', level='info', **extra_data):
+		self.__log.debug('%s %s' % (level, message))
 		import sys,pprint
 		#if shitbang:
 		#	message += '\n' + pprint.pformat(shitbang)
@@ -487,6 +495,7 @@ class Command(object):
 
 
 	def raise_exception(self, err):
+		self.__log.error(repr(err))
 		raise type(err), err, _sys.exc_info()[2]
 
 
@@ -504,6 +513,7 @@ class Command(object):
 		self.raise_exception(exception)
 
 	def registerGuiToMainWindow(self, what, gui):
+		self.__log.debug('%s %s' % (what, gui))
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 		windowList[what].append(gui)
 

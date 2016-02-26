@@ -64,7 +64,7 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 def _delegate_getColors(data, fontColor, backgroundColor):
 	rowData = data._rowSourceData
 	if rowData['entity_type'] == 'ProjectFile':
-		if not rowData['exists']:
+		if not rowData['file_exists']:
 			fontColor = QtGui.QColor(133,133,133)
 		elif rowData['category'] == 'Public':
 			fontColor = QtGui.QColor('#75e194') # green

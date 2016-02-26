@@ -331,3 +331,24 @@ def _getThreadClass():
 		def callback(self, num, total, message):
 			self.progress.emit(num, total, message)
 	return CommandThread
+
+
+##if PYSIDE:
+##	_sys_stdout = sys.stdout
+##	# Get rid of that GODDAMN annoying 'libpng warning: iCCP: known incorrect sRGB profile'
+##	# message being printed all the time. This happens when theres something wrong with the header
+##	# of png files. Which may happen if - just as an example - you've saved a png from Photoshop.
+##	# PHOTOSHOP! Of course the image displays just fine, and OF COURSE Photoshop is just the most
+##	# used image editing software on the planet - so why can't just those self righteous Open Source
+##	# assholes shut the fuck up about it - NOBODY CARES
+##	class SwallowStdOut:
+##		def write(self, string):
+##			if string != 'libpng warning: iCCP: known incorrect sRGB profile':
+##				_sys_stdout.write('AAAA'+string)
+##		def close(self):
+##			pass
+##		def flush(self):
+##			pass
+##	sys.stdout = SwallowStdOut()
+##	sys.stderr = SwallowStdOut()
+##	sys.settrace = SwallowStdOut()

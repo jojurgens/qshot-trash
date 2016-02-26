@@ -49,11 +49,13 @@ class SplitTabWidget(QtGui.QSplitter):
         self._tabPosition = None
         self.removeTabWidgets()
 
-        if not QtGui.PYSIDE:
-            assert QtGui.QApplication.instance() is QtGui.qApp
-        QtCore.QObject.connect(QtGui.QApplication.instance(),
-                QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-                self._focus_changed)
+        if QtGui.PYSIDE:
+            Qapp = QtGui.QApplication.instance() # hmmmm
+        else:
+            Qapp = QtGui.qApp
+        QtCore.QObject.connect(Qapp,
+                               QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
+                               self._focus_changed)
 
     def removeTabWidgets(self):
         """ Restore the widget to its pristine state. """
@@ -593,7 +595,7 @@ class SplitTabWidget(QtGui.QSplitter):
         miss = (None, self._HS_NONE, None)
 
         # Get the bounding rect of the cloned QTbarBar.
-        top_widget = QtGui.qApp.topLevelAt(global_pos)
+        top_widget = QtGui.QApplication.instance().topLevelAt(global_pos)
         if isinstance(top_widget, QtGui.QTabBar):
             cloned_rect = top_widget.frameGeometry()
         else:

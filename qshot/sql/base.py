@@ -17,6 +17,7 @@ import qshot.sql.helpers as sqh
 from qshot.lib.error_handling import ERROR
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
+_LOG = qshot.loggers.register_logger(_LOGNAME)
 
 EXCEPTION_CALLBACK = None # shitty hacking
 
@@ -57,7 +58,6 @@ class RequiredFieldMissing(BaseException):
 ### ------------------------------------------------------------------------------
 
 
-_LOG = qshot.loggers.register_logger(_LOGNAME)
 class Base(object):
 	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 	_SESSION = []
@@ -297,12 +297,12 @@ class Base(object):
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
-			_LOG.info('init session')
+			_LOG.debug('init session')
 			import qshot.sql.session
-			_LOG.info('init session 1')
+			_LOG.debug('init session 1')
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			#cls._SHITBANG.append((cls, id(cls._SESSION)))
-			_LOG.info('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
+			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
 		if config.PRINT_SESSION_ID:
 			print 'get', str(cls._SESSION).split(' ')[-1][:-1]
