@@ -26,6 +26,10 @@ else:
 	PYTHON = True
 from qshot import Path
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_LOG = _loggers.register_logger(_LOGNAME)
+
 ##import sgtk
 ##from sgtk import Integrator
 ##from sgtk import TankError
@@ -55,6 +59,7 @@ class SceneOperation(object):
 	Integrator called to perform an operation with the
 	current scene (equivalent to hooks in Tank)
 	"""
+	_log = _loggers.register_logger(_LOGNAME+'.SceneOperation')
 
 	def __init__(self, parent):
 		self.parent = parent
@@ -95,6 +100,7 @@ class SceneOperation(object):
 		                                         state, otherwise False
 		                        all others     - None
 		"""
+		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
 		filepath = Path(filepath).fslash
 		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
@@ -132,18 +138,22 @@ class SceneOperation(object):
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
 		if PYTHON:
+			self._log.debug("# python: Path('%s').selectfile()" % filepath)
 			return filepath.selectfile()
 
 		if MAYA:
+			self._log.debug("# maya: qshot.programs.maya.scene.openFile('%s')" % filepath)
 			return scene.openFile(filepath)
 
 		if NUKE:
+			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
 
 	def save(self, filepath, context):
 		if NUKE:
+			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
 		raise NotImplementedError('save')
 
@@ -153,8 +163,10 @@ class SceneOperation(object):
 		if filepath.ext in ('.ma','.mb'):
 			if NUKE or RV:
 				raise IntegratorError('What exactly do you want to accomplish with this?')
-			create_maya_scene(filepath, context)
-			return self.open(filepath, context)
+
+			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			return create_maya_scene(filepath, context)
+
 		raise NotImplementedError('create')
 # tank
 ##            # do new scene as Maya doesn't like opening
@@ -222,6 +234,7 @@ def create_maya_scene(filepath, context):
 
 	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
 	This function and that method will be merged."""
+	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 
 	if filepath.exists():
 		raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)

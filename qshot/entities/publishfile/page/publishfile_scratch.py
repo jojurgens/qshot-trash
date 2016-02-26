@@ -6,6 +6,9 @@ import qshot.ui.icons_gui.gui_qrc
 from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+LOG = _loggers.register_logger(_LOGNAME)
 
 
 
@@ -186,15 +189,18 @@ def _getFileIcon(data):
 	return data
 
 
-def register_new_workfile(self, step, filepath):
+def register_new_workfile(filepath, context):
+	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
-	ctx = self.context
-	wf_record = publish.register_workfile(ctx.entity_type, ctx.project, ctx.entity,
-	                                      'workfile', step, filepath)
+
+	wf_record = publish.register_workfile(context.entity_type, context.project, context.entity,
+	                                      'workfile', context.step, filepath)
 	pub_record = publish.register_publish(wf_record,
 	                                      release_files = None,
 	                                      public_files = None,
 	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
 	                                      message = 'Default file created by Qshot Loader',
 	                                      thumbnail = '')
-	self.loadFileList([self.currentEntity]) # reload
+	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+	#self.loadFileList([self.currentEntity]) # reload
+	return wf_record, pub_record, context

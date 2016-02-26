@@ -26,19 +26,27 @@ import qshot.qt.tank.debug as qtdb
 import actions
 import context
 import sidebar
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 
 	def __init__(self, parent, pageConfig, project=None):
 		super(PublishedWindow, self).__init__(parent,
 		                                      _refactor_restoreSettings = True,
 		                                      app_id=self.__id__)
+		self._log.info('')
 		set_windows_app_id('PublishedWindow')
 		self.config_global = main_config.Config(self, app_id=self.__id__)
 		self._actions = {
 		    'open': actions.OpenAction(self),
 		}
+		for action in self._actions.items():
+			action.somethingHappened.connect(lambda *x: self.somethingHappened(*x))
+
+		#self._actions['open'].somethingHappened.connect(lambda *x: self.shomethingHappened)
 		self.context = None
 
 		self.pageConfig = pageConfig
@@ -59,7 +67,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(800, 500)
 		self.build()
 
+	def somethingHappened(self, operation, data):
+		print 'pdjdh'
+
 	def closeEvent(self, event):
+		self._log.debug('')
 		if 'maya' in sys.executable:
 			self.hide()
 			print 'DONT DIE ON ME, ARGENTINA'
@@ -68,6 +80,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			super(PublishedWindow, self).closeEvent(event)
 
 	def build(self):
+		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
 		self._buildSidebar() # ads self.projectButton, self.assetList
@@ -92,9 +105,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    lambda *x: self._onFileListFiltersChanged())
 
 		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
+		self._log.debug('build done')
 
 
 	def _buildSidebar(self):
+		self._log.debug('_buildSidebar start')
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		if self.project:
 			self.projectButton.setProject(self.project['code'])
@@ -105,19 +120,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.load(self.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+		self._log.debug('_buildSidebar done')
 
 
 	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
+		self._log.debug('setContext %s' % entity)
 		self.context = context.Context(entity, project, task, version, step)
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
-
 		return self.context
 
 	def clearContext(self):
+		self._log.debug('')
 		self.context = None
 
 	def _onAssetListClicked(self, widget, item, column):
+		self._log.debug('')
 		if item:
 			key = item.data(1,Qt.EditRole)
 
@@ -137,32 +155,28 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.fileList.clear()
 
 	def _onFileListFiltersChanged(self):
+		self._log.debug('')
 		self.loadFileList([self.currentEntity])
 
 	def onFileListDoubleClick(self, view, index):
+		self._log.debug('onFileListDoubleClick')
 		item = index.internalPointer()
 		data = item.sourceData()
 		self.setContext(**data['context_data'])
 		filepath = data['code']
 
 		self._actions['open'].execute(filepath, self.context)
-
-		if not data['file_exists'] and Path(filepath).exists():
-			# Kind'a hacky - if the file didn't exist, gui wil have offered to create it.
-			# If user accepted, the file now exists and needs to be registered.
-			# FURTHERmore, file may have existed all along, but hasnt been registered yet, sojust do that now
-			# This needs to be handled in a more sensible place
-			import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
-			reload(publishfile_scratch)
-			publishfile_scratch.register_new_workfile(self, data['step'], filepath)
+		self._log.debug('onFileListDoubleClick done')
 
 
 	def loadFileList(self, entities):
+		self._log.debug('')
 		page = self.fileList
 		self.fileList.load(entities[0], self.context)
 
 
 	def _onFileListClicked(self, view, itemData):
+		self._log.debug('')
 		publishPage, panel = None, None
 		if self.publishPanelVisible():
 			panel = self.publishPanel()
@@ -215,22 +229,25 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#publishevents =
 		#-----------------------------------------------------------------------
 
-		publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
-		                     caller='FileStructure Page.load')
+		if publishPage:
+			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
+			                            caller='FileStructure Page.load')
 ##		reload(qshot.publishfile_scratch)
 ##		qshot.publishfile_scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
-		print '_onPublishEventSelected'
+		self._log.debug('')
 
 	def reloadFileLists(self):
+		self._log.debug('')
 		self.projectFilesTab.reloadShit()
 
 	def selectedEntities(self):
 		return self.projectFilesTab.content
 
 	def setProject(self, project):
+		self._log.info(str(project))
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		self.project = project
@@ -239,6 +256,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.settingsWrite()
 
 	def settingsWrite(self):
+		self._log.debug('')
 		qsettings = super(PublishedWindow, self).settingsWrite()
 		qsettings.setValue('project', self.project['code'])
 		self.config_global.save_widgets(qsettings)
