@@ -1227,11 +1227,23 @@ if __name__=='__main__':
 	import _ModelTest as m
 	# ModelTest doesnt work w grouping
 	#m.ModelTest(grid.model())
-	grid.gridView.move(1000,100)
-	grid.gridView.resize(400,600)
-	grid.gridView.show()
-	import qshot.qt.darkscheme
-	qshot.qt.darkscheme.applyScheme(grid.gridView)
-
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
+
+	widget = QtGui.QWidget()
+	lay = QtGui.QVBoxLayout(widget)
+	lay.addWidget(grid.gridView)
+
+	butt = QtGui.QPushButton('Add Shit')
+	lay.addWidget(butt)
+	import qshot.qgrid.scratch as scratch
+
+	def injectRow(*x):
+		reload(scratch)
+		scratch.injectRow(grid)
+	butt.clicked.connect(injectRow)
+
+	import qshot.qt.darkscheme
+	qshot.qt.darkscheme.applyScheme(widget)
+	widget.resize(400, 600)
+	widget.show()
 	app.exec_()
