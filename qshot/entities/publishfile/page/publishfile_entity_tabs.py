@@ -10,6 +10,7 @@ class ProjectFile_TabConfig(TabConfig):
 	def _tabConfig(self):
 		self.TABS.append([TABNAMES['explore'], self._addExploreTab])
 		self.TABS.append(['cocksucker', self._addChildFilesTab])
+		self.TABS.append(['eventlog', self._addLogTab])
 ##		self.TABS.append(['publishEvents', self._addPublishEventTab])
 
 	def _addExploreTab(self):
@@ -17,9 +18,17 @@ class ProjectFile_TabConfig(TabConfig):
 		                      TABNAMES['explore'],
 		                      'File Browser',
 				              qicons.filetypes.folders.folder_grey.getQIcon())
+
 	def _addChildFilesTab(self):
 		self.daddy.addLazyTab(ChildFilesTab, 'childFiles', 'Related Files',
 				              qicons.apps.dragon_scenefolder_16.getQIcon())
+
+	def _addLogTab(self):
+		image = qicons.shotgun.EventLogEntry.QPixmap.toImage()
+		image.invertPixels(QtGui.QImage.InvertRgb)
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(image))
+		self.daddy.addLazyTab(LogTab, 'log', 'Event Log', icon)
 
 ##	def _addPublishEventTab(self):
 ##		self.daddy.addLazyTab(PublishEventTab, 'publishEvents', 'Snapshots/Publishes',
@@ -73,3 +82,32 @@ class PublishEventTab(EntityTab):
 	def __init__(self, parent, config_page):
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/PublishEvent'
 		super(PublishEventTab, self).__init__(parent, 'PublishEvent', config_page)
+
+
+class LogTab(EntityTab):
+	_widget_namex = 'EventLog'
+
+	def __init__(self, parent, config_page):
+		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/EventLog'
+		super(LogTab, self).__init__(parent, 'EventLog', config_page)
+
+	def build(self):
+		from qshot.qgrid.controller import Controller
+		grid = Controller(self,
+			              lazy = False,
+			              name = 'asdfasf',
+			              #grouping_NEW_CONFIG = 'a',
+			              app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
+			              columnConfig = [{'code': 'id', 'private':True},
+			                              {'code': 'time',      'nicename':'Time'},
+			                              {'code': 'operation', 'nicename':'Operation'},
+			                              {'code': 'filepath',  'nicename':'Path'},
+			                              {'code': 'context',   'nicename':'Context'}],
+			              data = None)
+		self.grid = grid
+		self.content = grid.gridView
+
+
+	def load(self, data):
+		import qshot.qgrid.scratch as scratch
+		scratch.injectRow(self.grid, data)
