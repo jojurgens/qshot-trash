@@ -4,10 +4,8 @@ import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.api as api
 import qshot.sql.model as m
-##import qshot.gui.pages.version.version_columnconfig as columnconfig
-##import qshot.gui.pages.version.version_toolbar as version_toolbar
 import qshot.loggers as loggers
-from qshot.qgrid.columns import Column
+import qshot.qgrid.columns as qgrid_columns
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

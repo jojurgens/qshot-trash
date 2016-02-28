@@ -1,11 +1,11 @@
 import time
-import qshot.qgrid.columns
-import qshot.qgrid.data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
-import qshot.entities.qgrid as qgrid
 
-class FileSizeCell(qshot.qgrid.data.Cell):
+class FileSizeCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -19,7 +19,7 @@ class FileSizeCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+class DateCell(qgrid_data.Cell): # based on TaskDateCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -35,7 +35,7 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 		self._cellTime = time.time()-tm
 
 
-class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+class DateFriendlyCell(qgrid_data.Cell): # based on TaskDateCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -61,7 +61,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 
 #('%B %m, %Y - %H.%M.%S')
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
@@ -70,8 +70,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, draggable=True, width=128),
 			('id',            'id',        'id',       False,   {'hidden': True}),
-		    qgrid.StatusColumn(gridConfig=gridConfig,
-		                       progressBar=False),
+		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
+		                                progressBar=False),
 		    ('step',           '',          'str',     False,   {}),
 
 			('code',          'Name',      'str',      False,   {'wordwrap': True,

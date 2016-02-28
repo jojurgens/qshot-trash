@@ -4,12 +4,13 @@ _MAYA = False#'maya' in sys.executable
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
-import qshot.entities.qgrid as qgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -22,7 +23,7 @@ import qshot.icons2 as qicons
 #from qshot.sql.model import Shot
 WORDWRAP = True
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
@@ -57,7 +58,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 			('code',          'Name',      'str',      SM,  {'wordwrap': False,
-		                                                     #'cellDelegateClass': qgrid.EntityCodeDelegate,
+		                                                     #'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
 		                                                     'multiEdit': False,
 		                                                     'font': {'bold': True},
 		                                                     'columnGroup': 'Main'}),
@@ -82,7 +83,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
 
-		    qgrid.StatusColumn(gridConfig = gridConfig, hidden=True),
+		    qgrid_entities.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    tagEditor.Column(code='assets', nicename='Assets',
 		                     cellClass = tagEditor.AssetListCell),
@@ -94,7 +95,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': qgrid.SecondsCell,
+		                                                         'cellClass': qgrid_entities.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
@@ -109,7 +110,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
-		                                                         'cellClass': qgrid.HideZeroCell,
+		                                                         'cellClass': qgrid_entities.HideZeroCell,
 		                                                         'columnGroup': 'Editorial'}),
 		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
 		                                                         'private': not SOLAN2,
@@ -154,7 +155,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                  gridConfig=gridConfig),
 
 ##		    # project specific: solan2
-##		    qgrid.StatusColumn(code='sm_crop',
+##		    qgrid_entities.StatusColumn(code='sm_crop',
 ##		                       nicename='Offline',
 ##		                       gridConfig=gridConfig,
 ##		                       columnGroup='Offline',
@@ -407,12 +408,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                         'automatically when the first frame is taken, so when a '
 		                                                                         'shoot continues over the weekend, it may be necessary to '
 		                                                                         'edit it manually.'),
-		                                                             'cellClass': qgrid.HideZeroCell,
+		                                                             'cellClass': qgrid_entities.HideZeroCell,
 		                                                             'columnGroup': 'Schedule'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
-##		                                                            'cellClass': qgrid.HideZeroCell,
+##		                                                            'cellClass': qgrid_entities.HideZeroCell,
 ##		                                                            'columnGroup': 'Schedule'}),
 		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
@@ -624,7 +625,7 @@ are used in the Maya Camera Sequencer.'''
 
 
 
-class ListOfThings(qshot.qgrid.data.Cell):
+class ListOfThings(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()

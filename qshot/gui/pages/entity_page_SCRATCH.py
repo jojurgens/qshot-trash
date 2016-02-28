@@ -33,7 +33,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 
-import qshot.qgrid.controller
 
 
 import qshot.gui.menus

@@ -5,18 +5,17 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.entities.qgrid as qgrid
+import qshot.gui.tagEditor as tagEditor
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.entities.qgrid_entities as qgrid_entities
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
-import qshot.gui.tagEditor as tagEditor
-
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
-import qshot.qgrid.delegates
-
 
 from qshot.qt.color import Color2
-class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
+class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item, cell = c2ell or index.internalPointer().itemData[index.column()]
 		fontColor, backgroundColor = \
@@ -35,7 +34,7 @@ class TakeColorDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 DEV = 'qshot-dev' in __file__
 
-class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_green
 	iconOff = qicons.gui.transparent
 	"""
@@ -48,11 +47,11 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 		cell = self.getData(index, True)
 		icon = self._icons[1 if cell.value else 0]
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option,
+		qgrid_delegates.ImageDelegate.paint(self, painter, option,
 		                                          index, cell, icon)
 	"""
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
@@ -62,13 +61,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
 
-		    qgrid.StatusColumn(name='Shoot Status',
-		                       nicename='Shoot Status',
-		                       editable = False,
-		                       columnGroup = 'Shot',
-		                       cellContextMenu = False,
-		                       showMenuOnDoubleClick = False,
-		                       gridConfig=gridConfig),
+		    qgrid_entities.StatusColumn(name='Shoot Status',
+		                                nicename='Shoot Status',
+		                                editable = False,
+		                                columnGroup = 'Shot',
+		                                cellContextMenu = False,
+		                                showMenuOnDoubleClick = False,
+		                                gridConfig=gridConfig),
 		    ('Shot>seqname',      'Sequence Name',  'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('shotname',          'Shot Name',      'str',         False, {'hidden': False, 'tooltip':shot_tip,
 		                                                                   'columnGroup': 'Shot'}),
@@ -99,7 +98,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			 {'hidden': True,
 		      'html': True,
 			  'cellClass': version_cell.TakeCodeCell,
-			  'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+			  'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 			 }),
 		    ('name',          '',           'str',         True,  {}),
 		    #('main',          'Main Take',           'bool',         True,  {}),
@@ -110,7 +109,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		        'offsetTop': 5
 		        }),
 
-		    qgrid.StatusColumn(gridConfig=gridConfig),
+		    qgrid_entities.StatusColumn(gridConfig=gridConfig),
 
 		    ('layer',         '',           'str',         True,  {'cellDelegateClass':TakeColorDelegate,
 		                                                           'hidden': True}),

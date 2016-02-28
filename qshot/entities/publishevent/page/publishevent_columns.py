@@ -3,7 +3,7 @@ from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
 import qshot.icons2 as qicons
 import qshot.qgrid.data as qgrid_data
-import qshot.entities.qgrid as qqgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.filestructure.page.filestructure_cell as fcell
 import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 
@@ -62,7 +62,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		    ('code',          'Type',     'str',   False,  {'hidden': False,
 		                                                    'width':30,
 		                                                    'cellClass': IconCell,
-		                                                    'cellDelegateClass': qqgrid.IconTextDelegate}),
+		                                                    'cellDelegateClass': qgrid_entities.IconTextDelegate}),
 		    ('created_at',    'Date',     'str',   False,  {'hidden':False}),
 		    ('created_by_str','Artist',   'str',   False,  {'hidden':False}),
 ##			('code',          '',         'str',   False,  {'hidden': True,

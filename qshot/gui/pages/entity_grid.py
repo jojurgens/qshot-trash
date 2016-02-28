@@ -4,7 +4,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
-import qshot.qgrid.controller
+import qshot.qgrid.controller as qgrid_controller
 import qshot.gui.pages.entity_grid_load
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
@@ -76,7 +76,7 @@ class Grid(entity_grid_inject.GridInject):
 		                                    gridConfig = self.gridConfig,
 		                                    junior=self.gridConfig.get('junior', False))
 
-		self.CONTROLLER = qshot.qgrid.controller.Controller(
+		self.CONTROLLER = qgrid_controller.Controller(
 		                        name = '%s/%s' % (self._name, self.projectname),
 		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                        parent = self._parent_widget,

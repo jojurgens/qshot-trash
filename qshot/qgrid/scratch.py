@@ -96,7 +96,6 @@ if 1:
 def injectRow(controller, rowData):
 	"""Very hacky solution for inserting a row. Will be improved and changed a lot"""
 	import datetime as dt
-	import qshot.qgrid.data
 	dataObj = controller.DATA
 	row = dataObj.setRowData(len(dataObj.rows), rowData)
 	dataObj.sourceData.append(rowData)

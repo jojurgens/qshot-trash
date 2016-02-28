@@ -1,10 +1,11 @@
 import time
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qgrid.data
+import qshot.qgrid.data as qgrid_data
 import qshot.icons2 as qicons
 import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.qgrid.delegates as qgrid_delegates
 
-class ProjectTypeCell(qshot.qgrid.data.Cell):
+class ProjectTypeCell(qgrid_data.Cell):
 	#_pixmaps = {}
 
 	def setCellData(self):
@@ -31,7 +32,7 @@ class ProjectStatusCell(ProjectTypeCell):
 	pass
 
 
-class ProjectFileSizeCell(qshot.qgrid.data.Cell):
+class ProjectFileSizeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 
@@ -45,7 +46,7 @@ class ProjectFileSizeCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class ProjectFileCountCell(qshot.qgrid.data.Cell):
+class ProjectFileCountCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 
@@ -76,8 +77,7 @@ def _group(number):
 
 # ------------------------------------------------------------------------------
 
-import qshot.qgrid.delegates
-class ProjectDelegate(qshot.qgrid.delegates.BaseDelegate):
+class ProjectDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left``'''
 		item, cell = self.getData(index)

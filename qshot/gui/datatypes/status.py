@@ -4,15 +4,15 @@ from qshot.qt import QtGui, QtCore
 import qshot.loggers
 from qshot.gui.menus import ViewContextMenu
 import qshot.config_tasks
-from qshot.qgrid.data import Cell
-from qshot.qgrid.columns import Column
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
 from qshot.qgrid.delegates_base import BaseDelegate
 
 import qshot.icons2 as qicons
 __icons = qicons.Shotgun().status
 
 
-class StatusColumn(Column):
+class StatusColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype': 'status',
 	    'name': 'status',
@@ -28,7 +28,7 @@ class StatusColumn(Column):
 	def save(self):
 		pass
 
-class StatusCell(Cell):
+class StatusCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 	_setDataForSorting = False
 	pixmaps_fucketi = {}

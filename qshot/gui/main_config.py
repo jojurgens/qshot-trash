@@ -370,10 +370,10 @@ class Config(object):
 		self.__debug('')
 
 		def getGrids(topWidget):
-			import qshot.qgrid.view as view
+			import qshot.qgrid.view as qgrid_view
 			grids = []
 			def recurse_children(widget):
-				if isinstance(widget, view.TreeView):
+				if isinstance(widget, qgrid_view.TreeView):
 					grids.append(widget)
 				else:
 					try:

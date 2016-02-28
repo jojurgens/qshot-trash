@@ -2,14 +2,12 @@ import time
 import datetime as dt
 from qshot.qt import QtCore, QtGui
 import qshot.lib.helpers as h
-import qshot.qgrid.data
 import qshot.qgrid.data as qgrid_data
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates
-import qshot.qgrid.columns
-import qshot.qgrid.menus
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.columns as qgrid_columns
 from qshot import Path
 import qshot.entities.version.summary as summary
 import qshot.loggers as loggers
@@ -28,7 +26,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['Version.cell']
 
 
-class VersionColumn(qshot.qgrid.columns.Column):
+class VersionColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'str',
 	    'name':       'image_sequence',
@@ -39,7 +37,7 @@ class VersionColumn(qshot.qgrid.columns.Column):
 	    'FANCY_NEW':  True,
 	    'width':      230,
 	    'showTooltip':True
-	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
+	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionColumn').debug
 	def __init__(self, *args, **kwargs):
@@ -47,7 +45,7 @@ class VersionColumn(qshot.qgrid.columns.Column):
 			self.__debug('')
 		super(VersionColumn, self).__init__(*args, **kwargs)
 
-class VersionCountColumn(qshot.qgrid.columns.Column):
+class VersionCountColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'int',
 	    'name':       'version_count',
@@ -61,7 +59,7 @@ class VersionCountColumn(qshot.qgrid.columns.Column):
 			self.__debug('')
 		super(VersionCountColumn, self).__init__(*args, **kwargs)
 
-class VersionCodeCell(qshot.qgrid.data.Cell):
+class VersionCodeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
@@ -74,7 +72,7 @@ class VersionCodeCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class TakeCodeCell(qshot.qgrid.data.Cell):
+class TakeCodeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
@@ -87,7 +85,7 @@ class TakeCodeCell(qshot.qgrid.data.Cell):
 
 
 
-class VersionErrorsColumn(qshot.qgrid.columns.Column):
+class VersionErrorsColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'str',
 	    'name':       'version_errors',
@@ -97,7 +95,7 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 	    'editable':   False,
 	    'FANCY_NEW': True,
 	    'width': 230
-	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
+	    #` 'cellDelegateClass': qgrid_delegates.HtmlDelegate
 	}
 	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionErrorsColumn').debug
 	def __init__(self, *args, **kwargs):
@@ -107,7 +105,7 @@ class VersionErrorsColumn(qshot.qgrid.columns.Column):
 
 
 
-class VersionSummaryCell(qshot.qgrid.data.Cell):
+class VersionSummaryCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazySetData = True # TODO: GOTTA LOAD ALL WHEN SORTING
 	__debug = qshot.loggers.register_logger('qshot.entities.version.page.version_cell.VersionSummaryCell').debug
@@ -198,7 +196,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 
 
 
-class VersionErrorsCell(qshot.qgrid.data.Cell):
+class VersionErrorsCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
@@ -246,7 +244,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 
 # todo: VersionCountCell shows TOTAL cvount.
 # todo: move version count to reader
-class VersionCountCell(qshot.qgrid.data.Cell):
+class VersionCountCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
 	_lazySetData = LAZY_ERRORS # TODO: GOTTA LOAD ALL WHEN SORTING
 
@@ -269,7 +267,7 @@ class VersionCountCell(qshot.qgrid.data.Cell):
 
 
 
-class EntityCell(qshot.qgrid.data.Cell):
+class EntityCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)
 
 	def setCellData(self):
@@ -289,7 +287,7 @@ class EntityCell(qshot.qgrid.data.Cell):
 
 
 
-class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	_icons = {}
 
 	def paint(self, painter, option, index):
@@ -301,7 +299,7 @@ class VersionMasterDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
 			self._icons[step] = self._get_master_icon(step)
 
 		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
+		qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
 		                                          self._icons[step] )
 
 

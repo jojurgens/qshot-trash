@@ -1,14 +1,13 @@
 import os, datetime, time
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-import qshot.qgrid.columns
-import qshot.qgrid.data
-import qshot.qgrid.delegates
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 import qshot.sql.base as base
 import qshot.loggers
 
 
-class FilmStripColumn(qshot.qgrid.columns.Column):
+class FilmStripColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'filmstrip',
 	    'code':       'thumbnail',
@@ -23,7 +22,7 @@ ThumbnailColumn = FilmStripColumn
 TIMING = qshot.loggers.TIMING['FilmStripCell']
 
 
-class FilmStripCell(qshot.qgrid.data.Cell):
+class FilmStripCell(qgrid_data.Cell):
 	#_lazySetData = False
 # huh?
 ##	def __init__(self, *args, **kwargs):

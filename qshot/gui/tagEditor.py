@@ -1,9 +1,9 @@
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
-import qshot.qgrid.data
-import qshot.qgrid.columns
-import qshot.qgrid.delegates
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
 
@@ -201,7 +201,7 @@ editorCallback = scratch.editorCallback
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class Column(qshot.qgrid.columns.Column):
+class Column(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(Column, self).__init__(*args, **kwargs)
@@ -243,7 +243,7 @@ class Column(qshot.qgrid.columns.Column):
 
 
 
-class Cell(qshot.qgrid.data.Cell):
+class Cell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
@@ -251,7 +251,7 @@ class Cell(qshot.qgrid.data.Cell):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
 
-class EntityCell(qshot.qgrid.data.Cell):
+class EntityCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
@@ -259,7 +259,7 @@ class EntityCell(qshot.qgrid.data.Cell):
 		self.value_display = ', '.join(names)
 
 
-class AssetListCell(qshot.qgrid.data.Cell):
+class AssetListCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
@@ -309,7 +309,7 @@ class AssetListCell(qshot.qgrid.data.Cell):
 
 
 
-class Delegate(qshot.qgrid.delegates.HtmlDelegate, scratch.Delegate):
+class Delegate(qgrid_delegates.HtmlDelegate, scratch.Delegate):
 	_cachedTags = {}
 	#_completerClass = DictionaryCompleter
 	_editorClass = Editor

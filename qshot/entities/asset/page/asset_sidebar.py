@@ -14,18 +14,14 @@
 ### ------------------------------------------------------------------------------
 
 
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot.loggers as loggers
-import qshot.config as CONFIG
-import qshot.configg.gui as config2
-import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset
-import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.entities.asset.page.asset_columns as asset_columns
+
 getdata = requests._asset_sidebar__get_stuff
 
 

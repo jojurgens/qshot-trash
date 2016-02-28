@@ -24,10 +24,11 @@ from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates
-import qshot.qgrid.view
-import qshot.qgrid.model
-import qshot.qgrid.menus
+import qshot.qgrid.controller as qgrid_controller
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.view as qgrid_view
+import qshot.qgrid.model as qgrid_model
+import qshot.qgrid.menus as qgrid_menus
 import qshot.programs.rv.rv as rv
 
 from qshot.lib.qpath import Path
@@ -42,7 +43,7 @@ RELOAD = False
 from qshot import loggers
 LOG_ALL = True
 
-import qshot.qgrid.data as data
+#import qshot.qgrid.data as qgrid_data
 
 DARK = True
 BUGGY = True
@@ -1035,7 +1036,6 @@ class ExportMovieWindow(MainWindow):
 
 	def _setup_qgrid(self):
 		self.__debug('')
-		import qshot.qgrid.controller
 		args = dict(
 		    parent = self.gui.centralwidget,
 			app_id = self._app_id,
@@ -1050,7 +1050,7 @@ class ExportMovieWindow(MainWindow):
 				'model': Model,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
-		controller = qshot.qgrid.controller.Controller(**args)
+		controller = qgrid_controller.Controller(**args)
 		controller.views.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)
@@ -1250,7 +1250,7 @@ class ToolBar(tb2.ToolBar):
 ##		self.view_buttons = tb2.ViewButtons(self, )
 ##		self.mainLayout.addWidget(self.view_buttons)
 
-##class HtmlDelegate(qshot.qgrid.delegates.HtmlDelegate):
+##class HtmlDelegate(qgrid_delegates.HtmlDelegate):
 ##	def getColors(self, painter, option, index, data=None):
 ##		fontColor, backgroundColor = \
 ##		        super(HtmlDelegate, self).getColors(painter, option, index, data)
@@ -1261,7 +1261,7 @@ class ToolBar(tb2.ToolBar):
 
 
 
-class View(qshot.qgrid.view.TreeView):
+class View(qgrid_view.TreeView):
 ##	def __init__(self, *args, **kwargs):
 ##		super(View, self).__init__(*args, **kwargs)
 ##
@@ -1287,7 +1287,7 @@ class View(qshot.qgrid.view.TreeView):
 
 
 
-class Model(qshot.qgrid.model.TreeModel):
+class Model(qgrid_model.TreeModel):
 	def __init__(self, *args, **kwargs):
 		super(Model, self).__init__(*args, **kwargs)
 

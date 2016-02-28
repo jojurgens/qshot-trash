@@ -20,9 +20,6 @@ import config as qgrid_config
 qgrid_config.MODELTEST = False
 import model_sort
 
-##if qsconfig.FASTGRID:
-##	import qshot.qgrid.data
-
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -1235,7 +1232,7 @@ if __name__=='__main__':
 
 	butt = QtGui.QPushButton('Add Shit')
 	lay.addWidget(butt)
-	import qshot.qgrid.scratch as scratch
+	import scratch
 
 	def injectRow(*x):
 		reload(scratch)

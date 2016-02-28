@@ -596,7 +596,7 @@ class _MatchOptions(QtGui.QWidget):
 
 
 if __name__ == '__main__':
-	from qshot.qgrid._dependencies.window2 import launch
+	from qshot.qt.launch import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,
 	       projectname='pelle2', dark=True, useBoringCombo=True)
 	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()

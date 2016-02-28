@@ -7,16 +7,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
-import qshot.qgrid.columns
-#import qshot.qgrid.data
-import qshot.config as CONFIG
-import qshot.gui.datatypes.status
-import qshot.entities.qgrid
-import qshot.entities.task.page.task_menu as task_menu
-import qshot.config as QCONFIG
-import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.gui.datatypes.status
+import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.task.page.task_menu as task_menu
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -303,7 +297,7 @@ def pretty_date2(date, date_format='%b %d'):
 	return date_display
 
 
-class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
+class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
@@ -336,7 +330,7 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 				                   option.rect.y()+3,  note_icon)
 
 
-class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
+class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)

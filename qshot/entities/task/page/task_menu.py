@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.db as db
 from qshot import Path
-import qshot.qgrid.menus
+import qshot.qgrid.menus as qgrid_menus
 import qshot.gui.menus
 
 import qshot.loggers
@@ -38,7 +38,7 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 
 
 
-""" 
+"""
 	def load_footage(self):
 		data = self.firstEntity()
 		import qshot.sm.nuke.load_takes_comp as load
@@ -368,7 +368,7 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self, 'm-9718')
 
 
-#class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
+#class TaskSummaryMenu(_TaskSummaryMenu_base, qgrid_menus.ViewContextMenu):
 class TaskSummaryMenu(_TaskSummaryMenu_base,
                       qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(dict)

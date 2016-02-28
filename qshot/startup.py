@@ -70,31 +70,19 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	else:
 		sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
 
+	# qgrid 2 compatibility sys.pat hack hahaa
+##	sys.path.insert(4, ROOT_PACKAGE + r'\qshot')
 
-##	for i, p in enumerate(sys.path):
-##		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
-##			sys.path[i] = qscripts_dir
-##			break
-##	if not any([(os.path.basename(x) == 'qscripts') for x in sys.path]):
-##		# oh what the fuck, this no good with new folder structure
-##		if qscripts_dir != 'C:\\':
-##			sys.path.insert(1, qscripts_dir)
-	#print '-'*80
-	#print '\n'.join(sys.path)
-	#print '-'*80
-	#sys
+##	print '-'*80
+##	print '\n'.join(sys.path)
+##	print '-'*80
+
 	if EXECUTABLE in ('nuke','hiero'):
 		_foundry_startup()
 
 	sys.path = [x for x in sys.path if x]
 	__main__.__QSHOT_STARTED__ = dt.datetime.now()
 
-
-##if 'maya' in sys.executable.lower():
-##	# temp hack: force using Maya's PySide
-##	MAYA_SITE_PACKAGES = r'%sPython\Lib\site-packages' % sys.executable.split('bin')[0]
-##else:
-##	MAYA_SITE_PACKAGES = None
 
 def _maya_startup(maya_mel):
 	"""

@@ -1,14 +1,14 @@
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-from qshot.qgrid.columns import Column
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.entities.qgrid_entities as qgrid_entities
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
-import qshot.entities.qgrid as qgrid
-import qshot.qgrid.delegates
 import qshot.configg.layers as cnf_layers
-import qshot.qgrid.columns
 from qshot import Path
 
 import qshot.loggers
@@ -22,7 +22,7 @@ def get_layers(parent, option, index):
 	return cnf_layers.get_layer_names(project['path_root'],
 	                                  project['technique'])
 
-class LayerCell(qshot.qgrid.data.Cell):
+class LayerCell(qgrid_data.Cell):
 	def validate(self, value):
 		#module = cnf.get_projectconfig_module(self.sourceData[0]['project'])
 		valid, message = cnf_layers.validate_layer_name(
@@ -30,7 +30,7 @@ class LayerCell(qshot.qgrid.data.Cell):
 		return valid, value, message
 
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
@@ -51,8 +51,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		        'offsetTop': 5
 		        }),
 
-		    qgrid.StatusColumn(gridConfig=gridConfig,
-		                       progressBar=False),
+		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
+		                                progressBar=False),
 
 		    ('shotname',      'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
@@ -60,7 +60,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    #('layer',          '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer', 'Layer', 'str',  True, {
 		        'cellClass': LayerCell,
-		        'cellDelegateClass': qshot.qgrid.delegates.ComboDelegate,
+		        'cellDelegateClass': qgrid_delegates.ComboDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_layers,
 		            'allow_custom': False,
@@ -74,8 +74,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 		    ('code',          'Code',             'str',    True,     {
 		        'html': True,
-		        'cellClass':version_cell.VersionCodeCell,
-		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		        'cellClass': version_cell.VersionCodeCell,
+		        'cellDelegateClass': qgrid_delegates.HtmlDelegate,
 		    	}),
 
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
@@ -172,7 +172,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				entry.width = columns_width[entry.code]

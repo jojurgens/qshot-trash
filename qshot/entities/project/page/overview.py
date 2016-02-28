@@ -213,7 +213,7 @@ class Page(EntityPage):
 ##class ProjectDetails(class SideBar(sidebar.SideBar):
 
 def demo():
-	from qshot.qgrid._dependencies.window3 import MainWindow
+	from qshot.qt.window import MainWindow
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')

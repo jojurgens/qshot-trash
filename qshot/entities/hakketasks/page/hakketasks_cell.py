@@ -1,13 +1,14 @@
 import time
 import qshot.config_tasks
 import qshot.icons2 as qicons
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
-import qshot.qgrid.data as qgrid_cell
+import qshot.qgrid.data as qgrid_data
 import qshot.qgrid.columns as qgrid_columns
 
 
-class StatusCell(qshot.qgrid.data.Cell):
+class StatusCell(qgrid_data.Cell):
 	_setDataForSorting = False
 
 	_listOfShit = dict((st.code, st) \
@@ -39,7 +40,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class TaskStatusColumn(qshot.qgrid.columns.Column):
+class TaskStatusColumn(qgrid_columns.Column):
 	_statuses = qshot.config_tasks.get_statuses('Task', '',  '')
 	_defaults = {
         'datatype': 'str',
@@ -49,7 +50,7 @@ class TaskStatusColumn(qshot.qgrid.columns.Column):
         'nicename': 'Status',
         'listValues': [st.name for st in _statuses],
         'cellClass': StatusCell,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': task_menu.TaskStatusMenu,
         'showMenuOnDoubleClick': True
     }

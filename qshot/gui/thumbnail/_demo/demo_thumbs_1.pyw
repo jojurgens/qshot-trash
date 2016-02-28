@@ -4,8 +4,7 @@ from random import randint
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qgrid.controller import Controller
-from qshot.qgrid.columns import Column
-from qshot.qgrid.data import Cell
+import qshot.qgrid.columns as qgrid_columns
 from qshot.qgrid.delegates_base import BaseDelegate
 import qshot.gui.datatypes.thumbnail
 
@@ -136,7 +135,7 @@ class FilmStripDelegateOld(BaseDelegate):
 
 
 
-class FilmStripColumn(Column):
+class FilmStripColumn(qgrid_columns.Column):
 	_defaults = {
 	    'name': 'FilmStrip',
 	    'nicename': 'FilmStrip',

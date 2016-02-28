@@ -24,7 +24,6 @@ import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
 import qshot.configg.gui as gui_config
-import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful

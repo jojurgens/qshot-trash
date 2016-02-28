@@ -3,8 +3,8 @@ from qshot.qt import QtCore,QtGui,Qt
 Qc,Qg = QtCore, QtGui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.qgrid.data
-import qshot.entities.qgrid
+import qshot.qgrid.data as qgrid_data
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
 
 _ICONS = qicons.noteIcons()
@@ -26,7 +26,7 @@ _ICONS2 = {
     ]
 }
 
-class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class DateCell(qgrid_data.Cell): # from TaskCodeCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -38,7 +38,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._cellTime = time.time()-tm
 
 
-class AuthorDateSummary(qshot.qgrid.data.Cell):
+class AuthorDateSummary(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -58,7 +58,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -66,7 +66,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._cellTime = time.time()-tm
 
 
-class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 	_icons = _ICONS
 ##	def __init__(self, *args, **kwargs):
 ##		if not self._icons:
@@ -91,7 +91,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 
 #-------------------------------------------------------------------------------
-class EntityCell(qshot.qgrid.data.Cell): # move up class
+class EntityCell(qgrid_data.Cell): # move up class
 	_icons = _ICONS
 
 	def setCellData(self):
@@ -139,7 +139,7 @@ class AllShitCell(NoteIconCell):
 	pass
 
 
-class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
+class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	_icons = _ICONS
 	def __init__(self, *args, **kwargs):

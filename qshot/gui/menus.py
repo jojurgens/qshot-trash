@@ -12,7 +12,6 @@ import qshot.icons2 as qicons2
 import qshot.api.config as config_api
 import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
-import qshot.qgrid.menus
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.config_tasks

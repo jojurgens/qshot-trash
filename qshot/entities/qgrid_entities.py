@@ -1,7 +1,8 @@
 import time
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.data
-import qshot.qgrid.delegates
+import qshot.qgrid.data as qgrid_data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
@@ -11,7 +12,7 @@ import qshot.lib.helpers as h
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell
 
-class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+class IconTextDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 
 		'''Paints an icon on the left of the text'''
@@ -80,11 +81,11 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 		self.drawGrid(painter, option, index)
 
 
-##class EntityCodeDelegate(qshot.qgrid.delegates.BaseDelegate):
+##class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
 ##	pass
 ####	def paint(self, painter, option, index):
-####		import qshot.entities.qgrid
-####		qshot.entities.qgrid.paint(self, painter, option, index)
+####		import qshot.enti ties.qgrid
+####		qshot.entit ies.q grid.paint(self, painter, option, index)
 ##
 ##def paint(self, painter, option, index):
 ##	painter.save()
@@ -92,7 +93,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 ##	data = item.itemData[index.column()]
 ##
 ##	if qsconfig.FASTGRID \
-##	   and isinstance(data, qshot.qgrid.data.PlaceHolderCell):
+##	   and isinstance(data, qgrid_data.PlaceHolderCell):
 ##		data = item.replacePlaceHolderCell(index.row(), index.column())
 ##	value = data['value']
 ##
@@ -150,7 +151,7 @@ class IconTextDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 def __status(): pass
 
-class StatusColumn(qshot.qgrid.columns.Column):
+class StatusColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype': 'status',
 	    'name': 'status',
@@ -173,7 +174,7 @@ class StatusColumn(qshot.qgrid.columns.Column):
 		pass
 
 
-class StatusCell(qshot.qgrid.data.Cell):
+class StatusCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 	_setDataForSorting = False
 
@@ -215,7 +216,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 
 
 
-class StatusDelegate(qshot.qgrid.delegates.BaseDelegate):
+class StatusDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 			reload(qshot.scratch)
@@ -282,7 +283,7 @@ def __currentStep(): pass
 
 
 
-class CurrentStepColumn(qshot.qgrid.columns.Column):
+class CurrentStepColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype': 'status',
 	    'name': 'current_step',
@@ -305,7 +306,7 @@ class CurrentStepColumn(qshot.qgrid.columns.Column):
 		pass
 
 
-class CurrentStepCell(qshot.qgrid.data.Cell):
+class CurrentStepCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 
 	def setCellData(self):
@@ -322,7 +323,7 @@ class CurrentStepCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class CurrentStepDelegate(qshot.qgrid.delegates.BaseDelegate):
+class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index, data=None):
 		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
 			reload(qshot.scratch)
@@ -380,7 +381,7 @@ CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
 
 # ==============================================================================
 
-class HideZeroCell(qshot.qgrid.data.Cell):
+class HideZeroCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 
 	def setCellData(self):
@@ -396,7 +397,7 @@ class HideZeroCell(qshot.qgrid.data.Cell):
 
 
 
-class DateCell(qshot.qgrid.data.Cell):
+class DateCell(qgrid_data.Cell):
 	_icons = qshot.config_tasks.STATUSES._icons
 
 	def setCellData(self):
@@ -415,7 +416,7 @@ class DateCell(qshot.qgrid.data.Cell):
 
 
 
-class SecondsCell(qshot.qgrid.data.Cell):
+class SecondsCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -431,7 +432,7 @@ class SecondsCell(qshot.qgrid.data.Cell):
 
 
 
-class PathColumn(qshot.qgrid.columns.Column):
+class PathColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype': 'str',
 	    #'name': 'status',

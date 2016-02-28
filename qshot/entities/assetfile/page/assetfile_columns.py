@@ -2,14 +2,14 @@ import sys, time
 _MAYA = False#'maya' in sys.executable
 import qshot
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
-import qshot.qgrid.data
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.version.page.version_columns as kuk
 
 edit = True
 
-class SummaryCell(qshot.qgrid.data.Cell):
+class SummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		if qshot.DEV:
@@ -23,7 +23,7 @@ class SummaryCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class RenderSummaryCell(qshot.qgrid.data.Cell):
+class RenderSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 
@@ -134,7 +134,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				if entry.code in _widths:

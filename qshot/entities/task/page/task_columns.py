@@ -2,14 +2,13 @@ import sys
 edit = True
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns as qgrid_columns
-import qshot.entities.qgrid
-import qshot.qgrid.data
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripCell
+import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
-import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
@@ -123,7 +122,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
 		             'hidden': True,
-		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True
 		             }),
@@ -131,7 +130,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('due_date',      'Deadline',          'entitylist', False,
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
-		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 
@@ -163,7 +162,7 @@ class TaskThumbnailColumn(qgrid_columns.Column):
         'code': 'thumbnail',
         'editable': False,
         'nicename': 'Thumbnail',
-        'cellClass': qshot.gui.datatypes.thumbnail.FilmStripCell,
+        'cellClass': FilmStripCell,
         'cellContextMenu': None,
         'showMenuOnDoubleClick': False
     }
@@ -180,7 +179,7 @@ class TaskStepColumn(qgrid_columns.Column):
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
@@ -199,7 +198,7 @@ class TaskStepColumn3(qgrid_columns.Column):
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
         'tooltip': 'Pipeline Step'
     }
@@ -219,7 +218,7 @@ class TaskStatusColumn(qgrid_columns.Column):
         'nicename': 'Status',
         'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StatusCell,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': task_menu.TaskStatusMenu,
         'showMenuOnDoubleClick': True
         #'cellContextMenu': TaskStatusMenu

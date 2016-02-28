@@ -1,10 +1,10 @@
 import time
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.delegates as delegates
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.delegates_base as delegates_base
 from qshot.qt.color import Color2
 
-class ShortNameDelegate(delegates.BaseDelegate):
+class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
@@ -65,7 +65,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 		painter.restore()
 
 
-##class PriorityColorDelegate(delegates.BaseDelegate):
+##class PriorityColorDelegate(qgrid_delegates.BaseDelegate):
 ##	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 ##		data = data or index.internalPointer().itemData[index.column()]
 ##		columnCode = data._columnConfig['code']
@@ -84,7 +84,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 ##		return fontColor, backgroundColor
 
 
-class TagDelegate(delegates.BaseDelegate):
+class TagDelegate(qgrid_delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
 		import qshot.qgrid.editors
 		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())

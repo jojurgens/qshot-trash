@@ -24,10 +24,9 @@ from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates
-import qshot.qgrid.view
-import qshot.qgrid.model
-import qshot.qgrid.menus
+import qshot.qgrid.delegates as qgrid_delegates
+import qshot.qgrid.view as qgrid_view
+import qshot.qgrid.model as qgrid_model
 
 from qshot.lib.qpath import Path
 #import qshot.apps.moviedrop.moviedrop
@@ -35,13 +34,13 @@ import qshot.apps.moviedrop.ui.export_movie_ui as ui
 import qshot.apps.moviedrop.export as export
 import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
+import qshot.qgrid.data as qgrid_data
 
 RELOAD = False
 
 from qshot import loggers
 LOG_ALL = False
 
-import qshot.qgrid.data as data
 
 DARK = True
 NAME = 'MovieDrop 2.0 beta'
@@ -879,7 +878,7 @@ class ToolBar(tb2.ToolBar):
 ##		self.view_buttons = tb2.ViewButtons(self, )
 ##		self.mainLayout.addWidget(self.view_buttons)
 
-##class HtmlDelegate(qshot.qgrid.delegates.HtmlDelegate):
+##class HtmlDelegate(qgrid_delegates.HtmlDelegate):
 ##	def getColors(self, painter, option, index, data=None):
 ##		fontColor, backgroundColor = \
 ##		        super(HtmlDelegate, self).getColors(painter, option, index, data)
@@ -890,7 +889,7 @@ class ToolBar(tb2.ToolBar):
 
 
 
-class View(qshot.qgrid.view.TreeView):
+class View(qgrid_view.TreeView):
 ##	def __init__(self, *args, **kwargs):
 ##		super(View, self).__init__(*args, **kwargs)
 ##
@@ -916,7 +915,7 @@ class View(qshot.qgrid.view.TreeView):
 
 
 
-class Model(qshot.qgrid.model.TreeModel):
+class Model(qgrid_model.TreeModel):
 	def __init__(self, *args, **kwargs):
 		super(Model, self).__init__(*args, **kwargs)
 
@@ -1013,7 +1012,7 @@ class ContextMenu(QtGui.QMenu):
 
 # FOUNDRY_LICENSE_FILE S:\installers\licenser\Nuke\client.lic
 
-class DisplayData(qshot.qgrid.data.DisplayData):
+class DisplayData(qgrid_data.DisplayData):
 	def setRowData(self, i, rowdata):
 		row = super(self.__class__, self).setRowData(i, rowdata)
 		row['type'] = 'shot'

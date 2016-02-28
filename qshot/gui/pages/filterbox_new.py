@@ -1,5 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname
+from qshot.qgrid.controller import Controller
 _LOGNAME = get_logname(__file__)
 
 class FilterBoxNEW(QtGui.QFrame):
@@ -63,7 +64,6 @@ class FilterBoxNEW(QtGui.QFrame):
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
-		from qshot.qgrid.controller import Controller
 		self.grid = Controller(self,
 		                       name = 'asdfasf',
 		                       app_id = ['asdas', 'asd'],

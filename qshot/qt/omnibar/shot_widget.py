@@ -1,16 +1,16 @@
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.qgrid.controller
+import qshot.qgrid.controller as qgrid_controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
-import qshot.qgrid.delegates
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
 import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
 
-class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
+class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		if 'qshot-dev' in __file__:
@@ -307,7 +307,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		        'cellDelegateClass': ShotShitDelegate
 		    }]
 
-		self.grid = qshot.qgrid.controller.Controller(self,
+		self.grid = qgrid_controller.Controller(self,
 		                                              lazy = False,
 		                                              name = 'ShotGroupDialog',
 		                                              app_id = self._app_id,

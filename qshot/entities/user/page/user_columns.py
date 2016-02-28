@@ -1,5 +1,4 @@
 
-from qshot.qgrid.columns import Column
 import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
