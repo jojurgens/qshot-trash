@@ -1,4 +1,5 @@
 import os,sys
+import datetime as dt
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -40,13 +41,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
 		self.config_global = main_config.Config(self, app_id=self.__id__)
-		self._actions = {
-		    'open': actions.OpenAction(self),
-		}
-		for action in self._actions.items():
-			action.somethingHappened.connect(lambda *x: self.somethingHappened(*x))
 
-		#self._actions['open'].somethingHappened.connect(lambda *x: self.shomethingHappened)
 		self.context = None
 
 		self.pageConfig = pageConfig
@@ -65,10 +60,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(800, 500)
+		self._commands = actions.CommandManager(self)
+		self._commands.something_happened.connect(lambda *x: self._somethingHappened(*x))
 		self.build()
 
-	def somethingHappened(self, operation, data):
-		print 'pdjdh'
+	def _somethingHappened(self, operation, data):
+		self.logEntry(operation, data)
+
 
 	def closeEvent(self, event):
 		self._log.debug('')
@@ -125,6 +123,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
 		self._log.debug('setContext %s' % entity)
+		#self.logEntry('setContext')
 		self.context = context.Context(entity, project, task, version, step)
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
@@ -165,7 +164,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.setContext(**data['context_data'])
 		filepath = data['code']
 
-		self._actions['open'].execute(filepath, self.context)
+		self._commands.open_file(filepath, self.context)
 		self._log.debug('onFileListDoubleClick done')
 
 
@@ -275,6 +274,21 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		yes = panel.isVisible() and panel.width() > 20 and panel.width() > 20
 		print 'publishPanelVisible', yes
 		return yes
+
+	def logEntry(self, operation, data):
+		data = data.copy()
+		data.update({'operation': operation,
+		             'filepath': data.get('filepath',''),
+		             'time': dt.datetime.now()})
+		logTab = self.fileList.sub_tabs.tabs['log']
+		if 'LazyWidget' not in str(logTab):
+			logTab.load(data)
+		else:
+			# stupid hack - fill up a list with events, so that they will be displayed if log panel is built
+			self.fileList.sub_tabs.__dict__.setdefault('eventEntriesHAckckck', [])
+			self.fileList.sub_tabs.eventEntriesHAckckck.append(data)
+
+
 
 ##	def restoreSettings(self):
 ##		qsettings = super(PublishedWindow, self).restoreSettings()
