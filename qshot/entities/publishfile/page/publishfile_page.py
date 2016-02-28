@@ -24,26 +24,41 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	def load(self, parentEntity, context):
+	def load(self, parentEntity, context, selectFirstRow=True,
+	         emit_selection_changed=True):
+		self._loadArguments_hack = (parentEntity, context)
 		reload(publishfile_scratch)
 		filters = self.toolBar.getFilters()
 		files = publishfile_scratch.load(self, parentEntity, context, **filters)
 
-		self.GRID._afterLoad(files, emit_selection_changed=True,
-		                     caller='publishfile_page.Page.load')
+		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
+		self.GRID.LOADER._afterLoad(files,
+		                            emit_selection_changed = not selectFirstRow,
+		                            caller = 'publishfile_page.Page.load')
+
 
 		# Select first, unless a previously saved selection has already been applied
-		if not self.GRID.CONTROLLER.selectedItems():
+		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
 			self.GRID.view().selectRows(0)
 
+	def reloadGrid(self, highlight=None):
+		selectedCodes = [x['code'] for x in self.selectedEntities()]
+		parentEntity, context = self._loadArguments_hack
+		self.load(parentEntity, context, selectFirstRow=False)
+		self.CONTROLLER.viewManager\
+	        .selectRowsByKey('code', selectedCodes,
+	                         blockSignals=False, highlight=highlight)
 
-def standalone(parent, config_global, config_page=None, gridConfig=None):
+
+
+
+def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):
 	if not config_global:
 		from qshot.gui.main_config import Config
 		config_global = Config(parent)
 
 	page = Page(parent,
-                app_id = ('qScripts', 'PublishFilePage'),
+                app_id = app_id or ('qScripts', 'PublishFilePage'),
                 project = default_projects['no_project'],
                 projectname = default_projects['no_project']['code'],
 	            #config_page = {'hello': 'publishfile_page.standalone()'},

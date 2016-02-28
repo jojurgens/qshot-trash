@@ -66,6 +66,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _somethingHappened(self, operation, data):
 		self.logEntry(operation, data)
+		if operation=='create_file':
+			self.fileList.reloadGrid(highlight=1000)
 
 
 	def closeEvent(self, event):

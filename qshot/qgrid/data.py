@@ -235,13 +235,16 @@ class Cell(DictMixin):
 ##	highlight_color = (113,154,93) # ligh green
 	highlight_color = (93,129,75)
 
-	def highlightCell(self, model, color=None, duration=1000):
+	def highlightCell(self, model, color=None,
+	                  duration=1000, blockSignals=False):
 		#self.foregroundColor = Color2((71,127,83))
 		# self.highlight_color = (99,64,75)
+		#color = color or (99,64,75)
 		color = color or self.highlight_color
 		self.foregroundColor = Color2(color)
 		self.highlighted = True
 
+		if not blockSignals:
 		model.layoutChanged.emit()
 		def restore_color():
 			self.foregroundColor = None

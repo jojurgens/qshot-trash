@@ -511,6 +511,7 @@ class GridLoader(object):
 		if parent._selected_rows and not inject:
 			parent.select_rows_by_id(parent._selected_rows,
 			                         emit_selection_changed=emit_selection_changed)
+			parent._selected_rows = None
 			tm,xx,message = PRTIME('select rows', self.pageType,
 			                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 			self._loadlog(message)
