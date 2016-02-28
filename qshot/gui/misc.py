@@ -615,7 +615,10 @@ class DebugMenu(QtGui.QMenu):
 		raise OverflowError('Oh my GODD!')
 
 	def addWidgetToolTips(self):
+		try:
 		qth.addWidgetToolTips(self.parent().parent())
+		except:
+			qth.addWidgetToolTips(self.parent())
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self.parent().parent())

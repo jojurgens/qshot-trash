@@ -91,7 +91,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.setMinimumWidth(150)
 		layout.addLayout(self.leftLayout)
 
-		self.fileList = publishfile_page.standalone(self, None)
+		self.fileList = publishfile_page.standalone(self, None, app_id=self.__id__)
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
@@ -121,6 +121,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		self._log.debug('_buildSidebar done')
+
+	def _addDebugMenu(self):
+##		self.debugButton =  qtw.PushButton(self, '',
+##		                                   qicons.icons.firebug_16.QIcon,
+##		                                   flat=True, fixedSize=(16,16))
+		debugMenu = DebugMenu(self)
+		self.fileList.toolBar.debugButton.setMenu(debugMenu)
+		#cself.fileList.toolBar.mainLayout.addwi(5, self.debugButton)
 
 
 	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
@@ -360,6 +368,59 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		sys.exit(app.exec_())
 	else:
 		return window
+
+import qshot.gui.misc
+class DebugMenu(qshot.gui.misc.DebugMenu):
+	def __init__(self, parent):
+		QtGui.QMenu.__init__(self, parent)
+		self.DICT = self.__dict__
+
+		qth.makeAction(self, 'Wing Debug', lambda: qshot.gui.misc.wingDebug(),
+               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
+		qth.makeAction(self, 'Show Log Window',
+		               self.show_logwindow,
+		               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+		self.addSeparator()
+		qth.makeAction(self, 'Restore Defaults', lambda *x: parent.restoreDefaults())
+		qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
+		self.addSeparator()
+		qth.makeAction(self, 'Show Shell',
+		               self.show_shell,
+		               qicons.icons.command_prompt_16)
+		qth.makeAction(self, 'Add Tooltips',
+		               lambda *x: self.addWidgetToolTips(),
+		               qicons.icons.info_12)
+
+	def show_logwindow(self, *x):
+		import qshot.loggers
+		qshot.loggers.LOGGING = True
+		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+
+	def show_shell(self, *x):
+		import qshot.qt.window
+		qshot.qt.window.internalShell(self.parent())
+
+	def _deathMurderKill(self):
+		reply = QtGui.QMessageBox.question(self,
+	                                    'Are you serious?',
+	                                    ("This will delete EVERYTHING!\n"
+	                                     "If you fuck up, you can go shoot yourself"),
+	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                    QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
+			import qshot.api
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_publishevent_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_projectfile_self`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
+				try:
+					f.remove()
+					print f
+				except:
+					pass
 
 
 if __name__=='__main__':

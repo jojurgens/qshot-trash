@@ -1,5 +1,6 @@
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.qt.qtwidgets as qtw
 import qshot.gui.misc
 _LOGNAME = get_logname(__file__)
 
@@ -50,11 +51,17 @@ class ToolBar(ToolBar):
 		lay.addWidget(self._contextLabel)
 		lay.addWidget(self.contextCombo)
 
+		if 'qshot-dev' in __file__:
 		self.reloadButton = qshot.gui.misc.setup_reload_button(self)
 		lay.addWidget(self.reloadButton)
 
 		self.wingButton = qshot.gui.misc.setup_wing_button(self)
 		lay.addWidget(self.wingButton)
+
+			self.debugButton =  qtw.PushButton(self, '',
+				                               qicons.icons.firebug_16.QIcon,
+				                               flat=True, fixedSize=(16,16),
+				                               parentLayout=lay)
 
 
 	def add_items_first(self):
