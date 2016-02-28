@@ -61,8 +61,8 @@ class SceneOperation(object):
 	"""
 	_log = _loggers.register_logger(_LOGNAME+'.SceneOperation')
 
-	def __init__(self, parent):
-		self.parent = parent
+##	def __init__(self, parent):
+##		self.parent = parent
 
 	def execute(self, operation, filepath, context=None, parent_action=None,
 	            file_version=None, read_only=False, **kwargs):

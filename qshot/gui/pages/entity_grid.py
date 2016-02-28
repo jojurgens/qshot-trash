@@ -91,7 +91,7 @@ class Grid(entity_grid_inject.GridInject):
 		def modelSorted(*x):
 			# not sure what this does, something that happens after grouping
 			if hasattr(self._DADDY.widget, 'model_sorted'):
-				self._DADDY.widget.model_sorted.emit(*x) # does nothing
+				raise DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
 		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:

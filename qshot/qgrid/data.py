@@ -245,7 +245,7 @@ class Cell(DictMixin):
 		self.highlighted = True
 
 		if not blockSignals:
-		model.layoutChanged.emit()
+			model.layoutChanged.emit()
 		def restore_color():
 			self.foregroundColor = None
 			self.highlighted = False

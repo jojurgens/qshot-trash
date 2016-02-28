@@ -928,7 +928,7 @@ class ViewBase(DragDropMixin):
 		#visibleBottom = self.indexAt(self.rect().bottomRight())
 		#self.visualRect(indexes[0])
 		#self.indexAt(self.rect().bottomLeft()).row()
-		if isinstance(indexes, int):
+		if not isinstance(indexes, list):
 			indexes = [indexes]
 		elif not indexes:
 			return
@@ -939,7 +939,6 @@ class ViewBase(DragDropMixin):
 
 		selectionModel = self.selectionModel()
 		selectionModel.blockSignals(True)
-
 		currentSelectionMode = self.selectionMode()
 
 		if currentSelectionMode != QtGui.QAbstractItemView.SingleSelection:

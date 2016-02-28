@@ -1,5 +1,6 @@
-import os,sys
+import os,sys,time
 import datetime as dt
+_TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -17,6 +18,7 @@ import qshot.sql.model as m
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
@@ -59,7 +61,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
-		self.resize(800, 500)
+		self.resize(850, 550)
 		self._commands = actions.CommandManager(self)
 		self._commands.something_happened.connect(lambda *x: self._somethingHappened(*x))
 		self.build()
@@ -103,6 +105,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
+
+		if 'qshot-dev' in __file__:
+			self._addDebugMenu()
 
 		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._log.debug('build done')
@@ -204,7 +209,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		sourceData = itemData[0]['sourcedata']
 		self.setContext(**sourceData['context_data'])
 
-		if sourceData['id'] is None:
+		if sourceData['id'] is None \
+		   or isinstance(sourceData['id'], basestring):
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
 			return
 		# quickfix with SqlAlchemy
@@ -266,12 +272,19 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def settingsWrite(self):
 		self._log.debug('')
+		if hasattr(self, '_RESTORED_DEFAULTS'):
+			return
 		qsettings = super(PublishedWindow, self).settingsWrite()
+		#qsettings.clear()
 		qsettings.setValue('project', self.project['code'])
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
 		self.assetList.saveSettings(qsettings)
-##		self.restoreSettings()
+
+	def restoreDefaults(self):
+		qsettings = QtCore.QSettings(*self._app_id_refactor)
+		qsettings.clear()
+		self._RESTORED_DEFAULTS = True
 
 	def publishPanel(self):
 		self.__publishPanel = self.fileList.sidePanel.tabs['PublishEvent']
@@ -297,15 +310,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			# stupid hack - fill up a list with events, so that they will be displayed if log panel is built
 			self.fileList.sub_tabs.__dict__.setdefault('eventEntriesHAckckck', [])
 			self.fileList.sub_tabs.eventEntriesHAckckck.append(data)
-
-
-
-##	def restoreSettings(self):
-##		qsettings = super(PublishedWindow, self).restoreSettings()
-##		if not self.project:
-##			if qsettings.value('project'):
-##				self.setProject(qsettings.value('project'))
-
 
 
 ##class _Gui(qtw.qWidget):
@@ -429,4 +433,5 @@ if __name__=='__main__':
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(window)
 	window.show()
+	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	sys.exit(app.exec_())

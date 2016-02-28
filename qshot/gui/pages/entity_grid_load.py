@@ -440,14 +440,14 @@ class GridLoader(object):
 		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog(message)
 		parent = self.parent
-
-		""" REALLY not sure about whether to keep EntityList.
-		This most likely will fail somewhere, hoho"""
+		if inject:
+			raise Exception('inject')
+		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
 		entitylist = extract_entitylist(entitylist)
 
 		if not entitylist:
 			if inject:
-				print 'CHECK THIS: inject no data; clear controller/sourcedata'
+				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
 			if not hasattr(self.DADDY, 'page_type'):
 				print 'filthy monkey bug'
@@ -485,8 +485,8 @@ class GridLoader(object):
 		# ======================================================================
 		# UPDATE VIEW data
 
-		self._loadlog('Grid._afterLoad > CONTROLLER.updateView')
-		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
+		self._loadlog('Grid._afterLoad > call CONTROLLER.updateView')
+##		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
 
 		h = parent.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')

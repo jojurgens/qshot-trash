@@ -26,7 +26,7 @@ class Icon(Path):
 			if str(self)+'-inverted' not in self.__cached_pixmaps__:
 				from qshot.qt.QtGui import QImage, QPixmap
 				img = QImage(self)
-				img.invertPixels()
+				img.invertPixels() # QtGui.QImage.InvertRgb
 				self.__cached_pixmaps__[str(self)+'-inverted']\
 				    = QPixmap.fromImage(img)
 			return self.__cached_pixmaps__[str(self)+'-inverted']

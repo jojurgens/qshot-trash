@@ -52,11 +52,11 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.contextCombo)
 
 		if 'qshot-dev' in __file__:
-		self.reloadButton = qshot.gui.misc.setup_reload_button(self)
-		lay.addWidget(self.reloadButton)
+			self.reloadButton = qshot.gui.misc.setup_reload_button(self)
+			lay.addWidget(self.reloadButton)
 
-		self.wingButton = qshot.gui.misc.setup_wing_button(self)
-		lay.addWidget(self.wingButton)
+			self.wingButton = qshot.gui.misc.setup_wing_button(self)
+			lay.addWidget(self.wingButton)
 
 			self.debugButton =  qtw.PushButton(self, '',
 				                               qicons.icons.firebug_16.QIcon,

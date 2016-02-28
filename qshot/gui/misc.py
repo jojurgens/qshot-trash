@@ -616,7 +616,7 @@ class DebugMenu(QtGui.QMenu):
 
 	def addWidgetToolTips(self):
 		try:
-		qth.addWidgetToolTips(self.parent().parent())
+			qth.addWidgetToolTips(self.parent().parent())
 		except:
 			qth.addWidgetToolTips(self.parent())
 

@@ -75,6 +75,7 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	for f in default_paths:
 		base_path = f['code'].replace('\\', '/').replace(path_root, '')
 		if base_path not in db_files_by_relpath:
+			f['id'] = f['code']
 			files.append(f)
 
 
