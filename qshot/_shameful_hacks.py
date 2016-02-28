@@ -233,7 +233,7 @@ def _obfuscate_headerButton_contextMenu(self):
 
 def _obfuscate_ShotSidebar__accordionClearSelection(self, box, code):
 	self.accordions[code].clear_selection.connect(
-	    lambda b=box: b.clear_selection(blockSignals=False))
+	    lambda b=box: b.clearSelection(blockSignals=False))
 
 
 def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(action, widget):

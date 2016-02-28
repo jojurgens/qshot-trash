@@ -29,6 +29,7 @@ SPLASHES = {
 	    'cats': {
 	        'path': r"E:\sync\OneDrive\Pictures\splash\logo\cats.jpg",
 	        'versionColor': (222,222,222),
+            'drawLogo': False,
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,

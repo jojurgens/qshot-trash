@@ -88,11 +88,11 @@ class Grid(entity_grid_inject.GridInject):
 		self.CONTROLLER.signal_modelDataEdited.connect(
 		    lambda *x: self._on_data_edited(*x))
 
-		def modelSorted(*x):
-			# not sure what this does, something that happens after grouping
-			if hasattr(self._DADDY.widget, 'model_sorted'):
-				raise DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
-		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
+##		def modelSorted(*x):
+##			# not sure what this does, something that happens after grouping
+##			if hasattr(self._DADDY.widget, 'model_sorted'):
+##				print DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
+##		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:
 ##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
@@ -186,19 +186,16 @@ class Grid(entity_grid_inject.GridInject):
 ##		if not MULTI_SAVE:
 ##			rowdata = [rowdata]
 		self.__debug('call requests.set_value)')
-		try:
-			changed_records = requests.set_value(rowdata[0]['entity_type'],
-				                                 [d['id'] for d in rowdata],
-				                                 column['code'],
-				                                 value)
-		except:
-			print 'BUG WHORE 34983478'
-			rowdata = [rowdata]
-			changed_records = requests.set_value(rowdata[0]['entity_type'],
-				                                 [d['id'] for d in rowdata],
-				                                 column['code'],
-				                                 value)
 
+		# sloppy coding - sometimes we get a list and sometimes just one entity
+		import qshot.api.entitylist as elist
+		if isinstance(rowdata, elist.Entity):
+			rowdata = [rowdata]
+
+		changed_records = requests.set_value(rowdata[0]['entity_type'],
+	                                         [d['id'] for d in rowdata],
+	                                         column['code'],
+	                                         value)
 
 		if CONFIG.PRINT_SETTING_DATA:
 			print '$edit: _on_data_edited 6'

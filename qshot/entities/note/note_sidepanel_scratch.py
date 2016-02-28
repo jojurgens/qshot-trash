@@ -250,9 +250,13 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 			#if activeRows:
 			# this will emit the signal that will then clear the grid
 			# when grouping is on. Obscure shit
-			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
-			view.selectRows([rows[-1]],
-		                blockSignals=isGrouping)
+			if qshot.QGRID2:
+				isGrouping = view.CONTROLLER.gridConfig['grouping2'] is not None
+				view.selectRows([rows[-1]], blockSignals=isGrouping)
+			else:
+				isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+				view.selectRows([rows[-1]],
+			                blockSignals=isGrouping)
 ##		self._emit_layoutChanged
 
 

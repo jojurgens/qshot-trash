@@ -163,8 +163,19 @@ class GridLoader(object):
 			              self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
-			for e in entity_list:
-				e['tasks'] =  tasks.get(e['id'])
+			if qshot.QGRID2:
+				relerr = False
+				for e in entity_list:
+					try:
+						e['tasks'] =  tasks.get(e['id'])
+					except:
+						e.__dict__['tasks'] =  tasks.get(e['id'])
+						relerr = True
+					if relerr:
+						print 'RelErr set tasks'
+			else:
+				for e in entity_list:
+					e['tasks'] =  tasks.get(e['id'])
 
 				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
 				                                '_loadProgressively-2: %i tasks' % len(entity_list),

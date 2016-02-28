@@ -157,7 +157,7 @@ class ViewManager(object):
 ##	else:
 	def clear(self, clear_model=False):
 		self.__debug('')
-		raise DeprecationWarning('ViewManager.clear()')
+		print DeprecationWarning('ViewManager.clear()')
 		if clear_model:
 			self.controller.clear()
 		else:
