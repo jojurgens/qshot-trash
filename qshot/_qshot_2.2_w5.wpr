@@ -288,6 +288,15 @@ console.toolbox = [{'autosave': False,
                     'loc': u'c:\\qvisten_pipeline\\qshot-dev\\qshot\\programs\\dragon\\xsheeet_extract.py',
                     'pseudo_tty': False,
                     'raise_panel': True,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-66vlXE16bmqCgKLL',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'c:\\qvisten_pipeline\\qshot\\qshot\\gui\\main.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
                     'title': None}]
 proj.directory-list = [{'dirloc': loc('../qconfig'),
                         'excludes': [u'_dependencies'],
@@ -333,18 +342,7 @@ proj.directory-list = [{'dirloc': loc('../qconfig'),
 proj.file-list = [loc('../../../Users/Default/AppData/Roaming/TweakSoftware/RV.ini'),
                   loc('../../../Users/joju/AppData/Local/Temp/DZED/Dragonframe/Dragonframe.txt')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
-        (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
-         '')),
-                      loc('programs/dragon/shotcards2/weekly_overview.py'): ('p'\
-        'roject',
-        (u'17',
-         '')),
-                      loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
-        'oject',
-        (u'solan2',
-         '')),
-                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
+proj.launch-config = {loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
         'roject',
         (u'hakkebakke 1',
          '')),
@@ -352,8 +350,18 @@ proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
         'roject',
         (u'note_set_links',
          '')),
-                      loc('../../qshot/qshot/sm/footage/move_takes.py'): ('p'\
+                      loc('../external/pyobfuscate.py'): ('project',
+        (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
+         '')),
+                      loc('entities/version/scan_folders_command_4.py'): ('p'\
         'roject',
+        (u'odd layout q002.0_s001.0',
+         '')),
+                      loc('programs/dragon/shotcards2/weekly_overview.py'): ('p'\
+        'roject',
+        (u'17',
+         '')),
+                      loc('sm/footage/move_takes.py'): ('project',
         (u'hakkebakke q009.0_s009.0',
          '')),
                       loc('../../qshot_beta/qshot/apps/export_shots_to_mov/export_shots_to_mov2.py'): ('p'\

@@ -459,7 +459,7 @@ def do_filmstrip_lalala(projectname,
                         rotate = 0,
                         create_thumbnail = True,
                         create_filmstrip = True):
-	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(), thumbnail_scratch.refresh_thumbnails()"""
+	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2()"""
 	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	if versions:
 		from qshot.api._base import resolve

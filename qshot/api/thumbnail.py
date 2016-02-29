@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['clear_thumbnails', 'convert_image', 'copy_source_image', 'create',
+__all__ = ['convert_image', 'copy_source_image', 'create',
            'get_dimensions', 'get_logname', 'register_logger', 'temp_create_thumbnail',
            'version_thumbnails']
 
@@ -503,20 +503,6 @@ def __fix_photoshop_thumbnails():
 		               format = 'png',
 		               ENTITY=ent)
 
-
-def clear_thumbnails(SELF, entities):
-	entity_type = list(set([e['entity_type'] for e in entities]))
-	if len(entity_type) != 1:
-		raise Exception(str(entity_type))
-	ids = [e['id'] for e in entities]
-
-	import qshot.sql.model as m
-	table = m.TABLES[entity_type[0]]
-	records = table.find(table.id.in_(ids))
-	for rec in records:
-		rec._thumbnail = ''
-	table.commit()
-	SELF.GRID.reload(caller='clear_thumbnails')
 
 ##if __name__=='__main__':
 ##	temp_create_thumbnail('Asset','test_project2','thing_01',

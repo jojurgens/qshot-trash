@@ -14,23 +14,22 @@ def convert_imagemagick_thumbnail_25(source, target,
                                      crop=False,
                                      rotate=0,
                                      errors='strict'):
-	LOG('%s, %s, %s' % (source, target, fit))
+	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
 	       "crop={crop}, rotate={rotate})").format(**locals())
 
 	if Path(target).exists():
 		Path(target).remove()
-	#Path(target).parent.mkdir()
 
 	result_width, result_height = 0, 0
 	if not target_width and not target_height:
 		target_width = target_height = 320
 
-	args = {
-	    'w': target_width,
-	    'h': target_height
-	}
+##	args = {
+##	    'w': target_width,
+##	    'h': target_height
+##	}
 	w, h = target_width, target_height
 	if rotate:
 		rotate = '-rotate %i' % rotate

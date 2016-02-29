@@ -8,6 +8,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qconfig.environment as qenv
@@ -58,7 +59,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
                                             create_thumbnail = True,
                                             create_filmstrip = True,
                                             commit=True):
-	#create_thumbnail, create_filmstrip= True, True
+	raise qshot.FUCK_THIS_SHIT('THIS PIECE OF SHIT IS COMPLETELY OUT OF DATE (i think)')
 
 	if not create_thumbnail and not create_filmstrip:
 		print 'Warning: create_thumbnail and create_filmstrip are both False'
@@ -286,6 +287,7 @@ def Version__create_thumbnail_and_filmstrip(version, refresh=False, print_=False
 	return entry
 
 def get_thumbnail_sourceframe(frames): # 2/4; backported to 2.3.9
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	if len(frames)<3:
 		source = Path(frames[0])
 	else:
@@ -305,6 +307,7 @@ def get_thumbnail_sourceframe(frames): # 2/4; backported to 2.3.9
 
 
 def _do_create_thumbnail(version, entry, source, path_thumbnail, w, h, rotate):
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	#try:
 	thumb_scratch.convert_thumbnail(None, source, path_thumbnail%w,
                                     source_width=1280, source_height=720,
@@ -321,6 +324,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	_filmstrip_montage('' 320, 180 ['img1.jpeg', 'inmg.jpeg'] 'outout_filmstrip_%i.jpg')
 
 	"""
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	if not frames:
 		return
 	frames = frames[:]
@@ -395,6 +399,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
 	name = Path(movie).stem
@@ -442,7 +447,8 @@ def do_filmstrip_lalala(projectname,
                         rotate = 0,
                         create_thumbnail = True,
                         create_filmstrip = True):
-	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(), thumbnail_scratch.refresh_thumbnails()"""
+	"""Stupid function used by scan_folders,"""
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -474,6 +480,7 @@ def do_filmstrip_lalala(projectname,
 		print 'Thumbnails total time:', TM
 
 def check_date(v, print_=False):
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	thumb_created = v.thumbnail['created_at']
 	if isinstance(thumb_created, datetime.datetime):
 		thumb_created = str(thumb_created).split('.')[0]
@@ -496,6 +503,7 @@ def filmstrip_command(projectname,
                       create_filmstrip = True,
                       subprocess = False,
                       communicate = False):
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	if subprocess is True:
 		args = locals().copy()
 		del(args['communicate'],args['subprocess'])
