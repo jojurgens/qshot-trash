@@ -229,8 +229,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.api.thumbnail2 as api_thumbnail2
-	reload(api_thumbnail2)
+	import qshot.thumbnail.modify_thumbnail as modify_thumbnail
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []
@@ -253,7 +252,7 @@ def rotate_shots(shots):
 					except:
 						pass
 
-	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	modify_thumbnail.refresh_thumbnails2('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 

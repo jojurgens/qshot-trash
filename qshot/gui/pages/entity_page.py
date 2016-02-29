@@ -1402,30 +1402,22 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def cmd_refresh_thumbnails(self, fit=None):
 		self.__log.debug('')
 		entities = self.get_selected_entities()
-##		if CONFIG.THUMBNAIL_CLEANUP:
-		import qshot.api.thumbnail2 as api_thumbnail2
-		print 'RELOAD api_thumbnail2'
-		reload(api_thumbnail2)
-		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
+		import qshot.thumbnail.modify_thumbnail as modify_thumbnail
+		modify_thumbnail.refresh_thumbnails2(self.page_type, entities, fit)
 		self.reloadGrid('cmd_refresh_thumbnails')
 
 
 	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
+		import qshot.thumbnail.modify_thumbnail as modify_thumbnail
+		entities = self.get_selected_entities()
+
 		if what in ('clear', 'clear_thumbnail'):
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_thumbnails(self, entities)
-
-		if what=='clear_filmstrip':
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_filmstrip(self, entities)
-
+			modify_thumbnail.clear_thumbnails(entities)
+			SELF.GRID.reload(caller='cmd_thumbnail_command>clear_thumbnail')
+		elif what=='clear_filmstrip':
+			modify_thumbnail.clear_filmstrip(entities)
+			SELF.GRID.reload(caller='cmd_thumbnail_command>clear_filmstrip')
 		elif what=='refresh':
 			self.cmd_refresh_thumbnails()
 
