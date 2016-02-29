@@ -6,12 +6,18 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_thumbnail(self, source, target, fit='16:9',
-                      source_width=0, source_height=0,
-                      target_width=0, target_height=0,
+def convert_thumbnail(self, source, target,
+                      fit='16:9',
+                      source_width=0,
+                      source_height=0,
+                      target_width=0,
+                      target_height=0,
+                      fill=None,
+                      crop=False,
                       rotate=0,
-                      fill=None, crop=False, errors='strict',
+                      errors='strict',
                       caller = ''):
+	raise DeprecationWarning('qshot.thumbnail.convert.convert_imagemagick_thumbnail_25')
 	print 'Deprecated function: thumbnail_scratch.convert_thumbnail()'
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_thumbnail(**%s)' % locals()
@@ -39,10 +45,10 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
-						          '-crop 320x320+0+0 ').format(**locals())
+					              '-crop 320x320+0+0 ').format(**locals())
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
-						          flagstring = flagstring, overwrite = True, errors=errors)
+					              flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -50,14 +56,14 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			w2, h2 = w*2, h*2
 			if h < w:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize {w}x '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize {w}x '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize x{h} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize x{h} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 
 			if rotate:
 				flagstring += ' -rotate 180'
@@ -119,12 +125,12 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			              '-extent {extent}').format(**locals())
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
+			              #define = 'jpeg:size=640x480',
+			              flagstring = FLAGSTRING,
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
+			              overwrite = True,
 			              mogrify=False)
 			return target
 
@@ -249,11 +255,11 @@ def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
 		reload(qthumb)
 
 		qthumb.save_thumbnail(SELF,
-		                         entity_type = ent['entity_type'],
-		                         id = ent['id'],
-		                         source = source,
-		                         fit = fit,
-		                         rotate = rotate,
-		                         thumbnail_data = thumbnail)
+		                      entity_type = ent['entity_type'],
+		                      id = ent['id'],
+		                      source = source,
+		                      fit = fit,
+		                      rotate = rotate,
+		                      thumbnail_data = thumbnail)
 		if die:
 			break

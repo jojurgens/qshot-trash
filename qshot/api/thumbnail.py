@@ -60,7 +60,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            save_to_database=True,
            secret_argument=None,
            caller = ''):
-	LOG('%s, %s, %s' % (entity_type, id, source))
+	_LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
 		secret_argument
 	if entity:

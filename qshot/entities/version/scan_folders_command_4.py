@@ -13,6 +13,7 @@ import qshot
 from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
+import qshot.thumbnail.create_thumbnail_filmstrip as create_thumb
 #import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True
@@ -51,11 +52,10 @@ def go_baby(projects, steps=None, shotnames=None,
 	if do_thumbnails:
 		for project in projects:
 			PRINT('\n\nGENERATE THUMBNAILS AND FILMSTRIPS')
-			import qshot.config as CONFIG
-			import qshot.gui.thumbnail.thumbnail3 as thumbnail3
 			if found_versions:
-				thumbnail3.do_filmstrip_lalala(project, refresh=REFRESH_THUMBNAIL,
-				                               versions=found_versions)
+				for v in found_versions:
+					create_thumb.CreateThumbnailFilmstrip(v, print_=True,
+					                                      refresh=REFRESH_THUMBNAIL)
 
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
