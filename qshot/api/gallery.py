@@ -10,8 +10,6 @@ if __name__=='__main__':
 	startup.startup()
 	del(imp, startup)
 
-	print '\n'.join(sys.path)
-	print '-'*80
 # ------------------------------------------------------------------------------
 
 import time
@@ -78,6 +76,7 @@ def create(entity, dropped,
            verbosity = 0,
            start_time = None,
            refresh  =  False,
+           caller = '',
            **kwargs):
 	#LOG(dropped)
 	if start_time is None:
@@ -86,6 +85,7 @@ def create(entity, dropped,
 	_log(1, 'qshot.api.gallery.create(**{%s})'%locals(), verbosity, start_time)
 	print('qshot.api.gallery.create(**{%s})'%locals())
 
+	# clean up arguments
 	if str(type) == "<type 'type'>": # goddamn, rename this
 		#_log("Replace <type 'type'> with ''", verbosity, start_time)
 		type = ''
@@ -94,6 +94,7 @@ def create(entity, dropped,
 		dropped = [dropped]
 
 	files = map(Path, dropped)
+	# Exclude items in ``files`` that have already been added to given ``entity``	
 	new_files, existing_files = _exclude_existing(entity, files)
 
 	records = []
@@ -203,6 +204,7 @@ def create(entity, dropped,
 				            projectname = projectname,
 				            source = thumbnail_source,
 				            fit = 'square',
+				            caller = caller,
 				            save_to_database = False)
 
 				if errors=='strict':
@@ -511,7 +513,10 @@ if __name__=='__main__':
 	_log(1, 'Qshot party: %s' % path, 1, start_time)
 
 
-	x = create(entity, path, imagetype, version,
+	x = create(entity = entity,
+	           dropped = path,
+	           type = imagetype,
+	           version = version,
 	           framenumber = framenumber,
 	           single_frame=single_frame,
 	           qube_label=qube_label,

@@ -4,14 +4,16 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_image_th25(source, target,
-                       fit='16:9',
-                       source_width=0, source_height=0,
-                       target_width=0, target_height=0,
-                       fill=None,
-                       crop=False,
-                       rotate=0,
-                       errors='strict'):
+def convert_imagemagick_thumbnail_25(source, target,
+                                     fit='16:9',
+                                     source_width=0,
+                                     source_height=0,
+                                     target_width=0,
+                                     target_height=0,
+                                     fill=None,
+                                     crop=False,
+                                     rotate=0,
+                                     errors='strict'):
 	LOG('%s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
@@ -44,10 +46,10 @@ def convert_image_th25(source, target,
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
-						          '-crop 320x320+0+0 {rotate} ').format(**locals())
+					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
-						          flagstring = flagstring, overwrite = True, errors=errors)
+					              flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -55,19 +57,19 @@ def convert_image_th25(source, target,
 			w2, h2 = w*2, h*2
 			if h < w:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize {w}x {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize {w}x {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize x{h} {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize x{h} {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
 			image.convert(source, target, define = 'jpeg:size=720x720',
-						  flagstring = flagstring, overwrite = True, prnt=False)
+			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
 ##		elif fit in ('height', 'none','',None,'longest'):
@@ -124,12 +126,12 @@ def convert_image_th25(source, target,
 			    .format(size=size, extent=extent)
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
+			              #define = 'jpeg:size=640x480',
+			              flagstring = FLAGSTRING,
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
+			              overwrite = True,
 			              mogrify=False)
 			return target
 

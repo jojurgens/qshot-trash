@@ -28,7 +28,7 @@ def save_note_thumbnail_th25(note, self, path):
 		if not any([x in stack for x in('DATA_save_dropped_attachment',
 		                                'save_annotated_image')]):
 			_traceback()
-			print 'Received call from unknown function'
+			raise Exception('Received call from unknown function')
 
 	thumb = thm.create_thumbnail_th25(note,
 	                                 source = path,

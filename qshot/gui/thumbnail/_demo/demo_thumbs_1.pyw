@@ -4,8 +4,8 @@ from random import randint
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qgrid.controller import Controller
-from qshot.qgrid.columns import Column
-from qshot.qgrid.data import Cell
+import qshot.qgrid.columns as qgrid_columns
+import qshot.qgrid.data as qgrid_data
 from qshot.qgrid.delegates_base import BaseDelegate
 import qshot.gui.datatypes.thumbnail
 
@@ -101,8 +101,7 @@ class FilmStripDelegateOld(BaseDelegate):
 		imageWidth = IMAGEWIDTH
 		imageHeight = self._delegatesSharedConfig['rowHeight']
 		self.frames = 20
-		self._pixMap = QtGui.QPixmap((r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages"
-	                                  r"\qshot\qshot_2_1\qshot\im\solan.jpg"))
+		self._pixMap = QtGui.QPixmap(r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_320.jpg")
 
 		#if not self.cellIsUnderCursor(index):
 		offset = 0
@@ -136,7 +135,7 @@ class FilmStripDelegateOld(BaseDelegate):
 
 
 
-class FilmStripColumn(Column):
+class FilmStripColumn(qgrid_columns.Column):
 	_defaults = {
 	    'name': 'FilmStrip',
 	    'nicename': 'FilmStrip',
@@ -174,8 +173,8 @@ for i in range(10):
 	d['icon'] = qicons.balls.green
 	d['_thumbnail'] = {'filmstrip_sizes': '320',
 	                   'thumbnail_sizes': '64,128,240,320,512,720',
-	                   'thumbnail_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\im\q057.0_s012.0_thumbnail_%i.jpg',
-	                   'filmstrip_path': r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\im\q057.0_s012.0_filmstrip_%i.jpg',
+	                   'thumbnail_path': r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_thumbnail_%i.jpg",
+	                   'filmstrip_path': r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_%i.jpg",
 	                   'filmstrip_gapsize': 10L,
 	                   'filmstrip_frames': 15}
 	d['mouseMove'] = ''
@@ -285,7 +284,7 @@ class DemoWindow(QtGui.QMainWindow):
 
 		self.grid = Controller(
 		    name = 'qGrid Demo',
-			app_id = ['demo', '1'],
+			app_id_REFACTOR_2015 = ['demo', '1'],
 		    # initialView = 'boxView',
 			data = DATA,
 			columnConfig = COLUMNS

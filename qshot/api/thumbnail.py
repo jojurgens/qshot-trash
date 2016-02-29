@@ -58,8 +58,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            error_callback=None,
            thumbnail_data=None,
            save_to_database=True,
-           secret_argument=None):
-	_LOG('%s, %s, %s' % (entity_type, id, source))
+           secret_argument=None,
+           caller = ''):
+	LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
 		secret_argument
 	if entity:
@@ -325,11 +326,11 @@ def convert_image(source, target, fit='16:9',
 			FLAGSTRING = FLAGSTRING.format(**locals())
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
+			              #define = 'jpeg:size=640x480',
 		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
 		                  overwrite = True,
 			              mogrify=False)
 			return target

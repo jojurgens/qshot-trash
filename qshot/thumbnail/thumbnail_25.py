@@ -114,7 +114,7 @@ def create_thumbnail_th25(entity=None,
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
-	converted = convert.convert_image_th25(**args)
+	converted = convert.convert_imagemagick_thumbnail_25(**args)
 
 	if not converted:
 		return
