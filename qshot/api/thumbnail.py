@@ -1,10 +1,15 @@
 # -*- coding: utf-8-*-
+__all__ = ['clear_thumbnails', 'convert_image', 'copy_source_image', 'create',
+           'get_dimensions', 'get_logname', 'register_logger', 'temp_create_thumbnail',
+           'version_thumbnails']
 
 import os,sys,time
 
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import _all as api
@@ -18,7 +23,7 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
-LOG = _logger.debug
+_LOG = _logger.debug
 
 
 #api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
@@ -213,7 +218,7 @@ def convert_image(source, target, fit='16:9',
                   target_width=0, target_height=0,
                   fill=None, crop=False, rotate=0,
                   errors='strict'):
-	LOG('%s, %s, %s' % (source, target, fit))
+	_LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_image(**%s)' % locals()
 
 	if Path(target).exists():
@@ -389,7 +394,7 @@ def get_dimensions(imagepath):
 
 
 def copy_source_image(entity_type, entity_id, source):
-	LOG('%s, %s, %s' % (entity_type, id, source))
+	_LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
 
 	if entity_type == 'Assetfile':
@@ -512,9 +517,9 @@ def clear_thumbnails(SELF, entities):
 	table.commit()
 	SELF.GRID.reload(caller='clear_thumbnails')
 
-if __name__=='__main__':
-	temp_create_thumbnail('Asset','test_project2','thing_01',
-	                      r"C:\Users\joju\OneDrive\Pictures\shoot-head-suicide-an-hero.png")
+##if __name__=='__main__':
+##	temp_create_thumbnail('Asset','test_project2','thing_01',
+##	                      r"C:\Users\joju\OneDrive\Pictures\shoot-head-suicide-an-hero.png")
 
 
 # elias thumbnails
@@ -548,3 +553,7 @@ if __name__=='__main__':
 ####				img = prevs.values()[0]
 ####			print ass['code']
 ####			create('Asset','elias',ass['id'], img)
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and callable(globals()[x])])

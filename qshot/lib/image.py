@@ -37,6 +37,23 @@ from qshot import Path
 	 * PIL: Sorry, can't do
 	 * IMK: 46 seconds
 '''
+##def exr2png(source, dest, scale=None):
+##	'''Converts an exr file to png, using djv.'''
+##	# We don't use ImageMagick for this, as it doesnt support exr on Windows.
+##	"""import os
+##	from qpath import Path
+##	from qlib.process import process2
+##	source = Path(r'P:\supersma\footage\q008.0_vinterVignet_2011\q008.0_s004.0_outro\output_render\v005\q008.0_s004.0_light-beauty.0156.exr')
+##	dest = source.replace('.exr', '.png').append_date(now=True)
+##	djv_convert = r'S:\pipeline\programfiles\video\djv-0.8.3-pre2_winxp-x86\bin\djv_convert.exe'
+##	cmd = (r'"%s" ' % source +\
+##		   r'"%s" ' % dest +\
+##		   '-pixel RGB U8')# -scale 0.5 -load openexr gamma 0.45 -save openexr compression rle
+##	print djv_convert + ' ' + cmd
+##	print process2(djv_convert + ' ' + cmd)"""
+##
+##def exr2jpg():
+##	pass
 """
 
 OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `S:/pipeline/qshot_storage/thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
@@ -248,6 +265,42 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 
 	return dest
 
+##http://www.imagemagick.org/discourse-server/viewtopic.php?f=22&t=18514
+##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
+##TM = time.time()
+##for f in sourcedir.listdir('*.png'):
+##	tm = time.time()
+##	convert(f, destdir/f.stem+'.png', prnt=False)
+##	prinxt 'png',sec2str(time.time()-tm)
+##pngtot = time.time()-TM
+##
+##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
+##TM = time.time()
+##for f in sourcedir.listdir('*.png'):
+##	tm = time.time()
+##	convert(f, destdir/f.stem+'.jpg', prnt=False)
+##	prinxt 'jpg',sec2str(time.time()-tm)
+##jpgtot = time.time()-TM
+##
+##sourcedir, destdir = Path(r'C:\blur'), Path(r'C:\blur\png')
+##TM = time.time()
+##for f in sourcedir.listdir('*.png'):
+##	tm = time.time()
+##	convert(f, destdir/f.stem+'.tif', c='lzw', prnt=False)
+##	prinxt 'tif',sec2str(time.time()-tm)
+##tiftot = time.time()-TM
+##
+##prinxt 'png', pngtot
+##prinxt 'jpg', jpgtot
+##prinxt 'tif', tiftot
+##
+####TM = time.time()
+####for f in sourcedir.listdir('*.png'):
+####	tm = time.time()
+####	convert(f, destdir/f.stem+'.tga', prnt=False)
+####	prinxt 'tga',sec2str(time.time()-tm)
+####prinxt 'png', pngtot
+####prinxt 'tga',time.time()-TM
 
 
 def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
@@ -306,4 +359,3 @@ def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):
 if __name__=='__main__':
 	print identify(r"C:\Users\Public\Documents\Unity Projects\3-5_AngryBots\Assets\Scenes\Escape\LightmapFar-0.exr")
 
-# magnet:?xt=urn:btih:202937c88d4c47cc67c0f2ba68429e04b809df0b&dn=Homeland.S05E05.WEB-DL.x264-FUM%5Bettv%5D&tr=udp%3A%2F%2Ftracker.openbittorrent.com%3A80&tr=udp%3A%2F%2Fopen.demonii.com%3A1337&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969&tr=udp%3A%2F%2Fexodus.desync.com%3A6969

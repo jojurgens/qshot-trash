@@ -112,8 +112,11 @@ class FilmStripCell(qgrid_data.Cell):
 			self.value_sort = u'{working}/{name}'.format(**locals())
 		elif 'projectname' in d:
 			self.value_sort = '%s/%s' % (d['projectname'],d['code'])
-		else:
+		elif 'code' in d:
 			self.value_sort = d['code']
+		else:
+			self.value_sort = self.value
+
 		return self.value_sort
 
 	def __get_tooltip_no_dont_do_it(self):

@@ -578,7 +578,8 @@ class DragDropMixin(QtCore.QObject):
 
 		index = self.indexAt(event.pos())
 		internalPointer = index.internalPointer()
-		dataAtPointer = internalPointer and internalPointer.itemData[index.column()] or None
+		dataAtPointer = (internalPointer.getRowCell(index.column())
+		                 if internalPointer else None)
 
 		#print '\t','\n\t'.join(filepaths)
 		self.receivedDropShit.emit(self, dataAtPointer, filepaths)
