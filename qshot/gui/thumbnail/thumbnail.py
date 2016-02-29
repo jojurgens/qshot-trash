@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import time
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
@@ -471,6 +472,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
                    ENTITY=None, format='',
                    thumbnail_data=None, save_to_database=True,
                    fancy_return='DEPRECATED'):
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	LOG('%s, %s, %s' % (entity_type, id, source))
 	import qshot.config as CONFIG # breakpoint 2016-01-19
 
@@ -647,6 +649,7 @@ def get_dimensions(imagepath):
 def version_thumbnails():
 	#VERSIONS = m.Version.find(m.Version.projectname==u'pelle2',
 	#                          m.Version.code.like(u'q019%'))
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
 	                          m.Version.path_root.like('%hydro%'))
 	for v in VERSIONS:
@@ -714,6 +717,7 @@ def save_thumbnail(self, entity_type, id, source, fit='width', widget=None,
 
 """
 def __fix_photoshop_thumbnails():
+	raise qshot.FUCK_THIS_SHIT('go to hell')
 	from qshot.sql.model import Assetfile
 	entities = Assetfile.find(Assetfile.path.like('%.psd'))
 	for ent in entities:

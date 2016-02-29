@@ -1,7 +1,7 @@
 import datetime
 import datetime as dt
+import qshot
 from qshot import Path
-
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
@@ -17,7 +17,7 @@ def convert_thumbnail(self, source, target,
                       rotate=0,
                       errors='strict',
                       caller = ''):
-	raise DeprecationWarning('qshot.thumbnail.convert.convert_imagemagick_thumbnail_25')
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.convert.convert_imagemagick_thumbnail_25')
 	print 'Deprecated function: thumbnail_scratch.convert_thumbnail()'
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_thumbnail(**%s)' % locals()

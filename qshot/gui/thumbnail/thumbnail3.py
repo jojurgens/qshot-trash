@@ -7,6 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qconfig.environment as qenv
@@ -54,6 +55,7 @@ class MakeThumbnail(object):
 	             fit = '', # MERGE
 	             lazy = False
 	             ):
+		raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
 
@@ -337,6 +339,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	_filmstrip_montage('' 320, 180 ['img1.jpeg', 'inmg.jpeg'] 'outout_filmstrip_%i.jpg')
 
 	"""
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	if not frames:
 		return
 	frames = frames[:]
@@ -408,6 +411,7 @@ def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 
 
 def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
 	name = Path(movie).stem
@@ -456,6 +460,7 @@ def do_filmstrip_lalala(projectname,
                         create_thumbnail = True,
                         create_filmstrip = True):
 	"""Stupid function used by scan_folders, thumbnail2.refresh_thumbnails2(), thumbnail_scratch.refresh_thumbnails()"""
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	if versions:
 		from qshot.api._base import resolve
 		versions = resolve('Version', versions)
@@ -507,6 +512,7 @@ def do_filmstrip_lalala(projectname,
 ##			return True
 
 def is_up_to_date(what, v, print_=False):
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	entry = v['thumbnail']
 	if not entry:
 		return False
@@ -529,6 +535,7 @@ def filmstrip_command(projectname,
                       create_filmstrip = True,
                       subprocess = False,
                       communicate = False):
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	if subprocess is True:
 		args = locals().copy()
 		del(args['communicate'],args['subprocess'])
@@ -589,6 +596,7 @@ def LOG(x):
 	print x
 
 def _add_error_message(what, entry, err):
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.make_thumbnail_filmstrip')
 	try:
 		entry.update({what+'_path':'',
 		              what+'_frames': '',
