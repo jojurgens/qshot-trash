@@ -51,7 +51,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                enabled = filetype=='image')
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
-			                lambda x: export_quicktime(self),
+			                lambda x: actions.export_quicktime(self, self.selected),
 			                icon = qicons.apps.quicktime)
 
 		self._addThumbnailMenu()
@@ -98,12 +98,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.__debug('')
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
-
-def export_quicktime(self):
-	import qshot.gui.thumbnail.thumbnail as thumb
-	reload(thumb)
-	thumb.ASSETFILE_export_quicktime(self, self.selected)
-
 
 def open_sourcefile_parent(self):
 	open_sourcefile(self, True)
