@@ -17,7 +17,7 @@ def clear_filmstrips(*args, **kwargs):
 	return _modify_thumbnail.clear_filmstrips(*args, **kwargs)
 
 def create_filmstrip(*args, **kwargs):
-	_create_filmstrip.create_version_thumbnails(*args, **kwargs)
+	_create_filmstrip.create(*args, **kwargs)
 
 def create_gallery_thumbnail(**kwargs):
 	return _create_thumbnail.create(*args, **kwargs)

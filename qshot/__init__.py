@@ -128,6 +128,8 @@ class QueryError(Exception):
 	pass
 class FindOneError(Exception):
 	pass
+class FUCK_THIS_SHIT(Exception):
+	pass
 
 def swallow(func):
 	def wrapper(*args, **kw):

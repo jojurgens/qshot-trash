@@ -14,6 +14,7 @@ from qshot import Path
 import datetime as dt
 from random import randint
 import pprint
+import qshot.thumbnail_party
 from qshot.lib.edl.EDL import EditList
 from qshot.sql.helpers import execute
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
@@ -223,11 +224,11 @@ class ImportSequence(object):
 	def do_imseq_thumbnails(self):
 		#if USE_MOVIE:
 		#	raise Exception('using movie, bitch')
-		import qshot.gui.thumbnail.filmstrip as filmstrip
+		import qshot.thumbnail_party as filmstrip
 		for s in self.all_shots:
 			for v in s.versions:
 				if not v._thumbnail:
-					filmstrip.Version__create_thumbnail_and_filmstrip(v)
+					qshot.thumbnail_party.create_filmstrip(v)
 
 
 def create_shot(SELF, project, sequence, cut, audio_path):

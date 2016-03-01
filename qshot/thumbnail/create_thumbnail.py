@@ -42,25 +42,17 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
 
 
-def create_thumbnail(entity=None, projectname='', entity_type='', entity_id=None,
-                     source='',
-                     target = '',
-                     fit='width',
-                     rotate = 0,
-                     source_width=None,
-                     source_height=None,
-                     target_width=320,
-                     target_height=320,
-                     format='',
-                     callback = None,
-                     error_callback=None,
-                     thumbnail_data=None,
-                     save_to_database=True,
-                     secret_argument=None,
-                     caller = ''):
+def create(entity=None, projectname='', entity_type='', entity_id=None,
+           source='',  target = '',
+           fit='width', rotate = 0,
+           source_width=None, source_height=None,
+           target_width=320, target_height=320,
+           format='',
+           callback = None, error_callback=None,
+           thumbnail_data=None,
+           save_to_database=True,
+           caller = ''):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
-	if not secret_argument:
-		secret_argument
 	if entity:
 		entity_type = entity['entity_type']
 		entity_id = entity['id']

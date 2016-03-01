@@ -58,7 +58,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 ##
 ##	elif what in ('gallery_create', 'CreateAsset',
 ##	              'EntityPage__on_received_drop'):
-##		import qshot.api.thumbnail as api_thumbnail
+##		import qshot.ap i.thumbnail as api_thumbnail
 ##		return api_thumbnail.create(*args, **kwargs)
 ##
 ##	else:

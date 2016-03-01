@@ -7,7 +7,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
-import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
 import qshot.entities.project.page.project_details_scratch as scratch

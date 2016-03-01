@@ -5,8 +5,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
-import qshot.api.thumbnail as api_thumbnail
-import qshot.thumbnail.create_filmstrip as create_filmstrip
+import qshot.thumbnail.create_filmstrip as cr_strip
 
 
 '''def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
@@ -89,6 +88,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	"""
 	Moved from api.thumbnail2.
 	"""
+	import qshot
 	tm = time.time()
 	RESULT = []
 	ERRORS = []
@@ -118,11 +118,12 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##			   and not Path(v.path_base).parent.exists():
 ##				continue
 			try:
-				create_filmstrip.CreateThumbnailFilmstrip(v,
-				                                 refresh = True,
-				                                 rotate = rotate,
-				                                 create_thumbnail = refresh_thumbnail,
-				                                 create_filmstrip = refresh_filmstrip)
+				args = {'entity': v,
+				        'refresh':  True,
+				        'rotate':  rotate,
+				        'create_thumbnail': refresh_thumbnail,
+				        'create_filmstrip': refresh_filmstrip}
+				qshot.thumbnail.create_filmstrip.CreateThumbnailFilmstrip(args)
 			except OSError as err:
 				print "OS ERROR", err
 				ERRORS.append(err)
@@ -151,12 +152,13 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			source = Path(ent['path'])
 			if not source.exists():
 				source = Path(ent['path_origin'])
-			api_thumbnail.create(entity_type = 'Assetfile',
-			                     projectname = ent['projectname'],
-			                     entity_id = ent['id'],
-			                     source = source,
-			                     fit = fit,
-			                     save_to_database = True)
+			args = {'entity_type': 'Assetfile',
+			        'projectname': ent['projectname'],
+			        'entity_id':   ent['id'],
+			        'source':      source,
+			        'fit':         fit,
+			        'save_to_database': True}
+			qshot.thumbnail.create_thumbnail.create_thumbnail(**args)
 
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
@@ -192,15 +194,13 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 		#import qshot.gui.thumbnail.thumbnail as qthumb
 		#reload(qthumb)
-
-		from qshot.api.thumbnail import create
-		thumbnail_data = create(None,
-		                        entity_type = entity_type,
-		                        entity_id = ent['id'],
-		                        source = source,
-		                        fit = fit,
-		                        rotate = rotate,
-		                        thumbnail_data = thumb_db)
+		args = {'entity_type':  entity_type,
+		        'entity_id':  ent['id'],
+		        'source':  source,
+		        'fit':  fit,
+		        'rotate':  rotate,
+		        'thumbnail_data':  thumb_db}
+		data = qshot.thumbnail.config_thumbnail.create_thumbnail(**args)
 
 		# breakpoint 2015-08-14
 		RESULT.append(thumbnail_data)

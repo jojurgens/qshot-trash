@@ -447,7 +447,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 	import qshot.config as CONFIG # breakpoint 2016-01-19
 
 	if CONFIG.IS_DEV:
-		import qshot.api.thumbnail as api_thumbnail
+		import qshot.apiXXXthumbnail as api_thumbnail
 		thumb = api_thumbnail.create(entity=ENTITY,
 		                             entity_type=entity_type,
 		                             entity_id=id,
