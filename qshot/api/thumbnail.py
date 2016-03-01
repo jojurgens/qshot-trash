@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
-__all__ = ['convert_image', 'copy_source_image', 'create',
-           'get_dimensions', 'get_logname', 'register_logger', 'temp_create_thumbnail',
+__all__ = ['convert_image', '__copy_source_image', 'create',
+           '__get_dimensions', 'get_logname', 'register_logger', 'temp_create_thumbnail',
            'version_thumbnails']
 
 import os,sys,time
@@ -108,7 +108,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	if not source.lower().endswith('.psd'):
 		if not source_width:
-			source_width, source_height = get_dimensions(source)
+			source_width, source_height = __get_dimensions(source)
 	else:
 		if fit!= 'square':
 			print 'Dont know width/height'
@@ -140,7 +140,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	if not convert or not Path(convert).exists():
 		return
 
-	size = get_dimensions(convert)
+	size = __get_dimensions(convert)
 	source = Path(source)
 
 	if thumbnail_data:
@@ -171,7 +171,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image(entity_type, entity_id, source)
+		source_copy = __copy_source_image(entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 		entity._thumbnail = str(thumbnail_data)
@@ -380,7 +380,7 @@ FUCK THIS
 
 
 
-def get_dimensions(imagepath):
+def __get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
 	try:
@@ -394,7 +394,7 @@ def get_dimensions(imagepath):
 ##	return width, height
 
 
-def copy_source_image(entity_type, entity_id, source):
+def __copy_source_image(entity_type, entity_id, source):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
 
@@ -456,7 +456,7 @@ def version_thumbnails():
 ##			#tempname = f.stem.encode('ascii', errors='@')
 ##
 ##				Path.write_bytes
-##		width, height = get_dimensions(f)
+##		width, height = __get_dimensions(f)
 ##		import subprocess
 ##		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
 ##		command = (bytearray('convert ') + f + \
@@ -494,14 +494,14 @@ def __fix_photoshop_thumbnails():
 		if not ent['path']:
 			continue
 		create(self = None,
-		               entity_type = 'Assetfile',
-		               id = ent['id'],
-		               source = ent['path'],
-		               fit = 'square',
-		               target_width = 320,
-		               target_height = 320,
-		               format = 'png',
-		               ENTITY=ent)
+		       entity_type = 'Assetfile',
+		       id = ent['id'],
+		       source = ent['path'],
+		       fit = 'square',
+		       target_width = 320,
+		       target_height = 320,
+		       format = 'png',
+		       ENTITY=ent)
 
 
 ##if __name__=='__main__':

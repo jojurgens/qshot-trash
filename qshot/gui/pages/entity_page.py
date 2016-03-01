@@ -996,9 +996,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				reload(qshot.gui.thumbnail.thumbnail)
+				import qshot.thumbnail.butthurt
 				try:
-					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
+					qshot.thumbnail.butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:
 					self.show_error(err.message)
 					return
@@ -1021,7 +1021,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 		import qshot._shameful_hacks as shame
-		# qshot.gui.thumbnail.save_thumbnail
 		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
 		                                     projectname = self.projectname,
 		                                     entity_type = self.page_type,

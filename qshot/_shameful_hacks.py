@@ -61,9 +61,6 @@ def thumbnail_route_saves_hackbang(what, *args, **kwargs):
 		import qshot.api.thumbnail as api_thumbnail
 		return api_thumbnail.create(*args, **kwargs)
 
-	elif what == 'EntityPage__on_received_drop':
-		import qshot.gui.thumbnail
-		qshot.gui.thumbnail.save_thumbnail(*args, **kwargs)
 	else:
 		raise Exception('fuck faen')
 
