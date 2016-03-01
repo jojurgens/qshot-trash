@@ -22,12 +22,11 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
-import qshot.gui.thumbnail.filmstrip as filmstrip
-import qshot.thumbnail.create_thumbnail_filmstrip as create_thumbnail_filmstrip
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
+import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
@@ -582,9 +581,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		tm = time.time()
 		log('Create thumbnail')
 		for version in db_versions:
-			create_thumbnail_filmstrip.CreateThumbnailFilmstrip(version,
-			                                                    refresh = True,
-			                                                    rotate = rotate)
+			cr_thumb.CreateThumbnailFilmstrip(version,
+			                                  refresh = True,
+			                                  rotate = rotate)
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))

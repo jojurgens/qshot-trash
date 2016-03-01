@@ -16,8 +16,6 @@ from qshot import Path
 import datetime
 from qshot.api.find import fancyfind
 import qshot.reader2 as read
-import qshot.gui.thumbnail.filmstrip as filmstrip
-import qshot.gui.thumbnail.thumbnail as thumbnail
 seqs = fancyfind('Sequence', project=['solan2'],
                  joinedload=['shots'])
 for seq in seqs.records:

@@ -6,7 +6,7 @@ from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.api.thumbnail as api_thumbnail
-import qshot.thumbnail.create_thumbnail_filmstrip as crthumb
+import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
 
 
 '''def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
@@ -20,9 +20,8 @@ import qshot.thumbnail.create_thumbnail_filmstrip as crthumb
 ##	#if entities[0]['entity_type'] == 'Shot':
 ##	#	entities
 ##	if SELF.config_page['page_type'] == 'Version':
-##		import qshot.gui.thumbnail.filmstrip as filmstrip
 ##		reload(filmstrip)
-##		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
+##		filmstrip.do_filmstri p_lalala DEPRECATED HAAHAHAH (SELF.config_page['projectname'],
 ##		                              refresh = True,
 ##		                              versions = entities)
 ##		return
@@ -119,7 +118,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##			   and not Path(v.path_base).parent.exists():
 ##				continue
 			try:
-				crthumb.CreateThumbnailFilmstrip(v,
+				cr_thumb.CreateThumbnailFilmstrip(v,
 				                                 refresh = True,
 				                                 rotate = rotate,
 				                                 create_thumbnail = refresh_thumbnail,

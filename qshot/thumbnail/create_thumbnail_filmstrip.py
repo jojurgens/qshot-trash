@@ -13,7 +13,7 @@ from qshot import Path
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
-from qshot.api._base import resolve_entity
+from qshot.api._base import resolve_entity, resolve
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.thumbnail.convert as convert
@@ -449,6 +449,14 @@ def is_up_to_date(what, v, print_=False):
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 
+def create_version_thumbnails(versions, rotate=None, refresh=False):
+	if not isinstance(versions, list):
+		raise TypeError('versions must be list')
+	versions = resolve('Version', versions)
+	shitamaboob = []
+	for v in versions:
+		shitamaboob.append(CreateThumbnailFilmstrip(v, rotate=rotate, refresh=refresh))
+	return shitamaboob
 
 if __name__=='__main__':
 	from qshot.sql.model import Version
