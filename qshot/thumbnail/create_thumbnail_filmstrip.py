@@ -37,6 +37,7 @@ class CreateThumbnailFilmstrip(object):
 	             fit = '', # MERGE
 	             lazy = False
 	             ):
+		# make sure this class has same arguments as create_version_thumbnails()
 		self.__dict__ = locals().copy()
 		del(self.__dict__['self'])
 
@@ -301,14 +302,14 @@ class CreateThumbnailFilmstrip(object):
 			self.frames = extract_movie_frames(path, self.frames, '320:-1')
 			self.frames = [f[0] for f in self.frames]
 		for w, h in ((320,180),):#(512,288),):#, (720,480)):
-			self.montage_result = _filmstrip_montage(self.entry, w, h,
+			self.montage_result = filmstrip_montage(self.entry, w, h,
 			                                         self.frames,
 			                                         self.path_filmstrip,
 			                                         rotate=self.rotate)
 			if not Path(self.montage_result).exists():
 				time.sleep(1)
 				LOG.debug('filmstrip - try again') # what the hell is this good for?
-				self.montage_result = _filmstrip_montage(self.entry, w,h,
+				self.montage_result = filmstrip_montage(self.entry, w,h,
 				                                         self.frames,
 				                                         self.path_filmstrip)
 		if self.is_movie:
@@ -317,35 +318,44 @@ class CreateThumbnailFilmstrip(object):
 		return self.frames
 
 
-def _filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
+def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	"""
-	_filmstrip_montage('' 320, 180 ['img1.jpeg', 'inmg.jpeg'] 'outout_filmstrip_%i.jpg')
+	filmstrip_montage('' 320, 180 ['img1.jpeg', 'img.jpeg'] 'outout_filmstrip_%i.jpg')
 
 	"""
+##	filmstrip_montage(None, 230, 180,
+##	                  ['S:/pipeline/qshot_storage2/thumbnails/odd/Version/40252/q001.0_s001.0_thumbnail_320.jpg',
+##	                   'S:/pipeline/qshot_storage2/thumbnails/odd/Version/40250/q001.0_s002.0_thumbnail_320.jpg',
+##	                   'S:/pipeline/qshot_storage2/thumbnails/odd/Version/40248/q001.0_s003.0_thumbnail_320.jpg',
+##	                   'S:/pipeline/qshot_storage2/thumbnails/odd/Version/40247/q001.0_s004.0_thumbnail_320.jpg',
+##	                   'S:/pipeline/qshot_storage2/thumbnails/odd/Version/40251/q001.0_s001.5_thumbnail_320.jpg',
+##	                   'S:/pipeline/qshot_storage2/thumbnails/odd/Version/40249/q001.0_s002.5_thumbnail_320.jpg'],
+##	                  'S:/pipeline/qshot_storage2/thumbnails/odd/Sequence/2650/q001.0_filmstrip_320.jpg')
 	if not frames:
 		return
 	frames = frames[:]
 	if '%' in path_filmstrip:
 		path_filmstrip = path_filmstrip % w
 
-	if pth and 'solan' in pth['source'] or 'hakkebakke' in pth['source']:
-		# goddamn aspect ratio - i give up
-		##	if 'comp' in pth['source']:
-		##		for i,f in enumerate(frames):
-		##			# source is 1998x1080 + + 1158
-		##			frames[i] = f+'[1998x1178+0+0]'
-		##			#frames[i] = f+'[1998x1080+0+1]'
-		if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
-			if 'hq' not in frames[0]:
-				for i,f in enumerate(frames):
-					# Solan shoot - original resolution is 2103x1401
-					# To get a 16:9 thumbnail, use 2103x1183 and crop 109 above and below
-					frames[i] = f+'[2103x1183+0+109]'
-			else:
-				# only if dragon ugly jpg
-				for i,f in enumerate(frames):
-					frames[i] = f+'[1056x594+0+55]'
-		# knerten2: '[1920x1080+64+28]'
+	if pth: # what exactly is this arg supposed to be?
+		if 'solan' in pth['source'] or 'hakkebakke' in pth['source']:
+			# goddamn aspect ratio - i give up
+			##	if 'comp' in pth['source']:
+			##		for i,f in enumerate(frames):
+			##			# source is 1998x1080 + + 1158
+			##			frames[i] = f+'[1998x1178+0+0]'
+			##			#frames[i] = f+'[1998x1080+0+1]'
+			if any([x in frames[0] for x in '_X1','_X2','_X3','_X4','_X5','_X6','_X7','_X8']):
+				if 'hq' not in frames[0]:
+					for i,f in enumerate(frames):
+						# Solan shoot - original resolution is 2103x1401
+						# To get a 16:9 thumbnail, use 2103x1183 and crop 109 above and below
+						frames[i] = f+'[2103x1183+0+109]'
+				else:
+					# only if dragon ugly jpg
+					for i,f in enumerate(frames):
+						frames[i] = f+'[1056x594+0+55]'
+			# knerten2: '[1920x1080+64+28]'
 
 	existing_frames = []
 	for i, f in enumerate(frames):
@@ -449,14 +459,32 @@ def is_up_to_date(what, v, print_=False):
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
 
-def create_version_thumbnails(versions, rotate=None, refresh=False):
+def create_version_thumbnails(versions,
+                              refresh = False,
+                              print_ = False,
+                              path = '',
+                              ext = '',
+                              length = None,
+                              rotate = 0,
+                              create_thumbnail = None,
+                              create_filmstrip = None,
+                              commit = True,
+                              entity_type='Version',
+                              fit = ''):
 	if not isinstance(versions, list):
 		raise TypeError('versions must be list')
+
+	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
+	args = locals().copy()
+	args.pop('versions')
+
 	versions = resolve('Version', versions)
 	shitamaboob = []
 	for v in versions:
-		shitamaboob.append(CreateThumbnailFilmstrip(v, rotate=rotate, refresh=refresh))
+		shitamaboob.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
 	return shitamaboob
+
+
 
 if __name__=='__main__':
 	from qshot.sql.model import Version

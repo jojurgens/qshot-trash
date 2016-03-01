@@ -13,7 +13,7 @@ import qshot
 from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
-import qshot.thumbnail.crthumbnail_filmstrip as crthumb
+import qshot.thumbnail.create_thumbnail_filmstrip as crthumb
 #import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True

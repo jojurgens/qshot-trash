@@ -13,7 +13,7 @@ from qshot import Path
 import datetime
 from qshot.api.find import fancyfind
 import qshot.reader2 as read
-import qshot.gui.thumbnail.filmstrip as filmstrip
+import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
 import qshot._shameful_hacks as shame
 
 def go_baby(projectname):
@@ -46,7 +46,7 @@ def go_baby(projectname):
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
-		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path % 320)
+		strip = cr_thumb.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
 
 		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
 		seq_thumbnail['filmstrip_gapsize'] = None
