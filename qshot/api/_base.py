@@ -158,7 +158,7 @@ def resolve(entity_type, argument, project=None, records=None, errors='strict',
 			return entities[0]
 
 
-def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
+def resolve_one_entity(entity_type, argument, project=None, records=None, errors='strict',
                    joinedload=None, precommit=True):
 	"""
 	Resolve a single entity.
@@ -169,7 +169,6 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 	   multiple shots from different projects with the same name, whereas asking
 	   a shot of that name on *'MyMovie'* will result in just one shot.
 	"""
-
 	if argument in (None, '', -1):
 		return argument
 	elif argument in ([], (), set()):
@@ -183,6 +182,10 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 
 	return entities[0]
 
+
+def resolve_entity(*args, **kwargs):
+	#print 'WARNING: Function renamed to resolve_one_entity'
+	return resolve_one_entity(*args, **kwargs)
 
 
 

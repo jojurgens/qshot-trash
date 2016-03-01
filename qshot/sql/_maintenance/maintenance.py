@@ -36,7 +36,7 @@ for seq in seqs.records:
 		Path(filmstrip_path).parent.mkdir()
 
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
-		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
+		strip = filmDEPERACTE#Dstrip.filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
 		thumb_enty = seq.thumbnail
 		thumb_enty['filmstrip_frames'] = len(sourcefiles)
 		thumb_enty['filmstrip_gapsize'] = None

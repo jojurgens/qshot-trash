@@ -1406,11 +1406,18 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		modify_thumbnail.refresh_thumbnails2(self.page_type, entities, fit)
 		self.reloadGrid('cmd_refresh_thumbnails')
 
-
 	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
 		import qshot.thumbnail.modify_thumbnail as modify_thumbnail
 		entities = self.get_selected_entities()
+		"""
+		if what == 'refresh_filmstrip_only':
+			entities = self.get_selected_entities()
+			import qshot.thumbnail.thumbnail_25 as thumbnail_25
+			thumbnail_25.refresh_thumbnails(self.page_type, entities,
+			                                refresh_thumbnail=False, refresh_filmstrip=True)
+			self.reloadGrid('refresh_filmstrip_only')
+		"""
 
 		if what in ('clear', 'clear_thumbnail'):
 			modify_thumbnail.clear_thumbnails(entities)

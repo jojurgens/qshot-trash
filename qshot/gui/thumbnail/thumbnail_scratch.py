@@ -158,25 +158,3 @@ The remains of an old struggle:
 -resize 320x -gravity center'''[1:]
 			FLAGSTRING = FLAGSTRING.format(**locals())
 """
-
-
-
-def clear_filmstrip(SELF, entities):
-	entity_type = list(set([e['entity_type'] for e in entities]))
-	if len(entity_type) != 1:
-		raise Exception(str(entity_type))
-	ids = [e['id'] for e in entities]
-
-	import qshot.sql.model as m
-	import datetime
-	from qshot import Path
-	table = m.TABLES[entity_type[0]]
-	records = table.find(table.id.in_(ids))
-	for rec in records:
-		thumbnail = eval(rec._thumbnail)
-		for k in thumbnail.keys():
-			if k.startswith('filmstrip'):
-				del(thumbnail[k])
-		rec._thumbnail = str(thumbnail)
-	table.commit()
-	SELF.GRID.reload(caller='clear_thumbnails')

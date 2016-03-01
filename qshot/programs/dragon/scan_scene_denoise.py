@@ -456,6 +456,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
+
 		filmstrip.filmstrip_command(project,
 		                            print_= False,
 		                            refresh = True,

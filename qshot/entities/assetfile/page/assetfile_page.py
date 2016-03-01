@@ -199,9 +199,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				                                    errors='strict')
 		if self:
 			self.show_info_popup([message])
-##		else:
-##			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-##				                                     dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
