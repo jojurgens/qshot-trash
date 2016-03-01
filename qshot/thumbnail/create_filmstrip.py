@@ -1,3 +1,4 @@
+__all__ = ['create_version_thumbnails', 'filmstrip_montage', 'extract_movie_frames']
 # 2.5
 import os, sys, subprocess, time, datetime
 # ------------------------------------------------------------------------------
@@ -87,8 +88,8 @@ class CreateThumbnailFilmstrip(object):
 		# removed if ent.thumbnail
 
 
-		thumbnail_uptodate = not refresh and is_up_to_date('thumbnail', ent, print_)
-		filmstrip_uptodate = not refresh and is_up_to_date('filmstrip', ent, print_)
+		thumbnail_uptodate = not refresh and _is_up_to_date('thumbnail', ent, print_)
+		filmstrip_uptodate = not refresh and _is_up_to_date('filmstrip', ent, print_)
 		if not thumbnail_uptodate:
 			self.create_thumbnail = True
 		if not filmstrip_uptodate:
@@ -259,7 +260,7 @@ class CreateThumbnailFilmstrip(object):
 		else:
 			source = self.get_thumbnail_sourceframe(self.frames)
 
-		func = convert.convert_imagemagick_thumbnail_25
+		func = convert.convert_thumbnail
 		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
 			args = {'source': source,
 			        'target': self.path_thumbnail % w,
@@ -445,7 +446,7 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 
 
 
-def is_up_to_date(what, v, print_=False):
+def _is_up_to_date(what, v, print_=False):
 	entry = v['thumbnail']
 	if not entry:
 		return False
@@ -458,6 +459,7 @@ def is_up_to_date(what, v, print_=False):
 	else:
 		filmstrip = Path(entry['filmstrip_path'] % 320)
 		return filmstrip.exists() and filmstrip.modified().datetime > v.newest
+
 
 def create_version_thumbnails(versions,
                               refresh = False,
@@ -484,6 +486,7 @@ def create_version_thumbnails(versions,
 		shitamaboob.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
 	return shitamaboob
 
+create = create_version_thumbnails
 
 
 if __name__=='__main__':

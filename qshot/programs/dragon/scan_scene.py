@@ -26,7 +26,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
+import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
@@ -581,9 +581,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		tm = time.time()
 		log('Create thumbnail')
 		for version in db_versions:
-			cr_thumb.CreateThumbnailFilmstrip(version,
-			                                  refresh = True,
-			                                  rotate = rotate)
+			thumbnail_party.create_filmstrip(version,
+			                                 refresh = True,
+			                                 rotate = rotate)
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
 		log('commit TAKE: %s' % (TAKE))

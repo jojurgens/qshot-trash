@@ -1,7 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['convert_image', '__copy_source_image', 'create',
-           '__get_dimensions', 'get_logname', 'register_logger', 'temp_create_thumbnail',
-           'version_thumbnails']
+__all__ = ['create_thumbnail']
 
 import os,sys,time
 
@@ -44,22 +42,22 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	return create(None, projectname, entity_type, result[0]['id'], source, **kwargs)
 
 
-def create(entity=None, projectname='', entity_type='', entity_id=None,
-           source='',
-           target = '',
-           fit='width',
-           rotate = 0,
-           source_width=None,
-           source_height=None,
-           target_width=320,
-           target_height=320,
-           format='',
-           callback = None,
-           error_callback=None,
-           thumbnail_data=None,
-           save_to_database=True,
-           secret_argument=None,
-           caller = ''):
+def create_thumbnail(entity=None, projectname='', entity_type='', entity_id=None,
+                     source='',
+                     target = '',
+                     fit='width',
+                     rotate = 0,
+                     source_width=None,
+                     source_height=None,
+                     target_width=320,
+                     target_height=320,
+                     format='',
+                     callback = None,
+                     error_callback=None,
+                     thumbnail_data=None,
+                     save_to_database=True,
+                     secret_argument=None,
+                     caller = ''):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
 	if not secret_argument:
 		secret_argument
@@ -135,7 +133,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
-	convert = convert_image(**args)
+	convert = __convert_image(**args)
 
 	if not convert or not Path(convert).exists():
 		return
@@ -214,13 +212,13 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	return thumbnail_data
 
 
-def convert_image(source, target, fit='16:9',
-                  source_width=0, source_height=0,
-                  target_width=0, target_height=0,
-                  fill=None, crop=False, rotate=0,
-                  errors='strict'):
+def __convert_image(source, target, fit='16:9',
+                    source_width=0, source_height=0,
+                    target_width=0, target_height=0,
+                    fill=None, crop=False, rotate=0,
+                    errors='strict'):
 	_LOG('%s, %s, %s' % (source, target, fit))
-	print 'convert_image(**%s)' % locals()
+	print '__convert_image(**%s)' % locals()
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -379,7 +377,6 @@ FUCK THIS
 """
 
 
-
 def __get_dimensions(imagepath):
 	if not Path(imagepath).exists():
 		return 0,0
@@ -419,51 +416,51 @@ def __copy_source_image(entity_type, entity_id, source):
 
 
 
-def version_thumbnails():
-	import qshot.sql.model as m
-	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
-	                          m.Version.path_root.like('%hydro%'))
-	for v in VERSIONS:
-		source = v.pathXX() % (v.source_in + 24)
-		if Path(source).exists():
-			try:
-				create(None, 'Version', v.id, source, ENTITY=v)
-			except Exception as err:
-				print 'ERROR', err
-		else:
-			source = v.pathXX() % (v.source_in)
-			try:
-				create(None, 'Version', v.id, source, ENTITY=v)
-			except Exception as err:
-				print 'ERROR', err
+##def version_thumbnails():
+##	import qshot.sql.model as m
+##	VERSIONS = m.Version.find(m.Version.path_thumbnail==None,
+##	                          m.Version.path_root.like('%hydro%'))
+##	for v in VERSIONS:
+##		source = v.pathXX() % (v.source_in + 24)
+##		if Path(source).exists():
+##			try:
+##				create(None, 'Version', v.id, source, ENTITY=v)
+##			except Exception as err:
+##				print 'ERROR', err
+##		else:
+##			source = v.pathXX() % (v.source_in)
+##			try:
+##				create(None, 'Version', v.id, source, ENTITY=v)
+##			except Exception as err:
+##				print 'ERROR', err
+######		try:
+######			str(f)
+######			stem = f.stem
+######		except:
+######			#ff = f.decode('utf8')
+######			f = f.encode(sys.getfilesystemencoding())
+######			stem = f.split('/')[-1]
+######			stem = '.'.join(stem.split('.')[:-1])
+######
 ####		try:
 ####			str(f)
 ####			stem = f.stem
 ####		except:
-####			#ff = f.decode('utf8')
-####			f = f.encode(sys.getfilesystemencoding())
-####			stem = f.split('/')[-1]
-####			stem = '.'.join(stem.split('.')[:-1])
+####			stem = bytearray(f.stem, sys.getfilesystemencoding())
+####			f = bytearray(f, sys.getfilesystemencoding())
+####			#stem = f.split('/')[-1]
+####			#stem = '.'.join(stem.split('.')[:-1])
+####			#tempname = f.stem.encode('ascii', errors='@')
 ####
-##		try:
-##			str(f)
-##			stem = f.stem
-##		except:
-##			stem = bytearray(f.stem, sys.getfilesystemencoding())
-##			f = bytearray(f, sys.getfilesystemencoding())
-##			#stem = f.split('/')[-1]
-##			#stem = '.'.join(stem.split('.')[:-1])
-##			#tempname = f.stem.encode('ascii', errors='@')
-##
-##				Path.write_bytes
-##		width, height = __get_dimensions(f)
-##		import subprocess
-##		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
-##		command = (bytearray('convert ') + f + \
-##		           bytearray(' -thumbnail 300x300 -gravity center -background transparent -extent 300x300  ') + \
-##		           target)
-##		subprocess.Popen(u'convert %s -thumbnail 300x300 -gravity center -background transparent -extent 300x300   %s'\
-##		                 % (f, target))
+####				Path.write_bytes
+####		width, height = __get_dimensions(f)
+####		import subprocess
+####		target = 'C:/Users/joju/Desktop/psd/'+stem+'.png'
+####		command = (bytearray('convert ') + f + \
+####		           bytearray(' -thumbnail 300x300 -gravity center -background transparent -extent 300x300  ') + \
+####		           target)
+####		subprocess.Popen(u'convert %s -thumbnail 300x300 -gravity center -background transparent -extent 300x300   %s'\
+####		                 % (f, target))
 
 
 ##def convert_photoshop(source, target, target_width=320, target_height=200, fit='square', fill=True):
@@ -471,7 +468,7 @@ def version_thumbnails():
 ##	tempdir = Path().tempdir()
 ##	temptarget = tempdir / target.name
 ##	#source = source.copy_to(tempdi
-##	convert_image(None, f, temptarget,
+##	__convert_image(None, f, temptarget,
 ##	                  fit='square', fill=True,
 ##	                  target_width=target_width, target_height=target_height,
 ##	                  )

@@ -247,7 +247,7 @@ class MakeThumbnailFilmstrip(object):
 			source = self.get_thumbnail_sourceframe(self.frames)
 
 		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
-			convert.convert_imagemagick_thumbnail_25(source,
+			convert.convert_thumbnail(source,
 			                                         self.path_thumbnail % w,
 			                                         source_width = 1280,
 			                                         source_height = 720,

@@ -1,19 +1,21 @@
+__all__ = ['convert_thumbnail', 'imagemagick_convert']
+
 from qshot.lib.qpath import Path
-import qshot.lib.image as image
+from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_imagemagick_thumbnail_25(source, target,
-                                     fit='16:9',
-                                     source_width=0,
-                                     source_height=0,
-                                     target_width=0,
-                                     target_height=0,
-                                     fill=None,
-                                     crop=False,
-                                     rotate=0,
-                                     errors='strict'):
+def convert_thumbnail(source, target,
+                      fit='16:9',
+                      source_width=0,
+                      source_height=0,
+                      target_width=0,
+                      target_height=0,
+                      fill=None,
+                      crop=False,
+                      rotate=0,
+                      errors='strict'):
 	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
@@ -47,7 +49,7 @@ def convert_imagemagick_thumbnail_25(source, target,
 					flagstring = (' -thumbnail 320x -gravity center '
 					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
-					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
+					imagemagick_convert(source, target, define = 'jpeg:size=720x720', prnt=True,
 					              flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
@@ -67,7 +69,7 @@ def convert_imagemagick_thumbnail_25(source, target,
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
-			image.convert(source, target, define = 'jpeg:size=720x720',
+			imagemagick_convert(source, target, define = 'jpeg:size=720x720',
 			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
@@ -86,7 +88,7 @@ def convert_imagemagick_thumbnail_25(source, target,
 ####			else:
 ####				flagstring = ' -thumbnail {w}x{h} -extent {w}x{h} '.format(**args)
 ##
-##			image.convert(source, target, prnt=True,
+##			imagemagick_convert(source, target, prnt=True,
 ##		                  flagstring = flagstring, overwrite = True, errors=errors)
 ##			#define = 'jpeg:size=720x720',
 
@@ -124,16 +126,111 @@ def convert_imagemagick_thumbnail_25(source, target,
 			              '-extent {extent}')\
 			    .format(size=size, extent=extent)
 
-			image.convert(source, target,
-			              #define = 'jpeg:size=640x480',
-			              flagstring = FLAGSTRING,
-			              #thumbnail = '320x', -extent {extent}
-			              #gravity = 'center',
-			              #extent = '150^x180',
-			              overwrite = True,
-			              mogrify=False)
+			imagemagick_convert(source, target,
+			                    #define = 'jpeg:size=640x480',
+			                    flagstring = FLAGSTRING,
+			                    #thumbnail = '320x', -extent {extent}
+			                    #gravity = 'center',
+			                    #extent = '150^x180',
+			                    overwrite = True,
+			                    mogrify=False)
 			return target
 
+
+def imagemagick_convert(source, dest, define='', resize=None, flagstring='',  prnt=True, overwrite=False,
+            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, **flags):
+	'''
+	ImageMagick front end
+
+	* **resize** \n
+	  Resize image. Pass width and height or just one value.  If just one value
+	  is passed, the image's longest side is fitted to given value.
+
+	* **all_layers**\n
+	  Photoshop only - convert *all* layers rather than just the first flattened one.
+
+	Note that resizing with ImageMagick is significantly faster than using PIL,
+	at least on Linux.
+
+	'''
+	# todo: How to handle overwrite/existing file_
+	source = Path(source)
+	dest = Path(dest)
+	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
+
+	if define:
+		define = ' -define '+define
+
+	if resize:
+		if isinstance(resize, int):
+			flagString += '-resize %sx%s ' % (resize, resize)
+		elif isinstance(resize, (list, tuple)):
+			flagString += '-resize %sx%s ' % (resize[0], resize[1])
+		else:
+			flagString += '-resize %s ' % resize
+
+	if not source.exists():
+		err = OSError('Source file does not exist: '+source)
+		if errors=='strict':
+			raise err
+		else:
+			if errors=='warn':
+				print err
+			return err
+
+	if dest.exists():
+		if overwrite:
+			dest.remove() # imagemagick overwrites, oh maybe not
+		elif not overwrite and not overwrite_older:
+			return None
+		elif overwrite_older and not dest.older(source):
+			return None
+
+	#tm = time.time()
+	dest.parent.mkdir()
+
+##	# getting random crashes on windows when converting with subprocess,
+##	# so use os.startfile(bat) for the time being
+
+##	prinxt cmd
+##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
+##	go = os.startfile(bat)
+##
+####	if go == 1:
+####		stdout, stderr = '', 'Unknown error'
+####	else:
+####		stdout, stderr = '', ''
+####	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
+
+	exe = 'convert'
+	psd_layer = ''
+	if not all_layers:
+		psd_layer = ('','[0]')[source.lower().endswith('psd')]
+
+	if mogrify:
+		exe = 'mogrify'
+	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+	import subprocess
+	process = subprocess.Popen(cmd.strip(), shell=True,
+	                           stdin=subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT,
+	                           creationflags=0x08000000)
+	stdout, stderr = process.communicate()
+
+	if prnt:
+		print stdout
+	if stderr:
+		print stderr
+		if errors=='strict':
+			raise RuntimeError(stderr.strip())
+		else:
+			return RuntimeError(stderr.strip())
+
+	if prnt:
+		print ('convert %s %s %s' % (source, flagString, dest))
+
+	return dest
 
 """
 The remains of an old struggle:
@@ -158,7 +255,7 @@ The remains of an old struggle:
 -resize 320x -gravity center'''[1:]
 			FLAGSTRING = FLAGSTRING.format(**locals())
 
-			image.convert(source, target,
+			imagemagick_convert(source, target,
 		                  #define = 'jpeg:size=640x480',
 		                  flagstring = FLAGSTRING,
 		                  #thumbnail = '300x', -extent {extent}

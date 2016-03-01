@@ -996,9 +996,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				import qshot.thumbnail.butthurt
 				try:
-					qshot.thumbnail.butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
+					qshot.thumbnail_butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:
 					self.show_error(err.message)
 					return
@@ -1020,17 +1019,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			w,h, fit = 320, 180, '16:9'
 
 
-		import qshot._shameful_hacks as shame
-		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
-		                                     projectname = self.projectname,
-		                                     entity_type = self.page_type,
-		                                     entity_id = id,
-		                                     source = dropped[0],
-		                                     fit = fit,
-		                                     error_callback = lambda *x: self.show_error(*x),
-		                                     target_width = w,
-		                                     target_height = h,
-		                                     secret_argument = '2398238')
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_from_drop(projectname = self.projectname,
+		                                 entity_type = self.page_type,
+		                                 entity_id = id,
+		                                 source = dropped[0],
+		                                 fit = fit,
+		                                 error_callback = lambda *x: self.show_error(*x),
+		                                 target_width = w,
+		                                 target_height = h)
 		self.reloadGrid(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
@@ -1401,13 +1398,12 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def cmd_refresh_thumbnails(self, fit=None):
 		self.__log.debug('')
 		entities = self.get_selected_entities()
-		import qshot.thumbnail.modify_thumbnail as modify_thumbnail
-		modify_thumbnail.refresh_thumbnails2(self.page_type, entities, fit)
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.refresh_thumbnails(self.page_type, entities, fit)
 		self.reloadGrid('cmd_refresh_thumbnails')
 
 	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
-		import qshot.thumbnail.modify_thumbnail as modify_thumbnail
 		entities = self.get_selected_entities()
 		"""
 		if what == 'refresh_filmstrip_only':
@@ -1420,10 +1416,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if what in ('clear', 'clear_thumbnail'):
 			modify_thumbnail.clear_thumbnails(entities)
-			SELF.GRID.reload(caller='cmd_thumbnail_command>clear_thumbnail')
+			self.GRID.reload(caller='cmd_thumbnail_command>clear_thumbnail')
 		elif what=='clear_filmstrip':
-			modify_thumbnail.clear_filmstrip(entities)
-			SELF.GRID.reload(caller='cmd_thumbnail_command>clear_filmstrip')
+			modify_thumbnail.clear_filmstrips(entities)
+			self.GRID.reload(caller='cmd_thumbnail_command>clear_filmstrip')
 		elif what=='refresh':
 			self.cmd_refresh_thumbnails()
 

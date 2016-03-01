@@ -179,10 +179,11 @@ def attach_rollbar(swallow_stdout=True):
 		_sys.excepthook = excepthook
 	return rollbar
 
-
+_DIE_ON_ALL  = True
+_DIE_ON_ALL2 = True
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if _DIE_ON_ALL:
 			res = func(*args, **kw)
 		else:
 			try:
@@ -195,7 +196,7 @@ def catch_errors(func):
 
 def swallow(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if _DIE_ON_ALL2:
 			res = func(*args, **kw)
 		try:
 			res = func(*args, **kw)

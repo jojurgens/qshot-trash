@@ -267,10 +267,10 @@ def _save_note_thumbnail(note, path): # bitch2
 	if not note.id:
 		import uuid
 		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
-	                                 note['id'], path,
-	                                 fit='none', fancy_return=True,
-	                                 save_to_database = False)
+	raise qshot.FUCK_THIS_SHIT("thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],")
+##	                                 note['id'], path,
+##	                                 fit='none', fancy_return=True,
+##	                                 save_to_database = False)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem

@@ -190,7 +190,7 @@ def create_thumbnail_th25(entity=None,
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
-	converted = convert.convert_imagemagick_thumbnail_25(**args)
+	converted = convert.convert_thumbnail(**args)
 
 	if not converted:
 		return
@@ -516,7 +516,7 @@ def save_thumbnail(self, entity_type, projectname, id=None, source='', fit='widt
 	            target_height = target_height,
 	            fill = entity_type=='User',
 	            rotate = rotate)
-	convert = tconvert.convert_imagemagick_thumbnail_25(**args)
+	convert = tconvert.convert_thumbnail(**args)
 
 ##	if Path(target).parent.exists():
 ##		prinxt 'Photoshop temp hack'

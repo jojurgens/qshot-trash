@@ -1,4 +1,4 @@
-__all__ = ['save_note_thumbnail_th25']
+__all__ = ['create_note_thumbnail']
 
 import traceback
 import qshot.config as CONFIG
@@ -20,7 +20,7 @@ def _error_message(widget, title, message):
 	QtGui.QMessageBox.critical(widget, title, message,
 	                           QtGui.QMessageBox.Ok)
 
-def save_note_thumbnail_th25(note, self, path):
+def create_note_thumbnail(note, self, path):
 	LOG('')
 	if CHECK_TRACE:
 		# make sure we know every function that call this one

@@ -30,7 +30,7 @@ import qshot.api._base as api
 import qshot.entities.version.version as qversion
 import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.sql.model as m
-import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
+import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
@@ -870,9 +870,9 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 	refresh_thumbnail = True
 	if create_thumbnails or refresh_thumbnail:
-		cr_thumb.create_version_thumbnails(db_versions,
-		                                   refresh=refresh_thumbnail,
-		                                   print_=True)
+		thumbnail_party.create_filmstrip(db_versions,
+		                                 refresh=refresh_thumbnail,
+		                                 print_=True)
 	return db_versions_new + db_versions_updated
 
 

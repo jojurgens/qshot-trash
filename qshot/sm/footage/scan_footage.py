@@ -26,7 +26,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
+import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers
@@ -162,6 +162,7 @@ def scan_takedir(take,
 				print 'maybe refresh thumbnails', err
 			print '#4 refresh_thumbnail', refresh_thumbnail
 
+			refresh_thumbnail = True
 			if refresh_thumbnail is True:
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
@@ -407,7 +408,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 		if TAKE.status in ('Shoot Done','shoot_done'):
 			TAKE.status = 'Denoised'
 			TAKE.commit()
-
+		refresh_thumbnail = True
 		if refresh_thumbnail or not db_versions[0]._thumbnail:
 			_create_thumbnail(project, TAKE, db_versions,
 				              refresh = True,
@@ -516,9 +517,9 @@ def _create_thumbnail(project, TAKE, db_versions, refresh,
 	if not has_thumbnails or refresh:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		shitamaboob = cr_thumb.create_version_thumbnails(db_versions,
-		                                                 rotate=rotate,
-		                                                 refresh=refresh)
+		shitamaboob = thumbnail_party.create_filmstrip(db_versions,
+		                                               rotate=rotate,
+		                                               refresh=refresh)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail

@@ -6,7 +6,7 @@ from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.api.thumbnail as api_thumbnail
-import qshot.thumbnail.create_thumbnail_filmstrip as cr_thumb
+import qshot.thumbnail.create_filmstrip as create_filmstrip
 
 
 '''def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
@@ -118,7 +118,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##			   and not Path(v.path_base).parent.exists():
 ##				continue
 			try:
-				cr_thumb.CreateThumbnailFilmstrip(v,
+				create_filmstrip.CreateThumbnailFilmstrip(v,
 				                                 refresh = True,
 				                                 rotate = rotate,
 				                                 create_thumbnail = refresh_thumbnail,
