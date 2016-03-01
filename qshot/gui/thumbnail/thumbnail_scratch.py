@@ -1,17 +1,24 @@
 import datetime
 import datetime as dt
+import qshot
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-def convert_thumbnail(self, source, target, fit='16:9',
-                      source_width=0, source_height=0,
-                      target_width=0, target_height=0,
+def convert_thumbnail(self, source, target,
+                      fit='16:9',
+                      source_width=0,
+                      source_height=0,
+                      target_width=0,
+                      target_height=0,
+                      fill=None,
+                      crop=False,
                       rotate=0,
-                      fill=None, crop=False, errors='strict',
+                      errors='strict',
                       caller = ''):
+	raise qshot.FUCK_THIS_SHIT('qshot.thumbnail.convert.convert_imagemagick_thumbnail_25')
 	print 'Deprecated function: thumbnail_scratch.convert_thumbnail()'
 	LOG('%s, %s, %s' % (source, target, fit))
 	print 'convert_thumbnail(**%s)' % locals()
@@ -119,11 +126,11 @@ def convert_thumbnail(self, source, target, fit='16:9',
 			              '-extent {extent}').format(**locals())
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
+			              #define = 'jpeg:size=640x480',
 		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
 		                  overwrite = True,
 			              mogrify=False)
 			return target
@@ -153,107 +160,3 @@ The remains of an old struggle:
 			FLAGSTRING = FLAGSTRING.format(**locals())
 """
 
-def clear_thumbnails(SELF, entities):
-	entity_type = list(set([e['entity_type'] for e in entities]))
-	if len(entity_type) != 1:
-		raise Exception(str(entity_type))
-	ids = [e['id'] for e in entities]
-
-	import qshot.sql.model as m
-	table = m.TABLES[entity_type[0]]
-	records = table.find(table.id.in_(ids))
-	for rec in records:
-		rec._thumbnail = ''
-	table.commit()
-	SELF.GRID.reload(caller='clear_thumbnails')
-
-def clear_filmstrip(SELF, entities):
-	entity_type = list(set([e['entity_type'] for e in entities]))
-	if len(entity_type) != 1:
-		raise Exception(str(entity_type))
-	ids = [e['id'] for e in entities]
-
-	import qshot.sql.model as m
-	import datetime
-	from qshot import Path
-	table = m.TABLES[entity_type[0]]
-	records = table.find(table.id.in_(ids))
-	for rec in records:
-		thumbnail = eval(rec._thumbnail)
-		for k in thumbnail.keys():
-			if k.startswith('filmstrip'):
-				del(thumbnail[k])
-		rec._thumbnail = str(thumbnail)
-	table.commit()
-	SELF.GRID.reload(caller='clear_thumbnails')
-
-
-def refresh_thumbnails(SELF, entities, fit=None, rotate=0):
-	print 'deprecated gui.thumbnail.refresh_thumbnails'
-	die = False
-	#if entities[0]['entity_type'] == 'Shot':
-	#	entities
-	if SELF.config_page['page_type'] == 'Version':
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		reload(filmstrip)
-		filmstrip.do_filmstrip_lalala(SELF.config_page['projectname'],
-		                              refresh = True,
-		                              versions = entities)
-		return
-
-	for ent in entities:
-		thumbnail = ent['thumbnail']
-		if thumbnail == 'deferred':
-			print 'thumbnail still deferred'
-			thumbnail = ent['thumbnail'] = eval(ent['_thumbnail'])
-
-		if ent['entity_type'] == 'Assetfile':
-			thumbnail_source = Path(ent['path'])
-			if not thumbnail_source.exists():
-				thumbnail_source = Path(ent['path_origin'])
-			import qshot.gui.thumbnail.thumbnail as thumbnail
-			thumbnail.save_thumbnail(None, 'Assetfile', ent['id'],
-			                         source = thumbnail_source,
-			                         fit = fit,
-			                         save_to_database = True)
-			return
-
-		source_origin = Path(thumbnail.get('thumbnail_origin',
-		                                   thumbnail.get('source')))
-		source_path   = Path(thumbnail.get('thumbnail_source',
-		                                   thumbnail.get('thumbnail_path')))
-
-		if fit:
-			source = source_path
-		else:
-			if '%' in source_origin and 'thumbnail_sourceframe' in thumbnail:
-				source_origin = Path(source_origin % (thumbnail['thumbnail_sourceframe'],
-				                                      thumbnail['ext']))
-			if source_origin.exists():
-				source = source_origin
-			else:
-				if not source_path.exists():
-					continue
-				source = source_path
-
-		if not fit:
-			if 'thumbnail_fit' in thumbnail:
-				fit = thumbnail['thumbnail_fit']
-			else:
-				fit = ('','square')[SELF.page_type in ('Asset','User')]# move to config
-				if SELF.page_type=='Project':
-					fit = '16:9'
-			#source = thumbnail
-
-		import qshot.gui.thumbnail.thumbnail as qthumb
-		reload(qthumb)
-
-		qthumb.save_thumbnail(SELF,
-		                         entity_type = ent['entity_type'],
-		                         id = ent['id'],
-		                         source = source,
-		                         fit = fit,
-		                         rotate = rotate,
-		                         thumbnail_data = thumbnail)
-		if die:
-			break

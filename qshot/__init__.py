@@ -127,6 +127,8 @@ class QueryError(Exception):
 	pass
 class FindOneError(Exception):
 	pass
+class FUCK_THIS_SHIT(Exception):
+	pass
 
 
 _DIE_ON_ALL = True

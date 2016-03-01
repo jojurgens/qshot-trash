@@ -28,8 +28,8 @@ else:
 		if 1:
 			if 1:
 				if 1:
-					if 1:
-						TEST_DB = '!!!qshot-dev' in __file__
+					if False:
+						TEST_DB = 'qshot-dev' in __file__
 		# =================================================
 
 		if TEST_DB:

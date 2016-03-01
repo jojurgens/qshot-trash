@@ -7,30 +7,29 @@ LOG = _logger.debug
 def convert_imagemagick_thumbnail_25(source, target,
                                      fit='16:9',
                                      source_width=0,
-									 source_height=0,
+                                     source_height=0,
                                      target_width=0,
-									 target_height=0,
+                                     target_height=0,
                                      fill=None,
-									 rotate=0,
-                       				 crop=False,
+                                     crop=False,
+                                     rotate=0,
                                      errors='strict'):
-	LOG('%s, %s, %s' % (source, target, fit))
+	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
 	       "crop={crop}, rotate={rotate})").format(**locals())
 
 	if Path(target).exists():
 		Path(target).remove()
-	#Path(target).parent.mkdir()
 
 	result_width, result_height = 0, 0
 	if not target_width and not target_height:
 		target_width = target_height = 320
 
-	args = {
-	    'w': target_width,
-	    'h': target_height
-	}
+##	args = {
+##	    'w': target_width,
+##	    'h': target_height
+##	}
 	w, h = target_width, target_height
 	if rotate:
 		rotate = '-rotate %i' % rotate
@@ -38,17 +37,18 @@ def convert_imagemagick_thumbnail_25(source, target,
 		rotate = ''
 	if 1:
 		flagstring = ''
+		#fit = fit or 'width'
 		crop = ''
-		if fit == '16:9':
+		if fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
 				w, h = target_width, int(target_width/1.777777)
 			else:
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
-						          '-crop 320x320+0+0 {rotate} ').format(**locals())
+					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
-						          flagstring = flagstring, overwrite = True, errors=errors)
+					              flagstring = flagstring, overwrite = True, errors=errors)
 					return target
 				else:
 					w, h = target_width, target_height
@@ -56,19 +56,19 @@ def convert_imagemagick_thumbnail_25(source, target,
 			w2, h2 = w*2, h*2
 			if h < w:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize {w}x {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize {w}x {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
-			                  ' -clone 0 -resize x{h} {rotate} '
-			                  ' -delete 0 -gravity center -compose over -composite ')\
-			        .format(**locals())
+				              ' -clone 0 -resize x{h} {rotate} '
+				              ' -delete 0 -gravity center -compose over -composite ')\
+				    .format(**locals())
 
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
 			image.convert(source, target, define = 'jpeg:size=720x720',
-						  flagstring = flagstring, overwrite = True, prnt=False)
+			              flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
 ##		elif fit in ('height', 'none','',None,'longest'):
@@ -125,12 +125,12 @@ def convert_imagemagick_thumbnail_25(source, target,
 			    .format(size=size, extent=extent)
 
 			image.convert(source, target,
-		                  #define = 'jpeg:size=640x480',
-		                  flagstring = FLAGSTRING,
-		                  #thumbnail = '320x', -extent {extent}
-		                  #gravity = 'center',
-		                  #extent = '150^x180',
-		                  overwrite = True,
+			              #define = 'jpeg:size=640x480',
+			              flagstring = FLAGSTRING,
+			              #thumbnail = '320x', -extent {extent}
+			              #gravity = 'center',
+			              #extent = '150^x180',
+			              overwrite = True,
 			              mogrify=False)
 			return target
 

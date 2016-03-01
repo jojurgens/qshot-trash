@@ -421,7 +421,8 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
 			for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
 				try:
-					f.remove()
+					if 'leif' not in f and 'elias' not in f:
+						f.remove()
 					print f
 				except:
 					pass
