@@ -882,8 +882,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(menu, 'show_error'):
 			menu.show_error.connect(lambda t, m: self.show_error(m, t))
 
-		if hasattr(menu, 'signal_refresh_thumbnails'):
-			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
@@ -966,11 +964,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			sourcedata = cell.sourcedata
 		id = sourcedata['id']
-
-		print '_on_received_drop', id, dropped
-		import qshot.gui.thumbnail
-		print 'reload qshot.gui.thumbnail'
-		reload(qshot.gui.thumbnail)
 
 		if dropped[0].startswith('qshot_drag'):
 			dropped[0] = eval(dropped[0].split('|')[-1])
@@ -1391,19 +1384,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				self.widget.signal_command.emit(what, args)
 
-##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
-##			self.cmd_open_dir()
-
-
-	def cmd_refresh_thumbnails(self, fit=None):
-		self.__log.debug('')
-		entities = self.get_selected_entities()
-		import qshot.thumbnail_party as thumbnail_party
-		thumbnail_party.refresh_thumbnails(self.page_type, entities, fit)
-		self.reloadGrid('cmd_refresh_thumbnails')
-
 	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
+		import qshot.thumbnail_party
 		entities = self.get_selected_entities()
 		"""
 		if what == 'refresh_filmstrip_only':
@@ -1413,15 +1396,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			                                refresh_thumbnail=False, refresh_filmstrip=True)
 			self.reloadGrid('refresh_filmstrip_only')
 		"""
+		if what in ('height', 'width', 'longest'):
+			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities, what)
 
-		if what in ('clear', 'clear_thumbnail'):
-			modify_thumbnail.clear_thumbnails(entities)
+		elif what in ('clear', 'clear_thumbnail'):
+			qshot.thumbnail_party.clear_thumbnails(entities)
 			self.GRID.reload(caller='cmd_thumbnail_command>clear_thumbnail')
+
 		elif what=='clear_filmstrip':
-			modify_thumbnail.clear_filmstrips(entities)
+			qshot.thumbnail_party.clear_filmstrips(entities)
 			self.GRID.reload(caller='cmd_thumbnail_command>clear_filmstrip')
+
 		elif what=='refresh':
-			self.cmd_refresh_thumbnails()
+			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities)
 
 
 	def cmd_open_dir(self, paths=''):
