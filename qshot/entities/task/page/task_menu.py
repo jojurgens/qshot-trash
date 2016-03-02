@@ -97,6 +97,10 @@ class _TaskSummaryMenu_base(object):
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
 
+		# Add menuItem with column title
+		self.makeAction(step.capitalize(), enabled=False)
+		self.addSeparator()
+
 		# solan comp shit
 		try:
 			if step in ('comp','cleanup') \
@@ -329,6 +333,9 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		self.first = selected and selected[0] or {}
 		self.columnConfig = columnConfig
 
+		# Remove darkened background on disabled menu items
+		qshot.gui.menus.dontDarkenDisabled(self)
+
 		if self.first:
 			self.data = self.first.sourcedata
 		else:
@@ -381,7 +388,8 @@ class TaskStatusMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskStatusMenu').debug
 	def setup_menu(self):
 		self.__debug('')
-		#self.add_header_icon()
+		self.makeAction('Status', enabled=False)
+		self.addSeparator()
 		self._add_statuses()
 
 class TaskUserMenu(TaskSummaryMenu):
@@ -389,6 +397,8 @@ class TaskUserMenu(TaskSummaryMenu):
 	def setup_menu(self):
 		self.__debug('')
 		#self.add_header_icon()
+		self.makeAction('User', enabled=False)
+		self.addSeparator()
 		self._add_users()
 
 

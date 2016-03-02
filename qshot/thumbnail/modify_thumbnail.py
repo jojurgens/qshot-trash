@@ -5,6 +5,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.api._base as api
+import qshot.thumbnail.create_thumbnail as cr_thumb
 import qshot.thumbnail.create_filmstrip as cr_strip
 
 
@@ -111,22 +112,13 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				shots_wo_versions.append(x)
 
 	if versions:
-		# haha, incompetent shithack - dont know why
-		versions = api.resolve('Version', versions)
-		for v in versions:
-##			if ':' in v.path_base\
-##			   and not Path(v.path_base).parent.exists():
-##				continue
-			try:
-				args = {'entity': v,
-				        'refresh':  True,
-				        'rotate':  rotate,
-				        'create_thumbnail': refresh_thumbnail,
-				        'create_filmstrip': refresh_filmstrip}
-				qshot.thumbnail.create_filmstrip.CreateThumbnailFilmstrip(args)
-			except OSError as err:
-				print "OS ERROR", err
-				ERRORS.append(err)
+		args = {'versions': versions,
+		        'refresh':  True,
+		        'rotate':  rotate,
+		        'create_thumbnail': refresh_thumbnail,
+		        'create_filmstrip': refresh_filmstrip}
+		cr_strip.create(**args)
+
 		if shots_wo_versions:
 			# continue with the shots that have no versions
 			entities = shots_wo_versions
@@ -142,10 +134,10 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##		if not ent['_thumbnail']\
 ##		   or not Path(ent['path_thumb_db']).exists():
 ##			continue
-		try:
-			print "Doing %i of %i: %s" % (i+1, len(entities), ent)
-		except:
-			pass
+
+
+
+
 
 		thumb_db = ent['thumbnail']
 		if ent['entity_type'] == 'Assetfile':
@@ -158,7 +150,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			        'source':      source,
 			        'fit':         fit,
 			        'save_to_database': True}
-			qshot.thumbnail.create_thumbnail.create_thumbnail(**args)
+			cr_thumb.create(**args)
 
 		# source origin is the original file; source_path is Qshot's copy of the
 		# original. This is for Assets; not Versions - not sure about other types
@@ -200,7 +192,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		        'fit':  fit,
 		        'rotate':  rotate,
 		        'thumbnail_data':  thumb_db}
-		data = qshot.thumbnail.config_thumbnail.create_thumbnail(**args)
+		thumbnail_data = cr_thumb.create(**args)
 
 		# breakpoint 2015-08-14
 		RESULT.append(thumbnail_data)

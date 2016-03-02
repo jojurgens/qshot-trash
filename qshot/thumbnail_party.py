@@ -8,10 +8,10 @@ import qshot.thumbnail.create_thumbnail as _create_thumbnail
 # complete mess awful mess
 
 def refresh_thumbnails(*args, **kwargs):
-	return _modify_thumbnail.refresh_thumbnails(*args, **kwargs)
+	return _modify_thumbnail.refresh_thumbnails2(*args, **kwargs)
 
 def clear_thumbnails(*args, **kwargs):
-	return _modify_thumbnail.clear_thumbnails(entities)
+	return _modify_thumbnail.clear_thumbnails(*args, **kwargs)
 
 def clear_filmstrips(*args, **kwargs):
 	return _modify_thumbnail.clear_filmstrips(*args, **kwargs)

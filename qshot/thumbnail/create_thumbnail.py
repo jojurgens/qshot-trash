@@ -53,6 +53,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            save_to_database=True,
            caller = ''):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
+	"""TODO
+	``fill`` not passed to here
+	``square`` only makes thumbnail square, but doesnt fill
+	"""
 	if entity:
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
@@ -121,7 +125,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	            fit = fit,
 	            source_width = source_width,
 	            source_height = source_height,
-	            fill = entity_type=='User',
+	            fill = (entity_type=='User' and fit=='square'),
 	            rotate = rotate,
 	            target_width = target_width,
 	            target_height = target_height)
@@ -203,6 +207,25 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
 
+
+OLD = {'fill': False,
+       'fit': u'width',
+       'rotate': None,
+       'source': Path(u'S:/pipeline/qshot_storage/thumbnail_source/Asset/6659/veronicalake. 001.jpg'),
+       'source_height': 1218,
+       'source_width': 954,
+       'target': u'S:/pipeline/qshot_storage2/thumbnails//Asset/6659/thumbnail_320.jpg',
+       'target_height': 320,
+       'target_width': 320}
+NEW = {'fill': False,
+       'fit': u'width',
+       'rotate': None,
+       'source': Path(u'S:/pipeline/qshot_storage/thumbnail_source/Asset/6659/veronicalake. 001.jpg'),
+       'source_height': 1218,
+       'source_width': 954,
+       'target': u'S:/pipeline/qshot_storage2/thumbnails//Asset/6659/thumbnail_320.jpg',
+       'target_height': 320,
+       'target_width': 320}
 
 def __convert_image(source, target, fit='16:9',
                     source_width=0, source_height=0,
