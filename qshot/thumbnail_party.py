@@ -31,6 +31,8 @@ def create_from_drop(**kwargs):
 def filmstrip_montage(*args, **kwargs):
 	return _create_filmstrip.filmstrip_montage(*args, **kwargs)
 
+#def _attach_thumbnail_to
+
 
 
 

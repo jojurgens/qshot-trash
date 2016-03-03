@@ -1401,14 +1401,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		elif what in ('clear', 'clear_thumbnail'):
 			qshot.thumbnail_party.clear_thumbnails(entities)
-			self.GRID.reload(caller='cmd_thumbnail_command>clear_thumbnail')
 
 		elif what=='clear_filmstrip':
 			qshot.thumbnail_party.clear_filmstrips(entities)
-			self.GRID.reload(caller='cmd_thumbnail_command>clear_filmstrip')
 
 		elif what=='refresh':
 			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities)
+		self.GRID.reload(caller='cmd_thumbnail_command>%s'%what)
+
 
 
 	def cmd_open_dir(self, paths=''):

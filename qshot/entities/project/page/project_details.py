@@ -277,12 +277,12 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
-			QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+			QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Cannot add thumbnails to a new project until it has been saved.'),
 	                               QtGui.QMessageBox.Ok)
 			return
 
-		QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+		QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Drag and drop thumnbnails into the main grid.'),
 	                               QtGui.QMessageBox.Ok)
 		return

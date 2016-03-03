@@ -91,8 +91,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	"""
 	import qshot
 	tm = time.time()
-	RESULT = []
-	ERRORS = []
+	RESULT, ERRORS = [], []
+
 	# Update versions when calling from shotlist.
 	versions = None
 	#if entity_type in ('Shot','Version'):
@@ -140,6 +140,13 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 
 
 		thumb_db = ent['thumbnail']
+		if thumb_db:
+			# entity's thumbnail dict has extra data. This shouldn't be
+			# included when resaving thumbnail data, so get rid of it right away
+			thumb_db = thumb_db.copy()
+			thumb_db.pop('thumbnail', None)
+			thumb_db.pop('filmstrip', None)
+
 		if ent['entity_type'] == 'Assetfile':
 			source = Path(ent['path'])
 			if not source.exists():

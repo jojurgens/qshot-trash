@@ -53,52 +53,39 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            save_to_database=True,
            caller = ''):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
-	"""TODO
-	``fill`` not passed to here
-	``square`` only makes thumbnail square, but doesnt fill
+	"""
+	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
+	TODO: ``fill`` not passed to here
+	TODO: ``square`` only makes thumbnail square, but doesnt fill
+	TODO: Fix æøå issues
 	"""
 	if entity:
+		# user may pass entity, or entity_type/entity_id.
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
+
 	if not source: # clear thumbnail
-		raise Exception('path not set')
+		raise qshot.ArgumentError('Missing source path')
+
+
 	source = Path(source)
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	#thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:
-##		thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
+##	try:thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
 ##	except:
 ##		thumbdir
 	target = thumbpaths['path'] % target_width
 
-	try:
-		# TODO: Do æøå handling here!
-		str(source)
-	except Exception as err:
-		message = (u'The sælæcted image år æ pærent følder cåntæins silly chæræcters,\n'
-		           u'such æs Æ, Ø, Å. Please renæme it først.')
-		if error_callback:
-			error_callback(message)
-			return False
-		else:
-			print message
-			raise err
+	# Check for Æ Ø Å etc in file path
+	ok = _fix_none_ascii_names(source, error_callback)
+	if not ok:
+		return False
 
-	# get width/height of source image
-	# TODO: Option to use Qt or ImageMagick	identify
 
 	is_movie = source.ext[1:] in ('mov','avi','mpg','mpeg','mv4','mp4')
 	if is_movie:
-		import qshot.lib.video as video
-		#movie_info = video.MediaInfo(source)
-		import tempfile
-		#tempdir =
-		#tempfile = Path().tempfile(
-		frame = video.create_video_thumbnail(source, tempfile.gettempdir(),
-		                                     source.stem+'.png')
-		if not frame:
-			return
-		source = frame
+		source = _extract_movie_frame(source)
+
 
 	if not source.lower().endswith('.psd'):
 		if not source_width:
@@ -108,34 +95,38 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			print 'Dont know width/height'
 		source_width, source_height = 0, 0
 
-	if format:
+
+
+	if format: # 'bah.{0}'.format('jpg')
 		target    = target.format(format)
 	else:
 		if fit=='square' and source_width != source_height:
+			# use png for square thumbs that arent't 1:1; they will need transparency
 			target    = target.format('png')
 		else:
 			target    = target.format('jpg')
 
-##	if Path(target).parent.exists():
-##		prinxt 'Photoshop temp hack'
-##		[p.remove() for p in Path(target).parent.files('*.jpg')]
 
-	args = dict(source = source,
-	            target = target,
-	            fit = fit,
-	            source_width = source_width,
-	            source_height = source_height,
-	            fill = (entity_type=='User' and fit=='square'),
-	            rotate = rotate,
-	            target_width = target_width,
-	            target_height = target_height)
+	args = {'source':        source,
+	        'target':        target,
+	        'fit':           fit,
+	        'source_width':  source_width,
+	        'source_height': source_height,
+	        'fill':          (entity_type=='User' and fit=='square'),
+	        'rotate':        rotate,
+	        'target_width':  target_width,
+	        'target_height': target_height}
+
+	# DO IT
 	convert = __convert_image(**args)
 
 	if not convert or not Path(convert).exists():
 		return
 
-	size = __get_dimensions(convert)
+
+	size = __get_dimensions(convert) # silly man
 	source = Path(source)
+
 
 	if thumbnail_data:
 		thumbnail_data = thumbnail_data.copy()
@@ -143,6 +134,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		thumbnail_data.pop('filmstrip',None)
 	else:
 		thumbnail_data = {}
+
 
 	thumbnail_data.update({
         'thumbnail_path': convert,
@@ -157,10 +149,12 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-		#if entity:
-		#	entity = api.resolve_entity(entity_type, entity)
-		#else:
-		entity = api.resolve_entity(entity_type, entity_id)
+
+		if entity:
+			entity = api.resolve_entity(entity_type, entity)
+		else:
+			entity = api.resolve_entity(entity_type, entity_id)
+
 
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
@@ -168,8 +162,15 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		source_copy = __copy_source_image(entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
+
+		# NO THIS IS ALREADY DONE, DAMNIT
+##		# Save the thumbnail data to encoded dict on entity record
+##		# Remove 'filmstrip' and 'thumbnail' from dict, if they should be present
+##		svae_thumbnail_data = thumbnail_data.copy();
+##		svae_thumbnail_data.pop('thumbnail', None); svae_thumbnail_data.pop('filmstrip', None);
 		entity._thumbnail = str(thumbnail_data)
 		entity.session.commit()
+
 
 		# do in caller
 		if callback:
@@ -179,12 +180,15 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		except:
 			pass
 
+
 	# ugly, need for compatibility with delegates
 	# todo: original source data reader class
 	for x in ('thumbnail', 'filmstrip'):
 		thumbnail_data[x] = dict((k.replace(x+'_',''),v)\
 			                     for k, v in thumbnail_data.items() \
 			                     if k.startswith(x+'_'))
+
+
 
 	if callback:
 		callback([ENTITY.ID, 'thumbnail', str(thumbnail_data)],
@@ -206,6 +210,18 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	import pprint
 	print pprint.pformat(thumbnail_data)
 	return thumbnail_data
+
+def _extract_movie_frame(source):
+	import qshot.lib.video as video
+	#movie_info = video.MediaInfo(source)
+	import tempfile
+	#tempdir =
+	#tempfile = Path().tempfile(
+	frame = video.create_video_thumbnail(source, tempfile.gettempdir(),
+	                                     source.stem+'.png')
+	if not frame:
+		return
+	return frame
 
 
 OLD = {'fill': False,
@@ -237,11 +253,13 @@ def __convert_image(source, target, fit='16:9',
 
 	if Path(target).exists():
 		Path(target).remove()
-	#Path(target).parent.mkdir()
+	#Path(target).parent.mkdir() # Why is this commented out?
 
 	result_width, result_height = 0, 0
 	if not target_width and not target_height:
 		target_width = target_height = 320
+
+
 
 	args = {
 	    'w': target_width,
@@ -255,11 +273,14 @@ def __convert_image(source, target, fit='16:9',
 	if 1:
 		flagstring = ''
 		#fit = fit or 'width'
+
+
 		crop = ''
 		if fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
 				w, h = target_width, int(target_width/1.777777)
 			else:
+
 				if source_width > source_height:
 					flagstring = (' -thumbnail 320x -gravity center '
 						          '-crop 320x320+0+0 {rotate} ').format(**locals())
@@ -267,6 +288,7 @@ def __convert_image(source, target, fit='16:9',
 					image.convert(source, target, define = 'jpeg:size=720x720', prnt=True,
 						          flagstring = flagstring, overwrite = True, errors=errors)
 					return target
+
 				else:
 					w, h = target_width, target_height
 
@@ -276,6 +298,8 @@ def __convert_image(source, target, fit='16:9',
 			                  ' -clone 0 -resize {w}x {rotate} '
 			                  ' -delete 0 -gravity center -compose over -composite ')\
 			        .format(**locals())
+
+
 			else:
 				flagstring = ('-clone 0  -gravity center -resize {w2} -crop {w2}x{h2}+0+0 '
 			                  ' -clone 0 -resize x{h} {rotate} '
@@ -294,8 +318,7 @@ def __convert_image(source, target, fit='16:9',
 ##				args['h'] = int(target_height * scale_factor)
 ##			else:
 ##				scale_factor = float(target_height) / float(source_height)
-##				args['w'] = int(target_height / scale_factor)
-##
+##				args['w'] = int(target_height / scale_factor)##
 ##			#prinxt 'source:  %ix%i - target: %ix%i - %s' % (source_width,source_height, args['w'],args['h'], scale_factor)
 ##			flagstring = ' -thumbnail {w}x{h} '.format(**args)
 ##			#prinxt flagstring
@@ -305,8 +328,11 @@ def __convert_image(source, target, fit='16:9',
 ##			image.convert(source, target, prnt=True,
 ##		                  flagstring = flagstring, overwrite = True, errors=errors)
 ##			#define = 'jpeg:size=720x720',
+# shit works: -clone 0  -gravity center -resize 640 -crop 640x360+0+0  -clone 0 -resize 320x   -delete 0 -gravity center -compose over -composite
 
 		else:
+
+			# TODO: fit width is broken on Project
 			target = target.replace('.jpg','.png')
 
 			if source_width==source_height:
@@ -318,6 +344,8 @@ def __convert_image(source, target, fit='16:9',
 					size = '320x320'
 					extent = '320x320'
 
+
+
 			elif source_width > source_height:
 				if fill or fit=='height':
 					size = 'x320'
@@ -325,6 +353,8 @@ def __convert_image(source, target, fit='16:9',
 				else:
 					size = '320x'
 					extent = '320^x320'
+
+
 
 			else:
 				if fill or fit=='width':
@@ -334,9 +364,13 @@ def __convert_image(source, target, fit='16:9',
 					size = 'x320'
 					extent = '320^x320'
 
+
+
 			FLAGSTRING ="""
 -thumbnail {size} -gravity center -background transparent -extent {extent} """[1:]
 			FLAGSTRING = FLAGSTRING.format(**locals())
+
+
 
 			image.convert(source, target,
 			              #define = 'jpeg:size=640x480',
@@ -346,6 +380,8 @@ def __convert_image(source, target, fit='16:9',
 			              #extent = '150^x180',
 		                  overwrite = True,
 			              mogrify=False)
+
+
 			return target
 
 
@@ -514,6 +550,22 @@ def __fix_photoshop_thumbnails():
 		       target_height = 320,
 		       format = 'png',
 		       ENTITY=ent)
+
+
+
+def _fix_none_ascii_names(source, error_callback):
+	try:
+		str(source)
+	except Exception as err:
+		message = (u'The selected image or a parent folder contains silly characters,\n'
+	               u'such as Æ, Ø, Å. Please rename it first.')
+		if error_callback:
+			error_callback(message)
+			return False
+		else:
+			print message
+			raise err
+	return True
 
 
 ##if __name__=='__main__':
