@@ -384,8 +384,8 @@ class CreateAsset(CreateEntity):
 			             'target_height': 320,
 			             'target_width': 320,
 			             'thumbnail_data': None}
-			import qshot._shameful_hacks as shame
-			shame.thumbnail_path_2015('CreateAsset', **thumbArgs)
+			import qshot.thumbnail_party as thumbnail_party
+			thumbnail_party.create_asset_thumbnail(**thumbArgs)
 		return entities
 
 

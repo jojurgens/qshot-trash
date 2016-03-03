@@ -4,7 +4,6 @@ import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
-import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -154,7 +153,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step=''):
-		self.__log.critica("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
 		entities = self.loadManager.load(**args)
 
@@ -230,7 +229,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		except:
 			self.__log.info('')
 		# todo: receive cell or index?
-		reload(qshot.gui.thumbnail.thumbnail)#r
 
 		if link_type=='Project':
 			entity = self.config_page['project'].copy()

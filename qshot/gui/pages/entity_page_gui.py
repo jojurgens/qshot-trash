@@ -411,7 +411,7 @@ class EntityPage_Gui(object):
 			def thatThingWasDone_diddleDiddle():
 				print 'DINGBAT DILDO--------------------------------------------'
 				# this is bound to be buggy
-				filters = sidebar.get_filters()
+				filters = sidebar.getSidebarFilters()
 				filters.pop('uid', None)
 				if filters == {'custom_search_filter': False, 'text_search': u''}:
 					self.clear()

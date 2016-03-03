@@ -199,7 +199,7 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-from qshot.api.scratch import expand_shotname
+#from qshot.api.scratch import expand_shotname
 ALLLLLLLLLLL = all # fuckwit
 def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 	if not any([ok, errors, not_fin, text]):

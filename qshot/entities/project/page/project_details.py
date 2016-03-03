@@ -7,7 +7,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
-import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
 import qshot.entities.project.page.project_details_scratch as scratch
@@ -234,7 +233,7 @@ class Details(QtGui.QWidget):
 			source = self.current_entity['path_thumbnail_source']
 			target = self.current_entity['path_thumbnail'].split('|')[0]
 			if RELOAD: reload(scratch)
-			thumbnail.convert_thumbnail(self, source, target % 320, fit=what)
+			raise qshot.FUCK_THIS_SHIT("thumbnail.convert_thumbnail(self, source, target % 320, fit=what)")
 			self.thumbnail.setImage(target % 320)
 
 		def locate_source():
@@ -247,7 +246,7 @@ class Details(QtGui.QWidget):
 
 		def clear_thumbnail():
 			data = self.current_entity
-			thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)
+			raise qshot.FUCK_THIS_SHIT("thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)")
 			self._set_thumbnail(self.initial_values)
 
 		qth.makeAction(self.thumbnail_menu, 'View image...', view_image)
@@ -278,13 +277,17 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
-			QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+			QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Cannot add thumbnails to a new project until it has been saved.'),
 	                               QtGui.QMessageBox.Ok)
 			return
 
-		# @30i90edi
-		thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)
+		QtGui.QMessageBox.critical(self, u'Error',
+		                           ('Drag and drop thumnbnails into the main grid.'),
+	                               QtGui.QMessageBox.Ok)
+		return
+
+		raise qshot.FUCK_THIS_SHIT("thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)")
 		if not thumb:
 			return
 

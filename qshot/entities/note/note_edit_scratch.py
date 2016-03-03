@@ -956,8 +956,6 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	scribbleWindow.scribbleArea.saveImage(path, 'png')
 
 
-##	import qshot.gui.thumbnail.thumbnail as thumbnail
-##	reloax(thumbnail)
 ##	thumb = thumbnail.save_thumbnail(self, 'Note', note_id, path,
 ##	                                 fit='none', fancy_return=True)
 ##	thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem

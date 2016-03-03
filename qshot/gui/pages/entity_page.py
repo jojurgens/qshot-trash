@@ -172,15 +172,15 @@ class LoadManager(object):
 
 
 	def reloadGrid(self, caller='',
-	           loadRowLimit = None,
-	           clear = False,
-	           filters = None,
-	           force_load = None, # decrepating
-	           include_ids = None,
-	           select_rows = None,
-	           busyCursor = True,
-	           emit_selection_changed = False,
-	           SECRET_ARGUMENT = ''):
+	               loadRowLimit = None,
+	               clear = False,
+	               filters = None,
+	               force_load = None, # decrepating
+	               include_ids = None,
+	               select_rows = None,
+	               busyCursor = True,
+	               emit_selection_changed = False,
+	               SECRET_ARGUMENT = ''):
 		args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
@@ -964,8 +964,6 @@ class EntityPage(object):
 		if hasattr(menu, 'show_error'):
 			menu.show_error.connect(lambda t, m: self.show_error(m, t))
 
-		if hasattr(menu, 'signal_refresh_thumbnails'):
-			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
@@ -1036,11 +1034,6 @@ class EntityPage(object):
 			sourcedata = cell.sourcedata
 		id = sourcedata['id']
 
-		print '_on_received_drop', id, dropped
-		import qshot.gui.thumbnail
-		print 'reload qshot.gui.thumbnail'
-		reload(qshot.gui.thumbnail)
-
 		if dropped[0].startswith('qshot_drag'):
 			dropped[0] = eval(dropped[0].split('|')[-1])
 			dropped[0] = dropped[0][0]['path']
@@ -1066,7 +1059,7 @@ class EntityPage(object):
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
 				try:
-					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
+					qshot.thumbnail_butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:
 					self.show_error(err.message)
 					return
@@ -1086,19 +1079,16 @@ class EntityPage(object):
 			w,h, fit = 320, 180, '16:9'
 
 
-		import qshot._shameful_hacks as shame
-		# qshot.gui.thumbnail.save_thumbnail
-		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
-		                                     projectname = self.projectname,
-		                                     entity_type = self.page_type,
-		                                     entity_id = id,
-		                                     source = dropped[0],
-		                                     fit = fit,
-		                                     error_callback = lambda *x: self.show_error(*x),
-		                                     target_width = w,
-		                                     target_height = h,
-		                                     secret_argument = '2398238')
-		self.reloadGrid(_caller='_on_received_drop')
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_from_drop(projectname = self.projectname,
+		                                 entity_type = self.page_type,
+		                                 entity_id = id,
+		                                 source = dropped[0],
+		                                 fit = fit,
+		                                 error_callback = lambda *x: self.show_error(*x),
+		                                 target_width = w,
+		                                 target_height = h)
+		self.reloadGrid(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists below as well
@@ -1433,9 +1423,6 @@ class EntityPage(object):
 			self.widget.signal_command.emit('snarke-telefon', args)
 			self.APP.mainWindow._command_delegator(what, args)
 
-##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
-##			self.cmd_open_dir()
-
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
 			ids = [x['id'] for x in self.get_selected_entities()]
@@ -1476,39 +1463,31 @@ class EntityPage(object):
 ##		x = dialog.exec_()
 ##		print x
 
-	def cmd_refresh_thumbnails(self, fit=None):
-		self.__log.debug('')
-		entities = self.get_selected_entities()
-		import qshot.thumbnail.thumbnail_25 as thumbnail_25
-		thumbnail_25.refresh_thumbnails(self.page_type, entities, fit)
-		self.reloadGrid('cmd_refresh_thumbnails')
-
-
 	def cmd_thumbnail_command(self, what):
 		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
+		import qshot.thumbnail_party
+		entities = self.get_selected_entities()
+		"""
 		if what == 'refresh_filmstrip_only':
 			entities = self.get_selected_entities()
 			import qshot.thumbnail.thumbnail_25 as thumbnail_25
 			thumbnail_25.refresh_thumbnails(self.page_type, entities,
 			                                refresh_thumbnail=False, refresh_filmstrip=True)
 			self.reloadGrid('refresh_filmstrip_only')
+		"""
+		if what in ('height', 'width', 'longest'):
+			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities, what)
 
-		if what in ('clear', 'clear_thumbnail'):
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_thumbnails(self, entities)
+		elif what in ('clear', 'clear_thumbnail'):
+			qshot.thumbnail_party.clear_thumbnails(entities)
 
-		if what=='clear_filmstrip':
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_filmstrip(self, entities)
+		elif what=='clear_filmstrip':
+			qshot.thumbnail_party.clear_filmstrips(entities)
 
 		elif what=='refresh':
-			self.cmd_refresh_thumbnails()
+			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities)
+		self.reloadGrid(caller='cmd_thumbnail_command>%s'%what)
+
 
 
 	def cmd_open_dir(self, paths=''):

@@ -107,6 +107,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		self._addItems()
 		self.customSearch = CustomSearchWidget(self)
+		self.customSearch.hide()
 		self.mainLayout.insertWidget(0, self.customSearch)
 		self.refreshClearButtons()
 		self.applySidebarSettings()

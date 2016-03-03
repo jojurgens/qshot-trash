@@ -1,4 +1,4 @@
-"""Creates versions in qSHot by scanning a folder strucvture, looking for image sequneces.
+"""Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 SAVED_NEW = []
 import os, sys, time
@@ -23,15 +23,17 @@ if 'maya' not in sys.executable:
 # ------------------------------------------------------------------------------
 
 NEW_FUCKSHITTERS = []
+from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
-import qshot.lib.qpath.imseq as qpath_imseq
-import qshot.entities.version.version as qversion
-import qshot.api._base as api
-import qshot.sql.model as m
 from qshot.sql.model import Version
+import qshot.api._base as api
+import qshot.entities.version.version as qversion
+import qshot.lib.qpath.imseq as qpath_imseq
+import qshot.sql.model as m
+import qshot.thumbnail
+
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
-from qshot.config import FEATURE, COMMERCIAL
 
 def LOG(text, prnt=False):
 	if prnt:
@@ -866,14 +868,11 @@ def scan_shot(project,
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
-
+	refresh_thumbnail = True
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleanimg. Only refresh if outdated
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		filmstrip.do_filmstrip_lalala(project,
-		                              refresh=refresh_thumbnail,
-		                              versions=db_versions,
-		                              print_=True)
+		thumbnail_party.create_filmstrip(db_versions,
+		                                 refresh=refresh_thumbnail,
+		                                 print_=True)
 	return db_versions_new + db_versions_updated
 
 

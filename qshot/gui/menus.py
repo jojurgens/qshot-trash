@@ -35,8 +35,8 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
 
-	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
+	#signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
@@ -45,23 +45,15 @@ class ViewContextMenu(QtGui.QMenu):
 	def __init__(self, parent, mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
+		self.DICT = self.__dict__
+
 		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
+
 		self.hovered.connect(self.showActionToolTip)
-
-		# make disabled actions less dark
-		palette = QtGui.QPalette()
-		try:
-			bg = self.palette().background().color()
-			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
-			brush.setStyle(Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-			self.setPalette(palette)
-		except Exception as err:
-			print 'pyside error',393931, err
-
-		self.DICT = self.__dict__
+		# Remove darkened background on disabled menu items
+		dontDarkenDisabled(self)
 
 		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
@@ -150,9 +142,12 @@ class ViewContextMenu(QtGui.QMenu):
 				self.makeAction('Edit %s...' % conf.nicename, # show tag edit gui
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
-		elif conf.nicename!='Thumbnail':
-			self.makeAction(conf.nicename, enabled=False)
+		else:
+			# Add menuItem with column title
+			if conf.code!='thumbnail':
+				self.makeAction(conf.nicename, enabled=False)
 		self.addSeparator()
+
 
 ##		m1 = QtGui.QMenu(self)
 ##		m1.setTitle("Set Status")
@@ -499,6 +494,18 @@ class ViewContextMenu(QtGui.QMenu):
 			                            action.parent(),
 			                            action.parent().actionGeometry(action))
 
+def dontDarkenDisabled(self):
+	"""Remove darkened background on disabled menu items"""
+	palette = QtGui.QPalette()
+	try:
+		bg = self.palette().background().color()
+		brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
+		brush.setStyle(Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		self.setPalette(palette)
+	except Exception as err:
+		print 'pyside error',393931, err
+
 
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
@@ -698,7 +705,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 			self._actions['refresh_thumbnail'] = \
 			    makeAction(self, 'Refresh Thumbnail',
-			           lambda x: DADDY.signal_refresh_thumbnails.emit(None),
+			           lambda x: DADDY.signal_thumbnail_command.emit('refresh'),
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
@@ -729,17 +736,17 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
 			makeAction(self, 'Thumbnail: Fit All',
-			           lambda x: DADDY.signal_refresh_thumbnails.emit('longest'),
+			           lambda x: DADDY.signal_thumbnail_command.emit('longest'),
 			           qicons.gui.thumbnail_fit_square,
 			           enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Width',
-				            lambda x: DADDY.signal_refresh_thumbnails.emit('width'),
+				            lambda x: DADDY.signal_thumbnail_command.emit('width'),
 				            qicons.gui.thumbnail_fit_width,
 				            enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Height',
-				            lambda x: DADDY.signal_refresh_thumbnails.emit('height'),
+				            lambda x: DADDY.signal_thumbnail_command.emit('height'),
 				            qicons.gui.thumbnail_fit_height,
 				            enabled=1)
 			self.addSeparator()

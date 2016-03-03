@@ -46,31 +46,28 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	return data
 
 
-def thumbnail_route_saves_hackbang(what, *args, **kwargs):
-
-	if what == 'note_dropped_attachment':
-		import qshot.thumbnail.entity_types as th25_entity_types
-		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
-
-	elif what == 'note_annotated_attachment':
-		import qshot.thumbnail.entity_types as th25_entity_types
-		return th25_entity_types.save_note_thumbnail_th25(*args, **kwargs)
-
-	elif what in ('gallery_create', 'CreateAsset',
-	              'EntityPage__on_received_drop'):
-		import qshot.api.thumbnail as api_thumbnail
-		return api_thumbnail.create(*args, **kwargs)
-
-	elif what == 'EntityPage__on_received_drop':
-		import qshot.gui.thumbnail
-		qshot.gui.thumbnail.save_thumbnail(*args, **kwargs)
-	else:
-		raise Exception('fuck faen')
-
-##	elif placeholder:
-##		return (STORAGE_SERVER2 + 'placeholders/',
-##		        '%s_%%s.png' % placeholder, [290])
-##	return []
+##def thumbnail_route_saves_hackbang(what, *args, **kwargs):
+##
+##	if what == 'note_dropped_attachment':
+##		import qshot.thumbnail.entity_types as th25_entity_types
+##		return th25_entity_types.create_note_thumbnail(*args, **kwargs)
+##
+##	elif what == 'note_annotated_attachment':
+##		import qshot.thumbnail.entity_types as th25_entity_types
+##		return th25_entity_types.create_note_thumbnail(*args, **kwargs)
+##
+##	elif what in ('gallery_create', 'CreateAsset',
+##	              'EntityPage__on_received_drop'):
+##		import qshot.ap i.thumbnail as api_thumbnail
+##		return api_thumbnail.create(*args, **kwargs)
+##
+##	else:
+##		raise Exception('fuck faen')
+##
+####	elif placeholder:
+####		return (STORAGE_SERVER2 + 'placeholders/',
+####		        '%s_%%s.png' % placeholder, [290])
+####	return []
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
 	if entity_type=='Version':

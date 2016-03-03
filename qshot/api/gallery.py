@@ -15,6 +15,7 @@ from _base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
+import qshot.thumbnail_party as thumbnail_party
 from qshot import Path
 import _all as api
 
@@ -220,13 +221,12 @@ def create(entity, dropped,
 				            save_to_database = False)
 
 				if errors=='strict':
-					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
-					thumb = shame.thumbnail_route_saves_hackbang('gallery_create',
-					                                             secret_argument='2398238', **args)
+					_log(1, 'thumbnail.create_gallery_thumbnail(**(%s))'%str(args), verbosity, start_time)
+					thumbnail_party.create_gallery_thumbnail(**args)
 				else:
 					try:
-						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)
-						shame.thumbnail_route_saves_hackbang('gallery_create', **args)
+						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)
+						thumbnail_party.create_gallery_thumbnail(**args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
 						thumb = None

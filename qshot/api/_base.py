@@ -223,8 +223,8 @@ def resolve(entity_type, argument,
 
 resolve_db = resolve
 
-def resolve_entity(entity_type, argument, project=None, records=None, errors='strict',
-                   joinedload=None, precommit=True, declarative=True, connection=None):
+def resolve_one_entity(entity_type, argument, project=None, records=None, errors='strict',
+                       joinedload=None, precommit=True, declarative=True, connection=None):
 	"""
     Resolve a single entity.
 
@@ -248,6 +248,9 @@ def resolve_entity(entity_type, argument, project=None, records=None, errors='st
 	return entities[0]
 
 
+def resolve_entity(*args, **kwargs):
+	print 'WARNING: Function renamed to resolve_one_entity'
+	return resolve_one_entity(*args, **kwargs)
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,

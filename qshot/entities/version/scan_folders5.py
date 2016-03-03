@@ -274,7 +274,7 @@ def	find_versions_on_disk(step,
 
 		if imseqs:
 			version = extract_filesystem_version(imseqs, step, metadata)
-	
+
 			if version:
 				versions.append(version)
 				message = ('%i files - fullres: %i, proxy: %i' \
@@ -286,7 +286,7 @@ def	find_versions_on_disk(step,
 	return versions
 
 
-def extract_filesystem_version(imseqs, step='', metadata=None, 
+def extract_filesystem_version(imseqs, step='', metadata=None,
                                version_class=None, extract_passes=True):
 	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.

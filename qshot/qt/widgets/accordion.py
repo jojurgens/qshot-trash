@@ -769,8 +769,6 @@ if __name__ == '__main__':
 	dlg = AccordionWidget(None)
 
 	from qshot.qt.darkscheme import applyScheme
-
-
 	box = QtGui.QFrame()
 	applyScheme(box)
 	gui = demo(box)

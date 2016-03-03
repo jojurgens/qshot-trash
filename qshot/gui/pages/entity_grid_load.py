@@ -81,7 +81,7 @@ class GridLoader(object):
 			entity_list2 = extract_entitylist(entity_list)
 
 			if entity_list2 == 'FUCK OFF': # take hack
-				raise Exception("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
+				print qshot.FUCK_THIS_SHIT("breakpoint 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
 
 			if loadObject:

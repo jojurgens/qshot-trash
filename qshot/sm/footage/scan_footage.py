@@ -26,7 +26,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.gui.thumbnail.thumbnail3 as thumbnail3
+import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers
@@ -401,7 +401,6 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 		return DATA
 
 
-# improved a lot in 2.3.7
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
                   thumbnail_subprocess=False, five_k=False):
@@ -436,8 +435,8 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 
 		if refresh_thumbnail or not db_versions[0]._thumbnail:
 			_create_thumbnail(project, TAKE, db_versions,
-				              refresh_thumbnail = True,
-				              thumbnail_subprocess = True,
+				              refresh = True,
+				              thumbnail_subprocess = True, # mah
 				              start_time = st,
 				              verbosity = vrb,
 				              rotate = 0) # never rotate denoise thumbnail
@@ -529,7 +528,7 @@ def very_cheap_exposure_hack(db_versions):
 		db_versions[0].commit()
 
 
-def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+def _create_thumbnail(project, TAKE, db_versions, refresh,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
@@ -539,11 +538,12 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
 
-	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
+	if not has_thumbnails or refresh:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		import qshot.thumbnail.thumbnail_25 as thumbnail25
-		thumbnail25.CREATE_THUMB_STRIP_25('Version', db_versions)
+		shitamaboob = thumbnail_party.create_filmstrip(db_versions,
+		                                               rotate=rotate,
+		                                               refresh=refresh)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
@@ -594,4 +594,10 @@ entities/version/scan_folders_command_4.py  hakkebakke comp q007.0_s010.0
 sm/footage/scan_footage.py denoise hakkebakke q007.0_s010.0 x x
 sm/footage/scan_footage.py cleanup hakkebakke q007.0_s010.0 x x
 
+"""
+
+"""
+C:\qvisten_pipeline\qshot\qshot\entities\version\scan_folders_command_4.py  hakkebakke comp q100.0_s006.0
+C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py denoise hakkebakke q100.0_s005.0 x x
+C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py cleanup hakkebakke q100.0_s006.0 x x
 """
