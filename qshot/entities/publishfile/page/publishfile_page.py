@@ -55,7 +55,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	                         blockSignals=False, highlight=highlight)
 
 	def _command_delegator(self, what, _discard):
-		print 'COMMAND', what
+		# cheap hack, should use signals and fanciness
+		self.APP._command_delegator(what, self.selectedEntities())
 
 
 

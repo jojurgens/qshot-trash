@@ -14,10 +14,10 @@ if __name__=='__main__':
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 
-_splashscreen = None
+
 if __name__=='__main__':
+	qapp = QtGui.QApplication([])
 	qshot.NO_SPLASHSCREEN = True
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	try:
 		_splash_pix = QtGui.QPixmap(qshot.ROOT_PACKAGE +'/splashscreens/qshot_loader.jpg')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -26,6 +26,7 @@ if __name__=='__main__':
 		_splashscreen.show()
 	except:
 		pass
+
 
 from qshot import Path
 import qshot.sql.model as m
@@ -76,14 +77,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(850, 550)
-		self._commands = actions.CommandManager(self)
-		self._commands.something_happened.connect(lambda *x: self._somethingHappened(*x))
 		self.build()
-
-	def _somethingHappened(self, operation, data):
-		self.logEntry(operation, data)
-		if operation=='create_file':
-			self.fileList.reloadGrid(highlight=1000)
 
 
 	def closeEvent(self, event):
@@ -453,6 +447,7 @@ class APP(object):
 		self.THINGS = {}
 		self.PAGES = {}
 		self.SUBPAGES = {}
+		self.app_widgets = {}
 
 		self.engine = ENGINE()
 		self.context = None
@@ -465,17 +460,18 @@ class APP(object):
 		self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
 		self.context = context.Context(entity, project, task, version, step, filepath)
+
+		self.commands = actions.CommandManager(self.window, self)
+		self.commands.something_happened.connect(lambda *x: self._something_happened(*x))
+
 		if self.window:
 			self.window.context = self.context
 			self.window._onContextChanged()
 		return self.context
 
-
 	def clear_context(self):
 		self._log.debug('')
 		self.context = None
-
-
 
 	def set_project(self, project):
 		self._log.info(str(project))
@@ -485,6 +481,12 @@ class APP(object):
 		self.APP.set_context(project, project)
 		self.assetList.load(project['code'])
 		self.settingsWrite()
+
+	def _something_happened(self, operation, data):
+		self.window.logEntry(operation, data)
+		if operation=='create_file':
+			self.window.fileList.reloadGrid(highlight=1000)
+
 
 	def _command_delegator(self, operation, entities):
 		print "GO FUCK A DOG FOR JESUS", operation
@@ -513,5 +515,7 @@ def screenGrab(APP, entities):
 
 if __name__=='__main__':
 	window = APP()
+	_splashscreen.hide()
+	#_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	sys.exit(qapp.exec_())

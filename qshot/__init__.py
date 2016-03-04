@@ -536,7 +536,7 @@ def _entity_dict(entity):
 
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 # APP/ENGINE/BUNDLE
-MEGA = False
+MEGA = True
 
 def _get_app_from_parent(parent):
 	if not MEGA:
