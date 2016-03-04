@@ -250,6 +250,7 @@ class HtmlDelegate(BaseDelegate):
 		pass
 
 
+"""
 ##	def createEditor(self, parent, option, index):
 ##		if not self.editable:
 ##			return
@@ -298,7 +299,7 @@ class HtmlDelegate(BaseDelegate):
 ####		editor.selectAll()
 ####		cursor.setPosition(0)
 ####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
-
+"""
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -533,7 +534,7 @@ class ImageDelegate(BaseDelegate):
 
 
 
-class PixmapThread(qshot.qt.NoCrashThread):
+class PixmapThread(QtCore.QThread):
 	PENDING = []
 	LOADED = {}
 	loadedPixmap = QtCore.Signal(str, int, int, int)
@@ -600,7 +601,7 @@ class _FilmStripMixin(BaseDelegate):
 		if qshot.qt.PIXMAP_THREAD:
 			self._pixmapThread = PixmapThread(self)
 			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
-			self._pixmapThread.startOrRun()
+			self._pixmapThread.start()
 			self._loadedPixmaps = self._pixmapThread.LOADED
 		else:
 			self._loadedPixmaps = {}
