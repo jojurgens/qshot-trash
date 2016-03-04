@@ -519,8 +519,15 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
+		def fuxkThisShit():
+			import qshot.apps.published.published_window as pub
+			self.fuckWindow = pub.PublishedWindow(self, None)
+			self.fuckWindow.show()
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Qshot Loader',
+		               lambda: fuckThisShit(),
+					   qicons.qshot.load4)
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
 		qth.makeAction(submenu, 'Switch CSS',

@@ -522,7 +522,18 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
+		def fuckThisShit():
+			import qshot.apps.published.published_window as pub
+			self.fuckWindow = pub.PublishedWindow(parent, None)
+			self.fuckWindow.show()
 
+		qth.makeAction(self, 'Qshot Loader Alpha',
+		               lambda *x: os.startfile(r"c:\qvisten_pipeline\qshot-dev\qshot\apps\published\published_window.py"),
+		               icon=qicons.qshot.load4)
+
+		qth.makeAction(self, 'QConfig',
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
+		               icon=qicons.actions.config_dark)
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
 		               icon=qicons.actions.config_dark)
