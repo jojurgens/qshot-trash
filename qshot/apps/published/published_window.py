@@ -486,6 +486,31 @@ class APP(object):
 		self.assetList.load(project['code'])
 		self.settingsWrite()
 
+	def _command_delegator(self, operation, entities):
+		print "GO FUCK A DOG FOR JESUS", operation
+		if operation=='maya_thumbnail':
+			screenGrab(self, entities)
+
+def screenGrab(APP, entities):
+	reload(actions)
+	actions.screenGrab(APP, entities)
+##
+##	def onGrabbedImage(filepath):
+##		print 'GRABBED', filepath
+##		APP.window.show()
+##		APP.app_widgets['screen_grab'].show()
+##
+##	if 'screen_grab' not in APP.app_widgets:
+##		import qshot.qt.tank.screen_grab as screen_grab
+##		grab = screen_grab.ScreenGrabDialog(APP.window)
+##		grab.grabbedImage.connect(onGrabbedImage)
+##		APP.window.leftLayout.addWidget(grab)
+##		grab.grabbedImage.connect(onGrabbedImage)
+##		APP.app_widgets['screen_grab'] = grab
+##	APP.window.hide()
+##
+##	APP.app_widgets['screen_grab'].capture()
+
 if __name__=='__main__':
 	window = APP()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)

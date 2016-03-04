@@ -20,8 +20,9 @@ class CommandManager(QtCore.QObject):
 	__log = _loggers.register_logger(_LOGNAME+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
-	def __init__(self, widget):
+	def __init__(self, widget, APP):
 		super(CommandManager, self).__init__(widget)
+		self.APP = APP
 		self._integrator = integrator.SceneOperation()
 		self._open_file   = OpenCommand(widget, self, self._integrator)
 		self._create_file = CreateCommand(widget, self, self._integrator)
@@ -134,3 +135,24 @@ class CreateCommand(Command):
 		self.result = self._integrator.execute('create', filepath, context)
 		self.shit_created.emit(filepath, context)
 
+
+
+def screenGrab(APP, entities):
+
+	def onGrabbedImage(filepath):
+		print 'GRABBED', filepath
+		APP.window.show()
+		APP.app_widgets['screen_grab'].show()
+
+	def onStartGrab():
+		APP.window.hide()
+
+	if 'screen_grabX' not in APP.app_widgets:
+		import qshot.qt.tank.screen_grab as screen_grab
+		grab = screen_grab.ScreenGrabDialog(APP.window)
+		grab.gui.screenGrabButton.grabbedImage.connect(onGrabbedImage)
+		grab.gui.screenGrabButton.startGrab.connect(onStartGrab)
+		#APP.window.leftLayout.addWidget(grab)
+		APP.app_widgets['screen_grab'] = grab
+
+	APP.app_widgets['screen_grab'].capture()

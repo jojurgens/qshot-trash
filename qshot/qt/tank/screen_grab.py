@@ -12,8 +12,8 @@ import tempfile
 import sys
 import os
 
-from sgtk.platform.qt import QtCore, QtGui
-import sgtk
+from qshot.qt import QtCore, QtGui, Qt
+# import sgtk
 
 
 class ScreenGrabber(QtGui.QDialog):
@@ -95,6 +95,29 @@ class ScreenGrabber(QtGui.QDialog):
         painter.drawLine(mouse_pos.x(), event.rect().top(),
                          mouse_pos.x(), event.rect().bottom())
 
+        if click_pos is not None:
+            pen = QtGui.QPen(QtGui.QColor('yellow'))
+            painter.setPen(pen)
+##            text = 'mouse: %s, click: %s, capture: %s, y:%s,h:%s' \
+##                % (mouse_pos, click_pos, capture_rect, capture_rect.y(),capture_rect.height())
+            w,h = (capture_rect.width(),capture_rect.height())
+            if w < 0:
+                w = w * -1
+            if h < 0:
+                h = h * -1
+            text = '%s x %s' % (w,h)
+            text = text.replace('PyQt4.QtCore','')
+
+            textRect = QtCore.QRect(click_pos.x()+5, click_pos.y()-30,
+                                    click_pos.x()+5, event.rect().bottom())
+            if capture_rect.width()>0 and capture_rect.height()<0:
+                painter.setPen(pen)
+                textRect = QtCore.QRect(click_pos.x()+5, click_pos.y()+10,
+                                        click_pos.x()+5, event.rect().bottom())
+
+
+            painter.drawText(textRect, Qt.AlignLeft|Qt.AlignTop, text)
+
     def keyPressEvent(self, event):
         """
         Key press event
@@ -148,7 +171,7 @@ class ScreenGrabber(QtGui.QDialog):
         fade_anim = QtCore.QPropertyAnimation(self, "_opacity_anim_prop", self)
         fade_anim.setStartValue(self._opacity)
         fade_anim.setEndValue(127)
-        fade_anim.setDuration(100)
+        fade_anim.setDuration(50)
         fade_anim.setEasingCurve(QtCore.QEasingCurve.OutCubic)
         fade_anim.start(QtCore.QAbstractAnimation.DeleteWhenStopped)
 
@@ -178,7 +201,7 @@ class ScreenGrabber(QtGui.QDialog):
 
 
 
-class ExternalCaptureThread(NoCrashThread):
+class ExternalCaptureThread(QtCore.QThread):
     """
     Wrap external screenshot call in a thread just to be on the safe side!
     This helps avoid the os thinking the application has hung for
@@ -188,7 +211,7 @@ class ExternalCaptureThread(NoCrashThread):
         """
         :param path: Path to write the screenshot to
         """
-        NoCrashThread.__init__(self)
+        QtCore.QThread.__init__(self)
         self._path = path
         self._error = None
 
@@ -312,19 +335,30 @@ def screen_capture_file(output_path=None):
 
 # custom qshot class:
 class ScreenGrabButton(QtGui.QPushButton):
+    startGrab = QtCore.Signal()
     grabbedImage = QtCore.Signal(str)
 
-    def __init__(self, parent):
+    def __init__(self, parent, hideParent=True):
         super(ScreenGrabButton, self).__init__(parent)
         self.setFlat(True)
-        self.setText('Capture Screen')
+        #self.setText('Capture Screen')
         self.setFixedSize(150,150)
         self.clicked.connect(lambda *x: self.capture())
+        self._hideParent = hideParent
+        if not parent:
+            self._hideParent = False
 
     def capture(self):
-        self.hide()
+        self.startGrab.emit()
+        if self._hideParent:
+            self.parent().hide()
+        else:
+            self.hide()
         self.capturedPixmap = screen_capture()
-        self.show()
+        if self._hideParent:
+            self.parent().show()
+        else:
+            self.show()
         import tempfile, datetime, socket, os
         tempdir =  tempfile.gettempdir()
         filepath = '%s/screengrab__%s_%s_%s.png' \
@@ -345,14 +379,27 @@ class ScreenGrabButton(QtGui.QPushButton):
         self.setIconSize(QtCore.QSize(150,150))
 
 
+class ScreenGrabDialog(QtGui.QDialog):
+    def __init__(self, parent):
+        super(ScreenGrabDialog, self).__init__(parent)
+        import qshot.ui.screengrab_dialog_ui
+        self.gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
+        self.gui.setupUi(self)
+
+    def capture(self):
+        self.hide()
+        self.gui.screenGrabButton.capture()
+
 
 if __name__=='__main__':
+    from qshot.qt.darkscheme import applyScheme
     qapp = QtGui.QApplication([])
-    screenCapButton = ScreenGrabButton(None)
+    dlg = ScreenGrabDialog(None)
+    applyScheme(dlg)
     def onCapture(image):
         print image
-    screenCapButton.grabbedImage.connect(onCapture)
-    screenCapButton.show()
+    dlg.gui.screenGrabButton.grabbedImage.connect(onCapture)
+    dlg.capture()
 ##    def capture(button):
 ##
 ##        capture = screen_capture()
