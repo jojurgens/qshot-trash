@@ -194,9 +194,13 @@ class ViewContextMenu(QtGui.QMenu):
 ##	                    self.load_siblings,
 ##	                    icon = qicons2.icons.link)
 
+		self._addCopyMenu()
+		self._addSelectionMenu()
+
+	def _addCopyMenu(self):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
-		    lambda: self.signal_command.emit('copyLink',
+	        lambda: self.signal_command.emit('copyLink',
 		                                     {'entities': self.selectedEntities(),
 		                                      'secretArgument':2309309}))
 ##		self.addAction(self.copyMenu._copyLinkAction)
@@ -204,8 +208,9 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
+	def _addSelectionMenu(self):
 		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie')\
-			and not self.parent_is_subtab():
+	        and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
 				self.addAction(self.selectionMenu.actions['showSelectedOnly'])
