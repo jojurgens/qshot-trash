@@ -625,7 +625,7 @@ class BuildBoxQuery(object):
 			nada += record['count']
 		else:
 			if record['status'] not in config_tasks.STATUSES:
-				print 'MEGA ERROR: Unknown Task status: %s' % record['status']
+				print 'giga ERROR: Unknown Task status: %s' % record['status']
 				return nada, entries
 			status = config_tasks.STATUSES[record['status']]
 

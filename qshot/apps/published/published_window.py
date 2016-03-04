@@ -13,9 +13,24 @@ if __name__=='__main__':
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
+
+_splashscreen = None
+if __name__=='__main__':
+	qshot.NO_SPLASHSCREEN = True
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	try:
+		_splash_pix = QtGui.QPixmap(qshot.ROOT_PACKAGE +'/splashscreens/qshot_loader.jpg')
+		_splashscreen = QtGui.QSplashScreen(_splash_pix)
+		_splashscreen.showMessage('Fuck Diddle Diddle', QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight,
+	                             QtCore.Qt.white)
+		_splashscreen.show()
+	except:
+		pass
+
 from qshot import Path
 import qshot.sql.model as m
 import qshot.icons2 as qicons
+from qshot.config import default_projects
 import qshot.gui.main_config as main_config
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.qthelpers as qth

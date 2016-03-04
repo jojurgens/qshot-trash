@@ -112,10 +112,7 @@ class PageManager(QtGui.QWidget):
 		self.centralwidget = self
 		self.widget = self
 
-		if HACK:
-			self.add_page('pelle2', 'Shot') # decr
 
-	# linkbar
 	def add_page(self, project, etype, build=True, select_initial_entity=None):
 		self.__debug('')
 		if isinstance(project, basestring):

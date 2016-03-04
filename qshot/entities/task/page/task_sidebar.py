@@ -315,7 +315,7 @@ class SideBar(sidebar.SideBar):
 	def _loadFilterBoxes(self, caller, gui_values):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed."""
-		# MEGA TODO: Use thread
+		# giga TODO: Use thread
 		tm = time.time()
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):

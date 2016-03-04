@@ -315,7 +315,7 @@ class EntityPage(object):
 	             objectName = '',
 	             **swallow):
 		tm = ttm()
-		self.__log.info('-----------------------------------------')
+		self.__log.debug('-----------------------------------------')
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 
