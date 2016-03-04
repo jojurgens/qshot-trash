@@ -11,12 +11,11 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
-import qshot.api._base as api
 import qshot.sql.model as m
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot._shameful_hacks as shame
-
+import qshot.api as api
 import qconfig.environment as env
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
@@ -44,7 +43,7 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 
 def create(entity=None, projectname='', entity_type='', entity_id=None,
            source='',  target = '',
-           fit='width', rotate = 0,
+           fit='', rotate = 0,
            source_width=None, source_height=None,
            target_width=320, target_height=320,
            format='',
@@ -52,17 +51,55 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            thumbnail_data=None,
            save_to_database=True,
            caller = ''):
-	_LOG('%s, %s, %s' % (entity_type, id, source))
+
+
+	_LOG('%s, %s, %s' % (entity_type, entity_id, source))
 	"""
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
 	TODO: ``fill`` not passed to here
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
 	TODO: Fix æøå issues
 	"""
-	if entity:
-		# user may pass entity, or entity_type/entity_id.
+	if save_to_database:
+		# Get entity database record. Note that if save_to_database is False,
+		# given entity must include projectname, or user must pass it explicitely.
+		if entity_type and entity_type != entity['entity_type']:
+			raise qshot.ArgumentError('entity_type')
+		if entity_id and entity_id != entity['id']:
+			raise qshot.ArgumentError('entity_id')
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
+
+		if entity:
+			entity = api.resolve_one_entity(entity_type, entity)
+		else:
+			entity = api.resolve_one_entity(entity_type, entity_id)
+
+		if projectname and entity['projectname']!=projectname:
+			raise qshot.ArgumentError('projectname')
+
+		projectname = entity['projectname']
+
+
+##	if entity:
+##		if save_to_database:
+##			# Get database record. Note that if save_to_database is off, given entity must include projectname, or user must pass it explicitely *must* pass projectname as well
+##		# user may pass entity, or entity_type/entity_id.
+##		entity_type = entity['entity_type']
+##		entity_id = entity['id']
+##		if not projectname:
+##			try:
+##				projectname = entity['projectname']
+##			except:
+##				# Probably got hash dict without projectname.
+##				# Just get it from db and be done with it - if we're going to save to db anyway
+##				if save_to_database:
+##					entity = api.resolve_one_entity(entity_type, entity)
+##					projectname = entity.projectname
+##				else:
+##					raise qshot.ArgumentError('Missing projectname')
+##	if not entity_type:
+##		raise qshot.ArgumentError('Missing entity_type')
 
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
@@ -95,6 +132,15 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			print 'Dont know width/height'
 		source_width, source_height = 0, 0
 
+
+	# GODDAMN REFACTOR right here
+	# Should have global config for fit, but just do it here for now, and gradually
+	# replace with config
+	if not fit:
+		if entity_type == 'ProjectFile':
+			fit = '16:9'
+		else:
+			print qshot.ArgumentError('fit')
 
 
 	if format: # 'bah.{0}'.format('jpg')
@@ -149,13 +195,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
     })
 
 	if save_to_database:
-
-		if entity:
-			entity = api.resolve_entity(entity_type, entity)
-		else:
-			entity = api.resolve_entity(entity_type, entity_id)
-
-
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
