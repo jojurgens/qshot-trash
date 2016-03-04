@@ -41,7 +41,20 @@ from qshot.qt.projexui.xwidgets import xtreewidget
 
 
 tm = time.time()
+"""
+class SideBar(QtGui.QMainWindow):
+	def __init__(self, parent):
+		super(SideBar, self).__init__(parent)
+		self._widget = QtGui.QWidget(self)
+		self._layout = QtGui.QVBoxLayout(self._widget)
+		self.setCentralWidget(self._widget)
+		self._assetList = AssetTocWidget(self)
+		self._layout.addWidget(self._assetList)
 
+		self._butt = QtGui.QLabel(self)
+		self._butt.setPixmap(QtGui.QPixmap(r"S:\pipeline\qshot_storage2\thumbnails\qshot_test_project\ProjectFile\1\thumbnail_320.jpg"))
+		self._layout.addWidget(self._butt)
+"""
 class AssetTocWidget(xtreewidget.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	def __init__(self, parent):
@@ -227,14 +240,14 @@ def fetch_assets_tasks(projectname):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = AssetTocWidget(None)
-	widget.load('odd')
+	widget = SideBar(None)
+	widget._assetList.load('odd')
 	'odd'
 
-	def onClicked(item, colnum):
-		print item.text(colnum)
-		print item.data(0, 0)
-	widget.itemClicked.connect(onClicked)
+##	def onClicked(item, colnum):
+##		print item.text(colnum)
+##		print item.data(0, 0)
+##	widget.itemClicked.connect(onClicked)
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)

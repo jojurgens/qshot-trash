@@ -180,6 +180,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		filepath = data['code']
 
 		self._commands.open_file(filepath, self.context)
+		self.fileList.reloadGrid()
 		self._log.debug('onFileListDoubleClick done')
 
 

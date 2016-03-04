@@ -169,8 +169,12 @@ def setPasteBuffer(command, force=False):
 
 def isdeleted(widget):
 	if QtCore.PYSIDE:
-		import PySide.shiboken
-		return PySide.shiboken.isValid(widget)
+		try:
+			import PySide.shiboken as shiboken
+		except ImportError:
+			# Probably running inside Maya
+			import shiboken
+		return shiboken.isValid(widget)
 	else:
 		import sip
 		return sip.isdeleted(widget)
@@ -213,7 +217,7 @@ def mayaWindow():
 		mainWindow = apiUI.MQtUtil.mainWindow()
 		return sip.wrapinstance(long(mainWindow), Qc.QObject)
 
-PIXMAP_THREAD = False
+PIXMAP_THREAD = True
 MAYA_THREADING = False
 class NoCrashThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)

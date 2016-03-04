@@ -15,7 +15,6 @@ from _base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
 import qshot._shameful_hacks as shame
-import qshot.thumbnail_party as thumbnail_party
 from qshot import Path
 import _all as api
 
@@ -79,6 +78,7 @@ def create(entity, dropped,
            caller = '',
            **kwargs):
 	#LOG(dropped)
+	import qshot.thumbnail_party as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
@@ -94,7 +94,7 @@ def create(entity, dropped,
 		dropped = [dropped]
 	files = map(Path, dropped)
 
-	# Exclude items in ``files`` that have already been added to given ``entity``	
+	# Exclude items in ``files`` that have already been added to given ``entity``
 	new_files, existing_files = _exclude_existing(entity, files)
 
 	records = []
@@ -222,7 +222,7 @@ def create(entity, dropped,
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create_gallery_thumbnail(**(%s))'%str(args), verbosity, start_time)
-					thumbnail_party.create_gallery_thumbnail(**args)
+					thumb = thumbnail_party.create_gallery_thumbnail(**args)
 				else:
 					try:
 						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)

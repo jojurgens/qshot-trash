@@ -138,7 +138,7 @@ shotgun = Shotgun()
 
 class Qshot(_Icons):
 	def __init__(self, rootpath=ICONS + 'qshot/'):
-		for subdir in ('entities', 'status', 'step', 'solan'):
+		for subdir in ('', 'entities', 'status', 'step', 'solan'):
 			path = rootpath+subdir
 			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
 				key = ic.split('.')[0]

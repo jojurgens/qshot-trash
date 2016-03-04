@@ -1,8 +1,8 @@
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.gui.pages.entity_page
+#import qshot.gui.pages.entity_page
 from qshot.config import default_projects as _default_projects
 
-class Page(qshot.gui.pages.entity_page.EntityPage):
+class Page(object):#qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
 	_config_overrides = {
 	    'config': {

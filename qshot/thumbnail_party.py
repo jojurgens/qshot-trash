@@ -1,3 +1,12 @@
+if __name__=='__main__':
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup, x)
+
 import qshot.thumbnail.modify_thumbnail as _modify_thumbnail
 import qshot.thumbnail.create_filmstrip as _create_filmstrip
 import qshot.thumbnail.create_thumbnail as _create_thumbnail
@@ -20,7 +29,7 @@ def create_filmstrip(*args, **kwargs):
 	_create_filmstrip.create(*args, **kwargs)
 
 def create_gallery_thumbnail(**kwargs):
-	return _create_thumbnail.create(*args, **kwargs)
+	return _create_thumbnail.create(**kwargs)
 
 def create_asset_thumbnail(**kwargs):
 	return _create_thumbnail.create(**kwargs)
@@ -31,8 +40,19 @@ def create_from_drop(**kwargs):
 def filmstrip_montage(*args, **kwargs):
 	return _create_filmstrip.filmstrip_montage(*args, **kwargs)
 
-#def _attach_thumbnail_to
+##def _attach_thumbnail_to_shit(entity, path):
+##	# Fuck this, we only gonna accept {entity_type,id}; entity; record; context
+##	#import qshot.api as api
+##	#entity = api.resolve(entity)
+##	return _create_thumbnail.create(entity, source=path)
 
+
+if __name__=='__main__':
+	#import qshot.api as api
+	#prf = api.find_one('ProjectFile', id=1)
+	#api.resolve('ProjectFile', {'entity_type': 'ProjectFile', 'id': 1})
+	_create_thumbnail.create({'entity_type': 'ProjectFile', 'id': 1},
+	                         source=r"C:\Users\joju\Documents\ShareX\Screenshots\2016-03\maya_2016-03-03_14-37-00.png")
 
 
 
