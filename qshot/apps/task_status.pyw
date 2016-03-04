@@ -16,7 +16,7 @@ from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	try:
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -844,4 +844,4 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
-	app.exec_()
+	qapp.exec_()

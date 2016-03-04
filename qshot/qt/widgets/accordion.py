@@ -765,7 +765,7 @@ class ClearButton(object):
 
 if __name__ == '__main__':
 	from qshot.qt.QtGui import QApplication
-	app = QApplication([])
+	qapp = QApplication([])
 	dlg = AccordionWidget(None)
 
 	from qshot.qt.darkscheme import applyScheme
@@ -777,4 +777,4 @@ if __name__ == '__main__':
 	dlg.addItem('b', 'B', demo(QGroupBox()))
 	dlg.addItem('c', 'C', demo(QGroupBox()))
 	dlg.show()
-	app.exec_()
+	qapp.exec_()

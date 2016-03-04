@@ -615,13 +615,13 @@ class XListWidget(QtGui.QListWidget):
 __designer_plugins__ = [XListWidget]
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     widget = XListWidget()
     widget.addItem('akka')
     widget.addItem('bakka')
     widget.addItem('bonka')
     widget.setHint('k')
     widget.show()
-    app.exec_()
+    qapp.exec_()
     widget.show()
-    app.exec_()
+    qapp.exec_()

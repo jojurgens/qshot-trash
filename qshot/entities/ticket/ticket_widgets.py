@@ -229,7 +229,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.signal_save_annotated_image.emit(self.scribbleWindow, self.THUMBNAIL)
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	lay = QtGui.QVBoxLayout(widget)
 	text = PlainTextEdit(None)
@@ -249,4 +249,4 @@ if __name__=='__main__':
 
 	widget.show()
 
-	app.exec_()
+	qapp.exec_()

@@ -24,7 +24,7 @@ class ToolBar(tb3.ToolBar):
 ##		super(ToolBar, self).add_items()
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	feck = ToolBar(None)
 	feck.show()
-	app.exec_()
+	qapp.exec_()

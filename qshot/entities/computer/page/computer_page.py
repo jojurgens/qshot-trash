@@ -8,7 +8,7 @@ from qshot.config import default_projects
 if __name__=='__main__':
 	import  qshot
 	qshot.NO_SPLASHSCREEN = True
-	APP = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
@@ -142,4 +142,4 @@ def window():
 
 if __name__=='__main__':
 	gui = window()
-	APP.exec_()
+	qapp.exec_()

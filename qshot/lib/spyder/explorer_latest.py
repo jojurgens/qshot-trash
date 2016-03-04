@@ -1125,10 +1125,10 @@ class ProjectExplorerTest(QWidget):
 
 if __name__ == "__main__":
 	from spyderlib.utils.qthelpers import qapplication
-	app = qapplication()
+	qapp = qapplication()
 	test = FileExplorerTest()
 #    test = ProjectExplorerTest()
 	test.resize(640, 480)
 	test.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 

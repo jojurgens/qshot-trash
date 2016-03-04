@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 __all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
            'find_notes_by_linked_entity']
+import sys
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m

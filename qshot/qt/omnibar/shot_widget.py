@@ -330,8 +330,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
-		app = QtGui.QApplication([])
-		app.dark = True
+		qapp = QtGui.QApplication([])
+		qapp.dark = True
 
 	gui = ShotGroupDialog(parent,
 	                      projectname=projectname,
@@ -346,7 +346,7 @@ def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=Non
 	QtGui.QApplication.processEvents()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 
@@ -370,9 +370,9 @@ if __name__=='__main__':
 ##
 ##
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	widget = QtGui.QLineEdit()
 ##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shotgroup_id':3}))
 ##
 ##	widget.show()
-##	app.exec_()
+##	qapp.exec_()

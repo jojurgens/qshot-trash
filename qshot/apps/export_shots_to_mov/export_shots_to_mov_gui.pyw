@@ -305,7 +305,7 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 
 
 if __name__ == "__main__":
-	app = Qg.QApplication([])
+	qapp = Qg.QApplication([])
 	mainWidget = Qg.QWidget()
 	layout = Qg.QVBoxLayout(mainWidget)
 	widget = Qg.QPushButton('booger')
@@ -321,4 +321,4 @@ if __name__ == "__main__":
 	scheme.applyScheme(Form)
 	mainWidget.show()
 	Form.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

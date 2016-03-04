@@ -163,13 +163,13 @@ class VideoPlayer(QtGui.QWidget):
 
 
 def main():
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	window=VideoPlayer(None, 'D:/flaklypa_til_godkjenning_1280x720.mp4')
 	window.resize(QtCore.QSize(800,500))
 	window.show()
 	window.player.play()
 	# It's exec_ because exec is a reserved word in Python
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	main()

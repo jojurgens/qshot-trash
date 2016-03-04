@@ -67,9 +67,9 @@ class View(sgr.View):
 
 if __name__=='__main__':
 	import time
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	#view5 = qshot_versions()
 	#view5.show()
 
 
-	app.exec_()
+	qapp.exec_()

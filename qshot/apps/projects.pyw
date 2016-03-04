@@ -11,7 +11,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
 if __name__=='__main__':
-	APP = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
@@ -27,10 +27,10 @@ if __name__=='__main__':
 	import qshot.entities.project.page.project_page as prpage
 	import time
 	tm = time.time()
-	app = QtGui.QApplication.instance()
+	qapp = QtGui.QApplication.instance()
 	gui = prpage.ProjectWindow()
 	scheme.applyScheme(gui)
 	gui.show()
 	SPLASH.hide()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

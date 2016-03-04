@@ -730,7 +730,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	return combo
 
 def comboDemo():
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
 
@@ -748,7 +748,7 @@ def comboDemo():
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	comboDemo()

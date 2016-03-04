@@ -347,7 +347,7 @@ class ScreenGrabButton(QtGui.QPushButton):
 
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     screenCapButton = ScreenGrabButton(None)
     def onCapture(image):
         print image
@@ -372,4 +372,4 @@ if __name__=='__main__':
 ##    screenCapButton.clicked.connect(lambda *x: capture(screenCapButton))
 ##    #capture.save('C:/qvisten_pipeline/tass.png','png')
 ##    screenCapButton.show()
-    app.exec_()
+    qapp.exec_()

@@ -1522,7 +1522,7 @@ if __name__ == "__main__":
 	#from qshot.qt.spyspyder.lib.qthelpers import qapplication
 	print 'import shit:',time.time()-_tm
 	tm = time.time()
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	test = _FileExplorerTest(rootdir=r'C:/')
 #    test = ProjectExplorerTest()
 	test.resize(640, 480)
@@ -1533,4 +1533,4 @@ if __name__ == "__main__":
 
 	print 'show shit:',time.time()-tm
 
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

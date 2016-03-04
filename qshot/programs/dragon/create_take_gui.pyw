@@ -40,7 +40,7 @@ LOCAL_SHOOT = True # 1.1
 STATUS_REFACTOR = False
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	if not SPLASHSCREEN:
 		try:
@@ -1389,4 +1389,4 @@ if __name__=='__main__':
 	window = CreateTakeGui(**ARGS)
 	applyScheme(window)
 	window.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

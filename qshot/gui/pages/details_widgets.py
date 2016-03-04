@@ -197,7 +197,7 @@ class ComboBox(Qg.QComboBox):
 		self.blockSignals(False)
 
 ##if __name__=='__main__':
-##	app = Qg.QApplication([])
+##	qapp = Qg.QApplication([])
 ##	widget = ComboBox()
 ##	widget.fill([
 ##	    {'code': 'a', 'name': 'A'},
@@ -209,7 +209,7 @@ class ComboBox(Qg.QComboBox):
 ##	    {'code': 'a', 'name': 'A'},
 ##	    {'code': 'b', 'name': 'B'},
 ##	    {'code': 'c', 'name': 'C'}])
-##	app.exec_()
+##	qapp.exec_()
 
 
 class DictionaryCompleter(Qg.QCompleter):
@@ -921,12 +921,12 @@ class EditMenu(QtGui.QMenu):
 
 
 if __name__ == "__main__":
-	app = Qg.QApplication([])
+	qapp = Qg.QApplication([])
 	te = CompletionTextEdit()
 	setup_shot_completer(te)
 	te.setToolTip('Enter tags, separated by spaces.\n'
 	              'Each tag must be a single word without spaces (use underscores).\n'
 	              'Any tags that don\'t exist will be added automatically.')
 	te.show()
-	app.exec_()
+	qapp.exec_()
 

@@ -21,7 +21,7 @@ class ExportGui(QtGui.QMainWindow):
 
 if __name__=='__main__':
 	import sys
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	MainWindow = ExportGui()
 	MainWindow.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

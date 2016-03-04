@@ -1012,11 +1012,11 @@ TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
 if __name__=='__main__':
     import qshot.gui.pages.details_widgets as dw
     from qshot.qt import QtGui
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)
     widget.setTags(['kangaroo','kid','kitten','koala'])
     widget.setCompleter(QtGui.QCompleter(TAGS, widget))
     widget.show()
-    app.exec_()
+    qapp.exec_()
 
     # aardvark,alligator,anteater,antelope

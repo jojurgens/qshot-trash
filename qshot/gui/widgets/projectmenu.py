@@ -213,7 +213,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 
 
 def _demo():
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	button = ProjectMenuButton(mainWidget)
@@ -235,7 +235,7 @@ def _demo():
 	project = button.project()
 
 	mainWidget.show()
-	app.exec_()
+	qapp.exec_()
 
 
 if __name__=='__main__':

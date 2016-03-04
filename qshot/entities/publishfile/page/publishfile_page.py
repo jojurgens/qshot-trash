@@ -81,11 +81,11 @@ def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	page = standalone(None, None)
 	import qshot.qt.darkscheme as scheme
 	scheme.applyScheme(page.widget)
 	page.GRID.view().show()
 	page.widget.show()
 	page.widget.resize(900, 600)
-	app.exec_()
+	qapp.exec_()

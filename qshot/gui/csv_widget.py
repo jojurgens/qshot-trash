@@ -121,8 +121,8 @@ street	set			outside house
 """
     import sys
 
-    app = QtGui.QApplication(sys.argv)
-    app.setApplicationName('MyWindow')
+    qapp = QtGui.QApplication(sys.argv)
+    qapp.setApplicationName('MyWindow')
 
     main = MyWindow(r"C:\qvisten_pipeline\qshot-dev\qshot\tripletex_odd_shots.csv")
     from qshot.qt.darkscheme import applyScheme
@@ -130,4 +130,4 @@ street	set			outside house
     main.resize(600,300)
     main.show()
 
-    sys.exit(app.exec_())
+    sys.exit(qapp.exec_())

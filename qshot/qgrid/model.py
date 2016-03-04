@@ -1160,7 +1160,7 @@ class TreeModel(TreeModelCore):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
 	from controller import Controller
@@ -1243,4 +1243,4 @@ if __name__=='__main__':
 	qshot.qt.darkscheme.applyScheme(widget)
 	widget.resize(400, 600)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

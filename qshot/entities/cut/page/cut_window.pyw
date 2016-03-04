@@ -10,7 +10,7 @@ if __name__=='__main__':
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 if __name__=='__main__':
-	APP = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
@@ -25,8 +25,8 @@ from qshot.entities.cut.page.cut_page import cutlistWindow
 
 
 if __name__=='__main__':
-	#app = QtGui.QApplication([])
-	#app.pro2cessEvents()
+	#qapp = QtGui.QApplication([])
+	#qapp.pro2cessEvents()
 	gui = cutlistWindow(SPLASH)
-	sys.exit(APP.exec_())
-	sys.exit(APP.exec_())
+	sys.exit(qapp.exec_())
+	sys.exit(qapp.exec_())

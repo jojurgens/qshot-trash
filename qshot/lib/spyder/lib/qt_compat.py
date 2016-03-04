@@ -198,7 +198,7 @@ def getsavefilename(parent=None, caption='', basedir='', filters='',
 
 if __name__ == '__main__':
     from spyderlib.utils.qthelpers import qapplication
-    app = qapplication()
+    qapp = qapplication()
     print repr(getexistingdirectory())
     print repr(getopenfilename(filters='*.py;;*.txt'))
     print repr(getopenfilenames(filters='*.py;;*.txt'))

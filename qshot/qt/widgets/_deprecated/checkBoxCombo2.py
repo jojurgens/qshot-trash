@@ -471,7 +471,7 @@ def comboDemo():
 	ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
 	ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
 
@@ -505,7 +505,7 @@ def comboDemo():
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	comboDemo()

@@ -391,7 +391,7 @@ def knutsen_shots_w_gallery(project_id):
 	return sequence_names, shot_ids
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = ToolBar(None,
 	                 page_type='Assetfile',
 	                 project='knutsen',
@@ -412,4 +412,4 @@ if __name__=='__main__':
 	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
 
 	widget.show()
-	app.exec_()
+	qapp.exec_()

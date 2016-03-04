@@ -862,7 +862,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 			sessionfilepath
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = PlaybackOptionsMenu(None, {'playback':{
             'fullscreen':      False,
 	        'quicktime_in_rv': True,
@@ -878,4 +878,4 @@ if __name__=='__main__':
 	                             'solan':   {'default': (6,6)}}
 	        }}, {})
 	widget.show()
-	app.exec_()
+	qapp.exec_()

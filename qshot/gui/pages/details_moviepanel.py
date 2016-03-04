@@ -324,7 +324,7 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 		return action
 
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	butt = QtGui.QPushButton('pikk')
 ##	menu = QuicktimeSettingsMenu(None, {'playback':{'quicktime': {
 ##			    'play_with_rv': False,
@@ -335,5 +335,5 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 ##		}}})
 ##	butt.setMenu(menu)
 ##	butt.show()
-##	app.exec_()
+##	qapp.exec_()
 ##

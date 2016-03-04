@@ -126,7 +126,7 @@ class TaskList(QtGui.QTreeWidget):
 if __name__=='__main__':
 	abcdefg = list('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
 	tasks = [{'id':i, 'value':x} for i,x in enumerate(abcdefg)]
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	taskWindow1 = OutputWidget(None, TaskList, tasks)
 	taskWindow1.resize(350, 900)
@@ -148,7 +148,7 @@ if __name__=='__main__':
 	tasks2.taskFinished.connect(taskWindow2.treeWidget.onTaskFinished)
 	tasks2.queueFinished.connect(taskWindow2.onTasksFinished)
 	tasks2.start()
-	app.exec_()
+	qapp.exec_()
 
 '''
    def scrollTo(self, index, hint=QtGui.QAbstractItemView.EnsureVisible):

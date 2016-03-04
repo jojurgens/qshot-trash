@@ -134,4 +134,4 @@ def window():
 
 if __name__=='__main__':
 	gui = window()
-	APP.exec_()
+	qapp.exec_()

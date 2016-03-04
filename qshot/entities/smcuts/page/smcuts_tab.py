@@ -111,7 +111,7 @@ class AudioFileView(QtGui.QTreeView):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
 	               'auto_load': True,
 	               'classes2': {},
@@ -127,4 +127,4 @@ if __name__=='__main__':
 	widget = SmCutsTab(None, page_config, 'qtake')
 	widget.load('q002.0')
 	widget.show()
-	app.exec_()
+	qapp.exec_()

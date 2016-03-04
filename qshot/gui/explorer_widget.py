@@ -867,7 +867,7 @@ if __name__ == "__main__":
 	from qshot.lib.spyder.lib.qthelpers import qapplication
 	print 'import shit:',time.time()-tm
 	tm = time.time()
-	app = qapplication()
+	qapp = qapplication()
 	test = ExplorerWidget(rootdir=os.path.dirname(os.path.dirname(ex.__file__)),
 		                  SUBTAB_ARGS={'page_type':'Shot',
 		                               'app_id': 's;ldkslk',
@@ -880,4 +880,4 @@ if __name__ == "__main__":
 
 	print 'show shit:',time.time()-tm
 
-	app.exec_()
+	qapp.exec_()

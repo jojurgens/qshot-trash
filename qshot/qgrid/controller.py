@@ -147,7 +147,7 @@ class Controller(QtCore.QObject):
 	             **swallow
 		         ):
 		self.__debug('')
-		if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
+		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
 		if sortBy            not in ('SORT_FIELD', '', None, qshot.NULL): raise qshot.ArgumentError('sortBy')
 		if groupBy           not in ('', None, qshot.NULL): raise qshot.ArgumentError('groupBy')
 		if alwaysHideColumns not in ('', None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')

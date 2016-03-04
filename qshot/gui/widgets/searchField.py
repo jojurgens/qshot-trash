@@ -54,7 +54,7 @@ def omniShotSearch(parent, projectname):
 
 if __name__=='__main__':
 	#from qshot.qt.window2 import launch
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(widget)
 	widget.setLayout(layout)
@@ -74,4 +74,4 @@ if __name__=='__main__':
 
 	#makeDroppable(gui)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

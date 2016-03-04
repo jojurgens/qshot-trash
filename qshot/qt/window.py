@@ -222,7 +222,7 @@ class MainWindow(QtGui.QMainWindow):
 		if self._app_id_refactor:
 			return QtCore.QSettings(*self._app_id_refactor)
 		else:
-			print 'app id not set #034848'
+			print 'app_id not set #034848'
 			return None
 
 	def settingsWrite(self):

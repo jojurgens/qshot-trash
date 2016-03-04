@@ -135,8 +135,8 @@ class ServerDlg(QDialog):
         pass
 
 if __name__=='__main__':
-    app = QApplication(sys.argv)
+    qapp = QApplication(sys.argv)
     form = ServerDlg()
     form.show()
     form.move(0, 0)
-    app.exec_()
+    qapp.exec_()

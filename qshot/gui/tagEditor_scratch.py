@@ -212,10 +212,10 @@ class AfterSave(object):
 
 
 if __name__=='__main__':
-	app = qg.QApplication([])
+	qapp = qg.QApplication([])
 	widget = Dialog(None, 'Asset')
 	widget.show()
 	def cb(*x):
 		print x
 	widget.valueChanged.connect(cb)
-	app.exec_()
+	qapp.exec_()

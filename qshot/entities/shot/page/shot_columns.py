@@ -655,6 +655,6 @@ class ListOfThings(qgrid_data.Cell):
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	cols = ColumnConfig()
 	print [c['code'] for c in cols.columns_by_name]

@@ -1619,10 +1619,10 @@ def demo():
 	return mainWidget
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	from qshot.qt.darkscheme import applyScheme
 	mainWidget = demo()
 	applyScheme(mainWidget)
 	mainWidget.show()
 	mainWidget.move(100,100)
-	app.exec_()
+	qapp.exec_()

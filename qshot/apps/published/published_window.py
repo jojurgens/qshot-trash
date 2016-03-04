@@ -330,7 +330,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		from qshot.qt import mayaWindow
 		parent = mayaWindow()
 	if run:
-		app = QtGui.QApplication.instance() or QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 
 	def _trackObjects(window):
@@ -370,7 +370,7 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 		import qshot.configg.colors.dark_stylesheet as sheet
 		window.setStyleSheet(sheet.QHEADER)
 	if run:
-		sys.exit(app.exec_())
+		sys.exit(qapp.exec_())
 	else:
 		return window
 
@@ -429,11 +429,9 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 					pass
 
 
+
 if __name__=='__main__':
-	app = QtGui.QApplication.instance() or QtGui.QApplication([])
-	window = PublishedWindow(None, None)
-	import qshot.qt.darkscheme as scheme
-	scheme.applyScheme(window)
-	window.show()
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	window = App()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

@@ -1044,7 +1044,7 @@ class _DragState(object):
         self.dragging = False
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     viggo = QtGui.QWidget(None)
     main_and_right = QtGui.QHBoxLayout(viggo)
     viggo.setLayout(main_and_right)
@@ -1076,4 +1076,4 @@ if __name__=='__main__':
     viggo.show()
 
 
-    app.exec_()
+    qapp.exec_()

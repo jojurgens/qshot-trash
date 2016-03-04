@@ -240,7 +240,7 @@ class PathRow(QtGui.QHBoxLayout):
 
 if __name__ == "__main__":
 	import sys
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	#ProjectPathsDemo.launch()
 	ui = ProjectPathsDemo()
 	ui.show()
@@ -248,5 +248,5 @@ if __name__ == "__main__":
 ##	ui = ProjectPathsDemo()
 ##	ui.setupUi(Dialog)
 ##	Dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 

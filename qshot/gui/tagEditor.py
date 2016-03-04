@@ -338,11 +338,11 @@ if __name__=='__main__':
 			self.label.setText(operation + ': ' + ','.join(self.tagEdit.tags()))
 
 	from qshot.qt.darkscheme import applyScheme
-	app = qg.QApplication([])
+	qapp = qg.QApplication([])
 	widget = Test(None, 'Shot', 958)
 	applyScheme(widget)
 	widget.show()
 	def cb(*x):
 		print x
 	widget.valueChanged.connect(cb)
-	app.exec_()
+	qapp.exec_()

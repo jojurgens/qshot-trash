@@ -242,6 +242,6 @@ class CompleterWidget(QtGui.QWidget):
 ##		m_edit.addCommand("Tabtabtab", main, "Tab")
 ##	except ImportError:
 ##		# For testing outside Nuke
-##		app = QtGui.QApplication(sys.argv)
+##		qapp = QtGui.QApplication(sys.argv)
 ##		main()
-##		app.exec_()
+##		qapp.exec_()

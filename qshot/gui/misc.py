@@ -927,9 +927,9 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	show_database_error(None, 'connection', 'fuckwith')
-	app.exec_()
+	qapp.exec_()
 
 def show_stacktrace(parent, err,
                     message2='',
@@ -1036,7 +1036,7 @@ class Message(QtGui.QDialog):
 
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	if standalone:
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 	from qshot.qgrid.controller import Controller
 
 	columns = []
@@ -1123,7 +1123,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	histWindow.show()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 
 
 class HelpPage(QtGui.QWidget):

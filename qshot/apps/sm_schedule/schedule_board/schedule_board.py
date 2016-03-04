@@ -1018,7 +1018,7 @@ def main(parent=None, standalone=False, showImmediately=False,
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
-		app = Qg.QApplication([])
+		qapp = Qg.QApplication([])
 
 	widget = ScheduleBoard(parent)
 	widget.setWindowTitle('Schedule Board')
@@ -1038,7 +1038,7 @@ def main(parent=None, standalone=False, showImmediately=False,
 	if show:
 		widget.show()
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	return widget
 
 if __name__=='__main__':

@@ -2261,7 +2261,7 @@ __designer_plugins__ = [XTreeWidget]
 
 def _demo():
     from projexui.qt import QtGui
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     widget = XTreeWidget(None)
 
     header=QtGui.QTreeWidgetItem(["Tree","First","secondo"])
@@ -2274,6 +2274,6 @@ def _demo():
     widget.expandToDepth(1)
 
     widget.show()
-    app.exec_()
+    qapp.exec_()
 if __name__=='__main__':
     _demo()

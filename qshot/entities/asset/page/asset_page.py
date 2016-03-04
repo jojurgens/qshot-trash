@@ -56,7 +56,7 @@ if __name__=='__main__':
 	tm = time.time()
 	AssetWindow.launch()
 ##	from qshot.gui.main_config import Config
-##	#app = QtGui.QApplication([])
+##	#qapp = QtGui.QApplication([])
 ##	class AssetWindow(QtGui.QMainWindow):
 ##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 ##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
@@ -73,4 +73,4 @@ if __name__=='__main__':
 ##	page.build()
 ##	window.show()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
-	app.exec_()
+	qapp.exec_()

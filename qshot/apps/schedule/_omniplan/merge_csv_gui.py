@@ -325,8 +325,8 @@ class ChangeList(QtGui.QMainWindow):
 def main(parent=None, standalone=True):
 
 	if standalone:
-		app = QtGui.QApplication([])
-		app.dark = True
+		qapp = QtGui.QApplication([])
+		qapp.dark = True
 
 	#omni = OmniDump()
 
@@ -341,7 +341,7 @@ def main(parent=None, standalone=True):
 	gui.show()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 

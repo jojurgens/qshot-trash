@@ -2,6 +2,7 @@ import time
 import data as qgrid_data
 
 
+
 class HideZeroCell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 

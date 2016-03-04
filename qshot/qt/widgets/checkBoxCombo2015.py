@@ -602,7 +602,7 @@ def checkBoxCombo(parent, data, **kwargs):
 
 def comboDemo(parent, data):
 	import qshot.icons2 as qicons
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
@@ -640,7 +640,7 @@ def comboDemo(parent, data):
 	        'finishedEditing:\n'+', '.join([v.name for v in values])))
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 ANIMALS = '''angry_aardvark albino_alligator antsy_anteater antelope ape armadillo ass baboon
         badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel

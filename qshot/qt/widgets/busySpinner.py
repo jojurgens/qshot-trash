@@ -393,8 +393,8 @@ if __name__=='__main__':
     from qtlib.window2 import launch
     launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=False)
     launch(Busy_Indicator_Widget, startAnimation=True, dark=True, sysexit=False)
-##    app = QApplication([])
+##    qapp = QApplication([])
 ##    widget = QWidget()
 ##    x = Busy_QEdit(widget, True)
 ##    widget.show()
-##    app.exec_()
+##    qapp.exec_()

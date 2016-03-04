@@ -13,7 +13,7 @@ from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
-	APP = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
@@ -180,4 +180,4 @@ if __name__=='__main__':
 	gui = standaloneCutlist()
 	scheme.CUSTOM_STYLESHEETS = True
 	scheme.applyScheme(gui, applyNewStyleSheet_yesReally=True)
-	APP.exec_()
+	qapp.exec_()

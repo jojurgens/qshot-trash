@@ -68,7 +68,7 @@ if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 
 else:
 	if 'python' in qshot.EXECUTABLE:
-		app = QtGui.QApplication.instance() or QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	VERSION_COLOR = (44,44,44)
 
 	class Splash(QtGui.QSplashScreen):
@@ -165,7 +165,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		_splash_pix = QtGui.QPixmap(X['path'])
+		_splash_pix = QtGui.QPixmap("C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
 ##		f = 'qshot_2.4.jpg'
 ##		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 ##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
@@ -180,5 +180,5 @@ else:
 	#SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()
 	if 'python' in qshot.EXECUTABLE:
-		app.processEvents()
-		app.SPLASH_SCREEN_FUCK = True
+		qapp.processEvents()
+		qapp.SPLASH_SCREEN_FUCK = True

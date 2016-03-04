@@ -533,6 +533,7 @@ def _entity_dict(entity):
 		return entity
 	return entity.copy_data()
 
+
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')

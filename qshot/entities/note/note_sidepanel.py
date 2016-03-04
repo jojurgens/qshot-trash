@@ -733,10 +733,10 @@ if __name__=='__main__':
 	from qshot.qt.launch import launch
 	from qshot.qt.darkscheme import applyScheme
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=False)
 	note_widget.resize(400, 800)
 	note_widget.setWindowTitle('Notes')
 	applyScheme(note_widget)
 	note_widget.show()
-	app.exec_()
+	qapp.exec_()

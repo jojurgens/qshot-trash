@@ -109,7 +109,7 @@
  }
 QPushButton::hover {
     color:  orange;
-    text-decoration: underline; 
+    text-decoration: underline;
  }</string>
             </property>
             <property name="text">
@@ -1721,7 +1721,7 @@ background-color:   transparent;</string>
   <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.qt.widgets.filmstrip</header>
+   <header>qshot.thumbnail.widgets</header>
   </customwidget>
   <customwidget>
    <class>ComboBox</class>

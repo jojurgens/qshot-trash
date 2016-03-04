@@ -470,7 +470,7 @@ if __name__=='__main__':
 ##	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot\qt\examples')
 ##	import colorSchemeGallery
 ##	ploink = colorSchemeGallery.WidgetGallery(self)
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	#import colorSchemeGallery
 	#widget = colorSchemeGallery.WidgetGallery()
 	vigg = QtGui.QWidget()
@@ -488,4 +488,4 @@ if __name__=='__main__':
 	widget = EditScheme(vigg)
 	widget.show()
 	widget.move(666,666)
-	app.exec_()
+	qapp.exec_()

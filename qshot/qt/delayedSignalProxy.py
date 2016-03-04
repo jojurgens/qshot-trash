@@ -115,7 +115,7 @@ class SignalProxy(QtCore.QObject):
 if __name__ == '__main__':
     from qt import QtCore, QtGui
 
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     win = QtGui.QMainWindow()
     spin = QtGui.QSpinBox()
     win.setCentralWidget(spin)
@@ -132,4 +132,4 @@ if __name__ == '__main__':
     #proxy = proxyConnect(spin, QtCore.SIGNAL('valueChanged(int)'), fn)
     proxy = SignalProxy(spin.valueChanged, delay=0.5, slot=fn2)
 
-    app.exec_()
+    qapp.exec_()

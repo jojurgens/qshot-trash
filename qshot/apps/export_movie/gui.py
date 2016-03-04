@@ -1413,12 +1413,12 @@ def main(splashscreen=None):
 	                         splashscreen=splashscreen)
 
 ##def motif():
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	win = ExportMovieWindow(standalone=True)
 ##	import qshot.qt.darkscheme as ds
 ##	ds.applyScheme(win, style='motif')
 ##	win.shots()
-##	sys.exit(app.exec_())
+##	sys.exit(qapp.exec_())
 
 
 ##from qshot.sql.model import Shot

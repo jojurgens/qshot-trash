@@ -55,7 +55,7 @@ class DropThumbnail(QtGui.QPushButton):
 			self.setImage(l[0])
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = DropThumbnail()
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -18,15 +18,15 @@ def get_icon(filename):
 def qapplication(translate=True):
     """Return QApplication instance
     Creates it if it doesn't already exist"""
-    app = QApplication.instance()
-    if not app:
+    qapp = QApplication.instance()
+    if not qapp:
         # Set Application name for Gnome 3
         # https://groups.google.com/forum/#!topic/pyside/24qxvwfrRDs
-        app = QApplication(['Spyder'])
+        qapp = QApplication(['Spyder'])
     # jj disable translate
     # if translate:
-    #   install_translator(app)
-    return app
+    #   install_translator(qapp)
+    return qapp
 
 
 def file_uri(fname):

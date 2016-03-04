@@ -78,11 +78,11 @@ class SplitterWidget(QtGui.QPushButton):
 		    .setValue('widgets///'+self.objectName(),  data)
 
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	mainWidget = QtGui.QWidget()
 ##	layout = QtGui.QVBoxLayout(mainWidget)
 ##	layout.addWidget(QtGui.QPushButton('A'))
 ##	w
 ##
 ##	layout.addWidget(widget)
-##	app.exec_()
+##	qapp.exec_()

@@ -611,8 +611,8 @@ def buildParentedLauncher(parent, button):
 	return launch
 if __name__ == "__main__":
 	import sys
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch()
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

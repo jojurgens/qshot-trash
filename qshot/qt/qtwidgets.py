@@ -446,7 +446,7 @@ class EllideLabel(Label):
 
 
 if __name__=='__main__':
-	app = q.QApplication([])
+	qapp = q.QApplication([])
 	w = QtGui.QWidget()
 ##	lab1 = EllideLabel(w)
 ##	lab1.show()
@@ -472,4 +472,4 @@ if __name__=='__main__':
 ######	w2.show()
 ######	w3 = LineEdit(value='abcdefg')
 ######	w3.show()
-	app.exec_()
+	qapp.exec_()

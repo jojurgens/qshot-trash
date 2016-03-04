@@ -136,7 +136,7 @@ def demo():
 
 if __name__=='__main__':
 	demo()
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##
 ##	import qshot.entities.project.page.ui.project_page2_ui as ui
 ##	hidden_widget = QtGui.QWidget(None)
@@ -154,4 +154,4 @@ if __name__=='__main__':
 ##
 ##
 ##	hidden_widget.show()
-##	app.exec_()
+##	qapp.exec_()

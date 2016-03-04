@@ -57,10 +57,10 @@ class PlayAudioButton(QtGui.QPushButton):
 if __name__ == '__main__':
 
 	import sys
-	app = QtGui.QApplication(sys.argv)
-	app.setApplicationName('Phonon')
+	qapp = QtGui.QApplication(sys.argv)
+	qapp.setApplicationName('Phonon')
 	win = Window()
 	win.setAudio(r"N:\solan2\editorial\sequences\q349.8\audio\shots\q349.8_s001.0_v001__0000-0073__00-10.wav")
 	win.resize(200, 100)
 	win.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

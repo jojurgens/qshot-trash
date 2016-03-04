@@ -305,7 +305,7 @@ class EmbeddedPage(Page):
 		details_scratch._after_grid_selection_changed(self, view, rows)
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = EmbeddedPage(None, 'odd')
 	widget.show()
-	app.exec_()
+	qapp.exec_()

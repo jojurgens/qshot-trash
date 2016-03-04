@@ -701,10 +701,10 @@ def version_thumbnails():
 ##
 
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	__fix_photoshop_thumbnails()
 ####	import sys
-####	app = QtGui.QApplication([])
+####	qapp = QtGui.QApplication([])
 ####	#version_thumbnails()
 ####	##	source = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\q012.0_s008.0_comp_v001.0001.jpeg"
 ####	##	target = r"N:\solan\footage\q012.0\shots\q012.0_s008.0\output_comp\v001\thumbnail.jpeg"
@@ -727,7 +727,7 @@ def version_thumbnails():
 ##
 ##
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	f = r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.psd"
 ##	width, height = __get_dimensions(f)
 ##	convert_thumbnail(None, f, r"C:\Users\joju\Desktop\psd\ap_halvorsen og bondevik.png",

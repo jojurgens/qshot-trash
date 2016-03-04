@@ -76,7 +76,8 @@ class Config(object):
 	def __init__(self, parent,
 	             clear_settings=False,
 	             standalone=False,
-	             app_id=None):
+	             app_id=None,
+	             APP=None):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return

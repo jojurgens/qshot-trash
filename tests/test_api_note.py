@@ -97,7 +97,7 @@ class test_Api_Note(unittest.TestCase):
 		                        assets=ass,
 		                        commit=False)
 		from qshot.qt import QtGui
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 		api_note.attach_image(note, r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg")
 
 ##	def test_only_one_sticky(self):

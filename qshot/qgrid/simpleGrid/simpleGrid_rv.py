@@ -272,10 +272,10 @@ def _example4_dragon(xmlfile):
 #def fittefuck():
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	view4 = _example3()
 	view4.show()
-	app.exec_()
+	qapp.exec_()
 
 	headers = ['Key', 'Value']
 	data = {
@@ -287,4 +287,4 @@ if __name__=='__main__':
 	view.show()
 
 
-	app.exec_()
+	qapp.exec_()

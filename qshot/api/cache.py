@@ -91,11 +91,11 @@ def __ApiCacheThread(parent, entity_type, project_id):
 ##	def doodah(entities):
 ##		print 'got it', round(time.time()-tm, 3)
 ##	from qshot.qt import QtGui
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	shotthread = ApiCacheThread(None, 'Shot', 409)
 ##	shotthread.found_entities.connect(doodah)
 ##	shotthread.start()
-##	app.exec_()
+##	qapp.exec_()
 ##	#ss = ShotCache.shots(409)
 ##	#ss
 ####	# todo: move version_latest to queryset

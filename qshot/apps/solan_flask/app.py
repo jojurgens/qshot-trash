@@ -14,7 +14,7 @@ import datetime
 from flask import Flask
 from flask.json import JSONEncoder
 from flask import render_template, jsonify
-app = Flask(__name__)#, static_folder='S:/pipeline/qshot_storage/'
+flaskapp = Flask(__name__)#, static_folder='S:/pipeline/qshot_storage/'
 
 from qshot.sql.model import Shot, Sequence
 """
@@ -99,6 +99,6 @@ def shot(code):
 
 
 if __name__ == '__main__':
-	app.debug = True
-	app.json_encoder = CustomJSONEncoder
-	app.run(port=1234)
+	flaskapp.debug = True
+	flaskapp.json_encoder = CustomJSONEncoder
+	flaskapp.run(port=1234)

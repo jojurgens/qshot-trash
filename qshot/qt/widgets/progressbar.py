@@ -3,7 +3,7 @@ from qshot.qt import QtCore, QtGui
 class ProgressBarDialog(QtGui.QDialog):
 	killThisBitch = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None, app=None, width=200, exit_on_close=None,
+	def __init__(self, parent=None, qapp=None, width=200, exit_on_close=None,
 	             title='Here we go'):
 		super(ProgressBarDialog, self).__init__(parent)
 

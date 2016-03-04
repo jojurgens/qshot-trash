@@ -1,5 +1,5 @@
 # Yet another version. This takes curentdir as init argument, and remebers it
-# Todo: 
+# Todo:
 #    Native browser
 #    Multi selection
 #    Maybe have list of remembered paths, and remebered folders on folder button
@@ -196,7 +196,7 @@ class PathWidget(QtGui.QWidget):
 		return self.lineEdit.text()
 
 
-	def setText(self, text, blockSignals=True, errors='warn', defaultValue=True, 
+	def setText(self, text, blockSignals=True, errors='warn', defaultValue=True,
 	            maintainCursor=False):
 		'''Sets the lineEdit text. This is usually done when filling the default
 		value, so we don't want to fire the ``onTextChanged``/ signal, which will set
@@ -319,7 +319,7 @@ class PathWidget(QtGui.QWidget):
 				self._currentDir = selected[0]
 			else:
 				self._currentDir = _Path(selected[0]).parent
-				
+
 			self.setText(';'.join(selected), blockSignals=True, defaultValue=False)
 			self.selectionChanged.emit(selected)
 			return selected
@@ -336,7 +336,7 @@ def _tip(widget, text):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	a = PathWidget(fileMode='ExistingFile')
 	def ksks(x):
 		print 'CHANGED', x
@@ -344,4 +344,4 @@ if __name__=='__main__':
 	a.show()
 	#b = PathWidget()
 	#b.show()
-	app.exec_()
+	qapp.exec_()

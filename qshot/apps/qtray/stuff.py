@@ -489,8 +489,8 @@ CONTENTS = [
 
 if __name__=='__main__':
 	from qshot.qt import QtGui
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	w = adobe_cc()
-	app.exec_()
+	qapp.exec_()
 	import qtools.systray
 	qtools.systray.main()

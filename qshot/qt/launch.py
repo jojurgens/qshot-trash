@@ -18,13 +18,13 @@ if config_gui.SCHEME=='motif':
 ##if config_gui.SCHEME=='white':
 ##	DEFAULT_STYLE = 'WindowsVista'
 
-def qApplication(app=None):
+def qApplication(qapp=None):
 	"""
 	Return QApplication instance. Creates it if it doesn't already exist
 	"""
 	instance = Qg.QApplication.instance()
-	if instance and app and instance is not app:
-		raise Exception('instance is not app')
+	if instance and qapp and instance is not qapp:
+		raise Exception('instance is not qapp')
 	if not instance:
 		return Qg.QApplication(sys.argv)
 	return instance
@@ -61,7 +61,7 @@ def _showWidget(widget=None, parent=None):
 ##		return sip.wrapinstance(long(mainWindow), Qc.QObject)
 
 
-def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
+def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True,
            child=None, sysexit=True, exec_=True, *args, **kwargs):
 	"""
     There are several ways of launching a gui. To load any gui - whether it be an
@@ -71,10 +71,10 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
     So, instead of the traditional ::
 
-      app = QtGui.Qapplication()
+      qapp = QtGui.Qapplication()
       gui = MyGui(parent=None)
       gui.show()
-      sys.exit(app.exec_())
+      sys.exit(qapp.exec_())
 
     You can do this: ::
 
@@ -109,24 +109,24 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 	if 'maya' in sys.executable.lower():
 		parent = mayaWindow()
 		widget = class_(parent, *args, **kwargs)
-		widget.app = None
+		widget.qapp = None
 		if show:
 			_showWidget(widget, parent)
 		return widget
 
 	elif 'nuke' in sys.executable.lower():
-		app = QtGui.QApplication # create app if doesnt exist, or use instance
-		app.dark = True
+		qapp = QtGui.QApplication # create qapp if doesnt exist, or use instance
+		qapp.dark = True
 		parent = QtGui.QApplication.activeWindow()
 		widget = class_(parent, *args, **kwargs)
 		if show:
 			_showWidget(widget, parent)
 
 	else:
-		app = qApplication(app) # create app if doesnt exist, or use instance
-		app.dark = dark # hack
-		app.DARK_SCHEME = dark # hack
-		app.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work
+		qapp = qApplication(qapp) # create qapp if doesnt exist, or use instance
+		qapp.dark = dark # hack
+		qapp.DARK_SCHEME = dark # hack
+		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work
 
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
@@ -138,15 +138,15 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 
 
 		if 'coverage' in sys.argv:
-			app.exec_()
+			qapp.exec_()
 			return widget
 
 		# from orig:
-		if exec_ and not child: # how to know if this belongs to a running app instance? query for other app children?
+		if exec_ and not child: # how to know if this belongs to a running qapp instance? query for other qapp children?
 			if sysexit:
-				sys.exit(app.exec_())
+				sys.exit(qapp.exec_())
 			else:
-				app.exec_()
+				qapp.exec_()
 
 	return widget # caller class instance
 

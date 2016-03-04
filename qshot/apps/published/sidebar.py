@@ -239,7 +239,7 @@ def fetch_assets_tasks(projectname):
 ##	return assets_sorted
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = SideBar(None)
 	widget._assetList.load('odd')
 	'odd'
@@ -252,4 +252,4 @@ if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -103,7 +103,7 @@ class ProcessWidget(QtGui.QWidget):
 		bottomLayout.addWidget(self.progressBar)
 		bottomLayout.addWidget(self.runButton)
 
-		# QProcess object for external app
+		# QProcess object for external qapp
 		self.process = QtCore.QProcess(self)
 
 		# QProcess emits `readyRead` when there is data to be read
@@ -154,8 +154,8 @@ class ProcessWidget(QtGui.QWidget):
 if __name__ == '__main__':
 	commands = [[__file__, x] for x in list('abcdefg')]
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	ui = ProcessWidget(None, commands)
 	ui.resize(700,600)
 	ui.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

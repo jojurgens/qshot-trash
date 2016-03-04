@@ -88,7 +88,7 @@ if __name__=='__main__':
 	import qshot
 	qshot.EXECUTABLE = 'hiero'
 	from qshot.qt import QtGui
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = HieroQshot()
 	widget.show()
-	app.exec_()
+	qapp.exec_()

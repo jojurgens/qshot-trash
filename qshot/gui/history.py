@@ -336,7 +336,7 @@ class EditorialHistory(TaskHistory):
 
 def show_history(what, standalone=False, projectname=''):
 	if standalone:
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 
 	window = QtGui.QMainWindow()
 	if what=='Task':
@@ -357,7 +357,7 @@ def show_history(what, standalone=False, projectname=''):
 	gui.load()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 

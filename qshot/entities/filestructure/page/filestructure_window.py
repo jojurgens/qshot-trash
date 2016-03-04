@@ -101,6 +101,6 @@ def _demo():
 	return stupidHack
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	_demo()
-	app.exec_()
+	qapp.exec_()
