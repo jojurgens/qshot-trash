@@ -99,6 +99,7 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 
 
 		f['context_data'] = {
+		   'filepath': f['code'],
 		   'entity': entity,
 		   'step': {'code': f['step'], 'name': f['step'].capitalize()},
 		   'project': entity['project'],

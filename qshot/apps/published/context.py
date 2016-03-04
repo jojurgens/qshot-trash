@@ -1,7 +1,7 @@
 from qshot import Path
 
 class Context(object):
-	def __init__(self, entity, project=None, task=None, version=None, step=''):
+	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
 		self.entity_type = entity['entity_type']
 		self.entity = entity
 
@@ -23,6 +23,7 @@ class Context(object):
 			self.step = None
 
 		self.version = version
+		self.filepath = filepath
 
 		#-----------------------------------------------------------------------
 		self._ID = {
