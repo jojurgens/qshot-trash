@@ -1,3 +1,4 @@
+import sys
 import qshot
 from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
@@ -147,6 +148,10 @@ def summaryCell_setCelldata(self):
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')
 	if data['file_exists']:
+		try:
+			data['file_modified'] = Path(data['code']).modified().datetime
+		except:
+			pass
 		data['file_age'] = h.time_ago(data['file_modified'])
 
 	data['icon_ip'] = ''#qicons.getStatusIcon('ip')
@@ -155,6 +160,14 @@ def summaryCell_setCelldata(self):
 		data['file_modified_str'] = data['file_modified'].strftime('%Y-%m-%d, %H:%M')
 
 	data = _getFileIcon(data)
+
+	data['name_color'] = 'lightblue'
+	data['file_loaded'] = ''
+	if 'maya' in sys.executable:
+		import pymel.core as pc
+		if pc.sceneName() == data['code']:
+			data['name_color'] = 'yellow'
+			data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 
 	try:
 		if data.get('version'):
@@ -165,8 +178,8 @@ def summaryCell_setCelldata(self):
 		# '<!--<img src=":/icons/transparent" width=1000 height=5>'
 
 		if data['file_exists']:
-			text = ('{step_icon} <font color=lightblue><b>{name}</b></font>'
-			       ' {version}{icon_ip}'
+			text = ('{step_icon} <font color={name_color}><b>{name}</b></font>'
+			       ' {version}{icon_ip}{file_loaded}'
 			       '<br><b>{artist}</b>{file_modified_str} ({file_age})<br>'
 			       '<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
 		else:
@@ -187,6 +200,7 @@ def _getFileIcon(data):
 				data['file_icon']= '<img src=":/filetypes/%s">' % ext
 		elif data['code'].lower().endswith(ext[0]):
 			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
+
 	return data
 
 

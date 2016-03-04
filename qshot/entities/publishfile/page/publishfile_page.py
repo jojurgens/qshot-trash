@@ -3,11 +3,16 @@ import qshot.api as api
 import qshot.gui.pages.entity_page
 import publishfile_scratch as scratch
 from qshot.config import default_projects
+import qshot.entities.publishfile.page.publishfile_menu as publishfile_menu
 import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': publishfile_menu.ViewContextMenu,
+	        'GridContextMenuX_module': publishfile_menu
+	    },
 	    'config': {
 	        'auto_load': True,
 	        'has_toolbar': True,
@@ -48,6 +53,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.CONTROLLER.viewManager\
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
+
+	def _command_delegator(self, what, _discard):
+		print 'COMMAND', what
 
 
 
