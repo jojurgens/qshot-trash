@@ -83,8 +83,8 @@ SYS_EXIT = 'cProfile' not in sys.argv
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
-	_app_id = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	#_app_id = ('qScripts','qShot_%s%s' \
+	#           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	windowIcon = qicons.film.clapper_blue
 
@@ -116,9 +116,17 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 
 	             **kwargs):
-		if not APP:
-			APP = App()
-		self.APP = APP
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if not APP:
+				APP = App()
+			self.APP = APP
+			self.APP.window = self
+		else:
+			self.APP = 0
+			self._app_id = App.__id__
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 		if not parent and qshot.EXECUTABLE=='nuke':
 			# attach to Nuke window
 			parent = QtGui.QApplication.activeWindow()
@@ -168,6 +176,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = junior
 		self.config_global.APP = APP
+		if qshot.MEGA:
+			APP.global_config = self.config_global
 		self.pageLoader = PageLoader(self)
 
 		# INIT SUPER
@@ -220,7 +230,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 
 		import qshot.gui.header as header # avoid circular?
-		self.gui = header.Header(self)
+		self.gui = header.Header(self, self.APP)
 		self.gui.signal_command.connect(self._command_delegator)
 
 		self.statusbar_contents = header.StatusBarContents(self, self.statusBar())
@@ -233,9 +243,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def setup_pages(self):
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget,
-	                                            config_global = self.config_global,
-		                                        app_id = self._app_id)
+		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
 
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
@@ -1107,9 +1115,15 @@ class PageLoader(object):
 
 
 class App(object):
+	__id__ = ('qScripts','qShot_%s%s' \
+	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 	THINGS = {}
 	PAGES = {}
 	SUBPAGES = {}
+
+	def __init__(self):
+		self.app_id = self.__id__
+
 
 class Wrapper(object):
 	def __init__(self, window):
@@ -1119,13 +1133,12 @@ class Wrapper(object):
 		self.header = w.gui
 		self.headerWidget = w.gui.widget
 		self.pages = w.pages.pages
-		self.pages2 = w.APP.PAGES
-		self.subPages = w.APP.SUBPAGES
-		self.things = w.APP.THINGS
-		w.APP.gui = self
+		if w.APP:
+			self.pages2 = w.APP.PAGES
+			self.subPages = w.APP.SUBPAGES
+			self.things = w.APP.THINGS
+			w.APP.gui = self
 		APP = w.APP
-		APP._app_id = w._app_id
-		APP.mainWindow = w
 
 
 	@property

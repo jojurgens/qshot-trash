@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import sys
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -130,9 +131,14 @@ def __MAIN_CLASS_COMES_NOW():pass
 class PageLayout(qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None, page=None):
+	def __init__(self, parent, config_page, classes=None, page=None, MEGA=None):
 		super(PageLayout, self).__init__(parent, '38938 PageLayout')
 		self.__debug('')
+		self.APP = MEGA
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if not qshot.MEGA and MEGA:
+			raise RuntimeError('MEGA')
 
 		if _DEBUG_COLORS:
 			color = [int(x*255) for x in _COLORS['colors'][0]]
@@ -224,7 +230,8 @@ class PageLayout(qWidget):
 	def _add_splitter_main_vertical__rightSplitter(self):
 
 		self.mainSplitter_rightWidget = Panel(self, 'mainSplitter_right', 'vertical',
-		                                      'mainSplitter_right #384 parent: splitter_main_vertical')
+		                                      'mainSplitter_right #384 parent: splitter_main_vertical',
+		                                      self.APP)
 		self.mainSplitter_rightLayout = self.mainSplitter_rightWidget.layout()
 		self.splitter_main_vertical.addWidget(self.mainSplitter_rightWidget)
 ##		self.mainSplitter_rightWidget, self.mainSplitter_rightLayout = \
@@ -546,8 +553,13 @@ class SidebarWidget(qWidget):
 
 
 class Panel(qWidget):
-	def __init__(self, parent, objectName, direction, tip):
+	def __init__(self, parent, objectName, direction, tip, MEGA):
 		super(Panel, self).__init__(parent)
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self._stuff = {}
 		self.setObjectName(objectName)
 		if direction == 'vertical':
@@ -576,7 +588,8 @@ class Panel(qWidget):
 	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
 	                    tabPosition=QtGui.QTabWidget.North):
 		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.tabWidget = entity_tabs.SidebarRight(self, config, HACK_SHIT_daddy_Page)
+		self.tabWidget = entity_tabs.SidebarRight(self, config,
+		                                          HACK_SHIT_daddy_Page, MEGA=self.APP)
 ##		                                          {'config_page': self.config_page,
 ##		                                           'projectname': self.config_page['projectname'],
 ##		                                           'page_type':   self.config_page['page_type'],

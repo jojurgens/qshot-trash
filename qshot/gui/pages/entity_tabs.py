@@ -114,13 +114,24 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
+	             MEGA=None, tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if MEGA and not qshot.MEGA:
+			raise RuntimeError('MEGA')
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		#qshot._get_app_from_parent(pa
+
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
 		super(EntityTabWidget, self).__init__(parent,
@@ -460,10 +471,17 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         initialView = 'boxView',
 		         sortBy = '',
 		         grouping_NEW_CONFIG = '',
+	             MEGA = None,
 		         #config_page = None,
 		         toolbar_module = None):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
 		# parent_page_config and page_type is already set as _widget_namex
+		# 2016-03-04 - ALSO pass APP
+		if not MEGA:
+			# fuckit, deal w later
+			self.APP = qshot._get_app_from_parent(parent)
+		else:
+			self.APP = MEGA
 
 		if page_type != self._widget_namex:
 			print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))
@@ -472,6 +490,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			raise qshot.ArgumentError('bla bla bla')
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
+
 		self.__debug('')
 		self._built = False
 		#if config_page and not self.config_page:

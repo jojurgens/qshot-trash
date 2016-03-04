@@ -243,11 +243,16 @@ class ConfigMenu(QtGui.QMenu):
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
-	def __init__(self, parent, app_id):
+	def __init__(self, parent, MEGA):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
-		self._app_id = app_id
+		self.APP = parent.APP
+		if qshot.MEGA:
+			self._app_id = self.APP.app_id
+		else:
+			self._app_id = parent._app_id
+
 		self.report_window = None
 		self.setTearOffEnabled(True)
 		self.add_items()

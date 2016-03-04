@@ -88,18 +88,21 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent,
-	             config_global=None,
-	             app_id=None,
-	             HACK=False):
+	def __init__(self, parent, APP):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
 
-		self._app_id = app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = APP
+		if qshot.MEGA:
+			self._app_id = APP.app_id
+			self.config_global = APP.global_config
+		else:
+			assert not APP
+			self._app_id = parent.parent()._app_id
+			self.config_global = parent.parent().config_global
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
-
-		self.config_global = config_global
-		self.APP = config_global.APP
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -231,10 +234,7 @@ class PageManager(QtGui.QWidget):
 
 		# default_args
 		args = {
-		    'MEGA': {
-		        'APP': self.APP,
-		        'ENGINE': self.APP
-		    },
+		    'MEGA': self.APP,
 		    'app_id': self._app_id,
 		    'project': project,
 		    'projectname': project['code'],

@@ -48,20 +48,19 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 
-	def __init__(self, parent, pageConfig, project=None):
-		super(PublishedWindow, self).__init__(parent,
-		                                      _refactor_restoreSettings = True,
-		                                      app_id=self.__id__)
+	def __init__(self, parent, APP, project=None):
+		super(PublishedWindow, self).__init__(parent)#,
+##		                                      _refactor_restoreSettings = True,
+##		                                      app_id=self.__id__)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
-		self.config_global = main_config.Config(self, app_id=self.__id__)
-
+		self.config_global = main_config.Config(self, APP=APP)
+		self.APP = APP
+		self._app_id_refactor = APP.__id__
 		self.context = None
 
-		self.pageConfig = pageConfig
 		project = project or (self.qsettings().value('project') or 'odd')
 		if isinstance(project, basestring):
 			self.project = {'code': project}
@@ -108,7 +107,18 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.setMinimumWidth(150)
 		layout.addLayout(self.leftLayout)
 
-		self.fileList = publishfile_page.standalone(self, None, app_id=self.__id__)
+		# FileList (main gui area)
+		#publishfile_page.standalone(self, None, app_id=self.APP.__id__)
+		self.fileList = publishfile_page.Page(self,
+		                                      app_id = None,
+		                                      project = default_projects['no_project'],
+		                                      projectname = default_projects['no_project']['code'],
+		                                      #config_page = {'hello': 'publishfile_page.standalone()'},
+		                                      config_global = None,
+		                                      MEGA = self.APP,
+		                                      gridConfig = {'tiss': 'promp'})
+		self.fileList.build()
+
 		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
@@ -125,6 +135,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._addDebugMenu()
 
 		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
+
+		if qshot.STANDALONE:
+			import qshot.qt.darkscheme as dar
+			dar.applyScheme(self)
 		self._log.debug('build done')
 
 
@@ -134,7 +148,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if self.project:
 			self.projectButton.setProject(self.project['code'])
 			self.projectButton.setText(self.project.get('name', self.project['code']))
-		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
+		self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
 		self.assetList = sidebar.AssetTocWidget(self)
 		self.assetList.load(self.project.get('code'))
@@ -150,26 +164,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.toolBar.debugButton.setMenu(debugMenu)
 		#cself.fileList.toolBar.mainLayout.addwi(5, self.debugButton)
 
-
-	def setContext(self, entity, project=None, task=None, version=None, step='', **swallow):
-		self._log.debug('setContext %s' % entity)
-		#self.logEntry('setContext')
-		self.context = context.Context(entity, project, task, version, step)
-		self.contextLabel.setText(self.context.info(html=False))
-		self.contextLabel.setToolTip(self.context.info(html=True))
-		return self.context
-
-	def clearContext(self):
-		self._log.debug('')
-		self.context = None
-
 	def _onAssetListClicked(self, widget, item, column):
 		self._log.debug('')
 		if item:
 			key = item.data(1,Qt.EditRole)
 
 			if not key:
-				self.clearContext()
+				self.APP.clear_context()
 				self.fileList.clear()
 				return
 
@@ -178,31 +179,33 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				key = tuple(key)
 
 			self.currentEntity = widget.lazyAssModelHack[key]
-			self.setContext(self.currentEntity, self.currentEntity.project)
+			self.APP.set_context(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
 		else:
 			self.fileList.clear()
-
-	def _onFileListFiltersChanged(self):
-		self._log.debug('')
-		self.loadFileList([self.currentEntity])
-
-	def onFileListDoubleClick(self, view, index):
-		self._log.debug('onFileListDoubleClick')
-		item = index.internalPointer()
-		data = item.sourceData()
-		self.setContext(**data['context_data'])
-		filepath = data['code']
-
-		self._commands.open_file(filepath, self.context)
-		self.fileList.reloadGrid()
-		self._log.debug('onFileListDoubleClick done')
 
 
 	def loadFileList(self, entities):
 		self._log.debug('')
 		page = self.fileList
 		self.fileList.load(entities[0], self.context)
+
+
+	def _onFileListFiltersChanged(self):
+		self._log.debug('')
+		self.loadFileList([self.currentEntity])
+
+
+	def onFileListDoubleClick(self, view, index):
+		self._log.debug('onFileListDoubleClick')
+		item = index.internalPointer()
+		data = item.sourceData()
+		self.APP.set_context(**data['context_data'])
+		filepath = data['code']
+
+		self._commands.open_file(filepath, self.context)
+		self.fileList.reloadGrid()
+		self._log.debug('onFileListDoubleClick done')
 
 
 	def _onFileListClicked(self, view, itemData):
@@ -217,13 +220,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				panel.clear()
 
 		if not itemData:
-			self.clearContext()
+			self.APP.clear_context()
 			if panel:
 				panel.clear()
 			return
 
 		sourceData = itemData[0]['sourcedata']
-		self.setContext(**sourceData['context_data'])
+		self.APP.set_context(**sourceData['context_data'])
 
 		if sourceData['id'] is None \
 		   or isinstance(sourceData['id'], basestring):
@@ -270,21 +273,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
 
+	def _onContextChanged(self):
+		self.contextLabel.setText(self.context.info(html=False))
+		self.contextLabel.setToolTip(self.context.info(html=True))
+
 	def reloadFileLists(self):
 		self._log.debug('')
 		self.projectFilesTab.reloadShit()
 
 	def selectedEntities(self):
 		return self.projectFilesTab.content
-
-	def setProject(self, project):
-		self._log.info(str(project))
-		if isinstance(project, basestring):
-			raise TypeError('project')
-		self.project = project
-		self.setContext(project, project)
-		self.assetList.load(project['code'])
-		self.settingsWrite()
 
 	def settingsWrite(self):
 		self._log.debug('')
@@ -444,9 +442,51 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 					pass
 
 
+class ENGINE(object):
+	pass
+
+class APP(object):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	_log = loggers.register_logger(_LOGNAME+'.APP')
+
+	def __init__(self):
+		self.THINGS = {}
+		self.PAGES = {}
+		self.SUBPAGES = {}
+
+		self.engine = ENGINE()
+		self.context = None
+
+		self.window = PublishedWindow(None, self)
+		self.window.show()
+
+	def set_context(self, entity, project=None, task=None, version=None,
+	                step='', filepath='', **swallow):
+		self._log.debug('set_context %s' % entity)
+		#self.logEntry('set_context')
+		self.context = context.Context(entity, project, task, version, step, filepath)
+		if self.window:
+			self.window.context = self.context
+			self.window._onContextChanged()
+		return self.context
+
+
+	def clear_context(self):
+		self._log.debug('')
+		self.context = None
+
+
+
+	def set_project(self, project):
+		self._log.info(str(project))
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		self.project = project
+		self.APP.set_context(project, project)
+		self.assetList.load(project['code'])
+		self.settingsWrite()
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	window = App()
+	window = APP()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	sys.exit(qapp.exec_())

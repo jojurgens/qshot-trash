@@ -66,8 +66,10 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	def __init__(self, page):
+	def __init__(self, page, MEGA):
 		self.page = page
+		self.APP = MEGA
+
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
@@ -184,7 +186,8 @@ class EntityPage_Gui(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
 		                                          self.config_page,
-		                                          page = self.DADDY)
+		                                          page = self.DADDY,
+		                                          MEGA = self.APP)
 
 		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
@@ -325,10 +328,11 @@ class EntityPage_Gui(object):
 
 			module = self._import_module('entity_tabs')
 			sub_tabs = module.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page = self.page,
-			                                       hideOnTearOff = parent_widget,
-			                                       parentLayout = parent_layout,
-			                                       positionInLayout = 0)
+			                                  HACK_SHIT_daddy_Page = self.page,
+			                                  MEGA = self.APP,
+			                                  hideOnTearOff = parent_widget,
+			                                  parentLayout = parent_layout,
+			                                  positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
 			#def bhsghgdgshdgshgd():
 			#	self._onLazyWidgetBuilt(*x)

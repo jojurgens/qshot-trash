@@ -319,15 +319,29 @@ class EntityPage(object):
 		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
 
-		if MEGA:
-			self.__dict__.update(MEGA)
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		# 2016 APP refactor
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+
+			if app_id and app_id != self.APP.__id__:
+				raise qshot.ArgumentError('app_id')
+			if config_global and config_global is not self.APP.global_config:
+				raise qshot.ArgumentError('config_global')
+			app_id = self.APP.__id__
+			config_global = self.APP.global_config
 		else:
-			self.__dict__.update({'APP':None})
+			assert not MEGA
+			self.APP = ''
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._pageWindows = {}
 
 		if objectName:
-			objectName # breakpoint 2016-02-02
+			raise Exception('pageObjectName - not objectName') # breakpoint 2016-02-02
 		if pageObjectName:
 			self._NAME = pageObjectName # breakpoint 2016-02-02
 			if self._NAME in self._PAGES_BY_NAMES:
@@ -374,7 +388,7 @@ class EntityPage(object):
 	def build(self):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 		    or entity_page_gui.EntityPage_Gui
-		self.GUI = guiClass(self)
+		self.GUI = guiClass(self, MEGA=self.APP)
 		self.GUI.build()
 		self.GRID = self.GUI.GRID
 		self.CONTROLLER = self.GUI.CONTROLLER

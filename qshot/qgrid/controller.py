@@ -144,6 +144,8 @@ class Controller(QtCore.QObject):
 	             overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
 
+	             MEGA = None,
+
 	             **swallow
 		         ):
 		self.__debug('')
@@ -152,6 +154,19 @@ class Controller(QtCore.QObject):
 		if groupBy           not in ('', None, qshot.NULL): raise qshot.ArgumentError('groupBy')
 		if alwaysHideColumns not in ('', None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')
 		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+			if not self.APP:
+				raise RuntimeError('MEGA')
+		else:
+			assert not MEGA
+			self.APP = 0.0
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)

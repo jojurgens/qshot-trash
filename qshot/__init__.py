@@ -534,6 +534,27 @@ def _entity_dict(entity):
 	return entity.copy_data()
 
 
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+MEGA = False
+
+def _get_app_from_parent(parent):
+	if not MEGA:
+		return False
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')

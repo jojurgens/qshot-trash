@@ -26,9 +26,12 @@ NO_CHROME_HOTSPOTS = False
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._active = True
 		self.launcher = None
@@ -251,7 +254,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolButton.setText('Tools')
 		self.toolButton.setMaximumWidth(80)
 
-		self.toolMenu = misc.ConfigMenu(self._parent, self._parent._app_id)
+		self.toolMenu = misc.ConfigMenu(self._parent, self.APP)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
