@@ -11,41 +11,56 @@ class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
-		Dialog.resize(188, 259)
-		self.verticalLayout_2 = QtGui.QVBoxLayout(Dialog)
-		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
-
-		self.label = QtGui.QLabel(Dialog)
-		self.label.setStyleSheet(_fromUtf8("color:grey"))
-		self.label.setObjectName(_fromUtf8("label"))
-
-		self.verticalLayout_2.addWidget(self.label)
-		self.groupBox = QtGui.QGroupBox(Dialog)
-		self.groupBox.setTitle(_fromUtf8(""))
-		self.groupBox.setObjectName(_fromUtf8("groupBox"))
-
-		self.verticalLayout = QtGui.QVBoxLayout(self.groupBox)
+		Dialog.resize(279, 237)
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/film/camera_red_circle_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		Dialog.setWindowIcon(icon)
+		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.screenGrabButton = ScreenGrabButton(self.groupBox)
-		self.screenGrabButton.setMinimumSize(QtCore.QSize(150, 150))
-		self.screenGrabButton.setMaximumSize(QtCore.QSize(150, 150))
+		self.label = QtGui.QLabel(Dialog)
+		self.label.setStyleSheet(_fromUtf8("color:darkgrey"))
+		self.label.setObjectName(_fromUtf8("label"))
+
+		self.verticalLayout.addWidget(self.label)
+		self.screenGrabButton = ScreenGrabButton(Dialog)
+		self.screenGrabButton.setMinimumSize(QtCore.QSize(262, 148))
+		self.screenGrabButton.setMaximumSize(QtCore.QSize(260, 146))
 		self.screenGrabButton.setText(_fromUtf8(""))
 		self.screenGrabButton.setObjectName(_fromUtf8("screenGrabButton"))
 
 		self.verticalLayout.addWidget(self.screenGrabButton)
-		self.verticalLayout_2.addWidget(self.groupBox)
-		self.checkBox = QtGui.QCheckBox(Dialog)
-		self.checkBox.setEnabled(False)
-		self.checkBox.setObjectName(_fromUtf8("checkBox"))
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.verticalLayout_2.addWidget(self.checkBox)
+		self.label_2 = QtGui.QLabel(Dialog)
+		self.label_2.setEnabled(False)
+		self.label_2.setObjectName(_fromUtf8("label_2"))
+
+		self.horizontalLayout.addWidget(self.label_2)
+		self.radioButton = QtGui.QRadioButton(Dialog)
+		self.radioButton.setEnabled(False)
+		self.radioButton.setObjectName(_fromUtf8("radioButton"))
+
+		self.horizontalLayout.addWidget(self.radioButton)
+		self.radioButton_2 = QtGui.QRadioButton(Dialog)
+		self.radioButton_2.setEnabled(False)
+		self.radioButton_2.setObjectName(_fromUtf8("radioButton_2"))
+
+		self.horizontalLayout.addWidget(self.radioButton_2)
+		self.radioButton_3 = QtGui.QRadioButton(Dialog)
+		self.radioButton_3.setEnabled(False)
+		self.radioButton_3.setChecked(True)
+		self.radioButton_3.setObjectName(_fromUtf8("radioButton_3"))
+
+		self.horizontalLayout.addWidget(self.radioButton_3)
+		self.verticalLayout.addLayout(self.horizontalLayout)
 		self.buttonBox = QtGui.QDialogButtonBox(Dialog)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
 		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
 
-		self.verticalLayout_2.addWidget(self.buttonBox)
+		self.verticalLayout.addWidget(self.buttonBox)
 
 		self.retranslateUi(Dialog)
 		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
@@ -54,8 +69,11 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Grabber", None))
-		self.label.setText(_translate("Dialog", "Click image for new screengrab", None))
-		self.checkBox.setText(_translate("Dialog", "Auto Crop", None))
+		self.label.setText(_translate("Dialog", "Press Control+Enter or click image for new screengrab", None))
+		self.label_2.setText(_translate("Dialog", "Aspect Ratio:", None))
+		self.radioButton.setText(_translate("Dialog", "Free", None))
+		self.radioButton_2.setText(_translate("Dialog", "1:1", None))
+		self.radioButton_3.setText(_translate("Dialog", "16:9", None))
 
 from qshot.qt.tank.screen_grab import ScreenGrabButton
 

@@ -16,6 +16,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		data = self.first.sourcedata
 
 		file_exists = Path(data['code']).exists()
+
+		if conf.code=='thumbnail':
+			id = self.first.sourcedata['id']
+			enable = isinstance(id, (int,long))\
+			    or all([x.isdigit() for x in str(id)])
+			qth.makeAction(self, 'Update Thumbnail',
+		                   lambda: self.signal_command.emit('maya_thumbnail', {}),
+			               qicons.film.camera_negative,
+			               enabled=enable)
+			self.addSeparator()
+
 		if not file_exists:
 			qth.makeAction(self, 'Create File',
 				           lambda: self.signal_command.emit('create_file', {}),
@@ -43,12 +54,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self, 'Open Parent Folder',
 				           lambda: self.signal_command.emit('open_parent', {}),
 				           qicons.filetype_folder_open)
-
-			if conf.code=='thumbnail':
-				self.addSeparator()
-				qth.makeAction(self, 'Update Thumbnail',
-					           lambda: self.signal_command.emit('maya_thumbnail', {}),
-					           qicons.film.camera_negative)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('maya_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)

@@ -79,7 +79,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(850, 550)
 		self.build()
 
-
 	def closeEvent(self, event):
 		self._log.debug('')
 		if 'maya' in sys.executable:
@@ -197,7 +196,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.APP.set_context(**data['context_data'])
 		filepath = data['code']
 
-		self._commands.open_file(filepath, self.context)
+		self.APP._commands.open_file(filepath, self.context)
 		self.fileList.reloadGrid()
 		self._log.debug('onFileListDoubleClick done')
 
@@ -454,6 +453,9 @@ class APP(object):
 
 		self.window = PublishedWindow(None, self)
 		self.window.show()
+
+		self._commands = actions.CommandManager(self.window, self)
+		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):

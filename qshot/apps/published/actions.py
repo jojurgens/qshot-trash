@@ -139,19 +139,28 @@ class CreateCommand(Command):
 
 def screenGrab(APP, entities):
 
-	def onGrabbedImage(filepath):
+	def onGrabbedImage(dlg, filepath):
 		print 'GRABBED', filepath
-		APP.window.show()
+		#APP.window.show()
+		dlg.raise_()
 		APP.app_widgets['screen_grab'].show()
 
 	def onStartGrab():
 		APP.window.hide()
 
+	def saveImage(images):
+		APP.window.show()
+		QtGui.QApplication.processEvents()
+		import qshot.thumbnail.create_thumbnail as cr_thumb
+		cr_thumb.create(entities[0], source=images[-1])
+
 	if 'screen_grabX' not in APP.app_widgets:
 		import qshot.qt.tank.screen_grab as screen_grab
-		grab = screen_grab.ScreenGrabDialog(APP.window)
-		grab.gui.screenGrabButton.grabbedImage.connect(onGrabbedImage)
-		grab.gui.screenGrabButton.startGrab.connect(onStartGrab)
+		grab = screen_grab.ScreenGrabDialog(APP.window, restrict_16_9=True)
+		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
+		grab._gui.screenGrabButton.startGrab.connect(onStartGrab)
+		grab.grabbedImages.connect(saveImage)
+		grab.rejected.connect(APP.window.show)
 		#APP.window.leftLayout.addWidget(grab)
 		APP.app_widgets['screen_grab'] = grab
 
