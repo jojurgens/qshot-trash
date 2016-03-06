@@ -1165,14 +1165,25 @@ class Click(QtCore.QObject):
 
 class AngryBobby(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
+
+	def update(self, title, message, more_text):
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.setPlainText('')
+
+
 	def __init__(self, parent=None,
-		         title='Error',
-		         message="I'm Angry Now",
+		         title = 'Error',
+		         message = "I'm Angry Now",
 		         more_text = '',
 		         buttons = None,
 		         showOk = True,
 		         showYes = False,
-		         showCancel = True
+		         showCancel = True,
+	             showDialog = True
 		         ):
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
@@ -1186,16 +1197,12 @@ class AngryBobby(QtGui.QDialog):
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
-		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		#self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
 		import qshot.icons2 as qicons2
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
+		self.update(title, message, more_text)
 
-		self.gui.message.setText(message)
-		if more_text:
-			self.gui.plainTextEdit.setPlainText(more_text)
-		else:
-			self.gui.plainTextEdit.hide()
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
@@ -1222,7 +1229,8 @@ class AngryBobby(QtGui.QDialog):
 				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
 				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
 				#self.resultCodes[label] = resultCode
-		self.show()
+		if showDialog:
+			self.show()
 
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
