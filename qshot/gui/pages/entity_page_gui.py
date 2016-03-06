@@ -805,6 +805,10 @@ class EntityPage_Gui(object):
 
 	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
 		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
+		# self.widget.signal_command.emit('subTabs_lazyWidgetBuilt', locals())
+		# @8474874 goddamm laziness: Connect signals later
+		args = locals().copy(); del(args['self'])
+		self.APP.execute_command('subTabs_lazyWidgetBuilt', args)
 
 
 

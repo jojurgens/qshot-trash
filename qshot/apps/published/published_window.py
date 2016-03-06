@@ -138,7 +138,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
 		self.assetList = sidebar.AssetTocWidget(self)
-		self.assetList.load(self.project.get('code'))
+		self.assetList.load(self.APP.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		self._log.debug('_buildSidebar done')
@@ -146,7 +146,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _addDebugMenu(self):
 		self._debugMenu = DebugMenu(self)
 		self._debugMenu.signal_command.connect(
-		    lambda *x: self.APP._command_delegator(*x))
+		    lambda *x: self.APP.execute_command(*x))
 		self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 	def _onAssetListClicked(self, widget, item, column):
@@ -308,8 +308,17 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			logTab.load(data)
 		else:
 			# stupid hack - fill up a list with events, so that they will be displayed if log panel is built
-			self.fileList.sub_tabs.__dict__.setdefault('eventEntriesHAckckck', [])
-			self.fileList.sub_tabs.eventEntriesHAckckck.append(data)
+			if not hasattr(self, '_logEntriesHACK'):
+				self._logEntriesHACK = []
+			self._logEntriesHACK.append(data)
+
+	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		# @8474874 goddamm laziness: Connect signals later
+		if code == 'log' and hasattr(self, '_logEntriesHACK'):
+			for entry in self._logEntriesHACK:
+				self.fileList.sub_tabs.tabs['log'].load(entry)
+			del(self._logEntriesHACK)
+
 
 	def addWidgetToolTips(self):
 		qth.addWidgetToolTips(self)
@@ -410,7 +419,7 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 
 class ENGINE(object):
 
-	def _command_delegator(self, operation, args, app=None):
+	def execute_command(self, operation, args, app=None):
 		if operation=='show_logwindow':
 			self.show_logwindow(app)
 		elif operation=='wing_debug':
@@ -463,14 +472,74 @@ class APP(object):
 		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
 
 
+	def execute_command(self, operation, args):
+##		if operation in self._commands._commands:
+##			if operation in ('open_file', 'create_file'):
+##				raise RuntimeError(operation)
+##			else:
+		if operation in ('launch_file',):
+			# Show the busyCursor briefly, to indicate to the user that stuff is happening
+			self.window.setCursor(Qt.BusyCursor)
+			QtGui.QApplication.processEvents()
+			QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
+
+		if 'entities' in args:
+			assert args['entities'][0]['code'] == self.context.filepath
+
+		if operation=='maya_thumbnail':
+			screenGrab(self, args['entities'])
+
+		elif operation=='open_parent':
+			# todo: support multi selection
+			path = Path(self.context.filepath).parent
+			if not path.exists():
+				if self.show_question(('Folder does not exist: %s'
+				                       '\nDo you want to create it?') % path):
+					path.mkdir()
+				else:
+					return
+			path.startfile()
+
+		elif operation=='launch_file':
+			self._commands.launch_file(self.context.filepath)
+
+		elif operation == 'register_existing_file':
+			self._commands.register_file('', self.context, 'register_existing_file')
+
+		elif operation=='create_file':
+			self._commands.create_file('', self.context)
+
+		elif operation=='delete_files':
+			self._death_murder_kill(files=True)
+
+		elif operation=='delete_records':
+			self._death_murder_kill(records=True)
+
+		elif operation=='restore_defaults':
+			self.window.restoreDefaults()
+
+		elif operation=='add_widget_tooltips':
+			self.window.addWidgetToolTips()
+
+		elif operation=='subTabs_lazyWidgetBuilt':
+			# @8474874 goddamm laziness: Connect signals later
+			self.window._onSubtabBuilt(**args)
+
+		else:
+			self.engine.execute_command(operation, args, self)
+##			try:
+##				self.engine.execute_command(operation, args, self)
+##			except UserWarning as err:
+##				self.show_messagebox('warn', unicode(err))
+##			except Exception as err:
+##				self.show_traceback(err)
+
+
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):
 		self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
 		self.context = context.Context(entity, project, task, version, step, filepath)
-
-		self.commands = actions.CommandManager(self.window, self)
-		self.commands.something_happened.connect(lambda *x: self._something_happened(*x))
 
 		if self.window:
 			self.window.context = self.context
@@ -486,59 +555,42 @@ class APP(object):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 		self.project = project
-		self.APP.set_context(project, project)
-		self.assetList.load(project['code'])
-		self.settingsWrite()
+		self.set_context(project, project)
+		self.window.assetList.load(project['code'])
+		self.saveSettings()
 
 	def _something_happened(self, operation, data):
 		self.window.logEntry(operation, data)
-		if operation=='create_file':
+		if operation in ('create_file', 'register_workfile', 'maya_thumbnail'):
+			# may get two reloads on create_file/register_workfile
 			self.window.fileList.reloadGrid(highlight=1000)
 
 
-	def _command_delegator(self, operation, args):
-##		if operation in self._commands._commands:
-##			if operation in ('open_file', 'create_file'):
-##				raise RuntimeError(operation)
-##			else:
-		if operation=='maya_thumbnail':
-			screenGrab(self, args['entities'])
-		elif operation=='register_file':
-			self._commands.register_file(entities[0]['code'], self.context)
-
-		elif operation=='delete_files':
-			self._death_murder_kill(files=True)
-		elif operation=='delete_records':
-			self._death_murder_kill(records=True)
-		elif operation=='restore_defaults':
-			self.window.restoreDefaults()
-		elif operation=='add_widget_tooltips':
-			self.window.addWidgetToolTips()
-		else:
-			try:
-				self.engine._command_delegator(operation, args, self)
-			except UserWarning as err:
-				self.show_messagebox('warn', unicode(err))
-			except Exception as err:
-				self.show_traceback(err)
-
-
 	def _death_murder_kill(self, files=False, records=False):
-		reply = QtGui.QMessageBox.question(self.window,
-	                                    'Are you serious?',
-	                                    ("This will delete EVERYTHING!\n"
-	                                     "If you fuck up, you can go shoot yourself"),
-	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                    QtGui.QMessageBox.No)
-		if reply == QtGui.QMessageBox.Yes:
+		import database_config
+		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
+			self.show_messagebox('error', 'Not using test database')
+			return
+		if files and self.project['code'] != 'qshot_test_project':
+			self.show_messagebox('error', 'Only on Qshot Test Project')
+			return
+
+##		reply = QtGui.QMessageBox.question(self.window,
+##	                                    'Are you serious?',
+##	                                    ("This will delete EVERYTHING!\n"
+##	                                     "If you fuck up, you can go shoot yourself"),
+##	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                                    QtGui.QMessageBox.No)
+		reply = self.show_question(("This will delete EVERYTHING!\n"
+		                            "If you fuck up, you can go shoot yourself"),
+		                           'Are you serious?', default_yes=False)
+		if reply:
 			if records:
 				import qshot.api
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_publishevent_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_projectfile_self`;', _kdowbfpo2bfol='ejdieje0wjeo')
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				for table in ('x_publishevent_projectfile', 'x_projectfile_self', 'x_asset_projectfile',
+				              'x_asset_publishevent', 'projectfile','publishevent',):
+					print  'TRUNCATE TABLE `qshot4.%s`;' % table
+					qshot.api.execute('TRUNCATE TABLE `%s`;' % table, _kdowbfpo2bfol='ejdieje0wjeo')
 			if files:
 				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
 					try:
@@ -547,6 +599,12 @@ class APP(object):
 						print f
 					except:
 						pass
+
+	def show_question(self, question, title='Question', default_yes=True):
+		reply = QtGui.QMessageBox.question(self.window, title, question,
+	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                    [QtGui.QMessageBox.No, QtGui.QMessageBox.No][default_yes])
+		return reply == QtGui.QMessageBox.Yes
 
 	def show_messagebox(self, level, message, title=''):
 		#self.__log.debug('%s %s' % (level, message))

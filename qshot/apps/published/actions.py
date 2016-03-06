@@ -9,12 +9,6 @@ _LOGNAME = _loggers.get_logname(__file__)
 from qshot.qt import QtCore
 
 
-##class Command(qshot.Command):
-##	def __init__(self, parent, context, lazy=False, **kwargs):
-##		self.context = context
-##		self._integrator = integrator.SceneOperation()
-##		super(OpenCommand, self).__init__(parent, lazy, **kwargs)
-
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Manager')
@@ -23,39 +17,78 @@ class CommandManager(QtCore.QObject):
 	def __init__(self, widget, APP):
 		super(CommandManager, self).__init__(widget)
 		self.APP = APP
-		self._integrator = integrator.SceneOperation()
-		self._open_file   = OpenCommand(widget, self, self._integrator)
-		self._create_file = CreateCommand(widget, self, self._integrator)
+		self._integrator    = integrator.SceneOperation()
+		self._open_file     = OpenCommand(widget, self, self._integrator)
+		self._create_file   = CreateCommand(widget, self, self._integrator)
+		self._register_file = RegisterCommand(widget, self, None)
+		self._launch_file   = LaunchFile(widget, self, None)
+
 		self._commands = {
 		    'open_file': self._open_file,
+		    'launch_file': self._launch_file,
 		    'create_file': self._create_file,
+		    'register_file': self._register_file,
 		}
 ##		self._commands['open_file'].shit_created.connect(
 ##		    lambda *x: self.on_shit_created(*x))
 		self._create_file.shit_created.connect(
 		    lambda *x: self.on_shit_created(*x))
 
+	def _execute_command(self, operation, filepath, context):
+		filepath = filepath or context.filepath
+		command = self._commands[operation]
+		command.execute(filepath, context)
+		self.something_happened.emit(operation, {'filepath':filepath,
+		                                         'context':context,
+		                                         'command': command})
+
 	def open_file(self, filepath, context):
-		self._commands['open_file'].execute(filepath, context)
-		self.something_happened.emit('open_file', {'filepath':filepath,
-		                                           'context':context})
+		self._execute_command('open_file', filepath, context)
+
+	def launch_file(self, filepath, context=None):
+		# this command has no context, but we allow passing it, to make life easier
+		if context:
+			print 'Warning: The `launch_file` command has no context'
+		self._execute_command('launch_file', filepath, None)
 
 	def create_file(self, filepath, context):
-		self._commands['create_file'].execute(filepath, context)
-		self.something_happened.emit('create_file', {'filepath':filepath,
-		                                             'context':context})
+		self._execute_command('create_file', filepath, context)
+
+	def register_file(self, filepath, context, operation='register_default_file'):
+		filepath = filepath or context.filepath
+		command = self._commands['register_file']
+		command.execute(filepath, context, operation)
+		self.something_happened.emit(operation,
+		                             {'filepath':filepath, 'context':context,
+		                              'command': command})
 
 	def on_shit_created(self, filepath, context):
-		import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
-		reload(publishfile_scratch)
-		wf_record, pub_record, context = \
-		    publishfile_scratch.register_new_workfile(filepath, context)
-		self.something_happened.emit('register_workfile',
-		                             {'filepath':filepath,
-		                              'context':context,
-		                              'workfile': wf_record,
-		                              'publish': pub_record})
+		self.register_file(filepath, context, 'register_default_file')
 
+"""
+published_window.py,  line 632
+  sys.exit(qapp.exec_())
+controller.py,  line 470, in <lambda>
+  self.signal_doubleClick, vm.gridView, x))
+controller.py,  line 285, in emitSignal
+  signal.emit(*args)
+published_window.py,  line 191, in onFileListDoubleClick
+  self.APP._commands.open_file(filepath, self.context)
+actions.py,  line 33, in open_file
+  self._commands['open_file'].execute(filepath, context)
+actions.py,  line 100, in execute
+  self._manager.create_file(path, context)
+actions.py,  line 38, in create_file
+  self._commands['create_file'].execute(filepath, context)
+actions.py,  line 133, in execute
+  self.shit_created.emit(filepath, context)
+actions.py,  line 30, in <lambda>
+  lambda *x: self.on_shit_created(*x))
+actions.py,  line 54, in on_shit_created
+  self.register_file(filepath, context)
+actions.py,  line 43, in register_file
+  import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
+"""
 
 
 class Command(QtCore.QObject):
@@ -137,6 +170,30 @@ class CreateCommand(Command):
 
 
 
+class RegisterCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
+
+	def execute(self, filepath, context, operation):
+		import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
+		reload(publishfile_scratch)
+		wf_record, pub_record, context = \
+		    publishfile_scratch.register_new_workfile(filepath, context, operation)
+		self.result = {
+		    'workfile_record': wf_record,
+		    'publish_record': pub_record}
+
+class LaunchFile(Command):
+	def execute(self, filepath, context):
+		# todo: Start with correct environment
+		if Path(r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe').exists():
+			maya = r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe'
+		else:
+			maya = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+
+		import subprocess
+		subprocess.Popen('%s %s' % (maya, filepath))
+
+
 def screenGrab(APP, entities):
 
 	def onGrabbedImage(dlg, filepath):
@@ -153,6 +210,10 @@ def screenGrab(APP, entities):
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])
+		APP._something_happened('maya_thumbnail',
+		                             {'filepath':images[-1],
+		                              'context':None,
+		                              'entity': entities[0]})
 
 	if 'screen_grabX' not in APP.app_widgets:
 		import qshot.qt.tank.screen_grab as screen_grab

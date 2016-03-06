@@ -14,47 +14,56 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		conf = self.first.columnConfig
 		data = self.first.sourcedata
+		entity_arg = {'entities': self.selectedEntities()}
+		emit = self.signal_command.emit
 
 		file_exists = Path(data['code']).exists()
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-		                   lambda: self.signal_command.emit('maya_thumbnail', {}),
+		                   lambda: emit('maya_thumbnail', entity_arg),
 			               qicons.film.camera_negative,
-			               enabled = data['id'] is not None)
+			               enabled = self.single and data['id'] is not None)
 			self.addSeparator()
 
 		if not file_exists:
 			qth.makeAction(self, 'Create File',
-				           lambda: self.signal_command.emit('create_file', {}),
-				           qicons.filetypes.ma)
+				           lambda: emit('create_file', entity_arg),
+				           qicons.filetypes.ma,
+			               enabled = self.single)
 		else:
 			if data['id'] is None:
 				qth.makeAction(self, 'Register File',
-					           lambda: self.signal_command.emit('register_file', {}),
-					           tooltip = 'Nigger banana')
+					           lambda: emit('register_existing_file', entity_arg),
+				               qicons.actions.database_add,
+					           tooltip = 'Nigger banana',
+			               enabled = self.single)
 			if not MAYA:
 				qth.makeAction(self, 'Open',
-					           lambda: self.signal_command.emit('maya_launch', {}),
-					           qicons.apps.maya)
+					           lambda: emit('launch_file', entity_arg),
+					           qicons.apps.maya,
+				               enabled = self.single)
 			else:
 				import pymel.all as pc
 				file_is_open = data['code']==pc.sceneName()
 				qth.makeAction(self, 'Open',
-					           lambda: self.signal_command.emit('maya_open', {}),
-					           qicons.filetypes.ma)
+					           lambda: self.signal_command.emit('maya_open', entity_arg),
+					           qicons.filetypes.ma,
+				               enabled = self.single)
 				qth.makeAction(self, 'Import',
-					           lambda: self.signal_command.emit('maya_import', {}),
-					           qicons.filetypes.ma)
+					           lambda: self.signal_command.emit('maya_import', entity_arg),
+					           qicons.filetypes.ma,
+				               enabled = self.single)
 				qth.makeAction(self, 'Create Reference',
-					           lambda: self.signal_command.emit('maya_reference', {}),
+					           lambda: self.signal_command.emit('maya_reference', entity_arg),
 					           qicons.filetypes.mb,
 				               enabled=not file_is_open)
 				self.addSeparator()
 
-			qth.makeAction(self, 'Open Parent Folder',
-				           lambda: self.signal_command.emit('open_parent', {}),
-				           qicons.filetype_folder_open)
+		qth.makeAction(self, 'Open Parent Folder',
+	                   lambda: self.signal_command.emit('open_parent', {}),
+	                   qicons.filetype_folder_open,
+		               enabled = self.single)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('maya_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
