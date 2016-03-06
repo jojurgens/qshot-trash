@@ -18,13 +18,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		file_exists = Path(data['code']).exists()
 
 		if conf.code=='thumbnail':
-			id = self.first.sourcedata['id']
-			enable = isinstance(id, (int,long))\
-			    or all([x.isdigit() for x in str(id)])
 			qth.makeAction(self, 'Update Thumbnail',
 		                   lambda: self.signal_command.emit('maya_thumbnail', {}),
 			               qicons.film.camera_negative,
-			               enabled=enable)
+			               enabled = data['id'] is not None)
 			self.addSeparator()
 
 		if not file_exists:
@@ -32,6 +29,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				           lambda: self.signal_command.emit('create_file', {}),
 				           qicons.filetypes.ma)
 		else:
+			if data['id'] is None:
+				qth.makeAction(self, 'Register File',
+					           lambda: self.signal_command.emit('register_file', {}),
+					           tooltip = 'Nigger banana')
 			if not MAYA:
 				qth.makeAction(self, 'Open',
 					           lambda: self.signal_command.emit('maya_launch', {}),

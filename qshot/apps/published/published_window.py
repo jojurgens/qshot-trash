@@ -150,12 +150,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_buildSidebar done')
 
 	def _addDebugMenu(self):
-##		self.debugButton =  qtw.PushButton(self, '',
-##		                                   qicons.icons.firebug_16.QIcon,
-##		                                   flat=True, fixedSize=(16,16))
-		debugMenu = DebugMenu(self)
-		self.fileList.toolBar.debugButton.setMenu(debugMenu)
-		#cself.fileList.toolBar.mainLayout.addwi(5, self.debugButton)
+		self._debugMenu = DebugMenu(self)
+		self._debugMenu.signal_command.connect(
+		    lambda *x: self.APP._command_delegator(*x))
+		self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 	def _onAssetListClicked(self, widget, item, column):
 		self._log.debug('')
@@ -292,6 +290,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
 		qsettings.clear()
 		self._RESTORED_DEFAULTS = True
+		self.APP.show_messagebox('info', 'Restored defaults. Restart for changes to take effect')
 
 	def publishPanel(self):
 		self.__publishPanel = self.fileList.sidePanel.tabs['PublishEvent']
@@ -317,6 +316,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			# stupid hack - fill up a list with events, so that they will be displayed if log panel is built
 			self.fileList.sub_tabs.__dict__.setdefault('eventEntriesHAckckck', [])
 			self.fileList.sub_tabs.eventEntriesHAckckck.append(data)
+
+	def addWidgetToolTips(self):
+		qth.addWidgetToolTips(self)
 
 
 ##class _Gui(qtw.qWidget):
@@ -382,61 +384,68 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 
 import qshot.gui.misc
 class DebugMenu(qshot.gui.misc.DebugMenu):
+	signal_command = QtCore.Signal(str, dict)
 	def __init__(self, parent):
 		QtGui.QMenu.__init__(self, parent)
 		self.DICT = self.__dict__
 
-		qth.makeAction(self, 'Wing Debug', lambda: qshot.gui.misc.wingDebug(),
-               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
+		qth.makeAction(self, 'Wing Debug',
+		               lambda: self.signal_command.emit('wing_debug',{}),
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+
 		qth.makeAction(self, 'Show Log Window',
-		               self.show_logwindow,
+		               lambda: self.signal_command.emit('show_logwindow',{}),
 		               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 		self.addSeparator()
-		qth.makeAction(self, 'Restore Defaults', lambda *x: parent.restoreDefaults())
-		qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
+		qth.makeAction(self, 'Restore Defaults',
+		               lambda: self.signal_command.emit('restore_defaults',{}),)
+		qth.makeAction(self, 'Delete Test Files',
+		               lambda: self.signal_command.emit('delete_files',{}))
+		qth.makeAction(self, 'Delete Database Records',
+		               lambda: self.signal_command.emit('delete_records',{}))
+		self.addSeparator()
+		#qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
 		self.addSeparator()
 		qth.makeAction(self, 'Show Shell',
-		               self.show_shell,
+		               lambda: self.signal_command.emit('show_shell',{}),
 		               qicons.icons.command_prompt_16)
-		qth.makeAction(self, 'Add Tooltips',
-		               lambda *x: self.addWidgetToolTips(),
+		qth.makeAction(self, 'Add Widget Tooltips',
+		               lambda: self.signal_command.emit('add_widget_tooltips',{}),
 		               qicons.icons.info_12)
-
-	def show_logwindow(self, *x):
-		import qshot.loggers
-		qshot.loggers.LOGGING = True
-		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
-
-	def show_shell(self, *x):
-		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent())
-
-	def _deathMurderKill(self):
-		reply = QtGui.QMessageBox.question(self,
-	                                    'Are you serious?',
-	                                    ("This will delete EVERYTHING!\n"
-	                                     "If you fuck up, you can go shoot yourself"),
-	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                    QtGui.QMessageBox.No)
-		if reply == QtGui.QMessageBox.Yes:
-			import qshot.api
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_publishevent_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_projectfile_self`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
-			for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
-				try:
-					if 'leif' not in f and 'elias' not in f:
-						f.remove()
-					print f
-				except:
-					pass
 
 
 class ENGINE(object):
-	pass
+
+	def _command_delegator(self, operation, args, app=None):
+		if operation=='show_logwindow':
+			self.show_logwindow(app)
+		elif operation=='wing_debug':
+			self.wing_debug(app)
+		raise RuntimeError("Unknown operation: '%s'" % operation)
+
+	def show_logwindow(self, app=None):
+		#self.__debug('')
+		import qshot.loggers
+		if not qshot.loggers.LOGGING:
+			raise UserWarning('Logging is disabled')
+		qshot.loggers.LOGGING = True
+		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+
+	def wing_debug(self, app=None):
+		if not os.path.exists(r'C:\Pro2gram Files (x86)\Wing IDE 5.1')\
+		   and not os.path.exists(r'C:\Pr2ogram Files (x86)\Wing IDE 5.1'):
+			raise UserWarning('Wing IDE is not installed')
+
+		if not any(['Wing IDE' in p for p in sys.path]):
+			if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+				sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+			else:
+				sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+
+		import wingdbstub
+		Ensure = wingdbstub.Ensure
+		Ensure()
+		wingdbstub
 
 class APP(object):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -456,6 +465,7 @@ class APP(object):
 
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
+
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):
@@ -490,10 +500,96 @@ class APP(object):
 			self.window.fileList.reloadGrid(highlight=1000)
 
 
-	def _command_delegator(self, operation, entities):
-		print "GO FUCK A DOG FOR JESUS", operation
+	def _command_delegator(self, operation, args):
+##		if operation in self._commands._commands:
+##			if operation in ('open_file', 'create_file'):
+##				raise RuntimeError(operation)
+##			else:
 		if operation=='maya_thumbnail':
-			screenGrab(self, entities)
+			screenGrab(self, args['entities'])
+		elif operation=='register_file':
+			self._commands.register_file(entities[0]['code'], self.context)
+
+		elif operation=='delete_files':
+			self._death_murder_kill(files=True)
+		elif operation=='delete_records':
+			self._death_murder_kill(records=True)
+		elif operation=='restore_defaults':
+			self.window.restoreDefaults()
+		elif operation=='add_widget_tooltips':
+			self.window.addWidgetToolTips()
+		else:
+			try:
+				self.engine._command_delegator(operation, args, self)
+			except UserWarning as err:
+				self.show_messagebox('warn', unicode(err))
+			except Exception as err:
+				self.show_traceback(err)
+
+
+	def _death_murder_kill(self, files=False, records=False):
+		reply = QtGui.QMessageBox.question(self.window,
+	                                    'Are you serious?',
+	                                    ("This will delete EVERYTHING!\n"
+	                                     "If you fuck up, you can go shoot yourself"),
+	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+	                                    QtGui.QMessageBox.No)
+		if reply == QtGui.QMessageBox.Yes:
+			if records:
+				import qshot.api
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_publishevent_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_projectfile_self`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_projectfile`;', _kdowbfpo2bfol='ejdieje0wjeo')
+				qshot.api.execute('TRUNCATE TABLE `qshot4`.`x_asset_publishevent`;', _kdowbfpo2bfol='ejdieje0wjeo')
+			if files:
+				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
+					try:
+						if 'leif' not in f and 'elias' not in f:
+							f.remove()
+						print f
+					except:
+						pass
+
+	def show_messagebox(self, level, message, title=''):
+		#self.__log.debug('%s %s' % (level, message))
+		from qshot.qt import QtGui
+		if level=='info':
+			box = QtGui.QMessageBox.information
+			title = title or 'Qshot'
+		elif 'warn' in level:
+			box = QtGui.QMessageBox.warning
+			title = title or 'Warning'
+		else:
+			box = QtGui.QMessageBox.critical
+			title = title or 'Error'
+
+		box(self.window, title, message, QtGui.QMessageBox.Ok)
+
+	def show_traceback(self, exception):
+		from qshot.qt import QtGui
+		message = u'%s: %s' % (exception.__class__.__name__,
+	                          unicode(exception))
+
+		from qshot.lib.error_handling import stacktrace
+		stack = stacktrace(exception)
+
+		if 'stacktrace_window' not in self.THINGS:
+			import qshot.programs.dragon.create_take_gui as crui
+			dlg = crui.AngryBobby(self.window, showDialog=False)
+			dlg.resize(700, 350)
+			self.THINGS['stacktrace_window'] = dlg
+
+		dlg = self.THINGS['stacktrace_window']
+		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
+		dlg.show()
+
+		self.raise_exception(exception)
+
+	def raise_exception(self, err):
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
 
 def screenGrab(APP, entities):
 	reload(actions)
