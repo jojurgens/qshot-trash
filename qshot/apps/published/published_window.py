@@ -62,12 +62,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._app_id_refactor = APP.__id__
 		self.context = None
 
-		project = project or (self.qsettings().value('project') or 'odd')
-		if isinstance(project, basestring):
-			self.project = {'code': project}
-		else:
-			self.project = project
-
 		self.page_type = 'Asset'
 		self.currentEntity = None
 		self.setWindowTitle('Qshot Loader')
@@ -138,9 +132,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		self.projectButton = projectmenu.ProjectMenuButton(self)
-		if self.project:
-			self.projectButton.setProject(self.project['code'])
-			self.projectButton.setText(self.project.get('name', self.project['code']))
+		if self.APP.project:
+			self.projectButton.setProject(self.APP.project['code'])
+			self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
 		self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
 		self.assetList = sidebar.AssetTocWidget(self)
@@ -281,10 +275,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return
 		qsettings = super(PublishedWindow, self).settingsWrite()
 		#qsettings.clear()
-		qsettings.setValue('project', self.project['code'])
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
 		self.assetList.saveSettings(qsettings)
+		self.APP.saveSettings()
 
 	def restoreDefaults(self):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
@@ -451,11 +445,13 @@ class APP(object):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
-	def __init__(self):
+	def __init__(self, projectname=''):
 		self.THINGS = {}
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.app_widgets = {}
+
+		self._startup_get_project(projectname)
 
 		self.engine = ENGINE()
 		self.context = None
@@ -590,6 +586,23 @@ class APP(object):
 	def raise_exception(self, err):
 		#self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
+
+	def saveSettings(self):
+		qsettings = QtCore.QSettings(*self.__id__)
+		qsettings.setValue('app', {'projectname': self.project['code']})
+
+	def _startup_get_project(self, projectname):
+		qsettings = QtCore.QSettings(*self.__id__)
+		if not projectname:
+			if qsettings.value('app'):
+				projectname = qsettings.value('app')['projectname']
+
+		if isinstance(projectname, basestring):
+			self.project = {'code': projectname}
+		elif projectname:
+			self.project = projectname
+		else:
+			self.project = {'code': 'knutsen'}
 
 def screenGrab(APP, entities):
 	reload(actions)
