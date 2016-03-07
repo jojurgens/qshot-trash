@@ -162,7 +162,7 @@ class Controller(QtCore.QObject):
 			else:
 				self.APP = qshot._get_app_from_parent(parent)
 			if not self.APP:
-				raise RuntimeError('MEGA')
+				print 'No App instance'
 		else:
 			assert not MEGA
 			self.APP = 0.0

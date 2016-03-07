@@ -18,21 +18,17 @@ sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 import qshot.apps.published.published_window as pub
 pub.APP()
 """
+import database_config as main_config
+if __name__=='__main__':
+	_splashcreen  = main_config._show_splashscreen('qshot_loader.jpg')
+
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
+qshot.NO_SPLASHSCREEN = True
 
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	qshot.NO_SPLASHSCREEN = True
-	try:
-		_splash_pix = QtGui.QPixmap(qshot.ROOT_PACKAGE +'/splashscreens/qshot_loader.jpg')
-		_splashscreen = QtGui.QSplashScreen(_splash_pix)
-		_splashscreen.showMessage('Fuck Diddle Diddle', QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight,
-	                             QtCore.Qt.white)
-		_splashscreen.show()
-	except:
-		pass
+##	qapp = QtGui.QApplication([])
+##	from qshot.startup import _qshot_loader_splashscreen
+##	#_splashscreen = _qshot_loader_splashscreen()
 
 
 from qshot import Path
@@ -57,6 +53,7 @@ _LOGNAME = loggers.get_logname(__file__)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
+	_closed = QtCore.Signal()
 
 	def __init__(self, parent, APP, project=None):
 		super(PublishedWindow, self).__init__(parent)#,
@@ -87,6 +84,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			print 'DONT DIE ON ME, ARGENTINA'
 			event.ignore()
 		else:
+			self.APP.shutdown()
+			#self.deleteLater()
 			super(PublishedWindow, self).closeEvent(event)
 
 	def build(self):
@@ -468,7 +467,7 @@ class APP(object):
 		self.SUBPAGES = {}
 		self.app_widgets = {}
 
-		self._startup_get_project(projectname)
+		self.project = self._startup_get_project(projectname)
 
 		self.engine = ENGINE()
 		self.context = None
@@ -477,6 +476,7 @@ class APP(object):
 			parent_widget = mayaWindow()
 
 		self.window = PublishedWindow(parent_widget, self)
+		self.window._closed.connect(self.shutdown)
 		self.window.show()
 
 		self._commands = actions.CommandManager(self.window, self)
@@ -658,7 +658,11 @@ class APP(object):
 
 	def saveSettings(self):
 		qsettings = QtCore.QSettings(*self.__id__)
-		qsettings.setValue('app', {'projectname': self.project['code']})
+		try:
+			if self.project:
+				qsettings.setValue('app', {'projectname': self.project['code']})
+		except:
+			print 'App.saveSettings failed'
 
 	def _startup_get_project(self, projectname):
 		qsettings = QtCore.QSettings(*self.__id__)
@@ -666,12 +670,21 @@ class APP(object):
 			if qsettings.value('app'):
 				projectname = qsettings.value('app')['projectname']
 
+		self.project = None
 		if isinstance(projectname, basestring):
 			self.project = {'code': projectname}
 		elif projectname:
 			self.project = projectname
 		else:
 			self.project = {'code': 'knutsen'}
+			##	self.project = None
+		return self.project
+
+	def shutdown(self):
+		# Remove references to Qt objects
+		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
+		          'window'):
+			self.__dict__[k] = None
 
 def screenGrab(APP, entities):
 	reload(actions)
@@ -694,8 +707,12 @@ def screenGrab(APP, entities):
 ##	APP.app_widgets['screen_grab'].capture()
 
 if __name__=='__main__':
+	#import qshot_loader
+	#qshot_loader.qshot_loader()
 	window = APP()
-	_splashscreen.hide()
+	#_splashscreen.hide()
+	#_splashscreen.deleteLater()
 	#_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	sys.exit(qapp.exec_())
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	sys.exit(QtGui.QApplication.instance().exec_())

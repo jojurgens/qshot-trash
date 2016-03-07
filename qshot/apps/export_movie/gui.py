@@ -1047,7 +1047,7 @@ class ExportMovieWindow(MainWindow):
 	        thumbnailRatio = 1.77777777,
 			classes = {
 				'view': View,
-				'model': Model,
+				'model': TreeModel,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
 		controller = qgrid_controller.Controller(**args)
@@ -1287,13 +1287,13 @@ class View(qgrid_view.TreeView):
 
 
 
-class Model(qgrid_model.TreeModel):
+class TreeModel(qgrid_model.TreeModel):
 	def __init__(self, *args, **kwargs):
-		super(Model, self).__init__(*args, **kwargs)
+		super(TreeModel, self).__init__(*args, **kwargs)
 
 ##	def data(self, index, role):
 ##		if role != Qt.ForegroundRole:
-##			return super(Model, self).data(index, role)
+##			return super(TreeModel, self).data(index, role)
 ##		return (CONFIG.namedColors['lightGray'], CONFIG.namedColors['darkGray'])[dark]
 
 	_dupe_file_warning = ('A file with the same name already exists.\n'
@@ -1307,7 +1307,7 @@ class Model(qgrid_model.TreeModel):
 		if not str(newValue).endswith('.mov') and not str(newValue).endswith('.mp4'):
 			newValue +=  '.mov'
 
-		super(Model, self).setData(index, newValue, role)
+		super(TreeModel, self).setData(index, newValue, role)
 
 		# highlight if file exists
 		treeItem = index.internalPointer()
@@ -1324,7 +1324,7 @@ class Model(qgrid_model.TreeModel):
 				'tooltip': self._dupe_file_warning % date})
 
 	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue=None):#, key):
-		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
+		super(TreeModel, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 

@@ -722,12 +722,12 @@ class PlayList(sdict):
 			version = self.args['INPUT'][0]['_version']
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
+			elif 'knutsen' in shot['projectname']:
+				args['overlay'] = self.add_overlay__knutsen(shot, version)
 		else:
 			args['overlay'] = ''
 
 # 2.5 version
-			if 'knutsen' in shot['projectname']:
-				args['overlay'] = self.add_overlay__knutsen(shot, version)
 
 		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
