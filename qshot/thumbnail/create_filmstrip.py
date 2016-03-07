@@ -291,9 +291,33 @@ class CreateThumbnailFilmstrip(object):
 					source = f
 					break
 		if not source:
-			print 'NO IMAGE FOR THUMBNAIL SHITBAG', self.frames[0]
+			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
+			# folder contains v001 png but v002 exr
+			try:
+				raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+			except:
+				for k,v in self._extract_error_data(locals()).items():
+					locals()[k] = v
+				del(k);del(v)
+				rollbar = qshot.get_rollbar()
+				rollbar.report_exc_info(sys.exc_info())
 			return
 		return source
+
+	def _extract_error_data(self, locals_):
+		data = {
+		    'LOCALS_UNMODIFIED': locals_.copy(),
+		    '-FRAMES': self.frames,
+			'-FRAMENUMS':  self.framenums,
+			'-ENTITY':  self.entity,
+			'-SELF':  {}}
+		for k,x in self.__dict__.items():
+			if k not in ('frames','entity','entry','framenums'):
+				data['-SELF'][k] = x
+		for k,x in self.entry.items():
+			data['-ENTRY: %s'%k] = x
+		return data
+
 
 
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
