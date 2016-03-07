@@ -515,6 +515,7 @@ def create_version_thumbnails(versions,
 create = create_version_thumbnails
 
 
+
 if __name__=='__main__':
 	from qshot.sql.model import Version
 	version = Version.find_one(Version.id==44737)

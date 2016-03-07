@@ -5,6 +5,7 @@ from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
+
 ERROR_HANDLING = 'report'
 class ImageMagickError(Exception):
 	pass
@@ -69,7 +70,7 @@ def convert_thumbnail(source, target,
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
 			imagemagick_convert(source, target, define = 'jpeg:size=720x720',
-			              flagstring = flagstring, overwrite = True, prnt=False)
+			                    flagstring = flagstring, overwrite = True, prnt=False)
 			return target
 ##
 ##		elif fit in ('height', 'none','',None,'longest'):
@@ -195,7 +196,6 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	## getting random crashes on windows when converting with subprocess,
 	## so use os.startfile(bat) for the time being
 
-
 	exe = 'convert'
 	psd_layer = ''
 	if not all_layers:
@@ -207,12 +207,13 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	cmd = imagemagick + u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
 	if prnt:
 		print ('convert %s > %s\n    %s' % (source, flagString, dest, cmd))
+
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
-	                           stdin=subprocess.PIPE,
-	                           stdout=subprocess.PIPE,
+	                           stdin = subprocess.PIPE,
+	                           stdout = subprocess.PIPE,
 	                           stderr = subprocess.PIPE,
-	                           creationflags=0x08000000)
+	                           creationflags = 0x08000000)
 	stdout, stderr = process.communicate()
 
 	if not stderr and not Path(dest).exists():

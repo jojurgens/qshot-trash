@@ -63,14 +63,14 @@ def go_baby(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-	if 'qshot-2dev' in __file__:
-		try:
-			import qshot.gui.misc as misc
-			misc.wingDebug()
-		except:
-			pass
-	else:
-		qshot.attach_rollbar(swallow_stdout=False)
+##	if 'qshot-2dev' in __file__:
+##		try:
+##			import qshot.gui.misc as misc
+##			misc.wingDebug()
+##		except:
+##			pass
+##	else:
+##		qshot.attach_rollbar(swallow_stdout=False)
 	tm = time.time()
 	metadata = None
 	args = sys.argv
@@ -100,9 +100,12 @@ if __name__=='__main__':
 		shotnames = []
 
 	if metadata and len(shotnames)>1:
-		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
+		print 'WARNING: Metadata shouldnt be passed with multiple shots'
 
 	go_baby(projects, steps, shotnames, metadata=metadata)
 
 	print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__
+
+"""odd layout,block,anim,sim,render,comp,color2d q001.0_s001.0,q001.0_s001.5,q001.0_s002.0,q001.0_s002.5,q001.0_s003.0,q001.0_s004.0,q002.0_s001.0,q002.0_s001.5,q002.0_s002.0,q002.0_s003.0,q002.0_s004.0,q002.0_s005.0,q003.0_s001.0,q003.0_s002.0,q003.0_s003.0,q003.0_s004.0
+"""

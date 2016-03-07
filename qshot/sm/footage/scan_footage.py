@@ -443,7 +443,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	TAKE.commit()
 	return TAKE
 
-
+NEW_VERSIONS = []
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot', five_k = False,
                     verbosity=3, start_time=0):
@@ -491,6 +491,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
+		NEW_VERSIONS.append(db_versions_new)
 		_log1(1, 'New version: '+repr(db_versions_new), verbosity, start_time)
 	else:
 		_log1(1, 'Updating version: '+repr(db_versions_new), verbosity, start_time)
