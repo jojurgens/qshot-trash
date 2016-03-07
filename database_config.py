@@ -1,3 +1,72 @@
+"""This is the MAIN config, not just the database config. It will be renamed eventually.
+
+This contains settings we want to get hold of BEFORE we actually import Qshot.
+Mainly which Qt version to use, so that we can display splashscreens as quickly
+as possible, and the database host/password, so that it's easy to find."""
+
+import os, sys, time
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
+# Python, change this here
+QT_VERSION = 'PyQt4'
+if sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	raise NotImplementedError('PySide cannot be used with Python 2.6')
+if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+	QT_VERSION = 'PySide'
+
+def set_sip_api():
+	if QT_VERSION=='PyQt4':
+		try:
+			import sip
+			sip.setapi(u'QDate', 2)
+			sip.setapi(u'QDateTime', 2)
+			sip.setapi(u'QString', 2)
+			sip.setapi(u'QTextStream', 2)
+			sip.setapi(u'QTime', 2)
+			sip.setapi(u'QUrl', 2)
+			sip.setapi(u'QVariant', 2)
+		except:
+			# Let's just asume this has already been done; it will fail soon enough otherwise
+			pass
+
+def _init_qt():
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
+		set_sip_api()
+		from PyQt4 import QtCore, QtGui, Qt
+	else:
+		from PySide import QtCore, QtGui
+		Qt = QtCore.Qt
+
+	print 'Import Qt', round(time.time()-tm, 3)
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	return QtCore, QtGui, Qt, qapp
+
+
+def _show_splashscreen(filename):
+	QtCore, QtGui, Qt, qapp = _init_qt()
+##	#tm = time.time()
+##	if QT_VERSION=='PyQt4':
+##		set_sip_api()
+##		from PyQt4 import QtCore, QtGui, Qt
+##	else:
+##		from PySide import QtCore, QtGui
+##		Qt = QtCore.Qt
+
+	#print 'Import Qt', round(time.time()-tm, 3)
+	SPLASH = None
+	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	splash_pix = QtGui.QPixmap('%s/splashscreens/%s' % (os.path.dirname(__file__), filename))
+	SPLASH = QtGui.QSplashScreen(splash_pix)
+	#print 'SHOW SPLASH'
+	SPLASH.show()
+	QtGui.QApplication.processEvents()
+	return SPLASH
+
+# ------------------------------------------------------------------------------
+
+# DATABASE SETTINGS
+
 import os, sys, socket
 _hostname = socket.gethostname().lower()
 

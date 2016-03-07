@@ -26,13 +26,14 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'WARNING: PySide for Python 2.6 is not reccomended'
-if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
-	QT_VERSION = 'PySide'
-##if USERNAME in ('jo','joju'):
-##	QT_VERSION = 'PyQt4'
+import database_config as _main_config
+QT_VERSION = _main_config.QT_VERSION
+##if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
+##	raise NotImplementedError('PySide can not be used with Python 2.6')
+##if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+##	QT_VERSION = 'PySide'
+####if USERNAME in ('jo','joju'):
+####	QT_VERSION = 'PyQt4'
 
 PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if PYSIDE_CRASH:
@@ -549,6 +550,8 @@ def _get_app_from_parent(parent):
 			if not APP:
 				raise RuntimeError('APP')
 			return APP
+		if not upstairs:
+			return None
 		upstairs = upstairs.parent()
 		i += 1
 		if i==100:
