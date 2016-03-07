@@ -39,7 +39,7 @@ def log(x):
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
-	#_log('qshot/scan_take', level, text, verbosity, start_time)
+	print('qshot/scan_take', level, text, verbosity, start_time)
 
 
 def find_takes(shots):
@@ -408,7 +408,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 		if TAKE.status in ('Shoot Done','shoot_done'):
 			TAKE.status = 'Denoised'
 			TAKE.commit()
-		refresh_thumbnail = True
+
 		if refresh_thumbnail or not db_versions[0]._thumbnail:
 			_create_thumbnail(project, TAKE, db_versions,
 				              refresh = True,
@@ -419,7 +419,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	TAKE.commit()
 	return TAKE
 
-
+NEW_VERSIONS = []
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot', five_k = False,
                     verbosity=3, start_time=0):
@@ -467,6 +467,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
+		NEW_VERSIONS.append(db_versions_new)
 		_log1(1, 'New version: '+repr(db_versions_new), verbosity, start_time)
 	else:
 		_log1(1, 'Updating version: '+repr(db_versions_new), verbosity, start_time)
