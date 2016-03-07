@@ -8,7 +8,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-
+import qshot
 from qshot import Path
 #import qshot.config as CONFIG
 import qconfig.environment as qenv
@@ -249,7 +249,7 @@ class CreateThumbnailFilmstrip(object):
 
 
 	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
-		self.targetdir.mkdir()
+##		self.targetdir.mkdir()
 
 		if self.is_movie:
 			source = self.frames[int(len(self.frames)/2)]
@@ -259,6 +259,8 @@ class CreateThumbnailFilmstrip(object):
 			source = extract[0][0]
 		else:
 			source = self.get_thumbnail_sourceframe(self.frames)
+		if not source:
+			return
 
 		func = convert.convert_thumbnail
 		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
@@ -286,9 +288,9 @@ class CreateThumbnailFilmstrip(object):
 		if not source.exists():
 			source = None
 			# Middle frame did not exist, so just use first frame that can be found
-			for f in self.frames:
-				if Path(f).exists():
-					source = f
+			for x in self.frames:
+				if Path(x).exists():
+					source = x
 					break
 		if not source:
 			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
@@ -511,6 +513,7 @@ def create_version_thumbnails(versions,
 	return shitamaboob
 
 create = create_version_thumbnails
+
 
 
 if __name__=='__main__':

@@ -32,10 +32,6 @@ def convert_thumbnail(source, target,
 	if not target_width and not target_height:
 		target_width = target_height = 320
 
-##	args = {
-##	    'w': target_width,
-##	    'h': target_height
-##	}
 	w, h = target_width, target_height
 	if rotate:
 		rotate = '-rotate %i' % rotate
@@ -196,18 +192,9 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	#tm = time.time()
 	dest.parent.mkdir()
 
-##	# getting random crashes on windows when converting with subprocess,
-##	# so use os.startfile(bat) for the time being
-
-##	prinxt cmd
-##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
-##	go = os.startfile(bat)
-##
-####	if go == 1:
-####		stdout, stderr = '', 'Unknown error'
-####	else:
-####		stdout, stderr = '', ''
-####	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
+	# removed code from here:
+	## getting random crashes on windows when converting with subprocess,
+	## so use os.startfile(bat) for the time being
 
 	exe = 'convert'
 	psd_layer = ''

@@ -156,7 +156,7 @@ class FilmStripButton(QtGui.QPushButton, FilmStrip):
 
 """
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	window = QtGui.QMainWindow()
 	centralWidget = QtGui.QWidget(window)
 	layout = QtGui.QHBoxLayout(centralWidget)
@@ -164,7 +164,7 @@ if __name__=='__main__':
 	widget = QtGui.QPushButton('hello')
 	#sekk = QtGui.QWidget()
 
-	app.exec_()
+	qapp.exec_()
 """
 
 class _Rect(object):
@@ -221,7 +221,7 @@ if __name__=='__main__':
 	frames = 20
 
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	window = QtGui.QMainWindow()
 	widget = QtGui.QWidget(None)
 	layout = QtGui.QHBoxLayout(widget)
@@ -234,4 +234,4 @@ if __name__=='__main__':
 
 	layout.addWidget(widget.LABEL)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

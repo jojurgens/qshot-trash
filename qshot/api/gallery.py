@@ -210,7 +210,7 @@ def create(entity, dropped,
 
 				if errors=='strict':
 					_log(1, 'thumbnail.create_gallery_thumbnail(**(%s))'%str(args), verbosity, start_time)
-					thumbnail_party.create_gallery_thumbnail(**args)
+					thumb = thumbnail_party.create_gallery_thumbnail(**args)
 				else:
 					try:
 						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)

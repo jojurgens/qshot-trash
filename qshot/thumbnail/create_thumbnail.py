@@ -44,7 +44,7 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 
 def create(entity=None, projectname='', entity_type='', entity_id=None,
            source='',  target = '',
-           fit='width', rotate = 0,
+           fit='', rotate = 0,
            source_width=None, source_height=None,
            target_width=320, target_height=320,
            format='',
@@ -52,7 +52,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
            thumbnail_data=None,
            save_to_database=True,
            caller = ''):
-	_LOG('%s, %s, %s' % (entity_type, id, source))
+	_LOG('%s, %s, %s' % (entity_type, entity_id, source))
 	"""
 	TODO: Support context in some way as well AND just deprecate entity_type/entity_id - figure out entity from context, entity or hash dict
 	TODO: ``fill`` not passed to here
@@ -63,6 +63,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# user may pass entity, or entity_type/entity_id.
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
+	if not entity_type:
+		raise qshot.ArgumentError('Missing entity_type')
 
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
@@ -95,6 +97,14 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			print 'Dont know width/height'
 		source_width, source_height = 0, 0
 
+	# GODDAMN REFACTOR right here
+	# Should have global config for fit, but just do it here for now, and gradually
+	# replace with config
+	if not fit:
+		if entity_type == 'ProjectFile':
+			fit = '16:9'
+		else:
+			print qshot.ArgumentError('fit')
 
 
 	if format: # 'bah.{0}'.format('jpg')

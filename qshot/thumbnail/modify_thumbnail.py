@@ -146,6 +146,10 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			thumb_db = thumb_db.copy()
 			thumb_db.pop('thumbnail', None)
 			thumb_db.pop('filmstrip', None)
+			if not fit:
+				# Presumably we're just refreshing a thumbnail, so reuse the fit
+				# that was used previously
+				fit = thumb_db.get('thumbnail_fit')
 
 		if ent['entity_type'] == 'Assetfile':
 			source = Path(ent['path'])
