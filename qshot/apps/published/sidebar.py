@@ -105,15 +105,16 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 
 				self.lazyAssModelHack[key] = ass
 				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
-				for task in ass['_tasks']:
-					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
-					#name = task['step'].capitalize()
-					key = ('Task',task['id'])
-					self.lazyAssModelHack[key] = task
-
-					taskItem = QtGui.QTreeWidgetItem(assetItem)
-					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
-					taskItem.setData(1, Qt.EditRole, key)
+# task submenu disabled for now
+##				for task in ass['_tasks']:
+##					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
+##					#name = task['step'].capitalize()
+##					key = ('Task',task['id'])
+##					self.lazyAssModelHack[key] = task
+##
+##					taskItem = QtGui.QTreeWidgetItem(assetItem)
+##					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
+##					taskItem.setData(1, Qt.EditRole, key)
 
 		widget.expandToDepth(0)
 		return assets

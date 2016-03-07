@@ -1,8 +1,8 @@
 from qshot.qt import QtGui,QtCore,Qt
-#import qshot.gui.pages.entity_page
+import qshot.gui.pages.entity_page
 from qshot.config import default_projects as _default_projects
 
-class Page(object):#qshot.gui.pages.entity_page.EntityPage):
+class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
 	_config_overrides = {
 	    'config': {
@@ -15,8 +15,8 @@ class Page(object):#qshot.gui.pages.entity_page.EntityPage):
 	        }
 	    }
 	}
-	def __init__(self, parent, **kwargs):
-		super(Page, self).__init__(parent, **kwargs)
+##	def __init__(self, parent, **kwargs):
+##		super(Page, self).__init__(parent, **kwargs)
 
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')

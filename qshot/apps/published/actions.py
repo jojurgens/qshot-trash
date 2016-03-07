@@ -207,6 +207,7 @@ def screenGrab(APP, entities):
 
 	def saveImage(images):
 		APP.window.show()
+		grab.hide()
 		QtGui.QApplication.processEvents()
 		import qshot.thumbnail.create_thumbnail as cr_thumb
 		cr_thumb.create(entities[0], source=images[-1])

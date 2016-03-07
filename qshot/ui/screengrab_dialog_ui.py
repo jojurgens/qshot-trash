@@ -11,7 +11,7 @@ class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
-		Dialog.resize(279, 237)
+		Dialog.resize(280, 271)
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/film/camera_red_circle_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		Dialog.setWindowIcon(icon)
@@ -23,6 +23,11 @@ class Ui_Dialog(object):
 		self.label.setObjectName(_fromUtf8("label"))
 
 		self.verticalLayout.addWidget(self.label)
+		self.label_3 = QtGui.QLabel(Dialog)
+		self.label_3.setStyleSheet(_fromUtf8("color:darkgrey"))
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+
+		self.verticalLayout.addWidget(self.label_3)
 		self.screenGrabButton = ScreenGrabButton(Dialog)
 		self.screenGrabButton.setMinimumSize(QtCore.QSize(262, 148))
 		self.screenGrabButton.setMaximumSize(QtCore.QSize(260, 146))
@@ -63,13 +68,15 @@ class Ui_Dialog(object):
 		self.verticalLayout.addWidget(self.buttonBox)
 
 		self.retranslateUi(Dialog)
-		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
-		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
+		self.buttonBox.accepted.connect(Dialog.accept)
+		self.buttonBox.rejected.connect(Dialog.reject)
 		QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Grabber", None))
 		self.label.setText(_translate("Dialog", "Press Control+Enter or click image for new screengrab", None))
+		self.label_3.setText(_translate("Dialog", "To constrain the aspect ratio, hold down the\n"
+"Control key BEFORE starting to drag", None))
 		self.label_2.setText(_translate("Dialog", "Aspect Ratio:", None))
 		self.radioButton.setText(_translate("Dialog", "Free", None))
 		self.radioButton_2.setText(_translate("Dialog", "1:1", None))

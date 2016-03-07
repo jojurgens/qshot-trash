@@ -46,7 +46,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
 			self.GRID.view().selectRows(0)
 
-	def reloadGrid(self, highlight=None):
+	def reloadGrid(self, highlight=None, busyCursor='NOT IMPLEMENTED'):
 		selectedCodes = [x['code'] for x in self.selectedEntities()]
 		parentEntity, context = self._loadArguments_hack
 		self.load(parentEntity, context, selectFirstRow=False)
@@ -54,9 +54,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
 
-	def _command_delegator(self, what, _discard):
+	def _command_delegator(self, what, args):
 		# cheap hack, should use signals and fanciness
-		self.APP._command_delegator(what, self.selectedEntities())
+		if 'entities' not in args:
+			args['entities'] = self.selectedEntities()
+		self.APP.execute_command(what, args)
 
 
 

@@ -76,7 +76,7 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	for f in default_paths:
 		base_path = f['code'].replace('\\', '/').replace(path_root, '')
 		if base_path not in db_files_by_relpath:
-			f['id'] = f['code']
+			#f['id'] = f['code']
 			files.append(f)
 
 
@@ -205,9 +205,18 @@ def _getFileIcon(data):
 	return data
 
 
-def register_new_workfile(filepath, context):
+def register_new_workfile(filepath, context, operation, message=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
+	if operation=='register_default_file':
+		message = 'Default file created by Qshot Loader'
+	elif operation=='register_existing_file':
+		message = 'Registered already existing file'
+	elif operation=='SaveShitBang':
+		pass
+	else:
+		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+
 
 	wf_record = publish.register_workfile(context.entity_type, context.project, context.entity,
 	                                      'workfile', context.step, filepath)
@@ -215,7 +224,7 @@ def register_new_workfile(filepath, context):
 	                                      release_files = None,
 	                                      public_files = None,
 	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                      message = 'Default file created by Qshot Loader',
+	                                      message = message,
 	                                      thumbnail = '')
 	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload

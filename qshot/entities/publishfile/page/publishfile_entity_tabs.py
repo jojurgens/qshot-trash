@@ -98,7 +98,7 @@ class LogTab(EntityTab):
 			              name = 'asdfasf',
 			              #grouping_NEW_CONFIG = 'a',
 			              app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
-			              columnConfig = [{'code': 'id', 'private':True},
+			              columnConfig = [{'code': 'id', 'private':True, 'width':30},
 			                              {'code': 'time',      'nicename':'Time'},
 			                              {'code': 'operation', 'nicename':'Operation'},
 			                              {'code': 'filepath',  'nicename':'Path'},

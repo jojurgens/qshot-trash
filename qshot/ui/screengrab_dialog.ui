@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>279</width>
-    <height>237</height>
+    <width>280</width>
+    <height>271</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -25,6 +25,17 @@
      </property>
      <property name="text">
       <string>Press Control+Enter or click image for new screengrab</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="label_3">
+     <property name="styleSheet">
+      <string notr="true">color:darkgrey</string>
+     </property>
+     <property name="text">
+      <string>To constrain the aspect ratio, hold down the
+Control key BEFORE starting to drag</string>
      </property>
     </widget>
    </item>

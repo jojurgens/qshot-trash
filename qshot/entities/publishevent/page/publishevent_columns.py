@@ -56,7 +56,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 	def getConfig(self, **x):
 		columnConfig = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
-			('id',            '',         'id',    False,  {'width':15, 'hidden':True, 'private':True}), # stupid qgrid needs it}),
+			('id',            '',         'id',    False,  {'width':15, 'hidden':True}), # stupid qgrid needs it}),
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in 0order to get default sort working
 		    ('code',          'Type',     'str',   False,  {'hidden': False,

@@ -10,7 +10,14 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 #os.environ['QSHOT_SQLITE'] = 'True'
-
+"""
+import sys
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
+import qshot.apps.published.published_window as pub
+pub.APP()
+"""
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 
@@ -358,24 +365,25 @@ def gui(class_, parent=None, run=True, *args, **kwargs):
 
 		getChildren(window.children())
 
-	@qtdb.dbg_info
-	def launch(class_, *args):
-		window = class_(*args)
-		_trackObjects(window.widget)
+##	@qtdb.dbg_info
+##	def launch(class_, *args):
+##		window = class_(*args)
+##		_trackObjects(window.widget)
+##
+##		if qshot.STANDALONE:
+##			import qshot.qt.darkscheme as dar
+##			dar.applyScheme(window.widget)
+##
+##		# preselect gunn
+##		index = window.assetList.model().index(0,0).child(0, 0)
+##		window.assetList.setCurrentIndex(index)
+##		window._onAssetListClicked(window.assetList, window.assetList.currentItem(), 1)
+##
+##		window.show()
+##		return window
 
-		if qshot.STANDALONE:
-			import qshot.qt.darkscheme as dar
-			dar.applyScheme(window.widget)
-
-		# preselect gunn
-		index = window.assetList.model().index(0,0).child(0, 0)
-		window.assetList.setCurrentIndex(index)
-		window._onAssetListClicked(window.assetList, window.assetList.currentItem(), 1)
-
-		window.show()
-		return window
-
-	window = launch(PublishedWindow, parent, None)
+	app = APP(parent)
+	#launch(PublishedWindow, parent, None)
 	if 'maya' in sys.executable:
 		SINGLETON_WIDGETS[name] = window
 		import qshot.configg.colors.dark_stylesheet as sheet
@@ -454,7 +462,7 @@ class APP(object):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
-	def __init__(self, projectname=''):
+	def __init__(self, projectname='', parent_widget=None):
 		self.THINGS = {}
 		self.PAGES = {}
 		self.SUBPAGES = {}
@@ -464,8 +472,11 @@ class APP(object):
 
 		self.engine = ENGINE()
 		self.context = None
+		if 'maya' in sys.executable and not parent_widget:
+			from qshot.qt import mayaWindow
+			parent_widget = mayaWindow()
 
-		self.window = PublishedWindow(None, self)
+		self.window = PublishedWindow(parent_widget, self)
 		self.window.show()
 
 		self._commands = actions.CommandManager(self.window, self)

@@ -12,6 +12,16 @@ import tempfile
 import sys
 import os
 
+"""
+TODO: ui PySide signals:
+if QtGui.PYSIDE:
+    self.buttonBox.accepted.connect(Dialog.accept)
+    self.buttonBox.rejected.connect(Dialog.reject)
+else:
+    QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
+    QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
+"""
+
 from qshot.qt import QtCore, QtGui, Qt
 # import sgtk
 
@@ -31,7 +41,7 @@ class ScreenGrabber(QtGui.QDialog):
         """
         super(ScreenGrabber, self).__init__(parent)
         self._restrict_1_1 = restrict_1_1
-        self._restrict_16_9 = restrict_16_9
+        self._restrict_16_9 = False
         self._opacity = 1
         self._click_pos = None
         self._capture_rect = QtCore.QRect()
@@ -75,7 +85,9 @@ class ScreenGrabber(QtGui.QDialog):
 
         # Clear the capture area
         if click_pos is not None:
-            if self._restrict_16_9:
+            print _controlKeyDown()
+            if self._restrict_16_9 or _controlKeyDown():
+                self._restrict_16_9 = True
                 capture_rect = QtCore.QRect(click_pos.x(), click_pos.y(),
                                             mouse_pos.x()-click_pos.x(),
                                             ((mouse_pos.x()-click_pos.x())/16)*9)
@@ -141,6 +153,7 @@ class ScreenGrabber(QtGui.QDialog):
         # some obvious things and weren't successful, but didn't dig very
         # deep as it felt like a nice-to-have and not a massive priority.
 
+        # Qshot todo: How to get that control key state has changed
         pass
 
     def mousePressEvent(self, event):
@@ -161,8 +174,8 @@ class ScreenGrabber(QtGui.QDialog):
                 click_pos = self._click_pos
                 mouse_pos = QtGui.QCursor.pos()
                 self._capture_rect = QtCore.QRect(click_pos.x(), click_pos.y(),
-                                            mouse_pos.x()-click_pos.x(),
-                                            ((mouse_pos.x()-click_pos.x())/16)*9)
+                                                  mouse_pos.x()-click_pos.x(),
+                                                  ((mouse_pos.x()-click_pos.x())/16)*9)
             else:
                 self._capture_rect = QtCore.QRect(self._click_pos,
                                                   event.globalPos()).normalized()
@@ -389,25 +402,26 @@ class ScreenGrabButton(QtGui.QPushButton):
 
         self.capturedPixmap.save(filepath, 'png')
         self.grabbedImage.emit(filepath)
-        if self._restrict_16_9:
-            scaled = self.capturedPixmap.scaled(260,146,
-                                                QtCore.Qt.KeepAspectRatio,
-                                                QtCore.Qt.SmoothTransformation)
-        else:
-            scaled = self.capturedPixmap.scaled(152,152,
-                                                QtCore.Qt.KeepAspectRatio,
-                                                QtCore.Qt.SmoothTransformation)
+        #if self._restrict_16_9:
+        scaled = self.capturedPixmap.scaled(260,146,
+                                            QtCore.Qt.KeepAspectRatio,
+                                            QtCore.Qt.SmoothTransformation)
+##        else:
+##            scaled = self.capturedPixmap.scaled(152,152,
+##                                                QtCore.Qt.KeepAspectRatio,
+##                                                QtCore.Qt.SmoothTransformation)
         icon = QtGui.QIcon(scaled)
         self.setIcon(icon)
         self.setText('')
-        if self._restrict_16_9:
-            self.setIconSize(QtCore.QSize(260,146))
-        else:
-            self.setIconSize(QtCore.QSize(260,260))
+##        if self._restrict_16_9:
+        self.setIconSize(QtCore.QSize(260,146))
+##        else:
+##            self.setIconSize(QtCore.QSize(260,260))
 
     def keyPressEvent(self, event):
         """
         Swallow key presses, so that they only act on the parent dialog"""
+        print 'BUTTON key event',event.key()
         if event.key() in (Qt.Key_Enter, Qt.Key_Return):
             if QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier:
                 self.capture()
@@ -415,6 +429,13 @@ class ScreenGrabButton(QtGui.QPushButton):
                 self.enterKeyPressed.emit()
         else:
             super(ScreenGrabButton, self).keyPressEvent(event)
+
+def _controlKeyDown():
+    # not implemented, so just booger banana
+    return True
+    if QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier:
+        return True
+    return False
 
 class ScreenGrabDialog(QtGui.QDialog):
     grabbedImages = QtCore.Signal(list)
@@ -426,6 +447,7 @@ class ScreenGrabDialog(QtGui.QDialog):
         import qshot.ui.screengrab_dialog_ui
         self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
         self._gui.setupUi(self)
+        self._gui.label_3.hide()
                 # 16:9 (will reim   plement free ration, and add 1:1)
         #self._gui.screenGrabButton.setFixedSize(242, 132)
         self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
@@ -443,6 +465,15 @@ class ScreenGrabDialog(QtGui.QDialog):
     def accept(self):
         self.grabbedImages.emit(self._images)
         super(ScreenGrabDialog, self).accept()
+
+    def reject(self):
+        from qshot import Path
+        for f in self._images:
+            try:
+                Path(f).remove()
+            except Exception as err:
+                print 'Error 349389:',repr(err)
+        super(ScreenGrabDialog, self).reject()
 
 
 if __name__=='__main__':
