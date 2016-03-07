@@ -172,7 +172,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup = None
 
 		# CONFIG
-		self.config_global = main_config.Config(self, clear_settings)
+		self.config_global = main_config.Config(self, clear_settings, APP=self.APP)
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = junior
 		self.config_global.APP = APP

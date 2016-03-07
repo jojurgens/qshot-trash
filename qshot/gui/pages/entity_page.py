@@ -1434,8 +1434,15 @@ class EntityPage(object):
 			cell.updateStatusColumn(self, **args)
 			self.reloadPanel('Task')
 		else:
-			self.widget.signal_command.emit('snarke-telefon', args)
-			self.APP.mainWindow._command_delegator(what, args)
+			self.APP.window._command_delegator(what, args)
+##		else:
+##			self.widget.signal_command.emit('snarke-telefon', args)
+##			try:
+##				if 'entities' not in args:
+##					args['entities'] = self.selectedEntities()
+##				self.APP.execute_command(what, args)
+##			except:
+##				raise RuntimeError('Unknown command: %s' % what)
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
