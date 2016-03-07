@@ -181,6 +181,22 @@ def attach_rollbar(swallow_stdout=True):
 		_sys.excepthook = excepthook
 	return rollbar
 
+def get_rollbar():
+	global ROLLBAR
+	if ROLLBAR:
+		import rollbar
+		return rollbar
+	else:
+		environment = get_environment()
+		version = __detailed_version__
+
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+		ROLLBAR = True
+	return rollbar
+
 _DIE_ON_ALL  = True
 _DIE_ON_ALL2 = True
 def catch_errors(func):
