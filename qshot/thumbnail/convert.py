@@ -1,10 +1,13 @@
 __all__ = ['convert_thumbnail', 'imagemagick_convert']
-
+import sys
 from qshot.lib.qpath import Path
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
+ERROR_HANDLING = 'report'
+class ImageMagickError(Exception):
+	pass
 
 def convert_thumbnail(source, target,
                       fit='16:9',
@@ -15,7 +18,7 @@ def convert_thumbnail(source, target,
                       fill=None,
                       crop=False,
                       rotate=0,
-                      errors='strict'):
+                      error_handling=ERROR_HANDLING):
 	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
@@ -28,10 +31,6 @@ def convert_thumbnail(source, target,
 	if not target_width and not target_height:
 		target_width = target_height = 320
 
-##	args = {
-##	    'w': target_width,
-##	    'h': target_height
-##	}
 	w, h = target_width, target_height
 	if rotate:
 		rotate = '-rotate %i' % rotate
@@ -133,12 +132,15 @@ def convert_thumbnail(source, target,
 			                    #gravity = 'center',
 			                    #extent = '150^x180',
 			                    overwrite = True,
-			                    mogrify=False)
+			                    mogrify=False,
+			                    error_handling=error_handling)
 			return target
 
 
-def imagemagick_convert(source, dest, define='', resize=None, flagstring='',  prnt=True, overwrite=False,
-            overwrite_older=True, errors='strict', mogrify=False, all_layers=False, **flags):
+def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
+                        prnt=True, overwrite=False, overwrite_older=True,
+                        error_handling=ERROR_HANDLING, mogrify=False,
+                        all_layers=False, **flags):
 	'''
 	ImageMagick front end
 
@@ -189,18 +191,10 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',  pr
 	#tm = time.time()
 	dest.parent.mkdir()
 
-##	# getting random crashes on windows when converting with subprocess,
-##	# so use os.startfile(bat) for the time being
+	# removed code from here:
+	## getting random crashes on windows when converting with subprocess,
+	## so use os.startfile(bat) for the time being
 
-##	prinxt cmd
-##	bat = Path().tempfile(prefix='qshot_thumbnails_', suffix='.bat').write(cmd)
-##	go = os.startfile(bat)
-##
-####	if go == 1:
-####		stdout, stderr = '', 'Unknown error'
-####	else:
-####		stdout, stderr = '', ''
-####	#process2(IMAGEMAGICK+'convert  %s %s %s' % (source, flagString, dest))
 
 	exe = 'convert'
 	psd_layer = ''
@@ -209,26 +203,35 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',  pr
 
 	if mogrify:
 		exe = 'mogrify'
-	cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+	imagemagick = '%s/%s' % (IMAGEMAGICK, exe)
+	cmd = imagemagick + u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
+	if prnt:
+		print ('convert %s > %s\n    %s' % (source, flagString, dest, cmd))
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
 	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT,
+	                           stderr = subprocess.PIPE,
 	                           creationflags=0x08000000)
 	stdout, stderr = process.communicate()
 
-	if prnt:
-		print stdout
-	if stderr:
-		print stderr
-		if errors=='strict':
-			raise RuntimeError(stderr.strip())
-		else:
-			return RuntimeError(stderr.strip())
+	if not stderr and not Path(dest).exists():
+		stderr = 'Output file doesnt exist'
+	if not stderr and Path(dest).size_kb() < 1:
+		stderr = 'Output file too small'
 
-	if prnt:
-		print ('convert %s %s %s' % (source, flagString, dest))
+	if stderr:
+		if error_handling=='report':
+			import qshot
+			rollbar = qshot.get_rollbar()
+			try:
+				raise ImageMagickError(stderr)
+			except:
+				rollbar.report_exc_info(sys.exc_info())
+		elif error_handling=='strict':
+			raise ImageMagickError(stderr)
+		else:
+			print stderr
 
 	return dest
 

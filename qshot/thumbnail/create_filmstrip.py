@@ -8,7 +8,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-
+import qshot
 from qshot import Path
 #import qshot.config as CONFIG
 import qconfig.environment as qenv
@@ -249,7 +249,7 @@ class CreateThumbnailFilmstrip(object):
 
 
 	def _do_create_thumbnail(self, frames, path, rotate, path_thumbnail, entry):
-		self.targetdir.mkdir()
+##		self.targetdir.mkdir()
 
 		if self.is_movie:
 			source = self.frames[int(len(self.frames)/2)]
@@ -259,6 +259,8 @@ class CreateThumbnailFilmstrip(object):
 			source = extract[0][0]
 		else:
 			source = self.get_thumbnail_sourceframe(self.frames)
+		if not source:
+			return
 
 		func = convert.convert_thumbnail
 		for w,h in ((64,36),(128,72),(128,72),(240,135),(320,180),(512,288),(720,405)):
@@ -286,14 +288,38 @@ class CreateThumbnailFilmstrip(object):
 		if not source.exists():
 			source = None
 			# Middle frame did not exist, so just use first frame that can be found
-			for f in self.frames:
-				if Path(f).exists():
-					source = f
+			for x in self.frames:
+				if Path(x).exists():
+					source = x
 					break
 		if not source:
-			print 'NO IMAGE FOR THUMBNAIL SHITBAG', self.frames[0]
+			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
+			# folder contains v001 png but v002 exr
+			try:
+				raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+			except:
+				for k,v in self._extract_error_data(locals()).items():
+					locals()[k] = v
+				del(k);del(v)
+				rollbar = qshot.get_rollbar()
+				rollbar.report_exc_info(sys.exc_info())
 			return
 		return source
+
+	def _extract_error_data(self, locals_):
+		data = {
+		    'LOCALS_UNMODIFIED': locals_.copy(),
+		    '-FRAMES': self.frames,
+			'-FRAMENUMS':  self.framenums,
+			'-ENTITY':  self.entity,
+			'-SELF':  {}}
+		for k,x in self.__dict__.items():
+			if k not in ('frames','entity','entry','framenums'):
+				data['-SELF'][k] = x
+		for k,x in self.entry.items():
+			data['-ENTRY: %s'%k] = x
+		return data
+
 
 
 	def _do_create_filmstrip(self, frames, path, rotate, entry, path_filmstrip):
