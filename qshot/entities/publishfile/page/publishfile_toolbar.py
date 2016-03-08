@@ -18,6 +18,7 @@ class ToolBar(ToolBar):
 
 	def add_items(self):
 		lay = self.mainLayout
+		lay.setContentsMargins(0,0,0,0)
 
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setDelay(0.1)
@@ -52,30 +53,30 @@ class ToolBar(ToolBar):
 		lay.addWidget(self.contextCombo)
 		lay.addWidget(QtGui.QLabel(' '))
 
-		self._saveButton = qtw.PushButton(self, text='Save Snapshot',
-		                                  clicked = self.saveSnapshot,
-		                                  #fixedSize=(20,20),
-		                                  icon=qicons.actions.save_grey.QIcon)
-		lay.addWidget(self._saveButton)
-		lay.addWidget(QtGui.QLabel(' '))
-
-		self._publishButton = qtw.PushButton(self, text='Publish',
-		                                     #fixedSize=(20,20),
-		                                     icon=qicons.qshot.qpublish16.QIcon)
-		lay.addWidget(self._publishButton)
-
-
-##		if 'qshot-dev' in __file__:
-##			self.reloadButton = qshot.gui.misc.setup_reload_button(self)
-##			lay.addWidget(self.reloadButton)
+##		self._saveButton = qtw.PushButton(self, text='Save Snapshot',
+##		                                  clicked = self.saveSnapshot,
+##		                                  #fixedSize=(20,20),
+##		                                  icon=qicons.actions.save_grey.QIcon)
+##		lay.addWidget(self._saveButton)
+##		lay.addWidget(QtGui.QLabel(' '))
 ##
-##			self.wingButton = qshot.gui.misc.setup_wing_button(self)
-##			lay.addWidget(self.wingButton)
-##
+##		self._publishButton = qtw.PushButton(self, text='Publish',
+##		                                     #fixedSize=(20,20),
+##		                                     icon=qicons.qshot.qpublish16.QIcon)
+##		lay.addWidget(self._publishButton)
+
+
+		if 'qshot-dev' in __file__:
+			self.reloadButton = qshot.gui.misc.setup_reload_button(self)
+			lay.addWidget(self.reloadButton)
+
+			self.wingButton = qshot.gui.misc.setup_wing_button(self)
+			lay.addWidget(self.wingButton)
+
 		self.debugButton =  qtw.PushButton(self, '',
-	                                       qicons.icons.firebug_16.QIcon,
-	                                       flat=True, fixedSize=(16,16),
-	                                       parentLayout=lay)
+			                            qicons.icons.firebug_16.QIcon,
+			                            flat=True, fixedSize=(16,16),
+			                            parentLayout=lay)
 
 	def saveSnapshot(self):
 		import qshot.apps.published.actions as ac

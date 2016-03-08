@@ -91,6 +91,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			#self.deleteLater()
 			super(PublishedWindow, self).closeEvent(event)
 
+	def __build(): pass
+
 	def build(self):
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
@@ -128,15 +130,23 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    lambda *x: self._onFileListFiltersChanged())
 
 		if 'qshot-dev' in __file__:
-			self._addDebugMenu()
+			self._buildDebugMenu()
 
 		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
-
+		self._buildToolBar()
 		if qshot.STANDALONE:
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(self)
 		self._log.debug('build done')
 
+	def _buildToolBar(self):
+		def toolbarCommand(what):
+			self.APP.execute_command(what, {'entities': self.fileList.selectedEntities(),
+			                                'caller': 'toolbar'})
+		self._toolBar = ToolBar(self)
+		self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
+		self._toolBar._onOrientationChanged(2)
+		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
@@ -152,11 +162,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		self._log.debug('_buildSidebar done')
 
-	def _addDebugMenu(self):
+	def _buildDebugMenu(self):
 		self._debugMenu = DebugMenu(self)
 		self._debugMenu.signal_command.connect(
 		    lambda *x: self.APP.execute_command(*x))
 		self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
+
+	def __dildo_and_anusis(): pass
 
 	def _onAssetListClicked(self, widget, item, column):
 		self._log.debug('')
@@ -491,6 +503,7 @@ class APP(object):
 ##			if operation in ('open_file', 'create_file'):
 ##				raise RuntimeError(operation)
 ##			else:
+
 		if operation in ('launch_file',):
 			# Show the busyCursor briefly, to indicate to the user that stuff is happening
 			self.window.setCursor(Qt.BusyCursor)
@@ -688,6 +701,74 @@ class APP(object):
 		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
 		          'window'):
 			self.__dict__[k] = None
+
+class ToolBar(QtGui.QToolBar):
+	signal_command = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(ToolBar, self).__init__(parent)
+		#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+		self.setOrientation(Qt.Vertical)
+		#self.setMouseTracking(True)
+		actions = self._actions = {}
+		#if conf.code=='thumbnail':
+		emit = self.signal_command.emit
+		actions['thumbnail'] = qth.makeAction(self, 'Thumb',
+		                                      lambda: emit('maya_thumbnail'),
+		                                      qicons.film.camera_negative,
+		                                      tooltip = 'Create a screengrab to use as thumbnail')
+		self.addSeparator()
+
+		actions['create'] = qth.makeAction(self, 'Create',
+		                                   lambda: emit('create_file'),
+		                                   qicons.qshot.maya_create,
+		                                   tooltip = 'Create file and add to database')
+
+		actions['open'] = qth.makeAction(self, 'Open',
+		                                 lambda: emit('maya_open'),
+		                                 qicons.qshot.maya_open_16,
+		                                 tooltip = 'Open file')
+		actions['import'] = qth.makeAction(self, 'Import',
+		                                   lambda: emit('maya_import'),
+		                                   qicons.qshot.maya_import_16,
+		                                   tooltip = 'Import file')
+		actions['reference'] = qth.makeAction(self, 'Reference',
+		                                      lambda: emit('maya_reference'),
+		                                      qicons.qshot.maya_reference_16,
+		                                      tooltip = 'Create reference')
+		self.addSeparator()
+
+		actions['folder'] = qth.makeAction(self, 'Folder',
+		                                   lambda: emit('open_parent'),
+		                                   qicons.filetype_folder_open,
+		                                   tooltip = 'Open parent folder')
+		self.addSeparator()
+
+		actions['register'] = qth.makeAction(self, 'Register',
+		                                   lambda: emit('register_existing_file'),
+		                                   qicons.actions.database_add,
+		                                   tooltip = 'Add file to database')
+		actions['snapshot'] = qth.makeAction(self, 'Snapshot',
+		                                     lambda: emit('save_snapshot'),
+		                                     qicons.actions.save_grey,
+		                                      tooltip = 'Save a snapshot of currently open file')
+		actions['publish'] = qth.makeAction(self, 'Publish...',
+		                                     lambda: emit('publish'),
+		                                     qicons.qshot.qpublish16,
+		                                      tooltip = 'Publish currently open file')
+
+		self.orientationChanged.connect(self._onOrientationChanged)
+
+	def _onOrientationChanged(self, orientation):
+		if orientation==1:
+			self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+			self.parent().centralWidget().setContentsMargins(0,0,0,0)# ltrb
+		else:
+			#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+			self.setToolButtonStyle(Qt.ToolButtonIconOnly)
+			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltrb
+
+
+
 
 def screenGrab(APP, entities):
 	reload(actions)
