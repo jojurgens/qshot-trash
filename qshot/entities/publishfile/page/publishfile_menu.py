@@ -21,14 +21,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
-		                   lambda: emit('maya_thumbnail', entity_arg),
+		                   lambda: emit('integrator_create_thumbnail', entity_arg),
 			               qicons.film.camera_negative,
 			               enabled = self.single and data['id'] is not None)
 			self.addSeparator()
 
 		if not file_exists:
 			qth.makeAction(self, 'Create File',
-				           lambda: emit('create_file', entity_arg),
+				           lambda: emit('integrator_create_file', entity_arg),
 				           qicons.filetypes.ma,
 			               enabled = self.single)
 		else:
@@ -40,7 +40,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			               enabled = self.single)
 			if not MAYA:
 				qth.makeAction(self, 'Open',
-					           lambda: emit('launch_file', entity_arg),
+					           lambda: emit('integrator_launch_file', entity_arg),
 					           qicons.apps.maya,
 				               enabled = self.single)
 			else:
@@ -65,7 +65,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	                   qicons.filetype_folder_open,
 		               enabled = self.single)
 ##				qth.makeAction(self, 'ScreenGrab',
-##					           lambda: self.signal_command.emit('maya_thumbnail'),
+##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
 
 

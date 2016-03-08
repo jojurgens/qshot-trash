@@ -83,7 +83,7 @@ class SceneOperation(object):
 
 		:param parent_action:   This is the action that this scene operation is
 		                        being executed for.  This can be one of:
-		                        - open_file
+		                        - integrator_open_file
 		                        - new_file
 		                        - save_file_as
 		                        - version_up
@@ -108,14 +108,17 @@ class SceneOperation(object):
 		if operation == "current_path":
 			return self.current_path(filepath, context)
 
-		elif operation == "open":
-			return self.open(filepath, context)
+		elif operation == "integrator_open_file":
+			return self.integrator_open_file(filepath, context)
 
-		elif operation == 'save':
-			return self.save(filepath, context)
+		elif operation == 'save_file':
+			return self.save_file(filepath, context)
 
-		elif operation == 'create':
-			return self.create(filepath, context)
+		elif operation == 'integrator_create_file':
+			return self.integrator_create_file(filepath, context)
+
+		elif operation == 'integrator_reference_file':
+			return self.integrator_reference_file(filepath, context)
 
 		raise NotImplementedError(operation)
 
@@ -132,8 +135,10 @@ class SceneOperation(object):
 			return ''
 		raise NotImplementedError('current_path')
 
+	# the names for the following methods are pretty clunky (integrator_create_file etc)
+	# it's just to make it easier to search for them, will be changed eventually
 
-	def open(self, filepath, context):
+	def integrator_open_file(self, filepath, context):
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
@@ -150,15 +155,26 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
+	def integrator_reference_file(self, filepath, context):
+		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
+		filepath = Path(filepath)
+		if not filepath.exists():
+			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
+		namespace = Path(filepath.stem)
+		# todo: If loading_context is animation, only use asset name for namespace
+		print "pymel.core.createReference('%s', namespace='%s')" % (filepath, namespace)
+		if MAYA:
+			import pymel.core as pc
+			pc.createReference(filepath, namespace=namespace)
 
-	def save(self, filepath, context):
+	def integrator_save_file(self, filepath, context):
 		if NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
 		raise NotImplementedError('save')
 
 
-	def create(self, filepath, context):
+	def integrator_create_file(self, filepath, context):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
 			if NUKE or RV:
