@@ -20,12 +20,15 @@ pub.APP()
 """
 import database_config as main_config
 if __name__=='__main__':
+	x,y,z, qapp = main_config._init_qt()
+	del(x,y,z)
 	_splashcreen  = main_config._show_splashscreen('qshot_loader.jpg')
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 qshot.NO_SPLASHSCREEN = True
 
+##if __name__=='__main__':
 ##	qapp = QtGui.QApplication([])
 ##	from qshot.startup import _qshot_loader_splashscreen
 ##	#_splashscreen = _qshot_loader_splashscreen()

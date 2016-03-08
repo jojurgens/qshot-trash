@@ -11,11 +11,17 @@ class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
-		Dialog.resize(280, 271)
+		Dialog.resize(508, 275)
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../qshot/icons/icons/film/camera_red_circle_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		Dialog.setWindowIcon(icon)
-		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
+		self.verticalLayout_3 = QtGui.QVBoxLayout(Dialog)
+		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.label = QtGui.QLabel(Dialog)
@@ -23,11 +29,11 @@ class Ui_Dialog(object):
 		self.label.setObjectName(_fromUtf8("label"))
 
 		self.verticalLayout.addWidget(self.label)
-		self.label_3 = QtGui.QLabel(Dialog)
-		self.label_3.setStyleSheet(_fromUtf8("color:darkgrey"))
-		self.label_3.setObjectName(_fromUtf8("label_3"))
+		self.aspect_help = QtGui.QLabel(Dialog)
+		self.aspect_help.setStyleSheet(_fromUtf8("color:darkgrey"))
+		self.aspect_help.setObjectName(_fromUtf8("aspect_help"))
 
-		self.verticalLayout.addWidget(self.label_3)
+		self.verticalLayout.addWidget(self.aspect_help)
 		self.screenGrabButton = ScreenGrabButton(Dialog)
 		self.screenGrabButton.setMinimumSize(QtCore.QSize(262, 148))
 		self.screenGrabButton.setMaximumSize(QtCore.QSize(260, 146))
@@ -38,34 +44,48 @@ class Ui_Dialog(object):
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.label_2 = QtGui.QLabel(Dialog)
-		self.label_2.setEnabled(False)
-		self.label_2.setObjectName(_fromUtf8("label_2"))
+		self.aspect_label = QtGui.QLabel(Dialog)
+		self.aspect_label.setEnabled(False)
+		self.aspect_label.setObjectName(_fromUtf8("aspect_label"))
 
-		self.horizontalLayout.addWidget(self.label_2)
-		self.radioButton = QtGui.QRadioButton(Dialog)
-		self.radioButton.setEnabled(False)
-		self.radioButton.setObjectName(_fromUtf8("radioButton"))
+		self.horizontalLayout.addWidget(self.aspect_label)
+		self.aspect_free = QtGui.QRadioButton(Dialog)
+		self.aspect_free.setEnabled(False)
+		self.aspect_free.setObjectName(_fromUtf8("aspect_free"))
 
-		self.horizontalLayout.addWidget(self.radioButton)
-		self.radioButton_2 = QtGui.QRadioButton(Dialog)
-		self.radioButton_2.setEnabled(False)
-		self.radioButton_2.setObjectName(_fromUtf8("radioButton_2"))
+		self.horizontalLayout.addWidget(self.aspect_free)
+		self.aspect_1_1 = QtGui.QRadioButton(Dialog)
+		self.aspect_1_1.setEnabled(False)
+		self.aspect_1_1.setObjectName(_fromUtf8("aspect_1_1"))
 
-		self.horizontalLayout.addWidget(self.radioButton_2)
-		self.radioButton_3 = QtGui.QRadioButton(Dialog)
-		self.radioButton_3.setEnabled(False)
-		self.radioButton_3.setChecked(True)
-		self.radioButton_3.setObjectName(_fromUtf8("radioButton_3"))
+		self.horizontalLayout.addWidget(self.aspect_1_1)
+		self.aspect_16_9 = QtGui.QRadioButton(Dialog)
+		self.aspect_16_9.setEnabled(False)
+		self.aspect_16_9.setChecked(True)
+		self.aspect_16_9.setObjectName(_fromUtf8("aspect_16_9"))
 
-		self.horizontalLayout.addWidget(self.radioButton_3)
+		self.horizontalLayout.addWidget(self.aspect_16_9)
 		self.verticalLayout.addLayout(self.horizontalLayout)
+		self.horizontalLayout_2.addLayout(self.verticalLayout)
+		self.verticalLayout_2 = QtGui.QVBoxLayout()
+		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+
+		self.commit_label = QtGui.QLabel(Dialog)
+		self.commit_label.setObjectName(_fromUtf8("commit_label"))
+
+		self.verticalLayout_2.addWidget(self.commit_label)
+		self.commit_message = QtGui.QTextEdit(Dialog)
+		self.commit_message.setObjectName(_fromUtf8("commit_message"))
+
+		self.verticalLayout_2.addWidget(self.commit_message)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_2)
+		self.verticalLayout_3.addLayout(self.horizontalLayout_2)
 		self.buttonBox = QtGui.QDialogButtonBox(Dialog)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
 		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
 		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
 
-		self.verticalLayout.addWidget(self.buttonBox)
+		self.verticalLayout_3.addWidget(self.buttonBox)
 
 		self.retranslateUi(Dialog)
 		self.buttonBox.accepted.connect(Dialog.accept)
@@ -75,12 +95,13 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Grabber", None))
 		self.label.setText(_translate("Dialog", "Press Control+Enter or click image for new screengrab", None))
-		self.label_3.setText(_translate("Dialog", "To constrain the aspect ratio, hold down the\n"
+		self.aspect_help.setText(_translate("Dialog", "To constrain the aspect ratio, hold down the\n"
 "Control key BEFORE starting to drag", None))
-		self.label_2.setText(_translate("Dialog", "Aspect Ratio:", None))
-		self.radioButton.setText(_translate("Dialog", "Free", None))
-		self.radioButton_2.setText(_translate("Dialog", "1:1", None))
-		self.radioButton_3.setText(_translate("Dialog", "16:9", None))
+		self.aspect_label.setText(_translate("Dialog", "Aspect Ratio:", None))
+		self.aspect_free.setText(_translate("Dialog", "Free", None))
+		self.aspect_1_1.setText(_translate("Dialog", "1:1", None))
+		self.aspect_16_9.setText(_translate("Dialog", "16:9", None))
+		self.commit_label.setText(_translate("Dialog", "Message:", None))
 
 from qshot.qt.tank.screen_grab import ScreenGrabButton
 

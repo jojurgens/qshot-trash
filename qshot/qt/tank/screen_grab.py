@@ -402,10 +402,13 @@ class ScreenGrabButton(QtGui.QPushButton):
 
         self.capturedPixmap.save(filepath, 'png')
         self.grabbedImage.emit(filepath)
+        self.setImage(self.capturedPixmap)
+
+    def setImage(self, pixmap):
         #if self._restrict_16_9:
-        scaled = self.capturedPixmap.scaled(260,146,
-                                            QtCore.Qt.KeepAspectRatio,
-                                            QtCore.Qt.SmoothTransformation)
+        scaled = pixmap.scaled(260,146,
+                               QtCore.Qt.KeepAspectRatio,
+                               QtCore.Qt.SmoothTransformation)
 ##        else:
 ##            scaled = self.capturedPixmap.scaled(152,152,
 ##                                                QtCore.Qt.KeepAspectRatio,
@@ -439,16 +442,29 @@ def _controlKeyDown():
 
 class ScreenGrabDialog(QtGui.QDialog):
     grabbedImages = QtCore.Signal(list)
-    def __init__(self, parent, restrict_1_1=False, restrict_16_9=False):
+    def __init__(self, parent,
+                 restrict_1_1 = False,
+                 restrict_16_9 = False,
+                 showTextEdit = False):
         super(ScreenGrabDialog, self).__init__(parent)
         self._images = []
         self._restrict_1_1  = restrict_1_1
         self._restrict_16_9 = restrict_16_9
+
         import qshot.ui.screengrab_dialog_ui
         self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
         self._gui.setupUi(self)
-        self._gui.label_3.hide()
-                # 16:9 (will reim   plement free ration, and add 1:1)
+        for k, widget in self._gui.__dict__.items():
+            if k.startswith('aspect_'):
+                widget.hide()
+        if not showTextEdit:
+            self._gui.commit_message.hide()
+            self._gui.commit_label.hide()
+            self.resize(284, 226)
+        else:
+            self.resize(533, 226)
+
+        # 16:9 (will reim   plement free ration, and add 1:1)
         #self._gui.screenGrabButton.setFixedSize(242, 132)
         self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
         self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
@@ -474,6 +490,9 @@ class ScreenGrabDialog(QtGui.QDialog):
             except Exception as err:
                 print 'Error 349389:',repr(err)
         super(ScreenGrabDialog, self).reject()
+
+    def resizeEvent(self, event):
+        print self.width(), self.height()
 
 
 if __name__=='__main__':

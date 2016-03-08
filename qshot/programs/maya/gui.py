@@ -1,4 +1,7 @@
-import pymel.all as p
+try:
+	import pymel.all as p
+except:
+	p = None
 from qshot.qt import QtGui,QtCore, Qt
 
 class toggleWindows(object): # toggleWindows()
@@ -77,7 +80,7 @@ def getVisiblePanels(panelType='', PySide=False):
 
 def grabWindow(filepath=''): # grabWindow()
 	import qshot_loader
-	mayagui.toggleWindows(True, True)
+	toggleWindows(True, True)
 	if qshot_loader._LOADER:
 		qshot_loader._LOADER.window.setWindowOpacity(0)
 	QtGui.QApplication.processEvents()
@@ -85,10 +88,12 @@ def grabWindow(filepath=''): # grabWindow()
 	winId = QtGui.QApplication.instance().desktop().winId()
 	pixmap = QtGui.QPixmap.grabWindow(winId)
 
-	mayagui.toggleWindows(False, True)
+	toggleWindows(False, True)
 	if qshot_loader._LOADER:
 		qshot_loader._LOADER.window.setWindowOpacity(100)
-	pixmap.save(r'C:\qvisten_pipeline\sdsdsd.png', 'png')
+	if filepath:
+		pixmap.save(r'C:\qvisten_pipeline\sdsdsd.png', 'png')
+	return pixmap
 
 
 

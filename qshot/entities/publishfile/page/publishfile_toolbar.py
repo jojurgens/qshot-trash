@@ -28,20 +28,20 @@ class ToolBar(ToolBar):
 		self.searchLine.hide()
 		#lay.addWidget(self.searchLine)
 
-		#lay.addWidget(QtGui.QLabel('   Show: '))
-		self.combo = QtGui.QComboBox(self)
-		for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
-		                    ['all_workFiles',    'All WorkFiles'    ],
-		                    ['all_releases',     'All Releases'     ],
-		                    ['latest_releases',  'Latest Releases'  ],
-		                    ['public',           'Public'           ]):
-			#item = QtGui.QStandardItem(label)
-			#item.CODE = code
-			self.combo.addItem(label)
-
-		lay.addWidget(self.combo)
-		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-		self.combo.hide()
+##		#lay.addWidget(QtGui.QLabel('   Show: '))
+##		self.combo = QtGui.QComboBox(self)
+##		for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
+##		                    ['all_workFiles',    'All WorkFiles'    ],
+##		                    ['all_releases',     'All Releases'     ],
+##		                    ['latest_releases',  'Latest Releases'  ],
+##		                    ['public',           'Public'           ]):
+##			#item = QtGui.QStandardItem(label)
+##			#item.CODE = code
+##			self.combo.addItem(label)
+##
+##		lay.addWidget(self.combo)
+##		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+##		self.combo.hide()
 
 		self.contextCombo = QtGui.QComboBox(self)
 		for label in ['Asset','Animate','Light','Comp']:
@@ -50,18 +50,41 @@ class ToolBar(ToolBar):
 		self._contextLabel = QtGui.QLabel(' Context:', self)
 		lay.addWidget(self._contextLabel)
 		lay.addWidget(self.contextCombo)
+		lay.addWidget(QtGui.QLabel(' '))
 
-		if 'qshot-dev' in __file__:
-			self.reloadButton = qshot.gui.misc.setup_reload_button(self)
-			lay.addWidget(self.reloadButton)
+		self._saveButton = qtw.PushButton(self, text='Save Snapshot',
+		                                  clicked = self.saveSnapshot,
+		                                  #fixedSize=(20,20),
+		                                  icon=qicons.actions.save_grey.QIcon)
+		lay.addWidget(self._saveButton)
+		lay.addWidget(QtGui.QLabel(' '))
 
-			self.wingButton = qshot.gui.misc.setup_wing_button(self)
-			lay.addWidget(self.wingButton)
+		self._publishButton = qtw.PushButton(self, text='Publish',
+		                                     #fixedSize=(20,20),
+		                                     icon=qicons.qshot.qpublish16.QIcon)
+		lay.addWidget(self._publishButton)
 
-			self.debugButton =  qtw.PushButton(self, '',
-				                               qicons.icons.firebug_16.QIcon,
-				                               flat=True, fixedSize=(16,16),
-				                               parentLayout=lay)
+
+##		if 'qshot-dev' in __file__:
+##			self.reloadButton = qshot.gui.misc.setup_reload_button(self)
+##			lay.addWidget(self.reloadButton)
+##
+##			self.wingButton = qshot.gui.misc.setup_wing_button(self)
+##			lay.addWidget(self.wingButton)
+##
+		self.debugButton =  qtw.PushButton(self, '',
+	                                       qicons.icons.firebug_16.QIcon,
+	                                       flat=True, fixedSize=(16,16),
+	                                       parentLayout=lay)
+
+	def saveSnapshot(self):
+		import qshot.apps.published.actions as ac
+		reload(ac)
+
+		def dialogCallback(files):
+			print files[-1]
+
+		ac.showSnapshotDialog(self, "", dialogCallback)
 
 
 	def add_items_first(self):
@@ -70,7 +93,8 @@ class ToolBar(ToolBar):
 		pass
 
 	def getFilters(self):
-		return {'loadWhat': self.combo.currentText().lower().replace(' ','_')}
+		return {}
+##		return {'loadWhat': self.combo.currentText().lower().replace(' ','_')}
 
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()
