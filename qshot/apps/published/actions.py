@@ -18,11 +18,11 @@ class CommandManager(QtCore.QObject):
 		super(CommandManager, self).__init__(widget)
 		self.APP = APP
 		self._integrator    = integrator.SceneOperation()
-		self._open_file     = OpenCommand(widget, self, self._integrator)
-		self._create_file   = CreateCommand(widget, self, self._integrator)
-		self._reference_file= ReferenceCommand(widget, self, self._integrator)
-		self._register_file = RegisterCommand(widget, self, None)
-		self._launch_file   = LaunchFile(widget, self, None)
+		self._open_file     = OpenCommand(     widget, self, self.APP, self._integrator)
+		self._create_file   = CreateCommand(   widget, self, self.APP, self._integrator)
+		self._reference_file= ReferenceCommand(widget, self, self.APP, self._integrator)
+		self._register_file = RegisterCommand( widget, self, self.APP, None)
+		self._launch_file   = LaunchFile(      widget, self, self.APP, None)
 
 		self._commands = {
 			'integrator_open_file': self._open_file,
@@ -37,12 +37,21 @@ class CommandManager(QtCore.QObject):
 			lambda *x: self.on_shit_created(*x))
 
 	def _execute_command(self, operation, filepath, context):
-		filepath = filepath or context.filepath
-		command = self._commands[operation]
-		command.execute(filepath, context)
-		self.something_happened.emit(operation, {'filepath':filepath,
-				                                 'context':context,
-				                                 'command': command})
+		if operation.startswith('register'):
+			result =  self.register_file(operation, filepath, context)
+		else:
+			filepath = filepath or context.filepath
+			command = self._commands[operation]
+			result = command.execute(filepath, context)
+
+		if result is False:
+			return
+		elif result:
+			self.something_happened.emit(operation, {'filepath':filepath,
+				                                     'context':context,
+				                                     'command': command})
+		else:
+			raise ValueError('%s excute method returned None' % command)
 
 	def integrator_open_file(self, filepath, context):
 		self._execute_command('integrator_open_file', filepath, context)
@@ -59,46 +68,22 @@ class CommandManager(QtCore.QObject):
 	def register_file(self, filepath, context, operation='register_default_file'):
 		filepath = filepath or context.filepath
 		command = self._commands['register_file']
-		command.execute(filepath, context, operation)
-		self.something_happened.emit(operation,
-				                     {'filepath':filepath, 'context':context,
-				                      'command': command})
+		return command.execute(filepath, context, operation)
+##		self.something_happened.emit(operation,
+##				                     {'filepath':filepath, 'context':context,
+##				                      'command': command})
 
 	def on_shit_created(self, filepath, context):
 		self.register_file(filepath, context, 'register_default_file')
-
-"""
-published_window.py,  line 632
-  sys.exit(qapp.exec_())
-controller.py,  line 470, in <lambda>
-  self.signal_doubleClick, vm.gridView, x))
-controller.py,  line 285, in emitSignal
-  signal.emit(*args)
-published_window.py,  line 191, in onFileListDoubleClick
-  self.APP._commands.integrator_open_file(filepath, self.context)
-actions.py,  line 33, in integrator_open_file
-  self._commands['integrator_open_file'].execute(filepath, context)
-actions.py,  line 100, in execute
-  self._manager.integrator_create_file(path, context)
-actions.py,  line 38, in integrator_create_file
-  self._commands['integrator_create_file'].execute(filepath, context)
-actions.py,  line 133, in execute
-  self.shit_created.emit(filepath, context)
-actions.py,  line 30, in <lambda>
-  lambda *x: self.on_shit_created(*x))
-actions.py,  line 54, in on_shit_created
-  self.register_file(filepath, context)
-actions.py,  line 43, in register_file
-  import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
-"""
 
 
 class Command(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
-	def __init__(self, widget, manager, integrator):
+	def __init__(self, widget, manager, APP, integrator):
 		super(Command, self).__init__(widget)
+		self.APP = APP
 		self._integrator = integrator
 		self._manager = manager
 		self._name = self.__class__.__name__
@@ -133,13 +118,15 @@ class OpenCommand(Command):
 			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
 					 or integrator._check_error_message(str(err), 'file_missing')):
 				# show QMessageBox offering to create the file
-				integrator_create_file = self._offer_to_create_file(path, context)
-				if integrator_create_file:
+				reply = self._offer_to_create_file(path, context)
+				if reply:
 					# just make Manager create the file, ho hey
 					self._manager.integrator_create_file(path, context)
 
 					# okay, now open it
 					self._integrator.execute('integrator_open_file', path, context)
+				else:
+					return False
 			else:
 				# Not in gui mode; just raise the original exception
 				self.raise_exception(err)
@@ -168,8 +155,12 @@ class CreateCommand(Command):
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
+		if filepath.exists():
+			self.APP.show_messagebox('info', 'File already exists: %s' % filepath)
+			return False
 		self.result = self._integrator.execute('integrator_create_file', filepath, context)
 		self.shit_created.emit(filepath, context)
+		return self.result
 
 
 class ReferenceCommand(Command):
@@ -178,6 +169,7 @@ class ReferenceCommand(Command):
 
 	def execute(self, filepath, context):
 		self.result = self._integrator.execute('integrator_reference_file', filepath, context)
+		return self.result
 		#self.shit_created.emit(filepath, context)
 
 
@@ -193,6 +185,7 @@ class RegisterCommand(Command):
 		self.result = {
 			'workfile_record': wf_record,
 			'publish_record': pub_record}
+		return self.result
 
 
 class LaunchFile(Command):
@@ -205,6 +198,7 @@ class LaunchFile(Command):
 
 		import subprocess
 		subprocess.Popen('%s %s' % (maya, filepath))
+		return ('%s %s' % (maya, filepath))
 
 
 

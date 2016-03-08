@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os,sys,time
 import datetime as dt
 _TM = time.time()
@@ -19,10 +21,11 @@ import qshot.apps.published.published_window as pub
 pub.APP()
 """
 import database_config as main_config
+
 if __name__=='__main__':
 	x,y,z, qapp = main_config._init_qt()
 	del(x,y,z)
-	_splashcreen  = main_config._show_splashscreen('qshot_loader.jpg')
+	_splashscreen  = main_config._show_splashscreen('qshot_loader.jpg')
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
@@ -74,12 +77,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.page_type = 'Asset'
 		self.currentEntity = None
 		self.setWindowTitle('Qshot Loader')
-		self.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\published\load4.png").QIcon)
+		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
-		self.resize(850, 550)
+		self.resize(900, 550)
 		self.build()
 
 	def closeEvent(self, event):
@@ -176,6 +179,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._debugMenu.signal_command.connect(
 		    lambda *x: self.APP.execute_command(*x))
 		self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
+
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			if self._toolBar.launcher:
+				self._toolBar.launcher.hide()
+		super(PublishedWindow, self).keyPressEvent(event)
 
 	def __dildo_and_anusis(): pass
 
@@ -431,6 +440,19 @@ class ToolBar(QtGui.QToolBar):
 		actions = self._actions = {}
 		#if conf.code=='thumbnail':
 		emit = self.signal_command.emit
+		maya = 3
+		if maya==1:
+			maya_open = qicons.qshot.maya1_open
+			maya_impr = qicons.qshot.maya1_import
+			maya_refr = qicons.qshot.maya1_reference
+		if maya==2:
+			maya_open = qicons.qshot.maya2_open
+			maya_impr = qicons.qshot.maya2_import
+			maya_refr = qicons.qshot.maya2_reference
+		if maya==3:
+			maya_open = qicons.qshot.maya3_open
+			maya_impr = qicons.qshot.maya3_import
+			maya_refr = qicons.qshot.maya3_reference
 
 		actions['integrator_create_thumbnail'] = \
 		    qth.makeAction(self, 'Thumbnail',
@@ -447,25 +469,25 @@ class ToolBar(QtGui.QToolBar):
 
 		actions['open'] = qth.makeAction(self, 'Launch',
 		                                 lambda: emit('integrator_launch_file'),
-		                                 qicons.apps.maya,
+		                                 qicons.qshot.maya_launch_20b,
 		                                 tooltip = 'Open file in new Maya')
 
 		actions['integrator_open_file'] = \
 		    qth.makeAction(self, 'Open',
 		                   lambda: emit('integrator_open_file'),
-		                   qicons.qshot.maya_open_16,
+		                   maya_open,
 		                   tooltip = 'Open file')
 
 		actions['integrator_import_file'] = \
 		    qth.makeAction(self, 'Import',
 		                   lambda: emit('integrator_import_file'),
-		                   qicons.qshot.maya_import_16,
+		                   maya_impr,
 		                   tooltip = 'Import file')
 
 		actions['integrator_reference_file'] = \
 		    qth.makeAction(self, 'Reference',
 		                   lambda: emit('integrator_reference_file'),
-		                   qicons.qshot.maya_reference_16,
+		                   maya_refr,
 		                   tooltip = 'Create reference')
 		self.addSeparator()
 
@@ -494,7 +516,18 @@ class ToolBar(QtGui.QToolBar):
 		                     qicons.qshot.qpublish16,
 		                     tooltip = 'Publish currently open file')
 
+		self._spacer = QtGui.QWidget(self)
+		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred);
+		self.addWidget(self._spacer);
+
+		import qshot.apps.qtray.launcher as launcher
+		self.launcher = None
+		self._qlaunchButton = launcher.qlaunchButton(self)
+		self.addWidget(self._qlaunchButton)
+
 		self.orientationChanged.connect(self._onOrientationChanged)
+
+
 
 	def _onOrientationChanged(self, orientation):
 		if orientation==1:
@@ -519,6 +552,10 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self.DICT = self.__dict__
 
+		qth.makeAction(self, 'Reload Scripts',
+		               lambda: self.signal_command.emit('reload_scripts',{}),
+		               qicons.actions.refresh,
+		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(self, 'Wing Debug',
 		               lambda: self.signal_command.emit('wing_debug',{}),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
@@ -527,12 +564,19 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		               lambda: self.signal_command.emit('show_logwindow',{}),
 		               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 		self.addSeparator()
+		qth.makeAction(self, u'ShitMaker ™',
+		               lambda: self.signal_command.emit('shitmaker',{}),
+		               qicons.icons.heart)
+		self.addSeparator()
 		qth.makeAction(self, 'Restore Defaults',
-		               lambda: self.signal_command.emit('restore_defaults',{}),)
+		               lambda: self.signal_command.emit('restore_defaults',{}),
+		               qicons.actions.undo_grey_16)
 		qth.makeAction(self, 'Delete Test Files',
-		               lambda: self.signal_command.emit('delete_files',{}))
+		               lambda: self.signal_command.emit('delete_files',{}),
+		               qicons.actions.kill)
 		qth.makeAction(self, 'Delete Database Records',
-		               lambda: self.signal_command.emit('delete_records',{}))
+		               lambda: self.signal_command.emit('delete_records',{}),
+		               qicons.actions.kill)
 		self.addSeparator()
 		#qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
 		self.addSeparator()
@@ -543,17 +587,28 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		               lambda: self.signal_command.emit('add_widget_tooltips',{}),
 		               qicons.icons.info_12)
 
+		self.addSeparator()
+		qth.makeAction(self, 'Restart',
+		               lambda: self.signal_command.emit('restart',{}),
+		               qicons.actions.undo_blue_16)
+		qth.makeAction(self, 'About Qshot Loader...',
+		               lambda: qshot.gui.misc.show_about_qshot(self),
+		               qicons.icons.very_happy)
+
 
 class ENGINE(object):
 
-	def execute_command(self, operation, args, app=None):
-		if operation=='show_logwindow':
-			self.show_logwindow(app)
-		elif operation=='wing_debug':
-			self.wing_debug(app)
-		raise RuntimeError("Unknown operation: '%s'" % operation)
+	def execute_command(self, operation, args, app):
+		if hasattr(self, operation):
+			getattr(self, operation)(args, app)
+		elif operation=='shitmaker':
+			import pymel.core as pc
+			mel.source(qshot.ROOT+"/maya/shitmaker.mel")
+			pc.mel.shitmaker()
+		else:
+			raise RuntimeError("Unknown operation: '%s'" % operation)
 
-	def show_logwindow(self, app=None):
+	def show_logwindow(self, *x):
 		#self.__debug('')
 		import qshot.loggers
 		if not qshot.loggers.LOGGING:
@@ -561,21 +616,20 @@ class ENGINE(object):
 		qshot.loggers.LOGGING = True
 		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
 
-	def wing_debug(self, app=None):
-		if not os.path.exists(r'C:\Pro2gram Files (x86)\Wing IDE 5.1')\
-		   and not os.path.exists(r'C:\Pr2ogram Files (x86)\Wing IDE 5.1'):
-			raise UserWarning('Wing IDE is not installed')
-
-		if not any(['Wing IDE' in p for p in sys.path]):
-			if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-				sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-			else:
-				sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-
+	def wing_debug(self, *x):
+		if not any(['Wing Ide' in x for x in sys.path]):
+			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+			if not os.path.exists(pth):
+				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+			if not os.path.exists(pth):
+				raise UserWarning('Wing IDE is not installed')
+			sys.path.append(pth)
 		import wingdbstub
-		Ensure = wingdbstub.Ensure
-		Ensure()
-		wingdbstub
+		wingdbstub.Ensure()
+
+	def reload_scripts(self, *x):
+		import qshot.lib.refresh
+		qshot.lib.refresh.refresh(None)
 
 class APP(object):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -647,18 +701,14 @@ class APP(object):
 			self.show_messagebox('error', 'Only on Qshot Test Project')
 			return
 
-##		reply = QtGui.QMessageBox.question(self.window,
-##	                                    'Are you serious?',
-##	                                    ("This will delete EVERYTHING!\n"
-##	                                     "If you fuck up, you can go shoot yourself"),
-##	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##	                                    QtGui.QMessageBox.No)
 		reply = self.show_question(("This will delete EVERYTHING!\n"
 		                            "If you fuck up, you can go shoot yourself"),
 		                           'Are you serious?', default_yes=False)
 		if reply:
 			if records:
 				import qshot.api
+				import qshot.sql.session
+				qshot.sql.session.SESSION.close_all()
 				for table in ('x_publishevent_projectfile', 'x_projectfile_self', 'x_asset_projectfile',
 				              'x_asset_publishevent', 'projectfile','publishevent',):
 					print  'TRUNCATE TABLE `qshot4.%s`;' % table
@@ -741,6 +791,16 @@ class APP(object):
 			##	self.project = None
 		return self.project
 
+	def restart(self):
+		self.window.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+		QtGui.QApplication.processEvents() # ok
+		self.window.settingsWrite()
+		pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
+		os.startfile(pyfile)
+		sys.exit(0)
+
+
 	def shutdown(self):
 		# Remove references to Qt objects
 		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
@@ -774,8 +834,9 @@ if __name__=='__main__':
 	#import qshot_loader
 	#qshot_loader.qshot_loader()
 	window = APP()
-	#_splashscreen.hide()
-	#_splashscreen.deleteLater()
+	if _splashscreen:
+		_splashscreen.hide()
+		_splashscreen.deleteLater()
 	#_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

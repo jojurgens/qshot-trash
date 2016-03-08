@@ -579,6 +579,24 @@ class ToolsMenu(QtGui.QMenu):
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
 
+
+
+def qlaunchButton(parent):
+	qtrayIcon = qicons.qvistenIcons.qvistenGreen
+	qtrayIcon = qicons.qvistenIcons.qvisten_bw
+	#qtrayIcon = qicons.launcher.launch
+	qtrayIcon = qicons.qvistenIcons.qvisten_bw
+	qlaunchButton = QtGui.QPushButton()
+	qlaunchButton.setIcon(qtrayIcon.getQIcon())
+	qlaunchButton.setFlat(True)
+	qlaunchButton.resize(30, 36)
+	qlaunchButton.setToolTip('Show Qlaunch')
+	qlaunchButton.setStatusTip('Show Qlaunch')
+	qlaunchButton.setStyleSheet('color:rgb(100,100,100)')
+	qlaunchButton.clicked.connect(lambda *x: buildParentedLauncher(parent, qlaunchButton))
+	return qlaunchButton
+
+
 def buildParentedLauncher(parent, button):
 	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
 	top = button.topLevelWidget()
@@ -607,7 +625,11 @@ def buildParentedLauncher(parent, button):
 	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
 	                    pos.y()+22)#+383
 	parent.launcher.move(pos)
-	parent.parent().config_global.save()
+	try:
+		# if in Qshot window
+		parent.parent().config_global.save()
+	except:
+		pass
 	return launch
 if __name__ == "__main__":
 	import sys

@@ -1,6 +1,7 @@
 import sys
 MAYA = 'maya' in sys.executable
 from qshot import Path
+from qshot.qt import QtGui,QtCore,Qt
 
 def APP_execute_command(self, operation, args):
 ##		if operation in self._commands._commands:
@@ -57,14 +58,19 @@ def APP_execute_command(self, operation, args):
 		# @8474874 goddamm laziness: Connect signals later
 		self.window._onSubtabBuilt(**args)
 
+	elif hasattr(self, operation):
+		func = getattr(self, operation)
+		func(**args)
+
 	else:
-		self.engine.execute_command(operation, args, self)
-##			try:
-##				self.engine.execute_command(operation, args, self)
-##			except UserWarning as err:
-##				self.show_messagebox('warn', unicode(err))
-##			except Exception as err:
-##				self.show_traceback(err)
+		#self.engine.execute_command(operation, args, self)
+		try:
+			self.engine.execute_command(operation, args, self)
+		except UserWarning as err:
+			self.show_messagebox('warn', unicode(err))
+		except Exception as err:
+			self.show_traceback(err)
+			self.raise_exception(err)
 
 def screenGrab(APP, entities):
 	if MAYA:

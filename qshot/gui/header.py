@@ -172,19 +172,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 ##		lay.addWidget(bugButton)
 
-		qtrayIcon = qicons.qvistenIcons.qvistenGreen
-		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		#qtrayIcon = qicons.launcher.launch
-		qtrayIcon = qicons.qvistenIcons.qvisten_bw
-		qtrayButton = QtGui.QPushButton()
-		qtrayButton.setIcon(qtrayIcon.getQIcon())
-		qtrayButton.setFlat(True)
-		qtrayButton.resize(30, 36)
-		qtrayButton.setToolTip('Show Qlaunch')
-		qtrayButton.setStatusTip('Show Qlaunch')
-		qtrayButton.setStyleSheet('color:rgb(100,100,100)')
-		qtrayButton.clicked.connect(lambda *x: show_qtray_man(self, qtrayButton))
-		lay.addWidget(qtrayButton)
+		qlaunchButton(self.widget)
 
 		self.fullScreenButton = misc.setup_fullscreen_button(self._parent)
 		lay.addWidget(self.fullScreenButton)
@@ -201,10 +189,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		lay.addWidget(self.toolButton)
 		self.pushButton_5.setMenu(linksMenu(self))
-
-		def show_qtray_man(parent, button):
-			import qshot.apps.qtray.launcher as launcher
-			launcher.buildParentedLauncher(parent, button)
 
 
 	def _add_test_db_warning(self):

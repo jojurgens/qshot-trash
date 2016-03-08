@@ -85,7 +85,7 @@ class ScreenGrabber(QtGui.QDialog):
 
         # Clear the capture area
         if click_pos is not None:
-            print _controlKeyDown()
+            #print _controlKeyDown()
             if self._restrict_16_9 or _controlKeyDown():
                 self._restrict_16_9 = True
                 capture_rect = QtCore.QRect(click_pos.x(), click_pos.y(),
