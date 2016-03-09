@@ -3,11 +3,12 @@ MAYA = 'maya' in sys.executable
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
 
-def APP_execute_command(self, operation, args):
+def APP_execute_command(self, operation, args, __superclass_hack):
 ##		if operation in self._commands._commands:
 ##			if operation in ('integrator_open_file', 'integrator_create_file'):
 ##				raise RuntimeError(operation)
 ##			else:
+		#self._commands._execute_command(operation, self.context.filepath, self.context)
 
 	if operation in ('integrator_launch_file',):
 		# Show the busyCursor briefly, to indicate to the user that stuff is happening
@@ -63,14 +64,15 @@ def APP_execute_command(self, operation, args):
 		func(**args)
 
 	else:
-		#self.engine.execute_command(operation, args, self)
-		try:
-			self.engine.execute_command(operation, args, self)
-		except UserWarning as err:
-			self.show_messagebox('warn', unicode(err))
-		except Exception as err:
-			self.show_traceback(err)
-			self.raise_exception(err)
+		__superclass_hack.execute_command(self, operation, args)
+##		#self.engine.execute_command(operation, args, self)
+##		try:
+##			self.engine.execute_command(operation, args, self)
+##		except UserWarning as err:
+##			self.show_messagebox('warn', unicode(err))
+##		except Exception as err:
+##			self.show_traceback(err)
+##			self.raise_exception(err)
 
 def screenGrab(APP, entities):
 	if MAYA:

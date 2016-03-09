@@ -21,6 +21,7 @@ import qshot.apps.published.published_window as pub
 pub.APP()
 """
 import database_config as main_config
+import _qshot_core
 
 if __name__=='__main__':
 	x,y,z, qapp = main_config._init_qt()
@@ -596,94 +597,80 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		               qicons.icons.very_happy)
 
 
-class ENGINE(object):
+##class ENGINE(object):
+##
+##	def execute_command(self, operation, args, app):
+##		if hasattr(self, operation):
+##			getattr(self, operation)(args, app)
+##		elif operation=='shitmaker':
+##			import pymel.core as pc
+##			mel.source(qshot.ROOT+"/maya/shitmaker.mel")
+##			pc.mel.shitmaker()
+##		else:
+##			raise RuntimeError("Unknown operation: '%s'" % operation)
+##
+##	def show_logwindow(self, *x):
+##		#self.__debug('')
+##		import qshot.loggers
+##		if not qshot.loggers.LOGGING:
+##			raise UserWarning('Logging is disabled')
+##		qshot.loggers.LOGGING = True
+##		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+##
+##	def wing_debug(self, *x):
+##		if not any(['Wing Ide' in x for x in sys.path]):
+##			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+##			if not os.path.exists(pth):
+##				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+##			if not os.path.exists(pth):
+##				raise UserWarning('Wing IDE is not installed')
+##			sys.path.append(pth)
+##		import wingdbstub
+##		wingdbstub.Ensure()
+##
+##	def reload_scripts(self, *x):
+##		import qshot.lib.refresh
+##		qshot.lib.refresh.refresh(None)
 
-	def execute_command(self, operation, args, app):
-		if hasattr(self, operation):
-			getattr(self, operation)(args, app)
-		elif operation=='shitmaker':
-			import pymel.core as pc
-			mel.source(qshot.ROOT+"/maya/shitmaker.mel")
-			pc.mel.shitmaker()
-		else:
-			raise RuntimeError("Unknown operation: '%s'" % operation)
-
-	def show_logwindow(self, *x):
-		#self.__debug('')
-		import qshot.loggers
-		if not qshot.loggers.LOGGING:
-			raise UserWarning('Logging is disabled')
-		qshot.loggers.LOGGING = True
-		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
-
-	def wing_debug(self, *x):
-		if not any(['Wing Ide' in x for x in sys.path]):
-			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-			if not os.path.exists(pth):
-				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-			if not os.path.exists(pth):
-				raise UserWarning('Wing IDE is not installed')
-			sys.path.append(pth)
-		import wingdbstub
-		wingdbstub.Ensure()
-
-	def reload_scripts(self, *x):
-		import qshot.lib.refresh
-		qshot.lib.refresh.refresh(None)
-
-class APP(object):
+class App(_qshot_core.App):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
-	def __init__(self, projectname='', parent_widget=None):
-		self.THINGS = {}
-		self.PAGES = {}
-		self.SUBPAGES = {}
-		self.app_widgets = {}
 
-		self.project = self._startup_get_project(projectname)
-
-		self.engine = ENGINE()
-		self.context = None
-		if 'maya' in sys.executable and not parent_widget:
+	def _build_gui(self):
+		if 'maya' in sys.executable and not self._parent_widget:
 			from qshot.qt import mayaWindow
 			parent_widget = mayaWindow()
 
-		self.window = PublishedWindow(parent_widget, self)
+		self.window = PublishedWindow(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.show()
 
+	def _install_commands(self):
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
 
 
-	def execute_command(self, operation, args=None):
-		reload(publish_scratch)
-		publish_scratch.APP_execute_command(self, operation, args)
-
-	def set_context(self, entity, project=None, task=None, version=None,
-	                step='', filepath='', **swallow):
-		self._log.debug('set_context %s' % entity)
-		#self.logEntry('set_context')
-		self.context = context.Context(entity, project, task, version, step, filepath)
-
-		if self.window:
-			self.window.context = self.context
-			self.window._onContextChanged()
-		return self.context
-
-	def clear_context(self):
-		self._log.debug('')
-		self.context = None
-
 	def set_project(self, project):
+		super(App, self).set_project(project)
 		self._log.info(str(project))
-		if isinstance(project, basestring):
-			raise TypeError('project')
-		self.project = project
-		self.set_context(project, project)
 		self.window.assetList.load(project['code'])
-		self.saveSettings()
+
+	def execute_command(self, operation, args=None):
+		# hackbang because of silly scratch module
+		if operation in self._commands._commands\
+		   or operation.startswith('register'):
+			return super(App, self).execute_command(operation,
+			                                        {'filepath': self.context.filepath,
+			                                        'context': self.context})
+		if operation in ('integrator_open_file', 'integrator_import_file',
+		                 'integrator_reference_file', 'integrator_launch_file',
+		                 'integrator_create_file', 'register_existing_file'):
+			raise FloatingPointError('sdjskjdksjkdjskjd')
+
+		reload(publish_scratch)
+		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.App)
+
 
 	def _something_happened(self, operation, data):
 		self.window.logEntry(operation, data)
@@ -722,74 +709,6 @@ class APP(object):
 					except:
 						pass
 
-	def show_question(self, question, title='Question', default_yes=True):
-		reply = QtGui.QMessageBox.question(self.window, title, question,
-	                                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                                    [QtGui.QMessageBox.No, QtGui.QMessageBox.No][default_yes])
-		return reply == QtGui.QMessageBox.Yes
-
-	def show_messagebox(self, level, message, title=''):
-		#self.__log.debug('%s %s' % (level, message))
-		from qshot.qt import QtGui
-		if level=='info':
-			box = QtGui.QMessageBox.information
-			title = title or 'Qshot'
-		elif 'warn' in level:
-			box = QtGui.QMessageBox.warning
-			title = title or 'Warning'
-		else:
-			box = QtGui.QMessageBox.critical
-			title = title or 'Error'
-
-		box(self.window, title, message, QtGui.QMessageBox.Ok)
-
-	def show_traceback(self, exception):
-		from qshot.qt import QtGui
-		message = u'%s: %s' % (exception.__class__.__name__,
-	                          unicode(exception))
-
-		from qshot.lib.error_handling import stacktrace
-		stack = stacktrace(exception)
-
-		if 'stacktrace_window' not in self.THINGS:
-			import qshot.programs.dragon.create_take_gui as crui
-			dlg = crui.AngryBobby(self.window, showDialog=False)
-			dlg.resize(700, 350)
-			self.THINGS['stacktrace_window'] = dlg
-
-		dlg = self.THINGS['stacktrace_window']
-		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
-		dlg.show()
-
-		self.raise_exception(exception)
-
-	def raise_exception(self, err):
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
-
-	def saveSettings(self):
-		qsettings = QtCore.QSettings(*self.__id__)
-		try:
-			if self.project:
-				qsettings.setValue('app', {'projectname': self.project['code']})
-		except:
-			print 'App.saveSettings failed'
-
-	def _startup_get_project(self, projectname):
-		qsettings = QtCore.QSettings(*self.__id__)
-		if not projectname:
-			if qsettings.value('app'):
-				projectname = qsettings.value('app')['projectname']
-
-		self.project = None
-		if isinstance(projectname, basestring):
-			self.project = {'code': projectname}
-		elif projectname:
-			self.project = projectname
-		else:
-			self.project = {'code': 'knutsen'}
-			##	self.project = None
-		return self.project
 
 	def restart(self):
 		self.window.setCursor(Qt.BusyCursor)
@@ -799,15 +718,6 @@ class APP(object):
 		pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
 		os.startfile(pyfile)
 		sys.exit(0)
-
-
-	def shutdown(self):
-		# Remove references to Qt objects
-		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
-		          'window'):
-			self.__dict__[k] = None
-
-
 
 
 def screenGrab(APP, entities):
@@ -833,7 +743,7 @@ def screenGrab(APP, entities):
 if __name__=='__main__':
 	#import qshot_loader
 	#qshot_loader.qshot_loader()
-	window = APP()
+	window = App()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

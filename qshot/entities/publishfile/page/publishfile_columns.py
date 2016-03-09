@@ -57,6 +57,7 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 	def getConfig(self, **x):
 		columnConfig = [
 			('hack',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True}),
+			('id',             '',       'id',    False,  {'width':15, 'hidden':False}),
 		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=128),
 			('summary',        '',       'str',   False,  {'width':350,
 		                                                   'html': True,
@@ -67,7 +68,6 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		                                                   'hidden': True,
 		                                                   'wordwrap': True}),
 
-			('id',             '',       'id',    False,  {'width':15, 'hidden':True}),
 			('published',      '',       'bool',  False,  {'hidden': True}),
 			('name',           '',       'str',   False,  {'hidden': True}),
 			('version',        '',       'int',   False,  {'hidden': True}),

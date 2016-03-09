@@ -28,7 +28,8 @@ class CommandManager(QtCore.QObject):
 			'integrator_open_file': self._open_file,
 			'integrator_launch_file': self._launch_file,
 			'integrator_create_file': self._create_file,
-			'register_file': self._register_file,
+		    'register_default_file': self._register_file,
+			'register_existing_file': self._register_file,
 			'integrator_reference_file': self._reference_file,
 		}
 ##		self._commands['integrator_open_file'].shit_created.connect(
@@ -38,7 +39,8 @@ class CommandManager(QtCore.QObject):
 
 	def _execute_command(self, operation, filepath, context):
 		if operation.startswith('register'):
-			result =  self.register_file(operation, filepath, context)
+			result =  self.register_file(filepath, context, operation)
+			command = None
 		else:
 			filepath = filepath or context.filepath
 			command = self._commands[operation]
@@ -67,7 +69,7 @@ class CommandManager(QtCore.QObject):
 
 	def register_file(self, filepath, context, operation='register_default_file'):
 		filepath = filepath or context.filepath
-		command = self._commands['register_file']
+		command = self._commands[operation]
 		return command.execute(filepath, context, operation)
 ##		self.something_happened.emit(operation,
 ##				                     {'filepath':filepath, 'context':context,
@@ -130,6 +132,7 @@ class OpenCommand(Command):
 			else:
 				# Not in gui mode; just raise the original exception
 				self.raise_exception(err)
+		return True
 
 
 	def _offer_to_create_file(self, path, context):
