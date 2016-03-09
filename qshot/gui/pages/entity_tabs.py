@@ -24,6 +24,7 @@ from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
+import qshot.lib.spyder.icon_manager as ima
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -747,7 +748,7 @@ class TabConfig(object):
 
 	def _addExploreTab(self):
 		self.daddy.addLazyTab(ExploreTab, TABNAMES['explore'], 'File Browser',
-				              qicons.filetypes.folders.folder_grey.getQIcon())
+		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
 		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']

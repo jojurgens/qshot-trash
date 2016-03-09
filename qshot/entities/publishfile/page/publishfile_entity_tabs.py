@@ -4,6 +4,7 @@ import qshot.icons2 as qicons
 import qshot.entities.projectfile2.page.projectfile2_page as projectfile2_page
 import qshot.entities.filestructure.page.filestructure_page as filestructure_page
 from qshot.config import default_projects
+import qshot.lib.spyder.icon_manager as ima
 
 class ProjectFile_TabConfig(TabConfig):
 
@@ -14,21 +15,16 @@ class ProjectFile_TabConfig(TabConfig):
 ##		self.TABS.append(['publishEvents', self._addPublishEventTab])
 
 	def _addExploreTab(self):
-		self.daddy.addLazyTab(ExploreTab,
-		                      TABNAMES['explore'],
-		                      'File Browser',
-				              qicons.filetypes.folders.folder_grey.getQIcon())
+		self.daddy.addLazyTab(ExploreTab,  TABNAMES['explore'], 'File Browser',
+		                      ima.icon('folder'))
 
 	def _addChildFilesTab(self):
 		self.daddy.addLazyTab(ChildFilesTab, 'childFiles', 'Related Files',
-				              qicons.apps.dragon_scenefolder_16.getQIcon())
+		                      ima.icon('editcopy'))
 
 	def _addLogTab(self):
-		image = qicons.shotgun.EventLogEntry.QPixmap.toImage()
-		image.invertPixels(QtGui.QImage.InvertRgb)
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(image))
-		self.daddy.addLazyTab(LogTab, 'log', 'Event Log', icon)
+		self.daddy.addLazyTab(LogTab, 'log', 'Event Log',
+		                      ima.icon('database'))
 
 ##	def _addPublishEventTab(self):
 ##		self.daddy.addLazyTab(PublishEventTab, 'publishEvents', 'Snapshots/Publishes',

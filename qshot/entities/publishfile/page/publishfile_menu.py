@@ -4,6 +4,7 @@ from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
+import qshot.lib.spyder.icon_manager as ima
 MAYA = 'maya' in sys.executable
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -62,8 +63,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
-	                   qicons.filetype_folder_open,
+		               ima.icon('fileopen'),
 		               enabled = self.single)
+		self.addSeparator()
+		qth.makeAction(self, 'Copy Folder Path',
+	                   lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
+	                   ima.icon('editpaste'))
+		qth.makeAction(self, 'Copy File Path',
+	                   lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
+	                   ima.icon('editpaste'))
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
