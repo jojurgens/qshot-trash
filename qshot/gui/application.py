@@ -21,3 +21,113 @@ class Application(_qshot_core.Application):
 		self.id = self.__id__
 		super(Application, self).__init__(projectname=projectname,
 		                          parent_widget=parent_widget)
+
+##	def execute_command(self, operation, args):
+##		# the 'execute' prefix ar just there to make searching easier - will be removed
+##		if operation == 'execute_open_dir':
+##			result = self.open_dir(args)
+##		elif operation == 'execute_thumbnail_command':
+##			result = self.thumbnail_command(**args)
+##		return result
+
+
+	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
+		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+
+
+	def open_dir(self, entities):
+		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
+		page = self.window.currentPage()
+		entity_type = self.get_entity_type(entities)
+
+		if entity_type in ('Shot', 'Version'):
+			if entity_type == 'Shot' \
+			   and page.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
+				return
+			missing = []
+
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			for e in entities:
+				self._command_open_dir(entity_type, e,
+				                       callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_warning('Could not find folder\n' + missing[0])
+				else:
+					self.show_warning('Could not find folders\n' + '\n'.join(missing))
+			return
+
+		if entity_type == 'Sequence':
+			paths = []
+			for e in entities:
+				paths.append('%s/footage/%s' % (e['project']['path_root'],
+				                                e['code']))
+
+		elif entity_type == 'Take':
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = []
+			for e in entities:
+				takedata = qshot.compatibility.entity_dict(e)
+				takedir = dragon_paths.get_paths(**takedata)['take_dir']
+				paths.append(takedir)
+
+		else:
+			paths = [e['path_root'] for e in entities]
+			paths = [p for p in paths if p]
+
+		if not paths:
+			self.show_error('The root folder has not been set for any of the selected items')
+			return
+
+		missing = []
+		for path in paths:
+			if os.path.exists(path):
+				if path.startswith('//'):
+					path = path.replace('/','\\')
+				os.startfile(path)
+			else:
+				missing.append(path)
+
+		if missing:
+			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+
+	def thumbnail_command(self, operation, entities):
+		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
+		import qshot.thumbnail_party
+		"""
+		if operation == 'refresh_filmstrip_only':
+			entities = page.get_selected_entities()
+			import qshot.thumbnail.thumbnail_25 as thumbnail_25
+			thumbnail_25.refresh_thumbnails(page.page_type, entities,
+			                                refresh_thumbnail=False, refresh_filmstrip=True)
+			page.reloadGrid('refresh_filmstrip_only')
+		"""
+		entity_type = self.get_entity_type(entities)
+
+		if operation in ('height', 'width', 'longest'):
+			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
+
+		elif operation in ('clear', 'clear_thumbnail'):
+			qshot.thumbnail_party.clear_thumbnails(entities)
+
+		elif operation=='clear_filmstrip':
+			qshot.thumbnail_party.clear_filmstrips(entities)
+
+		elif operation=='refresh':
+			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
+
+
+	def get_entity_type(self, entities):
+		if not entities:
+			raise qshot.ArgumentError('No entities specified')
+		typ = [e['entity_type'] for e in entities]
+		if len(set(typ)) > 1:
+			raise qshot.ArgumentError('More than one entity type in list')
+		return typ[0]
+

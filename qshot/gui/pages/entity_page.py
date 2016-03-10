@@ -13,6 +13,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading entity_page ', True)
 import qshot
+import qshot.gui.application
 SPLASH.showMessage('Loaded qshot', True)
 import qshot.config_tasks
 SPLASH.showMessage('Loaded config_tasks', True)
@@ -194,8 +195,9 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			assert not MEGA
 			self.APP = ''
+		isinstance(self.APP, qshot.gui.application.Application) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		
+
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._parentPage = parentPage
@@ -1405,127 +1407,43 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			else:
 				self.widget.signal_command.emit(what, args)
 
-	def cmd_thumbnail_command(self, what):
-		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
-		import qshot.thumbnail_party
-		entities = self.get_selected_entities()
-		"""
-		if what == 'refresh_filmstrip_only':
-			entities = self.get_selected_entities()
-			import qshot.thumbnail.thumbnail_25 as thumbnail_25
-			thumbnail_25.refresh_thumbnails(self.page_type, entities,
-			                                refresh_thumbnail=False, refresh_filmstrip=True)
-			self.reloadGrid('refresh_filmstrip_only')
-		"""
-		if what in ('height', 'width', 'longest'):
-			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities, what)
-
-		elif what in ('clear', 'clear_thumbnail'):
-			qshot.thumbnail_party.clear_thumbnails(entities)
-
-		elif what=='clear_filmstrip':
-			qshot.thumbnail_party.clear_filmstrips(entities)
-
-		elif what=='refresh':
-			qshot.thumbnail_party.refresh_thumbnails(self.page_type, entities)
-		self.GRID.reload(caller='cmd_thumbnail_command>%s'%what)
+	def cmd_thumbnail_command(self, operation):
+		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
+		entities = self.selectedEntities()
+		self.APP.thumbnail_command(operation, entities)
+		self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
 
 
+	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
+		self.__log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
+		if paths:
+			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 
-	def cmd_open_dir(self, paths=''):
-		self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		if paths and isinstance(paths, basestring):
-			paths = paths,
-
-		if not paths or paths==('',):
-			if CONFIG.use_view_under_mouse:
-				view = self.CONTROLLER.viewUnderMouse()
-			else:
-				view = self.views().currentView
-			rows = view.getSelected()
-
-			if not rows:
-				QtGui.QMessageBox.warning(self.widget,
-				                          'Angry man says:', 'Nothing selected.',
-				                          QtGui.QMessageBox.Ok)
-				return
-
-		if len(rows) > 10:
-			reply = QtGui.QMessageBox.question(self.widget,
-			                                   "That's a lot",
-			                                   'Are you sure you want to open %i folders?' % len(rows),
-			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                   QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.No:
-				return
-
-		if self.page_type in ('Shot', 'Version'):
-			if self.page_type == 'Shot' \
-			   and self.project['technique'] == 'Stop Motion':
-				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
-				return
-			missing = []
-			def callback(missing, entity_type, entity, projectpaths, path, result):
-				if not result:
-					missing.append(path)
-
-			import qshot.commands as cmd
-			for r in rows:
-				cmd.open_dir(self.page_type, r.sourcedata,
-				             callback = lambda *x: callback(missing, *x))
-			if missing:
-				if len(missing)==1:
-					self.show_error('Could not find folder\n' + missing[0])
-				else:
-					self.show_error('Could not find folders\n' + '\n'.join(missing))
-			return
-
-
-		if self.page_type == 'Sequence':
-			paths = []
-			for r in rows:
-				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
-				                                r.sourcedata['code']))
-
-		elif self.page_type == 'Take':
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for r in rows:
-				takedata = r.sourcedata
-				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				paths.append(takedir)
-
+		if use_view_under_mouse:
+			rows = self.CONTROLLER.viewUnderMouse().getSelected()
+			raise Exception('not Implemented')
 		else:
-			paths = [r.sourcedata['path_root'] for r in rows]
-			paths = [p for p in paths if p]
+			rows = self.views().currentView.getSelected()
 
-		if not paths:
-			QtGui.QMessageBox.critical(self.widget,
-			                           'Can\'t do that!',
-			                           'The root folder has not been set for any of the selected items',
-			                           QtGui.QMessageBox.Ok)
+		if not rows:
+			self.APP.show_warning('Nothing selected.')
 			return
 
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
+		if len(rows) > 10 and not self.APP.show_question(
+			    'Are you sure you want to open %i folders?' % len(rows),
+			    'Lots of folders'):
+			return
 
-		if missing:
-			QtGui.QMessageBox.critical(self.widget, u'Error',
-			                           ('Could not find\n.%s') % '\n'.join(missing),
-			                           QtGui.QMessageBox.Ok)
+		entities = [x.sourcedata for x in rows]
+		self.APP.open_dir(entities)
+
 
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
 			ids = [r.id for r in records]
-			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
+			                force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
