@@ -1199,7 +1199,8 @@ if PUBLISH_TABLE:
 	# FileSave?
 	# FileCommit?
 	# ChangeSet?
-
+	# ALTER TABLE `qshot4`.`publishevent` CHANGE `retired` `retired` TINYINT(1) DEFAULT 0 NOT NULL, CHANGE `publish` `publish` TINYINT(1) DEFAULT 0 NULL, CHANGE `master` `master` TINYINT(1) DEFAULT 0 NULL, CHANGE `release` `release` TINYINT(1) DEFAULT 0 NULL, CHANGE `public` `public` TINYINT(1) DEFAULT 0 NULL, ADD COLUMN `snapshot` TINYINT(1) DEFAULT 0 NULL AFTER `project_id`;
+	# ALTER TABLE `qshot4`.`publishevent` ADD COLUMN `snapshot_file` VARCHAR(256) NULL AFTER `snapshot`;
 	class PublishEvent(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ =  'PublishEvent'
 
@@ -1217,6 +1218,8 @@ if PUBLISH_TABLE:
 		master         = sq.Column(sq.Boolean,       default=False)
 		release        = sq.Column(sq.Boolean,       default=False)
 		public         = sq.Column(sq.Boolean,       default=False)
+		snapshot       = sq.Column(sq.Boolean,       default=False)
+		snapshot_file  = sq.Column(sq.String(256),   default=False)
 		step           = sq.Column(sq.String(256),   default='')
 		tagstr         = sq.Column(sq.String(2048),  default='')
 		message        = sq.Column(sq.Unicode(9999), default=u'')
@@ -1225,6 +1228,11 @@ if PUBLISH_TABLE:
 		data           = sq.Column(sq.PickleType,    info={'no_events': True})
 		_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 
+	@sq.orm.validates('message')
+	def _validate_data(self, key, value):
+		if value:
+			return value.strip()
+		return u''
 
 	# many2many link to same table
 	# http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
