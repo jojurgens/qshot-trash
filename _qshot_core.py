@@ -1,8 +1,14 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
 import os, sys
 MAYA = 'maya' in sys.executable
+import database_config
+import UserDict
 
 class Engine(object):
+	def __init__(self, gui_mode):
+		self.database_config = database_config.get_config()
+		self.gui_mode = gui_mode
+
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
 			getattr(self, operation)(args, app)
@@ -36,12 +42,13 @@ class App(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.App')
 
-	def __init__(self, projectname='', parent_widget=None):
+	def __init__(self, projectname='', parent_widget=None, gui_mode=False):
 		self.THINGS = {}
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.app_widgets = {}
 
+		gui_mode = gui_mode or parent_widget is not None
 		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
 			parent_widget = mayaWindow()
@@ -49,7 +56,7 @@ class App(object):
 
 		self.project = self._startup_get_project(projectname)
 
-		self.engine = Engine()
+		self.engine = Engine(gui_mode)
 		self.context = None
 
 		self.window = None
@@ -200,10 +207,11 @@ class App(object):
 			self.__dict__[k] = None
 
 
-from qshot import Path
 
 class Context(object):
 	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
+		from qshot import Path
+
 		if entity and isinstance(entity, list):
 			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
 		if project and isinstance(project, list):

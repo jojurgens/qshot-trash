@@ -38,7 +38,7 @@ def _init_qt():
 		from PySide import QtCore, QtGui
 		Qt = QtCore.Qt
 
-	print 'Import Qt', round(time.time()-tm, 3)
+	print 'startup: Import Qt', round(time.time()-tm, 3)
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	return QtCore, QtGui, Qt, qapp
 
@@ -97,7 +97,7 @@ else:
 		if 1:
 			if 1:
 				if 1:
-					if False:
+					if 1:
 						TEST_DB = 'qshot-dev' in __file__
 		# =================================================
 
@@ -127,7 +127,7 @@ else:
 		mysql_password = 'Dnab3XwygY0OlIkc6oKNcof56cRnmY'
 		mysql_port = 3306
 		mysql_test_database = False
-		print 'QVISTEN USER'
+		print 'startup: QVISTEN USER'
 
 	elif TEST_DB:
 		# Jo's Qvisten machine
@@ -148,8 +148,6 @@ else:
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
 	print 'mysql_hostname:',mysql_hostname
-
-
 
 
 def force_qvisten():
@@ -174,6 +172,20 @@ def force_debug_db():
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
                  '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 	print 'USING TEST DATABASE', mysql_url
+
+def get_config():
+	return {
+	    'DATABASE':      DATABASE,
+	    'IN_MEMORY':     IN_MEMORY,
+	    'SQLITE_PATH':   SQLITE_PATH,
+	    'TEST_DB':       TEST_DB,
+	    'db_name':       db_name,
+	    'mysql_hostname':mysql_hostname,
+	    'mysql_password':mysql_password,
+	    'mysql_port':    mysql_port,
+	    'mysql_url':     mysql_url,
+	    'mysql_user':    mysql_user,
+	    'mysql_test_database':mysql_test_database}
 
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war
