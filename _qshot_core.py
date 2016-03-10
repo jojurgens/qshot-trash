@@ -1,5 +1,6 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
 import os, sys
+MAYA = 'maya' in sys.executable
 
 class Engine(object):
 	def execute_command(self, operation, args, app):
@@ -40,13 +41,17 @@ class App(object):
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.app_widgets = {}
+
+		if MAYA and not parent_widget:
+			from qshot.qt import mayaWindow
+			parent_widget = mayaWindow()
 		self._parent_widget = parent_widget
 
 		self.project = self._startup_get_project(projectname)
 
 		self.engine = Engine()
 		self.context = None
-		
+
 		self.window = None
 		self._build_gui()
 		self._install_commands()
@@ -199,6 +204,17 @@ from qshot import Path
 
 class Context(object):
 	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
+		if entity and isinstance(entity, list):
+			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+		if project and isinstance(project, list):
+			project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+		if task and isinstance(task, list):
+			task = {'entity_type': task[0], 'code': task[1], 'id': task[2]}
+		if version and isinstance(version, list):
+			version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+##		if not step and task:
+##			step = task['step']
+
 		self.entity_type = entity['entity_type']
 		self.entity = entity
 
@@ -206,21 +222,26 @@ class Context(object):
 			self.project = project
 		else:
 			self.project = entity['project']
-		self.project_root = Path(self.project['path_root']).fslash
+
+		if 'path_root' in self.project:
+			self.project_root = Path(self.project['path_root']).fslash
+		else:
+			# hm, should we raise, lookup db, use cache?
+			self.project_root = None
 
 		self.task = task
 		if step:
 			try:
 				self.step = step['code']
 			except:
-				self.step = step
+				self.step = step or ''
 		elif task:
 			self.step = task['step']
 		else:
 			self.step = None
 
 		self.version = version
-		self.filepath = filepath
+		self.filepath = filepath or ''
 
 		#-----------------------------------------------------------------------
 		self._ID = {
@@ -243,8 +264,21 @@ class Context(object):
 		return self.__dict__[key]
 
 	def __repr__(self):
-		text = ("Context({project}, {entity}, {task}, "
-		        "{version}, step='{step}'").format(**self._ID)
+		text = "Context(%s, %s, %s, %s, '%s', '%s')" \
+		    % (self._ID['entity'], self._ID['project'],
+		       self._ID['task'], self._ID['version'],
+		       self.step, self.filepath)
+		return text
+
+##		for k in 'entity': ['Asset', u'brasi', 6639],
+## 'project': ['Project', u'elias', 1001],
+## 'step': '',
+## 'task': [],
+## 'version': []}
+##			text += self._ID['project
+##
+##		text = ("Context({project}, {entity}, {task}, "
+##		        "{version}, step='{step}'").format(**self._ID)
 ##		data = {
 ##		    'project': ['Project', self.project['code'], self.project['id']),
 ##		    'entity':  [self.entity_type, self.entity['code'], self.entity['id'])}
@@ -306,3 +340,9 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
+if __name__=='__main__':
+	context = Context(['Project', u'elias', 1001],
+	                  ['Asset', u'big_blinky', 6632], [], [],
+	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
+	assert context.__repr__() == context2.__repr__()

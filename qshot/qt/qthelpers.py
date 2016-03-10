@@ -52,7 +52,7 @@ def makeBrush(arg):
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
-               actionName = None, shortcut = ''):
+               actionName = None, shortcut = '', shortcut_tooltip = True):
 	action = QtGui.QAction(parent)
 ##	try:
 ##		print '   -- makeAction', label
@@ -73,6 +73,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 			action.setIcon(icon)
 
 	if tooltip:
+		if shortcut:
+			tooltip = tooltip+'<br><font color=grey>%s</font>' % \
+			    shortcut.replace('Ctrl', 'Control').replace('+', '-')
 		action.setToolTip(tooltip)
 		action.setStatusTip(tooltip)
 	elif actionName and hasattr(qshot.help, actionName):

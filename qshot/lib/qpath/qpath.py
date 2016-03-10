@@ -897,11 +897,12 @@ class PathStr(_base):
 		name, ext = self.splitext()
 		return self.__class__(name + string + ext)
 
-	def slash(self, backslash): # > PathStr
-		'''Return new path object with forward or backward slashes only. **BROKEN**'''
+	def slash(self, backslash=None): # > PathStr
+		'''Return new path object with forward or backward slashes only.
+		This will use the OS default, unless backslash is True or False.'''
 		# todo: maintain backslash
-		#if backslash is None:
-		#	backslash = '/' in self.__str__()
+		if backslash is None:
+			backslash = os.name=='nt'
 		return self.__class__(_base(self), backslash=backslash)
 ##		if backslash:
 ##			self = self.__class__(self.replace('/', '\\'), backslash=True)

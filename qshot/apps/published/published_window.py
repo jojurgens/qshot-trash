@@ -12,6 +12,8 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 #os.environ['QSHOT_SQLITE'] = 'True'
+
+# to run in Maya:
 """
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
@@ -31,11 +33,7 @@ if __name__=='__main__':
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 qshot.NO_SPLASHSCREEN = True
-
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	from qshot.startup import _qshot_loader_splashscreen
-##	#_splashscreen = _qshot_loader_splashscreen()
+MAYA = 'maya' in sys.executable
 
 
 from qshot import Path
@@ -48,6 +46,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
+import qshot.lib.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.entities.publishevent.page.publishevent_page as publishevent_page
 import qshot.entities.publishfile.page.publishfile_page as publishfile_page
@@ -58,16 +57,13 @@ import sidebar
 import publish_scratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-MAYA = 'maya' in sys.executable
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 	_closed = QtCore.Signal()
 
 	def __init__(self, parent, APP, project=None):
-		super(PublishedWindow, self).__init__(parent)#,
-##		                                      _refactor_restoreSettings = True,
-##		                                      app_id=self.__id__)
+		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
 		self.config_global = main_config.Config(self, APP=APP)
@@ -86,6 +82,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(900, 550)
 		self.build()
 
+
 	def closeEvent(self, event):
 		self._log.debug('')
 		if 'maya' in sys.executable:
@@ -94,10 +91,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			event.ignore()
 		else:
 			self.APP.shutdown()
-			#self.deleteLater()
 			super(PublishedWindow, self).closeEvent(event)
 
 	def __build(): pass
+
 
 	def build(self):
 		self._log.debug('build start')
@@ -145,6 +142,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			dar.applyScheme(self)
 		self._log.debug('build done')
 
+
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			self.APP.execute_command(what, {'entities': self.fileList.selectedEntities(),
@@ -161,6 +159,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._toolBar._onOrientationChanged(1)
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
+
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		self.projectButton = projectmenu.ProjectMenuButton(self)
@@ -175,17 +174,20 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		self._log.debug('_buildSidebar done')
 
+
 	def _buildDebugMenu(self):
 		self._debugMenu = DebugMenu(self)
 		self._debugMenu.signal_command.connect(
 		    lambda *x: self.APP.execute_command(*x))
 		self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
+
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			if self._toolBar.launcher:
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
+
 
 	def __dildo_and_anusis(): pass
 
@@ -291,23 +293,28 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if publishPage:
 			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 			                            caller='FileStructure Page.load')
-##		reload(qshot.publishfile_scratch)
-##		qshot.publishfile_scratch.HAHAHHAHAHAHAH(self, projectfile_db, publishevents)
 
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
 
+
 	def _onContextChanged(self):
+		self.logEntry('set_context', {'filepath': self.context.filepath,
+		                                     'context': self.context})
+		print self.context
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
+
 
 	def reloadFileLists(self):
 		self._log.debug('')
 		self.projectFilesTab.reloadShit()
 
+
 	def selectedEntities(self):
 		return self.projectFilesTab.content
+
 
 	def settingsWrite(self):
 		self._log.debug('')
@@ -321,25 +328,29 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
 		self.APP.saveSettings()
 
+
 	def restoreDefaults(self):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
 		qsettings.clear()
 		self._RESTORED_DEFAULTS = True
 		self.APP.show_messagebox('info', 'Restored defaults. Restart for changes to take effect')
 
+
 	def publishPanel(self):
 		self.__publishPanel = self.fileList.sidePanel.tabs['PublishEvent']
 		return self.__publishPanel
+
 
 	def publishPanelVisible(self):
 		panel = self.publishPanel()
 		#if 'LazyWidget' in str(panel):
 		#	return False
 		yes = panel.isVisible() and panel.width() > 20 and panel.width() > 20
-		print 'publishPanelVisible', yes
 		return yes
 
+
 	def logEntry(self, operation, data):
+		data = data or {}
 		data = data.copy()
 		data.update({'operation': operation,
 		             'filepath': data.get('filepath',''),
@@ -348,10 +359,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if 'LazyWidget' not in str(logTab):
 			logTab.load(data)
 		else:
-			# stupid hack - fill up a list with events, so that they will be displayed if log panel is built
+			# stupid hack - fill up a list with events, so that they will be
+			# displayed if log panel is built
 			if not hasattr(self, '_logEntriesHACK'):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
+
 
 	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
 		# @8474874 goddamm laziness: Connect signals later
@@ -364,68 +377,61 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def addWidgetToolTips(self):
 		qth.addWidgetToolTips(self)
 
-
-##class _Gui(qtw.qWidget):
-##	def __init__(self, parent, objectName):
-##		super(_Gui, self).__init__(parent, objectName)
-##		self.build()
-
-SINGLETON_WIDGETS = {}
-
-def gui(class_, parent=None, run=True, *args, **kwargs):
-	name = str(class_)
-	if 'maya' in sys.executable and name in SINGLETON_WIDGETS:
-		SINGLETON_WIDGETS[name].show()
-		return SINGLETON_WIDGETS[name]
-
-	if 'maya' in sys.executable and parent is None:
-		from qshot.qt import mayaWindow
-		parent = mayaWindow()
-	if run:
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
-
-	def _trackObjects(window):
-		def getChildren(widgets):
-			if not isinstance(widgets, list):
-				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
-			else:
-				for w in widgets:
-					if isinstance(w, QtGui.QWidget):
-						qtdb.monitor_qobject_lifetime(w, str(w))
-						getChildren(w.children())
-					elif isinstance(w, QtCore.QObject):
-						qtdb.monitor_qobject_lifetime(w, str(w))
-
-		getChildren(window.children())
-
-##	@qtdb.dbg_info
-##	def launch(class_, *args):
-##		window = class_(*args)
-##		_trackObjects(window.widget)
+##SINGLETON_WIDGETS = {}
+##def gui(class_, parent=None, run=True, *args, **kwargs):
+##	name = str(class_)
+##	if 'maya' in sys.executable and name in SINGLETON_WIDGETS:
+##		SINGLETON_WIDGETS[name].show()
+##		return SINGLETON_WIDGETS[name]
 ##
-##		if qshot.STANDALONE:
-##			import qshot.qt.darkscheme as dar
-##			dar.applyScheme(window.widget)
+##	if 'maya' in sys.executable and parent is None:
+##		from qshot.qt import mayaWindow
+##		parent = mayaWindow()
+##	if run:
+##		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 ##
-##		# preselect gunn
-##		index = window.assetList.model().index(0,0).child(0, 0)
-##		window.assetList.setCurrentIndex(index)
-##		window._onAssetListClicked(window.assetList, window.assetList.currentItem(), 1)
 ##
-##		window.show()
+##	def _trackObjects(window):
+##		def getChildren(widgets):
+##			if not isinstance(widgets, list):
+##				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
+##			else:
+##				for w in widgets:
+##					if isinstance(w, QtGui.QWidget):
+##						qtdb.monitor_qobject_lifetime(w, str(w))
+##						getChildren(w.children())
+##					elif isinstance(w, QtCore.QObject):
+##						qtdb.monitor_qobject_lifetime(w, str(w))
+##
+##		getChildren(window.children())
+##
+####	@qtdb.dbg_info
+####	def launch(class_, *args):
+####		window = class_(*args)
+####		_trackObjects(window.widget)
+####
+####		if qshot.STANDALONE:
+####			import qshot.qt.darkscheme as dar
+####			dar.applyScheme(window.widget)
+####
+####		# preselect gunn
+####		index = window.assetList.model().index(0,0).child(0, 0)
+####		window.assetList.setCurrentIndex(index)
+####		window._onAssetListClicked(window.assetList, window.assetList.currentItem(), 1)
+####
+####		window.show()
+####		return window
+##
+##	app = APP(parent)
+##	#launch(PublishedWindow, parent, None)
+##	if 'maya' in sys.executable:
+##		SINGLETON_WIDGETS[name] = window
+##		import qshot.configg.colors.dark_stylesheet as sheet
+##		window.setStyleSheet(sheet.QHEADER)
+##	if run:
+##		sys.exit(qapp.exec_())
+##	else:
 ##		return window
-
-	app = APP(parent)
-	#launch(PublishedWindow, parent, None)
-	if 'maya' in sys.executable:
-		SINGLETON_WIDGETS[name] = window
-		import qshot.configg.colors.dark_stylesheet as sheet
-		window.setStyleSheet(sheet.QHEADER)
-	if run:
-		sys.exit(qapp.exec_())
-	else:
-		return window
 
 
 
@@ -438,8 +444,10 @@ class ToolBar(QtGui.QToolBar):
 		#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 		self.setOrientation(Qt.Vertical)
 		#self.setMouseTracking(True)
-		actions = self._actions = {}
 		#if conf.code=='thumbnail':
+		self._addActions()
+
+	def _addActions(self):
 		emit = self.signal_command.emit
 		maya = 3
 		if maya==1:
@@ -454,11 +462,14 @@ class ToolBar(QtGui.QToolBar):
 			maya_open = qicons.qshot.maya3_open
 			maya_impr = qicons.qshot.maya3_import
 			maya_refr = qicons.qshot.maya3_reference
+		#------------------------------------------------
+		actions = self._actions = {}
 
 		actions['integrator_create_thumbnail'] = \
 		    qth.makeAction(self, 'Thumbnail',
 		                   lambda: emit('integrator_create_thumbnail'),
 		                   qicons.film.camera_negative,
+		                   shortcut = 'Ctrl+T',
 		                   tooltip = 'Create a screengrab to use as thumbnail')
 		self.addSeparator()
 
@@ -466,36 +477,42 @@ class ToolBar(QtGui.QToolBar):
 		    qth.makeAction(self, 'Create',
 		                   lambda: emit('integrator_create_file'),
 		                   qicons.qshot.maya_create,
+		                   shortcut = 'Ctrl+N',
 		                   tooltip = 'Create file and add to database')
 
 		actions['open'] = qth.makeAction(self, 'Launch',
 		                                 lambda: emit('integrator_launch_file'),
 		                                 qicons.qshot.maya_launch_20b,
+		                                 shortcut = 'Ctrl+L',
 		                                 tooltip = 'Open file in new Maya')
 
 		actions['integrator_open_file'] = \
 		    qth.makeAction(self, 'Open',
 		                   lambda: emit('integrator_open_file'),
 		                   maya_open,
+		                   shortcut = 'Ctrl+O',
 		                   tooltip = 'Open file')
 
 		actions['integrator_import_file'] = \
 		    qth.makeAction(self, 'Import',
 		                   lambda: emit('integrator_import_file'),
 		                   maya_impr,
+		                   shortcut = 'Ctrl+I',
 		                   tooltip = 'Import file')
 
 		actions['integrator_reference_file'] = \
 		    qth.makeAction(self, 'Reference',
 		                   lambda: emit('integrator_reference_file'),
 		                   maya_refr,
+		                   shortcut = 'Ctrl+R',
 		                   tooltip = 'Create reference')
 		self.addSeparator()
 
 		actions['open_parent'] = \
 		    qth.makeAction(self, 'Folder',
 		                   lambda: emit('open_parent'),
-		                   qicons.filetype_folder_open,
+		                   ima.icon2('fa.folder-open', scale_factor=0.8),
+		                   shortcut = 'Ctrl+1',
 		                   tooltip = 'Open parent folder')
 		self.addSeparator()
 
@@ -503,19 +520,22 @@ class ToolBar(QtGui.QToolBar):
 		    qth.makeAction(self, 'Register',
 		                   lambda: emit('register_existing_file'),
 		                   qicons.actions.database_add,
+		                   shortcut = 'Ctrl+D',
 		                   tooltip = 'Add file to database')
 
 		actions['integrator_save_snapshot'] = \
 		    qth.makeAction(self, 'Snapshot',
 		                   lambda: emit('integrator_save_snapshot'),
 		                   qicons.actions.save_grey,
+		                   shortcut = 'Ctrl+S',
 		                   tooltip = 'Save a snapshot of currently open file')
 
-		actions['integrator_publish'] \
-		    = qth.makeAction(self, 'Publish...',
-		                     lambda: emit('integrator_publish'),
-		                     qicons.qshot.qpublish16,
-		                     tooltip = 'Publish currently open file')
+		actions['integrator_publish'] = \
+		    qth.makeAction(self, 'Publish...',
+		                   lambda: emit('integrator_publish'),
+		                   qicons.qshot.qpublish16,
+		                   shortcut = 'Ctrl+U',
+		                   tooltip = 'Publish currently open file')
 
 		self._spacer = QtGui.QWidget(self)
 		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred);
@@ -537,10 +557,7 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 			self.setToolButtonStyle(Qt.ToolButtonIconOnly)
-			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltrb
-
-	def refresh(self, entities):
-		screenGrab
+			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
 
 
 
@@ -597,51 +614,12 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		               qicons.icons.very_happy)
 
 
-##class ENGINE(object):
-##
-##	def execute_command(self, operation, args, app):
-##		if hasattr(self, operation):
-##			getattr(self, operation)(args, app)
-##		elif operation=='shitmaker':
-##			import pymel.core as pc
-##			mel.source(qshot.ROOT+"/maya/shitmaker.mel")
-##			pc.mel.shitmaker()
-##		else:
-##			raise RuntimeError("Unknown operation: '%s'" % operation)
-##
-##	def show_logwindow(self, *x):
-##		#self.__debug('')
-##		import qshot.loggers
-##		if not qshot.loggers.LOGGING:
-##			raise UserWarning('Logging is disabled')
-##		qshot.loggers.LOGGING = True
-##		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
-##
-##	def wing_debug(self, *x):
-##		if not any(['Wing Ide' in x for x in sys.path]):
-##			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-##			if not os.path.exists(pth):
-##				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-##			if not os.path.exists(pth):
-##				raise UserWarning('Wing IDE is not installed')
-##			sys.path.append(pth)
-##		import wingdbstub
-##		wingdbstub.Ensure()
-##
-##	def reload_scripts(self, *x):
-##		import qshot.lib.refresh
-##		qshot.lib.refresh.refresh(None)
-
 class App(_qshot_core.App):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 
 	def _build_gui(self):
-		if 'maya' in sys.executable and not self._parent_widget:
-			from qshot.qt import mayaWindow
-			parent_widget = mayaWindow()
-
 		self.window = PublishedWindow(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.show()
@@ -654,10 +632,13 @@ class App(_qshot_core.App):
 	def set_project(self, project):
 		super(App, self).set_project(project)
 		self._log.info(str(project))
+		self.window.logEntry('set_project', args)
 		self.window.assetList.load(project['code'])
+
 
 	def execute_command(self, operation, args=None):
 		# hackbang because of silly scratch module
+		self.window.logEntry('execute '+operation, args)
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
 			return super(App, self).execute_command(operation,
@@ -723,31 +704,14 @@ class App(_qshot_core.App):
 def screenGrab(APP, entities):
 	reload(actions)
 	actions.screenGrab(APP, entities)
-##
-##	def onGrabbedImage(filepath):
-##		print 'GRABBED', filepath
-##		APP.window.show()
-##		APP.app_widgets['screen_grab'].show()
-##
-##	if 'screen_grab' not in APP.app_widgets:
-##		import qshot.qt.tank.screen_grab as screen_grab
-##		grab = screen_grab.ScreenGrabDialog(APP.window)
-##		grab.grabbedImage.connect(onGrabbedImage)
-##		APP.window.leftLayout.addWidget(grab)
-##		grab.grabbedImage.connect(onGrabbedImage)
-##		APP.app_widgets['screen_grab'] = grab
-##	APP.window.hide()
-##
-##	APP.app_widgets['screen_grab'].capture()
+
+
 
 if __name__=='__main__':
-	#import qshot_loader
-	#qshot_loader.qshot_loader()
 	window = App()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
-	#_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	sys.exit(QtGui.QApplication.instance().exec_())

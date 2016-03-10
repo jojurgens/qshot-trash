@@ -38,7 +38,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 					           lambda: emit('register_existing_file', entity_arg),
 				               qicons.actions.database_add,
 					           tooltip = 'Nigger banana',
-			               enabled = self.single)
+				               enabled = self.single)
 			if not MAYA:
 				qth.makeAction(self, 'Open',
 					           lambda: emit('integrator_launch_file', entity_arg),
@@ -66,6 +66,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		               ima.icon('fileopen'),
 		               enabled = self.single)
 		self.addSeparator()
+
+		qth.makeAction(self, 'Save Snapshot',
+	                   lambda: emit('integrator_save_snapshot', entity_arg),
+	                   qicons.actions.save_grey,
+	                   tooltip = 'Nigger banana',
+	                   enabled = self.single and file_exists)
+		self.addSeparator()
+
 		qth.makeAction(self, 'Copy Folder Path',
 	                   lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
 	                   ima.icon('editpaste'))

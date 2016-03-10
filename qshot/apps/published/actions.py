@@ -1,10 +1,13 @@
+from __future__ import division
 import sys
 import fnmatch
+import datetime as dt
 import qshot
+from qshot import Path
+from qshot.qt import QtCore, QtGui, Qt, mayaWindow
+import qshot.icons2 as qicons
 import integrator
 import context
-from qshot.qt import QtCore, QtGui, Qt, mayaWindow
-from qshot import Path
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
@@ -21,6 +24,7 @@ class CommandManager(QtCore.QObject):
 		self._open_file     = OpenCommand(     widget, self, self.APP, self._integrator)
 		self._create_file   = CreateCommand(   widget, self, self.APP, self._integrator)
 		self._reference_file= ReferenceCommand(widget, self, self.APP, self._integrator)
+		self._save_snapshot = SnapShotCommand(widget, self, self.APP, self._integrator)
 		self._register_file = RegisterCommand( widget, self, self.APP, None)
 		self._launch_file   = LaunchFile(      widget, self, self.APP, None)
 
@@ -28,12 +32,12 @@ class CommandManager(QtCore.QObject):
 			'integrator_open_file': self._open_file,
 			'integrator_launch_file': self._launch_file,
 			'integrator_create_file': self._create_file,
+			'integrator_save_snapshot': self._save_snapshot,
 		    'register_default_file': self._register_file,
 			'register_existing_file': self._register_file,
 			'integrator_reference_file': self._reference_file,
 		}
-##		self._commands['integrator_open_file'].shit_created.connect(
-##		    lambda *x: self.on_shit_created(*x))
+
 		self._create_file.shit_created.connect(
 			lambda *x: self.on_shit_created(*x))
 
@@ -45,7 +49,8 @@ class CommandManager(QtCore.QObject):
 			filepath = filepath or context.filepath
 			command = self._commands[operation]
 			result = command.execute(filepath, context)
-
+		# todo: Command should have signal that is connected to
+		# CommandManager.something_happened.emit; dont use result from execute method
 		if result is False:
 			return
 		elif result:
@@ -71,9 +76,6 @@ class CommandManager(QtCore.QObject):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation)
-##		self.something_happened.emit(operation,
-##				                     {'filepath':filepath, 'context':context,
-##				                      'command': command})
 
 	def on_shit_created(self, filepath, context):
 		self.register_file(filepath, context, 'register_default_file')
@@ -89,7 +91,7 @@ class Command(QtCore.QObject):
 		self._integrator = integrator
 		self._manager = manager
 		self._name = self.__class__.__name__
-		#self.shit_created.connect(lambda *x: self.on_shit_created(*x))
+
 		self.__log.debug(self._name)
 
 	def raise_exception(self, err):
@@ -100,14 +102,6 @@ class Command(QtCore.QObject):
 
 class OpenCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.OpenCommand')
-##	shit_created = QtCore.Signal(str, object)
-##	def __init__(self, parent):
-##		super(OpenCommand, self).__init__(parent)
-##		self._created_new_file = False
-##	def execute_from_grid(self, view, index):
-##		item = index.internalPointer()
-##		data = item.sourceData()
-##		self.execute(data['code'], data['context_data'])
 
 	def execute(self, path, context, errors='interactive'):
 		self.__log.info('%s %s' % (path, context))
@@ -166,6 +160,76 @@ class CreateCommand(Command):
 		return self.result
 
 
+class SnapShotCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
+	shit_created = QtCore.Signal(str, object) # filepath, context
+
+	def execute(self, filepath, context):
+		# show the dialog for entering comment and doing screengrab
+		if MAYA and not parent:
+			parent = mayaWindow()
+		else:
+			parent = self.APP.window
+		dlg = SaveSnapShotDialog(parent, restrict_16_9=True, message='')
+		dlg.grabImage()
+		dlg.show()
+		dlg.ok.connect(lambda *x: self._on_dialog_accept(*x))
+
+		# CommandManager expects to get the result back from execute() and will
+		# emit signals depending on the result. But sinbce we're using a dialog
+		# here, we just retun Fals, pretending that nothing happened, then do the
+		# rest of the work in _do_save(), which is called by the dialog's
+		# callback, _on_dialog_accept()
+		return False
+
+
+	def _on_dialog_accept(self, message, thumbnail_path):
+		"""
+		Save the file, copy it to the snapshot folder, zip it and delete the copy.
+		Finally, call register() to add a db entry"""
+		# todo: context should be passed here, you know
+
+		# Do a save of the file, then copy it to snapshot folder
+		context = self.APP.context
+		scene = self.filepath = Path(context.filepath)
+		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+		self.snapshot_dir = Path(scene.parent, 'snapshots',
+		                         scene.stem + '__' + self.date)
+		self.snapshot_file = self.snapshot_dir / scene.name
+		self.snapshot_compressed =  self.snapshot_dir + '.7z'
+		scene.copy(self.snapshot_file)
+		#self._compress()
+		self.register(message, thumbnail_path)
+
+	def register(self, message, thumbnail_path):
+		import publish_scratch
+		reload(publish_scratch)
+		pub_record, context = \
+			publish_scratch.register_snapshot(self.APP.context.filepath,
+		                                      self.APP.context,
+		                                      message, thumbnail_path)
+		self.result = {
+			'workfile_record': wf_record,
+			'publish_record': pub_record}
+		return self.result
+
+	def _compress(self):
+		import os, time
+		tm = time.time()
+		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
+		print zip_command
+		os.system(zip_command)
+		if self.snapshot_compressed.exists():
+			self.snapshot_file.remove()
+			try:
+				self.snapshot_dir.rmdir()
+			except:
+				pass
+		print 'Zipped file in %s seconds. Before: %s mb, after %s mb' \
+              % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
+                 round(self.snapshot_compressed.size_kb()/1024, 2))
+
+
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
 	#shit_created = QtCore.Signal(str, object) # filepath, context
@@ -174,21 +238,6 @@ class ReferenceCommand(Command):
 		self.result = self._integrator.execute('integrator_reference_file', filepath, context)
 		return self.result
 		#self.shit_created.emit(filepath, context)
-
-
-
-class RegisterCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
-
-	def execute(self, filepath, context, operation):
-		import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
-		reload(publishfile_scratch)
-		wf_record, pub_record, context = \
-			publishfile_scratch.register_new_workfile(filepath, context, operation)
-		self.result = {
-			'workfile_record': wf_record,
-			'publish_record': pub_record}
-		return self.result
 
 
 class LaunchFile(Command):
@@ -204,10 +253,25 @@ class LaunchFile(Command):
 		return ('%s %s' % (maya, filepath))
 
 
+class RegisterCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
+
+	def execute(self, filepath, context, operation):
+		import publish_scratch
+		reload(publish_scratch)
+		wf_record, pub_record, context = \
+			publish_scratch.register_new_workfile(filepath, context, operation)
+		self.result = {
+			'workfile_record': wf_record,
+			'publish_record': pub_record}
+		return self.result
+
+
 
 import qshot.qt.tank.screen_grab as screen_grab
 
 class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
+	ok = QtCore.Signal(str, str)
 	def __init__(self, parent,
 		         restrict_1_1 = False,
 		         restrict_16_9 = False,
@@ -215,8 +279,8 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		super(SaveSnapShotDialog, self).__init__(parent, restrict_1_1, restrict_16_9,
 		                                         showTextEdit=True)
 		self.setWindowTitle('Save Snapshot')
-		import qshot.icons2 as qicons
 		self.setWindowIcon(qicons.actions.save_grey.QIcon)
+
 		self._gui.commit_message.setPlainText(message)
 		self._gui.commit_message.setFocus()
 
@@ -234,11 +298,14 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 			#print self._images[-1]
 			#Path(self._images[-1]).startfile()
 			self.grabbedImages.emit(self._images)
+			filepath = str(self._images[-1])
+			self.ok.emit(self._gui.commit_message.toPlainText(), tempfile.str)
 		else:
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
+			filepath = tempfile.str
 			#tempfile.startfile()
-			self.grabbedImages.emit([tempfile])
+		self.ok.emit(self._gui.commit_message.toPlainText(), tempfile.str)
 		QtGui.QDialog.accept(self)
 
 """

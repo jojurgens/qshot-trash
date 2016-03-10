@@ -35,7 +35,7 @@ def qshot_loader():
 		import qshot.apps.published.published_window as pub
 		print 'Import Qshot Loader', round(time.time()-tm, 3)
 		tm = time.time()
-		_LOADER = pub.APP()
+		_LOADER = pub.App()
 		print 'Load Loader', round(time.time()-tm, 3)
 		print 'Total:', round(time.time()-TM, 3)
 		splashcreen.hide()

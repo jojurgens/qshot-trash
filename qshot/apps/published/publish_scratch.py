@@ -2,6 +2,10 @@ import sys
 MAYA = 'maya' in sys.executable
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+LOG = _loggers.register_logger(_LOGNAME)
+
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 ##		if operation in self._commands._commands:
@@ -21,6 +25,15 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	if operation=='integrator_create_thumbnail':
 		screenGrab(self, args['entities'])
+
+	elif operation=='copy_path':
+		# todo: support multi selection
+		if args['what']=='parent':
+			path = Path(self.context.filepath).parent.slash()
+		else:
+			path = Path(self.context.filepath).slash()
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(path)
 
 	elif operation=='open_parent':
 		# todo: support multi selection
@@ -114,3 +127,52 @@ def screenGrab(APP, entities):
 		APP.app_widgets['screen_grab'] = grab
 
 	APP.app_widgets['screen_grab'].capture()
+
+
+def register_new_workfile(filepath, context, operation, message=''):
+	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
+	import qshot.api.publish as publish
+	if operation=='register_default_file':
+		message = 'Default file created by Qshot Loader'
+	elif operation=='register_existing_file':
+		message = 'Registered already existing file'
+	elif operation=='SaveShitBang':
+		pass
+	else:
+		raise qshot.ArgumentError('Unknown operation: %s' % operation)
+
+
+	wf_record = publish.register_workfile(context.entity_type, context.project, context.entity,
+	                                      'workfile', context.step, filepath)
+	pub_record = publish.register_publish(wf_record,
+	                                      release_files = None,
+	                                      public_files = None,
+	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	                                      message = message,
+	                                      thumbnail = '')
+	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+	#self.loadFileList([self.currentEntity]) # reload
+	return wf_record, pub_record, context
+
+
+def register_snapshot(filepath, snapshot_path, context, thumbnail=None, message=''):
+	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
+	import qshot.api.publish as publish
+	pub_record = publish.register_publish(wf_record,
+	                                      release_files = None,
+	                                      public_files = None,
+	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	                                      message = message,
+	                                      thumbnail = '')
+	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+	#self.loadFileList([self.currentEntity]) # reload
+	return wf_record, pub_record, context
+
+if __name__=='__main__':
+	from _qshot_core import Context
+	context = Context(['Project', u'elias', 1001],
+	                  ['Asset', u'big_blinky', 6632], [], [],
+	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
+	                  'N:/elias/asset/char/big_blinky/look/dev/snapshot/big_blinky_look_29292.292.zip',
+	                  context, '', 'Hello you person')
