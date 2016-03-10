@@ -3,6 +3,7 @@ import _qshot_core
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
+from qshot import Path
 
 class Application(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
@@ -33,6 +34,59 @@ class Application(_qshot_core.Application):
 
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+
+	def scan_versions(self, entities,
+	                  steps='layout,block,anim,sim,render,comp', debug=False):
+		args = {'python': qshot.PYTHON,
+	            'root': qshot.ROOT,
+	            'projectname': entities[0]['projectname'],
+	            'steps': steps,
+	            'shotnames': ','.join([e['code'] for e in entities])}
+		if args['projectname'] == 'odd':
+			args['steps'] += ',color2d'
+		if args['projectname'] in ('solan2','hakkebakke'):
+			args['steps'] = 'comp'
+
+		if debug:
+			import qshot.entities.version.scan_folders_command_4 as scan
+			scan.go_baby([entities[0]['projectname']],
+			             steps.split(','),
+			             [e['code'] for e in entities])
+		else:
+			command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+				      ' {projectname} {steps} {shotnames}').format(**args)
+
+			if args['projectname']  in ('solan2','hakkebakke'):
+				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+					       'denoise {projectname} {shotnames} x x').format(**args)
+				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+					       'cleanup {projectname} {shotnames} x x').format(**args)
+
+			bat = Path().tempfile(suffix='.bat').write(command)
+			print command
+			bat.startfile()
+			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(command)
+
+##		if project == 'solan2':
+##			shots = [row.sourcedata for row in rows]
+##			#from qshot.api.find import fancyfind
+##			shot_ids = [s['id'] for s in shots]
+##			#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
+##			from qshot.sql.model import Shot
+##			shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
+##			pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
+##			import qshot.programs.dragon.scan_scene as scan
+##			command = []
+##			for shot in shot_records:
+##				for take in shot.takes:
+##					print 'SCAN', take
+##					scan.scan_denoisedir(take)
+##
+##				#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
+##				#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+
 
 
 	def open_dir(self, entities):

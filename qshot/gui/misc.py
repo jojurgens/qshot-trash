@@ -15,55 +15,6 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-
-def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-
-	args = {'python': qshot.PYTHON,
-	        'root': qshot.ROOT,
-	        'projectname': rows[0]['sourcedata']['projectname'],
-	        'steps': steps,
-	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
-	if args['projectname'] == 'odd':
-		args['steps'] += ',color2d'
-	if args['projectname'] in ('solan2','hakkebakke'):
-		args['steps'] = 'comp'
-
-	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-	          ' {projectname} {steps} {shotnames}').format(**args)
-
-	if args['projectname']  in ('solan2','hakkebakke'):
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x x').format(**args)
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'cleanup {projectname} {shotnames} x x').format(**args)
-
-	bat = Path().tempfile(suffix='.bat').write(command)
-	print command
-	bat.startfile()
-	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
-
-##	if project == 'solan2':
-##		shots = [row.sourcedata for row in rows]
-##		#from qshot.api.find import fancyfind
-##		shot_ids = [s['id'] for s in shots]
-##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
-##		from qshot.sql.model import Shot
-##		shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
-##		pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
-##		import qshot.programs.dragon.scan_scene as scan
-##		command = []
-##		for shot in shot_records:
-##			for take in shot.takes:
-##				print 'SCAN', take
-##				scan.scan_denoisedir(take)
-##
-##			#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
-##			#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
-
-
-
 def history_go(self, where): # self.history_current, self.history = -1,[]
 	if (self.history_current, where) == (-1, 1):
 		return
