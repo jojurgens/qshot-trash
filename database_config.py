@@ -95,6 +95,20 @@ def force_debug_db():
                  '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 	print 'USING TEST DATABASE', mysql_url
 
+def get_config():
+	return {
+	    'DATABASE':      DATABASE,
+	    'IN_MEMORY':     IN_MEMORY,
+	    'SQLITE_PATH':   SQLITE_PATH,
+	    'TEST_DB':       TEST_DB,
+	    'db_name':       db_name,
+	    'mysql_hostname':mysql_hostname,
+	    'mysql_password':mysql_password,
+	    'mysql_port':    mysql_port,
+	    'mysql_url':     mysql_url,
+	    'mysql_user':    mysql_user,
+	    'mysql_test_database':mysql_test_database}
+
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war
 _war.filterwarnings('ignore', '.*the sets module is deprecated.*',

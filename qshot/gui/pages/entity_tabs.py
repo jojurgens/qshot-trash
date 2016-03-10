@@ -189,13 +189,22 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
+	             MEGA=None):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		#self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if MEGA and not qshot.MEGA:
+			raise RuntimeError('MEGA')
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent,
 		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
@@ -711,7 +720,20 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         initialView = 'boxView',
 		         sortBy = '',
 		         grouping_NEW_CONFIG = '',
+	             MEGA = None,
 		         toolbar_module = None):
+		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
+		# parent_page_config and page_type is already set as _widget_namex
+		# 2016-03-04 - ALSO pass APP
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if not MEGA:
+			# fuckit, deal w later
+			self.APP = qshot._get_app_from_parent(parent)
+		else:
+			self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')

@@ -58,6 +58,7 @@ SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 
+import _qshot_core
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
 import qshot._shameful_hacks as shame
@@ -73,8 +74,8 @@ _LOGNAME = get_logname(__file__)
 
 
 class QshotWindow(qtwindow.MainWindow):
-	_app_id = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	#_app_id = ('qScripts','qShot_%s%s' \
+	#           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	windowIcon = qicons.film.clapper_blue
 
@@ -96,6 +97,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __init__(self,
 	             parent=None,
+	             APP = None,
 	             classes = None,
 	             projectname='',
 	             seqname='',
@@ -106,6 +108,16 @@ class QshotWindow(qtwindow.MainWindow):
 	             clear_settings = False,
 	             load_entity = None,
 	             **kwargs):
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if not APP:
+				APP = App()
+			self.APP = APP
+			self.APP.window = self
+		else:
+			self.APP = 0
+			self._app_id = App.__id__
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.__debug('START')
 		qshot.qt.set_windows_app_id('Qshot')
 
@@ -151,7 +163,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup = None
 
 		# CONFIG
-		self.config_global = Config(self, clear_settings)
+		self.config_global = Config(self, clear_settings, APP=self.APP)
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
@@ -202,7 +214,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 
 		import qshot.gui.header as header # avoid circular
-		self.gui = header.Header(self)
+		self.gui = header.Header(self, self.APP)
 		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.setupUi(self)
 
@@ -216,9 +228,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def setup_pages(self):
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget,
-	                                            config_global = self.config_global,
-		                                        app_id = self._app_id)
+		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
 
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
@@ -986,6 +996,22 @@ def main(*args, **kwargs):
 		                         clear_settings='clear_settings' in args,
 		                         **kwargs)
 	return gui
+
+
+class App(_qshot_core.App):
+	__id__ = ('qScripts','qShot_%s%s' \
+	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	name = 'QshotWindow'
+	THINGS = {}
+	PAGES = {}
+	SUBPAGES = {}
+
+	def __init__(self, projectname='', parent_widget=None):
+		self.app_id = self.__id__
+		super(App, self).__init__(projectname=projectname,
+		                          parent_widget=parent_widget)
+
+
 
 if __name__=='__main__':
 ##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:

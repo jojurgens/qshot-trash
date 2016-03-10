@@ -71,13 +71,27 @@ class Config(DictMixin):
 	    }
     }
 
-	def __init__(self, parent, clear_settings=False):
+	def __init__(self, parent, clear_settings=False, APP=None):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return
 		self.__debug('')
 
 		self._parent = parent
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if APP:
+			if not qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.APP = APP
+			self.APP.global_config = self
+			self.app_id = APP.__id__
+			self.app_id_REFACTOR_2015 = APP.__id__
+		else:
+			if qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.app_id = app_id or qshot.__id__
+			self.app_id_REFACTOR_2015 = self.app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if clear_settings:
 			self._saved_settings = {}
 		else:
@@ -227,7 +241,8 @@ class Config(DictMixin):
 		for k, v in self.items():
 			if k.startswith('_') or k.startswith('OVERRIDE'):
 				qsettings.remove(k)
-			elif isinstance(v, QtGui.QWidget):
+			elif isinstance(v, QtGui.QWidget)\
+			     or v is self.APP:
 				continue
 			else:
 				qsettings.setValue(k, v)

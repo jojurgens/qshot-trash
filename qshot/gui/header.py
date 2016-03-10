@@ -25,9 +25,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 ##	signal_set_page = QtCore.pyqtSignal(str)
 	# gonna move ui stuff here
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._note_count = None,None
 		self._active = True
@@ -371,7 +374,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
 		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
 
-		self.toolMenu = misc.ConfigMenu(self._parent, self._parent._app_id)
+		self.toolMenu = misc.ConfigMenu(self._parent, MEGA=self.APP)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)

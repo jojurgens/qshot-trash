@@ -161,6 +161,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def __init__(self, parent,
 	             project = None,
+	             MEGA = None,
 	             projectname = '',
 	             app_id = None,
 	             beta = None,
@@ -175,6 +176,26 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		tm = ttm()
 		self.__log.critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		# 2016 APP refactor
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+
+			if app_id and app_id != self.APP.__id__:
+				raise qshot.ArgumentError('app_id')
+			if config_global and config_global is not self.APP.global_config:
+				raise qshot.ArgumentError('config_global')
+			app_id = self.APP.__id__
+			config_global = self.APP.global_config
+		else:
+			assert not MEGA
+			self.APP = ''
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._parentPage = parentPage

@@ -88,6 +88,8 @@ class Controller(QtCore.QObject):
 		         classes = None,
 		         name='',
 		         app_id = None,
+
+	             MEGA = None,
 		         data = None,
 		         columnConfig = None,
 
@@ -146,6 +148,18 @@ class Controller(QtCore.QObject):
 
 		"""
 		self.__debug('')
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+			if not self.APP:
+				print 'No App instance'
+		else:
+			assert not MEGA
+			self.APP = 0.0
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
 

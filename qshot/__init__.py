@@ -637,6 +637,34 @@ def copy_data(entity):
 	except:
 		return entity.copy()
 
+def _entity_dict(entity):
+	if isinstance(entity, dict):
+		return entity
+	return entity.copy_data()
+
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+MEGA = True
+
+def _get_app_from_parent(parent):
+	if not MEGA:
+		return False
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		if not upstairs:
+			return None
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 if __name__=='__main__':
 	print get_environment()['text']
 ##	import qshot
