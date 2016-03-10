@@ -204,13 +204,15 @@ class SnapShotCommand(Command):
 	def register(self, message, thumbnail_path):
 		import publish_scratch
 		reload(publish_scratch)
-		pub_record, context = \
+		pub_record = \
 			publish_scratch.register_snapshot(self.APP.context.filepath,
+		                                      self.snapshot_file,
 		                                      self.APP.context,
 		                                      message, thumbnail_path)
+		# do thumbnail here?
 		self.result = {
-			'workfile_record': wf_record,
-			'publish_record': pub_record}
+			'publish_record': pub_record,
+		    'thumbnail': pub_record.thumbnail}
 		return self.result
 
 	def _compress(self):
@@ -259,7 +261,7 @@ class RegisterCommand(Command):
 	def execute(self, filepath, context, operation):
 		import publish_scratch
 		reload(publish_scratch)
-		wf_record, pub_record, context = \
+		wf_record, pub_record = \
 			publish_scratch.register_new_workfile(filepath, context, operation)
 		self.result = {
 			'workfile_record': wf_record,

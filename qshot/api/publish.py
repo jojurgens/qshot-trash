@@ -5,12 +5,11 @@ import _all as api
 import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
-AUTO_COMMIT = False
 
 def register_workfile(entity_type='', project='', entity='', category='', step='', workfile='',
                       data=None, thumbnail='', parent_file=None,
                       workfile_records = None,
-                      add_to_session=True, commit=AUTO_COMMIT,
+                      add_to_session=True, commit=True,
                       **kwargs):
 	"""
 	Get ProjectFile record for workfile (matches on project-relative path), or create new one. Normally, the
@@ -131,15 +130,20 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	return workfile
 
 
-def register_publish(workfile, release_files, public_files,
+def register_publish(workfile, release_files, public_files, snapshot_file='',
                      name='', message='', data=None, step='',
                      use_workfile_date = True,
                      add_to_session = True,
                      thumbnail = '',
-                     commit = AUTO_COMMIT,
+                     commit = True,
                      **swallow):
+	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
+		snapshot_file = Path(snapshot_file).name
+		print(("WARNING: 'snapshot_file' should be filename only, not complete path. "
+		       "Extracting filename '%s' from path") % snapshot_file)
 	try:
-		_msg = "register_publish('{workfile.code}', {release_files}, {public_files}, '{name}', '{message}, '{step}')"
+		_msg = ("register_publish('{workfile.code}', {release_files}, {public_files}, "
+		        "'{snapshot_file}', '{name}', '{message}, '{step}')")
 		print(_msg.format(**locals()))
 	except:
 		print("register_workfile(<{workfile}>)".format(**locals()))
@@ -154,13 +158,17 @@ def register_publish(workfile, release_files, public_files,
 			return api.resolve('ProjectFile', data, precommit=False)
 		else:
 			return []
+
 	release_files = check_args('release_files', release_files)
 	public_files   = check_args('public_files', public_files)
 
 	path = Path(workfile.code)
 	isinstance(workfile, ProjectFile) # WingIDE
 
-	workfile.published = True
+	snapshot = (snapshot_file not in ('',None)
+	            and not release_files and not public_files)
+	if not snapshot:
+		workfile.published = True
 ##	for f in release_files:
 ##		f.published = True
 ##	if public_files:
@@ -190,6 +198,8 @@ def register_publish(workfile, release_files, public_files,
 		               assets     = workfile.assets, # gabba gabba,
 		               release    = release_files not in (None, []),
 		               public     = public_files not in (None, []),
+	                   snapshot   = snapshot,
+	                   snapshot_file = snapshot_file or '',
 		               message    = message,
 	                   data       = data,
 		               _thumbnail = thumbnail)

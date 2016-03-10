@@ -152,21 +152,52 @@ def register_new_workfile(filepath, context, operation, message=''):
 	                                      thumbnail = '')
 	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
-	return wf_record, pub_record, context
+	return wf_record, pub_record
 
 
-def register_snapshot(filepath, snapshot_path, context, thumbnail=None, message=''):
+def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
-	import qshot.api.publish as publish
-	pub_record = publish.register_publish(wf_record,
-	                                      release_files = None,
-	                                      public_files = None,
-	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                      message = message,
-	                                      thumbnail = '')
-	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
+	import qshot.api as api
+
+	workfile = api.resolve_one_entity('ProjectFile', filepath,
+		                                  project=context.project)
+
+	pub_record = api.publish.register_publish(workfile,
+	                                          snapshot_file = snapshot_file,
+	                                          release_files = None,
+	                                          public_files = None,
+	                                          #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
+	                                          message = message)
+	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
+	          % (filepath, snapshot_file, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
-	return wf_record, pub_record, context
+
+
+	if thumbnail:
+		# thumbnail will be done in QThread eventually
+		"""
+		def create(entity=None, projectname='', entity_type='', entity_id=None,
+				   source='',  target = '',
+				   fit='', rotate = 0,
+				   source_width=None, source_height=None,
+				   target_width=320, target_height=320,
+				   format='',
+				   callback = None, error_callback=None,
+				   thumbnail_data=None,
+				   save_to_database=True,
+				   caller = ''):
+		"""
+		import qshot.thumbnail_party as thumb
+
+		thumbnail = thumb.create_workfile_thumbnail(entity = pub_record,
+		                                            projectname = context.project.code,
+		                                            entity_type = 'PublishEvent',
+		                                            source = thumbnail,
+		                                            save_to_database = True)
+		workfile._thumbnail = pub_record._thumbnail
+		workfile.commit()
+
+	return pub_record
 
 if __name__=='__main__':
 	from _qshot_core import Context
@@ -174,5 +205,5 @@ if __name__=='__main__':
 	                  ['Asset', u'big_blinky', 6632], [], [],
 	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
-	                  'N:/elias/asset/char/big_blinky/look/dev/snapshot/big_blinky_look_29292.292.zip',
+	                  'big_blinky_look_29292.292.zip',
 	                  context, '', 'Hello you person')
