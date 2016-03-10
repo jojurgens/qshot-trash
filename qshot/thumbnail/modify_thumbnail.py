@@ -85,7 +85,8 @@ import qshot.thumbnail.create_filmstrip as cr_strip
 '''
 
 def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
-                        refresh_thumbnail=True, refresh_filmstrip=True):
+                        refresh_thumbnail=True, refresh_filmstrip=True,
+                        ignore_final_purge_omit=False):
 	"""
 	Moved from api.thumbnail2.
 	"""
@@ -111,6 +112,8 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			else:
 				shots_wo_versions.append(x)
 
+	versions = [v for v in versions \
+	            if v.status not in ('purge','purged','omt','fin')]
 	if versions:
 		args = {'versions': versions,
 		        'refresh':  True,

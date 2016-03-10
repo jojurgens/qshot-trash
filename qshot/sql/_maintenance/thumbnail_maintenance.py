@@ -31,6 +31,8 @@ def create_missing_filmstrips(projectname):
 	for v in versions.records:
 		if v.length == 1: # huh, not thumbnail?
 			continue
+		if v.id in (40536,40732, 40539, 43710,40532):
+			continue
 		thumb = v.thumbnail
 		if thumb:
 			if v.length > 1:
@@ -95,13 +97,14 @@ def main(projectname):
 
 if __name__=='__main__':
 	import time
-	tm = time.time()
-	if len(sys.argv)>1:
-		main(sys.argv[1])
-	else:
-		main('odd')
-		main('hakkebakke')
-	#time.sleep(900)
+	while 1:
+		tm = time.time()
+		if len(sys.argv)>1:
+			main(sys.argv[1])
+		else:
+			main('odd')
+			main('hakkebakke')
+		time.sleep(900)
 	print round(time.time()-tm, 3)
 
 
