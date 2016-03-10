@@ -231,10 +231,6 @@ class _NULL(object):
 	def __repr__(self):
 		return 'NULL'
 NULL = _NULL()
-if NULL:
-	print 'NULL 1'
-else:
-	print 'NADA'
 
 DEBUG = {}
 MODULES = {}

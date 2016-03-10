@@ -81,7 +81,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
-		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
+		self.editAreaLayout = qvBoxLayout(self.note_edit_0_frame, 'editAreaLayout')
 		self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
 		self.editAreaLayout.setSpacing(0)
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)

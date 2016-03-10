@@ -236,7 +236,7 @@ class EntityPage_Gui(object):
 		                                  HACK_SHIT_daddy_Page = self.page,
 		                                  tabPosition = QtGui.QTabWidget.East)
 		panel._uglyHack_injectSplitter(self.page_layout,
-		                               self.config_page['name']+'/splitter_center')
+		                               self.config_page['name']+'/sidePanel/splitter_center')
 		return tabWidget
 
 

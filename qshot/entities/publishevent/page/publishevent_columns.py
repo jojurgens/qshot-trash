@@ -6,6 +6,7 @@ import qshot.qgrid.data as qgrid_data
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.filestructure.page.filestructure_cell as fcell
 import qshot.entities.filestructure.page.filestructure_columns as fcolumns
+import qshot.gui.datatypes.thumbnail
 
 
 class IconCell(qgrid_data.Cell):
@@ -49,7 +50,6 @@ class IconCell(qgrid_data.Cell):
 
 		self._time = time.time()-tm
 		return self.value_display
-
 class ColumnConfig(fcolumns.ColumnConfig):
 	__debug = register_logger(get_logname(__file__) + '.ColumnConfig').debug
 
@@ -57,6 +57,7 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		columnConfig = [
 			('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',         'id',    False,  {'width':15, 'hidden':True}), # stupid qgrid needs it}),
+		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=40),
 		    # `code` column shows  publish/snapshot state - not actual code column.
 		    # Just a cheap hack in 0order to get default sort working
 		    ('code',          'Type',     'str',   False,  {'hidden': False,
@@ -74,7 +75,9 @@ class ColumnConfig(fcolumns.ColumnConfig):
 		                                                    'cellClass': fcell.ProjectFilesIconCell,
 		                                                    'cellDelegateClass': fcell.ProjectFileIconDelegate}),
 			('publish',       '',         'bool',  False,  {'hidden':True, 'width':30}),
-			('message',       '',         'str',   False,  {'width':250}),
+			('snapshot',      '',         'bool',  False,  {'hidden':True, 'width':30}),
+			('snapshot_file', '',         'str',  False,   {'hidden':True, 'width':100}),
+			('message',       '',         'str',   False,  {'html': True, 'wordwrap': True, 'width':250}),
 			('link_type',     '',         'str',   False,  {'hidden':True}),
 			('link_code',     'Link',     'str',   False,  {'hidden':True}),
 			('step',          '',         'str',   False,  {'hidden':True, 'private':True}),

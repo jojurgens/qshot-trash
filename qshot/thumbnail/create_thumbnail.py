@@ -111,7 +111,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 ##	try:thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
 ##	except:
 ##		thumbdir
-	target = thumbpaths['path'] % target_width
+	if not target:
+		target = thumbpaths['path'] % target_width
 
 	# Check for Æ Ø Å etc in file path
 	ok = _fix_none_ascii_names(source, error_callback)
@@ -137,7 +138,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	# Should have global config for fit, but just do it here for now, and gradually
 	# replace with config
 	if not fit:
-		if entity_type == 'ProjectFile':
+		if entity_type in ('ProjectFile','PublishEvent'):
 			fit = '16:9'
 		else:
 			print qshot.ArgumentError('fit')

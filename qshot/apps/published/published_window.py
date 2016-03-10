@@ -73,7 +73,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-		self.setWindowTitle('Qshot Loader')
+		if self.APP.engine.database_config['mysql_test_database']:
+			self.setWindowTitle('Qshot Loader - TEST DATABASE')
+		else:
+			self.setWindowTitle('Qshot Loader')
+
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
@@ -466,6 +470,13 @@ class ToolBar(QtGui.QToolBar):
 		actions = self._actions = {}
 
 		actions['integrator_create_thumbnail'] = \
+		    qth.makeAction(self, 'New Asset',
+		                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
+		                   qicons.actions.new,
+		                   shortcut = 'Ctrl+N',
+		                   tooltip = 'Create a new Asset in Qshot')
+
+		actions['integrator_create_thumbnail'] = \
 		    qth.makeAction(self, 'Thumbnail',
 		                   lambda: emit('integrator_create_thumbnail'),
 		                   qicons.film.camera_negative,
@@ -477,7 +488,7 @@ class ToolBar(QtGui.QToolBar):
 		    qth.makeAction(self, 'Create',
 		                   lambda: emit('integrator_create_file'),
 		                   qicons.qshot.maya_create,
-		                   shortcut = 'Ctrl+N',
+		                   shortcut = 'Ctrl+K',
 		                   tooltip = 'Create file and add to database')
 
 		actions['open'] = qth.makeAction(self, 'Launch',
@@ -558,6 +569,17 @@ class ToolBar(QtGui.QToolBar):
 			#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 			self.setToolButtonStyle(Qt.ToolButtonIconOnly)
 			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
+
+	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
+		def after_save(records):
+			ids = [r['id'] for r in records]
+			self.filelireloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
+			                force_load=ids, select_rows=ids)
+		import qshot.gui.create_entities as cr
+		gui = cr.show_dialog(self, 'Asset', project=self.parent().APP.project['code'])
+		#gui.after_save.connect(after_save)
+		self.createEntity = []
+		self.createEntity.append(gui)
 
 
 

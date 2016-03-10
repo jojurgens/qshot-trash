@@ -37,6 +37,9 @@ def create_asset_thumbnail(**kwargs):
 def create_from_drop(**kwargs):
 	return _create_thumbnail.create(**kwargs)
 
+def create_workfile_thumbnail(**kwargs):
+	return _create_thumbnail.create(**kwargs)
+
 def filmstrip_montage(*args, **kwargs):
 	return _create_filmstrip.filmstrip_montage(*args, **kwargs)
 

@@ -769,15 +769,21 @@ class ThumbnailMenu(QtGui.QMenu):
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
 
 	def open_thumbnail_parent(self, what):
-		thumbnail = self.first.sourcedata['thumbnail']
+		import datetime # *may* need it for thummbnail eval
+		# hack 2016-03-10
+		data = self.first.sourcedata
+		if 'thumbnail' not in data\
+		   and data['entity_type'] == 'PublishEvent':
+			thumbnail = eval(data['_thumbnail'])
+		else:
+			thumbnail = data['thumbnail']
+
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
 			print 'thumbnail still deferred'
-			import datetime # *may* need it for thummbnail eval
-			thumbnail = eval(self.first.sourcedata['_thumbnail'])
+			thumbnail = eval(data['_thumbnail'])
 
-		#pth = self.first.sourcedata['thumbnail']
 		if thumbnail:
 			pth = thumbnail.get('thumbnail_path')
 			if pth:
