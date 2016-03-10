@@ -38,7 +38,7 @@ class Engine(object):
 		import qshot.lib.refresh
 		qshot.lib.refresh.refresh(None)
 
-class App(object):
+class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.App')
 

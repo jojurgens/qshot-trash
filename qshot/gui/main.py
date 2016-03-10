@@ -41,6 +41,7 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
+import qshot.gui.application
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -58,7 +59,6 @@ SPLASH.showMessage('Loaded main_pages', True)
 import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 
-import _qshot_core
 from qshot.lib.dicts import DictMixin
 import qshot.gui.scratch as scrath
 import qshot._shameful_hacks as shame
@@ -111,7 +111,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = App()
+				APP = qshot.gui.application.Application()
 			self.APP = APP
 			self.APP.window = self
 		else:
@@ -825,7 +825,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
 		page = self.current_page()
-		if CONFIG.use_view_under_mouse:
+		if self.APP._beta['use_view_under_mouse']:
 			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
@@ -996,21 +996,6 @@ def main(*args, **kwargs):
 		                         clear_settings='clear_settings' in args,
 		                         **kwargs)
 	return gui
-
-
-class App(_qshot_core.App):
-	__id__ = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	name = 'QshotWindow'
-	THINGS = {}
-	PAGES = {}
-	SUBPAGES = {}
-
-	def __init__(self, projectname='', parent_widget=None):
-		self.app_id = self.__id__
-		super(App, self).__init__(projectname=projectname,
-		                          parent_widget=parent_widget)
-
 
 
 if __name__=='__main__':

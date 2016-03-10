@@ -1,3 +1,4 @@
+QSHOT_3 = False
 import os as _os
 import sys as _sys
 
