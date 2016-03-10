@@ -93,6 +93,7 @@ class Controller(QtCore.QObject):
 		         name='',
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
+	             MEGA = None,
 		         data = None,
 		         columnConfig = None,
 	             config_page = None,
@@ -144,7 +145,6 @@ class Controller(QtCore.QObject):
 	             overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
 
-	             MEGA = None,
 
 	             **swallow
 		         ):

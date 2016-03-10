@@ -52,6 +52,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 import qshot.startup
+import qshot.gui.application
 
 _tm = time.time()
 import qshot
@@ -119,7 +120,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = App()
+				APP = qshot.gui.application.Application()
 			self.APP = APP
 			self.APP.window = self
 		else:
@@ -1112,18 +1113,6 @@ class PageLoader(object):
 			makeAction(self, '%s%s' % (projectname, entry[1]))
 
 		self.exec_(QtGui.QCursor.pos())
-
-
-class App(object):
-	__id__ = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	THINGS = {}
-	PAGES = {}
-	SUBPAGES = {}
-
-	def __init__(self):
-		self.app_id = self.__id__
-
 
 class Wrapper(object):
 	def __init__(self, window):

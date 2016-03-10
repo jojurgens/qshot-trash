@@ -478,11 +478,14 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
 		# parent_page_config and page_type is already set as _widget_namex
 		# 2016-03-04 - ALSO pass APP
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if not MEGA:
 			# fuckit, deal w later
 			self.APP = qshot._get_app_from_parent(parent)
 		else:
 			self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		if page_type != self._widget_namex:
 			print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))

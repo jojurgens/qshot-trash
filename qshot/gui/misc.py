@@ -247,11 +247,14 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
-		self.APP = parent.APP
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
-			self._app_id = self.APP.app_id
+			self.APP = MEGA
+			self._app_id = MEGA.__id__
 		else:
-			self._app_id = parent._app_id
+			self._app_id = MEGA.__id__
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
@@ -277,8 +280,6 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		import qshot.loggers
-		qshot.loggers.LOGGING = True
 		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
 
 	def show_shell(self, *x):

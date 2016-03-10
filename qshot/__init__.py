@@ -1,3 +1,5 @@
+
+QSHOT_3 = True
 QGRID2 = False
 QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28

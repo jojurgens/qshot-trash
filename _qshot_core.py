@@ -38,9 +38,9 @@ class Engine(object):
 		import qshot.lib.refresh
 		qshot.lib.refresh.refresh(None)
 
-class App(object):
+class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
-	#_log = loggers.register_logger(_LOGNAME+'.App')
+	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
 	def __init__(self, projectname='', parent_widget=None, gui_mode=False):
 		self.THINGS = {}
@@ -177,7 +177,7 @@ class App(object):
 			if self.project:
 				qsettings.setValue('app', {'projectname': self.project['code']})
 		except:
-			print 'App.saveSettings failed'
+			print 'Application.saveSettings failed'
 
 	def _startup_get_project(self, projectname):
 		from qshot.qt import QtCore
