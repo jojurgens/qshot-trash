@@ -659,8 +659,7 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 

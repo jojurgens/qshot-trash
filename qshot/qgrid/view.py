@@ -1841,8 +1841,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#hideColumn"""
 		col = self.columns().hide(name)
 		#visibleIndex = self.header()
-		self.__debug('%i - hide %s/%i (v: %i)' \
-				     % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self.__debug('%i - hide %s/%i (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).hideColumn(col['num'])
 
 
@@ -1850,8 +1849,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
 		self.__debug('')
 		col = self.columns().show(name)
-		self.__debug('%i - show %s/%s (v: %i)' \
-				     % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
+		self.__debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
 
 

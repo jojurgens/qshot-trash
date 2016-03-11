@@ -429,8 +429,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def load(self, data, projectname='', seqname='', what='', LOAD_ID='', caller=''):
-		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
-				     % (len(data), projectname, seqname, what))
+		msg = ('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
+		       % (len(data), projectname, seqname, what))
+		self.__debug(msg)
 		self._last_load_data = {'data':data, 'projectname':projectname,
 				                'seqname':seqname, 'what':what}
 

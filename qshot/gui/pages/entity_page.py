@@ -405,19 +405,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.__log.debug(self.SIGNALS.connect(
-				    view, 'showingContextMenu', self, '_on_show_contextmenu'))
+				self.SIGNALS.connect(
+				    view, 'showingContextMenu', self, '_on_show_contextmenu')
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					self.__log.debug(self.SIGNALS.connect(
-					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
+					self.SIGNALS.connect(
+					    view, 'showingTaskMenu', self, '_on_show_taskmenu')
 
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
+			self.SIGNALS.connect(
+			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed')
 
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
+			self.SIGNALS.connect(
+			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed')
 
 			def emit_data_loaded(x):
 				self.__log.debug('EntityPage emit data_loaded')
@@ -650,12 +650,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                                            title=True, caller='Shotpage.get_sequences')
 
 		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(ttm()-tm, 4))
-		self.__log.critical(message)
+		self.__log.info(message)
 		print message
 
 		if emit:
-			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" \
-			              % len(self.sequences))
+			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
 		return self.sequences
@@ -756,7 +755,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def new_rows(self, ids):
-		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
+		# breakpoint 2015-09-11
+		self.__log.debug('maintain selection: %s'%ids)
 
 		indexes = []
 		view = self.view()
@@ -1250,8 +1250,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 

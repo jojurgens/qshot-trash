@@ -233,8 +233,10 @@ class Grid(entity_grid_inject.GridInject,
 				return True
 
 		if instaLoadTasks(): # end 2.3 > 2.4
-			self.__debug('fetch tasks right away; sorting by '+\
-		                  self.model().modelSortConfig['name'].split(':')[-1])
+			msg = ('fetch tasks right away; sorting by '+\
+			       self.model().modelSortConfig['name'].split(':')[-1])
+			self.__debug(msg)
+
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])

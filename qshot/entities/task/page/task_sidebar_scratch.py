@@ -230,7 +230,7 @@ class BuildBoxQuery(object):
 
 
 	def FIND(self, gui_values):
-		self.__debug('');
+		self.__debug('')
 		_WHAT = self.what
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
