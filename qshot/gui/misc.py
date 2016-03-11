@@ -15,8 +15,6 @@ _LOG = register_logger(_LOGNAME).debug
 
 
 
-
-# DEPERACTED
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
 	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
@@ -235,7 +233,6 @@ class ConfigMenu(QtGui.QMenu):
 	def show_logwindow(self, *x):
 		self.__debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
-
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
@@ -710,7 +707,7 @@ def setup_restart_button(window):
 	return button
 
 def setup_reload_button(parent, what='Qshot'):
-	button = QtGui.QPushButton(parent)
+	import _qshot_core	button = QtGui.QPushButton()
 	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 
@@ -719,10 +716,7 @@ def setup_reload_button(parent, what='Qshot'):
 	button.resize(30, 16)
 	button.setToolTip('Reload Python scripts')
 	button.setStatusTip('Reload Python scripts')
-	def command(*x):
-		import qshot.lib.refresh
-		qshot.lib.refresh.refresh(None)
-	button.clicked[bool].connect(command)
+	button.clicked[bool].connect(_qshot_core.reload_scripts)
 	return button
 
 

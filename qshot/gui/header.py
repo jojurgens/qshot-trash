@@ -238,7 +238,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolButton.setText('Tools')
 		self.toolButton.setMaximumWidth(80)
 
-		self.toolMenu = misc.ConfigMenu(self._parent, self.APP)
+		self.toolMenu = misc.ConfigMenu(self._parent, MEGA=self.APP)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)

@@ -230,4 +230,7 @@ viewManager() viewManager
 		return glob
 
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2_3_3
