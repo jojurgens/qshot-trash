@@ -15,28 +15,14 @@ class Engine(object):
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
-	def show_logwindow(self, *x):
-		#self.__debug('')
-		import qshot.loggers
-		if not qshot.loggers.LOGGING:
-			raise UserWarning('Logging is disabled')
-		qshot.loggers.LOGGING = True
-		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+	def show_logwindow(self):
+		show_logwindow()
 
-	def wing_debug(self, *x):
-		if not any(['Wing Ide' in x for x in sys.path]):
-			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-			if not os.path.exists(pth):
-				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-			if not os.path.exists(pth):
-				raise UserWarning('Wing IDE is not installed')
-			sys.path.append(pth)
-		import wingdbstub
-		wingdbstub.Ensure()
+	def wing_debug(self):
+		wing_debug()
 
-	def reload_scripts(self, *x):
-		import qshot.lib.refresh
-		qshot.lib.refresh.refresh(None)
+	def reload_scripts(self):
+		reload_scripts()
 
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -109,7 +95,7 @@ class Application(object):
 			try:
 				self.engine.execute_command(operation, args, self)
 			except UserWarning as err:
-				self.show_messagebox('warn', unicode(err))
+				self._show_messagebox('warn', unicode(err))
 			except Exception as err:
 				self.show_traceback(err)
 				self.raise_exception(err)
@@ -130,7 +116,7 @@ class Application(object):
 	                                    [QMessageBox.No, QMessageBox.No][default_yes])
 		return reply == QMessageBox.Yes
 
-	def show_messagebox(self, level, message, title=''):
+	def _show_messagebox(self, level, message, title=''):
 		#self.__log.debug('%s %s' % (level, message))
 		from qshot.qt.QtGui import QMessageBox
 		from qshot.qt import QtGui
@@ -145,6 +131,15 @@ class Application(object):
 			title = title or 'Error'
 
 		box(self.window, title, message, QMessageBox.Ok)
+
+	def show_info(self, message, title=''):
+		self._show_messagebox('info', message, title)
+
+	def show_warning(self, message, title=''):
+		self._show_messagebox('warn', message, title)
+
+	def show_error(self, message, title=''):
+		self._show_messagebox('critical', message, title)
 
 	def show_traceback(self, exception):
 		from qshot.qt import QtGui
@@ -205,6 +200,71 @@ class Application(object):
 		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
 		          'window'):
 			self.__dict__[k] = None
+
+	# debug things
+	def show_shell(self):
+		'''Add a spyderlib internalShell'''
+		# todo: Use Maya Scripteditor inside Maya?
+		# todo: support blur banana?
+		import qshot
+		qshot.ROOT
+		if not any(['spyderlib-py26' in p for p in sys.path]):
+			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+		#commands = commands or ['from pprint import pprint']
+		#try:
+		import spyderlib.widgets.internalshell as shell
+	##	except:
+	##		parent.dialog('Error', 'spyderlib is not installed')
+	##		return
+
+		if 'shell' not in self.THINGS:
+			import qshot.icons2 as qicons
+			# init shellX
+			#glob = globals().copy()
+			#import pprint
+			import qshot
+			#glob['qs'] = parent
+
+			self._shell_globals()
+			#glob['refreshGlobals'] = refresh_globals_function
+
+			import qshot.icons2 as qicons
+			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
+
+			#import qshot.qt.all as q
+			from qshot.qt import QtGui, QtCore, Qt
+			window = QtGui.QMainWindow(self.window)
+			window.resize(600, 500)
+			window.setWindowTitle("Qshot Shell")
+			window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
+
+			widget = QtGui.QWidget(window)
+			lay = QtGui.QVBoxLayout()
+			widget.setLayout(lay)
+			window.setCentralWidget(widget)
+			widget.setContentsMargins(0,0,0,0)
+			lay.setContentsMargins(0,0,0,0)
+
+			shellWidget = shell.InternalShell(window,
+				                              namespace = self._shell_globals(),
+				                              commands = ['refreshGlobals(True)'])
+			self.window.shellWidgetPythonSPYDER = shellWidget
+			lay.addWidget(shellWidget)
+
+			butt = QtGui.QPushButton("Refresh Globals")
+			butt.clicked.connect(self._shell_globals)
+			lay.addWidget(butt)
+			#parent.dockWidget.setWidget(parent.pythonShell)
+
+			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
+			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
+			window.show()
+			self.THINGS['shell'] = window
+
+	def _shell_globals(self):
+		self
+
+
 
 
 
@@ -354,3 +414,28 @@ if __name__=='__main__':
 	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
 	assert context.__repr__() == context2.__repr__()
+
+
+
+# DEBUG STUFF
+def wing_debug():
+	if not any(['Wing Ide' in x for x in sys.path]):
+		pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+		if not os.path.exists(pth):
+			pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+		if not os.path.exists(pth):
+			raise UserWarning('Wing IDE is not installed')
+		sys.path.append(pth)
+	import wingdbstub
+	wingdbstub.Ensure()
+
+def reload_scripts():
+	import qshot.lib.refresh
+	qshot.lib.refresh.refresh(None)
+
+def show_logwindow():
+	import qshot.loggers
+	if not qshot.loggers.LOGGING:
+		raise UserWarning('Logging is disabled')
+	qshot.loggers.LOGGING = True
+	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')

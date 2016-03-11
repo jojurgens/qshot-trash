@@ -14,52 +14,6 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-
-	args = {'python': r'c:\python26\python.exe',
-	        'root': qshot.ROOT,
-	        'projectname': rows[0]['sourcedata']['projectname'],
-	        'steps': steps,
-	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
-	if args['projectname'] == 'odd':
-		args['steps'] += ',color2d'
-	if args['projectname'] in ('solan2','hakkebakke'):
-		args['steps'] = 'comp'
-
-	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-	          ' {projectname} {steps} {shotnames}').format(**args)
-
-	if args['projectname']  in ('solan2','hakkebakke'):
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x x').format(**args)
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'cleanup {projectname} {shotnames} x x').format(**args)
-
-	bat = Path().tempfile(suffix='.bat').write(command)
-	print command
-	bat.startfile()
-	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(command)
-
-##	if project == 'solan2':
-##		shots = [row.sourcedata for row in rows]
-##		#import qshot.api as api
-##		shot_ids = [s['id'] for s in shots]
-##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
-##		from qshot.sql.model import Shot
-##		shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
-##		pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
-##		import qshot.programs.dragon.scan_scene as scan
-##		command = []
-##		for shot in shot_records:
-##			for take in shot.takes:
-##				print 'SCAN', take
-##				scan.scan_denoisedir(take)
-##
-##			#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
-##			#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
-
 
 
 # DEPERACTED
@@ -280,12 +234,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
-
-	def show_shell(self, *x):
-		self.__debug('')
-		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent())
+		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
 
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
@@ -331,7 +280,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
-				           self.show_shell,
+				           self.APP.show_shell,
 			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
@@ -474,7 +423,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 	def add_debug_menu(self):
-		submenu = DebugMenu(self)
+		submenu = DebugMenu(self, self.APP)
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
@@ -518,9 +467,10 @@ def show_junior(window):
 
 
 class DebugMenu(QtGui.QMenu):
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
+		self.APP = MEGA
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
@@ -539,25 +489,22 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Switch CSS',
 		               lambda: parent.switchCSS())
 
-		qth.makeAction(submenu, 'Click Grid Test (1000)',
-		               lambda: runClickTest(parent.parent(), 1000))
-
-		submenu.addSeparator()
-
-		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
+		qth.makeAction(submenu, 'Wing Debug',
+		               lambda: self.APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(submenu, 'Show Shell',
-		               parent.show_shell,
-		               qicons.icons.command_prompt_16)
+		               self.APP.show_shell,
+		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
+
 
 		qth.makeAction(submenu, 'ObjBrowser',
 		               self.objBrowser,
 		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
-	                parent.show_logwindow,
-	                qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+	                self.APP.engine.show_logwindow,
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,

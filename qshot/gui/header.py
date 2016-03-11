@@ -147,7 +147,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			                    'WingIDE debug',  misc.wingDebug)
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu))
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
 
 		if SHOW_RESTARTBUTT:
@@ -171,8 +171,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		bugButton.setStyleSheet('color:rgb(100,100,100)')
 ##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 ##		lay.addWidget(bugButton)
-
-		qlaunchButton(self.widget)
+		import qshot.apps.qtray.launcher
+		qshot.apps.qtray.launcher.qlaunchButton(self.widget)
 
 		self.fullScreenButton = misc.setup_fullscreen_button(self._parent)
 		lay.addWidget(self.fullScreenButton)
