@@ -89,7 +89,10 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
-				func(**args)
+				try:
+					func(**args)
+				except TypeError:
+					func(args)
 			else:
 				func()
 

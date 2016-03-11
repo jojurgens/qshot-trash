@@ -275,9 +275,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self._set_shoot_finished('apr')
 
 		elif what in ('export_selected_mov', 'export_all_mov'):
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			reload(shot_actions)
-			shot_actions.showExportMovieWindow2016(self, what)
+			if what == 'export_all_mov':
+				entities = self.ENTITY_LIST2
+			else:
+				entities = self.selectedEntities()
+			super(Page, self)._command_delegator('export_movie',
+			                                     {'entities': entities})
+
+##			import qshot.entities.shot.page.shot_actions as shot_actions
+##			reload(shot_actions)
+##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)
 

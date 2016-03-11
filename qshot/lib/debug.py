@@ -27,9 +27,10 @@ def wing():
 
 
 def reload_scripts():
-	print 'qshot.lib.refresh.refresh()'
+	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)
+	print '-'*100
 
 
 def show_logwindow():

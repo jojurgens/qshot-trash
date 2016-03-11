@@ -23,6 +23,10 @@ class Application(_qshot_core.Application):
 		super(Application, self).__init__(projectname=projectname,
 		                          parent_widget=parent_widget)
 
+		# WingIDE helpers
+		import qshot.gui.main
+		isinstance(self.window, qshot.gui.main.QshotWindow)
+
 ##	def execute_command(self, operation, args):
 ##		# the 'execute' prefix ar just there to make searching easier - will be removed
 ##		if operation == 'execute_open_dir':
@@ -32,8 +36,24 @@ class Application(_qshot_core.Application):
 ##		return result
 
 
+##		elif what in ('export_selected_mov', 'export_all_mov'):
+##			reload(shot_actions)
+
+
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+
+	def export_movie(self, entities):
+		import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+		reload(gui)
+		window = gui.Window(self.window, shots=entities)
+		window.show()
+		self.THINGS.setdefault('ExportMovieWindow', [])
+		# use weakref here
+		self.THINGS['ExportMovieWindow'].append(window)
+		return window
+
+
 
 	def scan_versions(self, entities,
 	                  steps='layout,block,anim,sim,render,comp', debug=False):
