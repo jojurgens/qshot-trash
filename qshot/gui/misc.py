@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os, time, sys
 import qshot
+import _qshot_core
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
@@ -277,12 +278,12 @@ class ConfigMenu(QtGui.QMenu):
 
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
-				           self.APP.show_shell,
+				           lambda: self.APP.execute_command('show_shell'),
 			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
-			               self.show_logwindow,
-			               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+			               lambda: self.APP.execute_command('show_logwindow'),
+			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'Page Test',
 				           lambda: runPageTest(self.parent()))
@@ -491,7 +492,7 @@ class DebugMenu(QtGui.QMenu):
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(submenu, 'Show Shell',
-		               self.APP.show_shell,
+		               lambda: self.APP.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
 
@@ -500,7 +501,7 @@ class DebugMenu(QtGui.QMenu):
 		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
-	                self.APP.engine.show_logwindow,
+	                lambda: self.APP.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
@@ -534,6 +535,9 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
+		               qicons.icons.firebug)
+		qth.makeAction(submenu, 'Show StackTrace',
+		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
@@ -570,6 +574,13 @@ class DebugMenu(QtGui.QMenu):
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
+
+	def showStackTrace(self):
+		try:
+			self.raiseException()
+		except Exception as err:
+			import qshot.lib.debug
+			qshot.lib.debug.show_stacktrace(self, err)
 
 	def addWidgetToolTips(self):
 		try:
@@ -707,7 +718,7 @@ def setup_restart_button(window):
 	return button
 
 def setup_reload_button(parent, what='Qshot'):
-	import _qshot_core	button = QtGui.QPushButton()
+	button = QtGui.QPushButton()
 	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
 

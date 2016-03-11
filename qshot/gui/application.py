@@ -228,9 +228,3 @@ view()        view
 viewManager() viewManager
 """).format(**glob)
 		return glob
-
-
-<<<<<<< HEAD
-
-=======
->>>>>>> 2_3_3
