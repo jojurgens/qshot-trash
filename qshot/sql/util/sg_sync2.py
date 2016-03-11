@@ -571,11 +571,12 @@ class ShotgunSync(object):
 
 			if NAGGY1:
 				try:
-					self.__debug('  set m2m: %s.%s = %s' \
-			            % (db_entity.__repr__(), link_attr_db, repr_db_entities))
+					msg = ('  set m2m: %s.%s = %s' \
+					       % (db_entity.__repr__(), link_attr_db, repr_db_entities))
 				except:
-					self.__debug('  set m2m: %s.%s = %s' \
-			            % (db_entity.__repr__(), link_attr_db, '(unicode error)'))
+					msg = ('  set m2m: %s.%s = %s' \
+					       % (db_entity.__repr__(), link_attr_db, '(unicode error)'))
+				self.__debug(msg)
 
 			setattr(db_entity, link_attr_db, db_entities)
 

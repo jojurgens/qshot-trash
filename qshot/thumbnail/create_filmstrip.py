@@ -1,4 +1,5 @@
-__all__ = ['create_version_thumbnails', 'filmstrip_montage', 'extract_movie_frames']
+__all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
+           'filmstrip_montage', 'extract_movie_frames']
 # 2.5
 import os, sys, subprocess, time, datetime
 # ------------------------------------------------------------------------------

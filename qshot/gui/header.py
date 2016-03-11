@@ -32,6 +32,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._parent = parent
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.APP = MEGA
+		#isinstance(self.APP, _qshot_core.Application)
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._active = True

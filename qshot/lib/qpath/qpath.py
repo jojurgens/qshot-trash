@@ -68,23 +68,24 @@ FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 class PathWalkWarning(Warning):
 	pass
 
-if os.name=='nt':
-	class PathMissing(WindowsError):
-		def __init__(self, path, locals_=None, **kwargs):
-			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-			self.locals = locals_ and locals_.copy() or None
-			self.__dict__.update(kwargs)
-			#raise WindowsError(path)
-		def __str__(self):
-			return repr(self.message)
-else:
-	class PathMissing(OSError):
-		def __init__(self, path, locals_=None, **kwargs):
-			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-			self.locals = locals_.copy()
-			self.__dict__.update(kwargs)
-		def __str__(self):
-			return repr(self.message)
+# same class twice cant be obfuscated
+##if os.name=='nt':
+##	class PathMissing(WindowsError):
+##		def __init__(self, path, locals_=None, **kwargs):
+##			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
+##			self.locals = locals_ and locals_.copy() or None
+##			self.__dict__.update(kwargs)
+##			#raise WindowsError(path)
+##		def __str__(self):
+##			return repr(self.message)
+##else:
+class PathMissing(OSError):
+	def __init__(self, path, locals_=None, **kwargs):
+		self.message = "The system cannot find the file specified: '%s'" % unicode(path)
+		self.locals = locals_.copy()
+		self.__dict__.update(kwargs)
+	def __str__(self):
+		return repr(self.message)
 
 
 def _handleException(exc, mode, warningObject):

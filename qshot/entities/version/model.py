@@ -68,10 +68,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
 		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
-		try:
-			self.__debug(unicode(loc)) # unicode!
-		except:
-			self.__debug('%s.__init__(?)' % self.__class__.__name__)
+##		try:
+##			self.__debug(unicode(loc)) # unicode!
+##		except:
+##			self.__debug('%s.__init__(?)' % self.__class__.__name__)
 
 		super(Version, self).__init__(**loc)
 

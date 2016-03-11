@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['create_thumbnail']
+__all__ = ['create']
 
 import os,sys,time
 

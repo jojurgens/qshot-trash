@@ -15,14 +15,17 @@ class Engine(object):
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
-	def show_logwindow(self):
-		show_logwindow()
+	def show_logwindow(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.show_logwindow()
 
-	def wing_debug(self):
-		wing_debug()
+	def wing_debug(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
 
-	def reload_scripts(self):
-		reload_scripts()
+	def reload_scripts(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.reload_scripts()
 
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
@@ -55,7 +58,7 @@ class Application(object):
 
 	def _install_commands(self):
 		"""Implement in subclass"""
-		pass
+		self._commands = Commands()
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):
@@ -85,7 +88,10 @@ class Application(object):
 	def execute_command(self, operation, args=None):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
-			func(**args)
+			if args:
+				func(**args)
+			else:
+				func()
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)
@@ -151,7 +157,7 @@ class Application(object):
 
 		if 'stacktrace_window' not in self.THINGS:
 			import qshot.programs.dragon.create_take_gui as crui
-			dlg = crui.AngryBobby(self.window, showDialog=False)
+			dlg = crui.AngryBobby(self.window)#, showDialog=False)
 			dlg.resize(700, 350)
 			self.THINGS['stacktrace_window'] = dlg
 
@@ -264,8 +270,14 @@ class Application(object):
 	def _shell_globals(self):
 		self
 
+	def build_reload_button(self):
+		import qshot.lib.debug
+		return qshot.lib.debug.build_reload_button(self.window)
 
 
+
+class Commands(object):
+	_commands = {}
 
 
 class Context(object):
@@ -414,28 +426,3 @@ if __name__=='__main__':
 	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
 	assert context.__repr__() == context2.__repr__()
-
-
-
-# DEBUG STUFF
-def wing_debug():
-	if not any(['Wing Ide' in x for x in sys.path]):
-		pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-		if not os.path.exists(pth):
-			pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-		if not os.path.exists(pth):
-			raise UserWarning('Wing IDE is not installed')
-		sys.path.append(pth)
-	import wingdbstub
-	wingdbstub.Ensure()
-
-def reload_scripts():
-	import qshot.lib.refresh
-	qshot.lib.refresh.refresh(None)
-
-def show_logwindow():
-	import qshot.loggers
-	if not qshot.loggers.LOGGING:
-		raise UserWarning('Logging is disabled')
-	qshot.loggers.LOGGING = True
-	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')

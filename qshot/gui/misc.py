@@ -536,6 +536,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
+
 		qth.makeAction(submenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)
@@ -630,16 +631,6 @@ class DebugMenu(QtGui.QMenu):
 
 
 
-def wingDebug():
-	if not any(['Wing IDE' in p for p in sys.path]):
-		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-		else:
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-	import wingdbstub
-	Ensure = wingdbstub.Ensure
-	Ensure()
-	wingdbstub
 
 def report_bug(self, window):
 	import database_config
@@ -693,81 +684,7 @@ def restart_command(window, exit=True, pyw=True):
 		sys.exit(0)
 restart = restart_command
 
-def setup_new_qshot_button(parent):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Start new Qshot')
-	button.setStatusTip('Start new Qshot')
-	button.clicked.connect(lambda *x: restart_command(parent, False))
-	return button
 
-
-
-def setup_restart_button(window):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Restart')
-	button.setStatusTip('Restart')
-	button.clicked[bool].connect(lambda *x:\
-	                             restart_command(window, True,
-	                                             pyw='qshot-dev' not in __file__))
-	return button
-
-def setup_reload_button(parent, what='Qshot'):
-	button = QtGui.QPushButton()
-	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
-	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
-
-	button.setIcon(qicons.actions.refresh.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Reload Python scripts')
-	button.setStatusTip('Reload Python scripts')
-	button.clicked[bool].connect(_qshot_core.reload_scripts)
-	return button
-
-
-def setup_wing_button(parent):
-	button = QtGui.QPushButton(parent)
-	button.setIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon)
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Debug in WingIDE')
-	button.setStatusTip('Debug in WingIDE')
-	button.clicked[bool].connect(lambda *x: wingDebug())
-	return button
-
-
-def setup_fullscreen_button(parent):
-	button = QtGui.QPushButton(parent)
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
-	button.setFlat(True)
-	button.resize(16, 16)
-	button.setToolTip('Show in FullScreen')
-	button.setStatusTip('Show in FullScreen')
-	parent.FULLSCREEN = False
-	def command(*x):
-		show_junior(parent)
-		parent.setUpdatesEnabled(False)
-		if not parent.FULLSCREEN:
-			parent.showFullScreen()
-			button.setToolTip('Show in FullScreen')
-			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			parent.FULLSCREEN = True
-		else:
-			parent.showNormal()
-			button.setToolTip('Return from FullScreen')
-			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			parent.FULLSCREEN = False
-		parent.setUpdatesEnabled(True)
-	button.clicked[bool].connect(command)
-	return button
 
 
 def show_database_connections(parent):
@@ -888,29 +805,6 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	show_database_error(None, 'connection', 'fuckwith')
 	qapp.exec_()
-
-def show_stacktrace(parent, err,
-                    message2='',
-                    raise_exception = True):
-	_LOG('show_stacktrace')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qshot.lib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	import qshot.qt.window as qtwin
-	win = qtwin.MessageDialog(parent,
-	                          title='Error',
-	                          message = str(err),
-	                          text='\n'.join(trace),
-	                          message2 = message2,
-	                          showDetails = False,
-	                          showOk=True, showYes=False, showCancel=False)
-	win.show()
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
-
 
 
 def show_about_qshot(parent):
