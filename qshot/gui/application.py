@@ -185,3 +185,48 @@ class Application(_qshot_core.Application):
 			raise qshot.ArgumentError('More than one entity type in list')
 		return typ[0]
 
+	# debug things
+	def _shell_globals(self, print_=False):
+		glob = {}#globals().copy()
+		glob['app']  = self
+		glob['qs']   = self.window
+		glob['qshot']   = qshot
+		glob['page'] = lambda: self.window.current_page()
+		glob['grid'] = lambda: self.window.current_page().GRID
+		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
+		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
+		glob['subtabs'] = lambda: self.window.current_page().subtabs
+		glob['noteWidget'] = lambda: self.window.current_page().note_edit
+
+##		#glob['page'] = glob['qs'].current_page()
+##		#glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
+##		glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
+##		if glob['grid']:
+##			glob['controller'] = glob['page'].GRID.CONTROLLER
+##			glob['view'] = glob['page'].GRID.CONTROLLER.VIEW
+##			glob['viewManager'] = glob['page'].GRID.CONTROLLER.viewManager
+##		else:
+##			for k in ('controller', 'view', 'viewManager'):
+##				glob[k] = None
+##		glob['subtabs'] = glob['page'].__dict__.get('subtabs')
+##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
+##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
+		glob['refreshGlobals'] = self._shell_globals
+		if print_:
+			print ("""Welcome to the Qshot Shell.
+A couple of globals - press the Refresh Global to update:
+app
+engine
+qs          qshot window
+qs          qshot package
+page()      currently loaded page
+data()        afffafa
+subtabs()     {subtabs}
+noteWidget()  noteWidget
+controller()  controller
+view()        view
+viewManager() viewManager
+""").format(**glob)
+		return glob
+
+

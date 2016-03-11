@@ -338,11 +338,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.__debug('')
 		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
 
-	def show_shell(self, *x):
-		self.__debug('')
-		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent())
-
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
@@ -525,7 +520,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent().resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = DebugMenu(self)
+		submenu = DebugMenu(self, self.APP)
 
 		qth.makeAction(self, 'Report Bug',
 	                   lambda *x: report_bug(self, self.parent()), qicons.icons.bug.getQIcon())
@@ -565,8 +560,10 @@ class ConfigMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.APP = MEGA
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
@@ -575,14 +572,20 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
 
-		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
+		qth.makeAction(submenu, 'Wing Debug',
+		               lambda: self.APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 		qth.makeAction(submenu, 'Show Shell',
-		               parent.show_shell,
+		               self.APP.show_shell,
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
+
+		qth.makeAction(submenu, 'ObjBrowser',
+		               self.objBrowser,
+		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
+
 		qth.makeAction(submenu, 'Show Log Window',
-	                parent.show_logwindow,
+	                self.APP.show_logwindow,
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
@@ -743,16 +746,14 @@ def setup_restart_button(window):
 	return button
 
 def setup_reload_button():
+	import _qshot_core
 	button = QtGui.QPushButton()
 	button.setIcon(qicons.actions.refresh.getQIcon())
 	button.setFlat(True)
 	button.resize(30, 16)
 	button.setToolTip('Reload Python scripts')
 	button.setStatusTip('Reload Python scripts')
-	def command(*x):
-		import qshot.lib.refresh
-		qshot.lib.refresh.refresh(None)
-	button.clicked[bool].connect(command)
+	button.clicked[bool].connect(_qshot_core.reload_scripts)
 	return button
 
 
