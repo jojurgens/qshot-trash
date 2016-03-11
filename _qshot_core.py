@@ -5,9 +5,8 @@ import database_config
 import UserDict
 
 class Engine(object):
-	def __init__(self, gui_mode):
+	def __init__(self):
 		self.database_config = database_config.get_config()
-		self.gui_mode = gui_mode
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -31,30 +30,25 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, projectname='', parent_widget=None, gui_mode=False):
+	def __init__(self, projectname='', parent_widget=None):
 		self.THINGS = {}
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.app_widgets = {}
+		self.window = None
 
-		gui_mode = gui_mode or parent_widget is not None
 		if MAYA and not parent_widget:
 			from qshot.qt import mayaWindow
-			parent_widget = mayaWindow()
-		self._parent_widget = parent_widget
+			self._parent_widget = mayaWindow()
+		else:
+			self._parent_widget = parent_widget
 
 		self.project = self._startup_get_project(projectname)
 
-		self.engine = Engine(gui_mode)
+		self.engine = Engine()
 		self.context = None
-
-		self.window = None
-		self._build_gui()
 		self._install_commands()
 
-	def _build_gui(self):
-		"""Implement in subclass"""
-		pass
 
 	def _install_commands(self):
 		"""Implement in subclass"""
@@ -117,6 +111,42 @@ class Application(object):
 ##		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
 ##			# may get two reloads on integrator_create_file/register_workfile
 ##			self.window.fileList.reloadGrid(highlight=1000)
+
+	def __gui(): pass
+
+	def build_gui(self, parent=None):
+		"""Implement in subclass"""
+		pass
+
+
+	def show_window(self, parent=None):
+		from qshot.qt import QtGui, QtCore, Qt
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+		if not self.window:
+			self.build_gui()
+		self.window.show()
+
+	def apply_dark_scheme(self):
+		import qshot.qt.darkscheme as darkscheme
+		darkscheme.applyScheme(self.window)
+
+	def exec_(self, exit_on_close=True, dark_scheme=True):
+		from qshot.qt import QtGui, QtCore, Qt
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+
+		if not self.window:
+			self.build_gui()
+			if dark_scheme:
+				self.apply_dark_scheme()
+			self.window.show()
+
+		if exit_on_close:
+			sys.exit(qapp.exec_())
+		else:
+			qapp.exec_()
+
+	def __message_boxes(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
