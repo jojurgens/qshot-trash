@@ -15,6 +15,7 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_edit_scratch as scratch
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
+import qshot.lib.debug
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -230,8 +231,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			do_it()
 		except Exception as err:
 			if alvaro:
-				import qshot.gui.misc as misc
-				misc.show_stacktrace(self, err)
+				qshot.lib.debug.show_stacktrace(self, err)
 
 	def paste_note(self):
 ##		if not hasattr(self, '_copied_note'):
@@ -285,8 +285,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		try:
 			do_it()
 		except Exception as err:
-			import qshot.gui.misc as misc
-			misc.show_stacktrace(self, err)
+			qshot.lib.debug.show_stacktrace(self, err)
 
 ##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
 ##		                                             {'visible': projectname=='solan2'}),

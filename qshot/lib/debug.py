@@ -1,0 +1,98 @@
+import os, sys
+from qshot import Path
+
+def list_pyfiles():
+	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
+		           'qcut','spyder','_fake_pymel', 'projects', 'projexui')
+	IGNORE_STRINGS = ('docs','deprecated',' Copy','trash','simpleGrid')
+
+	for f in Path('C:\qvisten_pipeline\qshot-dev\qshot').walk('*.py'):
+		if any(['\\%s\\'%x in f for x in IGNORE_DIRS])\
+		   or any([x in f for x in IGNORE_STRINGS]):
+			continue
+		if f.endswith('.py'):
+			yield f
+
+
+def wing():
+	if not any(['Wing Ide' in x for x in sys.path]):
+		pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+		if not os.path.exists(pth):
+			pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+		if not os.path.exists(pth):
+			raise UserWarning('Wing IDE is not installed')
+		sys.path.append(pth)
+	import wingdbstub
+	wingdbstub.Ensure()
+
+
+def reload_scripts():
+	print 'qshot.lib.refresh.refresh()'
+	import qshot.lib.refresh
+	qshot.lib.refresh.refresh(None)
+
+
+def show_logwindow():
+	import qshot.loggers
+	if not qshot.loggers.LOGGING:
+		raise UserWarning('Logging is disabled')
+	qshot.loggers.LOGGING = True
+	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+
+
+def build_reload_button(parent):
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.icons2 as qicons
+	tip = ('Reload all scripts that have been changed since %s was started. '
+           'Please note that this quite often will not work, and may cause '
+           'errors that will require a restart')
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip(tip)
+	button.setStatusTip(tip)
+	button.clicked[bool].connect(reload_scripts)
+	return button
+
+
+def show_stacktrace(parent, err,
+                    message2='',
+                    raise_exception = True):
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	from qshot.lib.error_handling import stacktrace
+	trace = stacktrace(err)
+	print '\n'.join(trace)
+
+	import qshot.qt.window as qtwin
+	win = qtwin.MessageDialog(parent,
+	                          title='Error',
+	                          message = str(err),
+	                          text='\n'.join(trace),
+	                          message2 = message2,
+	                          showDetails = False,
+	                          showOk=True, showYes=False, showCancel=False)
+	win.show()
+	if raise_exception:
+		raise type(err), err, sys.exc_info()[2]
+
+
+if __name__=='__main__':
+	for f in list_pyfiles():
+		text = f.read()
+		has_log = False
+		debug_lines = []
+		for i, line in enumerate(f.lines()):
+			starts = ['self.__debug','self.__info','self._debug','self.__log']
+			linex = line.strip()
+			if any([linex.startswith(x) for x in starts]):
+				has_log = True
+				if not linex.endswith(')'):
+					debug_lines.append([i, linex])
+		if debug_lines:
+			print f
+			for lineno, text in debug_lines:
+				print lineno, text
+			print '-'*100
+

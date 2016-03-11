@@ -382,11 +382,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
-				           self.show_shell,
-				            qicons2.icons.command_prompt_16)
+				           lambda: self.APP.execute_command('show_shell'),
+			               qicons2.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
-			               self.show_logwindow,
+			               lambda: self.APP.execute_command('show_logwindow'),
 			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'DictEditor',
@@ -564,6 +564,7 @@ class DebugMenu(QtGui.QMenu):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.APP = MEGA
+
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
@@ -575,17 +576,17 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Wing Debug',
 		               lambda: self.APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
+
 		qth.makeAction(submenu, 'Show Shell',
-		               self.APP.show_shell,
+		               lambda: self.APP.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
-
-		qth.makeAction(submenu, 'ObjBrowser',
-		               self.objBrowser,
-		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
+##		qth.makeAction(submenu, 'ObjBrowser',
+##		               self.objBrowser,
+##		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
-	                self.APP.show_logwindow,
+	                lambda: self.APP.execute_command('show_logwindow'),
 	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
@@ -610,6 +611,11 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
+
+		qth.makeAction(submenu, 'Show StackTrace',
+		               lambda *x: self.showStackTrace(),
+		               qicons.icons.firebug)
+
 
 		qth.makeAction(submenu, 'Database Connections',
 	                lambda x: parent.show_database_connections.emit(),
@@ -646,6 +652,13 @@ class DebugMenu(QtGui.QMenu):
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
+	def showStackTrace(self):
+		try:
+			self.raiseException()
+		except Exception as err:
+			import qshot.lib.debug
+			qshot.lib.debug.show_stacktrace(self, err)
+
 	def addWidgetToolTips(self):
 		qth.addWidgetToolTips(self.parent().parent())
 
@@ -659,17 +672,6 @@ class DebugMenu(QtGui.QMenu):
 		window = self.parent().parent()
 		dlg = scheme.EditScheme(window)
 		dlg.show()
-
-def wingDebug():
-	if not any(['Wing IDE' in p for p in sys.path]):
-		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-		else:
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-	import wingdbstub
-	Ensure = wingdbstub.Ensure
-	Ensure()
-	wingdbstub
 
 def report_bug(self, window):
 	import database_config
@@ -721,65 +723,6 @@ def restart_command(window, exit=True, pyw=True):
 	if exit:
 		sys.exit(0)
 restart = restart_command
-
-def setup_new_qshot_button(parent):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Start new Qshot')
-	button.setStatusTip('Start new Qshot')
-	button.clicked.connect(lambda *x: restart_command(parent, False))
-	return button
-
-
-def setup_restart_button(window):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Restart')
-	button.setStatusTip('Restart')
-	button.clicked[bool].connect(lambda *x:\
-	                             restart_command(window, True,
-	                                             pyw='qshot-dev' not in __file__))
-	return button
-
-def setup_reload_button():
-	import _qshot_core
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.refresh.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Reload Python scripts')
-	button.setStatusTip('Reload Python scripts')
-	button.clicked[bool].connect(_qshot_core.reload_scripts)
-	return button
-
-
-def setup_fullscreen_button(self):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
-	button.setFlat(True)
-	button.resize(16, 16)
-	button.setToolTip('Show in FullScreen')
-	button.setStatusTip('Show in FullScreen')
-	self.FULLSCREEN = False
-	def command(*x):
-		if not self.FULLSCREEN:
-			self.showFullScreen()
-			button.setToolTip('Show in FullScreen')
-			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			self.FULLSCREEN = True
-		else:
-			self.showNormal()
-			button.setToolTip('Return from FullScreen')
-			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			self.FULLSCREEN = False
-	button.clicked[bool].connect(command)
-	return button
 
 
 def show_database_connections(parent):
@@ -894,28 +837,6 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	show_database_error(None, 'connection', 'fuckwith')
 	app.exec_()
-
-def show_stacktrace(parent, err,
-                    message2='',
-                    raise_exception = True):
-	_LOG('show_stacktrace')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qshot.lib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	import qshot.qt.window as qtwin
-	win = qtwin.MessageDialog(parent,
-	                          title='Error',
-	                          message = str(err),
-	                          text='\n'.join(trace),
-	                          message2 = message2,
-	                          showDetails = False,
-	                          showOk=True, showYes=False, showCancel=False)
-	win.show()
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
 
 
 def show_about_qshot(parent):
