@@ -2,7 +2,7 @@ __all__ = ['create_note_thumbnail']
 
 import traceback
 import qshot.config as CONFIG
-import qshot.thumbnail.butthurt as butthurt
+import qshot.thumbnail.thumb_hacks as thumb_hacks
 from qshot import Path
 import qshot.lib.helpers as h
 
@@ -30,7 +30,7 @@ def create_note_thumbnail(note, self, path):
 			_traceback()
 			raise Exception('Received call from unknown function')
 
-	thumb = butthurt.create_thumbnail_th25(note,
+	thumb = thumb_hacks.create_thumbnail_th25(note,
 	                                       source = path,
 	                                       fit = 'none',
 	                                       error_callback = lambda *x: _error_message(widget, *x),

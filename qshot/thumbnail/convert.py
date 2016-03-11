@@ -1,4 +1,4 @@
-__all__ = ['convert_thumbnail', 'imagemagick_convert']
+__all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 import sys
 from qshot.lib.qpath import Path
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
