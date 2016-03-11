@@ -95,7 +95,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 	RESULT, ERRORS = [], []
 
 	# Update versions when calling from shotlist.
-	versions = None
+	versions = []
 	#if entity_type in ('Shot','Version'):
 	#	qshot.log(3, 'Shot is probably using Version thumbnail')
 	shots_wo_versions = []

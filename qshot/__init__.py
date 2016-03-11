@@ -643,6 +643,17 @@ def _entity_dict(entity):
 		return entity
 	return entity.copy_data()
 
+class _Compatibility(object):
+	@classmethod
+	def copy_data(cls, entity):
+		return copy_data(entities)
+
+	@classmethod
+	def entity_dict(cls, entity):
+		return _entity_dict(entities)
+compatibility = _Compatibility()
+
+
 
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 # APP/ENGINE/BUNDLE

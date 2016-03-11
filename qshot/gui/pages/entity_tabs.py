@@ -366,13 +366,13 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
 		# Sequence > SmCuts
-		if page_type == 'Sequence' and self._stopMotion\
-		   or self.config_page['projectname'] == 'odd':
-				# todo 2015-03-06 make sure tecchnique is included in project dict
-				import qshot.entities.smcuts.page.smcuts_tab as tab
-				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
-				ADD_TAB(self.tabs['SmCuts'],
-				        qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
+		if page_type == 'Sequence' and self._stopMotion:
+			## or self.config_page['projectname'] == 'odd': what the...?
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.smcuts.page.smcuts_tab as tab
+			self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
+			ADD_TAB(self.tabs['SmCuts'],
+		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 		if page_type == 'Asset'\
 		   and qshot.BETA_26['projectfiles']:

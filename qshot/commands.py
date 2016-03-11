@@ -23,7 +23,6 @@ def open_dir(entity_type, entity, projectpaths=None, callback=None):
 	return path
 
 
-
 def get_shotdir(shot, projectpaths=None):
 	if shot.get('path_root'):
 		return Path(shot['path_root'])
@@ -31,9 +30,9 @@ def get_shotdir(shot, projectpaths=None):
 		projectpaths = prp.ProjectPaths(shot['projectname'], shot['seqname'], shot['code'])
 		return projectpaths.get('shotdir')
 
+
 def get_versiondir(version, *x, **xx):
 	return Path(version['path_root'], version['path_base']).parent
-
 
 
 def export_webpage(what, entities):

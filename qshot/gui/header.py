@@ -13,7 +13,7 @@ import qshot._shameful_hacks as shame
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 
-extra_header_shit = 'qshot-dev' in __file__#os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -269,7 +269,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			                    'WingIDE debug',  misc.wingDebug)
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu))
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
 
 		if SHOW_RESTARTBUTT:

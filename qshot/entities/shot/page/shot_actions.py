@@ -612,14 +612,3 @@ def copyPasteAssets(widget, controller, what):
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
-
-ACTION_JACKSONS = {
-    'submit_pushin_crop': {
-        'label':    'Submit Pushin/Crop Jobs',
-        'callback': submit_pushcrop,
-        'icon':     qicons.actions.crop_darkbg},
-    'sm_search_for_comp_versions': {
-        'label':    'Search for Comp Versions',
-        'callback': scan_versions,
-        'icon':     qicons.actions.search},
-}

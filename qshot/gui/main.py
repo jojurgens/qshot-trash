@@ -672,6 +672,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
+			self.APP.shutdown()
 			event.accept()
 			qshot._update_session_info('result', 'closed')
 			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
@@ -928,6 +929,9 @@ class QshotWindow(qtwindow.MainWindow):
 			def callback(x):
 				print x
 			qshot.commands.export_excel(what, headers, data, callback)
+
+		else:
+			self.APP.execute_command(what, args)
 
 
 	def copyLink(self, secretArgument, **kwargs):
