@@ -22,7 +22,7 @@ class _Base(object):
 	             #onChanged = None,
 
 	             parentLayout = None,
-
+	             APP = None,
 	             debugColor = 'green',
 	             **kwargs):
 
@@ -59,6 +59,10 @@ class _Base(object):
 
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
+
+		if APP:
+			print 'ADD APP WIDGET', self, self.objectName()
+			APP.THINGS[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -177,6 +181,7 @@ class LineEdit(q.QLineEdit, _Base):
 	def setValue(self, value, blockSignals=False):
 		self.setText(value)
 
+
 class DateEdit(q.QDateEdit, _Base):
 	def __init__(self, parent = None,
 	             objectName = '',
@@ -263,7 +268,6 @@ class PushButton(q.QPushButton, _Base):
 			self.clicked[bool].connect(clicked)
 
 
-
 class FlatHoverButt2(PushButton):
 	def __init__(self, parent, **kwargs):
 		kwargs['flat'] = True
@@ -281,82 +285,6 @@ class FlatHoverButt2(PushButton):
 		super(FlatHoverButt2, self).leaveEvent(e)
 		self.setStyleSheet('')
 		#self.setFlat(False)
-
-
-class PushButton(QtGui.QPushButton, _Base):
-	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = False,
-	             clicked = None,
-	             checkable = False,
-	             checked = False,
-
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             fixedSize = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             noFocus = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugColor = 'green'):
-		QtGui.QPushButton.__init__(self, parent)
-		args = locals().copy();del(args['self'])
-		_Base.__init__(self, **args)
-
-		self.setCheckable(checkable)
-		self.setChecked(False)
-		self.setFlat(flat)
-		if clicked:
-			self.clicked[bool].connect(clicked)
-# 2.5
-"""
-
-class PushButton(QtGui.QPushButton, _Base):
-	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = False,
-	             clicked = None,
-	             checkable = False,
-	             checked = False,
-
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             fixedSize = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             noFocus = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugColor = 'green'):
-		QtGui.QPushButton.__init__(self, parent)
-		args = locals().copy();del(args['self'])
-		_Base.__init__(self, **args)
-
-		self.setCheckable(checkable)
-		self.setChecked(False)
-		self.setFlat(flat)
-		if clicked:
-			self.clicked[bool].connect(clicked)
-"""
 
 
 
