@@ -43,20 +43,68 @@ class Application(_qshot_core.Application):
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 
-	def export_movie(self, entities):
-		import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-		reload(gui)
-		window = gui.Window(self.window, shots=entities)
-		window.show()
-		self.THINGS.setdefault('ExportMovieWindow', [])
-		# use weakref here
-		self.THINGS['ExportMovieWindow'].append(window)
-		return window
+##	def export_movie(self, entities):
+##		import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+##		reload(gui)
+##		window = gui.Window(self.window, shots=entities)
+##		window.show()
+##		self.THINGS.setdefault('ExportMovieWindow', [])
+##		# use weakref here
+##		self.THINGS['ExportMovieWindow'].append(window)
+##		return window
 
+	def _show_shabang_kaboohm(self, operation, args):
+		entities = args['entities']
+		import qshot.apps.footage.scan_footage as scan_footage
+		reload(scan_footage)
 
+		project = {'id':entities[0]['project']['id'],
+		                  'code':entities[0]['project']['code'],
+		                  'path_root':entities[0]['project']['path_root']}
+		entities = [{'id':x['id'],
+		                 'code':x['code']} for x in entities]
 
-	def scan_versions(self, entities,
-	                  steps='layout,block,anim,sim,render,comp', debug=False):
+		app = scan_footage.BatchGuiApp(self, self.window, project,
+		                               what = operation,
+		                               shots = entities)
+		app.show()
+
+		#self.THINGS.setdefault(name, [])
+		#self.APPS.setdefault(name, [])
+		# use weakref here?
+		# some kind of handling when closing?
+		self.THINGS['BatchGuiApp'].append(app.window)
+		self.APPS['BatchGuiApp'].append(app)
+		return app
+
+	def export_movies(self, args):
+		return self._show_shabang_kaboohm('export_movie_dialog', args)
+
+	def scan_versions(self, args):
+		return self._show_shabang_kaboohm('export_versions_dialog', args)
+##		entities = args['entities']
+##		import qshot.apps.footage.scan_footage as scan_footage
+##		reload(scan_footage)
+##		_project_debug = {'id':entities[0]['project']['id'],
+##		                  'code':entities[0]['project']['code'],
+##		                  'path_root':entities[0]['project']['path_root']}
+##		_shots_debug = [{'id':x['id'],
+##		                 'code':x['code']} for x in entities]
+##		# 'project':_project_debug}
+##		app = scan_footage.Application(self.window, _project_debug,
+##		                               what='export_movies',
+##		                               shots=_shots_debug)
+##		app.show()
+##		app.window.show()
+##
+##		self.THINGS.setdefault('ExportMovieWindow', [])
+##		self.APPS.setdefault('ExportMovieWindow', [])
+##		# use weakref here
+##		self.THINGS['ExportMovieWindow'].append(app.window)
+##		self.APPS['ExportMovieWindow'].append(app)
+##		return app
+
+		"""
 		args = {'python': qshot.PYTHON,
 	            'root': qshot.ROOT,
 	            'projectname': entities[0]['projectname'],

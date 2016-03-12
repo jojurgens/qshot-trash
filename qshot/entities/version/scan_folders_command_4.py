@@ -59,7 +59,63 @@ def go_baby(projects, steps=None, shotnames=None,
 	PRINT('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
 
+def scan_versions_command(entities, steps=None, projectname='', execute=True, debug=False):
+	if not projectname:
+		if len(set([x['project']['code'] for x in entities])) > 1:
+			raise qshot.ArgumentError('entities belong to more than one project')
+		projectname = entities[0]['project']['code']
+
+	steps = steps or ['layout', 'block', 'anim', 'sim', 'render', 'comp']
+	if projectname == 'odd' and 'color2d' not in steps:
+		steps.append('color2d')
+	if projectname in ('solan2','hakkebakke'):
+		steps ['comp']
+
+	args = {'python': qshot.PYTHON,
+            'root': qshot.ROOT,
+            'projectname': entities[0]['project']['code'],
+            'steps': ','.join(steps),
+            'shotnames': ','.join([e['code'] for e in entities])}
+
+	if debug:
+		import qshot.entities.version.scan_folders_command_4 as scan
+		scan.go_baby([entities[0]['projectname']],
+	                 steps,
+	                 [e['code'] for e in entities])
+	elif execute:
+		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+	              ' {projectname} {steps} {shotnames}').format(**args)
+
+		if projectname  in ('solan2','hakkebakke'):
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		               'denoise {projectname} {shotnames} x x').format(**args)
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+		               'cleanup {projectname} {shotnames} x x').format(**args)
+
+		if execute:
+			bat = Path().tempfile(suffix='.bat').write(command)
+			print command
+			bat.startfile()
+			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+				clipboard = QtGui.QApplication.clipboard()
+				clipboard.setText(command)
+		return command
+	else:
+		commands = []
+		commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+		                 projectname, args['steps'], args['shotnames']])
+
+##		if args['projectname']  in ('solan2','hakkebakke'):
+##			commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+##			                 'denoise {projectname} {shotnames} x x'.format(**args)])
+##			commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+##			                'cleanup {projectname} {shotnames} x x'.format(**args)])
+		return commands
+
+
 if __name__=='__main__':
+	import qshot.lib.debug as debug
+	debug.wing()
 ##	if 'qshot-2dev' in __file__:
 ##		try:
 ##			import qshot.gui.misc as misc
