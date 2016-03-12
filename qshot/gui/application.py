@@ -5,11 +5,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
 
-class Application(_qshot_core.Application):
+class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	name = 'QshotWindow'
-	THINGS = {}
+
+	name = 'Qshot'
+	THINGS = {'BatchGuiApp':[]}
+	APPS = {'BatchGuiApp':[]}
 	PAGES = {}
 	SUBPAGES = {}
 
@@ -17,11 +19,10 @@ class Application(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, projectname='', parent_widget=None):
+	def __init__(self, app=None, widget=None, projectname='', ):
 		self.app_id = self.__id__
 		self.id = self.__id__
-		super(Application, self).__init__(projectname=projectname,
-		                          parent_widget=parent_widget)
+		super(QshotApp, self).__init__(app, widget, projectname)
 
 		# WingIDE helpers
 		import qshot.gui.main
@@ -136,6 +137,7 @@ class Application(_qshot_core.Application):
 			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 				clipboard = QtGui.QApplication.clipboard()
 				clipboard.setText(command)
+		"""
 
 ##		if project == 'solan2':
 ##			shots = [row.sourcedata for row in rows]

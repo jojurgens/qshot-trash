@@ -114,16 +114,12 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 
 
 if __name__=='__main__':
-	import qshot.lib.debug as debug
-	debug.wing()
-##	if 'qshot-2dev' in __file__:
-##		try:
-##			import qshot.gui.misc as misc
-##			misc.wingDebug()
-##		except:
-##			pass
+##	if 'qshot-dev' in __file__:
+##		import qshot.lib.debug as debug
+##		debug.wing(True)
 ##	else:
 ##		qshot.attach_rollbar(swallow_stdout=False)
+
 	tm = time.time()
 	metadata = None
 	args = sys.argv

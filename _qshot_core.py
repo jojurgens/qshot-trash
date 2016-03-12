@@ -7,6 +7,7 @@ import UserDict
 class Engine(object):
 	def __init__(self):
 		self.database_config = database_config.get_config()
+		self._applications = []
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -26,26 +27,36 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
 
+
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, projectname='', parent_widget=None):
-		self.THINGS = {}
-		self.PAGES = {}
-		self.SUBPAGES = {}
-		self.app_widgets = {}
-		self.window = None
+	def __init__(self, app=None, widget=None, projectname=''):
+		if not self.__id__:
+			raise Exception('Application.__id__ not set')
+		if app:
+			self._parent_app = app
+			self.engine = app.engine
+		else:
+			self._parent_app = None
+			self.engine = Engine()
+		self.engine._applications.append(self)
 
-		if MAYA and not parent_widget:
+		if MAYA and not widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
 		else:
-			self._parent_widget = parent_widget
+			self._parent_widget = widget
+
+		#self.THINGS = {}
+		#self.PAGES = {}
+		#self.SUBPAGES = {}
+		#self.app_widgets = {}
+		self.window = None
 
 		self.project = self._startup_get_project(projectname)
 
-		self.engine = Engine()
 		self.context = None
 		self._install_commands()
 
@@ -53,6 +64,7 @@ class Application(object):
 	def _install_commands(self):
 		"""Implement in subclass"""
 		self._commands = Commands()
+
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):
@@ -65,9 +77,11 @@ class Application(object):
 			self.window._onContextChanged()
 		return self.context
 
+
 	def clear_context(self):
 		self._log.debug('')
 		self.context = None
+
 
 	def set_project(self, project):
 		self._log.info(str(project))
@@ -83,10 +97,11 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
-				try:
-					func(**args)
-				except TypeError:
-					func(args)
+				func(args)
+##				try:
+##					func(**args)
+##				except TypeError:
+##					func(args)
 			else:
 				func()
 
@@ -104,6 +119,11 @@ class Application(object):
 				self.raise_exception(err)
 
 
+	def raise_exception(self, err):
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
+
+
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
 		pass
@@ -116,25 +136,24 @@ class Application(object):
 
 	def build_gui(self, parent=None):
 		"""Implement in subclass"""
-		pass
+		raise Exception('No gui implemented on %s' % self)
 
 
-	def show_window(self, parent=None):
-		from qshot.qt import QtGui, QtCore, Qt
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
+	def show(self):
 		if not self.window:
 			self.build_gui()
 		self.window.show()
+
+	def qapplication(self):
+		from qshot.qt import QtGui, QtCore, Qt
+		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	def apply_dark_scheme(self):
 		import qshot.qt.darkscheme as darkscheme
 		darkscheme.applyScheme(self.window)
 
 	def exec_(self, exit_on_close=True, dark_scheme=True):
-		from qshot.qt import QtGui, QtCore, Qt
-		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-
+		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
 			if dark_scheme:
@@ -200,9 +219,7 @@ class Application(object):
 
 		self.raise_exception(exception)
 
-	def raise_exception(self, err):
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+	def __settings(): pass
 
 	def saveSettings(self):
 		from qshot.qt import QtCore
@@ -302,6 +319,7 @@ class Application(object):
 
 	def _shell_globals(self):
 		self
+
 
 	def build_reload_button(self):
 		import qshot.lib.debug

@@ -111,7 +111,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = qshot.gui.application.Application()
+				APP = qshot.gui.application.QshotApp()
 			self.APP = APP
 			self.APP.window = self
 		else:

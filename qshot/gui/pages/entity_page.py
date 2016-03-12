@@ -195,7 +195,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			assert not MEGA
 			self.APP = ''
-		isinstance(self.APP, qshot.gui.application.Application) # WingIDE
+		isinstance(self.APP, qshot.gui.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
