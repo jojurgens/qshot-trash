@@ -16,8 +16,6 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-SHOW_DEBUG_TEXT = False
-
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
@@ -315,7 +313,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def restart(self):
-		misc.restart_command(self)
+		self.APP.restart(self)
 
 
 	def __slots(self): pass
@@ -959,7 +957,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
-			misc.show_database_error(self, what, err)
+			misc.show_database_error(self, self.APP, what, err)
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 

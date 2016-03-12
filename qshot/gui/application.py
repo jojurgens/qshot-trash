@@ -28,31 +28,9 @@ class QshotApp(_qshot_core.Application):
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
-##	def execute_command(self, operation, args):
-##		# the 'execute' prefix ar just there to make searching easier - will be removed
-##		if operation == 'execute_open_dir':
-##			result = self.open_dir(args)
-##		elif operation == 'execute_thumbnail_command':
-##			result = self.thumbnail_command(**args)
-##		return result
-
-
-##		elif what in ('export_selected_mov', 'export_all_mov'):
-##			reload(shot_actions)
-
 
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
-
-##	def export_movie(self, entities):
-##		import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-##		reload(gui)
-##		window = gui.Window(self.window, shots=entities)
-##		window.show()
-##		self.THINGS.setdefault('ExportMovieWindow', [])
-##		# use weakref here
-##		self.THINGS['ExportMovieWindow'].append(window)
-##		return window
 
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
@@ -83,81 +61,6 @@ class QshotApp(_qshot_core.Application):
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
-##		entities = args['entities']
-##		import qshot.apps.footage.scan_footage as scan_footage
-##		reload(scan_footage)
-##		_project_debug = {'id':entities[0]['project']['id'],
-##		                  'code':entities[0]['project']['code'],
-##		                  'path_root':entities[0]['project']['path_root']}
-##		_shots_debug = [{'id':x['id'],
-##		                 'code':x['code']} for x in entities]
-##		# 'project':_project_debug}
-##		app = scan_footage.Application(self.window, _project_debug,
-##		                               what='export_movies',
-##		                               shots=_shots_debug)
-##		app.show()
-##		app.window.show()
-##
-##		self.THINGS.setdefault('ExportMovieWindow', [])
-##		self.APPS.setdefault('ExportMovieWindow', [])
-##		# use weakref here
-##		self.THINGS['ExportMovieWindow'].append(app.window)
-##		self.APPS['ExportMovieWindow'].append(app)
-##		return app
-
-		"""
-		args = {'python': qshot.PYTHON,
-	            'root': qshot.ROOT,
-	            'projectname': entities[0]['projectname'],
-	            'steps': steps,
-	            'shotnames': ','.join([e['code'] for e in entities])}
-		if args['projectname'] == 'odd':
-			args['steps'] += ',color2d'
-		if args['projectname'] in ('solan2','hakkebakke'):
-			args['steps'] = 'comp'
-
-		if debug:
-			import qshot.entities.version.scan_folders_command_4 as scan
-			scan.go_baby([entities[0]['projectname']],
-			             steps.split(','),
-			             [e['code'] for e in entities])
-		else:
-			command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-				      ' {projectname} {steps} {shotnames}').format(**args)
-
-			if args['projectname']  in ('solan2','hakkebakke'):
-				command += ('\n{python} {root}/sm/footage/scan_footage.py '
-					       'denoise {projectname} {shotnames} x x').format(**args)
-				command += ('\n{python} {root}/sm/footage/scan_footage.py '
-					       'cleanup {projectname} {shotnames} x x').format(**args)
-
-			bat = Path().tempfile(suffix='.bat').write(command)
-			print command
-			bat.startfile()
-			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(command)
-		"""
-
-##		if project == 'solan2':
-##			shots = [row.sourcedata for row in rows]
-##			#from qshot.api.find import fancyfind
-##			shot_ids = [s['id'] for s in shots]
-##			#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
-##			from qshot.sql.model import Shot
-##			shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
-##			pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
-##			import qshot.programs.dragon.scan_scene as scan
-##			command = []
-##			for shot in shot_records:
-##				for take in shot.takes:
-##					print 'SCAN', take
-##					scan.scan_denoisedir(take)
-##
-##				#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
-##				#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
-
-
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
@@ -267,20 +170,6 @@ class QshotApp(_qshot_core.Application):
 		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
 		glob['subtabs'] = lambda: self.window.current_page().subtabs
 		glob['noteWidget'] = lambda: self.window.current_page().note_edit
-
-##		#glob['page'] = glob['qs'].current_page()
-##		#glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
-##		glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
-##		if glob['grid']:
-##			glob['controller'] = glob['page'].GRID.CONTROLLER
-##			glob['view'] = glob['page'].GRID.CONTROLLER.VIEW
-##			glob['viewManager'] = glob['page'].GRID.CONTROLLER.viewManager
-##		else:
-##			for k in ('controller', 'view', 'viewManager'):
-##				glob[k] = None
-##		glob['subtabs'] = glob['page'].__dict__.get('subtabs')
-##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
-##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
 		glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print ("""Welcome to the Qshot Shell.
@@ -299,4 +188,21 @@ viewManager() viewManager
 """).format(**glob)
 		return glob
 
+	def restart(self, exit=True, pyw=True, caller=''):
+		self.window.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
+		QtGui.QApplication.processEvents()
+		try:
+			qsettings = self.window.config_global.save()
+			if not exit:
+				qsettings.setValue('OVERRIDE_offset_window', True)
+			qshot._update_session_info('result','restart')
+		except:
+			pass
+		pyfile = qshot.ROOT + "/MAIN.pyw"
+		if not pyw:
+			pyfile = qshot.ROOT + "/gui/main.py"
+		os.startfile(pyfile)
+		if exit:
+			sys.exit(0)
 

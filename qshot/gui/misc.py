@@ -490,12 +490,12 @@ class ConfigMenu(QtGui.QMenu):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			qth.makeAction(self,
 				    'Start new Qshot',
-				    lambda *x: restart_command(self.parent(), False),
+				    lambda *x: self.APP.restart(exit=False),
 		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: restart_command(self.parent(), True),
+				    lambda *x: self.APP.restart(exit=False),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
@@ -696,34 +696,6 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-##def restart_command(window, exit=True):
-##	qsettings = window.config_global.save()
-##	if not exit:
-##		qsettings.setValue('OVERRIDE_offset_window', True)
-##	pyfile = qshot.ROOT + "/MAIN.pyw"
-##	os.startfile(pyfile)
-##	qshot._update_session_info('result','restart')
-##	sys.exit(0)
-
-def restart_command(window, exit=True, pyw=True):
-	window.setCursor(Qt.BusyCursor)
-	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-	QtGui.QApplication.processEvents()
-	try:
-		qsettings = window.config_global.save()
-		if not exit:
-			qsettings.setValue('OVERRIDE_offset_window', True)
-		qshot._update_session_info('result','restart')
-	except:
-		pass
-	pyfile = qshot.ROOT + "/MAIN.pyw"
-	if not pyw:
-		pyfile = qshot.ROOT + "/gui/main.py"
-	os.startfile(pyfile)
-	if exit:
-		sys.exit(0)
-restart = restart_command
-
 
 def show_database_connections(parent):
 	_LOG('show_database_connections')
@@ -795,7 +767,7 @@ def test_database_connection(parent):
 ##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
 
-def show_database_error(parent, what, err, message='', raise_exception=True):
+def show_database_error(parent, APP, what, err, message='', raise_exception=True):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -827,7 +799,8 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	win.show()
 	def onButtonClicked(what):
 		if what=='OK':
-			restart(parent)
+			APP = qshot._get_app_from_parent(parent)
+			APP.restart()
 	win.buttonClicked.connect(onButtonClicked)
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
