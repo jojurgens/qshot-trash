@@ -5,11 +5,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
 
-class Application(_qshot_core.Application):
+class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-	name = 'QshotWindow'
-	THINGS = {}
+
+	name = 'Qshot'
+	THINGS = {'BatchGuiApp':[]}
+	APPS = {'BatchGuiApp':[]}
 	PAGES = {}
 	SUBPAGES = {}
 
@@ -17,77 +19,49 @@ class Application(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, projectname='', parent_widget=None):
+	def __init__(self, app=None, widget=None, projectname='', ):
 		self.app_id = self.__id__
 		self.id = self.__id__
-		super(Application, self).__init__(projectname=projectname,
-		                          parent_widget=parent_widget)
+		self.api = ApiConnector(self)
+		super(QshotApp, self).__init__(app, widget, projectname)
 
-##	def execute_command(self, operation, args):
-##		# the 'execute' prefix ar just there to make searching easier - will be removed
-##		if operation == 'execute_open_dir':
-##			result = self.open_dir(args)
-##		elif operation == 'execute_thumbnail_command':
-##			result = self.thumbnail_command(**args)
-##		return result
+		# WingIDE helpers
+		import qshot.gui.main
+		isinstance(self.window, qshot.gui.main.QshotWindow)
 
 
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 
-	def scan_versions(self, entities,
-	                  steps='layout,block,anim,sim,render,comp', debug=False):
-		args = {'python': qshot.PYTHON,
-	            'root': qshot.ROOT,
-	            'projectname': entities[0]['projectname'],
-	            'steps': steps,
-	            'shotnames': ','.join([e['code'] for e in entities])}
-		if args['projectname'] == 'odd':
-			args['steps'] += ',color2d'
-		if args['projectname'] in ('solan2','hakkebakke'):
-			args['steps'] = 'comp'
+	def _show_shabang_kaboohm(self, operation, args):
+		entities = args['entities']
+		import qshot.apps.footage.scan_footage as scan_footage
+		reload(scan_footage)
 
-		if debug:
-			import qshot.entities.version.scan_folders_command_4 as scan
-			scan.go_baby([entities[0]['projectname']],
-			             steps.split(','),
-			             [e['code'] for e in entities])
-		else:
-			command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-				      ' {projectname} {steps} {shotnames}').format(**args)
+		project = {'id':entities[0]['project']['id'],
+		                  'code':entities[0]['project']['code'],
+		                  'path_root':entities[0]['project']['path_root']}
+		entities = [{'id':x['id'],
+		                 'code':x['code']} for x in entities]
 
-			if args['projectname']  in ('solan2','hakkebakke'):
-				command += ('\n{python} {root}/sm/footage/scan_footage.py '
-					       'denoise {projectname} {shotnames} x x').format(**args)
-				command += ('\n{python} {root}/sm/footage/scan_footage.py '
-					       'cleanup {projectname} {shotnames} x x').format(**args)
+		app = scan_footage.BatchGuiApp(self, self.window, project,
+		                               what = operation,
+		                               shots = entities)
+		app.show()
 
-			bat = Path().tempfile(suffix='.bat').write(command)
-			print command
-			bat.startfile()
-			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(command)
+		#self.THINGS.setdefault(name, [])
+		#self.APPS.setdefault(name, [])
+		# use weakref here?
+		# some kind of handling when closing?
+		self.THINGS['BatchGuiApp'].append(app.window)
+		self.APPS['BatchGuiApp'].append(app)
+		return app
 
-##		if project == 'solan2':
-##			shots = [row.sourcedata for row in rows]
-##			#from qshot.api.find import fancyfind
-##			shot_ids = [s['id'] for s in shots]
-##			#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
-##			from qshot.sql.model import Shot
-##			shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
-##			pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
-##			import qshot.programs.dragon.scan_scene as scan
-##			command = []
-##			for shot in shot_records:
-##				for take in shot.takes:
-##					print 'SCAN', take
-##					scan.scan_denoisedir(take)
-##
-##				#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
-##				#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+	def export_movies(self, args):
+		return self._show_shabang_kaboohm('export_movie_dialog', args)
 
-
+	def scan_versions(self, args):
+		return self._show_shabang_kaboohm('export_versions_dialog', args)
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
@@ -197,20 +171,6 @@ class Application(_qshot_core.Application):
 		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
 		glob['subtabs'] = lambda: self.window.current_page().subtabs
 		glob['noteWidget'] = lambda: self.window.current_page().note_edit
-
-##		#glob['page'] = glob['qs'].current_page()
-##		#glob['data'] = glob['page'].ENTITY_LIST2 if hasattr(glob['page'], 'ENTITY_LIST2') else None
-##		glob['grid'] = glob['page'].GRID if hasattr(glob['page'], 'GRID') else None
-##		if glob['grid']:
-##			glob['controller'] = glob['page'].GRID.CONTROLLER
-##			glob['view'] = glob['page'].GRID.CONTROLLER.VIEW
-##			glob['viewManager'] = glob['page'].GRID.CONTROLLER.viewManager
-##		else:
-##			for k in ('controller', 'view', 'viewManager'):
-##				glob[k] = None
-##		glob['subtabs'] = glob['page'].__dict__.get('subtabs')
-##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
-##		glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
 		glob['refreshGlobals'] = self._shell_globals
 		if print_:
 			print ("""Welcome to the Qshot Shell.
@@ -228,3 +188,87 @@ view()        view
 viewManager() viewManager
 """).format(**glob)
 		return glob
+
+	def restart(self, exit=True, pyw=True, caller=''):
+		self.window.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
+		QtGui.QApplication.processEvents()
+		try:
+			qsettings = self.window.config_global.save()
+			if not exit:
+				qsettings.setValue('OVERRIDE_offset_window', True)
+			qshot._update_session_info('result','restart')
+		except:
+			pass
+		pyfile = qshot.ROOT + "/MAIN.pyw"
+		if not pyw:
+			pyfile = qshot.ROOT + "/gui/main.py"
+		os.startfile(pyfile)
+		if exit:
+			sys.exit(0)
+
+
+	#---------------------------------------------------------------------------
+	# API METHODS
+
+	def select(self, *args, **kwargs):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def validate(self, entity_type, column, value, entity=None):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
+		if entity_type=='Asset' and column=='code':
+			message = ('Are you absolutely sure that you want to rename this asset?\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
+			if not self.show_question(message):
+				self.reload()
+				return False
+		return True
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(self, *args, **kwargs)
+
+
+
+
+
+
+class ApiConnector(object):
+	data_source = 'api'
+	def __init__(self, app):
+		self.app = app
+		self._registry_find = []
+		self._registry_set_value = []
+
+	def select(self, table, columns, where, group_by='', order_by='code'):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot.api.requests as req
+		return req.select(table, columns, where, group_by, order_by, _secret_arg='3jkedjeie')
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		self._registry_set_value.append([entity_type, ids, key, value])
+		import qshot.api.requests as req
+		return req.set_value(entity_type, ids, key, value, _secret_arg='3jkedjeie')
+
+	def find(self, *args, **kwargs):
+		import qshot.api.find as find
+		self._registry_find.append(args, kwargs)
+		kwargs['_secret_arg'] = '3jkedjeie'
+		return find.find(*args, **kwargs)
+
+##	def execute_query(self, *args, **kwargs):
+##		import qshot.sql.helpers as sqh
+##		kwargs['_secret_arg'] = '3jkedjeie'
+##		sqh.execute(*args, **kwargs)
+

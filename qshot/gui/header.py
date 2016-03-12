@@ -177,7 +177,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		import qshot.apps.qtray.launcher
 		qshot.apps.qtray.launcher.qlaunchButton(self.widget)
 
-		self.fullScreenButton = misc.setup_fullscreen_button(self._parent)
+		self.fullScreenButton = setup_fullscreen_button(self._parent)
 		lay.addWidget(self.fullScreenButton)
 		lay.addWidget(self.login_button)
 

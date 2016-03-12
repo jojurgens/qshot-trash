@@ -25,12 +25,14 @@ class Grid(entity_grid_inject.GridInject):
 	             page_type = '',
 	             projectname = '',
 	             name = '',
+	             MEGA = None,
 	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
 	             classes = None,
 	             gridConfig = None
 	             ):
 		self._DADDY = DADDY # never accessed?
+		self.APP = MEGA
 		self._pageGui = DADDY
 		if hasattr(DADDY, 'DADDY'):
 			self._parentPage = DADDY.DADDY
@@ -111,7 +113,7 @@ class Grid(entity_grid_inject.GridInject):
 			return
 		self.RECEIVED.append(bugfixwhore)
 
-		if not self.validate(column, rowdata, value):
+		if not self.APP.validate(self.page_type, column, rowdata, value):
 			# Just reload whole grid, so updated value is removed.
 			# Of course this should be done in a  better way
 			self.reload()

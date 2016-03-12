@@ -623,7 +623,8 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],

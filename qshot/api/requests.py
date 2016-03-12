@@ -8,9 +8,11 @@ from qshot.loggers import register_logger
 __debug = register_logger('requests').debug
 __critical = register_logger('requests').critical
 
-def __SAVE_VALUES(): pass
 
-def select(table, columns, where, group_by='', order_by='code'):
+
+def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
+	if _secret_arg != '3jkedjeie':
+		print 'api.requedst.select called' # breakpoint 2016-03-12
 	if 'retired' not in where.lower():
 		if where:
 			where += ' AND retired=0'
@@ -21,11 +23,13 @@ def select(table, columns, where, group_by='', order_by='code'):
 		query += ' GROUP BY '+group_by
 	if order_by:
 		query += ' ORDER BY '+order_by
-	print query
+	#print query
 	return db.execute(query)
 
 
-def set_value(entity_type, ids, key, value):
+def set_value(entity_type, ids, key, value, _secret_arg=None):
+	if _secret_arg != '3jkedjeie':
+		print 'api.requedst.select called' # breakpoint 2016-03-12
 	assert isinstance(entity_type, basestring), 'entity_type: expected string'
 	assert isinstance(ids, (int, long, list, tuple)), 'id: expected int, long, list or tuple'
 
@@ -40,7 +44,7 @@ def set_value(entity_type, ids, key, value):
 
 def _set_single_value(entity_type, entity_id, key, value):
 	__debug(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
-	print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
+	#print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
@@ -60,7 +64,8 @@ def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''
 	``entity_type``'s table *same* value on several records at once. If
 	``append`` adds to string or adds entities etc"""
 	__debug(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
-	print(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+	#print('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)

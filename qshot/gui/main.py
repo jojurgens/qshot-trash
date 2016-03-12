@@ -52,7 +52,7 @@ from qshot.qt import QtCore, QtGui, Qt, __version__
 QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 import qshot.startup
-import qshot.gui.application
+import qshot.application
 
 _tm = time.time()
 import qshot
@@ -120,7 +120,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = qshot.gui.application.Application()
+				APP = qshot.application.QshotApp()
 			self.APP = APP
 			self.APP.window = self
 		else:
