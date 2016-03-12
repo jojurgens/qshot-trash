@@ -1,4 +1,6 @@
 from qshot.qt import QtGui, QtCore, Qt
+DRAW_OBJECTNAME = False
+q = QtGui
 
 class _Base(object):
 	def __init__(self,
@@ -14,11 +16,14 @@ class _Base(object):
 	             tip = None,
 	             toolTip = None,
 	             statusTip = None,
+	             noFocus = False,
 	             enabled = None,
 	             disabled = None,
 	             visible = True,
 	             onChanged = None,
 	             parentLayout = None,
+	             APP = None,
+	             debugColor = 'green',
 	             **kwargs):
 
 		self.set(self.setObjectName, objectName)
@@ -38,8 +43,8 @@ class _Base(object):
 		if styleSheet:
 			self.setStyleSheet(styleSheet)
 
-##		if noFocus 'and hasattr(self, 'setFocusPolicy'):
-##			self.se'tFocusPolicy(Qt.NoFocus)
+		if noFocus and hasattr(self, 'setFocusPolicy'):
+			self.setFocusPolicy(Qt.NoFocus)
 
 		if parentLayout is not None:
 			parentLayout.addWidget(self)
@@ -55,78 +60,54 @@ class _Base(object):
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
 
+		if APP:
+			print 'ADD APP WIDGET', self, self.objectName()
+			APP.THINGS[objectName] = self
+
+		if DRAW_OBJECTNAME:
+			self.setMouseTracking(True)
+			self._debugColor = debugColor
+			self._mouseOver = False
+
 	def set(self, func, value):
 		if value is not None:
 			func(value)
 
-##	def _setup(self, **args):
-##		pass
+	if DRAW_OBJECTNAME:
+		def enterEvent(self, event):
+			q.QWidget.enterEvent(self, event)
+			self._mouseOver = True
+			self.repaint()
+			print 'enterEvent'
+
+		def leaveEvent(self, event):
+			q.QWidget.enterEvent(self, event)
+			self._mouseOver = False
+			self.repaint()
+			print 'leaveEvent'
+
+		def paintEvent(self, event):
+			self.__class__.paintEvent(self, event)
+			if self._mouseOver:
+				r = self.rect()
+				x,y,w,h = r.x(),r.y(),r.width(),r.height()
+				painter = q.QPainter(self)
+
+				color = q.QColor(self._debugColor)
+				pen = q.QPen(q.QColor('red'))
+				painter.setPen(pen)
+				painter.fillRect(r, color)
+				painter.drawRect(x,y,w-1,h-1)
+
+				text = self.objectName() or self.__class__.__name__
+				fontColor = q.QColor(1,222,22)
+				painter.setPen(fontColor.toRgb())
+				painter.drawText(x+5, y+5,
+					             w, 20, Qt.AlignLeft | Qt.AlignTop,
+					             text)
 
 
-class FuckWidget(QtGui.QWidget, _Base):
-	def __init__(self,
-	             parent=None,
-	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             #onChanged = None,
-	             parentLayout = None,
-	             debugTextOffsetX = 5,
-	             debugTextOffsetY = 5,
-	             debugColor = 'gray',
-	             **swallow):
-		if parent:
-			QtGui.QWidget.__init__(self, parent)
-		else:
-			QtGui.QWidget.__init__(self)
-		args = locals().copy()
-		del(args['self'])
-		_Base.__init__(self, **args)
-		self.setMouseTracking(True)
-		self._debugTextOffsetX = debugTextOffsetX
-		self._debugTextOffsetY = debugTextOffsetY
-		self._debugColor = debugColor
-		self._mouseOver = False
-
-##	def enterEvent(self, event):
-##		QtGui.QWidget.enterEvent(self, event)
-##		self._mouseOver = True
-##
-##	def leaveEvent(self, event):
-##		QtGui.QWidget.enterEvent(self, event)
-##		self._mouseOver = False
-##		self.repaint()
-##
-##	def paintEvent(self, event):
-##		QtGui.QWidget.paintEvent(self, event)
-##		r = self.rect()
-##		x,y,w,h = r.x(),r.y(),r.width(),r.height()
-##		painter = QtGui.QPainter(self)
-##		if self._mouseOver:
-##			fontColor = QtGui.QColor(222,222,0)
-##			painter.setPen(fontColor.toRgb())
-##			painter.drawText(x+self._debugTextOffsetX,
-##				             y+self._debugTextOffsetY,
-##			                 w, 20, Qt.AlignLeft | Qt.AlignTop,
-##				             str('x:'+self.objectName()))
-##
-##			color = QtGui.QColor(self._debugColor)
-##			pen = QtGui.QPen(QtGui.QColor(color))
-##			painter.setPen(pen)
-##			painter.drawRect(x-1,y-1,w-1,h-1)
-##			painter.fillRect(r, color)
-
-
-class SpinBox(QtGui.QSpinBox, _Base):
+class SpinBox(q.QSpinBox, _Base):
 	def __init__(self, parent = None,
 	             value = None,
 	             minimum = None,
@@ -147,7 +128,7 @@ class SpinBox(QtGui.QSpinBox, _Base):
 	             visible = True,
 	             onChanged = None,
 	             parentLayout = None):
-		QtGui.QSpinBox.__init__(self, parent)
+		q.QSpinBox.__init__(self, parent)
 		args = locals().copy()
 		del(args['self'])
 		_Base.__init__(self, **args)
@@ -171,7 +152,7 @@ class SpinBox(QtGui.QSpinBox, _Base):
 			self.valueChanged.connect(args['onChanged'])
 
 
-class LineEdit(QtGui.QLineEdit, _Base):
+class LineEdit(q.QLineEdit, _Base):
 	def __init__(self, parent = None,
 
 	             readOnly = False,
@@ -190,7 +171,7 @@ class LineEdit(QtGui.QLineEdit, _Base):
 	             visible = True,
 	             onChanged = None,
 	             parentLayout = None):
-		QtGui.QLineEdit.__init__(self, parent)
+		q.QLineEdit.__init__(self, parent)
 		args = locals().copy()
 		del(args['self'])
 		_Base.__init__(self, **args)
@@ -199,9 +180,59 @@ class LineEdit(QtGui.QLineEdit, _Base):
 
 	def setValue(self, value, blockSignals=False):
 		self.setText(value)
+	
+
+class DateEdit(q.QDateEdit, _Base):
+	def __init__(self, parent = None,
+	             objectName = '',
+	             value = None,
+	             calendarPopup = False,
+	             clearable = False,
+	             **kwargs):
+		q.QDateEdit.__init__(self, parent)
+		kwargs.update(locals().copy())
+		del(kwargs['self'], kwargs['kwargs'])
+		_Base.__init__(self, **kwargs)
+
+		self._clearable = clearable
+		self.active = None
+		self.setDisplayFormat('MMM d') # http://doc.qt.io/qt-4.8/qdate.html#toString
+
+		self.setCalendarPopup(calendarPopup)
+
+		if clearable:
+			self.active = False
+			class LineEdit(q.QLineEdit):
+				def paintEvent(self, event):
+					if self.parent().active:
+						super(LineEdit, self).paintEvent(event)
+					else:
+						event.ignore()
+			self.setLineEdit(LineEdit(self))
+			self.dateChanged.connect(self._dateChanged)
+
+	def setValue(self, value, blockSignals=False):
+		#QtCore.QDate.currentDate()
+		block = self.blockSignals(blockSignals)
+		self.setDate(value)
+		block = self.blockSignals(False)
+
+	def getValue(self):
+		if self.active is False:
+			return None
+		else:
+			return self.date()
+
+	def clear(self):
+		self.active = False
+
+	def _dateChanged(self, date):
+		if self._clearable:
+			self.active = True
+			self.lineEdit().repaint()
 
 
-class PushButton(QtGui.QPushButton, _Base):
+class PushButton(q.QPushButton, _Base):
 	def __init__(self, parent,
 	             text = '',
 	             icon = None,
@@ -226,8 +257,9 @@ class PushButton(QtGui.QPushButton, _Base):
 	             noFocus = True,
 	             #onChanged = None,
 	             parentLayout = None,
-	             debugColor = 'green'):
-		QtGui.QPushButton.__init__(self, parent)
+	             debugColor = 'green',
+	             APP = None):
+		q.QPushButton.__init__(self, parent)
 		args = locals().copy();del(args['self'])
 		_Base.__init__(self, **args)
 
@@ -237,7 +269,7 @@ class PushButton(QtGui.QPushButton, _Base):
 		if clicked:
 			self.clicked[bool].connect(clicked)
 
-##class PushButtton(QtGui.QPushButton, _Base):
+##class PushButtton(q.QPushButton, _Base):
 ##	def __init__(self, parent=None, label=None,
 ##	             minimumWidth=None, minimumHeight=None,
 ##	             maximumWidth=None, maximumHeight=None,
@@ -246,8 +278,45 @@ class PushButton(QtGui.QPushButton, _Base):
 ##	             onClicked=None, parentLayout=None,
 ##	             flat=False):
 
+class Label(_Base, QtGui.QLabel):
+	# args can be text, parent- or just parent
+	def __init__(self, *args, **kwargs):
+		QtGui.QLabel.__init__(self, *args)
+		_Base.__init__(self, **kwargs)
+##		if len(args)==2:
+##			assert isinstance(args[0], basestring)
+##			assert isinstance(args[1], QtGui.QWidget)
+##			parent, text = args
+##		elif len(args) == 1:
+##			text = args[0]
+##			super(Label, self).__init__(args[0], **kwargs)
+##			self.setText(text)
+##			if isinstance(args[0], basestring):
+##				super(Label, self).__init__(
+##		super(EllideLabel, self).__init__(parent, **kwargs)
+##		self._text = ''
+
+
+class EllideLabel(Label):
+	"""http://stackoverflow.com/a/11764662/378409"""
+	def __init__(self, *args, **kwargs):
+		self._text = args[0] if isinstance(args[0],basestring) else ''
+		super(EllideLabel, self).__init__(*args, **kwargs)
+
+	def setText(self, text):
+		self._text = text
+		self.repaint()
+
+	def paintEvent( self, event ):
+		painter = QtGui.QPainter(self)
+
+		metrics = QtGui.QFontMetrics(self.font())
+		elided  = metrics.elidedText(self._text, Qt.ElideRight, self.width())
+
+		painter.drawText(self.rect(), self.alignment(), elided)
+
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	app = q.QApplication([])
 	widget = SpinBox(value=10101)
 	widget.show()
 	app.exec_()
