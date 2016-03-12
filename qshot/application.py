@@ -22,6 +22,7 @@ class QshotApp(_qshot_core.Application):
 	def __init__(self, app=None, widget=None, projectname='', ):
 		self.app_id = self.__id__
 		self.id = self.__id__
+		self.api = ApiConnector(self)
 		super(QshotApp, self).__init__(app, widget, projectname)
 
 		# WingIDE helpers
@@ -205,4 +206,69 @@ viewManager() viewManager
 		os.startfile(pyfile)
 		if exit:
 			sys.exit(0)
+
+
+	#---------------------------------------------------------------------------
+	# API METHODS
+
+	def select(self, *args, **kwargs):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def validate(self, entity_type, column, value, entity=None):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
+		if entity_type=='Asset' and column=='code':
+			message = ('Are you absolutely sure that you want to rename this asset?\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
+			if not self.show_question(message):
+				self.reload()
+				return False
+		return True
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(self, *args, **kwargs)
+
+
+
+
+
+
+class ApiConnector(object):
+	data_source = 'api'
+	def __init__(self, app):
+		self.app = app
+		self._registry_find = []
+		self._registry_set_value = []
+
+	def select(self, table, columns, where, group_by='', order_by='code'):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot.api.requests as req
+		return req.select(table, columns, where, group_by, order_by, _secret_arg='3jkedjeie')
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		self._registry_set_value.append([entity_type, ids, key, value])
+		import qshot.api.requests as req
+		return req.set_value(entity_type, ids, key, value, _secret_arg='3jkedjeie')
+
+	def find(self, *args, **kwargs):
+		import qshot.api.find as find
+		self._registry_find.append(args, kwargs)
+		kwargs['_secret_arg'] = '3jkedjeie'
+		return find.find(*args, **kwargs)
+
+##	def execute_query(self, *args, **kwargs):
+##		import qshot.sql.helpers as sqh
+##		kwargs['_secret_arg'] = '3jkedjeie'
+##		sqh.execute(*args, **kwargs)
 

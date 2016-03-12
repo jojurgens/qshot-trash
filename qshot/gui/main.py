@@ -39,7 +39,7 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
-import qshot.gui.application
+import qshot.application
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -109,7 +109,7 @@ class QshotWindow(qtwindow.MainWindow):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = qshot.gui.application.QshotApp()
+				APP = qshot.application.QshotApp()
 			self.APP = APP
 			self.APP.window = self
 		else:
