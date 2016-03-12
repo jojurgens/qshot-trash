@@ -33,9 +33,12 @@ class Grid(entity_grid_inject.GridInject,
 	             app_id = None,
 	             parent_widget = None,
 	             classes = None,
-	             gridConfig = None
+	             gridConfig = None,
+	             MEGA = None
 	             ):
 		#del(fiskefett) #debug
+		assert MEGA is not None
+		self.APP = qshot._get_app_from_parent(DADDY)
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
@@ -610,29 +613,6 @@ class Grid(entity_grid_inject.GridInject,
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
 	                    MULTI_SAVE=False, highlight=False):
-		import qshot.sql.save
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 1'
-
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if self.page_type=='Asset' and column.code=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			reply = QtGui.QMessageBox.question(self.view(),
-		            'Careful, young Skywalker', message,
-		            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		            QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				self.reload()
-				return
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 2'
 
 		if bugfixwhore is not None:
 			bugfixwhore
@@ -643,24 +623,15 @@ class Grid(entity_grid_inject.GridInject,
 			# breakpoint!
 			return
 		self.RECEIVED.append(bugfixwhore)
-		if CONFIG.PRINT_SETTING_DATA: # 2.37 KeyError
-			print '$edit: _on_data_edited 3'
 
-		self.__signal('received model.DATA_CHANGED')
-		try:
-			self.DADDY.widget.setCursor(Qt.BusyCursor)
-		except:
-			try:
-				self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
-			except:
-				pass
+		if not self.APP.validate(self.page_type, column.code, rowdata, value):
+			# Just reload whole grid, so updated value is removed.
+			# Of course this should be done in a  better way
+			self.reload()
+			return
 
-		if isinstance(column, basestring):
-			column # breakpoint
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
-			print '$edit: _on_data_edited 4'
+		self.APP.window.setCursor(Qt.BusyCursor)
 
-		# TAKE HACK
 		if isinstance(rowdata, list):
 			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
 			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
@@ -675,19 +646,13 @@ class Grid(entity_grid_inject.GridInject,
 					if not changed_status:
 						return
 
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 5'
-
 		if not MULTI_SAVE:
 			rowdata = [rowdata]
 		self.__debug('call requests.set_value)')
-		changed_records = requests.set_value(rowdata[0]['entity_type'],
+		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
 	                                         [d['id'] for d in rowdata],
 	                                         column['code'],
 	                                         value)
-
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:
 			self._after_data_changed(column['code'], value, changed_records,
@@ -695,16 +660,7 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			self.reload('_on_data_edited')
 
-		try:
-			self.DADDY.widget.setCursor(Qt.ArrowCursor)
-		except:
-			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
-
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
-			print '$edit: _on_data_edited 8'
-
-
-	# moved all inject methods from here
+		self.APP.window.setCursor(Qt.ArrowCursor)
 
 
 
