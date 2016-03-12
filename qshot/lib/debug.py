@@ -14,22 +14,27 @@ def list_pyfiles():
 			yield f
 
 
-def wing():
-	if not any(['Wing Ide' in x for x in sys.path]):
-		pth = r'C:\Program Files (x86)\Wing IDE 5.1'
-		if not os.path.exists(pth):
-			pth = r'C:\Program Files (x86)\Wing IDE 5.0'
-		if not os.path.exists(pth):
-			raise UserWarning('Wing IDE is not installed')
-		sys.path.append(pth)
-	import wingdbstub
-	wingdbstub.Ensure()
+def wing(ignore_errors=True):
+	try:
+		if not any(['Wing Ide' in x for x in sys.path]):
+			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+			if not os.path.exists(pth):
+				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+			if not os.path.exists(pth):
+				raise UserWarning('Wing IDE is not installed')
+			sys.path.append(pth)
+		import wingdbstub
+		wingdbstub.Ensure()
+	except Exception as err:
+		if not ignore_errors:
+			raise(err)
 
 
 def reload_scripts():
-	print 'qshot.lib.refresh.refresh()'
+	print '\nqshot.lib.refresh.refresh()'
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)
+	print '-'*100
 
 
 def show_logwindow():

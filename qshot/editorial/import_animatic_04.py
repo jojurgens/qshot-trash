@@ -40,14 +40,14 @@ def _pickle_shots(seqname, **data):
 		picklefile_cutlist.write(data.pop('cutlist'), pickle=True)
 		pickle_cutlist = picklefile_cutlist.read(pickle=True)
 	except Exception as err1:
-		print 'picklefuck', repr(err1), picklefile_cutlist
+		print 'pickle error', repr(err1), picklefile_cutlist
 
 	try:
 		picklefile_data = Path(f.format('data'))
 		picklefile_data.write(data, pickle=True)
 		pickle_data = picklefile_data.read(pickle=True)
 	except Exception as err2:
-		print 'picklefuck', repr(err2), picklefile_cutlist
+		print 'pickle error', repr(err2), picklefile_cutlist
 
 	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
 	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
@@ -439,5 +439,5 @@ if __name__=='__main__':
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 	changes = []
-	NEW_SHIT = [('q009.7', 3),]
+	NEW_SHIT = [('q013.0', 3),]
 	result = batch_import('hakkebakke', NEW_SHIT)

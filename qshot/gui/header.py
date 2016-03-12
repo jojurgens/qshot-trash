@@ -154,11 +154,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 		if SHOW_RESTARTBUTT:
-			restartButtn = setup_restart_button(self._parent)
+			restartButtn = setup_restart_button(self.parent(), self.APP)
 			lay.addWidget(restartButtn)
 
 		if SHOW_DUPE_BUTTON:
-			newButtn = setup_new_qshot_button(self.parent())
+			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			lay.addWidget(newButtn)
 
 		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
@@ -760,48 +760,48 @@ class UrlMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
 
 
-def setup_restart_button(window):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Restart')
-	button.setStatusTip('Restart')
-	button.clicked[bool].connect(lambda *x:\
-	                             restart_command(window, True,
-	                                             pyw='qshot-dev' not in __file__))
+def setup_restart_button(parent, APP):
+	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)
+	button = qtw.PushButton(parent,
+	                        flat=True,
+	                        fixedSize=(30, 16),
+	                        objectName = parent.objectName()+'/restart_button',
+	                        icon = qicons.actions.undo_grey_16.getQIcon(),
+	                        tip = 'Restart',
+	                        clicked = clicked,
+	                        APP = APP)
 	return button
 
-def setup_new_qshot_button(parent):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Start new Qshot')
-	button.setStatusTip('Start new Qshot')
-	button.clicked.connect(lambda *x: restart_command(parent, False))
+def setup_new_qshot_button(parent, APP):
+	button = qtw.PushButton(parent, flat = True,
+	                        fixedSize = (30, 16),
+	                        objectName = parent.objectName()+'/new_qshot_button',
+	                        icon = qicons.actions.duplicate_window.getQIcon(),
+	                        tip = 'Start new Qshot',
+	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
+	                        APP = APP)
 	return button
 
-def setup_fullscreen_button(self):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
-	button.setFlat(True)
-	button.resize(16, 16)
-	button.setToolTip('Show in FullScreen')
-	button.setStatusTip('Show in FullScreen')
-	self.FULLSCREEN = False
+def setup_fullscreen_button(window):
 	def command(*x):
-		if not self.FULLSCREEN:
-			self.showFullScreen()
+		if not window.FULLSCREEN:
+			window.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
 			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			self.FULLSCREEN = True
+			window.FULLSCREEN = True
 		else:
-			self.showNormal()
+			window.showNormal()
 			button.setToolTip('Return from FullScreen')
 			button.setStatusTip('Return from FullScreen')
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			self.FULLSCREEN = False
-	button.clicked[bool].connect(command)
+			window.FULLSCREEN = False
+
+	button = qtw.PushButton(parent, flat = True,
+	                        fixedSize = (30, 16),
+	                        objectName = window.objectName()+'/fullscreen_button',
+	                        icon = qicons.actions.fullscreen.getQIcon(),
+	                        tip = 'Show in FullScreen',
+	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
+	                        APP = window.APP)
 	return button

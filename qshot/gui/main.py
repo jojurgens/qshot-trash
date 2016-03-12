@@ -338,7 +338,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def restart(self):
-		misc.restart_command(self)
+		self.APP.restart(self)
 
 
 	def __signals(self): pass
@@ -879,7 +879,7 @@ class QshotWindow(qtwindow.MainWindow):
 		return qshot.scratch.pasteLink(self)
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
-			misc.show_database_error(self, what, err)
+			misc.show_database_error(self, self.APP, what, err)
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 

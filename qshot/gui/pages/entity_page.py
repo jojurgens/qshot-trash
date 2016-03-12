@@ -336,6 +336,7 @@ class EntityPage(object):
 		else:
 			assert not MEGA
 			self.APP = ''
+		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._pageWindows = {}

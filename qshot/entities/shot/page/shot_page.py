@@ -181,12 +181,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
 			if hotkey == 'Ctrl+E':
-				import qshot.entities.shot.shot_commands as sc
-				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
-				#import weakref
-				#gui = weakref.proxy(gui)
-				w = self.widget.topLevelWidget()
-				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
+				self._command_delegator('export_selected_mov', {})
+##				import qshot.entities.shot.shot_commands as sc
+##				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
+##				#import weakref
+##				#gui = weakref.proxy(gui)
+##				w = self.widget.topLevelWidget()
+##				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
 
 
 	def cmd_create(self):
@@ -232,10 +233,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self._set_shoot_finished('apr')
 
 		elif what in ('export_selected_mov', 'export_all_mov'):
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			reload(shot_actions)
-			shot_actions.showExportMovieWindow2016(self, what)
+			if what == 'export_all_mov':
+				entities = self.ENTITY_LIST2
+			else:
+				entities = self.selectedEntities()
+			super(Page, self)._command_delegator('export_movies',
+			                                     {'entities': entities})
 
+##			import qshot.entities.shot.page.shot_actions as shot_actions
+##			reload(shot_actions)
+##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)
 

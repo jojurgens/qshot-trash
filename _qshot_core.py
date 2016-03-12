@@ -5,9 +5,9 @@ import database_config
 import UserDict
 
 class Engine(object):
-	def __init__(self, gui_mode):
+	def __init__(self):
 		self.database_config = database_config.get_config()
-		self.gui_mode = gui_mode
+		self._applications = []
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -27,38 +27,44 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
 
+
 class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, projectname='', parent_widget=None, gui_mode=False):
-		self.THINGS = {}
-		self.PAGES = {}
-		self.SUBPAGES = {}
-		self.app_widgets = {}
+	def __init__(self, app=None, widget=None, projectname=''):
+		if not self.__id__:
+			raise Exception('Application.__id__ not set')
+		if app:
+			self._parent_app = app
+			self.engine = app.engine
+		else:
+			self._parent_app = None
+			self.engine = Engine()
+		self.engine._applications.append(self)
 
-		gui_mode = gui_mode or parent_widget is not None
-		if MAYA and not parent_widget:
+		if MAYA and not widget:
 			from qshot.qt import mayaWindow
-			parent_widget = mayaWindow()
-		self._parent_widget = parent_widget
+			self._parent_widget = mayaWindow()
+		else:
+			self._parent_widget = widget
+
+		#self.THINGS = {}
+		#self.PAGES = {}
+		#self.SUBPAGES = {}
+		#self.app_widgets = {}
+		self.window = None
 
 		self.project = self._startup_get_project(projectname)
 
-		self.engine = Engine(gui_mode)
 		self.context = None
-
-		self.window = None
-		self._build_gui()
 		self._install_commands()
 
-	def _build_gui(self):
-		"""Implement in subclass"""
-		pass
 
 	def _install_commands(self):
 		"""Implement in subclass"""
 		self._commands = Commands()
+
 
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', filepath='', **swallow):
@@ -71,9 +77,11 @@ class Application(object):
 			self.window._onContextChanged()
 		return self.context
 
+
 	def clear_context(self):
 		self._log.debug('')
 		self.context = None
+
 
 	def set_project(self, project):
 		self._log.info(str(project))
@@ -89,7 +97,11 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
-				func(**args)
+				func(args)
+##				try:
+##					func(**args)
+##				except TypeError:
+##					func(args)
 			else:
 				func()
 
@@ -107,6 +119,11 @@ class Application(object):
 				self.raise_exception(err)
 
 
+	def raise_exception(self, err):
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
+
+
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
 		pass
@@ -114,6 +131,41 @@ class Application(object):
 ##		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
 ##			# may get two reloads on integrator_create_file/register_workfile
 ##			self.window.fileList.reloadGrid(highlight=1000)
+
+	def __gui(): pass
+
+	def build_gui(self, parent=None):
+		"""Implement in subclass"""
+		raise Exception('No gui implemented on %s' % self)
+
+
+	def show(self):
+		if not self.window:
+			self.build_gui()
+		self.window.show()
+
+	def qapplication(self):
+		from qshot.qt import QtGui, QtCore, Qt
+		return QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	def apply_dark_scheme(self):
+		import qshot.qt.darkscheme as darkscheme
+		darkscheme.applyScheme(self.window)
+
+	def exec_(self, exit_on_close=True, dark_scheme=True):
+		qapp = self.qapplication()
+		if not self.window:
+			self.build_gui()
+			if dark_scheme:
+				self.apply_dark_scheme()
+			self.window.show()
+
+		if exit_on_close:
+			sys.exit(qapp.exec_())
+		else:
+			qapp.exec_()
+
+	def __message_boxes(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
@@ -167,9 +219,23 @@ class Application(object):
 
 		self.raise_exception(exception)
 
-	def raise_exception(self, err):
-		#self.__log.error(repr(err))
-		raise type(err), err, sys.exc_info()[2]
+	def setBusyCursor(self, restore=None):
+		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
+		that restores to ArrowCursor after given amount of time (in milliseconds),
+		in case something fails in the calling code, so that the cursor is never
+		restored there"""
+		from qshot.qt import Qt
+		self.window.setCursor(Qt.BusyCursor)
+		if restore:
+			QtCore.QTimer.singleShot(restore, self.window.setCursor(Qt.ArrowCursor))
+
+	def setArrowCursor(self):
+		from qshot.qt import Qt
+		self.window.setCursor(Qt.ArrowCursor)
+
+
+
+	def __settings(): pass
 
 	def saveSettings(self):
 		from qshot.qt import QtCore
@@ -269,6 +335,7 @@ class Application(object):
 
 	def _shell_globals(self):
 		self
+
 
 	def build_reload_button(self):
 		import qshot.lib.debug

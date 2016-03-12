@@ -190,24 +190,24 @@ def copy_source_image_th25(entity_type, projectname, entity_id, source):
 ##	return source_backup
 
 
-def __thumbnailX_path2(entity_type='', id=None):
-	# used by filmstrip
-	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
+##def __thumbnailX_path2(entity_type='', id=None):
+##	# used by filmstrip
+##	return Path(STORAGE_SERVER + 'thumbnails/%s/%i/' % (entity_type, id))
 
 
-def __thumbnailX_path(entity_type='', id=None, sizes=None, thumbnail=True,
-                   placeholder='drop_image'):
-	if id:
-		thumbdir = (STORAGE_SERVER + 'thumbnails/',
-		            '{entity_type}/{id}/'.format(**locals()))
-		if thumbnail:
-			return (thumbdir[0],
-			        thumbdir[1] + 'thumbnail_%i.{0}',
-			        sizes)
-	elif placeholder:
-		return (STORAGE_SERVER + 'placeholders/',
-		        '%s_%%s.png' % placeholder, [290])
-	return []
+##def __thumbnailX_path(entity_type='', id=None, sizes=None, thumbnail=True,
+##                   placeholder='drop_image'):
+##	if id:
+##		thumbdir = (STORAGE_SERVER + 'thumbnails/',
+##		            '{entity_type}/{id}/'.format(**locals()))
+##		if thumbnail:
+##			return (thumbdir[0],
+##			        thumbdir[1] + 'thumbnail_%i.{0}',
+##			        sizes)
+##	elif placeholder:
+##		return (STORAGE_SERVER + 'placeholders/',
+##		        '%s_%%s.png' % placeholder, [290])
+##	return []
 
 
 
