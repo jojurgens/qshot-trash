@@ -512,7 +512,8 @@ class EntityPage_Gui(object):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
 
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],

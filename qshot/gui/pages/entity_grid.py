@@ -10,6 +10,7 @@ from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
 import entity_grid_load
 import qshot.api.requests as requests
+import qshot.application
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
@@ -39,6 +40,8 @@ class Grid(entity_grid_inject.GridInject,
 		#del(fiskefett) #debug
 		assert MEGA is not None
 		self.APP = qshot._get_app_from_parent(DADDY)
+		isinstance(self.APP, qshot.application.QshotApp)
+
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
@@ -613,16 +616,20 @@ class Grid(entity_grid_inject.GridInject,
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
 	                    MULTI_SAVE=False, highlight=False):
-
-		if bugfixwhore is not None:
-			bugfixwhore
-		if bugfixwhore and bugfixwhore in self.RECEIVED:
-			# are we still using bugfixwhore?
-			self.__signal('already received, abort')
+		def _stupid_hack():
+			# Stupid hack for handling cases where the same signal is emitted twice
+			# Not sure if this is still needed
+			if bugfixwhore is not None:
+				bugfixwhore
+			if bugfixwhore and bugfixwhore in self.RECEIVED:
+				# are we still using bugfixwhore?
+				self.__signal('already received, abort')
+				self.RECEIVED.append(bugfixwhore)
+				# breakpoint!
+				return
 			self.RECEIVED.append(bugfixwhore)
-			# breakpoint!
-			return
-		self.RECEIVED.append(bugfixwhore)
+		_stupid_hack()
+		# ----------------------------------------------------------------------
 
 		if not self.APP.validate(self.page_type, column.code, rowdata, value):
 			# Just reload whole grid, so updated value is removed.
@@ -630,7 +637,7 @@ class Grid(entity_grid_inject.GridInject,
 			self.reload()
 			return
 
-		self.APP.window.setCursor(Qt.BusyCursor)
+		self.APP.setBusyCursor(2000)
 
 		if isinstance(rowdata, list):
 			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
@@ -660,7 +667,7 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			self.reload('_on_data_edited')
 
-		self.APP.window.setCursor(Qt.ArrowCursor)
+		self.APP.setArrowCursor()
 
 
 

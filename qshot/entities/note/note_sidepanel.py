@@ -62,6 +62,7 @@ class NoteWidget(_widgetOrQGroup):
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
 		super(NoteWidget, self).__init__(parent, 'NoteWidget')
+		self.APP = qshot._get_app_from_parent(parent)
 
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -328,7 +329,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_grid(self): # gui
 		self.__debug('')
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',

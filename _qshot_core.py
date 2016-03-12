@@ -219,6 +219,22 @@ class Application(object):
 
 		self.raise_exception(exception)
 
+	def setBusyCursor(self, restore=None):
+		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
+		that restores to ArrowCursor after given amount of time (in milliseconds),
+		in case something fails in the calling code, so that the cursor is never
+		restored there"""
+		from qshot.qt import Qt
+		self.window.setCursor(Qt.BusyCursor)
+		if restore:
+			QtCore.QTimer.singleShot(restore, self.window.setCursor(Qt.ArrowCursor))
+
+	def setArrowCursor(self):
+		from qshot.qt import Qt
+		self.window.setCursor(Qt.ArrowCursor)
+
+
+
 	def __settings(): pass
 
 	def saveSettings(self):

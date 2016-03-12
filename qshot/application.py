@@ -239,10 +239,6 @@ viewManager() viewManager
 		return self.api.find(self, *args, **kwargs)
 
 
-
-
-
-
 class ApiConnector(object):
 	data_source = 'api'
 	def __init__(self, app):
@@ -266,9 +262,4 @@ class ApiConnector(object):
 		self._registry_find.append(args, kwargs)
 		kwargs['_secret_arg'] = '3jkedjeie'
 		return find.find(*args, **kwargs)
-
-##	def execute_query(self, *args, **kwargs):
-##		import qshot.sql.helpers as sqh
-##		kwargs['_secret_arg'] = '3jkedjeie'
-##		sqh.execute(*args, **kwargs)
 
