@@ -2,7 +2,17 @@
 import os, sys
 MAYA = 'maya' in sys.executable
 import database_config
-import UserDict
+
+
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
+# Python, change this here
+QT_VERSION = 'PyQt4'
+if sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	raise NotImplementedError('PySide cannot be used with Python 2.6')
+if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+	QT_VERSION = 'PySide'
+
 
 class Engine(object):
 	def __init__(self):
@@ -49,10 +59,10 @@ class Application(object):
 		else:
 			self._parent_widget = widget
 
-		#self.THINGS = {}
-		#self.PAGES = {}
-		#self.SUBPAGES = {}
-		#self.app_widgets = {}
+		self.THINGS = {}
+		self.PAGES = {}
+		self.SUBPAGES = {}
+		self.APP_WIDGETS = {}
 		self.window = None
 
 		self.project = self._startup_get_project(projectname)
@@ -486,6 +496,45 @@ class Context(object):
 			for x in ('<b>','</b>'):
 				text = text.replace(x, '')
 		return text
+
+def _init_qt():
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
+		try:
+			import sip
+			sip.setapi(u'QDate', 2)
+			sip.setapi(u'QDateTime', 2)
+			sip.setapi(u'QString', 2)
+			sip.setapi(u'QTextStream', 2)
+			sip.setapi(u'QTime', 2)
+			sip.setapi(u'QUrl', 2)
+			sip.setapi(u'QVariant', 2)
+		except:
+			# Let's just asume this has already been done; it will fail soon enough otherwise
+			pass
+		from PyQt4 import QtCore, QtGui, Qt
+	else:
+		from PySide import QtCore, QtGui
+		Qt = QtCore.Qt
+
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	return QtCore, QtGui, Qt, qapp
+
+
+def _show_splashscreen(filename):
+	QtCore, QtGui, Qt, qapp = _init_qt()
+
+	#print 'Import Qt', round(time.time()-tm, 3)
+	SPLASH = None
+	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	splash_pix = QtGui.QPixmap('%s/splashscreens/%s' % (os.path.dirname(__file__), filename))
+	SPLASH = QtGui.QSplashScreen(splash_pix)
+	#print 'SHOW SPLASH'
+	SPLASH.show()
+	QtGui.QApplication.processEvents()
+	return SPLASH
+
+
 
 if __name__=='__main__':
 	context = Context(['Project', u'elias', 1001],

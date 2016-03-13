@@ -15,6 +15,7 @@ else:
 """
 
 import os, sys, time
+import _qshot_core as core
 import database_config as main_config
 
 _LOADER = None
@@ -22,7 +23,7 @@ _LOADER = None
 def qshot_loader():
 	global _LOADER
 	if not _LOADER:
-		splashcreen  = main_config._show_splashscreen('qshot_loader.jpg')
+		splashcreen  = core._show_splashscreen('qshot_loader.jpg')
 		TM = time.time()
 		import qshot
 		print 'Import Qshot', round(time.time()-TM, 3)
@@ -35,7 +36,8 @@ def qshot_loader():
 		import qshot.apps.published.published_window as pub
 		print 'Import Qshot Loader', round(time.time()-tm, 3)
 		tm = time.time()
-		_LOADER = pub.App()
+		_LOADER = pub.PublishApp()
+		_LOADER.show()
 		print 'Load Loader', round(time.time()-tm, 3)
 		print 'Total:', round(time.time()-TM, 3)
 		splashcreen.hide()
@@ -45,6 +47,5 @@ def qshot_loader():
 	return _LOADER
 
 if __name__=='__main__':
-	QtCore, QtGui, Qt, qapp = main_config._init_qt()
 	qshot_loader()
 	sys.exit(qapp.exec_())
