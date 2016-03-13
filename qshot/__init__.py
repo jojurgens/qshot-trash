@@ -2,7 +2,7 @@
 QSHOT_3 = True
 QGRID1 = True
 QGRID2 = not QGRID1
-LOADER2 = ['User']
+LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []

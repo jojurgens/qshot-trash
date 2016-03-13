@@ -103,6 +103,9 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
+		if operation=='subTabs_lazyWidgetBuilt':
+			print '3939329 subTabs_lazyWidgetBuilt'
+			return
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:

@@ -139,9 +139,9 @@ def _on_qobject_destroyed(name, uid):
     :param name:    Name of the instance that was destroyed
     :param uid:     Unique id of the QObject used to look it up in the monitored list
     """
-    # sg_app = sgtk.platform.current_bundle()
-    # sg_app.log_debug("%s destroyed" % name)
-    print("DESTROYED %s" % name)
+##    sg_app = sgtk.platform.current_bundle()
+##    sg_app.log_debug("%s destroyed" % name)
+#     print("DESTROYED %s" % name)
     if qshot.PYSIDE_CRASH:
         KEEP_ALIVE.append(name)
         return

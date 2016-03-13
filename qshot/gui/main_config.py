@@ -143,8 +143,7 @@ class Config(object):
 			settings['last_version_used'] = qshot.__version__
 
 		if settings.get('doc_version') != qshot.__doc_version__:
-			# Show docs on startup if they have been updated since last time
-			# Qshot ran on this machine
+			# Show docs on startup if they have been updated since last session
 			settings.pop('initial_page', None)
 
 		settings.pop('gridDefaults', None)
@@ -255,7 +254,7 @@ class Config(object):
 
 		if not self._standalone:
 			SAVE['initial_page'] = self.APP.page().page_type
-			SAVE['initial_project'] = self._parent.project.code
+			SAVE['initial_project'] = self._parent.project['code']
 
 			if self._parent._unMaximisedSize:
 				self._parent.hide()

@@ -489,7 +489,7 @@ def print_query(query):
 
 if __name__=='__main__':
 	import time
-	from all import find
+	#from all import find
 	import db as api_db
 	from qshot.sql.model import Movie,Version
 
