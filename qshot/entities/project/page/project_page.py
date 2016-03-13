@@ -351,7 +351,7 @@ class ProjectWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(ProjectWindow, self).showEvent(event)
 		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-		self.page.loadManager.megaLoad()
+		self.page.loadManager.megaLoad(load_secret='sdaoisdoao')
 
 	@classmethod
 	def launch(cls):

@@ -335,7 +335,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 					'operator': 'and'}}
 				_HELLO = 14
 				self.LOAD(tab.content.loadManager.megaLoad,
-				          filters, clear=False, caller='EntityTabWidget')
+				          filters, clear=False,
+				          caller='EntityTabWidget', load_secret='ejdiejd2')
 
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
@@ -602,7 +603,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
 
-		self.content.loadManager.megaLoad(filters, clear=False, caller='EntityTabWidget')
+		self.content.loadManager.megaLoad(filters, clear=False,
+		                                  caller='EntityTabWidget',
+		                                  load_secret='ewujdi')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):

@@ -40,7 +40,8 @@ class Page(shot_page.Page):
 	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()')
+			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()',
+			                          load_secret='asds9dui029q')
 
 	def set_step(self, step):
 		pass

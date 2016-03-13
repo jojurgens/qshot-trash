@@ -55,6 +55,7 @@ if 1:
 	                 limit = None,
 	                 caller = '',
 	                 query_name = '',
+	                 load_secret = '',
 	                 reader_call_balooba  =  '',
 	                 loadObject=None):
 		global COUNT_CALLS
@@ -63,6 +64,9 @@ if 1:
 			reader_call_balooba = ' - '+reader_call_balooba
 		if CONFIG.debug['print_query_timing']:
 			print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
+
+		if not load_secret:
+			raise Exception('load_secret')
 
 		caller += 'reader.GET_FUCKSHIT > '
 

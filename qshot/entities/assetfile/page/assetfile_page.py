@@ -18,6 +18,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step='',
+	         load_secret='',
 	         MEGALOAD = ''):
 
 		# Current entities are whichever entities were selected in the parent grid.
@@ -42,11 +43,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		conditions = self.buildQuery()
 		self.page.GRID.LOADER.load(conditions,
-		                           clear=clear,
-		                           force=force,
-		                           inject=inject,
-		                           SECRET_ARGUMENT = 'GalleryLoadManager.load()',
-		                           caller=caller)
+		                           clear = clear,
+		                           force = force,
+		                           inject = inject,
+		                           load_secret = 'sdkj233',
+		                           caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
@@ -253,7 +254,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			    entity['projectname'], self.step.capitalize())
 
 		#self.load(self.current_entities, force=True, clear=False)
-		self.loadManager.megaLoad(force=True, clear=False)
+		self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
 		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 

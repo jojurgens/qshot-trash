@@ -62,7 +62,7 @@ class LoadObject(object):
 	             caller = '',
 	             select_rows = None,
 	             emit_selection_changed = False,
-	             #SECRET_ARGUMENT = '',
+	             #load_secret = '',
 	             #MEGALOAD = None,
 	             limit = None):
 		args = locals().copy();del(args['self'])
@@ -119,6 +119,8 @@ class LoadManager(object):
 		h = self.page.CONTROLLER.VIEW.header()
 		h.setStyleSheet('color:grey')
 		self.setLoadId('main')
+		if not kwargs['load_secret']:
+			raise Exception('raisin')
 		self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 		if self.pageConfig.page_type=='Note':
@@ -132,13 +134,13 @@ class LoadManager(object):
 		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
+	         caller='', LOAD_ID=None, MEGALOAD=None, load_secret='', **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'EntityPage.load > '
 		if LOAD_ID:
 			print Exception('LOAD_ID')
-		if SECRET_ARGUMENT:
-			print Exception('SECRET_ARGUMENT')
+		if not load_secret:
+			print Exception('load_secret')
 		if not MEGALOAD:
 			print 'NOt MEGALOAD'
 
@@ -152,7 +154,7 @@ class LoadManager(object):
 		            inject=inject,
 		            caller=caller,
 		            MEGALOAD = MEGALOAD,
-		            SECRET_ARGUMENT = SECRET_ARGUMENT,
+		            load_secret = load_secret,
 		            limit = self.pageConfig.loadRowLimit)
 
 		import qshot.gui.pages.entity_grid_load as egl
@@ -165,7 +167,7 @@ class LoadManager(object):
 		                           inject=inject,
 		                           caller=caller,
 		                           MEGALOAD = MEGALOAD,
-		                           SECRET_ARGUMENT = SECRET_ARGUMENT,
+		                           load_secret = load_secret,
 		                           limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
@@ -180,7 +182,7 @@ class LoadManager(object):
 	               select_rows = None,
 	               busyCursor = True,
 	               emit_selection_changed = False,
-	               SECRET_ARGUMENT = ''):
+	               load_secret = ''):
 		args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
@@ -195,7 +197,7 @@ class LoadManager(object):
 		if isinstance(rows[0], list):
 			rows = rows[0]
 		self.page._after_grid_selection_changed_DATA(None, rows,
-	                                       thisSuckerIsCalledByDetailsTab=True)
+		                                             thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
 		self.__log.info('call load on subtabs')
@@ -467,7 +469,7 @@ class EntityPage(object):
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
 					view.showingTaskMenu.connect(
-				    lambda *x: self._on_show_taskmenu(*x))
+					    lambda *x: self._on_show_taskmenu(*x))
 
 			self.CONTROLLER.signal_dataLoaded.connect(
 			    lambda *x: self.widget.signal_data_loaded.emit(*x))
@@ -596,7 +598,7 @@ class EntityPage(object):
 	def reloadGrid (self, *args, **kwargs):
 		self.loadManager.reloadGrid(*args, **kwargs)
 
-	def loadGrid (self, *args, **kwargs):
+	def loadGrid(self, *args, **kwargs):
 		self.loadManager.megaLoad(*args, **kwargs)
 
 	def reloadPanel(self, pageType, force=False):
@@ -954,7 +956,8 @@ class EntityPage(object):
 				self.views().clear()
 		else:
 			self.loadManager.megaLoad(filters=filters,
-			                          caller=caller)
+			                          caller=caller,
+			                          load_secret='e39uirejd')
 
 		if self.page_type in ('Shot','Task'):
 			self._internal['is_loading'] = False
@@ -1002,7 +1005,7 @@ class EntityPage(object):
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		sourceRows = [r.sourcedata for r in items if r.sourcedata]
 		if self.GUI.details and self.GUI.details.isVisible()\
-		  and self.page_type!='Project': # Project form has same name as newer Shot Details
+		   and self.page_type!='Project': # Project form has same name as newer Shot Details
 			# This probably is never reached - project switching is done in
 			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
 			# Project form has same name as newer Shot Details
@@ -1220,14 +1223,17 @@ class EntityPage(object):
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.loadManager.megaLoad(None, projectname=self.projectname,
-			                          caller='_initialLoad()')
+			                          caller='_initialLoad()',
+			                          load_secret='sdojwsdjs1')
 
 		if force or self.config_page['auto_load'] \
 		   or self.config_page.get('auto_load123') is True:
-			self.loadManager.megaLoad(None, caller='_initialLoad()')
+			self.loadManager.megaLoad(None, caller='_initialLoad()',
+			                          load_secret='sdojwsdjs2')
 			self.config_page['auto_load'] = -1 # deprecate?
 		if self.sidebar and self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='_initialLoad() - hasFilters')
+			self.loadManager.megaLoad(None, caller='_initialLoad() - hasFilters',
+			                          load_secret='sdojwsdjs3')
 			self.config_page['auto_load'] = -1 # deprecate?
 
 
@@ -1307,7 +1313,7 @@ class EntityPage(object):
 			                                 'secretArgument':2309309})
 		if hotkey == 'Ctrl+V':
 			self.widget.signal_command.emit('pasteLink',
-			                                 {'secretArgument':2309309})
+			                                {'secretArgument':2309309})
 
 		if not hasattr(self, 'sidebar'):
 			return
@@ -1379,7 +1385,7 @@ class EntityPage(object):
 				raise Exception('only one entity type at a time')
 			from qshot.sql.save import set_multi_value
 			changed_records = set_multi_value(entities[0][0],
-					                          [e[1] for e in entities], key, args['value'])
+			                                  [e[1] for e in entities], key, args['value'])
 			if self.page_type == 'Take' and key=='main':
 				self.reloadGrid('saved Take.main')
 				if self.subTabParent():
@@ -1514,8 +1520,8 @@ class EntityPage(object):
 			return
 
 		if len(rows) > 10 and not self.APP.show_question(
-			    'Are you sure you want to open %i folders?' % len(rows),
-			    'Lots of folders'):
+		    'Are you sure you want to open %i folders?' % len(rows),
+		    'Lots of folders'):
 			return
 
 		entities = [x.sourcedata for x in rows]

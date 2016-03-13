@@ -18,7 +18,7 @@ PRINT_TIMING_OH_YEAH = True
 
 
 class GridLoader(object):
-	"""HAndles all communication between grid and api"""
+	"""Handles all communication between grid and api"""
 	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
 	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
 	_loadlog = loggers.LOADLOG
@@ -40,15 +40,15 @@ class GridLoader(object):
 	         caller = '',
 	         select_rows = None,
 	         emit_selection_changed = False,
-	         SECRET_ARGUMENT = '',
+	         load_secret = '',
 	         MEGALOAD = None,
 	         limit = None,
 	         loadObject=None):
 		self._loadlog("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
-		if not SECRET_ARGUMENT:
-			SECRET_ARGUMENT
+		if not load_secret:
+			load_secret
 
 		if SPLASH.VISIBLE:
 			SPLASH.showMessage('Loading data', True)
@@ -75,16 +75,17 @@ class GridLoader(object):
 				#parent.CONTROLLER.clear()
 				return
 			self._loadProgressively(self.pageType, filters,
-			                        emit_selection_changed=emit_selection_changed,
-			                        caller=caller, loadObject=loadObject)
+			                        emit_selection_changed = emit_selection_changed,
+			                        caller = caller,
+			                        load_secret = load_secret,
+			                        loadObject = loadObject)
 
 		else:
 			tm = time.time()
 			entity_list = self.GET_FUCKSHIT(filters,
-##					for e in entity_list:
-##						e['tasks'] = []
 			                                limit = limit,
 			                                loadObject = loadObject,
+			                                load_secret = load_secret,
 			                                query_name = 'GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
 
@@ -113,7 +114,7 @@ class GridLoader(object):
 
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
-	                       caller='', loadObject=None):
+	                       caller='', loadObject=None, load_secret=''):
 		self.__debug("LOAD PROGRESSIVE")
 		parent = self.parent
 
@@ -135,7 +136,8 @@ class GridLoader(object):
 			reader_call_balooba = 'loadprog %s ' % entity_type
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                caller = caller,
-				                        query_name = ('GridLoader._loadProgressively %s'\
+		                                load_secret =  load_secret,
+		                                query_name = ('GridLoader._loadProgressively %s'\
 		                                              % self.pageType),
 		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)
@@ -167,7 +169,7 @@ class GridLoader(object):
 		if self._instaLoadTasks():
 			tm = time.time()
 			self.__debug('fetch tasks right away; sorting by '+\
-			              self.parent.model().modelSortConfig['name'].split(':')[-1])
+			             self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
 			if qshot.QGRID2:
@@ -349,7 +351,7 @@ class GridLoader(object):
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
-	                 caller='', reader_call_balooba='', loadObject=None):
+	                 caller='', reader_call_balooba='', loadObject=None, load_secret=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
 		parent = self.parent
@@ -365,7 +367,8 @@ class GridLoader(object):
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,
 		                                  self.projectname,
 		                                  filters,
-		                                  query_name=query_name,
+		                                  query_name = query_name,
+		                                  load_secret = load_secret,
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
 		                                  limit = limit,
 		                                  caller = caller,
@@ -382,22 +385,22 @@ class GridLoader(object):
 	           select_rows = None,
 	           busyCursor = True,
 	           emit_selection_changed = False,
-	           SECRET_ARGUMENT = '',
+	           load_secret = '',
 	           limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear:       Clear grid before reloading. Default ``False``.
 		:param list filters:     Usually none, then we use ``self._current_filters``.
 		:param list force_load:  Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param list include_ids: List of ids for entities that MUST be loaded,
-	                             regardless of what other entities are returned by the query.
-                                 Useful if change excludes filters haha
+		regardless of what other entities are returned by the query.
+		Useful if change excludes filters haha
 		:param bool select_rows: Specify what to select. Defailt ``None``, in which case already selected rows will be reselected
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
 		self._loadlog('')
 		parent = self.parent
-		if not SECRET_ARGUMENT:
-			SECRET_ARGUMENT
+		if not load_secret:
+			load_secret
 		if busyCursor:
 			parent.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
@@ -420,7 +423,7 @@ class GridLoader(object):
 
 		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
-		          SECRET_ARGUMENT = SECRET_ARGUMENT,
+		          load_secret = load_secret,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
 			parent.view2().setCursor(Qt.ArrowCursor)
@@ -540,8 +543,8 @@ class GridLoader(object):
 		#if PROCESS_EVENTS:
 
 		tm,x,x = PRTIME('afterLoad', self.pageType,
-		                       '5A - Grid._afterLoad - LOADED %s %s'\
-		                       %(len(entitylist), self.pageType.lower()), tm)
+		                '5A - Grid._afterLoad - LOADED %s %s'\
+		                %(len(entitylist), self.pageType.lower()), tm)
 			#print '\n' * 10
 
 		def _processEvents():

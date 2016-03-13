@@ -626,6 +626,7 @@ class EntityPage_Gui(object):
 		args = dict(DADDY          = self,
 		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
+		            project        = self.config_page['project'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
 		            app_id_REFACTOR_2015 = self._app_id,
