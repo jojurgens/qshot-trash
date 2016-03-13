@@ -17,7 +17,6 @@ _time_load = _loggers._time_load
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-
 import qshot
 import qshot.config_tasks
 import qshot.lib.helpers as h
@@ -454,7 +453,8 @@ class EntityPage_Gui(object):
 			tab_details.TAB_NAME = 'entityForm'
 
 			if hasattr(tab_details.gui, 'gridCombo'):
-				import qshot.qgrid.gridCombo
+				if qshot.QGRID1:
+					import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 				                                         tab_details.gui.gridCombo)
 

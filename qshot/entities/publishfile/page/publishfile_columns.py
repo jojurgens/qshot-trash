@@ -1,11 +1,13 @@
+import qshot
 from qshot.loggers import register_logger, get_logname
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.gui.datatypes.thumbnail
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
 import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
 
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, cell):
 		fontColor, backgroundColor = \

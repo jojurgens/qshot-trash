@@ -6,7 +6,6 @@ from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}

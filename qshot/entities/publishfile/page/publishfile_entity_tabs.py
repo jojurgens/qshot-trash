@@ -1,3 +1,4 @@
+import qshot
 from qshot.gui.pages.entity_tabs import *
 import qshot.gui.pages.entity_tabs as tabs
 import qshot.icons2 as qicons
@@ -105,5 +106,6 @@ class LogTab(EntityTab):
 
 
 	def load(self, data):
-		import qshot.qgrid.scratch as scratch
+		if qshot.QGRID1:
+			import qshot.qgrid.scratch as scratch
 		scratch.injectRow(self.grid, data)

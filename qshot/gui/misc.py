@@ -861,7 +861,8 @@ class Message(QtGui.QDialog):
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	if standalone:
 		qapp = QtGui.QApplication([])
-	from qshot.qgrid.controller import Controller
+	if qshot.QGRID1:
+		from qshot.qgrid.controller import Controller
 
 	columns = []
 	column_widths = {'attribute_name': 106,

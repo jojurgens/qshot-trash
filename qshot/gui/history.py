@@ -1,7 +1,9 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.api.db as db
-from qshot.qgrid.controller import Controller
 import qshot.lib.helpers
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 
 """ EVENTS
 

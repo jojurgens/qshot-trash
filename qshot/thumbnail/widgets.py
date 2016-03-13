@@ -1,7 +1,9 @@
 __all__ = ['FilmStrip', 'FilmStripButton', 'FilmStripLabel']
 
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.delegates_filmstrip
+if qshot.QGRID1:
+	import qshot.qgrid.delegates_filmstrip
 
 imageWidth = 240
 frames = 20

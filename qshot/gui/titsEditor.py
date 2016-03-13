@@ -1,15 +1,17 @@
 import time
+import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api.cache as api_cache
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
 
 
 

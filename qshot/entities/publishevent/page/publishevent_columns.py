@@ -1,12 +1,14 @@
 import time
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
 import qshot.icons2 as qicons
-import qshot.qgrid.data as qgrid_data
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.filestructure.page.filestructure_cell as fcell
 import qshot.entities.filestructure.page.filestructure_columns as fcolumns
 import qshot.gui.datatypes.thumbnail
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
 
 
 class IconCell(qgrid_data.Cell):

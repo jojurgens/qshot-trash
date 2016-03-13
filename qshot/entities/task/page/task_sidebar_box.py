@@ -1,4 +1,5 @@
 import qshot
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.sql.model as m
 import qshot.config as CONFIG
@@ -94,7 +95,8 @@ class TaskFilterBox(QtGui.QFrame):
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
-		from qshot.qgrid.controller import Controller
+		if qshot.QGRID1:
+			from qshot.qgrid.controller import Controller
 		self.grid = Controller(self,
 		                       name = 'asdfasf',
 		                       app_id_REFACTOR_2015 = ['asdas', 'asd'],

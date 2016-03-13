@@ -1,9 +1,11 @@
 import time
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
+import qshot
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
 
 class FileSizeCell(qgrid_data.Cell):
 

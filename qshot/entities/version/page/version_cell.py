@@ -1,16 +1,18 @@
 import time
 import datetime as dt
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.lib.helpers as h
-import qshot.qgrid.data as qgrid_data
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 from qshot import Path
 import qshot.entities.version.summary as summary
 import qshot.loggers as loggers
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.columns as qgrid_columns
 
 COLORS = {
     'grey': Color2('grey'),

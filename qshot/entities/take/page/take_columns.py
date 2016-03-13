@@ -1,18 +1,20 @@
 import sys
 EDIT = True
 _MAYA = False#'maya' in sys.executable
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor as tagEditor
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.columns as qgrid_columns
 
 from qshot.qt.color import Color2
 class TakeColorDelegate(qgrid_delegates.BaseDelegate):

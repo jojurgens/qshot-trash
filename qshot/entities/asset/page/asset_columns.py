@@ -1,10 +1,6 @@
 import time
 
-_MAYA = False#'maya' in sys.executable
 import qshot
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
 import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset
@@ -13,9 +9,17 @@ import qshot.gui.tagEditor as tagEditor
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
 
 EDIT = True
-
+_MAYA = False#'maya' in sys.executable
 
 
 def get_types(parent, option, index, projectname=None):

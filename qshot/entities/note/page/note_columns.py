@@ -1,8 +1,8 @@
 import time, os, sys
+import qshot
 from qshot.qt import Qc, Qg, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_columns as task_columns
 #from qshot.gui.datatypes.thumbnail import ThumbnailColumn
@@ -10,6 +10,8 @@ import qshot.entities.task.page.task_columns as task_columns
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.icons2 as qicons2
 import qshot.entities.note.page.note_cell as note_cell
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 class EntityColumn(qgrid_columns.Column): # same'ish as TaskCodeColumn
 	_defaults = {

@@ -1,11 +1,13 @@
 import time
+import qshot
 from qshot.qt import QtCore
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.loggers as loggers
-import qshot.qgrid.columns as qgrid_columns
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

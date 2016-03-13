@@ -109,7 +109,6 @@ class GridLoader(object):
 		self.__debug("LOAD PROGRESSIVE")
 		parent = self.parent
 
-
 		INSTALOAD_VERSIONS = False
 		INSTALOAD_TASKS = False
 

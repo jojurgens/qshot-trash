@@ -1,11 +1,16 @@
 import sys, time
 _MAYA = False#'maya' in sys.executable
+
 import qshot
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-import qshot.entities.version.page.version_columns as kuk
+import qshot.entities.version.page.version_columns as vcol
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
 
 edit = True
 
@@ -13,10 +18,10 @@ class SummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		if qshot.DEV:
-			kuk.SummaryCell_setDATA(self)
+			vcol.SummaryCell_setDATA(self)
 		else:
 			try:
-				kuk.SummaryCell_setDATA(self)
+				vcol.SummaryCell_setDATA(self)
 			except Exception as err:
 				self.value_display = self._rowSourceData['code']
 
@@ -27,7 +32,7 @@ class RenderSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 
-		import qshot.entities.version.page.version_columns as kuk
+		import qshot.entities.version.page.version_columns as vcol
 ##		if 0:
 ####			if not self._rowSourceData['data']:
 ####				self.value_display = ''
@@ -59,7 +64,7 @@ class RenderSummaryCell(qgrid_data.Cell):
 ####			self.value_display = text
 ####			return text
 		try:
-			kuk.RenderSummaryCell_setDATA(self)
+			vcol.RenderSummaryCell_setDATA(self)
 		except Exception as err:
 			self.value_display = 'RenderSummaryCell error: '+repr(err)
 		self._cellTime = time.time()-tm

@@ -29,6 +29,7 @@
 """
 
 import time
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, Qg, Qc
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons2
@@ -326,8 +327,9 @@ def show_multi_edit_gui(parent_menu):
 ##	#                              kwargs.get('step', 'shoot'), inject=True)
 ##	return takes
 
-
-import qshot.qgrid.config as QGRID_CONFIG2
+import qshot
+if qshot.QGRID1:
+	import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks
 
 

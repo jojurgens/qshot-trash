@@ -1,12 +1,14 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 import datetime as dt
+import qshot
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
 import qshot.entities.task.page.task_cell as task_cell
-import qshot.qgrid.delegates_scratch as delegates_scratch
 from qshot.config_tasks import STATUSES, STEPS3
 import qshot.reader2 as read
+if qshot.QGRID1:
+	import qshot.qgrid.delegates_scratch as delegates_scratch
 
 def task_summary(task, webpage=False):
 	if '_metadata' not in task:

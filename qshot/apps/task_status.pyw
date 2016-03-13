@@ -32,15 +32,17 @@ SHOW_TEXT = False
 import MySQLdb
 import MySQLdb.cursors
 
+import qshot
 import database_config as qsconfig
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 
 
 

@@ -24,9 +24,6 @@ from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.view as qgrid_view
-import qshot.qgrid.model as qgrid_model
 
 from qshot.lib.qpath import Path
 #import qshot.apps.moviedrop.moviedrop
@@ -34,7 +31,13 @@ import qshot.apps.moviedrop.ui.export_movie_ui as ui
 import qshot.apps.moviedrop.export as export
 import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
-import qshot.qgrid.data as qgrid_data
+
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.view as qgrid_view
+	import qshot.qgrid.model as qgrid_model
+	import qshot.qgrid.controller
 
 RELOAD = False
 
@@ -698,7 +701,6 @@ class ExportMovieWindow(MainWindow):
 
 	def _setup_qgrid(self):
 		self.__debug('')
-		import qshot.qgrid.controller
 		args = dict(
 		    parent = self.gui.centralwidget,
 			app_id = self._app_id,

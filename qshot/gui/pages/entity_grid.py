@@ -4,12 +4,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
-import qshot.qgrid.controller as qgrid_controller
 import qshot.gui.pages.entity_grid_load
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
 import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
 
 class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug

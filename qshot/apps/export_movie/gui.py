@@ -24,19 +24,20 @@ from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.controller as qgrid_controller
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.view as qgrid_view
-import qshot.qgrid.model as qgrid_model
-import qshot.qgrid.menus as qgrid_menus
 import qshot.programs.rv.rv as rv
-
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
 import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
+
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.view as qgrid_view
+	import qshot.qgrid.model as qgrid_model
+	import qshot.qgrid.menus as qgrid_menus
 
 RELOAD = False
 

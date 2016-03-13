@@ -1,11 +1,13 @@
 import time
 from qshot.qt import QtCore,QtGui,Qt
 Qc,Qg = QtCore, QtGui
+import qshot
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.qgrid.data as qgrid_data
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'

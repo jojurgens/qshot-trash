@@ -656,7 +656,8 @@ class UrlMenu(QtGui.QMenu):
 
 if __name__=='__main__':
 	def demo():
-		from qshot.qgrid._dependencies.window3 import MainWindow
+		if qshot.QGRID1:
+			from qshot.qgrid._dependencies.window3 import MainWindow
 
 		class SubTabs(QtGui.QTabWidget):
 			def __init__(self, parent):

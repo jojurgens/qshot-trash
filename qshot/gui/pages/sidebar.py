@@ -9,10 +9,11 @@ import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.stateful as stateful
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
-import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+if qshot.QGRID1:
+	import qshot.qgrid.methods
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)

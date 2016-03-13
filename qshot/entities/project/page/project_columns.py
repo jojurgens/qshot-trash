@@ -1,10 +1,12 @@
 import qshot
-import qshot.qgrid.columns as qgrid_columns
+import qshot
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate

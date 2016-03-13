@@ -1,13 +1,14 @@
 import os
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qt.widgets.misc import FlatHoverButt
-
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+if qshot.QGRID1:
+	import qshot.qgrid.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
@@ -25,6 +26,7 @@ class ToolBar(QtGui.QToolBar):
 	             toolbarParentPage = None, # 2016-01-23 # e38378973
 	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
+		self.APP = qshot._get_app_from_parent(parent)
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller

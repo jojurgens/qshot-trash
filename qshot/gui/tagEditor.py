@@ -1,11 +1,13 @@
+import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

@@ -1,10 +1,12 @@
 import time
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as conftasks
 import qshot.icons2 as qicons
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 
 class ProjectFilesIconCell(qgrid_data.Cell):
 

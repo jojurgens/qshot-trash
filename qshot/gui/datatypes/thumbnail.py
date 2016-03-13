@@ -1,10 +1,12 @@
 import os, datetime, time
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
 import qshot.sql.base as base
 import qshot.loggers
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
 
 
 class FilmStripColumn(qgrid_columns.Column):

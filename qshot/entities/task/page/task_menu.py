@@ -1,13 +1,15 @@
 import sys, time
 import datetime as dt
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.db as db
 from qshot import Path
-import qshot.qgrid.menus as qgrid_menus
 import qshot.gui.menus
+if qshot.QGRID1:
+	import qshot.qgrid.menus as qgrid_menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

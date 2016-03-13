@@ -1,8 +1,11 @@
 import time
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.delegates_base as delegates_base
 from qshot.qt.color import Color2
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.delegates_base as delegates_base
+	import qshot.qgrid.editors
 
 class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
@@ -86,7 +89,6 @@ class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 
 class TagDelegate(qgrid_delegates.BaseDelegate):
 	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
 		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
 		return self.eeditor
 

@@ -1,6 +1,7 @@
 import qshot
 import qshot.gui.toolbar3 as tb3
-import qshot.qgrid.gridCombo as gridCombo
+if qshot.QGRID1:
+	import qshot.qgrid.gridCombo as gridCombo
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)

@@ -1,15 +1,18 @@
 import time
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.data as qgrid_data
+import qshot
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.qgrid.cell as qgrid_cell
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.config_tasks as config_tasks
+
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.cell as qgrid_cell
+	import qshot.qgrid.delegates as qgrid_delegates
 
 import socket
 SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'

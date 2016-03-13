@@ -1,10 +1,12 @@
 import time
+import qshot
 from qshot.qt import QtGui
-import qshot.qgrid.columns as qgrid_columns
 from qshot.loggers import register_logger
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.programs.dragon.cuts as cuts
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 

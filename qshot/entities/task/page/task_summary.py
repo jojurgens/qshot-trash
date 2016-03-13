@@ -1,16 +1,17 @@
 import datetime as dt
 import os, time
-import qshot.icons2 as qicons
 from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.qgrid.config as QGRID_CONFIG2
-import qshot.qgrid.columns as qgrid_columns
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid.delegates as qgrid_delegates
+if qshot.QGRID1:
+	import qshot.qgrid.config as QGRID_CONFIG2
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

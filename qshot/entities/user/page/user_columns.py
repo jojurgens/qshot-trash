@@ -1,7 +1,8 @@
-
-import qshot.qgrid.columns as qgrid_columns
+import qshot
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 

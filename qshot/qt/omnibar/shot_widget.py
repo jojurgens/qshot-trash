@@ -1,14 +1,16 @@
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.qgrid.controller as qgrid_controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
-import qshot.qgrid.delegates as qgrid_delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
 import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
+	import qshot.qgrid.delegates as qgrid_delegates
 
 class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):

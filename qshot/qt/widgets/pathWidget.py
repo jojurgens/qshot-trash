@@ -341,7 +341,7 @@ def _tip(widget, text):
 
 
 if __name__=='__main__':
-	from qshot.qgrid._dependencies.window2 import launch, qApplication
+	from qshot.qt.widwd gets import launch, qApplication
 	#qapp = QtGui.QApplication([])
 	#widget = QtGui.QWidget()
 	launch(PathWidget)

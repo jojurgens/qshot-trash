@@ -1,6 +1,7 @@
 
 QSHOT_3 = True
-QGRID2 = False
+QGRID1 = True
+QGRID2 = not QGRID1
 QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
@@ -28,15 +29,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-import database_config as _main_config
-QT_VERSION = _main_config.QT_VERSION
-##if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-##	raise NotImplementedError('PySide can not be used with Python 2.6')
-##if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
-##	QT_VERSION = 'PySide'
-####if USERNAME in ('jo','joju'):
-####	QT_VERSION = 'PyQt4'
-
+from _qshot_core import QT_VERSION
 PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html

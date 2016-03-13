@@ -1,13 +1,15 @@
 import time
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.gui.menus
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.config as QGRID_CONFIG2
 
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell

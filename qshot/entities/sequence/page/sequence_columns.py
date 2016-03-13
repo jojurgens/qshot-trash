@@ -1,11 +1,13 @@
 import sys
 EDIT = True
+import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 
 import qshot.icons2 as qicons

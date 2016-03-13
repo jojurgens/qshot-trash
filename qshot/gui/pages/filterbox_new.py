@@ -1,7 +1,9 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import register_logger, get_logname
-from qshot.qgrid.controller import Controller
 _LOGNAME = get_logname(__file__)
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 
 class FilterBoxNEW(QtGui.QFrame):
 	signal_filterBoxNEW_changed = QtCore.pyqtSignal(str)
