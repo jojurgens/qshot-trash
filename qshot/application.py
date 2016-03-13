@@ -10,10 +10,6 @@ class QshotApp(_qshot_core.Application):
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'Qshot'
-	THINGS = {'BatchGuiApp':[]}
-	APPS = {'BatchGuiApp':[]}
-	PAGES = {}
-	SUBPAGES = {}
 
 	_beta = {
 	    'use_view_under_mouse': False
@@ -24,6 +20,9 @@ class QshotApp(_qshot_core.Application):
 		self.id = self.__id__
 		self.api = ApiConnector(self)
 		super(QshotApp, self).__init__(app, widget, projectname)
+
+		self.THINGS = {'BatchGuiApp':[]}
+		self.APPS = {'BatchGuiApp':[]}
 
 		# WingIDE helpers
 		import qshot.gui.main

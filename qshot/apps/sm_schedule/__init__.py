@@ -1,6 +1,6 @@
 def fix_stupid_thumbnails():
 	from qshot.sql.model import Shot
-	shots = Shot.find(Shot.projectname=='knutsen', joinedload=['versions'])
+	shots = Shot.find(Shot.projectname=='hakkebakke', joinedload=['versions'])
 	for s in shots:
 		if s.versions:
 			thumb = s.versions[-1]._thumbnail

@@ -636,12 +636,12 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		               qicons.icons.very_happy)
 
 
-class App(_qshot_core.App):
+class PublishApp(_qshot_core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 
-	def _build_gui(self):
+	def build_gui(self):
 		self.window = PublishedWindow(self._parent_widget, self)
 		self.window._closed.connect(self.shutdown)
 		self.window.show()
@@ -652,7 +652,7 @@ class App(_qshot_core.App):
 
 
 	def set_project(self, project):
-		super(App, self).set_project(project)
+		super(PublishApp, self).set_project(project)
 		self._log.info(str(project))
 		self.window.logEntry('set_project', args)
 		self.window.assetList.load(project['code'])
@@ -663,7 +663,7 @@ class App(_qshot_core.App):
 		self.window.logEntry('execute '+operation, args)
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
-			return super(App, self).execute_command(operation,
+			return super(PublishApp, self).execute_command(operation,
 			                                        {'filepath': self.context.filepath,
 			                                        'context': self.context})
 		if operation in ('integrator_open_file', 'integrator_import_file',
@@ -672,7 +672,7 @@ class App(_qshot_core.App):
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 
 		reload(publish_scratch)
-		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.App)
+		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.PublishApp)
 
 
 	def _something_happened(self, operation, data):

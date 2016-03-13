@@ -1,8 +1,7 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
-import os, sys
+import os, sys, time
 MAYA = 'maya' in sys.executable
 import database_config
-
 
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone

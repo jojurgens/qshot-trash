@@ -239,7 +239,7 @@ class PushButton(q.QPushButton, _Base):
 	             clicked = None,
 	             checkable = False,
 	             checked = False,
-
+	             APP = None,
 	             objectName = '',
 	             minimumWidth = None,
 	             minimumHeight = None,

@@ -1,11 +1,10 @@
 import os, sys, time
 edit = True#'jj' in __file__
 _MAYA = False#'maya' in sys.executable
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.version.page.version_cell as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
@@ -16,6 +15,9 @@ import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 from qshot.configg.gui import look
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
 
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
@@ -51,17 +53,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
 		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True}),
-			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
+			('scenename',      'Scene',     'str',     True,    {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SM,
 		                                                         'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      SM,  {'wordwrap': False,
-		                                                     #'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
-		                                                     'multiEdit': False,
-		                                                     'font': {'bold': True},
-		                                                     'columnGroup': 'Main'}),
+			('code',          'Name',      'str',      True,  {'wordwrap': False,
+		                                                       #'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
+		                                                       'multiEdit': False,
+		                                                       'font': {'bold': True},
+		                                                       'columnGroup': 'Main'}),
 
 ##			('old_name',     '',           'str',     True,    {'hidden': True,
 ##		                                                        'private': not SM,

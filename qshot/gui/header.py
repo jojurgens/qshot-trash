@@ -7,10 +7,8 @@ import qshot.gui.misc as misc
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
-import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.qtwidgets as qtw
 from qshot import Path
-##import qshot.gui.misc as misc
-#from qshot.gui.main import *
 import _qshot_core
 
 extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
@@ -131,7 +129,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		lay = self.buttonLayout = QtGui.QHBoxLayout()
 		lay.setMargin(0)
 		self.horizontalLayout_3.insertLayout(1, lay)
-		Button = qtwidgets.PushButton
+		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 		                    lambda x: self._parent.pages.setPageXXX(None, 'Help'))
@@ -797,7 +795,7 @@ def setup_fullscreen_button(window):
 			button.setIcon(qicons.actions.fullscreen.getQIcon())
 			window.FULLSCREEN = False
 
-	button = qtw.PushButton(parent, flat = True,
+	button = qtw.PushButton(window, flat = True,
 	                        fixedSize = (30, 16),
 	                        objectName = window.objectName()+'/fullscreen_button',
 	                        icon = qicons.actions.fullscreen.getQIcon(),

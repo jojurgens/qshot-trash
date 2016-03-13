@@ -47,5 +47,6 @@ def qshot_loader():
 	return _LOADER
 
 if __name__=='__main__':
+	QtCore, QtGui, Qt, qapp = core._init_qt()
 	qshot_loader()
 	sys.exit(qapp.exec_())

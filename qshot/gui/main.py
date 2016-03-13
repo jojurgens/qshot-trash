@@ -15,22 +15,6 @@ all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
 
-
-"""
-Qshot is run in a single window, which contains a number of default pages -
-Projects, Users, Tasks, Notes, and then an infinite number of project
-pages - for example
-Project1 > Assets, Sequences, Shots
-Project2 > Assets, Sequences, Shots
-
-There is one app for the main gui, and individual apps for each page.
-
-app_main - MainWindow
-     app - Page
-           Dialog
-           Panel
-"""
-
 import os, sys, time
 TOTAL_TIME = time.time()
 print sys.executable
@@ -72,7 +56,6 @@ import qshot.gui.main_config as main_config
 
 import qshot.ui.icons.qrc
 from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
