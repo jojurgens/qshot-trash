@@ -1041,7 +1041,7 @@ class PageLoader(object):
 	def _setInitialPage(self):
 		# add the initial page
 		initial_page = self.w.config_global.get('initial_page')
-		initial_page = 'Shot'
+
 ##		if w.gui._note_count[1]:
 ##			if initial_page!='Help':
 ##				initial_page = 'Note'

@@ -142,13 +142,13 @@ class Config(object):
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__
 
-		settings.pop('gridDefaults', None)
-		settings.pop('restore_defaults', None)
-
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# Show docs on startup if they have been updated since last time
 			# Qshot ran on this machine
 			settings.pop('initial_page', None)
+
+		settings.pop('gridDefaults', None)
+		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
@@ -254,8 +254,8 @@ class Config(object):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			SAVE['initial_page'] = self._parent.currentPage().page_type
-			SAVE['initial_project'] = self._parent.project
+			SAVE['initial_page'] = self.APP.page().page_type
+			SAVE['initial_project'] = self._parent.project.code
 
 			if self._parent._unMaximisedSize:
 				self._parent.hide()
@@ -271,12 +271,12 @@ class Config(object):
 				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
-			elif k == 'initial_project':
-##				print 'setValue:',k,v.code
-				try:
-					qsettings.setValue('initial_project', v['code'])
-				except Exception as err:
-					print 'Failed to save initial_project setting:', repr(err)
+##			elif k == 'initial_project':
+####				print 'setValue:',k,v.code
+##				try:
+##					qsettings.setValue('initial_project', v['code'])
+##				except Exception as err:
+##					print 'Failed to save initial_project setting:', repr(err)
 			elif 'Entity' in str(v):
 				raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
