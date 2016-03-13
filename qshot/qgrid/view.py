@@ -204,18 +204,25 @@ class DragDropMixin(QtCore.QObject):
 				return
 			itemAt = indexAt.internalPointer()
 
-			def restoreCursor():
-				if hasattr(self, '_currentCursor'):
-					if self.cursor() != self._currentCursor:
-						self.setCursor(self._currentCursor)
+##			def restoreCursor():
+##				if hasattr(self, '_currentCursor'):
+##					if self.cursor() != self._currentCursor:
+##						self.setCursor(self._currentCursor)
+##			if self.isDraggable(event, indexAt, itemAt):
+##				if self.isInDragArea(indexAt):
+##					self._currentCursor = self.cursor()
+##					self.setCursor(Qt.OpenHandCursor)
+##				else:
+##					restoreCursor()
+##			else:
+##				restoreCursor()
 			if self.isDraggable(event, indexAt, itemAt):
 				if self.isInDragArea(indexAt):
-					self._currentCursor = self.cursor()
 					self.setCursor(Qt.OpenHandCursor)
 				else:
-					restoreCursor()
+					self.setCursor(Qt.ArrowCursor)
 			else:
-				restoreCursor()
+				self.setCursor(Qt.ArrowCursor)
 
 			dataAt = itemAt and itemAt.itemData[indexAt.column()] or None
 			self._underCursor['index'] = indexAt
