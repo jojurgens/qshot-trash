@@ -845,37 +845,38 @@ class EntityPage(object):
 			return self.sidebar.custom_search.text()
 
 	def hide_rows(self, ids=None, selected=False):
-		bar = self.sidebar
-		if not bar or not hasattr(bar, 'customSearch'):
+		sbar = self.sidebar
+		if not sbar or not hasattr(sbar, 'customSearch'):
 			return
 		if ids:
 			print 'hide_rows() sksdkjskjskjskjf'
 		selected_ids =  [x['id'] for x in self.get_selected_entities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
-		bar.customSearch.setVisible(True)
-		#bar.customSearch.setVisible(False)
+
 		if selected:
-			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
-			bar.customSearch.checkBox.setText('Selected Hidden')
+			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,unselected_ids)))
+			sbar.customSearch.checkBox.setText('Selected Hidden')
 		else:
-			bar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
-			bar.customSearch.checkBox.setText('Show Selected Only')
-##		bar.customSearch.show()
-		bar.customSearch.checkBox.setChecked(True)
-		bar.accordion_widget.setEnabled(False)
-		bar._emit_filters_changed()
+			sbar.customSearch.lineEdit.setText('id:%s' % ','.join(map(str,selected_ids)))
+			sbar.customSearch.checkBox.setText('Show Selected Only')
+
+		sbar.customSearch.setVisible(True)
+		sbar.customSearch.checkBox.setChecked(True)
+		sbar.accordion_widget.setEnabled(False)
+		sbar._emit_filters_changed()
 
 	def setUrl(self, url):
-		bar = self.sidebar
-		if not bar or not hasattr(bar, 'customSearch'):
+		sbar = self.sidebar
+		if not sbar or not hasattr(sbar, 'customSearch'):
 			return
-		bar.customSearch.checkBox.setVisible(True)
-		bar.customSearch.lineEdit.setVisible(True)
-		bar.customSearch.lineEdit.setText(url)
-		bar.customSearch.checkBox.setChecked(True)
-		bar.accordion_widget.setEnabled(False)
-		bar._emit_filters_changed()
+		sbar.customSearch.setVisible(True)
+##		sbar.customSearch.checkBox.setVisible(True)
+##		sbar.customSearch.lineEdit.setVisible(True)
+		sbar.customSearch.lineEdit.setText(url)
+		sbar.customSearch.checkBox.setChecked(True)
+		sbar.accordion_widget.setEnabled(False)
+		sbar._emit_filters_changed()
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------

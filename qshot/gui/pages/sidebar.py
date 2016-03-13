@@ -107,9 +107,10 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(0, acc)
 
 		self._addItems()
+
 		self.customSearch = CustomSearchWidget(self)
-		self.customSearch.hide()
 		self.mainLayout.insertWidget(0, self.customSearch)
+
 		self.refreshClearButtons()
 		self.applySidebarSettings()
 		self._setupBoxSignals()
@@ -672,6 +673,7 @@ class CustomSearchWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
+		self.hide()
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 		self.checkBox = QtGui.QCheckBox('Custom Filter')
@@ -699,6 +701,7 @@ class CustomSearchWidget(QtGui.QWidget):
 
 	def setActive(self, state, blockSignals=True):
 		qth.setValue(self.checkBox, state, blockSignals)
+		self.show()
 
 	def clearCustomSearch(self, *x):
 		"""Disable custom_search checkBox and re-enabole accordion"""
@@ -707,6 +710,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		qth.setValue(self.lineEdit, '', True)
 		QtGui.QApplication.processEvents() # 2015-02-01
 		self.parent()._emit_filters_changed()
+		self.hide()
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt.window import MainWindow
