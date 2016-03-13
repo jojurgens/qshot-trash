@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -17,10 +18,17 @@ PRINT_TIMING_OH_YEAH = True
 
 
 class GridLoader(object):
+	"""HAndles all communication between grid and api"""
 	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
 	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
+
+	def __init__(self, grid, APP, project):
+		self.grid = grid
+		self.APP = APP
+		self.project = project
+		isinstance(self.APP, qshot.application.QshotApp)
 
 	def load(self,
 	         filters = None,

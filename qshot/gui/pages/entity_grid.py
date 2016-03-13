@@ -24,6 +24,7 @@ class Grid(entity_grid_inject.GridInject):
 	def __init__(self,
 	             DADDY = None,
 	             page_type = '',
+	             project = None,
 	             projectname = '',
 	             name = '',
 	             MEGA = None,
@@ -41,6 +42,7 @@ class Grid(entity_grid_inject.GridInject):
 			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
 		self.gridConfig = gridConfig
 		self.page_type = page_type
+		self.projectname = project
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
@@ -50,7 +52,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.RECEIVED = []
 		self._selected_rows = None
 
-		self.LOADER = qshot.gui.pages.entity_grid_load.GridLoader()
+		self.LOADER = qshot.gui.pages.entity_grid_load.GridLoader(self, self.APP, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
