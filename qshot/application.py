@@ -1,13 +1,13 @@
 import os, sys
 import _qshot_core
-import qshot
+import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
 
 class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'Qshot'
 
@@ -18,11 +18,13 @@ class QshotApp(_qshot_core.Application):
 	def __init__(self, app=None, widget=None, projectname='', ):
 		self.app_id = self.__id__
 		self.id = self.__id__
-		self.api = ApiConnector(self)
 		super(QshotApp, self).__init__(app, widget, projectname)
 
 		self.THINGS = {'BatchGuiApp':[]}
 		self.APPS = {'BatchGuiApp':[]}
+
+		self.api = ApiConnector(self)
+		self.reader = DataReader(self)
 
 		# WingIDE helpers
 		import qshot.gui.main
@@ -163,7 +165,7 @@ class QshotApp(_qshot_core.Application):
 		glob = {}#globals().copy()
 		glob['app']  = self
 		glob['qs']   = self.window
-		glob['qshot']   = qshot
+		glob['qshot']   = _qshot
 		glob['page'] = lambda: self.window.current_page()
 		glob['grid'] = lambda: self.window.current_page().GRID
 		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
@@ -196,12 +198,12 @@ viewManager() viewManager
 			qsettings = self.window.config_global.save()
 			if not exit:
 				qsettings.setValue('OVERRIDE_offset_window', True)
-			qshot._update_session_info('result','restart')
+			_qshot._update_session_info('result','restart')
 		except:
 			pass
-		pyfile = qshot.ROOT + "/MAIN.pyw"
+		pyfile = _qshot.ROOT + "/MAIN.pyw"
 		if not pyw:
-			pyfile = qshot.ROOT + "/gui/main.py"
+			pyfile = _qshot.ROOT + "/gui/main.py"
 		os.startfile(pyfile)
 		if exit:
 			sys.exit(0)
@@ -237,6 +239,14 @@ viewManager() viewManager
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
 
+	def load(self, *args, **kwargs):
+		return self.reader.load(*args, **kwargs)
+
+	def __main_gui(): pass
+
+	def page(self):
+		return self.window.page()
+
 
 
 
@@ -270,4 +280,128 @@ class ApiConnector(object):
 ##		import qshot.sql.helpers as sqh
 ##		kwargs['_secret_arg'] = '3jkedjeie'
 ##		sqh.execute(*args, **kwargs)
+
+class DataReader(QtCore.QObject):
+	def __init__(self, app):
+		self.app = app
+		self.engine = app.engine
+		self.api = app.api
+
+
+	def load(self, entity_type, project, basicfilters, conditions,
+	         step = '',
+	         LOAD_ID = None,
+	         limit = None,
+	         caller = '',
+	         query_name = '',
+	         reader_call_balooba  =  '',
+	         loadObject=None):
+
+		caller += 'App.reader.load> '
+
+		# SHOT
+		if entity_type=='Shot':
+			import qshot.reader_new as read3
+			result = read3.find_shots(project = project['code'],
+			                          step = step,
+			                          caller = caller,
+			                          query_name = query_name,
+			                          #LOAD_ID = LOAD_ID,
+			                          **filters)
+			return result
+
+		if entity_type == 'Config':
+			return get_dbconfig(filters, loadObject)
+
+		if filters == -1: # no_value break
+			print 'Warning: load filters not set'
+			# no_value break
+			filters = {}
+		elif filters == _qshot.NO_VALUE:
+			print 'Warning: load filters not set'
+			filters = {}
+		filters = filters or {}
+
+		if project == 'Qvisten': # hack
+			project = 'All'
+
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+
+		# CUT
+		if entity_type == 'Cut':
+			raise qshot.ArgumentError('Cut')
+
+		# PLAYLIST
+		if entity_type == 'Playlist':
+			return find_playlist(filters)
+
+		# SEQUENCE
+		elif entity_type=='Sequence':
+			result = api.find('Sequence', filters,
+			                  projectname=projectname,
+			                  query_name=query_name)
+			result.execute(True, caller)
+
+		# TAKE
+		elif entity_type=='Take':
+			raise Exception('NEW STYLE FUCKMONKEY')
+
+		# VERSION
+		elif entity_type=='Version':
+			# 2015-12-28 - pray that we dont need projectname, cause Task page
+			# doesn't have it - project=projectname,
+			result = read3.READ_find_versions(query_name=query_name, **filters)
+
+		# PROJECT
+		elif entity_type=='Project':
+			import qshot.entities.project.find as project_find
+			result = project_find.find(filters, query_name=query_name)
+
+		# TASK
+		elif entity_type=='Task':
+			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
+
+		# ASSETFILE
+		elif entity_type=='Assetfile':
+			result = api.gallery.find(query_name=query_name,
+			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
+
+##		# MOVIE
+##		elif entity_type=='Movie':
+##			result = api.find('Movie', filters,
+##			                  query_name=query_name)
+
+		# OTHERS
+		else:
+			if entity_type not in ('Asset','Movie','Computer'):
+				raise Exception('yeah okay') # just checkin'
+			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+				filters.pop(k, None)
+			if not filters and not projectname:
+				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
+
+		return result
+##		# OTHERS
+##		else:
+##			if isinstance(filters, int):
+##				raise TypeError('filters is int')
+##			queryset = api.query.QuerySet(entity_type,
+##			                              query_name=query_name,
+##			                              project = projectname,
+##		                                  **filters)
+##
+##			records = queryset.query.all()
+##			result = [e.extract() for e in records]
+##
+##			# temp hack here, haha
+##			for i, e in enumerate(result):
+##				for k, v in e.items():
+##					if 'path' in k and isinstance(v,basestring) \
+##					   and '\\' in v and not v.startswith('\\'):
+##						e[k] = v.replace('\\','/')
+##		return result
 
