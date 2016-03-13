@@ -28,7 +28,7 @@ import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
 import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
-import qshot.gui.pages.entity_grid_load as entity_grid_load
+#import qshot.gui.pages.entity_gridX_load as entity_gridX_load
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
@@ -98,7 +98,7 @@ class LoadManager(object):
 
 	@property
 	def gridLoader(self):
-		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
+		#isinstance(self.page.GRID.LOADER, entity_gridX_load.Grid Loader)
 		return self.page.GRID.LOADER
 
 	def setLoadId(self, what):
@@ -157,8 +157,7 @@ class LoadManager(object):
 		            load_secret = load_secret,
 		            limit = self.pageConfig.loadRowLimit)
 
-		import qshot.gui.pages.entity_grid_load as egl
-		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
+		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
 
 		self.page.GRID.LOADER.load(filters,
 		                           loadObject = LoadObject(args),
@@ -173,7 +172,7 @@ class LoadManager(object):
 		self._loadlog(self.__class__.__name__+".load() done")
 
 
-	def reloadGrid(self, caller='',
+	def reloadGrid(self, caller='', load_secret='',
 	               loadRowLimit = None,
 	               clear = False,
 	               filters = None,
@@ -181,15 +180,14 @@ class LoadManager(object):
 	               include_ids = None,
 	               select_rows = None,
 	               busyCursor = True,
-	               emit_selection_changed = False,
-	               load_secret = ''):
+	               emit_selection_changed = False):
 		args = locals().copy(); del(args['self'],args['loadRowLimit'])
 		if loadRowLimit is not None:
 			self.pageConfig.loadRowLimit = loadRowLimit
 			args['limit'] = self.pageConfig.loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
-		isinstance(self.page.GRID.LOADER, entity_grid_load.GridLoader)
+		#isinstance(self.page.GRID.LOADER, entity_gridX_load.GridLoader)
 		self.page.GRID.LOADER.reload(**args)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 

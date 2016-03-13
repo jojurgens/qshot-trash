@@ -60,11 +60,13 @@ class GridLoader(object):
 		else:
 			self._current_filters = filters
 
+		# Save current row selection and clear grid and subtabs
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
 		                 new_rows = select_rows)
 
+		# timing
 		CONFIG.debug['load_time_total'] = time.time()
 
 		if self.pageType in ('Asset', 'Shot', 'Sequence'):
@@ -72,7 +74,6 @@ class GridLoader(object):
 			   and (sorted(filters.keys()) == ['text_search', 'uid'] \
 			        and not filters['text_search']\
 			        or filters.keys() == ['uid']):
-				#parent.CONTROLLER.clear()
 				return
 			self._loadProgressively(self.pageType, filters,
 			                        emit_selection_changed = emit_selection_changed,
@@ -431,6 +432,7 @@ class GridLoader(object):
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
 	                new_rows=None, clear_subtabs=True):
+		"""Save current row selection and clear grid and subtabs"""
 		self.__debug('')
 		parent = self.parent
 		if hasattr(self.DADDY, 'disable_toolbar'):

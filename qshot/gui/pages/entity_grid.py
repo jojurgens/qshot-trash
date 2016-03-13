@@ -4,7 +4,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
-import qshot.gui.pages.entity_grid_load
+import qshot.gui.pages.entity_grid_load  as entity_grid_load1
+import qshot.gui.pages.entity_grid_load2 as entity_grid_load2
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
 import qshot.api.requests as requests
@@ -52,7 +53,10 @@ class Grid(entity_grid_inject.GridInject):
 		self.RECEIVED = []
 		self._selected_rows = None
 
-		self.LOADER = qshot.gui.pages.entity_grid_load.GridLoader(self, self.APP, project)
+		if page_type in qshot.LOADER2:
+			self.LOADER = entity_grid_load2.GridLoader(self, self.APP, project)
+		else:
+			self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
