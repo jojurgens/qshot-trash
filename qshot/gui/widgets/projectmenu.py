@@ -168,7 +168,7 @@ class DataLoader(loader.LoaderThread):
 		from qshot.api.db import execute
 		assets = execute(("SELECT id, code, name, project_type, agency, client, "
 	                      "year, technique, status FROM Project"),
-	                     query_name = 'ProjectMenu DataLoader',
+	                     query_name = 'q::ProjectMenu DataLoader',
 	                     scoped_session=True)
 
 		# bug 37839 - _completer.activated passes string, not data

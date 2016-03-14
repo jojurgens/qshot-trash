@@ -309,7 +309,9 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
-	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
+	queryset = _api_query.QuerySet(entity_type,
+	                               secret_argument='30e3jd9ea211',
+	                               **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)

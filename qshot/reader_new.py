@@ -107,7 +107,8 @@ def add_master_version_to_shot(entities, step,
 
 	elist = api.find('Version',
 	                 columns = columns,
-	                 query_name = 'add_master_version_to_shot',
+	                 project = entities[0]['project'],
+	                 query_name = 'q::add_master_version_to_shot',
 	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
@@ -211,7 +212,7 @@ def __speedtest_debug_version_query(fancyfind_args):
 	                       column_names = column_names,
 	                       **fancyfind_args)
 	tm_columns = time.time()
-	versions = fancyquery2.execute(query_name = 'add_master_version_to_shot')
+	versions = fancyquery2.execute(query_name = 'q::add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
 
 
@@ -225,12 +226,12 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 	tm_all1 = time.time()
 	fancyquery = api.find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name = 'add_master_version_to_shot')
+	fancyquery.execute(query_name = 'q::add_master_version_to_shot')
 	tm_all1 = time.time()-tm_all1
 
 	tm_all2 = time.time()
 	fancyquery = api.find('Version',  **fancyfind_args)
-	fancyquery.execute(query_name = 'add_master_version_to_shot')
+	fancyquery.execute(query_name = 'q::add_master_version_to_shot')
 	tm_all2 = time.time()-tm_all2
 
 	versions = fancyquery.data
@@ -255,7 +256,7 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 	                    conditions = conditions,
 	                    project = project,
 	                    linked = linked,
-	                    query_name = 'READ_find_versions',
+	                    query_name = 'q::READ_find_versions',
 	                    text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)

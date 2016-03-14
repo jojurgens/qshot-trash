@@ -32,7 +32,7 @@ class SequenceCache(object):
 			query_str = ('SELECT id, code, title, _thumbnail, status from Sequence '
 			             'WHERE project_id=%i AND retired=0 ORDER BY code' % project_id)
 			seqs = _execute('Sequence', query_str,
-			                query_name = 'SequenceCache.in_project')
+			                query_name = 'q::SequenceCache.in_project')
 
 			for q in seqs:
 				q['entity_type'] = 'Sequence'
@@ -55,7 +55,7 @@ class ShotCache(object):
 			             'WHERE project_id=%i AND retired=0 '
 			             'ORDER BY code') % project_id
 			shots = _execute('Shot', query_str,
-			                 query_name = 'ShotCache.in_project')
+			                 query_name = 'q::ShotCache.in_project')
 			for s in shots:
 				s['entity_type'] = 'Shot'
 				s['project_id'] = project_id
@@ -130,7 +130,7 @@ class TagCache(object):
 		_tags_query = db.execute(("SELECT tagstr FROM %s "
 		                          "WHERE %s retired=0 "
 		                          "GROUP BY tagstr") % (entity_type, projectId),
-		                         query_name = 'TagCache.get_tags')
+		                         query_name = 'q::TagCache.get_tags')
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
@@ -243,7 +243,7 @@ class ProjectCache(object):
 				result = _execute('Project',
 				                  ('SELECT %s FROM Project WHERE id=%i') \
 				                  % (', '.join(cls._columnsxxxxxxxxx), id),
-				                  query_name = 'ProjectCache.get')
+				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._add_shit(result)
 				else:
@@ -260,7 +260,7 @@ class ProjectCache(object):
 				result = _execute('Project',
 				                  "SELECT %s FROM Project WHERE code='%s'"\
 				                  % (', '.join(cls._columnsxxxxxxxxx), code),
-				                  query_name = 'ProjectCache.get')
+				                  query_name = 'q::ProjectCache.get')
 				if result:
 					cls._add_shit(result)
 				else:
@@ -276,7 +276,7 @@ class ProjectCache(object):
 			query = ('SELECT %s FROM Project WHERE status="active" ORDER BY name'\
 			         % ', '.join(cls._columnsxxxxxxxxx))
 			result = _execute('Project',  query,
-			                  query_name = 'ProjectCache.get_active_projects')
+			                  query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
 			cls._add_shit(result)
 			cls.active_projects = result
@@ -299,7 +299,7 @@ class ProjectCache(object):
 			    GROUP BY Project.id
 			    ORDER BY Project.name"""% (', '.join(cls._columnsxxxxxxxxx), _INCLUDE_BUNNY)
 			cls._active_projects_with_tasks = _execute('Project', query,
-			                                           query_name = 'ProjectCache.get_active_projects_with_tasks')
+			                                           query_name = 'q::ProjectCache.get_active_projects_with_tasks')
 
 
 		for p in cls._active_projects_with_tasks:
@@ -320,7 +320,7 @@ class ProjectCache(object):
 			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._more_projects_hack =\
 			    _execute('Project', query,
-			             query_name = 'ProjectCache._get_more_projects_hack')
+			             query_name = 'q::ProjectCache._get_more_projects_hack')
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
 
@@ -332,7 +332,7 @@ class ProjectCache(object):
 			         % ', '.join(self._columnsxxxxxxxxx)
 			self.__class__._testprojects =\
 			    _execute('Project', query,
-			             query_name = 'ProjectCache._get_testprojects')
+			             query_name = 'q::ProjectCache._get_testprojects')
 			self.projects.update(dict((p['code'],p) for p in self._testprojects))
 		return self._testprojects
 
@@ -348,7 +348,7 @@ class ProjectCache(object):
 		key = 'count_' + entity_type.lower()
 		if key not in self.__dict__ or refresh:
 			result = db.execute(query % entity_type.lower(),
-			                    query_name = 'ProjectCache.count')
+			                    query_name = 'q::ProjectCache.count')
 			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
 		return self.__dict__[key]
 
@@ -357,7 +357,7 @@ class ProjectCache(object):
 		if not self._count_users:
 			result = _execute(('SELECT Project_id AS id, COUNT(User_id) AS entity_count '
 			                   'FROM `x_project_user` GROUP BY Project_id'),
-			                  query_name = 'ProjectCache.count_users')
+			                  query_name = 'q::ProjectCache.count_users')
 			self._count_users = dict((e['id'], e['entity_count']) for e in result)
 		return self._count_users
 

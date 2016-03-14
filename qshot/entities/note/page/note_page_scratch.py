@@ -185,7 +185,7 @@ GROUP BY Note.id"""
 
 def _do_query(widget, query_string, scoped_session):
 	result = db.execute(query_string,
-	                    query_name = 'note_page_scratch.load')
+	                    query_name = 'q::note_page_scratch.load')
 ##	print '-'*80
 ##	print query
 ##	print 'filters:', filters

@@ -19,7 +19,7 @@ class ProjectConfig(object):
 	all = {}
 	def __init__(self, ids=None):
 		result = db.execute("SELECT * FROM config",
-		                    query_name = 'api.project.ProjectConfig #59891')
+		                    query_name = 'q::api.project.ProjectConfig #59891')
 		for res in result:
 			self._do_ding_dong(res)
 		self.__class__.all = result

@@ -65,8 +65,8 @@ class DataLoader(_base_class):
 		entities = api.find(self._entity_type,
 		                    fancyfilters = self._filters,
 		                    conditions = self._conditions,
-		                    projectname = self._projectname,
-		                    query_name = options.get('query_name'))
+		                    project = self._project_id,
+		                    query_name = options.get('query_name', 'q::DataLoader'))
 
 		#print load_id == self._load_id, (load_id, self._load_id), '%s entities' % len(entities)
 		if load_id != self._load_id:
@@ -211,7 +211,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                caller = caller,
 		                                load_secret =  load_secret,
-		                                query_name = ('GridLoader._loadProgressively %s'\
+		                                query_name = ('q::GridLoader._loadProgressively %s'\
 		                                              % self.pageType),
 		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)

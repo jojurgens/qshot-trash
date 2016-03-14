@@ -332,7 +332,7 @@ class NoteList(UserList):
 		connection = connection or api.db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
 		                             % ','.join(map(str,notedict.keys())),
-		                             query_name = 'NoteList.fetch_replies')
+		                             query_name = 'q::NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -396,7 +396,7 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 
 	connection = api.db.ConnectionWrapper()
 	notes = connection.execute(query, entity_type='Note',
-	                           query_name = 'find_notes_by_linked_entity')
+	                           query_name = 'q::find_notes_by_linked_entity')
 	notes = NoteList(notes)
 	notes.fetch_replies(connection)
 	connection.close()

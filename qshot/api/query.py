@@ -52,8 +52,12 @@ class QuerySet(object):
 	             caller = None,
 	             query_name = '',
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
-
+	             secret_argument = None,
 	             **kwargs):
+		if secret_argument != '30e3jd9ea211' and qshot.QueryRefactor:
+			raise qshot.QueryRefactor('QuerySet')
+		CLS = self.table = m.TABLES[entity_type]
+
 		if not project and qshot.QueryRefactor\
 		   and entity_type not in ('Project','Note','Task','Assetfile')\
 		   and 'project_id' in CLS.columns()\
@@ -149,6 +153,9 @@ class QuerySet(object):
 		# ADD STUFF TO QUERY
 
 		if expressions:
+##			if qshot.QueryError\
+##			   and query_name not in ('q:add_master_version_to_shot',):
+##				raise qshot.QueryError('expressions')
 			self.add_expressions(*expressions)
 
 		#if project and entity_type!='Assetfile':
@@ -178,7 +185,7 @@ class QuerySet(object):
 		if include_ids:
 			self.include_ids(include_ids)
 
-		if conditions == -1:
+		if conditions in (qshot.NO_VALUE, -1):
 			raise Exception('no_value break')
 
 		# SOLAN TASK HACK

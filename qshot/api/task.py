@@ -360,7 +360,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 	query = '\n'.join(query)
 	result = db.execute(query,
-	                    query_name = 'get_users_per_step #2342',
+	                    query_name = 'q::get_users_per_step #2342',
 	                    inject = {'entity_type': entity_type,
 	                              'step': step,
 	                              'projectname': projectname})

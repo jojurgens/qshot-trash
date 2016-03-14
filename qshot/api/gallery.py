@@ -30,10 +30,7 @@ LATEST_SHITBANG_VERSION = True
 
 def __qshot_3_0(): pass
 
-def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
-	#import query
-	#queryset = query.QuerySet('Assetfile',  conditions)
-
+def find(conditions, show_latest_version=False, query_name='q::api.gallery.find'):
 	tm = time.time()
 
 	find = api.find('Assetfile',

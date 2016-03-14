@@ -87,7 +87,7 @@ class GridLoader(object):
 			                                limit = limit,
 			                                loadObject = loadObject,
 			                                load_secret = load_secret,
-			                                query_name = 'GridLoader.load %s' % self.pageType)
+			                                query_name = 'q::GridLoader.load %s' % self.pageType)
 			entity_list2 = extract_entitylist(entity_list)
 
 			if entity_list2 == 'FUCK OFF': # take hack
@@ -138,7 +138,7 @@ class GridLoader(object):
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                caller = caller,
 		                                load_secret =  load_secret,
-		                                query_name = ('GridLoader._loadProgressively %s'\
+		                                query_name = ('q::GridLoader._loadProgressively %s'\
 		                                              % self.pageType),
 		                                reader_call_balooba = reader_call_balooba)
 		entity_list = extract_entitylist(entity_list)

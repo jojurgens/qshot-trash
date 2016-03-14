@@ -561,7 +561,8 @@ class BuildBoxQuery(object):
 		            columns = columns,
 		            group_by = group_by,
 		            dates = self.filters.get('dates'),
-		            text_search = self.filters['text_search'])
+		            text_search = self.filters['text_search'],
+		            query_name = 'q::task.sidebar.BuildBoxQuery')
 		# this included exclude_omitted = False
 		# why would we do that?
 
