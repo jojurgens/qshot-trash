@@ -559,9 +559,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
-	scenename   = sq.Column(sq.String(256), nullable=True)
+	scenename   = sq.Column(sq.String(256),nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	_color      = sq.Column(sq.String(16), nullable=True)
+	_color      = _DEFERRED(sq.Column(sq.String(16), nullable=True))
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
@@ -579,11 +579,20 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	cut_out      = sq.Column(sq.Integer, default=0)
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
+
+	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `reel_edit_in` INT(16) NULL AFTER `__path_thumbnail_source`, ADD COLUMN `reel_edit_out` INT(16) NULL AFTER `reel_edit_in`, ADD COLUMN `reel_cut_in` INT(16) NULL AFTER `reel_edit_out`, ADD COLUMN `reel_cut_out` INT(16) NULL AFTER `reel_cut_in`, ADD COLUMN `reel` INT(2) NULL AFTER `reel_cut_out`;
+##	reel_cut_in       = sq.Column(sq.Integer)
+##	reel_cut_out      = sq.Column(sq.Integer)
+##	reel_edit_in      = sq.Column(sq.Integer)
+##	reel_edit_out     = sq.Column(sq.Integer)
+##	reel_edit_out     = sq.Column(sq.Integer)
+	cut_data          = _DEFERRED(sq.Column(sq.PickleType))
+
 	fps          = sq.Column(sq.Integer, default=0)
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
+	path_root    = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	#_thumbnail = sq.Column(sq.VARCHAR(1500))
 
 	# SELECT sm_prop_anim, sm_prop_special, sm_puppet, sm_puppet_count FROM Shot WHERE projectname='hakkebakke'
@@ -622,9 +631,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)
 	comp_week          = sq.Column(sq.Integer)
-	audio_created      = sq.Column(sq.Date)
-	xsheet_created     = sq.Column(sq.Date)
-	xsheet_audio_offset= sq.Column(sq.Integer)
+	audio_created      = _DEFERRED(sq.Column(sq.Date))
+	xsheet_created     = _DEFERRED(sq.Column(sq.Date))
+	xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)

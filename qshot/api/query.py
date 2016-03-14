@@ -127,11 +127,15 @@ class QuerySet(object):
 			conditions = fancyfilters
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
+			
+		defer, undefer = self._defer_hack(entity_type, project)
 		# ----------------------------------------------------------------------
 
 		# DO INITIAL QUERY
 		CLS = self.table = m.TABLES[entity_type]
 		self.query = CLS.query(*columns,
+		                       defer=defer,
+		                       undefer=undefer,
 		                       joinedload=joinedload,
 		                       lazyload=lazyload,
 		                       precommit=precommit)
@@ -210,12 +214,12 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 
-		if group_by:
+		if group_by: # this hould be in Base.query()
 			if not isinstance(group_by, (list, tuple)):
 				group_by = [group_by]
 			self.group_by(*group_by)
 
-		if order_by:
+		if order_by: # this hould be in Base.query()
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
@@ -397,6 +401,25 @@ class QuerySet(object):
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
+
+
+
+	def _defer_hack(self, entity_type, project):
+		# UNDEFER HACK 2016-03-14
+		# simply add deferred columns here as needed. This wil be made config'able
+		defer, undefer = [], []
+		if entity_type=='Shot':
+			if not project:
+				raise qshot.ArgumentError('project not specified')
+			projectname = ''
+			if isinstance(project, basestring):
+				projectname = project
+			else:
+				projectname = project['code']
+			if projectname == 'solan2':
+				undefer = 'cut_data'
+		return defer, undefer
+		
 	def print_query(self, pretty=True, separator=''):
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')

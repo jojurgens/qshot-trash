@@ -1,6 +1,7 @@
 import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.entities.shot.shot_info as shot_info
 from qshot.qt.color import Color2
 if qshot.QGRID1:
 	import qshot.qgrid.delegates as qgrid_delegates
@@ -101,3 +102,16 @@ class TagDelegate(qgrid_delegates.BaseDelegate):
 		                          item.sourceData_JUST_ONE()['project_id'],
 		                          refresh=True)
 		print tags
+
+
+
+class CutDataCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		from qshot.lib.edl.timecode import f2t
+		if self.value:
+			self.value_display = shot_info.get_reel_summary_html(self.value)
+			self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+		else:
+			self.value_display = ''
+
+# <tr><td colspan=2><font color=lightblue>{clip_name}{/font}</td></tr>

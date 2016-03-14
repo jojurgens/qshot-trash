@@ -22,6 +22,8 @@ __all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'G
 import os, time
 import pprint
 tm = time.time()
+
+import qshot
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt.delayedSignalProxy
@@ -1249,7 +1251,8 @@ class ViewBase(DragDropMixin):
 				reload(module)
 				menu = module.ViewContextMenu(self, position)
 			else:
-				menu = self._classes['GridContextMenuX'](self, position)
+				func = self._classes['GridContextMenuX']
+				menu = func(self, self.APP_HACK, position)
 
 		self.showingContextMenu.emit(menu)
 
@@ -1266,7 +1269,7 @@ class ViewBase(DragDropMixin):
 		if qshotConfig.debug['reload_menu']:
 			reload(menus) #r
 
-		menu = qgrid_menus.ViewMenu(parent,
+		menu = qgrid_menus.ViewMenu(parent, self.APP_HACK,
 		                            view = self,
 		                            columns = self.columns(),
 		                            gridConfig = self.gridConfig,
@@ -1447,6 +1450,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		ViewBase.__init__(self, **loc)
 
 		self.__debug('')
+		self.APP_HACK = app or qshot._get_app_from_parent(parent)
 		self.DELEGATE_WITH_EDITOR = None
 
 		self.setModel(model)

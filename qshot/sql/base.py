@@ -443,6 +443,100 @@ class Base(object):
 		#query.all = None
 		return query
 
+	
+	@classmethod
+	def query(cls, *args, **kwargs):
+		"""
+		    :param bool precommit:
+		    :param bool scoped:
+		    :param list/str defer:
+		    :param list/str undefer:
+		    :param bool retired:
+		    :param list/str joinedload:
+		    :param list/str lazyload:
+		    :param list/str order_by:
+
+		"""
+		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+
+		if cls._SESSION \
+		   and kwargs.get('precommit') is not False \
+		   and not kwargs.get('scoped'):
+			"""
+			Use session.commit() before fetching data where you must be certain
+			that you have the latest version of each record.
+
+			This is currently the default, but should be changed to optional.
+			"""
+			tm = time.time()
+			cls.commit()
+
+			if time.time()-tm > 1:
+				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+
+		# use existing session or create scoped one
+		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
+
+		# convert string args to list
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+			if k in kwargs:
+				v = kwargs[k]
+				if v == -1:
+					raise qshot.ArgumentError(k)
+				elif 'InstrumentedAttribute' in str(type(v)):
+					kwargs[k] = [v]
+				elif v in (qshot.NO_VALUE, '', None):
+					kwargs.pop(k)
+				elif not isinstance(kwargs.get(k), (list,tuple)):
+					kwargs[k] = [v]
+
+		# create the query
+		if args: # passing columns or whatever
+			query = session.query(*args)
+		else:
+			query = session.query(cls)
+
+		if not kwargs.get('retired'):
+			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
+
+		if kwargs.get('order_by'):
+			query = query.order_by(*kwargs['order_by'])
+
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			# can never remember how to write joinedload, lazyload, so just allow both
+			if wrong in kwargs:
+				if right in kwargs:
+					raise ArgumentError("Both versions of argument in use: '%s' and '%s'" % (wrong, right))
+				else:
+					kwargs[right] = kwargs.pop(wrong)
+
+
+
+		for what, function in (('defer', sq.orm.defer),
+							   ('undefer', sq.orm.undefer)):
+			if kwargs.get(what):
+				for value in kwargs[what]:
+					query = query.options(function(value))
+
+		for what, function in (('joinedload', sq.orm.joinedload),
+							   ('lazyload', sq.orm.lazyload)):
+			if kwargs.get(what):
+				load_options = kwargs[what]
+				for name in load_options:
+					# hm, do we have to add one at a time?
+					query = query.options(function(name))
+
+
+##		if 'qshot-dev' in __file__:
+##			import qshot.sql.session
+##			#print 'query: %s sec - %i queries' % (round(time.time()-tm, 3), len(qshot.sql.session.QUERIES))
+##			#print '-'*100
+##			print '%i queries' % (len(qshot.sql.session.QUERIES))
+
+		return query
+
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
 		'''By default, retired entities are excluded from all queries. Not here.'''

@@ -30,8 +30,9 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
-	def __init__(self, parent, *args, **kwargs):
+	def __init__(self, parent, APP_HACK):
 		super(BaseMenu, self).__init__(parent)
+		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
 		#palette = QtGui.QPalette()
@@ -74,11 +75,12 @@ class ViewMenu(BaseMenu):
 
 	TIMING = qshot.loggers.TIMING['menu']
 
-	def __init__(self, parent, view, columns, gridConfig=None, tearOff=True, itemAt=None):
+	def __init__(self, parent, APP_HACK, view, columns, gridConfig=None, 
+				 tearOff=True, itemAt=None):
 		tm = time.time()
 		self._debug('')
 		self.DICT = self.__dict__
-		super(ViewMenu, self).__init__(parent)
+		super(ViewMenu, self).__init__(parent, APP_HACK)
 		self.setTitle('View')
 
 		self.actions = {'hideColumn': None, 'groupBy': None}
@@ -281,7 +283,7 @@ class ViewMenu(BaseMenu):
 		super(ViewMenu, self).showEvent(event)
 
 	def columnsMenu(self):
-		menu = ColumnsMenu(self, self.COLUMNS)#, columnsOnly=True)
+		menu = ColumnsMenu(self, self.APP_HACK, self.COLUMNS)#, columnsOnly=True)
 		self.addAction(menu.menuAction())
 
 		menu.setTitle("Columns")
@@ -291,7 +293,8 @@ class ViewMenu(BaseMenu):
 
 
 	def buildGroupingMenu(self):
-		gmenu = GroupingMenu(self, self.COLUMNS, columnsOnly=False, view=self.VIEW)
+		gmenu = GroupingMenu(self, self.APP_HACK, self.COLUMNS,
+		                     columnsOnly=False, view=self.VIEW)
 		self.addAction(gmenu.menuAction())
 
 		gmenu.sig_setGrouping.connect(    lambda x:  self.sig_setGrouping.emit(x))
@@ -314,8 +317,8 @@ class ColumnsMenu(BaseMenu):
 	sig_showHideColumn = QtCore.pyqtSignal(str)
 	sig_showHideMultipleColumns = QtCore.pyqtSignal(str, list)
 
-	def __init__(self, parent, columns, title='', showRestoreAction=True):
-		super(ColumnsMenu, self).__init__(parent)
+	def __init__(self, parent, APP_HACK, columns, title='', showRestoreAction=True):
+		super(ColumnsMenu, self).__init__(parent, APP_HACK)
 		self.DICT = self.__dict__
 		self.actions = {}
 		self.columns = columns
@@ -411,8 +414,8 @@ class GroupingMenu(BaseMenu):
 	__logname = 'qgrid.menus.ColumnsMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
 
-	def __init__(self, parent, columns, title='', view=None, columnsOnly=False):
-		super(GroupingMenu, self).__init__(parent)
+	def __init__(self, parent, APP_HACK, columns, title='', view=None, columnsOnly=False):
+		super(GroupingMenu, self).__init__(parent, APP_HACK)
 		self.DICT = self.__dict__
 		self.VIEW = view
 		self.columnsOnly = columnsOnly

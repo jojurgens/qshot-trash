@@ -393,7 +393,8 @@ class BatchGuiApp(_qshot_core.Application):
 			return commands
 		else:
 			import qshot.entities.version.scan_folders_command_4 as cmd
-			commands = cmd.scan_versions_command(self.shots, values['steps'], execute=False)
+			commands = cmd.scan_versions_command(self.shots, values['steps'], 
+			                                     self.project['code'], execute=False)
 			return commands
 
 	def _validate_command(self):

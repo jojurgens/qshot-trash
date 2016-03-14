@@ -110,6 +110,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_order',     '',           'int',     True   , {'hidden': True,
 		                                                         'columnGroup': 'Editorial'}),
+			('cut_data',       '',          'str',     True,    {'hidden': True,
+		                                                         'html': True,
+		                                                         'cellClass': shot_cell.CutDataCell,
+		                                                         'columnGroup': 'Editorial'}),
+
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
 		                                                         'cellClass': qgrid_entities.HideZeroCell,
