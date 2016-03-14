@@ -40,7 +40,6 @@ class QuerySet(object):
 	             project = None,
 
 	             columns = None,
-	             column_names = None,
 	             precommit = False,
 	             joinedload = None,
 	             lazyload = None,
@@ -54,9 +53,25 @@ class QuerySet(object):
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             secret_argument = None,
 	             **kwargs):
+		CLS = self.table = m.TABLES[entity_type]
+		self._query_name = query_name or caller
+
+		if 'column_names' in kwargs:
+			raise qshot.QueryRefactor('column_names')
 		if secret_argument != '30e3jd9ea211' and qshot.QueryRefactor:
 			raise qshot.QueryRefactor('QuerySet')
-		CLS = self.table = m.TABLES[entity_type]
+		if not query_name and qshot.QueryRefactor:
+			print "qshot.QueryRefactor('query_name')"
+		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
+			raise_debug_error('conditions/fancyfilters')
+
+		if kwargs.get('with_thumbnail'): # Assetlib hack
+			raise qshot.QueryRefactor(
+			    'self.query = self.query.filter(m.Asset._thumbnail != None)')
+
+		if kwargs.get('with_path'): # Assetlib hack
+			raise qshot.QueryRefactor(
+			    'self.query = self.query.filter(m.Asset.path_root != None)')
 
 		if not project and qshot.QueryRefactor\
 		   and entity_type not in ('Project','Note','Task','Assetfile')\
@@ -64,30 +79,24 @@ class QuerySet(object):
 		   and query_name not in ('q:add_master_version_to_shot',):
 			raise qshot.QueryRefactor('project is None')
 
-		self._query_name = query_name or caller
-		if not self._query_name:
-			self._query_name # breakpoint 2016-01-30
-
-		if not columns:
-			columns = []
-		else:
+		columns = columns or []
+		if columns:
 			if not isinstance(columns, (list, tuple)):
-				raise TypeError("'columns' must be list")
+				columns = [columns]
 			for i,c in enumerate(columns):
 				if isinstance(c, basestring):
 					columns[i] = COLUMNS[c]
 
-		if column_names:
-			for col in column_names: # breakpoint 2015-10-07
-				columns.append(COLUMNS['Version'][col])
-				raise Exception('column_names')
-
-		if not conditions:
-			conditions = {}
-		else:
+		#if not conditions:
+		#	conditions = {}
+		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
+			if not isinstance(conditions, (list, tuple, dict)):
+				raise TypeError('conditions (expected list or dict)')
+			if fancyfilters:
+				raise Exception('Cannot pass both types of conditions')
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
@@ -97,14 +106,6 @@ class QuerySet(object):
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'query.QuerySet(**%s)' % pprint.pformat(self.args)
-
-		# raise if wrongness
-		if not isinstance(conditions, (list, tuple, dict)):
-			raise TypeError('conditions (expected list or dict)')
-		if fancyfilters and conditions:
-			raise Exception('Cannot pass both types of conditions')
-		if fancyfilters in (qshot.NO_VALUE, -1):
-			raise_debug_error(str(fancyfilters))
 
 		# FANCYFILTERS TO CONDITIONS -------------------------------------------
 		joins, joins2 = [], []
@@ -137,18 +138,17 @@ class QuerySet(object):
 			conditions = fancyfilters
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
-			
+
 		defer, undefer = self._defer_hack(entity_type, project)
 		# ----------------------------------------------------------------------
 
 		# DO INITIAL QUERY
-		CLS = self.table = m.TABLES[entity_type]
 		self.query = CLS.query(*columns,
-		                       defer=defer,
-		                       undefer=undefer,
-		                       joinedload=joinedload,
-		                       lazyload=lazyload,
-		                       precommit=precommit)
+		                       defer = defer,
+		                       undefer = undefer,
+		                       joinedload = joinedload,
+		                       lazyload = lazyload,
+		                       precommit = precommit)
 		# ----------------------------------------------------------------------
 		# ADD STUFF TO QUERY
 
@@ -161,13 +161,11 @@ class QuerySet(object):
 		#if project and entity_type!='Assetfile':
 		#	self.add_project(project)
 
-		if kwargs.get('with_thumbnail'): # Assetlib hack
-			self.query = self.query.filter(m.Asset._thumbnail != None)
+##		import qshot.api.scratch as api_scratch
+##		reload(api_scratch)
+##		api_scratch.do_goddamn_project_shit(project, conditions)
 
-		if kwargs.get('with_path'): # Assetlib hack
-			self.query = self.query.filter(m.Asset.path_root != None)
-
-		QUERY_BF_LINKED_HACKKK = self.query
+		QUERY_BF_LINKED_HACKKK = self.query # huh?
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -274,10 +272,6 @@ class QuerySet(object):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
 
-####	def _validate_condition__project(self, project, conditions):
-####		def cond_has_project(cond):
-####			self
-####		cond_has_project
 ##	def add_project(self, project):
 ##		# GIGA REFACTOR
 ##		# Always add project to conditions, BUT preserve project argument!
@@ -439,7 +433,7 @@ class QuerySet(object):
 			if projectname == 'solan2':
 				undefer = 'cut_data'
 		return defer, undefer
-		
+
 	def print_query(self, pretty=True, separator=''):
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')

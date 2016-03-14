@@ -18,7 +18,7 @@ import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
 __critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
-_NO_VALUE = _qshot.NO_VALUE
+NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
 def fancyfind(*args, **kwargs):
@@ -46,32 +46,34 @@ def find(entity_type,
          linked = None,
 
          columns    = None,
-         column_names = None,
          group_by   = None,
          order_by   = None,
          joinedload = None,
 
          # copuple of standard arguments. We just include these to help the IDE's autofill
-         id         = _NO_VALUE,
-         code       = _NO_VALUE,
-         project    = _NO_VALUE,
+         id         = NULL,
+         code       = NULL,
+         project    = NULL,
 
          # hacky clauses
-         sequences  = _NO_VALUE,
+         sequences  = NULL,
 
          # relational clauses
-         asset      = _NO_VALUE, # Task, Shot
-         shot       = _NO_VALUE, # Task
+         asset      = NULL, # Task, Shot
+         shot       = NULL, # Task
 
          load_id        = None,
          extract_thumbnails = None,
-         caller = 'api.find',
-         query_name = '',
+         caller         = 'api.find',
+         query_name     = '',
+         secret         = '',
 
          *expressions,
          **kwargs
          ):
 	tm = time.time()
+	if 'column_names' in kwargs:
+		raise qshot.QueryRefactor('column_names')
 
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
@@ -80,6 +82,8 @@ def find(entity_type,
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
+	elif fancyfilters:
+		fancyfilters
 
 	if conditions and isinstance(conditions['conditions'], dict):
 		# sanitize - condition dict with another condition dict inside
@@ -108,7 +112,7 @@ def find(entity_type,
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == _NO_VALUE: # 2014-06-22 exclude _NO_VALUE args immediately
+		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 			expressions.append(v)
@@ -204,7 +208,7 @@ def _sanitize_find_arguments(args):
 	for k,v in args.items():
 		if v == -1:
 			raise qshot.ArgumentError('-1')
-		if v==_NO_VALUE:
+		if v==NULL:
 			args.pop(k)
 	return args
 
@@ -254,7 +258,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			continue
 		if v == -1:
 			raise ArgumentError('-1')
-		if v != _NO_VALUE:
+		if v != NULL:
 			if k == 'project':
 				raise DeprecationWarning('project')
 				#import query_helpers as _qh
