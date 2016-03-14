@@ -54,6 +54,12 @@ class QuerySet(object):
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 
 	             **kwargs):
+		if not project and qshot.QueryRefactor\
+		   and entity_type not in ('Project','Note','Task','Assetfile')\
+		   and 'project_id' in CLS.columns()\
+		   and query_name not in ('q:add_master_version_to_shot',):
+			raise qshot.QueryRefactor('project is None')
+
 		self._query_name = query_name or caller
 		if not self._query_name:
 			self._query_name # breakpoint 2016-01-30
@@ -145,8 +151,8 @@ class QuerySet(object):
 		if expressions:
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile':
-			self.add_project(project)
+		#if project and entity_type!='Assetfile':
+		#	self.add_project(project)
 
 		if kwargs.get('with_thumbnail'): # Assetlib hack
 			self.query = self.query.filter(m.Asset._thumbnail != None)
@@ -261,29 +267,36 @@ class QuerySet(object):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
 
-	def add_project(self, project): # move to find
-		if project == _default_projects['no_project']['code']:
-			return self
-		elif project==_default_projects['qvisten_assets']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
-			                 m.Asset.tagstr!='char',
-			                 m.Asset.tagstr.notlike('char#%'),
-			                 m.Asset.tagstr.notlike('%#char#%'),
-			                 m.Asset.tagstr.notlike('%#char'))
-			self.query = self.query.filter(expression)
-			return self
-		elif project==_default_projects['qvisten_characters']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
-			                 OR(m.Asset.tagstr=='char',
-			                    m.Asset.tagstr.like('char#%'),
-			                    m.Asset.tagstr.like('%#char#%'),
-			                    m.Asset.tagstr.like('%#char')))
-			self.query = self.query.filter(expression)
-			return self
-
-		clause = qh.make_project_clause(self.table, project)
-		self.query = self.query.filter(clause)
-		return self
+####	def _validate_condition__project(self, project, conditions):
+####		def cond_has_project(cond):
+####			self
+####		cond_has_project
+##	def add_project(self, project):
+##		# GIGA REFACTOR
+##		# Always add project to conditions, BUT preserve project argument!
+##		project
+##		if project == _default_projects['no_project']['code']:
+##			return self
+##		elif project==_default_projects['qvisten_assets']['code']:
+##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
+##			                 m.Asset.tagstr!='char',
+##			                 m.Asset.tagstr.notlike('char#%'),
+##			                 m.Asset.tagstr.notlike('%#char#%'),
+##			                 m.Asset.tagstr.notlike('%#char'))
+##			self.query = self.query.filter(expression)
+##			return self
+##		elif project==_default_projects['qvisten_characters']['code']:
+##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
+##			                 OR(m.Asset.tagstr=='char',
+##			                    m.Asset.tagstr.like('char#%'),
+##			                    m.Asset.tagstr.like('%#char#%'),
+##			                    m.Asset.tagstr.like('%#char')))
+##			self.query = self.query.filter(expression)
+##			return self
+##
+##		clause = qh.make_project_clause(self.table, project)
+##		self.query = self.query.filter(clause)
+##		return self
 
 
 	def include_ids(self, ids):

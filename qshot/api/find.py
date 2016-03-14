@@ -88,15 +88,16 @@ def find(entity_type,
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
 
-
-	if project not in (None,'',_NO_VALUE):
+	if project in (qshot.NO_VALUE, 0, -1, ''):
+		raise qshot.ArgumentError('project')
+	elif project:
 		# Add the project argument to filters or conditions. Note that if neither is
 		# passed, this will create a condition with the project filter added. It
 		# may also fire off a databasse query, if user is passing project name and
 		# project doesn't exist in ProjectCache
-		conditions, fancyfilters = \
+		conditions, fancyfilters, project = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
-		del(project)
+		#del(project)
 
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
@@ -215,7 +216,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	may also fire off a databasse query, if user is passing project name and
 	project doesn't exist in ProjectCache"""
 	if project == 'HACK SHIT':
-		# dirty gui hack, jsut pretend like everything is okay
+		# dirty gui hack, just pretend like everything is okay
 		return conditions, fancyfilters
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
@@ -242,7 +243,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		fancyfilters.append(['project_id', 'is', project['id']])
 	else:
 		conditions = project_condition
-	return conditions, fancyfilters
+	return conditions, fancyfilters, project
 
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):

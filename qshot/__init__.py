@@ -126,6 +126,8 @@ class FindOneError(Exception):
 	pass
 class FUCK_THIS_SHIT(Exception):
 	pass
+class QueryRefactor(Exception):
+	pass
 
 
 _DIE_ON_ALL = True
