@@ -385,8 +385,21 @@ class Base(object):
 
 	@classmethod
 	def query(cls, *args, **kwargs):
-		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
-		#if cls._SESSION and kwargs.get('precommit') is not False:
+		"""
+		    :param bool precommit:
+		    :param bool scoped:
+		    :param list/str defer:
+		    :param list/str undefer:
+		    :param bool retired:
+		    :param list/str joinedload:
+		    :param list/str lazyload:
+		    :param list/str order_by:
+
+		"""
+		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+
 		if cls._SESSION \
 		   and kwargs.get('precommit') is not False \
 		   and not kwargs.get('scoped'):
@@ -402,50 +415,57 @@ class Base(object):
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
 
-		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query.")
+		# use existing session or create scoped one
+		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
 
-		if kwargs.get('scoped'):
-			session = cls.scoped_session()
-		else:
-			session = cls.session
+		# convert string args to list
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+			if k in kwargs:
+				v = kwargs[k]
+				if v == -1:
+					raise qshot.ArgumentError(k)
+				elif 'InstrumentedAttribute' in str(type(v)):
+					kwargs[k] = [v]
+				elif v in (qshot.NO_VALUE, '', None):
+					kwargs.pop(k)
+				elif not isinstance(kwargs.get(k), (list,tuple)):
+					kwargs[k] = [v]
 
 		# create the query
-##		try:
 		if args: # passing columns or whatever
 			query = session.query(*args)
 		else:
 			query = session.query(cls)
-##		except Exception as err:
-##			ERROR(err)
-##			return
 
-		if not kwargs.get('retired') is True:
+		if not kwargs.get('retired'):
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
 
-		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
-			if wrong in kwargs:
-				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
-
 		if kwargs.get('order_by'):
-			if isinstance(kwargs['order_by'], basestring):
-				query = query.order_by(kwargs['order_by'])
-			else:
-				query = query.order_by(*kwargs['order_by'])
+			query = query.order_by(*kwargs['order_by'])
+
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			# can never remember how to write joinedload, lazyload, so just allow both
+			if wrong in kwargs:
+				if right in kwargs:
+					raise ArgumentError("Both versions of argument in use: '%s' and '%s'" % (wrong, right))
+				else:
+					kwargs[right] = kwargs.pop(wrong)
+
+
+
+		for what, function in (('defer', sq.orm.defer),
+							   ('undefer', sq.orm.undefer)):
+			if kwargs.get(what):
+				for value in kwargs[what]:
+					query = query.options(function(value))
 
 		for what, function in (('joinedload', sq.orm.joinedload),
 							   ('lazyload', sq.orm.lazyload)):
 			if kwargs.get(what):
 				load_options = kwargs[what]
-				if isinstance(load_options, basestring):
-					load_options = [load_options]
-
-				if load_options==-1: # no_value break
-					print 'no_value break'
-				elif load_options != qshot.NO_VALUE:
-					for name in load_options:
-						query = query.options(function(name))
+				for name in load_options:
+					# hm, do we have to add one at a time?
+					query = query.options(function(name))
 
 
 ##		if 'qshot-dev' in __file__:
