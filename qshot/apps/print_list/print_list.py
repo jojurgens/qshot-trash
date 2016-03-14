@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os, sys, datetime
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -70,11 +72,16 @@ def print_assetlist(entities):
 
 
 
-def print_shotlist(entities):
+def print_shotlist(entities, carls_reel_info_hack=True):
+	if entities[0]['projectname'] != 'solan2':
+		carls_reel_info_hack = False
+	if carls_reel_info_hack:
+		import qshot.entities.shot.shot_info as shot_info
 	entity_type = entities[0]['entity_type']
+
 	tpl_header = (
 	    '<html>\n'
-	    '    <head>\n'
+	    '    <head> <meta charset="UTF-8"> \n'
 	    '    <title>Qshot</title>\n'
 	    '    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">\n'
 	    '    <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js">\n'
@@ -92,6 +99,8 @@ def print_shotlist(entities):
 		      {'code': 'summary',     'width': 150},
 		      {'code': 'tasks',       'width': 200 if projectname=='hakkebakke' else 110},
 		      {'code': 'comments',    'width': '',}]
+	if carls_reel_info_hack:
+		config.insert(1, {'code': 'reel',     'width': 150})
 	data = []
 	for ent in entities:
 		entry = {}
@@ -104,12 +113,17 @@ def print_shotlist(entities):
 
 		if entity_type == 'Shot':
 			entry['summary'] = {'id': 'summary',
-				                'value': '<b>{code}</b></br>{title}<br>{cut_duration} fr'.format(**ent)}
+				                'value': u'<b>{code}</b></br>{title}<br>{cut_duration} fr'.format(**ent)}
 		else:
 			entry['summary'] = {'id': 'summary',
 				                'value': ('<b>{code}</b></br>'
 			                              '{title}<br>{cut_duration} frames, {seconds} sec<br>'
 			                              '{shot_count} shots').format(**ent)}
+		if carls_reel_info_hack:
+			reel_html = shot_info.get_reel_summary_html(ent['cut_data'])
+			reel_html = reel_html.replace('<font color=grey>Source','<br><font color=grey>Source')
+			entry['reel'] = {'id': 'reel',
+			                 'value': reel_html}
 
 		# ----------------------------------------------------------------------
 		_task_summary_cell(ent, entry, projectname)
