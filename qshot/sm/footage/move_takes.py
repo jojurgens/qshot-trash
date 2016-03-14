@@ -83,7 +83,7 @@ def submit_move_job(projectname, shotname):
 		    'priority':      10,
 		    'prod_show':     projectname,
 	        'groups':        'sm',
-		    'reservations':  'host.processors=1+,global.olof_palme=6',
+		    'reservations':  'host.processors=1+,global.olof_palme=2',
 		    'package' : {
 		        'cmdline':   '%s %s %s' % (this_file, projectname, shotname),
 		        'prototype': 'cmdrange',
