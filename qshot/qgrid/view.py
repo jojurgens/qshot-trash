@@ -22,6 +22,8 @@ __all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'G
 import os, time
 import pprint
 tm = time.time()
+
+import qshot
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 import qshot.qt.delayedSignalProxy
@@ -1174,7 +1176,7 @@ class ViewBase(DragDropMixin):
 				errmess = repr(err)
 				selected_ID = selected[0]['sourcedata']['ID']
 				selected_data = selected[0]['sourcedata']['ID']
-				menu = first.columnConfig.cellContextMenu(self)
+				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
 
 		elif self.classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1194,7 +1196,7 @@ class ViewBase(DragDropMixin):
 				reload(module)
 				menu = module.ViewContextMenu(self, position)
 			else:
-				menu = self.classes['GridContextMenuX'](self, position)
+				menu = self.classes['GridContextMenuX'](self, self.APP_HACK, position)
 
 		self.emit_signal(self.showingContextMenu, menu)
 
@@ -1213,8 +1215,8 @@ class ViewBase(DragDropMixin):
 	                   columns = self.columns(),
 	                   gridConfig = self.gridConfig,
 	                   tearOff = False,
-		               itemAt = itemAt
-	    )
+		               itemAt = itemAt,
+		               APP_HACK = self.APP_HACK)
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
@@ -1388,6 +1390,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.__debug('')
 
 		self.CONTROLLER = controller
+		self.APP_HACK = app or qshot._get_app_from_parent(parent)
 		self.classes = classes or {}
 		self.DELEGATE_WITH_EDITOR = None
 		self.setModel(model)
@@ -1413,14 +1416,14 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 		self._setDelegates()
 
-		# set darker base color for view
-		if dark_scheme():
-			try:
-				import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
-				colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
-				colorScheme.applyViewScheme(self)
-			except AttributeError:
-				print 'PyQt5 what the FUCK!'
+##		# set darker base color for view
+##		if dark_scheme():
+##			try:
+##				import qshot.qt.darkscheme#_dependencies.window2 as qtwindow
+##				colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+##				colorScheme.applyViewScheme(self)
+##			except AttributeError:
+##				print 'PyQt5 what the FUCK!'
 
 		self.setDefaults()
 

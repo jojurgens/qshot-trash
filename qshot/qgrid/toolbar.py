@@ -17,6 +17,7 @@ class ViewButtonsController(QtCore.QObject):
 
 	def __init__(self, parent, viewController):
 		super(ViewButtonsController, self).__init__(parent)
+		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self.menuButton = ViewMenuButton(parent)
 		self.menuRow = self.menuButton._menu.viewButtonRow
@@ -38,15 +39,17 @@ class ViewButtonsController(QtCore.QObject):
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
 			menu = menus.ColumnsMenu(self.buttonWidget,
-		                                         viewController.COLUMNS)
+			                         self.APP_HACK,
+			                         viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
 			menu.sig_showHideColumn.connect(gagag)
 			butts['setColumnVisibility'].setMenu(menu)
 
 			# groupingMenu
-			menu = menus.GroupingMenu(self.buttonWidget,
-		                                          viewController.COLUMNS, '', viewController.gridView)
+			menu = menus.GroupingMenu(self.buttonWidget, self.APP_HACK,
+			                          viewController.COLUMNS, '',
+			                          viewController.gridView)
 			butts['setGrouping'].setMenu(menu)
 
 			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))

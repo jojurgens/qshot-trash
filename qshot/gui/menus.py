@@ -40,10 +40,11 @@ class ViewContextMenu(QtGui.QMenu):
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
-	def __init__(self, parent, mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, MEGA, mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
+		self.APP = MEGA
 
 		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
 		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
@@ -1006,7 +1007,7 @@ class ExportMenuController(QtCore.QObject):
 			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
-			                 'including thumbnails and an area where thos who prefer \n'
+			                 'including thumbnails and an area where those who prefer \n'
 			                 'analogue can write comments.') % entity_plural},
 
 			'export_entity_gallery_webpage': {
