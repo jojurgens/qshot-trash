@@ -73,7 +73,7 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 
 	args = {'python': qshot.PYTHON,
             'root': qshot.ROOT,
-            'projectname': entities[0]['project']['code'],
+            'projectname': projectname or entities[0]['project']['code'],
             'steps': ','.join(steps),
             'shotnames': ','.join([e['code'] for e in entities])}
 
