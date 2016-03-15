@@ -1,3 +1,12 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.sql.helpers as sqh
 from qshot.qgrid.controller import Controller
@@ -249,24 +258,27 @@ class EditorialHistory(TaskHistory):
 		self.f_date = QtGui.QDateEdit(self)
 		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
 		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
-		self.f_date.setDate(QtCore.QDate(2014, 01, 01))
+		self.f_date.setDate(QtCore.QDate(2016, 01, 01))
 		self.f_date.setCalendarPopup(True)
 		self.f_date.dateChanged.connect(lambda *x: self.load())
 		self.f_text = QtGui.QLineEdit()
 		self.b_search = QtGui.QPushButton('Search')
 		self.b_search.clicked.connect(lambda *x: self.load())
 
-
 		self.f_cut = QtGui.QCheckBox('Cut In/Out')
-		self.f_cut.setChecked(True)
+		self.f_cut.setChecked(False)
 		self.f_cut.clicked.connect(lambda *x: self.load())
 
 		self.f_edit = QtGui.QCheckBox('Edit In/Out')
-		self.f_edit.setChecked(True)
+		self.f_edit.setChecked(False)
 		self.f_edit.clicked.connect(lambda *x: self.load())
 
+		self.f_length = QtGui.QCheckBox('Length')
+		self.f_length.setChecked(False)
+		self.f_length.clicked.connect(lambda *x: self.load())
+
 		self.f_audio = QtGui.QCheckBox('Audio')
-		self.f_audio.setChecked(True)
+		self.f_audio.setChecked(False)
 		self.f_audio.clicked.connect(lambda *x: self.load())
 
 		self.f_text = QtGui.QLineEdit()
@@ -277,6 +289,7 @@ class EditorialHistory(TaskHistory):
 		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
 		toolbar.addWidget(self.f_date)
 		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.f_length)
 		toolbar.addWidget(self.f_cut)
 		toolbar.addWidget(self.f_edit)
 		toolbar.addWidget(self.f_audio)
@@ -301,36 +314,40 @@ class EditorialHistory(TaskHistory):
 		self._layout.addLayout(lay2)
 
 
-
 	def load(self, task_id=None):
 		self.setCursor(Qt.BusyCursor)
-		if task_id:
-			self.TASK_ID = task_id
-		else:
-			task_id = self.TASK_ID
 
 		date = self.f_date.date().toPyDate()
 		text = self.f_text.text().replace('*','%')
 
 		cut   = ['', "'cut_in','cut_out',"][self.f_cut.isChecked()]
 		edit  = ['', "'edit_in','edit_out',"][self.f_edit.isChecked()]
-		audio = ['', "'audio','audio_offset'"][self.f_audio.isChecked()]
+		audio = ['', "'audio','audio_offset',"][self.f_audio.isChecked()]
+		length= ['', "'cut_duration',"][self.f_audio.isChecked()]
+
+		if not any([cut, edit, audio, length]):
+			self.f_length.setChecked(True)
+			length = "'cut_duration'"
 
 		if text:
 			text = " AND description LIKE '%"+text+"%'"
 		projectname=''
 		if self.projectname:
 			projectname = " AND projectname = '"+self.projectname+"'"
-
+		if length:
+			lengthhh = ('\nAND NOT (old_value<-1 OR new_value<-1)'
+			            ' AND NOT (old_value>9999 OR new_value>9999) ')
+		else:
+			lengthhh = ''
 		query = (
-		    "SELECT * FROM `eventlog` WHERE entity_type='Shot' "
-		    "AND attribute_name IN ({cut}{edit}{audio}) "
-		    "AND old_value IS NOT NULL "
-		    "{text}{projectname}"
-		    " ORDER BY id DESC").format(**locals())
+		    "SELECT * FROM `eventlog` WHERE entity_type='Shot'"
+		    "\nAND attribute_name IN ({cut}{edit}{audio}{length})"
+		    "\nAND old_value IS NOT NULL"
+		    "\n{text}{projectname}{lengthhh}"
+		    "\nORDER BY id DESC").format(**locals())
+		print query
 		query = query.replace(',)', ')')
-
-		self.setQueryText(query)
+		self.setQueryText(query.replace('\n', ' '))
 		self.execute_query(query)
 
 
