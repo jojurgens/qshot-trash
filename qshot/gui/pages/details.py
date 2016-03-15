@@ -48,13 +48,14 @@ class Details(QtGui.QWidget):
 
 
 	def __init__(self, parent, page_type, projectname, DADDY, ui=None,
-	             standalone=False, junior=False):
+	             standalone=False, junior=False, MEGA=None):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.projectname = projectname
 		self._standalone = standalone
 		self.DADDY = DADDY
+		self.APP = MEGA
 		self.config_page = self.DADDY.config_page
 		self.current_entity = None
 		self._current_quicktime = None
@@ -606,6 +607,7 @@ class _FormBase(object):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
+		self.APP = daddy.APP
 		self.pconfig = pconfig
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -1143,6 +1145,7 @@ class Form(_FormBase):
 
 		tags, props, puppets = (self.gui.f_tagstr, self.gui.f_sm_prop_anim,
 		                        self.gui.f_sm_puppet)
+		tags.APP = props.APP = puppets.APP = self.APP
 		if not which or 'tags' in which:
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 

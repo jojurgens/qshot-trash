@@ -400,7 +400,8 @@ class EntityPage_Gui(object):
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
-			                                junior = _JUNIOR_SOLAN_HACK)
+			                                junior = _JUNIOR_SOLAN_HACK,
+			                                MEGA = self.APP)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo

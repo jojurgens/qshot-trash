@@ -58,6 +58,7 @@ class Application(object):
 		self.project = self._startup_get_project(projectname)
 
 		self.context = None
+		self.cache = Cache(self)
 		self._install_commands()
 
 
@@ -224,10 +225,11 @@ class Application(object):
 		that restores to ArrowCursor after given amount of time (in milliseconds),
 		in case something fails in the calling code, so that the cursor is never
 		restored there"""
-		from qshot.qt import Qt
+		from qshot.qt import Qt, QtCore
 		self.window.setCursor(Qt.BusyCursor)
 		if restore:
-			QtCore.QTimer.singleShot(restore, self.window.setCursor(Qt.ArrowCursor))
+			QtCore.QTimer.singleShot(restore,
+			                         lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	def setArrowCursor(self):
 		from qshot.qt import Qt
@@ -486,6 +488,25 @@ class Context(object):
 			for x in ('<b>','</b>'):
 				text = text.replace(x, '')
 		return text
+
+
+class Cache(object):
+	def __init__(self, app):
+		self.APP = app
+		self._things = {
+		    'tags': None
+		}
+
+	@property
+	def tags(self):
+		if not self._things['tags']:
+			import qshot.api.cache as api_cache
+			self._things['tags'] = api_cache.Tags
+		return self._things['tags']
+
+	def get(self, what):
+		return self.tags
+
 
 if __name__=='__main__':
 	context = Context(['Project', u'elias', 1001],
