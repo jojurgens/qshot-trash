@@ -29,11 +29,16 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 			    'shots': shots,
 		        'seqs': None,
 		        'what': 'export_versions_dialog'}
-		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
-		command = ('{python} {root}/apps/footage/scan_footage_window.pyw '
-			      ' "{args}"').format(python = qshot.PYTHON,
-		                            root = qshot.ROOT,
-		                            args = args)
+		pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
+##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
+##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
+##			      ' "{args}"').format(python = qshot.PYTHON,
+##		                              root = qshot.ROOT,
+##		                              args = args)
+		command = ('{python} {root}/apps/footage/'
+		           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+		                                                        root = qshot.ROOT,
+		                                                        pickle = pickle)
 		import subprocess
 		process = subprocess.Popen(command)
 	else:

@@ -51,6 +51,7 @@ class ProcessWidget(QtGui.QWidget):
 		self._showReport = showReport
 		self._showProgressBar = showProgressBar
 		self._executable = executable
+		self._running = False
 
 		if not commands:
 			startImmediately = False
@@ -140,15 +141,18 @@ class ProcessWidget(QtGui.QWidget):
 
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
-		self.output.setPlainText('')
-		if self._showReport:
-			self.report.setPlainText('')
+		if not self._running:
+			self._running = True
+			self.output.setPlainText('')
+			if self._showReport:
+				self.report.setPlainText('')
 
-		if self._showProgressBar:
-			self.progressBar.show()
+			if self._showProgressBar:
+				self.progressBar.show()
+
 		num = self.count-len(self.commands)
 		self.progressBar.setValue(num-1)
-		self.progressLabel.setText('Running %i of %i' % (num, self.count))
+		self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
 		if isinstance(command, basestring):
 			command = [command]
 		self.process.start(self._executable, command)
@@ -184,6 +188,7 @@ class ProcessWidget(QtGui.QWidget):
 			self.progressBar.setValue(self.count)
 			self.process.finished.connect(lambda: self.runButton.setEnabled(False))
 			self.finished.emit()
+			self._running = False
 
 
 if __name__ == '__main__':

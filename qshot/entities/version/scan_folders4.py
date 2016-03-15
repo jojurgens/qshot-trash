@@ -574,8 +574,9 @@ def save_versions(projectdir,
 
 		UPDATES = []
 		if not sequence and shot:
-			version_args['sequence_id'] = shot.sequence_id
-			UPDATES.append('sequence_id')
+			if db_version.sequence_id != shot.sequence_id:
+				version_args['sequence_id'] = shot.sequence_id
+				UPDATES.append(['sequence_id', shot.sequence_id])
 
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for
@@ -599,10 +600,15 @@ def save_versions(projectdir,
 			if v.render_passes:
 				passes = ','.join(sorted(v.render_passes.keys()))
 			else:
-				passes = None
+				passes = ''
 			if db_version._render_passes != passes:
-				db_version._render_passes = passes
-				UPDATES.append(('oldest', v.dates['oldest']))
+				# todo: Something has changed with sm render passes (X1, X2)
+				if not (str(db_version._render_passes).startswith('X')\
+				        and passes in ('',None)):
+					if db_version._render_passes not in (None,'') \
+					   or passes not in ('',None):
+						UPDATES.append(('render_passes', passes))
+						db_version._render_passes = passes
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
@@ -615,7 +621,8 @@ def save_versions(projectdir,
 				value_db = db_version[key];SARDIN=key,value
 				if value_db != value:
 					db_version[key] = value
-					if key != 'master':
+					if key != 'master'\
+					   and (value not in (None,'') or value_db not in (None,'')):
 						UPDATES.append((key,value))
 
 		if UPDATES and db_version.id:

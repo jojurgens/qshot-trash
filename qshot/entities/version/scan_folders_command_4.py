@@ -67,11 +67,11 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 			raise qshot.ArgumentError('entities belong to more than one project')
 		projectname = entities[0]['project']['code']
 
-	steps = steps or ['layout', 'block', 'anim', 'sim', 'render', 'comp']
-	if projectname == 'odd' and 'color2d' not in steps:
-		steps.append('color2d')
-	if projectname in ('solan2','hakkebakke'):
-		steps ['comp']
+##	if not steps:steps = steps or ['layout', 'block', 'anim', 'sim', 'render', 'comp']
+##	if projectname == 'odd' and 'color2d' not in steps:
+##		steps.append('color2d')
+##	if projectname in ('solan2','hakkebakke'):
+##		steps = ['comp']
 
 	args = {'python': qshot.PYTHON,
             'root': qshot.ROOT,
@@ -80,38 +80,58 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
             'shotnames': ','.join([e['code'] for e in entities])}
 
 	if debug:
-		import qshot.entities.version.scan_folders_command_4 as scan
-		scan.go_baby([entities[0]['projectname']],
-	                 steps,
-	                 [e['code'] for e in entities])
+		raise DeprecationWarning('esodeodedo')
+##		import qshot.entities.version.scan_folders_command_4 as scan
+##		scan.go_baby([entities[0]['projectname']],
+##	                 steps,
+##	                 [e['code'] for e in entities])
 	elif execute:
-		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-	              ' {projectname} {steps} {shotnames}').format(**args)
-
-		if projectname  in ('solan2','hakkebakke'):
-			command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		               'denoise {projectname} {shotnames} x x').format(**args)
-			command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		               'cleanup {projectname} {shotnames} x x').format(**args)
-
-		if execute:
-			bat = Path().tempfile(suffix='.bat').write(command)
-			print command
-			bat.startfile()
-			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(command)
-		return command
+		raise DeprecationWarning('asdas;d80oasyd')
+##		command = ''
+##		if projectname  in ('solan2','solan3','hakkebakke'):
+##			command = ''
+##			if 'comp' in steps:
+##				command += ('{python} {root}/entities/version/scan_folders_command_4.py '
+##				            ' {projectname} {steps} {shotnames}').format(**args)
+##			if 'denoise' in steps:
+##				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+##					       'denoise {projectname} {shotnames} x x').format(**args)
+##			if 'cleanup' in steps:
+##				command += ('\n{python} {root}/sm/footage/scan_footage.py '
+##					       'cleanup {projectname} {shotnames} x x').format(**args)
+##		else:
+##			command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+##			           ' {projectname} {steps} {shotnames}').format(**args)
+##
+##		if execute:
+##			bat = Path().tempfile(suffix='.bat').write(command)
+##			print command
+##			bat.startfile()
+##			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##				clipboard = QtGui.QApplication.clipboard()
+##				clipboard.setText(command)
+##		return command
 	else:
 		commands = []
-		commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
-		                 projectname, args['steps'], args['shotnames']])
 
-##		if args['projectname']  in ('solan2','hakkebakke'):
-##			commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+		if projectname  in ('solan2','solan3','hakkebakke'):
+##			if 'denoise' in steps:
+##				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
 ##			                 'denoise {projectname} {shotnames} x x'.format(**args)])
-##			commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
-##			                'cleanup {projectname} {shotnames} x x'.format(**args)])
+			if 'denoise' in steps:
+				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+				                 'denoise',
+				                 args['projectname'], args['shotnames'], 'x', 'x'])
+			if 'cleanup' in steps:
+				commands.append([qshot.ROOT+'/sm/footage/scan_footage.py',
+				                 'cleanup',
+				                 args['projectname'], args['shotnames'], 'x', 'x'])
+			if 'comp' in steps:
+				commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+			                 args['projectname'], 'comp', args['shotnames']])
+		else:
+			commands.append([qshot.ROOT+'/entities/version/scan_folders_command_4.py',
+			                 args['projectname'], args['steps'], args['shotnames']])
 		return commands
 
 
