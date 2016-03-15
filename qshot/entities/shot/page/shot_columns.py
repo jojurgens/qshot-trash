@@ -87,7 +87,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    qgrid_entities.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
-		    tagEditor.Column(code='assets', nicename='Assets',
+		    tagEditor.Column(code='assets',
+		                     nicename='Assets',
 		                     cellClass = tagEditor.AssetListCell),
 			('location',       'Set',       'str',      False,    {'hidden': not SM,
 		                                                           'textColor': Color2(look.colors.asset.set2),

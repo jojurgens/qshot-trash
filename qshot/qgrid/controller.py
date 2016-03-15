@@ -18,6 +18,7 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 
 _HEADER_STATE = False
+DATA_THREAD = None
 
 class Controller(QtCore.QObject):
 	__version__ = 1
@@ -149,11 +150,11 @@ class Controller(QtCore.QObject):
 	             **swallow
 		         ):
 		self.__debug('')
-		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
-		if sortBy            not in ('SORT_FIELD', '', None, qshot.NULL): raise qshot.ArgumentError('sortBy')
-		if groupBy           not in ('', None, qshot.NULL): raise qshot.ArgumentError('groupBy')
-		if alwaysHideColumns not in ('', None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')
-		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
+##		if sortBy            not in ('SORT_FIELD', '', None, qshot.None): raise qshot.ArgumentError('sortBy')
+##		if groupBy           not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('groupBy')
+##		if alwaysHideColumns not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('alwaysHideColumns')
+##		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
@@ -626,8 +627,9 @@ class Controller(QtCore.QObject):
 
 	def clear(self):
 		self.__debug('')
-		self.DATA.ROWS = []
-		self.MODEL.clear()
+		if self.DATA:
+			self.DATA.ROWS = []
+			self.MODEL.clear()
 
 
 	def clearSelection(self, focusedOnly=False):
@@ -890,12 +892,16 @@ class Controller(QtCore.QObject):
 		return self.gridView._last_under_mouse[0]
 
 	def getSourceData(self):
-		return self.DATA.sourceData # breakpoint 2014-10-02
+		raise DeprecationWarning('getSourceData')
+		return self.DATA.sourceData
 
 	def data(self):
-		return self.DATA.sourceData # breakpoint 2014-10-02
+		raise DeprecationWarning('data')
+		return self.DATA.sourceData
 
 	def sourceData(self):
+		if not self.DATA:
+			return []
 		return self.DATA.sourceData
 
 	def model(self):

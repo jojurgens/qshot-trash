@@ -1429,7 +1429,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		         classes = None,
 		         model = None,
 
-		         #app = None,
+		         app = None,
 		         groupBy = None,
 		         sortBy=None,
 

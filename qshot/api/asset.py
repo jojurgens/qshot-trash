@@ -173,7 +173,7 @@ class AssetCache(object):
 			self._project_assets[projectname] = \
 			    db.execute(("SELECT code, type, id FROM asset"
 			                 " WHERE projectname = '%s' AND retired=0") % projectname,
-			               query_name = 'AssetCache.get_assets_in_project')
+			               query_name = 'q::AssetCache.get_assets_in_project')
 		return self._project_assets[projectname]
 
 	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
@@ -188,7 +188,7 @@ class AssetCache(object):
 			result = db.execute(('SELECT projectname FROM Asset'
 			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
 			                     ' GROUP BY projectname'),
-			                    query_name = 'AssetCache.get_projects_with_subtypes')
+			                    query_name = 'q::AssetCache.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_subtypes', round(time.time()-tm, 3)
@@ -207,7 +207,7 @@ class AssetCache(object):
 			                     ' WHERE description IS NOT NULL'
 			                     ' AND description != "" AND projectname!="knutsen"'
 			                     ' GROUP BY projectname'''),
-			                    query_name = 'AssetCache.get_projects_with_descriptions')
+			                    query_name = 'q::AssetCache.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 			print 'AssetCache - get_projects_with_descriptions', round(time.time()-tm, 3)
@@ -223,7 +223,7 @@ class AssetCache(object):
 			                                             'Object Characters', 'Old School Characters', 'Character', 'Stationary')
 			                       AND subtype IS NOT NULL
 			                       GROUP BY subtype ORDER BY subtype''',
-			                     query_name = 'AssetCache.get_subtypes')
+			                     query_name = 'q::AssetCache.get_subtypes')
 			self.subtypes = [x['subtype'] for x in result]
 			print 'AssetCache - get_subtypes', round(time.time()-tm, 3)
 		return self.subtypes
@@ -237,7 +237,7 @@ class AssetCache(object):
 			result = db.execute(('SELECT technique FROM asset '
 			                      'WHERE technique IS NOT NULL AND technique!="" '
 			                      'GROUP BY technique ORDER BY technique'),
-			                     query_name = 'AssetCache.get_techniques')
+			                     query_name = 'q::AssetCache.get_techniques')
 			self._techniques = [x['technique'] for x in result]
 			print 'AssetCache - get_techniques', round(time.time()-tm, 3)
 		return self._techniques

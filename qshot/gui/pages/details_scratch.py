@@ -266,7 +266,7 @@ def _tagEditor_setFocus(widget):
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
-	try:
+	if 1:
 		if self.setting_initial_values:
 			return
 		LOG(colname)
@@ -316,23 +316,23 @@ def save(self, widget, colname, value):
 		if colname=='tagstr':
 			_refresh_tags_after_save(self, value)
 
-	except Exception as err:
-		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
-		           'Please note that you should not switch shots until the latest\n'
-		           'asset assignment has been saved. \n'
-		           'If this problem continues, please restart Qshot.'
-		           '\n\nError: %s' % repr(err))
-		QtGui.QMessageBox.critical(self, 'Error', message,
-		                           QtGui.QMessageBox.Ok)
-		del(message)
-		self.reloadPanels(reloadGrid=True)
-
-		# raise --------------------------------
-		# add some extra debug stuff (RollBar etc)
-		_entity = self.current_entity['ID']
-		vaffel = dict((k,v) for k,v in self.__dict__.items()
-					  if isinstance(v, (basestring, int, long, float, bool)))
-		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
+##	except ArithmeticError as err:
+##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
+##		           'Please note that you should not switch shots until the latest\n'
+##		           'asset assignment has been saved. \n'
+##		           'If this problem continues, please restart Qshot.'
+##		           '\n\nError: %s' % repr(err))
+##		QtGui.QMessageBox.critical(self, 'Error', message,
+##		                           QtGui.QMessageBox.Ok)
+##		del(message)
+##		self.reloadPanels(reloadGrid=True)
+##
+##		# raise --------------------------------
+##		# add some extra debug stuff (RollBar etc)
+##		_entity = self.current_entity['ID']
+##		vaffel = dict((k,v) for k,v in self.__dict__.items()
+##					  if isinstance(v, (basestring, int, long, float, bool)))
+##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
 def _restorePreviousSelection(self):

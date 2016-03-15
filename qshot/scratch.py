@@ -314,7 +314,7 @@ def show_multi_edit_gui(parent_menu):
 
 ##def find_takes(fancyfilters, text_search=''):
 ##	import qshot.api.query as api_query
-##	query = api_query.QuerySet('Take',
+##	query = api_query.Query Set('Take',
 ##		                       fancyfilters = fancyfilters,
 ##		                       joinedload = joinedload)
 ##

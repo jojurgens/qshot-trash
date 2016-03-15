@@ -453,6 +453,7 @@ class EntityPage_Gui(object):
 			tab_details.TAB_NAME = 'entityForm'
 
 			if hasattr(tab_details.gui, 'gridCombo'):
+				import qshot
 				if qshot.QGRID1:
 					import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
