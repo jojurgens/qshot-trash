@@ -581,10 +581,10 @@ def get_next_shotnumber(shots, insert_after=None):
 		return shotnum
 	raise NotImplementedError('insert_after')
 
-if __name__=='__main__':
-##	test_clean_searchtext()
-##	test_split_seq_shot()
-	test_wildcard_text(True)
+##if __name__=='__main__':
+####	test_clean_searchtext()
+####	test_split_seq_shot()
+##	test_wildcard_text(True)
 
 
 
@@ -626,3 +626,13 @@ if __name__=='__main__':
 ##		s.audio = r'N:/Odd/editorial/sequences/q016.0/audio/shots/%s_v003.wav' % s.code
 ##		s.audio_offset = 0
 ##m.Shot.commit()
+
+
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='hakkebakke',
+##		                m.Shot.audio.like('%[%'))
+##	for s in shots:
+##		print s, '\n\t',s.audio
+##		s.audio = s.audio.replace('[Vo|VoMu]', 'VoMu')
+##		print '\t',s.audio,'\n'
+##	m.Shot.commit()

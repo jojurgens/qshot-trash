@@ -606,7 +606,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if value in (-1,'-1',None):
 			value = ''
 		else:
-			value = value.replace('\\','/').replace('"','')
+			value = value.replace('\\','/')\
+			              .replace('"','')\
+			              .replace('[Vo|VoMu]', 'VoMu')
 		return value
 
 	@sq.orm.validates('sequence')
