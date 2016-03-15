@@ -10,6 +10,8 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.qt.delayedSignalProxy
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
@@ -615,7 +617,7 @@ class _FormBase(object):
 	def main(self):
 		self._setupUi()
 		self._connect_slots()
-		self._setup_completers()
+		self._setupCompleters()
 		self._fill_combos()
 
 	def __repr__(self):
@@ -803,7 +805,7 @@ class _FormBase(object):
 				qth.setValue(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, details_widgets.TagWidget):
+			elif isinstance(widget, (tagEditor2.TagEditor)):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
@@ -1121,45 +1123,37 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False, which=None,
-	                      caller='Details._setup_completers'):
+	def _setupCompleters(self, refresh=False, which=None,
+	                     caller='Details._setupCompleters'):
 		if refresh:
-			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
 			self.DADDY.pconfig = self.pconfig
-		puppet_names = []
-		for pu in self.pconfig.PUPPETS:
-			puppet_names.extend(pu.split(' '))
 
-		class CompleterData(object):
-			def __init__(self, what, project_id, pconfig):
-				self.project_id = project_id
-				self.what = what
-				self.pconfig = pconfig
+		class SmAssetCompleter(tagEditor2.Completer):
+			def __init__(self, words, parent, column, pconfig):
+				if column=='prop':
+					words = pconfig.PROPS
+				elif column=='puppet':
+					words = pconfig.PUPPETS
+				elif column=='set':
+					words = pconfig.SETS
 
-			def words(self):
-				if self.what == 'tags':
-					from qshot.api.cache import Tags
-					return Tags.get('Shot', self.project_id, refresh=True)
-				elif self.what=='prop':
-					return self.pconfig.PROPS
-				elif self.what=='puppet':
-					return self.pconfig.PUPPETS
-				elif self.what=='set':
-					return self.pconfig.SETS
+				super(SmAssetCompleter, self).__init__(words, parent)
 
-		pid = self.DADDY.project['id'],
+		pid = self.DADDY.project['id']
+		self.gui.f_tagstr._entity_type = 'Shot'
+		self.gui.f_tagstr._project_id = pid
+
+		tags, props, puppets = (self.gui.f_tagstr, self.gui.f_sm_prop_anim,
+		                        self.gui.f_sm_puppet)
 		if not which or 'tags' in which:
-			tagstr_data = CompleterData('tags', pid, None)
-			self.gui.f_tagstr.setCompleter(None, tagstr_data)
+			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 
 		if not which or 'prop' in which:
-			self.gui.f_sm_prop_anim.setCompleter(None,
-			                            CompleterData('prop', pid, self.pconfig))
+			props.setCompleterClass(SmAssetCompleter, 'prop', pconfig=self.pconfig)
 
 		if not which or 'puppet' in which:
-			self.gui.f_sm_puppet.setCompleter(None,
-			                            CompleterData('prop', pid, self.pconfig))
+			puppets.setCompleterClass(SmAssetCompleter, 'puppet', pconfig=self.pconfig)
 
 
 	def _on_widget_lost_focus(self, widget, value):

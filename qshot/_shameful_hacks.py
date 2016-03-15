@@ -249,6 +249,7 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 	from qshot.qt import QtGui,QtCore,Qt
 	import qshot.gui.pages.details_widgets as details_widgets
 	import qshot.gui.pages.details_scratch as scratch
+	import qshot.gui.tagEditor2 as tagEditor2
 	for name, widget in self.widgets().items():
 		if 'thumbnail' in name:
 			continue
@@ -281,7 +282,7 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
 		elif isinstance(widget, (QtGui.QCheckBox)):
 			widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
-		elif isinstance(widget, details_widgets.TagWidget):
+		elif isinstance(widget, (tagEditor2.TagEditor)):
 			widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 		else:
