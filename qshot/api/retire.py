@@ -232,7 +232,7 @@ def retire_shot(rec, commit=True):
 	if commit:
 		rec.commit()
 
-def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
+def purge_shots(shot, purgeproject='hakkebakke_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
 	shot = resolve_entity('Shot', shot, joinedload=['versions','tasks','sequence'])
@@ -261,9 +261,9 @@ def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
 ##if __name__=='__main__':
 ##	for x in [24774, 25528, 25510, 25368, 25536, 25487, 25521, 25488, 25607, 25444, 25445, 25462, 25362, 25181, 25356, 24734, 25167, 25527, 25496, 25157, 25533, 25646, 24729, 25361, 25393, 25531, 25532, 25534, 25958, 25493, 25156, 25355, 25443, 25076, 25513, 25600, 25165, 25582, 25460, 25448, 25063, 25440, 25461, 25465, 25447, 25047, 25081, 25168, 25502, 25446, 25373, 25449, 25441, 25663, 25043, 25580, 25044, 25174]:
 ##		purge_shot(x)
-if __name__=='__main__':
-	for x in [25030, 25031]:
-		purge_shot(x)
+##if __name__=='__main__':
+##	for x in [25922]:
+##		purge_shot(x)
 
 def retire_task(rec, commit=True):
 	rec = resolve_entity('Task', rec)
@@ -409,20 +409,27 @@ def restore_take(id):
 	take.commit()
 
 
-def retire_message(entity_type, code, wrap_length=79):
+def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	from qshot.lib.helpers import wordwrap
 	if isinstance(code, basestring):
 		code = [code]
 	#s = ['','s'][len(code)>1]
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
-	message = (
-		"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
-		"<br>This can NOT be undone. "
-		"<br><br>"
-		"Any {children} linked to {this_these} {type} will be deleted as well."
-		"<br><br>"
-		"No files will be deleted on disk; it is only the database entries that are removed.")
+	if operation=='delete':
+		message = (
+			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+			"<br>This can NOT be undone. "
+			"<br><br>"
+			"Any {children} linked to {this_these} {type} will be deleted as well."
+			"<br><br>"
+			"No files will be deleted on disk; it is only the database entries that are removed.")
+	else:
+		message = (
+			"Are you sure you want to move the {type}{s} <b>{names}</b>? "
+			"<br><br>"
+			"Any {children} linked to {this_these} {type} will be moved as well.")
+
 	if entity_type == 'Version':
 		message = (
 			"Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "

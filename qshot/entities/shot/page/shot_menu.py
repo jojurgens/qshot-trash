@@ -64,6 +64,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
+		if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			makeAction(editMenu, "Move to Purgatory",
+				       self.purge,
+				       qicons2.actions.kill,
+				       tooltip = qhelp.purge_shot)
+
 		makeAction(editMenu, "Delete Shot",
 		           self.retire,
 		           qicons2.actions.kill,
@@ -72,7 +78,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
-	                    qicons2.actions.search)	
+	                    qicons2.actions.search)
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
