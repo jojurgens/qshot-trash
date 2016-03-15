@@ -316,7 +316,7 @@ def save(self, widget, colname, value):
 		if colname=='tagstr':
 			_refresh_tags_after_save(self, value)
 
-##	except ArithmeticError as err:
+##	except Exception as err:
 ##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
 ##		           'Please note that you should not switch shots until the latest\n'
 ##		           'asset assignment has been saved. \n'
@@ -332,6 +332,7 @@ def save(self, widget, colname, value):
 ##		_entity = self.current_entity['ID']
 ##		vaffel = dict((k,v) for k,v in self.__dict__.items()
 ##					  if isinstance(v, (basestring, int, long, float, bool)))
+		del(k,v)
 ##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 

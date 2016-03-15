@@ -447,7 +447,8 @@ class EntityPage_Gui(object):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.project, self)
+			                                self.project, self,
+			                                MEGA = self.APP)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'
