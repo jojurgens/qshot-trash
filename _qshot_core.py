@@ -1,0 +1,516 @@
+# This module is located outside the main qQshot filder, so that we can import it fast as fuck
+import os, sys
+MAYA = 'maya' in sys.executable
+import database_config
+import UserDict
+
+class Engine(object):
+	def __init__(self):
+		#self.database_config = database_config.get_config()
+		self._applications = []
+
+	def execute_command(self, operation, args, app):
+		if hasattr(self, operation):
+			getattr(self, operation)(args, app)
+		else:
+			raise RuntimeError("Unknown operation: '%s'" % operation)
+
+	def show_logwindow(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.show_logwindow()
+
+	def wing_debug(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.wing()
+
+	def reload_scripts(self, *x):
+		import qshot.lib.debug
+		qshot.lib.debug.reload_scripts()
+
+
+class Application(object):
+	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	#_log = loggers.register_logger(_LOGNAME+'.Application')
+
+	def __init__(self, app=None, widget=None, projectname=''):
+		if not self.__id__:
+			raise Exception('Application.__id__ not set')
+		if app:
+			self._parent_app = app
+			self.engine = app.engine
+		else:
+			self._parent_app = None
+			self.engine = Engine()
+		self.engine._applications.append(self)
+
+		if MAYA and not widget:
+			from qshot.qt import mayaWindow
+			self._parent_widget = mayaWindow()
+		else:
+			self._parent_widget = widget
+
+		#self.THINGS = {}
+		#self.PAGES = {}
+		#self.SUBPAGES = {}
+		#self.app_widgets = {}
+		self.window = None
+
+		self.project = self._startup_get_project(projectname)
+
+		self.context = None
+		self.cache = Cache(self)
+		self._install_commands()
+
+
+	def _install_commands(self):
+		"""Implement in subclass"""
+		self._commands = Commands()
+
+
+	def set_context(self, entity, project=None, task=None, version=None,
+	                step='', filepath='', **swallow):
+		self._log.debug('set_context %s' % entity)
+		#self.logEntry('set_context')
+		self.context = Context(entity, project, task, version, step, filepath)
+
+		if self.window:
+			self.window.context = self.context
+			self.window._onContextChanged()
+		return self.context
+
+
+	def clear_context(self):
+		self._log.debug('')
+		self.context = None
+
+
+	def set_project(self, project):
+		self._log.info(str(project))
+		if isinstance(project, basestring):
+			raise TypeError('project')
+		self.project = project
+		self.set_context(project, project)
+		self.window.assetList.load(project['code'])
+		self.saveSettings()
+
+
+	def execute_command(self, operation, args=None):
+		if hasattr(self, operation):
+			func = getattr(self, operation)
+			if args:
+				func(args)
+##				try:
+##					func(**args)
+##				except TypeError:
+##					func(args)
+			else:
+				func()
+
+		elif self._commands and operation in self._commands._commands:
+			self._commands._execute_command(operation, **args)
+
+		else:
+			#self.engine.execute_command(operation, args, self)
+			try:
+				self.engine.execute_command(operation, args, self)
+			except UserWarning as err:
+				self._show_messagebox('warn', unicode(err))
+			except Exception as err:
+				self.show_traceback(err)
+				self.raise_exception(err)
+
+
+	def raise_exception(self, err):
+		#self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
+
+
+	def _something_happened(self, operation, data):
+		"""Implement in subclass"""
+		pass
+##		self.window.logEntry(operation, data)
+##		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
+##			# may get two reloads on integrator_create_file/register_workfile
+##			self.window.fileList.reloadGrid(highlight=1000)
+
+	def __gui(): pass
+
+	def build_gui(self, parent=None):
+		"""Implement in subclass"""
+		raise Exception('No gui implemented on %s' % self)
+
+
+	def show(self):
+		if not self.window:
+			self.build_gui()
+		self.window.show()
+
+	def qapplication(self):
+		from qshot.qt import QtGui, QtCore, Qt
+		return QtGui.QApplication.instance() or QtGui.QApplication([])
+
+	def apply_dark_scheme(self):
+		import qshot.qt.darkscheme as darkscheme
+		darkscheme.applyScheme(self.window)
+
+	def exec_(self, exit_on_close=True, dark_scheme=True):
+		qapp = self.qapplication()
+		if not self.window:
+			self.build_gui()
+			if dark_scheme:
+				self.apply_dark_scheme()
+			self.window.show()
+
+		if exit_on_close:
+			sys.exit(qapp.exec_())
+		else:
+			qapp.exec_()
+
+	def __message_boxes(): pass
+
+	def show_question(self, question, title='Question', default_yes=True):
+		from qshot.qt.QtGui import QMessageBox
+		reply = QMessageBox.question(self.window, title, question,
+	                                    QMessageBox.Yes | QMessageBox.No,
+	                                    [QMessageBox.No, QMessageBox.No][default_yes])
+		return reply == QMessageBox.Yes
+
+	def _show_messagebox(self, level, message, title=''):
+		#self.__log.debug('%s %s' % (level, message))
+		from qshot.qt.QtGui import QMessageBox
+		from qshot.qt import QtGui
+		if level=='info':
+			box = QMessageBox.information
+			title = title or 'Qshot'
+		elif 'warn' in level:
+			box = QMessageBox.warning
+			title = title or 'Warning'
+		else:
+			box = QMessageBox.critical
+			title = title or 'Error'
+
+		box(self.window, title, message, QMessageBox.Ok)
+
+	def show_info(self, message, title=''):
+		self._show_messagebox('info', message, title)
+
+	def show_warning(self, message, title=''):
+		self._show_messagebox('warn', message, title)
+
+	def show_error(self, message, title=''):
+		self._show_messagebox('critical', message, title)
+
+	def show_traceback(self, exception):
+		from qshot.qt import QtGui
+		message = u'%s: %s' % (exception.__class__.__name__,
+	                          unicode(exception))
+
+		from qshot.lib.error_handling import stacktrace
+		stack = stacktrace(exception)
+
+		if 'stacktrace_window' not in self.THINGS:
+			import qshot.programs.dragon.create_take_gui as crui
+			dlg = crui.AngryBobby(self.window)#, showDialog=False)
+			dlg.resize(700, 350)
+			self.THINGS['stacktrace_window'] = dlg
+
+		dlg = self.THINGS['stacktrace_window']
+		dlg.update(exception.__class__.__name__, unicode(exception), '\n'.join(stack))
+		dlg.show()
+
+		self.raise_exception(exception)
+
+	def setBusyCursor(self, restore=None):
+		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
+		that restores to ArrowCursor after given amount of time (in milliseconds),
+		in case something fails in the calling code, so that the cursor is never
+		restored there"""
+		from qshot.qt import Qt, QtCore
+		self.window.setCursor(Qt.BusyCursor)
+		if restore:
+			QtCore.QTimer.singleShot(restore,
+			                         lambda: self.window.setCursor(Qt.ArrowCursor))
+
+	def setArrowCursor(self):
+		from qshot.qt import Qt
+		self.window.setCursor(Qt.ArrowCursor)
+
+
+
+	def __settings(): pass
+
+	def saveSettings(self):
+		from qshot.qt import QtCore
+		qsettings = QtCore.QSettings(*self.__id__)
+		try:
+			if self.project:
+				qsettings.setValue('app', {'projectname': self.project['code']})
+		except:
+			print 'Application.saveSettings failed'
+
+	def _startup_get_project(self, projectname):
+		from qshot.qt import QtCore
+		qsettings = QtCore.QSettings(*self.__id__)
+		if not projectname:
+			if qsettings.value('app'):
+				projectname = qsettings.value('app')['projectname']
+
+		self.project = None
+		if isinstance(projectname, basestring):
+			self.project = {'code': projectname}
+		elif projectname:
+			self.project = projectname
+		else:
+			self.project = {'code': 'knutsen'}
+			##	self.project = None
+		return self.project
+
+	def restart(self):
+		pass
+
+
+	def shutdown(self):
+		# Remove references to Qt objects
+		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
+		          'window'):
+			self.__dict__[k] = None
+
+	# debug things
+	def show_shell(self):
+		'''Add a spyderlib internalShell'''
+		# todo: Use Maya Scripteditor inside Maya?
+		# todo: support blur banana?
+		import qshot
+		qshot.ROOT
+		if not any(['spyderlib-py26' in p for p in sys.path]):
+			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+		#commands = commands or ['from pprint import pprint']
+		#try:
+		import spyderlib.widgets.internalshell as shell
+	##	except:
+	##		parent.dialog('Error', 'spyderlib is not installed')
+	##		return
+
+		if 'shell' not in self.THINGS:
+			import qshot.icons2 as qicons
+			# init shellX
+			#glob = globals().copy()
+			#import pprint
+			import qshot
+			#glob['qs'] = parent
+
+			self._shell_globals()
+			#glob['refreshGlobals'] = refresh_globals_function
+
+			import qshot.icons2 as qicons
+			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
+
+			#import qshot.qt.all as q
+			from qshot.qt import QtGui, QtCore, Qt
+			window = QtGui.QMainWindow(self.window)
+			window.resize(600, 500)
+			window.setWindowTitle("Qshot Shell")
+			window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
+
+			widget = QtGui.QWidget(window)
+			lay = QtGui.QVBoxLayout()
+			widget.setLayout(lay)
+			window.setCentralWidget(widget)
+			widget.setContentsMargins(0,0,0,0)
+			lay.setContentsMargins(0,0,0,0)
+
+			shellWidget = shell.InternalShell(window,
+				                              namespace = self._shell_globals(),
+				                              commands = ['refreshGlobals(True)'])
+			self.window.shellWidgetPythonSPYDER = shellWidget
+			lay.addWidget(shellWidget)
+
+			butt = QtGui.QPushButton("Refresh Globals")
+			butt.clicked.connect(self._shell_globals)
+			lay.addWidget(butt)
+			#parent.dockWidget.setWidget(parent.pythonShell)
+
+			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
+			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
+			window.show()
+			self.THINGS['shell'] = window
+
+	def _shell_globals(self):
+		self
+
+
+	def build_reload_button(self):
+		import qshot.lib.debug
+		return qshot.lib.debug.build_reload_button(self.window)
+
+
+
+class Commands(object):
+	_commands = {}
+
+
+class Context(object):
+	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
+		from qshot import Path
+
+		if entity and isinstance(entity, list):
+			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
+		if project and isinstance(project, list):
+			project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
+		if task and isinstance(task, list):
+			task = {'entity_type': task[0], 'code': task[1], 'id': task[2]}
+		if version and isinstance(version, list):
+			version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
+##		if not step and task:
+##			step = task['step']
+
+		self.entity_type = entity['entity_type']
+		self.entity = entity
+
+		if project:
+			self.project = project
+		else:
+			self.project = entity['project']
+
+		if 'path_root' in self.project:
+			self.project_root = Path(self.project['path_root']).fslash
+		else:
+			# hm, should we raise, lookup db, use cache?
+			self.project_root = None
+
+		self.task = task
+		if step:
+			try:
+				self.step = step['code']
+			except:
+				self.step = step or ''
+		elif task:
+			self.step = task['step']
+		else:
+			self.step = None
+
+		self.version = version
+		self.filepath = filepath or ''
+
+		#-----------------------------------------------------------------------
+		self._ID = {
+		    'project': ['Project', self.project['code'], int(self.project['id'])],
+		    'entity':  [self.entity_type, self.entity['code'],
+		                int(self.entity['id']) if self.entity['id'] else None]}
+		if self.task:
+			self._ID['task'] = ['Task', self.task['code'], int(self.task['id'])],
+			self._ID['step'] = self.task['step']
+		else:
+			self._ID.update({'task':[], 'step':''})
+		if self.version:
+			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
+		else:
+			self._ID['version'] = []
+
+		#print self.__repr__()
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def __repr__(self):
+		text = "Context(%s, %s, %s, %s, '%s', '%s')" \
+		    % (self._ID['entity'], self._ID['project'],
+		       self._ID['task'], self._ID['version'],
+		       self.step, self.filepath)
+		return text
+
+##		for k in 'entity': ['Asset', u'brasi', 6639],
+## 'project': ['Project', u'elias', 1001],
+## 'step': '',
+## 'task': [],
+## 'version': []}
+##			text += self._ID['project
+##
+##		text = ("Context({project}, {entity}, {task}, "
+##		        "{version}, step='{step}'").format(**self._ID)
+##		data = {
+##		    'project': ['Project', self.project['code'], self.project['id']),
+##		    'entity':  [self.entity_type, self.entity['code'], self.entity['id'])}
+##		if self.task:
+##			data['task'] = ['Task', self.task['code'], self.task['id'])
+##			data['step'] = self.task['step']
+##		else:
+##			data.update({'task':[], 'step':''})
+##		if self.version:
+##			data['version'] = ['Version', self.version['code'], self.version['id'])
+##		else:
+##			data['version'] = []
+
+
+##		text = "Context(<Project {0}/{1}>".format(self.project['code'],
+##		                                            self.project['id'])
+##		if self.entity:
+##			text += ", <{0} {1}/{2}>".format(self.entity_type,
+##			                                 self.entity['code'],
+##			                                 self.entity['id'])
+##		if self.task:
+##			text += ", <Task {0}/{1} ({2}/{3})>".format(self.task['code'],
+##			                                            self.task['id'],
+##			                                            self.task['step'],
+##			                  	                          self.task['status'])
+##		text += ')'
+		return text
+
+	def info(self, html=False):
+		data = {
+		    'project': ['Project', self.project['code'], self.project['id']],
+		    'entity':  [self.entity_type, self.entity['code'], self.entity['id']]}
+		if self.task:
+			data['task'] = ['Task', self.task['code'], self.task['id']]
+			data['step'] = self.task['step']
+		else:
+			data.update({'task':[], 'step':''})
+		if self.version:
+			data['version'] = ['Version', self.version['code'], self.version['id']]
+		else:
+			data['version'] = []
+
+		#if html:
+		text = "<b>Project</b>: {0}/{1}".format(self.project['code'],
+	                                                self.project['id'])
+		if self.entity:
+			text += "<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
+		                                                self.entity['code'],
+		                                                self.entity['id'])
+		if self.task:
+			text += "<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
+		                                                        self.task['id'],
+		                                                        self.task['step'],
+		                                                        self.task['status'])
+		text += "<br><b>Step</b>: %s" % self.step
+		if not html:
+			text = text.replace('<br>', ' - ')
+			for x in ('<b>','</b>'):
+				text = text.replace(x, '')
+		return text
+
+
+class Cache(object):
+	def __init__(self, app):
+		self.APP = app
+		self._things = {
+		    'tags': None
+		}
+
+	@property
+	def tags(self):
+		if not self._things['tags']:
+			import qshot.api.cache as api_cache
+			self._things['tags'] = api_cache.Tags
+		return self._things['tags']
+
+	def get(self, what):
+		return self.tags
+
+
+if __name__=='__main__':
+	context = Context(['Project', u'elias', 1001],
+	                  ['Asset', u'big_blinky', 6632], [], [],
+	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
+	assert context.__repr__() == context2.__repr__()
