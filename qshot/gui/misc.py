@@ -15,34 +15,56 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+	_NEW_BALOOBA = True
+	if _NEW_BALOOBA:
+		project = rows[0]['sourcedata']['project']['ID']
+		shots = []
+		for row in rows:
+			shots.append({'id': row['sourcedata']['id'],
+			              'code': row['sourcedata']['code'],
+			              'project': project})
 
-	args = {'python': qshot.PYTHON,
-	        'root': qshot.ROOT,
-	        'projectname': rows[0]['sourcedata']['projectname'],
-	        'steps': steps,
-	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
-	if args['projectname'] == 'odd':
-		args['steps'] += ',color2d'
-	if args['projectname'] in ('solan2','hakkebakke'):
-		args['steps'] = 'comp'
+		args = {'project': project,
+			    'shots': shots,
+		        'seqs': None,
+		        'what': 'export_versions_dialog'}
+		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
+		command = ('{python} {root}/apps/footage/scan_footage_window.pyw '
+			      ' "{args}"').format(python = qshot.PYTHON,
+		                            root = qshot.ROOT,
+		                            args = args)
+		import subprocess
+		process = subprocess.Popen(command)
+	else:
+		args = {'python': qshot.PYTHON,
+			    'root': qshot.ROOT,
+			    'projectname': rows[0]['sourcedata']['projectname'],
+			    'steps': steps,
+			    'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+		if args['projectname'] == 'odd':
+			args['steps'] += ',color2d'
+		if args['projectname'] in ('solan2','hakkebakke'):
+			args['steps'] = 'comp'
 
-	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-	          ' {projectname} {steps} {shotnames}').format(**args)
+		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+			      ' {projectname} {steps} {shotnames}').format(**args)
 
-	if args['projectname']  in ('solan2','hakkebakke'):
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x x').format(**args)
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'cleanup {projectname} {shotnames} x x').format(**args)
+		if args['projectname']  in ('solan2','hakkebakke'):
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'denoise {projectname} {shotnames} x x').format(**args)
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'cleanup {projectname} {shotnames} x x').format(**args)
 
-	bat = Path().tempfile(suffix='.bat').write(command)
-	print command
-	bat.startfile()
+		bat = Path().tempfile(suffix='.bat').write(command)
+		print command
+		print bat
+		bat.startfile()
 	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
+
+
 
 ##	if project == 'solan2':
 ##		shots = [row.sourcedata for row in rows]

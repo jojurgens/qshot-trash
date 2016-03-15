@@ -148,9 +148,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
-		self.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
+##		self.signal_show_message.emit('info', 'Searching',
+##	                    ('Searching for renders. \n'
+##	                     'Refresh the shotlist when the command window closes'))
 
 
 	def setup_path_actions(self):

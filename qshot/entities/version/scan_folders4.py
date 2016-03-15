@@ -572,8 +572,11 @@ def save_versions(projectdir,
 				            master       = [False, True][master is True],
 				            age_difference = v.dates['age_difference'].seconds)
 
+		UPDATES = []
 		if not sequence and shot:
 			version_args['sequence_id'] = shot.sequence_id
+			UPDATES.append('sequence_id')
+
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for
 			del(version_args['sequence'])
@@ -581,20 +584,25 @@ def save_versions(projectdir,
 		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
 				db_version.newest = v.dates['newest']
+				UPDATES.append(('newest', v.dates['newest']))
 				#print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
 			if str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
+				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 'solan2' not in v.path_base:
 			if step=='shoot': # Solan2 render passes bug 38386
 				step
 			if v.render_passes:
-				db_version._render_passes = ','.join(sorted(v.render_passes.keys()))
+				passes = ','.join(sorted(v.render_passes.keys()))
 			else:
-				db_version._render_passes = None
+				passes = None
+			if db_version._render_passes != passes:
+				db_version._render_passes = passes
+				UPDATES.append(('oldest', v.dates['oldest']))
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
@@ -605,10 +613,17 @@ def save_versions(projectdir,
 					db_version[key] = None
 			else:
 				value_db = db_version[key];SARDIN=key,value
-				if key=='size':
-					key
 				if value_db != value:
 					db_version[key] = value
+					if key != 'master':
+						UPDATES.append((key,value))
+
+		if UPDATES and db_version.id:
+			sys.stdout.flush()
+			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
+			print '[SCAN_VERSIONS] Updated %s' % db_version
+			print '[SCAN_VERSIONS]     ', ', '.join(keys_values)
+			sys.stdout.flush()
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -618,6 +633,12 @@ def save_versions(projectdir,
 	if commit:
 		Version.session.commit()
 	SAVED_NEW.extend(db_versions_new)
+
+	if db_versions_new:
+		sys.stdout.flush()
+		print '\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new])
+		sys.stdout.flush()
+
 	return db_versions_new, db_versions_updated
 
 

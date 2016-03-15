@@ -68,10 +68,18 @@ class Window(Qg.QDialog):
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-		self.processWidget = process_dialog.ProcessWidget(self, None)
-		if self.processWidget:
-			self.processWidget.setMinimumWidth(380)
-			self.verticalLayout.addWidget(self.processWidget)
+		self.processWidget = process_dialog.ProcessWidget(self,
+		                                                  commands=None,
+		                                                  showProgressBar=False,
+		                                                  showReport=True)
+		self.processWidget.setSizePolicy(Qg.QSizePolicy.Expanding,
+		                                 Qg.QSizePolicy.Expanding)
+		#self.processWidget.setStyleSheet('background-color:pink')
+		#if self.processWidget:
+##		self.processWidget.setMinimumWidth(800)
+		self.verticalLayout.addWidget(self.processWidget)
+		#self.processWidget.layout().addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
+		#                                          Qg.QSizePolicy.Minimum))
 
 ##		if self.WHAT=='scan_versions':
 ##			self.processWidget.hide()
@@ -86,10 +94,11 @@ class Window(Qg.QDialog):
 			self.processWidget.verticalLayout.insertWidget(0, title)
 
 
-		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
-		if self.info:
-			self.processWidget.verticalLayout.addWidget(self.info)
-			self.info.hide()
+####		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
+##		self.info = Qg.QLabel('Running...')
+##		if self.info:
+##			self.processWidget.verticalLayout.addWidget(self.info)
+##			self.info.hide()
 
 		self.processWidget.finished.connect(self.onProcessFinished)
 		#self.setLayout(lay)
@@ -231,7 +240,7 @@ class Window(Qg.QDialog):
 
 	def onProcessFinished(self):
 		self.buttonBox.setEnabled(True)
-		self.info.close()
+##		self.info.close()
 
 	def closeEvent(self, event):
 		self.saveSettings()
@@ -412,7 +421,7 @@ class BatchGuiApp(_qshot_core.Application):
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
-		self.window.info.show()
+##		self.window.info.show()
 
 
 ##		else:
