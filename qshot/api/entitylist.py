@@ -27,7 +27,7 @@ class _TaskMixin(object):
 		#	raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
 		if not hasattr(self, '_tasks'):
 			self._tasks = self.fetch_tasks()
-		self._debug_task_property = True
+		self._debug_task_property = True # huh?
 		return self._tasks
 
 	# unittest 78393
@@ -256,8 +256,11 @@ class ShotEntity(Entity, _TaskMixin):
 	def get_task_by_status(self, status):
 		return self._get_task(None, status)
 
+	@property
 	def takes(self):
-		return self._fetch_children('Take')
+		if not hasattr(self, '_takes'):
+			raise qshot.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
+		return self._takes
 
 
 
@@ -285,8 +288,27 @@ class ShotList(EntityList, _TaskMixin):
 			                        entities_by_shot.get(s['id'], []))
 		return entities
 
+	@property
+	def frames(self):
+		dur = 0
+		for x in self:
+			if not x.cut_duration:
+				raise ValueError('cut_duration not set on all shots')
+			dur += x.cut_duration
+		return int(dur)
+
+	# --------------------------------------------------------------------------
+	# Relation properties and fetch methods
+	@property
+	def versions(self):
+		return getattr(self, '_versions', self.fetch_versions())
+
 	def fetch_versions(self):
 		return self._fetch_one_to_many_1('Version')
+
+	@property
+	def movies(self):
+		return getattr(self, '_movies', self.fetch_movies())
 
 	def fetch_movies(self):
 		return self._fetch_one_to_many_1('Movie')
@@ -296,7 +318,6 @@ class ShotList(EntityList, _TaskMixin):
 		    'Sequence', SequenceList, 'sequence_id')
 		_base.merge_parents_children(other_side, None, self, 'sequence', 'sequence_id')
 		return other_side
-
 
 	def fetch_master_versions(self, step='date',
 	                          columns = None,
@@ -308,19 +329,14 @@ class ShotList(EntityList, _TaskMixin):
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
+	@property
+	def takes(self):
+		return self.dang_diddle_diddle('takes')
+
 	def fetch_takes(self):
 		# blaahhrrgh - Takes are m2m, though in real life theyre only o2m - maybe
 		# just inject takes into shots
 		return self._fetch_many_to_many('Take')
-
-	@property
-	def frames(self):
-		dur = 0
-		for x in self:
-			if not x.cut_duration:
-				raise ValueError('cut_duration not set on all shots')
-			dur += x.cut_duration
-		return int(dur)
 
 	"""
 	def sequence_dict(self):
@@ -511,7 +527,9 @@ class TakeEntity(Entity):
 
 	@property
 	def versions(self):
-		return self._fetch_children('Version', use_cache=True)
+		if not hasattr(self, '_versions'):
+			self._fetch_children('Version', use_cache=True)
+		return self._versions
 
 	def master_version(self):
 		return _api.take.get_master_version(self)
@@ -529,6 +547,7 @@ class TakeList(EntityList):
 		pk = etyp+'_id'
 		entities = _api.find(other_type,
 		                     order_by = order_by[other_type],
+		                     query_name = 'q::TakeList._fetch_one_to_many_2',
 		                     **{pk: [s['id'] for s in self]})
 
 		entities_by_parent_id = {}
@@ -546,9 +565,10 @@ class TakeList(EntityList):
 
 	@property
 	def versions(self):
-		if not hasattr(self, '_versions'):
-			self._versions = self.fetch_versions()
-		return self._versions
+		return self.dang_diddle_diddle('versions')
+##		if not hasattr(self, '_versions'):
+##			self._versions = self.fetch_versions()
+##		return self._versions
 
 	def fetch_versions(self):
 		return self._fetch_one_to_many_2('Version')
