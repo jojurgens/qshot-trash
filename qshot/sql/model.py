@@ -551,7 +551,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	cut_out      = sq.Column(sq.Integer, default=0)
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
-	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `cut_data` BLOB NULL AFTER `__path_thumbnail_source`;
 	cut_data     = sq.Column(sq.PickleType)
 	fps          = sq.Column(sq.Integer, default=0)
 	rotate       = sq.Column(sq.Integer, default=0)

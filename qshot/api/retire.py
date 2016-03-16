@@ -10,7 +10,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 	# todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
 import qshot
-from qshot.api._base import resolve_entity, resolve_entities
+from qshot.api._base import resolve_entity, resolve_entities, resolve
 from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
@@ -232,30 +232,32 @@ def retire_shot(rec, commit=True):
 	if commit:
 		rec.commit()
 
-def purge_shots(shot, purgeproject='hakkebakke_purgatory'):
+def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
+	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
-	shot = resolve_entity('Shot', shot, joinedload=['versions','tasks','sequence'])
+	if not isinstance(shots, list):
+		shots = [shots]
+	for shot in shots: # shot = shots[0]
+		if shot.seqname in purgeseqs:
+			purgeseq = purgeseqs[shot.seqname]
+		else:
+			purgeseq = m.Sequence(shot.seqname, project=purgeproject)
+			purgeseq.add_to_session()
 
-	if shot.seqname in purgeseqs:
-		purgeseq = purgeseqs[shot.seqname]
-	else:
-		purgeseq = m.Sequence(shot.seqname, project=purgeproject)
-		purgeseq.add_to_session()
+		shot.sequence = purgeseq
+		shot.project = purgeproject
+		shot.assets = []
 
-	shot.sequence = purgeseq
-	shot.project = purgeproject
-	shot.assets = []
-
-	for x in shot.versions:
-		x.project = purgeproject
-		x.sequence = purgeseq
-	for x in shot.tasks:
-		x.project = purgeproject
-	for x in shot.takes:
-		x.project = purgeproject
-		x.sequence = purgeseq
-	m.Shot.commit()
+		for x in shot.versions:
+			x.project = purgeproject
+			x.sequence = purgeseq
+		for x in shot.tasks:
+			x.project = purgeproject
+		for x in shot.takes:
+			x.project = purgeproject
+			x.sequence = purgeseq
+		m.Shot.commit()
 
 
 ##if __name__=='__main__':

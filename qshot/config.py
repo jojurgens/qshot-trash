@@ -103,7 +103,6 @@ NOTE_HORIZONTAL = 'rv' in sys.executable.lower()
 
 ##THUMBNAIL_CLEANUP = True
 THUMBNAILS_SUBPROCESS = False
-HANDLES_V2 = True
 SOLAN_REDESIGN = False
 VIEW_GROUPING = True
 EMIT_DATA    = True
