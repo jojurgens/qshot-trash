@@ -5,6 +5,8 @@ import qshot.qgrid.delegates_base
 import qshot.gui.scratch as guiscratch
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
+import qshot.entities.shot.shot_info as shot_info
+
 
 RELOAD_SHOTNAME_PAINT = False
 class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -118,3 +120,14 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor
 
+
+class CutDataCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		from qshot.lib.edl.timecode import f2t
+		if self.value:
+			self.value_display = shot_info.get_reel_summary_html(self.value)
+			self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+		else:
+			self.value_display = ''
+
+# <tr><td colspan=2><font color=lightblue>{clip_name}{/font}</td></tr>

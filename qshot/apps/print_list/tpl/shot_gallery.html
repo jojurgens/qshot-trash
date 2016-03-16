@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head>
+<head> <meta charset="UTF-8">
 <title>Qshot</title>
 <!-- http://alijafarian.com/responsive-image-grids-using-css/ -->
 <link href='http://fonts.googleapis.com/css?family=Oswald' rel='stylesheet' type='text/css'>
@@ -98,7 +98,7 @@ ul.rig.columns-4 li {
 }
 
 @media print
-{    
+{
     .no-print, .no-print *
     {
         display: none !important;
@@ -140,8 +140,8 @@ ul.rig.columns-4 li {
 			<li><a href="#" data-id="three-columns" class="no-print">3 Columns</a></li>
 			<li><a href="#" data-id="four-columns" class="no-print">4 Columns</a></li>
 		</ul>
-		
-		
+
+
 		<div id="two-columns" class="grid-container" style="display:block;">
 			<ul class="rig columns-2">
 
@@ -152,7 +152,7 @@ PUT SHOTS HERE
 			</ul>
 		</div>
 		<!--/#two-columns-->
-		
+
 		<div id="three-columns" class="grid-container">
 			<ul class="rig columns-3">
 
@@ -162,7 +162,7 @@ PUT SHOTS HERE
 			</ul>
 		</div>
 		<!--/#three-columns-->
-		
+
 		<div id="four-columns" class="grid-container">
 			<ul class="rig columns-4">
 
@@ -173,7 +173,7 @@ PUT SHOTS HERE
 			</ul>
 		</div>
 		<!--/#four-columns-->
-		
+
 		<hr />
 		<!--
 		<p class="centered">Demo by <a href="http://alijafarian.com">Ali Jafarian</a></p>
@@ -192,7 +192,7 @@ $(document).ready(function() {
 			$('#' + gridID).fadeIn(200);
 		});
 		var gridID = $(this).attr("data-id");
-		
+
 		$('.grid-nav li a').removeClass("active");
 		$(this).addClass("active");
 	});

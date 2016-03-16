@@ -497,6 +497,7 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: self.signal_show_task_history.emit('odd'))
 		qth.makeAction(history, 'Show Task History (Hakkebakke)',
 		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
+		history.addSeparator()
 		qth.makeAction(history, 'Show Editorial History (Odd)',
 		               lambda *x: self.signal_show_editorial_history.emit('odd'))
 		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',
