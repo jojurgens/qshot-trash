@@ -22,7 +22,8 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-
+import _qshot_core
+import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.api.db as db
 import qshot.gui.pages.entity_page
@@ -53,6 +54,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._sidePanelLalaalal = self.GUI._buildSidePanel()
 
 	def editPanel(self):
+		return None
 		return self._sidePanelLalaalal.tabs['Edit']
 
 	def filterData(self, filters):
@@ -61,7 +63,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
 		editPanel = self.editPanel()
-		if 'LazyWidget' in str(editPanel):
+		if not editPanel or 'LazyWidget' in str(editPanel):
 			return
 		if rows:
 			data = rows[0].sourcedata
@@ -83,14 +85,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
+class ConfigEditorApp(_qshot_core.Application):
+	__id__ = ('Qshot ConfigWindow', '2.4')
 
 class ConfigWindow(QtGui.QMainWindow):
 	def __init__(self):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot ConfigWindow', '2.4')
-		self.config_global = main_config.Config(self, standalone=True)
+		self.APP = ConfigEditorApp()
+		self._app_id = self.APP.__id__
+		self.config_global = main_config.Config(self, APP=self.APP, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('QConfig')
@@ -105,7 +110,10 @@ class ConfigWindow(QtGui.QMainWindow):
 		    'config_global': self.config_global}
 
 		tm = TM = time.time()
-		self.page = Page(None, projectname=None,
+		self.page = Page(self,
+		                 projectname='',
+		                 project = CONFIG.default_projects['solan2'],
+		                 MEGA = self.APP,
 		                 app_id = self._app_id,
 		                 config_global = self.config_global,
 		                 gridConfig = {'grouping_NEW_CONFIG': 'category'})
@@ -166,7 +174,10 @@ def standaloneCutlist():
 	#tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()
-	gui.page.loadManager.megaLoad(load_secret='asdasdasd')
+	try:
+		gui.page.loadManager.megaLoad(load_secret='asdasdasd')
+	except:
+		gui.page.load()
 	gui.show()
 
 	print '-'*80
