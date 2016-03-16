@@ -282,13 +282,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##		self._actions_overlay()
 		self.addSeparator()
 
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2',
+		                              'hakkebakke',
+		                              'amnesty_international',): # dbconfig
 			self._actions_handles(parent)
 			self.addSeparator()
 
 
-##		# quicktime_in_rv
-##		if parent.project['code']!="solan2":
+		# quicktime_in_rv
+##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
 ##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')

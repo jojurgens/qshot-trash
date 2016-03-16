@@ -448,17 +448,17 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-				if CONFIG.HANDLES_V2: # 2.3
+				if 'HANDLES':
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
 					if BETA:
-						listlength = len(entities) if isinstance(entities, list) \
-						    else entities.length()
+						listlength = (len(entities) if isinstance(entities, list) \
+						              else entities.length())
 					else:
 						listlength = len(entities)
 					cut_in, cut_out, audio_offset = \
-					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
+					    _set_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
 					                single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
@@ -536,14 +536,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
 
-def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
+def _set_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['project']['code'],version['step']
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','hakkebakke'):
-		# stop motion playback hackhack
+		# stop motion playback hack
 		if play_range == 'all' or (single_cut and play_range != 'handles'):
 			cut_in, cut_out = version['source_in'], version['source_out']
 			if audio_offset in (0,10):
