@@ -7,21 +7,13 @@ class DatabaseError(BaseException):
 	pass
 
 
-CUSTOM_STYLESHEETS = True
-if qshot.EXECUTABLE == 'rv':
-	SCHEME = 'darker'
-elif qshot.EXECUTABLE == 'hiero':
-	SCHEME = 'hiero'
-else:
-	SCHEME = 'dark'
-
 print_calls = {
     'startup': False,
     'api.query/args': False,
     'sql.find.find_shots - query': False
 }
-sql_echo = False
-sql_echo_updates = False
+##sql_echo = False
+##sql_echo_updates = False
 note_space = True
 
 default_page_config = {
@@ -94,8 +86,21 @@ permissions = sdict(
 # a lot of misc whatever
 thumbnails_always_submenu = True
 
-# http://web.njit.edu/~kevin/rgb.txt.html
 
+
+CUSTOM_STYLESHEETS = True
+if qshot.EXECUTABLE == 'rv':
+	SCHEME = 'darker'
+elif qshot.EXECUTABLE == 'hiero':
+	SCHEME = 'hiero'
+else:
+	if hasattr(qshot, 'SCHEME'):
+		SCHEME = qshot.SCHEME
+	else:
+		SCHEME = 'dark'
+
+
+# http://web.njit.edu/~kevin/rgb.txt.html
 if SCHEME == 'darker':
 	from qshot.configg.colors.darker import *
 	import qshot.configg.colors.darker as scheme

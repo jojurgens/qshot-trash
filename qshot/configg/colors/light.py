@@ -72,11 +72,12 @@ look['colors'].update({
     # entry widgets, but can also be used for other painting - such as the
     # background of combobox drop down lists and toolbar handles.
     'base': 250,
+    'window': 250,
 
     # Button: The general button background color. This background can be
     # different from Window as some styles require a different background
     # color for buttons.
-    'Button': 255,
+    'button': 255,
 
     'text': TEXT,
     'view_background': ROW_LIGHT, # QTreeView, part with no rows
@@ -109,6 +110,6 @@ look['stylesheets']['header_menu'] = \
         look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
 
 
-TABWIDGET_STYLESHIT = dark._TABWIDGET_STYLESHIT.replace('KAKKA','245,245,245')\
-                                          .replace('TEXT_NOT_SELECTED','50,50,50')\
-                                          .replace('TEXT_SELECTED', '1,1,250')
+##TABWIDGET_STYLESHIT = dark._TABWIDGET_STYLESHIT.replace('KAKKA','245,245,245')\
+##                                               .replace('TEXT_NOT_SELECTED','50,50,50')\
+##                                               .replace('TEXT_SELECTED', '1,1,250')

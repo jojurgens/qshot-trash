@@ -346,8 +346,9 @@ def applyScheme(gui, dark=True, style=look['style'],
 
 		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
-
-		if applyNewStyleSheet_yesReally:
+		import qshot
+		if applyNewStyleSheet_yesReally\
+		   and qshot.SCHEME!='light':
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()

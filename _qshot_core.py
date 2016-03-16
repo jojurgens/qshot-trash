@@ -161,16 +161,20 @@ class Application(object):
 		from qshot.qt import QtGui, QtCore, Qt
 		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
-	def apply_dark_scheme(self):
+	def apply_dark_scheme(self, plastique=True):
+		import qshot
+		#if not qshot.SCHEME=='light':
 		import qshot.qt.darkscheme as darkscheme
 		darkscheme.applyScheme(self.window)
+		if plastique:
+			self.qapplication().setStyle('Plastique')
 
-	def exec_(self, exit_on_close=True, dark_scheme=True):
+	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
-			if dark_scheme:
-				self.apply_dark_scheme()
+			if dark_scheme and not MAYA:
+				self.apply_dark_scheme(plastique=plastique)
 			self.window.show()
 
 		if exit_on_close:

@@ -6,6 +6,7 @@ LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
+SCHEME = 'dark'
 import os as _os
 import sys as _sys
 

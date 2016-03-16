@@ -691,8 +691,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35
-	_groupRow_color = (45,45,45)
-	_groupRow_lineColor = (72,100,178)
+
+	if qshot.SCHEME == 'light':
+		_groupRow_color = (200,200,200)
+		_groupRow_lineColor = (172,200,178)
+	else:
+		_groupRow_color = (45,45,45)
+		_groupRow_lineColor = (72,100,178)
 
 	def paintGroupRow(self, painter, option, index, cell):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,

@@ -26,9 +26,9 @@ import database_config as main_config
 import _qshot_core
 
 if __name__=='__main__':
-	x,y,z, qapp = main_config._init_qt()
+	x,y,z, qapp = _qshot_core._init_qt()
 	del(x,y,z)
-	_splashscreen  = main_config._show_splashscreen('qshot_loader.jpg')
+	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
 
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
@@ -141,7 +141,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._buildToolBar()
-		if qshot.STANDALONE:
+
+		if qshot.STANDALONE and qshot.SCHEME!='light':
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(self)
 		self._log.debug('build done')
@@ -730,10 +731,12 @@ def screenGrab(APP, entities):
 
 
 if __name__=='__main__':
-	window = App()
+	window = PublishApp()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	sys.exit(QtGui.QApplication.instance().exec_())
+	window.exec_()
+
+	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	#sys.exit(QtGui.QApplication.instance().exec_())

@@ -9,7 +9,10 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+#import qshot
+#qshot.SCHEME = 'light'
 from qshot.qt import QtGui,QtCore,Qt
+
 if __name__=='__main__':
 	import qshot
 	qshot.NO_SPLASHSCREEN = True

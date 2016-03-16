@@ -864,8 +864,9 @@ class ViewBase(DragDropMixin):
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
 
-		colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
-		colorScheme.applyViewScheme(self)
+		if not qshot.SCHEME=='light':
+			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
+			colorScheme.applyViewScheme(self)
 
 ##		if qshotConfig.FLICKCHARM:
 ##			import qshot.qt.flickcharm.flickcharm as flick

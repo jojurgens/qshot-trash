@@ -1,11 +1,11 @@
 import os, sys
+import qshot
 from qshot.qt import QtCore as Qc, mayaWindow
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
-from darkscheme import DarkScheme, applyScheme
 import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
@@ -131,7 +131,9 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
 
-		widget.colorScheme = applyScheme(widget, dark)
+		if not qshot.SCHEME=='light':
+			from darkscheme import applyScheme
+			widget.colorScheme = applyScheme(widget, dark)
 
 		if show:
 			_showWidget(widget, parent)
