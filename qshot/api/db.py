@@ -56,7 +56,12 @@ def batch_update(entity_type,
 ##			result['records'] = api.find(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
 
-
+"""
+{'entity_type': 'Task',
+ 'id': task.id,
+ '__code': task.code,
+ 'bid_days': days}
+"""
 def batch_update2(changes,
                   activity = '',
                   declarative = True,
@@ -65,13 +70,26 @@ def batch_update2(changes,
 	"""Same as batch_update(), but doesn't require an entity_type argument"""
 	changes_by_type = {}
 	for entry in changes:
+		if isinstance(entry, list):
+			assert len(entry) == 4
+			assert isinstance(entry[0], str)
+			assert isinstance(entry[1], (int,long))
+			assert isinstance(entry[2], str)
+			assert isinstance(entry[3], (basestring, type(None),
+			                             int, long, bool, float,
+			                             dt.date, dt.datetime))
+			entry = {'entity_type': entry[0],
+			         'id': entry[1],
+			         entry[2]: entry[3]}
+
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
 	result = []
 	for entity_type, entity_changes in changes_by_type.items():
-		result.extend(batch_update(entity_type, entity_changes,
-		                           activity, declarative, events, callback))
+		enttype_result  = batch_update(entity_type, entity_changes,
+		                               activity, declarative, events, callback)
+		result.extend(enttype_result)
 	return result
 
 
