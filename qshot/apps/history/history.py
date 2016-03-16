@@ -38,6 +38,7 @@ class TaskHistory(QtGui.QWidget):
 		self.setLayout(self._layout)
 		#self.setCentralWidget(widget)
 		self.build()
+		self.load()
 
 	def build(self):
 		previous_monday = qshot.lib.helpers.days_in_week(offset=-1)[0]
