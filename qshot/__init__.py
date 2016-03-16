@@ -33,9 +33,9 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 else:
 	LOCATION = 'oslo'
 
-if USERNAME=='frode':
-	# Frode was fired for stealing cookies, and got a new job at Animondo
-	LOCATION = 'animondo'
+if USERNAME in ('frode',):#'jo','joju'):
+	# Frode was fired for stealing cookies, and got a new job at animando
+	LOCATION = 'animando'
 
 opd = _os.path.dirname
 
@@ -44,7 +44,7 @@ opd = _os.path.dirname
 # enable beta features
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'projectfiles':  USERNAME in ('jo','joju'),#,'raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False

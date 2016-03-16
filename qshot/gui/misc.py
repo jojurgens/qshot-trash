@@ -259,9 +259,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 			def run(self):
 				tm = time.time()
 				from qshot.sql.helpers import execute
-				assets = execute(("SELECT id, code, name, project_type, agency, client, "
-			                      "year, technique, status FROM Project"),
-				                 scoped_session=True)
+				querystr = ("SELECT id, code, name, project_type, agency, client, "
+				            "year, technique, status FROM Project")
+				if qshot.LOCATION=='animando':
+					querystr += " WHERE tag_str='animando'"
+				assets = execute(querystr, scoped_session=True)
 				# bug 37839 - _completer.activated passes string, not data
 				self._DATA_HACK = assets
 
@@ -314,7 +316,7 @@ class LoginMenu(QtGui.QMenu):
 		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
 		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
 		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
-		animondo = [usr for usr in users.users  if usr['location'] and usr['location'].lower() == 'animondo']
+		animando = [usr for usr in users.users  if usr['location'] and usr['location'].lower() == 'animando']
 		#units    = [usr for usr in users.shooting_units]
 		def make_menu(menu, users):
 			for usr in users:
@@ -342,11 +344,11 @@ class LoginMenu(QtGui.QMenu):
 		make_menu(submenu, external)
 
 		if 'qshot-dev' in __file__\
-			or qshot.LOCATION=='animondo':
+			or qshot.LOCATION=='animando':
 			submenu = QtGui.QMenu(self)
-			submenu.setTitle('Animondo')
+			submenu.setTitle('animando')
 			self.addAction(submenu.menuAction())
-			make_menu(submenu, animondo)
+			make_menu(submenu, animando)
 
 		submenu = QtGui.QMenu(self)
 		submenu.setTitle('Inactive')

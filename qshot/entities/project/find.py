@@ -166,6 +166,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
+	query = qshot.hooks.project_query(query, filters)
 
 	#sqh.print_query(query)
 	if return_query:

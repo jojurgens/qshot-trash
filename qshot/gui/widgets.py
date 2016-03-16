@@ -1066,9 +1066,9 @@ class ProjectMenu(QtGui.QMenu):
 			def run(self):
 				tm = time.time()
 				from qshot.sql.helpers import execute
-				if qshot.LOCATION=='animondo':
+				if qshot.LOCATION=='animando':
 					assets = execute(("SELECT id, code, name, project_type, agency, client, "
-						              "year, technique, status FROM Project WHERE tagstr='animondo'"),
+						              "year, technique, status FROM Project WHERE tagstr='animando'"),
 						             scoped_session=True)
 				else:
 					assets = execute(("SELECT id, code, name, project_type, agency, client, "
