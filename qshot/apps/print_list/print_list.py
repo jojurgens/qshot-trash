@@ -13,6 +13,7 @@ import qshot
 from qshot import Path
 from qshot.api import find
 import qshot.config_tasks as conftasks
+
 HERE = Path(__file__).parent
 ASSET_HEADER   = HERE / 'tpl/assetlist_page.html'
 ASSETLIST_TEMPLATE = HERE / 'tpl/assetlist.html'
@@ -22,6 +23,7 @@ SHOTLIST_TEMPLATE = HERE / 'tpl/shotlist.html'
 try:
 	import jinja2
 except:
+	# qvisten sys.path hack
 	import sys
 	sys.path.append(r'S:\pipeline\external\python\site-packages')
 from jinja2 import Template
