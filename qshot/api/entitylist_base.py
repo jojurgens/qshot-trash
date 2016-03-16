@@ -104,60 +104,76 @@ class _basebase(object):
 
 
 	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
+
 		# 2016-02-16 - BIGGY: put underscore first, ie ShotEntity._assets
-		tm = time.time()
+		TM = tm = time.time()
+
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
 		else:
 			this_by_id = {self.id: self}
 		this_ids = this_by_id.keys()
+
 		if not this_ids:
 			return return_class(empty=True)
 
-		tm = time.time()
+		if 'GET LINKED ENTITIES':
+			tm = time.time()
 
-		there_backref = self.entity_type.lower()+'s'  # eg '_assets' (ShotEntity._assets)
-		here_backref  = other_type.lower()+'s'        # eg '_shots'  (AssetEntity._shots)
+			there_backref = self.entity_type.lower()+'s'  # eg '_assets' (ShotEntity._assets)
+			here_backref  = other_type.lower()+'s'        # eg '_shots'  (AssetEntity._shots)
 
-		# link table
-		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
-		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
-		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
+			all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
+				                           'is', this_ids] # join2
+			all_linked_entities = _find(other_type, all_linked_entities_filters,
+				                        query_name='q::fetch_many_to_many')
+			print '    _fetch_many_to_many() - QUERY: %s sec' % (round(time.time()-tm, 3))
+			del(there_backref, all_linked_entities_filters)
 
-		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids] # join2
-		all_linked_entities = _find(other_type, filters)
-		print '    %s QUERY: %s sec' % (other_type, round(time.time()-tm, 3))
-		takes_by_id = dict((t.id, t) for t in all_linked_entities)##
 
-		tm = time.time()
-		ids_str = ','.join(map(str, this_ids))
+		if 'JOIN TABLE QUERY':
+			# todo 2016-02-16: Using raw sql query to get relatives - should use api for that
+			tm = time.time()
 
-		# todo2016-02-16: Using raw sql query to get relatives - should use api for that
-		relations = _db.execute('SELECT * FROM %s WHERE %s in (%s)' \
-		                        % (jointable, here_id, ids_str))
-		print '    %s RELATIONS: %s sec' % (other_type, round(time.time()-tm, 3))
+			# join-table and columns on it
+			# eg `x_Shot_Asset`, `x_Shot_Asset.Asset_id`, `x_Shot_Asset.Shot_id`
+			rel_jointable     = TABLES_JOIN[(self.entity_type, other_type)]
+			rel_here_id       = self.entity_type+'_id'
+			rel_there_id      = other_type+'_id'
+			querystr = ('SELECT * FROM {rel_jointable} WHERE {rel_here_id} in ({ids})' \
+					    .format(rel_jointable = rel_jointable,
+					            rel_here_id=rel_here_id,
+					            ids = ','.join(map(str, this_ids))))
+			relations = _db.execute(querystr)
+			print '    _fetch_many_to_many() - RELATIONS: %s sec' % (round(time.time()-tm))
+			del(rel_jointable, querystr)
 
-		tm = time.time()
 		if isinstance(self, EntityList):
 			for s in self:
 				s.set_relationship_attr(here_backref, []) # breakpoint 2015-12-01
 		else:
 			self.set_relationship_attr(here_backref, [])
 
-		#shot_take_relations = dict((s.id, []) for s in self)
-		TAKES = []
-		y,x,u = 0,0,0
-		for rel in relations:
-			x += 1
-			this_id, other_id = rel[here_id], rel[there_id]
-			if other_id in takes_by_id:
-				TAKES.append(takes_by_id[other_id])
-				here_backref_list = getattr(this_by_id[this_id], '_'+here_backref) # eg Asset.shots
-				here_backref_list.append(takes_by_id[other_id])
-		print '    %s THINGS: %s sec' % (other_type, round(time.time()-tm, 3))
+		if 'I HAVE NO IDEA WHAT I DID THIS FOR':
+			# 2016-03-16 - Im sure this can be removed, but keep it for a while just in case
+			TAKES = []
+			y,x,u = 0,0,0
+			linked_by_id = dict((t.id, t) for t in all_linked_entities)
+			for rel in relations:
+				x += 1
+				this_id, other_id = rel[rel_here_id], rel[rel_there_id]
+				if other_id in linked_by_id:
+					TAKES.append(linked_by_id[other_id])
+					here_backref_list = getattr(this_by_id[this_id], '_'+here_backref) # eg Asset.shots
+					here_backref_list.append(linked_by_id[other_id])
 
-		TAKES = sorted(TAKES, key=lambda x: x.code)
-		return TAKES
+			# 2016-03-16:
+			# This method was returning TAKES - ie a list of entities, not EntityList
+			# I have no idea why it was done that way -  of course we should return EntityList
+			if len(TAKES) != len(all_linked_entities):
+				raise _qshot.QueryError("I have no idea what Im doing")
+		print '    _fetch_many_to_many() - %s in %s sec' % (other_type, round(time.time()-TM, 3))
+		return all_linked_entities
 
 class Entity(_basebase):
 
@@ -376,7 +392,8 @@ class Entity(_basebase):
 			return self['_'+link_column]
 
 		other_side = _find(child_type,
-		                   [[relation_column, 'is', self.id]])
+		                   [[relation_column, 'is', self.id]],
+		                   query_name = 'q::fetch_children')
 
 		if set_attribute:
 			self.set_relationship_attr(link_column, other_side)                 # Take.versions
@@ -905,3 +922,12 @@ class EntityList(_List_BaseClass, _basebase):
 			raise KeyError("More than one entity in list has same value for key '%s'" % key)
 		data = dict((x[key],x) for x in self)
 		return data
+
+	def dang_diddle_diddle(self, key):
+		if not hasattr(self, '_'+key):
+			func = getattr(self, 'fetch_'+key)
+			data = func()
+			if hasattr(self, '_'+key):
+				raise qshot.QueryRefactor('_'+key)
+			setattr(self, '_'+key, func())
+		return getattr(self, '_'+key)

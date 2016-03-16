@@ -76,7 +76,10 @@ class QuerySet(object):
 		if not project and qshot.QueryRefactor\
 		   and entity_type not in ('Project','Note','Task','Assetfile')\
 		   and 'project_id' in CLS.columns()\
-		   and query_name not in ('q:add_master_version_to_shot',):
+		   and query_name not in ('q::add_master_version_to_shot',
+		                          'q::fetch_many_to_many',
+		                          'q::fetch_children',
+		                          'q::TakeList._fetch_one_to_many_2'):
 			raise qshot.QueryRefactor('project is None')
 
 		columns = columns or []
