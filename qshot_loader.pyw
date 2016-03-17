@@ -31,7 +31,6 @@ def qshot_loader():
 		import qshot.api
 		print 'Import Qshot API', round(time.time()-tm, 3)
 
-
 		tm = time.time()
 		import qshot.apps.published.published_window as pub
 		print 'Import Qshot Loader', round(time.time()-tm, 3)

@@ -20,13 +20,14 @@ class ToolBar(QtGui.QToolBar):
 	             page_type = '',
 	             project = '',
 	             DADDY_DEPRECATE  =  None,
+	             MEGA = None,
 	             config_global = None,
 	             config_page = None,
 	             view_controller = None,
 	             toolbarParentPage = None, # 2016-01-23 # e38378973
 	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
-		self.APP = qshot._get_app_from_parent(parent)
+		self.APP = MEGA or qshot._get_app_from_parent(parent)
 
 		self.DICT = self.__dict__
 		self.view_controller = view_controller

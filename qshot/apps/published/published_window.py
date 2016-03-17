@@ -728,15 +728,14 @@ def screenGrab(APP, entities):
 	reload(actions)
 	actions.screenGrab(APP, entities)
 
-
-
 if __name__=='__main__':
-	window = PublishApp()
+	app = PublishApp()
+	app.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	window.exec_()
+	app.exec_()
 
 	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	#sys.exit(QtGui.QApplication.instance().exec_())

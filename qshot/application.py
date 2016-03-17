@@ -30,9 +30,7 @@ class QshotApp(_qshot_core.Application):
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
-
-	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
-		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+	def __apps(): pass
 
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
@@ -63,6 +61,8 @@ class QshotApp(_qshot_core.Application):
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
+
+	def __commands(): pass
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
@@ -124,6 +124,9 @@ class QshotApp(_qshot_core.Application):
 
 		if missing:
 			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
+		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 
 
 	def thumbnail_command(self, operation, entities):

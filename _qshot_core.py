@@ -155,6 +155,7 @@ class Application(object):
 	def show(self):
 		if not self.window:
 			self.build_gui()
+			self.apply_dark_scheme()
 		self.window.show()
 
 	def qapplication(self):
@@ -162,6 +163,8 @@ class Application(object):
 		return QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	def apply_dark_scheme(self, plastique=True):
+		if MAYA:
+			return
 		import qshot
 		#if not qshot.SCHEME=='light':
 		import qshot.qt.darkscheme as darkscheme
@@ -173,9 +176,7 @@ class Application(object):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
-			if dark_scheme and not MAYA:
-				self.apply_dark_scheme(plastique=plastique)
-			self.window.show()
+			self.show()
 
 		if exit_on_close:
 			sys.exit(qapp.exec_())
@@ -252,6 +253,11 @@ class Application(object):
 		self.window.setCursor(Qt.ArrowCursor)
 
 
+
+	def __data(): pass
+
+##	def validate(self, entity_type, key, value, entity=None):
+##		return True
 
 	def __settings(): pass
 

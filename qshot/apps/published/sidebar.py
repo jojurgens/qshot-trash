@@ -170,28 +170,34 @@ class QCustomDelegate (QtGui.QItemDelegate):
 USE_CACHE = False
 def fetch_assets_tasks(projectname):
 	from qshot import Path
-	cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
-	#assets_sorted = cache.read(pickle=True)
-	try:
-		if not USE_CACHE:
-			raise Exception('USE_CACHE')
-		assets_sorted = cache.read(pickle=True)
-	except Exception as err:
-		import qshot.api.find as find
-		assets = find('Asset', projectname='just testing')
+	import qshot.api.find as find
+	# caching assets, used when developing gui
+	if USE_CACHE:
+		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		#assets_sorted = cache.read(pickle=True)
+		try:
+			if not USE_CACHE:
+				raise Exception('USE_CACHE')
+			assets_sorted = cache.read(pickle=True)
+			return assets_sorted
+		except:
+			pass
 
-		tm = tm_total = time.time()
-		assets = find('Asset', projectname=projectname)
-		assets.execute()
-		##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
-		tm = time.time()
-		tasks = assets.fetch_tasks()
-		##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
-		##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
+	tm = tm_total = time.time()
+	assets = find('Asset', project=projectname,
+                  query_name='fetch_assets_tasks')
+	assets.execute()
+	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
+	tm = time.time()
+	tasks = assets.fetch_tasks()
+	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
+	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
 
-		assets_sorted = dict((x.type, []) for x in assets)
-		for x in assets:
-			assets_sorted[x.type].append(x)
+	assets_sorted = dict((x.type, []) for x in assets)
+	for x in assets:
+		assets_sorted[x.type].append(x)
+
+	if USE_CACHE:
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted
 ##

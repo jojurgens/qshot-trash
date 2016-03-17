@@ -8,7 +8,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
+from qshot.configg.gui import look, SCHEME
 from qshot.loggers import register_logger, get_logname
 LOG = register_logger(get_logname(__file__))
 

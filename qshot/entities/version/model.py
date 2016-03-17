@@ -11,8 +11,8 @@ import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 import qshot.loggers
 
-import qconfig as qenv
-_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
+##import qconfig as qenv
+##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
 class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
@@ -20,7 +20,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_auto_set_code = False
 	_force_project = False
 
-	_ROOT_FEATURE = _ROOT_FEATURE
+##	_ROOT_FEATURE = _ROOT_FEATURE
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))

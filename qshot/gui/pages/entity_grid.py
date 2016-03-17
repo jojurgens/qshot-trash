@@ -120,7 +120,7 @@ class Grid(entity_grid_inject.GridInject):
 			return
 		self.RECEIVED.append(bugfixwhore)
 
-		if not self.APP.validate(self.page_type, column, rowdata, value):
+		if not self.APP.validate(self.page_type, column, value, rowdata):
 			# Just reload whole grid, so updated value is removed.
 			# Of course this should be done in a  better way
 			self.reload()
