@@ -87,8 +87,6 @@ permissions = sdict(
 thumbnails_always_submenu = True
 
 
-
-CUSTOM_STYLESHEETS = True
 if qshot.EXECUTABLE == 'rv':
 	SCHEME = 'darker'
 elif qshot.EXECUTABLE == 'hiero':

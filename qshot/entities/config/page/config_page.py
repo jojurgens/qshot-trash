@@ -22,7 +22,7 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-import _qshot_core
+import qshot.application
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.api.db as db
@@ -85,19 +85,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			super(Page, self)._command_delegator(what, args)
 
-class ConfigEditorApp(_qshot_core.Application):
-	__id__ = ('Qshot ConfigWindow', '2.4')
-
 class ConfigWindow(QtGui.QMainWindow):
-	def __init__(self):
+	def __init__(self, parent, MEGA):
 		super(ConfigWindow, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self.APP = ConfigEditorApp()
+		self.APP = MEGA
 		self._app_id = self.APP.__id__
 		self.config_global = main_config.Config(self, APP=self.APP, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
-		self.build()
+		#self.build()
 		self.setWindowTitle('QConfig')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
@@ -164,31 +161,26 @@ class EditDataWidget(DataTableDialog):
 		self.okButton.hide()
 		self.cancelButton.hide()
 
-def standaloneCutlist():
-	tm_build = time.time()
-	#
-	tm_build = time.time()
-	gui = ConfigWindow()
-	#gui.show()
-	QtGui.QApplication.processEvents() # ok
-	#tm_build = round(time.time()-TM_TOTAL, 3)
 
-	tm_load = time.time()
-	try:
-		gui.page.loadManager.megaLoad(load_secret='asdasdasd')
-	except:
-		gui.page.load()
-	gui.show()
+class ConfigEditorApp(qshot.application.QshotApp):
+	__id__ = ('Qshot ConfigWindow', '2.4')
 
-	print '-'*80
-	print 'Imports    ', TM_IMPORT
-	print 'Built in   ', tm_build
-	print 'Load in    ', round(time.time()-tm_load, 3)
-	print 'Total      ', round(time.time()-TM_TOTAL, 3)
-	return gui
+	def build_gui(self, parent=None):
+		"""Implement in subclass"""
+		self.window = ConfigWindow(parent, self)
+		self.window.build()
+
+	def show(self):
+		super(ConfigEditorApp, self).show()
+		self.window.page.loadManager.megaLoad(load_secret='asdasdasd')
+
 
 if __name__=='__main__':
-	gui = standaloneCutlist()
-	scheme.CUSTOM_STYLESHEETS = True
-	scheme.applyScheme(gui, applyNewStyleSheet_yesReally=True)
-	qapp.exec_()
+	import _qshot_core as core
+	splashcreen  = core._show_splashscreen('qconfig.jpg')
+	import qshot
+	qshot.NO_SPLASHSCREEN = True
+	app = ConfigEditorApp()
+	app.show()
+	splashcreen.hide()
+	app.exec_()
