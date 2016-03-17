@@ -549,6 +549,11 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
+
+	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `play_in` INT(16) DEFAULT 0 NULL AFTER `edit_out`, ADD COLUMN `play_out` INT(16) DEFAULT 0 NULL AFTER `play_in`;
+	play_in       = sq.Column(sq.Integer, default=0)
+	play_out      = sq.Column(sq.Integer, default=0)
+
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
 	cut_data     = sq.Column(sq.PickleType)
