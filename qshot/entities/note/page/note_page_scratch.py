@@ -91,7 +91,7 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 
 	query += 'LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id\n'
 
-	if filters['active_projects']:
+	if filters['active_projects'] or qshot.LOCATION=='animando':
 		query += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
 
 
@@ -138,6 +138,9 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if filters['active_projects']:
 		query += "\tAND Project_1.status = 'active'\n AND Project_1.id NOT IN (978,408,409)\n"
 
+	if qshot.LOCATION == 'animando':
+		query += "\tAND Project_1.tag_str = 'animando'\n"
+
 	if filters['text_search']:
 		import qshot.api.shot as api_shot
 		text = filters['text_search'].replace('*','%')
@@ -154,6 +157,8 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if qshot.LoggedInUser._USERNAME.lower() in ('jo','carl'):
 		query += ("\nOR (Note.step='editorial' "
 		          "AND Note.closed!=1 and Note.closed IS NOT NULL)\n")
+
+
 	query += 'GROUP BY Note.id'
 
 	if not scoped_session:

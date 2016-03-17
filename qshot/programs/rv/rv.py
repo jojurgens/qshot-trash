@@ -15,6 +15,10 @@ import qshot.lib.qrender_util as util
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 
+IN_OUT_REFACTOR = True
+if IN_OUT_REFACTOR:
+	import qshot.programs.rv.qshot_playlist as qshot_playlist
+
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 
 # blahrggh - move to global
@@ -161,7 +165,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 ##			except UnicodeDecodeError:
 ##				print 'No matching version found for task', t['id']
 ##
-##	return get_playlist(versions, proxy)
+##	return qshot_playlist(versions, proxy)
 ##
 ##def get_playlist(entities, proxy):
 ##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
@@ -264,18 +268,16 @@ def DO_VERSION_BANG(e, proxy=True):
 # ------------------------------------------------------------------------------
 
 
-##class get_playlist_from_shotlist(object):
-##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-##def __init__(self, page, entities, step_DEPRECATED='',
-##                 quicktime_TEMP_HACK=False,
-##                 PAGE_TYPE=None, STEP=None, OPTIONS=None,
-##                 STEP_when_called_from_another_script=None):
-
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
+	if IN_OUT_REFACTOR:
+		reload(qshot_playlist)
+		return qshot_playlist.get_playlist_from_shotlist(**locals())
+
+
 	if page is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.ArgumentError('Cannot pass both page and page_type/options')
@@ -386,6 +388,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 ##					    'audio': audio,
 ##					    'audio_offset_frames': audio_offset,
 					})
+				# end PLAY_QUICKTIME_HACK
 			else:
 				source = ''
 				version = e.get('version_latest', {})
@@ -398,9 +401,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					if cut_in is None:
 						cut_in = 0
 					playback_shots.append({
-					    '_entity': e, '_version': '', 'code':    e['code'],
-					    'format':  'imseq', 'cut_in':  cut_in, 'cut_out': cut_in + 10,
-					    'rotate':  0, 'source':  e['code'],
+					    '_entity': e, '_version': '',
+					    'code':    e['code'],
+					    'format':  'imseq',
+					    'cut_in':  cut_in,
+					    'cut_out': cut_in + 10,
+					    'rotate':  0,
+					    'source':  e['code'],
 					    'audio':'', 'audio_offset_frames': 0,
 					    'hello-get_playlist_from_shotlist': '34e34'
 					})
@@ -448,18 +455,19 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-				if CONFIG.HANDLES_V2: # 2.3
+				if 'HANDLES':
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
 					if BETA:
-						listlength = len(entities) if isinstance(entities, list) \
-						    else entities.length()
+						listlength = (len(entities) if isinstance(entities, list) \
+						              else entities.length())
 					else:
 						listlength = len(entities)
+
 					cut_in, cut_out, audio_offset = \
-					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                single_cut = listlength==1)
+					    _set_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
+					                 single_cut = listlength==1)
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
@@ -475,6 +483,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				    'audio_offset_frames': audio_offset,
 				    'hello-get_playlist_from_shotlist': 'ddje9ejk'
 				})
+				# end SHOT
 
 		elif PAGE_TYPE == 'Version':
 			if BETA:
@@ -536,14 +545,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
 
-def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
+def _set_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
 	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
 
 	projectname, step = version['project']['code'],version['step']
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','hakkebakke'):
-		# stop motion playback hackhack
+		# stop motion playback hack
 		if play_range == 'all' or (single_cut and play_range != 'handles'):
 			cut_in, cut_out = version['source_in'], version['source_out']
 			if audio_offset in (0,10):

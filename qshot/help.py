@@ -107,6 +107,12 @@ and versions linked to the shots will also be deleted.
 This can NOT be undone!"""[1:]
 
 #--------------------------------------------------
+purge_shot = """
+Move the selected shots to the 'Hakke Deleted Shots'
+project. This can only be undone with great difficulty
+and a lot of swearing, so be careful."""[1:]
+
+#--------------------------------------------------
 version_load_all_shotversions = """
 Load all versions belonging to the same shot
 as the selected one. This activates 'Custom Filters', which

@@ -619,10 +619,20 @@ def get_next_shotnumber(shots, insert_after=None):
 ##		#audio_offset += s.cut_duration
 ##	shots[0].commit()
 
-if __name__=='__main__':
-	shots = m.Shot.find(m.Shot.projectname=='odd',
-		                m.Shot.seqname=='q018.0')
-	for s in shots:
-		s.audio = r'N:/Odd/editorial/sequences/q018.0/audio/shots/%s_v001.wav' % s.code
-		s.audio_offset = 0
-m.Shot.commit()
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='odd',
+##		                m.Shot.seqname=='q016.0')
+##	for s in shots:
+##		s.audio = r'N:/Odd/editorial/sequences/q016.0/audio/shots/%s_v003.wav' % s.code
+##		s.audio_offset = 0
+##m.Shot.commit()
+
+
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='hakkebakke',
+##		                m.Shot.audio.like('%[%'))
+##	for s in shots:
+##		print s, '\n\t',s.audio
+##		s.audio = s.audio.replace('[Vo|VoMu]', 'VoMu')
+##		print '\t',s.audio,'\n'
+##	m.Shot.commit()

@@ -111,7 +111,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
-		      'textDimmed':      QtGui.QColor(175,175,175)
+		      'textDimmed':      QtGui.QColor(175,175,175),
+		      'veryDimmed':      QtGui.QColor(140,140,140)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)

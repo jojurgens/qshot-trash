@@ -130,4 +130,24 @@ class CutDataCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_display = ''
 
-# <tr><td colspan=2><font color=lightblue>{clip_name}{/font}</td></tr>
+
+# too much magic to figure out
+##class PlayInOutCell(qshot.qgrid.data.Cell):
+##	def set_data(self):
+##		if not self.value:
+##			if self._column.code == 'play_in':
+##				self.value_display = '11'
+##			else:
+##				self.value_display = str(11 + self._rowSourceData['cut_duration'] - 1)
+##		else:
+##			self.value_display = str(self.value)
+##
+##
+##class PlayInOutDelegate(qshot.qgrid.delegates.BaseDelegate):
+##	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
+##		fontColor, backgroundColor = super(PlayInOutDelegate, self)\
+##		    .getColors(painter, option, index, cell, alternatingRowColors, hover)
+##
+##		if not cell.value:
+##			fontColor = self._CACHED_COLORS['veryDimmed']
+##		return fontColor, backgroundColor

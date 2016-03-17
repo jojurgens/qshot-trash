@@ -392,23 +392,23 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu.signal_show_database_queries.connect(show_database_queries)
 
 		def show_task_history(projectname):
-			cmd = Path(__file__).parent / '_task_history.pyw '+projectname
-			os.system(str(cmd))
+			pyscript = qshot.ROOT + '/apps/history/task_history.pyw'
+			import subprocess
+			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
 ##			import qshot.gui.history as history
 ##			self.task_history_window = history.show_history('Task',
 ##			                                                standalone=False,
 ##			                                                projectname=self.parent().projectname)
-
 		self.toolMenu.signal_show_task_history.connect(show_task_history)
 
-		def show_editorial_history():
-			here = Path(__file__).parent / '_editorial_history.pyw'
-			here.startfile()
+		def show_editorial_history(projectname):
+			pyscript = qshot.ROOT + '/apps/history/editorial_history.pyw'
+			import subprocess
+			subprocess.Popen('%s %s %s' % (qshot.PYTHON, pyscript, projectname))
 ##			import qshot.gui.history as history
 ##			self.editorial_history_window = history.show_history('Editorial',
 ##			                                                standalone=False,
 ##			                                                projectname=self.parent().projectname)
-
 		self.toolMenu.signal_show_editorial_history.connect(show_editorial_history)
 
 		self.toolMenu.show_about_qshot.connect(
@@ -435,7 +435,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				return
 			if widget.moving:
 				offset = widget.offset
-				if not noChrome: # blahhhrgggj
+				if not noChrome: ## blahhhrgggj
 					offset = QtCore.QPoint(offset.x()+10,offset.y()+30)
 				parentWindow.move(event.globalPos()-offset)
 

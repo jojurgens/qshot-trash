@@ -59,7 +59,7 @@ if 1:
 		COUNT_CALLS += 1
 		if caller:
 			caller = ' - '+caller
-		print "\n%s  READ%s" % (COUNT_CALLS,caller)
+		#print "\n%s  READ%s" % (COUNT_CALLS,caller)
 
 		tm = time.time()
 		if filters == -1: # no_value break

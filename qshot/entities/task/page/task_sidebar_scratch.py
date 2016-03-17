@@ -152,7 +152,7 @@ def get_filters(self, caller, **gui_values):
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
 
-	if qshot.LOCATION=='animondo':
+	if qshot.LOCATION=='animando':
 		conditions['conditions'].append(['projectname', 'is', 'elias'])
 	elif f[kPROJECTS]:
 		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
