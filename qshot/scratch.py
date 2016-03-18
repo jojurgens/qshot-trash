@@ -37,6 +37,7 @@ if 1:
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
+		self.eeditor._uglyTabHack = False
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
 ##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
@@ -70,6 +71,8 @@ if 1:
 ##		#self.eeditor.move(300, 100)
 ##		self.eeditor.setGeometry(vrect)
 		self.eeditor.show()
+
+		option.widget.isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 ##		# tags completer

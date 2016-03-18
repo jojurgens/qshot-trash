@@ -298,6 +298,9 @@ class Delegate(qshot.qgrid.delegates.BaseDelegate):
 		self.eeditor.editItem(self.editItem)
 		#self.eeditor.setFocus(True)
 
+		option.widget.isEditing = True # must be included in all createEditor methods
+		return combo
+
 	def setModelData(self, editor, model, index):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)

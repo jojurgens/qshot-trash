@@ -47,6 +47,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	functionality have been removed.
 	'''
 	_pixmapCache = QtGui.QPixmapCache
+	__debug = register_logger(_LOGNAME+'GridDelegate').debug
 	def __init__(self, parent,
 	             columnSingle = None,
 	             delegateConfig = None,
@@ -76,13 +77,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 
 		self.setScheme(colors, dark, gradiated)
-		self.destroyed.connect(self.aboutToBeDestroyed)
+		self.destroyed.connect(self.aboutToBeDestroyed) # Prevent crashes due to "delete loops - huh?
+		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
 
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm
 
 	def aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """ # huh?
+		raise Exception('breakpoint')
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
@@ -196,9 +199,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index)
 
 
-
-class EditDelegate_mixin(object):
-	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+##
+##class EditDelegate_mixin(object):
+##	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
@@ -216,7 +220,7 @@ class EditDelegate_mixin(object):
 
 		if getattr(self.columnSingle, 'copyable', True) is False:
 			# huh:
-			# not documented; dont allow copting text (when filed is entity hash)
+			# not documented; dont allow copying text (when field is entity hash)
 			return
 ##		self.eeditor = editors.TagEditor(parent, item)
 ##		return self.eeditor
@@ -237,7 +241,7 @@ class EditDelegate_mixin(object):
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-		option.widget.isEditing = True
+		option.widget.isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
@@ -264,6 +268,9 @@ class EditDelegate_mixin(object):
 		except Exception as err:
 			print 'EditDelegateMixin ERROR: ', err
 	"""
+
+	def _onCloseEditor(self, editor, endEditHint):
+		self.parent().isEditing = False
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
@@ -307,7 +314,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-
+class EditDelegate_mixin(object):
+	pass
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def paint(self, painter, option, index, data=None):
