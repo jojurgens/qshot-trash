@@ -572,12 +572,14 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
 		                     alternatingRowColors=False, hover=True)
+		self._paintFilmStrip(painter, option, index)
 
-		if imageColumns:
-			if img and img not in self.pixmaps:
-				pixmap = QtGui.QPixmap(img)
-				self.pixmaps[img] = [pixmap, pixmap.width()]
-
+###		if 1:
+##			THIS shitty piece of code made Gallery INSANELY slow
+##			if img and img not in self.pixmaps:
+##				pixmap = QtGui.QPixmap(img)
+##				self.pixmaps[img] = [pixmap, pixmap.width()]
+##
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
 ##			else:
@@ -591,9 +593,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##			else:
 ##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##				if sourcedata:
-			if 1:
-				self._paintFilmStrip(painter, option, index)
-
+###			if 1:
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
