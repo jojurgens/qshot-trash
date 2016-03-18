@@ -212,7 +212,8 @@ class DragDropMixin(QtCore.QObject):
 			self.underCursor['data'] = dataAt
 
 			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-			self.model().dataChanged.emit(indexAt, indexAt)
+			if dataAt.__class__.__name__=='FilmStripCell':
+				self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self.resizingColumns:
 			self._updateThumbnailSize()
