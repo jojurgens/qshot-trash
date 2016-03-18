@@ -13,65 +13,6 @@ _LOGNAME = get_logname(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 import qshot.gui.tagEditor_scratch as scratch
 
-##class DictionaryCompleter(qg.QCompleter):
-##	def __init__(self, data, parent, minimumWidth=None, **swallow):
-##		if isinstance(data, list):
-##			words = data
-##		else:
-##			words = data.words()
-##		super(DictionaryCompleter, self).__init__(words, parent)
-##		self.setCaseSensitivity(Qt.CaseInsensitive)
-##		self.popup().setMinimumWidth(minimumWidth or COMPLETER_DEFAULT_MINIMUMWIDTH)
-##
-##	def complete(self, *args):
-##		print 'COMPLETE', args
-##		super(DictionaryCompleter, self).complete(*args)
-##
-####	def popup(self):
-####		pip = super(DictionaryCompleter, self).popup()
-####		return pip
-
-
-
-##class TagCompleter(qg.QCompleter):
-##	def __init__(self, words, parent, project_id, entity_type):
-##		super(TagComplete, self).__init__(words, parent)
-
-##class TagCompleter(qg.QCompleter):
-##	def __init__(self, words, parent, entity_type, project_id,
-##	             minimumWidth=None, **swallow):
-####		if words:
-####			raise qshot.ArgumentError('words should be None')
-####		self._entity_type = entity_type
-####		self._project_id = project_id
-####		self._cached_data = api_cache.Tags.get(entity_type, project_id)
-####		if isinstance(words, qg.QWidget):
-####			parent = words
-####			words = None
-##
-####		if isinstance(words, list):
-####			words = words
-####		elif words:
-####			words = words.words()
-####		else:
-####			words = self.cachedData()
-####		fitta = []#api_cache.Tags.get('Shot', 958)
-##		super(TagCompleter, self).__init__(['a','b','c'], parent)
-##		self.setCaseSensitivity(Qt.CaseInsensitive)
-##		self.popup().setMinimumWidth(minimumWidth or COMPLETER_DEFAULT_MINIMUMWIDTH)
-##
-##	def complete(self, *args):
-##		if not self._cached_data:
-##			self._cached_data = self.cachedData()
-##		super(TagCompleter, self).complete(*args)
-##
-##	def setDataCache(self, entity_type, project_id):
-##		self._entity_type = entity_type
-##		self._project_id = project_id
-##
-##	def cachedData(self):
-##		return api_cache.Tags.get(self._entity_type, self._project_id, refresh=True)
-
 
 class CompleterPopup(qg.QListView):
 
@@ -95,8 +36,9 @@ class Completer(qg.QCompleter):
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-		cache = APP.cache.get('tags')
-		words = cache.get(entity_type, project_id)
+		#cache = APP.cache.get('tags')
+		#words = cache.get(entity_type, project_id)
+		words = 'a1,a2,a3,a4,a5,a6,a7,a8'.split(',')
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
@@ -180,63 +122,8 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 			print 'FOCUS OUT'
 			super(Editor2, self).focusOutEvent(event)
 	"""
-##	def setup(self, entity_type, project_id,
-##	             dataClass= None, setDefaultCompleter=True, **kwargs):
-##		self._defaultValue = None
-####		self._entity_type = entity_type
-####		self._project_id = project_id
-####		self._kwargs = kwargs
-##
-##		if dataClass:
-##			self._data = dataClass(entity_type, project_id, **kwargs)
-##		else:
-##			self._data = scratch.DataDildo(entity_type, project_id)
-##
-##		if setDefaultCompleter:
-##			self.setCompleter(None)
-####		if completerClass:
-####			self._completer = completerClass(self._data, **kwargs)
-####		else:
-####			self._completer = scratch.DictionaryCompleter(self._data, **kwargs)
-####		self.setCompleter(self._completer)
-##
-####		_common_init(self, entity_type, project_id, dataClass, completerClass, **kwargs)
-##
-####		self._highlightColor = qg.QColor(181, 209, 244, 30)
-####		self._tagColor       = qg.QColor(181, 209, 244, 50)
-####		self._borderColor    = qg.QColor(150, 178, 213)
-
-
-##	def setCompleter(self, completer, data=None, minimumWidth=None):
-##		if not completer:
-##			if data:
-##				completer = DictionaryCompleter(data, self, minimumWidth=minimumWidth)
-##			else:
-##				raise qshot.ArgumentError('Must pass either QCompleter instance or data')
-##		super(Editor2, self).setCompleter(completer)
-##
-##	def setCompleter2(self, completer):
-##		if not completer:
-##			completer = DictionaryCompleter(self._data, self, **self._kwargs)
-##		super(Editor2, self).setCompleter(completer)
 
 TagEditor = Editor2
-
-##def common_init(self, entity_type, project_id,
-##                dataClass, completerClass, **kwargs):
-##
-##	self._entity_type = entity_type
-##	self._project_id = project_id
-##
-##	if dataClass:
-##		self._data = dataClass(entity_type, project_id, **kwargs)
-##	else:
-##		self._data = scratch.DataDildo(entity_type, project_id)
-##
-##	if completerClass:
-##		self._completer = completerClass(self._data, **kwargs)
-##	else:
-##		self._completer = scratch.DictionaryCompleter(self._data, **kwargs)
 
 class Dialog(qg.QDialog):
 	"""Dialog for editing tags (usually on multiple selected grid rows),
@@ -334,8 +221,8 @@ class Column(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(Column, self).__init__(*args, **kwargs)
-		if not ('cellClass' in kwargs and self.cellClass is kwargs['cellClass']):
-			raise AssertionError
+##		if not ('cellClass' in kwargs and self.cellClass is kwargs['cellClass']):
+##			raise AssertionError
 
 	def _defaults(self):
 		return {'datatype': 'tags',
@@ -354,22 +241,13 @@ class Column(qgrid_columns.Column):
 				                     'after_delegate_setvalue': AfterSave,
 				                     'listWidth': 80}}
 
-##class EntityColumn(Column):
-##	def _defaults(self, *args, **kwargs):
-##		defaults = super(EntityColumn, self)._defaults()
-##		defaults.update({
-##		    'cellClass': EntityCell,
-##		    'ASSET_COLUMN_HACK': True
-##		})
-##		return defaults
-
 
 
 class Cell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
-	def setCellData(self):
+	def set_data(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
 
@@ -422,15 +300,6 @@ class AssetListCell(qgrid_data.Cell):
 		return '<br>'.join(text)
 
 
-##class DelegateEdit(Editor2):
-##	def __init__(self, parent):
-##		super(DelegateEdit, self).__init__(parent)
-##		self._editing = False
-##		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-##		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-##		self.minimumCompletionLength = 1
-
-
 
 class Delegate(qgrid_delegates.HtmlDelegate, scratch.Delegate):
 	_cachedTags = {}
@@ -440,8 +309,38 @@ class Delegate(qgrid_delegates.HtmlDelegate, scratch.Delegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(Delegate, self).__init__(parent, *args, **kwargs)
 		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
-		self.fitteBANG = None
-		return
+##		self.fitteBANG = None
+##		return
+
+	def createEditor(self, parent, option, index):
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.tageditorCraete(self, index, parent, option)
+
+
+	def setEditorData(self, editor, index):
+		item = index.internalPointer()
+
+		value = index.model().data(index, Qt.EditRole)
+		if value:
+##			print 'setEditorData', value
+##			if self.fitteBANG and self.fitteBANG == value:
+##				self.fitteBANG
+##			self.fitteBANG = value
+			self.eeditor.clear()
+			self.eeditor.setTags(value.split('#'))
+			# Always create an item so we dont type into the first tag, and typing works right away
+		self.editItem = self.eeditor.createItem()
+		self.eeditor.setCurrentItem(self.editItem)
+		self.eeditor.editItem(self.editItem)
+		#self.eeditor.setFocus(True)
+
+	def setModelData(self, editor, model, index):
+		tags = self.eeditor.tags()
+		tagstr = u'#'.join(tags)
+		model.setData(index, tagstr, Qt.EditRole)
+		if self.after_delegate_setvalue is not None:
+			self.after_delegate_setvalue(self.parent(), tags)
 
 
 class AfterSave(scratch.AfterSave):

@@ -40,6 +40,8 @@ if 1:
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
 ##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr')
+		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
 ###		#get, cell_coordinates relative to viewport, move widget
 ##		r = option.rect#.getCoords()

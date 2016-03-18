@@ -157,7 +157,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
 			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 
-		    tagEditor.Column(),
+		    ##tagEditor.Column(),
 		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
