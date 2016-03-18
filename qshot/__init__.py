@@ -47,8 +47,8 @@ BETA_26 = {
     'note_email':    False,
     'projectfiles':  USERNAME in ('jo','joju'),#,'raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
-    'copy_paste':    'qshot-dev' in __file__,
-    'copy_paste_hotkeys': False
+    'copy_paste':    True,
+    'copy_paste_hotkeys': True
 }
 
 # ==============================================================================

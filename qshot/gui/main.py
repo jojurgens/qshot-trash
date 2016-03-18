@@ -1,6 +1,8 @@
 # -*- coding: utf-
 # 2.5
 __all__ = ['main','QshotWindow']
+# BUGS: check_comnform()
+# BUGSØ Take open dir Entity, WHAT?
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -463,7 +465,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+S',      lambda: self.pages.set_page(self.project, 'Shot'),     'Go to Shot page'),
 		    ('Alt+T',      lambda: self.pages.set_page(self.project, 'Task'),     'Go to Task page'),
 		    ('Alt+N',      lambda: self.pages.set_page(self.project, 'Note'),     'Go to Note page'),
-		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Alt+E',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
 		    ('Alt+K',      lambda: self.pages.set_page(self.project, 'Take'),     'Go to Take page'),
 		    ('Alt+G',      lambda: self.pages.set_page(self.project, 'Assetfile'),'Go to Gallery page'),
 		    ('-','-','-'),
@@ -490,11 +492,14 @@ class QshotWindow(qtwindow.MainWindow):
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
+
+		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
+		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
 		]
-		if qshot.BETA_26['copy_paste_hotkeys']:
-			self._hotkeyActions.extend([
-			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
-			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
+##		if qshot.BETA_26['copy_paste_hotkeys']:
+##			self._hotkeyActions.extend([
+##			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+##			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
 
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
@@ -902,11 +907,11 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what=='copyLink':
-			self.copyLink(**args)
-
-		elif what=='pasteLink':
-			self.pasteLink(**args)
+##		elif what=='copyLink':
+##			self.APP.copy_link(**args)
+##
+##		elif what=='pasteLink':
+##			self.APP.paste_link(**args)
 
 		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
 			page = self.page()
@@ -932,27 +937,27 @@ class QshotWindow(qtwindow.MainWindow):
 			self.APP.execute_command(what, args)
 
 
-	def copyLink(self, secretArgument, **kwargs):
-		if secretArgument!=2309309:
-			raise Exception('Not supposed to happen')
-		import qshot.scratch
-		reload(qshot.scratch)
-		page = self.page()
-		try:
-			entities = page.get_selected_entities(quiet=True)
-		except:
-			entities = []
-		if not entities:
-			self.show_message2('warning', 'Error', 'Nothing Selected')
-			return
-		return qshot.scratch.copyLink(self, entities, **kwargs)
-
-	def pasteLink(self, secretArgument):
-		if secretArgument!=2309309:
-			raise Exception('Not supposed to happen')
-		import qshot.scratch
-		reload(qshot.scratch)
-		return qshot.scratch.pasteLink(self)
+##	def copyLink(self, secretArgument, **kwargs):
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		page = self.page()
+##		try:
+##			entities = page.get_selected_entities(quiet=True)
+##		except:
+##			entities = []
+##		if not entities:
+##			self.show_message2('warning', 'Error', 'Nothing Selected')
+##			return
+##		return qshot.scratch.copyLink(self, entities, **kwargs)
+##
+##	def pasteLink(self, secretArgument):
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		return qshot.scratch.pasteLink(self)
 
 
 	def _setup_database_error_callbacks(self):

@@ -1,4 +1,5 @@
-import os, sys
+import os, sys, time
+
 import _qshot_core
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -237,6 +238,85 @@ viewManager() viewManager
 
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
+
+
+
+	def copy_link(self, setClipboard=True, entities=None):
+		tm = time.time()
+		page = self.window.page()
+		if not entities:
+			entities = page.selectedEntities()
+
+		if setClipboard and not entities:
+			self.show_warning('Nothing Selected', 'Copy Error')
+			return
+##		##import qshot.scratch
+##		##reload(qshot.scratch)
+##		##return qshot.scratch.copyLink(self, entities, setClipboard)
+##
+##		#if not all([e['entity_type'] in ('Shot','Asset','Version')]
+##		if 'time_called' in kwargs:
+##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
+##		tm = time.time()
+##		if not entities:
+##			entities = widget.currentPage().get_selected_entities()
+		if not entities:
+			return ''
+		entity_type = set([x['entity_type'] for x in entities])
+
+		if len(entity_type) > 1:
+			self.show_warning('Can only copy one type of entity at a time')
+		entity_type = entity_type.pop()
+
+		projectname = set([x.get('projectname') for x in entities])
+		ids = map(str, [x['id'] for x in entities])
+		codes = [x['code'] for x in entities]
+		len_codes = len(','.join(codes))
+
+		links = ','.join(codes)
+		link_attr = 'code'
+		if len(links) > 60 \
+		   or entity_type not in ('Sequence','Shot','Take','Asset'):
+			links = ','.join(ids)
+			link_attr = 'id'
+
+		# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
+		#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
+		url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+
+		if setClipboard:
+			from qshot.qt import QtGui
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(url)
+			print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+
+			urlText = url
+			if len(url)>80:
+				urlText = url[:80]+'...'
+			message = ('<b>Copied URL for %i selected %s '
+				       'to memory:</b><br>%s') \
+				      % (len(entities), entity_type.lower()+'s', urlText)
+			self.window.show_info_popup(message, 3000)
+		return url
+
+	def paste_link(self, *x):
+		from qshot.qt import QtGui
+		text = QtGui.QApplication.clipboard().text()
+		if text.startswith('qshot://'):
+			self.window.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+			QtGui.QApplication.processEvents()
+
+			projectname, entity_type, values = \
+				text.strip().replace('qshot://','').split('/')
+			self.window.setPage(entity_type, projectname,
+				           after_switch_args={'setUrl': values})
+		else:
+			self.window.show_info_popup(('No Qshot URL in memory'), 2000)
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		return qshot.scratch.pasteLink(self)
 
 
 class ApiConnector(object):
