@@ -13,7 +13,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading entity_page ', True)
 import qshot
-import qshot.gui.application
+import qshot.application
 SPLASH.showMessage('Loaded qshot', True)
 import qshot.config_tasks
 SPLASH.showMessage('Loaded config_tasks', True)
@@ -195,7 +195,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		else:
 			assert not MEGA
 			self.APP = ''
-		isinstance(self.APP, qshot.gui.application.QshotApp) # WingIDE
+		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
@@ -1265,15 +1265,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
-		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
-			return
-		if hotkey == 'Ctrl+C':
-			self.widget.signal_command.emit('copyLink',
+##		if hotkey in ('Ctrl+C', 'Ctrl+V') and not self.GRID.view().isEditing:
+##			return
+		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('copy_link',
 			                                {'page': self,
 			                                 'time_called': time.time(),
 			                                 'secretArgument':2309309})
-		if hotkey == 'Ctrl+V':
-			self.widget.signal_command.emit('pasteLink',
+		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('paste_link',
 			                                 {'secretArgument':2309309})
 
 		if not hasattr(self, 'sidebar'):

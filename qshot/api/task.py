@@ -122,7 +122,7 @@ def _find(conditions = None,  # args to queryset
 	else:
 		if ARGS['project']  == -1:
 			ARGS['project'] = None
-			'no_value break'
+			#'no_value break'
 		if ARGS['project']  == qshot.NO_VALUE:
 			ARGS['project'] = None
 		if ARGS['project']:

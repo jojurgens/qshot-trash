@@ -110,13 +110,15 @@ class Application(object):
 			self._commands._execute_command(operation, **args)
 
 		else:
-			#self.engine.execute_command(operation, args, self)
-			try:
+			if 'qshot-dev' in __file__:
 				self.engine.execute_command(operation, args, self)
-			except UserWarning as err:
-				self._show_messagebox('warn', unicode(err))
-			except Exception as err:
-				self.show_traceback(err)
+			else:
+				try:
+					self.engine.execute_command(operation, args, self)
+				except UserWarning as err:
+					self._show_messagebox('warn', unicode(err))
+				except Exception as err:
+					self.show_traceback(err)
 				self.raise_exception(err)
 
 

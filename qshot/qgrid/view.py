@@ -2030,6 +2030,7 @@ class ListView(QtGui.QListView, ViewBase):
 	             ):
 		QtGui.QListView.__init__(self, parent)
 		ViewBase.__init__(self, gridConfig)
+		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self.selectedRowsOnMouseDown = []
 		self.classes = classes or {}

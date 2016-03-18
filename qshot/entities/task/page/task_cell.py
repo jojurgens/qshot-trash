@@ -124,9 +124,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
 	def createEditor(self, parent, option, index):
-		self.__debug('')
-		'piss fitsdasdte kuk'
-		return
+		pass
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''

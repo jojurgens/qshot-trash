@@ -19,7 +19,7 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
-		TEST_DB = False
+		TEST_DB = 0
 
 		if TEST_DB:
 			# Super safeguards against using test database on any other machine than Stasjon70
