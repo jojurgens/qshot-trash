@@ -227,7 +227,7 @@ class QLaunch(_base):
 				pass
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
-		              'moviedrop', 'create_project', 'qsubmit','conform',):
+		              'moviedrop', 'create_project', 'qsubmit','qsend',):
 			button = getattr(self.gui, 'b_'+thing, None)
 			if button:
 				button.clicked[bool].connect(lambda b, x=thing: self.launch_something(x))

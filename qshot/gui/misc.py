@@ -284,7 +284,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 ##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=True)
+		omnibar = omnibar.Omnibar(self, loader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 

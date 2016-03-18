@@ -48,9 +48,10 @@ class CachedQueries(object):
 		if not self.more_projects_hack or refresh:
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
-			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
-			              'rulletrappen', 'hakkebakke_pilot', 'kongsberg','kongsberg_uae',
-			              'kongsberg_dc', 'goretex_lucywalker', 'hakkebakke_purgatory', 'knerten_03')
+			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
+			              'kutoppen','knerten_02', 'rulletrappen', 'hakkebakke_pilot',
+			              'kongsberg','kongsberg_uae', 'kongsberg_dc', 'kongsberg_ics',
+			              'hakkebakke_purgatory', 'knerten_03')
 			ORDER BY Name''' % whore('Project')
 			query = qshot.hooks.projectcache_query_clauses(query)
 
