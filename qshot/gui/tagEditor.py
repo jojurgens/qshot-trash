@@ -13,7 +13,7 @@ LOG = register_logger(_LOGNAME).debug
 COMPLETER_DEFAULT_MINIMUMWIDTH = 100
 
 class DictionaryCompleter(qg.QCompleter):
-	def __init__(self, words, parent, entity_type=None, project_id=None, 
+	def __init__(self, words, parent, entity_type=None, project_id=None,
 	             minimumWidth=None):
 		self._entity_type = entity_type
 		self._project_id = project_id
@@ -65,8 +65,6 @@ class Editor(xmultitagedit.XMultiTagEdit):
 		"""Called by:
 		   Details._setup_completers()
 		"""
-		if caller!='Details._setup_completers':
-			caller
 		completerclass = completerclass or DictionaryCompleter
 		completer = completerclass(words, self, entity_type, minimumWidth=minimumWidth)
 		super(Editor, self).setCompleter(completer)
@@ -278,31 +276,9 @@ class Delegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 	def createEditor(self, parent, option, index):
-		self.model = self.parent().model()
-		self.index = index
-		item = index.internalPointer()
-
-		self.eeditor = self._editorClass(parent)
-		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-
-#		#get, cell_coordinates relative to viewport, move widget
-		r = option.rect#.getCoords()
-		#self.eeditor.setGeometry(self.rect())
-		self.eeditor.resize(r.width(),r.height())
-		self.eeditor.move(r.x(),r.y())
-
-##		# tags completer
-##		import qshot.api.cache as api_cache
-##		tags = self.cachedData(item._sourceData_)
-
-##		editItem = self.eeditor.createItem()
-##		if editItem:
-##			self.eeditor.setCurrentItem(editItem)
-##			self.eeditor.editItem(editItem)
-
-		self.eeditor.show()
-		return self.eeditor
+		import qshot.scratch
+		reload(qshot.scratch)
+		return qshot.scratch.tageditorCraete(self, index, parent, option)
 
 
 	def setEditorData(self, editor, index):

@@ -212,7 +212,7 @@ class XMultiTagDelegate(QItemDelegate):
                     option  | <QStyleOption>
                     index   | <QModelIndex>
         """
-        if not PAINT_UGLY_BORDER:
+        if not self.parent()._showSelectionBorder:
             option.state &= ~QtGui.QStyle.State_HasFocus # fuck you, qt
         # draw the background
         edit = self.parent()
@@ -275,10 +275,13 @@ class XMultiTagEdit(XListWidget):
     _debug = register_logger('XMultiTagEdit').debug
     _debug = lambda *x: x
 
+# jj
     def focusNextPrevChild(self, next, force=False):
-        import qshot.qt.projexui as projexui
-        return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
-
+        if self._uglyTabHack:
+            import qshot.qt.projexui as projexui
+            return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
+        else:
+            return super(XMultiTagEdit, self).focusNextPrevChild(next)
 ##    def focusNextChild(self, next):
 ##        print 'focusNextChild'
 ##        return False
@@ -288,14 +291,15 @@ class XMultiTagEdit(XListWidget):
 ##        return False
 
     def event(self, event):
-        if event.type() == QtCore.QEvent.KeyPress:
+        if self._uglyTabHack \
+           and event.type() == QtCore.QEvent.KeyPress:
             print 'keyPress 3', event.key()
             if event.key() == Qt.Key_Tab:
                 print 'TABBE 3'#self.tabPressed.emit()
                 self.focusNextPrevChild(True, True)
                 return True
         return super(XMultiTagEdit, self).event(event)
-# jj
+#/jj
 ##    __designer_icon__ = resources.find('img/ui/tags.png')
 
     def __init__( self, parent = None ):
@@ -320,6 +324,8 @@ class XMultiTagEdit(XListWidget):
         self._highlightColor = QColor(150, 150, 150)
         self._tagColor       = QColor(75, 75, 75)
         self._borderColor    = QColor(80, 80, 80)
+        self._showSelectionBorder = False
+        self._uglyTabHack = True
 
         self._options        = None
         self._insertAllowed  = False
@@ -346,7 +352,7 @@ class XMultiTagEdit(XListWidget):
         self.clear('init')
 
 ##      self.setTabKeyNavigation(False)
-        self.setFocusPolicy(Qt.NoFocus)
+##        self.setFocusPolicy(Qt.NoFocus)
         self.setSelectionMode(QtGui.QTreeWidget.ExtendedSelection)
 
 
