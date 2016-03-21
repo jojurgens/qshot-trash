@@ -175,7 +175,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects, old_projects)
+		self.add_project_actions(submenu_old_projects, old_projects,
+		                         ['knutsen','solan2'])
 
 		testprojects = project_cache.get_testprojects()
 		submenu_testprojects = QtGui.QMenu(self)
@@ -191,8 +192,9 @@ class ProjectButtonMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-9735')
 
 
-	def add_project_actions(self, parent, projects):
-		for prj in projects:
+	def add_project_actions(self, parent, projects, show_first=None):
+
+		def add_action(self, parent, prj):
 			name = prj['name'] or prj['code']
 			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
@@ -206,13 +208,31 @@ class ProjectButtonMenu(QtGui.QMenu):
 				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 
 			ac = qth.makeAction(parent, name, callback, icon)
-##			if name in ('knutsen','solan2'):
-##				project_subMenu = QtGui.QMenu(self)
-##				project_subMenu.setTearOffEnabled(True)
-##				project_subMenu.setTitle(name + 'Pages')
-
-
 			ac._DATA = prj
+			return ac
+
+		if show_first:
+			for prj in projects:
+				if prj['code'] in show_first:
+					ac = add_action(self, parent, prj)
+			parent.addSeparator()
+
+			for prj in projects:
+				if prj['code'] not in show_first:
+					ac = add_action(self, parent, prj)
+		else:
+			for prj in projects:
+				ac = add_action(self, parent, prj)
+
+
+##		for prj in projects:
+##			ac = add_action(self, parent, prj)
+####			if name in ('knutsen','solan2'):
+####				project_subMenu = QtGui.QMenu(self)
+####				project_subMenu.setTearOffEnabled(True)
+####				project_subMenu.setTitle(name + 'Pages')
+
+
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
@@ -284,7 +304,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 ##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=True)
+		omnibar = omnibar.Omnibar(self, loader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
