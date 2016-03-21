@@ -1662,6 +1662,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
+				'MEGA': self.APP_HACK,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self.underCursor

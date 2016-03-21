@@ -1,8 +1,9 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
 import os, sys
-MAYA = 'maya' in sys.executable
-import database_config
 import UserDict
+import inspect
+import database_config
+MAYA = 'maya' in sys.executable
 
 class Engine(object):
 	def __init__(self):
@@ -97,14 +98,11 @@ class Application(object):
 	def execute_command(self, operation, args=None):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
-			if args:
-				func(args)
-##				try:
-##					func(**args)
-##				except TypeError:
-##					func(args)
+			spec = inspect.getargspec(func)
+			if len(spec.args) > 1:
+				func(**args)
 			else:
-				func()
+				func(args)
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)

@@ -13,7 +13,7 @@
 ##del(imp, startup)
 ### ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
@@ -53,7 +53,7 @@ class SideBar(sidebar.SideBar):
 				                                     self._WIDGETNAMEX+'/box/assetType2',
 				                                     assetTypes, 140)
 
-		tags = getdata('tags', self._projectname)
+		tags = getdata('tags', self._projectname) # outdated method!
 		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
 				                               self._WIDGETNAMEX+'/box/tags',
 				                               tags, 140)

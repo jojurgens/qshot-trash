@@ -30,8 +30,8 @@ import editors
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
-##	def __init__(self, *args, **kwargs):
-##		super(HtmlDelegate, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
 	def paintText(self, painter, option, index, fontColor, data, text):
 		rect = option.rect
