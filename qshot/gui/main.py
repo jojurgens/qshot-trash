@@ -100,16 +100,18 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 
 	             **kwargs):
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA:
-			if not APP:
-				APP = qshot.application.QshotApp()
-			self.APP = APP
-			self.APP.window = self
-		else:
-			self.APP = 0
-			self._app_id = App.__id__
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = APP
+		#self.APP.window = self
+##		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+##		if qshot.MEGA:
+##			if not APP:
+##				APP = qshot.application.QshotApp()
+##			self.APP = APP
+##			self.APP.window = self
+##		else:
+##			self.APP = 0
+##			self._app_id = App.__id__
+##		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		if not parent and qshot.EXECUTABLE=='nuke':
 			# attach to Nuke window
@@ -156,7 +158,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup = None
 
 		# CONFIG
-		self.config_global = main_config.Config(self, clear_settings, APP=self.APP)
+		self.config_global = main_config.GuiConfig(self, clear_settings, APP=self.APP)
 		self.config_global.mainwindow_instance = self
 		self.config_global.junior = junior
 		self.config_global.APP = APP
@@ -877,36 +879,36 @@ class QshotWindow(qtwindow.MainWindow):
 
 _INSTANCE = None
 
-def main(exec_=True, show=None, junior=False, args=None):
-	qshot.startup._save_session_info()
-	if show is None:
-		show = exec_
-	args = args or []
-	if len(sys.argv)>1:
-		args.extend(list(sys.argv[1:]))
-	args.append('load:Shot/21716')
-
-
-	global _INSTANCE
-	if not qshot.STANDALONE:
-		if _INSTANCE:
-			_INSTANCE.show()
-		else:
-			import weakref
-			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
-			                         junior = 'junior' in args or junior,
-			                         sysexit = SYS_EXIT,#'cProfile' not in args,
-			                         clear_settings = 'clear_settings' in args)
-			_INSTANCE = weakref.proxy(gui)
-			print 'qshot.gui.main._INSTANCE:', _INSTANCE
-			return gui
-	else:
-		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
-		                         exec_ = exec_,
-		                         show = show,
-		                         sysexit = SYS_EXIT,
-		                         junior = 'junior' in args or junior,
-		                         clear_settings='clear_settings' in args)
+##def main(exec_=True, show=None, junior=False, args=None):
+##	qshot.startup._save_session_info()
+##	if show is None:
+##		show = exec_
+##	args = args or []
+##	if len(sys.argv)>1:
+##		args.extend(list(sys.argv[1:]))
+##	args.append('load:Shot/21716')
+##
+##
+##	global _INSTANCE
+##	if not qshot.STANDALONE:
+##		if _INSTANCE:
+##			_INSTANCE.show()
+##		else:
+##			import weakref
+##			gui = QshotWindow.launch(dark = config_gui.SCHEME=='dark',
+##			                         junior = 'junior' in args or junior,
+##			                         sysexit = SYS_EXIT,#'cProfile' not in args,
+##			                         clear_settings = 'clear_settings' in args)
+##			_INSTANCE = weakref.proxy(gui)
+##			print 'qshot.gui.main._INSTANCE:', _INSTANCE
+##			return gui
+##	else:
+##		gui = QshotWindow.launch(dark = 'dark' in config_gui.SCHEME,
+##		                         exec_ = exec_,
+##		                         show = show,
+##		                         sysexit = SYS_EXIT,
+##		                         junior = 'junior' in args or junior,
+##		                         clear_settings='clear_settings' in args)
 
 
 
@@ -1129,27 +1131,41 @@ class Wrapper(object):
 	def page(self):
 		return self.window.currentPage().wrapper
 
-ROLLBAR = False
+##ROLLBAR = False
+##if __name__=='__main__':
+####	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
+####		import cProfile
+####		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
+####		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+####	else:
+##	if 'coverage' in sys.argv:
+##		from qshot import Path
+##		import coverage
+##		cov_dir = Path(__file__).parent / 'coverage/test_data'
+##		cov_dir.mkdir()
+##		cov_dir = str(cov_dir)
+##		cov = coverage.coverage()
+##		cov.start()
+##
+##	main(*sys.argv)
+##
+##	if 'coverage' in sys.argv:
+##		print 'Writing coverage report'
+##		cov.stop()
+##		cov.html_report(directory=cov_dir)
+##		print cov_dir
+##		Path(cov_dir).startfile()
+
+
+class QshotGuiApp(qshot.application.QshotApp):
+	def build_gui(self):
+		self.window = QshotWindow(None, self)
+
+def main():
+	#qshot.startup._save_session_info()
+	app = QshotGuiApp()
+	app.exec_()
+
+
 if __name__=='__main__':
-##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
-##		import cProfile
-##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
-##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
-##	else:
-	if 'coverage' in sys.argv:
-		from qshot import Path
-		import coverage
-		cov_dir = Path(__file__).parent / 'coverage/test_data'
-		cov_dir.mkdir()
-		cov_dir = str(cov_dir)
-		cov = coverage.coverage()
-		cov.start()
-
-	main(*sys.argv)
-
-	if 'coverage' in sys.argv:
-		print 'Writing coverage report'
-		cov.stop()
-		cov.html_report(directory=cov_dir)
-		print cov_dir
-		Path(cov_dir).startfile()
+	main()

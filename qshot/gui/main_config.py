@@ -11,7 +11,7 @@ import qshot.api.cache as api_cache
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
 
-class Config(object):
+class GuiConfig(object):
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
 	projects = api_cache.ProjectCache()
@@ -78,9 +78,12 @@ class Config(object):
 	             app_id=None,
 	             APP=None):
 		self.__dict__ = self.__shared_state
-		if self.__shared_state:
-			return
-		self.__debug('')
+##		if self.__shared_state:
+##			self.APP.global_config = self
+##			if APP.__id__ != self.app_id:
+##				raise qshot.FUCK_THIS_SHIT('app_id')
+##		else:
+##			self.__debug('')
 
 		self._parent = parent
 		self._standalone = standalone

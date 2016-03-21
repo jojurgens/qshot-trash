@@ -45,15 +45,15 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname=''):
+	def __init__(self, app=None, widget=None, projectname='', engine=None):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 		if app:
 			self._parent_app = app
-			self.engine = app.engine
+			self.engine = engine or app.engine
 		else:
 			self._parent_app = None
-			self.engine = Engine()
+			self.engine = engine or Engine()
 		self.engine._applications.append(self)
 
 		if MAYA and not widget:
@@ -180,6 +180,7 @@ class Application(object):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
+			self.apply_dark_scheme()
 			self.show()
 
 		if exit_on_close:
@@ -515,42 +516,7 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-def _init_qt():
-	tm = time.time()
-	if QT_VERSION=='PyQt4':
-		try:
-			import sip
-			sip.setapi(u'QDate', 2)
-			sip.setapi(u'QDateTime', 2)
-			sip.setapi(u'QString', 2)
-			sip.setapi(u'QTextStream', 2)
-			sip.setapi(u'QTime', 2)
-			sip.setapi(u'QUrl', 2)
-			sip.setapi(u'QVariant', 2)
-		except:
-			# Let's just asume this has already been done; it will fail soon enough otherwise
-			pass
-		from PyQt4 import QtCore, QtGui, Qt
-	else:
-		from PySide import QtCore, QtGui
-		Qt = QtCore.Qt
 
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	return QtCore, QtGui, Qt, qapp
-
-
-def _show_splashscreen(filename):
-	QtCore, QtGui, Qt, qapp = _init_qt()
-
-	#print 'Import Qt', round(time.time()-tm, 3)
-	SPLASH = None
-	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	splash_pix = QtGui.QPixmap('%s/splashscreens/%s' % (os.path.dirname(__file__), filename))
-	SPLASH = QtGui.QSplashScreen(splash_pix)
-	#print 'SHOW SPLASH'
-	SPLASH.show()
-	QtGui.QApplication.processEvents()
-	return SPLASH
 
 class Cache(object):
 	def __init__(self, app):
@@ -568,6 +534,105 @@ class Cache(object):
 
 	def get(self, what):
 		return self.tags
+
+
+
+def _init_qt():
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
+		try:
+			import sip
+			sip.setapi(u'QDate', 2)
+			sip.setapi(u'QDateTime', 2)
+			sip.setapi(u'QString', 2)
+			sip.setapi(u'QTextStream', 2)
+			sip.setapi(u'QTime', 2)
+			sip.setapi(u'QUrl', 2)
+			sip.setapi(u'QVariant', 2)
+		except:
+			# Let's just asume this has already been done; it will fail soon enough otherwise
+			pass
+		from PyQt4 import QtCore, QtGui
+	else:
+		from PySide import QtCore, QtGui
+	Qt = QtCore.Qt
+
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	return QtCore, QtGui, Qt, qapp
+
+
+def show_splashscreen(image_path):
+	VERSION_COLOR = (44,44,44)
+	QtCore, QtGui, Qt, qapp = _init_qt()
+	X = {'versionColor': (222,222,222),
+	     'drawLogo': False,
+	     'titleOffsetX': 20,
+	     'titleOffsetY': 20,
+	     'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+	     'messageColor': (180,180,180),
+	     'fontSize':     11
+	    }
+
+	class Splash(QtGui.QSplashScreen):
+		VISIBLE = True
+		def __init__(self, parent, image_path=''):
+			super(Splash, self).__init__(parent)
+			self.time_passed = None
+
+		def showMessage(self, message, really_show=False):
+			if really_show:
+				super(Splash, self).showMessage(message, X['messageAlign'],
+				                                QtGui.QColor(*X['messageColor']))
+
+		def paintEvent(self, event):
+			super(Splash, self).paintEvent(event)
+			painter = QtGui.QPainter(self)
+			painter.setRenderHint(painter.Antialiasing)
+			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
+			painter.setPen(pen)
+			font = QtGui.QFont()#'Arial')
+			font.setPixelSize(X['fontSize'])
+			painter.setFont(font)
+
+			r = self.rect()
+			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+			painter.drawText(x + w - 80, y + 5,  75, 15,
+						     Qt.AlignRight | Qt.AlignTop,
+						     '3.0')
+			y += 17
+
+			import database_config
+			if database_config.mysql_test_database:
+				painter.drawText(x + w - 80, y,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             'test db')
+				y += 17
+			painter.end()
+
+	pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
+	SPLASH = Splash(pixmap)
+	SPLASH.show()
+
+	if 'python' in sys.executable:
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+		qapp.processEvents()
+		qapp.SPLASH_SCREEN_FUCK = True
+	return SPLASH
+
+def _show_splashscreen(filename):
+	QtCore, QtGui, Qt, qapp = _init_qt()
+
+	#print 'Import Qt', round(time.time()-tm, 3)
+	SPLASH = None
+	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	splash_pix = QtGui.QPixmap('%s/splashscreens/%s' % (os.path.dirname(__file__), filename))
+	SPLASH = QtGui.QSplashScreen(splash_pix)
+	#print 'SHOW SPLASH'
+	SPLASH.show()
+	QtGui.QApplication.processEvents()
+	return SPLASH
+
+
 
 if __name__=='__main__':
 	context = Context(['Project', u'elias', 1001],

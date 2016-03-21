@@ -14,14 +14,26 @@ if __name__=='__main__':
 #os.environ['QSHOT_SQLITE'] = 'True'
 
 # to run in Maya:
-"""
-import sys
+'''
+import sys, time
+import pymel.all as p
+
+tm = time.time()
 sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
 sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
 sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 import qshot.apps.published.published_window as pub
-pub.APP()
+print 'imports',round(time.time()-tm, 3)
 """
+reload(pub)
+pub.refresh()
+"""
+
+
+app = pub.PublishApp()
+app.show()
+'''
+
 import database_config as main_config
 import _qshot_core
 
@@ -58,6 +70,14 @@ import publish_scratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
+def refresh():
+	reload(publishevent_page)
+	reload(publishfile_page)
+	reload(actions)
+	reload(context)
+	#reload(sidebar) super fail
+	reload(publish_scratch)
+
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 	_closed = QtCore.Signal()
@@ -66,7 +86,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
-		self.config_global = main_config.Config(self, APP=APP)
+		self.config_global = main_config.GuiConfig(self, APP=APP)
 		self.APP = APP
 		self._app_id_refactor = APP.__id__
 		self.context = None
@@ -644,10 +664,14 @@ class PublishApp(_qshot_core.Application):
 
 	def build_gui(self):
 		self.window = PublishedWindow(self._parent_widget, self)
+		self._install_commands()
 		self.window._closed.connect(self.shutdown)
 		self.window.show()
 
 	def _install_commands(self):
+		# delay adding commands until we have the gui
+		if not self.window:
+			return
 		self._commands = actions.CommandManager(self.window, self)
 		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
 
@@ -673,7 +697,7 @@ class PublishApp(_qshot_core.Application):
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 
 		reload(publish_scratch)
-		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.PublishApp)
+		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
 
 	def _something_happened(self, operation, data):
@@ -731,6 +755,8 @@ def screenGrab(APP, entities):
 if __name__=='__main__':
 	app = PublishApp()
 	app.show()
+	app2 = PublishApp(engine=app.engine)
+	app2.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
