@@ -1,9 +1,32 @@
 2.5.5
 2.5.5
-doc:2.5.4
+doc:2.5.5
 released:2016-02-23
 
 ==================================================
+
+# 2.5.5 - 2016-03-21
+  * RV
+    - adding play in/out - modify default playback range
+    - playback w handles
+  * History
+    - Moved history to apps
+    - Updated editorial history for hakkebakke; added cut_duration
+    - Show task/editorial history for Hakke & Odd
+  * Scan Versions
+    - Added pretty gui
+    - Merge Export Movie and Scan Versions guis
+    - Added summary box to ProcessWidget
+    - scan_folders printing
+    - Backport _qshot_core, scan_footage
+  * ani**MAN**do restrictions
+  * Qtray: Added QSend (Carl's gui)
+  * BUG: thumbnail - Using old qshot_storage path when resizing thumbnail
+  * Added cut_data (solan2); print shotlist
+  * Shot audio: fix stupid [Vo|VoMu] bug
+  * Added purge shots command to shot menu (hakkebakke)
+  * Show Knutsen/Solan first in Old Projects menu
+
 
 2.5.4e - 2016-02-23
 * Odd color2d fixes; Version code highlight bugfixes (color, animatic1)
