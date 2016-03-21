@@ -617,6 +617,9 @@ class Box_SmShotData(Box_FilterRows):
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
 
+		APP = qshot._get_app_from_parent(self.parent())
+		APP.register_widget('Shot', project_id,
+		                    'tagCombo', row.widget)
 
 	@qshot.catch_errors
 	def save_settings(self):

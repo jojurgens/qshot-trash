@@ -318,6 +318,11 @@ viewManager() viewManager
 ##		reload(qshot.scratch)
 ##		return qshot.scratch.pasteLink(self)
 
+	def register_widget(self, page_type, project_id, name, widget):
+		self.THINGS[name].setdefault((page_type, project_id), [])
+		self.THINGS[name][(page_type, project_id)].append(widget)
+
+
 
 class ApiConnector(object):
 	data_source = 'api'
