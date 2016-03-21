@@ -1,5 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+__all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
+           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
+           'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
+           'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
+           'Qt', 'SpinBoxDelegate', 'ViewError']
+
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 
@@ -345,6 +351,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 		if self.noButtons:
 			self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+
+		option.widget.isEditing = True # must be included in all createEditor methods
 		return self.editor
 
 	def setEditorData(self, spinBox, index):
@@ -383,6 +391,8 @@ class DateDelegate(BaseDelegate):
 		raise Exception('import camelot_editors')
 		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
+
+		option.widget.isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
@@ -1300,6 +1310,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
+	"""This is deprecated, I think"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
@@ -1343,7 +1354,9 @@ class CompleterDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		option.widget.isEditing = True # must be included in all createEditor methods
+		return self.widget
 
 
 	def onItemSelected(self, text):
@@ -1446,7 +1459,9 @@ class ComboDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		option.widget.isEditing = True # must be included in all createEditor methods
+		return combo
 
 
 ##	def onItemSelected(self, text):

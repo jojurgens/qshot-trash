@@ -5,26 +5,29 @@ released:2025-xx-xx
 
 ==================================================
 
-3.0 alpha 6 - 2016-02-08
-Published to EVERYONE - works with Qshot 2.5.4
-* Export Movie bugfixes; works with Hakkebakke
-* PLAYBLAST Use scan_folders4 - Maya refresh Qshot was broken
-* Shitty thumbnail/scan_versions bugfixes
+# 2.5.5 - 2016-03-21
+  * RV
+    - adding play in/out - modify default playback range
+    - playback w handles
+  * History
+    - Moved history to apps
+    - Updated editorial history for hakkebakke; added cut_duration
+    - Show task/editorial history for Hakke & Odd
+  * Scan Versions
+    - Added pretty gui
+    - Merge Export Movie and Scan Versions guis
+    - Added summary box to ProcessWidget
+    - scan_folders printing
+    - Backport _qshot_core, scan_footage
+  * ani**MAN**do restrictions
+  * Qtray: Added QSend (Carl's gui)
+  * BUG: thumbnail - Using old qshot_storage path when resizing thumbnail
+  * Added cut_data (solan2); print shotlist
+  * Shot audio: fix stupid [Vo|VoMu] bug
+  * Added purge shots command to shot menu (hakkebakke)
+  * Show Knutsen/Solan first in Old Projects menu
 
-3.0 alpha 5 - 2016-02-08
-Published to EVERYONE - works with Qshot 2.5.4
 
-3.0 alpha 4 - 2016-01-14
-Published to EVERYONE - works with Qscripts 2
-
-3.0 alpha 3 - 2016-01-07
-Released to Morten, Yaprak
-
-3.0 alpha 2 - 2015-11-25
-Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
-
-
-================================================================================
 2.5.4e - 2016-02-23
 * Odd color2d fixes; Version code highlight bugfixes (color, animatic1)
 

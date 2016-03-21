@@ -3515,7 +3515,7 @@ QPushButton::pressed {
   <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.thumbnails.widgets</header>
+   <header>qshot.thumbnail.widgets</header>
   </customwidget>
   <customwidget>
    <class>ComboBox</class>

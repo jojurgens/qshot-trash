@@ -231,7 +231,8 @@ class DragDropMixin(QtCore.QObject):
 			self._underCursor['data'] = dataAt
 
 			# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
-			self.model().dataChanged.emit(indexAt, indexAt)
+			if dataAt.__class__.__name__=='FilmStripCell':
+				self.model().dataChanged.emit(indexAt, indexAt)
 
 		if self._resizingColumns:
 			self._updateThumbnailSize()
@@ -1650,6 +1651,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],
+				'MEGA': self.APP_HACK,
 			    'columnSingle': col,
 				'editable': col['editable'],
 				'underCursor': self._underCursor
@@ -2008,6 +2010,7 @@ class ListView(QtGui.QListView, ViewBase):
 		del(loc['self'])
 		QtGui.QListView.__init__(self, parent)
 		ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
+		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self._selectedRowsOnMouseDown = []
 		self._classes = classes or {}

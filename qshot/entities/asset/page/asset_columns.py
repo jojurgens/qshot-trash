@@ -5,7 +5,7 @@ import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor2
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
@@ -167,7 +167,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
 			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 
-		    tagEditor.Column(),
+		    tagEditor2.Column(),
 		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {

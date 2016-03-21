@@ -78,6 +78,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen.setColor(self._CACHED_COLORS['gridLines'].qcolor)
 
 		self.destroyed.connect(self.aboutToBeDestroyed)
+		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
+
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 
 		if TIMING:
@@ -85,6 +87,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """ # huh?
+		raise Exception('breakpoint')
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
@@ -107,6 +110,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		      'rowLightRefactor': Color2(gridColors['rowLight']),
 		      'rowDarkRefactor':  Color2(gridColors['rowDark']),
 		      'gridLines':        Color2(gridColors['gridLines']),
+		      'textDimmed':      QtGui.QColor(175,175,175)
+		      'veryDimmed':      QtGui.QColor(140,140,140)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -177,9 +182,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index)
 
 
-
-class EditDelegate_mixin(object):
-	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+##
+##class EditDelegate_mixin(object):
+##	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
@@ -230,7 +236,7 @@ class EditDelegate_mixin(object):
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-		option.widget.isEditing = True
+		option.widget.isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
@@ -257,6 +263,9 @@ class EditDelegate_mixin(object):
 		except Exception as err:
 			print 'EditDelegateMixin ERROR: ', err
 	"""
+
+	def _onCloseEditor(self, editor, endEditHint):
+		self.parent().isEditing = False
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
@@ -300,7 +309,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-
+class EditDelegate_mixin(object):
+	pass
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def getData(self, index, cellOnly=False):

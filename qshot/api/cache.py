@@ -111,9 +111,9 @@ class TagCache(object):
 	@classmethod
 	def get(class_, entity_type, project_id, refresh=False):
 		class_._tags.setdefault(entity_type, {})
-		if 	project_id not in class_._tags or refresh:
+		if 	entity_type not in class_._tags.get(project_id, {}) or refresh:
 			class_._tags[project_id] = class_.get_tags(entity_type, project_id)
-		return class_._tags[project_id]
+		return class_._tags[entity_type][project_id]
 
 	@classmethod
 	def clear(class_):#, entity_type=Nonproject_id):
@@ -123,14 +123,13 @@ class TagCache(object):
 	@classmethod
 	def get_tags(class_, entity_type, project_id):
 		tm = time.time()
-		tm = time.time()
 		projectId = ''
 		if project_id:
 			projectId = 'project_id=%s AND ' % project_id
-		_tags_query = db.execute(("SELECT tagstr FROM %s "
-		                          "WHERE %s retired=0 "
-		                          "GROUP BY tagstr") % (entity_type, projectId),
-		                         query_name = 'q::TagCache.get_tags')
+		querystr = ("SELECT tagstr FROM %s "
+		            "WHERE %s retired=0 "
+		            "GROUP BY tagstr") % (entity_type, projectId)
+		_tags_query = sqh.execute(querystr)
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
@@ -138,6 +137,7 @@ class TagCache(object):
 
 		class_._tags.setdefault(entity_type, {})
 		class_._tags[entity_type][project_id] = sorted(set(tags))
+
 		return class_._tags[entity_type][project_id]
 
 	@classmethod
@@ -145,8 +145,47 @@ class TagCache(object):
 		class_._tags[entity_type][project_id].extend(tags)
 		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
 		return class_._tags[entity_type][project_id]
-Tags = TagCache
 
+	@classmethod
+	def __qvisten_asset_hack(self):
+		if projectname.lower() in ('qvisten','qvisten characters'):
+			import qshot.api as api_init
+			if projectname.lower() == 'qvisten':
+				ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_IGNORE])
+				ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
+			elif projectname.lower() == 'qvisten characters':
+				import qshot.api as api_init
+				ignore_projects =  ','.join(['"%s"'%p for p in api_init._ASSETLIB_CHAR_IGNORE])
+				ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
+
+		if column == 'tags':
+			if projectname.lower() == 'qvisten':
+				query = ('SELECT tagstr, id FROM Asset '
+					     'WHERE retired = 0 %s'
+					     'GROUP BY `tagstr`') % ignore_projects
+			elif projectname.lower() == 'qvisten characters':
+				query = ('SELECT tagstr, id FROM Asset '
+					     'WHERE retired = 0 %s AND type = "char"'
+					     'GROUP BY `tagstr`') % ignore_projects
+			else:
+				query = ('SELECT tagstr, id FROM Asset '
+					     'WHERE projectname="%s" AND retired = 0 '
+					     'GROUP BY `tagstr`') % projectname
+			tagstrs = sqh.execute(query)
+			tags = {}
+			for entry in tagstrs:
+				if entry['tagstr']:
+					tgs = entry['tagstr'].split('#')
+					#if tgs:
+					for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+						tags.setdefault(t, [])
+						tags[t].append(entry['id'])
+			values = []
+			for t, ids in tags.items():
+				values.append({'count': len(ids), 'value': t})
+			return sorted([x['value'] for x in values], key=lambda x: x.lower())
+			
+Tags = TagCache
 
 
 _PRINT_QUERY_TIMING = True

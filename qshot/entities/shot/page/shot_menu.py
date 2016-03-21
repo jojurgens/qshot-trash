@@ -64,12 +64,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
+		if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			makeAction(editMenu, "Move to Purgatory",
+				       self.purge,
+				       qicons2.actions.kill,
+				       tooltip = qhelp.purge_shot)
+
 		makeAction(editMenu, "Delete Shot",
 		           self.retire,
 		           qicons2.actions.kill,
 		           tooltip = qhelp.delete_shot)
 
 	def setup_version_actions(self):
+		self.makeAction('Search for new versions NEW',
+	                    self.scan_versions,
+	                    qicons2.actions.search)
 		self.makeAction('Search for new versions',
 	                    lambda: self.signal_command.emit('scan_versions',
 		                                                 {'entities': self.selectedEntities()}),
@@ -143,6 +152,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#QtGui.QApplication.pro2cessEvents()
 		#scan.find_takes([x.sourcedata for x in self.selected])
 		self.parent().setCursor(Qt.ArrowCursor)
+
+
+	def scan_versions(self):
+		import qshot.gui.misc
+		qshot.gui.misc.scan_versions(self.selected)
+##		self.signal_show_message.emit('info', 'Searching',
+##	                    ('Searching for renders. \n'
+##	                     'Refresh the shotlist when the command window closes'))
 
 
 	def setup_path_actions(self):

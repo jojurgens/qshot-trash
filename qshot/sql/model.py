@@ -577,17 +577,14 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
+
+	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `play_in` INT(16) DEFAULT 0 NULL AFTER `edit_out`, ADD COLUMN `play_out` INT(16) DEFAULT 0 NULL AFTER `play_in`;
+	play_in       = sq.Column(sq.Integer, default=0)
+	play_out      = sq.Column(sq.Integer, default=0)
+
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
-
-	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `reel_edit_in` INT(16) NULL AFTER `__path_thumbnail_source`, ADD COLUMN `reel_edit_out` INT(16) NULL AFTER `reel_edit_in`, ADD COLUMN `reel_cut_in` INT(16) NULL AFTER `reel_edit_out`, ADD COLUMN `reel_cut_out` INT(16) NULL AFTER `reel_cut_in`, ADD COLUMN `reel` INT(2) NULL AFTER `reel_cut_out`;
-##	reel_cut_in       = sq.Column(sq.Integer)
-##	reel_cut_out      = sq.Column(sq.Integer)
-##	reel_edit_in      = sq.Column(sq.Integer)
-##	reel_edit_out     = sq.Column(sq.Integer)
-##	reel_edit_out     = sq.Column(sq.Integer)
-	cut_data          = _DEFERRED(sq.Column(sq.PickleType))
-
+	cut_data     = sq.Column(sq.PickleType)
 	fps          = sq.Column(sq.Integer, default=0)
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
@@ -657,7 +654,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if value in (-1,'-1',None):
 			value = ''
 		else:
-			value = value.replace('\\','/').replace('"','')
+			value = value.replace('\\','/')\
+			              .replace('"','')\
+			              .replace('[Vo|VoMu]', 'VoMu')
 		return value
 
 	@sq.orm.validates('sequence')

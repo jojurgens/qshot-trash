@@ -10,7 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid_entities as qgrid_entities
-import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
@@ -94,7 +94,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                           'textColor': Color2(look.colors.asset.set2),
 		                                                           'multiEdit': False}),
 
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		    ('cut_duration',  'Frames',    'int',      True,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
@@ -109,13 +109,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
-			('cut_order',     '',           'int',     True   , {'hidden': True,
-		                                                         'columnGroup': 'Editorial'}),
+		    ('play_in',       'Play In',   'int',      True,    {'align': 'right',
+		                                                         'cellClass': qgrid.HideZeroCell,
+##		                                                         'cellClass': shot_cell.PlayInOutCell,
+##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'private': not SM}),
+		    ('play_out',      'Play Out',  'int',      True,    {'align': 'right',
+		                                                         'cellClass': qgrid.HideZeroCell,
+##		                                                         'cellClass': shot_cell.PlayInOutCell,
+##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'private': not SM}),
+##			('cut_order',     '',           'int',     True   , {'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
 			('cut_data',       '',          'str',     True,    {'hidden': True,
 		                                                         'html': True,
+		                                                         'wordwrap': True,
 		                                                         'cellClass': shot_cell.CutDataCell,
-		                                                         'columnGroup': 'Editorial'}),
-
+		                                                         'clumnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
 		                                                         'cellClass': qgrid_entities.HideZeroCell,

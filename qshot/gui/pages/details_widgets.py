@@ -6,6 +6,12 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
+import qshot.gui.tagEditor2 as tagEditor2
+import qshot.icons2 as qicons2
+from qshot.sql.helpers import execute
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
@@ -18,8 +24,6 @@ SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 
 ##class CheckBox(object):
 ##	valueChanged = Qc.pyqtSignal(object, unicode)
@@ -102,9 +106,20 @@ class LineEdit(Qg.QLineEdit):
 
 
 class ComboBox(Qg.QComboBox):
-	"""ComboBo that emits the same signal - ``valueChanged`` - when the
+	"""
+	ComboBo that emits the same signal - ``valueChanged`` - when the
 	selection is changed (``currentIndexChanged``) AND when it is edited
-	manually (``lineEdit().editingFinished``)."""
+	manually (``lineEdit().editingFinished``). ::
+
+	  app = Qg.QApplication([])
+	  widget = ComboBox()
+	  widget.fill([
+		  {'code': 'a', 'name': 'A'},
+		  {'code': 'b', 'name': 'B'},
+		  {'code': 'c', 'name': 'C'}])
+	  widget.show()
+	  app.exec_()
+	"""
 	# todo: emit data; in case we need custom stuff, not just string value
 	valueChanged = Qc.pyqtSignal(object, unicode)
 
@@ -196,34 +211,6 @@ class ComboBox(Qg.QComboBox):
 				self.addItem(entry[displayKey])
 		self.blockSignals(False)
 
-##if __name__=='__main__':
-##	qapp = Qg.QApplication([])
-##	widget = ComboBox()
-##	widget.fill([
-##	    {'code': 'a', 'name': 'A'},
-##	    {'code': 'b', 'name': 'B'},
-##	    {'code': 'c', 'name': 'C'}])
-##	widget.show()
-##	widget2 = ComboBox()
-##	widget2.fill([
-##	    {'code': 'a', 'name': 'A'},
-##	    {'code': 'b', 'name': 'B'},
-##	    {'code': 'c', 'name': 'C'}])
-##	qapp.exec_()
-
-
-class DictionaryCompleter(Qg.QCompleter):
-	def __init__(self, words, parent):
-##        words = []
-##        try:
-##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
-##            for word in f:
-##                words.append(word.strip())
-##            f.close()
-##        except IOError:
-##            print "dictionary not in anticipated location"
-		Qg.QCompleter.__init__(self, words, parent)
-		self.setCaseSensitivity(Qt.CaseInsensitive)
 
 class CompletionTextEdit(Qg.QTextEdit):
 	valueChanged = Qc.pyqtSignal(object, unicode)
@@ -361,11 +348,11 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 		if self.completer is not None and self.completer.popup().isVisible():
 			if event.key() in (
-		        Qc.Qt.Key_Enter,
-		        Qc.Qt.Key_Return,
-		        Qc.Qt.Key_Escape,
-		        Qc.Qt.Key_Tab,
-		        Qc.Qt.Key_Backtab):
+			    Qc.Qt.Key_Enter,
+			    Qc.Qt.Key_Return,
+			    Qc.Qt.Key_Escape,
+			    Qc.Qt.Key_Tab,
+			    Qc.Qt.Key_Backtab):
 				event.ignore()
 				return
 
@@ -378,13 +365,13 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 		## has ctrl-E been pressed??
 		isShortcut = (event.modifiers() == Qc.Qt.ControlModifier and
-	                  event.key() == Qc.Qt.Key_E)
+		              event.key() == Qc.Qt.Key_E)
 		if (not self.completer or not isShortcut):
 			Qg.QTextEdit.keyPressEvent(self, event)
 
 		## ctrl or shift key on it's own??
 		ctrlOrShift = event.modifiers() in (Qc.Qt.ControlModifier ,
-	                                        Qc.Qt.ShiftModifier)
+		                                    Qc.Qt.ShiftModifier)
 		if ctrlOrShift and not event.text():
 			# ctrl or shift key on it's own
 			return
@@ -392,7 +379,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		eow = Qc.QString("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
 
 		hasModifier = ((event.modifiers() != Qc.Qt.NoModifier) and
-	                   not ctrlOrShift)
+		               not ctrlOrShift)
 
 		completionPrefix = self.textUnderCursor()
 
@@ -400,10 +387,10 @@ class CompletionTextEdit(Qg.QTextEdit):
 ##                                completionPrefix.length() < MINIMUM_LENGTH or
 ##                                eow.contains(event.text().right(1)))):
 		if not isShortcut \
-	       and (hasModifier \
-	            or not event.text() \
-	            or len(completionPrefix) < self.minimumCompletionLength \
-	            or event.text()[-1] in eow):
+		   and (hasModifier \
+		        or not event.text() \
+		        or len(completionPrefix) < self.minimumCompletionLength \
+		        or event.text()[-1] in eow):
 			self.completer.popup().hide()
 			return
 
@@ -411,80 +398,15 @@ class CompletionTextEdit(Qg.QTextEdit):
 			self.completer.setCompletionPrefix(completionPrefix)
 			popup = self.completer.popup()
 			popup.setCurrentIndex(
-		        self.completer.completionModel().index(0,0))
+			    self.completer.completionModel().index(0,0))
 
 		cr = self.cursorRect()
 		cr.setWidth(self.completer.popup().sizeHintForColumn(0)
-	                + self.completer.popup().verticalScrollBar().sizeHint().width())
+		            + self.completer.popup().verticalScrollBar().sizeHint().width())
 		self.completer.complete(cr) ## popup it up!
 
 
-		##import qshot.qt.projexui.xmultitagedit as _tagedit
-		##class TagWidget(_tagedit.XMultiTagEdit):
-		##	"""Used by Shot form"""
-		##	valueChanged = Qc.pyqtSignal(object, unicode)
-		##
-		##	def __init__(self, parent=None):
-		##		super(TagWidget, self).__init__(parent)
-		##		self._defaultValue = None
-		##
-		##		self.tagCreated.connect(self._emitValueChanged)
-		##		self.tagRemoved.connect(self._emitValueChanged)
-		##
-		##	def setValue(self, value, blockSignals=True):
-		##		self._defaultValue = value
-		##		self.clear()
-		##		if not value:
-		##			return
-		##		if isinstance(value, basestring):
-		##			value = value.split(CONFIG.tag_separator)
-		##		self.setTags(value)
-		##
-		##	def _emitValueChanged(self, *x):
-		##		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
 
-##import qshot.gui.tagEditor
-##class TagWidget(qshot.gui.tagEditor.Editor):
-##	pass
-##	"""Used by Qgrid"""
-##	def setValue(self, text, blockSignals=True):
-##		self.blockSignals(blockSignals)
-##		self._defaultValue = text
-####		import qshot.gui.pages.details_scratch as scratch
-####		reload(scratch)
-####		text = scratch.tagsstr_setValue(self, text, blockSignals)
-##		super(CompletionTextEdit, self).setText(text)
-##		self.blockSignals(False)
-##
-##	def _onTextChanged(self, *x):
-##		text = self.toPlainText()
-##		if ',' in self.toPlainText():
-##			Qg.QMessageBox.warning(self, 'Error',
-##			                          'Commas not allowed', Qg.QMessageBox.Ok)
-##		super(TagTextEdit, self)._onTextChanged(*x)
-##
-##	def focusOutEvent(self, event):
-##		super(TagTextEdit, self).focusOutEvent(event)
-##		print 'focusOutEvent', self.objectName()
-##		tags = self.tags()
-##		self.looseFocus.emit(self, ','.join(tags))
-##
-####			#self.blockSignals(True)
-####			text = text.replace(',',' ').replace('  ',' ')
-####			self.setValue(text)
-####		text = text.replace('  ',' ')
-####		self.valueChanged.emit(self, text)
-####		self.setDirty()
-##
-####	def textChanged(self, *x):
-####		print 'textChanged', x
-####		super(TagTe xtEdit, self).textChanged(*x)
-####	def textEdited(self, *x):
-####		print 'textEdited', x
-####		super(TagTe xtEdit, self).textEdited(*x)
-##
-##
-##
 class AssetTextWidget(QtGui.QWidget):
 	focusPrevious = QtCore.Signal()
 	focusNext = QtCore.Signal()
@@ -496,126 +418,16 @@ class AssetTextWidget(QtGui.QWidget):
 		pass
 
 
-class DragDataBitch(Qg.QPushButton):
-	def __init__(self, parent, DADDY_PANEL):
-		super(DragDataBitch, self).__init__(parent)
-		self.DADDY_PANEL = DADDY_PANEL
-		self.setText('Drag Shit')
-		self.setStyleSheet("""QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: #4479BA;
-    color:  white;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }""")
-
-
-	def mouseMoveEvent(self, e):
-		if e.buttons() != Qc.Qt.LeftButton:
-			return
-		mimeData = Qc.QMimeData()
-		mimeData.setText('Drag to the button, you butthole')
-		ent = self.DADDY_PANEL.current_entity
-		mimeData.setData('entity', str(ent['id']))
-		pixmap = Qg.QPixmap.grabWidget(self)
-		painter = Qg.QPainter(pixmap)
-		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-		painter.fillRect(pixmap.rect(), Qg.QColor(0, 0, 0, 127))
-		painter.end()
-
-		drag = Qg.QDrag(self)
-		drag.setMimeData(mimeData)
-		drag.setPixmap(pixmap)
-		drag.setHotSpot(e.pos())
-		if drag.exec_(Qc.Qt.CopyAction | Qc.Qt.MoveAction) == Qc.Qt.MoveAction:
-			pass
-
-
-class DroppableButt(Qg.QPushButton):
-	receivedDrop = Qc.pyqtSignal(str)
-
-
-	def __init__(self, parent, DADDY_FORM):
-		super(DroppableButt, self).__init__(parent)
-		self.setAcceptDrops(True)
-		self.DADDY_FORM = DADDY_FORM
-		self.setText('Drop Shit')
-		self.styleSheet = """QPushButton {
-		                           padding: 7px;
-		                           font-weight: bold;
-		                           background: grey;
-		                           color:  white;
-		                           border: solid 1px #20538D;
-		                           border-radius: 4px;
-		                        }"""
-		self.setStyleSheet(self.styleSheet)
-
-	def dragEnterEvent(slef, e):
-		mime = e.mimeData()
-		if mime.text()=='Drag to the button, you butthole':
-			e.accept()
-		slef.setStyleSheet("""QPushButton {
-		                           padding: 7px;
-		                           font-weight: bold;
-		                           background: pink;
-		                           color:  black;
-		                           border: solid 5px blue;
-		                           border-radius: 4px;
-		                        }""")
-		#self.repaint()
-		super(slef.__class__, slef).dragEnterEvent(e)
-
-	def dragLeaveEvent(slef, e):
-		e.accept()
-		slef.setStyleSheet(slef.styleSheet)
-		super(slef.__class__, slef).dragLeaveEvent(e)
-
-	def dropEvent(self, e):
-		data = e.mimeData().data('entity')
-		data = eval(str(data))
-		import qshot.gui.pages.details_scratch as scratch
-		if RELOAD: reload(scratch)
-		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
-		self.setStyleSheet(self.styleSheet)
-
-
-def setup_shot_completer(widget):
-	from qshot.sql.helpers import execute
-	from qshot.qt import NoCrashThread
-	class LoaderThread(NoCrashThread):
-		found_shit = Qc.pyqtSignal(list)
-
-		def run(self):
-			from qshot.sql.helpers import execute
-			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
-			self.found_shit.emit([s['code'] for s in shots])
-
-	def on_found_shit(names):
-		completer = DictionaryCompleter(widget, names)
-		widget.setCompleter(completer)
-		print 'Ready to fuck'
-
-	thread = LoaderThread(widget)
-	thread.found_shit.connect(on_found_shit)
-	thread.startOrRun()
-
-
-
-import qshot.icons2 as qicons2
-from qshot.sql.helpers import execute
 
 class ShotGroupHackParty(object): # ShotGroupController
 	"""
-	Hacky and deeply coupled manager of both the ShotGroup dialog and callbacks to main Shot Details form.
+	Hacky and much too deeply coupled manager of both the ShotGroup dialog and
+	callbacks to main Shot Details form.
 
 	``self.form`` is the Shot details panel
 
-	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup selected shot belongs to (if any)
+	``self.lineEdit`` is the shot_group lineEdit that show the name of shotgroup
+	selected shot belongs to (if any)
 
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
 	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
@@ -692,9 +504,9 @@ class ShotGroupHackParty(object): # ShotGroupController
 			else:
 				#form.show_message(['Selected shot dfoes not belong to any groups'])
 				form.DADDY.DADDY.widget.signal_command.emit('popupMessage',
-					                {'message':  'Current shot does not belong to any ShotGroup',
-					                 'timeout': 800,
-					                 'underMouse':True})
+				                                            {'message':  'Current shot does not belong to any ShotGroup',
+				                                             'timeout': 800,
+				                                             'underMouse':True})
 
 	def showDialog(self):
 		self.__debug('')
@@ -713,10 +525,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 	####	                 preSelectShot = form.DADDY.current_entity['code'])
 	##	#self.dialog.
 		self.dialog.signal_entity_added.connect(
-	        lambda: self._on_shot_added_to_collection())
+		    lambda: self._on_shot_added_to_collection())
 
 		self.dialog.signal_entity_removed.connect(
-	        lambda: self._on_shot_added_to_collection())
+		    lambda: self._on_shot_added_to_collection())
 
 	def _on_shot_added_to_collection(self):
 		"""Reload grid and force set *same* entity so that shotgroup shows in form
@@ -756,41 +568,37 @@ def AssetContextMenu(*args, **kwargs):
 				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
 				for entry in self.pconfig.SETS:
 					callback = lambda x, value=entry:\
-				        self.save_MULTI_SHITBANG('location', value)
+					    self.save_MULTI_SHITBANG('location', value)
 					self.makeAction(entry, callback)
-
-		##	elif code in ('sm_prop_anim', 'sm_prop_special'):
-		##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='prop']:
-		##			self.makeAction(x['code'], self.save_multi_shit)
 
 			if code =='time_of_day':
 				for entry in self.pconfig.TIME_OF_DAY:
 					callback = lambda x, value=entry: \
-				        self.save_MULTI_SHITBANG('time_of_day', value)
+					    self.save_MULTI_SHITBANG('time_of_day', value)
 					self.makeAction(entry, callback)
 
 			if code =='lut':# 2.37 pushCrop
 				LUT = ['Interior', 'Exterior', 'Night']
 				for entry in LUT:
 					callback = lambda x, value=entry: \
-				        self.save_MULTI_SHITBANG('lut', value)
+					    self.save_MULTI_SHITBANG('lut', value)
 					self.makeAction(entry, callback)
 
 			if code =='sm_breakdown_status':
 				for value in qshot.KNUTSEN_FIX_SHOT:
 					callback = lambda x, value=value: \
-				        self.save_MULTI_SHITBANG('sm_breakdown_status', value)
+					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
 					self.makeAction(value, callback)
 
 			if code =='sm_mattepaint':
 				for entry in self.pconfig.MATTEPAINT:
 					callback = lambda x, value=entry: \
-				        self.save_MULTI_SHITBANG('sm_mattepaint', value)
+					    self.save_MULTI_SHITBANG('sm_mattepaint', value)
 					self.makeAction(entry, callback)
 
 			self.addSeparator()
 			self.makeAction('Clear', callback = \
-		                    lambda *x: self.save_MULTI_SHITBANG(code, None))
+			                lambda *x: self.save_MULTI_SHITBANG(code, None))
 			self.addSeparator()
 
 		def add_items_first(self):
@@ -842,7 +650,7 @@ class EditMenu(QtGui.QMenu):
 			               qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, 'Export Html Shotlist',
-				           lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
+			               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
 
 
 	def command(self, what):
@@ -851,6 +659,79 @@ class EditMenu(QtGui.QMenu):
 			shat.export_html_shotlist()
 		else:
 			shat.copyPasteAssets(self.parent(), self.parent().GRID.CONTROLLER, what)
+
+
+class SmAssetCompleter(tagEditor2.Completer):
+	def __init__(self, words, parent, APP, column, pconfig):
+		self.APP = APP
+		if column=='prop':
+			words = pconfig.PROPS
+		elif column=='puppet':
+			words = pconfig.PUPPETS
+		elif column=='set':
+			words = pconfig.SETS
+
+		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
+
+
+# the rest is noise:
+'''
+
+##class DragDataBitch(Qg.QPushButton):
+##	def __init__(self, parent, DADDY_PANEL):
+##		super(DragDataBitch, self).__init__(parent)
+##		self.DADDY_PANEL = DADDY_PANEL
+##		self.setText('Drag Shit')
+##		self.setStyleSheet("""QPushButton {padding: 7px; font-weight: bold;
+##		background: #4479BA; color:  white; border: solid 1px #20538D; border-radius: 4px;}
+##		QPushButton::hover {background: orange; color: black;}""")##
+##	def mouseMoveEvent(self, e):
+##		if e.buttons() != Qc.Qt.LeftButton:
+##			return
+##		mimeData = Qc.QMimeData()
+##		mimeData.setText('Drag to the button, you butthole')
+##		ent = self.DADDY_PANEL.current_entity
+##		mimeData.setData('entity', str(ent['id']))
+##		pixmap = Qg.QPixmap.grabWidget(self)
+##		painter = Qg.QPainter(pixmap)
+##		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+##		painter.fillRect(pixmap.rect(), Qg.QColor(0, 0, 0, 127))
+##		painter.end()
+##
+##		drag = Qg.QDrag(self)
+##		drag.setMimeData(mimeData)
+##		drag.setPixmap(pixmap)
+##		drag.setHotSpot(e.pos())
+##		if drag.exec_(Qc.Qt.CopyAction | Qc.Qt.MoveAction) == Qc.Qt.MoveAction:
+##			pass
+##class DroppableButt(Qg.QPushButton):
+##	receivedDrop = Qc.pyqtSignal(str)
+##	def __init__(self, parent, DADDY_FORM):
+##		super(DroppableButt, self).__init__(parent)
+##		self.setAcceptDrops(True)
+##		self.DADDY_FORM = DADDY_FORM
+##		self.setText('Drop Shit')
+##		self.styleSheet = """QPushButton {padding: 7px; font-weight: bold; background: grey; color:  white; border: solid 1px #20538D; border-radius: 4px;}"""
+##		self.setStyleSheet(self.styleSheet)
+##	def dragEnterEvent(slef, e):
+##		mime = e.mimeData()
+##		if mime.text()=='Drag to the button, you butthole':
+##			e.accept()
+##		slef.setStyleSheet("""QPushButton {padding: 7px; font-weight: bold;background: pink; color:  black; border: solid 5px blue; border-radius: 4px;}""")
+##		#self.repaint()
+##		super(slef.__class__, slef).dragEnterEvent(e)
+##	def dragLeaveEvent(slef, e):
+##		e.accept()
+##		slef.setStyleSheet(slef.styleSheet)
+##		super(slef.__class__, slef).dragLeaveEvent(e)
+##	def dropEvent(self, e):
+##		data = e.mimeData().data('entity')
+##		data = eval(str(data))
+##		import qshot.gui.pages.details_scratch as scratch
+##		if RELOAD: reload(scratch)
+##		scratch.Form__drag_drop_solan_data(self.DADDY_FORM, data, self.DADDY_FORM.DADDY.current_entity['id'])
+##		self.setStyleSheet(self.styleSheet)
+
 
 ##	def command(self, what):
 ##		import qshot.gui.titsEditor as tits
@@ -920,13 +801,48 @@ class EditMenu(QtGui.QMenu):
 
 
 
+
+def __setup_shot_completer(widget):
+
+	class DictionaryCompleter(Qg.QCompleter):
+		def __init__(self, words, parent):
+	##        words = []
+	##        try:
+	##            f = open(r"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2\qshot\top10000en.txt","r")
+	##            for word in f:
+	##                words.append(word.strip())
+	##            f.close()
+	##        except IOError:
+	##            print "dictionary not in anticipated location"
+			Qg.QCompleter.__init__(words, parent)
+			self.setCaseSensitivity(Qt.CaseInsensitive)
+
+
+	from qshot.sql.helpers import execute
+	class LoaderThread(Qc.QThread):
+		found_shit = Qc.pyqtSignal(list)
+
+		def run(self):
+			from qshot.sql.helpers import execute
+			shots = execute(("SELECT code from Shot WHERE projectname='solan2' AND retired=0"))
+			self.found_shit.emit([s['code'] for s in shots])
+
+	def on_found_shit(names):
+		completer = DictionaryCompleter(names, widget)
+		widget.setCompleter(completer)
+		print 'Ready to fuck'
+
+	thread = LoaderThread(widget)
+	thread.found_shit.connect(on_found_shit)
+	thread.start()
+
 if __name__ == "__main__":
-	qapp = Qg.QApplication([])
+	app = Qg.QApplication([])
 	te = CompletionTextEdit()
-	setup_shot_completer(te)
+	__setup_shot_completer(te)
 	te.setToolTip('Enter tags, separated by spaces.\n'
 	              'Each tag must be a single word without spaces (use underscores).\n'
 	              'Any tags that don\'t exist will be added automatically.')
 	te.show()
-	qapp.exec_()
-
+	app.exec_()
+'''

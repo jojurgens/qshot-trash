@@ -176,12 +176,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
+		if hotkey == 'Ctrl+E':
+			self._command_delegator('export_selected_mov', {})
 		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-			if hotkey == 'Ctrl+E':
-				self._command_delegator('export_selected_mov', {})
 ##				import qshot.entities.shot.shot_commands as sc
 ##				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
 ##				#import weakref
@@ -199,8 +199,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			import qshot.gui.create_entities as cr
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
-			if len(slected_seq) != 1:
-				qth.showMessageBox(self.widget, 'More than one sequence loaded')
+			if len(slected_seq) == 0:
+				self.show_error2('Error', 'No sequence selected')
+				return
+			if len(slected_seq) > 1:
+				self.show_error2('Error', 'More than one sequence loaded')
 				return
 			gui = cr.show_dialog(self.widget, self.page_type,
 				                 project = self.projectname,

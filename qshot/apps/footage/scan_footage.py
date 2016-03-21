@@ -9,6 +9,7 @@ del(imp, startup)
 
 import qshot
 from qshot.qt import Qc, Qt, Qg
+import qshot.icons as qicons
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 import qshot.qt.widgets.pathWidget as pathWidget
@@ -46,6 +47,7 @@ class Window(Qg.QDialog):
 
 		self.setWindowTitle(self._windowTitle)
 		self.setWindowModality(Qt.NonModal)
+		self.setWindowIcon(qicons.actions.search.QIcon)
 		self._app_id = self.__id__
 		self.resize(800, 500)
 
@@ -68,16 +70,24 @@ class Window(Qg.QDialog):
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-		self.processWidget = process_dialog.ProcessWidget(self, None)
-		if self.processWidget:
-			self.processWidget.setMinimumWidth(380)
-			self.verticalLayout.addWidget(self.processWidget)
+		self.processWidget = process_dialog.ProcessWidget(self,
+		                                                  commands=None,
+		                                                  showProgressBar=False,
+		                                                  showReport=True)
+		self.processWidget.setSizePolicy(Qg.QSizePolicy.Expanding,
+		                                 Qg.QSizePolicy.Expanding)
+		#self.processWidget.setStyleSheet('background-color:pink')
+		#if self.processWidget:
+##		self.processWidget.setMinimumWidth(800)
+		self.verticalLayout.addWidget(self.processWidget)
+		#self.processWidget.layout().addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
+		#                                          Qg.QSizePolicy.Minimum))
 
 ##		if self.WHAT=='scan_versions':
 ##			self.processWidget.hide()
 
 		if self.WHAT=='export_movie_dialog':
-			self.outputSettings = _OutputSettingsWidget(self, self.project)
+			self.outputSettings = _OutputSettingsWidget(self.widget , self.project)
 			self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
 		title = Qg.QLabel(self._label % len(self.shots))
@@ -86,10 +96,11 @@ class Window(Qg.QDialog):
 			self.processWidget.verticalLayout.insertWidget(0, title)
 
 
-		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
-		if self.info:
-			self.processWidget.verticalLayout.addWidget(self.info)
-			self.info.hide()
+####		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
+##		self.info = Qg.QLabel('Running...')
+##		if self.info:
+##			self.processWidget.verticalLayout.addWidget(self.info)
+##			self.info.hide()
 
 		self.processWidget.finished.connect(self.onProcessFinished)
 		#self.setLayout(lay)
@@ -128,7 +139,8 @@ class Window(Qg.QDialog):
 	def _addControlPanelBoxes(self, lay2):
 		self._addStepCheckBoxes(lay2)
 		lay2.addWidget(Separator())
-		self._addExportWhatCheckBoxes(lay2)
+		if self.WHAT=='export_movie_dialog':
+			self._addExportWhatCheckBoxes(lay2)
 
 	def _addExportWhatCheckBoxes(self, layout):
 		for code, label, default in [('create', 'Create missing', True),
@@ -147,7 +159,8 @@ class Window(Qg.QDialog):
 		for step in self.steps:
 			step = step['code']
 			cb = Qg.QCheckBox(step.capitalize())
-			if step=='shoot' and self.WHAT=='export_movie_dialog':
+			if self.project['code'] in ('solan2','solan3','hakkebakke')\
+			   and step in ('animatic','shoot','vfx'):
 				cb.setDisabled(True)
 			else:
 				cb.setChecked(True)
@@ -215,8 +228,6 @@ class Window(Qg.QDialog):
 ##			shots = ','.join([x['code'] for x in self.shots])
 ##			steps = ','.join([x['code'] for x in self.steps])
 
-
-
 	def accept(self):
 		self.accepted.emit()
 		#commands = self.compile_command()
@@ -227,15 +238,26 @@ class Window(Qg.QDialog):
 		#self.processWidget.run()
 		#self.info.show()
 
-		#self.buttonBox.setEnabled(False)
+		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
 		self.buttonBox.setEnabled(True)
-		self.info.close()
+		Qg.QMessageBox.information(self, 'Finito', 'Finished',
+		                           Qg.QMessageBox.Ok)
+##		self.info.close()
 
-	def closeEvent(self, event):
+	def reject(self):
+		if self.processWidget._running:
+			reply = Qg.QMessageBox.question(self.parent(),
+			            'Still running',
+			            'The process is still running. Are you sure you want to quit?',
+			            Qg.QMessageBox.Yes | Qg.QMessageBox.No,
+			            Qg.QMessageBox.Yes)
+			if reply==Qg.QMessageBox.No:
+				#event.reject()
+				return
 		self.saveSettings()
-		super(Window, self).closeEvent(event)
+		super(Window, self).reject()
 
 	def settings(self):
 		return Qc.QSettings(*self._app_id)\
@@ -251,6 +273,9 @@ class Window(Qg.QDialog):
 		if settings:
 			for k, v in settings.items():
 				if k in self.checkBoxes:
+					if self.project['code'] in ('solan2','solan3','hakkebakke')\
+					   and k in ('animatic','shoot','vfx'):
+						continue
 					self.checkBoxes[k].setChecked(v)
 
 
@@ -393,7 +418,7 @@ class BatchGuiApp(_qshot_core.Application):
 			return commands
 		else:
 			import qshot.entities.version.scan_folders_command_4 as cmd
-			commands = cmd.scan_versions_command(self.shots, values['steps'], 
+			commands = cmd.scan_versions_command(self.shots, values['steps'],
 			                                     self.project['code'], execute=False)
 			return commands
 
@@ -412,7 +437,7 @@ class BatchGuiApp(_qshot_core.Application):
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
-		self.window.info.show()
+##		self.window.info.show()
 
 
 ##		else:

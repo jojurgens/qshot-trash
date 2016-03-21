@@ -931,15 +931,15 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 		self.clear()
 
-		if self.DADDY.config_page['projectname'] == 'solan2'\
-		   and USERNAME in ('carl'):
-			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
-			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-		if self.DADDY.config_page['projectname']=='solan2'\
-		   and USERNAME in ('carl',):
-			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
-			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
+##		if self.DADDY.config_page['projectname'] == 'solan2'\
+##		   and USERNAME in ('carl'):
+##			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
+##			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
+##			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
+##		if self.DADDY.config_page['projectname']=='solan2'\
+##		   and USERNAME in ('carl',):
+##			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
+##			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
 		def override_wheelEvent(event):
 			if event.modifiers() == Qt.ControlModifier:
@@ -975,7 +975,6 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
-
 
 
 	def _fill_combos(self):
@@ -1131,17 +1130,6 @@ class Form(_FormBase):
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
 			self.DADDY.pconfig = self.pconfig
 
-		class SmAssetCompleter(tagEditor2.Completer):
-			def __init__(self, words, parent, column, pconfig):
-				if column=='prop':
-					words = pconfig.PROPS
-				elif column=='puppet':
-					words = pconfig.PUPPETS
-				elif column=='set':
-					words = pconfig.SETS
-
-				super(SmAssetCompleter, self).__init__(words, parent)
-
 		pid = self.DADDY.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
@@ -1153,10 +1141,10 @@ class Form(_FormBase):
 			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 
 		if not which or 'prop' in which:
-			props.setCompleterClass(SmAssetCompleter, 'prop', pconfig=self.pconfig)
+			props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
 
 		if not which or 'puppet' in which:
-			puppets.setCompleterClass(SmAssetCompleter, 'puppet', pconfig=self.pconfig)
+			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
 
 
 	def _on_widget_lost_focus(self, widget, value):
@@ -1218,8 +1206,7 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(
-			        **qshot._entity_dict(sourcedata[0])))
+				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

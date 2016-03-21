@@ -15,6 +15,118 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
+def __scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+	_NEW_BALOOBA = True
+	if _NEW_BALOOBA:
+		project = rows[0]['sourcedata']['project']['ID']
+		shots = []
+		for row in rows:
+			shots.append({'id': row['sourcedata']['id'],
+			              'code': row['sourcedata']['code'],
+			              'project': project})
+
+		args = {'project': project,
+			    'shots': shots,
+		        'seqs': None,
+		        'what': 'export_versions_dialog'}
+		pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
+##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
+##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
+##			      ' "{args}"').format(python = qshot.PYTHON,
+##		                              root = qshot.ROOT,
+##		                              args = args)
+		command = ('{python} {root}/apps/footage/'
+		           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+		                                                        root = qshot.ROOT,
+		                                                        pickle = pickle)
+		import subprocess
+		process = subprocess.Popen(command)
+	else:
+		args = {'python': qshot.PYTHON,
+			    'root': qshot.ROOT,
+			    'projectname': rows[0]['sourcedata']['projectname'],
+			    'steps': steps,
+			    'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+		if args['projectname'] == 'odd':
+			args['steps'] += ',color2d'
+		if args['projectname'] in ('solan2','hakkebakke'):
+			args['steps'] = 'comp'
+
+		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+			      ' {projectname} {steps} {shotnames}').format(**args)
+
+		if args['projectname']  in ('solan2','hakkebakke'):
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'denoise {projectname} {shotnames} x x').format(**args)
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'cleanup {projectname} {shotnames} x x').format(**args)
+
+		bat = Path().tempfile(suffix='.bat').write(command)
+		print command
+		print bat
+		bat.startfile()
+	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(command)
+
+
+
+##	if project == 'solan2':
+##		shots = [row.sourcedata for row in rows]
+##		#from qshot.api.find import fancyfind
+##		shot_ids = [s['id'] for s in shots]
+##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
+##		from qshot.sql.model import Shot
+##		shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
+##		pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
+##		import qshot.programs.dragon.scan_scene as scan
+##		command = []
+##		for shot in shot_records:
+##			for take in shot.takes:
+##				print 'SCAN', take
+##				scan.scan_denoisedir(take)
+##
+##			#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
+##			#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
+
+
+
+def history_go(self, where): # self.history_current, self.history = -1,[]
+	if (self.history_current, where) == (-1, 1):
+		return
+##	if self.history_current == where:
+##		return
+
+	try:
+		project, page = self.history[self.history_current + where]
+	except:
+		return
+	print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
+	if project != self.current_page().project:
+		self.signal_go_to_project.emit(project, False)
+
+	self.set_page(project, page, add_to_history=False)
+
+	self.history_current = self.history_current + where
+
+def __historyMenu__showMenu(self, pos):
+	for ac in self.actions():
+		self.removeAction(ac)
+	from qshot.qt.qthelpers import makeAction
+	history = self.parent().pages.history
+	if len(history)<2:
+		return
+	history = history[:-1]
+	history.reverse()
+	for entry in history:
+		if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+			projectname = ''
+		else:
+			projectname = entry[0]['name'] + ' - '
+		makeAction(self, '%s%s' % (projectname, entry[1]))
+
+	self.exec_(QtGui.QCursor.pos())
+
 
 class ProjectButtonMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
@@ -63,7 +175,8 @@ class ProjectButtonMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects, old_projects)
+		self.add_project_actions(submenu_old_projects, old_projects,
+		                         ['knutsen','solan2'])
 
 		testprojects = project_cache.get_testprojects()
 		submenu_testprojects = QtGui.QMenu(self)
@@ -79,8 +192,9 @@ class ProjectButtonMenu(QtGui.QMenu):
 			qth.makeAction(self, 'm-9735')
 
 
-	def add_project_actions(self, parent, projects):
-		for prj in projects:
+	def add_project_actions(self, parent, projects, show_first=None):
+
+		def add_action(self, parent, prj):
 			name = prj['name'] or prj['code']
 			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
@@ -94,13 +208,31 @@ class ProjectButtonMenu(QtGui.QMenu):
 				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 
 			ac = qth.makeAction(parent, name, callback, icon)
-##			if name in ('knutsen','solan2'):
-##				project_subMenu = QtGui.QMenu(self)
-##				project_subMenu.setTearOffEnabled(True)
-##				project_subMenu.setTitle(name + 'Pages')
-
-
 			ac._DATA = prj
+			return ac
+
+		if show_first:
+			for prj in projects:
+				if prj['code'] in show_first:
+					ac = add_action(self, parent, prj)
+			parent.addSeparator()
+
+			for prj in projects:
+				if prj['code'] not in show_first:
+					ac = add_action(self, parent, prj)
+		else:
+			for prj in projects:
+				ac = add_action(self, parent, prj)
+
+
+##		for prj in projects:
+##			ac = add_action(self, parent, prj)
+####			if name in ('knutsen','solan2'):
+####				project_subMenu = QtGui.QMenu(self)
+####				project_subMenu.setTearOffEnabled(True)
+####				project_subMenu.setTitle(name + 'Pages')
+
+
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
@@ -146,9 +278,11 @@ class ProjectButtonMenu(QtGui.QMenu):
 			def run(self):
 				tm = time.time()
 				from qshot.sql.helpers import execute
-				assets = execute(("SELECT id, code, name, project_type, agency, client, "
-			                      "year, technique, status FROM Project"),
-				                 scoped_session=True)
+				querystr = ("SELECT id, code, name, project_type, agency, client, "
+				            "year, technique, status FROM Project")
+				if qshot.LOCATION=='animando':
+					querystr += " WHERE tag_str='animando'"
+				assets = execute(querystr, scoped_session=True)
 				# bug 37839 - _completer.activated passes string, not data
 				self._DATA_HACK = assets
 
@@ -169,7 +303,7 @@ class ProjectButtonMenu(QtGui.QMenu):
 ##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
 
 		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=True)
+		omnibar = omnibar.Omnibar(self, loader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -314,6 +448,7 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: self.signal_show_task_history.emit('odd'))
 		qth.makeAction(history, 'Show Task History (Hakkebakke)',
 		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
+		history.addSeparator()
 		qth.makeAction(history, 'Show Editorial History (Odd)',
 		               lambda *x: self.signal_show_editorial_history.emit('odd'))
 		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',

@@ -1,8 +1,9 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
 import os, sys, time
-MAYA = 'maya' in sys.executable
+import UserDict
+import inspect
 import database_config
-
+import UserDict
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
@@ -109,27 +110,27 @@ class Application(object):
 			return
 		if hasattr(self, operation):
 			func = getattr(self, operation)
-			if args:
-				func(args)
-##				try:
-##					func(**args)
-##				except TypeError:
-##					func(args)
+			spec = inspect.getargspec(func)
+			if len(spec.args) > 1:
+				func(**args)
 			else:
-				func()
+				func(args)
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)
 
 		else:
-			#self.engine.execute_command(operation, args, self)
-			try:
+			if 'qshot-dev' in __file__:
 				self.engine.execute_command(operation, args, self)
-			except UserWarning as err:
-				self._show_messagebox('warn', unicode(err))
-			except Exception as err:
-				self.show_traceback(err)
+			else:
+				try:
+					self.engine.execute_command(operation, args, self)
+				except UserWarning as err:
+					self._show_messagebox('warn', unicode(err))
+				except Exception as err:
+					self.show_traceback(err)
 				self.raise_exception(err)
+			"""
 
 
 	def raise_exception(self, err):

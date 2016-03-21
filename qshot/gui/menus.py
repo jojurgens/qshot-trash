@@ -317,13 +317,16 @@ class ViewContextMenu(QtGui.QMenu):
 			qshot.scratch.show_multi_edit_gui(self)
 
 
-	def retire(self, *x):
+	def _delete_or_purge(self, operation):
 		self.__debug('')
-		entity_type = self.first.sourcedata['entity_type']
-		slected = self.selectedEntities()
 		import qshot.api.retire as retire
+
+		slected = self.selectedEntities()
+		entity_type = slected[0]['entity_type']
+
 		message = retire.retire_message(entity_type,
-		                        [x['code'] for x in slected])
+		                        [x['code'] for x in slected],
+		                        operation)
 		title =  '<h1>Danger!</h1>'
 		if len(self.selected)==1:
 			title += '<b>This is your only warning:</b><br>'
@@ -335,8 +338,9 @@ class ViewContextMenu(QtGui.QMenu):
 
 		if reply==QtGui.QMessageBox.Yes:
 			if len(self.selected)>1:
-				message2 = ('Are you really absolutely sure that<br>'
-				            'you want to delete <b><font size=5>%i</font></b> items?') % len(self.selected)
+				message2 = (('Are you really absolutely sure that<br>'
+				            'you want to %s <b><font size=5>%i</font></b> items?')\
+				            % (operation, len(self.selected)))
 
 				if self.first.sourcedata['entity_type']=='Sequence':
 					message2 += ("\n\nDoing this will DELETE ALL SHOTS that are linked to this "
@@ -349,11 +353,18 @@ class ViewContextMenu(QtGui.QMenu):
 					             QtGui.QMessageBox.Yes)
 
 			if reply==QtGui.QMessageBox.Yes:
-				retire.retire(entity_type, slected)
+				if operation=='delete':
+					retire.retire(entity_type, slected)
+				else:
+					retire.purge_shots(slected)
 				self.signal__reload_data.emit()
 
-		if reply==QtGui.QMessageBox.Yes:
-			print 'FOCK YWAH'
+
+	def retire(self, *x):
+		self._delete_or_purge('delete')
+
+	def purge(self, *x):
+		self._delete_or_purge('purge')
 
 	def SHOW_HISTORY_FUCK_YEAH(self):
 		self.__debug('')

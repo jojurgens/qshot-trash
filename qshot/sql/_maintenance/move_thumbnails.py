@@ -14,7 +14,7 @@ OLD_DIR = 'S:/pipeline/qshot_storage'
 NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
 NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
 MOVE = False
-TEST_RUN = False
+DRY_RUN = False
 ERRORS = []
 
 def kongsberg_security_thumbnail_hack_banana():
@@ -54,11 +54,16 @@ def move_thumbnail(entity, commit=False):
 
 # THUMBNAIL
 	moved = False
-	thumb_source = Path(thumb['thumbnail_path']) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_thumbnail_%i.jpg
+	# old thumbnail path - eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_thumbnail_%i.jpg
+	thumb_source = Path(thumb['thumbnail_path']).replace('//','/')
 	if not thumb_source:
 		return
-	if 'qshot_storage2' not in thumb_source or 'qshot_storage2/thumbnails/Assetfile' in thumb_source:
-		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name) # eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
+
+	if 'qshot_storage2' not in thumb_source \
+	   or 'thumbnails/Asset' in thumb_source \
+	   or 'thumbnails/Assetfile' in thumb_source:
+		# new thumbnail path - eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
+		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
 		if '%' in thumb_source:
 			for size in thumb['thumbnail_sizes']:
 				if isinstance(size, (list, tuple)):
@@ -67,9 +72,12 @@ def move_thumbnail(entity, commit=False):
 				if result:
 					moved = True
 		else:
+			print entity,
 			moved = _do_move(thumb_source, thumb_dest)
+			if moved:
+				print
 
-		if moved and not TEST_RUN:
+		if moved and not DRY_RUN:
 			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
 			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
 	else:
@@ -78,9 +86,12 @@ def move_thumbnail(entity, commit=False):
 # FILMSTRIP
 	if 'filmstrip_path' in thumb:
 		moved = False
-		strip_source = Path(thumb['filmstrip_path']) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
+		# old filmstrip path - eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
+		strip_source = Path(thumb['filmstrip_path']).replace('//','/')
+
 		if strip_source and 'qshot_storage2' not in strip_source:
-			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
+			# new filmstrip path - eg /qshot_storage/thumbnails/Version/22298/q002.0_s007.0_filmstrip_%i.jpg
+			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 
 			if '%' in strip_source:
 				sizes = []
@@ -95,7 +106,7 @@ def move_thumbnail(entity, commit=False):
 			else:
 				moved = _do_move(strip_source, strip_dest)
 
-			if moved and not TEST_RUN:
+			if moved and not DRY_RUN:
 				#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
 				thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
 				thumb['filmtrip_moved'] = True
@@ -114,7 +125,7 @@ def move_thumbnail(entity, commit=False):
 
 	entity._thumbnail = str(thumb)
 
-	if commit and not TEST_RUN:
+	if commit and not DRY_RUN:
 		entity.commit()
 	return moved
 
@@ -124,9 +135,10 @@ def _do_move(source, dest):
 	if not Path(source).exists():
 		#print 'Source file does not exist',source
 		return
-	if TEST_RUN:
+	if DRY_RUN:
 		print source,' > ',dest
 	else:
+		##raise Exception('akkar_bob')
 		try:
 			if MOVE:
 				Path(source).rename(dest)
@@ -156,24 +168,23 @@ def move_thumbnails(entity_type, projectname=''):
 
 	for i, e in enumerate(entities):
 		moved = move_thumbnail(e)
-		if TEST_RUN:
-			continue
-		try:
-			if moved:
-				print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
-##			else:
-##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
-		except:
-			print 'UNICODE ERROR', e.id
-		if i in (500,1000,1500,2000,2500,3000,3500):
-			table.commit()
+		if not DRY_RUN:
+			try:
+				if moved:
+					print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
+	##			else:
+	##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
+			except:
+				print 'UNICODE ERROR', e.id
+			if i in (500,1000,1500,2000,2500,3000,3500):
+				table.commit()
 
-	if not TEST_RUN:
+	if not DRY_RUN:
 		table.commit()
 
 if __name__=='__main__':
-	for x in ['odd','hakkebakke']:
-		move_thumbnails('Asset', x)
-		move_thumbnails('Version', x)
-		move_thumbnails('Sequence', x)
-		move_thumbnails('Assetfile', x)
+	for pname in ['elias', 'odd', 'hakkebakke']:
+		for etype in ('Asset','Version','Sequence','Assetfile'):
+			print '-'*150
+			print etype, pname
+			move_thumbnails(etype, pname)

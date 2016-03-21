@@ -1302,16 +1302,16 @@ class EntityPage(object):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
-		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
-			return
-		if hotkey == 'Ctrl+C':
-			self.widget.signal_command.emit('copyLink',
+##		if hotkey in ('Ctrl+C', 'Ctrl+V') and not self.GRID.view().isEditing:
+##			return
+		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('copy_link',
 			                                {'page': self,
 			                                 'time_called': time.time(),
 			                                 'secretArgument':2309309})
-		if hotkey == 'Ctrl+V':
-			self.widget.signal_command.emit('pasteLink',
-			                                {'secretArgument':2309309})
+		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('paste_link',
+			                                 {'secretArgument':2309309})
 
 		if not hasattr(self, 'sidebar'):
 			return
