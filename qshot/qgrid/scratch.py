@@ -96,10 +96,14 @@ if 1:
 def injectRow(controller, rowData):
 	"""Very hacky solution for inserting a row. Will be improved and changed a lot"""
 	import datetime as dt
-	dataObj = controller.DATA
-	row = dataObj.setRowData(len(dataObj.rows), rowData)
-	dataObj.sourceData.append(rowData)
-	dataObj.rows.append(row)
+	displayData = controller.DATA
+	if not displayData:
+		# qgrid.DisplayData hasnt been instanced yet
+		controller.load([])
+		displayData = controller.DATA
+	row = displayData.setRowData(len(displayData.rows), rowData)
+	displayData.sourceData.append(rowData)
+	displayData.rows.append(row)
 	assert controller.sourceData()[-1] == rowData
 
 	model = controller.MODEL
