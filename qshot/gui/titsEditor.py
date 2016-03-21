@@ -294,7 +294,7 @@ class Delegate(qshot.qgrid.delegates.HtmlDelegate):
 		import qshot.qgrid.editors
 		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):

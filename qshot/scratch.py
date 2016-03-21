@@ -79,7 +79,7 @@ if 1:
 ##		self.eeditor.setGeometry(vrect)
 		self.eeditor.show()
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 ##		# tags completer
