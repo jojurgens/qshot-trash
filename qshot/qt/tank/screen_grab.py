@@ -362,10 +362,11 @@ def screen_capture_file(output_path=None):
 # custom qshot class:
 class ScreenGrabButton(QtGui.QPushButton):
     startGrab = QtCore.Signal()
+    endGrab = QtCore.Signal()
     grabbedImage = QtCore.Signal(str)
     enterKeyPressed = QtCore.Signal()
 
-    def __init__(self, parent, hideParent=True,
+    def __init__(self, parent,
                  restrict_1_1=False, restrict_16_9=False):
         super(ScreenGrabButton, self).__init__(parent)
         self.setFlat(True)
@@ -373,25 +374,30 @@ class ScreenGrabButton(QtGui.QPushButton):
         #self.setFixedSize(150,150)
         self.clicked.connect(lambda *x: self.capture())
 
-        self._hideParent = hideParent
         self._restrict_1_1 = restrict_1_1
         self._restrict_16_9 = restrict_16_9
+##        self._before_capture = None
+##        self._after_capture = None
 
         if not parent:
             self._hideParent = False
 
     def capture(self):
         self.startGrab.emit()
-        if self._hideParent:
-            self.parent().hide()
-        else:
-            self.hide()
+##        if self._before_capture:
+##            self._before_capture()
+##        #else:
+        #self.hide()
         self.capturedPixmap = screen_capture(self._restrict_1_1,
                                              self._restrict_16_9)
-        if self._hideParent:
-            self.parent().show()
-        else:
-            self.show()
+        #if self._hideParent:
+        #    self.parent().show()
+        #else:
+        self.endGrab.emit()
+        #self.show()
+##        if self._after_capture:
+##            self._after_capture()
+
         import tempfile, datetime, socket, os
         tempdir =  tempfile.gettempdir()
         filepath = '%s/screengrab__%s_%s_%s.png' \
@@ -403,6 +409,7 @@ class ScreenGrabButton(QtGui.QPushButton):
         self.capturedPixmap.save(filepath, 'png')
         self.grabbedImage.emit(filepath)
         self.setImage(self.capturedPixmap)
+
 
     def setImage(self, pixmap):
         #if self._restrict_16_9:
@@ -470,7 +477,7 @@ class ScreenGrabDialog(QtGui.QDialog):
         self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 
     def capture(self):
-        self.hide()
+        #self.hide()
         self._gui.screenGrabButton._restrict_16_9 = True
         self._gui.screenGrabButton.capture()
 
