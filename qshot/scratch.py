@@ -24,11 +24,16 @@ import qshot.icons2 as qicons2
 
 ##import qshot.qt.projexui.xmultitagedit as xmultitagedit
 ##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
+
+
+
+
 if 1:
 	def tageditorCraete(self, index, parent, option):
 		self.model = self.parent().model()
 		self.index = index
 		item = index.internalPointer()
+		data = item._sourceData_
 
 		# Parent the editor to the view, not the editor widget, so that it can
 		# be bigger than the cell
@@ -41,7 +46,9 @@ if 1:
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
 ##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
-		self.eeditor.setCompleterClass(completerClass=None, column='tagstr')
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		                               entity_type=data['entity_type'],
+		                               project_id=data['project_id'])
 		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
 ###		#get, cell_coordinates relative to viewport, move widget

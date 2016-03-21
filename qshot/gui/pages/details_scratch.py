@@ -310,7 +310,8 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			_refresh_tags_after_save(self, value)
+			self.APP.tags_updated(colname, self.current_entity, value.split('#'))
+			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
 ##	except Exception as err:
 ##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
@@ -337,31 +338,31 @@ def _restorePreviousSelection(self):
 		self.reloadPanels()
 
 
-def _refresh_tags_after_save(self, value):
-	LOG('')
-	import qshot.api.cache as api_cache
-	project_id = self.config_page['project']['id']
-	tags = api_cache.Tags.get('Shot', project_id)
-	saved_tags = [x for x in value.split('#') if x]
-
-	if any([x not in tags for x in saved_tags]) or not saved_tags:
-		# fetch tags from database
-		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-
-		# add tags to filterBox combo
-		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		for tag in tags:
-			combo.addItem(tag)
-		combo.blockSignals(False)
-
-		# reset completer
-		try:
-			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
-		except:
-			print "FAIL: self.gui.f_tagstr.setCompleter"
+##def _refresh_tags_after_save(self, value):
+##	LOG('')
+##	import qshot.api.cache as api_cache
+##	project_id = self.config_page['project']['id']
+##	tags = api_cache.Tags.get('Shot', project_id)
+##	saved_tags = [x for x in value.split('#') if x]
+##
+##	if any([x not in tags for x in saved_tags]) or not saved_tags:
+##		# fetch tags from database
+##		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+##
+##		# add tags to filterBox combo
+##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+##		combo.blockSignals(True)
+##		combo.clear()
+##		combo.addItem('')
+##		for tag in tags:
+##			combo.addItem(tag)
+##		combo.blockSignals(False)
+##
+##		# reset completer
+##		try:
+##			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+##		except:
+##			print "FAIL: self.gui.f_tagstr.setCompleter"
 
 
 

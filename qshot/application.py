@@ -11,7 +11,9 @@ class QshotApp(_qshot_core.Application):
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'Qshot'
-	THINGS = {'BatchGuiApp':[]}
+	THINGS = {'BatchGuiApp':[],
+	          'tagCombo': {},
+	          'tagListWidget': {}}
 	APPS = {'BatchGuiApp':[]}
 	PAGES = {}
 	SUBPAGES = {}
@@ -240,7 +242,6 @@ viewManager() viewManager
 		return self.api.find(self, *args, **kwargs)
 
 
-
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
 		page = self.window.page()
@@ -317,6 +318,14 @@ viewManager() viewManager
 ##		import qshot.scratch
 ##		reload(qshot.scratch)
 ##		return qshot.scratch.pasteLink(self)
+
+	# callbacks
+	#def tags_updated(self, view, column, editor, index, values):
+	def tags_updated(self, colname, rowdata, values):
+		"""Called from TagColumn and TagEditor after saving tags"""
+		import qshot.gui.tagEditor2 as tageditor
+		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
+
 
 	def register_widget(self, page_type, project_id, name, widget):
 		self.THINGS[name].setdefault((page_type, project_id), [])

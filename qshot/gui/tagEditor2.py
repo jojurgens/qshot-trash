@@ -1,6 +1,7 @@
 # Embedded file name: C:\qvisten_pipeline\qshot-dev\qshot\gui\tagEditor2.py
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
+import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
@@ -36,9 +37,7 @@ class Completer(qg.QCompleter):
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type = '', project_id = None, column = ''):
-		#cache = APP.cache.get('tags')
-		#words = cache.get(entity_type, project_id)
-		words = 'a1,a2,a3,a4,a5,a6,a7,a8'.split(',')
+		words = APP.cache.tags.get(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
@@ -52,11 +51,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 	__debug = register_logger(_LOGNAME + '.Editor2').debug
 
-	def __init__(self, parent, APP=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
+	def __init__(self, parent):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		self.APP = APP
+		self.APP = qshot._get_app_from_parent(parent)
+
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
 		self._instaLoad = False
@@ -130,17 +130,18 @@ class Dialog(qg.QDialog):
 	with Add, remove and Replace radioButtons"""
 	valueChanged = qc.Signal(str, list)
 
-	def __init__(self, parent = None, column = None, entity_type = None, project_id = None,
+	def __init__(self, parent = None, MEGA = None, column = None,
+	             entity_type = None, project_id = None,
 	             dataClass = None, setDefaultCompleter = True, **kwargs):
 		super(Dialog, self).__init__(parent)
-##		self._entity_type = entity_type
+		self.APP = MEGA
 ##		self._project_id = project_id
 ##
 ##		if dataClass:
 ##			self._data
 ##		else:
 ##			self._data = scratch.DataDildo(entity_type, project_id)
-		self.APP = qshot._get_app_from_parent(parent)
+##		self.APP = qshot._get_app_from_parent(parent)
 		self.resize(197, 143)
 		self.setWindowTitle('Edit Tags')
 		self.verticalLayout = qg.QVBoxLayout(self)
@@ -193,11 +194,48 @@ class Dialog(qg.QDialog):
 
 
 def showTagDialog(menu, entities, column, caller):
+	"""Multi edit dialog, available when right clicking multiple rows in grid"""
+
+	def editorCallback(menu, operation, tags, entities):
+		print operation, tags, len(entities)
+		import qshot.api._base as api
+		tags = [t.strip() for t in tags]
+
+		entities = api.resolve(entities[0]['entity_type'], entities)
+		taglist = []
+		for e in entities:
+			tagstr = e.tagstr or ''
+			if operation == 'replace':
+				e.tagstr = u'#'.join([t.strip() for t in tags if t])
+			else:
+				taglist = [t.strip() for t in tagstr.split('#') if t]
+				for t in tags:
+					if operation == 'add' and t not in taglist:
+						taglist.append(t)
+					elif operation == 'remove' and t in taglist:
+						taglist.pop(taglist.index(t))
+				e.tagstr = u'#'.join(taglist)
+
+		entities[0].commit()
+		for e in entities:
+			# hacky ha ha
+			menu.signal_command.emit('save_multiple_sep2014',
+				                     {'entities':[(e['entity_type'], e['id'])],
+				                      'key':'tagstr',
+				                      'value': e['tagstr']})
+
+		#import qshot.entit ies.qgr id as qgrid
+		try:
+			afterDelegateSetValue(menu.parent(), taglist)
+		except Exception as err:
+			print repr(err)
+
 	entities = [ x.sourcedata for x in menu.selected ]
-	widget = menu.tagEditor = Dialog(menu, column,
+	widget = menu.tagEditor = Dialog(menu, menu.APP, column,
 	                                 entities[0]['entity_type'],
 	                                 entities[0]['project_id'])
-	widget.valueChanged.connect(lambda operation, tags: editorCallback(menu, operation, tags, entities))
+	widget.valueChanged.connect(lambda operation,
+	                            tags: editorCallback(menu, operation, tags, entities))
 	widget.show()
 	#menu.tagEditor.tagEdit.setFocus()
 
@@ -212,7 +250,6 @@ def showTagDialog(menu, entities, column, caller):
 ##	widget.tagEdit.setPalette(palette)
 
 
-editorCallback = scratch.editorCallback
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
@@ -233,13 +270,27 @@ class Column(qgrid_columns.Column):
 				'editable': True,
 				'singleClick': False,
 				'html': True,
+				'wordwrap': True,
 				'width': 80,
 				'ASSET_COLUMN_HACK': False,
 				'cellDelegateArgs': {'listGetter': None,
 				                     'allow_custom': True,
 				                     'whatsThisThing': 'Tags',
-				                     'after_delegate_setvalue': AfterSave,
 				                     'listWidth': 80}}
+
+	def _onDelegateSetModelData(self, view, editor, index, values):
+		# good god, this is ugly, but just want to get this to work.
+		# This needs to be refactored to using signals as soon as possible
+		view.APP_HACK.execute_command('tags_updated',
+		                              {'colname': self.code,
+		                               'rowdata': index.internalPointer()._sourceData_,
+		                               'values': values})
+##		                              {'view': view,
+##		                               'column': self,
+##		                               'index': index,
+##		                               'editor': editor,
+##		                               'values': values})
+
 
 
 
@@ -301,16 +352,17 @@ class AssetListCell(qgrid_data.Cell):
 
 
 
-class Delegate(qgrid_delegates.HtmlDelegate, scratch.Delegate):
+class Delegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
 	#_completerClass = DictionaryCompleter
 	_editorClass = Editor2
 
 	def __init__(self, parent, *args, **kwargs):
 		super(Delegate, self).__init__(parent, *args, **kwargs)
-		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
-##		self.fitteBANG = None
-##		return
+##		self.after_delegate_setvalue = kwargs.get('after_delegate_setvalue')
+##
+####		self.fitteBANG = None
+####		return
 
 	def createEditor(self, parent, option, index):
 		import qshot.scratch
@@ -339,12 +391,45 @@ class Delegate(qgrid_delegates.HtmlDelegate, scratch.Delegate):
 		tags = self.eeditor.tags()
 		tagstr = u'#'.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
-		if self.after_delegate_setvalue is not None:
-			self.after_delegate_setvalue(self.parent(), tags)
+		self.columnSingle._onDelegateSetModelData(self.parent(), editor, index, tags)
 
 
-class AfterSave(scratch.AfterSave):
-	pass
+
+def application_refreshTagWidgets(APP, colname, rowdata, values):
+	"""Called by main App. Refreshes tag cache and updates all relevant widgets."""
+	def _refreshTagCombo(combo, values):
+		combo.blockSignals(True)
+		currValue = qth.getComboValue(combo)
+		combo.clear()
+		combo.addItem('')
+		for x in values:
+			combo.addItem(x)
+		qth.setComboValue(combo, currValue, True)
+		combo.blockSignals(False)
+
+	#if index:
+	#	rowdata = index.internalPointer()._sourceData_
+
+	etype = rowdata['entity_type']
+	pid = rowdata['project_id']
+	if etype=='Shot':
+		combos = APP.THINGS['tagCombo'][(etype, pid)]
+
+		# eeehh... tag cache is already updated? Deal w later
+		##	if any([x not in cached_tags for x in values]):
+		##		cached_tags = self.cache.tags.get_tags(etype, pid, refresh=True)
+		##		assert all([x in cached_tags for x in values])
+
+		cached_tags = APP.cache.tags.get(etype, pid, refresh=True)
+		for combo in APP.THINGS['tagCombo'][(etype, pid)]:
+			_refreshTagCombo(combo, cached_tags)
+
+	elif etype=='Asset':
+		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
+		import qshot.api.requests as requests
+		tags = requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
+		listWidgets[0].load(tags)
+
 
 
 if __name__=='__main__':
