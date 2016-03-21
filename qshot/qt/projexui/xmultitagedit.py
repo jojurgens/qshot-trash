@@ -91,7 +91,7 @@ class XMultiTagItem(QListWidgetItem):
 ##    def keyPressEvent( self, event ):
 ##        print 'A.keyPressEvent', event.key()
 ##        if event.key() == Qt.Key_Tab:
-##            self._debug('Qt.Key_Tab')
+##            self._log.debug('Qt.Key_Tab')
 ##            self.completer.complete()
 ##            self.finishEditing(object.text())
 ##            return True
@@ -101,7 +101,7 @@ class XMultiTagItem(QListWidgetItem):
 ##        if event.type() == event.KeyPress:
 ##            print 'A.eventFilter', event.key()
 ##            if event.key() == Qt.Key_Tab:
-##                self._debug('Qt.Key_Tab')
+##                self._log.debug('Qt.Key_Tab')
 ##                self.completer.complete()
 ##                self.finishEditing(object.text())
 ##                return True
@@ -118,11 +118,13 @@ class XMultiTagItem(QListWidgetItem):
 
 class XMultiTagCreateItem(QListWidgetItem):
     """An empty QListWidgetItem for typing into. instanced by XMultiTagEdit.createItem()"""
+    _log = register_logger('XMultiTagCreateItem')
     def __eq__(self, other):
         return id(self) == id(other)
 
     def __init__( self, parent ):
         super(XMultiTagCreateItem, self).__init__()
+        self._log.info('')
 
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -131,7 +133,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 ##    def keyPressEvent( self, event ):
 ##        print 'B.keyPressEvent', event.key()
 ##        if event.key() == Qt.Key_Tab:
-##            self._debug('Qt.Key_Tab')
+##            self._log.debug('Qt.Key_Tab')
 ##            self.completer.complete()
 ##            self.finishEditing(object.text())
 ##            return True
@@ -141,7 +143,7 @@ class XMultiTagCreateItem(QListWidgetItem):
 ##        if event.type() == event.KeyPress:
 ##            print 'B.eventFilter', event.key()
 ##            if event.key() == Qt.Key_Tab:
-##                self._debug('Qt.Key_Tab')
+##                self._log.debug('Qt.Key_Tab')
 ##                self.completer.complete()
 ##                self.finishEditing(object.text())
 ##                return True
@@ -272,15 +274,16 @@ class XMultiTagDelegate(QItemDelegate):
 class XMultiTagEdit(XListWidget):
     tagCreated = Signal(str)
     tagRemoved = Signal(str)
-    _debug = register_logger('XMultiTagEdit').debug
-    _debug = lambda *x: x
+    _log = register_logger('XMultiTagEdit')
 
 # jj
     def focusNextPrevChild(self, next, force=False):
         if self._uglyTabHack:
+            self._log.info('focusNextPrevChild(next=%s, force=%s) # UGLY TAB HACK' % (next, force))
             import qshot.qt.projexui as projexui
             return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
         else:
+            self._log.info('focusNextPrevChild(next=%s, force=%s' % (next, force))
             return super(XMultiTagEdit, self).focusNextPrevChild(next)
 ##    def focusNextChild(self, next):
 ##        print 'focusNextChild'
@@ -293,9 +296,10 @@ class XMultiTagEdit(XListWidget):
     def event(self, event):
         if self._uglyTabHack \
            and event.type() == QtCore.QEvent.KeyPress:
+            self._log.info('keyPress %s' % event.key())
             print 'keyPress 3', event.key()
             if event.key() == Qt.Key_Tab:
-                print 'TABBE 3'#self.tabPressed.emit()
+                self._log.info('keyPress TAB')
                 self.focusNextPrevChild(True, True)
                 return True
         return super(XMultiTagEdit, self).event(event)
@@ -304,7 +308,7 @@ class XMultiTagEdit(XListWidget):
 
     def __init__( self, parent = None ):
         super(XMultiTagEdit, self).__init__(parent)
-        self._debug('')
+        self._log.debug('')
 
         # define custom properties
         self._createItem     = None
@@ -369,7 +373,7 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
-        self._debug('')
+        self._log.debug(tag)
         if ( not (tag and self.isTagValid(tag)) ):
             return False
 
@@ -399,7 +403,7 @@ class XMultiTagEdit(XListWidget):
         """
         Clears the items for this edit.
         """
-        self._debug('clear - called by %s' % called_by)
+        self._log.debug('clear - called by %s' % called_by)
         blocked = self.signalsBlocked()
         if blockSignals:
             self.blockSignals(True)
@@ -419,7 +423,7 @@ class XMultiTagEdit(XListWidget):
         """
         Copies the selected items to the clipboard.
         """
-        self._debug('')
+        self._log.debug('')
         text = []
         if self.selectedItems():
             for item in self.selectedItems():
@@ -434,7 +438,7 @@ class XMultiTagEdit(XListWidget):
 
         :return     <XMultiTagCreateItem>
         """
-        self._debug('')
+        self._log.debug('')
         if not self.isEditable():
             return None
 
@@ -465,7 +469,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      event | <QDragEvent>
         """
-        self._debug('')
+        self._log.debug('')
         tags = nativestring(event.mimeData().text())
 
         if ( event.source() == self ):
@@ -481,7 +485,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      event | <QDragEvent>
         """
-        self._debug('')
+        self._log.debug('')
         tags = nativestring(event.mimeData().text())
 
         if ( event.source() == self ):
@@ -497,7 +501,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      event | <QDropEvent>
         """
-        self._debug('')
+        self._log.debug('')
         tags = nativestring(event.mimeData().text())
 
         # handle an internal move
@@ -548,7 +552,7 @@ class XMultiTagEdit(XListWidget):
         if event.type() == event.KeyPress:
 ##            print 'X.eventFilter.keyPress', event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)
             if event.key() == Qt.Key_Backspace:
-                self._debug('Qt.Key_Backspace')
+                self._log.debug('Qt.Key_Backspace')
                 is_line_edit = isinstance(object, QLineEdit)
                 if not (is_line_edit and object.text()):
                     if self.count() > 1:
@@ -556,12 +560,12 @@ class XMultiTagEdit(XListWidget):
                         object.setFocus()
 
             elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
-                self._debug('Qt.Key_Return, Qt.Key_Enter')
+                self._log.debug('Qt.Key_Return, Qt.Key_Enter')
                 self.finishEditing(object.text())
                 return True
 
 ##            elif event.key() in (Qt.Key_Tab, Qt.Key_Backtab):
-##                self._debug('Qt.Key_Tab')
+##                self._log.debug('Qt.Key_Tab')
 ##                self.completer.complete()
 ##                self.finishEditing(object.text())
 ##                return True
@@ -569,14 +573,14 @@ class XMultiTagEdit(XListWidget):
 ##            elif COPY_PASTE_TAGS:
 ##                if ( event.key() == Qt.Key_A and \
 ##                     event.modifiers() == Qt.ControlModifier ):
-##                    self._debug('keyPressEvent Control+A')
+##                    self._log.debug('keyPressEvent Control+A')
 ##                    self.selectAll()
 ##                    #event.accept()
 ##                    return True
 ##
 ##                elif ( event.key() == Qt.Key_C and \
 ##                     event.modifiers() == Qt.ControlModifier ):
-##                    #self._debug('keyPressEvent Control+A')
+##                    #self._log.debug('keyPressEvent Control+A')
 ##                    self.copy()
 ##                    #event.accept()
 ##                    return True
@@ -588,7 +592,7 @@ class XMultiTagEdit(XListWidget):
         """
         Finishes editing the current item.
         """
-        self._debug(tag)
+        self._log.debug(tag)
         curr_item = self.currentItem()
         create_item = self.createItem()
         self.closePersistentEditor(curr_item)
@@ -608,7 +612,7 @@ class XMultiTagEdit(XListWidget):
         # :note PySide == operator not defined for QListWidgetItem.  In this
         #       in this case, we're just checking if the object is the exact
         #       same, so 'is' works just fine.
-        self._debug('')
+        self._log.debug('')
         create_item = self.createItem()
         if item is create_item:
             self.addTag(create_item.text())
@@ -622,7 +626,7 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
-        self._debug('')
+        self._log.debug('')
         return nativestring(tag) in self.tags()
 
     def highlightColor( self ):
@@ -649,7 +653,7 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
-        self._debug('isInsertAllowed: %s' % self._insertAllowed)
+        self._log.debug('isInsertAllowed: %s' % self._insertAllowed)
         return self._insertAllowed
 
     def isTagValid( self, tag ):
@@ -660,18 +664,18 @@ class XMultiTagEdit(XListWidget):
 
         :return     <bool>
         """
-        self._debug('isTagValid: %s' % tag)
+        self._log.debug('isTagValid: %s' % tag)
         if ( self._options is not None and \
              not nativestring(tag) in self._options \
              and not self.isInsertAllowed() ):
-            self._debug('isTagValid(%s)=False' % tag)
+            self._log.debug('isTagValid(%s)=False' % tag)
             return False
 
         elif ( self.isUnique() and self.hasTag(tag) ):
-            self._debug('isTagValid(%s)=False' % tag)
+            self._log.debug('isTagValid(%s)=False' % tag)
             return False
 
-        self._debug('isTagValid(%s)=True' % tag)
+        self._log.debug('isTagValid(%s)=True' % tag)
         return True
 
     def isUnique( self ):
@@ -690,7 +694,7 @@ class XMultiTagEdit(XListWidget):
 
         :return     <XMultiTagItem> || None
         """
-        self._debug('itemFromTag(%s)' % tag)
+        self._log.debug('itemFromTag(%s)' % tag)
         for row in range(self.count() - 1):
             item = self.item(row)
             if ( item and item.text() == tag ):
@@ -715,27 +719,27 @@ class XMultiTagEdit(XListWidget):
 ##        print 'X.keyPressEvent', event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)
         if ( event.key() == Qt.Key_C and \
              event.modifiers() == Qt.ControlModifier ):
-            self._debug('keyPressEvent Control+C')
+            self._log.debug('keyPressEvent Control+C')
             self.copy()
             event.accept()
             return
 
 ##        elif ( event.key() == Qt.Key_A and \
 ##             event.modifiers() == Qt.ControlModifier ):
-##            self._debug('keyPressEvent Control+A')
+##            self._log.debug('keyPressEvent Control+A')
 ##            self.selectAll()
 ##            event.accept()
 ##            return
 
         elif ( event.key() == Qt.Key_V and \
                event.modifiers() == Qt.ControlModifier ):
-            self._debug('keyPressEvent Control+V')
+            self._log.debug('keyPressEvent Control+V')
             self.paste()
             event.accept()
             return
 
         elif ( event.key() == Qt.Key_Delete ):
-            self._debug('keyPressEvent Qt.Key_Delete')
+            self._log.debug('keyPressEvent Qt.Key_Delete')
             indexes = map(self.row, self.selectedItems())
             for index in reversed(sorted(indexes)):
                 self.takeItem(index)
@@ -744,13 +748,13 @@ class XMultiTagEdit(XListWidget):
             return
 
         elif event.key() == Qt.Key_Backspace:
-            self._debug('keyPressEvent Qt.Key_Backspace')
+            self._log.debug('keyPressEvent Qt.Key_Backspace')
             if self.count() > 1:
                 self.takeItem(self.count() - 2)
                 self.setFocus()
 
 ##        elif event.key() == Qt.Key_Tab:
-##            self._debug('Qt.Key_Tab')
+##            self._log.debug('Qt.Key_Tab')
 ##            self.completer.complete()
 ##            self.finishEditing(object.text())
 ##            return True
@@ -780,7 +784,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      event | <QMouseReleaseEvent>
         """
-        self._debug('')
+        self._log.debug('')
         item = self.itemAt(event.pos())
 
         # set the tag creation item as active
@@ -823,7 +827,7 @@ class XMultiTagEdit(XListWidget):
         """
         Pastes text from the clipboard.
         """
-        self._debug('')
+        self._log.debug('')
         text = nativestring(QApplication.clipboard().text())
         for tag in text.split(','):
             tag = tag.strip()
@@ -836,7 +840,7 @@ class XMultiTagEdit(XListWidget):
 
         If we are resizing, then we are no longer editing.
         """
-        self._debug('')
+        self._log.debug('')
         curr_item = self.currentItem()
         self.closePersistentEditor(curr_item)
 
@@ -848,7 +852,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      completer | <QCompleter>
         """
-        self._debug('')
+        self._log.debug('')
         if ( self._completer == completer ):
             return
         elif ( self._completer ):
@@ -866,7 +870,7 @@ class XMultiTagEdit(XListWidget):
 
         :param     state | <bool>
         """
-        self._debug('')
+        self._log.debug('')
         self._editable = state
         if state:
             self.setEditTriggers(self.AllEditTriggers)
@@ -880,7 +884,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      state | <bool>
         """
-        self._debug('setInsertAllowed(%s)'%state)
+        self._log.debug('setInsertAllowed(%s)'%state)
         self._insertAllowed = state
 
     def setItemsRemovable( self, state ):
@@ -890,7 +894,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      state | <bool>
         """
-        self._debug('setItemsRemovable(%s)'%state)
+        self._log.debug('setItemsRemovable(%s)'%state)
         self._itemsRemovable = state
 
     def setOptions( self, options ):
@@ -915,7 +919,7 @@ class XMultiTagEdit(XListWidget):
 
         :param      tags | [<str>, ..]
         """
-        self._debug('setTags(%s)'%tags)
+        self._log.debug('setTags(%s)'%tags)
         self.setUpdatesEnabled(False)
         self.blockSignals(True)
 
