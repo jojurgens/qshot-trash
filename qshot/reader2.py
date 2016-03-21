@@ -66,7 +66,7 @@ if 1:
 			print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
 
 		if not load_secret:
-			raise Exception('load_secret')
+			print "WARNING reader2 load_secret"
 
 		caller += 'reader.GET_FUCKSHIT > '
 

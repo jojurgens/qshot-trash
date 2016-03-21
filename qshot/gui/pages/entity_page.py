@@ -122,7 +122,11 @@ class LoadManager(object):
 		if not kwargs['load_secret']:
 			raise Exception('raisin')
 		self.page.CONTROLLER.VIEW.LOADING_SHABABAB  = True
+
+		# does emitting megaLoad serve any purpose?
+		# not, not at the moment. Its just bumped all the way ip to App
 		self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
+
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
 			import qshot.entities.note.page.note_page_scratch as skratsj

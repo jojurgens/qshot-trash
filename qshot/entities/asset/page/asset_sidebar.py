@@ -1,19 +1,6 @@
 # -*- coding: utf-8 -*-
 
-
-##import os, sys
-### ------------------------------------------------------------------------------
-### set sys.path
-##import imp
-##x = os.path.dirname(__file__)
-##while os.path.basename(x) != 'qshot':
-##	x = os.path.dirname(x)
-##startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-##startup.startup()
-##del(imp, startup)
-### ------------------------------------------------------------------------------
-
-
+import qshot
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
@@ -21,7 +8,6 @@ import qshot.loggers as loggers
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset
 import qshot.gui.pages.sidebar as sidebar
-
 getdata = requests._asset_sidebar__get_stuff
 
 
@@ -56,8 +42,6 @@ class SideBar(sidebar.SideBar):
 		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
 				                                        self._WIDGETNAMEX+'/box/asset_subtype',
 				                                        subtypes, 140)
-			#Box_FilterColumn(self, 'Asset', self._projectname,
-			#                 column='subtype', objectName=self.objectName())
 
 		self.boxes['taskfilters'] = \
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,

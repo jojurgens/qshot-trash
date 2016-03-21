@@ -18,7 +18,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV)
+                           NO_SPLASHSCREEN, DEV, LOCATION)
 rootdir = ROOT
 _startup.startup()
 

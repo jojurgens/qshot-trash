@@ -12,6 +12,7 @@ if sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+MAYA = 'maya' in sys.executable.lower()
 
 
 class Engine(object):
@@ -22,6 +23,8 @@ class Engine(object):
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
 			getattr(self, operation)(args, app)
+		elif operation == 'megaLoad':
+			pass # swallowed
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
@@ -108,10 +111,11 @@ class Application(object):
 		if operation=='subTabs_lazyWidgetBuilt':
 			print '3939329 subTabs_lazyWidgetBuilt'
 			return
+
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			spec = inspect.getargspec(func)
-			if len(spec.args) > 1:
+			if len(spec.args) > 2 and spec.keywords:
 				func(**args)
 			else:
 				func(args)
@@ -130,7 +134,6 @@ class Application(object):
 				except Exception as err:
 					self.show_traceback(err)
 				self.raise_exception(err)
-			"""
 
 
 	def raise_exception(self, err):

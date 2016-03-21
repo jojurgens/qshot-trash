@@ -147,7 +147,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
 		if not load_secret:
-			raise Exception('load_secret')
+			print "WARNING: GridLoader load_secret"
 
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui

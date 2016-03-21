@@ -1,7 +1,7 @@
 import os, sys, time
 
 import _qshot_core
-import qshot
+import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
@@ -252,8 +252,6 @@ viewManager() viewManager
 
 	def page(self):
 		return self.window.page()
-
-
 
 
 	def copy_link(self, setClipboard=True, entities=None):

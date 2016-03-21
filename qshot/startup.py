@@ -16,7 +16,6 @@ __all__ = ['USERNAME',
           ]
 
 
-HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
@@ -40,6 +39,12 @@ for k in ('maya','hiero','nuke','rv'):
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
 ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
+
+HOSTNAME = _socket.gethostname().lower()
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
+	LOCATION = 'grini'
+else:
+	LOCATION = 'oslo'
 
 
 def startup(): # print '\n'.join(sorted(sys.path))

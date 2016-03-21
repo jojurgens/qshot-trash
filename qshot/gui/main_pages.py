@@ -151,10 +151,11 @@ class PageManager(QtGui.QWidget):
 
 	def _connect_slots(self, page):
 		self.__debug('')
-		EMIT = self.emit_signal
-		page.widget.signal_command.connect(
-	        lambda *x: EMIT('signal_command', self.signal_command, *x))
 
+		# `signal_command` will be passed on to `MainWindow._command_delegator()`
+		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+		EMIT = self.emit_signal
 		# todo: maybe bump this up to mainwindow
 		page.widget.signal_go_to_project.connect(
 	        lambda *x: EMIT('signal_go_to_project',

@@ -110,8 +110,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		      'rowLightRefactor': Color2(gridColors['rowLight']),
 		      'rowDarkRefactor':  Color2(gridColors['rowDark']),
 		      'gridLines':        Color2(gridColors['gridLines']),
-		      'textDimmed':      QtGui.QColor(175,175,175)
-		      'veryDimmed':      QtGui.QColor(140,140,140)
+		      'textDimmed':       QtGui.QColor(175,175,175),
+		      'veryDimmed':       QtGui.QColor(140,140,140)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)

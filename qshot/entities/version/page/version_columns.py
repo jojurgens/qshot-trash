@@ -190,7 +190,7 @@ import qshot.ui.icons.qrc
 def SummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
-	data = self._rowSourceData.copy()
+	data = self._rowSourceData.copy_data()
 	data.update({'date':'?', 'ext': '?', 'age': '?'})
 	if data['file_modified']:
 		data['date'] = str(data['file_modified']).split(' ')[0]
