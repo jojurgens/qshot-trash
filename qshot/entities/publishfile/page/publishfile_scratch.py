@@ -142,6 +142,20 @@ def scan_files(widget, context, filepaths):
 	scanner.start(secretArgument=939202)
 	"""
 
+
+def size_pretty(path, size=None):
+	'''Returns file size formatted as ``14kb``, ``2mb``, etc.'''
+	size = size and size or os_path.getsize(path)
+	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
+	for suf, lim in suffixes:
+		if size > lim:
+			continue
+		else:
+			value = round(size/float(lim/2**10),1)
+			if suf in ('bytes','kb') or value > 100:
+				value = int(value)
+			return '%s %s' % (value, suf)
+
 import qshot.lib.helpers as h
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
@@ -171,6 +185,7 @@ def summaryCell_setCelldata(self):
 			data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 
 	try:
+		data['warnings'] = ''
 		if data.get('version'):
 			data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
 		else:
@@ -179,9 +194,17 @@ def summaryCell_setCelldata(self):
 		# '<!--<img src=":/icons/transparent" width=1000 height=5>'
 
 		if data['file_exists']:
-			text = ('{step_icon} <font color={name_color}><b>{name}</b></font>'
+			if not data['id']:
+				data['warnings'] += '<font color=grey> File exists, but has not been registered</font>'
+			if data['file_size_bytes']:
+				import qshot.lib.qpath.pathstr as pathstr
+				data['file_size_pretty'] = size_pretty('', data['file_size_bytes'])
+			else:
+				data['file_size_pretty'] = ''
+
+			text = ('{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
 			       ' {version}{icon_ip}{file_loaded}'
-			       '<br><b>{artist}</b>{file_modified_str} ({file_age})<br>'
+			       '<br><b>{artist}</b>{file_size_pretty} - {file_modified_str} ({file_age})<br>'
 			       '<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
 		else:
 			text = ('{step_icon} <font color=grey><b>{name}</b></font>'
