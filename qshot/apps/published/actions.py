@@ -179,9 +179,17 @@ class SnapShotCommand(Command):
 		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
 		dlg.ok.connect(lambda *x: self._on_dialog_accept(*x))
 
+		# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+		# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
 		self._on_start_grab(dlg)
+
+		# We need a little bit of time to hide the main gui, so run the remaining
+		# with a QTimer that waits a tenth of a second before doing anything
+		def grab():
 		dlg.grabImage()
 		self._on_end_grab(dlg)
+			self.logEntry('show SaveSnapShotDialog')
+		QtCore.QTimer.singleShot(100, lambda: grab())
 
 
 		# CommandManager expects to get the result back from execute() and will
@@ -194,7 +202,7 @@ class SnapShotCommand(Command):
 	def _on_start_grab(self, dialog):
 		dialog.hide()
 		self.parent().hide()
-		self.parent().setWindowOpacity(0)
+		#self.parent().setWindowOpacity(0)
 		QtGui.QApplication.processEvents()
 
 	def _on_end_grab(self, dialog):
