@@ -307,6 +307,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
       This will raise an Exception if no match is found in list; the database is *not* queried.
 	"""
 	import entitylist # avoid circular
+	import cache # avoid circular
 	table = m.TABLES[entity_type]
 	if patterns is None:
 		return []
@@ -342,34 +343,38 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 				raise TypeError('Wrong table type - expected %s; got %s' % (entity_type, pattern.__tablename__))
 			resolved.append(pattern)
 
-		elif isinstance(pattern, entitylist.Entity):
-			resolved.append(pattern)
-
-		elif isinstance(pattern, (int, long)):
+		elif isinstance(pattern, (int, long))\
+		     or isinstance(pattern, (entitylist.Entity, cache.CachedEntity)):
+			if isinstance(pattern, (entitylist.Entity, cache.CachedEntity)):
+				pattern = pattern.id
 			# assuming that pattern is an actual database id
-			resolved.append( _find_one(table, table.id, pattern, project_id,
-			                           errors, joinedload, precommit, declarative, connection) )
+			ent = _find_one(table, table.id, pattern, project_id,
+			                errors, joinedload, precommit, declarative, connection)
+			resolved.append(ent)
 
 		elif isinstance(pattern, dict):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle FindNothing, FindOneError
-			resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-			                           errors, joinedload, precommit, declarative, connection) )
+			ent = _find_one(table, table.id, pattern['id'], project_id,
+			                errors, joinedload, precommit, declarative, connection)
+			resolved.append(ent )
 
 		elif isinstance(pattern, basestring):
 			if table.__tablename__=='User':
 				usr = resolve_user(pattern, records, errors)
 				resolved.append(usr)
 			else:
-				resolved.append(_find_one(table, table.code, pattern, project_id,
-				                          errors, joinedload, precommit, declarative, connection) )
+				ent = _find_one(table, table.code, pattern, project_id,
+				                errors, joinedload, precommit, declarative, connection)
+				resolved.append(ent)
 
 		else:
 			try:
 				# maybe CachedEntity - handle later
-				resolved.append( _find_one(table, table.id, pattern['id'], project_id,
-					                       errors, joinedload, precommit, declarative, connection) )
+				ent = _find_one(table, table.id, pattern['id'], project_id,
+				                errors, joinedload, precommit, declarative, connection)
+				resolved.append(ent)
 			except:
 				raise TypeError('pattern')
 
