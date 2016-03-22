@@ -1,4 +1,7 @@
 import qshot
+from PyQt4 import QtGui
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets as qtw
 from qshot.gui.pages.entity_tabs import *
 import qshot.gui.pages.entity_tabs as tabs
 import qshot.icons2 as qicons
@@ -90,22 +93,47 @@ class LogTab(EntityTab):
 
 	def build(self):
 		from qshot.qgrid.controller import Controller
-		grid = Controller(self,
-			              lazy = False,
-			              name = 'asdfasf',
-			              #grouping_NEW_CONFIG = 'a',
-			              app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
-			              columnConfig = [{'code': 'id', 'private':True, 'width':30},
-			                              {'code': 'time',      'nicename':'Time'},
-			                              {'code': 'operation', 'nicename':'Operation'},
-			                              {'code': 'filepath',  'nicename':'Path'},
-			                              {'code': 'context',   'nicename':'Context'}],
-			              data = None)
-		self.grid = grid
-		self.content = grid.gridView
+		class Tab(QtGui.QWidget):
+			def __init__(self, parent):
+				super(Tab, self).__init__(parent)
+				self._lay = QtGui.QHBoxLayout(self)
+				self.setLayout(self._lay)
+
+				self.grid = Controller(self,
+						          lazy = False,
+						          name = 'asdfasf',
+						          #grouping_NEW_CONFIG = 'a',
+						          app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
+						          columnConfig = [{'code': 'id', 'private':True, 'width':30},
+						                          {'code': 'time',      'nicename':'Time'},
+						                          {'code': 'operation', 'nicename':'Operation'},
+						                          {'code': 'filepath',  'nicename':'Path'},
+						                          {'code': 'context',   'nicename':'Context'}],
+						          data = None)
+				self._lay.addWidget(self.grid.gridView)
+
+				self.frame = QtGui.QWidget(self)
+				self.frame.setStyleSheet('background-color:rgb(55,55,55)')
+				self.frame.lay =  QtGui.QVBoxLayout(self.frame)
+				self.frame.setMinimumWidth(20)
+				self.frame.setMaximumWidth(20)
+				self._lay.addWidget(self.frame)
+
+				b = qtw.PushButton(self, icon=qicons.actions.clear_small.QIcon,
+				                   flat=True, fixedSize=(20,20),
+				                   clicked = lambda: self.grid.clear() )
+				self.frame.lay.addWidget(b)
+				self.frame.lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,
+				                                     QtGui.QSizePolicy.Expanding))
+
+				for x in (self, self._lay, self.frame, self.frame.lay):
+					x.setContentsMargins(0,0,0,0)
+				for x in (self._lay, self.frame.lay):
+					x.setSpacing(0)
+		self.content = Tab(self)
 
 
 	def load(self, data):
 		if qshot.QGRID1:
 			import qshot.qgrid.scratch as scratch
-		scratch.injectRow(self.grid, data)
+		scratch.injectRow(self.content.grid, data)
