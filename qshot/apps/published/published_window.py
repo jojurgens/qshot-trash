@@ -564,13 +564,16 @@ class ToolBar(QtGui.QToolBar):
 			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
-		def after_save(records):
-			ids = [r['id'] for r in records]
-			self.filelireloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
-			                force_load=ids, select_rows=ids)
+		APP = qshot._get_app_from_parent(self)
+##		def after_save(records):
+##			ids = [r['id'] for r in records]
+##			APP = qshot._get_app_from_parent(self)
+##			APP.assets_created(records)
+##			#self.filelireloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
+##			#                      force_load=ids, select_rows=ids)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().APP.project['code'])
-		#gui.after_save.connect(after_save)
+		gui.after_save.connect(lambda x: APP.assets_created(x))
 		self.createEntity = []
 		self.createEntity.append(gui)
 
@@ -687,9 +690,16 @@ class PublishApp(_qshot_core.Application):
 			self.window.logEntry(data.pop('operation'), data)
 			return
 		self.window.logEntry(operation, data)
-		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
+		if operation in ('integrator_create_file',
+		                 'register_workfile',
+		                 'register_existing_file',
+		                 'integrator_save_snapshot',
+		                 'integrator_create_thumbnail'):
 			# may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGrid(highlight=1000)
+
+	def assets_created(self, records):
+		self.window.assetList.load(self.project['code'])
 
 
 	def _death_murder_kill(self, files=False, records=False):
