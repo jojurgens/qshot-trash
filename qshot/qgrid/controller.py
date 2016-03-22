@@ -628,7 +628,7 @@ class Controller(QtCore.QObject):
 	def clear(self):
 		self.__debug('')
 		if self.DATA:
-			self.DATA.ROWS = []
+			self.DATA.clear()
 			self.MODEL.clear()
 
 

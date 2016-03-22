@@ -351,6 +351,10 @@ class DisplayData(QtCore.QObject):
 		print 'DEPRECTAED: DisplayData.data'
 		return self.rows
 
+	def clear(self):
+		self.rows = []
+		self.sourceData = []
+
 	@property
 	def length(self):
 		if isinstance(self.sourceData, list):
