@@ -1,10 +1,16 @@
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.gui.pages.entity_page
 from qshot.config import default_projects as _default_projects
+import publishevent_columns
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishEvent'
 	_config_overrides = {
+	    'classes': {
+	        #'GridContextMenuX': projectfile_menu.ViewContextMenu,
+	        #'GridContextMenuX_module': projectfile_menu,
+	        'columns': publishevent_columns
+	    },
 	    'config': {
 	        'auto_load': True,
 	        'has_toolbar': True,

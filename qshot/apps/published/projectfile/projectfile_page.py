@@ -1,17 +1,24 @@
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.api as api
 import qshot.gui.pages.entity_page
-import publishfile_scratch as scratch
+import projectfile_scratch as scratch
 from qshot.config import default_projects
-import qshot.entities.publishfile.page.publishfile_menu as publishfile_menu
-import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
+
+import projectfile_columns
+import projectfile_entity_tabs
+import projectfile_menu
+import projectfile_toolbar
+import projectfile_scratch
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
 	_config_overrides = {
 	    'classes': {
-	        'GridContextMenuX': publishfile_menu.ViewContextMenu,
-	        'GridContextMenuX_module': publishfile_menu
+	        'GridContextMenuX': projectfile_menu.ViewContextMenu,
+	        'GridContextMenuX_module': projectfile_menu,
+	        'columns': projectfile_columns,
+	        'entity_tabs': projectfile_entity_tabs,
+	        'toolbar': projectfile_toolbar,
 	    },
 	    'config': {
 	        'auto_load': True,
@@ -32,9 +39,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, parentEntity, context, selectFirstRow=True,
 	         emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntity, context)
-		reload(publishfile_scratch)
+		reload(projectfile_scratch)
 		filters = self.toolBar.getFilters()
-		files = publishfile_scratch.load(self, parentEntity, context, **filters)
+		files = projectfile_scratch.load(self, parentEntity, context, **filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
 		self.GRID.LOADER._afterLoad(files,

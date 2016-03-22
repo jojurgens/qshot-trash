@@ -3,11 +3,12 @@ from qshot.loggers import register_logger, get_logname
 import qshot.gui.datatypes.thumbnail
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 import qshot.entities.filestructure.page.filestructure_columns as fstruct_columns
-import qshot.entities.publishfile.page.publishfile_scratch as publishfile_scratch
+from qshot.apps.published.projectfile import projectfile_scratch
 
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.delegates as qgrid_delegates
+
 class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, cell):
 		fontColor, backgroundColor = \
@@ -25,8 +26,8 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 class PublishFileSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
-		reload(publishfile_scratch)
-		return publishfile_scratch.summaryCell_setCelldata(self)
+		reload(projectfile_scratch)
+		return projectfile_scratch.summaryCell_setCelldata(self)
 
 ##class FilmStripCell(qshot.gui.datatypes.thumbnail.FilmStripCell):
 ##
