@@ -103,7 +103,6 @@ class Application(object):
 			raise TypeError('project')
 		self.project = project
 		self.set_context(project, project)
-		self.window.assetList.load(project['code'])
 		self.saveSettings()
 
 

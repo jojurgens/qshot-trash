@@ -3,6 +3,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.loggers import TIMING_QUERY
 from qshot.lib.dicts import BasicDict
+import qshot.sql.helpers as sqh
 import _base as _base
 import db as db
 

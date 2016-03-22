@@ -737,7 +737,6 @@ class PublishApp(_qshot_core.Application):
 					except:
 						pass
 
-
 	def restart(self):
 		self.window.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
@@ -755,8 +754,8 @@ def screenGrab(APP, entities):
 if __name__=='__main__':
 	app = PublishApp()
 	app.show()
-	app2 = PublishApp(engine=app.engine)
-	app2.show()
+##	app2 = PublishApp(engine=app.engine)
+##	app2.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

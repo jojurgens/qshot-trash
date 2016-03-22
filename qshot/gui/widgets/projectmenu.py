@@ -119,8 +119,8 @@ class ProjectMenu(QtGui.QMenu):
 
 			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 			ac = qth.makeAction(parent, name, callback, icon)
-
 			ac._DATA = prj
+
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
