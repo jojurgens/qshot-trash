@@ -91,6 +91,7 @@ class Command(QtCore.QObject):
 		self._integrator = integrator
 		self._manager = manager
 		self._name = self.__class__.__name__
+		self.DICT = self.__dict__
 
 		self.__log.debug(self._name)
 
@@ -163,8 +164,21 @@ class CreateCommand(Command):
 class SnapShotCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
+##	def __init__(self, *args, **kwargs):
+##		super(SnapShotCommand, self).__init__(*args, **kwargs)
+##		self.dialog = None
+
+	def logEntry(self, operation, **args):
+		args['operation'] = operation
+		self._manager.something_happened.emit('log', args)
+
 
 	def execute(self, filepath, context):
+##		if self.dialog:
+##			return
+		if not self.validate(filepath, context):
+			return False
+
 		# show the dialog for entering comment and doing screengrab
 ##		if MAYA and not self.parent():
 ##			parent = mayaWindow()
@@ -186,8 +200,8 @@ class SnapShotCommand(Command):
 		# We need a little bit of time to hide the main gui, so run the remaining
 		# with a QTimer that waits a tenth of a second before doing anything
 		def grab():
-		dlg.grabImage()
-		self._on_end_grab(dlg)
+			dlg.grabImage()
+			self._on_end_grab(dlg)
 			self.logEntry('show SaveSnapShotDialog')
 		QtCore.QTimer.singleShot(100, lambda: grab())
 
@@ -198,6 +212,23 @@ class SnapShotCommand(Command):
 		# rest of the work in _do_save(), which is called by the dialog's
 		# callback, _on_dialog_accept()
 		return False
+
+	def validate(self, filepath, context):
+		# make sure the file actually exists
+		if not Path(filepath).exists():
+			self.APP.show_error('File does not exist or is not accessible')
+			return False
+
+		# Find the matching WorkFile record first, just to make sure that it actually exists
+		workfile = qshot.api.resolve('ProjectFile', filepath,
+	                                 project=context.project,
+	                                 errors='ignore')
+		if not workfile:
+			self.APP.show_error('Found no matching database record for file.\n'
+		                        'This may be because it hasn\'t been registered.')
+			return False
+
+		return True
 
 	def _on_start_grab(self, dialog):
 		dialog.hide()
@@ -218,6 +249,9 @@ class SnapShotCommand(Command):
 		# todo: context should be passed here, you know
 
 		# Do a save of the file, then copy it to snapshot folder
+		self.logEntry('accept SaveSnapShotDialog')
+		#self.setCursor(Qt.BusyCursor)
+		self.APP.setBusyCursor()
 		context = self.APP.context
 		scene = self.filepath = Path(context.filepath)
 		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
@@ -226,8 +260,11 @@ class SnapShotCommand(Command):
 		self.snapshot_file = self.snapshot_dir / scene.name
 		self.snapshot_compressed =  self.snapshot_dir + '.7z'
 		scene.copy(self.snapshot_file)
-		#self._compress()
+		self.logEntry('copied file', filepath=self.snapshot_file)
+		self._compress()
 		self.register(message, thumbnail_path)
+		self.APP.setArrowCursor()
+		#self.setCursor(Qt.ArrowCursor)
 
 	def register(self, message, thumbnail_path):
 		import publish_scratch
@@ -247,7 +284,7 @@ class SnapShotCommand(Command):
 		import os, time
 		tm = time.time()
 		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
-		print zip_command
+		#print zip_command
 		os.system(zip_command)
 		if self.snapshot_compressed.exists():
 			self.snapshot_file.remove()
@@ -258,6 +295,7 @@ class SnapShotCommand(Command):
 		print 'Zipped file in %s seconds. Before: %s mb, after %s mb' \
 			  % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
 				 round(self.snapshot_compressed.size_kb()/1024, 2))
+		self.logEntry('compressed file', filepath=self.snapshot_file)
 
 
 class ReferenceCommand(Command):
@@ -287,6 +325,8 @@ class RegisterCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
 
 	def execute(self, filepath, context, operation):
+		if not self.validate(filepath, context):
+			return False
 		import publish_scratch
 		reload(publish_scratch)
 		wf_record, pub_record = \
@@ -296,12 +336,30 @@ class RegisterCommand(Command):
 			'publish_record': pub_record}
 		return self.result
 
+	def validate(self, filepath, context):
+		# make sure the file actually exists
+		if not Path(filepath).exists():
+			self.APP.show_error('File does not exist or is not accessible')
+			return False
+
+		# Find any matching WorkFile record first, just to make sure it
+		# hasnt been registered
+		workfile = qshot.api.resolve('ProjectFile', filepath,
+	                                 project=context.project,
+	                                 errors='ignore')
+		if workfile:
+			self.APP.show_error('File has already been registered')
+			return False
+
+		return True
+
 
 
 import qshot.qt.tank.screen_grab as screen_grab
 
 class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 	ok = QtCore.Signal(str, str)
+
 	def __init__(self, parent,
 		         restrict_1_1 = False,
 		         restrict_16_9 = False,

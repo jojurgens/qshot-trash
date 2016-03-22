@@ -673,21 +673,30 @@ class PublishApp(_qshot_core.Application):
 		if not self.window:
 			return
 		self._commands = actions.CommandManager(self.window, self)
-		self._commands.something_happened.connect(lambda *x: self._something_happened(*x))
+		self._commands.something_happened.connect(
+		    lambda *x: self._something_happened(*x))
 
 
 	def set_project(self, project):
+		if project is self.project:
+			# bug: projectButton.changed is emitted twice
+			return
+		self.window.logEntry('set_project',
+		                     {'context': '%s/%s' % (project['code'],project['id'])})
 		super(PublishApp, self).set_project(project)
 		self._log.info(str(project))
-		self.window.logEntry('set_project', args)
+		#self.set_context(None, project)
+		#self.window.logEntry('set_project', {})
 		self.window.assetList.load(project['code'])
 
 
 	def execute_command(self, operation, args=None):
-		# hackbang because of silly scratch module
 		self.window.logEntry('execute '+operation, args)
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
+			if not self.context:
+				self.show_warning('Nothing selected')
+				return
 			return super(PublishApp, self).execute_command(operation,
 			                                        {'filepath': self.context.filepath,
 			                                        'context': self.context})
@@ -701,6 +710,10 @@ class PublishApp(_qshot_core.Application):
 
 
 	def _something_happened(self, operation, data):
+		# hackbang because of silly scratch module
+		if operation == 'log':
+			self.window.logEntry(data.pop('operation'), data)
+			return
 		self.window.logEntry(operation, data)
 		if operation in ('integrator_create_file', 'register_workfile', 'integrator_create_thumbnail'):
 			# may get two reloads on integrator_create_file/register_workfile
