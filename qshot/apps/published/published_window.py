@@ -306,17 +306,44 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.APP.show_messagebox('info', 'Restored defaults. Restart for changes to take effect')
 
 
-	def publishPanel(self):
-		self.__publishPanel = self.fileList.sidePanel.tabs['PublishEvent']
-		return self.__publishPanel
+	def getTab(self, name):
+		"""Returns the tab widget for given panel.
+		Use ``getPanel()`` to get the actual panel widget."""
+		if name=='notes':
+			return  self.fileList.sidePanel.tabs['NotePanelXYZ']
+		if name=='publishEvents':
+			return  self.fileList.sidePanel.tabs['PublishEvent']
+		elif name == 'explorer':
+			return self.fileList.sub_tabs.tabs['fileBrowser']
+		elif name == 'childFiles':
+			return self.fileList.sub_tabs.tabs['childFiles']
+		elif name == 'log':
+			return self.fileList.sub_tabs.tabs['log']
+		else:
+			raise NotImplementedError(name)
 
+	def getPanel(self, name):
+		"""Returns the pane widget for given name.
+		Use ``getTab()`` to get the parent tab widget."""
+		if name=='notes':
+			return self.getTab('notes').content
+		if name=='publishEvents':
+			return self.getTab('publishEvents').content
+		elif name == 'explorer':
+			return self.getTab('explorer').content
+		elif name == 'childFiles':
+			return self.getTab('childFiles').content
+		elif name == 'log':
+			return self.getTab('log').content
+		else:
+			raise NotImplementedError(name)
 
-	def publishPanelVisible(self):
-		panel = self.publishPanel()
-		#if 'LazyWidget' in str(panel):
-		#	return False
-		yes = panel.isVisible() and panel.width() > 20 and panel.width() > 20
-		return yes
+	def panelVisible(self, name):
+		panel = self.getTab(name)
+		if name in ('publishEvents','notes'):
+			return panel.isVisible() and panel.width() > 20 and panel.width() > 20
+		if name in ('explorer','childFiles','log'):
+			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
 
 
 	def logEntry(self, operation, data):
@@ -325,7 +352,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		data.update({'operation': operation,
 		             'filepath': data.get('filepath',''),
 		             'time': dt.datetime.now()})
-		logTab = self.fileList.sub_tabs.tabs['log']
+		logTab = self.getTab('log')
 		if 'LazyWidget' not in str(logTab):
 			logTab.load(data)
 		else:
