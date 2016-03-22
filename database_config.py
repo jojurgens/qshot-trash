@@ -34,7 +34,7 @@ else:
 		if 1:
 			if 1:
 				if 1:
-					if 1:
+					if False:
 						TEST_DB = 'qshot-dev' in __file__
 		# =================================================
 

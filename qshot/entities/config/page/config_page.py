@@ -92,7 +92,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.DICT = self.__dict__
 		self.APP = MEGA
 		self._app_id = self.APP.__id__
-		self.config_global = main_config.Config(self, APP=self.APP, standalone=True)
+		self.config_global = main_config.GuiConfig(self, APP=self.APP, standalone=True)
 		print 'load config', round(time.time()-tm, 3)
 		#self.build()
 		self.setWindowTitle('QConfig')
