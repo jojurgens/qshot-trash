@@ -233,11 +233,12 @@ class SnapShotCommand(Command):
 	def _on_start_grab(self, dialog):
 		dialog.hide()
 		self.parent().hide()
-		#self.parent().setWindowOpacity(0)
+		self.parent().setWindowOpacity(0)
 		QtGui.QApplication.processEvents()
 
 	def _on_end_grab(self, dialog):
 		self.parent().show()
+		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
 
@@ -264,6 +265,10 @@ class SnapShotCommand(Command):
 		self._compress()
 		self.register(message, thumbnail_path)
 		self.APP.setArrowCursor()
+
+		self._manager.something_happened.emit('integrator_save_snapshot',
+		                                      {'context': context,
+		                                       'filepath': self.snapshot_compressed})
 		#self.setCursor(Qt.ArrowCursor)
 
 	def register(self, message, thumbnail_path):
@@ -415,7 +420,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-		self.ok.emit(self._gui.commit_message.toPlainText(), tempfile.str)
+		self.ok.emit(self._gui.commit_message.toPlainText(), filepath)
 		QtGui.QDialog.accept(self)
 
 	def reject(self):

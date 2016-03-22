@@ -67,6 +67,7 @@ import actions
 import context
 import sidebar
 import publish_scratch
+import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
@@ -104,6 +105,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(900, 550)
+		self.restoreSettings()
 		self.build()
 
 
@@ -292,6 +294,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return
 		qsettings = super(PublishedWindow, self).settingsWrite()
 		#qsettings.clear()
+##		qsettings.beginGroup("MainWindow")
+##		qsettings.setValue('geometry', self.saveGeometry())
+##		qsettings.setValue('state', self.saveState(1))
+##		qsettings.setValue("size", self.size())
+##		qsettings.setValue("pos", self.pos())
+##		qsettings.endGroup()
+
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
 		self.assetList.saveSettings(qsettings)

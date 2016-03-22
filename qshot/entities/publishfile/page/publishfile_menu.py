@@ -25,6 +25,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                   lambda: emit('integrator_create_thumbnail', entity_arg),
 			               qicons.film.camera_negative,
 			               enabled = self.single and data['id'] is not None)
+			if qshot.USERNAME in ('jo','joju'):
+				self._addThumbnailMenu()
 			self.addSeparator()
 
 		if not file_exists:

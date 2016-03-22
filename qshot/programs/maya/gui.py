@@ -81,18 +81,19 @@ def getVisiblePanels(panelType='', PySide=False):
 def grabWindow(filepath=''): # grabWindow()
 	import qshot_loader
 	toggleWindows(True, True)
-	if qshot_loader._LOADER:
-		qshot_loader._LOADER.window.setWindowOpacity(0)
+##	if qshot_loader._LOADER:
+##		qshot_loader._LOADER.window.setWindowOpacity(0)
 	QtGui.QApplication.processEvents()
 
 	winId = QtGui.QApplication.instance().desktop().winId()
 	pixmap = QtGui.QPixmap.grabWindow(winId)
 
 	toggleWindows(False, True)
-	if qshot_loader._LOADER:
-		qshot_loader._LOADER.window.setWindowOpacity(100)
+##	if qshot_loader._LOADER:
+##		qshot_loader._LOADER.window.setWindowOpacity(100)
 	if filepath:
-		pixmap.save(r'C:\qvisten_pipeline\sdsdsd.png', 'png')
+		assert filepath.endswith('png')
+		pixmap.save(filepath, 'png')
 	return pixmap
 
 

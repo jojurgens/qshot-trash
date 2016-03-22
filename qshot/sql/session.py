@@ -23,7 +23,132 @@ DROP TABLE `qshot4`.`x_shot_publishevent`;
 DROP TABLE `qshot4`.`x_published_self`;
 DROP TABLE `qshot4`.`projectfile`;
 DROP TABLE `qshot4`.`publishevent`;
-SHOW FULL TABLES FROM `qshot4` WHERE table_type = 'BASE TABLE';
+
+CREATE TABLE `ProjectFile` (
+	code VARCHAR(256),
+	created_by_str VARCHAR(64),
+	updated_by_str VARCHAR(64),
+	created_at DATETIME,
+	updated_at DATETIME,
+	retired BOOL NOT NULL,
+	projectname VARCHAR(64),
+	id INTEGER NOT NULL AUTO_INCREMENT,
+	name VARCHAR(256),
+	path_base VARCHAR(256),
+	master BOOL,
+	link_type VARCHAR(32),
+	link_code VARCHAR(256),
+	published BOOL,
+	version INTEGER,
+	step VARCHAR(256),
+	category VARCHAR(64),
+	tagstr VARCHAR(2048),
+	file_name VARCHAR(256),
+	file_created DATETIME,
+	file_modified DATETIME,
+	file_exists BOOL,
+	file_last_seen DATETIME,
+	file_size_bytes BIGINT,
+	file_size_mb FLOAT,
+	file_ext VARCHAR(16),
+	comments VARCHAR(9999),
+	data BLOB,
+	audit VARCHAR(256),
+	_thumbnail VARCHAR(2048),
+	updated_by_id INTEGER,
+	created_by_id INTEGER,
+	project_id INTEGER,
+	PRIMARY KEY (id),
+	CHECK (retired IN (0, 1)),
+	CHECK (master IN (0, 1)),
+	CHECK (published IN (0, 1)),
+	CHECK (file_exists IN (0, 1))
+)
+CREATE TABLE `PublishEvent` (
+	id INTEGER NOT NULL AUTO_INCREMENT,
+	code VARCHAR(256),
+	created_by_str VARCHAR(64),
+	updated_by_str VARCHAR(64),
+	created_at DATETIME,
+	updated_at DATETIME,
+	retired BOOL NOT NULL,
+	projectname VARCHAR(64),
+	name VARCHAR(256),
+	path_base VARCHAR(256),
+	link_type VARCHAR(32),
+	link_code VARCHAR(256),
+	publish BOOL,
+	master BOOL,
+	`release` BOOL,
+	public BOOL,
+	snapshot BOOL,
+	snapshot_file VARCHAR(256),
+	step VARCHAR(256),
+	tagstr VARCHAR(2048),
+	message VARCHAR(9999),
+	audit VARCHAR(256),
+	data BLOB,
+	_thumbnail VARCHAR(2048),
+	updated_by_id INTEGER,
+	created_by_id INTEGER,
+	project_id INTEGER,
+	PRIMARY KEY (id),
+	CHECK (retired IN (0, 1)),
+	CHECK (publish IN (0, 1)),
+	CHECK (master IN (0, 1)),
+	CHECK (`release` IN (0, 1)),
+	CHECK (public IN (0, 1)),
+	CHECK (snapshot IN (0, 1))
+)
+CREATE TABLE `x_Asset_PublishEvent` (
+	`Asset_id` INTEGER,
+	`PublishEvent_id` INTEGER,
+	FOREIGN KEY(`Asset_id`) REFERENCES `Asset` (id),
+	FOREIGN KEY(`PublishEvent_id`) REFERENCES `PublishEvent` (id)
+)
+CREATE TABLE `x_Sequence_ProjectFile` (
+	`Sequence_id` INTEGER,
+	`ProjectFile_id` INTEGER,
+	FOREIGN KEY(`Sequence_id`) REFERENCES `Sequence` (id),
+	FOREIGN KEY(`ProjectFile_id`) REFERENCES `ProjectFile` (id)
+)
+CREATE TABLE x_projectfile_self (
+	parent_id INTEGER NOT NULL,
+	child_id INTEGER NOT NULL,
+	PRIMARY KEY (parent_id, child_id),
+	FOREIGN KEY(parent_id) REFERENCES `ProjectFile` (id),
+	FOREIGN KEY(child_id) REFERENCES `ProjectFile` (id)
+)
+CREATE TABLE `x_Asset_ProjectFile` (
+	`Asset_id` INTEGER,
+	`ProjectFile_id` INTEGER,
+	FOREIGN KEY(`Asset_id`) REFERENCES `Asset` (id),
+	FOREIGN KEY(`ProjectFile_id`) REFERENCES `ProjectFile` (id)
+)
+CREATE TABLE `x_Shot_PublishEvent` (
+	`Shot_id` INTEGER,
+	`PublishEvent_id` INTEGER,
+	FOREIGN KEY(`Shot_id`) REFERENCES `Shot` (id),
+	FOREIGN KEY(`PublishEvent_id`) REFERENCES `PublishEvent` (id)
+)
+CREATE TABLE `x_PublishEvent_ProjectFile` (
+	`PublishEvent_id` INTEGER,
+	`ProjectFile_id` INTEGER,
+	FOREIGN KEY(`PublishEvent_id`) REFERENCES `PublishEvent` (id),
+	FOREIGN KEY(`ProjectFile_id`) REFERENCES `ProjectFile` (id)
+)
+CREATE TABLE `x_Sequence_PublishEvent` (
+	`Sequence_id` INTEGER,
+	`PublishEvent_id` INTEGER,
+	FOREIGN KEY(`Sequence_id`) REFERENCES `Sequence` (id),
+	FOREIGN KEY(`PublishEvent_id`) REFERENCES `PublishEvent` (id)
+)
+CREATE TABLE `x_Shot_ProjectFile` (
+	`Shot_id` INTEGER,
+	`ProjectFile_id` INTEGER,
+	FOREIGN KEY(`Shot_id`) REFERENCES `Shot` (id),
+	FOREIGN KEY(`ProjectFile_id`) REFERENCES `ProjectFile` (id)
+)
 """
 
 

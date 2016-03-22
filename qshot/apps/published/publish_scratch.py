@@ -95,7 +95,7 @@ def screenGrab(APP, entities):
 		print 'GRABBED', filepath
 		#APP.window.show()
 		dlg.raise_()
-		APP.app_widgets['screen_grab'].show()
+		dlg.show()
 
 	def onStartGrab():
 		if MAYA:
@@ -116,7 +116,8 @@ def screenGrab(APP, entities):
 				                 'context':None,
 				                 'entity': entities[0]})
 
-	if 'screen_grabX' not in APP.app_widgets:
+##	if 'screen_grabX' not in APP.app_widgets:
+	if 1:
 		import qshot.qt.tank.screen_grab as screen_grab
 		grab = screen_grab.ScreenGrabDialog(APP.window, restrict_16_9=True)
 		grab._gui.screenGrabButton.grabbedImage.connect(lambda x:onGrabbedImage(grab, x))
@@ -124,9 +125,9 @@ def screenGrab(APP, entities):
 		grab.grabbedImages.connect(saveImage)
 		grab.rejected.connect(APP.window.show)
 		#APP.window.leftLayout.addWidget(grab)
-		APP.app_widgets['screen_grab'] = grab
+##		APP.app_widgets['screen_grab'] = grab
 
-	APP.app_widgets['screen_grab'].capture()
+		grab.capture()
 
 
 def register_new_workfile(filepath, context, operation, message=''):

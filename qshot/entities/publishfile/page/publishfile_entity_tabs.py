@@ -48,7 +48,7 @@ class ChildFilesTab(EntityTab):
 	def build(self):
 		config_global = self.HACKSHIT_EntityTabWidget_Page.config_global
 		self.content = filestructure_page.Page(self,
-		                                       app_id = ('qshot', '3.0-PublishedWindow'),
+		                                       #app_id = self,
 		                                       project = default_projects['no_project'],
 		                                       projectname = default_projects['no_project']['code'],
 		                                       config_global = config_global,

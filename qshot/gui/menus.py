@@ -785,8 +785,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
-		if 'thumbnail' not in data\
-		   and data['entity_type'] == 'PublishEvent':
+		if 'thumbnail' not in data and '_thumbnail' in data:
 			thumbnail = eval(data['_thumbnail'])
 		else:
 			thumbnail = data['thumbnail']
