@@ -359,7 +359,9 @@ def __SESSION():pass
 ##def get_module(what, page_type, projectname, default):
 ##	return get_page_module(page_type, projectname, what,
 
-def get_page_module(page_type, projectname, what, default=None):
+def get_page_module(page_type, projectname, what, default=None, modules=None):
+	if modules and what in modules:
+		return modules[what]
 	import imp
 	page_type = page_type.lower()
 	if page_type=='mytasks':
@@ -396,6 +398,7 @@ def get_page_module(page_type, projectname, what, default=None):
 		return default
 	return module
 _get_page_module = get_page_module
+
 
 
 if __name__=='__main__':

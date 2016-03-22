@@ -31,7 +31,7 @@ class Grid(entity_grid_inject.GridInject):
 	             MEGA = None,
 	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
-	             classes = None,
+	             modules = None,
 	             gridConfig = None
 	             ):
 		self._DADDY = DADDY # never accessed?
@@ -47,7 +47,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
-		self._classes = classes
+		self.modules = modules
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
@@ -78,19 +78,19 @@ class Grid(entity_grid_inject.GridInject):
 
 	def add_view(self):
 		self.__debug('')
-		columnconfig_module = qshot._get_page_module(self.page_type,
-		                                             self.projectname, 'columns')
-		columnconfig = columnconfig_module.ColumnConfig(
-		                                    projectname=self.projectname,
-		                                    gridConfig = self.gridConfig,
-		                                    junior=self.gridConfig.get('junior', False))
+		module = qshot._get_page_module(self.page_type, self.projectname,
+		                                'columns', modules=self.modules)
+
+		colConfig = module.ColumnConfig(projectname=self.projectname,
+		                                gridConfig = self.gridConfig,
+		                                junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qgrid_controller.Controller(
 		                        name = '%s/%s' % (self._name, self.projectname),
 		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                        parent = self._parent_widget,
-		                        classes = self._classes,
-		                        columnConfig = columnconfig.columns,
+		                        classes = self.modules,
+		                        columnConfig = colConfig.columns,
 		                        **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 

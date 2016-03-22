@@ -143,8 +143,10 @@ class EntityPage_Gui(object):
 		# Really ought to be much more automatic - at least for EntityTabs
 
 		import qshot # wtf
+		modules = self.config_page.classes2
 		if what=='entity_tabs':
-			module = qshot._get_page_module(self.page_type, projectname, what, default)
+			module = qshot._get_page_module(self.page_type, projectname,
+			                                what, default, modules)
 			if not module:
 				import qshot.gui.pages.entity_tabs as module
 			return module
@@ -637,7 +639,7 @@ class EntityPage_Gui(object):
 		            app_id_REFACTOR_2015 = self._app_id,
 
 		            parent_widget  = self.widget,
-		            classes        = self.config_page['classes2'],
+		            modules        = self.config_page['classes2'],
 		            gridConfig     = self.config_page['gridConfig']
 		            )
 		"""sidebar:

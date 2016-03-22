@@ -498,6 +498,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 		self.__debug('')
 		self._built = False
+		self._page_type = page_type
 		#if config_page and not self.config_page:
 		#	self.config_page = config_page # remove from subclass inits
 
@@ -511,10 +512,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
 		self.HACKSHIT_EntityTabWidget = parent
 		self.parent_page_config = parent_page_config
-
-		self.page_module = qshot._get_page_module(page_type,
-				                                  parent_page_config['projectname'],
-				                                  'page')
 
 		config_page = {
 			'has_sidebar': False,
@@ -569,7 +566,15 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def build(self):
 		self.__debug('')
-		self.content = self.page_module.Page(self, **self.args)
+		if self._page_type == 'PublishEvent':
+			# goddamn hack - just import explicitely when using custom module locations
+			import qshot.apps.published.publishevent.publishevent_page as page_module
+		else:
+			page_module = qshot._get_page_module(self._page_type,
+			                                     self.parent_page_config['projectname'],
+			                                     'page')
+
+		self.content = page_module.Page(self, **self.args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
@@ -868,7 +873,7 @@ class SidebarRight(EntityTabWidget):
 				self.TABS.append(['PublishEvent', self._addPublishEventTab])
 
 		def _addPublishEventTab(self):
-			import qshot.entities.publishfile.page.publishfile_entity_tabs as tabs
+			import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
 			self.daddy.addLazyTab(tabs.PublishEventTab,
 				                  'PublishEvent', 'Publish/Save',
 				                  qicons.actions.save_grey.getQIcon())
