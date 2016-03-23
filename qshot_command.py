@@ -76,6 +76,8 @@ def main():
 	elif arg =='killpython':
 		os.system("taskkill /im pythonw.exe /f")
 		os.system("taskkill /im python.exe /f")
+	elif arg =='killgit':
+		os.system("taskkill /im tortoisegitproc.exe /f")
 	elif arg == 'killexplorer':
 		os.system("taskkill /im explorer.exe /f")
 		time.sleep(0.5)
@@ -119,7 +121,9 @@ def run_maya(sys):
 		print '    ' + '\n    '.join(sorted(MAYA_VERSIONS.keys()))
 	else:
 		arg2 = sys.argv[3].lower().replace(' ', '_')
-		if arg2 == 'custom':
+		if arg2 == 'dev':
+			os.startfile(r"C:\qvisten_pipeline\maya_dev.bat")
+		elif arg2 == 'custom':
 			os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
 			return
 

@@ -2,18 +2,23 @@ import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as sequencer_setup
 from qshot import Path
+SEQUENCE = 'q010.0'
+import database_config
+assert 'qman' in database_config.mysql_hostname
+
 
 try:
 	# Pqshot 3
 	from qshot.api import find
-	import pymel.all as p
-	db_shots = find('Shot', projectname='odd', seqname='q015.0')
+	db_shots = find('Shot', project='odd', seqname=SEQUENCE, query_name='maya_import_audio')
 except:
 	# qshot 2.4
 	from qshot.api.find import find
-	db_shots = find('Shot', projectname='odd', seqname='q015.0')
+	db_shots = find('Shot', projectname='odd', seqname=SEQUENCE)
 	db_shots.execute()
+
 db_shots = dict((s['code'],s) for s in db_shots)
+db_shots[0].audio
 
 # make dict of shotNode, dbShot, audio (set to None by default)
 shotNodes = qmc.getShotNodes()

@@ -475,11 +475,10 @@ class PublishApp(_qshot_core.Application):
 			if files:
 				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
 					try:
-						if 'leif' not in f and 'elias' not in f:
-							f.remove()
-						print f
+						f.remove()
+						print 'Deleted', f
 					except:
-						pass
+						print 'Not deleted:',f
 
 	def restart(self):
 		self.window.setCursor(Qt.BusyCursor)

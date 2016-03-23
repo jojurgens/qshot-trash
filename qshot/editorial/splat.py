@@ -45,7 +45,10 @@ def split_shot(project, shot,
 	                edit_in = second_shot_startframe)
 	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
-		print '    ',k.ljust(20), getattr(new_shot, k)
+		try:
+			print '    ',k.ljust(20), getattr(new_shot, k)
+		except:
+			pass
 
 	for code in sorted(shot_columns.keys()):
 		column = shot_columns[code]
@@ -121,16 +124,16 @@ def split_shot(project, shot,
 	if commit:
 		Shot.commit()
 
-##shots = Shot.find(Shot.projectname=='hakkebakke',
-##                  Shot.seqname=='q018.0')
-##for s in shots:
-##	if '_s' not in s.code:
-##		s.code = s.code.replace('_','_s')
-##		print s.code
-##Shot.commit()
+##if __name__=='__main__':
+##	split_shot('hakkebakke', 'q014.7_s059.0',
+##	           second_shot_startframe = 176,
+##	           second_shot_name = 'q014.7_s060.0',
+##	           versions = ['q014.7_s059.0_animatic1_v004'])
+
 
 if __name__=='__main__':
-	split_shot('hakkebakke', 'q019.0_s017.0',
-	           second_shot_startframe = 1525,
-	           second_shot_name = 'q019.0_s017.5',
-	           versions = ['q019.0_s017.0_animatic1_v002'])
+	# FIX: version length
+	split_shot('hakkebakke', 'q014.7_s063.0',
+	           second_shot_startframe = 716,
+	           second_shot_name = 'q014.7_s063.3',
+	           versions = ['q014.7_s063.0_animatic1_v004'])
