@@ -18,7 +18,35 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 
 _HEADER_STATE = False
-DATA_THREAD = None
+
+
+if DATA_THREAD:
+	_base_class = QtCore.QThread
+else:
+	_base_class = QtCore.QObject
+class DataLoader(_base_class):
+	data_inited = QtCore.Signal(object, object)
+
+##	def __init__(self, parent, app):
+##		self._app = app
+##		self._running = False
+##		self._calls = []
+##		super(DataLoader, self).__init__(parent)
+
+	def push(self, columns, data_class, data, gridConfig):
+		self._columns = columns
+		self._data = data
+		self._data_class = data_class
+		self._gridConfig = gridConfig
+
+	def run(self):
+		data = self._data_class(self._data,
+		                        columns = self._columns,
+		                        gridConfig = self._gridConfig,
+		                        requestRefreshCallback = None,
+		                        controller = None)
+		self.data_inited.emit(data)
+
 
 class Controller(QtCore.QObject):
 	__version__ = 1
@@ -560,6 +588,7 @@ class Controller(QtCore.QObject):
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
 		self.doGroupingShit()
+# onDisplayDataBuilt
 ##		else:
 ##			# SORTING FIXME 2014-10-24
 ####			modelGroupBy = self.MODEL.modelGroupBy
@@ -582,10 +611,11 @@ class Controller(QtCore.QObject):
 ##		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 ##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 ##		else:
-		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
+		self.signal_dataLoaded.emit(self.sourceData())
 
 		if emit_layout_changed:
-			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
+			self.MODEL.layoutChanged.emit()
+			#self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
@@ -891,11 +921,11 @@ class Controller(QtCore.QObject):
 	def viewUnderMouse(self):
 		return self.gridView._last_under_mouse[0]
 
-	def getSourceData(self):
+	def __getSourceData(self):
 		raise DeprecationWarning('getSourceData')
 		return self.DATA.sourceData
 
-	def data(self):
+	def __data(self):
 		raise DeprecationWarning('data')
 		return self.DATA.sourceData
 
@@ -938,7 +968,6 @@ class Controller(QtCore.QObject):
 		#print wtf
 		if fail:
 			print 'fail:', ' '.join(sorted(set(fail)))
-
 
 		import qshot.gui.datatypes.thumbnail as thm
 		print 'THUMBNAIL:'
