@@ -65,9 +65,13 @@ def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
 	cmd = u'%sidentify.exe "%s"' % (IMAGEMAGICK, img)
 	tm = time.time()
-	process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+	process = subprocess.Popen(cmd, shell=False,
+	                           stdin = subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.PIPE,
+	                           creationflags=0x08000000)
 	result = process.communicate()#[0]
-	print time.time()-tm, cmd
+	print 'identify:', round(time.time()-tm, 3), cmd
 	if result[1]:
 		if errors=='strict':
 			raise OSError(result[1])
@@ -82,7 +86,7 @@ def identify(img, errors='strict'):
 	aspect = float(width) / float(height)
 	aspect_str = '%s.%s' % (str(aspect).split('.')[0],
 	                          str(aspect).split('.')[1][:3])
-	shitfuck = {
+	data = {
 	    'format':     result[0].lower(),
 	    'dimensions': result[1],
 	    'width':      width,
@@ -92,7 +96,7 @@ def identify(img, errors='strict'):
 	    'depth':      result[3],
 	    'filesize':   result[5]
 	}
-	return shitfuck
+	return data
 
 
 def immagick_convert(func):
