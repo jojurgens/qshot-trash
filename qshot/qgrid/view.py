@@ -45,7 +45,6 @@ import qshot.loggers
 NAG = qshot.loggers.annoying_logging
 
 EMIT_DATA = qshotConfig.EMIT_DATA
-##		altKeyDown = QtGui.QApplication.keyboardModifiers() == QtCore.Qt.AltModifier
 
 CRAZYPRINT = False
 def _DEBUG(text):
@@ -352,7 +351,7 @@ class DragDropMixin(QtCore.QObject):
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 			#drag.setHotSpot(event.pos())
-			dropAction = drag.exec_(QtCore.Qt.CopyAction, QtCore.Qt.CopyAction)
+			dropAction = drag.exec_(Qt.CopyAction, Qt.CopyAction)
 
 		else:
 			event.ignore()
@@ -984,7 +983,8 @@ class ViewBase(DragDropMixin):
 	def _selectionChanged(self, deselected, selected):
 		# PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 		#print 'selectionChanged', deselected, selected
-
+		if self._isEditingCell:
+			raise Exception('_isEditingCell')
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			self.__debug('Dragging; cancel selectionChanged')
 			return
@@ -1337,7 +1337,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 		self.setStretchLastSection(True)
 
 	def mousePressEvent(self, event):
-		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
+		"""Hide column if holding Control+Alt while clicking it. Fails in PySide"""
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
 		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
@@ -1489,7 +1489,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		self.setSortingEnabled(True)
 		del(model.setting_sortingEnabled)
 
-		self.viewport().setAttribute(QtCore.Qt.WA_Hover)
+		self.viewport().setAttribute(Qt.WA_Hover)
 		self.viewport().setMouseTracking(True) # whats this for? delegate hover?
 		#if kw['sortingEnabled']:
 		#	self.header().setClickable(True)
@@ -1597,16 +1597,19 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			self.contextMenu(None)
 
 	def _onHeaderClicked(self, col, text):
-		#print 'header clicked', col,  QtGui.QApplication.keyboardModifiers(), QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+		# Must cast to int for this to work in PySide
 		code = self.columns().get(col).code
-		if int(QtGui.QApplication.keyboardModifiers()) == QtCore.Qt.ControlModifier:
+		keyboardModifiers = int(QtGui.QApplication.keyboardModifiers())
+		if keyboardModifiers == int(Qt.ControlModifier | Qt.AltModifier):
+			# hide clicked column
+			self.hideColumn(code)
+		elif keyboardModifiers == Qt.ControlModifier:
+			# Vertical column highlight
 			if self.gridConfig['delegates']['verticalHighlight']==code:
 				self.gridConfig['delegates']['verticalHighlight'] = None
 			else:
 				self.gridConfig['delegates']['verticalHighlight'] = code
 			self.model().layoutChanged.emit()
-		elif int(QtGui.QApplication.keyboardModifiers()) == int(Qt.ControlModifier) + int(Qt.AltModifier):
-			self.hideColumn(code)
 
 	def __select(): pass
 
@@ -1730,11 +1733,12 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
 				self.edit(indexAt)
 
-		super(TreeView, self).keyPressEvent(event)
+		if not self.isEditing:
+			super(TreeView, self).keyPressEvent(event)
 
 	def keyReleaseEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#keyReleaseEvent"""
-##		if event.key() == QtCore.Qt.Key_Tab \
+##		if event.key() == Qt.Key_Tab \
 ##		   and self.hasFocus:
 ##			print 'TAB', self
 		super(TreeView, self).keyReleaseEvent(event)
@@ -1880,14 +1884,14 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def wheelEvent(self, event):
 		if QtGui.QApplication.keyboardModifiers() == \
-		   (QtCore.Qt.ControlModifier | QtCore.Qt.ShiftModifier):
+		   (Qt.ControlModifier | Qt.ShiftModifier):
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
 			currentWidth = self.columnWidth(thumbColumn.num)
 			newWidth = [currentWidth-20,currentWidth+20][mouseDirection=='up']
 			self.setColumnWidth(thumbColumn.num, newWidth)
-		elif QtGui.QApplication.keyboardModifiers() != QtCore.Qt.ControlModifier:
+		elif QtGui.QApplication.keyboardModifiers() != Qt.ControlModifier:
 			super(TreeView, self).wheelEvent(event)
 
 
@@ -2058,7 +2062,7 @@ class ListView(QtGui.QListView, ViewBase):
 
 	def wheelEvent(self, event):
 		self._wheelEventHappened = time.time()
-		if QtGui.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+		if QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
 			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth

@@ -352,7 +352,7 @@ class SpinBoxDelegate(BaseDelegate):
 		if self.noButtons:
 			self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.editor
 
 	def setEditorData(self, spinBox, index):
@@ -392,7 +392,7 @@ class DateDelegate(BaseDelegate):
 		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
@@ -1355,7 +1355,7 @@ class CompleterDelegate(BaseDelegate):
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.widget
 
 
@@ -1460,7 +1460,7 @@ class ComboDelegate(BaseDelegate):
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return combo
 
 

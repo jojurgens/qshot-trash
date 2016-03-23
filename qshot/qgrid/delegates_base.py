@@ -236,7 +236,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-		option.widget.isEditing = True # must be included in all createEditor methods
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
