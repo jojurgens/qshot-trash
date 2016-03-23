@@ -106,15 +106,11 @@ class OpenCommand(Command):
 
 	def execute(self, path, context, errors='interactive'):
 		self.__log.info('%s %s' % (path, context))
-		try:
+		if Path(path).exists():
 			self._integrator.execute('integrator_open_file', path, context)
-		except integrator.IntegratorFileMissingError as err:
-			self.__log.info("ERROR: self._integrator.execute('integrator_open_file', path, context)")
-			if self.parent()\
-			   and errors=='interactive'\
-			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
-					 or integrator._check_error_message(str(err), 'file_missing')):
-				# show QMessageBox offering to create the file
+			return True
+		else:
+			if self.parent():
 				reply = self._offer_to_create_file(path, context)
 				if reply:
 					# just make Manager create the file, ho hey
@@ -125,9 +121,30 @@ class OpenCommand(Command):
 				else:
 					return False
 			else:
-				# Not in gui mode; just raise the original exception
-				self.raise_exception(err)
+				raise integrator.IntegratorFileMissingError(path)
 		return True
+##		try:
+##			self._integrator.execute('integrator_open_file', path, context)
+##		except integrator.IntegratorFileMissingError as err:
+##			self.__log.info("ERROR: self._integrator.execute('integrator_open_file', path, context)")
+##			if self.parent()\
+##			   and errors=='interactive'\
+##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
+##					 or integrator._check_error_message(str(err), 'file_missing')):
+##				# show QMessageBox offering to create the file
+##				reply = self._offer_to_create_file(path, context)
+##				if reply:
+##					# just make Manager create the file, ho hey
+##					self._manager.integrator_create_file(path, context)
+##
+##					# okay, now open it
+##					self._integrator.execute('integrator_open_file', path, context)
+##				else:
+##					return False
+##			else:
+##				# Not in gui mode; just raise the original exception
+##				self.raise_exception(err)
+##		return True
 
 
 	def _offer_to_create_file(self, path, context):

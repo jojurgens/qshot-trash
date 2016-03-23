@@ -109,21 +109,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.restoreSettings()
 		self.build()
 
-
-	def closeEvent(self, event):
-		self._log.debug('')
-		if 'maya' in sys.executable:
-			self.hide()
-			print 'DONT DIE ON ME, ARGENTINA'
-			event.ignore()
-		else:
-			self.APP.shutdown()
-			super(PublishedWindow, self).closeEvent(event)
-
 	def __build(): pass
 
 
 	def build(self):
+		"""Build the gui"""
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
@@ -147,7 +137,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      gridConfig = {'tiss': 'promp'})
 		self.fileList.build()
 
-		self.fileList.widget.signal_view_doubleclicked.connect(self.onFileListDoubleClick)
+		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
 		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
@@ -166,7 +156,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(self)
 		self._log.debug('build done')
-
 
 	def _buildToolBar(self):
 		def toolbarCommand(what):
@@ -190,7 +179,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				lambda *x: self.APP.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
-
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		self.projectButton = projectmenu.ProjectMenuButton(self)
@@ -200,11 +188,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
 		self.assetList = sidebar.AssetTocWidget(self)
-		self.assetList.load(self.APP.project.get('code'))
+		projectname = self.APP.project.get('code')
+		if projectname:
+			self.assetList.load(self.APP.project.get('code'))
 		self.assetList.setMaximumWidth(180)
 		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		self._log.debug('_buildSidebar done')
-
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -215,7 +204,20 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def __dildo_and_anusis(): pass
 
+
+	def loadFileList(self, entities):
+		"""Load given list of entities into FileList"""
+		self._log.debug('')
+		page = self.fileList
+		self.fileList.load(entities[0], self.context)
+
+	def __slots(self): pass
+
 	def _onAssetListClicked(self, widget, item, column):
+		"""
+		Called when selection is changed in the sidebar's Asset list. Clears or
+		loads the FileList and subtabs"""
+
 		self._log.debug('')
 		if item:
 			key = item.data(1,Qt.EditRole)
@@ -235,20 +237,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.fileList.clear()
 
-
-	def loadFileList(self, entities):
-		self._log.debug('')
-		page = self.fileList
-		self.fileList.load(entities[0], self.context)
-
-
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		self.loadFileList([self.currentEntity])
 
-
-	def onFileListDoubleClick(self, view, index):
-		self._log.debug('onFileListDoubleClick')
+	def _onFileListDoubleClick(self, view, index):
+		"""Run the OpenFile command"""
+		self._log.debug('_onFileListDoubleClick')
 		item = index.internalPointer()
 		data = item.sourceData()
 		self.APP.set_context(**data['context_data'])
@@ -256,17 +251,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.APP.execute_command('integrator_open_file')
 		self.fileList.reloadGrid()
-		self._log.debug('onFileListDoubleClick done')
-
+		self._log.debug('_onFileListDoubleClick done')
 
 	def _onFileListClicked(self, view, itemData):
 		reload(winscratch)
 		winscratch._onFileListClicked(self, view, itemData)
 
-
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
-
 
 	def _onContextChanged(self):
 		self.logEntry('set_context', {'filepath': self.context.filepath,
@@ -275,6 +267,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
 
+	def __data_loading(self):pass
 
 	def reloadFileLists(self):
 		self._log.debug('')
@@ -284,6 +277,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def selectedEntities(self):
 		return self.projectFilesTab.content
 
+
+	def __settings(self): pass
 
 	def settingsWrite(self):
 		self._log.debug('')
@@ -304,13 +299,27 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
 		self.APP.saveSettings()
 
-
 	def restoreDefaults(self):
 		qsettings = QtCore.QSettings(*self._app_id_refactor)
 		qsettings.clear()
 		self._RESTORED_DEFAULTS = True
-		self.APP.show_messagebox('info', 'Restored defaults. Restart for changes to take effect')
+		self.APP.show_info('Restored defaults. Restart for changes to take effect')
 
+
+	def __misc_gui(self): pass
+
+	def closeEvent(self, event):
+		"""Hide window if running inside Maya, Nuke or similar. If running
+		standalone, call App.shutdown() to remove refrences to Qt objects, them
+		save prefrences and exit"""
+		self._log.debug('')
+		if 'maya' in sys.executable:
+			self.hide()
+			print 'DONT DIE ON ME, ARGENTINA'
+			event.ignore()
+		else:
+			self.APP.shutdown()
+			super(PublishedWindow, self).closeEvent(event)
 
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
@@ -351,6 +360,17 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if name in ('explorer','childFiles','log'):
 			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
 
+	def _addWidgetToolTips(self):
+		qth._addWidgetToolTips(self)
+
+	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		# @8474874 goddamm laziness: Connect signals later
+		if code == 'log' and hasattr(self, '_logEntriesHACK'):
+			for entry in self._logEntriesHACK:
+				self.fileList.sub_tabs.tabs['log'].load(entry)
+			del(self._logEntriesHACK)
+
+	def __misc(self): pass
 
 	def logEntry(self, operation, data):
 		data = data or {}
@@ -367,18 +387,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if not hasattr(self, '_logEntriesHACK'):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
-
-
-	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
-		# @8474874 goddamm laziness: Connect signals later
-		if code == 'log' and hasattr(self, '_logEntriesHACK'):
-			for entry in self._logEntriesHACK:
-				self.fileList.sub_tabs.tabs['log'].load(entry)
-			del(self._logEntriesHACK)
-
-
-	def addWidgetToolTips(self):
-		qth.addWidgetToolTips(self)
 
 
 class PublishApp(_qshot_core.Application):

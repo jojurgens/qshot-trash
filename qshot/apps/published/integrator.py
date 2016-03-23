@@ -49,10 +49,10 @@ _ERROR_MESSAGES = {
     'file_missing': "The file '%s' does not exist",
     'cannot_create_existing_file': "Cannot create '%s'. File already exists"
 }
-def _check_error_message(message, which):
-	default_message = _ERROR_MESSAGES[which].split("'%s'")
-	return message.startswith(default_message[0]) \
-	       and message.endswith(default_message[1])
+##def _check_error_message(message, which):
+##	default_message = _ERROR_MESSAGES[which].split("'%s'")
+##	return message.startswith(default_message[0]) \
+##	       and message.endswith(default_message[1])
 
 class SceneOperation(object):
 	"""
