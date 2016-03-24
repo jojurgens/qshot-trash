@@ -4,10 +4,12 @@ import UserDict
 import inspect
 import database_config
 import UserDict
+
+
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
+QT_VERSION = 'PySide'
 if sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
 if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
@@ -114,7 +116,7 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			spec = inspect.getargspec(func)
-			if len(spec.args) > 2 and spec.keywords:
+			if len(spec.args) > 2 and not spec.keywords:
 				func(**args)
 			else:
 				func(args)

@@ -831,6 +831,7 @@ class ViewBase(DragDropMixin):
 		self._underCursor = {'index': None, 'data': None}
 		#self.currentCursor = Qt.ArrowCursor
 		self._classes = classes or {}
+		self.isEditing = False
 
 ##		if qshot.userprefs().get('flick'):
 ##			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
@@ -1590,7 +1591,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		# show contextMenu if required
 		item = index.internalPointer()
 		if item.isGroupingRow:
-			print 'IMPLEMENT EXPAMND/COLLAPSE HERE, MAN'
+			# Implement Expand/Collapse here, Man'
 			return
 		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnDoubleClick'):
@@ -1687,7 +1688,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 				 or (col.get('delegate')=='html' or col.get('wordwrap'))\
 				 and (col['datatype'] not in ('entity', 'entitylist')):
 				# fixme: clean up html delegate mess
-				# silly: neeed to assert that this aint another delgate class (Entity)
+				# silly: neeed to assert that this ain't another delegate class (Entity)
 				delegate = delegates.HtmlDelegate(**args)
 
 			elif col.get('delegate')=='ProgressBar':

@@ -741,9 +741,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _command_delegator(self, what, args):
 		self.__debug(what)
-		if what == 'snarke-telefon':
-			print '_command_delegator: Yes, I got the signal'
-			return
 		if what == 'show_qtake':
 			import qshot.entities.take.page.take_actions as take_actions
 			reload(take_actions)

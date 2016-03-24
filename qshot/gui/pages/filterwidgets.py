@@ -269,6 +269,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
 		if isinstance(self.combo, cb.CheckBoxCombo):
+			value = value or []
 			words = [x.get('name', x['code']) for x in value]
 			self.combo.setCheckState(words)
 		else:

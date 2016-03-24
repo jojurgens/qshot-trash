@@ -422,6 +422,42 @@ class PublishApp(_qshot_core.Application):
 		self.window.assetList.load(project['code'])
 
 
+##		{
+##			'integrator_open_file': self._open_file,
+##			'integrator_launch_file': self._launch_file,
+##			'integrator_create_file': self._create_file,
+##			'integrator_save_snapshot': self._save_snapshot,
+##			'register_default_file': self._register_file,
+##			'register_existing_file': self._register_file,
+##			'integrator_reference_file': self._reference_file,
+##		}
+
+	def __db_commands(self): pass
+
+	def create_assets(self, x): pass
+	def create_sequences(self, x): pass
+	def create_shots(self, x): pass
+	def create_task(): pass
+	def update_note(): pass
+	def create_note(): pass
+	def add_reply(): pass
+	def add_note_attachment(): pass
+	def link_asset_to_shot(): pass
+	def link_shot_to_asset(): pass
+
+	def __file_commands(self): pass
+	def create_parent(self, context, path=''): pass
+	def open_parent(self, context, path=''): pass
+	def launch_file(self, context, path=''): pass
+	def create_file(self, context, path=''): pass
+	def open_file(self, context, path=''): pass
+	def reference_file(self, context, path=''): pass
+	def import_file(self, context, path=''): pass
+	def save_snapshot(self, context, path=''): pass
+	def register_default_file(self, context, path=''): pass
+	def register_existing_file(self, context, path=''): pass
+	def update_thumbnail(self, context, path=''): pass
+
 	def execute_command(self, operation, args=None):
 		self.window.logEntry('execute '+operation, args)
 		if operation in self._commands._commands\
@@ -441,6 +477,7 @@ class PublishApp(_qshot_core.Application):
 		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
 
+	def __slots(self): pass
 	def _something_happened(self, operation, data):
 		# hackbang because of silly scratch module
 		if operation == 'log':

@@ -448,9 +448,8 @@ class EntityPage_Gui(object):
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
-			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.project, self,
-			                                MEGA = self.APP)
+			tab_details = module.DetailsTab(self.widget, self.APP,
+			                                self.project, self.page)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'

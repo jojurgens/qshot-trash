@@ -47,14 +47,21 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, pageType_not_used, project, DADDY, standalone=False):
-	             standalone=False, junior=False):
+	def __init__(self, parent, MEGA, project, DADDY, standalone=False):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.project = project
 		self.projectname = project['code']
 		self._standalone = standalone
+
+
+		import _qshot_core
+		import entity_page
+		assert isinstance(MEGA, _qshot_core.Application)
+		assert isinstance(DADDY, entity_page.EntityPage)
+
+
 		self.DADDY = DADDY
 		self.APP = MEGA
 		self.config_page = self.DADDY.config_page

@@ -18,7 +18,7 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 
 _HEADER_STATE = False
-
+DATA_THREAD = False
 
 if DATA_THREAD:
 	_base_class = QtCore.QThread

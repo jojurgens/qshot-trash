@@ -49,7 +49,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('sequence_id',    '',          'int',     DEV,     {'hidden': True,
 		                                                         'private': not DEV,
 		                                                         'columnGroup': 'Main'}),
-			('project_id',     '',          'int',      DEV,     {'hidden': True,
+			('project_id',     '',          'int',     DEV,     {'hidden': True,
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
 		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True}),
@@ -64,11 +64,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                       'multiEdit': False,
 		                                                       'font': {'bold': True},
 		                                                       'columnGroup': 'Main'}),
-
-##			('old_name',     '',           'str',     True,    {'hidden': True,
-##		                                                        'private': not SM,
-##		                                                        'multiEdit': False,
-##		                                                        'columnGroup': 'Main'}),
 
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,

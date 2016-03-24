@@ -9,10 +9,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 import qshot.sql.model as m
-#import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets
-import qshot.gui.tagEditor as tagEditor
-#from copy import deepcopy
 import pprint
 
 from qshot.loggers import register_logger, get_logname
@@ -31,33 +28,33 @@ class SaveError(BaseException):
 ##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 ##	_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
 
-def resizeButtFucker(self):
-	w,h = self.width(), self.height()-10
+##def resizeButtFucker(self):
+##	w,h = self.width(), self.height()-10
+##
+##
+####	w,h = self.rect().width(), self.rect().height()-10
+####	w,h = self.viewport().width(), self.viewport().height()
+####	w,h = self.viewport().width(), self.viewport().height()
+##
+##	#vis = self.visibleRegion().boundingRect()
+##	#w,h = vis.width(), vis.height()
+##	h2 = int(w / 1.777777)
+##	if h2 > h:
+##		w2 = int(h * 1.777777)
+##		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+##		self.thumbSucker.resize(w2, h)
+##		self.thumbSucker.setMaximumWidth(w2)
+##		self.thumbSucker.setMaximumHeight(h)
+##		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
+##	else:
+##		#print 'FUCK YOUR UGLY FACE',  w, h
+##		self.thumbSucker.resize(w, h2)
+##	self.resized.emit()
 
-
-##	w,h = self.rect().width(), self.rect().height()-10
-##	w,h = self.viewport().width(), self.viewport().height()
-##	w,h = self.viewport().width(), self.viewport().height()
-
-	#vis = self.visibleRegion().boundingRect()
-	#w,h = vis.width(), vis.height()
-	h2 = int(w / 1.777777)
-	if h2 > h:
-		w2 = int(h * 1.777777)
-		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
-		self.thumbSucker.resize(w2, h)
-		self.thumbSucker.setMaximumWidth(w2)
-		self.thumbSucker.setMaximumHeight(h)
-		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
-	else:
-		#print 'FUCK YOUR UGLY FACE',  w, h
-		self.thumbSucker.resize(w, h2)
-	self.resized.emit()
-
-def _delayedResizeEvent(self):
-	if self.webView.isVisible():
-		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
-		self.webView.set_webview(None, True)
+##def _delayedResizeEvent(self):
+##	if self.webView.isVisible():
+##		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
+##		self.webView.set_webview(None, True)
 
 
 def _after_grid_selection_changed(self, view, rows):

@@ -59,6 +59,22 @@ class QshotApp(_qshot_core.Application):
 		self.APPS['BatchGuiApp'].append(app)
 		return app
 
+	def show_loader(self, parent, showSplashScreen=True):
+		if showSplashScreen:
+			import _qshot_core
+			splashcreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+		self.setBusyCursor(2000)
+
+		import qshot.apps.published.published_window as pub
+		self.pubAPP = pub.PublishApp(self, self.window)
+		self.pubAPP.show()
+
+		self.setArrowCursor()
+		if showSplashScreen:
+			import _qshot_core
+			splashcreen.hide()
+			splashcreen.deleteLater()
+
 	def export_movies(self, args):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
 

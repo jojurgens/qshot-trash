@@ -44,6 +44,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
+	__debug = register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	def __init__(self, parent,
 	             columnSingle = None,
@@ -181,10 +182,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		QtGui.QStyledItemDelegate.paint(self, painter, option, index)
 		self.drawGrid(painter, option, index)
 
+	#---------------------------------------------------------------------------
 
-##
-##class EditDelegate_mixin(object):
-##	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
 	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):

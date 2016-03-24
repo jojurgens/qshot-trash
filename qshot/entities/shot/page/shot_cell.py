@@ -88,20 +88,20 @@ class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 ##		return fontColor, backgroundColor
 
 
-class TagDelegate(qgrid_delegates.BaseDelegate):
-	def createEditor(self, parent, option, index):
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
-		return self.eeditor
-
-	def setModelData(self, editor, model, index):
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags
+##class TagDelegate(qgrid_delegates.BaseDelegate):
+##	def createEditor(self, parent, option, index):
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+##		return self.eeditor
+##
+##	def setModelData(self, editor, model, index):
+##		#super(TagDelegate, self).setModelData(editor, model, index)
+##		delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+##		import qshot.api.cache as api_cache
+##		item = index.internalPointer()
+##		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+##		                          item.sourceData_JUST_ONE()['project_id'],
+##		                          refresh=True)
+##		print tags
 
 
 
