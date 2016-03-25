@@ -72,6 +72,19 @@ class QshotApp(_qshot_core.Application):
 			page = self.window.page()
 		return page.selectedEntities()
 
+	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		entities = entities or self.selectedEntities(page)
+		project = project or entities[0]['project']
+		cmd = ('C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' \
+		       + project['code'])
+
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print bat
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+		bat.startfile()
+
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
 		page = self.window.currentPage()
