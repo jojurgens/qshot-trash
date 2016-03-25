@@ -1,8 +1,18 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
-import os, sys
-MAYA = 'maya' in sys.executable
+import os, sys, time
 import database_config
 import UserDict
+
+
+# Set the default Qt version. This will be switched automatically to PySide
+# inside Maya/Nuke when Qt is imported. To force using PySide with standalone
+# Python, change this here
+QT_VERSION = 'PyQt4'
+if sys.version.startswith('2.6') and QT_VERSION=='PySide':
+	raise NotImplementedError('PySide cannot be used with Python 2.6')
+if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+	QT_VERSION = 'PySide'
+MAYA = 'maya' in sys.executable.lower()
 
 class Engine(object):
 	def __init__(self):
@@ -98,11 +108,11 @@ class Application(object):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
-				func(args)
-##				try:
-##					func(**args)
-##				except TypeError:
-##					func(args)
+				spec = inspect.getargspec(func)
+				if len(spec.args) > 2:
+					func(**args)
+				elif spec.args == 2:
+					func(args)
 			else:
 				func()
 
@@ -110,13 +120,15 @@ class Application(object):
 			self._commands._execute_command(operation, **args)
 
 		else:
-			#self.engine.execute_command(operation, args, self)
-			try:
+			if 'qshot-dev' in __file__:
 				self.engine.execute_command(operation, args, self)
-			except UserWarning as err:
-				self._show_messagebox('warn', unicode(err))
-			except Exception as err:
-				self.show_traceback(err)
+			else:
+				try:
+					self.engine.execute_command(operation, args, self)
+				except UserWarning as err:
+					self._show_messagebox('warn', unicode(err))
+				except Exception as err:
+					self.show_traceback(err)
 				self.raise_exception(err)
 
 
@@ -506,6 +518,96 @@ class Cache(object):
 
 	def get(self, what):
 		return self.tags
+
+def __startup_stuff(): pass
+
+def _init_qt():
+	tm = time.time()
+	if QT_VERSION=='PyQt4':
+		try:
+			import sip
+			sip.setapi(u'QDate', 2)
+			sip.setapi(u'QDateTime', 2)
+			sip.setapi(u'QString', 2)
+			sip.setapi(u'QTextStream', 2)
+			sip.setapi(u'QTime', 2)
+			sip.setapi(u'QUrl', 2)
+			sip.setapi(u'QVariant', 2)
+		except:
+			# Let's just asume this has already been done; it will fail soon enough otherwise
+			pass
+		from PyQt4 import QtCore, QtGui
+	else:
+		from PySide import QtCore, QtGui
+	Qt = QtCore.Qt
+
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	return QtCore, QtGui, Qt, qapp
+
+
+def show_splashscreen(image_path):
+	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
+		_text = f.read().split('\n')
+		version	 = _text[0]
+		detailed_version  = _text[1]
+
+	VERSION_COLOR = (44,44,44)
+	QtCore, QtGui, Qt, qapp = _init_qt()
+	X = {'versionColor': (222,222,222),
+	     'drawLogo': False,
+	     'titleOffsetX': 20,
+	     'titleOffsetY': 20,
+	     'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
+	     'messageColor': (180,180,180),
+	     'fontSize':     11
+	    }
+
+	class Splash(QtGui.QSplashScreen):
+		VISIBLE = True
+		def __init__(self, parent, image_path=''):
+			super(Splash, self).__init__(parent)
+			self.time_passed = None
+
+		def showMessage(self, message, really_show=False):
+			if really_show:
+				super(Splash, self).showMessage(message, X['messageAlign'],
+				                                QtGui.QColor(*X['messageColor']))
+
+		def paintEvent(self, event):
+			super(Splash, self).paintEvent(event)
+			painter = QtGui.QPainter(self)
+			painter.setRenderHint(painter.Antialiasing)
+			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
+			painter.setPen(pen)
+			font = QtGui.QFont()#'Arial')
+			font.setPixelSize(X['fontSize'])
+			painter.setFont(font)
+
+			r = self.rect()
+			x,y,w,h = r.x(), r.y(), self.width(), self.height()
+			painter.drawText(x + w - 80, y + 5,  75, 15,
+						     Qt.AlignRight | Qt.AlignTop,
+						     detailed_version)
+			y += 17
+
+			import database_config
+			if database_config.mysql_test_database:
+				painter.drawText(x + w - 80, y,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             'test db')
+				y += 17
+			painter.end()
+
+	pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
+	SPLASH = Splash(pixmap)
+	SPLASH.show()
+
+	if 'python' in sys.executable:
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+		qapp.processEvents()
+		qapp.SPLASH_SCREEN_FUCK = True
+	return SPLASH
+
 
 
 if __name__=='__main__':
