@@ -115,11 +115,14 @@ class Application(object):
 
 		if hasattr(self, operation):
 			func = getattr(self, operation)
-			spec = inspect.getargspec(func)
-			if len(spec.args) > 2 and not spec.keywords:
-				func(**args)
+			if args:
+				spec = inspect.getargspec(func)
+				if len(spec.args) > 2:
+					func(**args)
+				elif spec.args == 2:
+					func(args)
 			else:
-				func(args)
+				func()
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)
@@ -536,7 +539,7 @@ class Cache(object):
 	def get(self, what):
 		return self.tags
 
-
+def __startup_stuff(): pass
 
 def _init_qt():
 	tm = time.time()
@@ -563,6 +566,11 @@ def _init_qt():
 
 
 def show_splashscreen(image_path):
+	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
+		_text = f.read().split('\n')
+		version	 = _text[0]
+		detailed_version  = _text[1]
+
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
 	X = {'versionColor': (222,222,222),
@@ -599,7 +607,7 @@ def show_splashscreen(image_path):
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + 5,  75, 15,
 						     Qt.AlignRight | Qt.AlignTop,
-						     '3.0')
+						     detailed_version)
 			y += 17
 
 			import database_config

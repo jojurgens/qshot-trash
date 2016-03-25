@@ -15,6 +15,7 @@ class ToolBar(QtGui.QToolBar):
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, dict)
+	signal_command2 = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent, page,
 	             page_type = '',
@@ -30,6 +31,7 @@ class ToolBar(QtGui.QToolBar):
 		self.APP = MEGA or qshot._get_app_from_parent(parent)
 
 		self.DICT = self.__dict__
+		#self.APP = qshot._get_app_from_parent(parent)
 		self.view_controller = view_controller
 		self.page_type = page_type
 		self.page = page

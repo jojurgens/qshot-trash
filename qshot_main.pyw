@@ -20,9 +20,10 @@ import _qshot_core as core
 _MAIN = None
 
 def qshot_main():
+	QtCore, QtGui, Qt, qapp = core._init_qt()
 	global _MAIN
 	if not _MAIN:
-		splashcreen  = core.show_splashscreen('qshot_MAIN.jpg')
+		splashcreen  = core.show_splashscreen('qshot_3.0.jpg')
 		TM = time.time()
 		import qshot
 		print 'Import Qshot', round(time.time()-TM, 3)
@@ -51,6 +52,5 @@ def qshot_main():
 	return _MAIN
 
 if __name__=='__main__':
-	QtCore, QtGui, Qt, qapp = core._init_qt()
 	qshot_main()
 	sys.exit(qapp.exec_())

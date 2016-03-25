@@ -1335,6 +1335,13 @@ class EntityPage(object):
 		elif hotkey=='Ctrl+Backspace':
 			self.hide_rows(selected=False)
 
+	def _command_delegator2(self, operation):
+		args = {'entities': self.selectedEntities(),
+		        'page': self,
+		        'command2': True,
+		        'project': self.project}
+		self.widget.signal_command.emit(operation, args)
+
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
 		if what == 'jump_to':

@@ -1,13 +1,17 @@
 import os, sys, time
 #print sys.argv
 
-ROOT = "C:\\qvisten_pipeline\\qshot-dev\\"
+ROOT = "C:\\qvisten_pipeline\\qshot\\"
+BETA = "C:\\qvisten_pipeline\\qshot_beta\\"
 COMMANDS = {
-    'gui':     ROOT + r"qshot_main.pyw",
-    'loader':  ROOT + r"qshot_loader.pyw",
-    'config':  ROOT + r"qshot_config.pyw",
+    'gui':     ROOT + r"\qshot\MAIN.pyw",
+    'beta':    BETA + r"qshot_main.pyw",
+    'dev':     r"C:\qvisten_pipeline\qshot-dev\qshot_main.pyw",
+    'loader':  BETA + r"qshot_loader.pyw",
+    'config':  BETA + r"qshot_config.pyw",
     'status':  ROOT + r"qshot\apps\task_status.pyw",
     'bug':     ROOT + r"qshot\apps\bug_report_window.pyw",
+    'log':     ROOT + r"external\logview\logview2.pyw",
     'launcher':ROOT + r"qshot\apps\qtray\launcher.pyw",
     'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
     'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",

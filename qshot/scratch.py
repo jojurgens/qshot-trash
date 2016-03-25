@@ -121,7 +121,7 @@ if 1:
 ##		if editItem:
 ##			self.eeditor.setCurrentItem(editItem)
 ##			self.eeditor.editItem(editItem)
-
+"""
 def copyLink(widget, entities, setClipboard=True, **kwargs):
 	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
 	if 'time_called' in kwargs:
@@ -180,7 +180,7 @@ def pasteLink(widget):
 			           after_switch_args={'setUrl': values})
 	else:
 		widget.show_info_popup(('No Qshot URL in paste'), 2000)
-
+"""
 
 
 
