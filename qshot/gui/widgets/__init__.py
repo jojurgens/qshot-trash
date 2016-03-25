@@ -256,9 +256,9 @@ class ArtistCombo(EntityCombo2):
 
 
 
-##import qshot.gui.widgetss.statusCombo
+##import qshot.gui.widgets.statusCombo
 ##
-##class StatusCombo_NEW_FUCKER(qshot.gui.widgetss.statusCombo.IconCheckBoxCombo):
+##class StatusCombo_NEW_FUCKER(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 ##	changed = QtCore.pyqtSignal(unicode)
 ##
 ##	__logname = 'qgui.widgets.StatusCombo'

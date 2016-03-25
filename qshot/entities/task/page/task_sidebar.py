@@ -622,7 +622,7 @@ def _demo(sidebar_class, **kwargs):
 	from qshot.qt.window import MainWindow
 	import qshot.gui.main
 	settings = qshot.gui.main.Config(None)
-	from qshot.gui.widgetss.searchField import SearchField
+	from qshot.gui.widgets.searchField import SearchField
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')

@@ -91,7 +91,7 @@ class Completer(QCompleter):
 
 if __name__=='__main__':
     from random import randint as ri
-    app=QApplication(sys.argv)
+    qapp=QApplication(sys.argv)
     shots = []
     for x in range(120): # seqs
         for y in range(25): # shots
@@ -104,4 +104,4 @@ if __name__=='__main__':
     window.setCentralWidget(edit)
     window.show()
 
-    app.exec_()
+    qapp.exec_()

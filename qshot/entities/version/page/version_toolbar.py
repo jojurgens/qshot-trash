@@ -7,7 +7,7 @@ import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as entity_widgets
 import qshot.config as qshconfig
 import qshot.config_tasks as config_tasks
-import qshot.gui.widgetss.statusCombo
+import qshot.gui.widgets.statusCombo
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -47,7 +47,7 @@ class ToolBar(tb3.ToolBar,
 	def addStepCombo(self):
 		self.__debug('')
 		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
-		combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, steps)
+		combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, steps)
 		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
 		combo.setFixedWidth(70)
 		combo.view().setMinimumWidth(140)

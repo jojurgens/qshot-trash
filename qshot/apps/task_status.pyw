@@ -513,7 +513,7 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def _build_ignore_combo(self, ignore_asset_types=False):
-		import qshot.gui.widgetss.statusCombo as combo
+		import qshot.gui.widgets.statusCombo as combo
 
 		fc_layout = QtGui.QHBoxLayout(self)
 		if ignore_asset_types:

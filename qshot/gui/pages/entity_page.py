@@ -44,13 +44,6 @@ import qshot.qt.widgets.stateful
 SPLASH.showMessage('Loaded toolbar', True)
 
 LABELS = False
-if qshot.__version__.startswith('2'):
-	from qshot import Path
-	compatibilityshit = Path(qshot.ROOT, 'gui/widgets/__init__.pyc')
-	if compatibilityshit.exists():
-		[p.delete() for p in compatibilityshit.parent.files('*.pyc')]
-		compatibilityshit.parent.rmdir()
-		raise Exception('An error occurred. Please restart')
 from qshot.gui.widgets import RotatedLabel
 
 SPLASH.showMessage('Loaded qshot.gui.widgets')

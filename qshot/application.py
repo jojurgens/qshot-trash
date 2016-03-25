@@ -1,22 +1,16 @@
 import os, sys, time
 
 import _qshot_core
-import qshot
+import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as qshot_commands
 from qshot import Path
 
 class QshotApp(_qshot_core.Application):
 	__id__ = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	name = 'Qshot'
-	THINGS = {'BatchGuiApp':[],
-	          'tagCombo': {},
-	          'tagListWidget': {}}
-	APPS = {'BatchGuiApp':[]}
-	PAGES = {}
-	SUBPAGES = {}
 
 	_beta = {
 	    'use_view_under_mouse': False
@@ -78,7 +72,7 @@ class QshotApp(_qshot_core.Application):
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
 		project = project or entities[0]['project']
-		cmd = ('C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' \
+		cmd = ('C:/Python26/python.exe ' + _qshot.ROOT + '/api/movie.py ' \
 		       + project['code'])
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
@@ -239,7 +233,7 @@ class QshotApp(_qshot_core.Application):
 		glob = {}#globals().copy()
 		glob['app']  = self
 		glob['qs']   = self.window
-		glob['qshot']   = qshot
+		glob['qshot']   = _qshot
 		glob['page'] = lambda: self.window.current_page()
 		glob['grid'] = lambda: self.window.current_page().GRID
 		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
@@ -272,12 +266,12 @@ viewManager() viewManager
 			qsettings = self.window.config_global.save()
 			if not exit:
 				qsettings.setValue('OVERRIDE_offset_window', True)
-			qshot._update_session_info('result','restart')
+			_qshot._update_session_info('result','restart')
 		except:
 			pass
-		pyfile = qshot.ROOT + "/MAIN.pyw"
+		pyfile = _qshot.ROOT + "/MAIN.pyw"
 		if not pyw:
-			pyfile = qshot.ROOT + "/gui/main.py"
+			pyfile = _qshot.ROOT + "/gui/main.py"
 		os.startfile(pyfile)
 		if exit:
 			sys.exit(0)

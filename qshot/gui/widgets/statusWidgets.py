@@ -276,7 +276,7 @@ class StatusCombo(EntityComboNEW):
 
 
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	mainWidget = QtGui.QWidget()
 ##	layout = QtGui.QVBoxLayout(mainWidget)
 ##	widget = StatusMenuButton(None, ['ip','apr','Final'], 'ip')
@@ -286,11 +286,11 @@ class StatusCombo(EntityComboNEW):
 ##	widget.signal_status_changed.connect(lambda x:
 ##	                                    label.setText(str(x).replace(',','\n ')))
 ##	mainWidget.show()
-##	app.exec_()
+##	qapp.exec_()
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	widget = StatusCombo(mainWidget)
@@ -306,4 +306,4 @@ if __name__=='__main__':
 	layout.addWidget(widget)
 	layout.addWidget(label)
 	mainWidget.show()
-	app.exec_()
+	qapp.exec_()
