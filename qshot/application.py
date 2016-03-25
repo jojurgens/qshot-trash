@@ -33,6 +33,8 @@ class QshotApp(_qshot_core.Application):
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
 
+	def __commands(self): pass
+
 	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
 		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
 
@@ -65,6 +67,10 @@ class QshotApp(_qshot_core.Application):
 
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
+	def selectedEntities(self, page):
+		if not page:
+			page = self.window.page()
+		return page.selectedEntities()
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
@@ -154,14 +160,6 @@ class QshotApp(_qshot_core.Application):
 			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
 
 
-	def get_entity_type(self, entities):
-		if not entities:
-			raise qshot.ArgumentError('No entities specified')
-		typ = [e['entity_type'] for e in entities]
-		if len(set(typ)) > 1:
-			raise qshot.ArgumentError('More than one entity type in list')
-		return typ[0]
-
 	# debug things
 	def _shell_globals(self, print_=False):
 		glob = {}#globals().copy()
@@ -212,7 +210,15 @@ viewManager() viewManager
 
 
 	#---------------------------------------------------------------------------
-	# API METHODS
+	def __api(self): pass
+
+	def get_entity_type(self, entities):
+		if not entities:
+			raise qshot.ArgumentError('No entities specified')
+		typ = [e['entity_type'] for e in entities]
+		if len(set(typ)) > 1:
+			raise qshot.ArgumentError('More than one entity type in list')
+		return typ[0]
 
 	def select(self, *args, **kwargs):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
@@ -241,6 +247,8 @@ viewManager() viewManager
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
 
+
+	def __gui_commands(self): pass
 
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()

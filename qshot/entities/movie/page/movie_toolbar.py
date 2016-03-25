@@ -15,8 +15,8 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		butt = QtGui.QPushButton('Update')
 		butt.setIcon(qicons.actions.search.getQIcon())
-		butt.clicked.connect(lambda x: self.scan_movies())
-		butt.setToolTip('C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname'])
+		butt.clicked.connect(lambda x: self.signal_command2.emit('scan_movies'))
+		butt.setToolTip(qshot.ROOT + '/api/movie.py ' + self.config_page['projectname'])
 		self.addWidget(butt)
 ##		butt = QtGui.QPushButton('Convert Quicktimes')
 ##		butt.setIcon(qicons.shotgun.dlvr.getQIcon())

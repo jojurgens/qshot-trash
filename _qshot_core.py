@@ -98,11 +98,14 @@ class Application(object):
 	def execute_command(self, operation, args=None):
 		if hasattr(self, operation):
 			func = getattr(self, operation)
+			if args:
 			spec = inspect.getargspec(func)
-			if len(spec.args) > 1:
+				if len(spec.args) > 2:
 				func(**args)
-			else:
+				elif spec.args == 2:
 				func(args)
+			else:
+				func()
 
 		elif self._commands and operation in self._commands._commands:
 			self._commands._execute_command(operation, **args)
