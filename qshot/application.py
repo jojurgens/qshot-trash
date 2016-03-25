@@ -33,7 +33,10 @@ class QshotApp(_qshot_core.Application):
 		import qshot.gui.main
 		isinstance(self.window, qshot.gui.main.QshotWindow)
 
-	def __apps(): pass
+	#---------------------------------------------------------------------------
+	# App guis
+	#---------------------------------------------------------------------------
+	def __apps(self): pass
 
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
@@ -41,10 +44,10 @@ class QshotApp(_qshot_core.Application):
 		reload(scan_footage)
 
 		project = {'id':entities[0]['project']['id'],
-		                  'code':entities[0]['project']['code'],
-		                  'path_root':entities[0]['project']['path_root']}
+		           'code':entities[0]['project']['code'],
+		           'path_root':entities[0]['project']['path_root']}
 		entities = [{'id':x['id'],
-		                 'code':x['code']} for x in entities]
+		             'code':x['code']} for x in entities]
 
 		app = scan_footage.BatchGuiApp(self, self.window, project,
 		                               what = operation,
@@ -75,13 +78,30 @@ class QshotApp(_qshot_core.Application):
 			splashcreen.hide()
 			splashcreen.deleteLater()
 
-	def export_movies(self, args):
-		return self._show_shabang_kaboohm('export_movie_dialog', args)
-
 	def scan_versions(self, args):
 		return self._show_shabang_kaboohm('export_versions_dialog', args)
 
-	def __commands(): pass
+	def export_movies(self, args):
+		return self._show_shabang_kaboohm('export_movie_dialog', args)
+
+	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		entities = entities or self.selectedEntities(page)
+		project = project or entities[0]['project']
+		cmd = ('C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' \
+		       + project['code'])
+
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print bat
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+		bat.startfile()
+
+
+	#---------------------------------------------------------------------------
+	# COMMANDS
+	#---------------------------------------------------------------------------
+	def __commands(self): pass
 
 	def open_dir(self, entities):
 		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
@@ -151,14 +171,6 @@ class QshotApp(_qshot_core.Application):
 	def thumbnail_command(self, operation, entities):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail_party
-		"""
-		if operation == 'refresh_filmstrip_only':
-			entities = page.get_selected_entities()
-			import qshot.thumbnail.thumbnail_25 as thumbnail_25
-			thumbnail_25.refresh_thumbnails(page.page_type, entities,
-			                                refresh_thumbnail=False, refresh_filmstrip=True)
-			page.reloadGrid('refresh_filmstrip_only')
-		"""
 		entity_type = self.get_entity_type(entities)
 
 		if operation in ('height', 'width', 'longest'):
@@ -174,6 +186,11 @@ class QshotApp(_qshot_core.Application):
 			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
 
 
+	#---------------------------------------------------------------------------
+	# API
+	#---------------------------------------------------------------------------
+	def __api(self): pass
+
 	def get_entity_type(self, entities):
 		if not entities:
 			raise qshot.ArgumentError('No entities specified')
@@ -181,6 +198,53 @@ class QshotApp(_qshot_core.Application):
 		if len(set(typ)) > 1:
 			raise qshot.ArgumentError('More than one entity type in list')
 		return typ[0]
+
+	def select(self, *args, **kwargs):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def validate(self, entity_type, column, value, entity=None):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
+		if entity_type=='Asset' and column=='code':
+			message = ('Are you absolutely sure that you want to rename this asset?\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
+			if not self.show_question(message):
+				self.reload()
+				return False
+		return True
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(self, *args, **kwargs)
+
+	def load(self, *args, **kwargs):
+		return self.reader.load(*args, **kwargs)
+
+	#---------------------------------------------------------------------------
+	# GUI interaction
+	#---------------------------------------------------------------------------
+	def __gui_interaction(): pass
+
+	def page(self):
+		return self.window.page()
+
+	def selectedEntities(self, page):
+		if not page:
+			page = self.window.page()
+		return page.selectedEntities()
+
+	def register_widget(self, page_type, project_id, name, widget):
+		self.THINGS[name].setdefault((page_type, project_id), [])
+		self.THINGS[name][(page_type, project_id)].append(widget)
 
 	# debug things
 	def _shell_globals(self, print_=False):
@@ -232,47 +296,16 @@ viewManager() viewManager
 
 
 	#---------------------------------------------------------------------------
-	# API METHODS
-
-	def select(self, *args, **kwargs):
-		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		return self.api.select(*args, **kwargs)
-
-	def validate(self, entity_type, column, value, entity=None):
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if entity_type=='Asset' and column=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			if not self.show_question(message):
-				self.reload()
-				return False
-		return True
-
-	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
-		return self.api.set_value(entity_type, ids, key, value)
-
-	def find(self, *args, **kwargs):
-		return self.api.find(self, *args, **kwargs)
-
-	def load(self, *args, **kwargs):
-		return self.reader.load(*args, **kwargs)
-
-	def __main_gui(): pass
-
-	def page(self):
-		return self.window.page()
+	# GUI commands
+	#---------------------------------------------------------------------------
+	def __gui_commands(self): pass
 
 
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
 		page = self.window.page()
+		if page.view().isEditing:
+			return
 		if not entities:
 			entities = page.selectedEntities()
 
@@ -338,7 +371,7 @@ viewManager() viewManager
 			projectname, entity_type, values = \
 				text.strip().replace('qshot://','').split('/')
 			self.window.setPage(entity_type, projectname,
-				           after_switch_args={'setUrl': values})
+			                    after_switch_args={'setUrl': text.strip()})
 		else:
 			self.window.show_info_popup(('No Qshot URL in memory'), 2000)
 ##		if secretArgument!=2309309:
@@ -347,19 +380,20 @@ viewManager() viewManager
 ##		reload(qshot.scratch)
 ##		return qshot.scratch.pasteLink(self)
 
+	def parse_link(self, url):
+		projectname, entity_type, values = \
+				url.strip().replace('qshot://','').split('/')
+		values = [x.strip() for x in values.split(',')]
+		if all([all([x.isdigit() for x in word]) for word in values]):
+			values = map(int, values)
+		return projectname, entity_type, values
+
 	# callbacks
 	#def tags_updated(self, view, column, editor, index, values):
 	def tags_updated(self, colname, rowdata, values):
 		"""Called from TagColumn and TagEditor after saving tags"""
 		import qshot.gui.tagEditor2 as tageditor
 		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
-
-
-	def register_widget(self, page_type, project_id, name, widget):
-		self.THINGS[name].setdefault((page_type, project_id), [])
-		self.THINGS[name][(page_type, project_id)].append(widget)
-
-
 
 
 
