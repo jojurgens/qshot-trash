@@ -12,7 +12,6 @@ import qshot.qgrid.delegates as qgrid_delegates
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
-import qshot.gui.tagEditor_scratch as scratch
 
 
 class CompleterPopup(qg.QListView):

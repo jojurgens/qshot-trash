@@ -62,11 +62,12 @@ class QshotApp(_qshot_core.Application):
 		self.APPS['BatchGuiApp'].append(app)
 		return app
 
+	def scan_versions(self, args):
+		return self._show_shabang_kaboohm('export_versions_dialog', args)
+
 	def export_movies(self, args):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
 
-	def scan_versions(self, args):
-		return self._show_shabang_kaboohm('export_versions_dialog', args)
 	def selectedEntities(self, page):
 		if not page:
 			page = self.window.page()
@@ -150,14 +151,6 @@ class QshotApp(_qshot_core.Application):
 	def thumbnail_command(self, operation, entities):
 		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
 		import qshot.thumbnail_party
-		"""
-		if operation == 'refresh_filmstrip_only':
-			entities = page.get_selected_entities()
-			import qshot.thumbnail.thumbnail_25 as thumbnail_25
-			thumbnail_25.refresh_thumbnails(page.page_type, entities,
-			                                refresh_thumbnail=False, refresh_filmstrip=True)
-			page.reloadGrid('refresh_filmstrip_only')
-		"""
 		entity_type = self.get_entity_type(entities)
 
 		if operation in ('height', 'width', 'longest'):
@@ -266,6 +259,8 @@ viewManager() viewManager
 	def copy_link(self, setClipboard=True, entities=None):
 		tm = time.time()
 		page = self.window.page()
+		if page.view().isEditing:
+			return
 		if not entities:
 			entities = page.selectedEntities()
 
@@ -331,7 +326,7 @@ viewManager() viewManager
 			projectname, entity_type, values = \
 				text.strip().replace('qshot://','').split('/')
 			self.window.setPage(entity_type, projectname,
-				           after_switch_args={'setUrl': values})
+			                    after_switch_args={'setUrl': text.strip()})
 		else:
 			self.window.show_info_popup(('No Qshot URL in memory'), 2000)
 ##		if secretArgument!=2309309:
@@ -339,6 +334,14 @@ viewManager() viewManager
 ##		import qshot.scratch
 ##		reload(qshot.scratch)
 ##		return qshot.scratch.pasteLink(self)
+
+	def parse_link(self, url):
+		projectname, entity_type, values = \
+				url.strip().replace('qshot://','').split('/')
+		values = [x.strip() for x in values.split(',')]
+		if all([all([x.isdigit() for x in word]) for word in values]):
+			values = map(int, values)
+		return projectname, entity_type, values
 
 	# callbacks
 	#def tags_updated(self, view, column, editor, index, values):
