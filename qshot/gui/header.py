@@ -196,7 +196,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		# but what the fuck
 		if not QtGui.qt5:
 			import database_config
-			warning = ' '
+			warnings = []
 
 			path = __file__.replace('\\','/')
 			dev = ''
@@ -206,17 +206,18 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				pass
 			else:
 				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
-
+			if QtGui.PYSIDE:
+				warnings.append('PySide')
 			if dev:
-				warning = '%s %s' % (qshot.__version__, dev)
+				warnings.append('%s %s' % (qshot.__version__, dev))
 			if database_config.mysql_test_database:
-				warning += '\nUsing test database'
+				warnings.append('Test DB')
 
 			if database_config.mysql_test_database:
 				if database_config.mysql_test_database:
 					self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                               'font-weight:bold; text-align:right')
-				self.test_db_warning.setText(warning)
+				self.test_db_warning.setText(' - '.join(warnings))
 			elif dev:
 				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 				self.test_db_warning.setText(warning)

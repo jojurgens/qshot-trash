@@ -102,17 +102,18 @@ class LoadManager(object):
 		return self.page.GRID.LOADER
 
 	def setLoadId(self, what):
+		"""Deprecated"""
 		now = dt.datetime.now()
 		self.loadId = '%s/%s/%s ' % (self.pageConfig.page_type, what,
 		                             now.strftime('%H:%M:%S.%f'))
 
 		self.LOADS[self.loadId] = {'date': now,
 		                           'time': time.time()}
-		mainWindow = self.globalConfig.get('mainwindow_instance',
-		                                   self.page.widget.topLevelWidget())
-		windowTitle = mainWindow.windowTitle().split(' #')[0]
-		mainWindow.setWindowTitle(windowTitle+' # '+self.loadId)
-		#QtGui.QApplication.processEvents()
+##		mainWindow = self.globalConfig.get('mainwindow_instance',
+##		                                   self.page.widget.topLevelWidget())
+##		windowTitle = self.page.APP.window.windowTitle().split(' #')[0]
+##		self.page.APP.window.setWindowTitle(windowTitle+' # '+self.loadId)
+##		#QtGui.QApplication.processEvents()
 
 
 	def megaLoad(self, *args, **kwargs):

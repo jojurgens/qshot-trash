@@ -301,10 +301,19 @@ class Application(object):
 
 
 	def shutdown(self):
-		# Remove references to Qt objects
-		for k in ('PAGES', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
-		          'window'):
-			self.__dict__[k] = None
+		# Reset self.__dict__ to remove any references to Qt objects,
+		# in order to avoid crashes when Python exits.
+		# Todo? Close threads?
+		self.__dict__  = {}
+		#from qshot.qt import QtGui, QtCore
+##		def remove_qt_refs(data):
+##			if isinstance(data, list):
+##				for i, x in enumerate(data):
+##					if isinstance(x, (QtGui.QWidget, QtCore.QObject)):
+
+##		for k in ('APPS', 'SUBPAGES', 'THINGS', 'app_widgets', 'global_config',
+##		          'window'):
+##			self.__dict__[k] = None
 
 	# debug things
 	def show_shell(self):

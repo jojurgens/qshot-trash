@@ -101,6 +101,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	             **kwargs):
 		self.APP = APP
+		isinstance(APP, qshot.application.QshotApp)
 		#self.APP.window = self
 ##		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 ##		if qshot.MEGA:
@@ -565,6 +566,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
+			self.APP.shutdown()
 			event.accept()
 			qshot.startup._update_session_info('result', 'closed')
 			# SYS_EXIT 3.0

@@ -87,7 +87,7 @@ class QshotApp(_qshot_core.Application):
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
 		project = project or entities[0]['project']
-		cmd = ('C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' \
+		cmd = ('C:/Python26/python.exe ' + _qshot.ROOT + '/api/movie.py ' \
 		       + project['code'])
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)

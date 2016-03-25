@@ -71,7 +71,8 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self._add_project_actions(submenu_old_projects, more_projects)
+		self._add_project_actions(submenu_old_projects, more_projects,
+		                         ['knutsen','solan2'])
 
 		if 'qshot-dev' in __file__:
 			testProjectsMenu = QtGui.QMenu(self)
@@ -98,10 +99,10 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setIcon(icon.getQIcon())
 		return self._project
 
-	def project(self):
+	def project(self): # 3.0 only
 		return self._project
 
-	def findProject(self, projectname):
+	def findProject(self, projectname): # 3.0 only
 		try:
 			return api_cache.ProjectCache().get(projectname)
 		except:
@@ -110,8 +111,9 @@ class ProjectMenu(QtGui.QMenu):
 			import qshot.config
 			return qshot.config.default_projects['default']
 
-	def _add_project_actions(self, parent, projects):
-		for prj in projects:
+	def _add_project_actions(self, parent, projects, show_first=None):
+
+		def add_action(self, parent, prj):
 			name = prj['name'] or prj['code']
 			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
@@ -120,7 +122,21 @@ class ProjectMenu(QtGui.QMenu):
 			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 			ac = qth.makeAction(parent, name, callback, icon)
 			ac._DATA = prj
+			return ac
 
+
+		if show_first:
+			for prj in projects:
+				if prj['code'] in show_first:
+					ac = add_action(self, parent, prj)
+			parent.addSeparator()
+
+			for prj in projects:
+				if prj['code'] not in show_first:
+					ac = add_action(self, parent, prj)
+		else:
+			for prj in projects:
+				ac = add_action(self, parent, prj)
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):

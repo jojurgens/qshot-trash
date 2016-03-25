@@ -146,7 +146,7 @@ class Details(QtGui.QWidget):
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
-##				from qshot.gui.widgetss import qt5_videowidget
+##				from qshot.gui.widgets import qt5_videowidget
 ##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
 ##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
 ##				self.videoWidget.setMinimumHeight(200)
