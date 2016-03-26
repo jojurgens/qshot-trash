@@ -14,24 +14,18 @@ import qshot.api.note as api_note
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.notepanel_scratch as notepanel_scratch
-BETA3 = qshot.__version__.startswith('3')
-
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-_DEBUG_COLORS = False
-BETA3 = qshot.__version__.startswith('3')
-REDESIGN = True
-
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-_DEBUG_COLORS = False
-BETA3 = qshot.__version__.startswith('3')
-REDESIGN = False
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
-RELOAD = CONFIG.debug['reload_notes']
-QGROUPS = False
 
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
+#_DEBUG_COLORS = False
+#_DEBUG = True
+BETA3 = qshot.__version__.startswith('3')
+REDESIGN = True
+QGROUPS = _DEBUG
+BETA3 = qshot.__version__.startswith('3')
 if QGROUPS:
 	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_GROUP
 else:
@@ -415,8 +409,8 @@ class NoteWidget(_widgetOrQGroup):
 				self.setMinimumHeight(150)
 				layout = QtGui.QVBoxLayout()
 				self.setLayout(layout)
-				#if _DEBUG_COLORS:
-				self.setStyleSheet('background-color:red')
+				if _DEBUG_COLORS:
+					self.setStyleSheet('background-color:red')
 				spacerItem = QtGui.QSpacerItem(1, 1,
 				                               QtGui.QSizePolicy.Expanding,
 				                               QtGui.QSizePolicy.Expanding)
@@ -467,6 +461,7 @@ class NoteWidget(_widgetOrQGroup):
 				    name           = 'TaskNotes',
 				    gridConfig     = {
 				        'showGridLines': False,
+		                'columnOverride2016': {'showOnly': 'summary'},
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
@@ -524,7 +519,8 @@ class NoteWidget(_widgetOrQGroup):
 				DADDY = self.parent()
 				#widget = self = OpenCloseButtons(self)
 				widget = self
-				widget.setStyleSheet('background-color:orange')
+				if _DEBUG_COLORS:
+					widget.setStyleSheet('background-color:orange')
 				widget.setFixedHeight(44)
 				title_layout = QtGui.QHBoxLayout(widget)
 
