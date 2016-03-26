@@ -128,21 +128,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
 		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
 
-		class CopyPasteMenu(QtGui.QMenu):
-			copy_note = QtCore.pyqtSignal()
-			paste_note = QtCore.pyqtSignal()
-			def __init__(self, parent):
-				super(CopyPasteMenu, self).__init__(parent)
-				qth.makeAction(self, 'Copy Note', self.copy_note)
-				qth.makeAction(self, 'Paste as New Note', self.paste_note)
-
-		menu = CopyPasteMenu(self)
-		menu.copy_note.connect(self.copy_note)
-		menu.paste_note.connect(self.paste_note)
-		gui.button_tools.setMenu(menu)
-		gui.button_tools.setFlat(True)
-		gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
-		gui.button_tools.hide()
+		self._addCopyPasteButton()
 
 		gui.button_save.clicked.connect(  lambda *x: self.save_note())
 		gui.button_revert.clicked.connect(lambda *x: self.revert_note())
@@ -185,6 +171,23 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
 
 	def __copypaste(): pass
+
+	def _addCopyPasteButton(self):
+		class CopyPasteMenu(QtGui.QMenu):
+			copy_note = QtCore.pyqtSignal()
+			paste_note = QtCore.pyqtSignal()
+			def __init__(self, parent):
+				super(CopyPasteMenu, self).__init__(parent)
+				qth.makeAction(self, 'Copy Note', self.copy_note)
+				qth.makeAction(self, 'Paste as New Note', self.paste_note)
+
+		menu = CopyPasteMenu(self)
+		menu.copy_note.connect(self.copy_note)
+		menu.paste_note.connect(self.paste_note)
+		self.gui.button_tools.setMenu(menu)
+		self.gui.button_tools.setFlat(True)
+		self.gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
+		self.gui.button_tools.hide()
 
 	def copy_note(self):
 		import socket

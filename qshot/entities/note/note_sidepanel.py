@@ -202,6 +202,7 @@ class NoteWidget(_widgetOrQGroup):
 
 
 	def add_note(self):
+		"""Set gui mode to CreateNew (hide some and show other widgets)"""
 		self.__debug('')
 		if self.config_page['page_type']=='Note':
 			QtGui.QMessageBox.critical(self, 'Error',
@@ -356,18 +357,6 @@ class NoteWidget(_widgetOrQGroup):
 			splitterTopLayout.addWidget(self.GRID.CONTROLLER.gridView)
 			#splitterTopFrame.setStyleSheet('background-color:orange')
 
-		class ClosedNotesCheckBox(QtGui.QCheckBox):
-			def show(self):
-				if self._alwaysHide:
-					super(ClosedNotesCheckBox, self).setVisible(False)
-				else:
-					super(ClosedNotesCheckBox, self).show()
-			def setVisible(self, state):
-				if self._alwaysHide:
-					super(ClosedNotesCheckBox, self).setVisible(False)
-				else:
-					super(ClosedNotesCheckBox, self).setVisible(state)
-
 		cb = self.show_closed_notes_checkBox = \
 		    ClosedNotesCheckBox('Show Closed Notes')
 		cb._alwaysHide = self.config_page['page_type'] == 'Note'
@@ -403,36 +392,13 @@ class NoteWidget(_widgetOrQGroup):
 
 		self.editAreaLayout.addWidget(self.edit_area)
 
-		class SpacerWidget(_widgetOrQGroup):
-			def __init__(self, parent, name):
-				super(SpacerWidget, self).__init__(parent, name)
-				self.setMinimumHeight(150)
-				layout = QtGui.QVBoxLayout()
-				self.setLayout(layout)
-				if _DEBUG_COLORS:
-					self.setStyleSheet('background-color:red')
-				spacerItem = QtGui.QSpacerItem(1, 1,
-				                               QtGui.QSizePolicy.Expanding,
-				                               QtGui.QSizePolicy.Expanding)
-				layout.addItem(spacerItem)
-
-		self.spacerWidgetXXXs = SpacerWidget(self, 'SpacerWidget')
+		self.spacerWidgetXXXs = _SpacerWidget(self, '_SpacerWidget')
 		self.editAreaLayout.addWidget(self.spacerWidgetXXXs)
 
 		if self.config_page['page_type'] == 'Note':
 			self.noteWidgetLayout.addWidget(self.headerWidget)
 			self.noteWidgetLayout.addWidget(self.note_edit_0_frame)
 		else:
-			class Splitarooni(QtGui.QSplitter):
-				def createHandle(self):
-					class SplitterHandle(QtGui.QSplitterHandle):
-						def __init__(self, orientation,  parent):
-							super(SplitterHandle, self).__init__(orientation, parent)
-							palette = self.palette()
-							palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-							self.setPalette(palette)
-					return SplitterHandle(self.orientation(), self)
-
 			self.splitter = Splitarooni(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
 			self.splitter.setOrientation(QtCore.Qt.Vertical)
@@ -491,93 +457,6 @@ class NoteWidget(_widgetOrQGroup):
 
 
 	def _build_open_close_buttons(self): # gui
-		class OpenCloseButtons(_widgetOrQGroup):
-			def __init__(self, parent):
-				super(OpenCloseButtons, self).__init__(parent)
-				self.setTitle('OpenCloseButtons')
-
-			def resizeEvent(self, event):
-				super(OpenCloseButtons, self).resizeEvent(event)
-				#print self.width()
-				if self.width() < 260:
-					self.button_reopen_note.setText('Open')
-					self.button_close_note.setText('Close')
-					self.button_add_note.setText('Add')
-					for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
-						b.setMinimumWidth(60)
-						b.setMaximumWidth(60)
-				else:
-					self.button_reopen_note.setText('Open Note')
-					self.button_close_note.setText('Close Note')
-					self.button_add_note.setText('Add Note')
-					for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
-						b.setMinimumWidth(90)
-						b.setMaximumWidth(90)
-
-
-			def build(self):
-				DADDY = self.parent()
-				#widget = self = OpenCloseButtons(self)
-				widget = self
-				if _DEBUG_COLORS:
-					widget.setStyleSheet('background-color:orange')
-				widget.setFixedHeight(44)
-				title_layout = QtGui.QHBoxLayout(widget)
-
-				#widget.setContentsMargins(0,0,0,0)
-				#title_layout.setContentsMargins(0,0,0,0)
-				spacer = QtGui.QSpacerItem(1, 1,
-					                       QtGui.QSizePolicy.Expanding,
-					                       QtGui.QSizePolicy.Fixed)
-				title_layout.addItem(spacer)
-
-##				placeHolderButton = QtGui.QPushButton('xx')
-##				placeHolderButton.setFixedWidth(1) # old:22
-##				placeHolderButton.setFixedHeight(26)
-##				placeHolderButton.setFlat(False)
-##				placeHolderButton.setFocusPolicy(Qt.NoFocus)
-##				title_layout.addWidget(placeHolderButton)
-##				placeHolderButton.setStyleSheet("""
-##					QPushButton {
-##					    border-radius: 6px;
-##					}""")
-				for label, name, callback in [
-					('Open Note', 'reopen_note', DADDY.openNote),
-					('Close Note', 'close_note', DADDY.closeNote),
-					('Add Note', 'add_note', DADDY.add_note)]:
-					button = QtGui.QPushButton(label)
-					button.setFixedHeight(26)
-					#button.setMinimumWidth(1)
-					#button.setMaximumWidth(1)
-					button.setFocusPolicy(Qt.NoFocus)
-					button.setStyleSheet(qgui.styleSheet('boringButton', radius=5))
-##					                     """
-##					    QPushButton {
-##						    border: 1px solid rgb(54,54,54);
-##					        border-radius: 6px;
-##					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##					                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
-##					        /*min-width: 80px;*/
-##					    }
-##
-##					    QPushButton:pressed {
-##					        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-##					                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
-##					    }
-##					    QPushButton:default {
-##					        border-color: navy; /* make the default button prominent */
-##					}""")
-					if callback:
-						button.clicked[bool].connect(callback)
-					button.hide()
-					title_layout.addWidget(button)
-					setattr(self, 'button_'+name, button)
-					setattr(widget, 'button_'+name, button)
-					CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
-
-				title_layout.insertWidget(1, DADDY.edit_area.gui.button_tools)
-				DADDY.button_tools = DADDY.edit_area.gui.button_tools
-
 		self.openCloseButtons = OpenCloseButtons(self)
 		self.openCloseButtons.build()
 
@@ -885,6 +764,132 @@ class NoteGrid(grid.Grid):
 
 	def load(self, notes, select_row=True):
 		raise Exception('DEPRECATEd: NoteGrid.load')
+
+
+class ClosedNotesCheckBox(QtGui.QCheckBox):
+	def show(self):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).show()
+	def setVisible(self, state):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).setVisible(state)
+
+
+class OpenCloseButtons(_widgetOrQGroup):
+	def __init__(self, parent):
+		super(OpenCloseButtons, self).__init__(parent)
+		self.setTitle('OpenCloseButtons')
+
+	def resizeEvent(self, event):
+		super(OpenCloseButtons, self).resizeEvent(event)
+		#print self.width()
+		if self.width() < 260:
+			self.button_reopen_note.setText('Open')
+			self.button_close_note.setText('Close')
+			self.button_add_note.setText('Add')
+			for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+				b.setMinimumWidth(60)
+				b.setMaximumWidth(60)
+		else:
+			self.button_reopen_note.setText('Open Note')
+			self.button_close_note.setText('Close Note')
+			self.button_add_note.setText('Add Note')
+			for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+				b.setMinimumWidth(90)
+				b.setMaximumWidth(90)
+
+
+	def build(self):
+		DADDY = self.parent()
+		#widget = self = OpenCloseButtons(self)
+		widget = self
+		if _DEBUG_COLORS:
+			widget.setStyleSheet('background-color:orange')
+		widget.setFixedHeight(44)
+		title_layout = QtGui.QHBoxLayout(widget)
+
+		#widget.setContentsMargins(0,0,0,0)
+		#title_layout.setContentsMargins(0,0,0,0)
+		spacer = QtGui.QSpacerItem(1, 1,
+	                               QtGui.QSizePolicy.Expanding,
+	                               QtGui.QSizePolicy.Fixed)
+		title_layout.addItem(spacer)
+
+		##placeHolderButton = QtGui.QPushButton('xx')
+		##placeHolderButton.setFixedWidth(1) # old:22
+		##placeHolderButton.setFixedHeight(26)
+		##placeHolderButton.setFlat(False)
+		##placeHolderButton.setFocusPolicy(Qt.NoFocus)
+		##title_layout.addWidget(placeHolderButton)
+		##placeHolderButton.setStyleSheet("""
+		##	QPushButton {
+		##	    border-radius: 6px;
+		##	}""")
+		for label, name, callback in [
+	        ('Open Note', 'reopen_note', DADDY.openNote),
+	        ('Close Note', 'close_note', DADDY.closeNote),
+	        ('Add Note', 'add_note', DADDY.add_note)]:
+			button = QtGui.QPushButton(label)
+			button.setFixedHeight(26)
+			#button.setMinimumWidth(1)
+			#button.setMaximumWidth(1)
+			button.setFocusPolicy(Qt.NoFocus)
+			button.setStyleSheet(qgui.styleSheet('boringButton', radius=5))
+			##                     """
+			##    QPushButton {
+			##	    border: 1px solid rgb(54,54,54);
+			##        border-radius: 6px;
+			##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			##                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+			##        /*min-width: 80px;*/
+			##    }
+			##
+			##    QPushButton:pressed {
+			##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+			##                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+			##    }
+			##    QPushButton:default {
+			##        border-color: navy; /* make the default button prominent */
+			##}""")
+			if callback:
+				button.clicked[bool].connect(callback)
+			button.hide()
+			title_layout.addWidget(button)
+			setattr(self, 'button_'+name, button)
+			setattr(widget, 'button_'+name, button)
+			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
+
+		title_layout.insertWidget(1, DADDY.edit_area.gui.button_tools)
+		DADDY.button_tools = DADDY.edit_area.gui.button_tools
+
+
+class Splitarooni(QtGui.QSplitter):
+	def createHandle(self):
+		class SplitterHandle(QtGui.QSplitterHandle):
+			def __init__(self, orientation,  parent):
+				super(SplitterHandle, self).__init__(orientation, parent)
+				palette = self.palette()
+				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+				self.setPalette(palette)
+		return SplitterHandle(self.orientation(), self)
+
+
+class _SpacerWidget(_widgetOrQGroup):
+	def __init__(self, parent, name):
+		super(_SpacerWidget, self).__init__(parent, name)
+		self.setMinimumHeight(150)
+		layout = QtGui.QVBoxLayout()
+		self.setLayout(layout)
+		if _DEBUG_COLORS:
+			self.setStyleSheet('background-color:red')
+		spacerItem = QtGui.QSpacerItem(1, 1,
+	                                   QtGui.QSizePolicy.Expanding,
+	                                   QtGui.QSizePolicy.Expanding)
+		layout.addItem(spacerItem)
 
 
 if __name__=='__main__':
