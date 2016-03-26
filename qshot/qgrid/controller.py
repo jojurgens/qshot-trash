@@ -727,9 +727,9 @@ class Controller(QtCore.QObject):
 
 	def getSavedSettings(self):
 		tm = time.time()
-##		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
-##			settings = {}
-##		else:
+		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
+			settings = {}
+		else:
 		qsettings = self._qsettings()
 		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 

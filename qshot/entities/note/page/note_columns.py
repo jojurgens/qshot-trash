@@ -25,73 +25,69 @@ class EntityColumn(qshot.qgrid.columns.Column): # same'ish as TaskCodeColumn
 	}
 
 
+##def columnEntry(code, name, datatype='str', editable=False, visible=True, **config):
+##	return [code,
+##	        name or code.replace('_',' ').capitalize(),
+##	        datatyp, editable, not visible, config]
+
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def _config(self, junior=False):
-
-		if isinstance(junior, list):
-			forceShow = junior
-			junior = True
-		else:
-			forceShow = []
-
-		def showHide(code):
-			return junior and code not in forceShow
-
-		return [
-		    ('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
-			('id',            '',          'id',     False,   {'hidden':  True}),
+		visible = not junior
+		config = [
+		    ('hack',            '.',            'str',    False,    {'private':True}),
+			('id',              '',             'id',     False,    {}),
 
 		    FilmStripColumn(width=63, hidden=junior),
 
-			('type',          '',          'str',    False,   {'cellClass': note_cell.NoteIconCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+			('type',            '',             'str',    False,    {'cellClass': note_cell.NoteIconCell,
+		                                                             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+		    ('all_the_shit',    'Summary',      'str',    False,    {'cellClass': note_cell.AllShitCell,
+		                                                             'cellDelegateClass': note_cell.AllShitDelegate}),
+		    ('project_entity',  'Project/Entity','str',   False,    {'cellClass': note_cell.ProjectEntityCell,
+		                                                             'cellDelegateClass': note_cell.ProjectEntityDelegate}),
+		    ('author_date',     'Auth/Date',    'str',    False,    {'html': True,
+		                                                             'cellClass': note_cell.AuthorDateSummary}),
 
-		    ('all_the_shit','Summary', 'str', False,          {'cellClass': note_cell.AllShitCell,
-		                                                       'cellDelegateClass': note_cell.AllShitDelegate,
-		                                                       'hidden': True}),
-		    ('project_entity','Project/Entity', 'str',False,      {'cellClass': note_cell.ProjectEntityCell,
-		                                                       'cellDelegateClass': note_cell.ProjectEntityDelegate,
-		                                                       'hidden': showHide('project_entity')}),
-		    ('author_date',   'Auth/Date',    'str',False,   {'html': True,
-		                                                      'cellClass': note_cell.AuthorDateSummary,
-		                                                      'hidden': showHide('author_date')}),
+		    ('projectname',     'Project',      'str',    False,    {'hidden': True}),
 
-		    ('projectname',   'Project',   'str',    False,   {'hidden': True}),
+			('link_code',       'Entity',       'str',    False,    {'cellClass': note_cell.EntityCell,
+		                                                             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+		    task_columns.TaskStepColumn(gridConfig=666,
+				                        width = 20,
+				                        hidden = junior),
+		    ('author',          '',             'str',    False,    {}),
 
-			('link_code',     'Entity',    'str',    False,   {'cellClass': note_cell.EntityCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
-		                                                       'hidden': True}),
-##			('assets',     '',    'str',    False,    {'hidden':True}),
-##			('shots',      '',    'str',    False,    {'hidden':True}),
-##			('tasks',      '',    'str',    False,    {'hidden':True}),
+			('status',          '',             'str',    False,    {'cellClass': note_cell.NoteIconCell,
+		                                                             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                             'hidden': True}),
 
-		    task_columns.TaskStepColumn(gridConfig=666, width=(20,20)[junior]),
-		    ('author',        '',          'str',    False,    {'hidden': not junior}),
+			('closed',          '',             'bool',   False,    {}),
+		    ('reply_count',     'Replies',      'int',    False,    {'cellClass': note_cell.ReplyCell}),
+			('created_at',      'Date',         'str',    False,    {'cellClass': note_cell.DateCell}),
 
-			('status',        '',          'str',    False,    {'hidden': True,
-		                                                        'cellClass': note_cell.NoteIconCell,
-		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
-
-			('closed',        '',          'bool',    False,    {'hidden': True}),
-		    ('reply_count',   'Replies',   'int',    False,    {'hidden': True,
-		                                                        'cellClass': note_cell.ReplyCell}),
-			('created_at',    'Date',      'str',    False,    {'cellClass': note_cell.DateCell,
-		                                                        'hidden': not junior}),
-
-			('subject',       '',          'str',    True,    {}),
-			('content',       '',          'str',    True,    {'wordwrap': True,
-		                                                       'html': True,
-		                                                       'cellClass': note_cell.ContentCell,
-		                                                       #'goddamnColorHack__setColorBasedOnValue': True,
-		                                                       'lineBreaks': True,
-		                                                       'showToolTip': True,
-		                                                       'hidden': showHide('content')}),
+			('subject',         '',             'str',    True,     {}),
+			('content',         '',             'str',    True,     {'wordwrap': True,
+		                                                             'html': True,
+		                                                             'cellClass': note_cell.ContentCell,
+		                                                             #'goddamnColorHack__setColorBasedOnValue': True,
+		                                                             'lineBreaks': True,
+		                                                             'showToolTip': True}),
 
 			#('status',        'S',         'str',   False,    {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
 			#('to',            '',          'str',    False,    {}),
 			]
+##			('assets',     '',    'str',    False,    {'hidden':True}),
+##			('shots',      '',    'str',    False,    {'hidden':True}),
+##			('tasks',      '',    'str',    False,    {'hidden':True}),
+
+		if junior:
+			for entry in config:
+
+				if isinstance(entry, tuple):
+					entry[4]['hidden'] = entry[0] != 'all_the_shit'
+		return config
 
 
 	def __init__(self, projectname='', junior=False, **swallow):
