@@ -451,6 +451,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			for box in self.reply_boxes:
 				box.hide()
 
+##		if self.DADDY.REDESIGN:
+##			self.DADDY.newNoteBox.setCreateMode(on_off)
+
 
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
@@ -620,6 +623,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values)
 		self._set_dirty()
+		if self.DADDY.REDESIGN:
+			self.DADDY.newNoteBox.setEditingDisabled('cancel_create_note')
 ##		LOG('')
 ##		qth.setValue(self.gui.f_subject, '', True)
 ##		qth.setValue(self.gui.f_content, '', True)
@@ -671,7 +676,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if 'project' in note and note['project']['status'].lower()!='active':
 			self.__debug('   Project is inactive; disable form')
 			self.setDisabled(True)
-		elif note['closed']:
+		elif not note or note['closed']:
 			self.__debug('   Note is closed; disable form')
 			self.setDisabled(True)
 		else:
@@ -845,6 +850,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def _refresh_step_menu(self, note):
 		"""Renamed from STEP_MENU_refresh"""
 		##	entity_ = note['step']
+		if not note:
+			# probably cancelled writing new note
+			return
 		if 'project' in note:
 			projectname = note['project']['code']
 		else:
@@ -1170,7 +1178,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		for box in self.picture_boxes:
 			box.hide()
 
-		if note['attachment']:
+		if note and note['attachment']:
 			if isinstance(note['attachment'], basestring):
 				try:
 					note['attachment'] = eval(note['attachment'])

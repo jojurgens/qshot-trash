@@ -59,6 +59,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.state = ''
 		self.DEMO = DEMO
 		self.config_page = config_page
+		self.REDESIGN = self.config_page['page_type'] != 'Note' and REDESIGN
 
 		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
 		if qgui.note_space:
@@ -355,16 +356,21 @@ class NoteWidget(_widgetOrQGroup):
 		cb.setFocusPolicy(Qt.NoFocus)
 		self.widgets['show_closed_notes_checkBox'] = cb
 		cb.hide()
-		if REDESIGN:
+
+		if self.REDESIGN:
 			checkBoxLayout = QtGui.QHBoxLayout()
 			checkBoxLayout.setContentsMargins(0,5,0,0)
-			checkBoxLayout.addWidget(self.show_closed_notes_checkBox)
-			checkBoxLayout.addWidget(QtGui.QCheckBox('piss'))
+			checkBoxLayout.addWidget(cb)
+##			copyButt = qtw.PushButton('Copy/Paste', fixedSize=(40,20))
+##			closeButt = qtw.PushButton('Close', fixedSize=(40,20))
+##			checkBoxLayout.addWidget(self.show_closed_notes_checkBox)
+##			checkBoxLayout.addWidget(copyButt)
+##			checkBoxLayout.addWidget(closeButt)
+##			#checkBoxLayout.addWidget(QtGui.QCheckBox('piss'))
 			splitterTopLayout.addLayout(checkBoxLayout)
 
-			line = QtGui.QLineEdit(self)
-			line.setPlaceholderText('Write Note...')
-			self.editAreaLayout.addWidget(line)
+			self.newNoteBox = NewNoteBox(self, None, None)
+			self.editAreaLayout.addWidget(self.newNoteBox)
 		else:
 			w = self.retainSpacingWidget = _widgetOrQGroup(self, 'retainSpacing')
 			l = self.retainSpacingLayout = QtGui.QHBoxLayout()
@@ -406,6 +412,14 @@ class NoteWidget(_widgetOrQGroup):
 			self.splitter.setStretchFactor(1,100)
 
 		self._add_bottom_shit()
+
+		if self.REDESIGN:
+			self.newNoteBox.oldTitleEdit = self.edit_area.gui.f_subject
+			self.newNoteBox.oldContentWidget = self.edit_area.gui.f_content
+			self.widgets['button_add_note'].shown.connect(
+			    lambda: self.newNoteBox.setCreateMode(True))
+			self.widgets['button_add_note'].hidden.connect(
+			    lambda: self.newNoteBox.setCreateMode(False))
 
 
 	def _build_header(self): # gui
@@ -494,6 +508,22 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _add_bottom_shit(self): # gui
 		self.__debug('')
+		if self.REDESIGN:
+			self.editAreaLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+			                                              QtGui.QSizePolicy.Expanding))
+			self.bottomWidget = BottomWidget(self)
+			self.editAreaLayout.addWidget(self.bottomWidget)
+			self.edit_area.gui.f_task_id = self.bottomWidget.f_task_id
+			self.edit_area.gui.f_note_id = self.bottomWidget.f_note_id
+
+			self.bottomWidget.insertButton(self.widgets['button_tools'])
+			self.bottomWidget.insertButton(self.widgets['button_screenGrab'])
+			#self.bottomWidget.insertButton(self.widgets['button_save'])
+			#self.bottomWidget.insertButton(self.widgets['button_cancel'])
+			#self.bottomWidget.insertButton(self.widgets['button_revert'])
+			self.bottomWidget.insertButton(self.widgets['button_reopen_note'])
+
+			return
 		horizontalLayout = QtGui.QHBoxLayout()
 		self.editAreaLayout.addLayout(horizontalLayout)
 		horizontalLayout.addItem(spacerItem)
@@ -660,6 +690,8 @@ class NoteWidget(_widgetOrQGroup):
 ##			self.box.hide()
 ##			self.state = 'nada'
 			self._set_show_closed_notes_visibility(False)
+			if self.REDESIGN:
+				self.newNoteBox.setCreateMode(True)
 			return
 		else:
 			self.show()
@@ -768,20 +800,160 @@ class NoteGrid(grid.Grid):
 		raise Exception('DEPRECATEd: NoteGrid.load')
 
 
-class ClosedNotesCheckBox(QtGui.QCheckBox):
-	def show(self):
-		if self._alwaysHide:
-			super(ClosedNotesCheckBox, self).setVisible(False)
-		else:
-			super(ClosedNotesCheckBox, self).show()
-	def setVisible(self, state):
-		if self._alwaysHide:
-			super(ClosedNotesCheckBox, self).setVisible(False)
-		else:
-			super(ClosedNotesCheckBox, self).setVisible(state)
+class NewNoteBox(QtGui.QFrame):
+	def __init__(self, parent, oldTitleEdit, oldContentWidget):
+		super(NewNoteBox, self).__init__(parent)
+		self.notePanel = parent
+		#self.setStyleSheet('background-color:rgb(77,77,77)')
+		self.oldTitleEdit = oldTitleEdit
+		self.oldContentWidget = oldContentWidget
 
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+
+		self.newNote_titleEdit = NewNoteLineEdit(self)
+		self.newNote_titleEdit.startedEditing.connect(self.startedEditing)
+		self.newNote_contentEdit = QtGui.QTextEdit(self)
+		self.newNote_contentEdit.setMaximumHeight(88)
+##		self.newNote_contentEdit.hide()
+
+		lay.addWidget(self.newNote_titleEdit)
+		lay.addWidget(self.newNote_contentEdit)
+
+		self.setContentsMargins(0,0,0,0)
+		lay.setContentsMargins(0,0,0,0)
+##		self.setMinimumHeight(20)
+##		self.setMaximumHeight(20)
+		self.setSizePolicy(QtGui.QSizePolicy.Expanding,
+		                   QtGui.QSizePolicy.Minimum)
+		self.setEditingDisabled('__init__')
+
+	def setCreateMode(self, onOff):
+		return
+		if onOff:
+			self.newNote_titleEdit.setText('')
+			self.newNote_titleEdit.setPlaceholderText('Write Note...')
+			self.newNote_titleEdit.setEnabled(True)
+		else:
+			self.newNote_titleEdit.setText('')
+			self.newNote_titleEdit.setPlaceholderText('Fuck You')
+			self.newNote_titleEdit.setEnabled(False)
+
+	def reset(self, enableTotle):
+		title = self.newNote_titleEdit
+		title.setText('')
+		title._currentValue = ''
+		title.setEnabled(enableTotle)
+		title.setPlaceholderText(['','Write Note...'][enableTotle])
+
+		self.newNote_contentEdit.hide()
+		self.setMinimumHeight(20)
+		self.setMaximumHeight(20)
+
+	def setEditingEnabled(self, caller):
+		self.reset(True)
+		title = self.newNote_titleEdit
+		title.setEnabled(True)
+		title.setPlaceholderText('Write Note...')
+
+	def setEditingDisabled(self, caller):
+		self.reset(False)
+		self.newNote_titleEdit._startedEditing = False
+
+	def startedEditing(self):
+		self.notePanel.add_note()
+		self.newNote_contentEdit.show()
+		self.setMinimumHeight(100)
+		self.setMaximumHeight(100)
+
+	def cancelEdit(self):
+		self.reset(True)
+
+
+class NewNoteLineEdit(QtGui.QLineEdit):
+	startedEditing = QtCore.Signal()
+	def __init__(self, parent):
+		super(NewNoteLineEdit, self).__init__(parent)
+		self.setPlaceholderText('Write Note...')
+		self._startedEditing = False
+		self._currentValue = ''
+		self.textEdited.connect(self.onTextEdited)
+		##self.textChanged.connect(self.onTextChanged)
+
+
+	def _onStartedEditing(self, text):
+		if not self._startedEditing:
+			self._startedEditing = True
+			self.startedEditing.emit()
+
+	def onTextEdited(self, text):
+		print 'onTextEdited', text
+		self._onStartedEditing(text)
+		self.parent().oldTitleEdit.setPlainText(text)
+		self.setFocus()
+
+	##def onTextChanged(self, text):
+	##	print 'onTextChanged', text
+
+class BottomWidget(QtGui.QWidget):
+	def __init__(self, parent):
+		super(BottomWidget, self).__init__(parent)
+		self._noteWidget = parent
+
+		from qshot.qt.widgets import separator
+
+		vLayout = QtGui.QVBoxLayout(self)
+		hLayout1 = QtGui.QHBoxLayout()
+		hLayout2 = QtGui.QHBoxLayout()
+
+		vLayout.addWidget(separator.Separator(self))
+		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
+	                                       QtGui.QSizePolicy.Minimum))
+		hLayout2.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
+	                                       QtGui.QSizePolicy.Minimum))
+		vLayout.addLayout(hLayout1)
+		vLayout.addLayout(hLayout2)
+		self.mainLayout = hLayout1
+
+		#hLayout1.addWidget(QtGui.QPushButton('cock'))
+		#hLayout1.addWidget(QtGui.QPushButton('faen'))
+		self.labels = []
+		for x in ("Task id:", "   Note id"):
+			self.labels.append(QtGui.QLabel(self))
+			self.labels[-1].setText(x)
+			self.labels.append(QtGui.QLabel(self))
+			self.labels[-1].setText(x)
+		for lab in self.labels:
+			lab.setEnabled(False)
+			hLayout2.addWidget(lab)
+		self.f_task_id = self.labels[1]
+		self.f_note_id = self.labels[3]
+
+	def insertButton(self, button):
+		self.mainLayout.addWidget(button)
+
+
+
+class _TrackVisibilityButton(QtGui.QPushButton):
+	shown = QtCore.Signal()
+	hidden = QtCore.Signal()
+
+	def show(self):
+		self.shown.emit()
+		super(_TrackVisibilityButton, self).show()
+	def hide(self):
+		self.hidden.emit()
+		super(_TrackVisibilityButton, self).hide()
+	def setVisible(self, state):
+		if state:
+			self.shown.emit()
+		else:
+			self.hidden.emit()
+		super(_TrackVisibilityButton, self).setVisible(state)
 
 class OpenCloseButtons(_widgetOrQGroup):
+
+
 	def __init__(self, parent):
 		super(OpenCloseButtons, self).__init__(parent)
 		self.setTitle('OpenCloseButtons')
@@ -835,7 +1007,7 @@ class OpenCloseButtons(_widgetOrQGroup):
 	        ('Open Note', 'reopen_note', DADDY.openNote),
 	        ('Close Note', 'close_note', DADDY.closeNote),
 	        ('Add Note', 'add_note', DADDY.add_note)]:
-			button = QtGui.QPushButton(label)
+			button = _TrackVisibilityButton(label)
 			button.setFixedHeight(26)
 			#button.setMinimumWidth(1)
 			#button.setMaximumWidth(1)
@@ -895,7 +1067,7 @@ class _Splitter(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 
-class _SpacerWidget(_widgetOrQGroup):
+class _SpacerWidget(notepanel_scratch._widgetOrQGroup_GROUP):
 	def __init__(self, parent, name):
 		super(_SpacerWidget, self).__init__(parent, name)
 		self.setMinimumHeight(150)
