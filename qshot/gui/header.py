@@ -220,10 +220,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				self.test_db_warning.setText(' - '.join(warnings))
 			elif dev:
 				self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-				self.test_db_warning.setText(warning)
+				self.test_db_warning.setText(' - '.join(warnings))
 
 			if dev or database_config.mysql_test_database:
 				self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
+
+
 	def _add_projectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 		                                           self.projectButton)

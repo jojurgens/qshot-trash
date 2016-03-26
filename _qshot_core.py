@@ -10,10 +10,17 @@ import UserDict
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 QT_VERSION = 'PySide'
+
 if sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
-if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+
+if sys.executable.lower().endswith('rv.exe'): # os.name!
+	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
+	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
+
+elif any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+
 MAYA = 'maya' in sys.executable.lower()
 
 
