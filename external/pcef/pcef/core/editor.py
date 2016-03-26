@@ -243,8 +243,8 @@ class QCodeEdit(QtGui.QPlainTextEdit):
             else:
                 encoding = chardet.detect(data)['encoding']
         except ImportError:
-            logging.getLogger("pcef").warning("chardet not available, "
-                                              "using utf8 by default")
+##            logging.getLogger("pcef").warning("chardet not available, "
+##                                              "using utf8 by default")
             encoding = self.getDefaultEncoding()
         return encoding
 

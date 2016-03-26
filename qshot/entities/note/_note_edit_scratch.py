@@ -622,14 +622,23 @@ def __NOTEEDIT_save_reply(self, creating_new=False, close=-1, delete=-1):
 	reply_id = DATA_save_reply(self._note_values['id'], reply_text)
 	self.signal_request_reload.emit(current_node_id)
 	# dont think this does anything
-	self.signal_reply_saved.emit(self._note_values['id'], reply_id, 'NOTEEDIT_save_reply')
+	self.signal_reply_saved.emit(self._note_values['id'], 
+								 reply_id, 'NOTEEDIT_save_reply')
 
 	scroll = self.verticalScrollBar()
 	scroll.setSliderPosition(scroll.maximum())
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
 
-def __DATA_save_reply(note_id, reply_text):
+	QtGui.QApplication.processEvents() # ok
+
+	if qshot.BETA_26['note_email']:
+		import qshot.api.mail as mail
+		reload(mail)
+		email = mail.send_message_when_reply_added(reply['id'])
+		self._emailThreads.append(email.thread)
+
+def DATA_save_reply(note_id, reply_text):
 	LOG('')
 	reply = Reply(code = str(dt.datetime.now()),
 	              content = reply_text,
@@ -638,7 +647,7 @@ def __DATA_save_reply(note_id, reply_text):
 	note = find_note(m.Note.id==note_id)
 	note.replies.append(reply)
 	reply.commit()
-	return reply.id
+	return reply
 
 
 
@@ -914,8 +923,6 @@ def __NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	scribbleWindow.scribbleArea.saveImage(path, 'png')
 
 
-##	import qshot.gui.thumbnail.thumbnail as thumbnail
-##	reloax(thumbnail)
 ##	thumb = thumbnail.save_thumbnail(self, 'Note', note_id, path,
 ##	                                 fit='none', fancy_return=True)
 ##	thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem

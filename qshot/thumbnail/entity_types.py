@@ -1,8 +1,8 @@
-__all__ = ['save_note_thumbnail_th25']
+__all__ = ['create_note_thumbnail']
 
 import traceback
 import qshot.config as CONFIG
-import qshot.thumbnail.thumbnail_25 as thm
+import qshot.thumbnail.thumb_hacks as thumb_hacks
 from qshot import Path
 import qshot.lib.helpers as h
 
@@ -20,7 +20,7 @@ def _error_message(widget, title, message):
 	QtGui.QMessageBox.critical(widget, title, message,
 	                           QtGui.QMessageBox.Ok)
 
-def save_note_thumbnail_th25(note, self, path):
+def create_note_thumbnail(note, self, path):
 	LOG('')
 	if CHECK_TRACE:
 		# make sure we know every function that call this one
@@ -28,13 +28,13 @@ def save_note_thumbnail_th25(note, self, path):
 		if not any([x in stack for x in('DATA_save_dropped_attachment',
 		                                'save_annotated_image')]):
 			_traceback()
-			print 'Received call from unknown function'
+			raise Exception('Received call from unknown function')
 
-	thumb = thm.create_thumbnail_th25(note,
-	                                 source = path,
-	                                 fit = 'none',
-	                                 error_callback = lambda *x: _error_message(widget, *x),
-	                                 save_to_database = False)
+	thumb = thumb_hacks.create_thumbnail_th25(note,
+	                                       source = path,
+	                                       fit = 'none',
+	                                       error_callback = lambda *x: _error_message(widget, *x),
+	                                       save_to_database = False)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem

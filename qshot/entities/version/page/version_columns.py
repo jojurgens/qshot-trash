@@ -262,10 +262,11 @@ def TAKE_CODE_setDATA(self):
 def CODE_setDATA(self):
 	data = self._rowSourceData
 	# 2.37 CutPage
+
 	CUT = self.sourceData[0]['entity_type'] == 'Cut'
 	if CUT:
 		if 'Black Video' in data['code']:
-			self.value_display = '<font color=orange>Black Video</font>'
+			self.value_display = '<FONTCOLOR=orange>Black Video</font>'
 			return self.value_display
 		shotname = data['shotname']
 		version  = data['version']
@@ -281,13 +282,16 @@ def CODE_setDATA(self):
 	step    = data['step']
 
 	text = self.value
-	#text = '<font color=grey>'+self.value+'</font>'
+	#text = '<FONTCOLOR=grey>'+self.value+'</font>'
+
+	# --------------------------------------------------------------------------
+	# highlight shotname
 	if shotname not in text:
 		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
 			shotname = text[:13]
 
 	if text == shotname:
-		text = '<font color=lightblue>%s</font>' % text
+		text = '<FONTCOLOR=lightblue>%s</font>' % text
 		self.value_display = text
 		return text
 
@@ -299,79 +303,75 @@ def CODE_setDATA(self):
 
 		x, text = text.split(shotname)
 		#text =
-		#text = text.replace(shotname, '<font color=lightblue>%s</font>'%shotname)
+		#text = text.replace(shotname, '<FONTCOLOR=lightblue>%s</font>'%shotname)
 		if 's00' in shotname:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
+			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
 		elif 's0' in shotname:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
+			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
 		else:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
+			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
 		text = shotname + text
 
+	# --------------------------------------------------------------------------
+	# highlight step
+	animatic = False
+	for x in ('animatic1','animatic2','animatic35','animatic3',
+	          'animatic4','animatic5','animatic5'):
+		if x in text:
+			animatic = True
+			text.replace(x, '<FONTCOLOR=#3c6>%s</font>' % x)
 
-##		if 's00' in shotname:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
-##		elif 's0' in shotname:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
-##		else:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
-##		text = shotname + text
+	if not animatic:
+		if step and step in text:
+			text = text.replace(step, '<FONTCOLOR=#3c6>%s</font>'%step)
+		else:
+			for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
+				text = text.replace(k, '<FONTCOLOR=#3c6>%s</font>'%k)
+		for k in ('test','Test','TEST'):
+			text = text.replace(k, '<FONTCOLOR=red>%s</font>'%k)
+	# --------------------------------------------------------------------------
 
-
-	if 'animatic35' in text:
-		text = text.replace('animatic35', '<font color=#3c6>animatic35</font>')
-	elif 'animatic6' in text:
-		text = text.replace('animatic6', '<font color=#3c6>animatic35</font>')
-	elif step and step in text:
-		text = text.replace(step, '<font color=#3c6>%s</font>'%step)
-	else:
-		for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
-			text = text.replace(k, '<font color=#3c6>%s</font>'%k)
-	for k in ('test','Test','TEST'):
-		text = text.replace(k, '<font color=red>%s</font>'%k)
 	if CUT:
-		text = text.replace('.mov', '<font color=grey>.mov</font>')
+		text = text.replace('.mov', '<FONTCOLOR=grey>.mov</font>')
 
 	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
 		if spelling in text:
-			text = text.replace(spelling, '<font color=#fc6>%s</font>'%spelling)
+			text = text.replace(spelling, '<FONTCOLOR=#fc6>%s</font>'%spelling)
 			break
-	if layer and layer in text:
-		text = text.replace(layer, '<font color=#fc6>%s</font>'%layer)
+	if layer and '_'+layer in text:
+		text = text.replace('_'+layer, '_<FONTCOLOR=#fc6>%s</font>'%layer)
 	elif layer:
 		for prefix in ('custom_','fix_','fx_'):
 			layershort = layer.replace(prefix,'')
 			if layershort in text:
-				text = text.replace(layershort, '<font color=#fc6>%s</font>'%layershort)
+				text = text.replace(layershort, '<FONTCOLOR=#fc6>%s</font>'%layershort)
 
 	if version and version in text:
-		text = text.replace(version, '<font color=#cf6>%s</font>'%version)
+		text = text.replace(version, '<FONTCOLOR=#cf6>%s</font>'%version)
 	elif text[-5:-2] == '-v0':
-		text = text[:-5] + '-<font color=#cf6>' + text[-4:] + '</font>'
+		text = text[:-5] + '-<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif text[-5:-2] == '_v0':
-		text = text[:-5] + '_<font color=#cf6>' + text[-4:] + '</font>'
+		text = text[:-5] + '_<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif '-v0' in text:
 		splat = text.split('-v0')
 		if len(splat)==2:
 			splot = splat[1].split('_')
 			if len(splot)==2:
-				text = '%s_<font color=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
+				text = '%s_<FONTCOLOR=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
 ##			else:
 ##				splot = splat[1].split('-')
 ##				if len(splot)==2:
-##					text = '%s_<font color=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
+##					text = '%s_<FONTCOLOR=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
 
 
 	if '_main-' in text and layer!='main':
-		text = text.replace('_main-', '_<font color=#B6B6B4>main</font>-') # gray cloud
+		text = text.replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-') # gray cloud
 	elif '_main_' in text and layer!='main':
-		text = text.replace('_main_', '_<font color=#B6B6B4>main</font>_')
+		text = text.replace('_main_', '_<FONTCOLOR=#B6B6B4>main</font>_')
 
+	text = text.replace('FONTCOLOR', 'font color')
 	self.value_display = text
 	return text

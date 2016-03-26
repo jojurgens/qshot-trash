@@ -92,7 +92,7 @@ class DarkScheme(object):
 		QApplication.setStyle(style)
 
 		BASE_COLOR = self.getColor('base')
-		BAS_BRIGHTNESS = BASE_COLOR.red()
+		BASE_BRIGHTNESS = BASE_COLOR.red()
 		BASE_BRUSH = QtGui.QBrush(BASE_COLOR)
 		WINDOW_BRUSH = self.makeBrush('window')
 
@@ -345,13 +345,14 @@ def applyScheme(gui, dark=True, style='Plastique'):
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		print '\nApply', round(time.time()-tm, 3)
+		print '\nApply scheme', round(time.time()-tm, 3)
+		tm = time.time()
 		if CUSTOM_STYLESHEETS:
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
 			QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			print '\nStylesheet', round(time.time()-tm, 3)
+			print '\nAppky Stylesheet', round(time.time()-tm, 3)
 
 	return colorScheme
 

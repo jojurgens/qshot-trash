@@ -187,25 +187,28 @@ class Huds(object):
 					label = k.capitalize()
 				d[label] = (self.entity.get(k) or '').replace("Morten.S","Morten")
 			return self.compile('hud_bottom_right', d)
-##		tasks = {}
-##		shottasks = self.entity.get('tasks', [])
-##		if not shottasks or shottasks == 'deferred_load':
-		tasks = dict((t['step'],t) for t in self.entity.get('tasks', []))
 
-		shoot = tasks.get('shoot')
-		if shoot and shoot['usernames']:
-			usernames = shoot['usernames'].split(',')
-			if len(usernames)==1:
-				anim,photo = usernames[0], ''
-			else:
-				anim,photo = usernames[0], usernames[1]
+		shottasks = self.entity.get('tasks', [])
+		if not shottasks or shottasks == 'deferred_load':
+			d.update({'Anim':'','Photo':'','Clean':'','Comp':''})
 		else:
-			anim,photo = '',''
+			tasks = dict((t['step'],t) for t in shottasks)
 
-		d['Anim'] = anim
-		d['Photo'] = photo
-		d['Clean'] = tasks.get('cleanup',{}).get('usernames')
-		d['Comp'] = tasks.get('comp',{}).get('usernames')
+			shoot = tasks.get('shoot')
+			if shoot and shoot['usernames']:
+				usernames = shoot['usernames'].split(',')
+				if len(usernames)==1:
+					anim,photo = usernames[0], ''
+				else:
+					anim,photo = usernames[0], usernames[1]
+			else:
+				anim,photo = '',''
+
+			d['Anim'] = anim
+			d['Photo'] = photo
+			d['Clean'] = tasks.get('cleanup',{}).get('usernames')
+			d['Comp'] = tasks.get('comp',{}).get('usernames')
+
 		d['Week'] = self.entity.get('shoot_week', '')
 		return self.compile('hud_bottom_right', d)
 

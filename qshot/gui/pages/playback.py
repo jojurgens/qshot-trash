@@ -1,3 +1,11 @@
+__all__ = [ 'do_playlist' ,
+            'do_rv' ,
+            'export_quicktime_command' ,
+            'PlaybackButtons' ,
+            'PlaybackMixin' ,
+            'PlaybackOptionsMenu' ,
+            'select_rv_djv' ]
+
 import time, datetime
 _now = datetime.datetime.now
 
@@ -274,13 +282,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##		self._actions_overlay()
 		self.addSeparator()
 
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2',
+		                              'hakkebakke',
+		                              'amnesty_international',): # dbconfig
 			self._actions_handles(parent)
 			self.addSeparator()
 
 
-##		# quicktime_in_rv
-##		if parent.project['code']!="solan2":
+		# quicktime_in_rv
+##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
 ##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
@@ -306,15 +316,16 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='all')
 
-		qth.makeAction(self, 'Play With Handles',
-	                   lambda *x: self.set_playback_range('handles', projectname),
-	                   actionGroup = actionGroup_range,
-	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='handles')
+		if projectname not in ('solan2','solan3','hakkebakke'):
+			qth.makeAction(self, 'Play With Handles',
+				           lambda *x: self.set_playback_range('handles', projectname),
+				           actionGroup = actionGroup_range,
+				           checkable = True,
+				           checked = self.get_playback_range(projectname)=='handles')
 
-		qth.makeAction(self, 'Set Handle Length...',
-	                   self.set_handles,
-	                   tooltip='Set number of handle frames to play')
+			qth.makeAction(self, 'Set Handle Length...',
+				           self.set_handles,
+				           tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']

@@ -9,7 +9,7 @@ import qshot.entities.version.column as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
-import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
@@ -116,7 +116,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##				                                                 'width':50,
 ##		                                                         'showTooltip': True,
 ##				                                                 'cellDelegateClass': PriorityColorDelegate}),
-		    ('cut_duration',  'Frames',    'int',      False,   {'align': 'right',
+		    ('cut_duration',  'Frames',    'int',      True,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
@@ -131,8 +131,25 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
 		                                                         'columnGroup': 'Editorial'}),
-			('cut_order',     '',           'int',     True   , {'hidden': True,
-		                                                         'columnGroup': 'Editorial'}),
+		    ('play_in',       'Play In',   'int',      True,    {'align': 'right',
+		                                                         'cellClass': qgrid.HideZeroCell,
+##		                                                         'cellClass': shot_cell.PlayInOutCell,
+##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'private': not SM}),
+		    ('play_out',      'Play Out',  'int',      True,    {'align': 'right',
+		                                                         'cellClass': qgrid.HideZeroCell,
+##		                                                         'cellClass': shot_cell.PlayInOutCell,
+##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		                                                         'columnGroup': 'Editorial',
+		                                                         'private': not SM}),
+##			('cut_order',     '',           'int',     True   , {'hidden': True,
+##		                                                         'columnGroup': 'Editorial'}),
+			('cut_data',       '',          'str',     True,    {'hidden': True,
+		                                                         'html': True,
+		                                                         'wordwrap': True,
+		                                                         'cellClass': shot_cell.CutDataCell,
+		                                                         'clumnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
 		                                                         'cellClass': qgrid.HideZeroCell,
@@ -221,7 +238,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			    ('Version>name',           'Ver Name',              'int',    False,    {}),
 			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
 			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
-			    ('Version>length',         'Ver  Length',         'int',    False,    {}),
+			    ('Version>step',           'Ver Step',           'str',    False,    {}),
+			    ('Version>length',         'Ver Length',         'int',    False,    {}),
 
 			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
 			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),

@@ -8,10 +8,10 @@ if QtGui.qt5:
 else:
 	from qshot.qt.QtGui import QItemSelectionModel
 
-import qshot.qgrid.view
 import qshot.loggers
 import qshot.config as qsconfig
-import qshot.qgrid.config as qgrid_config
+import view
+import config as qgrid_config
 
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 SYNC_SELECTION = False
@@ -92,7 +92,7 @@ class ViewManager(object):
 ##		self.gridView.header().setModel(self.controller.MODEL) # not in use, i think
 ##		self.gridView.setColumnWidths(self.columns().getColumnWidths(), resizeTheRest=True)
 
-		self.boxView = qshot.qgrid.view.ListView(parent = self._parent,
+		self.boxView = view.ListView(parent = self._parent,
 		                                         controller = self.controller,
 		                                         classes = self.classes,
 		                                         gridConfig = self.gridConfig)

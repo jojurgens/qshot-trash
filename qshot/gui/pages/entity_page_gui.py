@@ -1,3 +1,5 @@
+__all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
+
 import sys, os, time
 ttm = time.time
 
@@ -299,7 +301,8 @@ class EntityPage_Gui(object):
 			               'config_page': self.config_page,
 			               'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page=self)
+			                                       HACK_SHIT_daddy_Page=self,
+			                                       MEGA = self.APP)
 			self.page_layout._splitter_center__bottom_layout.setMargin(0)
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
@@ -397,7 +400,8 @@ class EntityPage_Gui(object):
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
-			                                junior = _JUNIOR_SOLAN_HACK)
+			                                junior = _JUNIOR_SOLAN_HACK,
+			                                MEGA = self.APP)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -433,9 +437,6 @@ class EntityPage_Gui(object):
 		return self.tab_details
 
 
-
-
-
 	def _build_note_panel(self):
 		'''Todo: Make this page and project dependent'''
 		self.__log.debug('')
@@ -463,7 +464,9 @@ class EntityPage_Gui(object):
 			                                 config_global = self.config_global,
 			                                 config_page = self.config_page,
 			                                 #is_subtab = self.is_subtab,
-			                                 view_controller = self.CONTROLLER) # todo: self.classes
+			                                 view_controller = self.CONTROLLER,
+			                                 toolbarParentPage = self, # 2016-01-23 # e38378973
+			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
 			toolbar = tb3.ToolBar(self.widget,
@@ -510,7 +513,8 @@ class EntityPage_Gui(object):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
 
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
@@ -657,8 +661,7 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 

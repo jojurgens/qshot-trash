@@ -118,7 +118,7 @@ class MayaScene(Path):
 	'''
 	#__instances__ = {}
 
-	def __new__(class_, *args):
+	def __new__(class_, *args, **kwargs):
 		if not args:
 			# use currently open file if no path given
 			if 'maya' in sys.executable:

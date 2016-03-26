@@ -1,3 +1,5 @@
+import qshot
+import qshot.gui.pages.sidebar as sidebar
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
 

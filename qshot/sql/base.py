@@ -1,7 +1,8 @@
 # -*- coding: utf-8-*-
-__all__ = ['RequiredFieldMissing' , 'Base' , 'EntityBase' , 'DeclarativeBase' ,
- 		   'extract_thumbnail' , 'ProjectLink_mixin' , 'SequenceLink_mixin' ,
- 		   'ShotLink_mixin' ]
+__all__ = ['ArgumentError', 'Base', 'DeclarativeBase', 'ERROR', 'EntityBase',
+           'ProjectLink_mixin', 'SequenceLink_mixin', 'ShotLink_mixin',
+           'extract_thumbnail', 'RequiredFieldMissing']
+
 import time
 import datetime as dt
 import qshot
@@ -107,10 +108,10 @@ class Base(object):
 
 	@classmethod
 	def _one_to_many__remote_id(cls, code, other_side):
-		this_side = whore(cls.__tablename__)
+		name =  '%s.%s_id' % (whore(cls.__tablename__), code)
 		return sq.Column(code+'_id', sq.Integer,
 						 sq.ForeignKey(other_side+'.id', use_alter=True,
-									   name='%(this_side)s.%(code)s_id'%locals() ))
+									   name=name))
 
 
 
@@ -384,8 +385,21 @@ class Base(object):
 
 	@classmethod
 	def query(cls, *args, **kwargs):
-		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
-		#if cls._SESSION and kwargs.get('precommit') is not False:
+		"""
+		    :param bool precommit:
+		    :param bool scoped:
+		    :param list/str defer:
+		    :param list/str undefer:
+		    :param bool retired:
+		    :param list/str joinedload:
+		    :param list/str lazyload:
+		    :param list/str order_by:
+
+		"""
+		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+
 		if cls._SESSION \
 		   and kwargs.get('precommit') is not False \
 		   and not kwargs.get('scoped'):
@@ -401,50 +415,57 @@ class Base(object):
 			if time.time()-tm > 1:
 				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
 
-		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query.")
+		# use existing session or create scoped one
+		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
 
-		if kwargs.get('scoped'):
-			session = cls.scoped_session()
-		else:
-			session = cls.session
+		# convert string args to list
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+			if k in kwargs:
+				v = kwargs[k]
+				if v == -1:
+					raise qshot.ArgumentError(k)
+				elif 'InstrumentedAttribute' in str(type(v)):
+					kwargs[k] = [v]
+				elif v in (qshot.NO_VALUE, '', None):
+					kwargs.pop(k)
+				elif not isinstance(kwargs.get(k), (list,tuple)):
+					kwargs[k] = [v]
 
 		# create the query
-##		try:
 		if args: # passing columns or whatever
 			query = session.query(*args)
 		else:
 			query = session.query(cls)
-##		except Exception as err:
-##			ERROR(err)
-##			return
 
-		if not kwargs.get('retired') is True:
+		if not kwargs.get('retired'):
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
 
-		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
-			if wrong in kwargs:
-				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
-
 		if kwargs.get('order_by'):
-			if isinstance(kwargs['order_by'], basestring):
-				query = query.order_by(kwargs['order_by'])
-			else:
-				query = query.order_by(*kwargs['order_by'])
+			query = query.order_by(*kwargs['order_by'])
+
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			# can never remember how to write joinedload, lazyload, so just allow both
+			if wrong in kwargs:
+				if right in kwargs:
+					raise ArgumentError("Both versions of argument in use: '%s' and '%s'" % (wrong, right))
+				else:
+					kwargs[right] = kwargs.pop(wrong)
+
+
+
+		for what, function in (('defer', sq.orm.defer),
+							   ('undefer', sq.orm.undefer)):
+			if kwargs.get(what):
+				for value in kwargs[what]:
+					query = query.options(function(value))
 
 		for what, function in (('joinedload', sq.orm.joinedload),
 							   ('lazyload', sq.orm.lazyload)):
 			if kwargs.get(what):
 				load_options = kwargs[what]
-				if isinstance(load_options, basestring):
-					load_options = [load_options]
-
-				if load_options==-1: # no_value break
-					'no_value break'
-				elif load_options != qshot.NO_VALUE:
-					for name in load_options:
-						query = query.options(function(name))
+				for name in load_options:
+					# hm, do we have to add one at a time?
+					query = query.options(function(name))
 
 
 ##		if 'qshot-dev' in __file__:
@@ -499,38 +520,9 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
-		"""
-		DEAL WITH THIS:
-		.. versionchanged:: 0.6
-            ``one()`` fully fetches all results instead of applying
-            any kind of limit, so that the "unique"-ing of entities does not
-            conceal multiple object identities.
-		"""
 		# find_one() dont default include retired? Keep it for now
 		return cls.query_include_retired(**kwargs).filter(*filters).one()
-##		if kwargs.get('include_retired'):
-##			return cls.query_include_retired(**kwargs).filter(*filters).one()
-##		else:
-##			return cls.query(**kwargs).filter(*filters).one()
 
-
-	"""
-
-
-		.. raw:: html
-
-		    <pre>
-			>>> Q = Sequence
-			>>> Q.find_columns(Q.code,
-			...                Q.projectname=='big_buck_bunny')
-			[u'08_a-team', u'09_tree_trunk']
-			>>> Q.find_columns([Q.code, Q.title],
-			...                [Q.projectname=='big_buck_bunny',
-			Q.code.like('%08%')])
-			[{'code': u'08_a-team', 'title': None}]
-			</pre>
-
-	"""
 	@classmethod
 	def find_fields(cls, fields, filters, order_by=None): # NOT IN MUCH USE!
 		"""Returns a list of dict with column names/values from records matching filters.
@@ -577,8 +569,23 @@ class Base(object):
 
 	def __bah(): pass
 
+##	@classmethod
+##	def columns(class_):
+##		'''Return dict of column names and ColumnProperty instances.
+##		::
+##
+##			>>> column = Asset.columns()['code']
+##			>>> column
+##			<sqlalchemy.orm.properties.ColumnProperty object at 0x030D8770>
+##			>>> column.columns
+##			[Column('code', String(length=256), table=<Asset>)]
+##		'''
+##		#for col in model._sa_class_manager.mapper.mapped_table.columns:
+##		from sqlalchemy.orm import class_mapper
+##		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
+##		return columns
 	@classmethod
-	def columns(class_):
+	def columns(class_, relationships=True, columns=True):
 		'''Return dict of column names and ColumnProperty instances.
 		::
 
@@ -590,9 +597,19 @@ class Base(object):
 		'''
 		#for col in model._sa_class_manager.mapper.mapped_table.columns:
 		from sqlalchemy.orm import class_mapper
-		columns = dict((prop.key, prop) for prop in class_mapper(class_).iterate_properties)
-		return columns
 
+		result = {}
+		for prop in class_mapper(class_).iterate_properties:
+			if prop.strategy_wildcard_key == 'relationship':
+				if relationships:
+					result[prop.key] = prop
+			elif prop.strategy_wildcard_key == 'column':
+				if columns:
+					result[prop.key] = prop
+			else:
+				raise TypeError(prop.strategy_wildcard_key)
+
+		return result
 
 	@classmethod
 	def instrumented_attributes(class_):
@@ -889,3 +906,9 @@ class ShotLink_mixin(object):
 		self.shotname = shot.code
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and callable(globals()[x])])

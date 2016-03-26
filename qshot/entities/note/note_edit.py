@@ -26,6 +26,7 @@ import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.entities.note.note_widgets as note_widgets
 import qshot._shameful_hacks as shame
+import qshot.lib.debug
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -77,6 +78,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
+		self._emailThreads = []
 
 		if CONFIG.NOTE_HORIZONTAL:
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
@@ -235,8 +237,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			do_it()
 		except Exception as err:
 			if alvaro:
-				import qshot.gui.misc as misc
-				misc.show_stacktrace(self, err)
+				qshot.lib.debug.show_stacktrace(self, err)
 
 	def paste_note(self):
 ##		if not hasattr(self, '_copied_note'):
@@ -290,8 +291,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		try:
 			do_it()
 		except Exception as err:
-			import qshot.gui.misc as misc
-			misc.show_stacktrace(self, err)
+			qshot.lib.debug.show_stacktrace(self, err)
 
 ##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
 ##		                                             {'visible': projectname=='solan2'}),

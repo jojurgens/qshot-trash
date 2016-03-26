@@ -13,7 +13,7 @@
 ##del(imp, startup)
 ### ------------------------------------------------------------------------------
 
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
@@ -53,10 +53,14 @@ class SideBar(sidebar.SideBar):
 				                                     self._WIDGETNAMEX+'/box/assetType2',
 				                                     assetTypes, 140)
 
-		tags = getdata('tags', self._projectname)
+		tags = getdata('tags', self._projectname) # outdated method!
 		self.boxes['tags'] = sidebar.FilterBox(self, 'tagstr',
 				                               self._WIDGETNAMEX+'/box/tags',
 				                               tags, 140)
+
+		APP = qshot._get_app_from_parent(self.parent())
+		APP.register_widget('Asset', self.config_page['project']['id'],
+		                    'tagListWidget', self.boxes['tags'].listWidget)
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]

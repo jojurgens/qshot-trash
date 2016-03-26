@@ -1,17 +1,22 @@
+__all__ = [ 'Column' , 'ColumnConfig' , 'ColumnError' , 'ColumnList' , 'DataError' ,
+            'DictMixin' , 'GuiError' , 'ModelError' , 'TreeItem' , 'TreeModel' ,
+            'TreeModelCore' , 'ViewError' ]
+
 import time
 import datetime as dt
-from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot
 import qshot.config as qsconfig
-import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.configg.gui as guiConfig
 import qshot.config_tasks as config_tasks
 from qshot.lib.helpers import str_plural
-from columns import *
 from qshot.lib.dicts import sdict
 import qshot.loggers
-import qshot.qgrid.model_sort as model_sort
+
+from _import_modules import *
+from columns import *
+import model_sort
+import config as QGRID_CONFIG2
 
 DEFAULT_COLNUM = 1
 
@@ -937,7 +942,6 @@ class TreeModel(TreeModelCore):
 
 	def setupModelData_addRow(self, rowData, parent, columnNames,
 	                          isGroupingRow, groupSortValue=None):#, key):
-		import qshot.qgrid.model_sort as model_sort
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
 		return model_sort.setupModelData_addRow(self, rowData, parent, columnNames,
 		                                        isGroupingRow, groupSortValue)
@@ -1007,7 +1011,7 @@ class TreeModel(TreeModelCore):
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
-		qshot.qgrid.model_sort._doSort(self, parent, numcol, direction, is_summary_column)
+		model_sort._doSort(self, parent, numcol, direction, is_summary_column)
 
 ##	def findRows(self, key, value):
 ##		# this is shit; won't find collapsed rows
@@ -1052,7 +1056,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
-	from qshot.qgrid.controller import Controller
+	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',
@@ -1073,7 +1077,7 @@ if __name__=='__main__':
 		                      {'a': 'x2', 'b': 'c2'},
 		                      {'a': 'x3', 'b': 'c3'},
 		                      ])
-	import qshot.qgrid._ModelTest as m
+	import _ModelTest as m
 	# ModelTest doesnt work w grouping
 ##	m.ModelTest(grid.model())
 	grid.gridView.move(1000,100)
@@ -1086,7 +1090,7 @@ if __name__=='__main__':
 
 if __name__=='__main__':
 	#app = QtGui.QApplication([])
-	from qshot.qgrid.controller import Controller
+	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
 		              name = 'asdfasf',

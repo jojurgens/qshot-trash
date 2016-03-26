@@ -1,7 +1,10 @@
-
 """This contains various methods that are used by entity_page.py. We put
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
+
+__all__ = [ 'addDragonframeTab' , 'addHistoryTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
+ 'HistoryTab' , 'nice_day_lalala' , 'set_load_id' ,
+ '_after_grid_selection_changed_DATA' ]
 
 import sys, os, time, datetime
 import imp
@@ -17,41 +20,23 @@ from qshot.gui.splashscreen import SPLASH
 import qshot
 
 import qshot.config_tasks
-
 from qshot import _get_page_module
-
 import qshot.lib.helpers as h
-
 import qshot.qt.qthelpers as qth
-
 from qshot.qt.color import Color2
-
 import qshot.configg.gui as config2
-
-
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-
-
 import qshot.qgrid.controller
-
-
 import qshot.gui.menus
-
 import qshot.gui.toolbar3 as toolbar
-
 import qshot.qt.widgets.stateful
-
-
 LABELS = False
 from qshot.gui.widgets import RotatedLabel
-
-
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.icons2 as qicons
-
 
 class EntityPage_mainWidget(QtGui.QWidget):
 	# these are used for sure

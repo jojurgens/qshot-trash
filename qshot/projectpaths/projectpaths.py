@@ -234,8 +234,9 @@ class ProjectPaths(object):
 		del(args['self'], args['discard'])
 		tm = time.time()
 		if LOGGING:
-			self.__debug2('%s, %s, %s, %s, %s, %s' \
-				          % (round(self._time_get, 5), what, seqname, shotname, step, version))
+			msg = ('%s, %s, %s, %s, %s, %s' \
+			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
+			self.__debug2(msg)
 
 		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
 			if args[k] in ('',None):
@@ -476,7 +477,7 @@ class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		if HOSTNAME =='knut':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
-		elif HOSTNAME == 'virtuell01':
+		elif HOSTNAME in ('virtuell01','stasjon70'):
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
 		else:
 			return unicode.__new__(class_, unicode(projectdir + '/editorial'))

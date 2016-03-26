@@ -6,7 +6,7 @@ import MySQLdb.cursors
 import qshot
 _UNITTEST_SQLITE_SESSION = None
 
-__all__ = ['batch_update', 'ConnectionWrapper', 'execute_update', 'connect']
+__all__ = ['ConnectionWrapper', 'batch_update', 'connect', 'duplicate', 'execute', 'execute_update']
 
 def batch_update(entity_type,
                  changes,
@@ -436,6 +436,11 @@ def execute(statement,
 def _execute_sqlalchemy_session(session, querystring):
 	import qshot.sql.helpers as sqh
 	return sqh.execute(querystring, session=session)
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and callable(globals()[x])])
 
 
 if __name__=='__main__':

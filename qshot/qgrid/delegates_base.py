@@ -8,17 +8,20 @@ MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
+import time
+import datetime as dt
+
+import qshot
 import qshot.config as qsconfig
 import qshot.configg.gui as guiConfig
-from qshot.qgrid._import_modules import *
-import time
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons2
-import qshot.qgrid.editors
-from qshot.qgrid.config import colors as COLORS
-import datetime as dt
+from config import colors as COLORS
+
+from _import_modules import *
+import editors
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -44,6 +47,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	functionality have been removed.
 	'''
 	_pixmapCache = QtGui.QPixmapCache
+	__debug = register_logger(_LOGNAME+'GridDelegate').debug
 	def __init__(self, parent,
 	             columnSingle = None,
 	             delegateConfig = None,
@@ -73,13 +77,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
 
 		self.setScheme(colors, dark, gradiated)
-		self.destroyed.connect(self.aboutToBeDestroyed)
+		self.destroyed.connect(self.aboutToBeDestroyed) # Prevent crashes due to "delete loops - huh?
+		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
 
 		if TIMING:
 			TIMING['__init__'][1] += time.time()-tm
 
 	def aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """ # huh?
+		raise Exception('breakpoint')
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
@@ -108,7 +114,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			  'rowDark':         self.colors['rowLight'],
 			  'rowLight':        self.colors['rowDark'],
 			  'fontColor':       QtGui.QColor(*self.colors['text'].rgb),
-		      'textDimmed':      QtGui.QColor(175,175,175)
+		      'textDimmed':      QtGui.QColor(175,175,175),
+		      'veryDimmed':      QtGui.QColor(140,140,140)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -192,9 +199,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.drawGrid(painter, option, index)
 
 
-
-class EditDelegate_mixin(object):
-	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+##
+##class EditDelegate_mixin(object):
+##	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
@@ -212,17 +220,17 @@ class EditDelegate_mixin(object):
 
 		if getattr(self.columnSingle, 'copyable', True) is False:
 			# huh:
-			# not documented; dont allow copting text (when filed is entity hash)
+			# not documented; dont allow copying text (when field is entity hash)
 			return
-##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, item)
+##		self.eeditor = editors.TagEditor(parent, item)
 ##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
-			self.eeditor = qshot.qgrid.editors.PlainTextEditor(parent,
+			self.eeditor = editors.PlainTextEditor(parent,
 			                                        self.columnSingle.lineBreaks,
 			                                        readOnly = not self.editable)
 		else:
-			self.eeditor = qshot.qgrid.editors.TextLineEditor(parent,
+			self.eeditor = editors.TextLineEditor(parent,
 			                                        readOnly = not self.editable)
 
 			horizontalAlign = QtCore.Qt.AlignLeft
@@ -233,7 +241,7 @@ class EditDelegate_mixin(object):
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-		option.widget.isEditing = True
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
@@ -260,6 +268,9 @@ class EditDelegate_mixin(object):
 		except Exception as err:
 			print 'EditDelegateMixin ERROR: ', err
 	"""
+
+	def _onCloseEditor(self, editor, endEditHint):
+		self.parent().isEditing = False
 
 	def setEditorData(self, editor, index):
 		self.__debug('')
@@ -303,7 +314,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-
+class EditDelegate_mixin(object):
+	pass
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def paint(self, painter, option, index, data=None):

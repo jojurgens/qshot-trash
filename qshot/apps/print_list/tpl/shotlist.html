@@ -1,0 +1,19 @@
+    <table id='id_of_table'
+           class="table table-striped table-hover table-bordered table-condensed">
+        <tr>
+        {% for x in config %}
+            <th id="{{ x.code }}"  width={{ x.width }} >{{ x.code }}</th>
+            {% endfor %}
+        </tr>
+
+        {% for entry in data %}
+            <tr>
+                <td width={{ config[0].width }} height={{ config[0].width }} id="thumbnail">
+                    <img src="file:///{{ entry.thumbnail }}" width=64> </td>
+            {% for x in config[1:] %}
+                <td width={{ x.width }} style="font-size:12px" valign=top  id="XXX">
+                    {{ entry[x.code].value }} </td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+    </table>

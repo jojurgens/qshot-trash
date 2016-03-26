@@ -1,5 +1,8 @@
 # -*- coding: utf-
 # 2.5
+__all__ = ['main','QshotWindow']
+# BUGS: check_comnform()
+# BUGSØ Take open dir Entity, WHAT?
 
 import os, sys, time
 TOTAL_TIME = time.time()
@@ -14,8 +17,6 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-
-SHOW_DEBUG_TEXT = False
 
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt, __version__
@@ -40,6 +41,7 @@ _tm = time.time()
 import qshot
 from qshot.gui.splashscreen import SPLASH
 
+import qshot.application
 SPLASH.showMessage('Loading Scripts', True)
 import qshot.config as CONFIG
 SPLASH.showMessage('Loaded config', True)
@@ -58,10 +60,10 @@ import qshot.gui.misc as misc
 SPLASH.showMessage('Loaded misc', True)
 
 from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 import qshot.gui.scratch as scrath
-
-from qshot.gui.main_config import Config, _DEFAULT_PROJECTS
+import qshot._shameful_hacks as shame
+import qshot.hooks
+from qshot.gui.main_config import Config
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -72,8 +74,8 @@ _LOGNAME = get_logname(__file__)
 
 
 class QshotWindow(qtwindow.MainWindow):
-	_app_id = ('qScripts','qShot_%s%s' \
-	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+	#_app_id = ('qScripts','qShot_%s%s' \
+	#           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	windowIcon = qicons.film.clapper_blue
 
@@ -95,6 +97,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __init__(self,
 	             parent=None,
+	             APP = None,
 	             classes = None,
 	             projectname='',
 	             seqname='',
@@ -105,6 +108,16 @@ class QshotWindow(qtwindow.MainWindow):
 	             clear_settings = False,
 	             load_entity = None,
 	             **kwargs):
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if not APP:
+				APP = qshot.application.QshotApp()
+			self.APP = APP
+			self.APP.window = self
+		else:
+			self.APP = 0
+			self._app_id = App.__id__
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.__debug('START')
 		qshot.qt.set_windows_app_id('Qshot')
 
@@ -150,7 +163,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.popup = None
 
 		# CONFIG
-		self.config_global = Config(self, clear_settings)
+		self.config_global = Config(self, clear_settings, APP=self.APP)
 		self.config_global.error_log = error_log
 		self.config_global.mainwindow_instance = self
 
@@ -173,7 +186,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.project = None
 		self.projectname = ''
 		if load_entity: # 2014-08-21 not finished
-			self.set_project(_DEFAULT_PROJECTS['solan2'], set_page=False)
+			self.set_project(CONFIG.default_projects['solan2'], set_page=False)
 			self.pages.set_page(self.project, 'Shot',
 			                    select_initial_entity=self._load_entity)
 		else:
@@ -201,7 +214,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('Execute ui file')
 
 		import qshot.gui.header as header # avoid circular
-		self.gui = header.Header(self)
+		self.gui = header.Header(self, self.APP)
 		self.gui.signal_command.connect(self._command_delegator)
 		self.gui.setupUi(self)
 
@@ -215,9 +228,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def setup_pages(self):
-		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget,
-	                                            config_global = self.config_global,
-		                                        app_id = self._app_id)
+		self.pages = qshot.gui.main_pages.PageManager(self.gui.centralwidget, self.APP)
 
 		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
@@ -304,7 +315,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 
 	def restart(self):
-		misc.restart_command(self)
+		self.APP.restart(self)
 
 
 	def __slots(self): pass
@@ -327,16 +338,17 @@ class QshotWindow(qtwindow.MainWindow):
 ##			if button:
 ##				button.clicked[bool].connect(lambda x, t=typ: set_page_w_project_fix(t))
 			if button:
-				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
-				button.clicked[bool].connect(callback)
+				shame._obfuscate_MainWindow_initSlots_setPage(self, typ, button)
+##				callback = lambda x, t=typ: self.pages.set_page(self.project, t)
+##				button.clicked[bool].connect(callback)
 
 		self.gui.projectMenu.project_menu_changed.connect(self.set_project)
 
 
 		def _toggle_project(*x):
 			self.__debug('')
-			default = _DEFAULT_PROJECTS['hakkebakke']
-			alternate = _DEFAULT_PROJECTS['odd']
+			default = CONFIG.default_projects['hakkebakke']
+			alternate = CONFIG.default_projects['odd']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
 			elif self.projectname==alternate['code']:
@@ -453,7 +465,7 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+S',      lambda: self.pages.set_page(self.project, 'Shot'),     'Go to Shot page'),
 		    ('Alt+T',      lambda: self.pages.set_page(self.project, 'Task'),     'Go to Task page'),
 		    ('Alt+N',      lambda: self.pages.set_page(self.project, 'Note'),     'Go to Note page'),
-		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Alt+E',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
 		    ('Alt+K',      lambda: self.pages.set_page(self.project, 'Take'),     'Go to Take page'),
 		    ('Alt+G',      lambda: self.pages.set_page(self.project, 'Assetfile'),'Go to Gallery page'),
 		    ('-','-','-'),
@@ -469,8 +481,6 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Alt+Backspace', lambda: hotkey_pressed('Backspace'), 'xxx'),
 		    ('Ctrl+Backspace', lambda: hotkey_pressed('Ctrl+Backspace'), 'xxxx'),
 
-		    ('Ctrl+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
-		    ('Ctrl+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link'),
 		    ('Ctrl+S',     lambda: hotkey_pressed('Ctrl+S'), 'Save Note'),
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
@@ -482,7 +492,15 @@ class QshotWindow(qtwindow.MainWindow):
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
+
+		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
+		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
 		]
+##		if qshot.BETA_26['copy_paste_hotkeys']:
+##			self._hotkeyActions.extend([
+##			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+##			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
+
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is
 			# disabled (meaning another page is already loading).
@@ -519,6 +537,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def __pages(self):
 		pass
 
+
 	def set_project(self, project=None, set_page=True):
 
 		self.__debug('')
@@ -528,6 +547,8 @@ class QshotWindow(qtwindow.MainWindow):
 		else:
 			project = self.project or self.config_global['initial_project']
 			self.__debug('project:'+project['code'])
+
+		project = qshot.hooks.before_set_project(project)
 
 		self.projectname = project['code']
 		self.project = project
@@ -588,7 +609,7 @@ class QshotWindow(qtwindow.MainWindow):
 		"""Now, THIS is the way to do it"""
 		project = project or self.project
 		if isinstance(project, basestring):
-			project = _DEFAULT_PROJECTS[project]
+			project = CONFIG.default_projects[project]
 		if setProject: # todo 2015-04-09: Check if this resets already set project
 			self.set_project(project, set_page=False)
 		return self.pages.setPage(project, page_type, after_switch_args)
@@ -654,6 +675,7 @@ class QshotWindow(qtwindow.MainWindow):
 			event.ignore()
 			self.hide()
 		else:
+			self.APP.shutdown()
 			event.accept()
 			qshot._update_session_info('result', 'closed')
 			if 'profile' not in sys.argv and 'coverage' not in sys.argv:
@@ -807,7 +829,7 @@ class QshotWindow(qtwindow.MainWindow):
 	def cmd_play(self, slected_only=False):
 		self.__debug('')
 		page = self.current_page()
-		if CONFIG.use_view_under_mouse:
+		if self.APP._beta['use_view_under_mouse']:
 			viewUnderMouse = page.CONTROLLER.viewUnderMouse()
 			viewUnderMouse.signal_command.emit('play', {'slectedOnly':slected_only})
 		else:
@@ -885,31 +907,62 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-		elif what=='copyLink':
-			self.copyLink(**args)
+##		elif what=='copyLink':
+##			self.APP.copy_link(**args)
+##
+##		elif what=='pasteLink':
+##			self.APP.paste_link(**args)
 
-		elif what=='pasteLink':
-			self.pasteLink(**args)
+		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
+			page = self.page()
+			entities = page.ENTITY_LIST2
+			import qshot.commands
+			qshot.commands.export_webpage(what, entities)
 
-	def copyLink(self, page, secretArgument, **kwargs):
-		if secretArgument!=2309309:
-			raise Exception('Not supposed to happen')
-		import qshot.scratch
-		reload(qshot.scratch)
-		entities = page.get_selected_entities(quiet=True)
-		return qshot.scratch.copyLink(self, entities, **kwargs)
+		elif what == 'export_excel':
+			page = self.page()
+			controller = page.CONTROLLER
+			headers, data, x = controller.copyData(setClipboard=False)
+##			import qshot.apps.print_list.export_excel as export_excel
+##			for row in data:
+##				for i, col in enumerate(row):
+##					row[i] = col[1:-1]
 
-	def pasteLink(self, secretArgument):
-		if secretArgument!=2309309:
-			raise Exception('Not supposed to happen')
-		import qshot.scratch
-		reload(qshot.scratch)
-		return qshot.scratch.pasteLink(self)
+			import qshot.commands
+			def callback(x):
+				print x
+			qshot.commands.export_excel(what, headers, data, callback)
+
+		else:
+			self.APP.execute_command(what, args)
+
+
+##	def copyLink(self, secretArgument, **kwargs):
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		page = self.page()
+##		try:
+##			entities = page.get_selected_entities(quiet=True)
+##		except:
+##			entities = []
+##		if not entities:
+##			self.show_message2('warning', 'Error', 'Nothing Selected')
+##			return
+##		return qshot.scratch.copyLink(self, entities, **kwargs)
+##
+##	def pasteLink(self, secretArgument):
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		return qshot.scratch.pasteLink(self)
 
 
 	def _setup_database_error_callbacks(self):
 		def exception_callback_hack(what, err):
-			misc.show_database_error(self, what, err)
+			misc.show_database_error(self, self.APP, what, err)
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
@@ -950,6 +1003,7 @@ def main(*args, **kwargs):
 		                         clear_settings='clear_settings' in args,
 		                         **kwargs)
 	return gui
+
 
 if __name__=='__main__':
 ##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:

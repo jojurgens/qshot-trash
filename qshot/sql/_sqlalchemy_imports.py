@@ -6,8 +6,8 @@ if 'sqlalchemy' not in sys.path[0]:
 
 import sqlalchemy
 from sqlalchemy import not_, or_, and_, or_
-from sqlalchemy import Column, BigInteger, Integer, Float, String, Unicode, Text, Boolean
-from sqlalchemy import Date, DateTime, PickleType, ForeignKey
+from sqlalchemy import Table, Column, BigInteger, Integer, Float, String, Boolean
+from sqlalchemy import Unicode, Text, Date, DateTime, PickleType, ForeignKey
 from sqlalchemy import and_, or_, __version__, func
 from sqlalchemy.dialects.mysql import VARCHAR
 import sqlalchemy.orm as orm

@@ -54,7 +54,7 @@ def ROMPEPURT(shot, renderdirs, step='[step]', commit=True):
 		if commit:
 			shot.commit()
 
-		import qshot.gui.thumbnail.filmstrip as filmstrip
+		import qshot.gui.thumbnail.filmstrip-DEPRECATED as filmstrip
 		import subprocess
 		db_versions = db_versions_new + db_versions_updated
 		command_args = dict(projectname=project.code,

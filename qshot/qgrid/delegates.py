@@ -1,5 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+__all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
+           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
+           'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
+           'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
+           'Qt', 'SpinBoxDelegate', 'ViewError']
+
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 
@@ -10,21 +16,22 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
-from qshot.qgrid._import_modules import *
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-import qshot.qgrid.editors
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
-from qshot.qgrid.delegates_base import BaseDelegate, GridDelegate
+
+from _import_modules import *
+from delegates_base import BaseDelegate, GridDelegate
+import editors
 
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
-##	def __init__(self, *args, **kwargs):
-##		super(HtmlDelegate, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
 	def paintText(self, painter, option, index, fontColor, data, text):
 		rect = option.rect
@@ -170,6 +177,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 		if self.noButtons:
 			self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.editor
 
 	def setEditorData(self, spinBox, index):
@@ -205,9 +214,11 @@ class DateDelegate(BaseDelegate):
 		if index.internalPointer().isGroupingRow:
 			return
 
-		import qshot.qgrid.camelot_editors
-		self.eeditor = qshot.qgrid.camelot_editors.DateEditor(parent)
+		raise Exception('camelot_editors')
+		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
@@ -309,7 +320,7 @@ class ImageDelegate(BaseDelegate):
 
 	fuck_COUNT = 0
 	def _paintImage(self, painter, option, index, data, pth=''):
-		import qshot.qgrid.scratch as scratch
+		import scratch
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
 		scratch._paintImage(self, painter, option, index, data, pth)
@@ -362,7 +373,7 @@ class _FilmStripMixin(object):
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
 
-		import qshot.qgrid.delegates_filmstrip as delegates_filmstrip
+		import delegates_filmstrip
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(delegates_filmstrip)#
 		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
@@ -484,7 +495,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
         'hex_42': '2a2a2a',
         'hex_60': '3c3c3c',
         'hex_68': '444444',
-        'bgcolor': 'BGCOLOR="#%s"' % cellcolor
+        'bgcolor':'BGCOLOR="#%s"' % cellcolor
     }
 	boxColors['bgcolor'] = ''
 
@@ -508,11 +519,11 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		self.editable = False
 
 		transparent = qicons.gui.transparent
-		self._icons = {'status':{None: transparent, '':transparent},
+		self._icons = {'status':      {None: transparent, '':transparent},
 		               'project_type':{None: transparent, '':transparent},  # project specific
-		               'technique':{None: transparent, '':transparent},    # project specific
+		               'technique':   {None: transparent, '':transparent},    # project specific
 		               'transparent': transparent,
-		               'black_1pix': qicons2.gui.black_1pix}
+		               'black_1pix':  qicons2.gui.black_1pix}
 
 
 	def setDimensions(self, imageWidth):
@@ -565,17 +576,19 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
 		                     alternatingRowColors=False, hover=True)
+		self._paintFilmStrip(painter, option, index)
 
-		if imageColumns:
-			if img and img not in self.pixmaps:
-				pixmap = QtGui.QPixmap(img)
-				self.pixmaps[img] = [pixmap, pixmap.width()]
-
+###		if 1:
+##			THIS shitty piece of code made Gallery INSANELY slow
+##			if img and img not in self.pixmaps:
+##				pixmap = QtGui.QPixmap(img)
+##				self.pixmaps[img] = [pixmap, pixmap.width()]
+##
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
 ##			else:
 ##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
-##				import qshot.qgrid.scratch as scratch
+##				import scratch
 ##				scratch.doOldStyleThing(**locals())
 
 ##			if not img or img == 'Loading...': # deprecate Loading...
@@ -584,9 +597,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##			else:
 ##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##				if sourcedata:
-			if 1:
-				self._paintFilmStrip(painter, option, index)
-
+###			if 1:
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
@@ -605,7 +616,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##							pass # Doesnt use FilmStrip. Fix later
 ##
 ##			# draw thumbnail\
-##			import qshot.qgrid.scratch as scratch
+##			import scratch
 ##			if 'jsj' in __file__:
 ##				relo ad(scratch)
 ##			scratch.doRemainingThing(**locals())
@@ -642,7 +653,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
 ##
 ##			data._rowSourceData[imageColumns[0].code] = sourcedata
-##		elif isinstance(sourcedata, qshot.qgrid.data.Cell):
+##		elif isinstance(sourcedata, data.Cell):
 ##			return self.value
 ##		return sourcedata
 
@@ -708,7 +719,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 		return text
 
 	def _get_html__infoBox(self, img, item, doc):
-		import qshot.qgrid.delegates_scratch as scratch
+		import delegates_scratch as scratch
 		if CONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
 		return scratch.paint_info_fucker(self, img, item, doc)
@@ -969,6 +980,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
+	"""This is deprecated, I think"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
@@ -1012,7 +1024,9 @@ class CompleterDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.widget
 
 
 	def onItemSelected(self, text):
@@ -1115,7 +1129,9 @@ class ComboDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return combo
 
 
 ##	def onItemSelected(self, text):
@@ -1266,3 +1282,9 @@ DELEGATES = {
     'ComboDelegate': ComboDelegate,
     'FuckDolly': FuckDolly
 }
+
+if __name__ == '__main__':
+	print sorted([x for x in globals().copy()\
+				  if not x.startswith('_')
+				  and any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])
+				  and callable(globals()[x])])

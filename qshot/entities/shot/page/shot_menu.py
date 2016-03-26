@@ -62,45 +62,33 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_path_actions()
 		self.addSeparator()
 
-		self.addActions_export()
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
+		if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			makeAction(editMenu, "Move to Purgatory",
+				       self.purge,
+				       qicons2.actions.kill,
+				       tooltip = qhelp.purge_shot)
+
 		makeAction(editMenu, "Delete Shot",
 		           self.retire,
 		           qicons2.actions.kill,
 		           tooltip = qhelp.delete_shot)
 
 	def setup_version_actions(self):
-		self.makeAction('Search for new versions',
+		self.makeAction('Search for new versions NEW',
 	                    self.scan_versions,
 	                    qicons2.actions.search)
-
-	def addActions_export(self):
-		if qshot.USERNAME not in ('jo','carl'):
-			return
-		xmenu = QtGui.QMenu(self)
-		xmenu.setTitle('Export')
-		#xmenu.setIcon(qicons.shotgun.dlvr.getQIcon())
-		xmenu.setIcon(qicons2.apps.quicktime.getQIcon())
-		self.addAction(xmenu.menuAction())
-##		makeAction(xmenu, "MovieDrop...",
-##		           lambda: shot_actions.showExportMovieWindow(self),
-##		           icon = qicons2.apps.quicktime)
-		makeAction(xmenu, "Batch Export Selected to Quicktime",
-		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=True),
-		           icon = qicons2.apps.qube,
-		           tooltip = qhelp.shot_export_mov_selected)
-		makeAction(xmenu, "Batch Export All to Quicktime",
-		           lambda: shot_actions.batchExportMoviesWindow(self, selectedOnly=False),
-		           icon = qicons2.apps.qube,
-		           tooltip = qhelp.shot_export_mov)
-##		makeAction(xmenu, "Batch Export Selected to Quicktime (comp)",
-##		           lambda: shot_actions.batchExportMovies(self, 'comp'),
-##		           icon = qicons2.apps.qube)
-##		makeAction(xmenu, "Batch Export Selected to Quicktime (render)",
-##		           lambda: shot_actions.batchExportMovies('render'),
-##		           icon = qicons2.apps.qube)
-
+		self.makeAction('Search for new versions',
+	                    lambda: self.signal_command.emit('scan_versions',
+		                                                 {'entities': self.selectedEntities()}),
+	                    qicons2.actions.search)
+		if os.getenv('USERNAME') in('jo','joju'):
+			self.makeAction('Search versions (debug)',
+			                lambda: self.signal_command.emit('scan_versions',
+			                                                 {'entities': self.selectedEntities(),
+			                                                  'debug': True}),
+			                qicons2.actions.search)
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
@@ -169,9 +157,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
-		self.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
+##		self.signal_show_message.emit('info', 'Searching',
+##	                    ('Searching for renders. \n'
+##	                     'Refresh the shotlist when the command window closes'))
 
 
 	def setup_path_actions(self):

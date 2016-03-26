@@ -16,6 +16,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.hooks
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 from qshot.gui.splashscreen import SPLASH
@@ -86,19 +87,23 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent,
-	             config_global=None,
-	             app_id=None,
-	             HACK=False):
+	def __init__(self, parent, APP):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
 
-		self._app_id = app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = APP
+		if qshot.MEGA:
+			self._app_id = APP.app_id
+			self.config_global = APP.global_config
+		else:
+			assert not APP
+			self._app_id = parent.parent()._app_id
+			self.config_global = parent.parent().config_global
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
 		self.history = []
 		self.history_current = -1
-
-		self.config_global = config_global
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -111,9 +116,6 @@ class PageManager(QtGui.QWidget):
 		self.gui = self
 		self.centralwidget = self
 		self.widget = self
-
-		if HACK:
-			self.add_page('pelle2', 'Shot') # decr
 
 	# linkbar
 	def add_page(self, project, etype, build=True, select_initial_entity=None):
@@ -255,7 +257,6 @@ class PageManager(QtGui.QWidget):
 		self.__debug('add_entity_page done')
 		return page
 
-
 	def set_page(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, processEvents=None,
 	             select_initial_entity=None):
@@ -263,6 +264,8 @@ class PageManager(QtGui.QWidget):
 
 		if isinstance(project, basestring):
 			raise TypeError('project')
+
+		project = qshot.hooks.before_set_project(project)
 
 		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project
@@ -301,7 +304,7 @@ class PageManager(QtGui.QWidget):
 				headerWidget.setActive(False)
 				previous_page._after_page_selected('unused_argument', **after_switch_args)
 				headerWidget.setActive(True)
-			return
+			return previous_page
 
 
 		if 0:

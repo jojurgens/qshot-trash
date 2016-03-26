@@ -38,6 +38,7 @@ class CachedQueries(object):
 			query = (('SELECT id, name, code, project_type, status, technique FROM %s '
 			          'WHERE  status="active" '
 			          ' ORDER BY name') % whore('Project'))
+			query = qshot.hooks.projectcache_query_clauses(query)
 			self.active_projects = sqh.execute(query, print_query=_PRINT_QUERY_TIMING,
 			                                   caller='project.CachedQueries.get_active_projects')
 		return self.active_projects
@@ -47,10 +48,13 @@ class CachedQueries(object):
 		if not self.more_projects_hack or refresh:
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
-			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knerten_02',
-			              'rulletrappen', 'hakkebakke_pilot', 'kongsberg','kongsberg_uae',
-			              'kongsberg_dc', 'goretex_lucywalker', 'hakkebakke_purgatory', 'knerten_03')
+			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
+			              'kutoppen','knerten_02', 'rulletrappen', 'hakkebakke_pilot',
+			              'kongsberg','kongsberg_uae', 'kongsberg_dc', 'kongsberg_ics',
+			              'hakkebakke_purgatory', 'knerten_03')
 			ORDER BY Name''' % whore('Project')
+			query = qshot.hooks.projectcache_query_clauses(query)
+
 			self.more_projects_hack =\
 			    sqh.execute(query,
 			                print_query=_PRINT_QUERY_TIMING,
@@ -63,6 +67,8 @@ class CachedQueries(object):
 			# 'solan2_animatic35',  'solan2_animatic2a', 'solan2_animatic2', 'solan2_animatic3',
 			query = '''SELECT  id, name, code, status, project_type, technique FROM %s
 			WHERE status='test' and retired!=1 ORDER BY Name''' % whore('Project')
+			query = qshot.hooks.projectcache_query_clauses(query)
+
 			self.testprojects =\
 			    sqh.execute(query, caller='project.CachedQueries.get_testprojects')
 		return self.testprojects
@@ -161,6 +167,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='')
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
+	query = qshot.hooks.project_query(query, filters)
 
 	#sqh.print_query(query)
 	if return_query:

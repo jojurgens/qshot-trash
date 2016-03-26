@@ -1,8 +1,9 @@
-import time, sys, os
+import time, sys, os, socket
 #import qshot.config
+import qshot
 import qshot.config as CONFIG
 
-LOGGING = 'qshot-dev' in __file__
+LOGGING = os.getenv('USERNAME') in ('jo','joju') or qshot.LOG_TO_FILE
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
@@ -157,6 +158,16 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 	if not annoying_logging['Accordion.mouseMove'] \
 	   and fn in ('AccordionItem.leaveEvent','AccordionItem.enterEvent'):
 		return
+
+	if qshot.LOG_TO_FILE:
+		prefix = '- [%s, %i] - %s' % (fn.split('qshot')[-1][1:], lno, func)
+		if not msg:
+			msg = prefix
+		else:
+			try:
+				msg = '%s - %s' % (prefix, str(msg))
+			except:
+				msg = 'LOGGING ERROR'
 	record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
 	if LOCALS:
 		try:
@@ -191,7 +202,8 @@ def start(log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOGGING
 	LOGGING = True
-
+	if qshot.LOG_TO_FILE:
+		_setup_log_to_file()
 	logging.Logger._log = Logger__log
 	rootLogger = logging.getLogger('')
 
@@ -205,6 +217,26 @@ def start(log_to_stdout=LOG_TO_STDOUT):
 
 	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
 	rootLogger.addHandler(socketHandler)
+
+def _setup_log_to_file():
+	logdir = r'C:\qvisten_pipeline\qshot_logs'
+	if not os.path.exists(logdir):
+		try:
+			os.mkdir(logdir)
+		except:
+			qshot.LOG_TO_FILE = False
+			return
+
+	logfile =  ('%s/qshot_%s_%s_%s_%s.txt' \
+		        % (logdir, qshot.__version__,
+	               socket.gethostname(),
+		           os.environ.get('USER', os.environ.get('USERNAME')),
+		           time.strftime("%Y-%m-%d %I-%M%p")))
+
+	logging.basicConfig(filename=logfile,
+	                    level=0,
+	                    #format = '%(levelname)s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	                    format='%(asctime)s %(message)s')
 
 def stop():
 	global LOGGING

@@ -1109,7 +1109,7 @@ p, li { white-space: pre-wrap; }
                           <number>0</number>
                          </property>
                          <item>
-                          <widget class="TagWidget" name="f_tagstr">
+                          <widget class="TagEditor" name="f_tagstr">
                            <property name="minimumSize">
                             <size>
                              <width>0</width>
@@ -1600,7 +1600,7 @@ p, li { white-space: pre-wrap; }
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagWidget" name="f_sm_puppet">
+                        <widget class="TagEditor" name="f_sm_puppet">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -1955,7 +1955,7 @@ p, li { white-space: pre-wrap; }
                             </layout>
                            </item>
                            <item>
-                            <widget class="TagWidget" name="f_sm_prop_anim">
+                            <widget class="TagEditor" name="f_sm_prop_anim">
                              <property name="minimumSize">
                               <size>
                                <width>110</width>
@@ -3515,7 +3515,7 @@ QPushButton::pressed {
   <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.qt.widgets.filmstrip</header>
+   <header>qshot.thumbnail.widgets</header>
   </customwidget>
   <customwidget>
    <class>ComboBox</class>
@@ -3538,9 +3538,9 @@ QPushButton::pressed {
    <header>qshot.qgrid.gridCombo</header>
   </customwidget>
   <customwidget>
-   <class>TagWidget</class>
+   <class>TagEditor</class>
    <extends>QListWidget</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.gui.tagEditor2</header>
   </customwidget>
   <customwidget>
    <class>WebView</class>

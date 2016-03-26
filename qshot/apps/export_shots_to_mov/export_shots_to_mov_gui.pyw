@@ -16,10 +16,14 @@ from qshot.qt.widgets.separator import Separator
 
 
 class Window(Qg.QDialog):
+	_windowTitle = 'Export Quicktime'
+	_label = 'Exporting %i Shots'
 	def __init__(self, parent,
-	             seqs=None, shots=None, app_id=qshot.__id__):
+	             seqs=None, shots=None, project=None, app_id=qshot.__id__):
 		super(Window, self).__init__(parent)
-		if seqs:
+		if project:
+			self.project = project
+		elif seqs:
 			self.project = seqs[0]['project']
 		else:
 			self.project = shots[0]['project']
@@ -27,8 +31,9 @@ class Window(Qg.QDialog):
 		self.seqs = seqs
 		self.shots = shots
 		self.steps = config_tasks.get_steps3('Shot', self.project['code'], playable=True)
+		self.checkBoxes = {}
 
-		self.setWindowTitle('Export Quicktime')
+		self.setWindowTitle(self._windowTitle)
 		self.setWindowModality(Qt.NonModal)
 		self._app_id = app_id
 		self.resize(800, 500)
@@ -60,7 +65,7 @@ class Window(Qg.QDialog):
 		self.outputSettings = _OutputSettingsWidget(self, self.project)
 		self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
-		title = Qg.QLabel('Exporting %i Shots' % len(self.shots))
+		title = Qg.QLabel(self._label % len(self.shots))
 		if title:
 			title.setStyleSheet('font-size:12px;font-weight:bold')
 			self.processWidget.verticalLayout.insertWidget(0, title)
@@ -86,42 +91,48 @@ class Window(Qg.QDialog):
 				x.setStyleSheet('font-size:12px;font-weight:bold')
 				lay2.addWidget(x)
 
-			if 1:
-				self.checkBoxes = {}
-				for step in self.steps:
-					step = step['code']
-					cb = Qg.QCheckBox(step.capitalize())
-					cb.setChecked(True)
-					lay2.addWidget(cb)
-					self.checkBoxes[step] = cb
-
-				lay2.addWidget(Separator())
-
-				for code, label, default in [('create', 'Create missing', True),
-					                         ('update', 'Update outdated', True),
-					                         ('overwrite', 'Overwrite unchanged', False)]:
-		##		                             ('latest', 'Latest Version Only', True)]:
-					cb = Qg.QCheckBox(label)
-					cb.setChecked(default)
-		##			if code=='latest': # bah
-		##				cb.setDisabled(True)
-		##				lay2.addWidget(Separator())
-					lay2.addWidget(cb)
-					self.checkBoxes[code] = cb
+				if lay2:
+					self._addStepCheckBoxes(lay2)
+					lay2.addWidget(Separator())
+					self._addExportWhatCheckBoxes(lay2)
 
 
-				lay2.addItem(Qg.QSpacerItem(1, 20, Qg.QSizePolicy.Fixed,
-					                           Qg.QSizePolicy.Fixed))
+					lay2.addItem(Qg.QSpacerItem(1, 20, Qg.QSizePolicy.Fixed,
+						                           Qg.QSizePolicy.Fixed))
 
-		##		self.button = Qg.QPushButton('Submit')
-		##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
-		##		self.button.clicked.connect(self.go)
-				lay2.addWidget(self.buttonBox)
-				lay2.addItem(Qg.QSpacerItem(1, 1,
-			                                Qg.QSizePolicy.Fixed,
-			                                Qg.QSizePolicy.Expanding))
+			##		self.button = Qg.QPushButton('Submit')
+			##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
+			##		self.button.clicked.connect(self.go)
+					lay2.addWidget(self.buttonBox)
+					lay2.addItem(Qg.QSpacerItem(1, 1,
+						                        Qg.QSizePolicy.Fixed,
+						                        Qg.QSizePolicy.Expanding))
 
 		self.addAction
+
+	def _addExportWhatCheckBoxes(self, layout):
+		for code, label, default in [('create', 'Create missing', True),
+	                                 ('update', 'Update outdated', True),
+	                                 ('overwrite', 'Overwrite unchanged', False)]:
+##			                             ('latest', 'Latest Version Only', True)]:
+			cb = Qg.QCheckBox(label)
+			cb.setChecked(default)
+##				if code=='latest': # bah
+##					cb.setDisabled(True)
+##					lay2.addWidget(Separator())
+			layout.addWidget(cb)
+			self.checkBoxes[code] = cb
+
+	def _addStepCheckBoxes(self, lay2):
+			for step in self.steps:
+				step = step['code']
+				cb = Qg.QCheckBox(step.capitalize())
+				if step=='shoot':
+					cb.setDisabled(True)
+				else:
+					cb.setChecked(True)
+				lay2.addWidget(cb)
+				self.checkBoxes[step] = cb
 
 
 	def buildCommand(self):
@@ -225,6 +236,60 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
 		else:
 			self.customPath.setText('')
+
+
+	def outputType(self):
+		outType = 'editorial'
+		if self.outputDailies.isChecked():
+			outType = 'dailies'
+			self.customPath
+		elif self.outputCustom.isChecked():
+			outType = 'custom'
+		return outType
+
+
+	def path(self):
+		if self.outputType() != 'editorial':
+			return self.customPath.text()
+		return ''
+
+
+class _OutputSettingsWidget(Qg.QGroupBox):
+	def __init__(self, parent, project):
+		super(_OutputSettingsWidget, self).__init__(parent)
+		self.project = project
+		vbox = Qg.QVBoxLayout()
+		self.setLayout(vbox)
+		hbox = Qg.QHBoxLayout()
+		vbox.addLayout(hbox)
+
+		lab = Qg.QLabel("Output Folder:")
+		lab.setStyleSheet('color:rgb(188,188,188)')
+		self.outputEditorial = Qg.QRadioButton('Editorial (default)', self)
+		self.outputEditorial.setChecked(True)
+		self.outputDailies   = Qg.QRadioButton('Dailies', self)
+		self.outputCustom    = Qg.QRadioButton('Custom', self)
+		hbox.addWidget(lab)
+		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
+			hbox.addWidget(x)
+			x.clicked.connect(self._onChecked)
+		hbox.addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
+	                                Qg.QSizePolicy.Minimum))
+		self.customPath = pathWidget.PathWidget(self)
+		vbox.addWidget(self.customPath)
+		self._onChecked()
+
+
+	def _onChecked(self, *x):
+		outType = self.outputType()
+		self.customPath.setText('')
+		self.customPath.setEnabled(True)
+		if outType == 'editorial':
+			self.customPath.setEnabled(False)
+			self.customPath.setText(self.project['path_root']+'/editorial')
+		elif outType == 'dailies':
+			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
+			                        % dt.datetime.now().strftime('%Y-%m-%d'))
 
 
 	def outputType(self):

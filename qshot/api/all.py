@@ -26,8 +26,6 @@ import qshot.api.shot as shot
 import qshot.api.shotgroup as shotgroup
 import qshot.api.take as take
 import qshot.api.task as task
-import qshot.api.thumbnail as thumbnail
-import qshot.api.thumbnail2 as thumbnail2
 import qshot.api.user as user
 import qshot.api.version as version
 

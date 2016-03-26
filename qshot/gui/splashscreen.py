@@ -55,7 +55,7 @@ else:
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(1,1,1))
+			pen = QtGui.QPen(QtGui.QColor(255,255,255))
 			painter.setPen(pen)
 			font = QtGui.QFont('Arial')
 			font.setBold(True)
@@ -65,7 +65,7 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 			painter.drawText(x + w - 80, y + h -15,  75, 15,
-			                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
+			                 Qt.AlignRight | Qt.AlignBottom, qshot.__detailed_version__)
 ##			painter.drawText(x + w - 150, y + 5,  145, 15,
 ##						     Qt.AlignRight | Qt.AlignTop,
 ##						     "2.5.3 Beta 2")
@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.5.3d.jpg'
+		f = 'qshot_2.5.5.jpg'
 		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):

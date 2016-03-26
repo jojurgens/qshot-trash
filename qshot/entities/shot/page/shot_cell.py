@@ -5,6 +5,8 @@ import qshot.qgrid.delegates_base
 import qshot.gui.scratch as guiscratch
 from qshot.qt.color import Color2
 from qshot.qgrid.config import colors as COLORS
+import qshot.entities.shot.shot_info as shot_info
+
 
 RELOAD_SHOTNAME_PAINT = False
 class ShortNameDelegate(qshot.qgrid.delegates.BaseDelegate):
@@ -118,3 +120,34 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 			backgroundColor = Color2((120,120,120)).qbrush
 		return fontColor, backgroundColor
 
+
+class CutDataCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		from qshot.lib.edl.timecode import f2t
+		if self.value:
+			self.value_display = shot_info.get_reel_summary_html(self.value)
+			self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+		else:
+			self.value_display = ''
+
+
+# too much magic to figure out
+##class PlayInOutCell(qshot.qgrid.data.Cell):
+##	def set_data(self):
+##		if not self.value:
+##			if self._column.code == 'play_in':
+##				self.value_display = '11'
+##			else:
+##				self.value_display = str(11 + self._rowSourceData['cut_duration'] - 1)
+##		else:
+##			self.value_display = str(self.value)
+##
+##
+##class PlayInOutDelegate(qshot.qgrid.delegates.BaseDelegate):
+##	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
+##		fontColor, backgroundColor = super(PlayInOutDelegate, self)\
+##		    .getColors(painter, option, index, cell, alternatingRowColors, hover)
+##
+##		if not cell.value:
+##			fontColor = self._CACHED_COLORS['veryDimmed']
+##		return fontColor, backgroundColor

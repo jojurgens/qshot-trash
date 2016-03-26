@@ -19,7 +19,7 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
-		TEST_DB = False
+		TEST_DB = True
 
 		if TEST_DB:
 			# Super safeguards against using test database on any other machine than Stasjon70
@@ -31,7 +31,7 @@ else:
 				TEST_DB = False
 
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knu2t': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
@@ -94,6 +94,20 @@ def force_debug_db():
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
                  '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 	print 'USING TEST DATABASE', mysql_url
+
+def get_config():
+	return {
+	    'DATABASE':      DATABASE,
+	    'IN_MEMORY':     IN_MEMORY,
+	    'SQLITE_PATH':   SQLITE_PATH,
+	    'TEST_DB':       TEST_DB,
+	    'db_name':       db_name,
+	    'mysql_hostname':mysql_hostname,
+	    'mysql_password':mysql_password,
+	    'mysql_port':    mysql_port,
+	    'mysql_url':     mysql_url,
+	    'mysql_user':    mysql_user,
+	    'mysql_test_database':mysql_test_database}
 
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war

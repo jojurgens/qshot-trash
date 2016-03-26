@@ -381,8 +381,8 @@ class CreateAsset(CreateEntity):
 			             'target_height': 320,
 			             'target_width': 320,
 			             'thumbnail_data': None}
-			import qshot._shameful_hacks as shame
-			shame.thumbnail_path_2015('CreateAsset', **thumbArgs)
+			import qshot.thumbnail_party as thumbnail_party
+			thumbnail_party.create_asset_thumbnail(**thumbArgs)
 		return entities
 
 
@@ -592,8 +592,8 @@ class CreateShots(CreateEntity):
 		setText('\n'.join(new_names))
 
 	def get_next_shotnumber(self, insert_after=None):
-		import qshot.api.shots as api_shots
-		return api_shots.get_next_shotnumber(self.shots)
+		import qshot.api.shot as api_shot
+		return api_shot.get_next_shotnumber(self.shots)
 
 	def shotname(self, num):
 		return '%s_s%03d.0' % (self.sequence.code, num)

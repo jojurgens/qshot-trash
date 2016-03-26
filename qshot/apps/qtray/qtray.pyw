@@ -91,9 +91,8 @@ class Menu(object):
 		restart = self.menuItem(self.menu, 'Restart',
 		                        lambda *x: self.restart(),
 		                        qicons.actions.refresh)
-		if qshot.USERNAME in ('jo,', 'joju'):
-			self.menuItem(self.menu, 'Quit', lambda: sys.exit(1),
-		                        qicons.actions.exit)
+		self.menuItem(self.menu, 'Quit', lambda: sys.exit(1),
+	                        qicons.actions.exit)
 
 	def menuItem(self, parent, name, command, icon='', tooltip=''):
 		action = QtGui.QAction(self)

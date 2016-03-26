@@ -112,10 +112,70 @@ class ToolBar(tb3.ToolBar,
 ##					                                 text='Weekly Output',
 ##					                                 mainWindow=mainWindow)
 
+				self.addExportMenu()
+
+
+			def addExportMenu(self):
+				import qshot.gui.menus as menus
+				tb = self.parent()
+				self.exportMenu	= \
+				    menus.ExportMenuController(self, tb.config_page['page_type'],
+				                               'toolbar')
+				def dang(*x):
+					tb.signal_command.emit(*x)
+				self.exportMenu.signal_command.connect(
+					lambda *x: dang(*x))
+				self.addMenu(self.exportMenu.menu)
+				#self.addSeparator()
+				#for ac in self.exportMenu.actions:
+				#	self.addAction(ac)
+
 		self.toolbutton.setMenu(Menu(self))
+		if 'qshot-dev' in __file__:
+			self.toolbutton.setStyleSheet("""
+QPushButton {
+		padding: 7px;
+		font-weight: bold;
+		background: #4479BA;
+		/*background: rgb(100,100,100);*/
+		color:  white;
+		border: solid 1px #20538D;
+		border-radius: 4px;
+	}
+	QPushButton::hover {
+		background: orange;
+		color: black;
+	}
+	QPushButton::disabled {
+		background:  rgb(85,85,85);
+		color:  rgb(125,125,125);
+	}
+	QPushButton::menu-indicator {
+		subcontrol-origin: padding;
+		subcontrol-position: right center;
+		left:0px;
+		right:4px;
+	}""")
+
+
+
+
 ##		self._add_create_button()
 ##		self._add_edit_button()
 ##		self._add_open_dir_button()
+
+
+
+	def addExportMenu(self):
+		import qshot.gui.menus as menus
+		self.exportMenu	= \
+		    menus.ExportMenuController(self, self.config_page['page_type'], 'toolbar')
+		self.exportMenu.menu.signal_command.connect(
+		    lambda *x: self.signal_command.emit(*x))
+		#self.addMenu(self.exportMenu)
+		self.addSeparator()
+		for ac in self.exportMenu.actions:
+			self.addAction(ac)
 
 	def add_items(self):
 		self.__debug('')

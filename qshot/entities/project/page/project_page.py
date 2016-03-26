@@ -117,9 +117,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	                                thisSuckerIsCalledByDetailsTab=False):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
-		self.details.set_values([x.sourcedata for x in rows])
-		self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
-
+		if rows:
+			self.details.set_values([x.sourcedata for x in rows])
+			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+		else:
+			self.details.clear()
 
 	def _startfile(self, what):
 		self.__debug(what)

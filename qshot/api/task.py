@@ -1,3 +1,5 @@
+__all__ = ['create', 'update', 'create_or_update', 'create_if',
+           'get_users_per_step', 'get_user_task_count_by_step']
 import time
 import datetime as dt
 import qshot
@@ -120,7 +122,7 @@ def _find(conditions = None,  # args to queryset
 	else:
 		if ARGS['project']  == -1:
 			ARGS['project'] = None
-			'no_value break'
+			#'no_value break'
 		if ARGS['project']  == qshot.NO_VALUE:
 			ARGS['project'] = None
 		if ARGS['project']:

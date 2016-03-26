@@ -71,7 +71,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		if task['projectname'] == 'solan2' and task['status'] == 'wtg':
 			self.pixmap = None
 		elif task['status']:
-			status_icon = self.get_icon(task['status'])
+			status_icon = self.get_icon(task['status'],
+			                            iconOnly_ohButWhy__bugfix_blahhrgg=True)
 			self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
@@ -123,9 +124,7 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
 	def createEditor(self, parent, option, index):
-		self.__debug('')
-		'piss fitsdasdte kuk'
-		return
+		pass
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''

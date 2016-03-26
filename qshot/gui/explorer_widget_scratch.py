@@ -15,7 +15,7 @@ if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
-		DEBUG (msg); print msg
+		DEBUG (msg);
 
 		if what=='ThisIsTheTaskPageDamnit':
 			dev = True

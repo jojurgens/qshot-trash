@@ -2,6 +2,7 @@ from random import randint
 from qshot.qt.qthelpers import makeAction
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
+from qshot.qt import QtGui
 
 def setup_menu(self):
 	projectname, seqname, shotname, rows = self.get_shit_from_main_gui()
@@ -127,28 +128,6 @@ def setup_menu(self):
 		         folders['comp_dir'],
 		         enabled=shotname!='')
 		do_doggy(self, 'Plate', 'x', projectpaths.get('platedir', quiet=True))
-
-##	if projectname == 'solan':
-##		self.addSeparator()
-##		grExports = r'\\rendermanager\feature\solan_askim_backup\grExports\vfx\solan\footage'
-##		if seqname:
-##			grExports += '\%s\shots' % seqname
-##
-##		if len(rows)==1:
-##			shotname = rows[0].item.getValue('shotname')
-##			grExports += '\%s\plate' % shotname
-##
-##		grExports_askim = grExports.replace(
-##	        r'\\rendermanager\feature\solan_askim_backup\grExports\vfx\solan\footage',
-##	        r'\\10.0.0.1\srv\grExports\vfx\solan\footage')
-##
-##		makeAction(self, 'grExports',
-##	                   callback = lambda: self.open_dir(grExports, False),
-##	                   icon = qicons.filetype_folder_open)
-##		makeAction(self, 'grExports Askim',
-##	                   callback = lambda: self.open_dir(grExports_askim, False),
-##	                   icon = qicons.filetype_folder_open)
-##
 
 
 def do_doggy(self, name, key, path, enabled=True, **kwargs):

@@ -22,7 +22,74 @@ import qshot.icons2 as qicons2
 ##				k = k.split('>')[1]
 ##				cell.inject(version[k])
 
+##import qshot.qt.projexui.xmultitagedit as xmultitagedit
+##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
 
+
+
+
+if 1:
+	def tageditorCraete(self, index, parent, option):
+		self.model = self.parent().model()
+		self.index = index
+		item = index.internalPointer()
+		data = item._sourceData_
+
+		# Parent the editor to the view, not the editor widget, so that it can
+		# be bigger than the cell
+		view = parent.parent().parent()
+		self.eeditor = self._editorClass(parent)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		self.eeditor._uglyTabHack = False
+		self.eeditor._autoResizeToContents = True
+		self.eeditor._showSelectionBorder = True
+##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		                               entity_type=data['entity_type'],
+		                               project_id=data['project_id'])
+		self.eeditor.setCompleter()
+		self.eeditor.setFocus()
+###		#get, cell_coordinates relative to viewport, move widget
+##		r = option.rect#.getCoords()
+##		#self.eeditor.setGeometry(self.rect())
+##		#self.eeditor.move(r.x(),r.y())
+##		#self.eeditor._resizeToContents = True
+
+		palette = self.eeditor.palette()
+		palette.setBrush(QtGui.QPalette.Light,
+		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
+		self.eeditor.setPalette(palette)
+
+
+##		self.eeditor.resize(r.width()+100,
+##	                        r.height()+100)
+##		self.eeditor.setMinimumWidth(150)
+##		self.eeditor.setMinimumHeight(60)
+##		self.eeditor.setStyleSheet('border:solid 1px blue')
+
+
+##		#vrect = view.visualRect(index)
+##		vrect = QtCore.QRect(111,111,111,111)
+####		vpoint = QtCore.QPoint(vrect.x(), vrect.y())
+####		vpoint = view.mapToGlobal(vpoint)
+##		#self.eeditor.move(vpoint)
+##		#self.eeditor.move(300, 100)
+##		self.eeditor.setGeometry(vrect)
+		self.eeditor.show()
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.eeditor
+
+##		# tags completer
+##		import qshot.api.cache as api_cache
+##		tags = self.cachedData(item._sourceData_)
+
+##		editItem = self.eeditor.createItem()
+##		if editItem:
+##			self.eeditor.setCurrentItem(editItem)
+##			self.eeditor.editItem(editItem)
 
 def copyLink(widget, entities, **kwargs):
 	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
@@ -229,8 +296,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.api.thumbnail2 as api_thumbnail2
-	reload(api_thumbnail2)
+	import qshot.thumbnail_party as thumbnail_party
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []
@@ -253,7 +319,7 @@ def rotate_shots(shots):
 					except:
 						pass
 
-	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	thumbnail_party.refresh_thumbnails('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 
@@ -678,7 +744,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	DRAW_CENTERED = True
 
 	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES\
+	if QCONFIG.status.NEW_STYLE_STATUSES\
 	   and data.value \
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\

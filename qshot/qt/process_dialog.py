@@ -21,7 +21,7 @@ if __name__ == '__main__':
 		sys.exit(0)
 
 import qshot
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, Qt
 
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()
@@ -44,9 +44,15 @@ class ProcessWidget(QtGui.QWidget):
 	             commands = None,
 	             executable = qshot.PYTHON,
 	             startImmediately = False,
-	             showStartButton = None):
+	             showStartButton = None,
+	             showProgressBar = True,
+	             showReport = False):
 		super(ProcessWidget, self).__init__(parent)
-		self.executable = executable
+		self._showReport = showReport
+		self._showProgressBar = showProgressBar
+		self._executable = executable
+		self._running = False
+
 		if not commands:
 			startImmediately = False
 
@@ -73,6 +79,7 @@ class ProcessWidget(QtGui.QWidget):
 		#self.setCentralWidget(centralWidget)
 
 		self.horizontalLayout = QtGui.QHBoxLayout(centralWidget)
+		self.setLayout(self.horizontalLayout)
 		self.verticalLayout = QtGui.QVBoxLayout()
 		self.horizontalLayout.addLayout(self.verticalLayout)
 
@@ -89,13 +96,27 @@ class ProcessWidget(QtGui.QWidget):
 		self.output.setWordWrapMode(QtGui.QTextOption.NoWrap)
 		self.output.setFont(QtGui.QFont('courier'))
 
+		if self._showReport:
+			self.report = QtGui.QTextEdit()
+			self.report.setWordWrapMode(QtGui.QTextOption.NoWrap)
+			self.report.setFont(QtGui.QFont('courier'))
+
 		# progressBar
 		self.progressLabel = QtGui.QLabel()
 		self.progressBar = QtGui.QProgressBar(self)
 		self.progressBar.setMinimumSize(QtCore.QSize(200, 0))
 		self.progressBar.hide()
 
-		self.verticalLayout.addWidget(self.output)
+
+		if self._showReport:
+			self.splitter = QtGui.QSplitter(self)
+			self.splitter.setOrientation(Qt.Vertical)
+			self.splitter.addWidget(self.output)
+			self.splitter.addWidget(self.report)
+			self.verticalLayout.addWidget(self.splitter)
+		else:
+			self.verticalLayout.addWidget(self.output)
+
 		bottomLayout = QtGui.QHBoxLayout()
 		self.verticalLayout.addLayout(bottomLayout)
 
@@ -120,24 +141,42 @@ class ProcessWidget(QtGui.QWidget):
 
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
-		self.progressBar.show()
+		if not self._running:
+			self._running = True
+			self.output.setPlainText('')
+			if self._showReport:
+				self.report.setPlainText('')
+
+			if self._showProgressBar:
+				self.progressBar.show()
+
 		num = self.count-len(self.commands)
 		self.progressBar.setValue(num-1)
-		self.progressLabel.setText('Running %i of %i' % (num, self.count))
+		self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
 		if isinstance(command, basestring):
 			command = [command]
-		self.process.start(self.executable, command)
+		self.process.start(self._executable, command)
 
 
 	def handleOutput(self):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
-		print text
+
 		cursor = self.output.textCursor()
 		cursor.movePosition(cursor.End)
-		cursor.insertText(str(text))
+		cursor.insertText(str(text).replace('[SCAN_VERSIONS]',''))
 		self.output.ensureCursorVisible()
+
+		if self._showReport and str(text).strip().startswith('[SCAN_VERSIONS]'):
+			lines = [x for x in str(text).strip().split('\n')
+			         if x.startswith('[SCAN_VERSIONS]')]
+			for line in lines:
+				cursor = self.report.textCursor()
+				cursor.movePosition(cursor.End)
+				cursor.insertText(line.strip().replace('[SCAN_VERSIONS]','') + '\n')
+				self.report.ensureCursorVisible()
+
 		QtGui.QApplication.processEvents()
 
 
@@ -149,6 +188,7 @@ class ProcessWidget(QtGui.QWidget):
 			self.progressBar.setValue(self.count)
 			self.process.finished.connect(lambda: self.runButton.setEnabled(False))
 			self.finished.emit()
+			self._running = False
 
 
 if __name__ == '__main__':

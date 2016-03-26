@@ -55,11 +55,11 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	MOVE = {}
 	if backup:
-		#print 'Move backup:%s\n%s\n' % (backup[0].fslash, targetpaths['backup_dir'])
+##		print 'Move backup:%s\n%s\n' % (backup[0].fslash, targetpaths['backup_dir'])
 		MOVE['backup'] = [backup[0], targetpaths['backup_dir']]
 
 	if feed:
-		#print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
+##		print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
 		MOVE['feed'] = [backup[0], targetpaths['feed_dir']]
 
 	if exposures:
@@ -78,6 +78,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	# copy exposure folders
 	_copy_exposures(exposures, targetpaths, dry_run)
+
 
 def _copy_take_xml(targetpaths, sourcedir, dry_run):
 	print 'Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml'])
@@ -102,7 +103,7 @@ def _copy_feed(feed, targetpaths, dry_run):
 		print 'Copy feed (%i of %i)\n\t%s\n\t%s' \
 		      % (i+1, len(sourcefiles),f.bslash,target.bslash)
 		if not dry_run:
-			f.copy(target)
+			f.copy(target) ##a print f.bslash,'\n',target.bslash
 
 
 def _copy_hq(feed, exposures, targetpaths, dry_run):
@@ -150,10 +151,10 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 
 if __name__=='__main__':
 	target_take = {'projectname': 'hakkebakke',
-	               'seqname': 'q009.3',
-	               'shotname': 'q009.3_s025.0',
-	               'layer': 'fg1',
+	               'seqname':  'q021.0',
+	               'shotname': 'q021.0_s009.0',
+	               'layer':    'anim1',
 	               'takenum': 1}
 	import_take(target_take,
-	            r'\\Smunit03\qvisten\hakkebakke\shooting\q009-3_s025-0.dgn\q009-3_s025-0_Take_fg-t1',
+	            sourcedir = r'G:\hakkebakke\footage\q021.0\shots\q021.0_s009.0\take\q021-0_s009-0.dgn\q021-0_s009-0_Take_fg1-t1',
 	            dry_run = False)

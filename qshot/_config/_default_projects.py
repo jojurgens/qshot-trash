@@ -1,0 +1,101 @@
+default_projects = {
+    'no_project': {'code': 'HACK SHIT',
+                   'id': -1,
+                   'technique': 'HACK SHIT',
+                   'config': {},
+                   'hello238': 'qshot.config.default_projects'},
+    'knutsen': {
+        'code': 'knutsen',
+        'id': 408,
+        'name': 'Knutsen & Ludvigsen',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'solan2': {
+        'code': 'solan2',
+        'id': 409,
+        'name': 'Solan og Ludvig 2',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'hakkebakke': {
+        'code': 'hakkebakke',
+        'id': 958,
+        'name': 'Hakkebakkeskogen',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'odd': {
+        'code': 'odd',
+        'id': 977,
+        'name': 'Odd er et Egg',
+        'technique': '3d',
+        'project_type': 'Short Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
+    'elias': {
+        'code': 'elias',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
+
+    'big_buck_bunny': {
+        'code': 'big_buck_bunny',
+        'id': 98,
+        'name': 'Big Buck Bunny',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'qvisten_assets': {
+        'code':'qvisten_assets',
+        'name':'Qvisten',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'qvisten_characters': {
+        'code':'qvisten_characters',
+        'name':'Qvisten Characters',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'mayarigs': {
+        'code':'mayarigs',
+        'name':'Maya Rigs',
+        'id': 966,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
+
+    'assetlib_demo': {
+        'code': 'assetlib_demo',
+        'name': 'Blender Assets',
+        'config': {},
+        'id': 834,
+        'technique': '3d',
+        'project_type': 'Library',
+        'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+}

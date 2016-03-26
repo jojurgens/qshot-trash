@@ -262,7 +262,7 @@ def _tagEditor_setFocus(widget):
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
-	try:
+	if 1:
 		if self.setting_initial_values:
 			return
 		LOG(colname)
@@ -310,26 +310,27 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			_refresh_tags_after_save(self, value)
+			self.APP.tags_updated(colname, self.current_entity, value.split('#'))
+			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
-	except Exception as err:
-		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
-		           'Please note that you should not switch shots until the latest\n'
-		           'asset assignment has been saved. \n'
-		           'If this problem continues, please restart Qshot.'
-		           '\n\nError: %s' % repr(err))
-		QtGui.QMessageBox.critical(self, 'Error', message,
-		                           QtGui.QMessageBox.Ok)
-		del(message)
-		self.reloadPanels(reloadGrid=True)
-
-		# raise --------------------------------
-		# add some extra debug stuff (RollBar etc)
-		_entity = self.current_entity['ID']
-		vaffel = dict((k,v) for k,v in self.__dict__.items()
-					  if isinstance(v, (basestring, int, long, float, bool)))
-		del(k,v)
-		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
+##	except Exception as err:
+##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
+##		           'Please note that you should not switch shots until the latest\n'
+##		           'asset assignment has been saved. \n'
+##		           'If this problem continues, please restart Qshot.'
+##		           '\n\nError: %s' % repr(err))
+##		QtGui.QMessageBox.critical(self, 'Error', message,
+##		                           QtGui.QMessageBox.Ok)
+##		del(message)
+##		self.reloadPanels(reloadGrid=True)
+##
+##		# raise --------------------------------
+##		# add some extra debug stuff (RollBar etc)
+##		_entity = self.current_entity['ID']
+##		vaffel = dict((k,v) for k,v in self.__dict__.items()
+##					  if isinstance(v, (basestring, int, long, float, bool)))
+##		del(k,v)
+##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
 def _restorePreviousSelection(self):
@@ -337,30 +338,31 @@ def _restorePreviousSelection(self):
 		self.reloadPanels()
 
 
-
-
-def _refresh_tags_after_save(self, value):
-	LOG('')
-	import qshot.api.cache as api_cache
-	project_id = self.config_page['project']['id']
-	tags = api_cache.Tags.get('Shot', project_id)
-	saved_tags = [x for x in value.split('#') if x]
-
-	if any([x not in tags for x in saved_tags]) or not saved_tags:
-		# fetch tags from database
-		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-
-		# add tags to filterBox combo
-		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		for tag in tags:
-			combo.addItem(tag)
-		combo.blockSignals(False)
-
-		# reset completer
-		self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+##def _refresh_tags_after_save(self, value):
+##	LOG('')
+##	import qshot.api.cache as api_cache
+##	project_id = self.config_page['project']['id']
+##	tags = api_cache.Tags.get('Shot', project_id)
+##	saved_tags = [x for x in value.split('#') if x]
+##
+##	if any([x not in tags for x in saved_tags]) or not saved_tags:
+##		# fetch tags from database
+##		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+##
+##		# add tags to filterBox combo
+##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+##		combo.blockSignals(True)
+##		combo.clear()
+##		combo.addItem('')
+##		for tag in tags:
+##			combo.addItem(tag)
+##		combo.blockSignals(False)
+##
+##		# reset completer
+##		try:
+##			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+##		except:
+##			print "FAIL: self.gui.f_tagstr.setCompleter"
 
 
 

@@ -1,3 +1,5 @@
+__all__ = [ 'fancyfind' , 'find' , 'QueryResult2' ]
+
 import time
 import datetime as _dt
 import qshot

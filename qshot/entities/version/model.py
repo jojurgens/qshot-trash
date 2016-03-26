@@ -80,10 +80,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
 		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
-		try:
-			self.__debug(unicode(loc)) # unicode!
-		except:
-			self.__debug('%s.__init__(?)' % self.__class__.__name__)
+##		try:
+##			self.__debug(unicode(loc)) # unicode!
+##		except:
+##			self.__debug('%s.__init__(?)' % self.__class__.__name__)
 
 		super(Version, self).__init__(**loc)
 
@@ -203,6 +203,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				else:
 					path = os.path.normpath(os.path.join(project_root, self.path_base))
 
+			# 2016-02-18 - this needs fixing other places too im sure
+			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
 			if fullres:
 				if 'dpx' in self._filetypes:
 					result = path[:-2]+'dpx'
@@ -260,10 +262,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			if fullres:
 				if 'dpx' in self._filetypes:
 					return path[:-2]+'dpx'
-				if 'exr' in self._filetypes:
+				elif 'exr' in self._filetypes:
 					return path[:-2]+'exr'
 
-			elif 'jpg' in self._filetypes:
+			# 2016-02-18 - this needs fixing other places too im sure
+			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
+			if 'jpg' in self._filetypes:
 				return path[:-2]+'jpg'
 			elif 'jpeg' in self._filetypes:
 				return path[:-2]+'jpeg'

@@ -8,50 +8,8 @@ _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
 import qshot.qgrid.config as qgrid_config
 
-DRAGDROP_HACK_USJA_BUSJA = {}
-_DEFAULT_PROJECTS = {
-    'knutsen': {
-        'code': 'knutsen',
-        'id': 408,
-        'name': 'Knutsen & Ludvigsen',
-        'project_type': 'Feature Film',
-        'technique': '3d',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'solan2': {
-        'code': 'solan2',
-        'id': 409,
-        'name': 'Solan og Ludvig 2',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'hakkebakke': {
-        'code': 'hakkebakke',
-        'id': 958,
-        'name': 'Hakkebakkeskogen',
-        'technique': 'Stop Motion',
-        'project_type': 'Feature Film',
-        'hello238': 'dad3w2dwqd',
-        'status': 'Active'},
-    'big_buck_bunny': {
-        'code': 'big_buck_bunny',
-        'id': 98,
-        'name': 'Big Buck Bunny',
-        'technique': '3d',
-        'project_type': 'Commercial',
-        'hello238': '2534weq222',
-        'status': 'Test'},
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': '2534weq222',
-        'status': 'Active'}
-}
 
+DRAGDROP_HACK_USJA_BUSJA = {}
 
 class Config(DictMixin):
 	__shared_state = {}
@@ -113,13 +71,27 @@ class Config(DictMixin):
 	    }
     }
 
-	def __init__(self, parent, clear_settings=False):
+	def __init__(self, parent, clear_settings=False, APP=None):
 		self.__dict__ = self.__shared_state
 		if self.__shared_state:
 			return
 		self.__debug('')
 
 		self._parent = parent
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if APP:
+			if not qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.APP = APP
+			self.APP.global_config = self
+			self.app_id = APP.__id__
+			self.app_id_REFACTOR_2015 = APP.__id__
+		else:
+			if qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.app_id = app_id or qshot.__id__
+			self.app_id_REFACTOR_2015 = self.app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if clear_settings:
 			self._saved_settings = {}
 		else:
@@ -164,7 +136,7 @@ class Config(DictMixin):
 		settings['doc_version'] = qshot.__doc_version__
 
 		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', _DEFAULT_PROJECTS['solan2'])
+		prj  = settings.get('initial_project', CONFIG.default_projects['solan2'])
 		if prj and 'technique' not in prj:
 			if prj['code'] in ('solan','solan2','hakkebakke'):
 				prj['technique'] = 'Stop Motion'
@@ -269,7 +241,8 @@ class Config(DictMixin):
 		for k, v in self.items():
 			if k.startswith('_') or k.startswith('OVERRIDE'):
 				qsettings.remove(k)
-			elif isinstance(v, QtGui.QWidget):
+			elif isinstance(v, QtGui.QWidget)\
+			     or v is self.APP:
 				continue
 			else:
 				qsettings.setValue(k, v)

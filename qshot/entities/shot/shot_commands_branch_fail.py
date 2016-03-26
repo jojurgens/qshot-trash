@@ -81,33 +81,33 @@ def exportMovieWindow(shots, widget):
 	return gui
 
 
-def rotate_shots(shots):
-	import qshot.api._base as api
-	import qshot.api.thumbnail2 as api_thumbnail2
-	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
-
-	versions = []
-	rotate = 180
-	if shots[0].rotate not in (0, None):
-		rotate = 0
-	for s in shots:
-		s.rotate = rotate
-		for t in s.takes:
-			t.rotate = rotate
-			for v in t.versions:
-				if v.step in ('shoot', 'resize'):
-					v.rotate = rotate
-					versions.append(v)
-					try:
-						from qshot import Path
-						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
-						for f in thumbfiles:
-							f.remove(errors='warn')
-					except:
-						pass
-
-	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
-	shots[0].commit()
+##def rotate_shots(shots):
+##	import qshot.api._base as api
+##	import qshot.thumbnail.modify_thumbnail as modify_thumbnail
+##	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
+##
+##	versions = []
+##	rotate = 180
+##	if shots[0].rotate not in (0, None):
+##		rotate = 0
+##	for s in shots:
+##		s.rotate = rotate
+##		for t in s.takes:
+##			t.rotate = rotate
+##			for v in t.versions:
+##				if v.step in ('shoot', 'resize'):
+##					v.rotate = rotate
+##					versions.append(v)
+##					try:
+##						from qshot import Path
+##						thumbfiles = Path(v.thumbnail['thumbnail_path']).parent.files()
+##						for f in thumbfiles:
+##							f.remove(errors='warn')
+##					except:
+##						pass
+##
+##	modify_thumbnail.refresh_thumbnails2('Version', versions, rotate=rotate)
+##	shots[0].commit()
 
 
 def batch_export_quicktime(shots, step):

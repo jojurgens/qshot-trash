@@ -4,7 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as QCONFIG
 import qshot.configg.gui as config_gui
-import qshot.qgrid.menus
+import menus
 
 WIDTH = 193
 WIDTH_W_SLIDER = 298
@@ -17,6 +17,7 @@ class ViewButtonsController(QtCore.QObject):
 
 	def __init__(self, parent, viewController):
 		super(ViewButtonsController, self).__init__(parent)
+		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self.menuButton = ViewMenuButton(parent)
 		self.menuRow = self.menuButton._menu.viewButtonRow
@@ -37,16 +38,18 @@ class ViewButtonsController(QtCore.QObject):
 			butts['reload'].clicked[bool].connect(lambda x: \
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
-			menu = qshot.qgrid.menus.ColumnsMenu(self.buttonWidget,
-		                                         viewController.COLUMNS)
+			menu = menus.ColumnsMenu(self.buttonWidget,
+			                         self.APP_HACK,
+			                         viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
 			menu.sig_showHideColumn.connect(gagag)
 			butts['setColumnVisibility'].setMenu(menu)
 
 			# groupingMenu
-			menu = qshot.qgrid.menus.GroupingMenu(self.buttonWidget,
-		                                          viewController.COLUMNS, '', viewController.gridView)
+			menu = menus.GroupingMenu(self.buttonWidget, self.APP_HACK,
+			                          viewController.COLUMNS, '',
+			                          viewController.gridView)
 			butts['setGrouping'].setMenu(menu)
 
 			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))

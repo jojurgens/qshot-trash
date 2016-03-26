@@ -4,7 +4,6 @@ import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
-import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -153,6 +152,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 
+		if not dropped:
+			raise qshot.ArgumentError('dropped is %s' % dropped)
+
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
 			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
@@ -182,7 +184,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		except:
 			self.__signal('')
 		# todo: receive cell or index?
-		reload(qshot.gui.thumbnail.thumbnail)#r
 
 		if link_type=='Project':
 			entity = self.config_page['project'].copy()
@@ -196,9 +197,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				                                    errors='strict')
 		if self:
 			self.show_info_popup([message])
-##		else:
-##			added, exists = thumbnail.ASSETFILE_DROP(self, entity,
-##				                                     dropped, type=self.step.capitalize())
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)

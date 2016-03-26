@@ -29,7 +29,12 @@ The frames are resized to 2k."""[1:]
 
 take_submit_denoise_5k = """
 Submit a denoise job to Qube, using Nuke 9 with J-Ops.
-The frames are <i>not</i> resized."""[1:]
+The frames are not resized."""[1:]
+if 'qshot-dev' in __file__:
+	_x = ('\n\ntake_actions.submit_denoise > '
+	      'qshot.apps.sm_raw_to_exr.denoise')
+	take_submit_denoise += _x
+	take_submit_denoise_5k += _x
 
 #--------------------------------------------------
 take_check_conform = """
@@ -100,6 +105,12 @@ on disk are not affected. Tasks, notes, gallery items
 and versions linked to the shots will also be deleted.
 
 This can NOT be undone!"""[1:]
+
+#--------------------------------------------------
+purge_shot = """
+Move the selected shots to the 'Hakke Deleted Shots'
+project. This can only be undone with great difficulty
+and a lot of swearing, so be careful."""[1:]
 
 #--------------------------------------------------
 version_load_all_shotversions = """

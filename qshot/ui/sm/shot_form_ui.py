@@ -446,7 +446,7 @@ class Ui_Form(object):
 		self.horizontalLayout_21.setContentsMargins(-1, 0, -1, -1)
 		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
 
-		self.f_tagstr = TagWidget(self.box_notes)
+		self.f_tagstr = TagEditor(self.box_notes)
 		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 59))
 		self.f_tagstr.setMaximumSize(QtCore.QSize(16777215, 87))
 		font = QtGui.QFont()
@@ -662,7 +662,7 @@ class Ui_Form(object):
 		self.horizontalLayout_10.addWidget(self.puppet_combo)
 		self.horizontalLayout_24.addWidget(self.frame_3)
 		self.verticalLayout_30.addLayout(self.horizontalLayout_24)
-		self.f_sm_puppet = TagWidget(self.box_puppets_rig)
+		self.f_sm_puppet = TagEditor(self.box_puppets_rig)
 		self.f_sm_puppet.setMinimumSize(QtCore.QSize(0, 71))
 		self.f_sm_puppet.setMaximumSize(QtCore.QSize(16777215, 87))
 		font = QtGui.QFont()
@@ -815,7 +815,7 @@ class Ui_Form(object):
 
 		self.horizontalLayout_25.addWidget(self.prop_paste)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_25)
-		self.f_sm_prop_anim = TagWidget(self.box_sets_props)
+		self.f_sm_prop_anim = TagEditor(self.box_sets_props)
 		self.f_sm_prop_anim.setMinimumSize(QtCore.QSize(110, 71))
 		self.f_sm_prop_anim.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
@@ -1670,10 +1670,11 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.qt.widgets.filmstrip import FilmStripButton
+from qshot.gui.tagEditor2 import TagEditor
+from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, LineEdit
+from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, WebView
 from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit, LineEdit, TagWidget
-from qshot.gui.pages.details_moviepanel import WebView, _AutoResizeScrollArera
+from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 

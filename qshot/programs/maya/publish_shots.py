@@ -147,8 +147,9 @@ class MayaPublish(object):
 	             lazy=False):
 		# tell logview to clear its contents
 		self.__debug('CLEAR_LOGVIEW!')
-		self.__debug("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
-		      % (seqName, sceneName, replaceCache, writeCache))
+		msg = ("MayaPublish('%s', '%s', replaceCache=%s, writeCache=%s"\
+		       % (seqName, sceneName, replaceCache, writeCache))
+		self.__debug(msg)
 
 		if not p.sceneName():
 			raise Exception('Current file must be saved first')

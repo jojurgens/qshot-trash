@@ -1,3 +1,4 @@
+QSHOT_3 = False
 import os as _os
 import sys as _sys
 
@@ -14,6 +15,14 @@ USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 
 SESSION_ID = None
 ROLLBAR = False
+
+if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
+	LOG_TO_FILE = True
+else:
+	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
+if LOG_TO_FILE:
+	print 'Enable LOG_TO_FILE'
+
 COMMAND_HISTORY = []
 
 # Qvisten specific - are we in Oslo or at the stop motion studio
@@ -24,7 +33,23 @@ if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
 else:
 	LOCATION = 'oslo'
+
+if USERNAME in ('frode',):#'jo','joju'):
+	# Frode was fired for stealing cookies, and got a new job at animando
+	LOCATION = 'animando'
+
 opd = _os.path.dirname
+
+# ==============================================================================
+
+# enable beta features
+BETA_26 = {
+    'note_email':    False,
+    'projectfiles':  USERNAME in ('jo','joju'),#,'raymond','frode'),
+    'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
+    'copy_paste':    True,
+    'copy_paste_hotkeys': True
+}
 
 # ==============================================================================
 
@@ -53,7 +78,7 @@ __previous_version__ = '2.3'
 __version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
-__id__ = ('qshot', '2.5-b1')
+__id__ = ('qshot', '2.5.4')
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
@@ -62,7 +87,6 @@ __qscripts_version__ = 'release'
 _pth = __file__.lower()
 if 'qshot-dev' in _pth:
 	__qscripts_version__ = 'beta'
-
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
@@ -71,7 +95,11 @@ ROOT_PACKAGE = opd(rootdir)
 testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
+
 PYTHON = 'C:/python26/python.exe'
+if not _os.path.exists(PYTHON):
+	PYTHON = 'C:/python27/python.exe'
+
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
@@ -80,6 +108,9 @@ for k in ('maya','hiero','nuke','rv'):
 	if k in _sys.executable.lower():
 		EXECUTABLE = k
 del(opd,k)
+
+# refactor galore
+GALLERY = 'files'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -101,6 +132,8 @@ class ShotgunError(Exception):
 class QueryError(Exception):
 	pass
 class FindOneError(Exception):
+	pass
+class FUCK_THIS_SHIT(Exception):
 	pass
 
 def swallow(func):
@@ -153,10 +186,27 @@ def attach_rollbar(swallow_stdout=True):
 		_sys.excepthook = excepthook
 	return rollbar
 
+def get_rollbar():
+	global ROLLBAR
+	if ROLLBAR:
+		import rollbar
+		return rollbar
+	else:
+		environment = get_environment()
+		version = __detailed_version__
 
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+		ROLLBAR = True
+	return rollbar
+
+_DIE_ON_ALL  = True
+_DIE_ON_ALL2 = True
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if _DIE_ON_ALL:
 			res = func(*args, **kw)
 		else:
 			try:
@@ -168,9 +218,9 @@ def catch_errors(func):
 	return wrapper
 
 def swallow(func):
-##	if 'qshot-dev' in __file__:
-##		res = func(*args, **kw)
 	def wrapper(*args, **kw):
+		if _DIE_ON_ALL2:
+			res = func(*args, **kw)
 		try:
 			res = func(*args, **kw)
 		except Exception as err:
@@ -592,6 +642,45 @@ def copy_data(entity):
 	except:
 		return entity.copy()
 
+def _entity_dict(entity):
+	if isinstance(entity, dict):
+		return entity
+	return entity.copy_data()
+
+class _Compatibility(object):
+	@classmethod
+	def copy_data(cls, entity):
+		return copy_data(entities)
+
+	@classmethod
+	def entity_dict(cls, entity):
+		return _entity_dict(entities)
+compatibility = _Compatibility()
+
+
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+MEGA = True
+
+def _get_app_from_parent(parent):
+	if not MEGA:
+		return False
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		if not upstairs:
+			return None
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 if __name__=='__main__':
 	print get_environment()['text']
 ##	import qshot

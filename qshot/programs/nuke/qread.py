@@ -22,6 +22,8 @@ import qshot.loggers as qlog
 reload(qlog)
 debug = qlog.register_logger('qread').debug
 
+def debug(x):
+	print x
 
 PROJECTNAME = 666
 SET_RENDER_INFO = False
@@ -61,6 +63,9 @@ VERSION_NAME   = 'v001'
 HIGHRES_OUTPUT_PATH = ''
 LOWRES_OUTPUT_PATH  = ''
 
+# todo: Config for compable steps (render, color2d)
+# todo: Template readnodes should include step as well (render, color2d)
+#       Maybe we want to load stuff that isnt actually render
 
 
 class DataLoader(object):
@@ -84,7 +89,7 @@ class DataLoader(object):
 		debug('')
 		query = m.Version.query()\
 			                .filter(m.Version.projectname==projectname,
-			                        m.Version.step=='render',
+			                        m.Version.step.in_(['render','color2d']),
 			                        m.or_(~m.Version.status.in_(['purge','purged','omt']),
 			                               m.Version.status==None),
 			                        m.Version.code.like(shotname+'%'))\
@@ -341,9 +346,12 @@ class Qread(object):
 		print '8791: set_reader_paths()'
 		version = versions[-1]
 
-		# let's just assume these fuckers are exr
-		path = version.pathXX('exr').replace('\\','/')
+		# let's just assume these fuckers are exr - THIS USES OLD SHIT COCKSUCKER BAAAAAD CODE
 
+
+		path = version.pathXX(fullres=True, splitroot=False).replace('\\','/')
+		if path.endswith('.%s'):
+			path = path.replace('.%s', '.'+version._filetypes)
 		# kongsberg hack hack hack
 		path = path.replace('-beauty', '-'+rpass)
 

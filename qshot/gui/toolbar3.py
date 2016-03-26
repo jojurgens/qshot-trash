@@ -1,6 +1,6 @@
 import os
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.qgrid.toolbar as qgrid_toolbar
 import qshot.gui.widgets as widgets
@@ -21,7 +21,9 @@ class ToolBar(QtGui.QToolBar):
 	             DADDY_DEPRECATE  =  None,
 	             config_global = None,
 	             config_page = None,
-	             view_controller = None):#, projectname_deprecate=''):
+	             view_controller = None,
+	             toolbarParentPage = None, # 2016-01-23 # e38378973
+	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
 
 		self.DICT = self.__dict__
@@ -33,6 +35,7 @@ class ToolBar(QtGui.QToolBar):
 		self.DADDY = DADDY_DEPRECATE
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 		self.subtabLabel = None
+		self.toolbarParentPage = toolbarParentPage
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -79,7 +82,7 @@ class ToolBar(QtGui.QToolBar):
 	def _addTitleLabel(self):
 		if 'page_type' in self.config_page:
 			pagetype = self.config_page['page_type']
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):	
+			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
@@ -96,17 +99,16 @@ class ToolBar(QtGui.QToolBar):
 			self.mainLayout.addWidget(self.subtabLabel)
 			#if not 'qshot-dev' not in __file__:
 			#	self.subtabLabel.hide()
-			self.subtabLabel.hide()	
+			self.subtabLabel.hide()
 
 	def add_items(self):
 		pass
-
 
 	def _add_create_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
 			self.createButton = butt = QtGui.QPushButton(self)
 			butt.setText('Add '+self.config_page['page_type'])
-			butt.setIcon(qicons2.actions.new.getQIcon())
+			butt.setIcon(qicons.actions.new.getQIcon())
 			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 			self.mainLayout.addWidget(butt)
 
@@ -114,7 +116,7 @@ class ToolBar(QtGui.QToolBar):
 	def _add_edit_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
 			butt = widgets.FlatHoverButt(self,
-				                         icon=qicons2.actions.edit_document.getQIcon())
+				                         icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
@@ -123,7 +125,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = widgets.FlatHoverButt(self,
 			                             tip = 'Open folder(s) - Control+O',
-			                             icon=qicons2.actions.nounproject_folder_open.getQIcon())
+			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
@@ -150,11 +152,11 @@ class ToolBar(QtGui.QToolBar):
 	def setPlayerIcon(self, *x):
 		b = self.playback_menu_button
 		if 'djv' in self.config_global['playback'].get('play_with'):
-			b.setIcon(qicons2.apps.djv.getQIcon())
+			b.setIcon(qicons.apps.djv.getQIcon())
 		elif self.config_global['playback'].get('play_with') != 'rv':
-			b.setIcon(qicons2.apps.quicktime.getQIcon())
+			b.setIcon(qicons.apps.quicktime.getQIcon())
 		else:
-			b.setIcon(qicons2.apps.rv.getQIcon())
+			b.setIcon(qicons.apps.rv.getQIcon())
 
 	def add_view_buttons(self):
 		if not self.view_controller:
@@ -213,7 +215,7 @@ class ToolBar(QtGui.QToolBar):
 ##						menuButt.setStyleSheet('background-color:fuchsia')
 						menuButt.setActive(True)
 
-	def mainWindow(self):	
+	def mainWindow(self):
 		return self.config_global.mainwindow_instance
 
 

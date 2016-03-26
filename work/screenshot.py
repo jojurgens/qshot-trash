@@ -21,4 +21,4 @@ from datetime import datetime
 date = datetime.now()
 filename = date.strftime('%Y-%m-%d_%H-%M-%S.jpg')
 app = QApplication(sys.argv)
-QPixmap.grabWindow(QApplication.desktop().winId()).save('d:/'+filename, 'jpg')
+QPixmap.grabWindow(QApplication.desktop().winId()).save('C:\qvisten_pipeline\qshot-dev\work\splosh.jpg', 'jpg')

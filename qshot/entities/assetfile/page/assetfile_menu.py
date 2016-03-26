@@ -5,6 +5,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.write as write
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
+import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -51,7 +52,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                enabled = filetype=='image')
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
-			                lambda x: export_quicktime(self),
+			                lambda x: assetfile_actions.export_quicktime(self, self.selected),
 			                icon = qicons.apps.quicktime)
 
 		self._addThumbnailMenu()
@@ -91,11 +92,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.__debug('')
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
-
-def export_quicktime(self):
-	import qshot.gui.thumbnail.thumbnail as thumb
-	reload(thumb)
-	thumb.ASSETFILE_export_quicktime(self, self.selected)
 
 def add_to_project_gallery(self):
 	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)

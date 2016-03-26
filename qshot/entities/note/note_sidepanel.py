@@ -66,6 +66,7 @@ class NoteWidget(_widgetOrQGroup):
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
 		super(NoteWidget, self).__init__(parent, 'NoteWidget')
+		self.APP = qshot._get_app_from_parent(parent)
 
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -306,7 +307,7 @@ class NoteWidget(_widgetOrQGroup):
 		# just fetch all notes again
 		# tightly coupled hackshit
 		if current_note_id == -1:
-			'no_value break' # breakpoint 2015-09-01
+			print 'no_value break 989797' # breakpoint 2015-09-01
 		if current_note_id in (-1, qshot.NO_VALUE):
 			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
 			if current_selection:
@@ -458,7 +459,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_grid(self): # gui
 		self.__debug('')
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
@@ -816,7 +818,7 @@ class NotePanelHeader(_widgetOrQGroup):
 		#layout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = note_widgets.EllideLabel(self)
-		self.titleLabel.setText('tits')
+		self.titleLabel.setText('')
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 

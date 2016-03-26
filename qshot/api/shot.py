@@ -1,3 +1,6 @@
+__all__ = ['TABLE', 'add_master_version_to_shot', 'create', 'find',
+           'get_next_shotnumber', 'shot_searchstring']
+
 import time
 import qshot
 import qshot.config as CONFIG
@@ -578,10 +581,10 @@ def get_next_shotnumber(shots, insert_after=None):
 		return shotnum
 	raise NotImplementedError('insert_after')
 
-if __name__=='__main__':
-##	test_clean_searchtext()
-##	test_split_seq_shot()
-	test_wildcard_text(True)
+##if __name__=='__main__':
+####	test_clean_searchtext()
+####	test_split_seq_shot()
+##	test_wildcard_text(True)
 
 
 
@@ -616,3 +619,20 @@ if __name__=='__main__':
 ##		#audio_offset += s.cut_duration
 ##	shots[0].commit()
 
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='odd',
+##		                m.Shot.seqname=='q016.0')
+##	for s in shots:
+##		s.audio = r'N:/Odd/editorial/sequences/q016.0/audio/shots/%s_v003.wav' % s.code
+##		s.audio_offset = 0
+##m.Shot.commit()
+
+
+##if __name__=='__main__':
+##	shots = m.Shot.find(m.Shot.projectname=='hakkebakke',
+##		                m.Shot.audio.like('%[%'))
+##	for s in shots:
+##		print s, '\n\t',s.audio
+##		s.audio = s.audio.replace('[Vo|VoMu]', 'VoMu')
+##		print '\t',s.audio,'\n'
+##	m.Shot.commit()
