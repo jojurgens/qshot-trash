@@ -53,10 +53,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	subject_max_length = 40
 
-	def __init__(self, parent, config_page, daddy, DEMO=False):
+	def __init__(self, parent, config_page, daddy, widgets=None, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
 		self.setObjectName('NoteEditArea')
+		self.widgets = widgets or {}
 
 		self.box = box = self
 		self.DADDY = daddy
@@ -87,8 +88,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			import qshot.entities.note.ui.note2_ui as ui # avoid circular
 			self.gui = gui = ui.Ui_ScrollArea()
 
-		gui.setupUi(self)
-		self.gui = gui
+		self.gui.setupUi(self)
+		self.gui.authorStepWidget = self.gui.widget
 
 		if not CONFIG.NOTE_HORIZONTAL:
 ##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
@@ -169,6 +170,32 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
 		if _DEBUG_COLORS:
 			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
+
+		for k in ['add_reply_textedit',
+		          'button_cancel',
+		          'button_reply_add',
+		          'button_reply_cancel',
+		          'button_reply_save',
+		          'button_revert',
+		          'button_save',
+		          'button_screenGrab',
+		          'button_status',
+		          'button_tools',
+		          'button_type',
+		          'f_author',
+		          'f_content',
+		          'f_created_at',
+		          'f_subject',
+		          'note_picture',
+		          'step_button',
+		          'step_combo',
+		          'to_button',
+		          'to_combo',
+		          'type_info',
+		          'type_sticky',
+		          'type_todo',
+		          'widget']:
+			self.widgets[k] = self.gui.__dict__[k]
 
 	def __copypaste(): pass
 

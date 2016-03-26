@@ -4,6 +4,7 @@ import time, sys
 from datetime import datetime
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qtwidgets as qtw
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.qt.qthelpers as qth
@@ -32,17 +33,6 @@ else:
 	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_WIDGET
 
 
-class Splitarooni(QtGui.QSplitter):
-	def createHandle(self):
-		class SplitterHandle(QtGui.QSplitterHandle):
-			def __init__(self, orientation,  parent):
-				super(SplitterHandle, self).__init__(orientation, parent)
-				palette = self.palette()
-				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
-				self.setPalette(palette)
-		return SplitterHandle(self.orientation(), self)
-
-
 def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
 	lay.setObjectName(objectName)
@@ -64,6 +54,7 @@ class NoteWidget(_widgetOrQGroup):
 
 		self.__debug('')
 		self.DICT = self.__dict__
+		self.widgets = {}
 
 		self.state = ''
 		self.DEMO = DEMO
@@ -77,7 +68,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
 		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
 		self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
-		self.editAreaLayout.setSpacing(0)
+		self.editAreaLayout.setSpacing(6)
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
 		self.build()
@@ -158,8 +149,8 @@ class NoteWidget(_widgetOrQGroup):
 				"Notes on %s \n'%s'" % (linked_entity['entity_type'],
 				                        linked_entity['code']))
 
-		if self.DEMO:
-			return
+##		if self.DEMO:
+##			return
 
 		if link_type=='Task':
 			# fottland request 2014-09-18
@@ -362,6 +353,7 @@ class NoteWidget(_widgetOrQGroup):
 		cb._alwaysHide = self.config_page['page_type'] == 'Note'
 		cb.clicked[bool].connect(self.toggleShowClosedNotes)
 		cb.setFocusPolicy(Qt.NoFocus)
+		self.widgets['show_closed_notes_checkBox'] = cb
 		cb.hide()
 		if REDESIGN:
 			checkBoxLayout = QtGui.QHBoxLayout()
@@ -387,9 +379,14 @@ class NoteWidget(_widgetOrQGroup):
 			self.editAreaLayout.addWidget(self.retainSpacingWidget)
 
 		self.edit_area = self.box = self._build_editbox()
+		self.widgets['edit_area'] = self.edit_area
 		self.edit_area.hide()
+
 		self._build_open_close_buttons()
 
+##		if self.config_page['page_type'] != 'Note' and REDESIGN:
+##			checkBoxLayout.addWidget(self.openCloseButtons.button_close_note)
+##			checkBoxLayout.addWidget(self.openCloseButtons.button_reopen_note)
 		self.editAreaLayout.addWidget(self.edit_area)
 
 		self.spacerWidgetXXXs = _SpacerWidget(self, '_SpacerWidget')
@@ -399,7 +396,7 @@ class NoteWidget(_widgetOrQGroup):
 			self.noteWidgetLayout.addWidget(self.headerWidget)
 			self.noteWidgetLayout.addWidget(self.note_edit_0_frame)
 		else:
-			self.splitter = Splitarooni(self)
+			self.splitter = _Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
 			self.splitter.setOrientation(QtCore.Qt.Vertical)
 			self.noteWidgetLayout.addWidget(self.splitter)
@@ -427,7 +424,6 @@ class NoteWidget(_widgetOrQGroup):
 				    name           = 'TaskNotes',
 				    gridConfig     = {
 				        'showGridLines': False,
-		                'columnOverride2016': {'showOnly': 'summary'},
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
@@ -441,7 +437,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
-		if CONFIG.NOTE_REDESIGN:
+		#if REDESIGN:
 			self.GRID.view().header().hide()
 			self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 			#self.GRID.view().setFrameShape(QtGui.QFrame.Panel)
@@ -453,12 +449,17 @@ class NoteWidget(_widgetOrQGroup):
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
 			    self._after_parent_grid_selection_changed_DATA)
+		self.widgets['grid'] = self.GRID
 		return self.GRID
 
 
 	def _build_open_close_buttons(self): # gui
 		self.openCloseButtons = OpenCloseButtons(self)
 		self.openCloseButtons.build()
+		self.widgets.update({
+		    'button_add_note': self.openCloseButtons.button_add_note,
+		    'button_close_note': self.openCloseButtons.button_close_note,
+		    'button_reopen_note': self.openCloseButtons.button_reopen_note})
 
 		if CONFIG.NOTE_HORIZONTAL:
 			self.edit_area.gui.mainWidget1.layout().addWidget(self.openCloseButtons)
@@ -467,7 +468,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_editbox(self): # gui
 		self.__debug('')
-		noteEditArea = note_edit.NoteEditArea(self, self.config_page, self)
+		noteEditArea = note_edit.NoteEditArea(self, self.config_page,
+		                                      self, self.widgets)
 ##		box.DADDY = self
 ##		QtGui.QScrollArea(self)
 ##		kukfitte(box, self)
@@ -494,8 +496,6 @@ class NoteWidget(_widgetOrQGroup):
 		self.__debug('')
 		horizontalLayout = QtGui.QHBoxLayout()
 		self.editAreaLayout.addLayout(horizontalLayout)
-
-		spacerItem = QtGui.QSpacerItem(137, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		horizontalLayout.addItem(spacerItem)
 
 		label_2 = QtGui.QLabel(self)
@@ -518,6 +518,8 @@ class NoteWidget(_widgetOrQGroup):
 		self.edit_area.gui.f_task_id.setText("?")
 		label.setText("   Note id")
 		self.edit_area.gui.f_note_id.setText("?")
+
+
 
 	def __slots(): pass
 
@@ -867,7 +869,22 @@ class OpenCloseButtons(_widgetOrQGroup):
 		DADDY.button_tools = DADDY.edit_area.gui.button_tools
 
 
-class Splitarooni(QtGui.QSplitter):
+class ClosedNotesCheckBox(QtGui.QCheckBox):
+	def show(self):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).show()
+	def setVisible(self, state):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).setVisible(state)
+
+
+
+
+class _Splitter(QtGui.QSplitter):
 	def createHandle(self):
 		class SplitterHandle(QtGui.QSplitterHandle):
 			def __init__(self, orientation,  parent):
