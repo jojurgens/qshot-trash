@@ -134,10 +134,10 @@ if __name__ == '__main__':
 
     import sys
 
-    app = QApplication(sys.argv)
+    qapp = QApplication(sys.argv)
 
     player = VideoPlayer()
     player.resize(320, 240)
     player.show()
 
-    sys.exit(app.exec_())
+    sys.exit(qapp.exec_())

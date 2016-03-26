@@ -5,7 +5,7 @@ import qshot.loggers
 import qshot.config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
-import qshot.gui.widgetss.statusCombo
+import qshot.gui.widgets.statusCombo
 import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
@@ -420,7 +420,7 @@ class TaskFilterRow(QtGui.QWidget):
 			combo.signal_combo_changed.connect(
 			    lambda thing: self._on_something_selected('status', thing))
 		else:
-			combo = qshot.gui.widgetss.statusCombo.IconCheckBoxCombo(self, statuses)
+			combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, statuses)
 			combo.finishedEditing.connect(
 				        lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)

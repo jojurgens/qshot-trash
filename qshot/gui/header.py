@@ -11,6 +11,8 @@ import qshot.gui.misc as misc
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot._shameful_hacks as shame
+import qshot.gui.widgets.loginWidget as loginWidget
+import qshot.gui.widgets.projectmenu as projectmenu
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 import _qshot_core
@@ -117,7 +119,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setup_header_contextmenus()
 
 	def _setup_header_contextmenus(self):
-		class ProjectMenuHackbang(misc.ProjectButtonMenu):
+		class ProjectMenuHackbang(projectmenu.ProjectMenu):
 			signal_select_shit = QtCore.pyqtSignal(dict, str)
 			def _on_project_selected(self, project, icon):
 				name = project['name'].replace('&','&&')
@@ -212,9 +214,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _setup_login_button(self):
-		self.loginMenu = misc.LoginMenu(self.centralwidget)
+		self.loginMenu = loginWidget.LoginMenu(self.centralwidget)
 		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
+		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
 		self._on_user_selected(self.loginMenu.user, True)
 
@@ -362,8 +364,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _add_projectMenu(self):
-		self.projectMenu = misc.ProjectButtonMenu(self.centralwidget,
-	                                              self._parent, self.projectButton)
+		self.projectMenu = projectmenu.ProjectMenu(self.centralwidget,
+		                                           self._parent, self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		self.projectButton.setStyleSheet('''
 		                        QPushButton {

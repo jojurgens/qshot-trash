@@ -1,0 +1,151 @@
+import os, sys, time
+#print sys.argv
+
+ROOT = "C:\\qvisten_pipeline\\qshot\\"
+BETA = "C:\\qvisten_pipeline\\qshot_beta\\"
+COMMANDS = {
+    'gui':     ROOT + r"\qshot\MAIN.pyw",
+    'beta':    BETA + r"qshot_main.pyw",
+    'dev':     r"C:\qvisten_pipeline\qshot-dev\qshot_main.pyw",
+    'loader':  BETA + r"qshot_loader.pyw",
+    'config':  BETA + r"qshot_config.pyw",
+    'status':  ROOT + r"qshot\apps\task_status.pyw",
+    'bug':     ROOT + r"qshot\apps\bug_report_window.pyw",
+    'log':     ROOT + r"external\logview\logview2.pyw",
+    'launcher':ROOT + r"qshot\apps\qtray\launcher.pyw",
+    'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
+    'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
+    'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
+
+    'create_project': 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
+
+
+    'qwiki':      'http://qwiki',
+    'qmon':       'http://qmon.qvisten.no/zabbix/',
+    'spiceworks': 'http://helpdesk:9675/dashboard',
+    'licenses':   'http://leechers/index.php',
+    'install':    'http://install/'
+
+
+}
+
+def command_help(arg_error=False):
+	if not arg_error and sys.argv[2] not in ('help','h', '-h','-help','--h','--help', '?'):
+		return True
+
+	print '-'*80
+	if arg_error:
+		print '\nERROR:\nMissing argument\n\n'
+	print 'Use the qshot command with any of the following arguments:\n'
+	args = sorted([k for k,v in COMMANDS.items()
+	               if not v.startswith('http')])
+	print '    ' + '\n    '.join(sorted(COMMANDS.keys()))
+	print 'For example, use `qshot gui` to show the main Qshot window'
+
+	print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
+
+	mayas = sorted(maya_versions().keys())
+	print """
+To start Maya, write `qshot maya VERSION` where VERSION
+can be any of the following:
+
+%s
+
+For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
+
+	if arg_error:
+		raw_input('\n\nPress Enter to quit')
+		print '-'*80
+	print '-'*80
+	return False
+
+def main():
+	if sys.argv[2] in ('swedish_it', 'swedish'):
+		print '\nOh, no!'
+		return
+	if not command_help(arg_error=len(sys.argv)==2):
+		print 'nada bing'
+		return
+	if len(sys.argv)==2:
+		return
+	for k1, k2 in [('launch','launcher'),
+                   ('qshot','gui'),
+                   ('load','loader')]:
+		COMMANDS[k1] = COMMANDS[k2]
+
+	arg = sys.argv[2]
+
+	if arg == 'maya':
+		run_maya(sys)
+	elif arg =='killpython':
+		os.system("taskkill /im pythonw.exe /f")
+		os.system("taskkill /im python.exe /f")
+	elif arg =='killgit':
+		os.system("taskkill /im tortoisegitproc.exe /f")
+	elif arg == 'killexplorer':
+		os.system("taskkill /im explorer.exe /f")
+		time.sleep(0.5)
+		os.system('explorer.exe')
+	elif arg.startswith('kill'):
+		os.system("taskkill /im %s.exe /f" % arg[4:])
+
+	elif arg.startswith('http'):
+		import webbrowser
+		webbrowser.open_new_tab(arg)
+
+	elif arg in COMMANDS:
+		print "Execute '%s'" % COMMANDS[arg]
+		os.startfile(COMMANDS[arg])
+
+	else:
+		command_help(True)
+
+def maya_versions():
+	import imp
+	x = imp.load_module('qtray_maya_versions',
+                    *imp.find_module('qtray_maya_versions',
+                                    [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
+	MAYA_VERSIONS = {}
+	for k,v in x.MAYA_VERSIONS:
+		k = k.lower().replace(' ', '_').replace('/', '_')\
+	                                   .replace('maya_201', '201')\
+	                                   .replace('qscripts_beta', 'beta')
+		MAYA_VERSIONS[k] = v
+	return MAYA_VERSIONS
+
+def maya_help(versions=None):
+	versions = versions or maya_versions()
+	print '    ' + '\n    '.join(sorted(versions.keys()))
+
+def run_maya(sys):
+	MAYA_VERSIONS = maya_versions()
+
+	if len(sys.argv)==3:
+		print 'Available Maya versions:'
+		print '    ' + '\n    '.join(sorted(MAYA_VERSIONS.keys()))
+	else:
+		arg2 = sys.argv[3].lower().replace(' ', '_')
+		if arg2 == 'dev':
+			os.startfile(r"C:\qvisten_pipeline\maya_dev.bat")
+		elif arg2 == 'custom':
+			os.startfile(r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw")
+			return
+
+		if arg2 in ('start','current','2016'):
+			print(r"START s:\pipeline\programfiles\maya2016_beta.bat")
+			os.system(r"s:\pipeline\programfiles\maya2016_beta.bat")
+		elif arg2 == 'beta':
+			print(r"START s:\pipeline\programfiles\maya2016_beta.bat")
+			os.system(r"s:\pipeline\programfiles\maya2016_beta.bat")
+		else:
+
+			if arg2 in MAYA_VERSIONS:
+				print('START '+MAYA_VERSIONS[arg2])
+				os.system(MAYA_VERSIONS[arg2])
+			else:
+				print "\nERROR: Unknown version '%s'" % arg2
+				print 'Available Maya versions:'
+				maya_help(MAYA_VERSIONS)
+
+if __name__=='__main__':
+	main()

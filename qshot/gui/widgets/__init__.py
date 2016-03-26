@@ -256,9 +256,9 @@ class ArtistCombo(EntityCombo2):
 
 
 
-##import qshot.gui.widgetss.statusCombo
+##import qshot.gui.widgets.statusCombo
 ##
-##class StatusCombo_NEW_FUCKER(qshot.gui.widgetss.statusCombo.IconCheckBoxCombo):
+##class StatusCombo_NEW_FUCKER(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 ##	changed = QtCore.pyqtSignal(unicode)
 ##
 ##	__logname = 'qgui.widgets.StatusCombo'
@@ -926,7 +926,7 @@ _LOGNAME = get_logname(__file__)
 class ProjectMenu(QtGui.QMenu):
 	changed = QtCore.pyqtSignal(dict)
 	project_menu_changed = QtCore.pyqtSignal(dict)
-	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
+	__debug = register_logger(_LOGNAME+'.ProjectMenu').debug
 
 
 	_HACK_NAME_OVERRIDES = {
@@ -1103,33 +1103,14 @@ class ProjectMenu(QtGui.QMenu):
 		return omnibar
 
 
-class ProjectMenuButton(QtGui.QPushButton):
-	changed = QtCore.pyqtSignal(dict)
-	useGetValue = True
-	def __init__(self, parent=None):
-		super(ProjectMenuButton, self).__init__(parent)
-		self.menu = ProjectMenu(self, self)
-		self.menu.changed.connect(self.changed)
-		self.menu.changed.connect(self.changed)
 
-	def setProject(self, project):
-		return self.menu.setProject(project)
-
-	def project(self):
-		return self.menu.project()
-
-	def findProject(self):
-		return self.menu.findProject()
-
-	def getValue(self):
-		return self.menu.project()
 
 
 def _demo():
 	app = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
-	button = ProjectMenuButton(mainWidget)
+	#button = ProjectMenuButton(mainWidget)
 	layout.addWidget(button)
 	label = QtGui.QLabel('knerten_01 preselected')
 	layout.addWidget(label)
