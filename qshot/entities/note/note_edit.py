@@ -85,7 +85,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			import qshot.entities.note.ui.note2_ui as ui # avoid circular
+			if self.DADDY.REDESIGN:
+				import qshot.entities.note.ui.note3_ui as ui # avoid circular
+			else:
+				import qshot.entities.note.ui.note2_ui as ui # avoid circular
 			self.gui = gui = ui.Ui_ScrollArea()
 
 		self.gui.setupUi(self)
@@ -438,7 +441,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 			self.DADDY._set_show_closed_notes_visibility(not on_off)
-			self.DADDY.openCloseButtons.button_add_note.setVisible(not on_off)
+			self.DADDY.setCreateNoteMode(not on_off, 'NoteEdit.set_create_note_mode')
 			self.DADDY.button_tools.setVisible(not on_off)
 		else:
 			print 'no _set_show_closed_notes_visibility'
@@ -613,6 +616,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				self.box.clear()
 				self.JUST_SHUT_THE_FUCK_UP = False
 				return True
+			else:
+				if self.DADDY.REDESIGN:
+					self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
 
 
 	def revert_note(self):
@@ -624,7 +630,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.load_note_in_form(self._note_values)
 		self._set_dirty()
 		if self.DADDY.REDESIGN:
-			self.DADDY.newNoteBox.setEditingDisabled('cancel_create_note')
+			self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 ##		LOG('')
 ##		qth.setValue(self.gui.f_subject, '', True)
 ##		qth.setValue(self.gui.f_content, '', True)
@@ -634,7 +640,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		else:
 ##			self.hide()
 ##	##	self.set_dirty()
-##	##	self.DADDY.openCloseButtons.button_add_note.show()
+##	##	self.DADDY.openCloseButtons.button_ad d_note.show()
 ##		self.set_create_note_mode(False)
 ##		if CONFIG.SET_FOCUS_NOTE_GRID:
 ##			self.DADDY.set_focus_to_grid()

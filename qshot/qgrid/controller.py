@@ -730,8 +730,8 @@ class Controller(QtCore.QObject):
 		if self._name=='TaskNotes/bolla': # incompatibility w 2.4
 			settings = {}
 		else:
-		qsettings = self._qsettings()
-		settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
+			qsettings = self._qsettings()
+			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
