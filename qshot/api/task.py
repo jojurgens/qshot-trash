@@ -1,5 +1,5 @@
 __all__ = ['create', 'update', 'create_or_update', 'create_if',
-           'get_users_per_step', 'get_user_task_count_by_step']
+           'get_users_per_step', 'get_user_task_count_by_step', 'find']
 import time
 import datetime as dt
 import qshot
@@ -532,11 +532,16 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
 	thumbnail = ('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail]
 
+	format_strings = {'count': ('COUNT(User.id) AS "task_count", '
+	                            if count else ''),
+	                  'thumbnail': ('User.path_thumbnail AS "path_thumbnail", '
+	                                if thumbnail else '')}
+	##('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail])]
 	query = ['''
 		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 		User.active AS "active", {count}{thumbnail}User.sg AS "sg"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
-	    	WHERE Task.retired = 0'''.format(**locals())]
+	    	WHERE Task.retired = 0'''.format(**format_strings)]
 
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)

@@ -27,7 +27,7 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
-elif _socket.gethostbyname(HOSTNAME) == 'animando.tv':
+elif 'animando' in _socket.gethostbyname(HOSTNAME):
 	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'

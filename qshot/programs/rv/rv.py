@@ -277,7 +277,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		reload(qshot_playlist)
 		return qshot_playlist.get_playlist_from_shotlist(**locals())
 
-
 	if page is not None:
 		if OPTIONS or PAGE_TYPE:
 			raise qshot.ArgumentError('Cannot pass both page and page_type/options')
@@ -1254,9 +1253,15 @@ class Rv(object):
 		return sessionfile
 
 	def _boring_play(self, input_string, get_command=False):
-		rv = qenv.get_rv()
-		fullscreen = ['','-fullscreen'][self.rv_options.get('fullscreen', False) or False]
-		cmd = '"{rv}" {fullscreen} {input_string}'.format(**locals()).replace('/','\\')
+##		rv = qenv.get_rv()
+##		fullscreen = ['','-fullscreen'][self.rv_options.get('fullscreen', False) or False]
+		cmd = '"{rv}" {fullscreen} {input_string}'
+		cmd = cmd.format(rv = qenv.get_rv(),
+		                 fullscreen = ('-fullscreen'\
+		                               if self.rv_options.get('fullscreen') else ''),
+		                 input_string = input_string)
+		cmd = cmd.replace('/','\\')
+
 
 		print '.'*80
 		print cmd
@@ -1342,15 +1347,20 @@ class Rv(object):
 		is_quicktime = any([Path(chunk).ext.lower() in ('.mov','.mp4',',mv4')\
 		                    for chunk in chunks])
 		"""
+		format_strings = {'rvpush_exe':rvpush_exe,
+		               'tag': tag,
+		               'rvpush_operation': rvpush_operation,
+		               'input_string': input_string,
+		               'fullscreen': fullscreen}
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 		if self.use_session():# and not is_quicktime:
 			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
-			       .format(**locals()))
+			       .format(**format_strings))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')
 		else:
 			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string} {fullscreen} '\
-			       .format(**locals()))
+			       .format(**format_strings))
 
 		print '.'*80
 		print cmd

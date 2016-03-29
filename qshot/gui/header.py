@@ -467,6 +467,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.widget.setMaximumHeight(29)
 
 		if qshot.LOCATION=='animando':
+			self.pageLink_Pages.hide()
 			self.pageLinkSep_Movie.hide()
 			self.pageLink_Movie.hide()
 
