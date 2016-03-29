@@ -72,10 +72,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	source = Path(source)
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
-	#thumbdir, thumbfile, sizes = thumbnail_path(entity_type, entity_id, [target_width])
-##	try:thumbdir = Path(thumbnail_data['thumbnail_path']).parent.str + '/'
-##	except:
-##		thumbdir
+
+
+
+
 	target = thumbpaths['path'] % target_width
 
 	# Check for Æ Ø Å etc in file path
@@ -169,7 +169,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = __copy_source_image(entity_type, entity_id, source)
+		source_copy = __copy_source_image(projectname, entity_type, entity_id, source)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 
@@ -433,15 +433,16 @@ def __get_dimensions(imagepath):
 ##	return width, height
 
 
-def __copy_source_image(entity_type, entity_id, source):
+def __copy_source_image(projectname, entity_type, entity_id, source):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
+	storage = qshot.storage(projectname)
 	source = Path(source)
 
 	if entity_type == 'Assetfile':
-		source_backup = Path('S:/pipeline/qshot_storage/attachments',
+		source_backup = Path(storage+'/attachments',
 		                     entity_type, entity_id, source.name)
 	else:
-		source_backup = Path('S:/pipeline/qshot_storage/thumbnail_source',
+		source_backup = Path(storage+'/thumbnail_source',
 		                     entity_type, entity_id, source.name)
 
 	source_exists = source!= '.' and source.exists()

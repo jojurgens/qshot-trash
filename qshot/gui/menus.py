@@ -389,7 +389,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def _addThumbnailMenu(self, refresh=True):
 		self.__debug('')
-		self.thumbnailMenu = ThumbnailMenu(self)
+		self.thumbnailMenu = ThumbnailMenu(self, self._mouseClickPosition)
 		self.thumbnailMenu.setTitle('Thumbnails')
 
 		#subMenu = CONFIG2.thumbnails_always_submenu\
@@ -508,10 +508,11 @@ def dontDarkenDisabled(self):
 
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
-	def __init__(self, parent):
+	def __init__(self, parent, mouseClickPosition):
 		super(ThumbnailMenu, self).__init__(parent)
 		DADDY = parent
 		subMenu = self
+		self._mouseClickPosition = mouseClickPosition
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
@@ -563,7 +564,17 @@ class ThumbnailMenu(QtGui.QMenu):
 			           enabled=True)
 
 		makeAction(self, 'Open Thumbnail Folder',
-		           self.open_thumbnail_parent,
+		           lambda: self.open_thumbnail_parent('thumbnail'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Source Folder',
+		           lambda: self.open_thumbnail_parent('origin'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Cache Folder',
+		           lambda: self.open_thumbnail_parent('source'),
 		           qicons.folder_open,
 		           enabled=True)
 
@@ -613,20 +624,18 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		#pth = self.first.sourcedata['thumbnail']
 		if thumbnail:
-			pth = thumbnail.get('thumbnail_path')
+			if what == 'origin':
+				pth = thumbnail.get('thumbnail_origin')
+			elif what == 'source':
+				pth = thumbnail.get('thumbnail_source')
+			else:
+				pth = thumbnail.get('thumbnail_path')
+
 			if pth:
 				pth = os.path.dirname(pth)
-			if not pth:
-				# this is sent all the way up to mainWindow, which took forever, and it
-				# completely pointless, since grid already has a similar method
+			if not pth or not os.path.exists(pth):
 				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'This entity has no thumbnail',
-				                           'timeout': 1000,
-				                           'point': self._mouseClickPosition})
-
-			elif not os.path.exists(pth):
-				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'Could not find thumbnail folder',
+				                          {'message': 'Could not find folder',
 				                           'timeout': 1000,
 				                           'point': self._mouseClickPosition})
 			else:
