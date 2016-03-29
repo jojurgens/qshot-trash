@@ -27,10 +27,12 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
+elif _socket.gethostbyname(HOSTNAME) == 'animando.tv':
+	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
 
-if USERNAME in ('frode',):#'jo','joju'):
+if USERNAME in ('frode','jo','joju'):
 	# Frode was fired for stealing cookies, and got a new job at animando
 	LOCATION = 'animando'
 
