@@ -3,25 +3,28 @@ from qshot.qt import QtCore, QtGui, Qt
 
 
 
-class NewNoteBox(QtGui.QFrame):
+class NewNoteBox(QtGui.QWidget):
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
+		self.DICT = self.__dict__
 		self.notePanel = parent
-		self.setStyleSheet('background-color:rgb(77,77,77)')
+		self._disableReset = False
+		#self.setStyleSheet('background-color:rgb(77,77,77)')
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget
 
 		lay = QtGui.QVBoxLayout(self)
 		self.setLayout(lay)
 
-		self.newNote_titleEdit = NewNoteLineEdit(self)
-		self.newNote_titleEdit.startedEditing.connect(self.startedEditing)
-		self.newNote_contentEdit = QtGui.QTextEdit(self)
-		self.newNote_contentEdit.setMaximumHeight(88)
-##		self.newNote_contentEdit.hide()
+		self.f_subject = NewNoteLineEdit(self)
+		#self.f_subject.startedEditing.connect(self.startedEditing)
+		self.f_content = QtGui.QTextEdit(self)
+		self.f_content.setMaximumHeight(88)
+##		self.f_content.hide()
+		self.f_subject.textEdited.connect(self.startedEditing)
 
-		lay.addWidget(self.newNote_titleEdit)
-		lay.addWidget(self.newNote_contentEdit)
+		lay.addWidget(self.f_subject)
+		lay.addWidget(self.f_content)
 
 		self.setContentsMargins(0,0,0,0)
 		lay.setContentsMargins(0,0,0,0)
@@ -32,49 +35,72 @@ class NewNoteBox(QtGui.QFrame):
 		self.setEditingDisabled('__init__')
 
 	def setCreateMode(self, onOff):
-		return
 		if onOff:
-			self.newNote_titleEdit.setText('')
-			self.newNote_titleEdit.setPlaceholderText('Write Note...')
-			self.newNote_titleEdit.setEnabled(True)
+			return
+			self.f_subject.setText('')
+			self.f_subject.setPlaceholderText('Write Note...')
+			self.f_subject.setEnabled(True)
 		else:
-			self.newNote_titleEdit.setText('')
-			self.newNote_titleEdit.setPlaceholderText('Fuck You')
-			self.newNote_titleEdit.setEnabled(False)
+			self.reset()
+##			self.f_subject.setText('')
+##			self.f_subject.setPlaceholderText('Fuck You')
+##			self.f_subject.setEnabled(False)
 
-	def reset(self, enableTotle):
-		title = self.newNote_titleEdit
-		title.setText('')
-		title._currentValue = ''
-		title.setEnabled(enableTotle)
-		title.setPlaceholderText(['','Write Note...'][enableTotle])
+	def reset(self, enableTotle=None):
+		if self._disableReset:
+			return
+		if enableTotle is None:
+			enableTotle = self.notePanel.linked_entity is not None
+		if self.f_content.isVisible():
+			title = self.f_subject
+			title.setText('')
+			title._currentValue = ''
+			title.setEnabled(enableTotle)
+			title.setPlaceholderText(['','Write Note...'][enableTotle])
 
-		self.newNote_contentEdit.hide()
-		self.setMinimumHeight(20)
-		self.setMaximumHeight(20)
+			self.f_content.hide()
+			self.setMinimumHeight(20)
+			self.setMaximumHeight(20)
 
 	def setEditingEnabled(self, caller):
 		self.reset(True)
-		title = self.newNote_titleEdit
+		title = self.f_subject
 		title.setEnabled(True)
 		title.setPlaceholderText('Write Note...')
 
 	def setEditingDisabled(self, caller):
 		self.reset(False)
-		self.newNote_titleEdit._startedEditing = False
+		self.f_subject._startedEditing = False
+
+##	def isEditing(self):
+##		return self.f_subject.text() != '' or self.f_subject.hasFoxus()\
+##		       or self.f_content.toPlainText() != '' or self.f_content.hasFoxus()
 
 	def startedEditing(self):
-		self.notePanel.add_note()
-		self.newNote_contentEdit.show()
-		self.setMinimumHeight(100)
-		self.setMaximumHeight(100)
-		self.notePanel.edit_area.gui.frame_edit_note.hide()
+		if not self.f_content.isVisible():
+			self._disableReset = True
+			self.notePanel.add_note()
+			self._disableReset = False
+
+			self.f_content.show()
+			self.f_subject.setFocus()
+
+			self.setMinimumHeight(100)
+			self.setMaximumHeight(100)
+
+			self.notePanel.edit_area.gui.frame_edit_note.hide()
+			self.notePanel.edit_area.gui.row_authorDate.hide()
+			self.notePanel.edit_area.gui.noteCreateButtonsWidget.hide()
+			self.notePanel.edit_area.gui.widget.show()
 
 	def cancelEdit(self, caller):
 		self.reset(True)
-		self.newNote_titleEdit._startedEditing = False
+		self.f_subject._startedEditing = False
 		self.oldTitleEdit.setPlainText('')
 		self.notePanel.edit_area.gui.frame_edit_note.show()
+		self.notePanel.edit_area.gui.row_authorDate.show()
+		self.notePanel.edit_area.gui.widget.hide()
+		self.notePanel.edit_area.gui.noteCreateButtonsWidget.show()
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):
@@ -86,7 +112,6 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		self._currentValue = ''
 		self.textEdited.connect(self.onTextEdited)
 		##self.textChanged.connect(self.onTextChanged)
-
 
 	def _onStartedEditing(self, text):
 		if not self._startedEditing:

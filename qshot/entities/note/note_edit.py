@@ -9,24 +9,24 @@ import datetime as dt
 from datetime import datetime
 
 import qshot
-import qshot.sql.model as m
 from qshot import Path
+from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
-import qshot.qt.qthelpers as qth
-import qshot.gui.widgets as entity_widgets
+import qshot._shameful_hacks as shame
+import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-
-import qshot.api.note as api_note
-import qshot.entities.user.find as user_find
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-import qshot.entities.note.page.note_cell as note_cell
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.entities.note.note_widgets as note_widgets
-import qshot._shameful_hacks as shame
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
+import qshot.entities.note.page.note_cell as note_cell
+import qshot.entities.user.find as user_find
+import qshot.gui.widgets as entity_widgets
+import qshot.icons2 as qicons
 import qshot.lib.debug
+import qshot.qt.qthelpers as qth
+import qshot.sql.model as m
+
+
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -110,7 +110,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
 		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
 
-		gui.frame_edit_note.hide()
+#gui.frame_edit_note.hide()
 		gui.frame_add_reply.hide()
 		gui.type_radioButtons.hide()
 		gui.button_save.hide()
@@ -130,7 +130,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.step_button.setMenu(self.menu_step)
 		gui.to_button.setMenu(self.menu_to)
 		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
-		gui.button_screenGrab.setIcon(qicons2.film.camera_negative.getQIcon())
+		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		self._addCopyPasteButton()
 
@@ -216,7 +216,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		menu.paste_note.connect(self.paste_note)
 		self.gui.button_tools.setMenu(menu)
 		self.gui.button_tools.setFlat(True)
-		self.gui.button_tools.setIcon(qicons2.actions.hammer_wrench.getQIcon())
+		self.gui.button_tools.setIcon(qicons.actions.hammer_wrench.getQIcon())
 		self.gui.button_tools.hide()
 
 	def copy_note(self):
@@ -460,6 +460,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
+		#if self.DADDY.REDESIGN
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda *x: self._set_dirty())
@@ -560,20 +561,24 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_is_dirty
 		Called by _set_dirty, is_writing_note"""
 		self.__debug('')
+		if self.DADDY.REDESIGN:
+			return self.DADDY.newNoteBox.f_subject.text() == ''\
+			and self.DADDY.newNoteBox.f_content.toPlainText()
+
+		subject = self.gui.f_subject.toPlainText()
+		content = self.gui.f_content.toPlainText()
+
 		if not self._note_values:
-			return self.gui.f_subject.toPlainText() not in ('','{f_subject}')\
-				   or self.gui.f_content.toPlainText() not in ('a\nb\nc\nd', '')
+			# no note currently loaded, so just check if note edit widgets contain any text
+			return subject != '' or content != ''
 
 		def equal(a, b):
 			if a in ('',None) and b in ('',None):
 				return True
 			return a == b
 
-		if not equal(self.gui.f_subject.toPlainText(), self._note_values['subject'])\
-		   or not equal(self.gui.f_content.toPlainText(), self._note_values['content']):
-##			 print unicode error
-##			 print self.gui.f_subject.toPlainText() , self._note_values['subject']
-##			 print self.gui.f_content.toPlainText() , self._note_values['content']
+		if not equal(subject, self._note_values['subject'])\
+		   or not equal(content, self._note_values['content']):
 			return True
 		return False
 
@@ -600,7 +605,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
 		if self.is_writing_note():
-			self.is_writing_note()
 			reply = QtGui.QMessageBox.question(self,
 				                    'Unsaved changes',
 				                    'Do you want to save your current note?',
@@ -694,7 +698,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		# signal, but wait until done while loading, as we need to refresh in order
 		# to figure out height correctly
 		self.gui.f_content.hide()
-		self.gui.f_subject.hide()
+#self.gui.f_subject.hide()
 ##		self.gui.f_content.blockSignals(True)
 ##		self.gui.f_content._autoFitHeight = False # wtf
 
@@ -1351,8 +1355,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def is_writing_note(self):
 		dirty = self.is_dirty()
-		if not dirty and self.gui.button_save.isVisible():
-			print 'not dirty and self.gui.button_save.isVisible'
+##		if not dirty and self.gui.button_save.isVisible():
+##			raise Exception('not dirty and button_save.isVisible')
 		return dirty
 
 	def is_writing_reply(self):

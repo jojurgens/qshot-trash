@@ -2,27 +2,30 @@
 # -*- coding: utf-8-*-
 import time, sys
 from datetime import datetime
+
 import qshot
+from qshot import sdict
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qt.qtwidgets as qtw
-import qshot.config as CONFIG
-import qshot.configg.gui as qgui
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons2
-import qshot.gui.pages.entity_grid as grid
 from qshot.sql.model import Note
 import qshot.api.note as api_note
+import qshot.config as CONFIG
+import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.notepanel_scratch as notepanel_scratch
+import qshot.gui.pages.entity_grid as grid
+import qshot.icons2 as qicons2
+import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
+
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-##_DEBUG_COLORS = False
-##_DEBUG = True
+_DEBUG_COLORS = False
+_DEBUG = False
 BETA3 = qshot.__version__.startswith('3')
 REDESIGN = True
 if REDESIGN:
@@ -56,7 +59,7 @@ class NoteWidget(_widgetOrQGroup):
 
 		self.__debug('')
 		self.DICT = self.__dict__
-		self.widgets = {}
+		self.widgets = sdict()
 
 		self.state = ''
 		self.DEMO = DEMO
@@ -113,6 +116,8 @@ class NoteWidget(_widgetOrQGroup):
 		# was selected in main grid. If so, we want to show it again and load notes.
 		# On the other hand, it may be hidden because user has minimized dock or
 		# selected another tab, in which case we won't do anything
+		self.__debug('LOAD %s/%s' % (link_type, linked_entity))
+
 		if not 'rv/bin' in sys.executable.replace('\\','/').lower()\
 		   and (not self.isVisible() and self.state!='hidden'\
 			   or self.width()==0):
@@ -128,11 +133,11 @@ class NoteWidget(_widgetOrQGroup):
 
 		if not linked_entity:
 			LOG('load notes %s, None'%(link_type))
-			self.showhide_all()
+			self.showhide_all('load>no linked_entity')
 			return
 		else:
 			LOG('load notes %s'% linked_entity.get('ID'))
-			self.showhide_all()
+			self.showhide_all('load>new linked_entity')
 
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -189,9 +194,7 @@ class NoteWidget(_widgetOrQGroup):
 			self.box.clear(self.box)
 			self.GRID.load_notes(notes)
 			self.box.set_create_note_mode(False) # shows Add Note button
-##			set_mode(self.box, 'view', True)
-			self.showhide_all()
-			self.linked_entity
+			self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
 
 
@@ -658,6 +661,7 @@ class NoteWidget(_widgetOrQGroup):
 	def _set_show_closed_notes_visibility(self, on_off):
 		if self.config_page['page_type']=='Note':
 			on_off = False
+		return
 		self.show_closed_notes_checkBox.setVisible(on_off)
 
 
@@ -671,8 +675,10 @@ class NoteWidget(_widgetOrQGroup):
 			self.GRID.CONTROLLER.VIEW.setFocus()
 
 
-	def showhide_all(self, writing_note=False, writing_reply=False):
+	def showhide_all(self, what, writing_note=False, writing_reply=False):
 		LOG('')
+		if not isinstance(what, basestring):
+			raise TypeError(what)
 ##		self.headerWidget.titleLabel.hide()
 ##		if show and self.isHidden():
 ##			self.show()
@@ -705,6 +711,9 @@ class NoteWidget(_widgetOrQGroup):
 			self.spacerWidgetXXXs.show()
 			self.setCreateNoteMode(True, 'showhide_all')
 
+			if self.REDESIGN:
+				self.newNoteBox.setCreateMode(False)
+
 		if not self.box._note_values:
 			self.GRID.ENTITY_LIST2
 ##			self.box.clear()
@@ -730,7 +739,6 @@ class NotePanelHeader(_widgetOrQGroup):
 		super(NotePanelHeader, self).__init__(parent)
 		self = self
 		self.setTitle('headerWidget')
-		#self.setStyleSheet('background-color:pink')
 		layout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		#layout.setContentsMargins(0,0,0,0)
@@ -826,9 +834,8 @@ class _TrackVisibilityButton(QtGui.QPushButton):
 			self.hidden.emit()
 		super(_TrackVisibilityButton, self).setVisible(state)
 
+
 class OpenCloseButtons(_widgetOrQGroup):
-
-
 	def __init__(self, parent):
 		super(OpenCloseButtons, self).__init__(parent)
 		self.setTitle('OpenCloseButtons')

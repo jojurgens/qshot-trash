@@ -11,32 +11,32 @@ class Ui_ScrollArea(object):
 	def setupUi(self, ScrollArea):
 		ScrollArea.setObjectName(_fromUtf8("ScrollArea"))
 
-		ScrollArea.resize(336, 808)
+		ScrollArea.resize(313, 808)
 		ScrollArea.setMinimumSize(QtCore.QSize(0, 0))
 		ScrollArea.setFrameShape(QtGui.QFrame.NoFrame)
-		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
+		ScrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 		ScrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		ScrollArea.setWidgetResizable(True)
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 336, 808))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 319, 808))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
-		self.widget_2 = QtGui.QWidget(self.scrollAreaWidgetContents)
-		self.widget_2.setMinimumSize(QtCore.QSize(0, 20))
-		self.widget_2.setStyleSheet(_fromUtf8("background-color: rgb(62, 62, 62);"))
-		self.widget_2.setObjectName(_fromUtf8("widget_2"))
+		self.row_authorDate = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self.row_authorDate.setMinimumSize(QtCore.QSize(0, 20))
+		self.row_authorDate.setStyleSheet(_fromUtf8("background-color: rgb(62, 62, 62);"))
+		self.row_authorDate.setObjectName(_fromUtf8("row_authorDate"))
 
-		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.widget_2)
+		self.horizontalLayout_2 = QtGui.QHBoxLayout(self.row_authorDate)
 		self.horizontalLayout_2.setSpacing(0)
 		self.horizontalLayout_2.setMargin(0)
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
 		spacerItem = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem)
-		self.f_author = QtGui.QLabel(self.widget_2)
+		self.f_author = QtGui.QLabel(self.row_authorDate)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(11)
@@ -49,9 +49,9 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_2.addWidget(self.f_author)
 		spacerItem1 = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem1)
-		spacerItem2 = QtGui.QSpacerItem(89, 17, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		spacerItem2 = QtGui.QSpacerItem(72, 17, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem2)
-		self.f_created_at = QtGui.QLabel(self.widget_2)
+		self.f_created_at = QtGui.QLabel(self.row_authorDate)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		self.f_created_at.setFont(font)
@@ -62,7 +62,7 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_2.addWidget(self.f_created_at)
 		spacerItem3 = QtGui.QSpacerItem(13, 13, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem3)
-		self.button_status = QtGui.QPushButton(self.widget_2)
+		self.button_status = QtGui.QPushButton(self.row_authorDate)
 		self.button_status.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_status.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_status.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -74,7 +74,7 @@ class Ui_ScrollArea(object):
 		self.button_status.setObjectName(_fromUtf8("button_status"))
 
 		self.horizontalLayout_2.addWidget(self.button_status)
-		self.button_type = QtGui.QPushButton(self.widget_2)
+		self.button_type = QtGui.QPushButton(self.row_authorDate)
 		self.button_type.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_type.setMaximumSize(QtCore.QSize(20, 15))
 		self.button_type.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -86,7 +86,7 @@ class Ui_ScrollArea(object):
 		self.button_type.setObjectName(_fromUtf8("button_type"))
 
 		self.horizontalLayout_2.addWidget(self.button_type)
-		self.step_button = QtGui.QPushButton(self.widget_2)
+		self.step_button = QtGui.QPushButton(self.row_authorDate)
 		self.step_button.setMinimumSize(QtCore.QSize(20, 0))
 		self.step_button.setMaximumSize(QtCore.QSize(20, 15))
 		self.step_button.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -98,7 +98,7 @@ class Ui_ScrollArea(object):
 		self.step_button.setObjectName(_fromUtf8("step_button"))
 
 		self.horizontalLayout_2.addWidget(self.step_button)
-		self.verticalLayout_3.addWidget(self.widget_2)
+		self.verticalLayout_3.addWidget(self.row_authorDate)
 		self.widget = QtGui.QWidget(self.scrollAreaWidgetContents)
 		self.widget.setMinimumSize(QtCore.QSize(0, 49))
 		self.widget.setMaximumSize(QtCore.QSize(16777215, 49))
@@ -118,7 +118,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setObjectName(_fromUtf8("type_radioButtons"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 318, 20))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 301, 20))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_13 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -159,6 +159,7 @@ class Ui_ScrollArea(object):
 		self.type_radioButtons.setWidget(self.scrollAreaWidgetContents_3)
 		self.verticalLayout_4.addWidget(self.type_radioButtons)
 		self.horizontalLayout_8 = QtGui.QHBoxLayout()
+		self.horizontalLayout_8.setContentsMargins(-1, 9, -1, -1)
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
 		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
@@ -546,6 +547,38 @@ class Ui_ScrollArea(object):
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
 
 		self.horizontalLayout_5.addWidget(self.button_screenGrab)
+		self.button_reply_add_2 = QtGui.QPushButton(self.noteCreateButtonsWidget)
+		self.button_reply_add_2.setMinimumSize(QtCore.QSize(82, 25))
+		self.button_reply_add_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_reply_add_2.setStyleSheet(_fromUtf8("QPushButton {\n"
+"     border: 1px solid rgb(54,54,54);\n"
+"     border-radius: 6px;\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     min-width: 80px;\n"
+" }\n"
+"\n"
+" QPushButton:hover {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
+" }\n"
+"\n"
+" QPushButton:pressed {\n"
+"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
+"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
+" }\n"
+"/*\n"
+" QPushButton:flat {\n"
+"     border: none;  no border for a flat push button\n"
+" }\n"
+"*/\n"
+" QPushButton:default {\n"
+"     border-color: navy; /* make the default button prominent */\n"
+" }"))
+		self.button_reply_add_2.setFlat(True)
+		self.button_reply_add_2.setObjectName(_fromUtf8("button_reply_add_2"))
+
+		self.horizontalLayout_5.addWidget(self.button_reply_add_2)
 		self.button_reply_add = QtGui.QPushButton(self.noteCreateButtonsWidget)
 		self.button_reply_add.setMinimumSize(QtCore.QSize(82, 25))
 		self.button_reply_add.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -752,10 +785,11 @@ class Ui_ScrollArea(object):
 		self.type_info.setText(_translate("ScrollArea", "Comment", None))
 		self.step_label.setText(_translate("ScrollArea", " Step:  ", None))
 		self.f_subject.setPlainText(_translate("ScrollArea", "{f_subject}", None))
-		self.f_content.setPlainText(_translate("ScrollArea", "a", None))
+		self.f_content.setPlainText(_translate("ScrollArea", "{f_content}", None))
 		self.button_cancel.setText(_translate("ScrollArea", "Cancel", None))
 		self.button_revert.setText(_translate("ScrollArea", "Revert", None))
 		self.button_save.setText(_translate("ScrollArea", "Save", None))
+		self.button_reply_add_2.setText(_translate("ScrollArea", "Close Note", None))
 		self.button_reply_add.setText(_translate("ScrollArea", "Add Reply", None))
 		self.reply_label.setText(_translate("ScrollArea", "Reply:", None))
 		self.to_label.setText(_translate("ScrollArea", "To :", None))

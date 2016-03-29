@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>336</width>
+    <width>313</width>
     <height>808</height>
    </rect>
   </property>
@@ -23,7 +23,7 @@
    <enum>QFrame::NoFrame</enum>
   </property>
   <property name="verticalScrollBarPolicy">
-   <enum>Qt::ScrollBarAsNeeded</enum>
+   <enum>Qt::ScrollBarAlwaysOn</enum>
   </property>
   <property name="horizontalScrollBarPolicy">
    <enum>Qt::ScrollBarAlwaysOff</enum>
@@ -36,13 +36,13 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>336</width>
+     <width>319</width>
      <height>808</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_3">
     <item>
-     <widget class="QWidget" name="widget_2" native="true">
+     <widget class="QWidget" name="row_authorDate" native="true">
       <property name="minimumSize">
        <size>
         <width>0</width>
@@ -116,7 +116,7 @@
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-           <width>89</width>
+           <width>72</width>
            <height>17</height>
           </size>
          </property>
@@ -295,7 +295,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>318</width>
+            <width>301</width>
             <height>20</height>
            </rect>
           </property>
@@ -390,6 +390,9 @@
        </item>
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_8">
+         <property name="topMargin">
+          <number>9</number>
+         </property>
          <item>
           <spacer name="horizontalSpacer_3">
            <property name="orientation">
@@ -546,7 +549,7 @@ border: 1px solid rgb(54,54,54);</string>
           <bool>false</bool>
          </property>
          <property name="plainText">
-          <string>a</string>
+          <string>{f_content}</string>
          </property>
          <property name="tabStopWidth">
           <number>30</number>
@@ -1173,6 +1176,52 @@ QPushButton::menu-indicator {
          <property name="icon">
           <iconset>
            <normaloff>../../../../icons/icons/film/camera_negative.png</normaloff>../../../../icons/icons/film/camera_negative.png</iconset>
+         </property>
+         <property name="flat">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="button_reply_add_2">
+         <property name="minimumSize">
+          <size>
+           <width>82</width>
+           <height>25</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     min-width: 80px;
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+         </property>
+         <property name="text">
+          <string>Close Note</string>
          </property>
          <property name="flat">
           <bool>true</bool>
