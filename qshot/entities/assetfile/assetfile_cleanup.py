@@ -30,7 +30,7 @@ for af in ASSETFILES:
 	if not Path(af.path).exists():
 		print af.projectname, af.id, af.asset, af.path, af.path_origin
 
-##	if 'qshot_storage' in af.path:
+##	if 'qshot_storageX' in af.path:
 ##		continue
 ##	source = af.path
 ##	if 'r:' in source.lower():

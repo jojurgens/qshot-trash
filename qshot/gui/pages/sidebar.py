@@ -14,18 +14,18 @@ import qshot.gui.taskfilters as taskfilters
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 from qshot.gui.pages.filterbox_old import FilterBoxOLD
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['SideBar']
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+NAG = loggers.annoying_logging['SideBar']
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').info \
-	    if NAG else lambda *x: x
+	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
@@ -421,7 +421,7 @@ class FilterBox(Box):
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox').debug
+	__debug = loggers.register_logger(_LOGNAME+'.FilterBox').debug
 
 	def __init__(self, parent=None,
 	             what = '',

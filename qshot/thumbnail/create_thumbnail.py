@@ -234,25 +234,6 @@ def _extract_movie_frame(source):
 	return frame
 
 
-OLD = {'fill': False,
-       'fit': u'width',
-       'rotate': None,
-       'source': Path(u'S:/pipeline/qshot_storage/thumbnail_source/Asset/6659/veronicalake. 001.jpg'),
-       'source_height': 1218,
-       'source_width': 954,
-       'target': u'S:/pipeline/qshot_storage2/thumbnails//Asset/6659/thumbnail_320.jpg',
-       'target_height': 320,
-       'target_width': 320}
-NEW = {'fill': False,
-       'fit': u'width',
-       'rotate': None,
-       'source': Path(u'S:/pipeline/qshot_storage/thumbnail_source/Asset/6659/veronicalake. 001.jpg'),
-       'source_height': 1218,
-       'source_width': 954,
-       'target': u'S:/pipeline/qshot_storage2/thumbnails//Asset/6659/thumbnail_320.jpg',
-       'target_height': 320,
-       'target_width': 320}
-
 def __convert_image(source, target, fit='16:9',
                     source_width=0, source_height=0,
                     target_width=0, target_height=0,

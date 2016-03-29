@@ -57,6 +57,7 @@ if __name__=='__main__':
 import time
 tm = time.time()
 
+import qshot
 import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.qt.window2 as window2
@@ -894,7 +895,7 @@ class Form(QtCore.QObject, details._FormBase):
 						                    thumbnail['filmstrip'])
 		else:
 			self.gui.button_shoot.setIcon(
-				qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
+				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
@@ -928,7 +929,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
 						                    take.thumbnail['filmstrip'])
 		else:
-			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
+			icon =  qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon()
 			self.gui.button_shoot.setIcon(icon)
 
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
@@ -1374,10 +1375,10 @@ if __name__=='__main__':
 		                                'gapsize': 2,
 		                                'imageHeight': 180,
 		                                'imageWidth': 3840,
-		                                'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_filmstrip_%i.jpg',
+		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_filmstrip_%i.jpg',
 		                                'sizes': '320'},
 		                  'thumbnail': {'imageHeight': 288,
-		                                'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
+		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
 		                                'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
 	ARGS = {}

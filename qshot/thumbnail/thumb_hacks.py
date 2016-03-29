@@ -99,8 +99,6 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-STORAGE_SERVER = 'S:/pipeline/qshot_storage2/'
-
 def create_thumbnail_th25(entity=None,
                           source='',
                           target = '',

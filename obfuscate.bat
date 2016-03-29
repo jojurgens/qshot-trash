@@ -1,4 +1,4 @@
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py 	\db.py
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\db.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\find.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\query.py

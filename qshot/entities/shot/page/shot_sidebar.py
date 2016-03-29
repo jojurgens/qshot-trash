@@ -21,6 +21,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
+
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
@@ -35,7 +37,6 @@ import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 ##import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
-import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
@@ -44,7 +45,8 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
