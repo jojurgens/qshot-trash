@@ -28,8 +28,10 @@ _DEBUG_COLORS = False
 _DEBUG = False
 BETA3 = qshot.__version__.startswith('3')
 REDESIGN = True
+UI4 = False
 if REDESIGN:
 	import qshot.entities.note.note_sidepanel__refactor as fuckfactor
+	UI4 = True
 QGROUPS = _DEBUG
 BETA3 = qshot.__version__.startswith('3')
 if QGROUPS:
@@ -65,30 +67,34 @@ class NoteWidget(_widgetOrQGroup):
 		self.DEMO = DEMO
 		self.config_page = config_page
 		self.REDESIGN = self.config_page['page_type'] != 'Note' and REDESIGN
+		self.UI4 = UI4
 
-		self.noteWidgetLayout = qvBoxLayout(self, 'noteWidgetLayout')
+		self.mainLayout = qvBoxLayout(self, 'mainLayout')
 		if qgui.note_space:
-			self.noteWidgetLayout.setContentsMargins(0,0,0,0)
-		self.setLayout(self.noteWidgetLayout)
+			self.mainLayout.setContentsMargins(0,0,0,0)
+		self.setLayout(self.mainLayout)
 
-		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
-		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
-		self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
-		self.editAreaLayout.setSpacing(6)
-		self.note_edit_0_frame.setLayout(self.editAreaLayout)
+		if not self.UI4:	
+			self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
+			self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
+			self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
+			self.editAreaLayout.setSpacing(6)
+			self.note_edit_0_frame.setLayout(self.editAreaLayout)
 
 		self.build()
 
 		if _DEBUG:
-			self.noteWidgetLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
-			self.noteWidgetLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
-			self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
+			self.mainLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
+			self.mainLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
+			if not self.UI4:
+				self.note_edit_0_frame.layout().insertWidget(0, QtGui.QLabel('note_edit_0_frame:7591'))
 
 		if _DEBUG_COLORS:
 			# apply various ugly colors to all widgets for debug purposes
 			self.setStyleSheet('background-color:darkCyan;')
 			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
-			self.openCloseButtons.setStyleSheet('background-color:blue;')
+			if not self.UI4:
+				self.openCloseButtons.setStyleSheet('background-color:blue;')
 			self.edit_area.gui.widget.setStyleSheet('background-color: darkBlue;')
 			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: yellow;')
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
@@ -102,8 +108,8 @@ class NoteWidget(_widgetOrQGroup):
 			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
 			self.headerWidget.setStyleSheet('background-color:yellow')
 			self.headerWidget.setToolTip('self.headerWidget')
-		CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
-		CONFIG._set_color(self, 38, 188, 72)
+			CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
+			CONFIG._set_color(self, 38, 188, 72)
 
 	def __LOAD(): pass
 
@@ -120,7 +126,7 @@ class NoteWidget(_widgetOrQGroup):
 
 		if not 'rv/bin' in sys.executable.replace('\\','/').lower()\
 		   and (not self.isVisible() and self.state!='hidden'\
-			   or self.width()==0):
+				or self.width()==0):
 			LOG('note sidepanel hidden; cancel load')
 			return
 		self.box.check_for_unsaved_changes()
@@ -143,11 +149,11 @@ class NoteWidget(_widgetOrQGroup):
 			# fottland request 2014-09-18
 			name = '_'.join(linked_entity['code'].split('_')[:-1])
 			self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
-				        % (linked_entity['linked_entity']['entity_type'], name))
+						                         % (linked_entity['linked_entity']['entity_type'], name))
 		elif link_type == 'Note':
 			self.headerWidget.titleLabel.setText(
 				"Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-				                        linked_entity['link_code']))
+						                linked_entity['link_code']))
 
 		elif linked_entity['entity_type'] == 'Cut':
 			self.headerWidget.titleLabel.setText(
@@ -155,7 +161,7 @@ class NoteWidget(_widgetOrQGroup):
 		else:
 			self.headerWidget.titleLabel.setText(
 				"Notes on %s \n'%s'" % (linked_entity['entity_type'],
-				                        linked_entity['code']))
+						                linked_entity['code']))
 
 ##		if self.DEMO:
 ##			return
@@ -165,26 +171,26 @@ class NoteWidget(_widgetOrQGroup):
 			# show ALL notes when selecting a task
 			if BETA3:
 				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-					                                         linked_entity['linked_entity'],
-					                                         caller='NoteWidget.load_notes',
-					                                         replies=True)
+								                             linked_entity['linked_entity'],
+								                             caller='NoteWidget.load_notes',
+								                             replies=True)
 			else:
 				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-					                                         linked_entity['linked_entity'], True,
-					                                         'NoteWidget.load_notes')
+								                             linked_entity['linked_entity'], True,
+								                             'NoteWidget.load_notes')
 		elif self.linked_entity['entity_type'] == 'Note':
-				# hacky. Suppose we're on the note page
-				notes = [self.linked_entity]
+			# hacky. Suppose we're on the note page
+			notes = [self.linked_entity]
 		else:
 			if BETA3:
 				notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-					                                         self.linked_entity,
-					                                         caller='NoteWidget.load_notes',
-					                                         replies=True)
+								                             self.linked_entity,
+								                             caller='NoteWidget.load_notes',
+								                             replies=True)
 			else:
 				notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-					                                         self.linked_entity, True,
-					                                         'NoteWidget.load_notes')
+								                             self.linked_entity, True,
+								                             'NoteWidget.load_notes')
 ##		assert len(notes_old)==len(notes)
 
 		if notes:
@@ -261,7 +267,7 @@ class NoteWidget(_widgetOrQGroup):
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.openNote')
 		self.signal_note_opened.emit([self.box._note_values['id']],
-			                         'NoteWidget.openNote')
+				                     'NoteWidget.openNote')
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -278,7 +284,7 @@ class NoteWidget(_widgetOrQGroup):
 		# but reloading everything helps us know for sure that everything is
 		# correct, so leave it for now.
 		if caller not in ('NoteWidget.closeNote','NoteWidget.',
-			              'NoteWidget.toggleShowClosedNotes'):
+				          'NoteWidget.toggleShowClosedNotes'):
 			caller # debug
 
 		LOG('')
@@ -290,7 +296,7 @@ class NoteWidget(_widgetOrQGroup):
 			# that means
 			import qshot.sql.model as m
 			current_note = Note.find_one(Note.id==current_note_id,
-				                         joinedload=['replies'])
+						                 joinedload=['replies'])
 			self.GRID.load([current_note.extract()])
 			# removed 2.3.9 2015-09-01:
 			## self.GRID.select_rows_by_id([current_note_id])
@@ -312,12 +318,12 @@ class NoteWidget(_widgetOrQGroup):
 
 		if BETA3:
 			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-			                                             self.linked_entity,
-			                                             caller='PANEL_reload_all',
-			                                             replies=True)
+						                                 self.linked_entity,
+						                                 caller='PANEL_reload_all',
+						                                 replies=True)
 		else:
 			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-			                                             self.linked_entity)
+						                                 self.linked_entity)
 			notes = [n.extract() for n in notes]
 
 
@@ -355,7 +361,7 @@ class NoteWidget(_widgetOrQGroup):
 			#splitterTopFrame.setStyleSheet('background-color:orange')
 
 		cb = self.show_closed_notes_checkBox = \
-		    ClosedNotesCheckBox('Show Closed Notes')
+			ClosedNotesCheckBox('Show Closed Notes')
 		cb._alwaysHide = self.config_page['page_type'] == 'Note'
 		cb.clicked[bool].connect(self.toggleShowClosedNotes)
 		cb.setFocusPolicy(Qt.NoFocus)
@@ -373,9 +379,6 @@ class NoteWidget(_widgetOrQGroup):
 ##			checkBoxLayout.addWidget(closeButt)
 ##			#checkBoxLayout.addWidget(QtGui.QCheckBox('piss'))
 			splitterTopLayout.addLayout(checkBoxLayout)
-
-			self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-			self.editAreaLayout.addWidget(self.newNoteBox)
 		else:
 			w = self.retainSpacingWidget = _widgetOrQGroup(self, 'retainSpacing')
 			l = self.retainSpacingLayout = QtGui.QHBoxLayout()
@@ -391,52 +394,75 @@ class NoteWidget(_widgetOrQGroup):
 
 		self.edit_area = self.box = self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
-		self.edit_area.hide()
+		#self.edit_area.hide()
 
-		self._build_open_close_buttons()
+		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
+		self.newNoteBox.f_content.hide()
+		if self.UI4:
+			layout = self.box.gui._widget2_middle.layout()
+			layout.insertWidget(0, self.newNoteBox)
+			#	self.mainLayout.addWidget(self.newNoteBox)
+		else:
+			self.editAreaLayout.addWidget(self.newNoteBox)		
+
+		if not self.UI4:
+			self._build_open_close_buttons()
+		else:
+			self.widgets.update({
+				'button_add_note': self.box.gui.button_add_note,
+				'button_close_note': self.box.gui.button_close_note,
+				'button_reopen_note': self.box.gui.button_reopen_note})
 
 ##		if self.config_page['page_type'] != 'Note' and REDESIGN:
 ##			checkBoxLayout.addWidget(self.openCloseButtons.button_close_note)
 ##			checkBoxLayout.addWidget(self.openCloseButtons.button_reopen_note)
-		self.editAreaLayout.addWidget(self.edit_area)
+		if not self.UI4:
+			self.editAreaLayout.addWidget(self.edit_area)
 
-		self.spacerWidgetXXXs = _SpacerWidget(self, '_SpacerWidget')
-		self.editAreaLayout.addWidget(self.spacerWidgetXXXs)
+			self.spacerWidgetXXXs = _SpacerWidget(self, '_SpacerWidget')
+			self.editAreaLayout.addWidget(self.spacerWidgetXXXs)
 
 		if self.config_page['page_type'] == 'Note':
-			self.noteWidgetLayout.addWidget(self.headerWidget)
-			self.noteWidgetLayout.addWidget(self.note_edit_0_frame)
+			self.mainLayout.addWidget(self.headerWidget)
+			self.mainLayout.addWidget(self.note_edit_0_frame)
 		else:
 			self.splitter = _Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
 			self.splitter.setOrientation(QtCore.Qt.Vertical)
-			self.noteWidgetLayout.addWidget(self.splitter)
+			self.mainLayout.addWidget(self.splitter)
 
 			self.splitter.addWidget(splitterTopFrame)
-			self.splitter.addWidget(self.note_edit_0_frame)
+			if self.UI4:
+				self.splitter.addWidget(self.widgets['edit_area'])
+			else:
+				self.splitter.addWidget(self.note_edit_0_frame)
 			self.splitter.setStretchFactor(1,100)
 
-		self._add_bottom_shit()
+		if not self.UI4:
+			self._add_bottom_shit()
 
 		if self.REDESIGN:
 			self.newNoteBox.oldTitleEdit = self.edit_area.gui.f_subject
 			self.newNoteBox.oldContentWidget = self.edit_area.gui.f_content
-			self.widgets['button_add_note'].shown.connect(
-			    lambda: self.newNoteBox.setCreateMode(True))
-			self.widgets['button_add_note'].hidden.connect(
-			    lambda: self.newNoteBox.setCreateMode(False))
+			#self.widgets['button_add_note'].shown.connect(
+				#lambda: self.newNoteBox.setCreateMode(True))
+			#self.widgets['button_add_note'].hidden.connect(
+				#lambda: self.newNoteBox.setCreateMode(False))
 
 
 	def _build_header(self): # gui
 		self.__debug('')
 		self.headerWidget = NotePanelHeader(self)
-		self.editAreaLayout.addWidget(self.headerWidget)
+		if self.UI4:
+			self.mainLayout.addWidget(self.headerWidget)
+		else:
+			self.editAreaLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self): # gui
 		self.__debug('')
 		args = dict(DADDY          = self,
-		            MEGA           = self.APP,
+				    MEGA           = self.APP,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
@@ -467,7 +493,7 @@ class NoteWidget(_widgetOrQGroup):
 
 		if CONFIG.EMIT_DATA:
 			self.GRID.CONTROLLER.signal_selectionChanged_DATA.connect(
-			    self._after_parent_grid_selection_changed_DATA)
+				self._after_parent_grid_selection_changed_DATA)
 		self.widgets['grid'] = self.GRID
 		return self.GRID
 
@@ -476,23 +502,27 @@ class NoteWidget(_widgetOrQGroup):
 		self.openCloseButtons = OpenCloseButtons(self)
 		self.openCloseButtons.build()
 		self.widgets.update({
-		    'button_add_note': self.openCloseButtons.button_add_note,
-		    'button_close_note': self.openCloseButtons.button_close_note,
-		    'button_reopen_note': self.openCloseButtons.button_reopen_note})
+			'button_add_note': self.openCloseButtons.button_add_note,
+			'button_close_note': self.openCloseButtons.button_close_note,
+			'button_reopen_note': self.openCloseButtons.button_reopen_note})
 
-		if CONFIG.NOTE_HORIZONTAL:
-			self.edit_area.gui.mainWidget1.layout().addWidget(self.openCloseButtons)
-		else:
-			self.editAreaLayout.addWidget(self.openCloseButtons)
+		if not self.UI4:
+			if CONFIG.NOTE_HORIZONTAL:
+				self.edit_area.gui.mainWidget1.layout().addWidget(self.openCloseButtons)
+			elif self.UI4:
+				self.mainLayout.addWidget(self.openCloseButtons)
+			else:
+				self.editAreaLayout.addWidget(self.openCloseButtons)
 
 	def _build_editbox(self): # gui
 		self.__debug('')
 		noteEditArea = note_edit.NoteEditArea(self, self.config_page,
-		                                      self, self.widgets)
+				                              self, self.widgets)
 ##		box.DADDY = self
 ##		QtGui.QScrollArea(self)
 ##		kukfitte(box, self)
-		self.editAreaLayout.addWidget(noteEditArea)
+		if not self.UI4:
+			self.editAreaLayout.addWidget(noteEditArea)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		return noteEditArea
 
@@ -515,13 +545,14 @@ class NoteWidget(_widgetOrQGroup):
 		self.__debug('')
 		if self.REDESIGN:
 			self.editAreaLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-			                                              QtGui.QSizePolicy.Expanding))
+						                                  QtGui.QSizePolicy.Expanding))
 			self.bottomWidget = fuckfactor.BottomWidget(self)
 			self.editAreaLayout.addWidget(self.bottomWidget)
 			self.edit_area.gui.f_task_id = self.bottomWidget.f_task_id
 			self.edit_area.gui.f_note_id = self.bottomWidget.f_note_id
 
-			self.bottomWidget.insertButton(self.widgets['button_tools'])
+			for x in BUTTONS_BOTTOM:
+				self.bottomWidget.insertButton(self.widgets[x])
 			self.bottomWidget.insertButton(self.widgets['button_screenGrab'])
 			#self.bottomWidget.insertButton(self.widgets['button_save'])
 			#self.bottomWidget.insertButton(self.widgets['button_cancel'])
@@ -532,7 +563,7 @@ class NoteWidget(_widgetOrQGroup):
 		horizontalLayout = QtGui.QHBoxLayout()
 		self.editAreaLayout.addLayout(horizontalLayout)
 		spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                               QtGui.QSizePolicy.Minimum)
+				                       QtGui.QSizePolicy.Minimum)
 		horizontalLayout.addItem(spacerItem)
 
 		label_2 = QtGui.QLabel(self)
@@ -586,10 +617,10 @@ class NoteWidget(_widgetOrQGroup):
 			self.box.gui.f_subject.setFocus(True)
 		if hotkey=='Ctrl+D' and CONFIG.IS_DEV:
 			reply = QtGui.QMessageBox.question(self,
-				                    'Did  you mean to press Control-S',
-				                    'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
-				                    QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-				                    QtGui.QMessageBox.No)
+						                       'Did  you mean to press Control-S',
+						                       'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
+						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						                       QtGui.QMessageBox.No)
 
 ##		hotkeys = [('Ctrl+S',     lambda: hotkey_pressed('s'), ''),
 ##	               ('Ctrl+N',     lambda: hotkey_pressed('n'), ''),
@@ -626,15 +657,17 @@ class NoteWidget(_widgetOrQGroup):
 				self.box.load_note_in_form(row.sourceData())
 			else:
 				self.box.load_note_in_form(rows[-1]['sourcedata'])
-				self.spacerWidgetXXXs.hide()
+				if not self.UI4:
+					self.spacerWidgetXXXs.hide()
 		else:
 			self.clearNotes('PANEL__after_parent_grid_selection_changed') #  breakpoint
-			self.spacerWidgetXXXs.setVisible(True)
+			if not self.UI4:
+				self.spacerWidgetXXXs.setVisible(True)
 
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):
 		self.show_closed_notes_checkBox.setText(
-	        'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
+			'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
 
 		# Make sure the Show closed notes checkBox is visible.
 		# It was being hidden by showhide_all() when all notes are closed
@@ -643,13 +676,14 @@ class NoteWidget(_widgetOrQGroup):
 	def __state(): pass
 
 	def _set_close_reopen_button_visibility(self, creating=False, editing=False):
-		if not self.box._note_values:
-			self.openCloseButtons.button_close_note.setVisible(False)
-			self.openCloseButtons.button_reopen_note.setVisible(False)
-		else:
-			closed = self.box._note_values['closed'] or False
-			self.openCloseButtons.button_close_note.setVisible(not closed)
-			self.openCloseButtons.button_reopen_note.setVisible(closed)
+		if not self.UI4:
+			if not self.box._note_values:
+				self.openCloseButtons.button_close_note.setVisible(False)
+				self.openCloseButtons.button_reopen_note.setVisible(False)
+			else:
+				closed = self.box._note_values['closed'] or False
+				self.openCloseButtons.button_close_note.setVisible(not closed)
+				self.openCloseButtons.button_reopen_note.setVisible(closed)
 
 
 	def toggleShowClosedNotes(self, on_off):
@@ -688,10 +722,11 @@ class NoteWidget(_widgetOrQGroup):
 ##			self.state = 'hidden'
 ##			self.headerWidget.titleLabel.setText('')
 ##		return
-		self._set_show_closed_notes_visibility(False)
-		self.box.hide()
+		#self._set_show_closed_notes_visibility(False)
+		#self.box.hide()
 		self.box.gui.step_button.setStyleSheet('')
 		if not self.linked_entity:
+			return	
 			LOG('no entity selected in main grid; hide everything')
 			self.state = 'hidden'
 			self.hide()
@@ -707,8 +742,11 @@ class NoteWidget(_widgetOrQGroup):
 			self.show()
 			self.state = 'shown'
 			self.headerWidget.titleLabel.show()
-			self.button_tools.show()
-			self.spacerWidgetXXXs.show()
+			if self.UI4:
+				self.box.gui.button_tools
+			else:
+				self.button_tools.show()
+				self.spacerWidgetXXXs.show()
 			self.setCreateNoteMode(True, 'showhide_all')
 
 			if self.REDESIGN:
@@ -729,9 +767,13 @@ class NoteWidget(_widgetOrQGroup):
 			self.box.show()
 
 	def setCreateNoteMode(self, onOff, caller):
-		self.openCloseButtons.button_add_note.setVisible(onOff)
+		if not self.UI4:
+			self.openCloseButtons.button_add_note.setVisible(onOff)
 		if self.REDESIGN:
 			self.newNoteBox.setEditingEnabled(caller)
+
+	def set_state(self, state):
+		self.bottomWidget.stateLabel.setText(state)
 
 
 class NotePanelHeader(_widgetOrQGroup):
@@ -809,118 +851,101 @@ class NoteGrid(grid.Grid):
 				# when grouping is on. Obscure shit
 				isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
 				view.selectRows([rows[-1]],
-					        blockSignals=isGrouping)
+								blockSignals=isGrouping)
 ##			self._emit_layoutChanged
 
 
 	def load(self, notes, select_row=True):
 		raise Exception('DEPRECATEd: NoteGrid.load')
 
+if not UI4:
+	class OpenCloseButtons(_widgetOrQGroup):
+		def __init__(self, parent):
+			super(OpenCloseButtons, self).__init__(parent)
+			self.setTitle('OpenCloseButtons')
 
-class _TrackVisibilityButton(QtGui.QPushButton):
-	shown = QtCore.Signal()
-	hidden = QtCore.Signal()
-
-	def show(self):
-		self.shown.emit()
-		super(_TrackVisibilityButton, self).show()
-	def hide(self):
-		self.hidden.emit()
-		super(_TrackVisibilityButton, self).hide()
-	def setVisible(self, state):
-		if state:
-			self.shown.emit()
-		else:
-			self.hidden.emit()
-		super(_TrackVisibilityButton, self).setVisible(state)
-
-
-class OpenCloseButtons(_widgetOrQGroup):
-	def __init__(self, parent):
-		super(OpenCloseButtons, self).__init__(parent)
-		self.setTitle('OpenCloseButtons')
-
-	def resizeEvent(self, event):
-		super(OpenCloseButtons, self).resizeEvent(event)
-		#print self.width()
-		if self.width() < 260:
-			self.button_reopen_note.setText('Open')
-			self.button_close_note.setText('Close')
-			self.button_add_note.setText('Add')
-			for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
-				b.setMinimumWidth(60)
-				b.setMaximumWidth(60)
-		else:
-			self.button_reopen_note.setText('Open Note')
-			self.button_close_note.setText('Close Note')
-			self.button_add_note.setText('Add Note')
-			for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
-				b.setMinimumWidth(90)
-				b.setMaximumWidth(90)
+		def resizeEvent(self, event):
+			super(OpenCloseButtons, self).resizeEvent(event)
+			#print self.width()
+			if self.width() < 260:
+				self.button_reopen_note.setText('Open')
+				self.button_close_note.setText('Close')
+				self.button_add_note.setText('Add')
+				for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+					b.setMinimumWidth(60)
+					b.setMaximumWidth(60)
+			else:
+				self.button_reopen_note.setText('Open Note')
+				self.button_close_note.setText('Close Note')
+				self.button_add_note.setText('Add Note')
+				for b in (self.button_reopen_note, self.button_close_note, self.button_add_note):
+					b.setMinimumWidth(90)
+					b.setMaximumWidth(90)
 
 
-	def build(self):
-		DADDY = self.parent()
-		#widget = self = OpenCloseButtons(self)
-		widget = self
-		if _DEBUG_COLORS:
-			widget.setStyleSheet('background-color:orange')
-		widget.setFixedHeight(44)
-		title_layout = QtGui.QHBoxLayout(widget)
+		def build(self):
+			DADDY = self.parent()
+			#widget = self = OpenCloseButtons(self)
+			widget = self
+			if _DEBUG_COLORS:
+				widget.setStyleSheet('background-color:orange')
+			widget.setFixedHeight(44)
+			title_layout = QtGui.QHBoxLayout(widget)
 
-		#widget.setContentsMargins(0,0,0,0)
-		#title_layout.setContentsMargins(0,0,0,0)
-		spacer = QtGui.QSpacerItem(1, 1,
-	                               QtGui.QSizePolicy.Expanding,
-	                               QtGui.QSizePolicy.Fixed)
-		title_layout.addItem(spacer)
+			#widget.setContentsMargins(0,0,0,0)
+			#title_layout.setContentsMargins(0,0,0,0)
+			spacer = QtGui.QSpacerItem(1, 1,
+						               QtGui.QSizePolicy.Expanding,
+						               QtGui.QSizePolicy.Fixed)
+			title_layout.addItem(spacer)
 
-		##placeHolderButton = QtGui.QPushButton('xx')
-		##placeHolderButton.setFixedWidth(1) # old:22
-		##placeHolderButton.setFixedHeight(26)
-		##placeHolderButton.setFlat(False)
-		##placeHolderButton.setFocusPolicy(Qt.NoFocus)
-		##title_layout.addWidget(placeHolderButton)
-		##placeHolderButton.setStyleSheet("""
-		##	QPushButton {
-		##	    border-radius: 6px;
-		##	}""")
-		for label, name, callback in [
-	        ('Open Note', 'reopen_note', DADDY.openNote),
-	        ('Close Note', 'close_note', DADDY.closeNote),
-	        ('Add Note', 'add_note', DADDY.add_note)]:
-			button = _TrackVisibilityButton(label)
-			button.setFixedHeight(26)
-			#button.setMinimumWidth(1)
-			#button.setMaximumWidth(1)
-			button.setFocusPolicy(Qt.NoFocus)
-			button.setStyleSheet(qgui.styleSheet('boringButton', radius=5))
-			##                     """
-			##    QPushButton {
-			##	    border: 1px solid rgb(54,54,54);
-			##        border-radius: 6px;
-			##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			##                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
-			##        /*min-width: 80px;*/
-			##    }
-			##
-			##    QPushButton:pressed {
-			##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-			##                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
-			##    }
-			##    QPushButton:default {
-			##        border-color: navy; /* make the default button prominent */
-			##}""")
-			if callback:
-				button.clicked[bool].connect(callback)
-			button.hide()
-			title_layout.addWidget(button)
-			setattr(self, 'button_'+name, button)
-			setattr(widget, 'button_'+name, button)
-			CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
+			##placeHolderButton = QtGui.QPushButton('xx')
+			##placeHolderButton.setFixedWidth(1) # old:22
+			##placeHolderButton.setFixedHeight(26)
+			##placeHolderButton.setFlat(False)
+			##placeHolderButton.setFocusPolicy(Qt.NoFocus)
+			##title_layout.addWidget(placeHolderButton)
+			##placeHolderButton.setStyleSheet("""
+			##	QPushButton {
+			##	    border-radius: 6px;
+			##	}""")
+			for label, name, callback in [
+				('Open Note', 'reopen_note', DADDY.openNote),
+				('Close Note', 'close_note', DADDY.closeNote),
+				('Add Note', 'add_note', DADDY.add_note)]:
+				button = _TrackVisibilityButton(label)
+				button.setFixedHeight(26)
+				#button.setMinimumWidth(1)
+				#button.setMaximumWidth(1)
+				button.setFocusPolicy(Qt.NoFocus)
+				button.setStyleSheet(qgui.styleSheet('boringButton', radius=5))
+				##                     """
+				##    QPushButton {
+				##	    border: 1px solid rgb(54,54,54);
+				##        border-radius: 6px;
+				##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+				##                                          stop: 0 rgb(100,100,100), stop: 1 rgb(70,70,70));
+				##        /*min-width: 80px;*/
+				##    }
+				##
+				##    QPushButton:pressed {
+				##        background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+				##                                          stop: 0 rgb(120,120,120), stop: 1 rgb(90,90,90));
+				##    }
+				##    QPushButton:default {
+				##        border-color: navy; /* make the default button prominent */
+				##}""")
+				if callback:
+					button.clicked[bool].connect(callback)
+				button.hide()
+				title_layout.addWidget(button)
+				setattr(self, 'button_'+name, button)
+				setattr(widget, 'button_'+name, button)
+				if not self.UI4:
+					CONFIG._set_tooltip(button, '76451 NoteWidget._build_open_close_buttons')
 
-		title_layout.insertWidget(1, DADDY.edit_area.gui.button_tools)
-		DADDY.button_tools = DADDY.edit_area.gui.button_tools
+			#title_layout.insertWidget(1, DADDY.edit_area.gui.button_tools)
+			DADDY.button_tools = DADDY.edit_area.gui.button_tools
 
 
 class ClosedNotesCheckBox(QtGui.QCheckBox):
@@ -958,8 +983,8 @@ class _SpacerWidget(notepanel_scratch._widgetOrQGroup_GROUP):
 		if _DEBUG_COLORS:
 			self.setStyleSheet('background-color:red')
 		spacerItem = QtGui.QSpacerItem(1, 1,
-	                                   QtGui.QSizePolicy.Expanding,
-	                                   QtGui.QSizePolicy.Expanding)
+				                       QtGui.QSizePolicy.Expanding,
+				                       QtGui.QSizePolicy.Expanding)
 		layout.addItem(spacerItem)
 
 
@@ -969,17 +994,17 @@ if __name__=='__main__':
 		           'gridConfig': {'enableDragXXX': True,
 		                          'initialView': '',
 		                          'thumbnailRatio': 1.7777777699999999},
-	               'name': 'Shot',
-	               'page_type': 'Shot',
-	               'projectname': 'knutsen',
+		           'name': 'Shot',
+		           'page_type': 'Shot',
+		           'projectname': 'knutsen',
 ##	               'viewLayout_box': 1,
 ##	               'viewLayout_card': 1
-	               }
+}
 	PROJECT = {
 		'entity_type': 'Project',
 		'code': 'big_buck_bunny',
 		'name': 'Big Buck Bunny',
-	    'status':'active',
+		'status':'active',
 		'id': 98}
 	SHOT = {
 		'code':'08_a-team_003',
@@ -1021,7 +1046,7 @@ if __name__=='__main__':
 		    'content': u'hei sveis :)\nveldig fint shot. har sett på preview filen som lå i mappen. hvis dette er siste versjon -> har du mulighet til å fikse følgende?\n# 0000\ndeformeringen av munnen er litt voldsom\n\n#0008\nunderleppen ser litt voldsom ut\n\n#0067\nmouthshapen er veldig stor\n\ndet er bare å komme og snakke med meg hvis noe er uklart.',
 		    'created_at': datetime.datetime(2013, 10, 4, 13, 40, 11),
 		    'entity_type': 'Note',
-	        'projectname': 'Bobby Boob',
+		    'projectname': 'Bobby Boob',
 		    'id': 2,
 		    'link_code': u'08_a-team_003',
 		    'linked_entity_type': u'Shot',

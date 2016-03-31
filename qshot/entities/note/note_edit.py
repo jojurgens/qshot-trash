@@ -61,6 +61,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		self.box = box = self
 		self.DADDY = daddy
+		self.REDESIGN = daddy.REDESIGN
+		self.UI4 = daddy.UI4
+		self.DEMO = DEMO
 
 		import qshot.entities.note.note_sidepanel
 		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
@@ -85,10 +88,16 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			if self.DADDY.REDESIGN:
+			if self.REDESIGN:
+				if self.DADDY.UI4:
+					import qshot.entities.note.ui.note4_ui as ui # avoid circular
+				else:
 				import qshot.entities.note.ui.note3_ui as ui # avoid circular
 			else:
 				import qshot.entities.note.ui.note2_ui as ui # avoid circular
+			if self.UI4:
+				self.gui = gui = ui.Ui_Form()
+			else:
 			self.gui = gui = ui.Ui_ScrollArea()
 
 		self.gui.setupUi(self)
@@ -357,6 +366,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.creating_note = on_off
 		self.state = ('read','create_note')[on_off]
 		self.gui.f_subject.CREATING_NOTE_HACK = on_off
+		if not self.UI4:
 		self.DADDY.openCloseButtons.setVisible(not on_off)
 
 		if on_off:
@@ -371,6 +381,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				gui.f_content.setStyleSheet('border: 1px solid grey')
 			gui.verticalLayout.setSpacing(6)
 			gui.f_task_id.setText(str(self.linked_entity['id']))
+			if not self.UI4:
 			self.DADDY.openCloseButtons.button_close_note.setVisible(False)
 
 			document = self.gui.f_content.document()
@@ -442,7 +453,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if hasattr(self.DADDY, '_set_show_closed_notes_visibility'):
 			self.DADDY._set_show_closed_notes_visibility(not on_off)
 			self.DADDY.setCreateNoteMode(not on_off, 'NoteEdit.set_create_note_mode')
-			self.DADDY.button_tools.setVisible(not on_off)
+			self.widgets['button_tools'].setVisible(not on_off)
 		else:
 			print 'no _set_show_closed_notes_visibility'
 
@@ -454,13 +465,13 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			for box in self.reply_boxes:
 				box.hide()
 
-##		if self.DADDY.REDESIGN:
+##		if self.REDESIGN:
 ##			self.DADDY.newNoteBox.setCreateMode(on_off)
 
 
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
-		#if self.DADDY.REDESIGN
+		#if self.REDESIGN
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda *x: self._set_dirty())
@@ -561,9 +572,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_is_dirty
 		Called by _set_dirty, is_writing_note"""
 		self.__debug('')
-		if self.DADDY.REDESIGN:
-			return self.DADDY.newNoteBox.f_subject.text() == ''\
-			and self.DADDY.newNoteBox.f_content.toPlainText()
+		if self.REDESIGN:
+			return self.DADDY.newNoteBox.f_subject.text() != ''\
+			       or self.DADDY.newNoteBox.f_content.toPlainText() != ''
 
 		subject = self.gui.f_subject.toPlainText()
 		content = self.gui.f_content.toPlainText()
@@ -621,7 +632,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				self.JUST_SHUT_THE_FUCK_UP = False
 				return True
 			else:
-				if self.DADDY.REDESIGN:
+				if self.REDESIGN:
 					self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
 
 
@@ -633,7 +644,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values)
 		self._set_dirty()
-		if self.DADDY.REDESIGN:
+		if self.REDESIGN:
 			self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 ##		LOG('')
 ##		qth.setValue(self.gui.f_subject, '', True)

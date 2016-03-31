@@ -522,4 +522,55 @@ def _check_subject_text(self):
 	else:
 		self.gui.f_subject.setStyleSheet('')
 		if self.popups['subject_length_warning']:
-			self.popups['subject_length_warning'].hide()
+			self.popups['subject_length_warning'].hide()		
+		
+# A few Qt widgets that we can track visibility on
+# Debug only
+	
+class _NoteScrollArea(QtGui.QScrollArea):
+	def show(self):
+		super(_NoteScrollArea, self).show()
+	def hide(self):
+		super(_NoteScrollArea, self).hide()		
+	def setVisible(self, state):
+		super(_NoteScrollArea, self).setVisible(state)	
+		
+class _NoteWidget(QtGui.QWidget):
+	def show(self):
+		super(_NoteWidget, self).show()
+	def hide(self):
+		super(_NoteWidget, self).hide()		
+	def setVisible(self, state):
+		super(_NoteWidget, self).setVisible(state)	
+		
+class _NoteButton(QtGui.QPushButton):
+	def show(self):
+		super(_NoteButton, self).show()
+	def hide(self):
+		super(_NoteButton, self).hide()		
+	def setVisible(self, state):
+		super(_NoteButton, self).setVisible(state)	
+		
+class _NoteRadioButton(QtGui.QRadioButton):
+	def show(self):
+		super(_NoteRadioButton, self).show()
+	def hide(self):
+		super(_NoteRadioButton, self).hide()		
+	def setVisible(self, state):
+		super(_NoteRadioButton, self).setVisible(state)	
+		
+class _NoteComboBox(QtGui.QComboBox):
+	def show(self):
+		super(_NoteComboBox, self).show()
+	def hide(self):
+		super(_NoteComboBox, self).hide()		
+	def setVisible(self, state):
+		super(_NoteComboBox, self).setVisible(state)	
+		
+class _NoteLabel(QtGui.QLabel):
+	def show(self):
+		super(_NoteLabel, self).show()
+	def hide(self):
+		super(_NoteLabel, self).hide()		
+	def setVisible(self, state):
+		super(_NoteLabel, self).setVisible(state)	
