@@ -489,40 +489,27 @@ if __name__=='__main__':
 	app.exec_()
 
 
-def _check_subject_text(self):
-	"""Renamed from NOTEEDIT_check_subject_text
-	Clean up contents of subject line. Applies color warning when text is too long. I think"""
-	#LOG('')
-	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
-	if '\n' in text or '\t' in text or text.startswith(' '):
-		text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
 
-		textCursor = self.gui.f_subject.textCursor()
-		textCursor_position = textCursor.position()
-##		print 'textCursor_position', textCursor_position
+def show_popup_message(widget, what, lines, timeout=4000, move_to=None):
+	from qshot.qt.gpl.message import PopupMessageWidget
+	popup = widget.popups[what]
+	if popup:
+		# todo: reset timer instead of hiding
+		popup.hide()
+		popup.deleteLater()
 
-		if text.startswith(' '):
-			if textCursor_position==1:
-				textCursor_position = 0
-			text = text[1:]
+	if isinstance(lines, basestring):
+		lines = [lines]
 
-		self.gui.f_subject.setPlainText(text)
+	widget.popups[what] = PopupMessageWidget(widget)
+	widget.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
 
-		textCursor.setPosition(textCursor_position)#, QtGui.QTextCursor.KeepAnchor)
-		self.gui.f_subject.setTextCursor(textCursor)
+	pos_x = (widget.width()/2) - (widget.popups[what].width()/2)
+	pos_y = widget.height() - (widget.popups[what].width()/2)
 
-		return
-
-	if len(text)>self.subject_max_length:
-		self.gui.f_subject.setStyleSheet('color: red}')
-		show_popup_message(self, 'subject_length_warning',
-		                   "Subject line shouldn't be more than %i characters"%self.subject_max_length,
-		                   timeout = 2000,
-		                   move_to = self.gui.f_subject)
+	if move_to:
+		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
 	else:
-		self.gui.f_subject.setStyleSheet('')
-		if self.popups['subject_length_warning']:
-			self.popups['subject_length_warning'].hide()		
 		
 		
 # A few Qt widgets that we can track visibility on
@@ -548,6 +535,8 @@ def _check_subject_text(self):
 ##
 ##	def setTitle(self, x):
 ##		pass
+		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
+	return widget.popups[what]			
 	
 	
 	

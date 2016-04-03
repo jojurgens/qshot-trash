@@ -105,6 +105,8 @@ class NewNoteBox(QtGui.QWidget):
 
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
+	subject_max_length = 40
+	
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)
 		self.setPlaceholderText('Write Note...')
@@ -122,10 +124,45 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		print 'onTextEdited', text
 		self._onStartedEditing(text)
 		self.parent().oldTitleEdit.setPlainText(text)
+		self._check_subject_text()
 		self.setFocus()
 
-	##def onTextChanged(self, text):
-	##	print 'onTextChanged', text
+	def _check_subject_text(self):
+		"""Clean up contents of subject line. Applies color warning when text is too long."""
+		#LOG('')
+		text = self.text() # stupid: make it QLineEdit
+		if '\n' in text or '\t' in text or text.startswith(' '):
+			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
+	
+			textCursor = self.textCursor()
+			textCursor_position = textCursor.position()
+	
+			if text.startswith(' '):
+				if textCursor_position==1:
+					textCursor_position = 0
+				text = text[1:]
+	
+			self.gui.f_subject.setText(text)
+	
+			textCursor.setPosition(textCursor_position)#, QtGui.QTextCursor.KeepAnchor)
+			self.gui.f_subject.setTextCursor(textCursor)	
+			return
+	
+		noteWidget = self.parent().parent()
+		if len(text) > self.subject_max_length:
+			self.setStyleSheet('color: red}')
+			if noteWidget.popups['subject_length_warning'] \
+			   and  noteWidget.popups['subject_length_warning'].isVisible():
+				return
+			note_widgets.show_popup_message(
+		        noteWidget, 'subject_length_warning',
+		        "Subject line shouldn't be more than %i characters" % self.subject_max_length,
+		        timeout = 2000,
+		        move_to = self)
+		else:
+			self.setStyleSheet('border: 1px solid grey')
+			if noteWidget.popups['subject_length_warning']:
+				noteWidget.popups['subject_length_warning'].hide()
 
 class BottomWidget(QtGui.QWidget):
 	def __init__(self, parent):

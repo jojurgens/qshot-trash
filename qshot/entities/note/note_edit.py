@@ -1347,29 +1347,4 @@ def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 
 
 """
-
-def show_popup_message(self, what, lines, timeout=4000, move_to=None):
-	#LOG('')
-	from qshot.qt.gpl.message import PopupMessageWidget
-	popup = self.popups[what]
-##	if what=='subject_length':
-##		popup
-	if popup:
-		# todo: reset timer instead of hiding
-		popup.hide()
-		popup.deleteLater()
-
-	if isinstance(lines, basestring):
-		lines = [lines]
-
-	self.popups[what] = PopupMessageWidget(self)
-	self.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
-
-	pos_x = (self.width()/2) - (self.popups[what].width()/2)
-	pos_y = self.height() - (self.popups[what].width()/2)
-
-	if move_to:
-		self.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
-	else:
 		self.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
-	return self.popups[what]
