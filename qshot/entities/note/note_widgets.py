@@ -524,8 +524,32 @@ def _check_subject_text(self):
 		if self.popups['subject_length_warning']:
 			self.popups['subject_length_warning'].hide()		
 		
+		
 # A few Qt widgets that we can track visibility on
 # Debug only
+	
+
+##class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
+##	def __init__(self, parent, name='', contentsMargin=False):
+##		super(_widgetOrQGroup_GROUP, self).__init__(parent)
+##		if name:
+##			self.setTitle(name)
+##			self.setObjectName(name)
+##		if contentsMargin:
+##			self.setContentsMargins(*contentsMargin)
+##
+##class _widgetOrQGroup_WIDGET(QtGui.QWidget):
+##	def __init__(self, parent, name='', contentsMargin=False):
+##		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
+##		if name:
+##			self.setObjectName(name)
+##		if contentsMargin:
+##			self.setContentsMargins(*contentsMargin)
+##
+##	def setTitle(self, x):
+##		pass
+	
+	
 	
 class _NoteScrollArea(QtGui.QScrollArea):
 	def show(self):
@@ -542,6 +566,16 @@ class _NoteWidget(QtGui.QWidget):
 		super(_NoteWidget, self).hide()		
 	def setVisible(self, state):
 		super(_NoteWidget, self).setVisible(state)	
+		
+	def setObjectName(self, name):
+		super(_NoteWidget, self).setObjectName(name)
+		if isinstance(self, QtGui.QGroupBox):
+			self.setTitle(name)
+			
+	def setMinimumSize(self, size):
+		if isinstance(self, QtGui.QGroupBox):
+			size = QtCore.QSize(size.width(), size.height()+50)
+		super(_NoteWidget, self).setMinimumSize(size)
 		
 class _NoteButton(QtGui.QPushButton):
 	def show(self):

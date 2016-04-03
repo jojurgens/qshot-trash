@@ -25,7 +25,7 @@ import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.sql.model as m
-
+import qshot.entities.note.notepanel_vis as vis
 
 
 from qshot.loggers import get_logname, register_logger
@@ -59,7 +59,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.setObjectName('NoteEditArea')
 		self.widgets = widgets or {}
 
-		self.box = box = self
 		self.DADDY = daddy
 		self.REDESIGN = daddy.REDESIGN
 		self.UI4 = daddy.UI4
@@ -116,8 +115,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		for i in range(5):
 			self._add_picturebox(i+1)
 
-		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
-		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
+		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
+		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
 #gui.frame_edit_note.hide()
 		gui.frame_add_reply.hide()
@@ -178,10 +177,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		if _DEBUG:
 			debugLabel = QtGui.QLabel('NoteEditArea')
-			self.gui.scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
+			self.gui._scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
 			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
 		if _DEBUG_COLORS:
-			self.gui.scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
+			self.gui._scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
 
 		for k in ['add_reply_textedit',
 		          'button_cancel',
@@ -206,7 +205,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		          'type_info',
 		          'type_sticky',
 		          'type_todo',
-		          'widget']:
+		          '_row4_noteTextWidgets',
+		          ]:
 			self.widgets[k] = self.gui.__dict__[k]
 
 	def __copypaste(): pass
@@ -665,7 +665,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.widget.setDisabled(state)
 		self.gui.noteSaveButtonsWidget.setDisabled(state)
 		self.gui.noteCreateButtonsWidget.setDisabled(state)
-		self.gui.replySaveButtonsWidget.setDisabled(state)
+		self.gui._replySaveCancel_buttonRow.setDisabled(state)
 		self.gui.f_subject.setReadOnly(state)
 		self.gui.f_content.setReadOnly(state)
 		if state:
@@ -815,7 +815,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			replybox = QtGui.QWidget(self)
 			replybox.gui = reply_ui.Ui_Form()
 			replybox.gui.setupUi(replybox)
-			self.box.gui.frame_replies.children()[0].addWidget(replybox)
+			self.gui._row6_replies.children()[0].addWidget(replybox)
 			self.reply_boxes.append(replybox)
 
 			replybox.gui.label.hide()
@@ -824,7 +824,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			replybox.gui.f_id.hide()
 
 			if _DEBUG:
-				replybox.gui.verticalLayout.insertWidget(
+				replybox.gui._verticalLayout.insertWidget(
 				    0, QtGui.QLabel('replyBox a971'))
 			if _DEBUG_COLORS:
 				replybox.setStyleSheet('background-color:orange')
@@ -1387,7 +1387,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				image_heights += box.height()
 
 		margin = 40
-		self.box.gui.frame_edit_note.setFixedHeight(
+		self.gui._row4_noteTextWidgets.setFixedHeight(
 	                                      textedit_height + image_heights + margin)
 """
 def __NOTEEDIT_cancel_create_note(self):

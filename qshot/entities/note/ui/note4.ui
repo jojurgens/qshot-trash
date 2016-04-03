@@ -6,47 +6,348 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>423</width>
-    <height>720</height>
+    <width>390</width>
+    <height>909</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_9">
+  <layout class="QVBoxLayout" name="_verticalLayout_9">
+   <property name="margin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="_NoteScrollArea" name="_row2_typeRadioButtonRow">
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>18</height>
+      </size>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
+     <property name="verticalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QWidget" name="_scrollAreaWidgetContents_3">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>390</width>
+        <height>20</height>
+       </rect>
+      </property>
+      <layout class="QHBoxLayout" name="_horizontalLayout_13">
+       <property name="margin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="step_label">
+         <property name="text">
+          <string> Step:  </string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="EntityCombo" name="step_combo">
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="_horizontalSpacer_11">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>40</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="_NoteRadioButton" name="type_todo">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string>To Do  </string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>todo.png</normaloff>todo.png</iconset>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="_NoteRadioButton" name="type_sticky">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string>Sticky  </string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>sticky.png</normaloff>sticky.png</iconset>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="_NoteRadioButton" name="type_info">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
+         </property>
+         <property name="text">
+          <string>Comment</string>
+         </property>
+         <property name="icon">
+          <iconset>
+           <normaloff>info.png</normaloff>info.png</iconset>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="_horizontalLayout_8">
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <spacer name="_horizontalSpacer_3">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>1</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="_NoteButton" name="button_save">
+       <property name="minimumSize">
+        <size>
+         <width>50</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>51</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Save</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteButton" name="button_cancel">
+       <property name="minimumSize">
+        <size>
+         <width>50</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>51</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="verticalSpacer_2">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Fixed</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>10</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
    <item>
     <widget class="_NoteWidget" name="_widget2_middle" native="true">
-     <layout class="QVBoxLayout" name="verticalLayout_8">
+     <layout class="QVBoxLayout" name="_verticalLayout_8">
       <item>
-       <widget class="_NoteScrollArea" name="scrollArea">
+       <widget class="_NoteScrollArea" name="_scrollArea">
         <property name="frameShape">
          <enum>QFrame::NoFrame</enum>
         </property>
         <property name="verticalScrollBarPolicy">
          <enum>Qt::ScrollBarAlwaysOn</enum>
         </property>
+        <property name="horizontalScrollBarPolicy">
+         <enum>Qt::ScrollBarAlwaysOff</enum>
+        </property>
         <property name="widgetResizable">
          <bool>true</bool>
         </property>
-        <widget class="QWidget" name="scrollAreaWidgetContents">
+        <widget class="QWidget" name="_scrollAreaWidgetContents">
          <property name="geometry">
           <rect>
            <x>0</x>
            <y>0</y>
-           <width>370</width>
-           <height>610</height>
+           <width>355</width>
+           <height>709</height>
           </rect>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_7">
+         <layout class="QVBoxLayout" name="_verticalLayout_7">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>9</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
           <item>
-           <widget class="_NoteWidget" name="row_authorDate" native="true">
+           <widget class="_NoteWidget" name="_row1_authorDateStatus" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
               <height>20</height>
              </size>
             </property>
-            <layout class="QHBoxLayout" name="horizontalLayout_2">
+            <layout class="QHBoxLayout" name="_horizontalLayout_2">
              <property name="spacing">
               <number>0</number>
              </property>
@@ -54,7 +355,7 @@
               <number>0</number>
              </property>
              <item>
-              <spacer name="horizontalSpacer_4">
+              <spacer name="_horizontalSpacer_4">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
                </property>
@@ -88,7 +389,7 @@
               </widget>
              </item>
              <item>
-              <spacer name="horizontalSpacer_2">
+              <spacer name="_horizontalSpacer_2">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
                </property>
@@ -104,7 +405,7 @@
               </spacer>
              </item>
              <item>
-              <spacer name="horizontalSpacer_5">
+              <spacer name="_horizontalSpacer_5">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
                </property>
@@ -135,7 +436,7 @@
               </widget>
              </item>
              <item>
-              <spacer name="horizontalSpacer_6">
+              <spacer name="_horizontalSpacer_6">
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
@@ -244,11 +545,11 @@
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="widget" native="true">
+           <widget class="_NoteWidget" name="_row3_saveCancel_newNote" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
-              <height>49</height>
+              <height>0</height>
              </size>
             </property>
             <property name="maximumSize">
@@ -257,170 +558,18 @@
               <height>49</height>
              </size>
             </property>
-            <layout class="QVBoxLayout" name="verticalLayout_4">
+            <layout class="QVBoxLayout" name="_verticalLayout_4">
              <property name="spacing">
               <number>0</number>
              </property>
              <property name="margin">
               <number>0</number>
              </property>
-             <item>
-              <widget class="_NoteScrollArea" name="type_radioButtons">
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>18</height>
-                </size>
-               </property>
-               <property name="frameShape">
-                <enum>QFrame::NoFrame</enum>
-               </property>
-               <property name="verticalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="horizontalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="widgetResizable">
-                <bool>true</bool>
-               </property>
-               <widget class="QWidget" name="scrollAreaWidgetContents_3">
-                <property name="geometry">
-                 <rect>
-                  <x>0</x>
-                  <y>0</y>
-                  <width>352</width>
-                  <height>20</height>
-                 </rect>
-                </property>
-                <layout class="QHBoxLayout" name="horizontalLayout_13">
-                 <property name="margin">
-                  <number>0</number>
-                 </property>
-                 <item>
-                  <widget class="_NoteRadioButton" name="type_todo">
-                   <property name="minimumSize">
-                    <size>
-                     <width>0</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>16777215</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="text">
-                    <string>To Do</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>todo.png</normaloff>todo.png</iconset>
-                   </property>
-                   <property name="checked">
-                    <bool>true</bool>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="_NoteRadioButton" name="type_sticky">
-                   <property name="minimumSize">
-                    <size>
-                     <width>0</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>16777215</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="text">
-                    <string>Sticky</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>sticky.png</normaloff>sticky.png</iconset>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="_NoteRadioButton" name="type_info">
-                   <property name="minimumSize">
-                    <size>
-                     <width>0</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="maximumSize">
-                    <size>
-                     <width>16777215</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="text">
-                    <string>Comment</string>
-                   </property>
-                   <property name="icon">
-                    <iconset>
-                     <normaloff>info.png</normaloff>info.png</iconset>
-                   </property>
-                  </widget>
-                 </item>
-                </layout>
-               </widget>
-              </widget>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_8">
-               <property name="topMargin">
-                <number>9</number>
-               </property>
-               <item>
-                <spacer name="horizontalSpacer_3">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
-               <item>
-                <widget class="QLabel" name="step_label">
-                 <property name="text">
-                  <string> Step:  </string>
-                 </property>
-                </widget>
-               </item>
-               <item>
-                <widget class="EntityCombo" name="step_combo">
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </item>
             </layout>
            </widget>
           </item>
           <item>
-           <widget class="DroppableFrame" name="frame_edit_note">
+           <widget class="DroppableFrame" name="_row4_noteTextWidgets">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
               <horstretch>0</horstretch>
@@ -446,126 +595,72 @@ border: 1px solid rgb(54,54,54);</string>
             <property name="frameShadow">
              <enum>QFrame::Plain</enum>
             </property>
-            <layout class="QVBoxLayout" name="verticalLayout_3">
-             <property name="spacing">
+            <layout class="QHBoxLayout" name="_horizontalLayout_7">
+             <property name="leftMargin">
               <number>5</number>
              </property>
-             <property name="margin">
+             <property name="rightMargin">
               <number>5</number>
              </property>
              <item>
-              <widget class="PlainTextEdit" name="f_subject">
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="font">
-                <font>
-                 <family>Segoe UI</family>
-                 <pointsize>9</pointsize>
-                 <weight>75</weight>
-                 <bold>true</bold>
-                </font>
-               </property>
-               <property name="mouseTracking">
-                <bool>true</bool>
-               </property>
-               <property name="acceptDrops">
-                <bool>false</bool>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">border: 1px solid transparent</string>
-               </property>
-               <property name="frameShape">
-                <enum>QFrame::NoFrame</enum>
-               </property>
-               <property name="lineWidth">
-                <number>0</number>
-               </property>
-               <property name="verticalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="horizontalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="tabChangesFocus">
-                <bool>true</bool>
-               </property>
-               <property name="lineWrapMode">
-                <enum>QPlainTextEdit::NoWrap</enum>
-               </property>
-               <property name="plainText">
-                <string>{f_subject}</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="PlainTextEdit" name="f_content">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>16777215</width>
-                 <height>70</height>
-                </size>
-               </property>
-               <property name="font">
-                <font>
-                 <family>Segoe UI</family>
-                 <pointsize>9</pointsize>
-                </font>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">border: 1px solid transparent</string>
-               </property>
-               <property name="frameShape">
-                <enum>QFrame::NoFrame</enum>
-               </property>
-               <property name="frameShadow">
-                <enum>QFrame::Plain</enum>
-               </property>
-               <property name="verticalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="horizontalScrollBarPolicy">
-                <enum>Qt::ScrollBarAlwaysOff</enum>
-               </property>
-               <property name="tabChangesFocus">
-                <bool>true</bool>
-               </property>
-               <property name="readOnly">
-                <bool>false</bool>
-               </property>
-               <property name="plainText">
-                <string>{f_content}</string>
-               </property>
-               <property name="tabStopWidth">
-                <number>30</number>
-               </property>
-               <property name="backgroundVisible">
-                <bool>false</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <layout class="QHBoxLayout" name="horizontalLayout_3">
-               <property name="spacing">
-                <number>0</number>
-               </property>
+              <layout class="QVBoxLayout" name="_verticalLayout_10">
                <item>
-                <widget class="ThumbnailButton" name="note_picture">
+                <widget class="PlainTextEdit" name="f_subject">
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>25</height>
+                  </size>
+                 </property>
+                 <property name="font">
+                  <font>
+                   <family>Segoe UI</family>
+                   <pointsize>9</pointsize>
+                   <weight>75</weight>
+                   <bold>true</bold>
+                  </font>
+                 </property>
+                 <property name="mouseTracking">
+                  <bool>true</bool>
+                 </property>
+                 <property name="acceptDrops">
+                  <bool>false</bool>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">border: 1px solid transparent;
+background-color: rgb(170, 85, 0);</string>
+                 </property>
+                 <property name="frameShape">
+                  <enum>QFrame::NoFrame</enum>
+                 </property>
+                 <property name="lineWidth">
+                  <number>0</number>
+                 </property>
+                 <property name="verticalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
+                 </property>
+                 <property name="horizontalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
+                 </property>
+                 <property name="tabChangesFocus">
+                  <bool>true</bool>
+                 </property>
+                 <property name="lineWrapMode">
+                  <enum>QPlainTextEdit::NoWrap</enum>
+                 </property>
+                 <property name="plainText">
+                  <string>{f_subject}</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="PlainTextEdit" name="f_content">
+                 <property name="sizePolicy">
+                  <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                   <horstretch>0</horstretch>
+                   <verstretch>0</verstretch>
+                  </sizepolicy>
+                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>0</width>
@@ -574,49 +669,105 @@ border: 1px solid rgb(54,54,54);</string>
                  </property>
                  <property name="maximumSize">
                   <size>
-                   <width>320</width>
-                   <height>320</height>
+                   <width>16777215</width>
+                   <height>70</height>
                   </size>
                  </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="acceptDrops">
-                  <bool>true</bool>
+                 <property name="font">
+                  <font>
+                   <family>Segoe UI</family>
+                   <pointsize>9</pointsize>
+                  </font>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"/>
+                  <string notr="true">border: 1px solid transparent</string>
                  </property>
-                 <property name="text">
-                  <string/>
+                 <property name="frameShape">
+                  <enum>QFrame::NoFrame</enum>
                  </property>
-                 <property name="icon">
-                  <iconset>
-                   <normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/1777/thumbnail_320.jpg</normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/1777/thumbnail_320.jpg</iconset>
+                 <property name="frameShadow">
+                  <enum>QFrame::Plain</enum>
                  </property>
-                 <property name="iconSize">
-                  <size>
-                   <width>250</width>
-                   <height>160</height>
-                  </size>
+                 <property name="verticalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
                  </property>
-                 <property name="flat">
+                 <property name="horizontalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
+                 </property>
+                 <property name="tabChangesFocus">
                   <bool>true</bool>
+                 </property>
+                 <property name="readOnly">
+                  <bool>false</bool>
+                 </property>
+                 <property name="plainText">
+                  <string>{f_content}</string>
+                 </property>
+                 <property name="tabStopWidth">
+                  <number>30</number>
+                 </property>
+                 <property name="backgroundVisible">
+                  <bool>false</bool>
                  </property>
                 </widget>
                </item>
                <item>
-                <spacer name="horizontalSpacer_9">
-                 <property name="orientation">
-                  <enum>Qt::Horizontal</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>40</width>
-                   <height>20</height>
-                  </size>
-                 </property>
-                </spacer>
+                <layout class="QHBoxLayout" name="_horizontalLayout_3">
+                 <item>
+                  <widget class="ThumbnailButton" name="note_picture">
+                   <property name="minimumSize">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>320</width>
+                     <height>320</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="acceptDrops">
+                    <bool>true</bool>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true"/>
+                   </property>
+                   <property name="text">
+                    <string/>
+                   </property>
+                   <property name="icon">
+                    <iconset>
+                     <normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/1777/thumbnail_320.jpg</normaloff>S:/pipeline/qshot_storage/thumbnails/Shot/1777/thumbnail_320.jpg</iconset>
+                   </property>
+                   <property name="iconSize">
+                    <size>
+                     <width>250</width>
+                     <height>160</height>
+                    </size>
+                   </property>
+                   <property name="flat">
+                    <bool>true</bool>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="_horizontalSpacer_9">
+                   <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>40</width>
+                     <height>20</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
                </item>
               </layout>
              </item>
@@ -624,48 +775,67 @@ border: 1px solid rgb(54,54,54);</string>
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="noteSaveButtonsWidget" native="true">
+           <widget class="_NoteWidget" name="_row4b_saveCancel_editNote" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
               <height>0</height>
              </size>
             </property>
-            <layout class="QHBoxLayout" name="horizontalLayout_4">
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>49</height>
+             </size>
+            </property>
+            <layout class="QVBoxLayout" name="_verticalLayout_11">
+             <property name="spacing">
+              <number>0</number>
+             </property>
              <property name="margin">
               <number>0</number>
              </property>
              <item>
-              <spacer name="horizontalSpacer_7">
-               <property name="orientation">
-                <enum>Qt::Horizontal</enum>
+              <layout class="QHBoxLayout" name="_horizontalLayout_11">
+               <property name="topMargin">
+                <number>0</number>
                </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>40</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item>
-              <widget class="_NoteButton" name="button_add_note">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
+               <item>
+                <spacer name="_horizontalSpacer_7">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>40</width>
+                   <height>1</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="_NoteButton" name="button_saveEditedNote">
+                 <property name="minimumSize">
+                  <size>
+                   <width>50</width>
+                   <height>25</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>51</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
+                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));
  }
 
  QPushButton:hover {
@@ -685,39 +855,38 @@ border: 1px solid rgb(54,54,54);</string>
  QPushButton:default {
      border-color: navy; /* make the default button prominent */
  }</string>
-               </property>
-               <property name="text">
-                <string>Add Note</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="_NoteButton" name="button_cancel">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>62</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
+                 </property>
+                 <property name="text">
+                  <string>Save</string>
+                 </property>
+                 <property name="flat">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="_NoteButton" name="button_cancelEditNote">
+                 <property name="minimumSize">
+                  <size>
+                   <width>50</width>
+                   <height>25</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>51</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
+                 <property name="styleSheet">
+                  <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
      background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
                                        stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
  }
 
  QPushButton:hover {
@@ -737,130 +906,28 @@ border: 1px solid rgb(54,54,54);</string>
  QPushButton:default {
      border-color: navy; /* make the default button prominent */
  }</string>
-               </property>
-               <property name="text">
-                <string>Cancel</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="_NoteButton" name="button_revert">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>62</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
- }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
-               </property>
-               <property name="text">
-                <string>Revert</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="_NoteButton" name="button_save">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>62</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
- }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
-               </property>
-               <property name="text">
-                <string>Save</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
+                 </property>
+                 <property name="text">
+                  <string>Cancel</string>
+                 </property>
+                 <property name="flat">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </item>
             </layout>
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="noteCreateButtonsWidget" native="true">
-            <layout class="QHBoxLayout" name="horizontalLayout_5">
+           <widget class="_NoteWidget" name="_row5_toolsEditClose" native="true">
+            <layout class="QHBoxLayout" name="_horizontalLayout_5">
              <property name="margin">
               <number>0</number>
              </property>
              <item>
-              <spacer name="horizontalSpacer_8">
+              <spacer name="_horizontalSpacer_8">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
                </property>
@@ -991,52 +1058,6 @@ QPushButton::menu-indicator {
               </widget>
              </item>
              <item>
-              <widget class="_NoteButton" name="button_reopen_note">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
- }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
-               </property>
-               <property name="text">
-                <string>Open Note</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
               <widget class="_NoteButton" name="button_close_note">
                <property name="minimumSize">
                 <size>
@@ -1082,63 +1103,18 @@ QPushButton::menu-indicator {
                </property>
               </widget>
              </item>
-             <item>
-              <widget class="_NoteButton" name="button_reply_add">
-               <property name="minimumSize">
-                <size>
-                 <width>82</width>
-                 <height>25</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
- }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
-               </property>
-               <property name="text">
-                <string>Add Reply</string>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
             </layout>
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="frame_replies_2" native="true">
-            <layout class="QVBoxLayout" name="verticalLayout_10"/>
-           </widget>
-          </item>
-          <item>
-           <widget class="_NoteWidget" name="frame_replies" native="true">
-            <layout class="QVBoxLayout" name="verticalLayout_6">
+           <widget class="_NoteWidget" name="_row6_replies" native="true">
+            <layout class="QVBoxLayout" name="_verticalLayout_6">
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
              <item>
               <widget class="_NoteLabel" name="reply_label">
                <property name="text">
@@ -1158,7 +1134,7 @@ QPushButton::menu-indicator {
                 <string notr="true">background-color: rgb(63, 63, 63);
 border: 1px solid rgb(54,54,54);</string>
                </property>
-               <layout class="QVBoxLayout" name="verticalLayout_5">
+               <layout class="QVBoxLayout" name="_verticalLayout_5">
                 <property name="spacing">
                  <number>5</number>
                 </property>
@@ -1221,13 +1197,13 @@ border: 1px solid rgb(54,54,54);</string>
               </widget>
              </item>
              <item>
-              <widget class="_NoteWidget" name="replySaveButtonsWidget" native="true">
-               <layout class="QHBoxLayout" name="horizontalLayout_6">
+              <widget class="_NoteWidget" name="_replySaveCancel_buttonRow" native="true">
+               <layout class="QHBoxLayout" name="_horizontalLayout_6">
                 <property name="margin">
                  <number>0</number>
                 </property>
                 <item>
-                 <spacer name="horizontalSpacer_10">
+                 <spacer name="_horizontalSpacer_10">
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
                   </property>
@@ -1238,49 +1214,6 @@ border: 1px solid rgb(54,54,54);</string>
                    </size>
                   </property>
                  </spacer>
-                </item>
-                <item>
-                 <widget class="_NoteLabel" name="to_label">
-                  <property name="text">
-                   <string>To :</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="EntityCombo" name="to_combo">
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="to_button">
-                  <property name="minimumSize">
-                   <size>
-                    <width>20</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                  <property name="maximumSize">
-                   <size>
-                    <width>20</width>
-                    <height>15</height>
-                   </size>
-                  </property>
-                  <property name="focusPolicy">
-                   <enum>Qt::NoFocus</enum>
-                  </property>
-                  <property name="text">
-                   <string/>
-                  </property>
-                  <property name="icon">
-                   <iconset>
-                    <normaloff>../../../../../../gui/resources/qshot/step/shading2.png</normaloff>../../../../../../gui/resources/qshot/step/shading2.png</iconset>
-                  </property>
-                  <property name="flat">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
                 </item>
                 <item>
                  <widget class="_NoteButton" name="button_reply_cancel">
@@ -1390,6 +1323,32 @@ border: 1px solid rgb(54,54,54);</string>
            </widget>
           </item>
           <item>
+           <spacer name="verticalSpacer_4">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <spacer name="verticalSpacer_3">
+            <property name="orientation">
+             <enum>Qt::Vertical</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>40</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
            <spacer name="verticalSpacer">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
@@ -1410,8 +1369,198 @@ border: 1px solid rgb(54,54,54);</string>
     </widget>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="_horizontalLayout_9">
+     <item>
+      <widget class="_NoteButton" name="button_reopen_note">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Open Note</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteButton" name="button_reply_add">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Reply</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteButton" name="button_revert">
+       <property name="minimumSize">
+        <size>
+         <width>50</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>51</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Revert</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteButton" name="button_add_note">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>25</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:hover {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
+ }
+
+ QPushButton:pressed {
+     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
+                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
+ }
+/*
+ QPushButton:flat {
+     border: none;  no border for a flat push button
+ }
+*/
+ QPushButton:default {
+     border-color: navy; /* make the default button prominent */
+ }</string>
+       </property>
+       <property name="text">
+        <string>Add Note</string>
+       </property>
+       <property name="flat">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <widget class="_NoteWidget" name="_widget3_bottom" native="true">
-     <layout class="QVBoxLayout" name="verticalLayout_2">
+     <layout class="QVBoxLayout" name="_verticalLayout_2">
       <item>
        <widget class="Line" name="line">
         <property name="orientation">
@@ -1421,15 +1570,18 @@ border: 1px solid rgb(54,54,54);</string>
       </item>
       <item>
        <widget class="_NoteLabel" name="label_3">
+        <property name="styleSheet">
+         <string notr="true">color:orange</string>
+        </property>
         <property name="text">
          <string>CockSucker</string>
         </property>
        </widget>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout">
+       <layout class="QHBoxLayout" name="_horizontalLayout">
         <item>
-         <spacer name="horizontalSpacer">
+         <spacer name="_horizontalSpacer">
           <property name="orientation">
            <enum>Qt::Horizontal</enum>
           </property>
@@ -1440,6 +1592,53 @@ border: 1px solid rgb(54,54,54);</string>
            </size>
           </property>
          </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="to_button">
+          <property name="minimumSize">
+           <size>
+            <width>20</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>20</width>
+            <height>15</height>
+           </size>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::NoFocus</enum>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../../gui/resources/qshot/step/shading2.png</normaloff>../../../../../../gui/resources/qshot/step/shading2.png</iconset>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="_horizontalLayout_10">
+          <item>
+           <widget class="_NoteLabel" name="to_label">
+            <property name="text">
+             <string>To :</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="EntityCombo" name="to_combo">
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
+           </widget>
+          </item>
+         </layout>
         </item>
         <item>
          <widget class="_NoteLabel" name="label">
@@ -1518,15 +1717,12 @@ border: 1px solid rgb(54,54,54);</string>
    <extends>QWidget</extends>
    <header>qshot.entities.note.note_widgets</header>
   </customwidget>
-  
-  
   <customwidget>
    <class>_NoteScrollArea</class>
    <extends>QScrollArea</extends>
    <header>qshot.entities.note.note_widgets</header>
+   <container>1</container>
   </customwidget>
-  
-  
  </customwidgets>
  <resources/>
  <connections/>

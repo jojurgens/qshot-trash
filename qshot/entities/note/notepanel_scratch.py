@@ -4,35 +4,12 @@
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 
-class _NoteEditArea_base(QtGui.QScrollArea):
+class _NoteEditArea_base(QtGui.QWidget):
 	signal_request_reload = QtCore.Signal(int)
 	signal_reply_saved = QtCore.Signal(int, int, str)
 ##	signal _note_saved = QtCore.Signal(list, str)
 ##	signal _note_closed = QtCore.Signal(list, str)
 ##	signal _note_opened = QtCore.Signal(list, str)
-
-
-
-
-class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_GROUP, self).__init__(parent)
-		if name:
-			self.setTitle(name)
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
-
-class _widgetOrQGroup_WIDGET(QtGui.QWidget):
-	def __init__(self, parent, name='', contentsMargin=False):
-		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
-		if name:
-			self.setObjectName(name)
-		if contentsMargin:
-			self.setContentsMargins(*contentsMargin)
-
-	def setTitle(self, x):
-		pass
 
 
 def set_step(self, note, step):

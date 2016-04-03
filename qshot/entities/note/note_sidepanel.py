@@ -32,12 +32,13 @@ UI4 = False
 if REDESIGN:
 	import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 	UI4 = True
-QGROUPS = _DEBUG
+##QGROUPS = _DEBUG
 BETA3 = qshot.__version__.startswith('3')
-if QGROUPS:
-	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_GROUP
-else:
-	_widgetOrQGroup = notepanel_scratch._widgetOrQGroup_WIDGET
+
+##if QGROUPS:
+##	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
+##else:
+##	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
 
 
 def qvBoxLayout(parent, objectName):
@@ -45,7 +46,7 @@ def qvBoxLayout(parent, objectName):
 	lay.setObjectName(objectName)
 	return lay
 
-class NoteWidget(_widgetOrQGroup):
+class NoteWidget(note_widgets._NoteWidget):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
 	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
 	__critical = register_logger(_LOGNAME+'.NoteWidget').critical
@@ -56,7 +57,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
-		super(NoteWidget, self).__init__(parent, 'NoteWidget')
+		super(NoteWidget, self).__init__(parent)
+		self.setObjectName('NoteWidget')
 		self.APP = qshot._get_app_from_parent(parent)
 
 		self.__debug('')
@@ -100,12 +102,12 @@ class NoteWidget(_widgetOrQGroup):
 			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: yellow;')
 			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteSaveButtonsWidget')
-			self.edit_area.gui.frame_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
-			self.edit_area.gui.frame_replies.setToolTip('noteSaveButtonsWidget')
+			self.edit_area.gui._row6_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
+			self.edit_area.gui._row6_replies.setToolTip('noteSaveButtonsWidget')
 			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
 			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
-			self.edit_area.gui.replySaveButtonsWidget.setStyleSheet('background-color: rgb(98, 123, 156);')
-			self.edit_area.gui.replySaveButtonsWidget.setToolTip('replySaveButtonsWidget')
+			self.edit_area.gui._replySaveCancel_buttonRow.setStyleSheet('background-color: rgb(98, 123, 156);')
+			self.edit_area.gui._replySaveCancel_buttonRow.setToolTip('_replySaveCancel_buttonRow')
 			self.headerWidget.setStyleSheet('background-color:yellow')
 			self.headerWidget.setToolTip('self.headerWidget')
 			CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
@@ -353,7 +355,8 @@ class NoteWidget(_widgetOrQGroup):
 		self.GRID = self._build_grid()
 
 		if self.config_page['page_type'] != 'Note':
-			splitterTopFrame = _widgetOrQGroup(self, 'splitterTopFrame', (0,0,0,0))
+			splitterTopFrame = note_widgets._NoteWidget(self)
+			splitterTopFrame.setObjectName('splitterTopFrame')
 			splitterTopLayout = QtGui.QVBoxLayout()
 			splitterTopFrame.setLayout(splitterTopLayout)
 			splitterTopLayout.addWidget(self.headerWidget)
@@ -761,7 +764,7 @@ class NoteWidget(_widgetOrQGroup):
 ##			self.state = 'no_notes'
 			return
 		else:
-			self.edit_area.gui.frame_edit_note.show()
+			self.edit_area.gui._row4_noteTextWidgets.show()
 			self._set_show_closed_notes_visibility(True)
 
 			self.box.show()
@@ -776,11 +779,11 @@ class NoteWidget(_widgetOrQGroup):
 		self.bottomWidget.stateLabel.setText(state)
 
 
-class NotePanelHeader(_widgetOrQGroup):
+class NotePanelHeader(note_widgets._NoteWidget):
 	def __init__(self, parent):
 		super(NotePanelHeader, self).__init__(parent)
-		self = self
-		self.setTitle('headerWidget')
+		self.setObjectName('headerWidget')
+		
 		layout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		#layout.setContentsMargins(0,0,0,0)
@@ -859,7 +862,7 @@ class NoteGrid(grid.Grid):
 		raise Exception('DEPRECATEd: NoteGrid.load')
 
 if not UI4:
-	class OpenCloseButtons(_widgetOrQGroup):
+	class OpenCloseButtons(note_widgets._NoteWidget):
 		def __init__(self, parent):
 			super(OpenCloseButtons, self).__init__(parent)
 			self.setTitle('OpenCloseButtons')
@@ -974,7 +977,7 @@ class _Splitter(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 
-class _SpacerWidget(notepanel_scratch._widgetOrQGroup_GROUP):
+class _SpacerWidget(note_widgets._NoteWidget):
 	def __init__(self, parent, name):
 		super(_SpacerWidget, self).__init__(parent, name)
 		self.setMinimumHeight(150)

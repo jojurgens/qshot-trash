@@ -205,7 +205,7 @@ def __showhide_all(self, writing_note=False, writing_reply=False):
 ##		self.state = 'no_notes'
 		return
 	else:
-		self.edit_area.gui.frame_edit_note.show()
+		self.edit_area.gui._row4_noteTextWidgets.show()
 		self._set_show_closed_notes_visibility(True)
 
 		self.box.show()
