@@ -82,26 +82,26 @@ def STEP_MENU_GRID_refresh(menu, notes):
 	return menu
 
 
-def __STEP_MENU_refresh(self, note):
-##	entity_ = note['step']
-	if 'project' in note:
-		projectname = note['project']['code']
-	else:
-		projectname = note['projectname']
-
-	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
-	current_step = [st for st in steps if st.code == note['step']]
-
-	if current_step:
-		current_step = current_step[0]
-
-	menu = entity_widgets.EntityMenu(self.gui.step_button)
-	menu.add_items(steps, 'name', True, current_step)
-	self.gui.step_button.setMenu(menu)
-	_set_step_button_icon(self, steps, current_step)
-
-	menu.signal_entitymenu_changed.connect(lambda step: set_step(self, note, step))
-	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
+##def __STEP_MENU_refresh(self, note):
+####	entity_ = note['step']
+##	if 'project' in note:
+##		projectname = note['project']['code']
+##	else:
+##		projectname = note['projectname']
+##
+##	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
+##	current_step = [st for st in steps if st.code == note['step']]
+##
+##	if current_step:
+##		current_step = current_step[0]
+##
+##	menu = entity_widgets.EntityMenu(self.gui.step_button)
+##	menu.add_items(steps, 'name', True, current_step)
+##	self.gui.step_button.setMenu(menu)
+##	_set_step_button_icon(self, steps, current_step)
+##
+##	menu.signal_entitymenu_changed.connect(lambda step: set_step(self, note, step))
+##	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
 
 
 def _set_step_button_icon(self, steps, current_step):
