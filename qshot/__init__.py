@@ -32,7 +32,7 @@ elif 'animando' in _socket.gethostbyname(HOSTNAME):
 else:
 	LOCATION = 'oslo'
 
-if USERNAME in ('frode','jo','joju'):
+if USERNAME in ('frode',):#'jo','joju'):
 	# Frode was fired for stealing cookies, and got a new job at animando
 	LOCATION = 'animando'
 

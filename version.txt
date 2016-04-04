@@ -1,9 +1,16 @@
-2.5.5
-2.5.5
+2.5.5b
+2.5.5b
 doc:2.5.5
-released:2016-02-23
+released:2016-04-04
 
 ==================================================
+
+# 2.5.5b - 2016-04-04
+* Avoid bug on Shot.cut_data - cut_data: u'asdasdfasdf', id:21791
+* Obfuscation fixes
+* Animando fixes
+ * Downported qshot_core
+
 
 # 2.5.5 - 2016-03-21
   * RV
