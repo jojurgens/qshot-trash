@@ -510,31 +510,6 @@ def show_popup_message(widget, what, lines, timeout=4000, move_to=None):
 	if move_to:
 		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
 	else:
-		
-		
-# A few Qt widgets that we can track visibility on
-# Debug only
-	
-
-##class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
-##	def __init__(self, parent, name='', contentsMargin=False):
-##		super(_widgetOrQGroup_GROUP, self).__init__(parent)
-##		if name:
-##			self.setTitle(name)
-##			self.setObjectName(name)
-##		if contentsMargin:
-##			self.setContentsMargins(*contentsMargin)
-##
-##class _widgetOrQGroup_WIDGET(QtGui.QWidget):
-##	def __init__(self, parent, name='', contentsMargin=False):
-##		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
-##		if name:
-##			self.setObjectName(name)
-##		if contentsMargin:
-##			self.setContentsMargins(*contentsMargin)
-##
-##	def setTitle(self, x):
-##		pass
 		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
 	return widget.popups[what]			
 	

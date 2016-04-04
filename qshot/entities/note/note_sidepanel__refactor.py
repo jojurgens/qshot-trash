@@ -1,6 +1,6 @@
 #!/usr/bin/python
 from qshot.qt import QtCore, QtGui, Qt
-
+import qshot.entities.note.note_widgets as note_widgets
 
 
 class NewNoteBox(QtGui.QWidget):

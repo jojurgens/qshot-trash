@@ -51,8 +51,6 @@ def find_note(*args, **kwargs):
 class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 
-	subject_max_length = 40
-
 	def __init__(self, parent, config_page, daddy, widgets=None, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
@@ -67,8 +65,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		import qshot.entities.note.note_sidepanel
 		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
 
-		self.DEMO = DEMO
-
 		self.config_page = config_page
 ##		self.creating_note = False
 		self.creating_something = None
@@ -77,7 +73,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self._note_values = {}
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
-		self.popups = {'step': None, 'subject_length_warning': None}
 ##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
@@ -342,7 +337,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def set_create_note_mode(self, state, hide_reply_boxes=False):
 		"""Renamed from scratch.set_create_note_mode"""
-		self.__debug('')
+		self.__debug(state)
 		reload(vis)
 		vis.set_create_note_mode(self, state, hide_reply_boxes,
 		                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS)
@@ -402,7 +397,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if CONFIG.NOTE_HORIZONTAL:
 			self.gui.pictureBoxWidget.layout().insertWidget(index, butt)
 		else:
-			self.gui.pictureBox_verticalLayout.addWidget(butt)
+			self.gui.pictureBox__verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 
@@ -410,41 +405,42 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def set_mode(self, what, state):
 		"""Renamed from NOTEEDIT_set_mode"""
-		self.__debug('')
-		#self.display_state = what
-		gui = self.gui
-		if what=='view':
-			self.show()
-			self.gui.frame_edit_note.show()
-
-		# reply boxes
-		if what != 'add_reply':
-			if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
-				self.DADDY._set_close_reopen_button_visibility()
-			if self._note_values:
-				self.gui.noteCreateButtonsWidget.show()
-				self.gui.button_reply_add.show()
-
-			if self._note_values.get('replies'):
-				pass
-
-		# show reply save/cancel IF editing and text has changed
-##		self.gui.replySaveButtonsWidget.hide(add_reply)
-##		self.gui.button_reply_save.hide()
-##		self.gui.button_reply_cancel.hide()
-		self.box.gui.step_button.setStyleSheet('')
-
-		add_reply = what == 'add_reply' and state
-		self.gui.replySaveButtonsWidget.setVisible(add_reply)
-		gui.frame_add_reply.setVisible(add_reply)
-		gui.reply_label.setVisible(add_reply)
-		gui.button_reply_save.setVisible(add_reply)
-		gui.button_reply_cancel.setVisible(add_reply)
-
-		if what=='add_reply':
-			self.gui.noteCreateButtonsWidget.hide()
-			self.gui.button_reply_add.hide()
-			self.gui.add_reply_textedit.setFocus()
+		return
+##		self.__debug('')
+##		#self.display_state = what
+##		gui = self.gui
+##		if what=='view':
+##			self.show()
+##			self.gui._row4_noteTextWidgets.show()
+##
+##		# reply boxes
+##		if what != 'add_reply':
+##			if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
+##				self.DADDY._set_close_reopen_button_visibility()
+##			if self._note_values:
+##				self.gui.noteCreateButtonsWidget.show()
+##				self.gui.button_reply_add.show()
+##
+##			if self._note_values.get('replies'):
+##				pass
+##
+##		# show reply save/cancel IF editing and text has changed
+####		self.gui._replySaveCancel_buttonRow.hide(add_reply)
+####		self.gui.button_reply_save.hi de()
+####		self.gui.button_reply_cancel.hi de()
+##		self.gui.step_button.setStyleSheet('')
+##
+##		add_reply = what == 'add_reply' and state
+##		self.gui._replySaveCancel_buttonRow.setVisible(add_reply)
+##		gui.frame_add_reply.setVisible(add_reply)
+##		gui.reply_label.setVisible(add_reply)
+##		gui.button_reply_save.setVisible(add_reply)
+##		gui.button_reply_cancel.setVisible(add_reply)
+##
+##		if what=='add_reply':
+##			#self.gui.noteCreateButtonsWidget.hi de()
+##			#self.gui.button_reply_add.hi de()
+##			self.gui.add_reply_textedit.setFocus()
 
 
 	def is_dirty(self):
@@ -494,6 +490,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.__debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
+		return
 		if self.is_writing_note():
 			reply = QtGui.QMessageBox.question(self,
 				                    'Unsaved changes',
@@ -506,8 +503,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 				# saving after something else is selected just turns into an endless mess
 				# so just clear selection and force user to reselect whatevr note he just selected
-				self.clear()
-				self.box.clear()
+				self.clearNoteWidget()
+				self.clearNoteEdit()
 				self.JUST_SHUT_THE_FUCK_UP = False
 				return True
 			else:
@@ -728,7 +725,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
 
 
-	def clear(self, totally=True):
+	def clearNoteEdit(self, totally=True):
 		"""Renamed from NOTEEDIT_clear"""
 		self.__debug('')
 ##		if not self.JUST_SHUT_THE_FUCK_UP:
@@ -801,7 +798,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	              step = -1):
 		"""Renamed from NOTEEDIT_save_note"""
 		self.__debug('')
-		gui = self.box.gui
+		gui = self.gui
 
 		import qshot
 		DEBUG = []
@@ -948,8 +945,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if creating_new and not note.step:
+	def _highlightStepNotSet(self, note):
 ##			if show_error_messages:
-			show_popup_message(self, 'step', 'Warning: Pipeline step (task) not set')
+			note_widgets.show_popup_message(self, 'step', 
+		                                    'Warning: Pipeline step (task) not set')
 ##			if not self.JUST_SHUT_THE_FUCK_UP:
 			def highlightStepButton():
 				self.gui.step_button.setFlat(True)
@@ -973,15 +972,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 					self.DADDY.GRID.data().highlightRows([row])
 				#except AttributeError as err:
 				#	print repr(err),'02e02i92'
-
-
-		if step not in (None, -1):
-			# hide step warning if it happens to be showing
-			if self.popups['step'] and self.popups['step'].text()=='Warning: Pipeline step (task) not set':
-				self.popups['step'].hide()
-				self.popups['step'].deleteLater()
-				self.popups['step'] = None
-		self.load_note_in_form(note.extract())
 
 	def save_reply(self):
 		"""Renamed from NOTEEDIT_save_reply"""
@@ -1257,8 +1247,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def shitty_height_hack(self):
 		self.__debug('')
-		textedit_height = (self.box.gui.f_subject.height()
-	                       + self.box.gui.f_content.height())
+		textedit_height = (self.gui.f_subject.height()
+	                       + self.gui.f_content.height())
 
 		image_heights = 0
 		for box in self.picture_boxes:

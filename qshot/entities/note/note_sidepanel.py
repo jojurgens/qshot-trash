@@ -12,20 +12,21 @@ import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
+##import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtw
 
+BUTTONS_BOTTOM = ['button_screenGrab', 'button_tools']
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-_DEBUG_COLORS = False
-_DEBUG = False
+_DEBUG_COLORS = 0
+_DEBUG = 0
 BETA3 = qshot.__version__.startswith('3')
 REDESIGN = True
 UI4 = False
@@ -64,12 +65,13 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.widgets = sdict()
-
+		self.popups = {'step': None, 'subject_length_warning': None}
 		self.state = ''
 		self.DEMO = DEMO
 		self.config_page = config_page
 		self.REDESIGN = self.config_page['page_type'] != 'Note' and REDESIGN
 		self.UI4 = UI4
+
 
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
 		if qgui.note_space:
@@ -199,7 +201,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.GRID.load_notes(notes)
 			self._set_show_closed_notes_visibility(True)
 		else:
-			self.box.clear(self.box)
+			self.box.clearNoteEdit(self.box)
 			self.GRID.load_notes(notes)
 			self.box.set_create_note_mode(False) # shows Add Note button
 			self.showhide_all('load>clear')
@@ -714,69 +716,67 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def showhide_all(self, what, writing_note=False, writing_reply=False):
 		LOG('')
-		if not isinstance(what, basestring):
-			raise TypeError(what)
-##		self.headerWidget.titleLabel.hide()
-##		if show and self.isHidden():
+		return
+##		if not isinstance(what, basestring):
+##			raise TypeError(what)
+####		self.headerWidget.titleLabel.hide()
+####		if show and self.isHidden():
+####			self.show()
+####			self.state = 'shown'
+####		elif not show:
+####			self.hide()
+####			self.state = 'hidden'
+####			self.headerWidget.titleLabel.setText('')
+####		return
+##		#self._set_show_closed_notes_visibility(False)
+##		#self.box.hide()
+##		self.box.gui.step_button.setStyleSheet('')
+##		if not self.linked_entity:
+##			return	
+##			LOG('no entity selected in main grid; hide everything')
+##			self.state = 'hidden'
+##			self.hide()
+##			self.headerWidget.titleLabel.setText('')
+####			self.box.clear()
+####			self.box.hide()
+####			self.state = 'nada'
+##			self._set_show_closed_notes_visibility(False)
+##			if self.REDESIGN:
+##				self.newNoteBox.setCreateMode(True)
+##		return
+##		else:
 ##			self.show()
 ##			self.state = 'shown'
-##		elif not show:
-##			self.hide()
-##			self.state = 'hidden'
-##			self.headerWidget.titleLabel.setText('')
-##		return
-		#self._set_show_closed_notes_visibility(False)
-		#self.box.hide()
-		self.box.gui.step_button.setStyleSheet('')
-		if not self.linked_entity:
-			return	
-			LOG('no entity selected in main grid; hide everything')
-			self.state = 'hidden'
-			self.hide()
-			self.headerWidget.titleLabel.setText('')
-##			self.box.clear()
-##			self.box.hide()
-##			self.state = 'nada'
-			self._set_show_closed_notes_visibility(False)
-			if self.REDESIGN:
-				self.newNoteBox.setCreateMode(True)
-			return
-		else:
-			self.show()
-			self.state = 'shown'
-			self.headerWidget.titleLabel.show()
-			if self.UI4:
-				self.box.gui.button_tools
-			else:
-				self.button_tools.show()
-				self.spacerWidgetXXXs.show()
-			self.setCreateNoteMode(True, 'showhide_all')
-
-			if self.REDESIGN:
-				self.newNoteBox.setCreateMode(False)
-
-		if not self.box._note_values:
-			self.GRID.ENTITY_LIST2
-##			self.box.clear()
-##			self.box.hide()
-##			self.box.clear()
-##			QtGui.QApplication.pro2cessEvents()
-##			self.state = 'no_notes'
-			return
-		else:
-			self.edit_area.gui._row4_noteTextWidgets.show()
-			self._set_show_closed_notes_visibility(True)
-
-			self.box.show()
+##			self.headerWidget.titleLabel.show()
+##			if self.UI4:
+##				self.box.gui.button_tools
+##			else:
+##				self.button_tools.show()
+##				self.spacerWidgetXXXs.show()
+##			self.setCreateNoteMode(True, 'showhide_all')
+##
+##			if self.REDESIGN:
+##				self.newNoteBox.setCreateMode(False)
+##
+##		if not self.box._note_values:
+##			self.GRID.ENTITY_LIST2
+####			self.box.clear()
+####			self.box.hide()
+####			self.box.clear()
+####			QtGui.QApplication.pro2cessEvents()
+####			self.state = 'no_notes'
+##			return
+##		else:
+##			self.edit_area.gui._row4_noteTextWidgets.show()
+##			self._set_show_closed_notes_visibility(True)
+##
+##			self.box.show()
 
 	def setCreateNoteMode(self, onOff, caller):
 		if not self.UI4:
 			self.openCloseButtons.button_add_note.setVisible(onOff)
 		if self.REDESIGN:
 			self.newNoteBox.setEditingEnabled(caller)
-
-	def set_state(self, state):
-		self.bottomWidget.stateLabel.setText(state)
 
 
 class NotePanelHeader(note_widgets._NoteWidget):
