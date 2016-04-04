@@ -86,24 +86,24 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				if self.DADDY.UI4:
 					import qshot.entities.note.ui.note4_ui as ui # avoid circular
 				else:
-				import qshot.entities.note.ui.note3_ui as ui # avoid circular
+					import qshot.entities.note.ui.note3_ui as ui # avoid circular
 			else:
 				import qshot.entities.note.ui.note2_ui as ui # avoid circular
 			if self.UI4:
 				self.gui = gui = ui.Ui_Form()
 			else:
-			self.gui = gui = ui.Ui_ScrollArea()
+				self.gui = gui = ui.Ui_ScrollArea()
 
 		self.gui.setupUi(self)
-		self.gui.authorStepWidget = self.gui.widget
+		self.set_create_note_mode('no_entity')
 
 		if not CONFIG.NOTE_HORIZONTAL:
-##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox_verticalLayout)
-			self.gui.pictureBox_verticalLayout = QtGui.QVBoxLayout()
-			self.gui.pictureBox_verticalLayout.addWidget(gui.note_picture)
-			self.gui.pictureBox_verticalLayout.setContentsMargins(0,0,0,0)
-			self.gui.pictureBox_verticalLayout.setSpacing(10)
-			self.gui.frame_edit_note.layout().addLayout(self.gui.pictureBox_verticalLayout)
+##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
+			self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
+			self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
+			self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
+			self.gui.pictureBox__verticalLayout.setSpacing(10)
+			self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
 
 		self.picture_boxes = [gui.note_picture]
 
@@ -113,10 +113,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
-#gui.frame_edit_note.hide()
-		gui.frame_add_reply.hide()
-		gui.type_radioButtons.hide()
-		gui.button_save.hide()
+#gui._row4_noteTextWidgets.hi de()
+		#gui.frame_add_reply.hi de()
+		#gui._row2_typeRadioButtonRow.hi de()
+		#gui.button_save.hi de()
 
 		ty, prj = self.config_page['page_type'], self.config_page['projectname']
 		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
@@ -124,9 +124,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.step_button, ty, prj)
 		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.to_button, ty, prj)
 
-		if not SHOW_RECIPIENTS:
-			for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
-				widget.hide()
+		#if not SHOW_RECIPIENTS:
+			#for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
+				#widget.hi de()
 
 		gui.button_status.setMenu(self.menu_status)
 		gui.button_type.setMenu(self.menu_type)
@@ -165,9 +165,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			icon.addPixmap(QtGui.QPixmap(icons+'/%s.png'%typ))
 			rb.setIcon(icon)
 
-		self.gui.note_picture.hide()
-		self.gui.button_status.hide()
-##		self._setup_step_menu()
+		#self.gui.note_picture.hi de()
+		#self.gui.button_status.hi de()
+###		self._setup_step_menu()
 		self._setup_user_menu()
 
 		if _DEBUG:
@@ -221,7 +221,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.button_tools.setMenu(menu)
 		self.gui.button_tools.setFlat(True)
 		self.gui.button_tools.setIcon(qicons.actions.hammer_wrench.getQIcon())
-		self.gui.button_tools.hide()
+		#self.gui.button_tools.hi de()
 
 	def copy_note(self):
 		import socket
@@ -350,8 +350,28 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda *x: self._set_dirty())
 
-		self.gui.f_subject.textChanged.connect(
-		    lambda *x: note_widgets._check_subject_text(self))
+##		self.gui.f_subject.textChanged.connect(
+##		    lambda *x: note_widgets._check_subject_text(self))
+
+		self.gui.f_subject.textChanged.connect(lambda: self._onEditingStuff())
+		self.gui.f_content.textChanged.connect(lambda: self._onEditingStuff())
+		
+	def _onEditingStuff(self):
+		subject = self.gui.f_subject.toPlainText()
+		content = self.gui.f_content.toPlainText()
+		if not getattr(self, 'current_note', None):
+			return
+		if getattr(self, 'current_note', None):
+			isEditing = (subject != self.current_note['subject']
+			             or content != self.current_note['subject'])
+		elif subject or content:
+			isEditing = True
+		else:
+			isEditing = False
+		if isEditing:
+			self.set_create_note_mode('edit_note')
+##		else:
+##			self.set_create_note_mode('read_note')
 
 
 	def _refresh_step_combo(self, entity):
@@ -475,14 +495,14 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if self.creating_something=='note':
 			return None
 		#dirty = force or self.is_dirty()
-		if self.is_dirty():
-			self.box.gui.noteSaveButtonsWidget.show()
-			self.box.gui.button_save.show()
-			self.box.gui.button_revert.show()
-		else:
-			self.box.gui.noteSaveButtonsWidget.hide()
-			self.box.gui.button_save.hide()
-			self.box.gui.button_revert.hide()
+		#if self.is_dirty():
+			#self.gui.noteSaveButtonsWidget.show()
+			#self.gui.button_save.show()
+			#self.gui.button_revert.show()
+		#else:
+			#self.gui.noteSaveButtonsWidget.hi de()
+			#self.gui.button_save.hi de()
+			#self.gui.button_revert.hi de()
 
 
 	def check_for_unsaved_changes(self, **kwargs):
@@ -529,7 +549,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##			# TODO: Also select grid bang
 ##			self.load_note_in_form(self._last_shown_note_values)
 ##		else:
-##			self.hide()
+##			self.hi de()
 ##	##	self.set_dirty()
 ##	##	self.DADDY.openCloseButtons.button_ad d_note.show()
 ##		self.set_create_note_mode(False)
@@ -538,6 +558,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def setDisabled(self, state):
+		if self.UI4:
+			return
 		self.gui.widget.setDisabled(state)
 		self.gui.noteSaveButtonsWidget.setDisabled(state)
 		self.gui.noteCreateButtonsWidget.setDisabled(state)
@@ -563,11 +585,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.__debug('')
 #		always clear before loading next note, so we can save any changes in time
 ##		scratch.NOTEEDIT_clear(self)
-##		self.hide()
+##		self.hi de()
 
 #		if not note:
 ##			self.clear()
-##			self.hide()
+##			self.hi de()
 ##			return
 
 		if 'project' in note and note['project']['status'].lower()!='active':
@@ -584,8 +606,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		# Usually, content field height is set dynamically by ``contentsChanged``
 		# signal, but wait until done while loading, as we need to refresh in order
 		# to figure out height correctly
-		self.gui.f_content.hide()
-#self.gui.f_subject.hide()
+		#self.gui.f_content.hi de()
+#self.gui.f_subject.hi de()
 ##		self.gui.f_content.blockSignals(True)
 ##		self.gui.f_content._autoFitHeight = False # wtf
 
@@ -600,10 +622,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		if self.creating_something=='note':
 			# put warning here
-			self.set_create_note_mode(False)
+			self.set_create_note_mode('creating_note')
 		else:
 			self.gui.f_note_id.setText(str(note['id']))
-		self.set_create_note_mode(False) # uh
+		self.set_create_note_mode('read_note') # uh
 
 		self._note_values = note
 		self._last_shown_note_values = note
@@ -657,8 +679,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		else:
 			for box in self.reply_boxes:
 				box.hide()
-##			self.gui.separator1.hide()
-##			self.gui.separator2.hide()
+##			self.gui.separator1.hi de()
+##			self.gui.separator2.hi de()
 
 		self.gui.f_subject.CREATING_NOTE_HACK = False
 ##		self.gui.f_subject.fitHeight()
@@ -734,14 +756,16 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self._note_values = {}
 		if totally:
 			self._last_shown_note_values = {}
-		for k, v in self.box.gui.__dict__.items():
+		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
 				qth.setValue(v, None)
 
 		if self.linked_entity:
-			qth.setValue(self.box.gui.f_task_id, self.linked_entity['id'])
+			qth.setValue(self.gui.f_task_id, self.linked_entity['id'])
+			self.set_create_note_mode('no_notes')
 		else:
-			qth.setValue(self.box.gui.f_task_id, '')
+			qth.setValue(self.gui.f_task_id, '')
+			self.set_create_note_mode('no_entity')
 
 
 	def _refresh_step_menu(self, note):
@@ -879,8 +903,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			DEBUG.append(12)
 
 			# hide reply box
-			gui.frame_add_reply.hide()
-			DEBUG.append(13)
+##			gui.frame_add_reply.hi de()
+##			DEBUG.append(13)
 
 		if not self.DEMO:
 			m.Note.commit()
@@ -945,6 +969,18 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if creating_new and not note.step:
+			self._highlightStepNotSet(note)
+
+
+		if step not in (None, -1):
+			# hide step warning if it happens to be showing
+			if self.popups['step']\
+			   and self.popups['step'].text()=='Warning: Pipeline step (task) not set':
+				self.popups['step'].hide()
+				self.popups['step'].deleteLater()
+				self.popups['step'] = None
+		self.load_note_in_form(note.extract())
+
 	def _highlightStepNotSet(self, note):
 ##			if show_error_messages:
 			note_widgets.show_popup_message(self, 'step', 
@@ -961,7 +997,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##			self.gui.step_button.parent().setStyleSheet('background-color:darkMagenta;')
 			self.gui.step_button.setFlat(False)
 			self.gui.step_button.setStyleSheet(('background-color: rgb(1,222,0);'
-			                                    'border: 1px solid red;'))
+		                                        'border: 1px solid red;'))
 			QtCore.QTimer.singleShot(4000, highlightStepButton)
 
 			# highlight new rows
@@ -1266,7 +1302,7 @@ def __NOTEEDIT_cancel_create_note(self):
 		# TODO: Also select grid bang
 		self.load_note_in_form(self._last_shown_note_values)
 	else:
-		self.hide()
+		self.hi de()
 	self.set_create_note_mode(False)
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
@@ -1337,4 +1373,3 @@ def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
 
 
 """
-		self.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))

@@ -87,24 +87,32 @@ class NewNoteBox(QtGui.QWidget):
 
 			self.setMinimumHeight(100)
 			self.setMaximumHeight(100)
-
-			self.notePanel.edit_area.gui.frame_edit_note.hide()
-			self.notePanel.edit_area.gui.row_authorDate.hide()
-			self.notePanel.edit_area.gui.noteCreateButtonsWidget.hide()
-			self.notePanel.edit_area.gui.widget.show()
+			
+			note_edit = self.parent().parent()
+			note_edit.set_create_note_mode('creating_note')
+			
+##			self.parent()
+##			self.notePanel.edit_area.gui._row4_noteTextWidgets.hide()
+##			self.notePanel.edit_area.gui._row1_authorDateStatus.hide()
+##			self.notePanel.edit_area.gui.noteCreateButtonsWidget.hide()
+##			self.notePanel.edit_area.set_create_note_mode('creating_note')
 
 	def cancelEdit(self, caller):
 		self.reset(True)
 		self.f_subject._startedEditing = False
 		self.oldTitleEdit.setPlainText('')
-		self.notePanel.edit_area.gui.frame_edit_note.show()
-		self.notePanel.edit_area.gui.row_authorDate.show()
-		self.notePanel.edit_area.gui.widget.hide()
-		self.notePanel.edit_area.gui.noteCreateButtonsWidget.show()
+		
+		note_edit = self.parent().parent()
+		note_edit.set_create_note_mode('read_note')		
+
+##		self.notePanel.edit_area.gui._row4_noteTextWidgets.show()
+##		self.notePanel.edit_area.gui._row1_authorDateStatus.show()
+##		self.notePanel.edit_area.gui.widget.hide()
+##		self.notePanel.edit_area.gui.noteCreateButtonsWidget.show()
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):
-	startedEditing = QtCore.Signal()
+	startedEditing = QtCore.Signal()	
 	subject_max_length = 40
 	
 	def __init__(self, parent):
@@ -125,7 +133,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		self._onStartedEditing(text)
 		self.parent().oldTitleEdit.setPlainText(text)
 		self._check_subject_text()
-		self.setFocus()
+		self.setFocus()		
 
 	def _check_subject_text(self):
 		"""Clean up contents of subject line. Applies color warning when text is too long."""
@@ -148,7 +156,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.gui.f_subject.setTextCursor(textCursor)	
 			return
 	
-		noteWidget = self.parent().parent()
+		noteWidget = self.parent().parent().parent().parent().parent()
 		if len(text) > self.subject_max_length:
 			self.setStyleSheet('color: red}')
 			if noteWidget.popups['subject_length_warning'] \
@@ -163,6 +171,8 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.setStyleSheet('border: 1px solid grey')
 			if noteWidget.popups['subject_length_warning']:
 				noteWidget.popups['subject_length_warning'].hide()
+				
+				
 
 class BottomWidget(QtGui.QWidget):
 	def __init__(self, parent):
@@ -174,7 +184,7 @@ class BottomWidget(QtGui.QWidget):
 		vLayout = QtGui.QVBoxLayout(self)
 		hLayout1 = QtGui.QHBoxLayout()
 		hLayout2 = QtGui.QHBoxLayout()
-
+		
 		vLayout.addWidget(separator.Separator(self))
 		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
 	                                       QtGui.QSizePolicy.Minimum))

@@ -71,7 +71,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.config_page = config_page
 		self.REDESIGN = self.config_page['page_type'] != 'Note' and REDESIGN
 		self.UI4 = UI4
-
+		
 
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
 		if qgui.note_space:
@@ -345,9 +345,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
 		self.headerWidget.titleLabel.setText(' ')
-		self.box.set_create_note_mode(False)
-		self.box.hide()
-		self.box.clear()
+		
+##		self.box.set_create_note_mode(False)
+##		self.box.hide()
+		self.box.clearNoteEdit()
 
 	def __build(): pass
 
@@ -371,7 +372,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		cb.clicked[bool].connect(self.toggleShowClosedNotes)
 		cb.setFocusPolicy(Qt.NoFocus)
 		self.widgets['show_closed_notes_checkBox'] = cb
-		cb.hide()
+##		cb.hide()
 
 		if self.REDESIGN:
 			checkBoxLayout = QtGui.QHBoxLayout()
@@ -402,7 +403,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		#self.edit_area.hide()
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		self.newNoteBox.f_content.hide()
+##		self.newNoteBox.f_content.hide()
 		if self.UI4:
 			layout = self.box.gui._widget2_middle.layout()
 			layout.insertWidget(0, self.newNoteBox)
@@ -546,52 +547,52 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.signal_request_parentgrid_reload.emit()
 
 
-	def _add_bottom_shit(self): # gui
-		self.__debug('')
-		if self.REDESIGN:
-			self.editAreaLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-						                                  QtGui.QSizePolicy.Expanding))
-			self.bottomWidget = fuckfactor.BottomWidget(self)
-			self.editAreaLayout.addWidget(self.bottomWidget)
-			self.edit_area.gui.f_task_id = self.bottomWidget.f_task_id
-			self.edit_area.gui.f_note_id = self.bottomWidget.f_note_id
-
-			for x in BUTTONS_BOTTOM:
-				self.bottomWidget.insertButton(self.widgets[x])
-			self.bottomWidget.insertButton(self.widgets['button_screenGrab'])
-			#self.bottomWidget.insertButton(self.widgets['button_save'])
-			#self.bottomWidget.insertButton(self.widgets['button_cancel'])
-			#self.bottomWidget.insertButton(self.widgets['button_revert'])
-			self.bottomWidget.insertButton(self.widgets['button_reopen_note'])
-
-			return
-		horizontalLayout = QtGui.QHBoxLayout()
-		self.editAreaLayout.addLayout(horizontalLayout)
-		spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-				                       QtGui.QSizePolicy.Minimum)
-		horizontalLayout.addItem(spacerItem)
-
-		label_2 = QtGui.QLabel(self)
-		label_2.setEnabled(False)
-		horizontalLayout.addWidget(label_2)
-
-		self.edit_area.gui.f_task_id = QtGui.QLabel(self)
-		self.edit_area.gui.f_task_id.setEnabled(False)
-		horizontalLayout.addWidget(self.edit_area.gui.f_task_id)
-
-		label = QtGui.QLabel(self)
-		label.setEnabled(False)
-		horizontalLayout.addWidget(label)
-
-		self.edit_area.gui.f_note_id = QtGui.QLabel(self)
-		self.edit_area.gui.f_note_id.setEnabled(False)
-		horizontalLayout.addWidget(self.edit_area.gui.f_note_id)
-
-		label_2.setText("Task id:")
-		self.edit_area.gui.f_task_id.setText("?")
-		label.setText("   Note id")
-		self.edit_area.gui.f_note_id.setText("?")
-
+	if not UI4:
+		def _add_bottom_shit(self): # gui
+			self.__debug('')
+			if self.REDESIGN:
+				self.editAreaLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+					                                          QtGui.QSizePolicy.Expanding))
+				self.bottomWidget = fuckfactor.BottomWidget(self)
+				self.editAreaLayout.addWidget(self.bottomWidget)
+				self.edit_area.gui.f_task_id = self.bottomWidget.f_task_id
+				self.edit_area.gui.f_note_id = self.bottomWidget.f_note_id
+	
+				for x in BUTTONS_BOTTOM:
+					self.bottomWidget.insertButton(self.widgets[x])
+				self.bottomWidget.insertButton(self.widgets['button_screenGrab'])
+				#self.bottomWidget.insertButton(self.widgets['button_save'])
+				#self.bottomWidget.insertButton(self.widgets['button_cancel'])
+				#self.bottomWidget.insertButton(self.widgets['button_revert'])
+				self.bottomWidget.insertButton(self.widgets['button_reopen_note'])
+	
+				return
+			horizontalLayout = QtGui.QHBoxLayout()
+			self.editAreaLayout.addLayout(horizontalLayout)
+			spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+				                           QtGui.QSizePolicy.Minimum)
+			horizontalLayout.addItem(spacerItem)
+	
+			label_2 = QtGui.QLabel(self)
+			label_2.setEnabled(False)
+			horizontalLayout.addWidget(label_2)
+	
+			self.edit_area.gui.f_task_id = QtGui.QLabel(self)
+			self.edit_area.gui.f_task_id.setEnabled(False)
+			horizontalLayout.addWidget(self.edit_area.gui.f_task_id)
+	
+			label = QtGui.QLabel(self)
+			label.setEnabled(False)
+			horizontalLayout.addWidget(label)
+	
+			self.edit_area.gui.f_note_id = QtGui.QLabel(self)
+			self.edit_area.gui.f_note_id.setEnabled(False)
+			horizontalLayout.addWidget(self.edit_area.gui.f_note_id)
+	
+			label_2.setText("Task id:")
+			self.edit_area.gui.f_task_id.setText("?")
+			label.setText("   Note id")
+			self.edit_area.gui.f_note_id.setText("?")
 
 
 	def __slots(): pass
@@ -692,16 +693,17 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def toggleShowClosedNotes(self, on_off):
-		LOG('')
-		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
-		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
+		if not self.UI4:
+			LOG('')
+			self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
+			self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 
 	def _set_show_closed_notes_visibility(self, on_off):
-		if self.config_page['page_type']=='Note':
-			on_off = False
-		return
-		self.show_closed_notes_checkBox.setVisible(on_off)
+		if not self.UI4:
+			if self.config_page['page_type']=='Note':
+				on_off = False
+			self.show_closed_notes_checkBox.setVisible(on_off)
 
 
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
@@ -743,7 +745,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##			self._set_show_closed_notes_visibility(False)
 ##			if self.REDESIGN:
 ##				self.newNoteBox.setCreateMode(True)
-##		return
+##			return
 ##		else:
 ##			self.show()
 ##			self.state = 'shown'
