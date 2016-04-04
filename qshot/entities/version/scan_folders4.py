@@ -35,8 +35,8 @@ import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
-
-def LOG(text, prnt=False):
+PRINT = True
+def LOG(text, prnt=PRINT):
 	if prnt:
 		try:
 			if prnt:
@@ -145,9 +145,12 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 	return layer
 
-if __name__=='__main__':
-	print CODE('odd', 'render', u'q013.0_s002.0',
-	           r"q013.0\shots\q013.0_s002.0\output_render\shadow-v002\q013.0_s002.0-shadow-v002-beauty.%04d.%s")
+##if __name__=='__main__':
+##	from qshot.sql.model import Version
+##	versions = Version.find(Version.shot_id.in_([25734, 25735, 25729, 25731, 25763, 25730]),
+##	                        Version.step=='render')
+##	for v in versions:
+##		print CODE('odd', 'render', v.shotname, v.path_base)
 
 ##if __name__=='__main__':
 ##	versions = Version.find(Version.projectname=='knutsen',
@@ -655,10 +658,13 @@ def save_versions(projectdir,
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
 		return
+	if len(set([v.shot_id for v in versions])) > 1:
+		raise qshot.ArgumentError('Versions belong to more than one shot')
+
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-	if 'q666' in versions[0].code:
-		return
+##	if 'q666' in versions[0].code:
+##		return
 	# Why THE FUCK did  do this?
 	#if 'q098.0' in versions[0].code:
 	#	return
@@ -667,55 +673,56 @@ def set_master(versions, step, take=None, commit=False):
 		exclude = ('purge','purged','omt','missing')
 		# todo, master per layer
 		found_master = False
+		current_master = None
 		main_versions = [v for v in versions if v.layer == 'main']
 		extra_layers = [v for v in versions if v.layer != 'main']
 
 		if any([v.master is True for v in extra_layers]):
-			print 'Not a master layer'
-			v
+			for v in extra_layers:
+				print('set_master: Version is master, but is not master layer: %s' % v)
+				v.master = False
 
-		real_versions = [v for v in main_versions
-		                 if v.status not in exclude]
-		if real_versions and not real_versions[0].master:
-			print 'Last not master',v
-			v
-		del(real_versions)
+##		real_versions = [v for v in main_versions
+##		                 if v.status not in exclude]
+##		if real_versions and not real_versions[0].master:
+##			print 'Last not master',v
+##			v
+##		del(real_versions)
 
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
-			# All versions are purge/omit; simply set master on the last one
-			LOG('NO MASTER; use last one: %s' % v)#      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
 			if main_versions:
+				print('set_master: All master layer versions are urge/omit; use last one: %s' % v)
 				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True
 				if commit:
 					Version.commit()
+			else:
+				print('set_master: Found no master versions on shot %s' % versions[0].shot_id)
+
 			return
 
 		for v in main_versions:
 			if v.layer == 'main':
 				if v.status in ('purge','purged','omt','missing'):
-					if v.master is True:
-						print 'REMOVE      %s (status/master: %s/%s>False)' % (v, v.status,v.master)
-						v.master = False
-					else:
-						pass
-					#print 'IGNORE      %s (status/master: %s/%s)' % (v, v.status,v.master)
+					if v.master:
+						print('set_master: Unset master on version with status %s: %s)' % (v.status,v))
 				else:
 					if found_master:
 						if v.master is True:
-							print 'not master:     %s (status/master: %s/%s>False)' % (v, v.status,v.master)
+							print('set_master: Unset old master on %s; new master is %s' % (v, current_master))
 							v.master = False
 					else:
 						# first decent version
 						# todo: check length
 						if v.master in (False, None):
-							print 'MASTER      %s (status/master: %s/%s>True)' % (v, v.status,v.master)
+							print('set_master: Set MASTER: %s' % v)
 							v.master = True
 						found_master = True
-			elif v.master is True:
-				print 'not main:   %s (status/master: %s/%s>False)' % (v, v.status,v.master)
-				v.master = False
+						current_master = v
+##			elif v.master is True:
+##				print 'not main:   %s (status/master: %s/%s>False)' % (v, v.status,v.master)
+##				v.master = False
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
 			try:
@@ -729,24 +736,39 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
+
 if __name__=='__main__':
+	from qshot.sql.model import Version
+	versions = Version.find(Version.step=='render',
+	                        Version.projectname=='odd')
+	versions_by_shot = dict((v.shot_id, []) for v in versions)
+	for v in versions:
+		versions_by_shot[v.shot_id].append(v)
+##		Version.shot_id==25734,
+##	                        #in_([25734, 25735, 25729, 25731, 25763, 25730]),
+##	                        Version.step=='render')
+	for shot_id, shotversions in versions_by_shot.items():
+		set_master(shotversions, 'render', commit=False)
+	versions[0].commit()
+
+##if __name__=='__main__':
 ##	purged_versions = Version.find(Version.projectname=='knutsen',
 ##	                               Version.master==True,
 ##	                               Version.status.in_(('purge','purged','omt','missing')),
 ##	                               Version.step=='render')
 ##	for v in purged_versions:
 ##		v.master = False
-	allversions = Version.find(Version.projectname=='knutsen',
-	                           #Version.code.like('q058.0%'),
-	                           #Version.master==False,
-	                           Version.step=='render')
-	versions = {}
-	for v in allversions:
-		versions.setdefault(v.shot_id, [])
-		versions[v.shot_id].append(v)
-	for shot_id, shotversions in versions.items():
-		set_master(shotversions, 'render', False)
-	Version.commit()
+##	allversions = Version.find(Version.projectname=='knutsen',
+##	                           #Version.code.like('q058.0%'),
+##	                           #Version.master==False,
+##	                           Version.step=='render')
+##	versions = {}
+##	for v in allversions:
+##		versions.setdefault(v.shot_id, [])
+##		versions[v.shot_id].append(v)
+##	for shot_id, shotversions in versions.items():
+##		set_master(shotversions, 'render', False)
+##	Version.commit()
 # hmmm
 """
 q006.0_s007.0
