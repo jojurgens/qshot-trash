@@ -36,15 +36,12 @@ class NewNoteBox(QtGui.QWidget):
 
 	def setCreateMode(self, onOff):
 		if onOff:
-			return
+			retu2rn
 			self.f_subject.setText('')
 			self.f_subject.setPlaceholderText('Write Note...')
 			self.f_subject.setEnabled(True)
 		else:
 			self.reset()
-##			self.f_subject.setText('')
-##			self.f_subject.setPlaceholderText('Fuck You')
-##			self.f_subject.setEnabled(False)
 
 	def reset(self, enableTotle=None):
 		if self._disableReset:
@@ -72,10 +69,6 @@ class NewNoteBox(QtGui.QWidget):
 		self.reset(False)
 		self.f_subject._startedEditing = False
 
-##	def isEditing(self):
-##		return self.f_subject.text() != '' or self.f_subject.hasFoxus()\
-##		       or self.f_content.toPlainText() != '' or self.f_content.hasFoxus()
-
 	def startedEditing(self):
 		if not self.f_content.isVisible():
 			self._disableReset = True
@@ -90,25 +83,13 @@ class NewNoteBox(QtGui.QWidget):
 			
 			note_edit = self.parent().parent()
 			note_edit.set_create_note_mode('creating_note')
-			
-##			self.parent()
-##			self.notePanel.edit_area.gui._row4_noteTextWidgets.hide()
-##			self.notePanel.edit_area.gui._row1_authorDateStatus.hide()
-##			self.notePanel.edit_area.gui.noteCreateButtonsWidget.hide()
-##			self.notePanel.edit_area.set_create_note_mode('creating_note')
 
 	def cancelEdit(self, caller):
 		self.reset(True)
 		self.f_subject._startedEditing = False
-		self.oldTitleEdit.setPlainText('')
 		
 		note_edit = self.parent().parent()
-		note_edit.set_create_note_mode('read_note')		
-
-##		self.notePanel.edit_area.gui._row4_noteTextWidgets.show()
-##		self.notePanel.edit_area.gui._row1_authorDateStatus.show()
-##		self.notePanel.edit_area.gui.widget.hide()
-##		self.notePanel.edit_area.gui.noteCreateButtonsWidget.show()
+		note_edit.set_create_note_mode('read_note')	
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):
@@ -131,7 +112,6 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	def onTextEdited(self, text):
 		print 'onTextEdited', text
 		self._onStartedEditing(text)
-		self.parent().oldTitleEdit.setPlainText(text)
 		self._check_subject_text()
 		self.setFocus()		
 

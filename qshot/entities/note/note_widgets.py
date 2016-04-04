@@ -445,7 +445,6 @@ class ThumbnailButton(QtGui.QPushButton):
 
 
 
-
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
 	def __init__(self, parent=None):
@@ -489,29 +488,51 @@ if __name__=='__main__':
 	app.exec_()
 
 
+class ClosedNotesCheckBox(QtGui.QCheckBox):
+	def show(self):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).show()
+	def setVisible(self, state):
+		if self._alwaysHide:
+			super(ClosedNotesCheckBox, self).setVisible(False)
+		else:
+			super(ClosedNotesCheckBox, self).setVisible(state)
 
-def show_popup_message(widget, what, lines, timeout=4000, move_to=None):
-	from qshot.qt.gpl.message import PopupMessageWidget
-	popup = widget.popups[what]
-	if popup:
-		# todo: reset timer instead of hiding
-		popup.hide()
-		popup.deleteLater()
 
-	if isinstance(lines, basestring):
-		lines = [lines]
+class _Splitter(QtGui.QSplitter):
+	def createHandle(self):
+		class SplitterHandle(QtGui.QSplitterHandle):
+			def __init__(self, orientation,  parent):
+				super(SplitterHandle, self).__init__(orientation, parent)
+				palette = self.palette()
+				palette.setBrush(QtGui.QPalette.Window, QtGui.QBrush(QtGui.QColor(199,199,199)))
+				self.setPalette(palette)
+		return SplitterHandle(self.orientation(), self)
 
-	widget.popups[what] = PopupMessageWidget(widget)
-	widget.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
-
-	pos_x = (widget.width()/2) - (widget.popups[what].width()/2)
-	pos_y = widget.height() - (widget.popups[what].width()/2)
-
-	if move_to:
-		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
-	else:
-		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
-	return widget.popups[what]			
+##def show_popup_message(widget, what, lines, timeout=4000, move_to=None):
+##	from qshot.qt.gpl.message import PopupMessageWidget
+##	popup = widget.popups[what]
+##	if popup:
+##		# todo: reset timer instead of hiding
+##		popup.hide()
+##		popup.deleteLater()
+##
+##	if isinstance(lines, basestring):
+##		lines = [lines]
+##
+##	widget.popups[what] = PopupMessageWidget(widget)
+##	widget.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
+##
+##	pos_x = (widget.width()/2) - (widget.popups[what].width()/2)
+##	pos_y = widget.height() - (widget.popups[what].width()/2)
+##
+##	if move_to:
+##		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
+##	else:
+##		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
+##	return widget.popups[what]			
 	
 	
 	

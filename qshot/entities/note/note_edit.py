@@ -58,8 +58,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.widgets = widgets or {}
 
 		self.DADDY = daddy
-		self.REDESIGN = daddy.REDESIGN
-		self.UI4 = daddy.UI4
 		self.DEMO = DEMO
 
 		import qshot.entities.note.note_sidepanel
@@ -82,17 +80,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			if self.REDESIGN:
-				if self.DADDY.UI4:
-					import qshot.entities.note.ui.note4_ui as ui # avoid circular
-				else:
-					import qshot.entities.note.ui.note3_ui as ui # avoid circular
-			else:
-				import qshot.entities.note.ui.note2_ui as ui # avoid circular
-			if self.UI4:
-				self.gui = gui = ui.Ui_Form()
-			else:
-				self.gui = gui = ui.Ui_ScrollArea()
+			import qshot.entities.note.ui.note4_ui as ui # avoid circular
+			self.gui = gui = ui.Ui_Form()
 
 		self.gui.setupUi(self)
 		self.set_create_note_mode('no_entity')
@@ -113,20 +102,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
-#gui._row4_noteTextWidgets.hi de()
-		#gui.frame_add_reply.hi de()
-		#gui._row2_typeRadioButtonRow.hi de()
-		#gui.button_save.hi de()
-
 		ty, prj = self.config_page['page_type'], self.config_page['projectname']
 		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
 		self.menu_type   = note_widgets.MenuButton(self, 'type',   gui.button_type, ty, prj)
 		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.step_button, ty, prj)
 		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.to_button, ty, prj)
-
-		#if not SHOW_RECIPIENTS:
-			#for widget in (self.gui.to_button, self.gui.to_combo, self.gui.to_label):
-				#widget.hi de()
 
 		gui.button_status.setMenu(self.menu_status)
 		gui.button_type.setMenu(self.menu_type)
@@ -147,7 +127,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
 		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
-##		gui.note_picture.clicked[bool].connect(self._on_picture_clicked)
 
 		self.gui.f_content.setAutoSize(True)
 		self.gui.f_content.resized.connect(
@@ -164,10 +143,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			icon = QtGui.QIcon()
 			icon.addPixmap(QtGui.QPixmap(icons+'/%s.png'%typ))
 			rb.setIcon(icon)
-
-		#self.gui.note_picture.hi de()
-		#self.gui.button_status.hi de()
-###		self._setup_step_menu()
+			
 		self._setup_user_menu()
 
 		if _DEBUG:
@@ -221,7 +197,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.button_tools.setMenu(menu)
 		self.gui.button_tools.setFlat(True)
 		self.gui.button_tools.setIcon(qicons.actions.hammer_wrench.getQIcon())
-		#self.gui.button_tools.hi de()
+
 
 	def copy_note(self):
 		import socket
@@ -261,8 +237,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			if copied_note['step'] and not isinstance(copied_note['step'], basestring):
 				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
 				copied_note['step'] = copied_note['step'].code
-			#for k,v in copied_note.items():
-			#	#if v is not None and not isinstance(v, (basestring,int,float,long)
 			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
 			    .write(copied_note, pickle=True)
 
@@ -277,12 +251,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				qshot.lib.debug.show_stacktrace(self, err)
 
 	def paste_note(self):
-##		if not hasattr(self, '_copied_note'):
-##			QtGui.QMessageBox.create(self, 'Paste what?',
-##			                         'Couod not find any paste data. \n
-##			                         'You can only paste beween shots/assets on the same page; not between Qshots or different pages.',
-##			                         QtGui.QMessageBox.Ok)
-##			return
 		def do_it():
 			from qshot import Path, DEBUG
 			debughack = []
@@ -330,9 +298,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		except Exception as err:
 			qshot.lib.debug.show_stacktrace(self, err)
 
-##			('old_name',     ['Old Name','Metadata'][projectname=='knutsen'], 'str',  True,
-##		                                             {'visible': projectname=='solan2'}),
-
 	def __gui():pass
 
 	def set_create_note_mode(self, state, hide_reply_boxes=False):
@@ -345,13 +310,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def _monkeypatch(self, *textedits):
 		self.__debug('')
-		#if self.REDESIGN
 		for textedit in textedits:
 			textedit.CREATING_NOTE_HACK = False
 			textedit.textChanged.connect(lambda *x: self._set_dirty())
-
-##		self.gui.f_subject.textChanged.connect(
-##		    lambda *x: note_widgets._check_subject_text(self))
 
 		self.gui.f_subject.textChanged.connect(lambda: self._onEditingStuff())
 		self.gui.f_content.textChanged.connect(lambda: self._onEditingStuff())
@@ -370,8 +331,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			isEditing = False
 		if isEditing:
 			self.set_create_note_mode('edit_note')
-##		else:
-##			self.set_create_note_mode('read_note')
 
 
 	def _refresh_step_combo(self, entity):
@@ -385,13 +344,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			entity_type = 'Shot'
 		if entity_type=='Task':
 			entity_type = entity['link_type']
-
-##		if self.config_page['page_type']=='Task':
-##			if not note:
-##				return
-##			entity_type = note['link_entity_type']
-##		else:
-##			entity_type = self.config_page['page_type']
 
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
 
@@ -425,68 +377,14 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def set_mode(self, what, state):
 		"""Renamed from NOTEEDIT_set_mode"""
-		return
-##		self.__debug('')
-##		#self.display_state = what
-##		gui = self.gui
-##		if what=='view':
-##			self.show()
-##			self.gui._row4_noteTextWidgets.show()
-##
-##		# reply boxes
-##		if what != 'add_reply':
-##			if hasattr(self.DADDY, '_set_close_reopen_button_visibility'):
-##				self.DADDY._set_close_reopen_button_visibility()
-##			if self._note_values:
-##				self.gui.noteCreateButtonsWidget.show()
-##				self.gui.button_reply_add.show()
-##
-##			if self._note_values.get('replies'):
-##				pass
-##
-##		# show reply save/cancel IF editing and text has changed
-####		self.gui._replySaveCancel_buttonRow.hide(add_reply)
-####		self.gui.button_reply_save.hi de()
-####		self.gui.button_reply_cancel.hi de()
-##		self.gui.step_button.setStyleSheet('')
-##
-##		add_reply = what == 'add_reply' and state
-##		self.gui._replySaveCancel_buttonRow.setVisible(add_reply)
-##		gui.frame_add_reply.setVisible(add_reply)
-##		gui.reply_label.setVisible(add_reply)
-##		gui.button_reply_save.setVisible(add_reply)
-##		gui.button_reply_cancel.setVisible(add_reply)
-##
-##		if what=='add_reply':
-##			#self.gui.noteCreateButtonsWidget.hi de()
-##			#self.gui.button_reply_add.hi de()
-##			self.gui.add_reply_textedit.setFocus()
-
+		self
 
 	def is_dirty(self):
 		"""Renamed from NOTEEDIT_is_dirty
 		Called by _set_dirty, is_writing_note"""
-		self.__debug('')
-		if self.REDESIGN:
-			return self.DADDY.newNoteBox.f_subject.text() != ''\
-			       or self.DADDY.newNoteBox.f_content.toPlainText() != ''
-
-		subject = self.gui.f_subject.toPlainText()
-		content = self.gui.f_content.toPlainText()
-
-		if not self._note_values:
-			# no note currently loaded, so just check if note edit widgets contain any text
-			return subject != '' or content != ''
-
-		def equal(a, b):
-			if a in ('',None) and b in ('',None):
-				return True
-			return a == b
-
-		if not equal(subject, self._note_values['subject'])\
-		   or not equal(content, self._note_values['content']):
-			return True
-		return False
+		#self.__debug('')
+		return self.DADDY.newNoteBox.f_subject.text() != ''\
+	           or self.DADDY.newNoteBox.f_content.toPlainText() != ''
 
 	def _set_dirty(self):
 		"""Renamed from NOTEEDIT_set_dirty
@@ -494,15 +392,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.__debug('')
 		if self.creating_something=='note':
 			return None
-		#dirty = force or self.is_dirty()
-		#if self.is_dirty():
-			#self.gui.noteSaveButtonsWidget.show()
-			#self.gui.button_save.show()
-			#self.gui.button_revert.show()
-		#else:
-			#self.gui.noteSaveButtonsWidget.hi de()
-			#self.gui.button_save.hi de()
-			#self.gui.button_revert.hi de()
 
 
 	def check_for_unsaved_changes(self, **kwargs):
@@ -528,8 +417,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				self.JUST_SHUT_THE_FUCK_UP = False
 				return True
 			else:
-				if self.REDESIGN:
-					self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
+				self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
 
 
 	def revert_note(self):
@@ -540,45 +428,18 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values)
 		self._set_dirty()
-		if self.REDESIGN:
-			self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
-##		LOG('')
-##		qth.setValue(self.gui.f_subject, '', True)
-##		qth.setValue(self.gui.f_content, '', True)
-##		if self._last_shown_note_values:
-##			# TODO: Also select grid bang
-##			self.load_note_in_form(self._last_shown_note_values)
-##		else:
-##			self.hi de()
-##	##	self.set_dirty()
-##	##	self.DADDY.openCloseButtons.button_ad d_note.show()
-##		self.set_create_note_mode(False)
-##		if CONFIG.SET_FOCUS_NOTE_GRID:
-##			self.DADDY.set_focus_to_grid()
-
+		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
 	def setDisabled(self, state):
-		if self.UI4:
-			return
-		self.gui.widget.setDisabled(state)
-		self.gui.noteSaveButtonsWidget.setDisabled(state)
-		self.gui.noteCreateButtonsWidget.setDisabled(state)
-		self.gui._replySaveCancel_buttonRow.setDisabled(state)
-		self.gui.f_subject.setReadOnly(state)
-		self.gui.f_content.setReadOnly(state)
-		if state:
-			self.gui.f_subject.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
-			self.gui.f_content.setStyleSheet('border: 1px solid transparent; color:rgb(180,180,180);')
-		else:
-			self.gui.f_subject.setStyleSheet('border: 1px solid transparent;')
-			self.gui.f_content.setStyleSheet('border: 1px solid transparent;')
-
-
+		self
+		
 	def setEnabled(self, state):
 		self.setDisabled(not state)
 
-	def __load(): pass
+	
 
+
+	def __load(): pass
 
 	def load_note_in_form(self, note):
 		"""Renamed from NOTEEDIT_load_note_in_form"""
@@ -679,14 +540,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		else:
 			for box in self.reply_boxes:
 				box.hide()
-##			self.gui.separator1.hi de()
-##			self.gui.separator2.hi de()
 
 		self.gui.f_subject.CREATING_NOTE_HACK = False
-##		self.gui.f_subject.fitHeight()
-##		self.gui.f_content.fitHeight()
-
-		self.set_mode('view', True)
 
 		self._load_images(note)
 ##		self._setup_user_menu(note)
@@ -748,14 +603,14 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def clearNoteEdit(self, totally=True):
-		"""Renamed from NOTEEDIT_clear"""
 		self.__debug('')
 ##		if not self.JUST_SHUT_THE_FUCK_UP:
 ##			self.check_for_unsaved_changes()
-
 		self._note_values = {}
 		if totally:
 			self._last_shown_note_values = {}
+		else:
+			raise Exception('totally')
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
 				qth.setValue(v, None)

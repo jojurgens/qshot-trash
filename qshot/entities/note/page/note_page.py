@@ -40,9 +40,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def build(self):
 		super(Page, self).build()
-		self.note_widget._set_show_closed_notes_visibility(False)
-
-		#self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		self.toolBar.sig_note_filters_changed.connect(self.load)
 
 	def reload(self):
@@ -86,7 +83,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		of fuzz on the main Note page.'''
 		super(Page, self)._build_note_panel()
 		self.note_widget.GRID.CONTROLLER.gridView.hide() # need a method for this
-		self.note_widget._set_show_closed_notes_visibility(False)
 
 		def request_reload(ids, caller):
 			print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)

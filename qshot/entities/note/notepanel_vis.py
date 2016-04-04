@@ -49,7 +49,7 @@ if 1:
 			getattr(gui, k).setVisible(state=='creating_note')
 			
 		# show read stuff unless creating new note
-		for k in ('_row1_authorDateStatus', '_row2_typeRadioButtonRow',
+		for k in ('_row1_authorDateStatus', 
 				  '_row4_noteTextWidgets', '_row5_toolsEditClose',
 		          '_row6_replies',):		
 			getattr(gui, k).setVisible(state!='creating_note')
