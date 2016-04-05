@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(340, 909)
+		Form.resize(330, 909)
 		self._verticalLayout_9 = QtGui.QVBoxLayout(Form)
 		self._verticalLayout_9.setMargin(0)
 		self._verticalLayout_9.setObjectName(_fromUtf8("_verticalLayout_9"))
@@ -20,7 +20,7 @@ class Ui_Form(object):
 		self._widget2_middle.setObjectName(_fromUtf8("_widget2_middle"))
 
 		self._verticalLayout_8 = QtGui.QVBoxLayout(self._widget2_middle)
-		self._verticalLayout_8.setSpacing(30)
+		self._verticalLayout_8.setSpacing(6)
 		self._verticalLayout_8.setContentsMargins(-1, 0, -1, -1)
 		self._verticalLayout_8.setObjectName(_fromUtf8("_verticalLayout_8"))
 
@@ -32,7 +32,7 @@ class Ui_Form(object):
 		self._scrollArea.setObjectName(_fromUtf8("_scrollArea"))
 
 		self._scrollAreaWidgetContents = QtGui.QWidget()
-		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 305, 791))
+		self._scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 295, 819))
 		self._scrollAreaWidgetContents.setObjectName(_fromUtf8("_scrollAreaWidgetContents"))
 
 		self._verticalLayout_7 = QtGui.QVBoxLayout(self._scrollAreaWidgetContents)
@@ -48,7 +48,7 @@ class Ui_Form(object):
 		self._row2_typeRadioButtonRow.setObjectName(_fromUtf8("_row2_typeRadioButtonRow"))
 
 		self._scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self._scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 296, 20))
+		self._scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 286, 20))
 		self._scrollAreaWidgetContents_3.setObjectName(_fromUtf8("_scrollAreaWidgetContents_3"))
 
 		self._horizontalLayout_13 = QtGui.QHBoxLayout(self._scrollAreaWidgetContents_3)
@@ -62,7 +62,7 @@ class Ui_Form(object):
 		self.type_todo.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_todo.setFocusPolicy(QtCore.Qt.NoFocus)
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../Users/joju/.designer/backup/todo.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_todo.setIcon(icon)
 		self.type_todo.setChecked(True)
 		self.type_todo.setObjectName(_fromUtf8("type_todo"))
@@ -73,7 +73,7 @@ class Ui_Form(object):
 		self.type_sticky.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_sticky.setFocusPolicy(QtCore.Qt.NoFocus)
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../Users/joju/.designer/backup/sticky.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_sticky.setIcon(icon1)
 		self.type_sticky.setObjectName(_fromUtf8("type_sticky"))
 
@@ -83,7 +83,7 @@ class Ui_Form(object):
 		self.type_info.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.type_info.setFocusPolicy(QtCore.Qt.NoFocus)
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../Users/joju/.designer/backup/info.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.type_info.setIcon(icon2)
 		self.type_info.setObjectName(_fromUtf8("type_info"))
 
@@ -682,6 +682,15 @@ class Ui_Form(object):
 		self._scrollArea.setWidget(self._scrollAreaWidgetContents)
 		self._verticalLayout_8.addWidget(self._scrollArea)
 		self._verticalLayout_9.addWidget(self._widget2_middle)
+		self.line = QtGui.QFrame(Form)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+
+		self._verticalLayout_9.addWidget(self.line)
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
 		self._horizontalLayout_9 = QtGui.QHBoxLayout()
 		self._horizontalLayout_9.setObjectName(_fromUtf8("_horizontalLayout_9"))
 
@@ -810,34 +819,52 @@ class Ui_Form(object):
 		self.button_add_note.setObjectName(_fromUtf8("button_add_note"))
 
 		self._horizontalLayout_9.addWidget(self.button_add_note)
-		self._verticalLayout_9.addLayout(self._horizontalLayout_9)
+		self.horizontalLayout_2.addLayout(self._horizontalLayout_9)
+		self._horizontalLayout_10 = QtGui.QHBoxLayout()
+		self._horizontalLayout_10.setObjectName(_fromUtf8("_horizontalLayout_10"))
+
+		self.to_label = _NoteLabel(Form)
+		self.to_label.setObjectName(_fromUtf8("to_label"))
+
+		self._horizontalLayout_10.addWidget(self.to_label)
+		self.to_combo = EntityCombo(Form)
+		self.to_combo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.to_combo.setObjectName(_fromUtf8("to_combo"))
+
+		self._horizontalLayout_10.addWidget(self.to_combo)
+		self.horizontalLayout_2.addLayout(self._horizontalLayout_10)
+		spacerItem12 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem12)
+		self._verticalLayout_9.addLayout(self.horizontalLayout_2)
 		self._widget3_bottom = _NoteWidget(Form)
 		self._widget3_bottom.setObjectName(_fromUtf8("_widget3_bottom"))
 
 		self._verticalLayout_2 = QtGui.QVBoxLayout(self._widget3_bottom)
+		self._verticalLayout_2.setSpacing(6)
+		self._verticalLayout_2.setContentsMargins(-1, 0, -1, -1)
 		self._verticalLayout_2.setObjectName(_fromUtf8("_verticalLayout_2"))
 
-		self.line = QtGui.QFrame(self._widget3_bottom)
-		self.line.setFrameShape(QtGui.QFrame.HLine)
-		self.line.setFrameShadow(QtGui.QFrame.Sunken)
-		self.line.setObjectName(_fromUtf8("line"))
-
-		self._verticalLayout_2.addWidget(self.line)
-		self.label_state = _NoteLabel(self._widget3_bottom)
-		self.label_state.setStyleSheet(_fromUtf8("color:orange"))
-		self.label_state.setObjectName(_fromUtf8("label_state"))
-
-		self._verticalLayout_2.addWidget(self.label_state)
 		self._horizontalLayout = QtGui.QHBoxLayout()
 		self._horizontalLayout.setObjectName(_fromUtf8("_horizontalLayout"))
 
+		self.state_combo = QtGui.QComboBox(self._widget3_bottom)
+		self.state_combo.setMaximumSize(QtCore.QSize(84, 16777215))
+		self.state_combo.setObjectName(_fromUtf8("state_combo"))
+
+		self.state_combo.addItem(_fromUtf8(""))
+		self.state_combo.addItem(_fromUtf8(""))
+		self.state_combo.addItem(_fromUtf8(""))
+		self.state_combo.addItem(_fromUtf8(""))
+		self.state_combo.addItem(_fromUtf8(""))
+		self.state_combo.addItem(_fromUtf8(""))
+		self._horizontalLayout.addWidget(self.state_combo)
 		self.label_dirty = QtGui.QLabel(self._widget3_bottom)
 		self.label_dirty.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);"))
 		self.label_dirty.setObjectName(_fromUtf8("label_dirty"))
 
 		self._horizontalLayout.addWidget(self.label_dirty)
-		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout.addItem(spacerItem12)
+		spacerItem13 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout.addItem(spacerItem13)
 		self.to_button = QtGui.QPushButton(self._widget3_bottom)
 		self.to_button.setMinimumSize(QtCore.QSize(20, 0))
 		self.to_button.setMaximumSize(QtCore.QSize(20, 15))
@@ -850,19 +877,6 @@ class Ui_Form(object):
 		self.to_button.setObjectName(_fromUtf8("to_button"))
 
 		self._horizontalLayout.addWidget(self.to_button)
-		self._horizontalLayout_10 = QtGui.QHBoxLayout()
-		self._horizontalLayout_10.setObjectName(_fromUtf8("_horizontalLayout_10"))
-
-		self.to_label = _NoteLabel(self._widget3_bottom)
-		self.to_label.setObjectName(_fromUtf8("to_label"))
-
-		self._horizontalLayout_10.addWidget(self.to_label)
-		self.to_combo = EntityCombo(self._widget3_bottom)
-		self.to_combo.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.to_combo.setObjectName(_fromUtf8("to_combo"))
-
-		self._horizontalLayout_10.addWidget(self.to_combo)
-		self._horizontalLayout.addLayout(self._horizontalLayout_10)
 		self.label = _NoteLabel(self._widget3_bottom)
 		self.label.setObjectName(_fromUtf8("label"))
 
@@ -883,6 +897,7 @@ class Ui_Form(object):
 		self._verticalLayout_9.addWidget(self._widget3_bottom)
 
 		self.retranslateUi(Form)
+		self.state_combo.setCurrentIndex(2)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
@@ -907,9 +922,14 @@ class Ui_Form(object):
 		self.button_reply_add.setText(_translate("Form", "Reply", None))
 		self.button_revert.setText(_translate("Form", "Revert", None))
 		self.button_add_note.setText(_translate("Form", "Add Note", None))
-		self.label_state.setText(_translate("Form", "CockSucker", None))
-		self.label_dirty.setText(_translate("Form", "cunt", None))
 		self.to_label.setText(_translate("Form", "To :", None))
+		self.state_combo.setItemText(0, _translate("Form", "no_entity", None))
+		self.state_combo.setItemText(1, _translate("Form", "no_notes", None))
+		self.state_combo.setItemText(2, _translate("Form", "create_note", None))
+		self.state_combo.setItemText(3, _translate("Form", "read_note", None))
+		self.state_combo.setItemText(4, _translate("Form", "edit_note", None))
+		self.state_combo.setItemText(5, _translate("Form", "add_reply", None))
+		self.label_dirty.setText(_translate("Form", "cunt", None))
 		self.label.setText(_translate("Form", "id:", None))
 		self.f_task_id.setText(_translate("Form", "f_task_id", None))
 		self.label_2.setText(_translate("Form", "note_id:", None))

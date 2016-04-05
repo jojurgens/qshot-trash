@@ -29,9 +29,14 @@ if 1:
 		#self.__debug('')
 		panel = self.parent().parent()
 		gui = self.gui
-		if not isinstance(state, str):
+
+		# validate state and set combo
+		if not isinstance(state, basestring):
 			return
-		gui.label_state.setText(state)
+		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
+		                 'edit_note', 'add_reply'):
+			raise qshot.ArgumentError('state=%s' % state)
+		qth.setComboValue(gui.state_combo, state, True)
 
 		if hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.setVisible(state!='no_entity')

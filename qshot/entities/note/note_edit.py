@@ -147,6 +147,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			rb.setIcon(icon)
 
 		self._setup_user_menu()
+		gui.state_combo.currentIndexChanged.connect(
+		    lambda x: self.set_create_note_mode(qth.getComboValue(gui.state_combo)))
 
 		if _DEBUG:
 			debugLabel = QtGui.QLabel('NoteEditArea')
@@ -440,7 +442,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def cancel_create_note(self):
-		self.load_note_in_form(self._note_values)
+		self.load_note_in_form(self._note_values,'cancel_create_note')
 ##		self._set_dirty()
 		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
@@ -455,7 +457,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def __load(): pass
 
-	def load_note_in_form(self, note):
+	def load_note_in_form(self, note, caller=''):
 		"""Renamed from NOTEEDIT_load_note_in_form"""
 		self.__debug('')
 #		always clear before loading next note, so we can save any changes in time
