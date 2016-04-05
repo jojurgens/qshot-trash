@@ -1142,36 +1142,12 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-##			if qshotConfig.debug['reload_menu'] \
-##			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
-##				import qshot.entities.task.page.task_cell as cell
-##				import qshot.entities.task.page.task_menu as task_menu
-##
-##				code = first.columnConfig.code
-##				show_task_history = False
-##				if code=='status':
-##					class_ = task_menu.TaskStatusMenu
-##				elif code=='usernames':
-##					class_ = task_menu.TaskUserMenu
-##				else:
-##					class_ = task_menu.TaskSummaryMenu
-##					show_task_history = True
-##
-##				menu = class_(self, position, selected,
-##				              columnConfig = first.columnConfig,
-##				              show_task_history = show_task_history)
-##			else:
-####				if 'qshot-dev' in __file__:
-####					menu = first.columnConfig.cellContextMenu(self, position,
-####							                    selected, columnConfig=first.columnConfig)
-####				else:
 			try:
-				menu = first.columnConfig.cellContextMenu(self, position,
-			                            selected, columnConfig=first.columnConfig)
+				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
 			except TypeError as err:
 				# BREAKPOINT 2015-10-07
 				# dont think this ever happens, actually
-				# 2015-08-24 oh yeas it does!
+				# 2015-08-24 oh yeah it does!
 				# https://rollbar.com/flipthefrog/Qshot/items/327/
 				# set some dbug vars so we can know where we are in Rollbar
 				errmess = repr(err)
@@ -1197,7 +1173,7 @@ class ViewBase(DragDropMixin):
 				reload(module)
 				menu = module.ViewContextMenu(self, position)
 			else:
-				menu = self.classes['GridContextMenuX'](self, self.APP_HACK, position)
+				menu = self.classes['GridContextMenuX'](self, self.APP_HACK)
 
 		self.emit_signal(self.showingContextMenu, menu)
 

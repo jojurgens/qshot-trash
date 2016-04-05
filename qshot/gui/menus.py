@@ -40,14 +40,14 @@ class ViewContextMenu(QtGui.QMenu):
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
-	def __init__(self, parent, MEGA, mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
 		self.APP = MEGA
 
-		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
-		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
+		self._mouseClickPosition = QtGui.QCursor.pos()
+		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)

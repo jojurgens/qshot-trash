@@ -217,14 +217,16 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 
-	def __init__(self, parent, position, selected, columnConfig):
-		self.__debug('')
-		super(StatusContextMenu, self).__init__(parent, position)
-
 	def add_items_first(self):
 		pass
+
 	def add_items_last(self):
-		pass
+		self.addSeparator()
+		self.makeAction('Show History',
+		                self.SHOW_HISTORY_FUCK_YEAH)
+		columnName = self.first.columnConfig.nicename
+		self.makeAction('Show History (%s)' % columnName,
+		                self.SHOW_HISTORY_FUCK_YEAH_column)
 
 	def add_items(self):
 		self.__debug('')
