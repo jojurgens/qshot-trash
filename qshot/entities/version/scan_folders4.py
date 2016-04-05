@@ -145,6 +145,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 	return layer
 
+
 ##if __name__=='__main__':
 ##	from qshot.sql.model import Version
 ##	versions = Version.find(Version.shot_id.in_([25734, 25735, 25729, 25731, 25763, 25730]),
@@ -658,7 +659,9 @@ def save_versions(projectdir,
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
 		return
-	if len(set([v.shot_id for v in versions])) > 1:
+	shot_ids = [v.shot_id for v in versions]
+	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
+	if len(set(shot_ids)) > 1:
 		raise qshot.ArgumentError('Versions belong to more than one shot')
 
 	versions = sorted(versions, key=lambda x: x.code)
