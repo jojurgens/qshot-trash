@@ -54,6 +54,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.widgets = sdict()
 		self.popups = {'step': None, 'subject_length_warning': None}
 		self.state = ''
+		self.linked_entity = None
 		self.DEMO = DEMO
 		self.config_page = config_page
 

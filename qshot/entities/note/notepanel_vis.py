@@ -1,5 +1,6 @@
-from qshot.qt import Qt
-from qshot.qt import QtGui
+import qshot
+from qshot.qt import Qt, QtGui
+import qshot.qt.qthelpers as qth
 import qshot.entities.note.notepanel_scratch as notepanel_scratch
 reload(notepanel_scratch)
 
@@ -50,13 +51,13 @@ if 1:
 				getattr(self.gui, k).hide()
 
 		# scroll bar visibility
-		if state in ('no_notes', 'no_entity', 'creating_note'):
+		if state in ('no_notes', 'no_entity', 'create_note'):
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
 		if state not in ('no_notes', 'no_entity'):
-			if state=='creating_note':
+			if state=='create_note':
 				# stuff ony visible while writing new note
 				for k in ('_row2_typeRadioButtonRow', '_row4_noteTextWidgets',
 					      '_row1b_saveCancel_createNote', '_row3_saveCancel_newNote'):
@@ -66,20 +67,20 @@ if 1:
 				for k in ('_row1_authorDateStatus',
 					      '_row4_noteTextWidgets', '_row5_toolsEditClose',
 					      '_row6_replies',):
-					getattr(gui, k).setVisible(state!='creating_note')
+					getattr(gui, k).setVisible(state!='create_note')
 
-		if state != 'creating_note' and hasattr(panel, 'newNoteBox'):
+		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset()
 
 		gui._row6_replies.setVisible(state=='read_note')
 		gui._replySaveCancel_buttonRow.setVisible(state=='write_reply')
 
 		gui._row5_toolsEditClose.setVisible('read_note' in state)
-		gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='creating_note')
+		gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
 
 
-		#gui.button_save.setVisible(state=='creating_note')
-		#gui.button_cancel.setVisible(state=='creating_note')
+		#gui.button_save.setVisible(state=='create_note')
+		#gui.button_cancel.setVisible(state=='create_note')
 
 ##		# reading notes
 ##		gui.button_tools.setVisible(state!='button_tools')

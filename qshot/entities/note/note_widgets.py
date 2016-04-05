@@ -404,6 +404,9 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def paintEvent(self, event):
 		super(ThumbnailButton, self).paintEvent(event)
+		if not self.THUMBNAIL:
+			# huh
+			return
 		painter = QtGui.QPainter()
 		if self.mouseIsOver:
 			rect = self.rect()

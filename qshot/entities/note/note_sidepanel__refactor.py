@@ -9,7 +9,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self.notePanel = parent
 		self._disableReset = False
-		self.setStyleSheet('background-color:rgb(117,77,217)')
+		#self.setStyleSheet('background-color:pink')
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget
 
@@ -82,7 +82,7 @@ class NewNoteBox(QtGui.QFrame):
 			self.setMaximumHeight(100)
 
 			note_edit = self.parent().parent()
-			note_edit.set_create_note_mode('creating_note')
+			note_edit.set_create_note_mode('create_note')
 
 	def cancelEdit(self, caller):
 		self.reset(True)

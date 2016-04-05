@@ -55,7 +55,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
 		self.setObjectName('NoteEditArea')
-		self.setStyleSheet('background-color:darkgreen')
+		#self.setStyleSheet('background-color:darkgreen')
 		self.widgets = widgets or {}
 
 		self.DADDY = daddy
@@ -77,17 +77,12 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.linked_entity = None
 		self._emailThreads = []
 
-		if CONFIG.NOTE_HORIZONTAL:
-			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
-			self.gui = gui = ui.Ui_Form()
-		else:
 			import qshot.entities.note.ui.note4_ui as ui # avoid circular
 			self.gui = gui = ui.Ui_Form()
 
 		self.gui.setupUi(self)
 		self.set_create_note_mode('no_entity')
 
-		if not CONFIG.NOTE_HORIZONTAL:
 ##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
 			self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
 			self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
@@ -369,9 +364,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-		if CONFIG.NOTE_HORIZONTAL:
-			self.gui.pictureBoxWidget.layout().insertWidget(index, butt)
-		else:
 			self.gui.pictureBox__verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
@@ -464,7 +456,12 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		scratch.NOTEEDIT_clear(self)
 ##		self.hi de()
 
-#		if not note:
+		if not note:
+			# todo: Should we check if any notes exist in grid and select one of them
+			# or should we assume that handles upstream
+			self.clearNoteEdit()
+			return
+
 ##			self.clear()
 ##			self.hi de()
 ##			return
@@ -499,7 +496,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		if self.creating_something=='note':
 			# put warning here
-			self.set_create_note_mode('creating_note')
+			self.set_create_note_mode('create_note')
 		else:
 			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note') # uh
@@ -641,6 +638,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		else:
 			qth.setValue(self.gui.f_task_id, '')
 			self.set_create_note_mode('no_entity')
+
 
 
 	def _refresh_step_menu(self, note):
