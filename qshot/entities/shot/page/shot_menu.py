@@ -68,27 +68,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			makeAction(editMenu, "Move to Purgatory",
 				       self.purge,
 				       qicons2.actions.kill,
-				       tooltip = qhelp.purge_shot)
+				       tooltip = qhelp.purge_shot,
+		                enabled=qshot.LOCATION!='external')
 
 		makeAction(editMenu, "Delete Shot",
 		           self.retire,
 		           qicons2.actions.kill,
-		           tooltip = qhelp.delete_shot)
+		           tooltip = qhelp.delete_shot,
+		                enabled=qshot.LOCATION!='external')
 
 	def setup_version_actions(self):
-		self.makeAction('Search for new versions NEW',
-	                    self.scan_versions,
-	                    qicons2.actions.search)
 		self.makeAction('Search for new versions',
-	                    lambda: self.signal_command.emit('scan_versions',
-		                                                 {'entities': self.selectedEntities()}),
-	                    qicons2.actions.search)
-		if os.getenv('USERNAME') in('jo','joju'):
-			self.makeAction('Search versions (debug)',
-			                lambda: self.signal_command.emit('scan_versions',
-			                                                 {'entities': self.selectedEntities(),
-			                                                  'debug': True}),
-			                qicons2.actions.search)
+	                    self.scan_versions,
+	                    qicons2.actions.search,
+		                enabled=qshot.LOCATION!='external')
+
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
 		editMenu.setTitle('Edit Shots')
@@ -107,7 +101,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),
 		           tooltip = ("Apply a single audio file to selected shots,\n"
-		                      "and set 'Audio offset' to match 'Edit In'"))
+		                      "and set 'Audio offset' to match 'Edit In'"),
+		           enabled=qshot.LOCATION!='external')
 
 		return editMenu
 

@@ -5,6 +5,16 @@ released:2016-xx
 
 ==================================================
 
+# 2.5.5c - 2016-04-05
+* Scan Versions: Cleanup set layer, set main
+
+# 2.5.5b - 2016-04-04
+* Avoid bug on Shot.cut_data - cut_data: u'asdasdfasdf', id:21791
+* Obfuscation fixes
+* Animando fixes
+ * Downported qshot_core
+
+
 # 2.5.5 - 2016-03-21
   * RV
     - adding play in/out - modify default playback range

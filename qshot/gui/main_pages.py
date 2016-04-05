@@ -270,6 +270,10 @@ class PageManager(QtGui.QWidget):
 		if page_type=='Take' and project['technique'] != 'Stop Motion':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
+
+		if page_type=='Movie' and qshot.LOCATION=='animando':
+			# Just set type to Shot if we're switching from a sm to a 3d project
+			page_type = 'Shot'
 		self.__debug('')
 
 		if add_to_history:
@@ -441,10 +445,6 @@ class PageManager(QtGui.QWidget):
 		self.__debug(name)
 		name = str(name)
 		self.__debug('PageManager._on_page_selected')
-
-		if self.projectname=='pelle2' and name=='Take':
-			self.__debug('project hack: don\'t set page to Take on pelle2')
-			name = 'Shot'
 
 		shitbuttons = {
 		    'Sequence': self.gui.pageLink_Sequence,

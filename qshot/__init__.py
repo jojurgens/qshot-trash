@@ -2,10 +2,7 @@ QSHOT_3 = False
 import os as _os
 import sys as _sys
 
-QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'WARNING: PySide for Python 2.6 is not reccomended'
-
+from _qshot_core import QT_VERSION
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
@@ -31,6 +28,8 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
+elif 'animando' in _socket.gethostbyname(HOSTNAME):
+	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
 
