@@ -433,7 +433,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.__debug('')
 		super(NoteWidget, self).resizeEvent(event)
 		if self.edit_area:
-			self.edit_area.gui.f_content.fitHeight()
+			self.edit_area.gui.f_content_edit.fitHeight()
 
 
 	def _on_hotkey_pressed(self, hotkey):

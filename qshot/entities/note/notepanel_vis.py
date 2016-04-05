@@ -31,7 +31,7 @@ if 1:
 		gui = self.gui
 		if not isinstance(state, str):
 			return
-		gui.label_3.setText(state)
+		gui.label_state.setText(state)
 		
 		if hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.setVisible(state!='no_entity')

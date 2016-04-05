@@ -605,7 +605,7 @@ border: 1px solid rgb(54,54,54);</string>
              <item>
               <layout class="QVBoxLayout" name="_verticalLayout_10">
                <item>
-                <widget class="PlainTextEdit" name="f_subject">
+                <widget class="PlainTextEdit" name="f_subject_edit">
                  <property name="maximumSize">
                   <size>
                    <width>16777215</width>
@@ -654,7 +654,7 @@ background-color: rgb(170, 85, 0);</string>
                 </widget>
                </item>
                <item>
-                <widget class="PlainTextEdit" name="f_content">
+                <widget class="PlainTextEdit" name="f_content_edit">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -1569,7 +1569,7 @@ border: 1px solid rgb(54,54,54);</string>
        </widget>
       </item>
       <item>
-       <widget class="_NoteLabel" name="label_3">
+       <widget class="_NoteLabel" name="label_state">
         <property name="styleSheet">
          <string notr="true">color:orange</string>
         </property>
@@ -1580,6 +1580,16 @@ border: 1px solid rgb(54,54,54);</string>
       </item>
       <item>
        <layout class="QHBoxLayout" name="_horizontalLayout">
+        <item>
+         <widget class="QLabel" name="label_dirty">
+          <property name="styleSheet">
+           <string notr="true">color: rgb(173, 173, 173);</string>
+          </property>
+          <property name="text">
+           <string>cunt</string>
+          </property>
+         </widget>
+        </item>
         <item>
          <spacer name="_horizontalSpacer">
           <property name="orientation">

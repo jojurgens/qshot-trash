@@ -5,6 +5,7 @@ Renamed methods
 
 
 """
+import os
 import datetime as dt
 from datetime import datetime
 
@@ -26,7 +27,6 @@ import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
-
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -128,22 +128,23 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
-		self.gui.f_content.setAutoSize(True)
-		self.gui.f_content.resized.connect(
+		self.gui.f_content_edit.setAutoSize(True)
+		self.gui.f_content_edit.resized.connect(
 		    lambda x,y: self.shitty_height_hack())
 
-		self._monkeypatch(self.gui.f_content, self.gui.f_subject)
-
-		import os
-		here = os.path.dirname(__file__)
-		icons = here+'/ui'
+		#self._monkeypatch()
+		# Call self._onEditingStuff when editing existing note
+		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
+			textEdit.CREATING_NOTE_HACK = False
+			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
+			textEdit.textChanged.connect(lambda: self._onEditingStuff())
 
 		for typ in ('info','sticky','todo'):
 			rb = getattr(gui, 'type_'+typ)
 			icon = QtGui.QIcon()
-			icon.addPixmap(QtGui.QPixmap(icons+'/%s.png'%typ))
+			icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+'/ui/%s.png'%typ))
 			rb.setIcon(icon)
-			
+
 		self._setup_user_menu()
 
 		if _DEBUG:
@@ -165,9 +166,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		          'button_tools',
 		          'button_type',
 		          'f_author',
-		          'f_content',
+		          'f_content_edit',
 		          'f_created_at',
-		          'f_subject',
+		          'f_subject_edit',
 		          'note_picture',
 		          'step_button',
 		          'step_combo',
@@ -209,8 +210,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 					                          QtGui.QMessageBox.Ok)
 				return
 			self._copied_note = {
-				'subject': self.gui.f_subject.toPlainText(),
-				'content': self.gui.f_content.toPlainText(),
+				'subject': self.gui.f_subject_edit.toPlainText(),
+				'content': self.gui.f_content_edit.toPlainText(),
 				'type': 'todo',
 				'author': qshot.LoggedInUser.name.capitalize(),
 				'step': self.gui.step_combo.get_value(),
@@ -308,18 +309,17 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS)
 
 
-	def _monkeypatch(self, *textedits):
-		self.__debug('')
-		for textedit in textedits:
-			textedit.CREATING_NOTE_HACK = False
-			textedit.textChanged.connect(lambda *x: self._set_dirty())
+##	def _monkeypatch(self):
+##		self.__debug('')
+##		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
+##			textEdit.CREATING_NOTE_HACK = False
+##			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
+##			textEdit.textChanged.connect(lambda: self._onEditingStuff())
 
-		self.gui.f_subject.textChanged.connect(lambda: self._onEditingStuff())
-		self.gui.f_content.textChanged.connect(lambda: self._onEditingStuff())
-		
 	def _onEditingStuff(self):
-		subject = self.gui.f_subject.toPlainText()
-		content = self.gui.f_content.toPlainText()
+		self._set_dirty()
+		subject = self.gui.f_subject_edit.toPlainText()
+		content = self.gui.f_content_edit.toPlainText()
 		if not getattr(self, 'current_note', None):
 			return
 		if getattr(self, 'current_note', None):
@@ -432,11 +432,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def setDisabled(self, state):
 		self
-		
+
 	def setEnabled(self, state):
 		self.setDisabled(not state)
 
-	
+
 
 
 	def __load(): pass
@@ -452,8 +452,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##			self.clear()
 ##			self.hi de()
 ##			return
-
-		if 'project' in note and note['project']['status'].lower()!='active':
+		if 'project' in note \
+		   and note['project']['status'].lower() not in ('active', 'test'):
 			self.__debug('   Project is inactive; disable form')
 			self.setDisabled(True)
 		elif not note or note['closed']:
@@ -485,7 +485,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			# put warning here
 			self.set_create_note_mode('creating_note')
 		else:
-			self.gui.f_note_id.setText(str(note['id']))
+			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note') # uh
 
 		self._note_values = note
@@ -496,11 +496,15 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				v = v.strftime('%a, %b %d')
 
 			field = getattr(self.gui, 'f_'+k, None)
+			if k =='subject':
+				field = self.gui.f_subject_edit
+			if k =='content':
+				field = self.gui.f_content_edit
 			if field:
-				if k=='content' and note['type'] == 'bug':
-					# todo: set richText here
-					# Ticket HTML
-					pass
+##				if k=='content' and note['type'] == 'bug':
+##					# todo: set richText here
+##					# Ticket HTML
+##					pass
 				qth.setValue(field, v, blockSignals=True)
 
 ##		# get that goddamn textbox to set its height properly
@@ -541,17 +545,17 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			for box in self.reply_boxes:
 				box.hide()
 
-		self.gui.f_subject.CREATING_NOTE_HACK = False
+		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
 
 		self._load_images(note)
 ##		self._setup_user_menu(note)
 
-		self.gui.f_content.show()
-		self.gui.f_subject.show()
+##		self.gui.f_content_edit.show()
+##		self.gui.f_subject_edit.show()
 
-		self.gui.f_content._autoFitHeight = True # wtf
-		self.gui.f_content.fitHeight()
-		self.gui.f_content.blockSignals(False)
+		self.gui.f_content_edit._autoFitHeight = True # wtf
+		self.gui.f_content_edit.fitHeight()
+		self.gui.f_content_edit.blockSignals(False)
 
 
 	def load_replies(self, replies):
@@ -589,17 +593,17 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		for box in self.reply_boxes:
 			box.hide()
-			box.gui.f_content.setPlainText('')
+			box.gui.f_content_edit.setPlainText('')
 
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].show()
 			gui = self.reply_boxes[i].gui
 			gui.f_author.setText(reply['author']+'   ')
 			gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
-			gui.f_content.setPlainText(reply['content'])
 			gui.f_note_id.setText(str(reply['note_id']))
 			gui.f_id.setText(str(reply['id']))
-			notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content)
+			gui.f_content_edit.setPlainText(reply['content'])
+			notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
 
 
 	def clearNoteEdit(self, totally=True):
@@ -698,14 +702,14 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				note.step = step
 			else:
 				DEBUG.append(3)
-				note.subject = gui.f_subject.toPlainText()
-				note.content = gui.f_content.toPlainText()
+				note.subject = gui.f_subject_edit.toPlainText()
+				note.content = gui.f_content_edit.toPlainText()
 			DEBUG.append(4)
 
 		else:
 			creating_new = True
-			subject = gui.f_subject.toPlainText()
-			content = gui.f_content.toPlainText()
+			subject = gui.f_subject_edit.toPlainText()
+			content = gui.f_content_edit.toPlainText()
 			DEBUG.append(5)
 
 			if not subject and not content:
@@ -838,7 +842,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def _highlightStepNotSet(self, note):
 ##			if show_error_messages:
-			note_widgets.show_popup_message(self, 'step', 
+			note_widgets.show_popup_message(self, 'step',
 		                                    'Warning: Pipeline step (task) not set')
 ##			if not self.JUST_SHUT_THE_FUCK_UP:
 			def highlightStepButton():
@@ -1138,8 +1142,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def shitty_height_hack(self):
 		self.__debug('')
-		textedit_height = (self.gui.f_subject.height()
-	                       + self.gui.f_content.height())
+		textedit_height = (self.gui.f_subject_edit.height()
+	                       + self.gui.f_content_edit.height())
 
 		image_heights = 0
 		for box in self.picture_boxes:
@@ -1151,8 +1155,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	                                      textedit_height + image_heights + margin)
 """
 def __NOTEEDIT_cancel_create_note(self):
-	qth.setValue(self.gui.f_subject, '', True)
-	qth.setValue(self.gui.f_content, '', True)
+	qth.setValue(self.gui.f_subject_edit, '', True)
+	qth.setValue(self.gui.f_content_edit, '', True)
 	if self._last_shown_note_values:
 		# TODO: Also select grid bang
 		self.load_note_in_form(self._last_shown_note_values)
