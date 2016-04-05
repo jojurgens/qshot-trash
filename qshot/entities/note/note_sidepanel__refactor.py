@@ -3,13 +3,13 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.note_widgets as note_widgets
 
 
-class NewNoteBox(QtGui.QWidget):
+class NewNoteBox(QtGui.QFrame):
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.notePanel = parent
 		self._disableReset = False
-		#self.setStyleSheet('background-color:rgb(77,77,77)')
+		self.setStyleSheet('background-color:rgb(117,77,217)')
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget
 
@@ -80,22 +80,22 @@ class NewNoteBox(QtGui.QWidget):
 
 			self.setMinimumHeight(100)
 			self.setMaximumHeight(100)
-			
+
 			note_edit = self.parent().parent()
 			note_edit.set_create_note_mode('creating_note')
 
 	def cancelEdit(self, caller):
 		self.reset(True)
 		self.f_subject._startedEditing = False
-		
+
 		note_edit = self.parent().parent()
-		note_edit.set_create_note_mode('read_note')	
+		note_edit.set_create_note_mode('read_note')
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):
-	startedEditing = QtCore.Signal()	
+	startedEditing = QtCore.Signal()
 	subject_max_length = 40
-	
+
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)
 		self.setPlaceholderText('Write Note...')
@@ -113,7 +113,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		print 'onTextEdited', text
 		self._onStartedEditing(text)
 		self._check_subject_text()
-		self.setFocus()		
+		self.setFocus()
 
 	def _check_subject_text(self):
 		"""Clean up contents of subject line. Applies color warning when text is too long."""
@@ -121,21 +121,21 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		text = self.text() # stupid: make it QLineEdit
 		if '\n' in text or '\t' in text or text.startswith(' '):
 			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
-	
+
 			textCursor = self.textCursor()
 			textCursor_position = textCursor.position()
-	
+
 			if text.startswith(' '):
 				if textCursor_position==1:
 					textCursor_position = 0
 				text = text[1:]
-	
+
 			self.gui.f_subject.setText(text)
-	
+
 			textCursor.setPosition(textCursor_position)#, QtGui.QTextCursor.KeepAnchor)
-			self.gui.f_subject.setTextCursor(textCursor)	
+			self.gui.f_subject.setTextCursor(textCursor)
 			return
-	
+
 		noteWidget = self.parent().parent().parent().parent().parent()
 		if len(text) > self.subject_max_length:
 			self.setStyleSheet('color: red}')
@@ -151,8 +151,8 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.setStyleSheet('border: 1px solid grey')
 			if noteWidget.popups['subject_length_warning']:
 				noteWidget.popups['subject_length_warning'].hide()
-				
-				
+
+
 
 class BottomWidget(QtGui.QWidget):
 	def __init__(self, parent):
@@ -164,7 +164,7 @@ class BottomWidget(QtGui.QWidget):
 		vLayout = QtGui.QVBoxLayout(self)
 		hLayout1 = QtGui.QHBoxLayout()
 		hLayout2 = QtGui.QHBoxLayout()
-		
+
 		vLayout.addWidget(separator.Separator(self))
 		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
 	                                       QtGui.QSizePolicy.Minimum))

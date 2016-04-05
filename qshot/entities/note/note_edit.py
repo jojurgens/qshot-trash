@@ -55,6 +55,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		super(NoteEditArea, self).__init__(parent)
 		self.__debug('')
 		self.setObjectName('NoteEditArea')
+		self.setStyleSheet('background-color:darkgreen')
 		self.widgets = widgets or {}
 
 		self.DADDY = daddy
@@ -317,7 +318,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##			textEdit.textChanged.connect(lambda: self._onEditingStuff())
 
 	def _onEditingStuff(self):
-		self._set_dirty()
+		#self._set_dirty()
 		subject = self.gui.f_subject_edit.toPlainText()
 		content = self.gui.f_content_edit.toPlainText()
 		if not getattr(self, 'current_note', None):
@@ -379,19 +380,32 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_set_mode"""
 		self
 
-	def is_dirty(self):
-		"""Renamed from NOTEEDIT_is_dirty
-		Called by _set_dirty, is_writing_note"""
-		#self.__debug('')
-		return self.DADDY.newNoteBox.f_subject.text() != ''\
-	           or self.DADDY.newNoteBox.f_content.toPlainText() != ''
+	def isCreating(self):
+		if self.DADDY.newNoteBox.f_subject.text() != ''\
+		   or self.DADDY.newNoteBox.f_content.toPlainText() != '':
+			self.gui.label_dirty.setText('dirty')
+			return True
+		else:
+			self.gui.label_dirty.setText('')
+			return False
 
-	def _set_dirty(self):
-		"""Renamed from NOTEEDIT_set_dirty
-		only called by cancel_create_note, _monkeypatch"""
-		self.__debug('')
-		if self.creating_something=='note':
-			return None
+	def isEditing(self):
+		if self._note_values \
+		    and (self.gui.f_subject_edit.toPlainText() != self._note_values['subject']\
+		         or self.gui.f_content_edit.toPlainText() != self._note_values['content']):
+			self.gui.label_dirty.setText('dirty')
+			return True
+		else:
+			self.gui.label_dirty.setText('')
+			return False
+
+
+##	def _set_dirty(self):
+##		"""Renamed from NOTEEDIT_set_dirty
+##		only called by cancel_create_note, _monkeypatch"""
+##		self.__debug('')
+##		if self.creating_something=='note':
+##			return None
 
 
 	def check_for_unsaved_changes(self, **kwargs):
@@ -400,7 +414,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
 		return
-		if self.is_writing_note():
+		if self.isCreating() or self.isEditing():
 			reply = QtGui.QMessageBox.question(self,
 				                    'Unsaved changes',
 				                    'Do you want to save your current note?',
@@ -422,12 +436,12 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def revert_note(self):
 		self.load_note_in_form(self._note_values)
-		self._set_dirty()
+##		self._set_dirty()
 
 
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values)
-		self._set_dirty()
+##		self._set_dirty()
 		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
 	def setDisabled(self, state):
@@ -679,7 +693,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	              type = -1,
 	              status = -1,
 	              step = -1):
-		"""Renamed from NOTEEDIT_save_note"""
+		if self.isCreating():
+			raise Exception('self.isCreating()')
 		self.__debug('')
 		gui = self.gui
 
@@ -1126,13 +1141,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def __misc(): pass
-
-
-	def is_writing_note(self):
-		dirty = self.is_dirty()
-##		if not dirty and self.gui.button_save.isVisible():
-##			raise Exception('not dirty and button_save.isVisible')
-		return dirty
 
 	def is_writing_reply(self):
 		return self.gui.frame_add_reply.isVisible()

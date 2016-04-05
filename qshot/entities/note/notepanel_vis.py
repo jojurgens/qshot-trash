@@ -1,6 +1,6 @@
 from qshot.qt import Qt
 from qshot.qt import QtGui
-import qshot.entities.note.notepanel_scratch as notepanel_scratch  
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
 reload(notepanel_scratch)
 
 if 1:
@@ -32,57 +32,57 @@ if 1:
 		if not isinstance(state, str):
 			return
 		gui.label_state.setText(state)
-		
+
 		if hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.setVisible(state!='no_entity')
-		
+
 		# no entity loadeed, or entity has no notes
 		if state in ('no_notes', 'no_entity'): #  '_row4_noteTextWidgets',
 			for k in ('_row1_authorDateStatus', '_row2_typeRadioButtonRow',
 			          '_row3_saveCancel_newNote', '_row4_noteTextWidgets',
-			          '_row4b_saveCancel_editNote',
+			          '_row4b_saveCancel_editNote', '_row1b_saveCancel_createNote',
 			          '_row5_toolsEditClose','_row6_replies',):
 				getattr(self.gui, k).hide()
-								
-		# stuff ony visible while writing new note
-		for k in ('_row2_typeRadioButtonRow', '_row4_noteTextWidgets'):
-			getattr(gui, k).setVisible(state=='creating_note')
-			
-		# show read stuff unless creating new note
-		for k in ('_row1_authorDateStatus', 
-				  '_row4_noteTextWidgets', '_row5_toolsEditClose',
-		          '_row6_replies',):		
-			getattr(gui, k).setVisible(state!='creating_note')
-			
-		# show save note buttons if writing new or editing existing note
-		# There are 2 separate save/cancel rows
-		gui._row3_saveCancel_newNote.setVisible(state=='creating_note')
-		
+
+		# scroll bar visibility
+		if state in ('no_notes', 'no_entity', 'creating_note'):
+			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		else:
+			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
+
+		if state not in ('no_notes', 'no_entity'):
+			if state=='creating_note':
+				# stuff ony visible while writing new note
+				for k in ('_row2_typeRadioButtonRow', '_row4_noteTextWidgets',
+					      '_row1b_saveCancel_createNote', '_row3_saveCancel_newNote'):
+					getattr(gui, k).setVisible(True)
+			else:
+				# show read stuff unless creating new note
+				for k in ('_row1_authorDateStatus',
+					      '_row4_noteTextWidgets', '_row5_toolsEditClose',
+					      '_row6_replies',):
+					getattr(gui, k).setVisible(state!='creating_note')
+
 		if state != 'creating_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset()
-			
+
 		gui._row6_replies.setVisible(state=='read_note')
 		gui._replySaveCancel_buttonRow.setVisible(state=='write_reply')
-		
+
 		gui._row5_toolsEditClose.setVisible('read_note' in state)
 		gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='creating_note')
-					
-		
+
+
 		#gui.button_save.setVisible(state=='creating_note')
 		#gui.button_cancel.setVisible(state=='creating_note')
-		
+
 ##		# reading notes
 ##		gui.button_tools.setVisible(state!='button_tools')
 ##		gui.button_screenGrab.setVisible(state!='button_screenGrab')
 ##		gui.button_cancel.setVisible(state=='button_close_note')
 
-		
-		
-		# scroll bar visibility
-		if state in ('no_notes', 'no_entity', 'creating_note'):
-			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		else:
-			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)		
+
+
 
 		# deprecated tsuff
 		for k in ('to_label','to_combo','button_reopen_note','button_reply_add',

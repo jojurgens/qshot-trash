@@ -532,64 +532,64 @@ class _Splitter(QtGui.QSplitter):
 ##		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
 ##	else:
 ##		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
-##	return widget.popups[what]			
-	
-	
-	
+##	return widget.popups[what]
+
+
+
 class _NoteScrollArea(QtGui.QScrollArea):
 	def show(self):
 		super(_NoteScrollArea, self).show()
 	def hide(self):
-		super(_NoteScrollArea, self).hide()		
+		super(_NoteScrollArea, self).hide()
 	def setVisible(self, state):
-		super(_NoteScrollArea, self).setVisible(state)	
-		
+		super(_NoteScrollArea, self).setVisible(state)
+
 class _NoteWidget(QtGui.QWidget):
 	def show(self):
 		super(_NoteWidget, self).show()
 	def hide(self):
-		super(_NoteWidget, self).hide()		
+		super(_NoteWidget, self).hide()
 	def setVisible(self, state):
-		super(_NoteWidget, self).setVisible(state)	
-		
+		super(_NoteWidget, self).setVisible(state)
+
 	def setObjectName(self, name):
 		super(_NoteWidget, self).setObjectName(name)
 		if isinstance(self, QtGui.QGroupBox):
 			self.setTitle(name)
-			
+
 	def setMinimumSize(self, size):
 		if isinstance(self, QtGui.QGroupBox):
 			size = QtCore.QSize(size.width(), size.height()+50)
 		super(_NoteWidget, self).setMinimumSize(size)
-		
+
 class _NoteButton(QtGui.QPushButton):
 	def show(self):
 		super(_NoteButton, self).show()
 	def hide(self):
-		super(_NoteButton, self).hide()		
+		super(_NoteButton, self).hide()
 	def setVisible(self, state):
-		super(_NoteButton, self).setVisible(state)	
-		
+		super(_NoteButton, self).setVisible(state)
+
 class _NoteRadioButton(QtGui.QRadioButton):
 	def show(self):
 		super(_NoteRadioButton, self).show()
 	def hide(self):
-		super(_NoteRadioButton, self).hide()		
+		super(_NoteRadioButton, self).hide()
 	def setVisible(self, state):
-		super(_NoteRadioButton, self).setVisible(state)	
-		
+		super(_NoteRadioButton, self).setVisible(state)
+
 class _NoteComboBox(QtGui.QComboBox):
 	def show(self):
 		super(_NoteComboBox, self).show()
 	def hide(self):
-		super(_NoteComboBox, self).hide()		
+		super(_NoteComboBox, self).hide()
 	def setVisible(self, state):
-		super(_NoteComboBox, self).setVisible(state)	
-		
+		super(_NoteComboBox, self).setVisible(state)
+
 class _NoteLabel(QtGui.QLabel):
 	def show(self):
 		super(_NoteLabel, self).show()
 	def hide(self):
-		super(_NoteLabel, self).hide()		
+		super(_NoteLabel, self).hide()
 	def setVisible(self, state):
-		super(_NoteLabel, self).setVisible(state)	
+		super(_NoteLabel, self).setVisible(state)

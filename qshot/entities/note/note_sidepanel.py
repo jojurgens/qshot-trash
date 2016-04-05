@@ -25,8 +25,8 @@ _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-_DEBUG_COLORS = 0
-_DEBUG = 0
+_DEBUG_COLORS = False
+_DEBUG = False
 BETA3 = qshot.__version__.startswith('3')
 
 def qvBoxLayout(parent, objectName):
@@ -56,7 +56,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.state = ''
 		self.DEMO = DEMO
 		self.config_page = config_page
-		
 
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
 		if qgui.note_space:
@@ -70,23 +69,19 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if _DEBUG_COLORS:
 			# apply various ugly colors to all widgets for debug purposes
-			self.setStyleSheet('background-color:darkCyan;')
-			self.note_edit_0_frame.setStyleSheet('background-color:magenta;')
-			self.edit_area.gui.widget.setStyleSheet('background-color: darkBlue;')
-			self.edit_area.gui.noteSaveButtonsWidget.setStyleSheet('background-color: yellow;')
-			self.edit_area.gui.noteSaveButtonsWidget.setToolTip('noteSaveButtonsWidget')
-			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: yellow;')
-			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteSaveButtonsWidget')
-			self.edit_area.gui._row6_replies.setStyleSheet('background-color: rgb(170, 85, 127);')
-			self.edit_area.gui._row6_replies.setToolTip('noteSaveButtonsWidget')
-			self.edit_area.gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
-			self.edit_area.gui.noteCreateButtonsWidget.setToolTip('noteCreateButtonsWidget')
-			self.edit_area.gui._replySaveCancel_buttonRow.setStyleSheet('background-color: rgb(98, 123, 156);')
-			self.edit_area.gui._replySaveCancel_buttonRow.setToolTip('_replySaveCancel_buttonRow')
-			self.headerWidget.setStyleSheet('background-color:yellow')
-			self.headerWidget.setToolTip('self.headerWidget')
-			CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
-			CONFIG._set_color(self, 38, 188, 72)
+			self.setStyleSheet('background-color:rgb(60,60,60);')
+			gui = self.edit_area.gui
+			gui._row2_typeRadioButtonRow.setStyleSheet('background-color:magenta;')
+			gui._row1b_saveCancel_createNote.setStyleSheet('background-color: darkBlue;')
+			gui._row1_authorDateStatus.setStyleSheet('background-color: yellow;')
+			gui._row4b_saveCancel_editNote.setStyleSheet('background-color: yellow;')
+			gui._row5_toolsEditClose.setStyleSheet('background-color: rgb(170, 85, 127);')
+			#gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
+			gui._row6_replies.setStyleSheet('background-color: rgb(98, 123, 156);')
+			gui._replySaveCancel_buttonRow.setStyleSheet('background-color:yellow')
+
+			#CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
+			#CONFIG._set_color(self, 38, 188, 72)
 
 	def __LOAD(): pass
 
@@ -111,9 +106,9 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.linked_entity = linked_entity
 		self.box.linked_entity = linked_entity
-		
+
 		if not self.linked_entity:
-			self.box.set_create_note_mode('no_entity')  
+			self.box.set_create_note_mode('no_entity')
 			return
 
 		notes = None
@@ -148,7 +143,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		else:
 			self.box.clearNoteEdit(self.box)
 			self.GRID.load_notes([])
-			self.box.set_create_note_mode('no_notes')  
+			self.box.set_create_note_mode('no_notes')
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
 
@@ -308,7 +303,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
 		self.headerWidget.titleLabel.setText(' ')
-		
+
 ##		self.box.set_create_note_mode(False)
 ##		self.box.hide()
 		self.box.clearNoteEdit()
@@ -336,19 +331,18 @@ class NoteWidget(note_widgets._NoteWidget):
 			cb.clicked[bool].connect(self.toggleShowClosedNotes)
 			cb.setFocusPolicy(Qt.NoFocus)
 			self.widgets['show_closed_notes_checkBox'] = cb
-		
+
 		self.edit_area = self.box = self._build_editbox()
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
-		layout = self.box.gui._widget2_middle.layout()
-		layout.insertWidget(0, self.newNoteBox)	
+		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
 
 		self.widgets.update({
 				'button_add_note': self.box.gui.button_add_note,
 				'button_close_note': self.box.gui.button_close_note,
 				'button_reopen_note': self.box.gui.button_reopen_note})
-		
+
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
 			self.mainLayout.addWidget(self.note_edit_0_frame)
@@ -410,7 +404,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			'button_add_note': self.openCloseButtons.button_add_note,
 			'button_close_note': self.openCloseButtons.button_close_note,
 			'button_reopen_note': self.openCloseButtons.button_reopen_note})
-		
+
 
 	def _build_editbox(self): # gui
 		self.__debug('')
@@ -439,7 +433,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
 		if hotkey=='Ctrl+S':
-			if self.box.is_writing_note():
+			if self.box.isEditing() or self.isCreating():
 				self.box.save_note()
 			elif self.box.is_writing_reply():
 				self.box.save_reply()
@@ -510,7 +504,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		def set_focus_to_grid(self):
 			print 'focus', self.GRID.CONTROLLER.VIEW
 			self.GRID.CONTROLLER.VIEW.setFocus()
-			
+
 	def setCreateNoteMode(self, onOff, caller):
 		if self.REDES2IGN:
 			self.newNoteBox.setEditingEnabled(caller)
@@ -520,7 +514,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 	def __init__(self, parent):
 		super(NotePanelHeader, self).__init__(parent)
 		self.setObjectName('headerWidget')
-		
+
 		layout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		#layout.setContentsMargins(0,0,0,0)
