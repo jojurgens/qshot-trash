@@ -65,7 +65,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
 
 		self.config_page = config_page
-##		self.creating_note = False
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
@@ -77,20 +76,21 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.linked_entity = None
 		self._emailThreads = []
 
-			import qshot.entities.note.ui.note4_ui as ui # avoid circular
-			self.gui = gui = ui.Ui_Form()
+		import qshot.entities.note.ui.note4_ui as ui # avoid circular
+		self.gui = gui = ui.Ui_Form()
 
 		self.gui.setupUi(self)
 		self.set_create_note_mode('no_entity')
 
-##			self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
-			self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
-			self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
-			self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
-			self.gui.pictureBox__verticalLayout.setSpacing(10)
-			self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
+##		self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
+		self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
+		self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
+		self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
+		self.gui.pictureBox__verticalLayout.setSpacing(10)
+		self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
 
 		self.picture_boxes = [gui.note_picture]
+		gui.note_picture.hide()
 
 		for i in range(5):
 			self._add_picturebox(i+1)
@@ -307,13 +307,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS)
 
 
-##	def _monkeypatch(self):
-##		self.__debug('')
-##		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
-##			textEdit.CREATING_NOTE_HACK = False
-##			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
-##			textEdit.textChanged.connect(lambda: self._onEditingStuff())
-
 	def _onEditingStuff(self):
 		#self._set_dirty()
 		subject = self.gui.f_subject_edit.toPlainText()
@@ -364,9 +357,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-			self.gui.pictureBox__verticalLayout.addWidget(butt)
+		self.gui.pictureBox__verticalLayout.addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
+		butt.hide()
 
 	def __gui_state(): pass
 
@@ -435,16 +429,23 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values,'cancel_create_note')
-##		self._set_dirty()
+##		qth.setValue(self.gui.f_subject_edit, '', True)
+##		qth.setValue(self.gui.f_content_edit, '', True)
+##		if self._last_shown_note_values:
+##			# TODO: Also select grid bang
+##			self.load_note_in_form(self._last_shown_note_values)
+##		else:
+##			self.hi de()
+##		self.set_create_note_mode(False)
+##		if CONFIG.SET_FOCUS_NOTE_GRID:
+##			self.DADDY.set_focus_to_grid()
 		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
 	def setDisabled(self, state):
-		self
+		raise Exception('setDisabled')
 
 	def setEnabled(self, state):
-		self.setDisabled(not state)
-
-
+		raise Exception('setEnabled')
 
 
 	def __load(): pass
@@ -462,26 +463,21 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.clearNoteEdit()
 			return
 
-##			self.clear()
-##			self.hi de()
-##			return
 		if 'project' in note \
 		   and note['project']['status'].lower() not in ('active', 'test'):
 			self.__debug('   Project is inactive; disable form')
-			self.setDisabled(True)
+			#self.setDisabled(True)
 		elif not note or note['closed']:
 			self.__debug('   Note is closed; disable form')
-			self.setDisabled(True)
+			#self.setDisabled(True)
 		else:
 			if not self.isEnabled():
 				self.__debug('   Note is open; enable form')
-			self.setEnabled(True)
+			#self.setEnabled(True)
 
 		# Usually, content field height is set dynamically by ``contentsChanged``
 		# signal, but wait until done while loading, as we need to refresh in order
 		# to figure out height correctly
-		#self.gui.f_content.hi de()
-#self.gui.f_subject.hi de()
 ##		self.gui.f_content.blockSignals(True)
 ##		self.gui.f_content._autoFitHeight = False # wtf
 
@@ -514,13 +510,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			if k =='content':
 				field = self.gui.f_content_edit
 			if field:
-##				if k=='content' and note['type'] == 'bug':
-##					# todo: set richText here
-##					# Ticket HTML
-##					pass
 				qth.setValue(field, v, blockSignals=True)
 
-##		# get that goddamn textbox to set its height properly
+		# get that goddamn textbox to set its height properly
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
 			icon_type = note_cell._ICONS['type'].get(note['type'])
@@ -561,11 +553,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
 
 		self._load_images(note)
-##		self._setup_user_menu(note)
-
-##		self.gui.f_content_edit.show()
-##		self.gui.f_subject_edit.show()
-
 		self.gui.f_content_edit._autoFitHeight = True # wtf
 		self.gui.f_content_edit.fitHeight()
 		self.gui.f_content_edit.blockSignals(False)
@@ -638,7 +625,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		else:
 			qth.setValue(self.gui.f_task_id, '')
 			self.set_create_note_mode('no_entity')
-
 
 
 	def _refresh_step_menu(self, note):
@@ -855,6 +841,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				self.popups['step'] = None
 		self.load_note_in_form(note.extract())
 
+
 	def _highlightStepNotSet(self, note):
 ##			if show_error_messages:
 			note_widgets.show_popup_message(self, 'step',
@@ -882,6 +869,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 					self.DADDY.GRID.data().highlightRows([row])
 				#except AttributeError as err:
 				#	print repr(err),'02e02i92'
+
 
 	def save_reply(self):
 		"""Renamed from NOTEEDIT_save_reply"""
@@ -1173,10 +1161,6 @@ def __NOTEEDIT_cancel_create_note(self):
 	self.set_create_note_mode(False)
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		self.DADDY.set_focus_to_grid()
-
-
-def __NOTEEDIT_is_writing_reply(self):
-	return self.gui.frame_add_reply.isVisible()
 
 
 def __on_double_clicked(self, parent, view, index):

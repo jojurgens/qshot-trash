@@ -514,30 +514,6 @@ class _Splitter(QtGui.QSplitter):
 				self.setPalette(palette)
 		return SplitterHandle(self.orientation(), self)
 
-##def show_popup_message(widget, what, lines, timeout=4000, move_to=None):
-##	from qshot.qt.gpl.message import PopupMessageWidget
-##	popup = widget.popups[what]
-##	if popup:
-##		# todo: reset timer instead of hiding
-##		popup.hide()
-##		popup.deleteLater()
-##
-##	if isinstance(lines, basestring):
-##		lines = [lines]
-##
-##	widget.popups[what] = PopupMessageWidget(widget)
-##	widget.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
-##
-##	pos_x = (widget.width()/2) - (widget.popups[what].width()/2)
-##	pos_y = widget.height() - (widget.popups[what].width()/2)
-##
-##	if move_to:
-##		widget.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
-##	else:
-##		widget.popups[what].updatePosition(QtCore.QPoint(pos_x, 0))
-##	return widget.popups[what]
-
-
 
 class _NoteScrollArea(QtGui.QScrollArea):
 	def show(self):

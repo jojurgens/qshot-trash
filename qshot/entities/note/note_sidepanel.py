@@ -304,9 +304,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
 		self.headerWidget.titleLabel.setText(' ')
-
-##		self.box.set_create_note_mode(False)
-##		self.box.hide()
 		self.box.clearNoteEdit()
 
 	def __build(): pass
