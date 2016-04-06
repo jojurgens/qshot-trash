@@ -310,7 +310,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
+		   or page_type=='Take' and self.config_page['projectname']=='knerten4':
 			if page_type=='Shot' and SOLAN:
 				pass
 			else:

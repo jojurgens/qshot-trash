@@ -56,7 +56,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self._columns_config = [
 		    #('hack',          '.',         'str',         False, {'width':15, 'hidden':True, 'private':True}),
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
-		    ('id',            'id',         'id',          False, {'hidden': True}),
+		    ('id',            '',         'id',          False, {'hidden': True}),
+		    ('sg',            'Shotgun Id',  'id',          False, {'hidden': True}),
 
 		    qgrid.StatusColumn(name='Shoot Status',
 		                       nicename='Shoot Status',
@@ -68,7 +69,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('Shot>seqname',      'Sequence Name',  'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('shotname',          'Shot Name',      'str',         False, {'hidden': False, 'tooltip':shot_tip,
 		                                                                   'columnGroup': 'Shot'}),
-		    #('Shot>old_name',     'Old Name',       'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>title',        'Title',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>id',           'Database Id',          'str',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    #('Shot>sched_unit',   'Unit',           'int',        False,  {'hidden': True, 'columnGroup': 'Shot', 'tooltip':shot_tip}),

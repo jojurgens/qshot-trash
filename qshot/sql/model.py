@@ -1442,6 +1442,18 @@ Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
+
+# Gallery > Take
+setattr(Take, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'take',
+                            lazy=True))
+Assetfile.take = sq.orm.relationship(cap('Take'),
+                                     back_populates=qshot.GALLERY,
+                                     primaryjoin='Assetfile.take_id==Take.id',
+                                     lazy=True)
+Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
+
 ##if _INCLUDE_DEPRECATED:
 ##	Assetfile.user = sq.orm.relationship(cap('User'),
 ##		                                 back_populates='files',
