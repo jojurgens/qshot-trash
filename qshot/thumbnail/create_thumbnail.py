@@ -315,6 +315,7 @@ def __convert_image(source, target, fit='16:9',
 ##			#define = 'jpeg:size=720x720',
 
 		else:
+			args = {}
 			target = target.replace('.jpg','.png')
 
 			if source_width==source_height:
@@ -344,7 +345,7 @@ def __convert_image(source, target, fit='16:9',
 
 			FLAGSTRING ="""
 -thumbnail {size} -gravity center -background transparent -extent {extent} """[1:]
-			FLAGSTRING = FLAGSTRING.format(**locals())
+			FLAGSTRING = FLAGSTRING.format(**args)
 
 			image.convert(source, target,
 		                  #define = 'jpeg:size=640x480',
