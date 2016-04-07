@@ -27,7 +27,6 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
-import qshot.thumbnail_party
 import qshot.entities.version.version as qversion
 import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.sql.model as m
@@ -912,9 +911,12 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		qshot.thumbnail_party.create_filmstrip(db_versions,
-		                                       refresh=refresh_thumbnail,
-		                                       print_=True)
+		# todo: this needs some cleanimg. Only refresh if outdated
+		import qshot.gui.thumbnail.filmstrip as filmstrip
+		filmstrip.do_filmstrip_lalala(project,
+				                      refresh=refresh_thumbnail,
+				                      versions=db_versions,
+				                      print_=True)
 	return db_versions_new + db_versions_updated
 
 
