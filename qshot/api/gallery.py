@@ -164,7 +164,7 @@ def create(entity, dropped,
 		if qube_label:
 			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
-		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User'):
+		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id

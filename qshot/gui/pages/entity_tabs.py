@@ -319,7 +319,8 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Shot'], qicons2.shotgun.Shot.getQIcon(), 'Shots')
 
 		# Misc > Gallery
-		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile'):
+		if page_type in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
+		   or page_type=='Take' and self.config_page['projectname']=='knerten4':
 			if page_type=='Shot' and SOLAN:
 				pass
 			else:
@@ -662,8 +663,9 @@ class EntityTabWidget(TearOffableTabWidget):
 	def _load_exploretab(self, page_type, data, dev=False):
 		tm = time.time()
 		self.__info('ExploreTab.load start')
-		self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
-		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+		if self.config_page['projectname'] != 'knerten4':
+			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
 	def setDefaultSize(self, width, height):
 		print 'SET DEFAULT SIZE', width, height

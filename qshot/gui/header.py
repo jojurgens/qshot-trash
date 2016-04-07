@@ -525,6 +525,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
 		elif 'elias' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.elias.getQIcon())
+		elif 'knerten' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.knerten.getQIcon())
 		elif 'knutsen' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():

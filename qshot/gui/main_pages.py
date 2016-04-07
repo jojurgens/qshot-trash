@@ -267,7 +267,9 @@ class PageManager(QtGui.QWidget):
 
 		project = qshot.hooks.before_set_project(project)
 
-		if page_type=='Take' and project['technique'] != 'Stop Motion':
+		if page_type=='Take' \
+		   and not (project['technique'] == 'Stop Motion'
+		            or project['code'] == 'knerten4'):
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 

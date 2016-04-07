@@ -153,3 +153,25 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		    .format(c=column, prj=projectname, predicate=predicate)
 	shit = sqh.execute(query)
 	return shit
+
+
+
+
+def _take_sidebar__get_stuff(column, projectname):
+	if column == 'tags':
+		query = ('SELECT tagstr, id FROM Take '
+	             'WHERE projectname="%s" AND retired = 0 '
+	             'GROUP BY `tagstr`') % projectname
+		tagstrs = sqh.execute(query)
+		tags = {}
+		for entry in tagstrs:
+			if entry['tagstr']:
+				tgs = entry['tagstr'].split('#')
+				#if tgs:
+				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+					tags.setdefault(t, [])
+					tags[t].append(entry['id'])
+		values = []
+		for t, ids in tags.items():
+			values.append({'count': len(ids), 'value': t})
+		return sorted([x['value'] for x in values], key=lambda x: x.lower())
