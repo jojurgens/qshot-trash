@@ -223,16 +223,10 @@ def create(entity, dropped,
 				else:
 					try:
 						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)
-						thumbnail_party.create_gallery_thumbnail(**args)
+						thumb = thumbnail_party.create_gallery_thumbnail(**args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
 						thumb = None
-
-				# Copy the source image to qshot storage.
-				# If dropped is movie, we will be copying the extracted image from
-				# the users temp folder
-				# TODO: Should we copy movies as well, maybe not if theyre huge
-				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
 
 			if thumb:
 				_log(2, 'Set thumbnail', verbosity, start_time)
@@ -240,6 +234,14 @@ def create(entity, dropped,
 					for k, v in no_fucking_unicode.items():
 						_log(3, '{0:>16} - {1}'.format(k,v), 3)
 
+
+				# Copy the source image to qshot storage.
+				# If dropped is movie, we will be copying the extracted image from
+				# the users temp folder
+				# TODO: Should we copy movies as well, maybe not if theyre huge
+				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
+
+				# Set thumbnail on database record
 				record._thumbnail = str(thumb)
 
 		record.commit()

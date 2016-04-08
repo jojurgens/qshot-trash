@@ -31,8 +31,8 @@ def create_filmstrip(*args, **kwargs):
 def create_gallery_thumbnail(**kwargs):
 	return _create_thumbnail.create(**kwargs)
 
-def create_asset_thumbnail(**kwargs):
-	return _create_thumbnail.create(**kwargs)
+def create_asset_thumbnail(entity, source, **kwargs):
+	return _create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)
 
 def create_from_drop(**kwargs):
 	return _create_thumbnail.create(**kwargs)

@@ -98,7 +98,7 @@ def batch_create(project, xassets, assert_unique = True,
 	project = base.resolve('Project', project)
 	querystr = ("SELECT code FROM Asset where project_id=%i AND retired=0 AND code IN ('%s')"
 	            % (project.id, "','".join(asset_codes)))
-	dupes = sqh.execute(querystr)
+	dupes = db.execute(querystr)
 
 	if len(dupes)==1:
 		error_callback("An asset named '%s' already exists" % dupes[0]['code'])

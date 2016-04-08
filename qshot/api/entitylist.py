@@ -157,6 +157,9 @@ class UserList(EntityList):
 
 class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
+	def __init__(self, *args, **kwargs):
+		super(AssetEntity, self).__init__(*args, **kwargs)
+		self._path = None
 
 	@property
 	def path(self):
@@ -165,7 +168,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 			project = self.project
 			self._path = asp.AssetPath(projectname = project['code'],
 			                           project_type = "project['project_type']",
-			                           project_client = "project['client']",
+			                           #project_client = "project['client']",
 			                           projectdir = project['path_root'],
 			                           code = self['code'],
 			                           asset_type = self['type'],
