@@ -193,21 +193,28 @@ class WebView(QtWebKit.QWebView):
 				movie_path = None
 
 		if not movie_path:
+			self.PANEL.gui.label.setText('')
 			self._currentMovie = ''
 			movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
 			change_movie = True
+		
+		if hasattr(self.PANEL.gui, 'label'):	
+			self.PANEL.gui.label.setText('')
+			
 		if not self.PANEL.CONFIG['has_webview']:
 			self.__debug('Panel does not have a WebView; abort')
 		else:
 			if self._currentMovie == movie_path:
 				self.__debug('Movie already set')
 				print 'Movie already set', movie_path
-				#self.gui.thumbSucker23.hide() # FAEN
 				self.WEBVIEW.show()
 			else:
 				print 'Set movie', movie_path
 				#self.gui.thumbSucker23.hide() # FAEN
 				self.set_webview(movie_path)
+
+		self.setDateInfo(rows)
+
 
 	def hide(self, clear=True, secretArgument=None):
 		if secretArgument != 34378734:
@@ -215,6 +222,25 @@ class WebView(QtWebKit.QWebView):
 		self.setHtml('')
 		self._currentMovie = ''
 		super(WebView, self).hide()
+
+	def setDateInfo(self, rows):
+		if not hasattr(self.PANEL.gui, 'label'):
+			return
+		if not rows:
+			self.PANEL.gui.label.setText('')
+			return
+		version = rows[0]['version_latest']
+		v_date = version['newest']
+		m_date = self._currentMovie.modified().datetime
+		if v_date > m_date:
+			self.PANEL.gui.label.setStyleSheet('color:red')
+			self.PANEL.gui.label.setText('Render: %s\nMovie: %s\nMovie %s out of date' \
+			                             % (v_date,m_date, v_date - m_date))
+		else:
+			self.PANEL.gui.label.setStyleSheet('color:lightgrey')
+			self.PANEL.gui.label.setText('')
+			
+
 
 
 # FilmStrip/Thumbnail methods. This needs some refactor real bad
