@@ -11,9 +11,6 @@ import UserDict
 # Python, change this here
 QT_VERSION = 'PySide'
 
-if sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	raise NotImplementedError('PySide cannot be used with Python 2.6')
-
 if sys.executable.lower().endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 	QT_VERSION = qshot_rv.rv_gui.QT_VERSION
