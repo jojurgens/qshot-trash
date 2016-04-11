@@ -184,11 +184,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'columnGroup': 'Editorial',
 ##		                                                         'width':80}),
 
-##			('screenplay',      '',         'str',     edit,    {'hidden':  'STOPMOTION_animatic2' not in projectname,
-##		                                                         'private': 'STOPMOTION_animatic2' not in projectname,
-##		                                                         'width':250,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True}),
+			('screenplay',      '',         'str',     edit,    {'private': projectname != 'elias',
+		                                                         'width':250,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True}),
 
 		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
 		                                                         'lineBreaks': True,
@@ -257,7 +256,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
 			self._columns_config.extend(xversion_columns)
-
 
 		if SM:
 			self.add_sm_columns(SM, SOLAN2)
