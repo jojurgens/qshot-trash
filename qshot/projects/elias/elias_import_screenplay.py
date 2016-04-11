@@ -5149,181 +5149,8 @@ FADE OUT.
 
 
 """
-##from qshot.lib.helpers import unicode_hack
-##def read():
-##	SHITBANG = ''
-##	scenes = []
-##	scene_entry = []
-##	num, int_ext, title = 'q001.0', 'ext', u'Flåklypa sentrum'
-##	PAGES = []
-##	for i, line in enumerate(TEXT.strip().split('\n')):
-##		if line.startswith('  '):
-##			scene_entry.append(line)
-##			#print 'line', unicode_hack(line)
-##		elif '- Page' in line:
-##			PAGES.append(line.split('Page ')[-1].split('-')[0])
-##			#print 'page', unicode_hack(line)
-##		elif line and line.strip()[0].isdigit():
-####			if i > 1:
-####			#prinxt 'q%03d'%num, int_ext, title
-####			#prinxt '\n'.join(scene_entry)
-####			#prinxt '\n\n\n\n\n\n\n'
-####				scenes.append([num, int_ext, title])
-####				scenes[-1].append(scene_entry)
-####				scene_entry = []
-##			#print ' - ', unicode_hack(line)
-##			num, line = line[:3].strip(), line[3:].strip().lower()
-##	#		if num.endswith('A'):
-##	#			num = 'q%03d.0' % int(num[:-1])
-##	#		elif num.endswith('B'):
-##	#			num = 'q%03d.5' % int(num[:-1])
-##	#		else:
-##	#			num = 'q%03d.0' % int(num)
-##			int_ext, title = line.split('.')
-##			title = title.strip()
-####			title = title.[0].upper() + title[1:]
-##	#		title = title.capitalize()\
-##	#		             .replace(u'flåklypa',u'Flåklypa')\
-##	#		             .replace(u'tidene','Tidende')\
-##	#		             .replace(u'slidre','Slidre')\
-##	#		             .replace(u'reodor','Reodor')
-##			#if i == 1:
-##			if i > 1:
-##				scenes[-1].append(scene_entry)
-##			scenes.append([num, int_ext, title])
-##			scene_entry = [line]
-##			PAGES = []
-##	return scenes
-##scenes = read()
-##SHOTS = []
-from copy import deepcopy
-
-def line_is_scene_start(line):
-	return not line.startswith(' ')\
-	   and all([x.isdigit() for x in line.split(' ')[0]])
-
-TIME_OF_DAY = ['DAG',
-               'ETTERMIDDAG',
-               'KVELD',
-               'MORGEN',
-               'NATT',
-               'SAMTIDIG',
-               'SAMTDIG']
-
-from qshot.lib.helpers import unicode_hack
-_SCENE_ENTRY = {'pages': [],
-                'lines': [],
-                'scene_number': None,
-                'time':'',
-                'int_ext': ''}
-def read():
-	SHITBANG = ''
-	scenes = []
-	scene_entry = deepcopy(_SCENE_ENTRY)
-
-	#num, int_ext, title = 'q001.0', 'ext', u'Flåklypa sentrum'
-	PAGES = []
-	lines = TEXT.strip().split('\n')
-	for i, line in enumerate(TEXT.strip().split('\n')):
-		if '- Page' in line:
-			# Not sure if this is FinalDraft or the PDF text export
-			page_number = line.replace('-','').split('Page ')[-1].strip()
-			scene_entry['pages'].append(page_number)
-
-		elif line and line_is_scene_start(line):
-			scene_entry = deepcopy(_SCENE_ENTRY)
-			scenes.append(scene_entry)
-			scene_entry['header'] = line
-
-			#if not scenes:
-			# The start of each scene is a line formatted as:
-			#   '[scene number]   [title]   [scene number]
-			#   '1   EXT. VERDENSROMMET     1'
-			scene_entry['scene_number'] = int(line.strip().split(' ')[0])
-			words = [x for x in line.split(' ')[1:-1] if x]
-
-			# extract time of day (where available)
-			if words[-2] == '-' and words[-1] in TIME_OF_DAY:
-				time_of_day = words[-1]
-				words = words[:-2]
-
-			# int/ext
-			if words[0].startswith('EXT.') or words[0].startswith('INT.'):
-				scene_entry['int_ext'] = words[0].replace('EXT.','ext')\
-				                                 .replace('INT.','int')
-				words = words[1:]
-
-			scene_entry['location'] = ' '.join(words).strip().lower().capitalize()
-		else:
-			scene_entry['lines'].append(line)
-
-	#final cleanup
-	for i, scn in enumerate(scenes):
-		#scn['text'] = scn['header'] + '\n'.join(scn['lines']).strip()
-		if scn['scene_number'] == 60:
-			scn
-
-		if not scn['pages']:
-			if i==0:
-				scn['pages'] =	['1']
-			else:
-				scn['pages'] =	[scenes[i-1]['pages'][-1]]
-				if not scn['pages']:
-					scn['pages'] =	[scenes[i-2]['pages'][-1]]
-					if not scn['pages']:
-						scn['pages'] =	[scenes[i-3]['pages'][-1]]
-						if not scn['pages']:
-							scn['pages'] =	[scenes[i-4]['pages'][-1]]
-	return scenes
-
-def create_shots():
-	scenes = read()
-	from qshot.lib.helpers import range_str
-	for scn in scenes:
-		if scn['scene_number'] == 60:
-			scenes
-		scn['pagenums'] = range_str(*map(int, scn['pages']))
-		scn['text'] = ( u'{scene_number} - {location} ({int_ext}) - page {pagenums}'.format(**scn) + \
-			            '\n'.join(scn['lines']))
-		print scn['text'].split('\n')[0]
-		#print '-'*80
-	SHOTS = []
 
 
-	from qshot.sql.model import Project, Shot, Sequence
-	PROJECT = Project.find_one(Project.code=='elias')
-	SEQ = Sequence('Animatic 1', project=PROJECT)
-
-	SHOTS = []
-	for i, c in enumerate(scenes):
-		shot = Shot('scn_%02d' % c['scene_number'],
-			        project     = PROJECT,
-			        title  = u'{location} ({int_ext}) - page: {pagenums}'.format(**c),
-			        sequence    = SEQ,
-			        int_ext     = c['int_ext'],
-			        location    = c['location'],
-			        time_of_day = c['time'],
-			        screenplay  = c['text'])
-		shot.add_to_session()
-
-	print '\n' * 10
-	Shot.commit()
-
-	for shot in SHOTS:
-		#code, int_ext, title, lines in seq_entry:
-		print '-' * 80
-		print shot
-##	shot = Shot(**shot)
-##	print shot.screenplay
-##	shot.add_to_session()
-##for s in SHOTS:
-##	print s['location']
-##	print s['time_of_day']
-##
-##Shot
-##Shot.commit()
-###u'EXT. SKOGEN / INT. KART - MONTASJE                                87'
-###u'INT/EXT. SETRA - MONTASJE                                       124'
 
 LOCATION_REPORT = u"""23	EXT. AUTOMATISERT VERFT	34	1 5/8
 HURTIGRUTEN (6), ELIAS (8), BØYVIND (2)
@@ -5583,6 +5410,135 @@ STELLA (4), LILLE-GRAVE (6), VESLE-BORET (6), ELIAS (4), GRAVER'N (3)
 
 12	INT. VERFTET - DAG - SAMTIDIG	9	2 3/8
 GOLIAT (5), ELIAS (8), KRUSE (3), TRÅLE (2), HÅKON (7)"""
+
+
+
+
+
+from copy import deepcopy
+
+def line_is_scene_start(line):
+	return not line.startswith(' ')\
+	   and all([x.isdigit() for x in line.split(' ')[0]])
+
+TIME_OF_DAY = ['DAG',
+               'ETTERMIDDAG',
+               'KVELD',
+               'MORGEN',
+               'NATT',
+               'SAMTIDIG',
+               'SAMTDIG']
+
+from qshot.lib.helpers import unicode_hack
+_SCENE_ENTRY = {'pages': [],
+                'lines': [],
+                'scene_number': None,
+                'time':'',
+                'int_ext': ''}
+def read():
+	SHITBANG = ''
+	scenes = []
+	scene_entry = deepcopy(_SCENE_ENTRY)
+
+	#num, int_ext, title = 'q001.0', 'ext', u'Flåklypa sentrum'
+	PAGES = []
+	lines = TEXT.strip().split('\n')
+	for i, line in enumerate(TEXT.strip().split('\n')):
+		if '- Page' in line:
+			# Not sure if this is FinalDraft or the PDF text export
+			page_number = line.replace('-','').split('Page ')[-1].strip()
+			scene_entry['pages'].append(page_number)
+
+		elif line and line_is_scene_start(line):
+			scene_entry = deepcopy(_SCENE_ENTRY)
+			scenes.append(scene_entry)
+			scene_entry['header'] = line
+
+			#if not scenes:
+			# The start of each scene is a line formatted as:
+			#   '[scene number]   [title]   [scene number]
+			#   '1   EXT. VERDENSROMMET     1'
+			scene_entry['scene_number'] = int(line.strip().split(' ')[0])
+			words = [x for x in line.split(' ')[1:-1] if x]
+
+			# extract time of day (where available)
+			if words[-2] == '-' and words[-1] in TIME_OF_DAY:
+				scene_entry['time_of_day'] = words[-1].lower()
+				words = words[:-2]
+			else:
+				scene_entry['time_of_day'] = ''
+
+			# int/ext
+			if words[0].startswith('EXT.') or words[0].startswith('INT.'):
+				scene_entry['int_ext'] = words[0].replace('EXT.','ext')\
+				                                 .replace('INT.','int')
+				words = words[1:]
+
+			scene_entry['location'] = ' '.join(words).strip().lower().capitalize()
+		else:
+			scene_entry['lines'].append(line)
+
+	#final cleanup
+	for i, scn in enumerate(scenes):
+		#scn['text'] = scn['header'] + '\n'.join(scn['lines']).strip()
+		if scn['scene_number'] == 60:
+			scn
+
+		if not scn['pages']:
+			if i==0:
+				scn['pages'] =	['1']
+			else:
+				scn['pages'] =	[scenes[i-1]['pages'][-1]]
+				if not scn['pages']:
+					scn['pages'] =	[scenes[i-2]['pages'][-1]]
+					if not scn['pages']:
+						scn['pages'] =	[scenes[i-3]['pages'][-1]]
+						if not scn['pages']:
+							scn['pages'] =	[scenes[i-4]['pages'][-1]]
+	return scenes
+
+def create_shots():
+	scenes = read()
+	from qshot.lib.helpers import range_str
+	for scn in scenes:
+		if scn['scene_number'] == 60:
+			scenes
+		scn['pagenums'] = range_str(*map(int, scn['pages']))
+		scn['text'] = ( u'{scene_number} - {location} ({int_ext}) - page {pagenums}'.format(**scn) + \
+			            '\n'.join(scn['lines']))
+		print scn['text'].split('\n')[0]
+		#print '-'*80
+	SHOTS = []
+
+
+	from qshot.sql.model import Project, Shot, Sequence
+	PROJECT = Project.find_one(Project.code=='elias')
+	SEQ = Sequence('Animatic 1', project=PROJECT)
+
+	SHOTS = []
+	for i, c in enumerate(scenes):
+		c['tod'] = (' (%s)' % c['time_of_day'] if c['time_of_day'] else ' ')
+		shot = Shot('scn_%02d' % c['scene_number'],
+			        project     = PROJECT,
+			        title  = u'{location}{tod} - page: {pagenums}'.format(**c),
+			        sequence    = SEQ,
+			        int_ext     = c['int_ext'],
+			        location    = c['location'],
+			        time_of_day = c['time_of_day'],
+			        screenplay  = c['text'])
+		shot.add_to_session()
+		SHOTS.append(shot)
+
+		print '-' * 80
+		print shot, shot['location'], shot['time_of_day'], shot['int_ext']
+
+	print '\n' * 10
+	Shot.commit()
+
+if __name__=='__main__':
+	create_shots()
+
+
 lines = LOCATION_REPORT.split('\n')
 SCENES = {}
 ##def screenplay_name(x):
@@ -5608,65 +5564,75 @@ SCENES = {}
 ##	           u'vesle-boret':'',
 ##
 ##	           }
-for i, line in enumerate(lines): # line = lines[0]
-	if line and all([x.isdigit() for x in line.split('\t')[0]])\
-	   and lines[i+1]:
-		scn = int(line.split('\t')[0])
-		charsx = [x for x in lines[i+1].split('(')
-		         if x and '(' not in x]
-		chars = []
-		for i, x in enumerate(charsx):
-			if ')' in x:
-				splat = x.split('), ')
-				if len(splat)>1:
-					chars.append(splat[1].strip().lower())
+def link_assets():
+	for i, line in enumerate(lines): # line = lines[0]
+		if line and all([x.isdigit() for x in line.split('\t')[0]])\
+		   and lines[i+1]:
+			scn = int(line.split('\t')[0])
+			charsx = [x for x in lines[i+1].split('(')
+				     if x and '(' not in x]
+			chars = []
+			for i, x in enumerate(charsx):
+				if ')' in x:
+					splat = x.split('), ')
+					if len(splat)>1:
+						chars.append(splat[1].strip().lower())
+				else:
+					chars.append(x.strip().lower())
+			SCENES[scn] = chars
+	ORPHANS = []
+	assetnames = ('recer jentebaat_3 vesle_boret torre lastebaat_dame lastebaat_mann seilbaater_mini seilbaater riva racer maaker lille_grave le_curbaatsier kula jentebaat_2 jentebaat_1 haakon gapa grabben '
+		          'gaffeltruck2 gaffeltruck1 elias_lunvik elias_city daycruiser freightship_2 freightship_1 cabincruiser berit boyvind bajas vaaghals hurtigruten stella senior princess klaeb klure goliath '
+		          'kjapp sjarke cruiser lilleblink luca tralle helinor brasi traale rocky duppe krana storeblink elias').split(' ')
+	
+	
+	for scn, assets in SCENES.items():
+		for i,x in enumerate(assets):
+			if x==u'spansk lastebåt 1&2':
+				assets.pop(i)
+				assets.extend(('lastebaat_dame','lastebaat_mann'))
+	
+			for fa,en in ((u'tørre','torre'),
+				          (u'bøyvind','boyvind'),
+				          (u'klæb','klaeb'),
+				          (u'spansk lastebåt 1', 'lastebaat_dame'),
+				          (u'spansk lastebåt 2', 'lastebaat_mann'),
+				          (u'hellinor','helinor'),
+				          (u'gåpå','gaapaa'),
+				          (u'måkene', 'maaker'),
+				          (u'tråle', 'traale'),
+			              (u'våghals','vaaghals'),
+				          (u'lille-grave', 'lille_grave')):
+				if x == fa:
+					print fa,'>',en
+					assets[i] = en
+	
+	
+	
+	from qshot.sql.model import Shot,Asset
+	db_shots = Shot.find_by(projectname='elias')
+	db_assets = Asset.find_by(projectname='elias', type='char')
+	db_shots = dict((x.code,x) for x in db_shots)
+	db_assets = dict((x.code,x) for x in db_assets)
+	for x in  db_assets.values():
+		if x.shortname:
+			db_assets[x.shortname] = x
+	
+	for scn, assets in SCENES.items():
+		for ass in assets:
+			if ass==u'bøyvind':
+				ass	= 'boyvind'
+			if ass not in db_assets:
+				ORPHANS.append(ass)
+				print '%s: "%s"' % (scn, ass)
 			else:
-				chars.append(x.strip().lower())
-		SCENES[scn] = chars
-ORPHANS = []
-assetnames = ('recer jentebaat_3 vesle_boret torre lastebaat_dame lastebaat_mann seilbaater_mini seilbaater riva racer maaker lille_grave le_curbaatsier kula jentebaat_2 jentebaat_1 haakon gapa grabben '
-              'gaffeltruck2 gaffeltruck1 elias_lunvik elias_city daycruiser freightship_2 freightship_1 cabincruiser berit boyvind bajas vaaghals hurtigruten stella senior princess klaeb klure goliath '
-              'kjapp sjarke cruiser lilleblink luca tralle helinor brasi traale rocky duppe krana storeblink elias').split(' ')
+				shot = db_shots['scn_%02d'%scn]
+				shot.assets.append(db_assets[ass])
+	for x in sorted(set(ORPHANS)):
+		print x.lower()
+	Asset.commit()
 
+#def ink_sets
 
-for scn, assets in SCENES.items():
-	for i,x in enumerate(assets):
-		if x==u'spansk lastebåt 1&2':
-			assets.pop(i)
-			assets.extend(('lastebaat_dame','lastebaat_mann'))
-
-		for fa,en in ((u'tørre','torre'),
-		              (u'bøyvind','boyvind'),
-		              (u'klæb','klaeb'),
-		              (u'spansk lastebåt 1', 'lastebaat_dame'),
-		              (u'spansk lastebåt 2', 'lastebaat_mann'),
-		              (u'hellinor','helinor'),
-		              (u'gåpå','gaapaa'),
-		              (u'måkene', 'maaker'),
-		              (u'tråle', 'traale'),
-		              (u'lille-grave', 'lille_grave')):
-			if x == fa:
-				assets[i] = en
-
-
-
-from qshot.sql.model import Shot,Asset
-db_shots = Shot.find_by(projectname='elias')
-db_assets = Asset.find_by(projectname='elias', type='char')
-db_shots = dict((x.code,x) for x in db_shots)
-db_assets = dict((x.code,x) for x in db_assets)
-for x in  db_assets.values():
-	if x.shortname:
-		db_assets[x.shortname] = x
-
-for scn, assets in SCENES.items():
-	for ass in assets:
-		if ass not in db_assets:
-			ORPHANS.append(ass)
-		else:
-			shot = db_shots['scn%02d'%scn]
-			shot.assets.append(db_assets[ass])
-for x in sorted(set(ORPHANS)):
-	print x.lower()
-for x in sorted(set(ORPHANS)):
-	print x.lower()
+if __name__=='__main__':
+	link_assets()

@@ -205,6 +205,10 @@ class EntityPage_Gui(object):
 		   and CONFIG.ASSTOOL_TEST:
 			SCRATCH.addAssToolTab(self, TAB)
 
+		if self.projectname =='elias'\
+		   and self.page_type=='Shot':
+			SCRATCH.addScreenplayTab(self, TAB)
+
 		if self.page_type == 'Cut':# 2.37 CutPage
 			import qshot.entities.cut.page.cut_widgets as cut_widgets
 			self.cutInfoPanel = cut_widgets.CutInfo(self.widget, self.config_page)
