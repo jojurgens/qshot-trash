@@ -150,6 +150,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self._emit_filters_changed()
 
 
+	@qshot.catch_errors # Georg bizarro bug - self.accordions empty
 	def _after_build(self):
 		self.__debug2('')
 		self._setup_custom_search_widgets()
