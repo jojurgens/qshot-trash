@@ -81,9 +81,15 @@ class _basebase(object):
 		this_side_ids = [x.id for x in self] \
 		    if isinstance(self, EntityList) else [self.id]
 
+		# Pass project as well, so that we can use project specific model 
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
 		other_side = _find(link_type,
 		                   [[relation_column, 'is', this_side_ids]],
-		                   order_by = order_by[link_type],)
+		                   project = project,
+		                   order_by = order_by.get(link_type, 'code'),
+		                   query_name='q::fetch_other_side')
 		return other_side
 
 
@@ -101,6 +107,12 @@ class _basebase(object):
 		other_side = _find(link_type, [['id', 'is', linked_ids]])
 ##		                    ['project_id','is',x['project_id']]])
 		return other_side
+
+	def _get_project(self, only_if_single=True):
+		projects = [x.project for x in self]
+		if only_if_single and len(set(projects)) > 1:
+			return None
+		return projects[0]
 
 
 	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
@@ -282,7 +294,9 @@ class Entity(_basebase):
 				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
 				if not isinstance(value, entitylist_class):
 					for i, ent in enumerate(value):
-						if not isinstance(ent, entity_class):
+						# some kind of import prioblem here that makes isinstance fail
+						##if not isinstance(ent, entity_class):
+						if ent.__class__.__name__ != entity_class.__name__:
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
@@ -393,6 +407,7 @@ class Entity(_basebase):
 
 		other_side = _find(child_type,
 		                   [[relation_column, 'is', self.id]],
+		                   #project = self._get_project(),
 		                   query_name = 'q::fetch_children')
 
 		if set_attribute:

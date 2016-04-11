@@ -277,8 +277,15 @@ class ShotList(EntityList, _TaskMixin):
 	def _fetch_one_to_many_1(self, entity_type):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
+
+		# Pass project as well, so that we can use project specific model 
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
 		entities = _api.find(entity_type,
 		                     shot_id = [s['id'] for s in self],
+		                     project = project,
+		                     query_name = 'ShotList._fetch_one_to_many_1',
 		                     order_by = order_by[entity_type])
 		entities_by_shot = {}
 		for x in entities:

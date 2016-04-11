@@ -73,14 +73,7 @@ class QuerySet(object):
 			raise qshot.QueryRefactor(
 			    'self.query = self.query.filter(m.Asset.path_root != None)')
 
-		if not project and qshot.QueryRefactor\
-		   and entity_type not in ('Project','Note','Task','Assetfile')\
-		   and 'project_id' in CLS.columns()\
-		   and query_name not in ('q::add_master_version_to_shot',
-		                          'q::fetch_many_to_many',
-		                          'q::fetch_children',
-		                          'q::TakeList._fetch_one_to_many_2'):
-			raise qshot.QueryRefactor('project is None')
+		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
 
 		columns = columns or []
 		if columns:
@@ -424,17 +417,24 @@ class QuerySet(object):
 	def _defer_hack(self, entity_type, project):
 		# UNDEFER HACK 2016-03-14
 		# simply add deferred columns here as needed. This wil be made config'able
+
+		if entity_type!='Shot':
+			return [], []
+
+		if not project:
+			print 'Warning: No project specified. cannot apply project specific query settings'
+			return [], []
+
 		defer, undefer = [], []
-		if entity_type=='Shot':
-			if not project:
-				raise qshot.ArgumentError('project not specified')
-			projectname = ''
-			if isinstance(project, basestring):
-				projectname = project
-			else:
-				projectname = project['code']
-			if projectname == 'solan2':
-				undefer = 'cut_data'
+
+		projectname = ''
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+		if projectname == 'solan2':
+			undefer = 'cut_data'
+
 		return defer, undefer
 
 	def print_query(self, pretty=True, separator=''):
@@ -482,6 +482,17 @@ class QuerySet(object):
 		self.query = self.query.filter(*args)
 		return self.query
 
+
+	def _validate_project_argument_HACK(self, project, entity_type, query_name, CLS):
+		if not project and qshot.QueryRefactor\
+	       and entity_type not in ('Project','Note','Task','Assetfile')\
+	       and 'project_id' in CLS.columns()\
+	       and query_name not in ('q::add_master_version_to_shot',
+	                              'q::fetch_many_to_many',
+	                              'q::fetch_children',
+	                              'q::fetch_other_side',
+	                              'q::TakeList._fetch_one_to_many_2'):
+			raise qshot.QueryRefactor('project is None')
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
