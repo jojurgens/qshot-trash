@@ -544,7 +544,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
 	has_dialogue = sq.Column(sq.Boolean, default=0)
-	screenplay   = sq.Column(sq.Unicode(9999), default='')
+	screenplay   = sq.Column(sq.Unicode(9999), default=u'')
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)

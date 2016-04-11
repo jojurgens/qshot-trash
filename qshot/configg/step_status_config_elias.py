@@ -29,9 +29,9 @@ ELIAS_PIPELINE_STEPS = _(
                           'look',
                           'shapes',
                           'rig'),
-              Shot     = ('stboard_a1',
-                          'edit_a1'),
-              Sequence = ('stboard_a1',
+              Shot     = ('stbrd_1',
+                          'edit_1'),
+              Sequence = ('stbrd_a1',
                           'edit_a1'),
               ),
     status = _(Task = ELIAS_TASK_STATUS)

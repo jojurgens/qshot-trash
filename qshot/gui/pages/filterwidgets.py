@@ -38,6 +38,10 @@ class SecretClickLabel(QtGui.QLabel):
 class Bobby:
 	"""Temp hack, gonna refactor"""
 	def __init__(self, data):
+		if data:
+			self._init(data)
+
+	def _init(self, data):
 		if isinstance(data, basestring):
 			data = {'code': data}
 		self.data = data
@@ -51,6 +55,12 @@ class Bobby:
 		self.icon = None # qicons.arrow.thin_right_8
 		self.checkBox = True
 		self.id = data.get('id')
+
+	def __getstate__(self):
+		return self.data
+
+	def __setstate__(self, data):
+		self._init(data)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
