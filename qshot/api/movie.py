@@ -29,9 +29,12 @@ def Kreate_if(entity, step='', moviefile='', is_master=False, commit=True):
 	movie = None
 	result = ''
 
-	for m in entity.movies:
-		if m.step==step and m.path_base==moviefile:
-			movie = m
+	# Match by step and path to movies that have already been registered
+	# on this shot. If we find a match, we'll just update file size and date; 
+	# otherwise, we create a new record
+	for mov in entity.movies:
+		if mov.step==step and mov.path_base==moviefile:
+			movie = mov 
 			break
 
 	if not movie:
@@ -147,7 +150,7 @@ def _batch_update_knutsen(projectname, master_only=None):
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
-	seqs = api.find('Sequence', projectname=projectname)#, code='q001.0')
+	seqs = api.find('Sequence', project=projectname)#, code='q001.0')
 
 	# hack until we have join along path
 	project = api.find_one('Project', code=projectname)
@@ -433,7 +436,7 @@ if __name__=='__main__':
 			                            Movie.projectname==projectname)
 			movs = movs.all()
 	else:
-		_batch_update_solan()
+		#_batch_update_solan()
 		_batch_update_knutsen()
 		#print 'Set info on %i movies' % len(movs)
 		movs = Movie.find(Movie.projectname==projectname,
