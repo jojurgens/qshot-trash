@@ -5,6 +5,9 @@ released:2016-04-05
 
 ==================================================
 
+# 2.5.5d - 2016-04-07
+* Scan Versions: Fix thumbnail error (was making denoise submit fail)
+
 # 2.5.5c - 2016-04-05
 * Scan Versions: Cleanup set layer, set main
 
