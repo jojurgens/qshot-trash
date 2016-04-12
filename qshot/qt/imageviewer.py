@@ -1090,6 +1090,7 @@ def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnD
 		owner.imageViewer = MainWindow(parent, images, startAt,
 		                                closeOnEscapePressed=closeOnEscapePressed,
 		                                launchNewOnDoubleClick=launchNewOnDoubleClick)
+		owner.imageViewer.resize(1000, 800)
 		owner.imageViewer.show()
 	else:
 		#self.imageViewer.jumpTo(startAt)

@@ -75,7 +75,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		                                                      'private': 'qshot-dev' not in __file__,
 ##		                                                      'columnGroup': 'Main'}),
 
-			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd'),
+			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -85,9 +85,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    tagEditor.Column(code='assets',
 		                     nicename='Assets',
 		                     cellClass = tagEditor.AssetListCell),
-			('location',       'Set',       'str',      False,    {'hidden': not SM,
-		                                                           'textColor': Color2(look.colors.asset.set2),
-		                                                           'multiEdit': False}),
+			('location',       'Location',       'str',      not SM,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+		                                                                'textColor': Color2(look.colors.asset.set2) if SM else None,
+		                                                                'multiEdit': not SM}),
 
 		    ('cut_duration',  'Frames',    'int',      True,   {'align': 'right',
 		                                                         'columnGroup': 'Editorial'}),
@@ -157,14 +157,20 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		                                                         'columnGroup': 'Editorial',
 ##		                                                         'width':80}),
 
-		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel','knerten_02','dmt'),
+			('screenplay',      '',         'str',     edit,    {'private': projectname != 'elias',
+		                                                         'width':250,
+		                                                         'lineBreaks': True,
+		                                                         'showTooltip': True}),
+
+		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel',
+		                                                                                       'knerten_02','dmt','elias','dbconfig'),
 		                                                         'lineBreaks': True,
 		                                                         'width':50,
 		                                                         'showTooltip': True}),
 ##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM,
-		                                                         'wordwrap':  WORDWRAP and SM,
-		                                                         'multiEdit': False}),
+			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		                                                         'wordwrap':  False,
+		                                                         'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
@@ -224,7 +230,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
 			self._columns_config.extend(xversion_columns)
-
 
 		if SM:
 			self.add_sm_columns(SM, SOLAN2)

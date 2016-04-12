@@ -237,8 +237,8 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		source = source % thumbOrigWidth
 	if not source:
 		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
-	dest = Path(source.replace('S:/pipeline/qshot_storage',
-		                       'C:/qvisten_pipeline/qshot_storage'))
+	dest = Path(source.replace('S:/pipeline/qshot_storageX',
+		                       'C:/qvisten_pipeline/qshot_storageX'))
 	return dest
 	if not dest.exists() or dest.older(source):
 		try:

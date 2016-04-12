@@ -571,7 +571,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	has_dialogue = sq.Column(sq.Boolean, nullable=True)
+	has_dialogue = sq.Column(sq.Boolean, default=0)
+	screenplay   = sq.Column(sq.Unicode(9999), default=u'')
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
@@ -1014,17 +1015,17 @@ class Take(_b.EntityBase, DeclarativeBase,
 		super(Take, self).__init__(*args, **kwargs)
 
 	code          = sq.Column(sq.String(64))
-	name          = sq.Column(sq.String(64)) # name
-	description   = sq.Column(sq.Unicode(256)) # name
-	started      = sq.Column(sq.DateTime) # 'timeInserted',
+	name          = sq.Column(sq.String(64), default='') # name
+	description   = sq.Column(sq.Unicode(256), default=u'') # name
+	started       = sq.Column(sq.DateTime) # 'timeInserted',
 	finished      = sq.Column(sq.DateTime) # 'timeFinished',
-	seqname       = sq.Column(sq.String(32))
-	shotname      = sq.Column(sq.String(32))
-	layer         = sq.Column(sq.String(32))
+	seqname       = sq.Column(sq.String(32), default='')
+	shotname      = sq.Column(sq.String(32), default='')
+	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
-	image_quality = sq.Column(sq.String(16))
-	status        = sq.Column(sq.String(32))
+	image_quality = sq.Column(sq.String(16), default='')
+	status        = sq.Column(sq.String(32), default='')
 
 	length_full   = sq.Column(sq.Integer)
 	length_real   = sq.Column(sq.Integer)
@@ -1033,22 +1034,22 @@ class Take(_b.EntityBase, DeclarativeBase,
 	tail          = sq.Column(sq.Integer)
 	cut_in        = sq.Column(sq.Integer)
 	cut_out       = sq.Column(sq.Integer)
-	audio         = sq.Column(sq.String(256))
+	audio         = sq.Column(sq.String(256), default='')
 	audio_offset  = sq.Column(sq.Integer)
 
-	animator      = sq.Column(sq.Unicode(32))
-	lighting_camera = sq.Column(sq.Unicode(32))
-	camera_assistant = sq.Column(sq.Unicode(32))
-	camera        = sq.Column(sq.String(32))
-	lens          = sq.Column(sq.String(32))
-	iso           = sq.Column(sq.String(32))
-	aperture      = sq.Column(sq.String(32))
-	shutter       = sq.Column(sq.String(32))
-	camera_motion = sq.Column(sq.String(32))
+	animator      = sq.Column(sq.Unicode(32), default=u'')
+	lighting_camera = sq.Column(sq.Unicode(32), default=u'')
+	camera_assistant = sq.Column(sq.Unicode(32), default=u'')
+	camera        = sq.Column(sq.String(32), default='')
+	lens          = sq.Column(sq.String(32), default='')
+	iso           = sq.Column(sq.String(32), default='')
+	aperture      = sq.Column(sq.String(32), default='')
+	shutter       = sq.Column(sq.String(32), default='')
+	camera_motion = sq.Column(sq.String(32), default='')
 	aspect        = sq.Column(sq.Float)
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
-	path_base     = sq.Column(sq.String(256))
+	path_base     = sq.Column(sq.String(256), default='')
 	_thumbnail    = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	created       = sq.Column(sq.Boolean)
 	local_shoot   = sq.Column(sq.Boolean, default=False)
@@ -1058,6 +1059,12 @@ class Take(_b.EntityBase, DeclarativeBase,
 	main          = sq.Column(sq.Boolean)
 	_overrides    = sq.Column(sq.String(256), info={'join': ','})
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
+	#xml          = sq.Column(sq.VARCHAR(256))
+	# new knerten columns
+	#comment_shot = sq.Column(sq.Unicode(2000), default=u'')
+	cut_in_tc    = sq.Column(sq.Integer)
+	cut_out_tc   = sq.Column(sq.Integer)
+	shoot_day    = sq.Column(sq.Integer)
 
 	@sq.orm.validates('main')
 	def _validate_main(self, key, value):
@@ -1522,6 +1529,18 @@ Assetfile.shot = sq.orm.relationship(cap('Shot'),
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
+
+
+# Gallery > Take
+setattr(Take, qshot.GALLERY,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'take',
+                            lazy=True))
+Assetfile.take = sq.orm.relationship(cap('Take'),
+                                     back_populates=qshot.GALLERY,
+                                     primaryjoin='Assetfile.take_id==Take.id',
+                                     lazy=True)
+Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 
 ##if _INCLUDE_DEPRECATED:
 ##	Assetfile.user = sq.orm.relationship(cap('User'),

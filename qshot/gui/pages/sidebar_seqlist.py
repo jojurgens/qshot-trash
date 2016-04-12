@@ -1,6 +1,6 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-
+import qshot.lib.helpers as h
 import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.gui.pages.sidebar as sidebar
@@ -310,14 +310,19 @@ class SeqListWidget(QtGui.QListWidget):
 		#self.load(sequences)
 
 
-	def fetchSequences(self, step='', order_by=''):
+	def fetchSequences(self, step='', order_by='', show_omit=False):
 		self._debug('call reader.get_seqnames()')
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
 		self.sequences = qr.get_seqnames(self.config_page['projectname'],
 		                                 task_status = step,
 		                                 order_by = order_by,
+		                                 show_omit = show_omit,
 		                                 caller='SeqListWidget.fetch')
+
+		nicesort = h.natural_sort([x['code'] for x in self.sequences])
+		seqs = dict((q['code'], q) for q in self.sequences)
+		self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
 
 
@@ -392,9 +397,9 @@ class SeqListWidget(QtGui.QListWidget):
 
 		self.blockSignals(False)
 
-	def reload(self):
+	def reload(self, show_omit=False):
 		self._debug('')
-		self.fetchSequences()
+		self.fetchSequences(show_omit=show_omit)
 		self.clear()
 		self.load(self.sequences)
 		#self.clearSelection()
@@ -403,6 +408,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._debug('')
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
+		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
 		menu.exec_(event.globalPos())
 
 	def wheelEvent(self, event):

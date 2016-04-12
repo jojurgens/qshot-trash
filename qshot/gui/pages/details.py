@@ -434,6 +434,8 @@ QPushButton::menu-indicator {
 		if secretArgument!=938398383:
 			secretArgument = 'breakpoint 2016-02-05'
 		self.thumbController.setThumbnail(entity)
+		if hasattr(self.gui, 'movieWarning'):
+			self.gui.movieWarning.setText('')
 
 
 	def clear(self): # from messy home version. test this!

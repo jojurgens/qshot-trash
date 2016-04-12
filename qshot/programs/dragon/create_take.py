@@ -73,7 +73,7 @@ def quick_create(shot, text):
 	shot = resolve_entity('Shot', shot, joinedload=['takes', 'sequence', 'project'])
 
 ##	            _thumbnail = str({'thumbnail_sizes': [(320, 320)],
-##	                              'thumbnail_path': 'S:/pipeline/qshot_storage/thumbnails/Assetfile/4970/thumbnail_320.png'}),
+##	                              'thumbnail_path': 'S:/pipeline/qshot_storageX/thumbnails/Assetfile/4970/thumbnail_320.png'}),
 
 	args = dict(code     = '%s - x%i' % (shot.code, len(shot.takes)+1),
 	            name     = 'x%i' % (len(shot.takes)+1),

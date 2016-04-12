@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+##__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
+##           'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
+##           'DateEdit', 'LinkLabel', 'QuickFilterButton', 'Separator', 'SideBar']
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -72,6 +75,8 @@ class SideBar(sidebar.SideBar):
 
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
+		elif self.config_page['projectname']=='elias':
+			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -268,7 +273,12 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		return entries
 
 
-
+# 2.5
+"""
+		if self._projectname=='elias':
+		entries =  [
+				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
+"""
 class Box_SmShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmShotData')

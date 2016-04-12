@@ -195,7 +195,7 @@ def get_dbconfig(filters, loadObject):
 	return data
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
-                 order_by='code', caller=''):
+                 order_by='code', caller='', show_omit=False):
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	Q, T = m.Sequence, m.Task
@@ -207,8 +207,13 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	if projectname=='solan2':
 		fields.append(Q.old_name)
 
-	seq_query = Q.find_columns(fields,
+	if show_omit:
+		seq_query = Q.find_columns(fields,
 	                       [Q.projectname==projectname, Q.exclude_omit()],
+	                       return_query=True)
+	else:
+		seq_query = Q.find_columns(fields,
+	                       [Q.projectname==projectname],
 	                       return_query=True)
 	connection = db.ConnectionWrapper(auto_close=False)
 	seqs = connection.execute(seq_query,

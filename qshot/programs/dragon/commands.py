@@ -244,6 +244,10 @@ class FinishShoot(object):
 
 		# do qube
 		# ...
+		import qshot.entities.note.note_widgets as note_widgets
+		dialog = note_widgets.CreateNoteDialog(self.widget, self.shot,
+		                                       self.shoot_tasks[0])
+		dialog.exec_()
 
 		if self.widget and self._SHOW_MESSAGES:
 			from qshot.qt import QtGui

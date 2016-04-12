@@ -42,14 +42,14 @@ class ViewContextMenu(QtGui.QMenu):
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
-	def __init__(self, parent, MEGA, mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
 		self.DICT = self.__dict__
 		self.APP = MEGA
 
-		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
-		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
+		self._mouseClickPosition = QtGui.QCursor.pos()
+		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
 		super(ViewContextMenu, self).__init__(parent)
 
 		self.hovered.connect(self.showActionToolTip)
@@ -742,7 +742,17 @@ class ThumbnailMenu(QtGui.QMenu):
 			           enabled=True)
 
 		makeAction(self, 'Open Thumbnail Folder',
-		           self.open_thumbnail_parent,
+		           lambda: self.open_thumbnail_parent('thumbnail'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Source Folder',
+		           lambda: self.open_thumbnail_parent('origin'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Cache Folder',
+		           lambda: self.open_thumbnail_parent('source'),
 		           qicons.folder_open,
 		           enabled=True)
 
@@ -797,9 +807,24 @@ class ThumbnailMenu(QtGui.QMenu):
 			thumbnail = eval(data['_thumbnail'])
 
 		if thumbnail:
-			pth = thumbnail.get('thumbnail_path')
+			if what == 'origin':
+				pth = thumbnail.get('thumbnail_origin')
+			elif what == 'source':
+				pth = thumbnail.get('thumbnail_source')
+			else:
+				pth = thumbnail.get('thumbnail_path')
 			if pth:
 				pth = os.path.dirname(pth)
+			
+			if not pth or not os.path.exists(pth):
+				DADDY.signal_command.emit('popupMessage',
+				                          {'message': 'Could not find folder',
+				                           'timeout': 1000,
+				                           'point': self._mouseClickPosition})
+			else:
+				os.startfile(pth)
+				
+			"""3.0 deprecated?
 			if not pth:
 				# this is sent all the way up to mainWindow, which took forever, and it
 				# completely pointless, since grid already has a similar method
@@ -815,6 +840,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				                           'point': self._mouseClickPosition})
 			else:
 				os.startfile(pth)
+			"""
 
 
 	def use_as_seqthumb(self, treeItem):
@@ -1192,12 +1218,14 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    "Batch Export Selected to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
+				'enabled':  qshot.LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
 			    'label':    "Batch Export All to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
+				'enabled':  qshot.LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
 
 			'export_entitylist_webpage': {

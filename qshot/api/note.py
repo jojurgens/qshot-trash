@@ -403,8 +403,10 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	return notes
 
 
-if __name__=='__main__':
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
-	test._run()
+
+
+
+##	import imp, sys
+##	import qshot
+##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
+##	test._run()

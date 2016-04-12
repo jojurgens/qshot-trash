@@ -173,7 +173,7 @@ def create(entity, dropped,
 		if qube_label:
 			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
-		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User'):
+		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
@@ -335,7 +335,7 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
 		# no-thumbnail file type
 		_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
-		thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
+		thumbnail_source = qshot.storage('filetypes') + '/%s.png' % ext
 
 	elif filetype == 'movie':
 		_log(2, 'extract_video_thumbnail()', verbosity, start_time)
@@ -396,7 +396,7 @@ def extract_video_thumbnail(f):
 	                                     overwrite=True)
 	if not movie_image.exists()\
 	   or movie_image.size()==0:
-		movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
+		movie_image = Path(qshot.storage('filetypes') + '/movie.png')
 	return movie_image
 
 

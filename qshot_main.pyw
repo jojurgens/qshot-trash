@@ -52,5 +52,7 @@ def qshot_main():
 	return _MAIN
 
 if __name__=='__main__':
+	import _qshot_core as core
+	QtCore, QtGui, Qt, qapp = core._init_qt()
 	qshot_main()
 	sys.exit(qapp.exec_())

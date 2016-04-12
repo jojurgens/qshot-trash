@@ -109,8 +109,12 @@ class CutDataCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		from qshot.lib.edl.timecode import f2t
 		if self.value:
-			self.value_display = shot_info.get_reel_summary_html(self.value)
-			self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+			try:
+				self.value_display = shot_info.get_reel_summary_html(self.value)
+				self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+			except:
+				# BUG 2016-04-04: 'cut_data': u'asdasdfasdf', id:21791
+				self.value_display = ''
 		else:
 			self.value_display = ''
 

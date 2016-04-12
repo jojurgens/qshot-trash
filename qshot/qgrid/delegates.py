@@ -1051,13 +1051,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		rowdata = item.sourceData()
 
 		if rowdata.get('entity_type')=='Version':
-			shot, step, name = rowdata['shot']['code'], rowdata['step'], rowdata['name']
+			args = {'master_icon':'', 'spacer':''}
+			args['shot'], args['step'], args['name'] = \
+			    rowdata['shot']['code'], rowdata['step'], rowdata['name']
 
-			master_icon, spacer = '', ''
 			if rowdata['master']:
-				if step=='comp':
+				if args['step']=='comp':
 					icon = qicons.gui.checkbox_12_green
-				elif step=='light':
+				elif args['step']=='light':
 					icon = qicons.gui.checkbox_12_blue
 				else:
 					icon = qicons.gui.checkbox_12_grey
@@ -1069,16 +1070,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				doc.addResource(QtGui.QTextDocument.ImageResource,
 			                    QtCore.QUrl('file:///'+qicons.gui.transparent),
 				                qicons.gui.transparent.getQPixmap())
-				master_icon = '<img src=file:///%s> '%icon
-				spacer = '<img src="file:///%s" width=14> '%qicons.gui.transparent
+				args['master_icon'] = '<img src=file:///%s> '%icon
+				args['spacer']      = '<img src="file:///%s" width=14> '%qicons.gui.transparent
 
 			text = ('{master_icon}{shot} {step}{spacer}<br>'
-			        '{spacer}{name}{spacer}').format(**locals())
+			        '{spacer}{name}{spacer}').format(**args)
 
 		else:
 			text = (item.getDisplayValue('name', '') \
 		            or item.getDisplayValue('code', '83ji2'))
 		return text
+
 
 	def _get_html__infoBox(self, img, item, doc):
 		if qshot_config.debug['reload_paint_thumbnail']:

@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+
+# 2.5: _after_build() - @qshot.catch_errors # Georg bizarro bug - self.accordions empty
+	
 import sys, time
 import pprint
 import qshot

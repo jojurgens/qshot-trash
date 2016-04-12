@@ -103,7 +103,7 @@ class FilmStripDelegateOld(BaseDelegate):
 		imageWidth = IMAGEWIDTH
 		imageHeight = self._delegatesSharedConfig['rowHeight']
 		self.frames = 20
-		self._pixMap = QtGui.QPixmap(r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_320.jpg")
+		self._pixMap = QtGui.QPixmap(qshot.storage('xxx')+r"thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_320.jpg")
 
 		#if not self.cellIsUnderCursor(index):
 		offset = 0
@@ -175,8 +175,8 @@ for i in range(10):
 	d['icon'] = qicons.balls.green
 	d['_thumbnail'] = {'filmstrip_sizes': '320',
 	                   'thumbnail_sizes': '64,128,240,320,512,720',
-	                   'thumbnail_path': r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_thumbnail_%i.jpg",
-	                   'filmstrip_path': r"S:\pipeline\qshot_storage2\thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_%i.jpg",
+	                   'thumbnail_path': qshot.storage('xxx')+r"thumbnails\big_buck_bunny\Version\67\08_a-team_001_thumbnail_%i.jpg",
+	                   'filmstrip_path': qshot.storage('xxx')+r"thumbnails\big_buck_bunny\Version\67\08_a-team_001_filmstrip_%i.jpg",
 	                   'filmstrip_gapsize': 10L,
 	                   'filmstrip_frames': 15}
 	d['mouseMove'] = ''

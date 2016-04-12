@@ -198,7 +198,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
 		              u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
 		              u'solan2_animatic35', u'test_project', 'hakkebakke',
-		              'hakkebakke_purgatory']
+	                  'hakkebakke_purgatory','elias']
 
 
 	def _buidLazyTabs(self):
@@ -414,6 +414,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			LOAD(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
+	# 2.5:
+	"""
+	
+		if self.config_page['projectname'] != 'knerten4':
+			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+
+	"""
 	def setDefaultSize(self, width, height):
 		print 'SET DEFAULT SIZE', width, height
 		if width:

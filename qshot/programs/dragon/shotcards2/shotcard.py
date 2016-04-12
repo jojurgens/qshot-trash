@@ -79,9 +79,6 @@ def do_shot(s):
 				thumb = ''
 		if '%' in thumb:
 			thumb = thumb % 240
-	shortname_color = SHOT_COLORS.get(s['_color'], '')
-	if shortname_color:
-		shortname_color = '%i,%i,%i' % shortname_color[1]
 
 	for k in 'title shortname time_of_day sm_moco sm_rig'.split(' '):
 		if not s[k]:
@@ -121,7 +118,7 @@ def do_shot(s):
 
 
         #'set_color': SET_COLORS.get(s['location'], ''),
-        'shortname_color': shortname_color,
+        'shortname_color': '', # solan2 deprecated
         'moco_color': ('white','#CCF')[s['sm_moco'] not in ('',None)]
     }
 	if sets and SET_COLORS.get(sets[0]['id']):

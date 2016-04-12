@@ -69,7 +69,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def purgeMove(self, action):
 		ids = [q.sourcedata['id'] for q in self.selected]
-		purgepy = qshot.ROOT + '/entities/version/purge.py'
+		purgepy = qshot.ROOT + '/entities/version/purge_frames.py'
 		command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
 
 		reply = QtGui.QMessageBox.critical(self, 'Death Murder Kill',
@@ -97,7 +97,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		                                   QtGui.QMessageBox.No)
 ##		if reply==QtGui.QMessageBox.Yes:
 ##			ids = [q.sourcedata['id'] for q in self.selected]
-##			purgepy = qshot.ROOT + '/entities/version/purge.py'
+##			purgepy = qshot.ROOT + '/entities/version/purge_frames.py'
 ##			command = purgepy + ' move '.join(map(str, ids))
 ##
 ##			bat = Path('R:/purgatory/history/purge_versions.bat')

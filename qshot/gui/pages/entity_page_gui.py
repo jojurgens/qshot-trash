@@ -240,7 +240,12 @@ class EntityPage_Gui(object):
 		                               self.config_page['name']+'/sidePanel/splitter_center')
 		return tabWidget
 
-
+	"""
+	2.5:
+		if self.projectname =='elias'\
+		   and self.page_type=='Shot':
+			SCRATCH.addScreenplayTab(self, TAB)
+	"""
 	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()
