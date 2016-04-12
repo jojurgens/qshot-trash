@@ -67,7 +67,7 @@ def move_thumbnail(entity, commit=False):
 	#---------------------------------------------------------------------------
 	# MOVE THUMBNAILS
 	if 'qshot_storage2' not in thumb_source \
-	   or (entity.projectname=='elias' and 'animondo' not in thumb_source) \
+	   or ('elias' in entity.projectname and 'animando' not in thumb_source) \
 	   or 'thumbnails/Asset' in thumb_source \
 	   or 'thumbnails/Assetfile' in thumb_source:
 		if not(entity.entity_type=='Sequence'\
@@ -104,7 +104,7 @@ def move_thumbnail(entity, commit=False):
 ##	if 'thumbnail_source' in thumb \
 ##	   and entity.entity_type != 'Version' \
 ##	   and 'qshot_storage2' not in thumb['thumbnail_source'] \
-##	   or (entity.projectname=='elias' and 'animondo' not in thumb_source):
+##	   or (entity.projectname=='elias' and 'animando' not in thumb_source):
 ##		thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
 ##		                                        entity.id, thumb['thumbnail_source'],
 ##		                                        "thumb_source.name")
@@ -126,7 +126,7 @@ def move_thumbnail(entity, commit=False):
 			strip_source = Path(thumb['filmstrip_path']).replace('//','/')
 
 			if strip_source and 'qshot_storage2' not in strip_source\
-			   or (entity.projectname=='elias' and 'animondo' not in thumb_source):
+			   or ('elias' in entity.projectname and 'animando' not in thumb_source):
 				# new filmstrip path - eg /thumbnails/Version/22298/q002.0_s007.0_filmstrip_%i.jpg
 				strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
 				thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
@@ -206,9 +206,9 @@ def move_thumbnails(entity_type, projectname=''):
 		if projectname:
 			query = query.filter(table.projectname==projectname,
 			                     table.retired==0)
-		if projectname!='elias' and entity_type not in ('Project', 'FLESK'):
+		if 'elias' not in projectname and entity_type not in ('Project', 'FLESK'):
 			query = query.filter(table.projectname.notlike('ko@ngsberg%'))
-		if projectname!='elias':
+		if 'elias' not in projectname:
 			query = query.filter(m.or_(table._thumbnail.like('%qshot_storage/%'),
 			                           table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
 		entities = query.all()
@@ -231,9 +231,14 @@ def move_thumbnails(entity_type, projectname=''):
 	if not DRY_RUN:
 		table.commit()
 
-DRY_RUN = 1
+DRY_RUN = False 
 if __name__=='__main__':
-	move_thumbnails('User')#, 'big_buck_bunny')
+	for pname in ['elias_filmkam', 'elias_island']:
+		for etype in ('Asset','Assetfile'):
+			print '-'*150
+			print etype, pname
+			move_thumbnails(etype, pname)
+##	move_thumbnails('User')#, 'big_buck_bunny')
 ####	for pname in ['elias', 'odd', 'hakkebakke']:#,'knutsen','solan2']:
 ##	for pname in ['odd']:
 ##		#for pname in ['elias']:
