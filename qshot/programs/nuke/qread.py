@@ -387,7 +387,7 @@ class Qread(object):
 
 	def set_focus_locator(self):
 		debug('')
-		set_focus_locator(self.seqname, self.shotname)
+		set_focus_locator(self.projectname, self.seqname, self.shotname)
 
 
 	def set_postage_stamp(self):
@@ -573,7 +573,7 @@ def get_writenodes():
 	return nodes
 
 
-def set_focus_locator(seq, shot, warnings=None, errors=None):
+def set_focus_locator(projectname, seq, shot, warnings=None, errors=None):
 	"""Import the camera focus locator/camera data.
 	Possibly project specific - this one works with Knutsen"""
 	debug('')
@@ -588,7 +588,12 @@ def set_focus_locator(seq, shot, warnings=None, errors=None):
 	# KONGSBERG HACK
 	path_axis = ''
 	path_camera = 'P:/kongsberg_ics/footage/{seq}/anim/cache/camera_{shot}_anim.fbx'.format(**locals())
-
+	path_camera = 'N:/{projectname}/footage/{seq}/anim/cache/{seq}_anim/{shot}/camera.abc'.format(**locals())
+	if not Path(path_camera).exists():
+		path_camera = 'P:/{projectname}/footage/{seq}/anim/cache/{seq}_anim/{shot}/camera.abc'.format(**locals())
+	if not Path(path_camera).exists():
+		print 'Could not find camera file: [P-N]%s' % path_camera.split(':')[1]
+		return
 
 	def nodeCheck(nodeType, nodes):
 		if not nodes:
@@ -606,9 +611,9 @@ def set_focus_locator(seq, shot, warnings=None, errors=None):
 	cameraNodes = [n for n in nuke.allNodes('Camera2') if not n['disable'].value()]
 	if nodeCheck('Camera2', cameraNodes):
 		cameraNodes[0]['file'].setValue(path_camera)
-		fbx_node_name = shot[7:].replace('_0','')
-		print 'SET FBX CAMERA', fbx_node_name
-		cameraNodes[0]['fbx_node_name'].setValue(str(fbx_node_name))
+		#fbx_node_name = shot[7:].replace('_0','')
+		#print 'SET FBX CAMERA', fbx_node_name
+		#cameraNodes[0]['fbx_node_name'].setValue(str(fbx_node_name))
 		#except Exception as err
 
 
@@ -664,7 +669,7 @@ Read {
 
 
 def duplicate_node(node, to_file = None):
-	"""Slightly convoluted but reliable(?) way duplicate a node, using
+	"""Slightly convoluted but reliable(?) way to eduplicate a node, using
 	the same functionality as the regular copy and paste.
 
 	Could almost be done tidily by doing:
