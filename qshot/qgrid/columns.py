@@ -54,7 +54,8 @@ class ColumnConfig(object):
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
 
 		for col in self.columns:
-			if col['code'] in alwaysHideColumns:
+			if col['code'] in alwaysHideColumns \
+			   or col.get('private'):
 				col['hidden'] = True
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
@@ -98,6 +99,8 @@ class ColumnConfig(object):
 		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 		}
 		col.update(kwargs)
+##		if col['private']:
+##			col['hidden'] = True
 		return col
 
 	def get_nicename(self, name): # not touched
@@ -160,6 +163,7 @@ class Column(DictMixin):
 	    'grouping': True,
 	    'columnGroup': None,
 	    'hidden': False,
+	    'private': False,
 	    'width': 50,
 	    'datatype': 'text',
 	    'icon': '',
@@ -318,8 +322,12 @@ class ColumnList(DictMixin):
 
 		if columnsVisible:
 			for name in columnsVisible:
-				if hasattr(self, name):
-					getattr(self, name)['hidden'] = False
+				col = getattr(self, name, None)
+				if col:
+					if col['private']:
+						col['hidden'] = True
+					else:
+						getattr(self, name)['hidden'] = False
 
 
 	def setColumnsWidth(self, columnsWidth):

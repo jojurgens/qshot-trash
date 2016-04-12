@@ -39,8 +39,9 @@ import qshot.gui.pages.filterbox_old as filterbox
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 import os
 MYTASKS_ONLY = True
@@ -69,10 +70,11 @@ _BLUE_BUTTON_CSS = """
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	__debug = register_logger(_LOGNAME+'.SideBar').debug
-	__debug2 = register_logger(_LOGNAME+'.SideBar').debug
-	__critical = register_logger(_LOGNAME+'.SideBar').critical
-	__signal = register_logger(_LOGNAME+'.SideBar.signals').warn
+	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+	__critical = loggers.register_logger(_LOGNAME+'.SideBar').critical
+	__signal = loggers.register_logger(_LOGNAME+'.SideBar.signals').warn
 
 
 	def build(self):
@@ -363,7 +365,7 @@ class SideBar(sidebar.SideBar):
 
 
 class ShowWhatBoxes(QtGui.QFrame):
-	__debug = register_logger(_LOGNAME+'.ShowWhatBoxes').debug
+	__debug = loggers.register_logger(_LOGNAME+'.ShowWhatBoxes').debug
 
 	def __init__(self, parent, accordions, boxes, FILTERS_CHANGED, SET_BOX_HEIGHT, saved_settings):
 		self.__debug('')
@@ -482,7 +484,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 class StatusBox2(filterbox.FilterBoxOLD):
 	signal_show_work_steps = QtCore.pyqtSignal()
-	__debug = register_logger(_LOGNAME+'.StatusBox2').debug
+	__debug = loggers.register_logger(_LOGNAME+'.StatusBox2').debug
 
 ##	def __init__(self, *args, **kwargs):
 ##		self.__debug('')

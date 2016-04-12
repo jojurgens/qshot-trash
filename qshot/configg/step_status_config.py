@@ -46,6 +46,8 @@ tasks:
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.configg.step_status_config_ODD as conf_odd
+import qshot.configg.step_status_config_knerten4 as conf_k4
+import qshot.configg.step_status_config_elias as conf_elias
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -257,6 +259,8 @@ CONFIG = _(
             ),
 
         odd = conf_odd.ODD_PIPELINE_STEPS,
+        knerten4 = conf_k4.K4_PIPELINE_STEPS,
+        elias = conf_elias.ELIAS_PIPELINE_STEPS,
 
         stratos_melky = _(
             steps = _(

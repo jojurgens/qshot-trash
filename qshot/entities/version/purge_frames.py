@@ -55,10 +55,11 @@ def purge_version(action, version):
 		dest = source.replace('N:/', 'R:/moved/N/').replace('n:/', 'R:/moved/N/')
 	else:
 		dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
+		dest = source.replace('N:/', 'N:/.purgatory/').replace('n:/', 'N:/purgatory/')
 
 ##	# hahaha, such a joke
 	if 'R:/purgatory/N/knutsen/R:/' in dest:
-		dest = dest.replace('R:/purgatory/N/knutsen/R:/','R:/')
+		dest = dest.replace('N:/purgatory/N/knutsen/R:/','R:/')
 	if 'R' in source:
 		if version.status != 'purged':
 			print version
@@ -68,7 +69,7 @@ def purge_version(action, version):
 	destdir = Path(dest).parent
 
 	if version.status in ('purged','missing') and action != 'move':
-		# bugØ What if this is set incoorectly and shit has NOT been moved
+		# bug: What if this is set incoorectly and shit has NOT been moved
 		print 'IGNORE: %s has status %s' % (version, version.status)
 		return
 

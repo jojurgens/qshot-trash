@@ -8,7 +8,8 @@ import qshot.gui.pages.sidebar as sidebar
 class SideBar(sidebar.SideBar):
 	page_type = 'Playlist'
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 
 	def add_items(self):

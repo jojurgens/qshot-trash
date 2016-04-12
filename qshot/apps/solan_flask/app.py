@@ -14,7 +14,7 @@ import datetime
 from flask import Flask
 from flask.json import JSONEncoder
 from flask import render_template, jsonify
-app = Flask(__name__)#, static_folder='S:/pipeline/qshot_storage/'
+app = Flask(__name__)#, static_folder='S:/pipeline/qshot_storageX/'
 
 from qshot.sql.model import Shot, Sequence
 """
@@ -27,7 +27,7 @@ PROJECT.extract()
 SEQS = [q.extract() for q in SEQS]
 SHOTS = [s.extract() for s in SHOTS]
 """
-# C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static mklink /D C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static\storage S:\pipeline\qshot_storage\
+# C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static mklink /D C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static\storage S:\pipeline\qshot_storageX\
 
 class CustomJSONEncoder(JSONEncoder):
 	def default(self, obj):
@@ -60,14 +60,14 @@ for q in SEQS:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
 	else:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
-	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
+	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storageX','static/storage')
 
 for s in SHOTS:
 	if '%' in q['thumbnail']['thumbnail_path']:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']%64
 	else:
 		q['thumbnail_path'] = q['thumbnail']['thumbnail_path']
-	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storage','static/storage')
+	q['thumbnail_path'] = q['thumbnail_path'].replace('//','/').replace('S:/pipeline/qshot_storageX','static/storage')
 
 @app.route('/')
 def index():

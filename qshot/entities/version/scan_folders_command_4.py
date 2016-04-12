@@ -132,7 +132,8 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 			                 args['projectname'], args['steps'], args['shotnames']])
 		return commands
 
-
+# ['odd', 'anim,layout,light,vfx,comp,color2d,block', 'q001.0_s001.0']
+# odd anim,layout,light,vfx,comp,color2d,block q001.0_s001.0
 if __name__=='__main__':
 	if 'qshot-2dev' in __file__:
 		try:

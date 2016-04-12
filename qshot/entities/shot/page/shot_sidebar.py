@@ -21,6 +21,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
+
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
@@ -32,10 +34,9 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.gui.pages.details_config as dconfig
 import qshot.entities.shot.page.shot_sidebar_scratch as scratch
-##import qshot.gui.pages.filterwidgets as filterwidgets
+import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
-import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
@@ -44,7 +45,8 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
@@ -71,6 +73,8 @@ class SideBar(sidebar.SideBar):
 				boxes.sm_offline = ('sm_offline', 'Solan Offline')
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
+		elif self.config_page['projectname']=='elias':
+			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -236,7 +240,8 @@ class SideBar(sidebar.SideBar):
 			if vfx_conditions:
 				filters['conditions']['conditions'].append(vfx_conditions)
 
-			# SOLAN MISC SHOT SEARCHES
+		# SOLAN MISC SHOT SEARCHES
+		if 'sm_misc' in self.boxes:
 			shot_data_conditions = self.boxes['sm_misc'].get_filters('SideBar.get_filters')
 			if shot_data_conditions:
 				filters['conditions']['conditions'].append(shot_data_conditions)
@@ -448,7 +453,10 @@ class Box_FilterRows(sidebar_box2.Box):
 
 class Box_Knutsen(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
-	_settings_name = 'knutsen_box'
+
+	def __init__(self, parent, *args, **kwargs):		
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Knutsen'
+		super(Box_Knutsen, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
 		self.__debug('')
@@ -468,8 +476,11 @@ class Box_Knutsen(Box_FilterRows):
 
 
 class Box_SolanOffline(Box_FilterRows):
-	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
-	_settings_name = 'sm_offline'
+	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanOffline').debug
+
+	def __init__(self, parent, *args, **kwargs):		
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SolanOffline'
+		super(Box_SolanOffline, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
 		self.__debug('')
@@ -494,7 +505,11 @@ class Box_SolanOffline(Box_FilterRows):
 
 class Box_SmShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
-	_settings_name = 'solan_shoot'
+	#_settings_name = 'solan_shoot'
+
+	def __init__(self, parent, *args, **kwargs):		
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShoot'
+		super(Box_SmShoot, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
 		self.__debug('')
@@ -526,16 +541,17 @@ class Box_SmShoot(Box_FilterRows):
 
 class Box_SmShotData(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
-	_settings_name = 'solan_misc'
 
-	def __init__(self, parent, *args, **kwargs):
-		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
+	def __init__(self, parent, *args, **kwargs):		
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShotData'
 		self._project_id = parent.config_page['project']['id']
+		self._projectname = parent.config_page['projectname']
+		super(Box_SmShotData, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
 		self.__debug('')
 		import qshot.gui.pages.details_config as dconfig
-		self.dconfig = dconfig.getPageConfig(self.parent().config_page['projectname'])
+		self.dconfig = dconfig.getPageConfig(self._projectname)
 
 		super(Box_SmShotData, self).build()
 
@@ -558,12 +574,16 @@ class Box_SmShotData(Box_FilterRows):
 
 	def entries(self):
 		"""Config for what combos to show in box"""
-		entries =  [
-			['location',       'Set',         ['is','is_not'],             self.dconfig.SETS2],
-			['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS2],
-			#['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
-			['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS2]]
-			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
+		if self._projectname=='elias':
+			entries =  [
+				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]			
+		else:
+			entries =  [
+				['location',       'Set',         ['is','is_not'],             self.dconfig.SETS2],
+				['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS2],
+				#['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS2]]
+				#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
 
 	def _getClearableComboFilters(self):
@@ -665,7 +685,10 @@ class Box_SmShotData(Box_FilterRows):
 
 class Box_SmVfx(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
-	_settings_name = 'shot_solan_vfx'
+
+	def __init__(self, parent, *args, **kwargs):		
+		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmVfx'
+		super(Box_SmVfx, self).__init__(parent, *args, **kwargs)
 
 	def build(self):
 		self.__debug('')

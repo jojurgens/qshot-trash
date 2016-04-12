@@ -113,6 +113,7 @@ class CreateEntity(qtwindow.MainWindow):
 		values = {}
 		for k, v in self.get_fields().items():
 			values[k] = self.getValue(v)
+		values['project'] = self.project
 		return values
 
 

@@ -132,12 +132,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
 		shame._obfuscate_headerButton_contextMenu(self)
 
-##		for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-##		              'Version', 'Assetfile', 'Take'):
-##			button = getattr(self, 'pageLink_'+thing)
-##			button.contextMenuEvent = \
-##			    lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
-
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -481,6 +475,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.top_navBar_scrollArea.hide()
 			self.widget.setMaximumHeight(29)
 
+		if qshot.LOCATION=='animando':
+			self.pageLink_Pages.hide()
+			self.pageLinkSep_Movie.hide()
+			self.pageLink_Movie.hide()
 
 	def _set_stylesheet(self):
 		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
@@ -527,6 +525,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.pelle.getQIcon())
 		elif 'elias' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.elias.getQIcon())
+		elif 'knerten' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.knerten.getQIcon())
 		elif 'knutsen' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():

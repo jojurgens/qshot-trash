@@ -1,5 +1,6 @@
 __all__ = ['FilmStrip', 'FilmStripButton', 'FilmStripLabel']
 
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid.delegates_filmstrip
 
@@ -197,13 +198,13 @@ if __name__=='__main__':
 	    'ext': u'png',
 	    'filmstrip': {'frames': 16,
 	                  'gapsize': 11,
-	                  'path': u'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
+	                  'path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
 	                  'sizes': '320'},
-	    'thumbnail': {'path': u'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
+	    'thumbnail': {'path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
 	                  'sizes': [64, 128, 240, 320, 512, 720]},
 	    'filmstrip_frames': 16,
 	    'filmstrip_gapsize': 11L,
-	    'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
+	    'filmstrip_path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_filmstrip_%i.jpg',
 	    'filmstrip_sizes': '320',
 	    'moved': True,
 	    'shot_id': 1757L,
@@ -211,7 +212,7 @@ if __name__=='__main__':
 	    'source_in': 1L,
 	    'source_out': 175L,
 	    'step': 'comp',
-	    'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
+	    'thumbnail_path': qshot.storage('xxx')+'/thumbnails/big_buck_bunny/Version/67/08_a-team_001_thumbnail_%i.jpg',
 	    'thumbnail_sizes': [64, 128, 240, 320, 512, 720],
 	    'thumbnail_sourceframe': 89,
 	    'time_convert': 7.335,

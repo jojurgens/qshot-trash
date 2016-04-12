@@ -2,6 +2,7 @@
 __all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
            'find_notes_by_linked_entity']
 import sys
+import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.api._base as base
@@ -375,8 +376,10 @@ def find_notes_by_linked_entity(link_type,
 	else:
 		return query.all()
 
-if __name__=='__main__':
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
-	test._run()
+
+
+
+##	import imp, sys
+##	import qshot
+##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
+##	test._run()

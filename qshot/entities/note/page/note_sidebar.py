@@ -35,7 +35,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.loggers
+import qshot.loggers as loggers
 
 _LOGNAME = 'qgui.pages.asset.sidebar'
 
@@ -98,10 +98,11 @@ QPushButton::checked {
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Task'
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
+	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 	def add_items(self):
 		self.__debug2('')

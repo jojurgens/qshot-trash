@@ -81,15 +81,16 @@ class Page(EntityPage):
 
 
 	def load_image(self, cache=True):
-		if not Path('S:/pipeline/qshot_storage/project_banners').exists():
+		banner_path = qshot.storage('project_banners')
+		if not banner_path.exists():
 			return
-		images = Path('S:/pipeline/qshot_storage/project_banners').files(types=['jpg','png','jpeg'])
+		images = banner_path.files(types=['jpg','png','jpeg'])
 		images = dict((f.stem,f) for f in images)
 		code = self.project['code']
 		if code in images:
 			image = "file:///" + str(images[code])
 		else:
-			image = "file:///S:/pipeline/qshot_storage/project_banners/placeholder.jpg"
+			image = "file:///"+banner_path
 
 
 		script = '''$(document).ready(function() {
@@ -174,8 +175,8 @@ class Page(EntityPage):
 			return
 		filename = Path(filename)
 		self._filebrowser_startdir = filename.parent
-		target = Path('S:/pipeline/qshot_storage/project_banners',
-		              self.config_page['projectname']+filename.ext)
+		target = (qshot.storage('project_banners') /
+		          self.config_page['projectname']+filename.ext)
 		filename.copy(target, overwrite=True)
 		self.load_image(cache=False)
 

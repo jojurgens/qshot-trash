@@ -4,16 +4,18 @@ from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
 
 import qshot.config as CONFIG
-_LOGNAME = qshot.loggers.get_logname(__file__)
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 # Shot
 class SideBar(SideBar):
 	page_type = 'Movie'
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
+	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
+	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
 
 	def add_items(self, seqlist_height=120):

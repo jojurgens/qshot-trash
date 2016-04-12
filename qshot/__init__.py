@@ -2,10 +2,7 @@ QSHOT_3 = False
 import os as _os
 import sys as _sys
 
-QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'WARNING: PySide for Python 2.6 is not reccomended'
-
+from _qshot_core import QT_VERSION
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
@@ -31,6 +28,8 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
+elif _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
 
@@ -657,6 +656,18 @@ class _Compatibility(object):
 		return _entity_dict(entities)
 compatibility = _Compatibility()
 
+
+def storage(what=''):
+	if 'elias' in what or LOCATION == 'animando':
+		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg' in what:
+		storage = 'R:/kongsberg/qshot_storage'
+	else:
+		storage = 'S:/pipeline/qshot_storage2'
+
+	if what in ('placeholders', 'project_banners', 'filetypes'):
+		return Path(storage + '/misc/' + what)
+	return Path(storage)
 
 
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-

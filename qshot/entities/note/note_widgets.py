@@ -467,6 +467,37 @@ class EllideLabel(QtGui.QLabel):
 		painter.drawText(self.rect(), self.alignment(), elided)
 
 
+class CreateNoteDialog(QtGui.QDialog):
+	def __init__(self, parent, shot, task):
+		super(CreateNoteDialog, self).__init__(parent)
+		import qshot.entities.note.ui.create_note_dialog_ui as ui
+		self.gui = ui.Ui_Dialog()
+		self.gui.setupUi(self)
+		self.shot = shot
+		self.task = task
+
+	def accept(self):
+		import qshot.api.note as api_note
+		api_note.create(subject = self.gui.f_subject.text(),
+		                content = self.gui.f_subject.text(),
+		                author = qshot.LoggedInUser.user,
+		                type = ('comment' if self.gui.type_info.isChecked()\
+		                        else ('todo' if self.gui.type_todo.isChecked()\
+		                              else 'sticky')),
+		                step = 'shoot',
+		                shots = [self.shot],
+		                tasks = [self.task],
+		                project = self.shot['project'],
+		                commit = True)
+		super(CreateNoteDialog, self).accept()
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = create_note_dialog()
+	widget.show()
+	app.exec_()
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	widget = QtGui.QWidget()
