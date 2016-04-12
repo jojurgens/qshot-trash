@@ -225,9 +225,9 @@ def tag_hack(field, comparison, value):
 	if len(value)==1:
 		v = value[0]
 		return m.OR(field==v,
-		             field.like('%#{0}#%'.format(v)),
-		             field.like('%#{0}'.format(v)),
-		             field.like('{0}#%'.format(v)))
+		             field.like(u'%#{0}#%'.format(v)),
+		             field.like(u'%#{0}'.format(v)),
+		             field.like(u'{0}#%'.format(v)))
 	else:
 		clauses = []
 		for v in value:
