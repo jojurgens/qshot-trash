@@ -1215,6 +1215,14 @@ class Ui_Form(object):
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
+		self.movieWarning = MovieAgeWarning(self.widget_2)
+		self.movieWarning.setMinimumSize(QtCore.QSize(170, 0))
+		self.movieWarning.setStyleSheet(_fromUtf8("color:grey"))
+		self.movieWarning.setText(_fromUtf8(""))
+		self.movieWarning.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.movieWarning.setObjectName(_fromUtf8("movieWarning"))
+
+		self.horizontalLayout.addWidget(self.movieWarning)
 		spacerItem17 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem17)
 		self.quicktimeSettingsButton = QtGui.QPushButton(self.widget_2)
@@ -1652,6 +1660,9 @@ class Ui_Form(object):
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
+		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
+		self.movieWarning.setWhatsThis(_translate("Form", "lines:1", None))
 		self.quicktimeSettingsButton.setText(_translate("Form", "Quicktime Settings", None))
 		self.thumbnailContainer.setToolTip(_translate("Form", "thumbnailContainer", None))
 		self.thumbnailContainer.setStatusTip(_translate("Form", "Filmstrip thumbnail. Drag mouse horizontally to \"scrub\" the shot. Click to see the Quicktime", None))
@@ -1673,7 +1684,7 @@ from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit, LineEdit, TagWidget
-from qshot.gui.pages.details_moviepanel import WebView, _AutoResizeScrollArera
+from qshot.gui.pages.details_moviepanel import WebView, MovieAgeWarning, _AutoResizeScrollArera
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 

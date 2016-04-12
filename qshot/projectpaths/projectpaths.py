@@ -476,7 +476,7 @@ class Editorial(PATH):
 	def __new__(class_, projectname, projectdir, seqname, shotname='', step=''):
 		if HOSTNAME =='knut':
 			return unicode.__new__(class_, u'E:/sync/odd_editorial')
-		elif HOSTNAME in ('virtuell01','stasjon70'):
+		elif HOSTNAME in ('virtuell01',):
 			return unicode.__new__(class_, u'C:/qvisten_pipeline/sync/odd_editorial')
 		else:
 			return unicode.__new__(class_, unicode(projectdir + '/editorial'))

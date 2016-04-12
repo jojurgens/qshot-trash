@@ -7,6 +7,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.delayedSignalProxy
 from qshot.config import FEATURE, COMMERCIAL, SHITBANG_SPLITTER
 from qshot import Path
+import qshot.lib.helpers as h
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -193,13 +194,13 @@ class WebView(QtWebKit.QWebView):
 				movie_path = None
 
 		if not movie_path:
-			self.PANEL.gui.label.setText('')
+			self.PANEL.gui.movieWarning.setText('')
 			self._currentMovie = ''
 			movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
 			change_movie = True
 		
-		if hasattr(self.PANEL.gui, 'label'):	
-			self.PANEL.gui.label.setText('')
+		if hasattr(self.PANEL.gui, 'movieWarning'):	
+			self.PANEL.gui.movieWarning.setText('')
 			
 		if not self.PANEL.CONFIG['has_webview']:
 			self.__debug('Panel does not have a WebView; abort')
@@ -223,23 +224,33 @@ class WebView(QtWebKit.QWebView):
 		self._currentMovie = ''
 		super(WebView, self).hide()
 
-	def setDateInfo(self, rows):
-		if not hasattr(self.PANEL.gui, 'label'):
-			return
-		if not rows:
-			self.PANEL.gui.label.setText('')
-			return
-		version = rows[0]['version_latest']
-		v_date = version['newest']
-		m_date = self._currentMovie.modified().datetime
-		if v_date > m_date:
-			self.PANEL.gui.label.setStyleSheet('color:red')
-			self.PANEL.gui.label.setText('Render: %s\nMovie: %s\nMovie %s out of date' \
-			                             % (v_date,m_date, v_date - m_date))
-		else:
-			self.PANEL.gui.label.setStyleSheet('color:lightgrey')
-			self.PANEL.gui.label.setText('')
-			
+	def setDateInfo(self, entities):
+		self.PANEL.gui.movieWarning.update(entities[0], self._currentMovie)
+##		if not hasattr(self.PANEL.gui, 'movieWarning'):
+##			return
+##		if not rows\
+##		   or not self._currentMovie:
+##			self.PANEL.gui.movieWarning.setText('')
+##			return
+##
+##		mov = Path(self._currentMovie)
+##		if not mov.exists():
+##			self.PANEL.gui.movieWarning.setText('')
+##			return
+##			
+##		version = rows[0]['version_latest']
+##		v_date = version['newest']
+##		m_date = mov.modified().datetime
+##		if v_date > m_date:
+##			diff = h.time_ago(v_date - m_date).replace(' ago','')
+##			self.PANEL.gui.movieWarning.setStyleSheet('color:yellow')
+##			self.PANEL.gui.movieWarning.setText('Render: %s\nMovie: %s\nMovie is %s older' \
+##			                             % (v_date.strftime('%Y-%m-%d %H.%M.%S'),
+##			                                m_date.strftime('%Y-%m-%d %H.%M.%S'), 
+##			                                diff))
+##		else:
+##			self.PANEL.gui.movieWarning.setStyleSheet('color:lightgrey')
+##			self.PANEL.gui.movieWarning.setText('')
 
 
 
@@ -348,6 +359,38 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 			action_group.addAction(action)
 		self.addAction(action)
 		return action
+
+
+class MovieAgeWarning(QtGui.QLabel):
+
+	@qshot.catch_errors
+	def update(self, entity, movie):
+		if not entity or not movie:
+			self.setText('')
+
+		mov = Path(movie)
+		if not mov.exists():
+			self.setText('')
+			self.setToolTip('')
+			return
+			
+		version = entity['version_latest']
+		v_date = version['newest']
+		m_date = mov.modified().datetime
+
+		if v_date > m_date:
+			diff = h.time_ago(v_date - m_date).replace(' ago','')
+			self.setToolTip(('<font color=black>'
+			                 'Frames rendered: %s<br>'
+			                 'Movie created: %s<br>'
+			                 'Movie is %s older</font>') \
+			                % (v_date.strftime('%Y-%m-%d %H.%M.%S'),
+			                   m_date.strftime('%Y-%m-%d %H.%M.%S'), 
+			                   diff))
+			self.setText('Movie is %s older than render' % diff)
+		else:
+			self.setText('')
+		
 
 ##if __name__=='__main__':
 ##	app = QtGui.QApplication([])
