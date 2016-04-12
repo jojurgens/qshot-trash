@@ -658,7 +658,7 @@ compatibility = _Compatibility()
 
 
 def storage(what=''):
-	if what == 'elias' or LOCATION == 'animando':
+	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'
