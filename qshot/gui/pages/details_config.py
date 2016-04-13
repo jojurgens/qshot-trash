@@ -7,6 +7,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	elif 'hakke' in projectname:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	elif 'elias' in projectname:
+		import qshot.gui.pages.details_config_elias as pageConfig
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:

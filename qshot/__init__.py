@@ -96,6 +96,7 @@ ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
 PYTHON = 'C:/python26/python.exe'
+PYTHONW = 'C:/python26/pythonw.exe'
 if not _os.path.exists(PYTHON):
 	PYTHON = 'C:/python27/python.exe'
 

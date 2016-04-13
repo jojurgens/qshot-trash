@@ -1,9 +1,22 @@
 2.6
 2.6
-doc:2.5.5
+doc:2.5.6
 released:2016-xx
 
 ==================================================
+
+# 2.5.6 - 2016-04-13
+* Knerten take page
+* Elias fixes; screenplay, shot sidebar
+* Solan 2 textless tasks
+* Movie Age warning (shot details page)
+* Doing Movie date info label for Odd
+* CreateNoteDialog (Amgel's request)
+* Bunch of fixes
+
+
+# 2.5.5d - 2016-04-07
+* Scan Versions: Fix thumbnail error (was making denoise submit fail)
 
 # 2.5.5c - 2016-04-05
 * Scan Versions: Cleanup set layer, set main
