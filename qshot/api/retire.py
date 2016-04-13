@@ -458,12 +458,12 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 		       'Sequence': 'shots, tasks and notes',
 		       'Shot': 'versions, tasks and notes',
 		       'Take': 'versions',}
-	message = message.format(type = entity_type.lower(),
-		                     this_these = ['this','these'][len(code)>1],
-		                     s = ['','s'][len(code)>1],
-		                     names = ', '.join(code),
-		                     code = code,
-		                     children = children.get(entity_type,''))
+	message = unicode(message).format(type = entity_type.lower(),
+	                                  this_these = ['this','these'][len(code)>1],
+	                                  s = ['','s'][len(code)>1],
+	                                  names = ', '.join(code),
+	                                  code = code,
+	                                  children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)
 
 ##if __name__=='__main__':
