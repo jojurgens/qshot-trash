@@ -10,6 +10,7 @@ ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
                         'rev', # To Approval
                         'apr', # Approved
                         'rej', # Rejected
+                        'wish', # WishList
                         'fin', # Final
                         'hld', # Stopped/On Hold
                         'omt'  # Omit
