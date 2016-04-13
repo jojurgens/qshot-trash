@@ -450,11 +450,19 @@ class CreateNoteDialog(QtGui.QDialog):
 		self.shot = shot
 		self.task = task
 
-	def accept(self):
+	def accept(self):	
+		if qshot.USERNAME.lower() == 'unit':
+			user = None
+		else:
+			try:
+				user = qshot.LoggedInUser.user
+			except Exception as err:
+				print 'USERNAME ERROR:',repr(err)
+				user = None
 		import qshot.api.note as api_note
 		api_note.create(subject = self.gui.f_subject.text(),
-		                content = self.gui.f_subject.text(),
-		                author = qshot.LoggedInUser.user,
+		                content = self.gui.f_content.toPlainText(),
+		                author = user,
 		                type = ('comment' if self.gui.type_info.isChecked()\
 		                        else ('todo' if self.gui.type_todo.isChecked()\
 		                              else 'sticky')),

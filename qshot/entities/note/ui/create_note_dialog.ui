@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QLabel" name="f_content">
+    <widget class="QLabel" name="title">
      <property name="font">
       <font>
        <family>Segoe UI</family>
@@ -43,7 +43,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QPlainTextEdit" name="plainTextEdit"/>
+    <widget class="QPlainTextEdit" name="f_content"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
