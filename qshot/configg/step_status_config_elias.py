@@ -15,7 +15,7 @@ ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
                         'omt'  # Omit
                         ]
 
-ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
+ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
                      # ASSET steps (only overrides)
                      design     = ELIAS_STATUS_DEFAULT[:],
                      paint      = ELIAS_STATUS_DEFAULT[:]
@@ -27,6 +27,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'paint',
                           'texture',
                           'look',
+                          'fur',
                           'shapes',
                           'rig'),
               Shot     = ('stbrd_1',
@@ -35,7 +36,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'edit_a1'),
               ),
     status = _(Task = ELIAS_TASK_STATUS)
-    )  
+    )
 
 
 if __name__=='__main__':

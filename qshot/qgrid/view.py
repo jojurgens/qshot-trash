@@ -1255,7 +1255,7 @@ class ViewBase(DragDropMixin):
 				menu = module.ViewContextMenu(self, position)
 			else:
 				func = self._classes['GridContextMenuX']
-				menu = func(self, self.APP_HACK, position)
+				menu = func(self, self.APP_HACK)
 
 		self.showingContextMenu.emit(menu)
 

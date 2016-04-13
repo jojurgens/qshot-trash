@@ -278,7 +278,7 @@ class ShotList(EntityList, _TaskMixin):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
 
-		# Pass project as well, so that we can use project specific model 
+		# Pass project as well, so that we can use project specific model
 		# settings (deferred columns etc)
 		project = self._get_project(only_if_single=True)
 
@@ -417,11 +417,14 @@ class VersionEntity(Entity):
 		return self._get_parent('Take')
 
 
-	#@qshot.catch_errors
+	@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
 		# fastgrid
-		import qshot.api.version as api_version
-		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		try:
+			import qshot.api.version as api_version
+			return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		except Exception as err:
+			return repr(err)
 
 	def edit_info(self, separator=''):
 		return _api.version.extract_edit_info(self)

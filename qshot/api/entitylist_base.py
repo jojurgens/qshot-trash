@@ -81,7 +81,7 @@ class _basebase(object):
 		this_side_ids = [x.id for x in self] \
 		    if isinstance(self, EntityList) else [self.id]
 
-		# Pass project as well, so that we can use project specific model 
+		# Pass project as well, so that we can use project specific model
 		# settings (deferred columns etc)
 		project = self._get_project(only_if_single=True)
 
@@ -253,7 +253,7 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH','_inject_debug_data',
+		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
 		                   'thumbnail', 'source_path'):
 			print '__setattr__', key
 		self.__dict__[key] = value

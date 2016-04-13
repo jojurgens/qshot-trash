@@ -115,7 +115,7 @@ class CreateEntity(qtwindow.MainWindow):
 				values[k] = widget.getValue()
 			else:
 				values[k] = self.getValue(widget) # qt.MainWindow method
-		# 2.5: values['project'] = self.project
+		values['project'] = self.project
 		return values
 
 
