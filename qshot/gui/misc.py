@@ -40,9 +40,13 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 		                                                        root = qshot.ROOT,
 		                                                        pickle = pickle)
 		import subprocess
-		process = subprocess.Popen(command)
+		process = subprocess.Popen(command,
+		                           stdin=subprocess.PIPE,
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
 	else:
-		args = {'python': qshot.PYTHON,
+		args = {'python': qshot.PYTHONW,
 			    'root': qshot.ROOT,
 			    'projectname': rows[0]['sourcedata']['projectname'],
 			    'steps': steps,
