@@ -82,6 +82,11 @@ def CODE(projectname, step, shotname, path):
 	return versiondir, code, layer
 
 def extract_layer_name(projectname, step, shotname, path, versiondir):
+	if step=='comp' and versiondir.startswith('v') and len(versiondir)==4:
+		# comp only has v00x as folder name
+		# playblasts do too, but apperaently that's set elsewhere
+		return 'main'
+
 	if versiondir.startswith('custom'):
 		layer = versiondir.split('-v')[0]
 	if versiondir.startswith('main-custom'):
