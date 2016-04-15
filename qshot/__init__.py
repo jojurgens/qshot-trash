@@ -202,8 +202,8 @@ def get_rollbar():
 		ROLLBAR = True
 	return rollbar
 
-_DIE_ON_ALL  = True
-_DIE_ON_ALL2 = True
+_DIE_ON_ALL  = USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = USERNAME in ('jo','joju')
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL:
