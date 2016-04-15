@@ -633,12 +633,15 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		message = message or ('A database error has ocurred, or Qshot lost '
 		                      'connection to the database If you were editing '
 		                      'data, this has probably not been saved.')
-		#ok,yes,cancel,restart = False,True,True,True
-	if what=='connection':
+	elif what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
+		
+	if isinstance(message, Exception):
+		message = repr(message)
+		
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
