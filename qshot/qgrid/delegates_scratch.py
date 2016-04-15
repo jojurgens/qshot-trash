@@ -122,8 +122,10 @@ def _paintCardText(self, img, index, doc):
 		if data['entity_type']=='Project':
 			return _paintCardText__project(self, img, data, doc)
 		else:
-			if data['entity_type']=='Assetfile' and data['asset']:
+			if data['entity_type']=='Assetfile' and data.get('asset'):
 				data['asset'] = data['asset']['code']
+			else:
+				data['asset'] = ''
 			if data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
 			if  data['entity_type']=='Shot':
