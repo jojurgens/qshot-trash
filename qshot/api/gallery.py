@@ -164,7 +164,15 @@ def create(entity, dropped,
 		if qube_label:
 			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
-		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
+		if entity['entity_type']=='Task':
+			link_type = entity['link_type'].lower()
+			args['%s_id' % link_type] = entity['%s_id' % link_type]
+			args['type'] = entity['step']			
+			args['link_type']    = entity['link_type']
+			
+			# linkname will be wrong - need query, but fix that later
+			link_name    = entity['code']
+		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
@@ -263,7 +271,10 @@ def check_unc(f):
 def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
-	relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
+	if entity['entity_type'] == 'Task':
+		relation_column = getattr(AF, entity['link_type'].lower()+'_id')
+	else:
+		relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity['entity_type'],
 	                     retired = False)
