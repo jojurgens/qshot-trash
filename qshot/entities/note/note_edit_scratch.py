@@ -361,6 +361,22 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 			box.hide()
 
 
+def get_step_from_text(self):
+	subject = self.box.gui.f_subject.toPlainText()
+	if ' ' not in subject and ':' not in subject:
+		return '', None
+	firstword = firstword2 = subject.strip().split(' ')[0].split(':')[0].lower()
+	if firstword=='clean':
+		firstword2 = 'cleanup'
+	if firstword=='edit':
+		firstword2 = 'editorial'
+
+	if firstword2 in [x['code'] for x in self.gui.step_combo.data]:
+		return firstword, [x for x in self.gui.step_combo.data\
+		                   if x['code']==firstword2][0]
+	return '', None
+
+
 def NOTEEDIT_save_note(self,
                        creating_new='WHAT THE FUCK',
                        type=-1,
@@ -391,16 +407,19 @@ def NOTEEDIT_save_note(self,
 			note.step = step
 		else:
 			DEBUG.append(3)
+			subject = gui.f_subject.toPlainText()
 			note.subject = gui.f_subject.toPlainText()
 			note.content = gui.f_content.toPlainText()
 		DEBUG.append(4)
 
 	else:
-
 		creating_new = True
-##		if not creating_new:
-##			creating_new # akk og ve
+		# strip step from subject line if text has format 'step: subject text'
 		subject = gui.f_subject.toPlainText()
+		firstword, step = get_step_from_text(self)
+		if step:
+			if subject.lower().startswith(firstword+':'):
+				subject = subject[len(firstword)+1:].strip()
 		content = gui.f_content.toPlainText()
 		DEBUG.append(5)
 
@@ -753,9 +772,23 @@ def NOTEEDIT_set_dirty(self, force=False):
 
 
 def NOTEEDIT_check_subject_text(self):
-	"""clean up contents of subject line. Applies color warning when text is too long. I think"""
+	"""clean up contents of subject line. Applies color warning when text is
+	too long. I think"""
 	LOG('')
 	text = self.gui.f_subject.toPlainText() # stupid: make it QLineEdit
+	firstword, step = get_step_from_text(self)
+
+	stepCombo = self.gui.step_combo
+	if step and stepCombo.currentText().lower() != step['code']:
+		stepCombo.set_value(step['code'], blockSignals=True)
+		originalPalette = stepCombo.palette()
+
+		show_popup_message(self, 'step', 'Auto-set step', timeout=750)
+		self.gui.step_label.setStyleSheet('color:yellow')
+		stepCombo.setStyleSheet('color:yellow')
+		QtCore.QTimer.singleShot(750, lambda: self.gui.step_label.setStyleSheet(''))
+		QtCore.QTimer.singleShot(750, lambda: stepCombo.setStyleSheet(''))
+
 	if '\n' in text or '\t' in text or text.startswith(' '):
 		text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
 
