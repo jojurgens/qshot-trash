@@ -497,7 +497,7 @@ class DebugMenu(QtGui.QMenu):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
 		shot.add_to_session()
-		shot.commit()
+		shot.commit(auto_reconnect=False)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
@@ -632,7 +632,9 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if what=='commit':
 		message = message or ('A database error has ocurred, or Qshot lost '
 		                      'connection to the database If you were editing '
-		                      'data, this has probably not been saved.')
+		                      'data, this has probably not been saved.\n\n'
+		                      'Qshot will now try to reconnect to the database. '
+		                      'If the problem continues, please restart.')
 	elif what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
@@ -646,23 +648,11 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,
-	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          offerRestart = True)
+	                          showOk = True,
+	                          showCancel = False,
+	                          offerRestart = False)
 	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			APP = qshot._get_app_from_parent(parent)
-			APP.restart()
-	win.buttonClicked.connect(onButtonClicked)
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
-
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	show_database_error(None, 'connection', 'fuckwith')
-	app.exec_()
 
 
 def show_about_qshot(parent):

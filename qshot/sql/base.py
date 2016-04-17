@@ -293,6 +293,10 @@ class Base(object):
 	"""
 
 	# ---------------------------------------------
+
+	# ---------------------------------------------
+	def __session(): pass
+
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
@@ -308,11 +312,30 @@ class Base(object):
 
 	_get_session = classmethod(_get_session)
 
-	class _ClassProperty(property):
+	@classmethod
+	def _replace_sessions(cls, caller=''):
+		tm = time.time()
+		import session
+		from base import Base
+		import events
+		assert cls._SESSION[0] is session.SESSION
+		assert events.EventLog._SESSION is session.EVENTLOG_SESSION
+		print session.SESSION, session.EVENTLOG_SESSION
+	
+		session.SESSION.close_all()
+		reload(session)
+	
+		cls._SESSION[0] = session.SESSION
+		events.EventLog._SESSION = session.EVENTLOG_SESSION
+		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3), 
+			                                session.SESSION, session.EVENTLOG_SESSION)
+		return session.SESSION
+
+	class _Session(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _ClassProperty(_get_session,None)
+	session = _Session(_get_session,None)
 
 	@classmethod
 	def scoped_session(cls):
@@ -320,41 +343,23 @@ class Base(object):
 		session = qshot.sql.session(scoped=True)
 		return session
 
-	# ---------------------------------------------
-	def __session(): pass
-
 	@classmethod
-	def commit(cls):
+	def commit(cls, auto_reconnect=True, quiet=False):
 		'''Shortcut to ``session.commit``.'''
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
-		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
-			try:
-				cls.session.commit()
-			except Exception as err:
-				EXCEPTION_CALLBACK('commit', err)
-##					cls._SESSION[0].rollback() # probably does no good
-##					cls._SESSION[0].expire_all() # probably does no good
-##					cls._SESSION[0].FUCKER = 'old'
-##
-##					SESSIONS = {'bound': id(cls._SESSION[0]),
-##					            'old': id(qshot.sql.session.SESSION)}
-##
-##
-##
-##					import qshot.sql.session
-##					qshot.sql.session.replace_session()
-##					cls._SESSION[0] = qshot.sql.session.SESSION
-##
-##					SESSIONS.update({'bound2': id(cls._SESSION[0]),
-##					                 'bound2b': id(cls.session),
-##					                 'new': id(qshot.sql.session.SESSION)})
-##					SESSIONS
-##				else:
-##					raise err
-		else:
+
+		try:
 			cls.session.commit()
+		except Exception as err:
+			import qshot.config
+			if not quiet \
+			   and qshot.config.SESSION_ERROR_CALLBACK \
+			   and EXCEPTION_CALLBACK:
+				EXCEPTION_CALLBACK('commit', err)
+			if auto_reconnect:
+				cls._replace_sessions('commit')
+		# no point actually committing, since it's a new session
 
 
 	def add_to_session(self):
@@ -382,7 +387,13 @@ class Base(object):
 	_query_include_retired = query_include_retired
 
 
-
+	def _session_is_active(self):
+		try:
+			self._SESSION[0].is_active()
+			return True
+		except:
+			return False
+		
 	@classmethod
 	def query(cls, *args, **kwargs):
 		"""
@@ -400,20 +411,31 @@ class Base(object):
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 
+		if cls._SESSION and not cls._SESSION[0].is_active:
+			cls._replace_sessions('query')
+ 
 		if cls._SESSION \
-		   and kwargs.get('precommit') is not False \
 		   and not kwargs.get('scoped'):
-			"""
-			Use session.commit() before fetching data where you must be certain
-			that you have the latest version of each record.
-
-			This is currently the default, but should be changed to optional.
-			"""
-			tm = time.time()
-			cls.commit()
-
-			if time.time()-tm > 1:
-				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+			if kwargs.get('precommit') is not False:
+				"""
+				Use session.commit() before fetching data where you must be certain
+				that you have the latest version of each record.
+	
+				This is currently the default, but should be changed to optional.
+				"""
+				tm = time.time()
+				cls.commit(quiet=True)
+	
+				if time.time()-tm > 1:
+					print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+			else:
+				# Ensure that connection hasn't timed out - this isn't covered 	
+				# by session.is_active
+				try:
+					cls._SESSION[0].execute('SHOW PROCESSLIST')
+				except:
+					# Create new session. No point committing, since it's - you know - new
+					cls._replace_sessions('query')
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
