@@ -206,7 +206,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	imagemagick = '%s/%s' % (IMAGEMAGICK, exe)
 	cmd = imagemagick + u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
 	if prnt:
-		print ('convert %s > %s\n    %s' % (source, flagString, dest, cmd))
+		print ('convert %s > %s\n    %s' % (source, dest, cmd))
 
 	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
