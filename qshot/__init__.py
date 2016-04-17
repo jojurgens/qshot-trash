@@ -96,6 +96,7 @@ ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
 PYTHON = 'C:/python26/python.exe'
+PYTHONW = 'C:/python26/pythonw.exe'
 if not _os.path.exists(PYTHON):
 	PYTHON = 'C:/python27/python.exe'
 
@@ -201,8 +202,8 @@ def get_rollbar():
 		ROLLBAR = True
 	return rollbar
 
-_DIE_ON_ALL  = True
-_DIE_ON_ALL2 = True
+_DIE_ON_ALL  = USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = USERNAME in ('jo','joju')
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL:
@@ -482,7 +483,10 @@ USER_SIGNATURES = {
 }
 
 class LoggedInUser(object):
-	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
+	if HOSTNAME == 'production5':
+		_USERNAME = 'olve'
+	else:
+		_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
 	if _USERNAME.lower()=='qvisteninstall':

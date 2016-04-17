@@ -187,7 +187,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	at least on Linux.
 
 	'''
-	# todo: How to handle overwrite/existing file_
+	# todo: How to handle overwrite/existing file?
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])

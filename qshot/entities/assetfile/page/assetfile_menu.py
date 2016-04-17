@@ -66,10 +66,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
-		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
-		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
+		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
+		                icon=qicons.filetypes.folder)
+		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
+		                icon=qicons.fileicons.image)
 
-		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
+		                icon=qicons.filetypes.folder)
 
 		self.addSeparator()
 
@@ -150,20 +153,13 @@ def open_sourcefile(self, parentdir=False):
 				if parentdir and path.parent.exists():
 					open_folders.append(path.parent)
 					totally_missing_opening_parent.append(path)
+				elif parentdir and not path.parent.exists():
+					open_folders.append(path.parent)
+					missing_warning.append(path.parent)
 				else:
-					path = Path(row.sourcedata['path']) # fail on R:/
 					missing_warning.append(path)
+					path = Path(row.sourcedata['path']) # fail on R:/
 					open_files.append(path)
-
-	for f in open_files:
-		if f=='.':
-			continue
-		if parentdir:
-			f.selectfile()
-		else:
-			f.startfile()
-	for f in open_folders:
-		f.startfile()
 
 	missing_message = ''
 	if totally_missing:
@@ -176,9 +172,20 @@ def open_sourcefile(self, parentdir=False):
 
 	if missing_warning:
 		missing_message += ', '.join(missing_warning)
+		missing_message += '\ncould not be found - opening Qshot\'s cached version'
 
 	if missing_message:
 		self.show_error.emit('Missing files', missing_message)
+
+	for f in open_files:
+		if f=='.':
+			continue
+		if parentdir:
+			f.selectfile()
+		else:
+			f.startfile()
+	for f in open_folders:
+		f.startfile()
 
 
 

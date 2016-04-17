@@ -431,7 +431,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
 		if hotkey=='Ctrl+S':
-			if self.box.isEditing() or self.isCreating():
+			if self.isEditing() or self.isCreating():
 				self.box.save_note()
 			elif self.box.is_writing_reply():
 				self.box.save_reply()

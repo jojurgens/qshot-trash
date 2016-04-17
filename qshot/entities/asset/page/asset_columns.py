@@ -218,6 +218,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			                                step = step.code,
 			                                gridConfig = gridConfig,
 			                                headerIcon = headerIcon)
+			if projectname=='elias' and step.code=='fur':
+				task_column.hidden = True
 			_columns_config.insert(insert+y, task_column)
 
 

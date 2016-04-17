@@ -1475,7 +1475,7 @@ border: 1px solid rgb(54,54,54);</string>
        <string notr="true">color:grey</string>
       </property>
       <property name="text">
-       <string>Tip: Use Control-N, Control-S and Control-R</string>
+       <string>Tip: Type the step first in the subject line to set</string>
       </property>
       <property name="alignment">
        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1488,7 +1488,7 @@ border: 1px solid rgb(54,54,54);</string>
        <string notr="true">color:grey</string>
       </property>
       <property name="text">
-       <string>to create, save and reply to notes quickly</string>
+       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;the pipeline step. For example &lt;span style=&quot; font-style:italic;&quot;&gt;anim: Fix walk&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
       </property>
       <property name="alignment">
        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>

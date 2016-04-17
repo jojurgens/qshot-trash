@@ -10,6 +10,7 @@ ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
                         'rev', # To Approval
                         'apr', # Approved
                         'rej', # Rejected
+                        'wish', # WishList
                         'fin', # Final
                         'hld', # Stopped/On Hold
                         'omt'  # Omit
@@ -18,16 +19,22 @@ ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
 ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
                      # ASSET steps (only overrides)
                      design     = ELIAS_STATUS_DEFAULT[:],
-                     paint      = ELIAS_STATUS_DEFAULT[:]
+                     model     = ELIAS_STATUS_DEFAULT[:],
+                     texture     = ELIAS_STATUS_DEFAULT[:],
+                     look     = ELIAS_STATUS_DEFAULT[:],
+                     fur     = ELIAS_STATUS_DEFAULT[:],
+                     default     = ELIAS_STATUS_DEFAULT[:],
+                     rig     = ELIAS_STATUS_DEFAULT[:],
+                     stbrd_1     = ELIAS_STATUS_DEFAULT[:],
+                     edit_1     = ELIAS_STATUS_DEFAULT[:]
                     )
 
 ELIAS_PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
                           'model',
-                          'paint',
                           'texture',
                           'look',
-                          'shapes',
+                          'fur',
                           'rig'),
               Shot     = ('stbrd_1',
                           'edit_1'),

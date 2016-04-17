@@ -147,6 +147,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 ##		return filters
 
 
+	def _taskpage_bugfix(self):
+		"""Dropping on Gallery panel in Task page is broken - and in diffenernt 
+		ways too in 2x and 3. Not sure how it used to work"""
+		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
+		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
+			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+		else:
+			return self.current_entities
+
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		import qshot.config as CONFIG
@@ -190,7 +199,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			entity.update({'entity_type': 'Project',
 			               'projectname': entity['name']})
 		else:
-			entity = self.current_entities[0]
+			entity = self._taskpage_bugfix()[0]
 
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),

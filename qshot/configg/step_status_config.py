@@ -197,7 +197,7 @@ CONFIG = _(
             steps = _(
                 Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
                 Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+                        'cleanup', 'vfx', 'comp', 'textless'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),

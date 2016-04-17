@@ -13,7 +13,11 @@ class FileBrowser(object):
 		d = data
 
 		root = d['path_root']#'%s/asset/%s/%s' % (d['project']['path_root'], d['type'], d['code'])
-		if root and ':' not in root:
+		if not root:
+			import qshot.projectpaths.assetpath as asspath
+			root = asspath.assetdir(d['project'], d, step)
+			
+		elif root and ':' not in root:
 			root = Path(data['project']['path_root'], root)
 
 		dev = ['','/dev'][dev]
