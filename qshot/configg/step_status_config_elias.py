@@ -4,6 +4,7 @@ _ = sdict
 
 
 ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
+                        'hand',# Ready
                         'rdy', # Ready
                         'ip',  # In Progress
                         'view',# View
