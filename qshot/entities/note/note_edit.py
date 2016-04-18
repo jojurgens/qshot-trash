@@ -303,6 +303,13 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		"""Renamed from scratch.set_create_note_mode"""
 		self.__debug(state)
 		reload(vis)
+		if not state:
+			if self._note_values:
+				state = 'read_note'
+			elif self.linked_entity:
+				state = 'no_notes'
+			else:
+				state = 'no_entity'
 		vis.set_create_note_mode(self, state, hide_reply_boxes,
 		                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS)
 
@@ -429,6 +436,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values,'cancel_create_note')
+		self.DADDY.GRID.select_default_row()
+
 ##		qth.setValue(self.gui.f_subject_edit, '', True)
 ##		qth.setValue(self.gui.f_content_edit, '', True)
 ##		if self._last_shown_note_values:
@@ -439,7 +448,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		self.set_create_note_mode(False)
 ##		if CONFIG.SET_FOCUS_NOTE_GRID:
 ##			self.DADDY.set_focus_to_grid()
-		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
+##		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
 	def setDisabled(self, state):
 		raise Exception('setDisabled')
@@ -656,7 +665,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def __create(): pass
 
 	def add_note(self):
-		self.set_create_note_mode(True)
+		self.set_create_note_mode('create_note')
 
 
 	def add_reply(self):

@@ -54,6 +54,7 @@ class NewNoteBox(QtGui.QFrame):
 			title._currentValue = ''
 			title.setEnabled(enableTotle)
 			title.setPlaceholderText(['','Write Note...'][enableTotle])
+			title.setStyleSheet('')
 
 			self.f_content.hide()
 			self.setMinimumHeight(20)
@@ -69,10 +70,11 @@ class NewNoteBox(QtGui.QFrame):
 		self.reset(False)
 		self.f_subject._startedEditing = False
 
-	def startedEditing(self):
+	def startedEditing(self, text, doAddNoteSjhit=True):
 		if not self.f_content.isVisible():
 			self._disableReset = True
-			self.notePanel.add_note()
+			if doAddNoteSjhit:
+				self.notePanel.add_note()
 			self._disableReset = False
 
 			self.f_content.show()
@@ -82,14 +84,15 @@ class NewNoteBox(QtGui.QFrame):
 			self.setMaximumHeight(100)
 
 			note_edit = self.parent().parent()
-			note_edit.set_create_note_mode('create_note')
+			if doAddNoteSjhit:
+				note_edit.set_create_note_mode('create_note')
 
 	def cancelEdit(self, caller):
 		self.reset(True)
 		self.f_subject._startedEditing = False
 
 		note_edit = self.parent().parent()
-		note_edit.set_create_note_mode('read_note')
+		note_edit.set_create_note_mode('')
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):

@@ -13,6 +13,8 @@ if 1:
 		gui = self.gui
 
 		# validate state and set combo
+		if isinstance(state, bool):
+			raise TypeError('state')
 		if not isinstance(state, basestring):
 			return
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
@@ -51,10 +53,10 @@ if 1:
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
-			self.DADDY.newNoteBox.startedEditing()
+			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
+			self.DADDY.newNoteBox.f_subject.setFocus()
 		elif hasattr(self.DADDY, 'newNoteBox'):
 			self.DADDY.newNoteBox.reset()
-
 
 		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset()

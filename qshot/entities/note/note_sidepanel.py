@@ -431,7 +431,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
 		if hotkey=='Ctrl+S':
-			if self.isEditing() or self.isCreating():
+			if self.box.isEditing() or self.box.isCreating():
 				self.box.save_note()
 			elif self.box.is_writing_reply():
 				self.box.save_reply()
@@ -572,20 +572,24 @@ class NoteGrid(grid.Grid):
 			self.CONTROLLER.clear()
 			return
 
+		#view = self.view2()
+		#rows = view.getRows(indexes=True)
+		if select_row:
+			self.select_default_row()
+
+	def select_default_row(self):
 		view = self.view2()
 		rows = view.getRows(indexes=True)
-		if rows:
-			if select_row:
-				#activeRows = [row for row in rows \
-				#              if not rows[0].internalPointer().getCell('closed').get('value')]
-				#if activeRows:
-				# this will emit the signal that will then clear the grid
-				# when grouping is on. Obscure shit
-				isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
-				view.selectRows([rows[-1]],
-								blockSignals=isGrouping)
-##			self._emit_layoutChanged
-
+		if not rows:
+			return None
+		#activeRows = [row for row in rows \
+		#              if not rows[0].internalPointer().getCell('closed').get('value')]
+		#if activeRows:
+		# this will emit the signal that will then clear the grid
+		# when grouping is on. Obscure shit
+		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+		view.selectRows([rows[-1]], blockSignals=isGrouping)
+		return rows[-1]
 
 	def load(self, notes, select_row=True):
 		raise Exception('DEPRECATEd: NoteGrid.load')
