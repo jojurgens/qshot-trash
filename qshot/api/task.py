@@ -13,6 +13,7 @@ import qshot.api.query as api_query
 import qshot.config_tasks as config_tasks
 Task = m.Task
 
+NULL = qshot.NULL
 ENTITY_TYPE = 'Task'
 TABLE = m.Task
 SET_TASK_DURATION = False
@@ -220,48 +221,73 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 
 def create(entity,
            step =  '',
-           status = -1,
-           artist = -1,
-           code = -1,
+           status = NULL,
+           artist = NULL,
+           code   = NULL,
+           project = NULL,
+           pipeline_task = True,
            commit =  True,
            **kwargs):
-	if not isinstance(entity, (m.DeclarativeBase, dict)):
-		raise TypeError('yeah, i know. improve this')
-	entity = base.resolve_entity(entity['entity_type'], entity)
-##	elif len(args)==2:
-##		assert isinstance(args[0], (basestring))
-##		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
-##		entity = base.resolve_entity(*args)
-##	else:
-##		raise ArithmeticError('Must pass entity_type and identifier, or entity')
 
-	#for k,v in (('step',step), (status,'status')):
-	if not step:
-		raise base.IntegrityError('Task.step may not be NULL')
+	if pipeline_task:
+		if not entity:
+			raise qshot.ArgumentError('pipeline_task must specify entity')
 
-	if entity.entity_type not in ('Asset', 'Shot'):
-		raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
+		if not isinstance(entity, (m.DeclarativeBase, dict)):
+			raise TypeError('yeah, i know. improve this')
 
-	#status = status or 'wtg'
-	#artist = artist or []
+		entity = base.resolve_entity(entity['entity_type'], entity)
 
-	if not isinstance(entity, m.DeclarativeBase): # msut improve
-		raise TypeError("'entity' must be an SqlAlchemy instance")
+		if entity.entity_type not in ('Asset', 'Shot'):
+			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
 
-	if code in ('',None):
-		code
-	if code in (-1,'',None):
-		code = entity.code+'_'+step.lower()
+
+####	elif len(args)==2:
+####		assert isinstance(args[0], (basestring))
+####		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
+####		entity = base.resolve_entity(*args)
+####	else:
+####		raise ArithmeticError('Must pass entity_type and identifier, or entity')
+##
+####	#for k,v in (('step',step), (status,'status')):
+####	if not step and entity:
+####		raise base.IntegrityError('Task.step may not be NULL')
+
+
+##	status = status or 'wtg'
+##	artist = artist or []
+
+##	if not isinstance(entity, m.DeclarativeBase): # msut improve
+##		raise TypeError("'entity' must be an SqlAlchemy instance")
+
+	if not pipeline_task:
+		if project:
+			project = base.resolve_entity('Project', project)
+		else:
+			project = None
+	else:
+		project = entity.project
+
+	if code in (-1,'',None) and 'qshot-dev' in __file__:
+		raise qshot.ArgumentError('NULL')
+
+	if code in (-1,'',None, NULL) or not pipeline_task:
+		# todo: Should just raise if creating new task and equivalent task
+		# already exist for given entuty/step
+		if pipeline_task:
+			# auto set code on pipeline tasks
+			code = entity.code+'_'+step.lower()
 
 		task = Task(code = code,
-		            project = entity.project,
+		            project = project,
 		            step = step) # may
 	#            status = status,
 	#            artist = artist)
 	#if not artist:
 	#	task.usernames = '' # hack
 	#setattr(task, entity.entity_type.lower(), )
-	task[entity.entity_type.lower()] = entity
+	if pipeline_task:
+		task[entity.entity_type.lower()] = entity
 ##	if entity.entity_type=='Asset':
 ##		task.asset = entity
 ##	elif entity.entity_type=='Shot':
@@ -274,15 +300,15 @@ def create(entity,
 
 
 def update(tasks,
-           artist = -1,
-           status = -1,
-           bid_days = -1,
-           duration = -1,
-           duration_str = -1,
-           progress = -1,
-           worked = -1,
-           start_date = -1,
-           due_date = -1,
+           artist     = NULL,
+           status     = NULL,
+           bid_days   = NULL,
+           duration   = NULL,
+           duration_str = NULL,
+           progress   = NULL,
+           worked     = NULL,
+           start_date = NULL,
+           due_date   = NULL,
            user_records = None,
            commit = True):
 	'''Helper function for updating multiple tasks at once.'''
@@ -296,23 +322,24 @@ def update(tasks,
 
 	#if artist:
 	# TODO 2014-01
-	breakdown_hack = ''
-	if isinstance(artist, str) and 'Day' in artist:
-		# solan breakdown hack 986598
-		breakdown_hack = artist
-		artist = -1
-	elif artist not in (-1, None, []):
-		if isinstance(artist, basestring) and 'Tangseth' in artist:
-			artist = 'Oyvind Tangseth'
+##	breakdown_hack = ''
+##	if isinstance(artist, str) and 'Day' in artist:
+##		# solan breakdown hack 986598
+##		breakdown_hack = artist
+##		artist = -1
+	if artist in (-1,'',None) and 'qshot-dev' in __file__:
+		raise qshot.ArgumentError('NULL')
+
+	if artist not in (-1, None, [], NULL):
 		artist_record = base.resolve_user(artist, records=user_records)
 
 	for task in tasks:
-		if breakdown_hack:
-			# solan breakdown hack 986598
-			task.usernames = breakdown_hack
-			updated.append(task)
+##		if breakdown_hack:
+##			# solan breakdown hack 986598
+##			task.usernames = breakdown_hack
+##			updated.append(task)
 
-		if artist != -1:
+		if artist not in (-1, NULL):
 			if artist not in (None,[]):
 				if task.users == [artist_record]:
 					task
@@ -327,7 +354,9 @@ def update(tasks,
 			updated.append(task)
 
 		def set_value(task, key, value):
-			if value != -1:
+			if value is None:
+				raise qshot.ArgumentError('%s=None' % key)
+			if value not in (-1, NULL):
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
 				__debug(u'%s.%s = %s' % (task, key, value))
@@ -335,7 +364,7 @@ def update(tasks,
 					setattr(task, key, value)
 					updated.append(task)
 
-		if not isinstance(status, basestring) and status not in (None,-1):
+		if not isinstance(status, basestring) and status not in (NULL, None,-1):
 			status = status['code']
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
@@ -346,7 +375,7 @@ def update(tasks,
 
 		# may 19
 		def set_date(task, key, value):
-			# todo: move to odel
+			# todo: move to model
 			# If given value is string, we need to convert it to datetime in order
 			# to calculate task_duration, even though SqlAlchemy can convert to datetime
 			# Actually, *should* we set duration?
@@ -412,10 +441,10 @@ def create_or_update(step, entities, **kwargs):
 	updates those that are tasks with given values. For those entities that are
 	*not* tasks, creates NEW tasks with given values.
 
-	This does not check if entities already have tasks of given step; it
-	assumes that the caller has figured that out already.
+	This does not check if entities already have tasks of given step.
 
-	This function is SUPER LAME, it only accepts arguments as ('Shot',id) etc. That gonna change.'''
+	This function is SUPER LAME, it only accepts arguments as ('Shot',id) etc.
+	That gonna change.'''
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
@@ -469,6 +498,11 @@ def create_or_update(step, entities, **kwargs):
 
 	return update(TASKS, **kwargs)
 
+if __name__=='__main__':
+	import qshot
+	task = create(None, None, code='Do this shit and then do that shit, oh baby',
+	              project = 'elias', artist = 'jo', pipeline_task = False)
+
 
 def create_if(entity, step, **kwargs):
 	'''refactored create_or_update(). Less lame'''
@@ -490,7 +524,6 @@ def create_if(entity, step, **kwargs):
 ##		entities = [entities]
 ##	elif not all([e['entity_type']==entities[0]['entity_type'] for e in entities]):
 ##		raise ArithmeticError('More than one entity type')
-
 
 def get_users_per_step(entity_type='', projectname='', step='', count=True,
                        thumbnail=False, print_timing=False):
