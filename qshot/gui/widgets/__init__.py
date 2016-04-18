@@ -129,6 +129,7 @@ class EntityCombo(QtGui.QComboBox):
 		self.setToolTip(self.data[idx]['name'])
 		self.setStatusTip(self.data[idx]['name'])
 
+	@qshot.catch_errors
 	def get_value(self):
 		if not self.data:
 			return None
