@@ -145,7 +145,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	firstname     = sq.Column(sq.String(64), nullable=True)
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
-	login         = _DEFERRED(sq.Column(sq.String(256), nullable=True))
+	login         = sq.Column(sq.String(256), nullable=True)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)

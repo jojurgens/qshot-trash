@@ -463,11 +463,16 @@ USER_SIGNATURES = {
 }
 
 class LoggedInUser(object):
-	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
+	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+
 	if _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
+
+	if '.' in _USERNAME:
+		_USERNAME = _USERNAME.split('.')[0]
+
 	_USER = None
 
 	def _get_username(cls):
