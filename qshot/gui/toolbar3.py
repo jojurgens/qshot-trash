@@ -80,11 +80,14 @@ class ToolBar(QtGui.QToolBar):
 		self._add_edit_button()
 		self._add_open_dir_button()
 
+	def pageIsSubtab(self):
+		return hasattr(self.toolbarParentPage, 'HACKSHIT_EntityTab')
+
 	@qshot.catch_errors
 	def _addTitleLabel(self):
-		if 'page_type' in self.config_page:
+		if 'page_type' in self.config_page and not self.pageIsSubtab():
 			pagetype = self.config_page['page_type']
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
+			if pagetype in ('Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
@@ -107,16 +110,19 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def _add_create_button(self, force=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
-			self.createButton = butt = QtGui.QPushButton(self)
-			butt.setText('Add '+self.config_page['page_type'])
-			butt.setIcon(qicons.actions.new.getQIcon())
-			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
-			self.mainLayout.addWidget(butt)
+		if not self.pageIsSubtab():
+			if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
+				self.createButton = butt = QtGui.QPushButton(self)
+				self.createButton.setObjectName('createButton-'+self.config_page['page_type'])
+				butt.setText('Add '+self.config_page['page_type'])
+				butt.setIcon(qicons.actions.new.getQIcon())
+				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
+				self.mainLayout.addWidget(butt)
 
 
 	def _add_edit_button(self, force=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
+		if not self.pageIsSubtab() \
+		   and (force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']):
 			butt = widgets.FlatHoverButt(self,
 				                         icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
