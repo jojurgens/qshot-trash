@@ -112,16 +112,17 @@ def get_gui_values(self):
 
 	result = {kPROJECTS: projects,
 	          'default_projects': default_projects,
-	          kUSERS: users,
-	          'status': status,
+	          kUSERS:       users,
+	          'status':     status,
 	          'text_search': '',
-	          'step_shot': step_shot,
+	          'step_shot':  step_shot,
 	          'step_asset': step_asset,
-	          'dates': dates,
-	          'my_tasks': my_tasks_only,
-	          'work_only': self.boxes['status2'].work_only.isChecked(),
+	          'dates':      dates,
+	          'my_tasks':   my_tasks_only,
+	          'work_only':  self.boxes['status2'].work_only.isChecked(),
 	          'asset_only': self.show_what.show_asset.isChecked(),
-	          'shot_only': self.show_what.show_shot.isChecked(),
+	          'other_only': self.show_what.show_other.isChecked(),
+	          'shot_only':  self.show_what.show_shot.isChecked(),
 	          }
 	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
 		# initial call to this method happens BEFORE search field is added
@@ -190,8 +191,11 @@ def get_filters(self, caller, **gui_values):
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	elif gui_values.get('other_only'):
+		conditions['conditions'].append(['link_type', 'is_not', ['Asset', 'Shot', 'Sequence']])
 	else:
-		conditions['conditions'].append(['link_type', 'is', ['Asset', 'Shot']])
+		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
+		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
 
 	if f['my_tasks']:
 		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])

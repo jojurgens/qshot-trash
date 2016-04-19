@@ -500,10 +500,10 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="text">
             <string>Root Folder</string>
@@ -516,10 +516,10 @@
          <item>
           <widget class="QLineEdit" name="f_path_root">
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
           </widget>
          </item>
@@ -542,10 +542,10 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="text">
             <string>Master File</string>
@@ -558,10 +558,10 @@
          <item>
           <widget class="QLineEdit" name="f_path_ref">
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
           </widget>
          </item>

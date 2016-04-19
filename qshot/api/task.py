@@ -500,8 +500,12 @@ def create_or_update(step, entities, **kwargs):
 
 if __name__=='__main__':
 	import qshot
-	task = create(None, None, code='Do this shit and then do that shit, oh baby',
-	              project = 'elias', artist = 'jo', pipeline_task = False)
+	task = create(None, None, 
+	              code='Do this shit and then do that shit, oh baby',
+	              project = 'elias', 
+	              artist = 'jo', 
+	              pipeline_task = False)
+	task
 
 
 def create_if(entity, step, **kwargs):
