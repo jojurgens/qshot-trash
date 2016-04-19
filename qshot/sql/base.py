@@ -314,22 +314,7 @@ class Base(object):
 
 	@classmethod
 	def _replace_sessions(cls, caller=''):
-		tm = time.time()
-		import session
-		from base import Base
-		import events
-		assert cls._SESSION[0] is session.SESSION
-		assert events.EventLog._SESSION is session.EVENTLOG_SESSION
-		print session.SESSION, session.EVENTLOG_SESSION
-	
-		session.SESSION.close_all()
-		reload(session)
-	
-		cls._SESSION[0] = session.SESSION
-		events.EventLog._SESSION = session.EVENTLOG_SESSION
-		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3), 
-			                                session.SESSION, session.EVENTLOG_SESSION)
-		return session.SESSION
+		return sqh.replace_sessions('Base._replace_sessions')
 
 	class _Session(property):
 		def __get__(self, cls, owner):

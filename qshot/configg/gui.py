@@ -47,7 +47,7 @@ pages = {
 	'has_movie': ['Movie', 'Cut', 'Task'],
 	'has_notes': ['Asset', 'Task', 'Shot', 'Cut'],
 	'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-    'has_add_entity': ['Shot', 'User','Asset','Sequence','Take','Task'],
+    'has_add_entity': ['Shot', 'User','Asset','Sequence','Take'],
     'has_edit_entity': ['Take'],
     'has_open_dir':   ['Asset','Sequence','Take','Shot','Version'],
     'has_tabs': ['Shot'],
@@ -58,6 +58,7 @@ pages = {
 }
 if 'qshot-dev' in __file__:
 	pages['has_retire'].append('Sequence')
+	pages['has_add_entity'].append('Task')
 
 projects = {
     'has_takes': ['solan', 'solan2', 'hakkebakke_pilot', 'hakkebakke']

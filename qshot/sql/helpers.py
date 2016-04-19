@@ -39,7 +39,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 			if scoped_session:
 				raise type(err), err, sys.exc_info()[2]	
 			else:
-				session = reconnect_session('sqh.execute')
+				session = replace_sessions('sqh.execute')
 
 	result = session.execute(query_str)
 ##	except Exception as err:
@@ -82,7 +82,25 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-
+def replace_sessions(caller=''):
+	tm = time.time()
+	import session
+	from base import Base
+	import events
+	#assert Base._SESSION[0] is session.SESSION
+	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
+	print session.SESSION, session.EVENTLOG_SESSION
+	
+	session.SESSION.close_all()
+	reload(session)
+	if Base._SESSION:
+		Base._SESSION[0] = session.SESSION
+	else:
+		Base._SESSION = [session.SESSION]
+	events.EventLog._SESSION = session.EVENTLOG_SESSION
+	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3), 
+		                                    session.SESSION, session.EVENTLOG_SESSION)
+	return session.SESSION
 
 # Many to Many: Project/Tag
 def setup_many_to_many(First, Second,
