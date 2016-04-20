@@ -226,6 +226,7 @@ def create(entity,
            code   = NULL,
            project = NULL,
            pipeline_task = True,
+           allow_no_artist = False,
            commit =  True,
            **kwargs):
 
@@ -288,14 +289,19 @@ def create(entity,
 	#setattr(task, entity.entity_type.lower(), )
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity
+	else:
+		task.link_type = kwargs.pop('link_type')
 ##	if entity.entity_type=='Asset':
 ##		task.asset = entity
 ##	elif entity.entity_type=='Shot':
 ##		task.shot = entity
-
 	task.add_to_session()
 	if artist not in (None,-1) or status not in (None,-1) or kwargs:
-		update(task, artist=artist, status=status, commit=commit, **kwargs)
+		update(task,
+		       artist=artist,
+		       status=status,
+		       allow_no_artist=allow_no_artist,
+		       commit=commit, **kwargs)
 	return task
 
 
@@ -310,6 +316,7 @@ def update(tasks,
            start_date = NULL,
            due_date   = NULL,
            user_records = None,
+           allow_no_artist = False,
            commit = True):
 	'''Helper function for updating multiple tasks at once.'''
 	tm = time.time()
@@ -327,11 +334,13 @@ def update(tasks,
 ##		# solan breakdown hack 986598
 ##		breakdown_hack = artist
 ##		artist = -1
-	if artist in (-1,'',None) and 'qshot-dev' in __file__:
+	if not allow_no_artist and artist in (-1,'',None) and 'qshot-dev' in __file__:
 		raise qshot.ArgumentError('NULL')
 
-	if artist not in (-1, None, [], NULL):
+	if artist not in ('', -1, None, [], NULL):
 		artist_record = base.resolve_user(artist, records=user_records)
+	else:
+		artist_record = None
 
 	for task in tasks:
 ##		if breakdown_hack:
@@ -340,9 +349,8 @@ def update(tasks,
 ##			updated.append(task)
 
 		if artist not in (-1, NULL):
-			if artist not in (None,[]):
-				if task.users == [artist_record]:
-					task
+			if artist_record:#artist not in (None,[]):
+				#if task.users != [artist_record]:
 				task.users = [artist_record] # fires off a lot of queries!
 				task.usernames = artist_record.shortname
 			else:
@@ -500,10 +508,10 @@ def create_or_update(step, entities, **kwargs):
 
 if __name__=='__main__':
 	import qshot
-	task = create(None, None, 
+	task = create(None, None,
 	              code='Do this shit and then do that shit, oh baby',
-	              project = 'elias', 
-	              artist = 'jo', 
+	              project = 'elias',
+	              artist = 'jo',
 	              pipeline_task = False)
 	task
 
