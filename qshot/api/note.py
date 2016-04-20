@@ -92,7 +92,8 @@ def create(
 			raise NotImplementedError(
 			    'Notes can be linked to one %s only for the time being'%name)
 
-	if not assets and not shots:
+	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
+	   and not assets and not shots:
 		# try to figure ot shot or asset based on what the task is linked to
 		if len(tasks)==1:
 			linked = tasks[0].get_linked()
@@ -116,22 +117,25 @@ def create(
 ##		linked = NOTE.shots = shots
 ##		NOTE.linked_entity_type = 'Shot'
 
-
 	NOTE = m.Note(code=code)
 
-	if not ticket:
+	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
+		NOTE.link_code = tasks[0]['code']
+		NOTE.tasks = tasks
+	elif not ticket:
 		if assets:
 			linked = NOTE.assets = assets
-			NOTE.linked_entity_type = 'Asset'
-			NOTE.link_code = ','.join([x.code for x in assets])
+			#NOTE.linked_entity_type = 'Asset'
+			#NOTE.link_code = ','.join([x.code for x in assets])
 		elif shots:
 			linked = NOTE.shots = shots
-			NOTE.linked_entity_type = 'Shot'
+			#NOTE.linked_entity_type = 'Shot'
 		else:
 			raise ValueError(u'Note must be linked to an asset or a shot')
 
-	if not ticket:
+	#if not ticket:
 		NOTE.link_code = ','.join([x.code for x in linked])
+		NOTE.linked_entity_type = linked[0]['entity_type']
 
 		# SET PROJECT
 		if not project:
