@@ -640,10 +640,10 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
-		
+
 	if isinstance(message, Exception):
 		message = repr(message)
-		
+
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
@@ -942,10 +942,25 @@ def runPageTest(window):
 		view.selectRows(0)
 		QtGui.QApplication.processEvents()
 		QTest.mouseClick(view, Qt.RightButton)
-		#except:
-		#	pass
 		if page.sub_tabs:
 			view = page.GRID.view2()
+			try:
+				# attempt to make SubTab visible by setting QSplitter sizes
+				hSplitSize = page.page_layout._splitter_center.sizes()
+				if hSplitSize[1] == 0:
+					page.page_layout._splitter_center.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+					QtGui.QApplication.processEvents()
+			except:
+				pass
+			try:
+				# attempt to make RightTab visible by setting QSplitter sizes
+				vSplitSize = page.page_layout.splitter_main_vertical.sizes()
+				QtGui.QApplication.processEvents()
+				if vSplitSize[1] == 0:
+					page.page_layout.splitter_main_vertical.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+			except:
+				pass
+
 			for i, tab in enumerate(page.sub_tabs.tabs):
 				page.sub_tabs.setCurrentIndex(i)
 				QtGui.QApplication.processEvents()
