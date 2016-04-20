@@ -384,17 +384,16 @@ class ShowWhatBoxes(QtGui.QFrame):
 		hbox.setSpacing(10)
 
 		self.buttonGroup = QtGui.QButtonGroup(self)
-		for (code, label, width) in [
-	        ('show_all', 'All', 30),
-		    ('show_asset', 'Assets', 190),
-	        ('show_shot', 'Shots', 60),
-	        ('show_other', 'Other', 50)]:
+		for (code, label, width) in [('show_all',   'All', 30),
+		                             ('show_asset', 'Assets', 190),
+		                             ('show_shot',  'Shots', 60),
+		                             ('show_other', 'Other', 50)]:
 			rb = QtGui.QRadioButton(label)
 			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
-			rb.clicked.connect(self.set_highlights)
+			rb.clicked.connect(lambda x: self.set_highlights())
 			hbox.addWidget(rb)
 			self.buttonGroup.addButton(rb)
 		self.set_show_type(saved_settings)
@@ -424,10 +423,12 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 	def set_show_type(self, gui_values, blockSignals=True):
 		self.__debug('')
-		self.show_asset.blockSignals(blockSignals)
-		self.show_shot.blockSignals(blockSignals)
-		self.show_other.blockSignals(blockSignals)
-		self.show_all.blockSignals(blockSignals)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(blockSignals)
+		#self.show_asset.blockSignals(blockSignals)
+		#self.show_shot.blockSignals(blockSignals)
+		#self.show_other.blockSignals(blockSignals)
+		#self.show_all.blockSignals(blockSignals)
 
 		if gui_values.get('asset_only'):
 			self.show_asset.setChecked(True)
@@ -438,9 +439,11 @@ class ShowWhatBoxes(QtGui.QFrame):
 		else:
 			self.show_all.setChecked(True)
 
-		self.show_asset.blockSignals(False)
-		self.show_shot.blockSignals(False)
-		self.show_all.blockSignals(False)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(False)
+		#self.show_asset.blockSignals(False)
+		#self.show_shot.blockSignals(False)
+		#self.show_all.blockSignals(False)
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
@@ -468,7 +471,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 			self.FILTERS_CHANGED('show_my_tasks',
 			                     resize_boxes_after_load=True)
 
-	def set_highlights(self, *x):
+	def set_highlights(self):
 		self.__debug('')
 		default_color = QtGui.QColor(200,200,200)
 		highlight_color = QtGui.QColor(103,170,255)

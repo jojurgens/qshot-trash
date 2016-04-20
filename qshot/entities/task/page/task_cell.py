@@ -244,6 +244,8 @@ class TaskCodeCell(StatusCell):
 
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = self.value_sort = self.value_display = data or ''
+		if data:
+			self.value_display = self.value_display.replace('_',' ')
 
 		img = self._icons.get(self._rowSourceData['link_type'])
 		if img:
@@ -398,23 +400,40 @@ def pretty_date2(date, date_format='%b %d'):
 	return date_display
 
 
-class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
-	def paint(self, painter, option, index):
-		super(TaskLinkDelegate, self).paint(painter, option, index)
-		data = index.internalPointer().itemData[index.column()]
-		note_count = data._rowSourceData['note_count']
-		if note_count:
-			if note_count['open']:
-				if note_count['open_todo']:
-					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
-				else:
-					note_icon = qicons.qshot.note_10.getQPixmap()
+##class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
+##	def paint(self, painter, option, index):
+##		super(TaskLinkDelegate, self).paint(painter, option, index)
+##		data = index.internalPointer().itemData[index.column()]
+##		note_count = data._rowSourceData['note_count']
+##		if note_count:
+##			if note_count['open']:
+##				if note_count['open_todo']:
+##					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+##				else:
+##					note_icon = qicons.qshot.note_10.getQPixmap()
+##
+##				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+##				                   option.rect.y()+3,  note_icon)
 
-				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
-				                   option.rect.y()+3,  note_icon)
+
+##class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
+##	def paint(self, painter, option, index):
+##		super(TaskCodeDelegate, self).paint(painter, option, index)
+##		data = index.internalPointer().itemData[index.column()]
+##		note_count = data._rowSourceData['note_count']
+##		if note_count:
+##			if note_count['open']:
+##				if note_count['open_todo']:
+##					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+##				else:
+##					note_icon = qicons.qshot.note_10.getQPixmap()
+##
+##				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
+##				                   option.rect.y()+3,  note_icon)
 
 
-class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
+
+class TaskNoteCountDelegate(qshot.entities.qgrid.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		data = index.internalPointer().itemData[index.column()]
@@ -428,7 +447,6 @@ class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 
 				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 				                   option.rect.y()+3,  note_icon)
-
 
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	_defaults = {

@@ -1116,10 +1116,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
 
-	step        = sq.Column(sq.String(32), nullable=False)
-	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+
+	code = sq.Column(sq.Unicode(2048))
+
+	step        = sq.Column(sq.String(32), default='')
+	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
 	# todo: is this really unicode
-	usernames   = sq.Column(sq.Unicode(128), nullable=False)
+	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
@@ -1127,7 +1130,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
-	link_type   = sq.Column(sq.String(32))
+	link_type   = sq.Column(sq.String(32), default='')
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
@@ -1169,6 +1172,8 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	def get_linked(self, link_type=''):
+		if link_type == 'stupid_tasknote_hack':
+			return None
 		if link_type:
 			print 'Task.get_linked got link_type'
 		link_type = link_type = link_type or self.link_type
