@@ -370,6 +370,7 @@ class EntityPage(object):
 		self.project = project
 		self.projectname = projectname
 		self._parentPage = parentPage
+		self.sidebar = None	
 
 		# self._internal['built'] will be set to True when page contents
 		# are built, upon selecting the page

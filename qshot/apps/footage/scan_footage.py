@@ -63,8 +63,8 @@ class Window(Qg.QDialog):
 		self.setLayout(self.verticalLayout)
 
 		self.buttonBox = Qg.QDialogButtonBox(self)
-		self.buttonBox.setOrientation(Qt.Horizontal)
-		self.buttonBox.setStandardButtons(Qg.QDialogButtonBox.Ok) # Qg.QDialogButtonBox.Cancel|
+		self.buttonBox.setOrientation(Qt.Vertical)
+		self.buttonBox.setStandardButtons(Qg.QDialogButtonBox.Ok |  Qg.QDialogButtonBox.Close)
 
 		self.verticalLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
@@ -87,7 +87,7 @@ class Window(Qg.QDialog):
 ##			self.processWidget.hide()
 
 		if self.WHAT=='export_movie_dialog':
-			self.outputSettings = _OutputSettingsWidget(self.widget , self.project)
+			self.outputSettings = _OutputSettingsWidget(self , self.project)
 			self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
 		title = Qg.QLabel(self._label % len(self.shots))

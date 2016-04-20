@@ -15,26 +15,26 @@ class Ui_Dialog(object):
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
-		self.f_content = QtGui.QLabel(Dialog)
+		self.title = QtGui.QLabel(Dialog)
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(11)
 		font.setBold(True)
 		font.setWeight(75)
-		self.f_content.setFont(font)
-		self.f_content.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
-		self.f_content.setObjectName(_fromUtf8("f_content"))
+		self.title.setFont(font)
+		self.title.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.title.setObjectName(_fromUtf8("title"))
 
-		self.verticalLayout.addWidget(self.f_content)
+		self.verticalLayout.addWidget(self.title)
 		self.f_subject = QtGui.QLineEdit(Dialog)
 		self.f_subject.setText(_fromUtf8(""))
 		self.f_subject.setObjectName(_fromUtf8("f_subject"))
 
 		self.verticalLayout.addWidget(self.f_subject)
-		self.plainTextEdit = QtGui.QPlainTextEdit(Dialog)
-		self.plainTextEdit.setObjectName(_fromUtf8("plainTextEdit"))
+		self.f_content = QtGui.QPlainTextEdit(Dialog)
+		self.f_content.setObjectName(_fromUtf8("f_content"))
 
-		self.verticalLayout.addWidget(self.plainTextEdit)
+		self.verticalLayout.addWidget(self.f_content)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -85,7 +85,7 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
-		self.f_content.setText(_translate("Dialog", "Create Shoot Note", None))
+		self.title.setText(_translate("Dialog", "Create Shoot Note", None))
 		self.f_subject.setPlaceholderText(_translate("Dialog", "Subject", None))
 		self.type_todo.setText(_translate("Dialog", "To Do", None))
 		self.type_sticky.setText(_translate("Dialog", "Sticky", None))

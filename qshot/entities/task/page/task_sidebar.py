@@ -408,6 +408,23 @@ class SideBar(sidebar.SideBar):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
+"""
+class ShowWhatBoxes(QtGui.QFrame):
+		#self.label = QtGui.QLabel('Show:')
+		#self.label.setMaximumWidth(50)
+
+		hbox.addWidget(self.label)
+	        ('show_all', 'All', 40),
+	        ('show_asset', 'Assets', 60),
+	        ('show_shot', 'Shots', 50)]:
+	        ('show_other', 'Other', 50)]:
+			if label=='All' and CONFIG.IS_DEV:
+		layout.setSpacing(10)
+		#layout.addWidget(self.label)
+		self.show_other.blockSignals(blockSignals)
+			self.show_shot.setChecked(True)
+		elif gui_values.get('other_only'):
+"""
 
 
 def _demo(sidebar_class, **kwargs):

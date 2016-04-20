@@ -167,7 +167,7 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_code.setMaximumWidth(150)
 		self.text_search_code.setEnabled(True) # huh?
 		self.text_search_code.setPlaceholderText('Comment')
-
+		self.text_search_code.hide()
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':

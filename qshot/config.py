@@ -6,7 +6,7 @@ import qshot._config.step as step
 import qshot._config.tasks as tasks
 from qshot._config._default_projects import default_projects
 NEW_STYLE_STATUSES = status.NEW_STYLE_STATUSES
-
+use_view_under_mouse = False
 
 import qshot.configg.gui as gui
 import qshot.configg.colors.dark as style

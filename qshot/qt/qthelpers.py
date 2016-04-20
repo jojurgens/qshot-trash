@@ -290,7 +290,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		widget.blockSignals(signalsBlocked)
 
-def setComboValue(widget, value, blockSignals, addMissing=None):
+def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT IMPLEMENTED'):
 	"""Sets given value on combo.
 
 	Will add given value to combo if it doesn't exist, as long as ``addMissing

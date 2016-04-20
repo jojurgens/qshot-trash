@@ -50,12 +50,12 @@ def task_summary(task, webpage=False):
 
 	html = ''
 
-	if data['projectname'] in ('knutsen', 'solan2'):
+	if data['projectname'] in ('knutsen', 'solan2', 'elias'): # dbconfig for this
 		html = _create_entry(task, data, delegates_scratch, webpage)
 	else:
 		# standard tooltip
 		html = u'''
-			<table border="0"><!-- 23r23r -->
+			<table border="0">
 			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
 			<!-- xxx -->
 			<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>

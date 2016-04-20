@@ -259,6 +259,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
+			if projectname=='elias' and step.code=='fur':
+				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
 	def get_nicename(self, name): # not touched

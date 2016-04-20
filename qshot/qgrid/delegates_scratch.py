@@ -120,10 +120,14 @@ def getCardHtml(self, data, doc=None):
 				html = cw.getHtml(data, False)
 				return html, data
 		else:
-			if data['entity_type']=='Assetfile':
+			if data['entity_type']=='Assetfile' and data.get('asset'):
 				data['asset'] = data.get('asset',{}).get('code', 'No idea, man')
-			elif data['entity_type']=='Version':
+			else:
+				data['asset'] = ''
+
+			if data['entity_type']=='Version':
 				data['shotname'] = data['shot']['code']
+
 			if  data['entity_type']=='Shot':
 				if data['title']:
 					data['shot_title'] = ('<tr><td>%s<br>'
@@ -134,6 +138,7 @@ def getCardHtml(self, data, doc=None):
 					                      % (data['cut_duration'])
 
 			html = info.HTML[data['entity_type']].format(**data)
+
 	elif 'imseq_name' in data:
 		# moviedrop hack
 		html = """

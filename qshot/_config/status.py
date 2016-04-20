@@ -37,6 +37,8 @@ class Status(sdict):
 
 		if code=='wtg':
 			self.icon = _qicons.qshot.waiting_to_start
+		elif code=='hand':
+			self.icon = _qicons.qshot.handout
 		elif code=='ip':
 			self.icon = _qicons.qshot.sg_ip
 		elif code=='hld':

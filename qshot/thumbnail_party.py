@@ -34,6 +34,10 @@ def create_gallery_thumbnail(**kwargs):
 def create_asset_thumbnail(entity, source, **kwargs):
 	return _create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)
 
+def create_note_thumbnail(*args, **kwargs):
+	import qshot.thumbnail.entity_types as enttyp
+	return enttyp.create_note_thumbnail(*args, **kwargs)
+
 def create_from_drop(**kwargs):
 	return _create_thumbnail.create(**kwargs)
 
@@ -42,6 +46,9 @@ def create_workfile_thumbnail(**kwargs):
 
 def filmstrip_montage(*args, **kwargs):
 	return _create_filmstrip.filmstrip_montage(*args, **kwargs)
+
+def copy_source_image(*args, **kwargs):
+	return _create_thumbnail.copy_source_image(*args, **kwargs)
 
 ##def _attach_thumbnail_to_shit(entity, path):
 ##	# Fuck this, we only gonna accept {entity_type,id}; entity; record; context

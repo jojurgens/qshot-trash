@@ -82,6 +82,11 @@ def CODE(projectname, step, shotname, path):
 	return versiondir, code, layer
 
 def extract_layer_name(projectname, step, shotname, path, versiondir):
+	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
+		# comp only has v00x as folder name
+		# playblasts do too, but apperaently that's set elsewhere as well
+		return 'main'
+
 	if versiondir.startswith('custom'):
 		layer = versiondir.split('-v')[0]
 	if versiondir.startswith('main-custom'):
@@ -540,6 +545,8 @@ def save_versions(projectdir,
 		# todo 2014-10-03 normalize, use some qpath.compare function?
 		db_version = db_version_dict.get(v.path_base.lower())
 		step = step or v.step
+		if step == 'light':
+			step = 'render'
 
 		if db_version is None:
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
@@ -601,8 +608,6 @@ def save_versions(projectdir,
 				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 'solan2' not in v.path_base:
-			if step=='shoot': # Solan2 render passes bug 38386
-				step
 			if v.render_passes:
 				passes = ','.join(sorted(v.render_passes.keys()))
 			else:

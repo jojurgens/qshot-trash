@@ -420,6 +420,8 @@ def _find_one(table, key, value, project_id=None,
 
 
 def resolve_user(pattern, records=None, errors='strict'):
+	if pattern is qshot.NULL:
+		return None
 	table = m.User
 	if isinstance(pattern, m.User):
 		return pattern

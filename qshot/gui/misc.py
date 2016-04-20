@@ -40,9 +40,13 @@ def __scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 		                                                        root = qshot.ROOT,
 		                                                        pickle = pickle)
 		import subprocess
-		process = subprocess.Popen(command)
+		process = subprocess.Popen(command,
+		                           stdin=subprocess.PIPE,
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
 	else:
-		args = {'python': qshot.PYTHON,
+		args = {'python': qshot.PYTHONW,
 			    'root': qshot.ROOT,
 			    'projectname': rows[0]['sourcedata']['projectname'],
 			    'steps': steps,
@@ -513,7 +517,7 @@ class DebugMenu(QtGui.QMenu):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
 		shot.add_to_session()
-		shot.commit()
+		shot.commit(auto_reconnect=False)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
@@ -691,34 +695,27 @@ def show_database_error(parent, APP, what, err, message='', raise_exception=True
 	if what=='commit':
 		message = message or ('A database error has ocurred, or Qshot lost '
 		                      'connection to the database If you were editing '
-		                      'data, this has probably not been saved.')
-		#ok,yes,cancel,restart = False,True,True,True
-	if what=='connection':
+		                      'data, this has probably not been saved.\n\n'
+		                      'Qshot will now try to reconnect to the database. '
+		                      'If the problem continues, please restart.')
+	elif what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
+		
+	if isinstance(message, Exception):
+		message = repr(message)
+		
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,
-	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          offerRestart = True)
+	                          showOk = True,
+	                          showCancel = False,
+	                          offerRestart = False)
 	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			APP = qshot._get_app_from_parent(parent)
-			APP.restart()
-	win.buttonClicked.connect(onButtonClicked)
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
-
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	show_database_error(None, 'connection', 'fuckwith')
-	qapp.exec_()
 
 
 def show_about_qshot(parent):

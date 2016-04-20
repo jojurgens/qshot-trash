@@ -645,17 +645,17 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 				text = []
 				for ass in assets:
 					#'<img src=":/icons/transparent.png" width=10px>'
-					text.append(('<b>{code}</b> '
-					             '<font color=grey>({type})</font>').format(**ass.__dict__))
+					text.append((u'<b>{code}</b> '
+					             u'<font color=grey>({type})</font>').format(**ass.__dict__))
 
 				#text.append('</table>')
 				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
 			else:
 				assets = '<i>Assets:</i> None'
 
-			text = ('<b>{code}</b><br>'
-			        '{frames} frames ({seconds}onds)<br>'
-			        '{assets}').format(code=shot.code, frames=shot.cut_duration,
+			text = (u'<b>{code}</b><br>'
+			        u'{frames} frames ({seconds}onds)<br>'
+			        u'{assets}').format(code=shot.code, frames=shot.cut_duration,
 			                           seconds=shot.seconds, assets=assets)
 			self.setToolTip(text)
 

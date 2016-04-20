@@ -98,6 +98,7 @@ def __SCRIPT_PATHS(): pass
 ##ROOT_PACKAGE = shitdir
 ##ROOT_EXTERNAL = shitdir + '/external'
 ##PYTHON = 'C:/python26/python.exe'
+##PYTHONW = 'C:/python26/pythonw.exe'
 ##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 ##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
@@ -560,7 +561,7 @@ compatibility = _Compatibility()
 
 
 def storage(what=''):
-	if what == 'elias' or LOCATION == 'animando':
+	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'

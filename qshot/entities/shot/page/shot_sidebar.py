@@ -68,10 +68,10 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
-			# solan offline search box - search fo crop, lut, anim2, takecount, exposures
+			# solan offline search box - search for crop, lut, anim2, takecount, exposures
 			# no longer works, butkeep it so we dont forget about it - might need it again
-			if self.config_page['projectname'] == 'solan2':
-				boxes.sm_offline = ('sm_offline', 'Solan Offline')
+			##if self.config_page['projectname'] == 'solan2':
+			##	boxes.sm_offline = ('sm_offline', 'Solan Offline')
 
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0

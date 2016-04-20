@@ -340,7 +340,7 @@ if 1:
 
 		# temp inline hack - show overlay icon
 		if rowSourceData.get('entity_type')=='Assetfile' and VIEW_TYPE=='boxView':
-			_paintGalleryIcons(self, rowSourceData, painter, w, x, y, borderX1, borderY)
+			_paintGalleryIcons(self, index, rowSourceData, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
@@ -623,36 +623,38 @@ if 1:
 			borderX1,borderX2,borderY  = 0,0,0
 		return borderX2, borderY, borderX1
 
-	def _paintGalleryIcons(self, rowSourceData, painter, w, x, y, borderX1, borderY):
+	def _paintGalleryIcons(self, index, data, painter, w, x, y, borderX1, borderY):
 		if not paintWhat(self, 'galleryIcon', w):
 			return
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
 
-		status = rowSourceData['status']
-		format = rowSourceData['format']
+		status = data['status']
+		format = data['format']
 		if status:
-			leftPos = [x+w-16, x + borderX1][cardView]
+			statusIconPos = [x+w-16, x + borderX1][cardView]
 
 			pixmap = STATUSES[status].icon.getQPixmap()
-			iconRect = QtCore.QRect(leftPos,
+			iconRect = QtCore.QRect(statusIconPos,
 						            y + 5,
 						            pixmap.width(),
 						            pixmap.height())
 			painter.drawPixmap(iconRect, pixmap)
 
+		leftPos = x + borderX1
 		if format=='movie':
 			# paint assetFile movie icon
-			leftPos = x + borderX1
 			if cardView and status:
 				leftPos += 16
 			pixmap2 = qicons.filetypes.mov.getQPixmap()
 			iconRect2 = QtCore.QRect(leftPos,
-						             y + 10,
-						             16,
-						             16)
+		                             y + 10,
+		                             16,
+		                             16)
 			painter.drawPixmap(iconRect2, pixmap2)
+			leftPos += 16
 
 		elif format=='imseq':
+			leftPos += borderX1
 			# paint assetFile movie icon
 			leftPos = x + borderX1
 			if cardView and status:
@@ -663,6 +665,35 @@ if 1:
 						             14,
 						             14)
 			painter.drawPixmap(iconRect2, pixmap2)
+			leftPos += 16
+
+		if self.isUnderCursor(index):
+			text = 'Added by %s\n%s' % (data['created_by_str'],
+			                            data['created_at'].strftime('%Y-%m-%d'),)
+			if data['type']:
+				text = '%s\n%s' % (data['type'].capitalize(),  text)
+			
+			lineCount = len(text.split('\n'))
+			lineLength = max(text.split('\n'), key=len)
+				
+			fontMetrics = QtGui.QFontMetrics(painter.font())
+			lineLength = 0
+			for x in text.split('\n'):
+				length = fontMetrics.width(x)
+				if length > lineLength:
+					lineLength = length
+
+			textRect = QtCore.QRect(leftPos, y, 
+			                        lineLength + 12,
+			                        fontMetrics.height() * lineCount + 12)
+
+			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))	
+
+			fontColor = QtGui.QColor('white')
+			painter.setPen(fontColor.toRgb())
+			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
+		                     Qt.AlignLeft|Qt.AlignTop, text)
+	
 
 
 

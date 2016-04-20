@@ -4,31 +4,38 @@ _ = sdict
 
 
 ELIAS_STATUS_DEFAULT = ['wtg', # Not Ready
+                        'hand',# Ready
                         'rdy', # Ready
                         'ip',  # In Progress
                         'view',# View
                         'rev', # To Approval
                         'apr', # Approved
                         'rej', # Rejected
+                        'wish', # WishList
                         'fin', # Final
                         'hld', # Stopped/On Hold
                         'omt'  # Omit
                         ]
 
-ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
+ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
                      # ASSET steps (only overrides)
                      design     = ELIAS_STATUS_DEFAULT[:],
-                     paint      = ELIAS_STATUS_DEFAULT[:]
+                     model     = ELIAS_STATUS_DEFAULT[:],
+                     texture     = ELIAS_STATUS_DEFAULT[:],
+                     look     = ELIAS_STATUS_DEFAULT[:],
+                     fur     = ELIAS_STATUS_DEFAULT[:],
+                     default     = ELIAS_STATUS_DEFAULT[:],
+                     rig     = ELIAS_STATUS_DEFAULT[:],
+                     stbrd_1     = ELIAS_STATUS_DEFAULT[:],
+                     edit_1     = ELIAS_STATUS_DEFAULT[:]
                     )
 
 ELIAS_PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
                           'model',
-                          'paint',
                           'texture',
                           'look',
                           'fur',
-                          'shapes',
                           'rig'),
               Shot     = ('stbrd_1',
                           'edit_1'),
@@ -36,7 +43,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'edit_a1'),
               ),
     status = _(Task = ELIAS_TASK_STATUS)
-    )
+    )  
 
 
 if __name__=='__main__':

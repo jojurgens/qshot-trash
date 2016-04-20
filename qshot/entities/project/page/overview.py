@@ -28,7 +28,7 @@ class Page(EntityPage):
 		# yeah baby, why aint build called (through after page selected)
 		self.project = Project.find_one(Project.code==self.projectname)
 		self.project = self.project.extract()
-		self._filebrowser_startdir = ''
+		self._filebrowser_startdir = ''			
 		if Path('S:/').exists():
 			self._filebrowser_startdir = 'S:/'
 		self.build()

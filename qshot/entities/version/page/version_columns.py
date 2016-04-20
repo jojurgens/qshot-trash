@@ -304,16 +304,16 @@ def CODE_setDATA(self):
 
 		x, text = text.split(shotname)
 		#text =
-		#text = text.replace(shotname, '<FONTCOLOR=lightblue>%s</font>'%shotname)
+		#text = text.replace(shotname, '<FONTCOLOR=[LITEBLUE]>%s</font>'%shotname)
 		if 's00' in shotname:
-			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
-			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
 		elif 's0' in shotname:
-			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
-			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
 		else:
-			shotname = ('<FONTCOLOR=lightblue>%s<b>%s</b>'
-			            '<FONTCOLOR=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
 		text = shotname + text
 
 	# --------------------------------------------------------------------------
@@ -373,6 +373,7 @@ def CODE_setDATA(self):
 	elif '_main_' in text and layer!='main':
 		text = text.replace('_main_', '_<FONTCOLOR=#B6B6B4>main</font>_')
 
-	text = text.replace('FONTCOLOR', 'font color')
+	text = text.replace('FONTCOLOR', 'font color')\
+	           .replace('[LITEBLUE]', 'lightblue')
 	self.value_display = text
 	return text

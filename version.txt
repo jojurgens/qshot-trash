@@ -5,6 +5,42 @@ released:2025-xx-xx
 
 ==================================================
 
+# 2.5.6b
+* Auto set Note step from subject line
+* Bugfixes:
+  - Version lightBlue
+  - Enforce using render as step, not light
+  - Improve batch setting Version layer
+  - ScheduleBoard - goddamn unicode KNEKKEBRØD
+  - Elias status wishlist on all
+  - retire æøå
+  - Finish Shoot Note box
+  - setComboValue skipMissing argument
+
+* PUBLISH 2.5.6 - Elias, Knerten...
+
+* Knerten take page
+* Elias fixes; screenplay, shot sidebar
+* Solan 2 textless tasks
+* Movie Age warning (shot details page)
+* Doing Movie date info label for Odd
+* CreateNoteDialog (Angel's request)
+* Bunch of fixes
+
+* Scan Versions gui: Show cancel button; added qshot.PYTHONW
+
+
+
+# 2.5.6 - 2016-04-13
+* Knerten take page
+* Elias fixes; screenplay, shot sidebar
+* Solan 2 textless tasks
+* Movie Age warning (shot details page)
+* Doing Movie date info label for Odd
+* CreateNoteDialog (Amgel's request)
+* Bunch of fixes
+
+
 # 2.5.5d - 2016-04-07
 * Scan Versions: Fix thumbnail error (was making denoise submit fail)
 

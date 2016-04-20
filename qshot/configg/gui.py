@@ -48,6 +48,7 @@ pages = {
 }
 if 'qshot-dev' in __file__:
 	pages['has_retire'].append('Sequence')
+	pages['has_add_entity'].append('Task')
 
 projects = {
     'has_takes': ['solan', 'solan2', 'hakkebakke_pilot', 'hakkebakke']
