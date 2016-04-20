@@ -152,9 +152,10 @@ class EntityPage_Gui(object):
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
-		if (config['has_details']) \
-		   or config.get('has_notes') \
-		   or config.get('has_movie'):
+		if not hasattr(self, 'HACKSHIT_EntityTab')\
+		   and (config['has_details'] \
+		        or config.get('has_notes') \
+		        or config.get('has_movie')):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
@@ -184,7 +185,7 @@ class EntityPage_Gui(object):
 
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
-		if config['has_movie']:
+		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
