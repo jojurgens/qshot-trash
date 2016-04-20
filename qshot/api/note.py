@@ -23,7 +23,7 @@ def create(
         status         = '',
         closed         = False,
         type           = '',
-        step            = '',
+        step           = '',
         project        = None,
         assets         = None,
         shots          = None,

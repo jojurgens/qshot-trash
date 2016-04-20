@@ -244,15 +244,27 @@ class CreateTask(CreateEntity):
 		import qshot.api.task as api_task
 		values = self.get_values()
 		values['project'] = self.gui.f_project.currentText()
-		new_task = api_task.create(entity=None, step='',
-		                           pipeline_task = False,
+		note = values.pop('note')
+		new_task = api_task.create(entity          = None,
+		                           step            = '',
+		                           status          = 'rdy',
+		                           pipeline_task   = False,
 		                           allow_no_artist = True,
-		                           link_type = 'stupid_tasknote_hack',
-		                           status = 'rdy',
+		                           link_type       = 'stupid_tasknote_hack',
 		                           **values)
-		self.show_info_popup('Task Saved')
-		self.gui.f_code.setText('')
+		if note:
+			import qshot.api.note as api_note
+			note = api_note.create(subject = new_task.code,
+			                       content = note,
+			                       tasks   = [new_task],
+			                       author  = qshot.LoggedInUser.user,
+			                       type    = 'sticky')
+			self.show_info_popup('Task and Note saved')
+		self.show_info_popup('Task saved')
+		self.gui.f_code.setPlainText('')
+		self.gui.f_note.setPlainText('')
 		self.gui.f_code.setFocus()
+
 		self.after_save.emit([new_task])
 
 
