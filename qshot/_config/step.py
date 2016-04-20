@@ -73,7 +73,7 @@ class Step(str):
 		return str.__add__(self.code, other)
 
 	def __radd__(self, other):
-		return str.__add__(other, self.code)
+		return str.__add__(str(other), self.code)
 
 	def __lt__(self, other):
 		"""Steps are weighted from first to last in pipeline. The first step has the lowest weight"""
