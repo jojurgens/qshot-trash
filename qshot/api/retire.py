@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -41,7 +43,10 @@ config = {
 DELETES = []
 def prnt(rec):
 	#if rec.__tablename__=='Task':
-	print 'Delete ' + unicode_hack(rec.__repr__())
+	try:
+		print 'Delete ' + unicode_hack(rec.__repr__())
+	except:
+		pass
 	DELETES.append(rec)
 
 def _unlink_parents(rec):
