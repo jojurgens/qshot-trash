@@ -109,7 +109,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.5.5.jpg'
+		f = 'qshot_2.6.0.jpg'
 		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
