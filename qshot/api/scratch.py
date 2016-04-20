@@ -44,9 +44,20 @@ def solan_quicklink(shot_query, condition):
 		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
 	return shot_query
 
-# removed expand_shotname() from here
 
 def text_search(self, entity_type, text, hacky_args=None):
+	if '\n' in text:
+		# this could be note/comment text, byt nevermind
+		chunks = [x.strip() for x in text.split('\n')]
+		if all([x.isdigit() for x in ''.join(chunks)]):
+			self.query = self.query.filter(
+			    self.table.id.in_(map(int, chunks)))
+		else:
+			self.query = self.query.filter(
+			    self.table.code.in_(chunks))
+		return self.query
+			
+		
 	text = text.replace('','')
 	if 'qshot://' in text:
 		projectname, entity_type, values = \
