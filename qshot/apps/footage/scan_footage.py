@@ -87,7 +87,7 @@ class Window(Qg.QDialog):
 ##			self.processWidget.hide()
 
 		if self.WHAT=='export_movie_dialog':
-			self.outputSettings = _OutputSettingsWidget(self.widget , self.project)
+			self.outputSettings = _OutputSettingsWidget(self , self.project)
 			self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
 		title = Qg.QLabel(self._label % len(self.shots))

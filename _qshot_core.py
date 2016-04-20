@@ -112,7 +112,7 @@ class Application(object):
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)
-				elif spec.args == 2:
+				elif len(spec.args) == 2:
 					func(args)
 			else:
 				func()
