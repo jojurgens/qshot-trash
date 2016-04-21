@@ -19,19 +19,23 @@ else:
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
 	if not os.getenv('QSHOT_TEST_DATABASE', None):
-		TEST_DB = False
+		TEST_DB = True
 
 		if TEST_DB:
-			# Super safeguards against using test database on any other machine than Stasjon70
-			if os.getenv('USER', os.getenv('USERNAME'))!='jo'\
-			   or _hostname != 'stasjon70':
+			_username = os.getenv('USER', os.getenv('USERNAME')).lower()
+
+			# Super safeguards against using test database on any other machine than JoCarlGeorg
+			if not (_username=='jo' and _hostname == 'stasjon70') \
+			   and not ('qshot-test_db' in __file__ \
+			            and _username in ('carl', 'georg')\
+			            and _hostname in ('stasjon42','stasjon85')):
 				TEST_DB = False
 			elif '/qshot/' in __file__.replace('\\','/')\
 			    or '/qshot_stable/' in __file__.replace('\\','/'):
 				TEST_DB = False
 
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knut2': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'qsdD': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
