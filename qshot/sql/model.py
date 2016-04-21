@@ -148,6 +148,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	login         = sq.Column(sq.String(256), nullable=True)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
+	assign_tasks  = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
 	shotgun_status= _DEFERRED(sq.Column(sq.String(16), nullable=True))
