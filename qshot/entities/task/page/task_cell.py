@@ -432,11 +432,22 @@ def pretty_date2(date, date_format='%b %d'):
 ##				                   option.rect.y()+3,  note_icon)
 
 
+class TaskNoteCountCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		tm = time.time()
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = self.value_display = data or ''
+		self.value_display = ''
+		if self.value:
+			self.value_sort = self.value['open']
+		else:
+			self.value_sort = 999999999
 
-class TaskNoteCountDelegate(qshot.entities.qgrid.IconTextDelegate):
+class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-		super(TaskCodeDelegate, self).paint(painter, option, index)
 		data = index.internalPointer().itemData[index.column()]
+		data
+		super(TaskNoteCountDelegate, self).paint(painter, option, index)
 		note_count = data._rowSourceData['note_count']
 		if note_count:
 			if note_count['open']:
@@ -445,8 +456,8 @@ class TaskNoteCountDelegate(qshot.entities.qgrid.IconTextDelegate):
 				else:
 					note_icon = qicons.qshot.note_10.getQPixmap()
 
-				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
-				                   option.rect.y()+3,  note_icon)
+				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				painter.drawPixmap(pos, option.rect.y()+3,  note_icon)
 
 class TaskSummaryColumn(qshot.qgrid.columns.Column):
 	_defaults = {

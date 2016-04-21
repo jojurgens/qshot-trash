@@ -53,7 +53,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                            'hack': 0,
 		                            'id': 38,
 		                            'link': 116,
-		                            'note_count': 79,
+		                            'note_count': 20,
 		                            'projectname': 48,
 		                            'remaining': 49,
 		                            'seq_asstype': 61,
@@ -76,7 +76,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
 		                        gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': True}),
-
 		    ('projectname',   'Project',   'str',      False  , {}),
 
 		    ('link',    'Link',          'str',        False,
@@ -89,6 +88,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
+		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
 		    TaskUserColumn(gridConfig=gridConfig),
 
@@ -126,7 +126,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		             'showMenuOnDoubleClick': True}),
 
 			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
-			('note_count',    '',  'str',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
 
@@ -152,11 +151,12 @@ class TaskCodeColumn(qgrid_columns.Column):
 class TaskNoteCountColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
-        'name': 'code',
+        'code': 'note_count',
+        'name': 'Notesx',
         'editable': False,
 	    'hidden': False,
-        'nicename': 'Name',
-        #'cellClass': task_cell.TaskNoteCountCell,
+        'nicename': 'Notes',
+        'cellClass': task_cell.TaskNoteCountCell,
 	    'cellDelegateClass': task_cell.TaskNoteCountDelegate,
 	    'html': True,
 	    'wordwrap': True,
