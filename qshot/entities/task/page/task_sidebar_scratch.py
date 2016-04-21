@@ -8,8 +8,8 @@ import qshot.api.project as api_project
 kPROJECTS = 'project'
 kUSERS = 'users'
 ROW_HEIGHT = 17
-HIDE_STEPS = ['breakdown', 'shoot', 'xsheet']
-NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none'] # 'wtg'
+HIDE_STEPS = ['breakdown', 'shoot', 'xsheet', 'editorial']
+NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none', 'wtg']
 RAW_TASK_QUERY = True
 
 """
