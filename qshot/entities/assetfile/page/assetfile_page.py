@@ -63,12 +63,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.current_entities = []
 				step = []
 				for e in entities:
-					id_key = e['link_type'].lower()+'_id'
-					self.current_entities.append(
-						{'entity_type': e['link_type'],
-						 'project_id': e['project_id'],
-						 'projectname': e['projectname'],
-						 'id': e[id_key]})
+					if e['link_type'] == 'stupid_tasknote_hack':
+						pass
+					else:
+						id_key = e['link_type'].lower()+'_id'
+						self.current_entities.append(
+							{'entity_type': e['link_type'],
+							 'project_id': e['project_id'],
+							 'projectname': e['projectname'],
+							 'id': e[id_key]})
 			else:
 				self.step = ''
 				self.current_entities = entities

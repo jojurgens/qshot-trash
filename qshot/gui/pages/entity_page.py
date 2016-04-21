@@ -854,10 +854,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
-		try:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
-		except:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		try:
+		filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		except:
+##			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
@@ -1441,8 +1441,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug('')
 		def after_save(records):
 			ids = [r.id for r in records]
-			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
-			                force_load=ids, select_rows=ids,
+			# 2016 reuse_filters_2016 refactor - reload using actual filters; 
+			# not just reload same rows as already loaded
+			self.reloadGrid(caller='cmd_create', 
+			                #filters=qshot.NO_VALUE,
+			                include_ids=ids, 
+			                select_rows=ids,
+			                reuse_filters_2016=True,
 			                emit_selection_changed=True)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
