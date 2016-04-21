@@ -24,13 +24,9 @@ QtGui.SHOW_SPLASHSCREEN = True
 from qshot.gui.splashscreen import SPLASH
 import qshot.startup
 
-# ------------------------------------------------------------------------------
-tm = time.time()
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger(_loggers.get_logname(__file__))
 _LOG = _logger.debug
-#print 'TIME LOGGERS', round(time.time()-tm, 3)
-# ------------------------------------------------------------------------------
 
 _tm = time.time()
 import qshot.sql.session as sess

@@ -1442,7 +1442,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		def after_save(records):
 			ids = [r.id for r in records]
 			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
-			                force_load=ids, select_rows=ids)
+			                force_load=ids, select_rows=ids,
+			                emit_selection_changed=True)
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
