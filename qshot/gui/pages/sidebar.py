@@ -11,7 +11,6 @@ import qshot
 import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 
 import qshot.loggers as loggers

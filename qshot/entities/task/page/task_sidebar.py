@@ -34,7 +34,6 @@ import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.sidebar as sidebar
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.entities.task.page.task_sidebar_box as taskbox
 
 import qshot.loggers as loggers
@@ -246,8 +245,7 @@ class SideBar(sidebar.SideBar):
 			box.clear_selection(blockSignals=True)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
 		self.SEARCH_FIELD_UGLY_HACK.setText('')
-		task_sidebar_scratch.on_searchfield_textChanged(
-		    self, self.SEARCH_FIELD_UGLY_HACK, '', set_clear_filters_button=False)
+		self.on_searchfield_textChanged('', set_clear_filters_button=False)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(False)
 
 		self.FILTERS_CHANGED('clear_filters', True)
@@ -268,8 +266,8 @@ class SideBar(sidebar.SideBar):
 		gui_values = self.get_gui_values(True)
 		filters = self.get_filters('TaskSideBar.FILTERS_CHANGED')
 
-		if RELOAD: reload(task_sidebar_scratch)
-		task_sidebar_scratch.set_clear_filters(self, filters)
+		if RELOAD: reload(taskbox)
+		self.set_clear_filters(filters)
 
 		if self._debug_printing:
 			print '\n' + ('='*80)
@@ -314,14 +312,14 @@ class SideBar(sidebar.SideBar):
 		if filters.pop('custom_search_filter', None):
 			return filters
 
-		if RELOAD: reload(task_sidebar_scratch)
-		filth = task_sidebar_scratch.get_filters(self, caller, **gui_values)
+		if RELOAD: reload(taskbox)
+		filth = taskbox.get_filters(self, caller, **gui_values)
 		return filth
 
 
 	def _save_gui_settings_on_close_balooba_haha(self):
 		self.__debug('')
-		if RELOAD: reload(task_sidebar_scratch)
+		if RELOAD: reload(taskbox)
 		gui_values = self.get_gui_values(self)
 
 		# Only save selected projects; get_gui_values() will return *all* projects
@@ -337,8 +335,8 @@ class SideBar(sidebar.SideBar):
 
 	def get_gui_values(self, prnt=False):
 		self.__debug2('')
-		if RELOAD: reload(task_sidebar_scratch)
-		return task_sidebar_scratch.get_gui_values(self)
+		if RELOAD: reload(taskbox)
+		return taskbox.get_gui_values(self)
 
 
 	def has_filters(self):
@@ -358,6 +356,38 @@ class SideBar(sidebar.SideBar):
 			accordion.setShowClearButton(state)
 			accordion.repaint()
 
+	def on_searchfield_textChanged(self, text, set_clear_filters_button=True):
+		#moved from task_sidebar_scratch
+		tx, bg, br = '33', '155', '25'
+		tx, bg, br = '240', '55', '150'
+		if text:
+			if set_clear_filters_button:
+				self.set_clear_filters(force_on=True)
+		else:
+			if set_clear_filters_button:
+				self.set_clear_filters()
+
+	def set_clear_filters(self, filters=None, force_on=False):
+		#moved from task_sidebar_scratch
+		if force_on:
+			self.clear_filters_button.show()
+			return
+
+		filters = filters or self.get_filters('set_clear_filters')
+		user_limit = False
+		if filters['users'] and not filters['my_tasks']:
+			user_limit = True
+		if filters['default_projects']\
+	       and not user_limit\
+	       and not filters['asset_steps']\
+	       and not filters['dates']\
+	       and not filters['status']\
+	       and not filters['status']\
+	       and not filters['text_search']\
+	       and not filters['step_asset']:
+			self.clear_filters_button.hide()
+		else:
+			self.clear_filters_button.show()
 
 
 def _demo(sidebar_class, **kwargs):

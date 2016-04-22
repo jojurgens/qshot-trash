@@ -19,10 +19,8 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+import qshot
 import qshot.config as CONFIG
-RELOAD = False#CONFIG.IS_DEV
-if RELOAD:
-	print 'RELOADING TASK_SIDEBAR'
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
@@ -35,12 +33,12 @@ import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+DEBUG = loggers.register_logger(_LOGNAME).debug
 
 import os
 MYTASKS_ONLY = True
@@ -168,9 +166,6 @@ class TaskFilterBox(QtGui.QFrame):
 		current_selection = self.get_selected()
 		if len(current_selection)>2:
 			self.get_selected_text()
-
-		if CONFIG.debug['reload_task_sidebar_queries']:
-			reload(task_sidebar_scratch)
 
 		self.querybuilder = BuildBoxQuery(self.what,
 		                                  parent_sidebar = self.parent(),
@@ -568,7 +563,9 @@ def __query(): pass
 
 
 import qshot.api.project as api_project
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+
+HIDE_STEPS = ['breakdown', 'shoot', 'xsheet', 'editorial']
+NOT_WORK_STATUSES = ['omt', 'hld', 'fin', 'cmpt', '', '-1', 'none', 'wtg']
 RAW_TASK_QUERY = True
 
 class BuildBoxQuery(object):
@@ -593,8 +590,8 @@ class BuildBoxQuery(object):
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
 
-		self.filters = task_sidebar_scratch.get_filters('BuildBoxQuery (%s)'%self.what,
-		                                                self.parent_box, **gui_values)
+		self.filters = get_filters('BuildBoxQuery (%s)'%self.what,
+		                           self.parent_box, **gui_values)
 
 		if self.what=='status':
 			columns = [m.func.count(m.Task.status), m.Task.status]
@@ -797,3 +794,138 @@ class BuildBoxQuery(object):
 	        'weight': -1,
 	        'count': count
 	    })
+
+
+def __misc(): pass
+
+def restrict_to_active_projects():
+	projects = [p['code'] for p in api_project.ProjectCache().get_active_projects_with_tasks()]
+	return projects
+
+def get_gui_values(self):
+	DEBUG('')
+	users      = self.boxes[kUSERS].get_selected_text()
+	status     = self.boxes['status2'].get_selected_text()
+	status = [st.split('-')[-1] for st in status]
+	step_asset = [x.sourcedata['code']
+	              for x in self.boxes['step_asset'].get_selected()]
+	step_shot = [x.sourcedata['code']
+	              for x in self.boxes['step_shot'].get_selected()]
+	projects   = [x.sourcedata['code']
+	              for x in self.boxes['project2'].get_selected()]
+	my_tasks_only = self.show_what.show_my_tasks.isChecked()
+
+	default_projects = projects == []
+	if not projects:
+		# If no projects are selected and Show My Tasks only is set, just pass
+		# whichever project are showing in the ProjectBox list, since they've been
+		# filtered by value already.
+		# If showing all tasks, filter by active projects
+		if my_tasks_only:
+			projects = [x['code'] for x in self.boxes['project2'].grid.sourceData()]
+		else:
+			projects = restrict_to_active_projects()
+	dates      = self.boxes['date'].get_filters('get_gui_values')
+	#my_tasks   = self.show_my_tasks.isChecked()
+
+	result = {kPROJECTS: projects,
+	          'default_projects': default_projects,
+	          kUSERS:       users,
+	          'status':     status,
+	          'text_search': '',
+	          'step_shot':  step_shot,
+	          'step_asset': step_asset,
+	          'dates':      dates,
+	          'my_tasks':   my_tasks_only,
+	          'work_only':  self.boxes['status2'].work_only.isChecked(),
+	          'asset_only': self.show_what.show_asset.isChecked(),
+	          'other_only': self.show_what.show_other.isChecked(),
+	          'shot_only':  self.show_what.show_shot.isChecked(),
+	          }
+	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
+		# initial call to this method happens BEFORE search field is added
+		result['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
+	return result
+
+
+def get_filters(self, caller, **gui_values):
+	DEBUG('')
+	import qshot.entities.task.page.task_sidebar as task_sidebar
+
+	if not gui_values:
+		gui_values = get_gui_values(self)
+	f = gui_values.copy()
+	f[kPROJECTS]     = gui_values.get(kPROJECTS)
+	f['status']      = gui_values.get('status')
+	f['shot_steps']  = gui_values.get('step_shot')
+	f['asset_steps'] = gui_values.get('step_asset')
+	f['work_only']   = gui_values.get('work_only')
+	f['dates']       = gui_values.get('dates')
+	f['text_search'] = gui_values.get('text_search')
+	f['users']       = gui_values.get(kUSERS)
+	f['my_tasks']    = gui_values.get('my_tasks')
+
+	has_filters = False
+	conditions = {'operator': 'and', 'conditions': []}
+
+	if qshot.LOCATION=='animando':
+		conditions['conditions'].append(['projectname', 'is', 'elias'])
+	elif f[kPROJECTS]:
+		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
+		has_filters = True
+
+	if f['status']:
+		conditions['conditions'].append(['status', 'is', f['status']])
+		has_filters = True
+	elif f['work_only']: # and not status dirty?
+		conditions['conditions'].append(
+		    ['status', 'is_not', NOT_WORK_STATUSES])
+		has_filters = True
+
+	#------------------------------
+	if f['shot_steps'] and not gui_values['asset_only']:
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['shot_steps']],
+		                  ['link_type', 'is', 'Shot']],
+		   'operator': 'and'})
+		has_filters = True
+
+	if f['asset_steps'] and not gui_values['shot_only']:# and len(f['asset_steps']) != len(self.steps['Asset']):#len(self.boxes['shot_steps'].listWidget.children()):
+		conditions['conditions'].append({
+		   'conditions': [['step', 'is', f['asset_steps']],
+		                  ['link_type', 'is', 'Asset']],
+		   'operator': 'and'})
+		has_filters = True
+	#------------------------------
+
+	# Restrict what entity types to show.
+	# Note: when radioBoxes are set to All, that currently means all Asset and
+	# Shot tasks, NOT Sequence. If we were to have projects with REAL sequence tasks,
+	# that won't work. Fix Fix Fix #49848
+	if gui_values['asset_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Asset'])
+	elif gui_values['shot_only']:
+		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	elif gui_values.get('other_only'):
+		conditions['conditions'].append(['link_type', 'is_not', ['Asset', 'Shot', 'Sequence']])
+	else:
+		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
+		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
+
+	if f['my_tasks']:
+		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])
+		f[kUSERS] = [qshot.LoggedInUser.name]
+		has_filters = True
+	elif f['users']:
+		conditions['conditions'].append(['usernames', 'is', f['users']])
+		has_filters = True
+
+	# solan hack
+	conditions['conditions'].append(['step', 'is_not', HIDE_STEPS])
+
+	if conditions:
+		f['conditions'] = conditions
+
+	#f['text_search'] = f['text_search']
+	DEBUG('get_filters done')
+	return f
