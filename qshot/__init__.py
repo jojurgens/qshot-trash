@@ -507,7 +507,7 @@ class LoggedInUser(object):
 			from qshot.sql.model import User
 			users = User.find(User.shortname==cls._USERNAME)
 			if len(users)==1:
-				cls._USER = users[0]
+				cls._USER = sdict(users[0].extract())
 			else:
 				cls._USER = None
 				raise Exception("No user named '%s' exists" % cls._USERNAME)
