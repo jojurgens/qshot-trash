@@ -130,7 +130,7 @@ class GridInject(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		"""Updates task cells after saving"""
+		"""Updates task cells after saving""" # todo: Merge w inset_column
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
@@ -288,7 +288,10 @@ class GridInject(object):
 
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-			cell    = row.rowGetCell(key, None)
+			if key=='tasks':
+				cell = None
+			else:
+				cell = row.rowGetCell(key, None)
 
 			if not cell and key != 'tasks':
 				# If cell is None, we'll just assume that the row for given entity
@@ -335,8 +338,8 @@ class GridInject(object):
 				# inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
-				row['tasks'] = value
-				for task in row['tasks']:
+				row['titfuckers'] = value
+				for task in row['titfuckers']:
 					# Cant't be sure grid columns are defined for all tasks that
 					# exist in db - so do nothing of no corresponding cell found
 					taskcell = row.rowGet('task:'+task['step'], None)
