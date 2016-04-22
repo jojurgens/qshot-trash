@@ -832,7 +832,7 @@ class EntityPage(object):
 
 	def get_selected_entities(self, quiet=True): # refactored version, ugly one in Page
 		self.__log.debug('')
-		#tm = ttm()
+		tm = ttm()
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
@@ -841,6 +841,7 @@ class EntityPage(object):
 			return []
 
 		rows = self.view2().getSelected() # something selected signal
+		self.__log.debug('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 
 	def selectedEntities(self):

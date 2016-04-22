@@ -141,9 +141,6 @@ class TaskFilterBox(QtGui.QFrame):
 		if len(current_selection)>2:
 			self.get_selected_text()
 
-		if CONFIG.debug['reload_task_sidebar_queries']:
-			reload(task_sidebar_scratch)
-
 		self.querybuilder = BuildBoxQuery(self.what,
 		                                  parent_sidebar = self.parent(),
 		                                  parent_box = self,

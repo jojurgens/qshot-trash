@@ -37,7 +37,8 @@ class Engine(object):
 	def show_logwindow(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.show_logwindow()
-
+		#except UserWarning:
+			
 	def wing_debug(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.wing()

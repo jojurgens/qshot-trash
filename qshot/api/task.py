@@ -35,6 +35,8 @@ def create(entity,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
+           project    = NULL,
+           pipeline_task = True,
            commit =  True,
            **kwargs):
 
@@ -126,7 +128,7 @@ def update(tasks,
 	updated = []
 	for task in tasks:
 		# resolve and set user
-		if artist is not NULL:
+		if artist:
 			artist_record = base.resolve('User', artist)
 			if task.users == [artist_record]:
 				task

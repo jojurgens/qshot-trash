@@ -232,9 +232,9 @@ class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
 
-	def __init__(self, parent, position, selected, columnConfig):
+	def __init__(self, parent, MEGA):
 		self.__debug('')
-		super(StatusContextMenu, self).__init__(parent, position)
+		super(StatusContextMenu, self).__init__(parent, MEGA)
 
 	def add_items_first(self):
 		pass

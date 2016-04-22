@@ -53,6 +53,11 @@ class StepCell3(qshot.qgrid.data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		entity_type = self._rowSourceData['entity_type']
+		if entity_type == 'stupid_tasknote_hack':
+			self.value_display = '`step`'
+			self._cellTime = time.time()-tm
+			return
+			
 		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
 			entity_type = self._rowSourceData['link_type']
