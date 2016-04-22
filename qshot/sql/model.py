@@ -228,7 +228,6 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	The `type` property is used to distinguish between different asset types -
 	such as *char, prop, set, vehicle* and *setdress*.
 	"""
-
 	__tablename__ =  cap('Asset')
 
 	shortname   = sq.Column(sq.String(16), nullable=True)
@@ -260,13 +259,12 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable     = sq.Column(sq.String(256), default=False)
 	track_shots    = sq.Column(sq.Boolean, default=True)
+
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):
 			def __init__(self, asset):
-				#if not asset.project:
-				#	return 'UNKNOWN PROJECT'
-				if asset.project.code!='PIKKEN':
+				if asset.project.code!='WHAT HACK IS THIS, MAN':
 					if asset.path_root:
 						self.root = Path(asset.path_root)
 					else:
@@ -422,8 +420,6 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Config(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'config'
 
-	#entity_id        = sq.Column(sq.Integer)
-
 	projectname      = sq.Column(sq.String(256),  default='')  #lc
 	category         = sq.Column(sq.String(256),  default='')  #uc
 	key              = sq.Column(sq.String(256),  default='')  #uc
@@ -531,17 +527,10 @@ class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_root  = sq.Column(sq.String(64))
 	path_base = sq.Column(sq.String(256))
 
-##	@sq.orm.validates('project')
-##	def _validate_sequence(self, key, value):
-##		self.seqname = value and value.code or None
-##		return value
-
 	@sq.orm.validates('sequence')
 	def _validate_sequence(self, key, value):
 		self.seqname = value and value.code or None
 		return value
-
-
 
 # Sequence > Scene
 Sequence.scenes = sq.orm.relationship(cap('Scene'),   back_populates='sequence', lazy='select')
@@ -580,7 +569,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
 
-	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `play_in` INT(16) DEFAULT 0 NULL AFTER `edit_out`, ADD COLUMN `play_out` INT(16) DEFAULT 0 NULL AFTER `play_in`;
 	play_in       = sq.Column(sq.Integer, default=0)
 	play_out      = sq.Column(sq.Integer, default=0)
 
@@ -594,7 +582,6 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_root    = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	#_thumbnail = sq.Column(sq.VARCHAR(1500))
 
-	# SELECT sm_prop_anim, sm_prop_special, sm_puppet, sm_puppet_count FROM Shot WHERE projectname='hakkebakke'
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
 	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
@@ -639,18 +626,19 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	_duplicate = {
 	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
-	               'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
-	               'id','project_id','projectname','retired','shortname','seqname',
-	               'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
-	               'title','updated_at','updated_by_id','updated_by_str',
-	               'xsheet_audio_offset','xsheet_created'],
+	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
+	                'id','project_id','projectname','retired','shortname','seqname',
+	                'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
+	                'title','updated_at','updated_by_id','updated_by_str',
+	                'xsheet_audio_offset','xsheet_created'],
 	    'merge': ['description','dialogue','dialogue_english','has_dialogue','location',
-	             'path_root','rotate','scene_id','scenename','sched_anim','sched_date',
-	             'sched_dop','sched_unit','shoot_finished','shoot_started','shoot_week',
-	             'shotgroup_id','sm_anim','sm_camera','sm_mattepaint','sm_moco','sm_notes',
-	             'sm_passes','sm_rig','sm_set','sm_vfx','status','tagstr','time_of_day',],
+	              'path_root','rotate','scene_id','scenename','sched_anim','sched_date',
+	              'sched_dop','sched_unit','shoot_finished','shoot_started','shoot_week',
+	              'shotgroup_id','sm_anim','sm_camera','sm_mattepaint','sm_moco','sm_notes',
+	              'sm_passes','sm_rig','sm_set','sm_vfx','status','tagstr','time_of_day',],
 	    'anytrue': ['vfx_5k','vfx_backdrop','vfx_cg','vfx_chromakey','vfx_comp','vfx_deflicker','vfx_mattepainting','vfx_prep',
-	               'vfx_rigremoval','vfx_roto','vfx_setextension','vfx_tracking']}
+	                'vfx_rigremoval','vfx_roto','vfx_setextension','vfx_tracking']}
+
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):
@@ -1085,25 +1073,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 				for version in self.versions:
 					version.master = True
 		return value
-
-	'''
-	I am FINALLY fixing it so that anim1 takes are set to main automatically. Sorry this has taken so long
-
-	Would it make sense to only set it to main after, say, one second has been shot, so it's not just a single frame flashing by
-
-	Morten suggested continuing to play the animatic when Rv runs out of shoot frajmes to play, but this is actually fairly complicated to do, so will have to wait
-
-	There could also be an option to continue playing
-
-	@sq.orm.validates('layer')
-	def _validate_layer(self, key, value):
-		"""Set Take.main to True on anim1 takes automatically"""
-
-		if value=='anim1' and not self.main:
-			self.main = True
-		return value
-
-	'''
 
 # ==============================================================================
 
@@ -1554,8 +1523,6 @@ Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 ##		                                 primaryjoin='Assetfile.user_id==User.id',
 ##		                                 lazy=True)
 ##	Assetfile.user_id = sq.Column(sq.Integer, sq.ForeignKey(cap('User.id')))
-
-
 
 # ------------------------------------------------------------------------------
 

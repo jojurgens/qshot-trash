@@ -53,7 +53,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.RECEIVED = []
 		self._selected_rows = None
 
-		if page_type in qshot.LOADER2:
+		if page_type in qshot.LOADER2: # ['Sequence', 'Version']
 			self.LOADER = entity_grid_load2.GridLoader(self, self.APP, project)
 		else:
 			self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)

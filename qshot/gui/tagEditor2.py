@@ -297,7 +297,7 @@ class Cell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
-	def set_data(self):
+	def setCellData(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
 

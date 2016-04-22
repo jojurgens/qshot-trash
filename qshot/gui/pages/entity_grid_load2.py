@@ -156,6 +156,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		else:
 			self._current_filters = filters
 
+		# Save current row selection and clear grid and subtabs
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
@@ -538,13 +539,14 @@ class GridLoader(entity_grid_load.GridLoader):
 		            % (self.__class__.__name__, len(entitylist), load_options['caller']))
 		self._loadlog(message)
 		parent = self.parent
-		if load_options['inject']:
+		inject = load_options['inject']
+		if inject:
 			raise Exception('inject')
 		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
 		entitylist = extract_entitylist(entitylist)
 
 		if not entitylist:
-			if load_options['inject']:
+			if inject:
 				raise Exception('CHECK THIS: inject no data; clear controller/sourcedata')
 
 			if not hasattr(self.DADDY, 'page_type'):
@@ -572,7 +574,7 @@ class GridLoader(entity_grid_load.GridLoader):
 			return
 
 		tm = time.time()
-		if load_options['inject'] and self.entityList: # huh wtf, extend?
+		if inject and self.entityList: # huh wtf, extend?
 			self.entityList.extend(entitylist)
 		else:
 			self.parent.ENTITY_LIST2 = entitylist
@@ -590,7 +592,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		h.setStyleSheet('')
 		parent.CONTROLLER.updateView(entitylist,
 		                             emit_layout_changed = True,
-		                             inject = load_options['inject'])
+		                             inject = inject)
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 		if self.entityList is not parent.CONTROLLER.sourceData():
@@ -606,7 +608,7 @@ class GridLoader(entity_grid_load.GridLoader):
 ####		#tm, xx = parent._PRTIME('3 - Grid._afterLoad - called controller.updateView', tm)
 
 
-		if parent._selected_rows and not load_options['inject']:
+		if parent._selected_rows and not inject:
 			parent.select_rows_by_id(parent._selected_rows,
 			                         emit_selection_changed=load_options['emit_selection_changed'])
 			parent._selected_rows = None

@@ -24,7 +24,7 @@ __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
 # 3.0
-def create(entity, 
+def create(entity,
            step       = '',
            status     = NULL,
            artist     = NULL,
@@ -130,13 +130,15 @@ def update(tasks,
 		# resolve and set user
 		if artist:
 			artist_record = base.resolve('User', artist)
-			if task.users == [artist_record]:
-				task
-			task.users = [artist_record] # fires off a lot of queries!
-			task.usernames = artist_record.shortname
+			if task.users != [artist_record]:
+				task.users = [artist_record] # fires off a lot of queries!
+				task.usernames = artist_record.shortname
+				updated.append(task)
 		else:
-			task.users = []
-			task.usernames = ''
+			if task.users != []:
+				task.users = []
+				task.usernames = ''
+				updated.append(task)
 ##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 

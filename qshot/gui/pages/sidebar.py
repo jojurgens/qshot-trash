@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 # 2.5: _after_build() - @qshot.catch_errors # Georg bizarro bug - self.accordions empty
-	
+
 import sys, time
 import pprint
 import qshot
@@ -152,7 +152,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'customSearch')\
 		   and self.customSearch.checkBox.isChecked():
-			if self.custom_search.text().strip().startswith('qshot://'):
+			if self.customSearch.text().strip().startswith('qshot://'):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
@@ -714,6 +714,9 @@ class CustomSearchWidget(QtGui.QWidget):
 		QtGui.QApplication.processEvents() # 2015-02-01
 		self.parent()._emit_filters_changed()
 		self.hide()
+
+	def text(self):
+		return self.lineEdit.text().strip()
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt.window import MainWindow

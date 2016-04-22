@@ -53,16 +53,17 @@ class StepCell3(qshot.qgrid.data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		entity_type = self._rowSourceData['entity_type']
-		if entity_type == 'stupid_tasknote_hack':
-			self.value_display = '`step`'
-			self._cellTime = time.time()-tm
-			return
-			
+
 		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
 			entity_type = self._rowSourceData['link_type']
 		elif entity_type == 'Note':
 			entity_type = self._rowSourceData['linked_entity_type']
+
+		if entity_type == 'stupid_tasknote_hack':
+			self.value_display = '`step`'
+			self._cellTime = time.time()-tm
+			return
 
 		if self._rowSourceData.get('projectname')=='hakkebakke':
 			if not self._hakkestepshack:
@@ -98,8 +99,8 @@ class StepCell3(qshot.qgrid.data.Cell):
 			self.value_display = self.value = self.value_sort = data or ''
 
 			if entity_type not in self._steps:
-				self._steps[entity_type] = dict((x.code,x)
-					            for x in config_tasks.get_steps3(entity_type, ''))
+				steps = config_tasks.get_steps3(entity_type, '')
+				self._steps[entity_type] = dict((x.code,x) for x in steps)
 			step = self._steps[entity_type].get(data)
 			if step:
 				self.value_display = step.name
