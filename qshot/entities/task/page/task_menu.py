@@ -262,8 +262,8 @@ class _TaskSummaryMenu_base(object):
 		entities = []
 		for item in self.selectedItems:
 			ent = item.itemRowSourceData
-			if 'tasks' in ent:
-				tasks_by_step = dict((t['step'], t) for t in ent['tasks'])
+			if '_tasks' in ent:
+				tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
 			else:
 				tasks_by_step = {}
 
@@ -272,12 +272,12 @@ class _TaskSummaryMenu_base(object):
 			else:
 				entities.append((ent['entity_type'], ent['id']))
 
-
 		args = {'entities':entities,
 		        'step': self.step,
 		        'key': key, # need this for backward comp with grid.inject_task
 		        'value': value, # need this for backward comp with grid.inject_task
 		        'values': {key: value}}
+
 		if multiple:
 			#raise Exception('not tested')
 			args['values'] = multiple

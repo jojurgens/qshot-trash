@@ -28,6 +28,8 @@ class Row(DictMixin):
 		self.LAZY = []
 
 	def __setitem__(self, key, value):
+		if key == 'tasks':
+			raise KeyError('tasks')
 		self.__dict__[key] = value
 
 	def __getitem__(self, key):
@@ -58,7 +60,7 @@ class Row(DictMixin):
 			key = self._columns._columns_[key].code
 
 		if key=='tasks' and 'tasks' not in self.__dict__:
-			print 'Pull yourself together'
+			print "key=='tasks' and 'tasks' not in self.__dict__"
 			return None
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):

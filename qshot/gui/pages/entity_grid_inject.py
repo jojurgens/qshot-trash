@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -278,7 +280,7 @@ class GridInject(object):
 				ID # breakpoint 2016-04-22
 				continue
 			if ID not in rows_by_id:
-				# The entity we're supposed to injuect into no longer exists
+				# The entity we're supposed to inject into no longer exists
 				# That's probably because the grid contents have changed in the
 				# meantime, so just pretend like nothing happened and move on
 				ID # breakpoint 2016-04-22
@@ -287,11 +289,14 @@ class GridInject(object):
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
 			cell    = row.rowGetCell(key, None)
-##			if not cell:
-##				if key != 'tasks':
-##					# we're not injecting the tasks entry, so why is this happening
-##					row.rowGetCell(key, None) # breakpoint 2016-04-22
-##				return
+
+			if not cell and key != 'tasks':
+				# If cell is None, we'll just assume that the row for given entity
+				# has been removed - deal w later
+				# Dont check for this in task summary columns, because the `tasks`
+				# entry itself ha no column in the grtid
+				print 'No cell for',ent
+				continue
 
 			# todo 2015-12-05 - how to know if we're setting a relationship column,
 			# or just boring text/number/bool
@@ -308,7 +313,7 @@ class GridInject(object):
 						                      use_list=False, inject_hack_shit=True)
 				else:
 					ent[key]= data.get(ID)
-# / end fastgrid-----------------------------------------------------------------
+
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' \
 			   and ent['entity_type'] != 'Take':
@@ -338,6 +343,9 @@ class GridInject(object):
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
+				# If cell is None, we'll just assume that the row for given entity
+				# has been removed - deal w later
+				#print 'No cell for',ent
 				cell.inject(value, self.model(), highlight)
 
 		self._emit_layoutChanged()
