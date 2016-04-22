@@ -353,10 +353,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.__debug('')
 		for x in ('all','asset','shot','other'):
 			getattr(self, 'show_'+x).blockSignals(blockSignals)
-		#self.show_asset.blockSignals(blockSignals)
-		#self.show_shot.blockSignals(blockSignals)
-		#self.show_other.blockSignals(blockSignals)
-		#self.show_all.blockSignals(blockSignals)
 
 		if gui_values.get('asset_only'):
 			self.show_asset.setChecked(True)
@@ -369,9 +365,6 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 		for x in ('all','asset','shot','other'):
 			getattr(self, 'show_'+x).blockSignals(False)
-		#self.show_asset.blockSignals(False)
-		#self.show_shot.blockSignals(False)
-		#self.show_all.blockSignals(False)
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
@@ -826,7 +819,6 @@ def get_gui_values(self):
 		else:
 			projects = restrict_to_active_projects()
 	dates      = self.boxes['date'].get_filters('get_gui_values')
-	#my_tasks   = self.show_my_tasks.isChecked()
 
 	result = {kPROJECTS: projects,
 	          'default_projects': default_projects,

@@ -94,7 +94,7 @@ def create(
 
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
 	   and not assets and not shots:
-		# try to figure ot shot or asset based on what the task is linked to
+		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
 			linked = tasks[0].get_linked()
 			if linked and linked.entity_type=='Shot':

@@ -218,7 +218,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 				                                 .filter(user_alias.id==user_id)
 	return shot_query
 """
-
+# 2.6
 def create(entity,
            step =  '',
            status = NULL,
@@ -242,24 +242,9 @@ def create(entity,
 		if entity.entity_type not in ('Asset', 'Shot'):
 			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
 
-
-####	elif len(args)==2:
-####		assert isinstance(args[0], (basestring))
-####		assert isinstance(args[0], (basestring, int, long, dict, m.DeclarativeBase))
-####		entity = base.resolve_entity(*args)
-####	else:
-####		raise ArithmeticError('Must pass entity_type and identifier, or entity')
-##
-####	#for k,v in (('step',step), (status,'status')):
-####	if not step and entity:
-####		raise base.IntegrityError('Task.step may not be NULL')
-
-
-##	status = status or 'wtg'
-##	artist = artist or []
-
-##	if not isinstance(entity, m.DeclarativeBase): # msut improve
-##		raise TypeError("'entity' must be an SqlAlchemy instance")
+		for x,y in [('status',status), ('artist',artist),('code',code)]:
+			if y in (-1,'',None):
+				raise qshot.ArgumentError('%s=%s' % (x,y))
 
 	if not pipeline_task:
 		if project:
@@ -269,39 +254,33 @@ def create(entity,
 	else:
 		project = entity.project
 
-	if code in (-1,'',None) and 'qshot-dev' in __file__:
-		raise qshot.ArgumentError('NULL')
-
-	if code in (-1,'',None, NULL) or not pipeline_task:
+	if code in (-1,'',None, NULL):
 		# todo: Should just raise if creating new task and equivalent task
-		# already exist for given entuty/step
+		# already exist for given entity/step?
 		if pipeline_task:
 			# auto set code on pipeline tasks
 			code = entity.code+'_'+step.lower()
+		else:
+			raise qshot.ArgumentError('Task.code missing')
 
-		task = Task(code = code,
-		            project = project,
-		            step = step) # may
-	#            status = status,
-	#            artist = artist)
-	#if not artist:
-	#	task.usernames = '' # hack
-	#setattr(task, entity.entity_type.lower(), )
+	task = Task(code = code,
+                project = project,
+                step = step)
+
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity
 	else:
 		task.link_type = kwargs.pop('link_type')
-##	if entity.entity_type=='Asset':
-##		task.asset = entity
-##	elif entity.entity_type=='Shot':
-##		task.shot = entity
+
+	update(task,
+	       artist=artist,
+	       status=status,
+	       allow_no_artist=allow_no_artist,
+		   commit=False, **kwargs)
+
 	task.add_to_session()
-	if artist not in (None,-1) or status not in (None,-1) or kwargs:
-		update(task,
-		       artist=artist,
-		       status=status,
-		       allow_no_artist=allow_no_artist,
-		       commit=commit, **kwargs)
+	if commit:
+		task.commit()
 	return task
 
 

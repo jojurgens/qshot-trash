@@ -5,6 +5,8 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.gui.actions as actions
 import qshot.gui.widgets as widgets
+import qshot.help
+
 
 class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	play_selected = QtCore.pyqtSignal()
@@ -13,6 +15,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.add_play_selected_button(self, self.mainLayout)
 		self.add_playback_menu()
 		self.addWidget(QtGui.QLabel('  '))
+
+		if hasattr(self, 'createButton'):
+			self.createButton.setToolTip(qshot.help.create_custom_task)
+			self.createButton.setStatusTip(('Create custom tasks that are NOT linked '
+			                                'to a specific shot or asset'))
 
 ##		if self.project['code'] in ('knutsen','rulletrappen'):
 ##			b = self.status_gui_button = widgets.FlatHoverButt(self, 'Status Summary',
