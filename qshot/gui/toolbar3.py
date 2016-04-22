@@ -180,8 +180,8 @@ class ToolBar(QtGui.QToolBar):
 				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 				self.mainLayout.addWidget(butt)
 
-				if 'qshot-dev' in __file__:
-					self.createButton.setStyleSheet(self._buttonStyleSheet)
+				#if 'qshot-dev' in __file__:
+				self.createButton.setStyleSheet(self._buttonStyleSheet)
 
 ##			import qshot.configg.gui as gui
 ##			if blue:

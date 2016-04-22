@@ -71,9 +71,9 @@ def create(entity,
 		else:
 			raise qshot.ArgumentError('Task.code missing')
 
-		task = Task(code = code,
-		            project = project,
-		            step = step)
+	task = Task(code = code,
+	            project = project,
+	            step = step)
 
 	if pipeline_task:
 		task[entity.entity_type.lower()] = entity

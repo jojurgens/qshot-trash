@@ -144,6 +144,13 @@ shot_export_mov = shot_export_mov_selected.replace('all selected shots',
 
 
 
+create_custom_task = """
+Create custom tasks that are NOT linked to a
+specific shot or asset.  To create the default
+tasks for each entity/step, use the task columns
+on the Asset and Shot pages."""[1:]
+
+
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():
 	if isinstance(v, basestring):
