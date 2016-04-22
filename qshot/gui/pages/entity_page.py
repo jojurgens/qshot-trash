@@ -544,7 +544,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         maintain_selection=True, caller='EntityPage'):
+	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 
@@ -556,7 +556,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               caller=caller)
+		               caller=caller, **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
@@ -1440,15 +1440,20 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
-			ids = [r.id for r in records]
-			# 2016 reuse_filters_2016 refactor - reload using actual filters; 
-			# not just reload same rows as already loaded
-			self.reloadGrid(caller='cmd_create', 
-			                #filters=qshot.NO_VALUE,
-			                include_ids=ids, 
-			                select_rows=ids,
-			                reuse_filters_2016=True,
-			                emit_selection_changed=True)
+			new_ids = [r.id for r in records]
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+
+			self.load(filters = {'conditions': {
+			                       'conditions': [['id', 'is', load_ids]],
+			                       'operator': 'and'},
+			                     'operator': 'and'},
+			          caller = 'cmd_create',
+			          select_rows = new_ids,
+			          emit_selection_changed = True)
+
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)
