@@ -270,22 +270,28 @@ class GridInject(object):
 		if key not in ('version_latest','tasks', 'assets', 'shot_count', 'location'):
 			key # breakpoint
 
-		if CONFIG.FASTGRID:# fastgrid
-			rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
-		else:
-			rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
+		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
 		for ent in self.ENTITY_LIST2:
 			ID = ent['id']
 			if ID not in data.keys():
+				ID # breakpoint 2016-04-22
 				continue
+			if ID not in rows_by_id:
+				# The entity we're supposed to injuect into no longer exists
+				# That's probably because the grid contents have changed in the
+				# meantime, so just pretend like nothing happened and move on
+				ID # breakpoint 2016-04-22
+				continue
+
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-# fastgrid----------------------------------------------------------------------
 			cell    = row.rowGetCell(key, None)
-			if not cell:
-				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
-				return
+##			if not cell:
+##				if key != 'tasks':
+##					# we're not injecting the tasks entry, so why is this happening
+##					row.rowGetCell(key, None) # breakpoint 2016-04-22
+##				return
 
 			# todo 2015-12-05 - how to know if we're setting a relationship column,
 			# or just boring text/number/bool
