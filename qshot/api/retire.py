@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -53,7 +54,10 @@ config = {
 DELETES = []
 def prnt(rec):
 	#if rec.__tablename__=='Task':
-	print 'Delete ' + unicode_hack(rec.__repr__())
+	try:
+		print 'Delete ' + unicode_hack(rec.__repr__())
+	except:
+		pass
 	DELETES.append(rec)
 
 def _unlink_parents(rec):

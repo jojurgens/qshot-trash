@@ -17,6 +17,37 @@ class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_command2 = QtCore.pyqtSignal(str)
 
+	_buttonStyleSheet = """
+	QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(40,40,40);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }"""
+	_buttonMenuStyle = _buttonStyleSheet.replace('padding-right:  10px;',
+	                                             'padding-right:  7px;')\
+	                                    .replace('left:    7px;',
+	                                             'left:    3px;')
+
 	def __init__(self, parent, page,
 	             page_type = '',
 	             project = '',
@@ -48,9 +79,6 @@ class ToolBar(QtGui.QToolBar):
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
-
-		if 'qshot-dev' in __file__:
-			self.setToolTip(self._WIDGET_NAME)
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)
@@ -151,6 +179,9 @@ class ToolBar(QtGui.QToolBar):
 				butt.setIcon(qicons.actions.new.getQIcon())
 				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 				self.mainLayout.addWidget(butt)
+
+				if 'qshot-dev' in __file__:
+					self.createButton.setStyleSheet(self._buttonStyleSheet)
 
 ##			import qshot.configg.gui as gui
 ##			if blue:

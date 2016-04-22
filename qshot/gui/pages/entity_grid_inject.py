@@ -267,7 +267,7 @@ class GridInject(object):
 		with values to inject. For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
+		if key not in ('version_latest','tasks', 'assets', 'shot_count', 'location'):
 			key # breakpoint
 
 		if CONFIG.FASTGRID:# fastgrid

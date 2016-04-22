@@ -1538,6 +1538,22 @@ class EntityPage(object):
 			ids = [r['id'] for r in records]
 			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
 			                force_load=ids, select_rows=ids)
+		def after_save_26_REFACTOR(records):
+			new_ids = [r.id for r in records]
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+
+			self.load(filters = {'conditions': {
+			                       'conditions': [['id', 'is', load_ids]],
+			                       'operator': 'and'},
+			                     'operator': 'and'},
+			          caller = 'cmd_create',
+			          select_rows = new_ids,
+			          emit_selection_changed = True)
+
+
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)

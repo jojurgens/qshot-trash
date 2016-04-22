@@ -40,6 +40,12 @@ else:
 
 		if TEST_DB:
 			# Super safeguards against using test database on any other machine than Stasjon70
+			"""
+			if not (_username=='jo' and _hostname == 'stasjon70') \
+			   and not ('qshot-test_db' in __file__ \
+			            and _username in ('carl', 'georg')\
+			            and _hostname in ('stasjon42','stasjon85')):
+			"""
 			if os.getenv('USER', os.getenv('USERNAME'))!='jo'\
 			   or _hostname != 'stasjon70':
 				TEST_DB = False

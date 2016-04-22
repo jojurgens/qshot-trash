@@ -198,6 +198,20 @@ class EntityPage_Gui(object):
 		config = self.config_page
 		pg = self.page_layout
 
+
+		# 2.6 refactor - hide task sright panel in subtab
+		"""
+				if not hasattr(self, 'HACKSHIT_EntityTab')\
+		   and (config['has_details'] \
+		        or config.get('has_notes') \
+		        or config.get('has_movie')):
+			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+			self.sidebar_right_tabwidget = TAB
+		else:
+			pg._widget_right.hide()
+			return
+		"""
+		##############if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 

@@ -387,12 +387,12 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.__debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
-		self.selected = selected
+		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
-		self.single = len(selected)==1
-		self.first = selected and selected[0] or {}
+		self.single = len(self.selected)==1
+		self.first = self.selected and self.selected[0] or {}
 		self.firstItem = self.selectedItems and self.selectedItems[0] or None
-		self.columnConfig = columnConfig
+		self.columnConfig = self.first.columnConfig
 
 		# Remove darkened background on disabled menu items
 		qshot.gui.menus.dontDarkenDisabled(self)

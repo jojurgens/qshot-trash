@@ -1222,8 +1222,7 @@ class ViewBase(DragDropMixin):
 ####							                    selected, columnConfig=first.columnConfig)
 ####				else:
 			if 1:
-				menu = first.columnConfig.cellContextMenu(self, position,
-			                            selected, columnConfig=first.columnConfig)
+				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
 ##			except TypeError as err:
 ##				# BREAKPOINT 2015-10-07
 ##				# dont think this ever happens, actually

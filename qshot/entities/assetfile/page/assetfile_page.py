@@ -156,6 +156,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         step=''):
 		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
+		
+		# 2.6 refactor
+		# 'stupid_tasknote_hack':
 		entities = self.loadManager.load(**args)
 
 		if entities:

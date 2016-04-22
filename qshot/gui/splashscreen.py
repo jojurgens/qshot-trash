@@ -165,16 +165,16 @@ else:
 			pass
 
 	if not _splash_pix:
-		_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
-##		f = 'qshot_2.4.jpg'
-##		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
-##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
-##		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
-##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
-##		else:
-##			_splash_pix = QtGui.QPixmap()
+		f = 'qshot_2.6.0.jpg'
+		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
+		if os.path.exists(splashdir+f):
+			_splash_pix = QtGui.QPixmap(splashdir+f)
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
+		else:
+			_splash_pix = QtGui.QPixmap()
 
-	#_splash_mask = QtGui.QPixmap(qshot.ROOT_qshot_releases + '/splash/mask.png')
+		#_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\new\happyfamily.jpg")
 
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())

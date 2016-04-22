@@ -55,6 +55,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.project = resolve('Project', project) if project else None
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
+		self.popup = None
 		super(CreateEntity, self).__init__(parent)
 
 
@@ -206,6 +207,72 @@ class CreateEntity(qtwindow.MainWindow):
 	def _create_entities(self, **kwargs):
 		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
 
+	def show_info_popup(self, message, timeout=1000):
+		if timeout<100:
+			print 'timeout is in microseconds, you monkey'
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if isinstance(message, (list,tuple)):
+			message = '<br>'.join(message)
+
+		if not self.popup:
+			self.popup = PopupMessageWidget(self)
+		self.popup.showMessage(message, timeout=timeout)
+
+		#left_pos = (self.sendButton.width()/2) - (self.popup.width()/2)
+		#self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
+
+		self.popup.show()
+		QtGui.QApplication.processEvents() # ok
+		return self.popup
+
+
+
+
+
+class CreateTask(CreateEntity):
+	entity_type = 'Task'
+	ui_file = create_task_ui
+
+	def __init__(self, parent, project=None, standalone=False):
+		super(CreateTask, self).__init__(parent, project, standalone)
+		self.resize(247, 287)
+		self.gui.f_code.setFocus()
+
+	def resizeEvent(self, event):
+		super(CreateTask, self).resizeEvent(event)
+		print self.width(), self.height()
+
+	def save(self):
+		import qshot.api.task as api_task
+		values = self.get_values()
+		values['project'] = self.gui.f_project.currentText()
+		note = values.pop('note')
+		if not values['code']:
+			QtGui.QMessageBox.warning(self, 'Error', 
+			                          'Task Name is empty',
+			                          QtGui.QMessageBox.Ok)
+			return
+		new_task = api_task.create(entity          = None,
+		                           step            = '',
+		                           status          = 'rdy',
+		                           pipeline_task   = False,
+		                           allow_no_artist = True,
+		                           link_type       = 'stupid_tasknote_hack',
+		                           **values)
+		if note:
+			import qshot.api.note as api_note
+			note = api_note.create(subject = new_task.code,
+			                       content = note,
+			                       tasks   = [new_task],
+			                       author  = qshot.LoggedInUser.user,
+			                       type    = 'sticky')
+			self.show_info_popup('Task and Note saved')
+		self.show_info_popup('Task saved')
+		self.gui.f_code.setPlainText('')
+		self.gui.f_note.setPlainText('')
+		self.gui.f_code.setFocus()
+
+		self.after_save.emit([new_task])
 
 
 
@@ -222,7 +289,7 @@ class CreateConfig(CreateEntity):
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
-	import qshot.api.config as _api_config
+	#import qshot.api.config as _api_config
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		import qshot.api.user as api_user
@@ -236,22 +303,7 @@ class CreateUsers(CreateEntity):
 		return [create]
 
 
-class CreateTask(CreateEntity):
-	entity_type = 'Task'
-	ui_file = create_user_ui
-	import qshot.api.config as _api_config
 
-	def _create_entities(self, firstname, lastname, **kwargs):
-		return
-		import qshot.api.user as api_user
-		try:
-			create = api_user.create(firstname, lastname, **kwargs)
-		except api_user.UniqueNameError as err:
-			self.show_error('Duplicate name error', err)
-			return False
-		except Exception as err:
-			self.show_error('Database error', repr(err))
-		return [create]
 
 """
 THUMBNAIL
@@ -686,6 +738,8 @@ class CreateShots(CreateEntity):
 
 
 def show_dialog(parent, entity_type, project=None, sequence=None):
+	if project=='HACK SHIT':
+		project = None
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)
 		dialog.show()
@@ -709,7 +763,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 if __name__=='__main__':
 	CreateConfig.launch(dark=True, standalone=True, sysexit=False)
-	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
+	CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
 ##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)
 ####	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)
