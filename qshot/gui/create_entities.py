@@ -246,7 +246,7 @@ class CreateTask(CreateEntity):
 		values['project'] = self.gui.f_project.currentText()
 		note = values.pop('note')
 		if not values['code']:
-			QtGui.QMessageBox.warning(self, 'Error', 
+			QtGui.QMessageBox.warning(self, 'Error',
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
 			return
@@ -262,7 +262,7 @@ class CreateTask(CreateEntity):
 			note = api_note.create(subject = new_task.code,
 			                       content = note,
 			                       tasks   = [new_task],
-			                       author  = qshot.LoggedInUser.user,
+			                       author  = qshot.LoggedInUser.user['shortname'],
 			                       type    = 'sticky')
 			self.show_info_popup('Task and Note saved')
 		self.show_info_popup('Task saved')

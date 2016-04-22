@@ -130,7 +130,7 @@ class Application(object):
 					self._show_messagebox('warn', unicode(err))
 				except Exception as err:
 					self.show_traceback(err)
-				self.raise_exception(err)
+					self.raise_exception(err)
 
 
 	def raise_exception(self, err):

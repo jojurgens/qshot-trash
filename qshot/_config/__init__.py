@@ -152,7 +152,6 @@ debug = {
     'reload_reader':       False,
     'reload_menu':         False,
     'reload_task_contextMenu': False,
-    'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
     'reload_dragon_create': False,
     'reload_grid_menus':   False,
