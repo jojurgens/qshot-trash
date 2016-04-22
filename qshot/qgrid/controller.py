@@ -550,6 +550,7 @@ class Controller(QtCore.QObject):
 	def clear(self):
 		self.__debug('')
 		self.DATA.ROWS = []
+		self.DATA.sourceData = []
 		self.MODEL.clear()
 
 
