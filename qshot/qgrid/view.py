@@ -1094,32 +1094,46 @@ class ViewBase(DragDropMixin):
 		return visibleRows
 
 	TIMER_GET_SELECTED = 0
+	TIMER_GET_SELECTED_whatthefuck = dict((x,0) for x in ('indexes','currentIndex',
+	                'internalPointer','colnum','columnConfig','cell','rownum', 'getRowCell'))
+	TIMER_GET_SELECTED_whatthefuck_single = {}
 
 	def getSelected(self):
 		# TODO: ? Get selected column number. This remains the same when columns
 		#         are reordered. Maybe it's SelectionModel, dunno
 		# TODO: ? The last selection is returned when in fact nothing is selected
-
+		def timeit(what, tm):
+			tm2 = time.time()
+			self.TIMER_GET_SELECTED_whatthefuck[what] += (tm2-tm)
+			self.TIMER_GET_SELECTED_whatthefuck_single[what] = (tm2-tm)
+			return tm2
+			
 		tm = time.time()
 		indexes = self.selectionModel().selectedRows()
+		tm = timeit('indexes', tm)
+
 		currentIndex = self.selectionModel().currentIndex()
+		tm = timeit('currentIndex', tm)
+
 		rows = []
 		for index in indexes:
 			item = index.internalPointer()
+			tm = timeit('internalPointer', tm)
+
 			if item.isGroupingRow:
 				continue
 			colnum = currentIndex.column()
+			tm = timeit('colnum', tm)
+
 			# this fails if grouping, i think
 			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-			# jammen faen da
-			# item.columnConfig(index)
-
-			#try:
-			columnConfig = item.columnConfig(colnum, caller='View.getSelected')
-			#except AttributeError:
-			#	columnConfig = -111 # visualIndex or something?
+			tm = timeit('columnConfig', tm)
+			
+			rownum = index.row()
+			tm = timeit('rownum', tm)
 
 			cell = item.getRowCell(colnum)
+			tm = timeit('getRowCell', tm)
 			rows.append(sdict(
 				#item =      item,
 				#row =      item,
@@ -1127,15 +1141,16 @@ class ViewBase(DragDropMixin):
 			    celldata   = cell,
 				#index =    index,
 				#currentIndex = currentIndex,
-				rownum =   index.row(),
+				rownum =   rownum,
 				colnum =   colnum,
 				#rowdata =  item.itemData,
 				sourcedata = item.itemRowSourceData,
-				columnConfig = item.columnConfig(colnum, caller='View.getSelected'),
+				columnConfig = columnConfig,
 				#celldata = item.getRowCell[colnum]
 			))
 			#rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData
-			self.__debug('getSelected %i rows'%len(rows))
+			self.__debug('getSelected %i rows' % len(rows))
+			#print('View.getSelected %i rows - %s sec' % (len(rows), time.time()-tm))
 
 		self.TIMER_GET_SELECTED += (time.time()-tm)
 		self.TIMER_GET_SELECTED_count += 1
@@ -1198,63 +1213,15 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-##			if qshotConfig.debug['reload_menu'] \
-##			   and first.columnConfig.__module__ == 'qshot.entities.task.page.task_cell':
-##				import qshot.entities.task.page.task_cell as cell
-##				import qshot.entities.task.page.task_menu as task_menu
-##
-##				code = first.columnConfig.code
-##				show_task_history = False
-##				if code=='status':
-##					class_ = task_menu.TaskStatusMenu
-##				elif code=='usernames':
-##					class_ = task_menu.TaskUserMenu
-##				else:
-##					class_ = task_menu.TaskSummaryMenu
-##					show_task_history = True
-##
-##				menu = class_(self, position, selected,
-##				              columnConfig = first.columnConfig,
-##				              show_task_history = show_task_history)
-##			else:
-####				if 'qshot-dev' in __file__:
-####					menu = first.columnConfig.cellContextMenu(self, position,
-####							                    selected, columnConfig=first.columnConfig)
-####				else:
-			if 1:
 				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
-##			except TypeError as err:
-##				# BREAKPOINT 2015-10-07
-##				# dont think this ever happens, actually
-##				# 2015-08-24 oh yeas it does!
-##				# https://rollbar.com/flipthefrog/Qshot/items/327/
-##				# set some dbug vars so we can know where we are in Rollbar
-##				errmess = repr(err)
-##				selected_ID = selected[0]['sourcedata']
-##				selected_ID = selected_ID.get('ID', '%s/%s' \
-##				                    % (selected_ID['code'],selected_ID['id']))
-##				menu = first.columnConfig.cellContextMenu(self)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
 			#if qshotConfig.debug['reload_menu']
-			if qshotConfig.debug['reload_menu']:
-				entity_type = first.sourcedata.get('entity_type')
-				if entity_type=='Shot':
-					import qshot.entities.shot.page.shot_menu as module
-				elif entity_type=='Asset':
-					import qshot.entities.asset.page.asset_menu as module
-				elif entity_type=='Project':
-					import qshot.entities.project.page.project_menu as module
-				else:
-					import qshot.gui.menus as module
-				reload(module)
-				menu = module.ViewContextMenu(self, position)
-			else:
-				func = self._classes['GridContextMenuX']
-				menu = func(self, self.APP_HACK)
+			func = self._classes['GridContextMenuX']
+			menu = func(self, self.APP_HACK)
 
 		self.showingContextMenu.emit(menu)
 
