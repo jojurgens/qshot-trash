@@ -245,6 +245,11 @@ class CreateTask(CreateEntity):
 		values = self.get_values()
 		values['project'] = self.gui.f_project.currentText()
 		note = values.pop('note')
+		if not values['code']:
+			QtGui.QMessageBox.warning(self, 'Error', 
+			                          'Task Name is empty',
+			                          QtGui.QMessageBox.Ok)
+			return
 		new_task = api_task.create(entity          = None,
 		                           step            = '',
 		                           status          = 'rdy',
