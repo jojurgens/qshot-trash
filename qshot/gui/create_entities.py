@@ -10,7 +10,7 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-
+import datetime as dt
 import qshot
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
@@ -234,16 +234,29 @@ class CreateTask(CreateEntity):
 	def __init__(self, parent, project=None, standalone=False):
 		super(CreateTask, self).__init__(parent, project, standalone)
 		self.resize(247, 287)
+
+		self.gui.f_due_date.setDate(QtCore.QDate(dt.datetime.now()))
 		self.gui.f_code.setFocus()
 
 	def resizeEvent(self, event):
 		super(CreateTask, self).resizeEvent(event)
 		print self.width(), self.height()
 
+	def get_values(self):
+		values = super(CreateTask, self).get_values()
+		values['project'] = self.gui.f_project.currentText()
+		if not self.gui.enable_due_date.isChecked():
+			del(values['due_date'])
+		else:
+			values['due_date'] = values['due_date'].toPyDate()
+		if values['bid_days'] == 0.0:
+			del(values['bid_days'])
+		return values
+
+
 	def save(self):
 		import qshot.api.task as api_task
 		values = self.get_values()
-		values['project'] = self.gui.f_project.currentText()
 		note = values.pop('note')
 		if not values['code']:
 			QtGui.QMessageBox.warning(self, 'Error',
