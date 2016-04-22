@@ -792,7 +792,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		elif what=='page_selected':
 			if self.__dict__.get('BUILDING_WINDOW'):
-##				# dont run this when gui is still being built
+				# Don't run this when gui is still being built
 				return
 			# todo: How does this work w page being built
 			page = self.currentPage()
@@ -809,18 +809,11 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'pasteLink':
 			self.pasteLink()
 
-
 		elif what == 'setDirtyPage':
 			self.pageLoader.setDirtyPage(**args)
 
 		elif what == 'setFontSize':
 			self.setFontSize(args)
-
-##		elif what=='copyLink':
-##			self.APP.copy_link(**args)
-##
-##		elif what=='pasteLink':
-##			self.APP.paste_link(**args)
 
 		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
 			page = self.page()

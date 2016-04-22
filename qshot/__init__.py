@@ -599,11 +599,3 @@ def _get_app_from_parent(parent):
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')
-##	import qshot
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-##	qshot.LoggedInUser.set_user('hege')
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-####	print qshot.LoggedInUser.name
-####	print qshot.LoggedInUser.user

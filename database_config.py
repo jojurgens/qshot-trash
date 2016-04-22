@@ -6,6 +6,7 @@ as possible, and the database host/password, so that it's easy to find."""
 
 import os, sys, socket
 _hostname = socket.gethostname().lower()
+_username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
 	# Use SqLite instead of MySql. This is only used by unit tests
@@ -30,29 +31,23 @@ else:
 		# =================================================
 		# Change TEST_DB here to manually override env vars
 		# =================================================
+
 		# CAREFUL!!!
-		if 1:
+		if (_username=='jo' and _hostname == 'stasjon70') \
+		   or ('qshot-test_db' in __file__ \
+		       and _username in ('carl', 'georg')\
+		       and _hostname in ('stasjon42','stasjon85')):
 			if 1:
 				if 1:
-					if False:
-						TEST_DB = 'qshot-dev' in __file__
+					if 1:
+						if 1:
+							TEST_DB = True
+
+		if '/qshot/' in __file__.replace('\\','/')\
+		   or '/qshot_stable/' in __file__.replace('\\','/'):
+			TEST_DB = False
 		# =================================================
-
-		if TEST_DB:
-			# Super safeguards against using test database on any other machine than Stasjon70
-			"""
-			if not (_username=='jo' and _hostname == 'stasjon70') \
-			   and not ('qshot-test_db' in __file__ \
-			            and _username in ('carl', 'georg')\
-			            and _hostname in ('stasjon42','stasjon85')):
-			"""
-			if os.getenv('USER', os.getenv('USERNAME'))!='jo'\
-			   or _hostname != 'stasjon70':
-				TEST_DB = False
-			elif '/qshot/' in __file__.replace('\\','/')\
-			    or '/qshot_stable/' in __file__.replace('\\','/'):
-				TEST_DB = False
-
+				
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'

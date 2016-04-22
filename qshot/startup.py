@@ -123,10 +123,18 @@ def _foundry_startup():
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
-	_USERNAME = os.getenv('USERNAME', os.getenv('USER'))
+	if HOSTNAME == 'production6':
+		_USERNAME = 'olve'
+	else:
+		_USERNAME = USERNAME
+
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
-	_USER = None
+	elif _USERNAME.lower()=='qvisteninstall':
+		_USERNAME = 'kristin'
+
+	if '.' in _USERNAME:
+		_USERNAME = _USERNAME.split('.')[0]
 
 	def _get_username(cls):
 		return cls._USERNAME

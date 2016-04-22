@@ -143,6 +143,7 @@ shot_export_mov = shot_export_mov_selected.replace('all selected shots',
                                                    'all currently displayed shots')
 
 
+
 from qshot.lib.helpers import wordwrap
 for k,v in globals().items():
 	if isinstance(v, basestring):
