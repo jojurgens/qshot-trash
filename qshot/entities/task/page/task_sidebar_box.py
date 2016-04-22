@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 2.6
 """
 SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
 SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
@@ -34,8 +35,6 @@ import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
-import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.filterbox_old as filterbox
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 
@@ -48,24 +47,254 @@ MYTASKS_ONLY = True
 kPROJECTS = 'project'
 kUSERS = 'users'
 
+# FilterBoxOLD
+class TaskFilterBox(QtGui.QFrame):
+	signal_boxfilters2_changed = QtCore.pyqtSignal(str)
+	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 
-_BLUE_BUTTON_CSS = """
-		QPushButton {
-		    padding: 7px;
-		    font-weight: bold;
-		    background: #4479BA;
-		    color: #FFF;
-		    border: solid 1px #20538D;
-		    border-radius: 4px;
-		 }
-		QPushButton::hover {
-		    background: orange;
-		    color: black;
-		 }
-		QPushButton::checked {
-		    background: #4479BA;
-		    color: white;
-		 }"""
+	__debug = loggers.register_logger(_LOGNAME+'.TaskFilterBox').debug
+
+
+	_columns = [{
+		        'code': 'id',
+		        'name': 'id',
+		        'datatype': 'int',
+		        'hidden': True
+		    },{
+		        'code': 'icon',
+		        'datatype': 'icon',
+		        'width': 20
+		    },{
+		        'code': 'code',
+		        'width': 180,
+		        'hidden': True
+		    },{
+		        'code': 'name',
+		        'width': 120
+		    },{
+		        'code': 'weight',
+		        'datatype': 'int',
+		        'width': 22,
+		        'hidden': True
+		    },{
+		        'code': 'count',
+		        'datatype': 'int',
+		        'width': 22
+		    }]
+
+
+	def __init__(self, parent, what, lazy=False, height=None, _debug_printing=False,
+	             values=None, show_count=False, ):
+		super(TaskFilterBox, self).__init__(parent)
+
+		assert isinstance(parent, QtGui.QWidget)
+		assert isinstance(what, basestring)
+		self.DICT = self.__dict__
+		self.what = what
+		self._debug_printing = _debug_printing
+
+		assert isinstance(what, basestring)
+		self.values = values
+		self.dirty = False
+		self.what = what
+		self.show_count = show_count
+
+		if height:
+			self.setMinimumHeight(height)
+			self.setMaximumHeight(height)
+
+		if not lazy:
+			self.build()
+
+		def saveBoxSettings(self):
+			print AttributeError(self.__class__.name__+" object has no attribute 'saveBoxSettings'")
+
+
+##	def build(self):
+##		#super(FilterBox, self).build()
+##		#self.grid = FAEN_I_HELVETE(self.values)
+##		self.listWidget = ListWidget(self, self.what, self.values, show_count=self.show_count)
+##		self.listWidget.signal_selection_changed.connect(
+##		    lambda: self.signal_boxfilters_changed.emit())
+##
+##		self.mainLayout.addWidget(self.listWidget)
+##		self.mainLayout.setContentsMargins(5,15,5,5)
+
+
+
+	def build(self):
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		#self.mainLayout.setSpacing(0)
+		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
+
+		from qshot.qgrid.controller import Controller
+		self.grid = Controller(self,
+		                       name = 'asdfasf',
+		                       app_id = ['asdas', 'asd'],
+		                       columnConfig = self._columns,
+		                       showGridLines = False,
+		                       prettyBlue = True,
+		                       #minimumRowHeight = 18,
+		                       #maximumRowHeight = 18,
+		                       alternatingRowColors = False)
+
+		self.grid.VIEW.header().hide()
+		self.grid.VIEW.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		if CONFIG.EMIT_DATA:
+			self.grid.signal_afterSelectionChanged_DATA.connect(
+				lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_DATA.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_INDEXES:
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_INDEXES.connect(self.set_box_dirty)
+		elif CONFIG.EMIT_VIEW:
+			self.grid.signal_afterSelectionChanged_VIEW.connect(
+			    lambda *x: self.signal_boxfilters2_changed.emit(self.what))
+			self.grid.signal_afterSelectionChanged_VIEW.connect(self.set_box_dirty)
+
+		self.mainLayout.addWidget(self.grid.VIEW)
+		self.mainLayout.setContentsMargins(5,15,5,5)
+
+		CONFIG._set_tooltip(self, '1736a - sidebar.TaskFilterBox')
+		CONFIG._set_tooltip(self.grid.VIEW, '1736b - sidebar.TaskFilterBox.grid')
+
+
+	def load(self, gui_values):
+		"""If any rows are currently selected, make sure that theyre still shown
+		after applying filters, even if no matches"""
+		self.__debug('')
+		current_selection = self.get_selected()
+		if len(current_selection)>2:
+			self.get_selected_text()
+
+		if CONFIG.debug['reload_task_sidebar_queries']:
+			reload(task_sidebar_scratch)
+
+		self.querybuilder = BuildBoxQuery(self.what,
+		                                  parent_sidebar = self.parent(),
+		                                  parent_box = self,
+		                                  _debug_printing = self._debug_printing)
+		self.records = self.querybuilder.FIND(gui_values)
+
+		records_by_id = dict((x['id'], x) for x in self.records)
+		self.previous_selection_by_id = dict((x.sourcedata['id'], x.sourcedata) \
+		                                     for x in current_selection)
+
+		for x in self.previous_selection_by_id:
+			if x not in records_by_id:
+				x = self.previous_selection_by_id[x]
+				if self.what=='status2':
+					x['code'] = x['code'].split('-')[1]
+				x['count'] = 0
+				self.records.append(x)
+
+		self._load_data_in_grid()
+##		q = self.querybuilder.query_new
+##		if CONFIG.debug['show_request_as_tooltip']:
+##			self.setToolTip(u'%s\n%s' % (q.time,q.print_(print_=False)))
+
+
+	def _load_data_in_grid(self):
+		self.__debug('')
+		[x['code'] for x in self.records]
+		self.grid.updateView(self.records)
+		if self.previous_selection_by_id:
+			self.select_rows(self.previous_selection_by_id) # infinite task loop here?
+
+
+	def get_selected(self): # move to daddy
+		self.__debug('')
+		return self.grid.VIEW.getSelected()
+
+
+	def get_selected_text(self): # move to daddy
+		"""Return list of ``code`` value for each selected item. If code is 'none', returns ''"""
+		self.__debug('')
+		text = []
+		#if not hasattr(
+		for row in self.grid.VIEW.getSelected(): # len(self.grid.VIEW.getSelected())
+			data = row.sourcedata
+			#assert all([x.isalpha() for x in data['id']])# temp sort by code hack
+			if data['code'] == 'none':
+				text.append('')
+			else:
+				text.append(data['code'])
+
+		return text
+
+
+	def clear_selection(self, blockSignals=False):
+		self.__debug('')
+		self.grid.VIEW.clearSelection(blockSignals=blockSignals)
+		self.set_box_dirty(None, None, [])
+
+
+	def select_rows(self, ids, shitfuckbangbanana='debug'):
+		self.__debug('maintain selection: %s' % ids)
+
+		indexes = []
+		view = self.grid.VIEW
+		indexes = view.getIndexes()
+##		if all([isinstance(id, (int,long)) for id in ids]):
+##			codes = [x.internalPointer().get('id')['value'] for x in indexes]
+##		else:
+##			codes = [x.internalPointer().get('id')['value'] for x in indexes]
+		select_indexes = []
+
+		key = 'id'
+		if all([isinstance(id, basestring) for id in ids]):
+			key = 'code'
+
+		for index in indexes:
+			item = index.internalPointer()
+			id = item.get(key)['value']
+			if isinstance(id, basestring) and 'SORTHACK' in id:
+				id = id.split('-')[-1]
+			if id in ids:
+				select_indexes.append(index)
+
+		#if shitfuckbangbanana=='step_shot':
+			#print '@sdsd', select_indexes
+		#else:
+			#return
+		view.selectRows(select_indexes, blockSignals=CONFIG.INFINITE_TASK_LOAD_FIX)
+
+
+	def set_box_dirty(self, x=None, y=None, selection=None):
+		self.__debug('')
+		if selection is not None:
+			self.dirty = len(selection)>0
+		else:
+			self.dirty = len(self.grid.VIEW.selectedIndexes())>0
+		self.__debug('%s dirty = %s' % (self.__class__.__name__, self.dirty))
+		self.signal_box_is_dirty.emit(self.dirty)
+
+
+	def set_height(self):
+		self.__debug('')
+		row_height = 21
+		box_chrome = 25
+		if self.what=='status2':
+			box_chrome = 50
+		grid_height = (len(self.records)*row_height)
+		if grid_height < 20:
+			grid_height = 20
+		if grid_height > 220:
+			grid_height = 220
+
+		self.hide()
+		self.setMinimumHeight(grid_height+box_chrome)
+		self.setMaximumHeight(grid_height+box_chrome)
+		self.show()
+		self.setToolTip('TaskFilterBox (%i*%i)+%i = %i' \
+		                % (row_height, len(self.records), box_chrome, grid_height+box_chrome))
+
+
+# ******************************************************************************
+
+def __boxes():pass
 
 
 class ShowWhatBoxes(QtGui.QFrame):
@@ -195,7 +424,7 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 
-class StatusBox2(filterbox.FilterBoxOLD):
+class StatusBox2(TaskFilterBox):
 	signal_show_work_steps = QtCore.pyqtSignal()
 	__debug = loggers.register_logger(_LOGNAME+'.StatusBox2').debug
 
@@ -222,18 +451,18 @@ class StatusBox2(filterbox.FilterBoxOLD):
 
 		super(StatusBox2, self)._load_data_in_grid()
 
-class UserBox(filterbox.FilterBoxOLD):
+class UserBox(TaskFilterBox):
 	pass
 
-class ProjectBox(filterbox.FilterBoxOLD):
+class ProjectBox(TaskFilterBox):
 	pass
 
-class ProjectBox(filterbox.FilterBoxOLD):
+class ProjectBox(TaskFilterBox):
 	def __init__(self, parent, what):
 		super(ProjectBox, self).__init__(parent, what)
 
 
-class StepBox2(filterbox.FilterBoxOLD):
+class StepBox2(TaskFilterBox):
 	pass
 
 
@@ -331,3 +560,240 @@ class NoteFilters(QtGui.QWidget):
 
 	def clear_selection(self, blockSignals):
 		pass
+
+
+# ******************************************************************************
+
+def __query(): pass
+
+
+import qshot.api.project as api_project
+import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+RAW_TASK_QUERY = True
+
+class BuildBoxQuery(object):
+	_PROJECTS = None
+	_STEPS = {}
+	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
+
+	def __init__(self, what, parent_sidebar, parent_box, _debug_printing=False):#, projectnames):
+		self.__debug('')
+		self._PROJECTS = dict((p['code'], p) \
+		                      for p in api_project.ProjectCache().get_active_projects())
+
+		self.what = what.replace('2','')
+		self.parent_sidebar = parent_sidebar
+		self.parent_box = parent_box
+		self._debug_printing = _debug_printing
+
+
+	def FIND(self, gui_values):
+		self.__debug('')
+		_WHAT = self.what
+		gui_values = gui_values.copy()
+		gui_values.pop(self.what,'')
+
+		self.filters = task_sidebar_scratch.get_filters('BuildBoxQuery (%s)'%self.what,
+		                                                self.parent_box, **gui_values)
+
+		if self.what=='status':
+			columns = [m.func.count(m.Task.status), m.Task.status]
+			group_by = m.Task.status
+		elif self.what==kUSERS:
+			columns = [m.func.count(m.Task.usernames), m.Task.usernames]
+			group_by = m.Task.usernames
+		elif self.what in (kPROJECTS, 'project'):
+			columns = [m.func.count(m.Task.projectname), m.Task.projectname]
+			group_by = m.Task.projectname
+		elif self.what.startswith('step'):
+			columns = [m.func.count(m.Task.step), m.Task.step]
+			group_by = m.Task.step
+			if self.what == 'step_asset':
+				self.filters['conditions']['conditions'].append(
+				    ['link_type', 'is', 'Asset'])
+			else:
+				self.filters['conditions']['conditions'].append(
+				    ['link_type', 'is', 'Shot'])
+
+		import qshot.api.task as api_task
+
+		args = dict(conditions = self.filters['conditions'],
+		            columns = columns,
+		            group_by = group_by,
+		            dates = self.filters.get('dates'),
+		            text_search = self.filters['text_search'],
+		            exclude_omitted = False)
+
+		# Goddamn wrong query
+		"""
+		SELECT count(`Task`.projectname) AS count_1, `Task`.projectname
+		FROM `Task`
+		WHERE `Task`.retired = 0
+			AND `Task`.status NOT IN ('omt', 'hld', 'fin', 'cmpt', '', '-1', `Task`.status != ''
+!				AND `Task`.status IS NOT NULL)
+			AND `Task`.link_type IN ('Asset', 'Shot')
+			AND `Task`.step NOT IN ('breakdown', 'editorial', 'shoot', 'xsheet')
+			GROUP BY `Task`.projectname
+			ORDER BY `Task`.code
+		"""
+		query_result = api_task.find(api_version=1, **args)
+
+		if self._debug_printing:# or self.what == 'users':
+			query_result.print_(separator=None)
+
+		if RAW_TASK_QUERY:
+			self.records = query_result.EXECUTE_QUERY_LATENIGHT_HACK()
+		else:
+			if isinstance(query_result, dict) and query_result.get('api_version'):
+				self.records = query_result['data']
+			else:
+				self.records = query_result.extract()
+
+		result = self._cleanup_results(self.records)
+
+		import os, pprint
+		if os.getenv('USERNAME') in ('jo','joju'):
+			import pprint
+			import qshot.sql.helpers as sqh
+			tip = ('<pre>%s\n\n%s</pre>' \
+			       % (sqh.format_query(query_result.query),
+			          pprint.pformat(self.filters['conditions'])))
+			self.parent_box.setToolTip(tip)
+			self.parent_box.grid.VIEW.setToolTip(tip)
+
+		return result
+
+
+	def _cleanup_results(self, records):
+		self.__debug('')
+		entries = []
+		nada = 0
+		#if not RAW_TASK_QUERY:
+		for rec in records:
+			if 'count_1' in rec:
+				rec['count'] = int(rec.pop('count_1'))
+			for k,v in rec.items():
+				if k.startswith('count(Task.'):
+					rec['count'] = rec.pop(k)
+				elif k.startswith('Task.'):
+					rec[k.split('.')[1]] = rec.pop(k)
+
+		if self.what=='users':
+			records = sorted(records, key=lambda x: x['usernames'])
+
+		for i, r in enumerate(records):
+			if self.what=='status':
+				nada, entries = self._entry_status(i, r, nada, entries)
+			elif self.what=='users':
+				nada, entries = self._entry_user(i, r, nada, entries)
+			elif self.what=='project':
+				nada, entries = self._entry_project(i, r, nada, entries)
+			elif self.what.startswith('step'):
+				nada, entries = self._entry_step(i, r, nada, entries)
+
+		if nada:
+			self._add_none(entries, nada)
+
+		entries = sorted(entries, key=lambda x: x['weight'])
+		return entries
+
+
+	def _entry_status(self, i, record, nada, entries):
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		if record['status'] in (None, '', '-1'):
+			nada += record['count']
+		else:
+			if record['status'] not in config_tasks.STATUSES:
+				print 'MEGA ERROR: Unknown Task status: %s' % record['status']
+				return nada, entries
+			status = config_tasks.STATUSES[record['status']]
+
+			entries.append({
+		        'id': status.code, # silly, this was probably used by some sort hack. SHou ld just be same as weight
+		        'code': status.code,
+		        'name': status.name,
+		        'icon': status.icon,
+		        'weight': status.weight,
+		        'count': int(record['count'])
+		    })
+		return nada, entries
+
+
+	def _entry_step(self, i, record, nada, entries):
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		if record['step'] in (None, '', '-1'):
+			nada += record['count']
+		else:
+			step_code = record['step']
+			entity_type = self.what.split('_')[1].capitalize()
+			step = config_tasks.STEPS3[entity_type].get(step_code, {})
+
+			if not step:
+				entries.append({
+				    'id': 0,
+				    'code': step_code, # cheap sort hack
+				    'name': step_code,
+				    'weight': 0,
+				    'count': int(record['count'])
+				})
+			else:
+				entries.append({
+					'id': step.id,
+					'code': step.code, # cheap sort hack
+					'name': step.name,
+					'icon': step.icon,
+					'weight': step.weight,
+					'count': int(record['count'])
+				})
+		return nada, entries
+
+
+	def _entry_user(self, i, record, nada, entries):
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		ent = record['usernames']
+		if ent in (None, '', '-1'):
+			nada += record['count']
+		else:
+			entries.append({
+		        'id': ent,
+		        'code': ent,
+		        'name': ent,
+		        'icon': qicons.qshot.User,
+		        'weight': i,
+		        'count': int(record['count'])
+		    })
+		return nada, entries
+
+
+	def _entry_project(self, i, record, nada, entries):
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		PROJECTS = []
+		import qshot.gui.datatypes.project as pp
+		prj = self._PROJECTS.get(record['projectname'])
+		if prj:
+			entries.append({
+		        'id': prj['id'],
+		        'code': prj['code'],
+		        'name': prj['name'],
+		        'icon': pp.get_icon('project_type', prj['project_type']),
+		        'weight': i,
+		        'count': int(record['count'])
+		    })
+		return nada, entries
+
+
+	def _add_none(self, entries, count):
+		"""Return grid data entry, with weight (for sorting) and icon"""
+		# #self.__debug('')
+		entries.append({
+	        'id': 'none',
+	        'code': 'none',
+	        'name': '(none)',
+	        'icon': None,
+	        'weight': -1,
+	        'count': count
+	    })

@@ -33,11 +33,8 @@ from qshot import odict
 import qshot.config_tasks as config_tasks
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.gui.pages.filterbox_old as filterbox
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.entities.task.page.task_sidebar_box as taskbox
 
 import qshot.loggers as loggers
@@ -92,7 +89,7 @@ class SideBar(sidebar.SideBar):
 			for k, box in self.boxes.items():
 				if k == 'dates':
 					coerce
-				if isinstance(box, filterbox.FilterBoxOLD):
+				if isinstance(box, taskbox.TaskFilterBox):
 					self.__debug("call load on box '%s'" % k)
 
 					# Load the box contents. Note that we're passing previously
@@ -116,7 +113,7 @@ class SideBar(sidebar.SideBar):
 			self.__debug('using gui values')
 
 			for k, box in self.boxes.items():
-				if isinstance(box, filterbox.FilterBoxOLD):
+				if isinstance(box, taskbox.TaskFilterBox):
 					self.__debug("call load on box '%s'" % k)
 					box.load(gui_values)
 					self.__debug("finished load on box '%s'" % k)
@@ -175,7 +172,7 @@ class SideBar(sidebar.SideBar):
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		if isinstance(BOX, filterbox.FilterBoxOLD)\
+		if isinstance(BOX, taskbox.TaskFilterBox)\
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
@@ -297,7 +294,7 @@ class SideBar(sidebar.SideBar):
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
-			if isinstance(self.boxes[k], filterbox.FilterBoxOLD)\
+			if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
 			   and caller != k:
 				self.boxes[k].load(gui_values)
