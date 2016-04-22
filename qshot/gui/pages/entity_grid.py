@@ -409,11 +409,8 @@ class Grid(entity_grid_inject.GridInject,
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
-		filters = filters or self._current_filters
-		if filters==qshot.NO_VALUE:
-			filters
-		# _current_filters isnt set on Note page
 
+		filters = filters or self._current_filters
 
 		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
@@ -507,9 +504,12 @@ class Grid(entity_grid_inject.GridInject,
 					id_page2 = id(self.DADDY.ENTITY_LIST2)
 					id_cont2 = id(self.CONTROLLER.DATA.sourceData)
 					if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-							print 'data mismatch after clear'
+						print 'data mismatch after clear'
 				else:
 					self.CONTROLLER.clear()
+					# 2016 this so goddamn buggy. poor coding from 2014
+					# self.DADDY.ENTITY_LIST2 is property method
+					self.ENTITY_LIST2 = self.CONTROLLER.DATA.sourceData
 				return
 
 
