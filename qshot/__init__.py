@@ -485,6 +485,8 @@ USER_SIGNATURES = {
 class LoggedInUser(object):
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'
+	elif HOSTNAME=='adnoctum':
+		_USERNAME = 'eva'
 	else:
 		_USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 
