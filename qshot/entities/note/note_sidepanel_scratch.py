@@ -135,10 +135,17 @@ def PANEL_load_notes(self, link_type, linked_entity):
 		# fottland request 2014-09-18
 		# show ALL notes when selecting a task
 		if BETA3: # 2.6 fixy
-			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-			                                             linked_entity['linked_entity'],
-			                                             caller='NoteWidget.load_notes',
-			                                             replies=True)
+			if linked_entity['link_type'] == 'stupid_tasknote_hack':
+				linked_ent_hack = {'linked_entity': {'entity_type': 'Task',
+				                                     'id': linked_entity['id']}}
+				notes = api_note.find_notes_by_linked_entity('Task', linked_ent_hack,
+				                                             True, 'NoteWidget.load_notes')
+
+			else:
+				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+					                                         linked_entity['linked_entity'],
+					                                         caller='NoteWidget.load_notes',
+					                                         replies=True)
 		else: # 2.6 fixy
 			# customtask
 			if linked_entity['link_type'] not in ('', 'stupid_tasknote_hack'):

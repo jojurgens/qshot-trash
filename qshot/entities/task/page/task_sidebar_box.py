@@ -1,3 +1,6 @@
+# -*- coding: utf-8 -*-
+# 3.0
+
 import qshot
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -272,6 +275,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 def __boxes():pass
 
+
 class ShowWhatBoxes(QtGui.QFrame):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.ShowWhatBoxes')
 
@@ -286,22 +290,21 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.SET_BOX_HEIGHT = SET_BOX_HEIGHT
 
 		hbox = QtGui.QHBoxLayout()
-		self.label = QtGui.QLabel('Show:')
-		self.label.setMaximumWidth(50)
-		hbox.addWidget(self.label)
+		#self.label = QtGui.QLabel('Show:')
+		#self.label.setMaximumWidth(50)
+		#hbox.addWidget(self.label)
 
 		self.buttonGroup = QtGui.QButtonGroup(self)
-		for (code, label, width) in [
-	        ('show_all', 'All', 40),
-	        ('show_asset', 'Assets', 60),
-	        ('show_shot', 'Shots', 50)]:
+		for (code, label, width) in [('show_all',   'All', 30),
+		                             ('show_asset', 'Assets', 190),
+		                             ('show_shot',  'Shots', 60),
+		                             ('show_other', 'Other', 50)]:
 			rb = QtGui.QRadioButton(label)
-			if label=='All' and CONFIG.IS_DEV:
-				rb.setToolTip('#49848')
+			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
-			rb.clicked.connect(self.set_highlights)
+			rb.clicked.connect(lambda x: self.set_highlights())
 			hbox.addWidget(rb)
 			self.buttonGroup.addButton(rb)
 		self.set_show_type(saved_settings)
@@ -319,8 +322,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 		layout = QtGui.QVBoxLayout()
+		layout.setSpacing(10)
 		self.setLayout(layout)
 
+		#layout.addWidget(self.label)
 		layout.addLayout(hbox)
 		layout.addWidget(self.show_my_tasks)
 		#layout.addWidget(self.clear_filters_button)
@@ -329,20 +334,20 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 	def set_show_type(self, gui_values, blockSignals=True):
 		self._debug('')
-		self.show_asset.blockSignals(blockSignals)
-		self.show_shot.blockSignals(blockSignals)
-		self.show_all.blockSignals(blockSignals)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(blockSignals)
 
 		if gui_values.get('asset_only'):
 			self.show_asset.setChecked(True)
 		elif gui_values.get('shot_only'):
 			self.show_shot.setChecked(True)
+		elif gui_values.get('other_only'):
+			self.show_shot.setChecked(True)
 		else:
 			self.show_all.setChecked(True)
 
-		self.show_asset.blockSignals(False)
-		self.show_shot.blockSignals(False)
-		self.show_all.blockSignals(False)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(False)
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
@@ -769,6 +774,7 @@ def get_gui_values(self):
 	          'my_tasks': my_tasks_only,
 	          'work_only': self.boxes['status2'].work_only.isChecked(),
 	          'asset_only': self.show_what.show_asset.isChecked(),
+	          'other_only': self.show_what.show_other.isChecked(),
 	          'shot_only': self.show_what.show_shot.isChecked(),
 	          }
 	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
@@ -794,12 +800,15 @@ def get_filters(self, caller, **gui_values):
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
 
-	if f[kPROJECTS]:
+	if qshot.LOCATION=='animando':
+		conditions['conditions'].append(['projectname', 'is', 'elias'])
+	elif f[kPROJECTS]:
 		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
 		has_filters = True
 
 	if f['status']:
 		conditions['conditions'].append(['status', 'is', f['status']])
+		has_filters = True
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
 		    ['status', 'is_not', NOT_WORK_STATUSES])
@@ -829,8 +838,11 @@ def get_filters(self, caller, **gui_values):
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	elif gui_values.get('other_only'):
+		conditions['conditions'].append(['link_type', 'is_not', ['Asset', 'Shot', 'Sequence']])
 	else:
-		conditions['conditions'].append(['link_type', 'is', ['Asset', 'Shot']])
+		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
+		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
 
 	if f['my_tasks']:
 		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])

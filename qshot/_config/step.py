@@ -266,12 +266,16 @@ def sort_tasks_by_step(entities):
 
 
 def get_steps3(entity_type, projectname, playable=False):
-	if projectname in ('Asset','Sequence','Shot'):
-		raise qshot.ArgumentError('entity_type argument goes first')
-	steps = STEPS3.get(entity_type, projectname, playable)
-	if steps is False:
-		return []
+	if entity_type=='stupid_tasknote_hack':
+		steps = STEPS3._all.values()
+	else:
+		if projectname in ('Asset','Sequence','Shot'):
+			raise qshot.ArgumentError('entity_type argument goes first')
+		steps = STEPS3.get(entity_type, projectname, playable)
+		if steps is False:
+			return []
 	return steps
+
 get_steps = get_steps3
 get_steps2 = get_steps3
 

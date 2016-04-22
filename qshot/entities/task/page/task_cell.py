@@ -363,10 +363,13 @@ class TaskNoteCountCell(qshot.qgrid.data.Cell):
 
 class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):
-		data = index.internalPointer().itemData[index.column()]
-		data
 		super(TaskNoteCountDelegate, self).paint(painter, option, index)
-		note_count = data._rowSourceData['note_count']
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+
+
+		note_count = cell._rowSourceData.get('note_count')
 		if note_count:
 			if note_count['open']:
 				if note_count['open_todo']:

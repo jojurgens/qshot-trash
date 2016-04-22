@@ -23,8 +23,9 @@ from qshot.loggers import register_logger, get_logname, TIMING_QUERY
 __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
-
-def create(entity, step,
+# 3.0
+def create(entity, 
+           step       = '',
            status     = NULL,
            artist     = NULL,
            code       = NULL,
@@ -36,39 +37,59 @@ def create(entity, step,
            due_date   = NULL,
            commit =  True,
            **kwargs):
-	if not isinstance(entity, (m.DeclarativeBase, dict)):
-		raise TypeError("'entity' must be dict, Entity or SqlAlchemy instance")
-	entity = base.resolve_entity(entity['entity_type'], entity)
 
-	if not step:
-		raise qshot.ArgumentError('Task.step may not be NULL')
-	if entity.entity_type not in ('Asset', 'Shot'):
-		raise qshot.ArgumentError('Tasks can only be linked to shots or assets (for now)')
-	for x,y in [('status',status), ('artist',artist),('code',code)]:
-		if y in (-1,'',None):
-			raise qshot.ArgumentError('%s=%s' % (x,y))
+	if pipeline_task:
+		if not entity:
+			raise qshot.ArgumentError('pipeline_task must specify entity')
 
-	if code is NULL:
-		code = entity.code+'_'+step.lower()
+		if not isinstance(entity, (m.DeclarativeBase, dict)):
+			raise TypeError('yeah, i know. improve this')
 
-	task = Task(code = code,
-	            project = entity.project,
-	            step = step)
-	update(task, artist=artist, status=status, commit=commit, **kwargs)
+		entity = base.resolve_entity(entity['entity_type'], entity)
 
-	#setattr(task, entity.entity_type.lower(), )
-	task[entity.entity_type.lower()] = entity
-##	if entity.entity_type=='Asset':
-##		task.asset = entity
-##	elif entity.entity_type=='Shot':
-##		task.shot = entity
+		if entity.entity_type not in ('Asset', 'Shot'):
+			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
 
-	task.add_to_session()
+		for x,y in [('status',status), ('artist',artist),('code',code)]:
+			if y in (-1,'',None):
+				raise qshot.ArgumentError('%s=%s' % (x,y))
+
+	if not pipeline_task:
+		if project:
+			project = base.resolve_entity('Project', project)
+		else:
+			project = None
+	else:
+		project = entity.project
+
+	if code in (-1,'',None, NULL):
+		# todo: Should just raise if creating new task and equivalent task
+		# already exist for given entity/step?
+		if pipeline_task:
+			# auto set code on pipeline tasks
+			code = entity.code+'_'+step.lower()
+		else:
+			raise qshot.ArgumentError('Task.code missing')
+
+		task = Task(code = code,
+		            project = project,
+		            step = step)
+
+	if pipeline_task:
+		task[entity.entity_type.lower()] = entity
+	else:
+		task.link_type = kwargs.pop('link_type')
+
 	update(task, status, artist, code, bid_days, duration, progress,
 	       worked, start_date, due_date, commit=False)
+
+	task.add_to_session()
 	if commit:
 		task.commit()
 	return task
+
+
+
 
 
 def update(tasks,
