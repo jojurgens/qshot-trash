@@ -90,8 +90,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		self.gui.pictureBox__verticalLayout.setSpacing(10)
 ##		self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
 
-		self.picture_boxes = [gui.note_picture]
-		gui.note_picture.hide()
+		self.picture_boxes = []
+##		gui.note_picture.hide()
+		gui.noteAttachmentsWidget_placeholder_2.hide()
 
 		for i in range(5):
 			self._add_picturebox(i+1)
@@ -120,9 +121,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.button_reply_save.clicked[bool].connect(self.save_reply)
 		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
-		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
-		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
+##		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
+##		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
+##		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
 		self.gui.f_content_edit.setAutoSize(True)
@@ -168,7 +169,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		          'f_content_edit',
 		          'f_created_at',
 		          'f_subject_edit',
-		          'note_picture',
 		          'step_button',
 		          'step_combo',
 		          'to_button',
@@ -365,7 +365,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-		self.gui._row4_noteTextWidgets.layout().addWidget(butt)
+		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 		butt.hide()
@@ -465,6 +465,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def load_note_in_form(self, note, caller=''):
 		"""Renamed from NOTEEDIT_load_note_in_form"""
 		self.__debug('')
+##		self.gui._row4_noteTextWidgets.setStyleSheet('border: solid 1px red; background-color:yellow')
+##		self.gui.noteAttachmentsWidget.setStyleSheet('border: solid 1px blue; background-color:pink')
 #		always clear before loading next note, so we can save any changes in time
 ##		scratch.NOTEEDIT_clear(self)
 ##		self.hi de()
@@ -691,8 +693,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	              type = -1,
 	              status = -1,
 	              step = -1):
-		if self.isCreating():
-			raise Exception('self.isCreating()')
+		#if self.isCreating(): huh?
+		#	raise Exception('self.isCreating()')
 		self.__debug('')
 		gui = self.gui
 
