@@ -476,7 +476,7 @@ class CreateNoteDialog(QtGui.QDialog):
 		self.shot = shot
 		self.task = task
 
-	def accept(self):	
+	def accept(self):
 		if qshot.USERNAME.lower() == 'unit':
 			user = None
 		else:
@@ -611,3 +611,30 @@ class _NoteLabel(QtGui.QLabel):
 		super(_NoteLabel, self).hide()
 	def setVisible(self, state):
 		super(_NoteLabel, self).setVisible(state)
+
+
+def show_popup_message(parent, what, lines, timeout=4000, move_to=None):
+	#LOG('')
+	from qshot.qt.gpl.message import PopupMessageWidget
+	popup = parent.popups[what]
+##	if what=='subject_length':
+##		popup
+	if popup:
+		# todo: reset timer instead of hiding
+		popup.hide()
+		popup.deleteLater()
+
+	if isinstance(lines, basestring):
+		lines = [lines]
+
+	parent.popups[what] = PopupMessageWidget(parent)
+	parent.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
+
+	pos_x = (parent.width()/2) - (parent.popups[what].width()/2)
+	pos_y = 40 # parent.height() - (parent.popups[what].width()/2)
+
+	if move_to:
+		parent.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
+	else:
+		parent.popups[what].updatePosition(QtCore.QPoint(pos_x, pos_y))
+	return parent.popups[what]

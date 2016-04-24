@@ -52,7 +52,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.__debug('')
 		self.DICT = self.__dict__
 		self.widgets = sdict()
-		self.popups = {'step': None, 'subject_length_warning': None}
 		self.state = ''
 		self.linked_entity = None
 		self.DEMO = DEMO
@@ -334,6 +333,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
+		self.newNoteBox.setObjectName('NewNoteBox')
 		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
 
 		self.widgets.update({
@@ -384,7 +384,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.GRID.add_view()
 		self.GRID.view().header().hide()
-		self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
+		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)
 

@@ -58,6 +58,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.setObjectName('NoteEditArea')
 		#self.setStyleSheet('background-color:darkgreen')
 		self.widgets = widgets or {}
+		self.popups = {'step': None, 'subject_length_warning': None}
 
 		self.DADDY = daddy
 		self.DEMO = DEMO
@@ -420,6 +421,10 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				                    QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.Yes:
 				self.JUST_SHUT_THE_FUCK_UP = True
+				def resetShutUp():
+					self.JUST_SHUT_THE_FUCK_UP = False
+				QtCore.QTimer.singleShot(2000, resetShutUp)
+
 				self.save_note(select_note=False, **kwargs)
 
 				# saving after something else is selected just turns into an endless mess
@@ -702,7 +707,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		DEBUG = []
 		qshot.DEBUG['save_note'] = locals()
 
-		if self._note_values.get('id'):
+		if not self.isCreating():
 			# update existing note
 			creating_new = False
 			DEBUG.append(1)
@@ -723,8 +728,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		else:
 			creating_new = True
-			subject = gui.f_subject_edit.toPlainText()
-			content = gui.f_content_edit.toPlainText()
+			subject = self.DADDY.newNoteBox.f_subject.text()
+			content = self.DADDY.newNoteBox.f_content.toPlainText()
 			DEBUG.append(5)
 
 			if not subject and not content:
@@ -805,6 +810,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		DEBUG.append(16)
 		#self.signal
 		self.set_create_note_mode(False, hide_reply_boxes=True)
+		self.DADDY.newNoteBox.f_subject.setFocus()
 		DEBUG.append(17)
 
 
@@ -857,14 +863,12 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def _highlightStepNotSet(self, note):
-##			if show_error_messages:
-			note_widgets.show_popup_message(self, 'step',
-		                                    'Warning: Pipeline step (task) not set')
-##			if not self.JUST_SHUT_THE_FUCK_UP:
-			def highlightStepButton():
-				self.gui.step_button.setFlat(True)
-				self.gui.step_button.setStyleSheet('')
-				self.gui.step_button.parent().setStyleSheet('')
+		note_widgets.show_popup_message(self, 'step',
+			                   'Pipeline step not set')
+		def highlightStepButton():
+			self.gui.step_button.setFlat(True)
+			self.gui.step_button.setStyleSheet('')
+			self.gui.step_button.parent().setStyleSheet('')
 
 
 			# cant get highlight to show on stepButton. Verry annoying
@@ -873,7 +877,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.gui.step_button.setFlat(False)
 			self.gui.step_button.setStyleSheet(('background-color: rgb(1,222,0);'
 		                                        'border: 1px solid red;'))
-			QtCore.QTimer.singleShot(4000, highlightStepButton)
+			QtCore.QTimer.singleShot(1000, highlightStepButton)
 
 			# highlight new rows
 			rows = self.DADDY.GRID.view().getRows()
