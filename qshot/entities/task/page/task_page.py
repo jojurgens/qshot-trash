@@ -42,17 +42,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		super(Page, self).__init__(*args,**kwargs)
 
 
-	def load(self, filters=None, clear=True, force=False, inject=None,
-		     maintain_selection=True, caller='MyTasks-page'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		filters = filters or self.get_filters('load')
-
-		self.GRID.load(filters,
-		               clear=clear,
-		               force=force,
-		               inject=inject,
-		               caller=caller)
-		self.widget.setCursor(Qt.ArrowCursor)
+##	def load(self, filters=None, clear=True, force=False, inject=None,
+##		     maintain_selection=True, caller='MyTasks-page', **kwargs):
+##		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+##		filters = filters or self.get_filters('load')
+##
+##		self.GRID.load(filters,
+##		               clear=clear,
+##		               force=force,
+##		               inject=inject,
+##		               caller=caller, **kwargs)
+##		self.widget.setCursor(Qt.ArrowCursor)
 
 
 	def _after_page_selected(self, previous_page, **kwargs):

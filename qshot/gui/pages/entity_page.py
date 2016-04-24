@@ -540,7 +540,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         maintain_selection=True, caller='EntityPage'):
+	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 
@@ -552,7 +552,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               caller=caller)
+		               caller=caller, **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
@@ -850,10 +850,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
-		try:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
-		except:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		try:
+		filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		except:
+##			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
@@ -1436,9 +1436,20 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
-			ids = [r.id for r in records]
-			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
-			                force_load=ids, select_rows=ids)
+			new_ids = [r.id for r in records]
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+
+			self.load(filters = {'conditions': {
+			                       'conditions': [['id', 'is', load_ids]],
+			                       'operator': 'and'},
+			                     'operator': 'and'},
+			          caller = 'cmd_create',
+			          select_rows = new_ids,
+			          emit_selection_changed = True)
+
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)

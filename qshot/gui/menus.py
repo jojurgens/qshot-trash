@@ -1013,14 +1013,14 @@ class ExportMenuController(QtCore.QObject):
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
 			'export_selected_mov': {
-			    'label':    "Batch Export Selected to Quicktime",
+			    'label':    "Export Selected to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot.LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
-			    'label':    "Batch Export All to Quicktime",
+			    'label':    "Export All to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot.LOCATION not in ('external','animando'),

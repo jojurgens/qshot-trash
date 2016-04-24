@@ -112,7 +112,7 @@ class Application(object):
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)
-				elif spec.args == 2:
+				elif len(spec.args) == 2:
 					func(args)
 			else:
 				func()
@@ -130,7 +130,7 @@ class Application(object):
 					self._show_messagebox('warn', unicode(err))
 				except Exception as err:
 					self.show_traceback(err)
-				self.raise_exception(err)
+					self.raise_exception(err)
 
 
 	def raise_exception(self, err):

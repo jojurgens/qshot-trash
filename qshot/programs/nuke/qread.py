@@ -89,7 +89,7 @@ class DataLoader(object):
 		debug('')
 		query = m.Version.query()\
 			                .filter(m.Version.projectname==projectname,
-			                        m.Version.step.in_(['render','color2d']),
+			                        m.Version.step.in_(['render','color2d','light']),
 			                        m.or_(~m.Version.status.in_(['purge','purged','omt']),
 			                               m.Version.status==None),
 			                        m.Version.code.like(shotname+'%'))\

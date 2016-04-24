@@ -264,12 +264,13 @@ class QuerySet(object):
 				group_by = [group_by]
 			self.group_by(*group_by)
 
-		if order_by: # this hould be in Base.query()
+		if order_by: # this should be in Base.query()
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
 		else:
 			self.order_by(CLS.code)
+		self
 
 	def FANCY_NEW_QUERY(self, conditions):
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):

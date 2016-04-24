@@ -483,14 +483,21 @@ USER_SIGNATURES = {
 }
 
 class LoggedInUser(object):
-	if HOSTNAME == 'production5':
+	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'
+	elif HOSTNAME=='adnoctum':
+		_USERNAME = 'eva'
 	else:
-		_USERNAME = _os.getenv('USERNAME', _os.getenv('USER'))
+		_USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
-	if _USERNAME.lower()=='qvisteninstall':
+	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
+
+	if '.' in _USERNAME:
+		_USERNAME = _USERNAME.split('.')[0]
+
 	_USER = None
 
 	def _get_username(cls):
@@ -502,7 +509,7 @@ class LoggedInUser(object):
 			from qshot.sql.model import User
 			users = User.find(User.shortname==cls._USERNAME)
 			if len(users)==1:
-				cls._USER = users[0]
+				cls._USER = sdict(users[0].extract())
 			else:
 				cls._USER = None
 				raise Exception("No user named '%s' exists" % cls._USERNAME)

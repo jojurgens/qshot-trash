@@ -342,6 +342,7 @@ del(NO_TASKS, prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 STATUS_CODES_NAMES = [
     ('wtg',  'Not Ready'),
+    ('hand',  'Handout'),
     ('rdy',  'Ready'),
     ('dlvr', 'Delivered'),
     ('slap', 'Slap', {'steps': ['comp']}),

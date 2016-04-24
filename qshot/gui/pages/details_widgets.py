@@ -23,7 +23,7 @@ HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
-
+TagWidget = tagEditor2.Editor2
 
 ##class CheckBox(object):
 ##	valueChanged = Qc.pyqtSignal(object, unicode)

@@ -16,6 +16,37 @@ class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.pyqtSignal(str, dict)
 	signal_command2 = QtCore.pyqtSignal(str)
 
+	_buttonStyleSheet = """
+	QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(40,40,40);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }"""
+	_buttonMenuStyle = _buttonStyleSheet.replace('padding-right:  10px;',
+	                                             'padding-right:  7px;')\
+	                                    .replace('left:    7px;',
+	                                             'left:    3px;')
+
 	def __init__(self, parent,
 	             page_type = '',
 	             project = '',
@@ -41,9 +72,6 @@ class ToolBar(QtGui.QToolBar):
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
-
-		if 'qshot-dev' in __file__:
-			self.setToolTip(self._WIDGET_NAME)
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)
@@ -80,11 +108,14 @@ class ToolBar(QtGui.QToolBar):
 		self._add_edit_button()
 		self._add_open_dir_button()
 
+	def pageIsSubtab(self):
+		return hasattr(self.toolbarParentPage, 'HACKSHIT_EntityTab')
+
 	@qshot.catch_errors
 	def _addTitleLabel(self):
-		if 'page_type' in self.config_page:
+		if 'page_type' in self.config_page and not self.pageIsSubtab():
 			pagetype = self.config_page['page_type']
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
+			if pagetype in ('Take', 'Movie', 'Version', 'Assetfile', 'Playlist',):
 				if pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
@@ -107,16 +138,22 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def _add_create_button(self, force=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
-			self.createButton = butt = QtGui.QPushButton(self)
-			butt.setText('Add '+self.config_page['page_type'])
-			butt.setIcon(qicons.actions.new.getQIcon())
-			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
-			self.mainLayout.addWidget(butt)
+		if not self.pageIsSubtab():
+			if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
+				self.createButton = butt = QtGui.QPushButton(self)
+				self.createButton.setObjectName('createButton-'+self.config_page['page_type'])
+				butt.setText('Add '+self.config_page['page_type'])
+				butt.setIcon(qicons.actions.new.getQIcon())
+				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
+				self.mainLayout.addWidget(butt)
+
+				#if 'qshot-dev' in __file__:
+				self.createButton.setStyleSheet(self._buttonStyleSheet)
 
 
 	def _add_edit_button(self, force=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
+		if not self.pageIsSubtab() \
+		   and (force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']):
 			butt = widgets.FlatHoverButt(self,
 				                         icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))

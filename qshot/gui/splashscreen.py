@@ -109,9 +109,10 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.5.5.jpg'
-		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
+		f = 'qshot_2.6.0.jpg'
+		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
+		if os.path.exists(splashdir+f):
+			_splash_pix = QtGui.QPixmap(splashdir+f)
 		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
 			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
 		else:
