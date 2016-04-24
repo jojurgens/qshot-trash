@@ -1,9 +1,11 @@
-#!/usr/bin/python
+# -*- coding: utf-8-*-
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.note_widgets as note_widgets
 
 
 class NewNoteBox(QtGui.QFrame):
+	_defaultHeight = 40
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -22,11 +24,12 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_content.setMaximumHeight(88)
 ##		self.f_content.hide()
 		self.f_subject.textEdited.connect(self.startedEditing)
-
+		self.f_subject.setObjectName('f_subject')
+		self.f_content.setObjectName('f_content')
 		lay.addWidget(self.f_subject)
 		lay.addWidget(self.f_content)
 
-		self.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(0,0,10,10)
 		lay.setContentsMargins(0,0,0,0)
 ##		self.setMinimumHeight(20)
 ##		self.setMaximumHeight(20)
@@ -49,16 +52,17 @@ class NewNoteBox(QtGui.QFrame):
 		if enableTotle is None:
 			enableTotle = self.notePanel.linked_entity is not None
 		if self.f_content.isVisible():
-			title = self.f_subject
-			title.setText('')
-			title._currentValue = ''
-			title.setEnabled(enableTotle)
-			title.setPlaceholderText(['','Write Note...'][enableTotle])
-			title.setStyleSheet('')
+			f_subject = self.f_subject
+			f_subject.setText('')
+			f_subject._currentValue = ''
+			f_subject.setEnabled(enableTotle)
+			f_subject.setPlaceholderText(['','Write Note...'][enableTotle])
+			f_subject.setStyleSheet('')
 
 			self.f_content.hide()
-			self.setMinimumHeight(20)
-			self.setMaximumHeight(20)
+			self.f_content.setPlainText('')
+			self.setMinimumHeight(self._defaultHeight)
+			self.setMaximumHeight(self._defaultHeight)
 
 	def setEditingEnabled(self, caller):
 		self.reset(True)
@@ -113,7 +117,6 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.startedEditing.emit()
 
 	def onTextEdited(self, text):
-		print 'onTextEdited', text
 		self._onStartedEditing(text)
 		self._check_subject_text()
 		self.setFocus()
@@ -142,8 +145,8 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		noteWidget = self.parent().parent().parent().parent().parent()
 		if len(text) > self.subject_max_length:
 			self.setStyleSheet('color: red}')
-			if noteWidget.popups['subject_length_warning'] \
-			   and  noteWidget.popups['subject_length_warning'].isVisible():
+			if noteWidget.edit_area.popups['subject_length_warning'] \
+			   and  noteWidget.edit_area.popups['subject_length_warning'].isVisible():
 				return
 			note_widgets.show_popup_message(
 		        noteWidget, 'subject_length_warning',
@@ -152,8 +155,8 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		        move_to = self)
 		else:
 			self.setStyleSheet('border: 1px solid grey')
-			if noteWidget.popups['subject_length_warning']:
-				noteWidget.popups['subject_length_warning'].hide()
+			if noteWidget.edit_area.popups['subject_length_warning']:
+				noteWidget.edit_area.popups['subject_length_warning'].hide()
 
 
 
