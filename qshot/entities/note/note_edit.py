@@ -27,6 +27,7 @@ import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
+import qshot.thumbnail_party as thumbnail_party
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -83,11 +84,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.set_create_note_mode('no_entity')
 
 ##		self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
-		self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
-		self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
-		self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
-		self.gui.pictureBox__verticalLayout.setSpacing(10)
-		self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
+##		self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
+##		self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
+##		self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
+##		self.gui.pictureBox__verticalLayout.setSpacing(10)
+##		self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
 
 		self.picture_boxes = [gui.note_picture]
 		gui.note_picture.hide()
@@ -364,10 +365,12 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def _add_picturebox(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
-		self.gui.pictureBox__verticalLayout.addWidget(butt)
+		self.gui._row4_noteTextWidgets.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 		butt.hide()
+		butt.setToolTip('pictureBox_%i'%index)
+		butt.setObjectName('pictureBox_%i'%index)
 
 	def __gui_state(): pass
 
@@ -1027,9 +1030,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				if Path(path).same(attach[0]['thumbnail_origin']):
 					print 'Image already added:',path
 
-		thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment',
-			                                         note, self, path)
-
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
 		attachment.append([thumb])
 		note.attachment = str(attachment)
 		note.commit()

@@ -26,7 +26,8 @@ def create_note_thumbnail(note, path):
 		# make sure we know every function that call this one
 		stack = ' '.join([x[2] for x in traceback.extract_stack()])
 		if not any([x in stack for x in('DATA_save_dropped_attachment',
-		                                'save_annotated_image')]):
+		                                'save_annotated_image',
+		                                'create_note_thumbnail')]):
 			_traceback()
 			raise Exception('Received call from unknown function')
 
@@ -38,7 +39,7 @@ def create_note_thumbnail(note, path):
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
-	source_copy = crthumb.copy_source_image('Note', note['projectname'], 
+	source_copy = crthumb.copy_source_image('Note', note['projectname'],
 	                                        note['id'],
 	                                        thumb['thumbnail_origin'])
 	thumb['thumbnail_source'] = str(source_copy).replace('//','/')
