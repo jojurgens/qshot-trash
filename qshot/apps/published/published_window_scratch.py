@@ -1,5 +1,7 @@
+import sys
 from qshot import Path
 import qshot.sql.model as m
+MAYA = 'maya' in sys.executable.lower()
 
 if 1:
 	def _onFileListClicked(self, view, itemData):
@@ -24,15 +26,28 @@ if 1:
 
 		if not itemData:
 			self.APP.clear_context()
+			for widget in self._toolBar._actions.values():
+				widget.setEnabled(False)
 			return
 
 		sourceData = itemData[0]['sourcedata']
 		self.APP.set_context(**sourceData['context_data'])
 
+		enable = enabled_actions(sourceData, self.context)
+		for k,v in self._toolBar._actions.items():
+			v.setEnabled(k in enable)
+
 		if sourceData['id'] is None \
 		   or isinstance(sourceData['id'], basestring):
 			# imaginary file that doesnt actually exist yet, and so won't have any PublishEvents
+##			for k,v in self._toolBar._actions.items():
+##				v.setEnabled(k in enable)
+##				#v.setEnabled(k in ('open_parent', 'integrator_create_file'))
 			return
+##		else:
+##			for k,v in self._toolBar._actions.items():
+##				v.setEnabled(k != 'integrator_create_file')
+			
 		# quickfix with SqlAlchemy
 		# projfile_id = projectfile.sourcedata['id']
 		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
@@ -66,3 +81,52 @@ if 1:
 		if publishPage:
 			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 			                            caller='FileStructure Page.load')
+
+##		if 'maya' in sys.executable:
+##			tb = self._toolBar
+##			actions = self._toolBar._actions
+##			import pymel.all as p
+##			currentScene = p.sceneName()
+##			currentSelected = is_current_context(self.context)
+##
+##			#always visible: 'open_parent',	integrator_open_file			
+##			for k in ['integrator_publish',
+##			          'register', 
+##			          'integrator_create_thumbnail',
+##			          'integrator_save_snapshot',]:
+##				actions[k].setEnabled(currentSelected)				
+##			for k in ['integrator_import_file', 
+##			          'integrator_create_file',
+##			          'open',
+##			          'integrator_reference_file']:
+##				actions[k].setEnabled(not currentSelected)	
+				
+def enabled_actions(entity, context):
+	enabled = ['open_parent']
+
+	if not entity['id'] and entity['file_exists']:
+		enabled.append('register')
+##		else:
+##			enabled.append('integrator_create_file')
+
+	if entity['file_exists']:
+		current_selected = is_loaded_in_hostapp(context.filepath)
+		if current_selected:
+			enabled.extend(['integrator_publish',
+			                'integrator_create_thumbnail',
+			                'integrator_save_snapshot',])
+		else:		
+			enabled.extend(['integrator_import_file', 
+			                'integrator_reference_file',
+			                'open'])
+	else:
+		enabled.append('integrator_create_file')
+	return enabled
+
+def is_loaded_in_hostapp(filepath):
+	if MAYA:
+		import pymel.all as p
+		currentScene = p.sceneName()
+	else:
+		currentScene = 'S:/pipeline/test_projects/qshot_test_project/asset/char/arild/rig/dev/arild_rig.ma'
+	return Path(filepath).equal(currentScene)

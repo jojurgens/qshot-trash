@@ -54,11 +54,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
-	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
-	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;',
-	                                                    'no_events': True})
+	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
+	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
 	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
 	                                  info={'no_events': True, 'eval': 'dict'}))
 	missing_frameranges = sq.Column(sq.String(1000))
