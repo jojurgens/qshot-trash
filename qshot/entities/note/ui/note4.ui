@@ -585,7 +585,7 @@
             <property name="maximumSize">
              <size>
               <width>16777215</width>
-              <height>200</height>
+              <height>16777215</height>
              </size>
             </property>
             <property name="acceptDrops">
@@ -614,55 +614,17 @@ border: 1px solid rgb(50,50,50);</string>
                 <number>0</number>
                </property>
                <item>
-                <widget class="PlainTextEdit" name="f_subject_edit">
-                 <property name="maximumSize">
-                  <size>
-                   <width>16777215</width>
-                   <height>25</height>
-                  </size>
-                 </property>
-                 <property name="font">
-                  <font>
-                   <family>Segoe UI</family>
-                   <pointsize>9</pointsize>
-                   <weight>75</weight>
-                   <bold>true</bold>
-                  </font>
-                 </property>
-                 <property name="mouseTracking">
-                  <bool>true</bool>
-                 </property>
-                 <property name="acceptDrops">
-                  <bool>false</bool>
-                 </property>
+                <widget class="NoteSubjectLineEdit" name="f_subject_edit">
                  <property name="styleSheet">
-                  <string notr="true">border: 1px solid transparent;</string>
+                  <string notr="true">border: 1px solid transparent</string>
                  </property>
-                 <property name="frameShape">
-                  <enum>QFrame::NoFrame</enum>
-                 </property>
-                 <property name="lineWidth">
-                  <number>0</number>
-                 </property>
-                 <property name="verticalScrollBarPolicy">
-                  <enum>Qt::ScrollBarAlwaysOff</enum>
-                 </property>
-                 <property name="horizontalScrollBarPolicy">
-                  <enum>Qt::ScrollBarAlwaysOff</enum>
-                 </property>
-                 <property name="tabChangesFocus">
-                  <bool>true</bool>
-                 </property>
-                 <property name="lineWrapMode">
-                  <enum>QPlainTextEdit::NoWrap</enum>
-                 </property>
-                 <property name="plainText">
-                  <string>{f_subject}</string>
+                 <property name="frame">
+                  <bool>false</bool>
                  </property>
                 </widget>
                </item>
                <item>
-                <widget class="PlainTextEdit" name="f_content_edit">
+                <widget class="AutoSizeTextEdit" name="f_content_edit">
                  <property name="sizePolicy">
                   <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                    <horstretch>0</horstretch>
@@ -678,7 +640,7 @@ border: 1px solid rgb(50,50,50);</string>
                  <property name="maximumSize">
                   <size>
                    <width>16777215</width>
-                   <height>70</height>
+                   <height>200</height>
                   </size>
                  </property>
                  <property name="font">
@@ -702,21 +664,6 @@ border: 1px solid rgb(50,50,50);</string>
                  <property name="horizontalScrollBarPolicy">
                   <enum>Qt::ScrollBarAlwaysOff</enum>
                  </property>
-                 <property name="tabChangesFocus">
-                  <bool>true</bool>
-                 </property>
-                 <property name="readOnly">
-                  <bool>false</bool>
-                 </property>
-                 <property name="plainText">
-                  <string>{f_content}</string>
-                 </property>
-                 <property name="tabStopWidth">
-                  <number>30</number>
-                 </property>
-                 <property name="backgroundVisible">
-                  <bool>false</bool>
-                 </property>
                 </widget>
                </item>
                <item>
@@ -737,7 +684,7 @@ border: 1px solid rgb(50,50,50);</string>
                   <item>
                    <widget class="QLabel" name="noteAttachmentsWidget_placeholder_2">
                     <property name="styleSheet">
-                     <string notr="true">border: 1px solid transparent;</string>
+                     <string notr="true">border: 1px solid transparent;background-color:yellow</string>
                     </property>
                     <property name="text">
                      <string>noteAttachmentsWidget</string>
@@ -1193,7 +1140,7 @@ border: 1px solid rgb(50,50,50);</string>
                  <number>5</number>
                 </property>
                 <item>
-                 <widget class="PlainTextEdit" name="add_reply_textedit">
+                 <widget class="AutoSizeTextEdit" name="add_reply_textedit">
                   <property name="minimumSize">
                    <size>
                     <width>0</width>
@@ -1226,21 +1173,6 @@ border: 1px solid rgb(50,50,50);</string>
                   </property>
                   <property name="horizontalScrollBarPolicy">
                    <enum>Qt::ScrollBarAlwaysOff</enum>
-                  </property>
-                  <property name="tabChangesFocus">
-                   <bool>true</bool>
-                  </property>
-                  <property name="readOnly">
-                   <bool>false</bool>
-                  </property>
-                  <property name="plainText">
-                   <string/>
-                  </property>
-                  <property name="tabStopWidth">
-                   <number>30</number>
-                  </property>
-                  <property name="backgroundVisible">
-                   <bool>false</bool>
                   </property>
                  </widget>
                 </item>
@@ -1845,11 +1777,6 @@ border: 1px solid rgb(50,50,50);</string>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>PlainTextEdit</class>
-   <extends>QPlainTextEdit</extends>
-   <header location="global">qshot.entities.note.note_widgets</header>
-  </customwidget>
-  <customwidget>
    <class>DroppableFrame</class>
    <extends>QFrame</extends>
    <header>qshot.entities.note.note_widgets</header>
@@ -1885,6 +1812,16 @@ border: 1px solid rgb(50,50,50);</string>
    <extends>QScrollArea</extends>
    <header>qshot.entities.note.note_widgets</header>
    <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AutoSizeTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.entities.note.note_widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>NoteSubjectLineEdit</class>
+   <extends>QLineEdit</extends>
+   <header>qshot.entities.note.note_widgets</header>
   </customwidget>
  </customwidgets>
  <resources>

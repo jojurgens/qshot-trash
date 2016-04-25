@@ -27,6 +27,7 @@ import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
+import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.thumbnail_party as thumbnail_party
 
 from qshot.loggers import get_logname, register_logger
@@ -127,9 +128,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
-		self.gui.f_content_edit.setAutoSize(True)
-		self.gui.f_content_edit.resized.connect(
-		    lambda x,y: self.shitty_height_hack())
+##		self.gui.f_content_edit.setAutoSize(True)
+##		self.gui.f_content_edit.resized.connect(
+##		    lambda x,y: self.shitty_height_hack())
 
 		#self._monkeypatch()
 		# Call self._onEditingStuff when editing existing note
@@ -210,7 +211,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 					                          QtGui.QMessageBox.Ok)
 				return
 			self._copied_note = {
-				'subject': self.gui.f_subject_edit.toPlainText(),
+				'subject': self.gui.f_subject_edit.text(),
 				'content': self.gui.f_content_edit.toPlainText(),
 				'type': 'todo',
 				'author': qshot.LoggedInUser.name.capitalize(),
@@ -318,7 +319,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def _onEditingStuff(self):
 		#self._set_dirty()
-		subject = self.gui.f_subject_edit.toPlainText()
+		subject = self.gui.f_subject_edit.text()
 		content = self.gui.f_content_edit.toPlainText()
 		if not getattr(self, 'current_note', None):
 			return
@@ -390,7 +391,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def isEditing(self):
 		if self._note_values \
-		    and (self.gui.f_subject_edit.toPlainText() != self._note_values['subject']\
+		    and (self.gui.f_subject_edit.text() != self._note_values['subject']\
 		         or self.gui.f_content_edit.toPlainText() != self._note_values['content']):
 			self.gui.label_dirty.setText('dirty')
 			return True
@@ -581,39 +582,46 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_load_replies"""
 		self.__debug('')
 		if not replies:
-			self.set_mode('replies', False)
+			#self.set_mode('replies', False)
 			return
-		self.set_mode('replies', True)
+##		self.set_mode('replies', True)
 
 		# -------------------------------------------------------------
 		def _add_replybox(self):
-			import qshot.entities.note.ui.reply_ui as reply_ui
-			replybox = QtGui.QWidget(self)
-			replybox.gui = reply_ui.Ui_Form()
-			replybox.gui.setupUi(replybox)
-			self.gui._row6_replies.children()[0].addWidget(replybox)
-			self.reply_boxes.append(replybox)
-
-			replybox.gui.label.hide()
-			replybox.gui.label_2.hide()
-			replybox.gui.f_note_id.hide()
-			replybox.gui.f_id.hide()
-
-			if _DEBUG:
-				replybox.gui._verticalLayout.insertWidget(
-				    0, QtGui.QLabel('replyBox a971'))
-			if _DEBUG_COLORS:
-				replybox.setStyleSheet('background-color:orange')
+			replybox = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
+##			QtGui.QWidget(self)
+##			replybox.gui = reply_ui.Ui_Form()
+##			replybox.gui.setupUi(replybox)
+##			self.gui._row6_replies.children()[0].addWidget(replybox)
+##			self.reply_boxes.append(replybox)
+##
+##			replybox.gui.label.hide()
+##			replybox.gui.label_2.hide()
+##			replybox.gui.f_note_id.hide()
+##			replybox.gui.f_id.hide()
+##
+##			if _DEBUG:
+##				replybox.gui._verticalLayout.insertWidget(
+##				    0, QtGui.QLabel('replyBox a971'))
+##			if _DEBUG_COLORS:
+##				replybox.setStyleSheet('background-color:orange')
 		# -------------------------------------------------------------
 
+		# Add reply boxes as needed, depending on the number of replies to
+		# currently loaded note. From this point on, those boxes will be reused,
+		# and we'll ionly add more boxes when we get a not ethat has ane ven larger
+		# number of replies.
 		if len(replies)>len(self.reply_boxes):
 			for i in range(len(replies)-len(self.reply_boxes)):
-				_add_replybox(self)
+				#_add_replybox(self)
+				box = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
+				self.gui._row6_replies.children()[0].addWidget(box)
+				self.reply_boxes.append(box)
 
 		for box in self.reply_boxes:
-			box.hide()
-			box.gui.f_content_edit.setPlainText('')
-
+			#box.hide()
+			box.gui.f_content.setPlainText('')
+##
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].show()
 			gui = self.reply_boxes[i].gui
@@ -621,8 +629,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
 			gui.f_note_id.setText(str(reply['note_id']))
 			gui.f_id.setText(str(reply['id']))
-			gui.f_content_edit.setPlainText(reply['content'])
-			notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
+			gui.f_content.setPlainText(reply['content'])
+			#notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
 
 
 	def clearNoteEdit(self, totally=True):
@@ -722,7 +730,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				note.step = step
 			else:
 				DEBUG.append(3)
-				note.subject = gui.f_subject_edit.toPlainText()
+				note.subject = gui.f_subject_edit.text()
 				note.content = gui.f_content_edit.toPlainText()
 			DEBUG.append(4)
 
@@ -1154,6 +1162,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def shitty_height_hack(self):
 		self.__debug('')
+		return
 		textedit_height = (self.gui.f_subject_edit.height()
 	                       + self.gui.f_content_edit.height())
 

@@ -196,3 +196,43 @@ class BottomWidget(QtGui.QWidget):
 
 	def insertButton(self, button):
 		self.mainLayout.addWidget(button)
+
+
+import qshot.entities.note.ui.reply_ui as reply_ui
+class ReplyWidget(QtGui.QGroupBox):
+
+	def __init__(self, parent, _DEBUG, _DEBUG_COLORS):
+		super(ReplyWidget, self).__init__(parent)
+		replybox = self
+		replybox.gui = reply_ui.Ui_Form()
+		replybox.gui.setupUi(replybox)
+		self.setStyleSheet('background-color:darkgreen;border: 1px solid red')
+		#self.gui._row6_replies.children()[0].addWidget(replybox)
+		#self.reply_boxes.append(replybox)
+
+		replybox.gui.label.hide()
+		replybox.gui.label_2.hide()
+		replybox.gui.f_note_id.hide()
+		replybox.gui.f_id.hide()
+
+		#notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
+
+		if _DEBUG:
+			replybox.gui._verticalLayout.insertWidget(
+				0, QtGui.QLabel('replyBox a971'))
+		if _DEBUG_COLORS:
+			replybox.setStyleSheet('background-color:orange')
+
+		#		for box in self.reply_boxes:
+		#box.hide()
+		#box = self
+		#box.gui.f_content_edit.setPlainText('')
+
+##		#for i, reply in enumerate(replies):
+##		#self.reply_boxes[i].show()
+##		gui = self.reply_boxes[i].gui
+##		gui.f_author.setText(reply['author']+'   ')
+##		gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
+##		gui.f_note_id.setText(str(reply['note_id']))
+##		gui.f_id.setText(str(reply['id']))
+##		gui.f_content_edit.setPlainText(reply['content'])

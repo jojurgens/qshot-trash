@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>399</width>
-    <height>158</height>
+    <height>50</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -132,31 +132,6 @@
       </layout>
      </item>
      <item>
-      <widget class="QFrame" name="frame">
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>1</height>
-        </size>
-       </property>
-       <property name="maximumSize">
-        <size>
-         <width>16777215</width>
-         <height>1</height>
-        </size>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">background-color: rgb(50,50,50);</string>
-       </property>
-       <property name="frameShape">
-        <enum>QFrame::NoFrame</enum>
-       </property>
-       <property name="frameShadow">
-        <enum>QFrame::Raised</enum>
-       </property>
-      </widget>
-     </item>
-     <item>
       <layout class="QHBoxLayout" name="horizontalLayout_7">
        <item>
         <spacer name="horizontalSpacer_8">
@@ -175,7 +150,7 @@
         </spacer>
        </item>
        <item>
-        <widget class="PlainTextEdit" name="f_content">
+        <widget class="AutoSizeTextEdit" name="f_content">
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -200,24 +175,6 @@
          <property name="horizontalScrollBarPolicy">
           <enum>Qt::ScrollBarAlwaysOff</enum>
          </property>
-         <property name="tabChangesFocus">
-          <bool>true</bool>
-         </property>
-         <property name="readOnly">
-          <bool>false</bool>
-         </property>
-         <property name="plainText">
-          <string>{content}
-a
-b
-c</string>
-         </property>
-         <property name="tabStopWidth">
-          <number>30</number>
-         </property>
-         <property name="backgroundVisible">
-          <bool>false</bool>
-         </property>
         </widget>
        </item>
       </layout>
@@ -241,9 +198,9 @@ c</string>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>PlainTextEdit</class>
-   <extends>QPlainTextEdit</extends>
-   <header location="global">qshot.entities.note.note_widgets</header>
+   <class>AutoSizeTextEdit</class>
+   <extends>QTextEdit</extends>
+   <header>qshot.entities.note.note_widgets</header>
   </customwidget>
  </customwidgets>
  <resources/>
