@@ -618,7 +618,7 @@ class EntityPage_Gui(object):
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
 				                self.page.reloadGrid(caller='jklhlkjhklj',
-				                                     load_secret = '30i30ei30',
+				                                     #load_secret = '30i30ei30',
 				                                     busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))

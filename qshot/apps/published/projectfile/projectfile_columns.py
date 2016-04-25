@@ -82,7 +82,7 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 		    ('tagstr',         '',       'str',   False,  {'hidden': True}),
 		    ('file_created',   '',       'str',   False,  {'hidden': True}),
 		    ('file_modified',  '',       'str',   False,  {'hidden': True}),
-		    ('file_exists',    '',       'str',   False,  {'hidden': True}),
+		    ('file_exists',    '',       'bool',  False,  {'hidden': True}),
 		    ('file_last_seen', '',       'str',   False,  {'hidden': True}),
 		    ('file_size_mb',   'Size Mb','str',   False,  {'hidden': True}),
 		    ('file_ext',       '',       'str',   False,  {'hidden': True}),

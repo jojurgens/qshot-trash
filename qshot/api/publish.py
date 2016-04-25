@@ -138,6 +138,11 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
                      thumbnail = '',
                      commit = True,
                      **swallow):
+	"""
+	* **workfile** A ``ProjectFile`` record or resolvable path
+	* **release_files** Paths to published mb, ass etc files
+	* **snapshot_file** Path to snapshot of file being saved. Zip compression usually happens afterwards.
+	"""
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name
 		print(("WARNING: 'snapshot_file' should be filename only, not complete path. "

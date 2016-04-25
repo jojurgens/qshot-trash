@@ -7,6 +7,8 @@ import qshot.ui.icons_gui.gui_qrc
 from qshot import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
+from qshot.apps.published.published_window_scratch import is_loaded_in_hostapp
+
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
@@ -176,13 +178,12 @@ def summaryCell_setCelldata(self):
 
 	data = _getFileIcon(data)
 
-	data['name_color'] = 'lightblue'
-	data['file_loaded'] = ''
-	if 'maya' in sys.executable:
-		import pymel.core as pc
-		if pc.sceneName() == data['code']:
+	if is_loaded_in_hostapp(data['code']):
 			data['name_color'] = 'yellow'
 			data['file_loaded'] = '<font color=grey> (Loaded)</font>'
+	else:
+		data['name_color'] = 'lightblue'
+		data['file_loaded'] = ''
 
 	try:
 		data['warnings'] = ''

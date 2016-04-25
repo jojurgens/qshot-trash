@@ -648,7 +648,8 @@ def _show_splashscreen(filename):
 	#print 'Import Qt', round(time.time()-tm, 3)
 	SPLASH = None
 	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	splash_pix = QtGui.QPixmap('%s/splashscreens/%s' % (os.path.dirname(__file__), filename))
+	splash_pix_path = '%s/splashscreens/%s' % (os.path.dirname(__file__), filename)
+	splash_pix = QtGui.QPixmap(splash_pix_path)
 	SPLASH = QtGui.QSplashScreen(splash_pix)
 	#print 'SHOW SPLASH'
 	SPLASH.show()

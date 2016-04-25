@@ -224,8 +224,8 @@ class SnapShotCommand(Command):
 
 
 		# CommandManager expects to get the result back from execute() and will
-		# emit signals depending on the result. But sinbce we're using a dialog
-		# here, we just retun Fals, pretending that nothing happened, then do the
+		# emit signals depending on the result. But since we're using a dialog
+		# here, we just return False, pretending that nothing happened, then do the
 		# rest of the work in _do_save(), which is called by the dialog's
 		# callback, _on_dialog_accept()
 		return False
