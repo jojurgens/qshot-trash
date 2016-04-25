@@ -370,9 +370,10 @@ def get_step_from_text(self):
 		firstword2 = 'cleanup'
 	if firstword=='edit':
 		firstword2 = 'editorial'
-
-	if firstword2 in [x['code'] for x in self.gui.step_combo.data]:
-		return firstword, [x for x in self.gui.step_combo.data\
+	steps = self.gui.step_combo.data
+	
+	if steps and firstword2 in [x['code'] for x in steps]:
+		return firstword, [x for x in steps \
 		                   if x['code']==firstword2][0]
 	return '', None
 

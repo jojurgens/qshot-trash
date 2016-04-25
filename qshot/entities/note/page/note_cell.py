@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import os, time
 from qshot.qt import QtCore,QtGui,Qt
 Qc,Qg = QtCore, QtGui
@@ -185,8 +187,8 @@ class ProjectEntityCell(EntityCell):
 		super(ProjectEntityCell, self).set_data()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
-		self.value_display = '{link_code}\n({projectname})'.format(**d)
-		self.value_sort = '{projectname} {link_code})'.format(**d)
+		self.value_display = u'{link_code}\n({projectname})'.format(**d)
+		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		return self.value_display
 
 class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
