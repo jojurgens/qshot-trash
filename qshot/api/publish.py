@@ -6,10 +6,9 @@ import qshot.sql.model as m
 from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
 
-def register_workfile(entity_type='', project='', entity='', category='', step='', workfile='',
-                      data=None, thumbnail='', parent_file=None,
-                      workfile_records = None,
-                      add_to_session=True, commit=True,
+def register_workfile(entity_type='', project='', entity='', category='', step='',
+                      workfile='',  data=None, thumbnail='', parent_file=None,
+                      workfile_records = None, add_to_session=True, commit=True,
                       **kwargs):
 	"""
 	Get ProjectFile record for workfile (matches on project-relative path), or create new one. Normally, the

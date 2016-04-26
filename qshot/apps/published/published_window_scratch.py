@@ -47,7 +47,7 @@ if 1:
 ##		else:
 ##			for k,v in self._toolBar._actions.items():
 ##				v.setEnabled(k != 'integrator_create_file')
-			
+
 		# quickfix with SqlAlchemy
 		# projfile_id = projectfile.sourcedata['id']
 		projectfile_db = m.ProjectFile.find_one(m.ProjectFile.id==sourceData['id'])
@@ -89,34 +89,33 @@ if 1:
 ##			currentScene = p.sceneName()
 ##			currentSelected = is_current_context(self.context)
 ##
-##			#always visible: 'open_parent',	integrator_open_file			
+##			#always visible: 'open_parent',	integrator_open_file
 ##			for k in ['integrator_publish',
-##			          'register', 
+##			          'register',
 ##			          'integrator_create_thumbnail',
 ##			          'integrator_save_snapshot',]:
-##				actions[k].setEnabled(currentSelected)				
-##			for k in ['integrator_import_file', 
+##				actions[k].setEnabled(currentSelected)
+##			for k in ['integrator_import_file',
 ##			          'integrator_create_file',
 ##			          'open',
 ##			          'integrator_reference_file']:
-##				actions[k].setEnabled(not currentSelected)	
-				
+##				actions[k].setEnabled(not currentSelected)
+
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
 
 	if not entity['id'] and entity['file_exists']:
 		enabled.append('register')
-##		else:
-##			enabled.append('integrator_create_file')
+	else:
+		enabled.append('integrator_create_thumbnail')
 
 	if entity['file_exists']:
 		current_selected = is_loaded_in_hostapp(context.filepath)
 		if current_selected:
 			enabled.extend(['integrator_publish',
-			                'integrator_create_thumbnail',
 			                'integrator_save_snapshot',])
-		else:		
-			enabled.extend(['integrator_import_file', 
+		else:
+			enabled.extend(['integrator_import_file',
 			                'integrator_reference_file',
 			                'open'])
 	else:

@@ -130,7 +130,7 @@ def screenGrab(APP, entities):
 		grab.capture()
 
 
-def register_new_workfile(filepath, context, operation, message=''):
+def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
 	if operation=='register_default_file':
@@ -143,14 +143,21 @@ def register_new_workfile(filepath, context, operation, message=''):
 		raise qshot.ArgumentError('Unknown operation: %s' % operation)
 
 
-	wf_record = publish.register_workfile(context.entity_type, context.project, context.entity,
-	                                      'workfile', context.step, filepath)
-	pub_record = publish.register_publish(wf_record,
+	wf_record = publish.register_workfile(entity_type = context.entity_type,
+	                                      project = context.project,
+	                                      entity = context.entity,
+	                                      category = 'workfile',
+	                                      step = context.step,
+	                                      workfile = filepath,
+	                                      thumbnail = thumbnail_path)
+
+	pub_record = publish.register_publish(workfile = wf_record,
 	                                      release_files = None,
 	                                      public_files = None,
 	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
 	                                      message = message,
-	                                      thumbnail = '')
+	                                      thumbnail = thumbnail_path)
+
 	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
 	return wf_record, pub_record
@@ -188,17 +195,25 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 				   save_to_database=True,
 				   caller = ''):
 		"""
-		import qshot.thumbnail_party as thumb
-
-		thumbnail = thumb.create_workfile_thumbnail(entity = pub_record,
-		                                            projectname = context.project.code,
-		                                            entity_type = 'PublishEvent',
-		                                            source = thumbnail,
-		                                            save_to_database = True)
-		workfile._thumbnail = pub_record._thumbnail
-		workfile.commit()
+		create_thumbnail(pub_record, workfile, context, thumbnail)
 
 	return pub_record
+
+def create_thumbnail(publish_record, workfile, context, thumbnail):
+	import qshot.thumbnail_party as thumb
+
+	thumbnail = thumb.create_workfile_thumbnail(entity = publish_record,
+	                                            projectname = context.project.code,
+	                                            entity_type = 'PublishEvent',
+	                                            source = thumbnail,
+	                                            save_to_database = True)
+
+	# the thumbnail is created for the PublishEvent recod. In order to always
+	# show the latest thumbnail on the WorkFile, just copy the data from
+	# Publish to WorkFile
+	workfile._thumbnail = publish_record._thumbnail
+	workfile.commit()
+	return thumbnail
 
 if __name__=='__main__':
 	from _qshot_core import Context
