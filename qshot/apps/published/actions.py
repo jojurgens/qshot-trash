@@ -215,17 +215,23 @@ class _SnapShot_Register_base(Command):
 		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
 		dlg.ok.connect(lambda *x: self._on_dialog_accept(*x))
 
-		# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-		# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-		self._on_start_grab(dlg)
-
-		# We need a little bit of time to hide the main gui, so run the remaining
-		# with a QTimer that waits a tenth of a second before doing anything
-		def grab():
-			dlg.grabImage()
+		if MAYA:
+			# We need a little bit of time to hide the main gui, so run the remaining
+			# with a QTimer that waits a tenth of a second before doing anything
+			def grab():
+				dlg.grabImage()
+				self._on_end_grab(dlg)
+				self.logEntry('show SaveSnapShotDialog')
+			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
+			self._on_start_grab(dlg)
+			QtCore.QTimer.singleShot(100, lambda: grab())
+		else:
+			pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
+			dlg._gui.screenGrabButton.setImage(pixmap)
+			dlg.pixmap = ''
+			dlg.show()
 			self._on_end_grab(dlg)
-			self.logEntry('show SaveSnapShotDialog')
-		QtCore.QTimer.singleShot(100, lambda: grab())
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
@@ -317,8 +323,8 @@ class RegisterCommand(_SnapShot_Register_base):
 		import publish_scratch as pub
 		reload(pub)
 		wf_record, pub_record = \
-			pub.register_new_workfile(self.filepath, self.context,
-		                              self.operation, thumbnail_path)
+			pub.register_new_workfile(self.filepath, self.context, self.operation,
+		                              message, thumbnail_path)
 		self.result = {
 			'workfile_record': wf_record,
 			'publish_record': pub_record}
@@ -490,20 +496,6 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		self._gui.commit_message.setPlainText(message)
 		self._gui.commit_message.setFocus()
 
-##	def capture(self):
-##		self.hide()
-##		if self._hideParent:
-##			self.parent().hide()
-##		self._gui.screenGrabButton._restrict_16_9 = True
-##		self._gui.screenGrabButton.capture()
-##
-##	def _onCapture(self, filepath):
-##		super(SaveSnapShotDialog, self)._onCapture(filepath)
-##		self._images.append(filepath)
-##		if self._hideParent:
-##			self.parent().show()
-
-
 	def grabImage(self):
 ##		if self._hideParent:
 ##			self.parent().hide()
@@ -520,13 +512,14 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 ##			self.parent().show()
 
 	def accept(self):
+		filepath = ''
 		if self._images:
 			#print self._images[-1]
 			#Path(self._images[-1]).startfile()
 			self.grabbedImages.emit(self._images)
 			filepath = str(self._images[-1])
 			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1])
-		else:
+		elif self.pixmap:			
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str

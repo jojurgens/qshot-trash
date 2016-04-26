@@ -129,14 +129,25 @@ def screenGrab(APP, entities):
 
 		grab.capture()
 
+_DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
+                      'thumbnail_fit': '16:9',
+                      'thumbnail_origin': 'bofaa_boffa.png',
+                      'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                      'thumbnail_sizes': [(320, 180)],
+                      'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+                      'thumbnail_source_date': '2016-04-26 17:12:19',
+                      'thumbnail_source_dimensions': (1679, 944),
+                      'thumbnail_source_filesize': 126.8}
+
 
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
+	message = message.strip()
 	if operation=='register_default_file':
-		message = 'Default file created by Qshot Loader'
+		message = message or 'Default file created by Qshot Loader'
 	elif operation=='register_existing_file':
-		message = 'Registered already existing file'
+		message = message or 'Registered already existing file'
 	elif operation=='SaveShitBang':
 		pass
 	else:
@@ -148,18 +159,35 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	                                      entity = context.entity,
 	                                      category = 'workfile',
 	                                      step = context.step,
-	                                      workfile = filepath,
-	                                      thumbnail = thumbnail_path)
+	                                      workfile = filepath)
 
 	pub_record = publish.register_publish(workfile = wf_record,
 	                                      release_files = None,
 	                                      public_files = None,
 	                                      #name = '{step}-{i:>03d}'.format(code=code, step=step,i=i+1),
-	                                      message = message,
-	                                      thumbnail = thumbnail_path)
+	                                      message = message)
 
 	LOG.debug("register_new_workfile done: workfile: %s, publish=%s" % (wf_record, pub_record))
 	#self.loadFileList([self.currentEntity]) # reload
+	if thumbnail_path:
+		# thumbnail will be done in QThread eventually
+		"""
+		def create(entity=None, projectname='', entity_type='', entity_id=None,
+				   source='',  target = '',
+				   fit='', rotate = 0,
+				   source_width=None, source_height=None,
+				   target_width=320, target_height=320,
+				   format='',
+				   callback = None, error_callback=None,
+				   thumbnail_data=None,
+				   save_to_database=True,
+				   caller = ''):
+		"""
+		create_thumbnail(pub_record, wf_record, context, thumbnail_path)
+	else:
+		wf_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+		pub_record._thumbnail = str(_DEFAULT_THUMBNAIL)
+
 	return wf_record, pub_record
 
 

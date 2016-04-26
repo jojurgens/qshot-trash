@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+from __init__ import __version__
 import os,sys,time
 import datetime as dt
 _TM = time.time()
@@ -75,10 +75,11 @@ _LOGNAME = loggers.get_logname(__file__)
 
 def refresh():
 	reload(publishevent_page)
-	reload(publishfile_page)
 	reload(actions)
 	reload(context)
-	#reload(sidebar) super fail
+	reload(sidebar) # super fail
+	reload(toolbar)  
+	reload(winscratch)  
 	reload(publish_scratch)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
@@ -97,9 +98,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.page_type = 'Asset'
 		self.currentEntity = None
 		if self.APP.engine.database_config['mysql_test_database']:
-			self.setWindowTitle('Qshot Loader - TEST DATABASE')
+			self.setWindowTitle('Qshot Loader - TEST DATABASE - beta %s' % __version__)
 		else:
-			self.setWindowTitle('Qshot Loader')
+			self.setWindowTitle('Qshot Loader - beta %s' % __version__)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
@@ -392,14 +393,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 class PublishApp(_qshot_core.Application):
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
-
 
 	def build_gui(self):
 		self.window = PublishedWindow(self._parent_widget, self)
 		self._install_commands()
 		self.window._closed.connect(self.shutdown)
 		self.window.show()
+
 
 	def _install_commands(self):
 		# delay adding commands until we have the gui
@@ -493,6 +495,7 @@ class PublishApp(_qshot_core.Application):
 			# may get two reloads on integrator_create_file/register_workfile
 			self.window.fileList.reloadGrid(highlight=1000)
 
+
 	def assets_created(self, records):
 		self.window.assetList.load(self.project['code'])
 
@@ -500,10 +503,10 @@ class PublishApp(_qshot_core.Application):
 	def _death_murder_kill(self, files=False, records=False):
 		import database_config
 		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
-			self.show_messagebox('error', 'Not using test database')
+			self.show_error('Not using test database')
 			return
 		if files and self.project['code'] != 'qshot_test_project':
-			self.show_messagebox('error', 'Only on Qshot Test Project')
+			self.show_error('Only on Qshot Test Project')
 			return
 
 		reply = self.show_question(("This will delete EVERYTHING!\n"
@@ -526,12 +529,16 @@ class PublishApp(_qshot_core.Application):
 					except:
 						print 'Not deleted:',f
 
-	def restart(self):
+
+	def restart(self, pyw=True):
 		self.window.setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents() # ok
 		self.window.settingsWrite()
-		pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
+		if pyw:
+			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
+		else:
+			pyfile = __file__.replace('.pyc','.py')
 		os.startfile(pyfile)
 		sys.exit(0)
 

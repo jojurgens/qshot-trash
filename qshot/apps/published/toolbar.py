@@ -174,10 +174,14 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		QtGui.QMenu.__init__(self, parent)
 		self.DICT = self.__dict__
 
+		qth.makeAction(self, 'Restart',
+		               lambda: self.signal_command.emit('restart',{'pyw':False}),
+		               qicons.actions.undo_grey_16)
+
 		qth.makeAction(self, 'Reload Scripts',
 		               lambda: self.signal_command.emit('reload_scripts',{}),
-		               qicons.actions.refresh,
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+		               qicons.actions.refresh)
+
 		qth.makeAction(self, 'Wing Debug',
 		               lambda: self.signal_command.emit('wing_debug',{}),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")

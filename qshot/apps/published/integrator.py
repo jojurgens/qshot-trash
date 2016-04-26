@@ -257,13 +257,13 @@ def create_maya_scene(filepath, context):
 
 	# Use the project's default template if any exists
 	if filepath.ext == '.ma':
-		maya_ass_tpl, maya_shot_tpl= '',''
+		maya_asset_tpl, maya_shot_tpl= '',''
 		templatedir = context.project_root / '.config/templates'
-		maya_ass_tpl = templatedir / 'asset.ma'
+		maya_asset_tpl = templatedir / 'asset.ma'
 
-		if not maya_ass_tpl.exists():
+		if not maya_asset_tpl.exists():
 			# use default template
-			maya_ass_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
-			maya_ass_tpl.copy(filepath)
+			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
+			maya_asset_tpl.copy(filepath)
 		return True
 	raise NotImplemented('create_maya_scene - mb?')
