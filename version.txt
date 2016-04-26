@@ -5,6 +5,102 @@ released:2025-xx-xx
 
 ==================================================
 
+2.6
+
+
+PUBLISH BETA 3b: 
+- Create custom tasks with Step; 
+- Storyboard step icon; editable step column on Task page
+- Auto Show/Hide Task code column
+- Moved Task page related _onDataLoaded() to task_page.py
+
+* THUMBNAILS
+  Gigantic refcator. Everything moved to new qshot.thumbnail package.
+  Works with Animando.
+
+* ELIAS
+  This is the first Animando/Elias Qshot version
+
+* CUSTOM TASKS
+  Added custom tasks (not linked to entity); create task gui
+  Task NoteCount cell
+  Hide editorial step; wtg is none-working
+
+* QSHOT 3 COMPATIBILITY
+  Moved config to _config; config_tasks to _config.status, _config.step
+  Move a lot of classes around; task filter boxes, BuildBoxQuery, etc
+  Deleted filterbox_new, filterbox_old
+  Backported loginWidget, projectmenu - moved code from gui/misc
+  Removed gui/widgetss; gui.widgets.py; moved stuff to gui/widgets
+
+* APPLICATION/ENGINE
+  Downported main stuff from Qshot 3
+  Moved cmd_thumbnail_command(), cmd_open_dir() from EntityPage to Application
+  SIGNAL_COMMAND2 - signal with operation str only, no arguments
+  qtwidgets take APP argument, cleaning and backport from 3.0
+  Moved restart command; some cleaning
+  Movie Export/Scan Versions apps - mega nice refactor of gui
+  gui methods - build_gui, show, exec_
+  Moved ExportMovie gui from shot_actions to Application
+  Added lib/debug; moved stuff from gui/misc to Application, Engine and debug - list_pyfiles, wing, reload_scripts, show_logwindow, build_reload_button, show_stacktrace
+  
+  APPLICATION: Moved show_logwindow, wing_debug, reload_scripts, show_shell
+  APPLICATION: Moved scan_versions() from misc to app; added debug option (don't run command line)
+
+* DB SESSION
+  Auto-create new session on disconnect/fail
+  Animondo use sql over vpn
+
+* GALLERY
+  Show info on hover; better missing file message
+  Toolbar - hide comment search field
+  Fixed dragdrop to Gallery in Task page
+
+* BUGFIXES
+  database_error dialog - fix if passed message is an exception
+  Odd bugfixes on scan_versions - set_master()
+  catch_errors only die if user is jo
+
+* COPY/PASTE
+  Implemented on Application
+  All editors set option.widget.isEditing
+  Still kind'a ccrappy with readonly cells
+
+* VERSIONS
+ Cleanup/bugfix 
+ Version.master set layer and master correctly on comp renders
+ * Purge Version files works w Odd
+  2.6 VERSIONS: Cleanup set layer, set main
+* Scan Versions gui: Show cancel button; added qshot.PYTHONW
+
+  QGRID: 
+  Dont emit layoutChanged() on mouseMove unless over filmstrip. Fixes annoying disappearing values on bottom row
+  Removed shitty piece of code that made Gallery INSANELY slow. Still slooooow though
+  Mega clean Grid._on_data_edited()
+
+* obfuscate
+* TAGS mega refactor, downport
+* MODEL/QUERY defer, undefer; model.Base.query() cleaning; model.Base.query unittest
+* Fixed login for new user name system
+* Improve reload grid after creating entities
+* Improve clear grid - nothing left behind
+* Allow running test db on Carl/Georg
+* Don't show toolbar label/create button if page is subtab
+* Dont show right side panel in subtab (Task movie panel, for example)
+* Changed grid contextmenu arguments
+* Asset page file browser: Use assetpath.py if root folder not set on asset
+* QTest - move sub/right splitters
+* Text search: Multiple lines of code or id
+* Removed ProjectMenu from CreateAsset dialog
+* qscripts_jj2 - Updated to this version. Called by Qube/QRender to scan versions after arnold jobs done
+* shot details widgets: A lot of cleanup, remove/comment trash
+* Add cut_data column (solan2); show summary html
+
+
+
+--------------------------------------------------------------------------------
+
+
 # 2.5.6b
 * Auto set Note step from subject line
 * Bugfixes:
@@ -26,8 +122,6 @@ released:2025-xx-xx
 * Doing Movie date info label for Odd
 * CreateNoteDialog (Angel's request)
 * Bunch of fixes
-
-* Scan Versions gui: Show cancel button; added qshot.PYTHONW
 
 
 

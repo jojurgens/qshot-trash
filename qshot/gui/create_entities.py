@@ -253,6 +253,7 @@ class CreateTask(CreateEntity):
 			values['due_date'] = values['due_date'].toPyDate()
 		if values['bid_days'] == 0.0:
 			del(values['bid_days'])
+		values['step'] = values['step'].lower()
 		return values
 
 
@@ -266,7 +267,7 @@ class CreateTask(CreateEntity):
 			                          QtGui.QMessageBox.Ok)
 			return
 		new_task = api_task.create(entity          = None,
-		                           step            = '',
+		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
 		                           allow_no_artist = True,

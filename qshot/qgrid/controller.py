@@ -837,6 +837,11 @@ class Controller(QtCore.QObject):
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
 		settings['columnsVisible']  = settings.get('columnsVisible', [])
+
+##		if self._name=='HACK SHIT-Task/HACK SHIT'\
+##		   and 'code' not in settings['columnsVisible']:
+##			settings
+
 		if self._name=='elias-Shot/elias'\
 		   and 'location' not in settings['columnsVisible']:
 			# goodamn elias hack

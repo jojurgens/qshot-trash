@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import time
 from qshot.qt import QtCore,QtGui,Qt
 Qc,Qg = QtCore, QtGui
@@ -133,8 +134,8 @@ class ProjectEntityCell(EntityCell):
 		tm = time.time()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
-		self.value_display = '{link_code}\n({projectname})'.format(**d)
-		self.value_sort = '{projectname} {link_code})'.format(**d)
+		self.value_display = u'{link_code}\n({projectname})'.format(**d)
+		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		self._cellTime = time.time()-tm
 
 class AllShitCell(NoteIconCell):

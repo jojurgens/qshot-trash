@@ -159,7 +159,7 @@ CONFIG = _(
                             'layout', 'block',
                             'bgsketch', 'projection',
                             'anim',
-
+                            'stbrd_1','edit_1',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
                             'focus', 'sim',
@@ -366,6 +366,8 @@ STATUS_CODES_NAMES = [
     ('urg',  'Urgent'),
     ('shoot_done', 'Shoot Done'),
     ('resized', 'Resized'),
+    ('stbrd_1', 'Stboard 1'),
+    ('edit_1', 'Edit 1'),
     ('denoised', 'Denoised'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
@@ -462,13 +464,18 @@ def get_step_icon(step):
 	    'pedri_build':   qicons2.qshot.pedri,
 	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
+	    'stbrd_1':       qicons2.qshot.storyboard,
+	    'stbrd_2':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
 		icons[x] = qicons2.qshot.design
 	for x in ('bglayout','bgsketch','bgcolor'):
 		icons[x] = qicons2.qshot.texture
 	for x in ('animatic','animatic1','animatic2','animatic3',
-	          'editorial','edit','offline'):
+	          'editorial','edit','offline','edit_1','edit_2','edit_3'):
 		icons[x] = qicons2.qshot.cut
 
 	if not step:
