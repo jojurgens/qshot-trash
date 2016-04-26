@@ -138,7 +138,7 @@ class TaskCodeColumn(qgrid_columns.Column):
         'datatype': 'str',
         'name': 'code',
         'editable': True,
-	    'hidden': False,
+	    'hidden': True,
         'nicename': 'Name',
         'cellClass': task_cell.TaskCodeCell,
 	    #'cellDelegateClass': task_cell.TaskCodeDelegate,

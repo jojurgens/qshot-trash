@@ -563,21 +563,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.GRID.reload(*args, **kwargs)
 
 	def _onDataLoaded(self, sourceData):
-		# TODO: DONT RECEIVE SOURCEDATA?
-		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
-			sourceData = self.CONTROLLER.sourceData()
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if sourceData.count == sourceData.total_count:
-				bottomBar.hide()
-			elif sourceData.limit:
-				bottomLabel.setText(('Showing %i of %i items - '
-				                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
-				                    % (sourceData.count,sourceData.total_count))
-				bottomBar.show()
-			else:
-				bottomBar.hide()
-
 		if self.hasMainTabs():
 			try:
 				self.tab_details._load_shot_grid
