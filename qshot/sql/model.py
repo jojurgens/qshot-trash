@@ -123,7 +123,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return data
 
 	@sq.orm.validates('path_tape')
-	def _validate_lastname(self, key, value):
+	def _validate_path_tape(self, key, value):
 		if value and '/' in value:
 			value = value.split('/')[-1]
 		if value and '\\' in value:
@@ -1160,6 +1160,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif value:
 			self.link_type = entity_type
 		return value
+
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
@@ -1170,6 +1171,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
 			return value.replace(',','.')
+		return value
+
+	@sq.orm.validates('step')
+	def _validate_step(self, key, value):
+		if value:
+			value = value.lower()
 		return value
 
 	def get_linked(self, link_type=''):
