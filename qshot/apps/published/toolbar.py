@@ -10,10 +10,8 @@ class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
 	def __init__(self, parent):
 		super(ToolBar, self).__init__(parent)
-		#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-		self.setOrientation(Qt.Vertical)
-		#self.setMouseTracking(True)
-		#if conf.code=='thumbnail':
+		#self.setOrientation(Qt.Horizontal)
+##		self.setMouseTracking(True)
 		self._addActions()
 
 	def _addActions(self):
@@ -139,7 +137,20 @@ class ToolBar(QtGui.QToolBar):
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
-
+##		for thing in self.children():
+##			if isinstance(thing, QtGui.QToolButton):
+##				thing.installEventFilter(self)
+##
+##	def eventFilter(self, widget, event):
+##		#print 'piss', widget
+##		if event.type() == QtCore.QEvent.Enter:
+##			#print 'entered', widget
+##			ac = widget.actions()[0]
+##			pos = widget.mapToGlobal(widget.pos())
+##			QtGui.QToolTip.showText(pos, str(pos) + '\n' + ac.toolTip(), widget)
+##		if event.type() == QtCore.QEvent.Enter:
+##			print 'left', widget
+##		return QtGui.QToolButton.eventFilter(self, widget, event)
 
 	def _onOrientationChanged(self, orientation):
 		if orientation==1:
@@ -149,6 +160,7 @@ class ToolBar(QtGui.QToolBar):
 			#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 			self.setToolButtonStyle(Qt.ToolButtonIconOnly)
 			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
+
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
 		APP = qshot._get_app_from_parent(self)
