@@ -167,10 +167,11 @@ class OpenCommand(Command):
 
 
 class CreateCommand(Command):
-	__log = _loggers.register_logger(_LOGNAME+'.OpenCommand')
+	__log = _loggers.register_logger(_LOGNAME+'.CreateCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
 		filepath = Path(filepath)
 		if filepath.exists():
 			self.APP.show_messagebox('info', 'File already exists: %s' % filepath)
@@ -181,6 +182,7 @@ class CreateCommand(Command):
 
 
 class _SnapShot_Register_base(Command):
+	__log = _loggers.register_logger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
 ##	def __init__(self, *args, **kwargs):
 ##		super(SnapShotCommand, self).__init__(*args, **kwargs)
@@ -193,6 +195,7 @@ class _SnapShot_Register_base(Command):
 
 
 	def execute(self, filepath, context):
+		self.__log.debug('%s - %s' % (filepath, context))
 		self.filepath = filepath
 		self.context = context
 ####		if self.dialog:
@@ -281,6 +284,7 @@ class RegisterCommand(_SnapShot_Register_base):
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation):
+		self.__log.info('%s - %s' % (filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
@@ -315,6 +319,7 @@ class RegisterCommand(_SnapShot_Register_base):
 
 
 	def _on_dialog_accept(self, message, thumbnail_path):
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 
 		self.logEntry('accept SaveSnapShotDialog')
@@ -351,6 +356,7 @@ class RegisterCommand(_SnapShot_Register_base):
 ##		#self.setCursor(Qt.ArrowCursor)
 
 	def register(self, message, thumbnail_path):
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		import publish_scratch
 		reload(publish_scratch)
 		pub_record = \
@@ -388,11 +394,13 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
 		if not self.validate('save_snapshot', filepath, context):
 			return False
 		return super(SnapShotCommand, self).execute(filepath, context)
 
 	def _on_dialog_accept(self, message, thumbnail_path):
+		self.__log.info('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
 		Finally, call register() to add a db entry"""
@@ -421,6 +429,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		#self.setCursor(Qt.ArrowCursor)
 
 	def register(self, message, thumbnail_path):
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		import publish_scratch
 		reload(publish_scratch)
 		pub_record = \
@@ -435,6 +444,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		return self.result
 
 	def _compress(self):
+		self.__log.debug('')
 		import os, time
 		tm = time.time()
 		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
@@ -446,9 +456,10 @@ class SnapShotCommand(_SnapShot_Register_base):
 				self.snapshot_dir.rmdir()
 			except:
 				pass
-		print 'Zipped file in %s seconds. Before: %s mb, after %s mb' \
+		print ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
 			  % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
-				 round(self.snapshot_compressed.size_kb()/1024, 2))
+		          round(self.snapshot_compressed.size_kb()/1024, 2)))
+		self.__log.debug('compressed file: %s' % self.snapshot_file)
 		self.logEntry('compressed file', filepath=self.snapshot_file)
 
 
@@ -457,13 +468,17 @@ class ReferenceCommand(Command):
 	#shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
 		self.result = self._integrator.execute('integrator_reference_file', filepath, context)
 		return self.result
 		#self.shit_created.emit(filepath, context)
 
 
 class LaunchFile(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
+
 	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
 		# todo: Start with correct environment
 		if Path(r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe').exists():
 			maya = r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe'
@@ -480,6 +495,7 @@ import qshot.qt.tank.screen_grab as screen_grab
 
 class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 	ok = QtCore.Signal(str, str)
+	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
 
 	def __init__(self, parent,
 		         restrict_1_1 = False,
@@ -487,6 +503,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		         hideParent = False,
 		         message = '',
 	             windowTitle = 'Save Snapshot'):
+		self.__log.debug('')
 		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
 				                                 restrict_16_9, showTextEdit=True)
 		self._hideParent = hideParent
@@ -497,6 +514,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		self._gui.commit_message.setFocus()
 
 	def grabImage(self):
+		self.__log.debug('')
 ##		if self._hideParent:
 ##			self.parent().hide()
 ##			QtGui.QApplication.processEvents()
@@ -512,6 +530,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 ##			self.parent().show()
 
 	def accept(self):
+		self.__log.debug('')
 		filepath = ''
 		if self._images:
 			#print self._images[-1]
@@ -528,6 +547,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		QtGui.QDialog.accept(self)
 
 	def reject(self):
+		self.__log.debug('')
 		if self._hideParent:
 			self.parent().setWindowOpacity(100)
 		super(SaveSnapShotDialog, self).reject()

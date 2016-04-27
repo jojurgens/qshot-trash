@@ -39,6 +39,7 @@ class PublishApp(_qshot_core.Application):
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 	def build_gui(self):
+		self._log.debug('')
 		self.window = published_window.PublishedWindow(self._parent_widget, self)
 		self._install_commands()
 		self.window._closed.connect(self.shutdown)
@@ -46,6 +47,7 @@ class PublishApp(_qshot_core.Application):
 
 
 	def _install_commands(self):
+		self._log.debug('')
 		# delay adding commands until we have the gui
 		if not self.window:
 			return
@@ -55,6 +57,7 @@ class PublishApp(_qshot_core.Application):
 
 
 	def set_project(self, project):
+		self._log.debug('')
 		if project is self.project:
 			# bug: projectButton.changed is emitted twice
 			return
@@ -104,6 +107,7 @@ class PublishApp(_qshot_core.Application):
 ##	def update_thumbnail(self, context, path=''): pass
 
 	def execute_command(self, operation, args=None):
+		self._log.info(operation)
 		self.window.logEntry('execute '+operation, args)
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
@@ -124,6 +128,7 @@ class PublishApp(_qshot_core.Application):
 
 	def __slots(self): pass
 	def _something_happened(self, operation, data):
+		self._log.debug(operation)
 		# hackbang because of silly scratch module
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)
@@ -139,10 +144,12 @@ class PublishApp(_qshot_core.Application):
 
 
 	def assets_created(self, records):
+		self._log.debug('')
 		self.window.assetList.load(self.project['code'])
 
 
 	def _death_murder_kill(self, files=False, records=False):
+		self._log.debug('')
 		import database_config
 		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
 			self.show_error('Not using test database')
@@ -173,6 +180,7 @@ class PublishApp(_qshot_core.Application):
 
 
 	def restart(self, pyw=True):
+		self._log.debug('')
 		self.window.setCursor(Qt.BusyCursor)
 		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
 		QtGui.QApplication.processEvents() # ok
