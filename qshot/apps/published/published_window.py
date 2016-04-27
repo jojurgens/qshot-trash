@@ -30,7 +30,6 @@ from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 from qshot.config import default_projects
 import qshot.gui.main_config as main_config
-import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
@@ -39,7 +38,6 @@ import qshot.gui.misc
 import qshot.qt.tank.debug as qtdb
 
 import projectfile.projectfile_page as projectfile_page
-import publishevent.publishevent_page as publishevent_page
 ##
 
 import sidebar
@@ -50,7 +48,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 def refresh():
-	reload(publishevent_page)
 ##	reload(actions)
 	#reload(context)
 	reload(sidebar) # super fail
@@ -95,13 +92,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
-		self._buildSidebar() # ads self.projectButton, self.assetList
+		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
 
-		self.leftLayout = qtw.qVBoxLayout(None, 'sideBarLayout')
-		self.leftLayout.addWidget(self.projectButton)
-		self.leftLayout.addWidget(self.assetList)
-		self.assetList.setMinimumWidth(150)
-		layout.addLayout(self.leftLayout)
+##		self.leftLayout = qtw.qVBoxLayout(None, 'sideBarLayout')
+##		self.leftLayout.addWidget(self.projectButton)
+##		self.leftLayout.addWidget(self._contextComboWidget)
+##		self.leftLayout.addWidget(self.sidebar.assetList)
+##		self.sidebar.assetList.setMinimumWidth(150)
+		layout.addWidget(self.sidebar)
 
 		# FileList (main gui area)
 		#publishfile_page.standalone(self, None, app_id=self.APP.__id__)
@@ -145,6 +143,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
+		if not orientation:
+			orientation = 1 # default vertical
 		if orientation==2:
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)
@@ -153,7 +153,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._toolBar._onOrientationChanged(1)
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if 'qshot-dev' in __file__:
+		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.APP.execute_command(*x))
@@ -161,19 +161,32 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
-		self.projectButton = projectmenu.ProjectMenuButton(self)
-		if self.APP.project:
-			self.projectButton.setProject(self.APP.project['code'])
-			self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
-		self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
+		bar = sidebar.SideBar(self, self.APP)
+##		bar.assetList.setMaximumWidth(180)
+		#self.projectButton = projectmenu.ProjectMenuButton(self)
+##		if self.APP.project:
+##			self.projectButton.setProject(self.APP.project['code'])
+##			self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
+		bar.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
-		self.assetList = sidebar.AssetTocWidget(self)
+##		self._contextComboWidget = QtGui.QWidget(self)
+##		lay = QtGui.QHBoxLayout(self._contextComboWidget)
+##		lab = QtGui.QLabel('Work Context')
+
+##		combo = QtGui.QComboBox(self)
+##		for label in ['Asset','Animate','Light','Comp']:
+##			combo.addItem(label)
+##		lay.addWidget(lab)
+##		lay.addWidget(combo)
+
+##		self.sidebar.assetList = sidebar.AssetTocWidget(self)
 		projectname = self.APP.project.get('code')
 		if projectname:
-			self.assetList.load(self.APP.project.get('code'))
-		self.assetList.setMaximumWidth(180)
-		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+			bar.assetList.load(self.APP.project.get('code'))
+
+		bar.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(bar.assetList, *x))
 		self._log.debug('_buildSidebar done')
+		return bar
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -275,7 +288,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
-		self.assetList.saveSettings(qsettings)
+		self.sidebar.assetList.saveSettings(qsettings)
 		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
 		self.APP.saveSettings()
 

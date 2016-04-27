@@ -37,24 +37,62 @@ from qshot.qt.projexui.xwidgets import xtreewidget
 ##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
-
+def WITH(x):
+	return True
 
 
 tm = time.time()
-"""
-class SideBar(QtGui.QMainWindow):
-	def __init__(self, parent):
-		super(SideBar, self).__init__(parent)
-		self._widget = QtGui.QWidget(self)
-		self._layout = QtGui.QVBoxLayout(self._widget)
-		self.setCentralWidget(self._widget)
-		self._assetList = AssetTocWidget(self)
-		self._layout.addWidget(self._assetList)
 
-		self._butt = QtGui.QLabel(self)
-		self._butt.setPixmap(QtGui.QPixmap(r"S:\pipeline\qshot_storage2\thumbnails\qshot_test_project\ProjectFile\1\thumbnail_320.jpg"))
-		self._layout.addWidget(self._butt)
-"""
+import qshot.gui.widgets.projectmenu as projectmenu
+
+class SideBar(QtGui.QWidget):
+	def __init__(self, parent, MEGA):
+		super(SideBar, self).__init__(parent)
+		#self._widget = QtGui.QWidget(self)
+		self.APP = MEGA
+		self.build()
+
+	def build(self):
+		self.projectButton = projectmenu.ProjectMenuButton(self)
+		if WITH(self.projectButton):
+			if self.APP.project:
+				self.projectButton.setProject(self.APP.project['code'])
+				self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
+				self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
+
+		self._contextComboWidget = QtGui.QWidget(self)
+		if WITH(self._contextComboWidget):
+			lay = QtGui.QHBoxLayout(self._contextComboWidget)
+			lab = QtGui.QLabel('Work Context')
+
+			combo = QtGui.QComboBox(self)
+			for label in ['Asset','Animate','Light','Comp']:
+				combo.addItem(label)
+			lay.addWidget(lab)
+			lay.addWidget(combo)
+			self._contextComboWidget.setContentsMargins(0,0,5,5)
+			lay.setContentsMargins(0,0,0,0)
+
+
+		self.assetList = AssetTocWidget(self)
+		if WITH(self.assetList):
+			projectname = self.APP.project.get('code')
+			if projectname:
+				self.assetList.load(self.APP.project.get('code'))
+			self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+		#self._log.debug('_buildSidebar done')
+
+		layout = QtGui.QVBoxLayout(self)
+		if WITH(layout):
+			self.setLayout(layout)
+			layout.addWidget(self.projectButton)
+			layout.addWidget(self._contextComboWidget)
+			layout.addWidget(self.assetList)
+			layout.setContentsMargins(0,0,0,0)
+		self.setContentsMargins(10,0,5,0)
+		self.setFixedWidth(180)
+
+
 class AssetTocWidget(xtreewidget.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	def __init__(self, parent):
