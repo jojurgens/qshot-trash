@@ -74,9 +74,16 @@ class ToolBar(ToolBar):
 			self.wingButton = qshot.lib.debug.build_wing_button(self)
 			lay.addWidget(self.wingButton)
 
+			self.restartButton = qtw.PushButton(self, '',
+			                                    qicons.actions.undo_grey_16.QIcon,
+			                                    flat=True, fixedSize=(20,20),
+			                                    parentLayout=lay,
+			                                    clicked=lambda: self.signal_command2.emit('restart'))
+			#lay.addWidget(self.restartButton)
+
 		self.debugButton =  qtw.PushButton(self, '',
 		                                   qicons.icons.firebug_16.QIcon,
-		                                   flat=True, fixedSize=(16,16),
+	                                       flat=True, fixedSize=(20,20),
 		                                   parentLayout=lay)
 
 	def saveSnapshot(self):

@@ -179,11 +179,11 @@ class PublishApp(_qshot_core.Application):
 						print 'Not deleted:',f
 
 
-	def restart(self, pyw=True):
+	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
 		self._log.debug('')
-		self.window.setCursor(Qt.BusyCursor)
+		self.setBusyCursor()
 		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-		QtGui.QApplication.processEvents() # ok
+		#QtGui.QApplication.processEvents() # ok
 		self.window.settingsWrite()
 		if pyw:
 			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"

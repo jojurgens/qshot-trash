@@ -115,6 +115,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      gridConfig = {'tiss': 'promp'})
 		self.fileList.build()
 
+		self.fileList.widget.signal_command.connect(lambda *x: self.APP.execute_command(*x))
+
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
