@@ -13,44 +13,20 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-# to run in Maya:
-'''
-"""
-import sys, time
-import pymel.all as p
+##import database_config as main_config
+##import _qshot_core
+##
+##if __name__=='__main__':
+##	x,y,z, qapp = _qshot_core._init_qt()
+##	del(x,y,z)
+##	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
 
-tm = time.time()
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
-sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
-sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
-import qshot.apps.published.published_window as pub
-print 'imports',round(time.time()-tm, 3)
-
-reload(pub)
-pub.refresh()
-
-"""
-
-app = pub.PublishApp()
-app.show()
-'''
-
-import database_config as main_config
-import _qshot_core
-
-if __name__=='__main__':
-	x,y,z, qapp = _qshot_core._init_qt()
-	del(x,y,z)
-	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
-
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 import qshot
 qshot.NO_SPLASHSCREEN = True
-MAYA = 'maya' in sys.executable
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
-
-from qshot import Path
-import qshot.sql.model as m
+##from qshot import Path
+##import qshot.sql.model as m
 import qshot.icons2 as qicons
 from qshot.config import default_projects
 import qshot.gui.main_config as main_config
@@ -64,23 +40,23 @@ import qshot.qt.tank.debug as qtdb
 
 import projectfile.projectfile_page as projectfile_page
 import publishevent.publishevent_page as publishevent_page
-import actions
-import context
+##
+
 import sidebar
 import toolbar
-import publish_scratch
+##import publish_scratch
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 def refresh():
 	reload(publishevent_page)
-	reload(actions)
-	reload(context)
+##	reload(actions)
+	#reload(context)
 	reload(sidebar) # super fail
-	reload(toolbar)  
-	reload(winscratch)  
-	reload(publish_scratch)
+	reload(toolbar)
+	reload(winscratch)
+##	reload(publish_scratch)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
@@ -111,7 +87,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.restoreSettings()
 		self.build()
 
-	def __build(): pass
+	def __build(self): pass
 
 
 	def build(self):
@@ -204,7 +180,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		super(PublishedWindow, self).keyPressEvent(event)
 
 
-	def __dildo_and_anusis(): pass
+	def __dildo_and_anusis(self): pass
 
 
 	def loadFileList(self, entities):
@@ -263,9 +239,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 
 	def _onContextChanged(self):
-		self.logEntry('set_context', {'filepath': self.context.filepath,
-		                                     'context': self.context})
-		print self.context
+		#self.logEntry('set_context', {'filepath': self.context.filepath,
+		#                              'context': self.context})
+		#print self.context
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
 
@@ -391,164 +367,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._logEntriesHACK.append(data)
 
 
-class PublishApp(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
-	__version__ = __version__
-	_log = loggers.register_logger(_LOGNAME+'.APP')
-
-	def build_gui(self):
-		self.window = PublishedWindow(self._parent_widget, self)
-		self._install_commands()
-		self.window._closed.connect(self.shutdown)
-		self.window.show()
-
-
-	def _install_commands(self):
-		# delay adding commands until we have the gui
-		if not self.window:
-			return
-		self._commands = actions.CommandManager(self.window, self)
-		self._commands.something_happened.connect(
-		    lambda *x: self._something_happened(*x))
-
-
-	def set_project(self, project):
-		if project is self.project:
-			# bug: projectButton.changed is emitted twice
-			return
-		self.window.logEntry('set_project',
-		                     {'context': '%s/%s' % (project['code'],project['id'])})
-		super(PublishApp, self).set_project(project)
-		self._log.info(str(project))
-		#self.set_context(None, project)
-		#self.window.logEntry('set_project', {})
-		self.window.assetList.load(project['code'])
-
-
-##		{
-##			'integrator_open_file': self._open_file,
-##			'integrator_launch_file': self._launch_file,
-##			'integrator_create_file': self._create_file,
-##			'integrator_save_snapshot': self._save_snapshot,
-##			'register_default_file': self._register_file,
-##			'register_existing_file': self._register_file,
-##			'integrator_reference_file': self._reference_file,
-##		}
-
-##	def __db_commands(self): pass
-##
-##	def create_assets(self, x): pass
-##	def create_sequences(self, x): pass
-##	def create_shots(self, x): pass
-##	def create_task(): pass
-##	def update_note(): pass
-##	def create_note(): pass
-##	def add_reply(): pass
-##	def add_note_attachment(): pass
-##	def link_asset_to_shot(): pass
-##	def link_shot_to_asset(): pass
-##
-##	def __file_commands(self): pass
-##	def create_parent(self, context, path=''): pass
-##	def open_parent(self, context, path=''): pass
-##	def launch_file(self, context, path=''): pass
-##	def create_file(self, context, path=''): pass
-##	def open_file(self, context, path=''): pass
-##	def reference_file(self, context, path=''): pass
-##	def import_file(self, context, path=''): pass
-##	def save_snapshot(self, context, path=''): pass
-##	def register_default_file(self, context, path=''): pass
-##	def register_existing_file(self, context, path=''): pass
-##	def update_thumbnail(self, context, path=''): pass
-
-	def execute_command(self, operation, args=None):
-		self.window.logEntry('execute '+operation, args)
-		if operation in self._commands._commands\
-		   or operation.startswith('register'):
-			if not self.context:
-				self.show_warning('Nothing selected')
-				return
-			return super(PublishApp, self).execute_command(operation,
-			                                        {'filepath': self.context.filepath,
-			                                        'context': self.context})
-		if operation in ('integrator_open_file', 'integrator_import_file',
-		                 'integrator_reference_file', 'integrator_launch_file',
-		                 'integrator_create_file', 'register_existing_file'):
-			raise FloatingPointError('sdjskjdksjkdjskjd')
-
-		reload(publish_scratch)
-		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
-
-
-	def __slots(self): pass
-	def _something_happened(self, operation, data):
-		# hackbang because of silly scratch module
-		if operation == 'log':
-			self.window.logEntry(data.pop('operation'), data)
-			return
-		self.window.logEntry(operation, data)
-		if operation in ('integrator_create_file',
-		                 'register_workfile',
-		                 'register_existing_file',
-		                 'integrator_save_snapshot',
-		                 'integrator_create_thumbnail'):
-			# may get two reloads on integrator_create_file/register_workfile
-			self.window.fileList.reloadGrid(highlight=1000)
-
-
-	def assets_created(self, records):
-		self.window.assetList.load(self.project['code'])
-
-
-	def _death_murder_kill(self, files=False, records=False):
-		import database_config
-		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
-			self.show_error('Not using test database')
-			return
-		if files and self.project['code'] != 'qshot_test_project':
-			self.show_error('Only on Qshot Test Project')
-			return
-
-		reply = self.show_question(("This will delete EVERYTHING!\n"
-		                            "If you fuck up, you can go shoot yourself"),
-		                           'Are you serious?', default_yes=False)
-		if reply:
-			if records:
-				import qshot.api
-				import qshot.sql.session
-				qshot.sql.session.SESSION.close_all()
-				for table in ('x_publishevent_projectfile', 'x_projectfile_self', 'x_asset_projectfile',
-				              'x_asset_publishevent', 'projectfile','publishevent',):
-					print  'TRUNCATE TABLE `qshot4.%s`;' % table
-					qshot.api.execute('TRUNCATE TABLE `%s`;' % table, _kdowbfpo2bfol='ejdieje0wjeo')
-			if files:
-				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
-					try:
-						f.remove()
-						print 'Deleted', f
-					except:
-						print 'Not deleted:',f
-
-
-	def restart(self, pyw=True):
-		self.window.setCursor(Qt.BusyCursor)
-		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-		QtGui.QApplication.processEvents() # ok
-		self.window.settingsWrite()
-		if pyw:
-			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
-		else:
-			pyfile = __file__.replace('.pyc','.py')
-		os.startfile(pyfile)
-		sys.exit(0)
-
-
-def screenGrab(APP, entities):
-	reload(actions)
-	actions.screenGrab(APP, entities)
-
 if __name__=='__main__':
-	app = PublishApp()
+	import application
+	qapp, _splashscreen = application._show_splashscreen()
+	app = application.PublishApp()
 	app.show()
 ##	app2 = PublishApp(engine=app.engine)
 ##	app2.show()
@@ -557,6 +379,3 @@ if __name__=='__main__':
 		_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	app.exec_()
-
-	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	#sys.exit(QtGui.QApplication.instance().exec_())
