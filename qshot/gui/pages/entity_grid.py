@@ -47,7 +47,7 @@ class Grid(entity_grid_inject.GridInject):
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
-		self.modules = modules
+		self.modules = modules or {}
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
@@ -78,12 +78,16 @@ class Grid(entity_grid_inject.GridInject):
 
 	def add_view(self):
 		self.__debug('')
-		module = qshot._get_page_module(self.page_type, self.projectname,
-		                                'columns', modules=self.modules)
-
-		colConfig = module.ColumnConfig(projectname=self.projectname,
-		                                gridConfig = self.gridConfig,
-		                                junior=self.gridConfig.get('junior', False))
+		if 'columns' in self.modules and callable(self.modules['columns']):
+			columnClass = self.modules['columns']
+		else:
+			module = qshot._get_page_module(self.page_type, self.projectname,
+				                            'columns', modules=self.modules)
+			columnClass = module.ColumnConfig
+		# this shit, man - classes is passing the module, not the class. Need to refactor
+		colConfig = columnClass(projectname=self.projectname,
+		                        gridConfig = self.gridConfig,
+		                        junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qgrid_controller.Controller(
 		                        name = '%s/%s' % (self._name, self.projectname),
