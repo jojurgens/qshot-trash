@@ -613,6 +613,8 @@ def buildParentedLauncher(parent, button):
 		return
 
 	launch.show()
+	availableGeometry = QtGui.QDesktopWidget().availableGeometry()
+
 	pos = button.pos()
 ##	pos = QtGui.QCursor().pos()
 	pos = top.mapToGlobal(pos)
@@ -622,8 +624,18 @@ def buildParentedLauncher(parent, button):
 ##	print 'MOVE POS', pos
 ##	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
 ##	#                    pos.y())#+383
-	pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
-	                    pos.y()+22)#+383
+	if availableGeometry.height() - pos.y() > launch.height()-50:
+		# position below
+		pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
+		                    pos.y() + 20)
+		launch.setAnchor(xpopupwidget.XPopupWidget.Anchor.TopCenter)
+
+	else:
+		# position above
+		pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
+		                    pos.y() - launch.height())#+383
+		launch.setAnchor(xpopupwidget.XPopupWidget.Anchor.BottomCenter)
+
 	parent.launcher.move(pos)
 	try:
 		# if in Qshot window
@@ -631,6 +643,8 @@ def buildParentedLauncher(parent, button):
 	except:
 		pass
 	return launch
+
+
 if __name__ == "__main__":
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
