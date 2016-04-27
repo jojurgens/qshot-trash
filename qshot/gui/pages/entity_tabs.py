@@ -416,7 +416,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 	# 2.5:
 	"""
-	
+
 		if self.config_page['projectname'] != 'knerten4':
 			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
 			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
@@ -576,7 +576,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.__debug('')
 		if self._page_type == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
-			import qshot.apps.published.publishevent.publishevent_page as page_module
+			import qshot.apps.published.publishevents_panel as page_module
 		else:
 			page_module = qshot._get_page_module(self._page_type,
 			                                     self.parent_page_config['projectname'],

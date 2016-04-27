@@ -39,7 +39,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				qth.makeAction(self, 'Register File',
 					           lambda: emit('register_existing_file', entity_arg),
 				               qicons.actions.database_add,
-					           tooltip = 'Nigger banana',
 				               enabled = self.single)
 			if not MAYA:
 				qth.makeAction(self, 'Open',

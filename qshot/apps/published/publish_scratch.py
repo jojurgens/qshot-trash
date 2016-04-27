@@ -20,7 +20,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
-	if args and 'entities' in args:
+	if args.get('entities'):
 		assert args['entities'][0]['code'] == self.context.filepath
 
 	if operation=='integrator_create_thumbnail':

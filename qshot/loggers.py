@@ -408,6 +408,8 @@ def loc(locals_):
 
 
 def get_logname(path):
+##	root = qshot.ROOT_PACKAGE.replace('\\','/')
+##	path2 = path.replace('\\','/').replace(root,'')
 	path2 = path.replace('\\','/').split('/qshot/')[-1]
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
@@ -416,7 +418,7 @@ def get_logname(path):
 		if thing in path2:
 			path2 = path2.split('/%s/' % thing)[-1]
 			print '.'+thing+path2.replace('/','.')
-	return path2
+	return path2.replace('/','.')
 
 def setLevel(level):
 	import logging

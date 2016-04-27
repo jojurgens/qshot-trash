@@ -75,7 +75,7 @@ class ViewMenu(BaseMenu):
 
 	TIMING = qshot.loggers.TIMING['menu']
 
-	def __init__(self, parent, APP_HACK, view, columns, gridConfig=None, 
+	def __init__(self, parent, APP_HACK, view, columns, gridConfig=None,
 				 tearOff=True, itemAt=None):
 		tm = time.time()
 		self._debug('')
@@ -515,7 +515,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal__reload_data = QtCore.pyqtSignal()
 
-	def __init__(self, parent, **swallow):
+	def __init__(self, parent, *x, **xx):
 		super(ViewContextMenu, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__

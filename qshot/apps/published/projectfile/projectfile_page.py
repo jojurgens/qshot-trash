@@ -71,6 +71,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			args['entities'] = self.selectedEntities()
 		self.APP.execute_command(what, args)
 
+##	def _command_dele gator2(self, what, args=None):
+##		self.APP.execute_command(what, args)
+
 
 
 

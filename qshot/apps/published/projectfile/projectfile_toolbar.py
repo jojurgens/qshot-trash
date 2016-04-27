@@ -6,6 +6,9 @@ import qshot.gui.misc
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
+	"""This is NOT the main toolbar that has the Create, Open, Reference etc
+	buttons. This one has debug buttons, and will have combo for setting work
+	context"""
 	page_type = 'Config'
 	filters_changed = QtCore.Signal(dict)
 
@@ -21,38 +24,39 @@ class ToolBar(ToolBar):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 
-		self.searchLine = ClearableLineEdit(self)
-		self.searchLine.setDelay(0.1)
-		self.searchLine.setPlaceholderText('')
-		self.searchLine.setMaximumWidth(220)
-		self.searchLine.textEditedDelayed.connect(self._emitChanged)
-		self.searchLine.setEnabled(False)
-		self.searchLine.hide()
-		#lay.addWidget(self.searchLine)
+		if 'qshot-devxxxx' in __file__:
+			self.searchLine = ClearableLineEdit(self)
+			self.searchLine.setDelay(0.1)
+			self.searchLine.setPlaceholderText('')
+			self.searchLine.setMaximumWidth(220)
+			self.searchLine.textEditedDelayed.connect(self._emitChanged)
+			#self.searchLine.setEnabled(False)
+			#self.searchLine.hide()
+			lay.addWidget(self.searchLine)
 
-##		#lay.addWidget(QtGui.QLabel('   Show: '))
-##		self.combo = QtGui.QComboBox(self)
-##		for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
-##		                    ['all_workFiles',    'All WorkFiles'    ],
-##		                    ['all_releases',     'All Releases'     ],
-##		                    ['latest_releases',  'Latest Releases'  ],
-##		                    ['public',           'Public'           ]):
-##			#item = QtGui.QStandardItem(label)
-##			#item.CODE = code
-##			self.combo.addItem(label)
+			lay.addWidget(QtGui.QLabel('  Show: '))
+			self.combo = QtGui.QComboBox(self)
+			for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
+				                ['all_workFiles',    'All WorkFiles'    ],
+				                ['all_releases',     'All Releases'     ],
+				                ['latest_releases',  'Latest Releases'  ],
+				                ['public',           'Public'           ]):
+				#item = QtGui.QStandardItem(label)
+				#item.CODE = code
+				self.combo.addItem(label)
+
+			lay.addWidget(self.combo)
+			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+			#self.combo.hide()
+
+##			self.contextCombo = QtGui.QComboBox(self)
+##			for label in ['Asset','Animate','Light','Comp']:
+##				self.contextCombo.addItem(label)
 ##
-##		lay.addWidget(self.combo)
-##		self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-##		self.combo.hide()
-
-		self.contextCombo = QtGui.QComboBox(self)
-		for label in ['Asset','Animate','Light','Comp']:
-			self.contextCombo.addItem(label)
-
-		self._contextLabel = QtGui.QLabel(' Context:', self)
-		lay.addWidget(self._contextLabel)
-		lay.addWidget(self.contextCombo)
-		lay.addWidget(QtGui.QLabel(' '))
+##			self._contextLabel = QtGui.QLabel('  Context:', self)
+##			lay.addWidget(self._contextLabel)
+##			lay.addWidget(self.contextCombo)
+			lay.addWidget(QtGui.QLabel(' '))
 
 ##		self._saveButton = qtw.PushButton(self, text='Save Snapshot',
 ##		                                  clicked = self.saveSnapshot,
@@ -81,10 +85,10 @@ class ToolBar(ToolBar):
 			                                    clicked=lambda: self.signal_command2.emit('restart'))
 			#lay.addWidget(self.restartButton)
 
-		self.debugButton =  qtw.PushButton(self, '',
-		                                   qicons.icons.firebug_16.QIcon,
-	                                       flat=True, fixedSize=(20,20),
-		                                   parentLayout=lay)
+			self.debugButton =  qtw.PushButton(self, '',
+				                               qicons.icons.firebug_16.QIcon,
+				                               flat=True, fixedSize=(20,20),
+				                               parentLayout=lay)
 
 	def saveSnapshot(self):
 		import qshot.apps.published.actions as ac
