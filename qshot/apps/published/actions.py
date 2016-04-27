@@ -79,7 +79,10 @@ class CommandManager(QtCore.QObject):
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation)
 
-	def on_shit_created(self, filepath, context):
+	def on_shit_created(self, filepath, context): # Called when CreateCommand.shit_created is emitted, after that class has created a file
+		self.something_happened.emit('create_default_file',
+		                             {'filepath':filepath,
+		                              'context':context})
 		self.register_file(filepath, context, 'register_default_file')
 
 
@@ -194,7 +197,7 @@ class _SnapShot_Register_base(Command):
 		self._manager.something_happened.emit('log', args)
 
 
-	def execute(self, filepath, context):
+	def execute(self, filepath, context, operation=''):
 		self.__log.debug('%s - %s' % (filepath, context))
 		self.filepath = filepath
 		self.context = context
@@ -208,40 +211,46 @@ class _SnapShot_Register_base(Command):
 ####			parent = mayaWindow()
 ####		else:
 ####			parent = self.APP.window
-		dlg = SaveSnapShotDialog(self.parent(),
-				                 restrict_16_9=True,
-				                 hideParent=True,
-		                         windowTitle=self._screengrabWindowTitle,
-				                 message='')
-		dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
-		dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
-		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
-		dlg.ok.connect(lambda *x: self._on_dialog_accept(*x))
-
-		if MAYA:
-			# We need a little bit of time to hide the main gui, so run the remaining
-			# with a QTimer that waits a tenth of a second before doing anything
-			def grab():
-				dlg.grabImage()
-				self._on_end_grab(dlg)
-				self.logEntry('show SaveSnapShotDialog')
-			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-			self._on_start_grab(dlg)
-			QtCore.QTimer.singleShot(100, lambda: grab())
+		if operation == 'register_default_file':
+			return self._do_it('', '')
 		else:
-			pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
-			dlg._gui.screenGrabButton.setImage(pixmap)
-			dlg.pixmap = ''
-			dlg.show()
-			self._on_end_grab(dlg)
+			self._show_thumbnail_dialog()
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
 		# here, we just return False, pretending that nothing happened, then do the
 		# rest of the work in _do_save(), which is called by the dialog's
-		# callback, _on_dialog_accept()
+		# callback, _do_it()
 		return False
+
+	def _show_thumbnail_dialog(self):
+			dlg = SaveSnapShotDialog(self.parent(),
+					                 restrict_16_9=True,
+					                 hideParent=True,
+			                         windowTitle=self._screengrabWindowTitle,
+					                 message='')
+			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
+			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
+			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
+			dlg.ok.connect(lambda *x: self._do_it(*x))
+
+			if MAYA:
+				# We need a little bit of time to hide the main gui, so run the remaining
+				# with a QTimer that waits a tenth of a second before doing anything
+				def grab():
+					dlg.grabImage()
+					self._on_end_grab(dlg)
+					self.logEntry('show SaveSnapShotDialog')
+				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
+				self._on_start_grab(dlg)
+				QtCore.QTimer.singleShot(100, lambda: grab())
+			else:
+				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
+				dlg._gui.screenGrabButton.setImage(pixmap)
+				dlg.pixmap = ''
+				dlg.show()
+				self._on_end_grab(dlg)
 
 	def _on_start_grab(self, dialog):
 		dialog.hide()
@@ -288,7 +297,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
-		return super(RegisterCommand, self).execute(filepath, context)
+		return super(RegisterCommand, self).execute(filepath, context, operation)
 
 ##		if not self.validate('register', filepath, context):
 ##			return False
@@ -318,7 +327,7 @@ class RegisterCommand(_SnapShot_Register_base):
 ##		return True
 
 
-	def _on_dialog_accept(self, message, thumbnail_path):
+	def _do_it(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 
@@ -373,7 +382,7 @@ class RegisterCommand(_SnapShot_Register_base):
 
 class SnapShotCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
-	shit_created = QtCore.Signal(str, object) # filepath, context
+	#shit_created = QtCore.Signal(str, object) # filepath, context
 	_screengrabWindowTitle = 'Save Snapshot'
 
 ##	def validate(self, filepath, context):
@@ -399,7 +408,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			return False
 		return super(SnapShotCommand, self).execute(filepath, context)
 
-	def _on_dialog_accept(self, message, thumbnail_path):
+	def _do_it(self, message, thumbnail_path):
 		self.__log.info('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
@@ -457,7 +466,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			except:
 				pass
 		print ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
-			  % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
+		       % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
 		          round(self.snapshot_compressed.size_kb()/1024, 2)))
 		self.__log.debug('compressed file: %s' % self.snapshot_file)
 		self.logEntry('compressed file', filepath=self.snapshot_file)
@@ -538,7 +547,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 			self.grabbedImages.emit(self._images)
 			filepath = str(self._images[-1])
 			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1])
-		elif self.pixmap:			
+		elif self.pixmap:
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
