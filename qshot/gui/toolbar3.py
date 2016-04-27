@@ -240,16 +240,19 @@ class ToolBar(QtGui.QToolBar):
 		if not self.view_controller:
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
+		has_viewButtons = self.config_page.get('has_viewButtons', True)
 		v = self.view_buttons_controller = \
-	        qgrid_toolbar.ViewButtonsController(self, self.view_controller)
+	        qgrid_toolbar.ViewButtonsController(self, self.view_controller,
+		                                       has_viewButtons = has_viewButtons)
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
 		self.mainLayout.addWidget(v.menuButton)
 		self.mainLayout.addWidget(v.buttonWidget)
 
+
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
-		if 1:#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
+		if hasattr(self, 'view_buttons'):#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
 			if not QtGui.qt5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton
