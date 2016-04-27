@@ -91,6 +91,17 @@ class LogTab(EntityTab):
 		super(LogTab, self).__init__(parent, 'EventLog', config_page)
 
 	def build(self):
+		import qshot.qt.qthelpers as qth
+		class Menu(QtGui.QMenu):
+			def __init__(self, parent, MEGA):
+				super(Menu, self).__init__(parent)
+				self.APP = MEGA
+				qth.makeAction(self, 'Clear', self.clearLog)
+
+			def clearLog(self):
+				self.parent().CONTROLLER.clear()
+
+
 		from qshot.qgrid.controller import Controller
 		class Tab(QtGui.QWidget):
 			def __init__(self, parent):
@@ -98,9 +109,11 @@ class LogTab(EntityTab):
 				self._lay = QtGui.QHBoxLayout(self)
 				self.setLayout(self._lay)
 
+
 				self.grid = Controller(self,
 						          lazy = False,
 						          name = 'asdfasf',
+				                  classes = {'GridContextMenuX': Menu},
 						          #grouping_NEW_CONFIG = 'a',
 						          app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
 						          columnConfig = [{'code': 'id', 'private':True, 'width':30},
