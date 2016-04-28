@@ -222,17 +222,17 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 
-	path_root      = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc =('The path to the main Maya scene that is '
-		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), nullable=True,
-		                       doc=('Link to web page.')) # defer
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
-	animatable     = sq.Column(sq.String(256), default=False)
-	track_shots    = sq.Column(sq.Boolean, default=True)
+	path_root   = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc = 'The path to the main asset folder') # defer
+	path_ref    = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc =('The path to the main Maya scene that is '
+		                          'referenced into animation scenes')) # defer
+	url         = sq.Column(sq.String(256), nullable=True,
+		                    doc=('Link to web page.')) # defer
+	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
+	animatable  = sq.Column(sq.String(256), default=False)
+	track_shots = sq.Column(sq.Boolean, default=True)
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):

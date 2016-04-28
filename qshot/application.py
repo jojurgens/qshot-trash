@@ -122,6 +122,7 @@ class QshotApp(_qshot_core.Application):
 				                                e['code']))
 
 		elif entity_type == 'Take':
+			import qshot
 			import qshot.programs.dragon.paths as dragon_paths
 			paths = []
 			for e in entities:
@@ -200,7 +201,7 @@ class QshotApp(_qshot_core.Application):
 			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
 			           'probably be fine. Otherwise, talk to Jo first.')
 			if not self.show_question(message):
-				self.reload()
+				self.page().reloadGrid()
 				return False
 		return True
 

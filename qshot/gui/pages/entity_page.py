@@ -173,21 +173,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		# 2016 APP refactor
-		if qshot.MEGA:
-			if MEGA:
-				self.APP = MEGA
-			else:
-				self.APP = qshot._get_app_from_parent(parent)
-
-			if app_id and app_id != self.APP.__id__:
-				raise qshot.ArgumentError('app_id')
-			if config_global and config_global is not self.APP.global_config:
-				raise qshot.ArgumentError('config_global')
-			app_id = self.APP.__id__
-			config_global = self.APP.global_config
+		if MEGA:
+			self.APP = MEGA
 		else:
-			assert not MEGA
-			self.APP = ''
+			self.APP = qshot._get_app_from_parent(parent)
+
+		if app_id and app_id != self.APP.__id__:
+			raise qshot.ArgumentError('app_id')
+		if config_global and config_global is not self.APP.global_config:
+			raise qshot.ArgumentError('config_global')
+		app_id = self.APP.__id__
+		config_global = self.APP.global_config
 		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
@@ -459,7 +455,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist) # breakpoint 2015-09-11
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)

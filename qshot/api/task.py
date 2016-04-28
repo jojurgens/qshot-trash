@@ -341,8 +341,8 @@ def update(tasks,
 			updated.append(task)
 
 		def set_value(task, key, value):
-			if value is None:
-				raise qshot.ArgumentError('%s=None' % key)
+			#if value is None:
+			#	raise qshot.ArgumentError('%s=None' % key)
 			if value not in (-1, NULL):
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
