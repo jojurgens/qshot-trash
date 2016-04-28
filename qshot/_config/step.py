@@ -138,6 +138,8 @@ class Steps3(Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=-1, playable=False):
+		if isinstance(projectcode, bool):
+			raise TypeError('projectcode')
 		if entity_type=='Ticket':
 			return []
 		if projectcode:
@@ -224,7 +226,7 @@ def get_steps2(entity_type, projectname, playable=False):
 
 
 def get_steps3(entity_type, projectname, playable=False):
-	steps = STEPS3.get(entity_type, projectname, playable)
+	steps = STEPS3.get(entity_type, projectname, playable=False)
 	if steps is False:
 		return []
 	return steps
