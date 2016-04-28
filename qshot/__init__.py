@@ -660,11 +660,11 @@ def _entity_dict(entity):
 class _Compatibility(object):
 	@classmethod
 	def copy_data(cls, entity):
-		return copy_data(entities)
+		return copy_data(entity)
 
 	@classmethod
 	def entity_dict(cls, entity):
-		return _entity_dict(entities)
+		return _entity_dict(entity)
 compatibility = _Compatibility()
 
 
