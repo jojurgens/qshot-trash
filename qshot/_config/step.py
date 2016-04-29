@@ -157,6 +157,8 @@ class Steps3(_Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
+		if isinstance(projectcode, bool):
+			raise TypeError('projectcode')
 		if projectcode == 'projectcode' and entity_type=='Asset':
 			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
@@ -271,7 +273,7 @@ def get_steps3(entity_type, projectname, playable=False):
 	else:
 		if projectname in ('Asset','Sequence','Shot'):
 			raise qshot.ArgumentError('entity_type argument goes first')
-		steps = STEPS3.get(entity_type, projectname, playable)
+		steps = STEPS3.get(entity_type, projectname, playable=playable)
 		if steps is False:
 			return []
 	return steps

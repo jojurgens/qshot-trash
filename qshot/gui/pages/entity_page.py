@@ -326,21 +326,17 @@ class EntityPage(object):
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		# 2016 APP refactor
-		if qshot.MEGA:
-			if MEGA:
-				self.APP = MEGA
-			else:
-				self.APP = qshot._get_app_from_parent(parent)
-
-			if app_id and app_id != self.APP.__id__:
-				raise qshot.ArgumentError('app_id')
-			if config_global and config_global is not self.APP.global_config:
-				raise qshot.ArgumentError('config_global')
-			app_id = self.APP.__id__
-			config_global = self.APP.global_config
+		if MEGA:
+			self.APP = MEGA
 		else:
-			assert not MEGA
-			self.APP = ''
+			self.APP = qshot._get_app_from_parent(parent)
+
+		if app_id and app_id != self.APP.__id__:
+			raise qshot.ArgumentError('app_id')
+		if config_global and config_global is not self.APP.global_config:
+			raise qshot.ArgumentError('config_global')
+		app_id = self.APP.__id__
+		config_global = self.APP.global_config
 
 		# WingIDE auto completion:
 		import _qshot_core
