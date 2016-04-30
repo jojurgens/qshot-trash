@@ -1,49 +1,18 @@
 import time
 import sys, os
 import qshot
+from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.config_tasks as config_tasks
-from qshot.loggers import register_logger, get_logname
-
 from qshot.qt.projexui.xwidgets import xtreewidget
+import qshot.config_tasks as cnf_tasks
+import qshot._config.status as cnf_status
+from qshot.loggers import register_logger, get_logname
+import qshot.gui.widgets.projectmenu as projectmenu
 
-##IMPORTS = []
-##import inspect
-##def _track_imports():
-##  import __builtin__
-##  original_import_builtin = __builtin__.__import__
-##  def newimp(name, *x):
-##    tm = time.time()
-##    caller = inspect.currentframe().f_back
-##    imported = original_import_builtin(name, *x)
-##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
-##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
-##    return imported
-##
-##  __builtin__.__import__ = newimp
-##
-##if __name__=='__main__':
-##  _track_imports()
-##
-##  import projex.sorting
-##  import projex.enum
-##  import projex.text
-##
-##  import projexui.resources
-##  import projexui.xexporter
-##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter
-##  from projexui.widgets.xtreewidget import *
-##
-##  for import_time, name, caller in sorted(IMPORTS):
-##    print round(import_time, 3), name, caller
+CACHE = Path(Path(__file__).parent, '/_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
 
-
-tm = time.time()
-
-import qshot.gui.widgets.projectmenu as projectmenu
 
 class SideBar(QtGui.QWidget):
 	def __init__(self, parent, MEGA):
@@ -72,7 +41,6 @@ class SideBar(QtGui.QWidget):
 			lay.addWidget(combo)
 			self._contextComboWidget.setContentsMargins(0,0,5,5)
 			lay.setContentsMargins(0,0,0,0)
-
 
 		self.assetList = AssetTocWidget(self)
 		if WITH(self.assetList):
@@ -108,7 +76,7 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 		# these two dicts to get hold of actual entity data
 		self.lazyAssModelHack = {}
 
-		self.setColumnWidth(0, 40)
+		self.setColumnWidth(0, 30)
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverRows)
@@ -158,16 +126,18 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 		return assets
 
 
-
 class QCustomDelegate (QtGui.QItemDelegate):
+	def __init__(self, parent):
+		super(QCustomDelegate, self).__init__(parent)
+		self.status_icons = dict((x.code, x.icon.QPixmap)
+		                         for x in cnf_status.get_statuses('Asset',''))
+		self.asset_icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png")
 
 	def paint (self, painter, option, index):
-		# Avoid ugly stipled selection border
-		option.state &= ~QtGui.QStyle.State_HasFocus
+		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
 		super(QCustomDelegate, self).paint(painter, option, index)
 
 		m = index.model()
-##		lazyAssModelHack = self.parent().lazyAssModelHack
 
 		column = index.column()
 		rect = option.rect
@@ -182,18 +152,28 @@ class QCustomDelegate (QtGui.QItemDelegate):
 				key = tuple(key)
 
 			data = self.parent().lazyAssModelHack[key]
+			# Set status icon on each asset representing the status each asset has.
+			# Todo: Maybe support showing task/step specific icons
 			if data['entity_type'] == 'Asset':
-				painter.drawPixmap (x, y,
-				                    QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png"))
-				painter.drawText(x+16, y+12, data['code'])
+				status_icon = None
+				if data['status']:
+					status_icon = self.status_icons.get(data['status'].lower())
+				if not status_icon:
+					status_icon = self.status_icons['wtg']
+
+				painter.drawPixmap(x, y, status_icon)      # asset icon
+				painter.drawText(x+20, y+12, data['code']) # text
+
+				# paint just asset icon on left, status  icon on right
+##				painter.drawPixmap(x, y, self.asset_icon) # asset icon
+##				painter.drawPixmap(rect.width(), y, status_icon) # status icon
+##				painter.drawText(x+20, y+12, data['code']) # text
 			else:
 				try:
 					pixmap = data['step_icon'].QPixmap
 				except:
 					data['step_icon'].QPixmap
-##				except:
-##					# wtf, error in Maya, fix later
-##					pixmap = data['step_icon'] = QtGui.QPixmap(data['step_icon'])
+
 				# paint the step icon
 				painter.drawPixmap(x+16, y, pixmap)
 
@@ -205,21 +185,18 @@ class QCustomDelegate (QtGui.QItemDelegate):
 				if data['status_icon']:
 					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
-USE_CACHE = False
+USE_CACHE = None
 def fetch_assets_tasks(projectname):
-	from qshot import Path
-	import qshot.api.find as find
 	# caching assets, used when developing gui
 	if USE_CACHE:
 		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
-		#assets_sorted = cache.read(pickle=True)
 		try:
-			if not USE_CACHE:
-				raise Exception('USE_CACHE')
 			assets_sorted = cache.read(pickle=True)
 			return assets_sorted
 		except:
 			pass
+
+	import qshot.api.find as find
 
 	tm = tm_total = time.time()
 	assets = find('Asset', project=projectname,
@@ -235,7 +212,8 @@ def fetch_assets_tasks(projectname):
 	for x in assets:
 		assets_sorted[x.type].append(x)
 
-	if USE_CACHE:
+	if USE_CACHE is not False:
+		cache = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted
 ##
@@ -245,13 +223,13 @@ def fetch_assets_tasks(projectname):
 ##			for task in ass._tasks:
 ##				# move this to task entity
 ##
-##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
 ##				try:
 ##					task['step_icon'].QPixmap
 ##				except:
 ##					task['step_icon']
 ##
-##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
 ##				task['status_icon'] = icon
 ##
 ####		# Use dicts with only main data, instead of complete entities
@@ -267,26 +245,29 @@ def fetch_assets_tasks(projectname):
 ####					taskdata = dict((k,task[k]) for k in ('id','code','step','status',
 ####										                  'usernames','link_type', 'entity_type'))
 ####					assetdata['tasks'].append(taskdata)
-####				assetdata['tasks'] = config_tasks.sort_tasks_by_step(assetdata['tasks'])
+####				assetdata['tasks'] = cnf_tasks.sort_tasks_by_step(assetdata['tasks'])
 ####				assets[i] = assetdata
 ####
 ##	for assets1 in assets_sorted.values():
 ##		for ass in assets1:
 ##			for task in ass['tasks']:
-##				task['step_icon'] = config_tasks.get_step_icon(task['step'])
+##				task['step_icon'] = cnf_tasks.get_step_icon(task['step'])
 ##				try:
 ##					task['step_icon'].QPixmap
 ##				except:
 ##					task['step_icon']
 ##
-##				name, icon, weight = config_tasks.get_status_name_icon_weight(task['status'])
+##				name, icon, weight = cnf_tasks.get_status_name_icon_weight(task['status'])
 ##				task['status_icon'] = icon
 ##	return assets_sorted
 
 if __name__=='__main__':
+	class App:
+		project = {'code': 'elias'}
 	qapp = QtGui.QApplication([])
-	widget = SideBar(None)
-	widget._assetList.load('odd')
+	widget = SideBar(None, App())
+	widget.resize(300, 800)
+	widget.assetList.load('elias')
 	'odd'
 
 ##	def onClicked(item, colnum):
