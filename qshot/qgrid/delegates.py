@@ -882,7 +882,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			return
 
 
-# fastgrid----------------------------------------------------------------------
+		# fastgrid----------------------------------------------------------------------
 		imageColumnKey = [c.code for c in index.model().COLUMNS
 		                  if c['datatype'] in ('image','filmstrip')]
 		img = item.getRowCellValue(imageColumnKey[0], eager=True)
@@ -904,50 +904,23 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
 ##			painter.fillRect(option.rect, backgroundColor)
 ##			self.drawGrid(painter, option, index, drawTopGridLine)
-##			if self.gridXConfig['gradiated']:
-##				self.drawGradient(painter, option, index)
 		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-# /end fastgrid-----------------------------------------------------------------
+		# /end fastgrid-----------------------------------------------------------------
 
+		self._TIMING['total'] += time.time()-tm_total
+		tm_paint = time.time()
 
-		if 1:
-			"""
-			FUCK YOU< YOU INCOMPETENT SHIT
-			if img and img not in self.pixmaps:
-				pixmap = QtGui.QPixmap(img)
-				self.pixmaps[img] = [pixmap, pixmap.width()]
+		# do paint
+		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
+		self._TIMING['total+paint'] += time.time()-tm_total
+		self._TIMING['paint'] += time.time()-tm_paint
 
-##			if self.FISKEFEST:
-##				html = self._get_html__infoBox(img, item, doc)
-##			else:
-##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
-##				import scratch
-##				scratch.doOldStyleThing(**locals())
-
-##			if not img or img == 'Loading...': # deprecate Loading...
-##				html = self._get_html__thumbBox_empty(item, doc)
-##				return
-##			else:
-##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-##				if sourcedata:
-			#if 1:
-"""
-
-			self._TIMING['total'] += time.time()-tm_total
-			tm_paint = time.time()
-
-			# do paint
-			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
-
-			self._TIMING['total+paint'] += time.time()-tm_total
-			self._TIMING['paint'] += time.time()-tm_paint
-
-			if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
-				print 'PAINT:'
-				print '        total', round(self._TIMING['total'], 3)
-				print '        paint', round(self._TIMING['paint'], 3)
-				print '  total+paint', round(self._TIMING['total+paint'], 3)
+		if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
+			print 'PAINT:'
+			print '        total', round(self._TIMING['total'], 3)
+			print '        paint', round(self._TIMING['paint'], 3)
+			print '  total+paint', round(self._TIMING['total+paint'], 3)
 		"""
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:

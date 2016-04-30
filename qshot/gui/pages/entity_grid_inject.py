@@ -298,7 +298,10 @@ class GridInject(object):
 				# has been removed - deal w later
 				# Dont check for this in task summary columns, because the `tasks`
 				# entry itself ha no column in the grtid
-				print 'No cell for',ent
+				try:
+					print 'No cell for',ent
+				except UnicodeEncodeError:
+					pass
 				continue
 
 			# todo 2015-12-05 - how to know if we're setting a relationship column,
@@ -328,11 +331,11 @@ class GridInject(object):
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(ID, []))
-# should we just disable this? it cocks up assets
-##			else:
-##				__current_value = row.rowGet(key)
-##				value = data.get(ID, [])
-##				row[key] = value
+			# should we just disable this? doesnt work with assets
+			##else:
+			##	__current_value = row.rowGet(key)
+			##	value = data.get(ID, [])
+			##	row[key] = value
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value

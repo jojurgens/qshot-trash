@@ -122,7 +122,8 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 		print 'COMMIT WORKFILE'
 
 	try:
-		_msg = "register_workfile('{entity_type}', {project.code}, {entity[0].code}, '{category}', '{step}, '{workfile.code}')"
+		_msg = ("register_workfile('{entity_type}', {project.code}, {entity[0].code}, "
+		        "'{category}', '{step}, '{workfile.code}')")
 		print(_msg.format(**locals()))
 	except:
 		print("register_workfile(<{workfile}>)".format(**locals()))

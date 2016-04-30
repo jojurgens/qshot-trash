@@ -209,8 +209,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 		        'thumbnail_data':  thumb_db}
 		thumbnail_data = cr_thumb.create(**args)
 
-		# breakpoint 2015-08-14
-		RESULT.append(thumbnail_data)
+		RESULT.append(thumbnail_data)# breakpoint 2015-08-14
 	if ERRORS:
 		ERRORS
 	return RESULT

@@ -93,10 +93,7 @@ def timing2(func):
 
 	return wrapper
 
-def FUCKPRINT(text): # grouping
-	if ii['i'] < 100:
-		print ii['i'],text
-		ii['i'] = ii['i']+1
+
 if TIMING:
 	def _timing(what, tm):
 		def print_line(timing, count, what):
@@ -508,8 +505,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				self.__nag('invalid index')
 			_timing('index1', tm) if TIMING else None
 			raise exception('invalid 1')
-			return QtCore.QModelIndex() # breakpoint
-		# FUCKPRINT('        index(%i, %i, %s)' % (row, colNum, parent))
 
 		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.

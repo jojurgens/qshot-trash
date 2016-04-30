@@ -261,7 +261,8 @@ def _fetch_linked_tasks(link_type,
 	tm = time.time()
 	if not entity_list:
 		return {}
-	if caller != '_TaskMixin.fetch_tasks':
+	if caller not in ('_TaskMixin.fetch_tasks',
+	                  'Grid._loadProgressively'):
 		caller # breakpoint 2015-04-27
 
 	# hopefully works w api 2: dont fail on nonezero

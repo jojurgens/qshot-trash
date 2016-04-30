@@ -54,7 +54,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	             underCursor = None,
 	             colors = None,
 	             dark = None,
-	             gradiated = None,
 	             **swallow):
 		if TIMING:
 			tm = time.time()
@@ -73,7 +72,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons.gui.transparent.getQPixmap()
 
-		self.setScheme(colors, dark, gradiated)
+		self.setScheme(colors, dark)
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self._CACHED_COLORS['gridLines'].qcolor)
@@ -94,7 +93,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
-	def setScheme(self, colors=None, dark=None, gradiated=None):
+	def setScheme(self, colors=None, dark=None):
 		self.dark = 'dark' in qshot._color_scheme()
 		gridColors = qshot_guiconfig.look['colors']['grid']
 
@@ -175,9 +174,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 ##				# Todo: Delegate bug if NEW row; we get TreeItem, probably expected Row
 ##				QtGui.QItemDelegate.paint(self, painter, option, index)
 ##				return
-		if self.gridXConfig['gradiated']:
-			# Draw the gradiant (except of grouping row)
-			self.drawGradient(painter, option, index)
 
 		QtGui.QStyledItemDelegate.paint(self, painter, option, index)
 		self.drawGrid(painter, option, index)

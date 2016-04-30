@@ -1203,7 +1203,7 @@ class orendorff_path(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		if 'qshot-dev' in __file__:
-			if destination.name == self.name and '.' in self.name and self.isfile():
+			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
@@ -1930,8 +1930,6 @@ class Stat(object):
 ##		return {
 ##		    'bytes': size,
 ##		    'kb': get_size
-
-
 
 	def size(self, kb=True, mb=False, gb=False):
 		print 'warning: size() deprecated' # breakpoint 2015-09-02

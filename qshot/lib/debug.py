@@ -97,6 +97,38 @@ def show_stacktrace(parent, err,
 		raise type(err), err, sys.exc_info()[2]
 
 
+
+##IMPORTS = []
+##import inspect
+##def _track_imports():
+##  import __builtin__
+##  original_import_builtin = __builtin__.__import__
+##  def newimp(name, *x):
+##    tm = time.time()
+##    caller = inspect.currentframe().f_back
+##    imported = original_import_builtin(name, *x)
+##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
+##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
+##    return imported
+##
+##  __builtin__.__import__ = newimp
+##
+##if __name__=='__main__':
+##  _track_imports()
+##
+##  import projex.sorting
+##  import projex.enum
+##  import projex.text
+##
+##  import projexui.resources
+##  import projexui.xexporter
+##  ##from projexui.widgets.xpopupwidget import XPopupWidget
+##  import projexui.xpainter
+##  from projexui.widgets.xtreewidget import *
+##
+##  for import_time, name, caller in sorted(IMPORTS):
+##    print round(import_time, 3), name, caller
+
 if __name__=='__main__':
 	for f in list_pyfiles():
 		text = f.read()
@@ -114,4 +146,5 @@ if __name__=='__main__':
 			for lineno, text in debug_lines:
 				print lineno, text
 			print '-'*100
+
 

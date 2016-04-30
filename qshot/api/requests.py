@@ -12,7 +12,7 @@ __critical = register_logger('requests').critical
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
 	if _secret_arg != '3jkedjeie':
-		print 'api.requedst.select called' # breakpoint 2016-03-12
+		print 'api.request.select called' # breakpoint 2016-03-12
 	if 'retired' not in where.lower():
 		if where:
 			where += ' AND retired=0'
@@ -29,7 +29,7 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 
 def set_value(entity_type, ids, key, value, _secret_arg=None):
 	if _secret_arg != '3jkedjeie':
-		print 'api.requedst.select called' # breakpoint 2016-03-12
+		print 'api.request.select called' # breakpoint 2016-03-12
 	assert isinstance(entity_type, basestring), 'entity_type: expected string'
 	assert isinstance(ids, (int, long, list, tuple)), 'id: expected int, long, list or tuple'
 

@@ -56,18 +56,28 @@ def batch_update(entity_type,
 ##			result['records'] = api.find(entity_type, id=ids).records
 ##			print [r._thumbnail for r in result['records']]
 
-"""
-{'entity_type': 'Task',
- 'id': task.id,
- '__code': task.code,
- 'bid_days': days}
-"""
+
 def batch_update2(changes,
                   activity = '',
                   declarative = True,
                   events = None,
                   callback = None):
-	"""Same as batch_update(), but doesn't require an entity_type argument"""
+	"""
+	Same as ``batch_update()``, but doesn't require an entity_type argument.
+
+	``changes`` is list of dicts containing the updates to be made. For example: ::
+
+	  [{'entity_type': 'Task',
+	    'id': 1,
+		'status': 'ip'},
+	   {'entity_type': 'Task',
+	    'id': 2,
+		'comment': 'hello',
+		'status': 'wtg'},
+	   {'entity_type': 'Shot',
+	    'id': 221,
+		'cut_in': 22}]
+	"""
 	changes_by_type = {}
 	for entry in changes:
 		if isinstance(entry, list):
@@ -94,7 +104,10 @@ def batch_update2(changes,
 
 
 def _update_raw(entity_type, changes):
-	"""Execute a update SQL statement, using MySQLdb"""
+	"""Execute an update SQL statement, using MySQLdb directly; not SqlAlchemy.
+	This is a lot faster than ``_update_declarative``, which does use
+	SqlAlchemy, but any changes will not be saved in the EventLog, since these
+	depend on SqlAlchemy events"""
 	# TODO: Raise if not all entities matched when doing batch_update
 	statements = []
 	for change in changes:
@@ -109,10 +122,6 @@ def _update_raw(entity_type, changes):
 			                                     id = change['id'])
 			statements.append(statement)
 	execute_update(statements)
-
-##	if return_changed:
-##		raise NotImplementedError('return_changed')
-
 	return statement
 
 def _update_declarative(entity_type, changes, events, commit):
@@ -152,14 +161,8 @@ def _update_declarative(entity_type, changes, events, commit):
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 				continue
-
-			#if colname in columns:
-			#print '%s - %s > %s' % (record.code, value_orig, value)
-
-			#ID = (record.projectname, record.link_type, record.code)
 			setattr(record, colname, value)
 			result['changed'].setdefault(record.id, {'record': record, 'changes': []})
-			#result['changed'][record.id]['columns'].append(colname)
 			result['changed'][record.id]['changes'].append({'column': colname,
 			                                                'entity_type': kwargs['entity_type'],
 			                                                'entity_id': int(record.id),
@@ -244,7 +247,7 @@ def duplicate(entry):
 
 DICT_CURSOR = True
 
-class ConnectionWrapper(object): # waste of time
+class ConnectionWrapper(object): # Will be deprecated - waste of time
 	"""
     Execute a query using standard SQL instead of SqlAlchemy.
     The query string is executed by compiling ``self._queryset.query``

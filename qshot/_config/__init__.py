@@ -198,7 +198,7 @@ def _set_color(widget, r,g,b):
 
 
 def _set_tooltip(widgets, text):
-	if GUI_TIPS:
+	if GUI_TIPS and text:
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:
