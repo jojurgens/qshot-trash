@@ -4,6 +4,7 @@ import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.qt.widgets.stateful as stateful
 import qshot.config as CONFIG
@@ -64,15 +65,16 @@ class _QtBase(object):
 		                           hex(id(self)).upper().replace('X', 'x'))
 
 
-class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
-	pass
+##class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
+##	pass
+##
+##class qtw.qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
+##	pass
 
-class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
-	pass
 
-class qWidget(_QtBase, QtGui.QWidget):
-	def __init__(self, parent, *args, **kwargs):
-		super(qWidget, self).__init__(parent, *args, **kwargs)
+##class qWidget(_QtBase, QtGui.QWidget):
+##	def __init__(self, parent, *args, **kwargs):
+##		super(qWidget, self).__init__(parent, *args, **kwargs)
 ##		self.setMouseTracking(True)
 
 ##	def enterEvent(self,event):
@@ -128,7 +130,7 @@ def WITH(x):
 
 def __MAIN_CLASS_COMES_NOW():pass
 
-class PageLayout(qWidget):
+class PageLayout(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
 	def __init__(self, parent, config_page, classes=None, page=None, MEGA=None):
@@ -169,7 +171,7 @@ class PageLayout(qWidget):
 
 	def build(self):
 		self.__debug('')
-		self.mainPageLayout = qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
+		self.mainPageLayout = qtw.qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
 
 
 		if self.page.GUI.hasMainTabs():
@@ -194,7 +196,7 @@ class PageLayout(qWidget):
                              tip = 'fake nigger')
 				y.addWidget(self.sidebar_widget)
 			else:
-				self.main_tabWidget = qWidget(self, objectName='main_tabWidget 23323')
+				self.main_tabWidget = qtw.qWidget(self, objectName='main_tabWidget 23323')
 				self.mainPageLayout.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
@@ -376,29 +378,23 @@ class PageLayout(qWidget):
 		self.sidebar_widget.setMaximumWidth(width)
 
 
-def _silly_frame(owner, name, parent, direction='vertical', tip='', _debug=_DEBUG):
-	if direction=='vertical':
-		arrow = u'→'
-	else:
-		arrow = u'↓'
+def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG):
 	if _debug:
-		widget = qGroupBox(owner, '2213 - '+name)
+		arrow = u'→' if direction=='vertical' else u'↓'
+		widget = qGroupBox(parent, '2213 - '+name)
 		widget.setTitle(name.split('.')[-1]+arrow)
 		widget.setStyleSheet("""
-		QGroupBox {
-		    border: 2px solid gray;
-		    margin-top: 1ex; /* leave space at the top for the title */
-		}
-
-		QGroupBox::title {
-		    subcontrol-origin: margin;
-		    subcontrol-position: top center; /* position at the top center */
-		    padding: 0 3px;
-		}""")
+		    QGroupBox {border: 2px solid gray;
+		               margin-top: 1ex; /* leave space at the top for the title */}
+		    QGroupBox::title {subcontrol-origin: margin;
+		                      subcontrol-position: top center; /* position at the top center */
+		                      padding: 0 3px;}""")
+		if parentLayout:
+			parentLayout.addWidget(widget)
+		widget.layout().setContentsMargins(10,10,10,10)
 	else:
-		widget = qWidget(owner)
-		if not _debug:
-			widget.setContentsMargins(0,0,0,0)
+		widget = qtw.qWidget(parent, objectName, parentLayout,
+		                     margin=0, direction=direction)
 
 	if _DEBUG_COLORS:
 		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
@@ -408,22 +404,8 @@ def _silly_frame(owner, name, parent, direction='vertical', tip='', _debug=_DEBU
 			                % ','.join(map(str, color)))
 		_COLORS['color_index'] += 1
 
-	parent.addWidget(widget)
-
-	if direction=='vertical':
-		layout = qVBoxLayout(None, name)
-	else:
-		layout = qHBoxLayout(None, name)
-
-	widget.setLayout(layout)
-	widget.setObjectName(name) # 2.5 oct 30
-	if _debug:
-		layout.setContentsMargins(10,10,10,10)
-	else:
-		layout.setContentsMargins(0,0,0,0)
-	#print widget,widget.objectName(), layout, layout.objectName()
-	if tip:
-		TIP(widget, tip)
+	layout = widget.layout()
+	TIP(widget, tip)
 	return widget, layout
 
 class ShitTab(stateful.StatefulTabWidget):
@@ -444,7 +426,7 @@ class AssetDetails(object): # is this in use?
 		scratch.AssetDetails__load(self, data)
 
 
-class SidebarWidget(qWidget):
+class SidebarWidget(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 
 	def __init__(self, parent, config_page, objectName=''):
@@ -456,7 +438,7 @@ class SidebarWidget(qWidget):
 		self.setMinimumWidth(config_page['sidebar_width'])
 		self.setMaximumWidth(config_page['sidebar_width'])
 
-		self.sidebarWidgetMainLayout = qVBoxLayout(self, 'SidebarWidget.main_layout')
+		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarWidget.main_layout')
 
 		if _DEBUG:
 			if _DEBUG_COLORS:
@@ -469,8 +451,8 @@ class SidebarWidget(qWidget):
 			self.setLayout(self.sidebarWidgetMainLayout)
 			# removed a shitbunch from here - tab stuff, i think
 
-		self.sidebar_tab, self._sidebar_layout = \
-		    _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout)
+		x = _silly_frame(self, objectName+'/sidebar_tab', self.sidebarWidgetMainLayout)
+		self.sidebar_tab, self._sidebar_layout = x
 		#self._sidebar_layout.setContentsMargins(0, 0, 10, 0) # ltrb
 
 		#sidebar_tab = qWidget(tooltip='9287 sidebar_tab')
@@ -552,9 +534,9 @@ class SidebarWidget(qWidget):
 
 
 
-class Panel(qWidget):
+class Panel(qtw.qWidget):
 	def __init__(self, parent, objectName, direction, tip, MEGA):
-		super(Panel, self).__init__(parent)
+		super(Panel, self).__init__(parent, objectName)
 		self.APP = MEGA
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA and not MEGA:
@@ -563,9 +545,9 @@ class Panel(qWidget):
 		self._stuff = {}
 		self.setObjectName(objectName)
 		if direction == 'vertical':
-			layout = self._stuff['_mainLayout'] = qVBoxLayout(self, objectName)
+			layout = self._stuff['_mainLayout'] = qtw.qVBoxLayout(self, objectName)
 		else:
-			layout = self._stuff['_mainLayout']  = qHBoxLayout(self, name)
+			layout = self._stuff['_mainLayout']  = qtw.qHBoxLayout(self, name)
 		self.setLayout(self._stuff['_mainLayout'])
 
 		if _DEBUG:

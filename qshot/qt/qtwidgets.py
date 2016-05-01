@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
 DRAW_OBJECTNAME = False
@@ -288,43 +289,70 @@ class FlatHoverButt2(PushButton):
 
 
 
-class _QtBase(object):
+class _QWidget_QLayout_base(object):
 	def __init__(self, parent,
 	             objectName = '',
 	             parentLayout = None,
 	             margin = 0,
 	             spacing = 0):
-		super(_QtBase, self).__init__(parent)
+		super(_QWidget_QLayout_base, self).__init__(parent)
 		if isinstance(parentLayout, basestring):
 			raise TypeError('parentLayout - expected Qt layout; got string')
 		if objectName and not isinstance(objectName, basestring):
 			raise TypeError('objectName')
+		if not isinstance(margin, (type(None), int)):
+			raise TypeError('margin')
+		if not isinstance(spacing, (type(None), int)):
+			raise TypeError('spacing')
 
 		self.DICT = self.__dict__
 		self._parent = parent
-		self._parentLayout = parentLayout
-		if parentLayout:
-			parentLayout.addWidget(self)
+		if isinstance(self, QtGui.QWidget):
+			self._parentLayout = parentLayout
+			if parentLayout is not None:
+				parentLayout.addWidget(self)
 
-		self.setObjectName(objectName)
 		if not objectName:
 			objectName # breakpoint
-		#if not _DEBUG:
-		if hasattr(self, 'setMargin'):
-			self.setMargin(margin)
-			#self.setContentsMargins(0,0,0,0)
-		if hasattr(self, 'setSpacing'):
+		self.setObjectName(objectName)
+
+		if hasattr(self, 'setMargin') and isinstance(margin, int):
+			self.setContentsMargins(margin, margin, margin, margin)
+		elif hasattr(self, 'setMargin') and isinstance(margin, (list, tuple)):
+			self.setContentsMargins(*margin)
+
+		if hasattr(self, 'setSpacing') and isinstance(spacing, int):
 			self.setSpacing(spacing)
 
 
-class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
+class qHBoxLayout(_QWidget_QLayout_base, QtGui.QHBoxLayout):
 	pass
 
-class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
+class qVBoxLayout(_QWidget_QLayout_base, QtGui.QVBoxLayout):
 	pass
 
 
-class qWidget(_QtBase, QtGui.QWidget):
+class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
+	def __init__(self, parent,
+	             objectName = '',
+	             parentLayout = None,
+	             margin = 0,
+	             spacing = 0,
+	             direction = ''):
+		super(qWidget, self).__init__(parent, objectName, parentLayout, margin, spacing)
+
+		layout = None
+		if direction in ('vertical', Qt.Vertical):
+			name = objectName+'_HBoxLayout' if objectName else 	''
+			layout = qVBoxLayout(self, objectName+'/VBoxLayout', parentLayout, margin, spacing)
+		elif direction in ('horizontal', Qt.Horizontal):
+			name = objectName+'_HBoxLayout' if objectName else 	''
+			layout = qHBoxLayout(self, objectName+'/VBoxLayout', parentLayout, margin, spacing)
+		elif direction:
+			raise qshot.ArgumentError("direction")
+
+		if layout:
+			self.setLayout(layout)
 
 	def spacer(self, layout, width, height):
 		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
