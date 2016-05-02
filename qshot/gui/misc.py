@@ -360,7 +360,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent().resize(width, height)
 
 
-
 	def switchCSS(self):
 		if not hasattr(self, 'DARKERSTYLE'):
 			self.DARKERSTYLE = True
@@ -379,6 +378,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def mainWindow(self):
 		return self.parent()
+
 
 def show_junior(window):
 	subBarLayout = window.gui.button_open_projectdir.parent().layout()
@@ -1111,20 +1111,24 @@ def runPageTest(window):
 			view = page.GRID.view2()
 			try: # 2.6 new
 				# attempt to make SubTab visible by setting QSplitter sizes
-				hSplitSize = page.page_layout._splitter_center.sizes()
+				splitter = page.GUI.page_layout.centerSplitter
+				hSplitSize = splitter.sizes()
 				if hSplitSize[1] == 0:
-					page.page_layout._splitter_center.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+					splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
 					QtGui.QApplication.processEvents()
 			except:
 				pass
 			try:
 				# attempt to make RightTab visible by setting QSplitter sizes
-				vSplitSize = page.page_layout.splitter_main_vertical.sizes()
+				splitter = page.GUI.page_layout.splitter_main_vertical
+				vSplitSize = splitter.sizes()
 				QtGui.QApplication.processEvents()
 				if vSplitSize[1] == 0:
-					page.page_layout.splitter_main_vertical.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+					splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+					QtGui.QApplication.processEvents()
 			except:
 				pass
+
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
 				page.sub_tabs.setCurrentWidget(tab)
 				QtGui.QApplication.processEvents() # ok

@@ -103,21 +103,23 @@ if 1:
 
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
+	current_selected = is_loaded_in_hostapp(context.filepath)
 
 	if not entity['id'] and entity['file_exists']:
-		enabled.append('register')
+		if not MAYA or current_selected:
+			enabled.append('register')
 	else:
 		enabled.append('integrator_create_thumbnail')
 
 	if entity['file_exists']:
-		current_selected = is_loaded_in_hostapp(context.filepath)
 		if current_selected:
 			enabled.extend(['integrator_publish',
 			                'integrator_save_snapshot',])
 		else:
-			enabled.extend(['integrator_import_file',
-			                'integrator_reference_file',
-			                'open'])
+			if MAYA:
+				enabled.extend(['integrator_import_file',
+				                'integrator_reference_file'])
+			enabled.append('integrator_launch_file')
 	else:
 		enabled.append('integrator_create_file')
 	return enabled

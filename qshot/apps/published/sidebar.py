@@ -47,7 +47,7 @@ class SideBar(QtGui.QWidget):
 			projectname = self.APP.project.get('code')
 			if projectname:
 				self.assetList.load(self.APP.project.get('code'))
-			self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
+			#self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		#self._log.debug('_buildSidebar done')
 
 		layout = QtGui.QVBoxLayout(self)

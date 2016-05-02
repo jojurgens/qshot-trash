@@ -711,7 +711,7 @@ class QshotWindow(qtwindow.MainWindow):
 			if hasattr(page, 'cmd_play'):
 				page.cmd_play(slected_only)
 			else:
-				print '%s pages do not support playback'%page.page_type
+				print('%s pages do not support playback' % page.page_type)
 
 
 	def _command_delegator(self, what, args):

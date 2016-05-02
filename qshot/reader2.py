@@ -262,13 +262,14 @@ def _fetch_linked_tasks(link_type,
 	if not entity_list:
 		return {}
 	if caller not in ('_TaskMixin.fetch_tasks',
-	                  'Grid._loadProgressively'):
+	                  'Grid._loadProgressively',
+	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
 
 	# hopefully works w api 2: dont fail on nonezero
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
-	        or 'Entity' in str(entity_list[0])):
+	        or 'Entity' in unicode(entity_list[0])):
 		ids = [x['id'] for x in entity_list]
 	elif isinstance(entity_list[0], (int,long)):
 		ids = entity_list

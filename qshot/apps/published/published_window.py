@@ -48,12 +48,12 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 def refresh():
-##	reload(actions)
-	#reload(context)
+	##reload(actions)
+	##reload(context)
 	reload(sidebar) # super fail
 	reload(toolbar)
 	reload(winscratch)
-##	reload(publish_scratch)
+	##reload(publish_scratch)
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
@@ -70,10 +70,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
+		version = 'beta %s (qshot %s)' % (__version__, qshot.__version__)
 		if self.APP.engine.database_config['mysql_test_database']:
-			self.setWindowTitle('Qshot Loader - TEST DATABASE - beta %s' % __version__)
+			self.setWindowTitle('Qshot Loader - TEST DATABASE - ' + version)
 		else:
-			self.setWindowTitle('Qshot Loader - beta %s' % __version__)
+			self.setWindowTitle('Qshot Loader - ' + version)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
@@ -127,6 +128,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			dar.applyScheme(self)
 		self._log.debug('build done')
 
+
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			self.APP.execute_command(what, {'entities': self.fileList.selectedEntities(),
@@ -165,15 +167,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_buildSidebar done')
 		return bar
 
-	def keyPressEvent(self, event):
-		if event.key() == Qt.Key_Escape:
-			if self._toolBar.launcher:
-				self._toolBar.launcher.hide()
-		super(PublishedWindow, self).keyPressEvent(event)
 
-
-	def __dildo_and_anusis(self): pass
-
+	def __data_loading(self):pass
 
 	def loadFileList(self, entities):
 		"""Load given list of entities into FileList"""
@@ -181,7 +176,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		page = self.fileList
 		self.fileList.load(entities[0], self.context)
 
+	def reloadFileLists(self):
+		self._log.debug('')
+		self.projectFilesTab.reloadShit()
+
+
+	def selectedEntities(self):
+		return self.projectFilesTab.content
+
+
 	def __slots(self): pass
+
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			if self._toolBar.launcher:
+				self._toolBar.launcher.hide()
+		super(PublishedWindow, self).keyPressEvent(event)
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -211,6 +221,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 		self.loadFileList([self.currentEntity])
 
+
 	def _onFileListDoubleClick(self, view, index):
 		"""Run the OpenFile command"""
 		self._log.debug('_onFileListDoubleClick')
@@ -223,12 +234,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.reloadGrid()
 		self._log.debug('_onFileListDoubleClick done')
 
+
 	def _onFileListClicked(self, view, itemData):
 		reload(winscratch)
 		winscratch._onFileListClicked(self, view, itemData)
 
+
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
+
 
 	def _onContextChanged(self):
 		#self.logEntry('set_context', {'filepath': self.context.filepath,
@@ -236,16 +250,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#print self.context
 		self.contextLabel.setText(self.context.info(html=False))
 		self.contextLabel.setToolTip(self.context.info(html=True))
-
-	def __data_loading(self):pass
-
-	def reloadFileLists(self):
-		self._log.debug('')
-		self.projectFilesTab.reloadShit()
-
-
-	def selectedEntities(self):
-		return self.projectFilesTab.content
 
 
 	def __settings(self): pass
@@ -291,6 +295,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.APP.shutdown()
 			super(PublishedWindow, self).closeEvent(event)
 
+
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
 		Use ``getPanel()`` to get the actual panel widget."""
@@ -306,6 +311,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return self.fileList.sub_tabs.tabs['log']
 		else:
 			raise NotImplementedError(name)
+
 
 	def getPanel(self, name):
 		"""Returns the pane widget for given name.
@@ -323,6 +329,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			raise NotImplementedError(name)
 
+
 	def panelVisible(self, name):
 		panel = self.getTab(name)
 		if name in ('publishEvents','notes'):
@@ -330,8 +337,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if name in ('explorer','childFiles','log'):
 			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
 
+
 	def _addWidgetToolTips(self):
 		qth._addWidgetToolTips(self)
+
 
 	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
 		# @8474874 goddamm laziness: Connect signals later
@@ -339,6 +348,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
+
 
 	def __misc(self): pass
 

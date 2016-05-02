@@ -393,7 +393,9 @@ if 1:
 			SET_GROUP_VALUE = 1.1
 			return groupValue, groupSortValue, SET_GROUP_VALUE
 
-		task = cell.value
+		task = cell.get
+		if isinstance(task, basestring):
+			raise TypeError('probably PlaceHolderCell')
 		if not task:
 			groupValue = 'No Task'
 			groupSortValue = 'zzzzzzzzz'
@@ -406,17 +408,22 @@ if 1:
 			SET_GROUP_VALUE = 3
 		else:
 			if what=='status':
-				from qshot.config_tasks import STATUSES
-				status = STATUSES.get(task['status'])
-				if status:
-					groupValue = status.name
-					groupSortValue = '%04d' % status.weight
+				if not task:
+					groupValue = '(no task)'
+					groupSortValue = '9999999'
+					SET_GROUP_VALUE = 4.51
 				else:
-					groupValue = task['status']
-					if not groupValue:
-						groupValue	or '(no status)'
-					groupSortValue = '99999999'
-				SET_GROUP_VALUE = 4.5
+					from qshot.config_tasks import STATUSES
+					status = STATUSES.get(task['status'])
+					if status:
+						groupValue = status.name
+						groupSortValue = '%04d' % status.weight
+					else:
+						groupValue = task['status']
+						if not groupValue:
+							groupValue or '(no status)'
+						groupSortValue = '8888888'
+					SET_GROUP_VALUE = 4.5
 			else:
 				groupValue = task[what]
 				SET_GROUP_VALUE = 4.5

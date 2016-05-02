@@ -262,7 +262,7 @@ class Entity(_basebase):
 		if key in meta['schema']:
 			if 'relationship' in meta['schema'][key]\
 			   and key!='project':
-				raise Exception('RELATIONSHIP ATTR')
+				raise Exception('RELATIONSHIP ATTR: %s' % key)
 			else:
 				# /fastgrid
 				self._KoLuMnS[key] = meta['schema'][key]

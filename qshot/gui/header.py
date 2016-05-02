@@ -785,6 +785,7 @@ def setup_restart_button(parent, APP):
 	                        APP = APP)
 	return button
 
+
 def setup_new_qshot_button(parent, APP):
 	button = qtw.PushButton(parent, flat = True,
 	                        fixedSize = (30, 16),
@@ -795,9 +796,10 @@ def setup_new_qshot_button(parent, APP):
 	                        APP = APP)
 	return button
 
+
 def setup_fullscreen_button(window):
 	def command(*x):
-		if not window.FULLSCREEN:
+		if not getattr(window, 'FULLSCREEN', False):
 			window.showFullScreen()
 			button.setToolTip('Show in FullScreen')
 			button.setStatusTip('Show in FullScreen')
@@ -815,6 +817,6 @@ def setup_fullscreen_button(window):
 	                        objectName = window.objectName()+'/fullscreen_button',
 	                        icon = qicons.actions.fullscreen.getQIcon(),
 	                        tip = 'Show in FullScreen',
-	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
+	                        clicked = command,
 	                        APP = window.APP)
 	return button

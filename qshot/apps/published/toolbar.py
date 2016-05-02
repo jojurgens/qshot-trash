@@ -54,12 +54,6 @@ class ToolBar(QtGui.QToolBar):
 		actions['integrator_launch_file'] = \
 		    qth.makeAction(self,  callback=lambda: emit('integrator_launch_file'), 
 		                   **_ACTIONS['integrator_launch_file'])
-##					qth.makeAction(self, 'Launch',
-##		                                 lambda: emit('integrator_launch_file'),
-##		                                 qicons.qshot.maya_launch_20b,
-##		                                 shortcut = 'Ctrl+L',
-##		                                 tooltip = tooltit('integrator_launch_file',
-##		                                                   'Open file in new Maya'))
 
 		actions['integrator_open_file'] = \
 		    qth.makeAction(self,  callback=lambda: emit('integrator_open_file'), 

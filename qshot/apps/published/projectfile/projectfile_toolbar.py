@@ -41,8 +41,9 @@ class ToolBar(ToolBar):
 
 			lay.addWidget(self.combo)
 			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+			self.combo.hide()
 
-		if 'qshot-dev' in __file__:
+		if 'qshot-devxxxx' in __file__:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			lay.addWidget(self.reloadButton)
 
@@ -54,12 +55,12 @@ class ToolBar(ToolBar):
 			                                    flat=True, fixedSize=(20,20),
 			                                    parentLayout=lay,
 			                                    clicked=lambda: self.signal_command2.emit('restart'))
-			#lay.addWidget(self.restartButton)
 
 			self.debugButton =  qtw.PushButton(self, '',
 				                               qicons.icons.firebug_16.QIcon,
 				                               flat=True, fixedSize=(20,20),
 				                               parentLayout=lay)
+
 
 	def saveSnapshot(self):
 		import qshot.apps.published.actions as ac
@@ -73,12 +74,14 @@ class ToolBar(ToolBar):
 
 	def add_items_first(self):
 		pass
+
 	def add_last(self):
 		pass
 
+
 	def getFilters(self):
 		return {}
-##		return {'loadWhat': self.combo.currentText().lower().replace(' ','_')}
+
 
 	def _emitChanged(self, *x):
 		text = self.searchLine.text()

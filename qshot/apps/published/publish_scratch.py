@@ -2,10 +2,20 @@ import sys
 MAYA = 'maya' in sys.executable
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
+_DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
+                      'thumbnail_fit': '16:9',
+                      'thumbnail_origin': 'bofaa_boffa.png',
+                      'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                      'thumbnail_sizes': [(320, 180)],
+                      'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+                      'thumbnail_source_date': '2016-04-26 17:12:19',
+                      'thumbnail_source_dimensions': (1679, 944),
+                      'thumbnail_source_filesize': 126.8}
 
 def APP_execute_command(self, operation, args, __superclass_hack):
 ##		if operation in self._commands._commands:
@@ -128,16 +138,6 @@ def screenGrab(APP, entities):
 ##		APP.app_widgets['screen_grab'] = grab
 
 		grab.capture()
-
-_DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
-                      'thumbnail_fit': '16:9',
-                      'thumbnail_origin': 'bofaa_boffa.png',
-                      'thumbnail_path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
-                      'thumbnail_sizes': [(320, 180)],
-                      'thumbnail_source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
-                      'thumbnail_source_date': '2016-04-26 17:12:19',
-                      'thumbnail_source_dimensions': (1679, 944),
-                      'thumbnail_source_filesize': 126.8}
 
 
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
