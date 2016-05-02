@@ -402,6 +402,9 @@ class TaskFilterRow(QtGui.QWidget):
 					self.code = name
 					self.icon = qicons2.arrow.thin_right_8
 					self.checkBox = False
+				def __getitem__(self, key):
+					return self.__dict__[key]
+
 			if step not in ('xsheet','editorial','convert'):
 				i = 0
 				#statuses.insert(i, Bobby('')); i+= 1
