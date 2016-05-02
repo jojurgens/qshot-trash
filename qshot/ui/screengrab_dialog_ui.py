@@ -8,6 +8,7 @@ utf = unicode
 _fromUtf8 = unicode
 
 class Ui_Dialog(object):
+	_pyside_hack = True
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
 
@@ -45,27 +46,32 @@ class Ui_Dialog(object):
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
 		self.aspect_label = QtGui.QLabel(Dialog)
-		self.aspect_label.setEnabled(False)
+		self.aspect_label.setEnabled(True)
 		self.aspect_label.setObjectName(_fromUtf8("aspect_label"))
 
 		self.horizontalLayout.addWidget(self.aspect_label)
 		self.aspect_free = QtGui.QRadioButton(Dialog)
-		self.aspect_free.setEnabled(False)
+		self.aspect_free.setEnabled(True)
 		self.aspect_free.setObjectName(_fromUtf8("aspect_free"))
 
 		self.horizontalLayout.addWidget(self.aspect_free)
 		self.aspect_1_1 = QtGui.QRadioButton(Dialog)
-		self.aspect_1_1.setEnabled(False)
+		self.aspect_1_1.setEnabled(True)
 		self.aspect_1_1.setObjectName(_fromUtf8("aspect_1_1"))
 
 		self.horizontalLayout.addWidget(self.aspect_1_1)
 		self.aspect_16_9 = QtGui.QRadioButton(Dialog)
-		self.aspect_16_9.setEnabled(False)
+		self.aspect_16_9.setEnabled(True)
 		self.aspect_16_9.setChecked(True)
 		self.aspect_16_9.setObjectName(_fromUtf8("aspect_16_9"))
 
 		self.horizontalLayout.addWidget(self.aspect_16_9)
 		self.verticalLayout.addLayout(self.horizontalLayout)
+		self.checkBox_saveFile = QtGui.QCheckBox(Dialog)
+		self.checkBox_saveFile.setChecked(True)
+		self.checkBox_saveFile.setObjectName(_fromUtf8("checkBox_saveFile"))
+
+		self.verticalLayout.addWidget(self.checkBox_saveFile)
 		self.horizontalLayout_2.addLayout(self.verticalLayout)
 		self.verticalLayout_2 = QtGui.QVBoxLayout()
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
@@ -88,9 +94,14 @@ class Ui_Dialog(object):
 		self.verticalLayout_3.addWidget(self.buttonBox)
 
 		self.retranslateUi(Dialog)
-		self.buttonBox.accepted.connect(Dialog.accept)
-		self.buttonBox.rejected.connect(Dialog.reject)
-		QtCore.QMetaObject.connectSlotsByName(Dialog)
+
+		# goddamn _pyside_hack
+		self.buttonBox.accepted.connect(lambda: Dialog.accept())
+		self.buttonBox.rejected.connect(lambda: Dialog.accept())
+
+##		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
+##		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
+		#QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Grabber", None))
@@ -101,6 +112,7 @@ class Ui_Dialog(object):
 		self.aspect_free.setText(_translate("Dialog", "Free", None))
 		self.aspect_1_1.setText(_translate("Dialog", "1:1", None))
 		self.aspect_16_9.setText(_translate("Dialog", "16:9", None))
+		self.checkBox_saveFile.setText(_translate("Dialog", "Save file before creating Snapshot", None))
 		self.commit_label.setText(_translate("Dialog", "Message:", None))
 
 from qshot.qt.tank.screen_grab import ScreenGrabButton

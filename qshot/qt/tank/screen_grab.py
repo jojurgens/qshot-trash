@@ -23,6 +23,7 @@ else:
 """
 
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.qthelpers as qth
 # import sgtk
 
 
@@ -449,18 +450,24 @@ def _controlKeyDown():
 
 class ScreenGrabDialog(QtGui.QDialog):
     grabbedImages = QtCore.Signal(list)
+    _saveFile = None
     def __init__(self, parent,
                  restrict_1_1 = False,
                  restrict_16_9 = False,
+                 saveFile = True,
                  showTextEdit = False):
         super(ScreenGrabDialog, self).__init__(parent)
         self._images = []
         self._restrict_1_1  = restrict_1_1
         self._restrict_16_9 = restrict_16_9
+        self.__class__._saveFile = saveFile
 
         import qshot.ui.screengrab_dialog_ui
         self._gui = qshot.ui.screengrab_dialog_ui.Ui_Dialog()
         self._gui.setupUi(self)
+        if not hasattr(self._gui, '_pyside_hack'):
+            raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
+                             'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
         for k, widget in self._gui.__dict__.items():
             if k.startswith('aspect_'):
                 widget.hide()
@@ -471,8 +478,12 @@ class ScreenGrabDialog(QtGui.QDialog):
         else:
             self.resize(533, 226)
 
-        # 16:9 (will reim   plement free ration, and add 1:1)
+        # 16:9 (will reimplement free ratio, and add 1:1)
         #self._gui.screenGrabButton.setFixedSize(242, 132)
+        qth.setValue2(self._gui.checkBox_saveFile, saveFile)
+        def setSaveFile(*x):
+            self.__class__._saveFile = self._gui.checkBox_saveFile.isChecked()
+        self._gui.checkBox_saveFile.clicked.connect(setSaveFile)
         self._gui.screenGrabButton.enterKeyPressed.connect(self.accept)
         self._gui.screenGrabButton.grabbedImage.connect(self._onCapture)
 

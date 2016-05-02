@@ -223,34 +223,36 @@ class _SnapShot_Register_base(Command):
 		# callback, _do_it()
 		return False
 
-	def _show_thumbnail_dialog(self):
-			dlg = SaveSnapShotDialog(self.parent(),
-					                 restrict_16_9=True,
-					                 hideParent=True,
-			                         windowTitle=self._screengrabWindowTitle,
-					                 message='')
-			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
-			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
-			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
-			dlg.ok.connect(lambda *x: self._do_it(*x))
 
-			if MAYA:
-				# We need a little bit of time to hide the main gui, so run the remaining
-				# with a QTimer that waits a tenth of a second before doing anything
-				def grab():
-					dlg.grabImage()
-					self._on_end_grab(dlg)
-					self.logEntry('show SaveSnapShotDialog')
-				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-				self._on_start_grab(dlg)
-				QtCore.QTimer.singleShot(100, lambda: grab())
-			else:
-				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
-				dlg._gui.screenGrabButton.setImage(pixmap)
-				dlg.pixmap = ''
-				dlg.show()
+	def _show_thumbnail_dialog(self):
+		dlg = SaveSnapShotDialog(self.parent(),
+	                             restrict_16_9=True,
+	                             hideParent=True,
+	                             windowTitle=self._screengrabWindowTitle,
+	                             message='')
+		dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
+		dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
+		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
+		dlg.ok.connect(lambda *x: self._do_it(*x))
+
+		if MAYA:
+			# We need a little bit of time to hide the main gui, so run the remaining
+			# with a QTimer that waits a tenth of a second before doing anything
+			def grab():
+				dlg.grabImage()
 				self._on_end_grab(dlg)
+				self.logEntry('show SaveSnapShotDialog')
+			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
+			self._on_start_grab(dlg)
+			QtCore.QTimer.singleShot(100, lambda: grab())
+		else:
+			pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
+			dlg._gui.screenGrabButton.setImage(pixmap)
+			dlg.pixmap = ''
+			dlg.show()
+			self._on_end_grab(dlg)
+
 
 	def _on_start_grab(self, dialog):
 		dialog.hide()
@@ -408,7 +410,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			return False
 		return super(SnapShotCommand, self).execute(filepath, context)
 
-	def _do_it(self, message, thumbnail_path):
+	def _do_it(self, message, thumbnail_path, save_file):
 		self.__log.info('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
@@ -418,6 +420,8 @@ class SnapShotCommand(_SnapShot_Register_base):
 		# Do a save of the file, then copy it to snapshot folder
 		self.logEntry('accept SaveSnapShotDialog')
 		#self.setCursor(Qt.BusyCursor)
+		if save_file and MAYA:
+			p.mel.eval('file -save')
 		self.APP.setBusyCursor()
 		#context = self.APP.context
 		scene = self.filepath = Path(self.context.filepath)
@@ -503,7 +507,7 @@ class LaunchFile(Command):
 import qshot.qt.tank.screen_grab as screen_grab
 
 class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
-	ok = QtCore.Signal(str, str)
+	ok = QtCore.Signal(str, str, bool)
 	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
 
 	def __init__(self, parent,
@@ -524,35 +528,34 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 
 	def grabImage(self):
 		self.__log.debug('')
-##		if self._hideParent:
-##			self.parent().hide()
-##			QtGui.QApplication.processEvents()
 		if MAYA:
 			import qshot.programs.maya.gui as mayagui
 			self.pixmap = mayagui.grabWindow()
 		else:
 			winId = QtGui.QApplication.instance().desktop().winId()
 			self.pixmap = QtGui.QPixmap.grabWindow(winId)
-
 		self._gui.screenGrabButton.setImage(self.pixmap)
-##		if self._hideParent:
-##			self.parent().show()
+
 
 	def accept(self):
 		self.__log.debug('')
 		filepath = ''
 		if self._images:
-			#print self._images[-1]
-			#Path(self._images[-1]).startfile()
 			self.grabbedImages.emit(self._images)
 			filepath = str(self._images[-1])
-			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1])
+			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
+			             self._gui.checkBox_saveFile.isChecked())
 		elif self.pixmap:
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-		self.ok.emit(self._gui.commit_message.toPlainText(), filepath)
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, 
+				         self._gui.checkBox_saveFile.isChecked())
+		else:
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', 
+				         self._gui.checkBox_saveFile.isChecked())
+			
 		QtGui.QDialog.accept(self)
 
 	def reject(self):
