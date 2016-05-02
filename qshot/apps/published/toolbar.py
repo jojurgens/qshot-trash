@@ -5,6 +5,8 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 import qshot.gui.misc
+from actions import _ACTIONS, tooltit
+
 
 class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
@@ -40,10 +42,6 @@ class ToolBar(QtGui.QToolBar):
 		                   tooltip = 'Open parent folder')
 		self.addSeparator()
 
-		def tooltit(command, text):
-			if 'qshot-dev' in __file__:
-				return '<b>%s</b><br>%s' % (command, text)
-			return text
 
 		actions['integrator_create_file'] = \
 		    qth.makeAction(self, 'Create',
@@ -53,20 +51,19 @@ class ToolBar(QtGui.QToolBar):
 		                   tooltip = tooltit('integrator_create_file',
 		                                     'Create file and add to database'))
 
-		actions['open'] = qth.makeAction(self, 'Launch',
-		                                 lambda: emit('integrator_launch_file'),
-		                                 qicons.qshot.maya_launch_20b,
-		                                 shortcut = 'Ctrl+L',
-		                                 tooltip = tooltit('integrator_launch_file',
-		                                                   'Open file in new Maya'))
+		actions['integrator_launch_file'] = \
+		    qth.makeAction(self,  callback=lambda: emit('integrator_launch_file'), 
+		                   **_ACTIONS['integrator_launch_file'])
+##					qth.makeAction(self, 'Launch',
+##		                                 lambda: emit('integrator_launch_file'),
+##		                                 qicons.qshot.maya_launch_20b,
+##		                                 shortcut = 'Ctrl+L',
+##		                                 tooltip = tooltit('integrator_launch_file',
+##		                                                   'Open file in new Maya'))
 
 		actions['integrator_open_file'] = \
-		    qth.makeAction(self, 'Open',
-		                   lambda: emit('integrator_open_file'),
-		                   maya_open,
-		                   shortcut = 'Ctrl+O',
-		                   tooltip = tooltit('integrator_open_file',
-		                                     'Open file'))
+		    qth.makeAction(self,  callback=lambda: emit('integrator_open_file'), 
+		                   **_ACTIONS['integrator_open_file'])
 
 		actions['integrator_import_file'] = \
 		    qth.makeAction(self, 'Import',

@@ -6,6 +6,7 @@ import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 MAYA = 'maya' in sys.executable
+from qshot.apps.published.actions import _ACTIONS, tooltit
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'
@@ -41,17 +42,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				               qicons.actions.database_add,
 				               enabled = self.single)
 			if not MAYA:
-				qth.makeAction(self, 'Open',
-					           lambda: emit('integrator_launch_file', entity_arg),
-					           qicons.apps.maya,
-				               enabled = self.single)
+				qth.makeAction(self,  callback=lambda: emit('integrator_launch_file', entity_arg),
+		                   **_ACTIONS['integrator_launch_file'])
+
+##				qth.makeAction(self, 'Launch',
+##					           lambda: emit('integrator_launch_file', entity_arg),
+##					           qicons.apps.maya,
+##				               enabled = self.single)
 			else:
 				import pymel.all as pc
 				file_is_open = data['code']==pc.sceneName()
-				qth.makeAction(self, 'Open',
-					           lambda: self.signal_command.emit('maya_open', entity_arg),
-					           qicons.filetypes.ma,
-				               enabled = self.single)
+				qth.makeAction(self,  
+				    callback = lambda: emit('integrator_open_file', entity_arg),
+				    **_ACTIONS['integrator_open_file'])
+
 				qth.makeAction(self, 'Import',
 					           lambda: self.signal_command.emit('maya_import', entity_arg),
 					           qicons.filetypes.ma,

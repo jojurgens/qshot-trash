@@ -12,6 +12,42 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
+if MAYA:
+	import pymel.all as p
+
+def tooltit(command, text):
+	if 'qshot-dev' in __file__:
+		return '<b>%s</b><br>%s' % (command, text)
+	return text
+
+##maya = 3
+##if maya==1:
+##	icon_maya_open = qicons.qshot.maya1_open
+##	icon_maya_impr = qicons.qshot.maya1_import
+##	icon_maya_refr = qicons.qshot.maya1_reference
+##if maya==2:
+##	icon_maya_open = qicons.qshot.maya2_open
+##	icon_maya_impr = qicons.qshot.maya2_import
+##	icon_maya_refr = qicons.qshot.maya2_reference
+##if maya==3:
+##	icon_maya_open = qicons.qshot.maya3_open
+##	icon_maya_impr = qicons.qshot.maya3_import
+##	icon_maya_refr = qicons.qshot.maya3_reference
+
+_ACTIONS = {
+    'integrator_launch_file': {'label': 'Launch',
+                               'icon': qicons.qshot.maya_launch_20b,
+                               'shortcut': 'Ctrl+L',
+                               'tooltip': tooltit('integrator_launch_file',
+                                                  'Open file in new Maya')},
+    'integrator_open_file': {'label': 'Open',
+                             'icon': qicons.qshot.maya3_open,
+                             'shortcut': 'Ctrl+O',
+                             'tooltip': tooltit('integrator_open_file',
+                                                'Open file')}
+}
+                             
+
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Manager')
