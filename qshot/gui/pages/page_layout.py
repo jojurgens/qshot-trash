@@ -25,105 +25,8 @@ _COLORS = {
 	'color_index': 0
 }
 SPACE_ABOVE = 10
-if _DEBUG:
-	from qshot.qt.widgets.misc import RotatedLabel
-
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
-class _QtBase(object):
-	def __init__(self, parent=None,
-	             objectName='',
-	             parentLayout=None,
-	             margin=0, spacing=0):
-		super(_QtBase, self).__init__(parent)
-		if isinstance(parentLayout, basestring):
-			raise TypeError('parentLayout - expected Qt layout; got string')
-		if objectName and not isinstance(objectName, basestring):
-			raise TypeError('objectName')
-		self.DICT = self.__dict__
-		self._parent = parent
-		self._parentLayout = parentLayout
-		if parentLayout:
-			parentLayout.addWidget(self)
-
-		self.setObjectName(objectName)
-		if not objectName:
-			objectName # breakpoint
-		if _DEBUG:
-			self.setContentsMargins(2,2,2,2)
-		else:
-			if hasattr(self, 'setMargin'):
-				self.setMargin(0)
-			if hasattr(self, 'setSpacing'):
-				self.setSpacing(0)
-			self.setContentsMargins(0,0,0,0)
-
-	def __repr__(self):
-		rep = super(_QtBase, self).__repr__()
-		return "%s '%s' at %s>" % (rep.split(' ')[0],
-		                           self.objectName(),
-		                           hex(id(self)).upper().replace('X', 'x'))
-
-
-##class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
-##	pass
-##
-##class qtw.qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
-##	pass
-
-
-##class qWidget(_QtBase, QtGui.QWidget):
-##	def __init__(self, parent, *args, **kwargs):
-##		super(qWidget, self).__init__(parent, *args, **kwargs)
-##		self.setMouseTracking(True)
-
-##	def enterEvent(self,event):
-##		self.setStyleSheet('border: solid 1px yellow')
-##		QtGui.QToolTip.showText(QtGui.QCursor.pos(), self.objectName(), self)
-##		super(qWidget, self).enterEvent(event)
-##	def leaveEvent(self, event):
-##		super(qWidget, self).leaveEvent(event)
-##		#self.repaint()
-##		self.setStyleSheet('')
-
-##	def paintEvent(self, event):
-##		if self.underMouse():
-##			painter = QtGui.QPainter(self)
-##			#painter.save()
-##			r = self.rect()
-##			rr = QtCore.QRect(r.x()-1, r.y()-1, r.width()-1, r.height()-1)
-##			#painter.fillRect(r, QtGui.QColor('orange'))
-##			#painter.drawRect(rr)
-##			painter.drawText(r.x(), r.y(), self.parent().objectName())
-##			#painter.restore()
-##		else:
-##			super(qWidget, self).paintEvent(event)
-
-	def spacer(self, layout, width, height):
-		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
-	                                   QtGui.QSizePolicy.Minimum)
-		layout.addItem(spacerItem)
-		return spacerItem
-
-
-
-def makeWidget(class_, parent, name, parentLayout=None, tip=''):
-	widget = class_(parent)
-	widget.setObjectName(name)
-	if parentLayout:
-		parentLayout.addWidget(layout)
-	if tip:
-		TIP(widget, tip)
-	return widget
-
-
-class qTabWidget(_QtBase, QtGui.QTabWidget):
-	pass
-class qGroupBox(_QtBase, QtGui.QGroupBox):
-	pass
-class _StatefulSplitter(stateful.StatefulSplitter):
-	def __enter__(self, *args): return self
-	def __exit__(self, *args): return self
 
 def WITH(x):
 	return True
@@ -177,8 +80,10 @@ class PageLayout(qtw.qWidget):
 		if self.page.GUI.hasMainTabs():
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
-			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
-			#self.centerTabWidget.setDocumentMode(True)
+			self.centerTabWidget = \
+			    stfl.StatefulTabWidget(self, self.config_page['name']+'/centerTabWidget')
+			self.centerTabWidget.setDocumentMode(True)
+
 		if WITH(self.mainPageLayout):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
@@ -203,7 +108,7 @@ class PageLayout(qtw.qWidget):
 
 	def _add_splitter_main_vertical(self):
 		self.splitter_main_vertical = \
-		    _StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
+		    stfl.StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
 		                      stretchFactor = [(0,1),(1,0)],
 		                      initialSize = (None, 100),
 		                      collapse = True)
@@ -273,7 +178,8 @@ class PageLayout(qtw.qWidget):
 						self.mainSplitter_leftWidget.setLayout(self.mainSplitter_leftLayout)
 
 						# splitter_center contains the upper grid and the lower subtabs
-						self.centerSplitter = _StatefulSplitter(self,
+						self.centerSplitter = \
+						    stfl.StatefulSplitter(self,
 					                                            self.config_page['name']+'/splitter_center',
 					                                            initialSize = (None, 100),
 					                                            stretchFactor = [(0,1),(1,0)])
@@ -379,19 +285,25 @@ class PageLayout(qtw.qWidget):
 
 
 def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG):
+	print '--', objectName
 	if _debug:
 		arrow = u'→' if direction=='vertical' else u'↓'
-		widget = qGroupBox(parent, '2213 - '+name)
-		widget.setTitle(name.split('.')[-1]+arrow)
+		widget = QtGui.QGroupBox(parent)
+		widget.setObjectName(objectName)
+		widget.setTitle(objectName+arrow)
 		widget.setStyleSheet("""
 		    QGroupBox {border: 2px solid gray;
 		               margin-top: 1ex; /* leave space at the top for the title */}
 		    QGroupBox::title {subcontrol-origin: margin;
 		                      subcontrol-position: top center; /* position at the top center */
 		                      padding: 0 3px;}""")
-		if parentLayout:
+		if parentLayout is not None:
 			parentLayout.addWidget(widget)
-		widget.layout().setContentsMargins(10,10,10,10)
+		layout = (QtGui.QHBoxLayout(widget) if direction == 'horizontal' \
+		          else QtGui.QVBoxLayout(widget))
+		layout.setContentsMargins(10,10,10,10)
+		widget.setLayout(layout)
+		return widget, layout
 	else:
 		widget = qtw.qWidget(parent, objectName, parentLayout,
 		                     margin=0, direction=direction)
@@ -405,13 +317,12 @@ def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='',
 		_COLORS['color_index'] += 1
 
 	layout = widget.layout()
+	#if _debug:
+	#_debugLabel(layout, objectName, direction)
 	TIP(widget, tip)
 	return widget, layout
 
-class ShitTab(stateful.StatefulTabWidget):
-	def __init__(self, parent, _WIDGETNAMEX):
-		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
-		self.setDocumentMode(True)
+
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):
