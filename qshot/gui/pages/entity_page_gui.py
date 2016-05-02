@@ -381,7 +381,6 @@ class EntityPage_Gui(object):
 		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
 
-
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# entity_page._build_sidebar()
@@ -653,13 +652,6 @@ class EntityPage_Gui(object):
 		            modules        = self.config_page['classes2'],
 		            gridConfig     = self.config_page['gridConfig']
 		            )
-		"""sidebar:
-		self.grid = self.GRID = module.Grid(**args)
-		self.GRID.add_view()
-		self.gridLoader = self.GRID.LOADER
-		self.CONTROLLER = self.GRID.CONTROLLER
-		self.CONTROLLER.signal_dataLoaded.connect(self.onControllerLoaded)
-		"""
 		self.grid = self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.gridLoader = self.GRID.LOADER
@@ -884,13 +876,3 @@ class SolanAnimaticTab(QtGui.QWidget):
 	def load_shitbang(self, data):
 		import qshot.gui.pages.details_scratch as details_scratch
 		details_scratch.load_shitbang(self, data)
-
-class PageWrapper(object):
-	def __init__(self, page):
-		self.page = page
-		self.widget = page
-		self.parent = page.widget.parent()
-##			def sync_selection(self, view, indexes):
-##				import qshot.gui.pages.entity_page_scratch as scratch
-##				relo ad(s cratch)
-##				scratch.sync_selection(self, view, indexes)
