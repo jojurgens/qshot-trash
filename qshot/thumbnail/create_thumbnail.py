@@ -195,7 +195,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image(projectname, entity_type, entity_id, source)
+		source_copy = copy_source_image(projectname, entity_type, 
+		                                entity_id, source, thumbpaths)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
 
@@ -441,17 +442,21 @@ def __get_dimensions(imagepath):
 ##	return width, height
 
 
-def copy_source_image(projectname, entity_type, entity_id, source):
+def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=None):
 	_LOG('%s, %s, %s' % (entity_type, id, source))
 	storage = qshot.storage(projectname)
 	source = Path(source)
 
-	if entity_type == 'Assetfile':
-		source_backup = Path(storage+'/attachments',
-		                     entity_type, entity_id, source.name)
+	if thumbpaths:
+		# 2016-05-02 fx stupidiity - downport this to 2.6
+		source_backup = thumbpaths['cache']
 	else:
-		source_backup = Path(storage+'/thumbnail_source',
+		if entity_type == 'Assetfile':
+			source_backup = Path(storage+'/attachments',
 		                     entity_type, entity_id, source.name)
+		else:
+			source_backup = Path(storage+'/thumbnail_source',
+				                 entity_type, entity_id, source.name)
 
 	source_exists = source!= '.' and source.exists()
 

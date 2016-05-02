@@ -27,15 +27,6 @@ class IconCell(qgrid_data.Cell):
 		data = self._rowSourceData
 		savetype = ''
 		img = None
-		if data['publish']:
-			img = qicons.qshot.qpublish16
-		else:
-			img = qicons.actions.save_grey
-
-		if img:
-			if img not in self.PIXMAP:
-				self.PIXMAP[img] = QtGui.QPixmap(img)
-			self.pixmap = self.PIXMAP[img] # do it like other delegates, should be a method
 
 		self.value =  data['code'] #dict((k,data[k]) for k in ('public', 'publish', 'release'))
 		if 'svn' in data['message']:
@@ -50,8 +41,20 @@ class IconCell(qgrid_data.Cell):
 				self.value_display = '%s - Public' % num
 			else:
 				self.value_display = '%s - Release' % num
-		else:
+			img = qicons.qshot.qpublish16	
+		elif data['snapshot']:
 			self.value_display = '%s - Snapshot' % num
+			img = qicons.actions.save_grey
+		elif num=='0000':
+			self.value_display = '%s - Register' % num
+			img = qicons.actions.database_add
+		else:
+			self.value_display = '%s - ???' % num
+
+		if img:
+			if img not in self.PIXMAP:
+				self.PIXMAP[img] = QtGui.QPixmap(img)
+			self.pixmap = self.PIXMAP[img] # do it like other delegates, should be a method
 
 		self._time = time.time()-tm
 		return self.value_display
