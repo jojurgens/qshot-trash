@@ -65,7 +65,7 @@ _t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
 										'retime','length_change',
                                         'merge_shots','split_shots',
                                         'rev','apr','rej'],
-                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
+                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld','smhld'],
                             convert =   ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
                             offline = ['wtg','rdy','ip','rej','hld','apr','fin'])
@@ -214,7 +214,7 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
-                AssetXXX = ({'code': 'design',                   'name': 'Design'},
+                AssetXXX = ({'code': 'design',                'name': 'Design'},
                          {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
                          {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
                          {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
@@ -350,6 +350,7 @@ STATUS_CODES_NAMES = [
     ('prw_apr', 'Preview Approved'),
     ('ip',   'In Progress'),
     ('hld',  'Stopped'),
+    ('smhld',  'On Hold'),
     ('view',  'View'),
     ('rev',  'To Approval'),
     ('apr',  'Approved'),
