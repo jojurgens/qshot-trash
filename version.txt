@@ -1,11 +1,20 @@
-2.5.6b
-2.5.6b
+2.5.6
+2.5.6c
 doc:2.5.6
-released:2016-04-18
+released:2016-05-02
 
 ==================================================
 
-# 2.5.6b
+# 2.5.6c 2016-05-02
+* Use qshot_64 for scan denoise footage
+* Added 'smhld' status ('On Hold' w pause icon)
+* Bugfixes:
+  - Dont die if CreateNoteDialog fails (happened on Smunit01)
+  - Bobby.__getitem__
+  - take_version may be missing from rv_options
+
+
+# 2.5.6b - 2016-04-18
 * Auto set Note step from subject line
 * Bugfixes:
   - Version lightBlue

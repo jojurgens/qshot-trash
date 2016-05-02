@@ -56,20 +56,22 @@ VFX = 'vfx'
 _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
-                            comp  =   _STATUS_DEFAULT[:],
-                            cleanup  =   _STATUS_DEFAULT[:],
-                            xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+_t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
+                            comp      = _STATUS_DEFAULT[:],
+                            cleanup   = _STATUS_DEFAULT[:],
+                            xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
                             editorial = ['audio_xsheet_error','audio_error',
                                          'edit_error','conform_error',
 										'retime','length_change',
                                         'merge_shots','split_shots',
                                         'rev','apr','rej'],
-                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld','smhld'],
-                            convert =   ['urg','ip','rej','fin','omt','hld'],
+                            shoot     = ['wtg','rdy','ip','apr','fin','omt','hld','smhld'],
+                            convert   = ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
-                            offline = ['wtg','rdy','ip','rej','hld','apr','fin'])
-#_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
+                            offline   = ['wtg','rdy','ip','rej','hld','apr','fin'])
+_t['cleanup'].append('smhld')
+_t['comp'].append('smhld')
+
 
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          anim = _STATUS_DEFAULT[:],

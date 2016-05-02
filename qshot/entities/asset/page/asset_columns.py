@@ -91,7 +91,7 @@ class AssetPathCell(qshot.qgrid.data.Cell):
 class AssetPathMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
-		self.__debug('')
+		#self.__debug('')
 		data = self.first.sourcedata
 
 
