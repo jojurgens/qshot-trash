@@ -98,8 +98,10 @@ class CommandManager(QtCore.QObject):
 		else:
 			raise ValueError('%s excute method returned None' % self._commands[operation])
 
+
 	def integrator_open_file(self, filepath, context):
 		self._execute_command('integrator_open_file', filepath, context)
+
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
@@ -107,13 +109,16 @@ class CommandManager(QtCore.QObject):
 			print 'Warning: The `integrator_launch_file` command has no context'
 		self._execute_command('integrator_launch_file', filepath, None)
 
+
 	def integrator_create_file(self, filepath, context):
 		self._execute_command('integrator_create_file', filepath, context)
+
 
 	def register_file(self, filepath, context, operation='register_default_file'): # register_default_file register_existing_file
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation)
+
 
 	def on_shit_created(self, filepath, context): # Called when CreateCommand.shit_created is emitted, after that class has created a file
 		self.something_happened.emit('create_default_file',
@@ -198,6 +203,7 @@ class OpenCommand(Command):
 				                           QtGui.QMessageBox.Yes)
 		return reply==QtGui.QMessageBox.Yes
 
+
 	def on_shit_created(self, filepath, context, command):
 		# bump the signal upstairs
 		super(OpenCommand, self).on_shit_created(filepath, context, command)
@@ -223,9 +229,6 @@ class CreateCommand(Command):
 class _SnapShot_Register_base(Command):
 	__log = _loggers.register_logger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
-##	def __init__(self, *args, **kwargs):
-##		super(SnapShotCommand, self).__init__(*args, **kwargs)
-##		self.dialog = None
 
 
 	def logEntry(self, operation, **args):
@@ -237,16 +240,7 @@ class _SnapShot_Register_base(Command):
 		self.__log.debug('%s - %s' % (filepath, context))
 		self.filepath = filepath
 		self.context = context
-####		if self.dialog:
-####			return
-##		if not self.validate('save_snapshot', filepath, context):
-##			return False
-##
-##		# show the dialog for entering comment and doing screengrab
-####		if MAYA and not self.parent():
-####			parent = mayaWindow()
-####		else:
-####			parent = self.APP.window
+
 		if operation == 'register_default_file':
 			return self._do_it('', '')
 		else:
@@ -337,39 +331,13 @@ class RegisterCommand(_SnapShot_Register_base):
 			return False
 		return super(RegisterCommand, self).execute(filepath, context, operation)
 
-##		if not self.validate('register', filepath, context):
-##			return False
-##		import publish_scratch
-##		reload(publish_scratch)
-##		wf_record, pub_record = \
-##		    publish_scratch.register_new_workfile(filepath, context, operation)
-##		self.result = {
-##		    'workfile_record': wf_record,
-##		    'publish_record': pub_record}
-##		return self.result
 
-##	def validate(self, filepath, context, fail_if_workfile_registered):
-##		# make sure the file actually exists
-##		if not Path(filepath).exists():
-##			self.APP.show_error('File does not exist or is not accessible')
-##			return False
-##
-##		# Find any matching WorkFile record first, just to make sure it
-##		# hasnt been registered
-##		workfile = qshot.api.resolve('ProjectFile', filepath,
-##		                             project=context.project,
-##		                             errors='ignore')
-##		if workfile:
-##			self.APP.show_error('File has already been registered')
-##			return False
-##		return True
-
-
-	def _do_it(self, message, thumbnail_path):
+	def _do_it(self, message, thumbnail_path, *x):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
+		# todo: Make snapshot of initial register?
 
-		self.logEntry('accept SaveSnapShotDialog')
+		self.__log.debug('accept SaveSnapShotDialog')
 		self.APP.setBusyCursor()
 
 		import publish_scratch as pub
@@ -382,25 +350,9 @@ class RegisterCommand(_SnapShot_Register_base):
 			'publish_record': pub_record}
 
 		self.APP.setArrowCursor()
-##		return self.result
-##
-##		context = self.APP.context
-##		scene = self.filepath = Path(context.filepath)
-##		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-##		self.snapshot_dir = Path(scene.parent, 'snapshots',
-##				                 scene.stem + '__' + self.date)
-##		self.snapshot_file = self.snapshot_dir / scene.name
-##		self.snapshot_compressed =  self.snapshot_dir + '.7z'
-##		scene.copy(self.snapshot_file)
-##		self.logEntry('copied file', filepath=self.snapshot_file)
-##		self._compress()
-##		self.register(message, thumbnail_path)
-##		self.APP.setArrowCursor()
-##
 		self._manager.something_happened.emit(self.operation,
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
-##		#self.setCursor(Qt.ArrowCursor)
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
@@ -420,24 +372,7 @@ class RegisterCommand(_SnapShot_Register_base):
 
 class SnapShotCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
-	#shit_created = QtCore.Signal(str, object) # filepath, context
 	_screengrabWindowTitle = 'Save Snapshot'
-
-##	def validate(self, filepath, context):
-##		if not super(SnapShotCommand, self).validate(filepath, context):
-##			# file doesn't exist
-##			return False
-##
-##		# Find the matching WorkFile record first, just to make sure that it actually exists
-##		workfile = qshot.api.resolve('ProjectFile', filepath,
-##	                                 project=context.project,
-##	                                 errors='ignore')
-##		if not workfile:
-##			self.APP.show_error('Found no matching database record for file.\n'
-##		                        'This may be because it hasn\'t been registered.')
-##			return False
-##
-##		return True
 
 
 	def execute(self, filepath, context):
@@ -455,19 +390,21 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 		# Do a save of the file, then copy it to snapshot folder
 		self.logEntry('accept SaveSnapShotDialog')
-		#self.setCursor(Qt.BusyCursor)
+		self.APP.setBusyCursor()
+
 		if save_file and MAYA:
 			p.mel.eval('file -save')
-		self.APP.setBusyCursor()
-		#context = self.APP.context
+
 		scene = self.filepath = Path(self.context.filepath)
 		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 		self.snapshot_dir = Path(scene.parent, 'snapshots',
 				                 scene.stem + '__' + self.date)
 		self.snapshot_file = self.snapshot_dir / scene.name
 		self.snapshot_compressed =  self.snapshot_dir + '.7z'
+
 		scene.copy(self.snapshot_file)
 		self.logEntry('copied file', filepath=self.snapshot_file)
+
 		self._compress()
 		self.register(message, thumbnail_path)
 		self.APP.setArrowCursor()
@@ -475,7 +412,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._manager.something_happened.emit('integrator_save_snapshot',
 		                                      {'context': self.context,
 		                                       'filepath': self.snapshot_compressed})
-		#self.setCursor(Qt.ArrowCursor)
+
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
@@ -491,6 +428,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 			'publish_record': pub_record,
 			'thumbnail': pub_record.thumbnail}
 		return self.result
+
 
 	def _compress(self):
 		self.__log.debug('')
@@ -562,6 +500,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		self._gui.commit_message.setPlainText(message)
 		self._gui.commit_message.setFocus()
 
+
 	def grabImage(self):
 		self.__log.debug('')
 		if MAYA:
@@ -594,6 +533,7 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 			
 		QtGui.QDialog.accept(self)
 
+
 	def reject(self):
 		self.__log.debug('')
 		if self._hideParent:
@@ -624,6 +564,7 @@ def showSnapshotDialog(parent, message='', callback=None):
 	dlg.show()
 	if callback:
 		dlg.grabbedImages.connect(lambda x: callback(x))
+
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme

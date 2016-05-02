@@ -171,18 +171,6 @@ def register_new_workfile(filepath, context, operation, message='', thumbnail_pa
 	#self.loadFileList([self.currentEntity]) # reload
 	if thumbnail_path:
 		# thumbnail will be done in QThread eventually
-		"""
-		def create(entity=None, projectname='', entity_type='', entity_id=None,
-				   source='',  target = '',
-				   fit='', rotate = 0,
-				   source_width=None, source_height=None,
-				   target_width=320, target_height=320,
-				   format='',
-				   callback = None, error_callback=None,
-				   thumbnail_data=None,
-				   save_to_database=True,
-				   caller = ''):
-		"""
 		create_thumbnail(pub_record, wf_record, context, thumbnail_path)
 	else:
 		wf_record._thumbnail = str(_DEFAULT_THUMBNAIL)
@@ -211,18 +199,6 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 	if thumbnail:
 		# thumbnail will be done in QThread eventually
-		"""
-		def create(entity=None, projectname='', entity_type='', entity_id=None,
-				   source='',  target = '',
-				   fit='', rotate = 0,
-				   source_width=None, source_height=None,
-				   target_width=320, target_height=320,
-				   format='',
-				   callback = None, error_callback=None,
-				   thumbnail_data=None,
-				   save_to_database=True,
-				   caller = ''):
-		"""
 		create_thumbnail(pub_record, workfile, context, thumbnail)
 
 	return pub_record

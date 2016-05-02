@@ -16,10 +16,6 @@ class ToolBar(ToolBar):
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 
-##	def __init__(self, *args, **kwargs):
-##		super(ToolBar, self).__init__(*args, **kwargs)
-##		self.randomWidgets = []
-
 	def add_items(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
@@ -41,35 +37,10 @@ class ToolBar(ToolBar):
 				                ['all_releases',     'All Releases'     ],
 				                ['latest_releases',  'Latest Releases'  ],
 				                ['public',           'Public'           ]):
-				#item = QtGui.QStandardItem(label)
-				#item.CODE = code
 				self.combo.addItem(label)
 
 			lay.addWidget(self.combo)
 			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-			#self.combo.hide()
-
-##			self.contextCombo = QtGui.QComboBox(self)
-##			for label in ['Asset','Animate','Light','Comp']:
-##				self.contextCombo.addItem(label)
-##
-##			self._contextLabel = QtGui.QLabel('  Context:', self)
-##			lay.addWidget(self._contextLabel)
-##			lay.addWidget(self.contextCombo)
-			lay.addWidget(QtGui.QLabel(' '))
-
-##		self._saveButton = qtw.PushButton(self, text='Save Snapshot',
-##		                                  clicked = self.saveSnapshot,
-##		                                  #fixedSize=(20,20),
-##		                                  icon=qicons.actions.save_grey.QIcon)
-##		lay.addWidget(self._saveButton)
-##		lay.addWidget(QtGui.QLabel(' '))
-##
-##		self._publishButton = qtw.PushButton(self, text='Publish',
-##		                                     #fixedSize=(20,20),
-##		                                     icon=qicons.qshot.qpublish16.QIcon)
-##		lay.addWidget(self._publishButton)
-
 
 		if 'qshot-dev' in __file__:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)

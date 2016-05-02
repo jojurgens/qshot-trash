@@ -29,10 +29,6 @@ class ProjectFile_TabConfig(TabConfig):
 		self.daddy.addLazyTab(LogTab, 'log', 'Event Log',
 		                      ima.icon('database'))
 
-##	def _addPublishEventTab(self):
-##		self.daddy.addLazyTab(PublishEventTab, 'publishEvents', 'Snapshots/Publishes',
-##				              qicons.actions.save_grey.getQIcon())
-
 
 EntityTabWidget._TabConfig_class = ProjectFile_TabConfig
 
@@ -114,7 +110,6 @@ class LogTab(EntityTab):
 						          lazy = False,
 						          name = 'asdfasf',
 				                  classes = {'GridContextMenuX': Menu},
-						          #grouping_NEW_CONFIG = 'a',
 						          app_id_REFACTOR_2015 = ['asdsdda2sd', 'dsaas'],
 						          columnConfig = [{'code': 'id', 'private':True, 'width':30},
 						                          {'code': 'time',      'nicename':'Time'},

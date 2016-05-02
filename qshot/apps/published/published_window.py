@@ -93,21 +93,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
 		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
-
-##		self.leftLayout = qtw.qVBoxLayout(None, 'sideBarLayout')
-##		self.leftLayout.addWidget(self.projectButton)
-##		self.leftLayout.addWidget(self._contextComboWidget)
-##		self.leftLayout.addWidget(self.sidebar.assetList)
-##		self.sidebar.assetList.setMinimumWidth(150)
 		layout.addWidget(self.sidebar)
 
 		# FileList (main gui area)
-		#publishfile_page.standalone(self, None, app_id=self.APP.__id__)
 		self.fileList = projectfile_page.Page(self,
 		                                      app_id = None,
 		                                      project = default_projects['no_project'],
 		                                      projectname = default_projects['no_project']['code'],
-		                                      #config_page = {'hello': 'publishfile_page.standalone()'},
 		                                      config_global = None,
 		                                      MEGA = self.APP,
 		                                      gridConfig = {'tiss': 'promp'})
@@ -159,27 +151,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				lambda *x: self.APP.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
+
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		bar = sidebar.SideBar(self, self.APP)
-##		bar.assetList.setMaximumWidth(180)
-		#self.projectButton = projectmenu.ProjectMenuButton(self)
-##		if self.APP.project:
-##			self.projectButton.setProject(self.APP.project['code'])
-##			self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
 		bar.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
-##		self._contextComboWidget = QtGui.QWidget(self)
-##		lay = QtGui.QHBoxLayout(self._contextComboWidget)
-##		lab = QtGui.QLabel('Work Context')
-
-##		combo = QtGui.QComboBox(self)
-##		for label in ['Asset','Animate','Light','Comp']:
-##			combo.addItem(label)
-##		lay.addWidget(lab)
-##		lay.addWidget(combo)
-
-##		self.sidebar.assetList = sidebar.AssetTocWidget(self)
 		projectname = self.APP.project.get('code')
 		if projectname:
 			bar.assetList.load(self.APP.project.get('code'))
@@ -387,8 +364,6 @@ if __name__=='__main__':
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
 	app.show()
-##	app2 = PublishApp(engine=app.engine)
-##	app2.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()

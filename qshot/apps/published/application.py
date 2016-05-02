@@ -65,46 +65,8 @@ class PublishApp(_qshot_core.Application):
 		                     {'context': '%s/%s' % (project['code'],project['id'])})
 		super(PublishApp, self).set_project(project)
 		self._log.info(str(project))
-		#self.set_context(None, project)
-		#self.window.logEntry('set_project', {})
-		self.window.assetList.load(project['code'])
+		self.window.sidebar.assetList.load(project['code'])
 
-
-##		{
-##			'integrator_open_file': self._open_file,
-##			'integrator_launch_file': self._launch_file,
-##			'integrator_create_file': self._create_file,
-##			'integrator_save_snapshot': self._save_snapshot,
-##			'register_default_file': self._register_file,
-##			'register_existing_file': self._register_file,
-##			'integrator_reference_file': self._reference_file,
-##		}
-
-##	def __db_commands(self): pass
-##
-##	def create_assets(self, x): pass
-##	def create_sequences(self, x): pass
-##	def create_shots(self, x): pass
-##	def create_task(): pass
-##	def update_note(): pass
-##	def create_note(): pass
-##	def add_reply(): pass
-##	def add_note_attachment(): pass
-##	def link_asset_to_shot(): pass
-##	def link_shot_to_asset(): pass
-##
-##	def __file_commands(self): pass
-##	def create_parent(self, context, path=''): pass
-##	def open_parent(self, context, path=''): pass
-##	def launch_file(self, context, path=''): pass
-##	def create_file(self, context, path=''): pass
-##	def open_file(self, context, path=''): pass
-##	def reference_file(self, context, path=''): pass
-##	def import_file(self, context, path=''): pass
-##	def save_snapshot(self, context, path=''): pass
-##	def register_default_file(self, context, path=''): pass
-##	def register_existing_file(self, context, path=''): pass
-##	def update_thumbnail(self, context, path=''): pass
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -127,6 +89,7 @@ class PublishApp(_qshot_core.Application):
 
 
 	def __slots(self): pass
+
 	def _something_happened(self, operation, data):
 		self._log.debug(operation)
 		# hackbang because of silly scratch module
@@ -197,16 +160,12 @@ def screenGrab(APP, entities):
 	reload(actions)
 	actions.screenGrab(APP, entities)
 
+
 if __name__=='__main__':
 	app = PublishApp()
 	app.show()
-##	app2 = PublishApp(engine=app.engine)
-##	app2.show()
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
 	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
 	app.exec_()
-
-	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	#sys.exit(QtGui.QApplication.instance().exec_())
