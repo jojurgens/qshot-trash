@@ -1,5 +1,5 @@
-3.0 alpha 6
-3.0_alpha_6
+3.0 alpha 7
+3.0_alpha_7
 3.0
 2.5_beta_8c
 doc:2.5x
@@ -8,6 +8,9 @@ released:2016-02-08
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
+
+3.0 alpha 7 - 2016-05-02
+Hakke scan denoise footage
 
 3.0 alpha 6 - 2016-02-08
 Published to EVERYONE - works with Qshot 2.5.4

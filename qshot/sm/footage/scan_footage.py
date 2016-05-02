@@ -22,6 +22,7 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
+import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -265,38 +266,42 @@ def _resolve_things(takedata, vrb, st):
 	return project, shot, code, TAKE, takedata
 
 
-def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
-	# Get project and shot from database
-	if isinstance(takedata, dict) and 'id' in takedata:
-		TAKE = api.resolve('Take', takedata)
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
-	elif 'model.Take' in str(type(takedata)):
-		_log1(3, 'Take is already database record', vrb, st)
-		TAKE = takedata
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
+	if not isinstance(TAKE, basestring):
+		raise TypeError('take')
+##	# Get project and shot from database
+##	if isinstance(takedata, dict) and 'id' in takedata:
+##		TAKE = api.resolve('Take', takedata)
+##		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+##	elif 'model.Take' in str(type(takedata)):
+##		_log1(3, 'Take is already database record', vrb, st)
+##		TAKE = takedata
+##		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
 
-	project = api.resolve('Project',
-	                      takedata.get('projectname',takedata.get('project')))
-	shot = api.resolve('Shot',
-		               takedata.get('shotname',takedata.get('shot')),
-	                   project,
-	                   joinedload=['sequence', 'tasks'])
+	TAKE = api.resolve('Take', TAKE, project=projectname)
+	#takedata = TAKE.__dict__ # bah
+	project = TAKE.project
+	shot = TAKE.shots[0]
+
+##	shot = 	api.resolve('Shot',
+##		               takedata.get('shotname',takedata.get('shot')),
+##	                   project,
+##	                   joinedload=['sequence', 'tasks'])
 	_log1(3, u'Found project: ' + repr(project), vrb, st)
 	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-	if isinstance(takedata, dict):
-		TAKE = api.resolve('Take', takedata.get('take',
-		                                takedata.get('takename',
-		                                    takedata.get('code'))),
-		                   project)
-		code = TAKE.code
-		takedata = TAKE.extract()
-	else:
-		code = api_take.get_code(**takedata)
-		# Get take from database. Create it if it doesn't exist.
-
-		TAKE = api_take.create_if(project, shot, code, commit=False)
-		takedata = TAKE.extract()
-	return project, shot, code, TAKE, takedata
+##	if isinstance(takedata, dict):
+##		TAKE = api.resolve('Take', takedata.get('take',
+##		                                takedata.get('takename',
+##		                                    takedata.get('code'))),
+##		                   project)
+##		code = TAKE.code
+##		takedata = TAKE.extract()
+##	else:
+	#code = api_take.get_code(**takedata)
+	#code = api_take.get_code(shot.code, TAKE.layer, TAKE.takenum)
+##	TAKE = api_take.create_if(project, shot, code, commit=False)
+	#takedata = 
+	return project, shot, TAKE#, TAKE.extract()
 
 ##def DIRHACK(exposure, takedata):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
@@ -410,8 +415,8 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# CREATE TAKE if needed
-	project, shot, TAKE = _resolve_things_REFACTOR(take, projectname, vrb, st)
+	# CREATE TAKE if needed - NO!
+	project, shot, TAKE = _resolve_things_REFACTOR(projectname, take, vrb, st)
 	del(take)
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
@@ -423,9 +428,14 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	for versiondir in platedir.dirs('*v0*'):
 		step = 'denoise' if 'v001' in versiondir else 'cleanup'
 
-		db_versions = _create_version(project, shot, TAKE, TAKE,
-			                          versiondir,
-			                          step, vrb, st)
+		db_versions = _create_version(project = project, 
+		                              shot = shot, 
+		                              TAKE = TAKE, 
+			                          exposure_dir = versiondir,
+			                          step = step, 
+		                              five_k = five_k,
+		                              verbosity = vrb, 
+		                              start_time = st)
 
 		if not db_versions:
 			return TAKE
@@ -445,10 +455,16 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	return TAKE
 
 
-def _create_version(project, shot, TAKE, takedata, exposure_dir,
-                    step='shoot', five_k = False,
-                    verbosity=3, start_time=0):
+def _create_version(project, shot, TAKE, exposure_dir,
+                    step='shoot', five_k = False, verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
+	for x in (project,shot,TAKE):
+		assert isinstance(x, m.Base)
+	assert isinstance(exposure_dir, basestring)
+	assert isinstance(step, basestring)
+	assert isinstance(five_k, bool)
+	assert isinstance(verbosity, int)
+	assert isinstance(start_time, (float,int))
 
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = step,
@@ -576,7 +592,7 @@ if __name__=='__main__':
 		for t in takes:
 			scan_takedir(t)
 
-	elif what in ('plate', 'denoise','cleanup'):
+	elif what in ('plate', 'denoise', 'cleanup'):
 		for t in takes:
 			scan_platedir(t, projectname,
 			              refresh_thumbnail = None,
