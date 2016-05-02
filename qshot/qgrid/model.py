@@ -568,7 +568,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() return QtCore.QModelIndex()')
-		index = QtCore.QModelIndex()# breakpoint
+		index = QtCore.QModelIndex()# breakpoint?
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() done')
 		_timing('index5', tm) if TIMING else None

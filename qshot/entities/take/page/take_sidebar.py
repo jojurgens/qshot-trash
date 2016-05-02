@@ -13,7 +13,7 @@ getdata = requests._take_sidebar__get_stuff
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
 	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 

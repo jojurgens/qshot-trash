@@ -277,7 +277,7 @@ class GridInject(object):
 		for ent in self.ENTITY_LIST2:
 			ID = ent['id']
 			if ID not in data.keys():
-				ID # breakpoint 2016-04-22
+				print "Can't inject",ID
 				continue
 			if ID not in rows_by_id:
 				# The entity we're supposed to inject into no longer exists

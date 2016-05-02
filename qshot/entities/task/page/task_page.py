@@ -63,11 +63,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.CONTROLLER.VIEW.showColumn('code')
 			else:
 				self.CONTROLLER.VIEW.hideColumn('code')
-				
-				
+
+
 	# 3.0
 	def onControllerLoaded(self, sourceData):
-		# Show @Load All@ link on on Takwe page. Really stupid to do this here
+		# Show @Load All@ link on on Task page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':
 			# why in heaven's name is this done here
 			sourceData == self.CONTROLLER.sourceData()
