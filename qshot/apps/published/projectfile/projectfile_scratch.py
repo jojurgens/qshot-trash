@@ -203,15 +203,15 @@ def summaryCell_setCelldata(self):
 			else:
 				data['file_size_pretty'] = ''
 
-			text = ('{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
-			       ' {version}{icon_ip}{file_loaded}'
-			       '<br><b>{artist}</b>{file_size_pretty} - {file_modified_str} ({file_age})<br>'
-			       '<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
+			text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
+			        u' {version}{icon_ip}{file_loaded}'
+			        u'<br><b>{artist}</b>{file_size_pretty} - {file_modified_str} ({file_age})<br>'
+			        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
 		else:
-			text = ('{step_icon} <font color=grey><b>{name}</b></font>'
-			       ' {version} - {icon_ip}'
-			       '<font color=grey><br>No file exists<br>'
-			       '<!--{file_icon}--> {code}</font><br>').format(**data)
+			text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
+			        u' {version} - {icon_ip}'
+			        u'<font color=grey><br>No file exists<br>'
+			        u'<!--{file_icon}--> {code}</font><br>').format(**data)
 		self.value = self.value_display = text
 	except Exception as err:
 		self.value = self.value_display = repr(err)

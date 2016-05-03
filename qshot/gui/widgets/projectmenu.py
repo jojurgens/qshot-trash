@@ -74,12 +74,12 @@ class ProjectMenu(QtGui.QMenu):
 		self._add_project_actions(submenu_old_projects, more_projects,
 		                         ['knutsen','solan2'])
 
-		if 'qshot-dev' in __file__:
-			testProjectsMenu = QtGui.QMenu(self)
-			testProjectsMenu.setTearOffEnabled(True)
-			testProjectsMenu.setTitle('Tests')
-			self.addMenu(testProjectsMenu)
-			self._add_project_actions(testProjectsMenu, test_projects)
+		#if 'qshot-dev' in __file__:
+		testProjectsMenu = QtGui.QMenu(self)
+		testProjectsMenu.setTearOffEnabled(True)
+		testProjectsMenu.setTitle('Tests')
+		self.addMenu(testProjectsMenu)
+		self._add_project_actions(testProjectsMenu, test_projects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self._add_project_actions(self, [x])

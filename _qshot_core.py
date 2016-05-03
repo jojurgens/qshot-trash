@@ -516,18 +516,18 @@ class Context(object):
 			data['version'] = []
 
 		#if html:
-		text = "<b>Project</b>: {0}/{1}".format(self.project['code'],
-	                                                self.project['id'])
+		text = u"<b>Project</b>: {0}/{1}".format(self.project['code'],
+		                                         self.project['id'])
 		if self.entity:
-			text += "<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
+			text += u"<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
 		                                                self.entity['code'],
 		                                                self.entity['id'])
 		if self.task:
-			text += "<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
+			text += u"<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
 		                                                        self.task['id'],
 		                                                        self.task['step'],
 		                                                        self.task['status'])
-		text += "<br><b>Step</b>: %s" % self.step
+		text += u"<br><b>Step</b>: %s" % self.step
 		if not html:
 			text = text.replace('<br>', ' - ')
 			for x in ('<b>','</b>'):

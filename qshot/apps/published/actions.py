@@ -36,7 +36,7 @@ def tooltit(command, text):
 
 _ACTIONS = {
     'integrator_launch_file': {'label': 'Launch',
-                               'icon': qicons.qshot.maya_launch_20b,
+                               'icon': qicons.qshot.maya_launch_20,
                                'shortcut': 'Ctrl+L',
                                'tooltip': tooltit('integrator_launch_file',
                                                   'Open file in new Maya')},

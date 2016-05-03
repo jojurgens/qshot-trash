@@ -352,7 +352,7 @@ class ProjectCache(object):
 	def _get_more_projects_hack(self, refresh=False):
 		if not self._more_projects_hack or refresh:
 			query = '''SELECT %s FROM Project
-			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen',
+			WHERE code IN ('pelle1','pelle2','solan','kurt','kutoppen','knutsen','solan2',
 			              'knerten_02','knerten_03','hakkebakke_purgatory',
 			              'rulletrappen', 'hakkebakke_pilot',
 			              'kongsberg','kongsberg_dc','kongsberg_uae',

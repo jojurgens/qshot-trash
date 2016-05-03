@@ -1,5 +1,5 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
+
 import time
 import qshot
 from qshot import Path
@@ -221,7 +221,7 @@ class AssetPath(_AssetPathBase):
 		return []
 
 	def default_dirs(self):
-		#path = AssetStepDir('{root}/{step}'.format(**self.__dict__))
+		#path = AssetStepDir(u'{root}/{step}'.format(**self.__dict__))
 		#path.__dict__ = self.__dict__.copy()
 		dirs = [self.design, self.sculpt, self.proxy, self.model, self.shapes,
 		        self.texture, self.look, self.rig, self.skin]
@@ -426,7 +426,7 @@ class AssetStepDir(_AssetPathBase):
 	def default_dirs(self):
 		files = [
 		    self,
-		    Folder('{root}/{step}/dev'.format(**self.__dict__))]
+		    Folder(u'{root}/{step}/dev'.format(**self.__dict__))]
 		#return files
 
 		if '_master' in self.__dict__:
@@ -436,8 +436,8 @@ class AssetStepDir(_AssetPathBase):
 
 	def default_files(self):
 		files = map(MayaScene, [
-		    '{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-		    '{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
+		    u'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
+		    u'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)])
 		return self._apply_dict(files)
 
 
@@ -482,30 +482,30 @@ class AssetLook(AssetStepDir):
 	def default_files(self):
 		#return self.master, + self.published()
 		files = [
-		    AssetFile('{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
-		    MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
-		    AssetFile('{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
-		    AssetFile('{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
-		    MayaScene('{root}/look/{code}_materials.mb'.format(**self.__dict__)),
-		    AssetFile('{root}/look/{code}_pref.py'.format(**self.__dict__))]
+		    AssetFile(u'{root}/look/dev/{code}_look__{code}.xgen'.format(**self.__dict__)),
+		    MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__)),
+		    AssetFile(u'{root}/look/{code}_assignment.yaml'.format(**self.__dict__)),
+		    AssetFile(u'{root}/look/{code}_{code}.xgen'.format(**self.__dict__)),
+		    MayaScene(u'{root}/look/{code}_materials.mb'.format(**self.__dict__)),
+		    AssetFile(u'{root}/look/{code}_pref.py'.format(**self.__dict__))]
 		return self._apply_dict(files)
 
 	def default_dirs(self):
 		files = [
 		    self,
-		    Folder('{root}/look/dev'.format(**self.__dict__))]
+		    Folder(u'{root}/look/dev'.format(**self.__dict__))]
 		if '_master' in self.__dict__:
 			KeyError('_master #3738')
 		return self._apply_dict(files)
 
 	#@property
 	def master(self):
-		f = MayaScene('{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
+		f = MayaScene(u'{root}/look/dev/{code}_look.ma'.format(**self.__dict__))
 		return self._apply_dict(f)
 
 	#@property
 	def published(self):
-		f = MayaScene('{root}/look/{code}_materials.ma'.format(**self.__dict__))
+		f = MayaScene(u'{root}/look/{code}_materials.ma'.format(**self.__dict__))
 		return self._apply_dict(f)
 
 

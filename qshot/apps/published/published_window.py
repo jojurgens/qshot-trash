@@ -81,7 +81,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
-		self.resize(900, 550)
+		self.resize(1000, 600)
 		self.restoreSettings()
 		self.build()
 
