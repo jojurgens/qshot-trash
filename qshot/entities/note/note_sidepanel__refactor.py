@@ -124,6 +124,20 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 	def _check_subject_text(self):
 		"""Clean up contents of subject line. Applies color warning when text is too long."""
 		#LOG('')
+		""" autostep
+		firstword, step = get_step_from_text(self)
+
+		stepCombo = self.gui.step_combo
+		if step and stepCombo.currentText().lower() != step['code']:
+			stepCombo.set_value(step['code'], blockSignals=True)
+			originalPalette = stepCombo.palette()
+
+			show_popup_message(self, 'step', 'Auto-set step', timeout=750)
+			self.gui.step_label.setStyleSheet('color:yellow')
+			stepCombo.setStyleSheet('color:yellow')
+			QtCore.QTimer.singleShot(750, lambda: self.gui.step_label.setStyleSheet(''))
+			QtCore.QTimer.singleShot(750, lambda: stepCombo.setStyleSheet(''))
+		"""
 		text = self.text() # stupid: make it QLineEdit
 		if '\n' in text or '\t' in text or text.startswith(' '):
 			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')

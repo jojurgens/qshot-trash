@@ -123,7 +123,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return data
 
 	@sq.orm.validates('path_tape')
-	def _validate_lastname(self, key, value):
+	def _validate_path_tape(self, key, value):
 		if value and '/' in value:
 			value = value.split('/')[-1]
 		if value and '\\' in value:
@@ -222,17 +222,17 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 
-	path_root      = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc =('The path to the main Maya scene that is '
-		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), nullable=True,
-		                       doc=('Link to web page.')) # defer
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
-	animatable     = sq.Column(sq.String(256), default=False)
-	track_shots    = sq.Column(sq.Boolean, default=True)
+	path_root   = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc = 'The path to the main asset folder') # defer
+	path_ref    = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc =('The path to the main Maya scene that is '
+		                          'referenced into animation scenes')) # defer
+	url         = sq.Column(sq.String(256), nullable=True,
+		                    doc=('Link to web page.')) # defer
+	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
+	animatable  = sq.Column(sq.String(256), default=False)
+	track_shots = sq.Column(sq.Boolean, default=True)
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):
@@ -1160,6 +1160,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif value:
 			self.link_type = entity_type
 		return value
+
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
@@ -1170,6 +1171,12 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
 			return value.replace(',','.')
+		return value
+
+	@sq.orm.validates('step')
+	def _validate_step(self, key, value):
+		if value:
+			value = value.lower()
 		return value
 
 	def get_linked(self, link_type=''):

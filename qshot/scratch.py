@@ -688,7 +688,7 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 
 
 import qshot.qgrid.config as QGRID_CONFIG2
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 COLORS = QGRID_CONFIG2.colors
 
 def StatusCell_set_data(self):
@@ -701,17 +701,18 @@ def StatusCell_set_data(self):
 	projectname = self._rowSourceData['projectname']
 	# oh cockfuck
 	#self._columnConfig.code == 'sm_crop'
-	project_statuses = qshot.config_tasks.get_statuses(
-	    entity_type, projectname, 'StatusCell.set_data')
+
+	project_statuses = config_tasks.get_statuses(entity_type, 
+	                                             projectname, 'StatusCell.set_data')
 	if not project_statuses:
-		project_statuses = qshot.config_tasks.get_statuses(
-			self._columnConfig.code, projectname, 'StatusCell.set_data')
+		project_statuses = config_tasks.get_statuses(self._columnConfig.code, 
+		                                             projectname, 'StatusCell.set_data')
 
 	# 2.3.9: quick ugly hack for solan custom status columns
 	status = [st for st in project_statuses if st.code==status_code]
 	if not status:
-		project_statuses = qshot.config_tasks.get_statuses(
-		    self._columnConfig.code, projectname, 'StatusCell.set_data')
+		project_statuses = config_tasks.get_statuses(self._columnConfig.code, 
+		                                             projectname, 'StatusCell.set_data')
 		status = [st for st in project_statuses if st.code==status_code]
 
 	if not status:

@@ -19,7 +19,7 @@ else:
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
-	if not os.getenv('QSHOT_TEST_DATABASE', None):
+	if not TEST_DB:
 		# =================================================
 		# Change TEST_DB here to manually override env vars
 		# =================================================
@@ -33,7 +33,7 @@ else:
 				if 1:
 					if 1:
 						if 1:
-							TEST_DB = True
+							TEST_DB = False
 
 		if '/qshot/' in __file__.replace('\\','/')\
 		   or '/qshot_stable/' in __file__.replace('\\','/'):

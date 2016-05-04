@@ -163,7 +163,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for code, box in self.boxes.items():
 			if hasattr(box, 'has_filters'):
 				state = box.has_filters()
-				if state:
+				if state and code in self.accordions: # georg's goddamn bug
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
 

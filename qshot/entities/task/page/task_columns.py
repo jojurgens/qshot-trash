@@ -138,7 +138,7 @@ class TaskCodeColumn(qgrid_columns.Column):
         'datatype': 'str',
         'name': 'code',
         'editable': True,
-	    'hidden': False,
+	    'hidden': True,
         'nicename': 'Name',
         'cellClass': task_cell.TaskCodeCell,
 	    #'cellDelegateClass': task_cell.TaskCodeDelegate,
@@ -202,7 +202,8 @@ class TaskStepColumn(qgrid_columns.Column):
         'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
         'cellContextMenu': None,
-        'tooltip': 'Pipeline Step'
+        'tooltip': 'Pipeline Step',
+	    'editable': True
     }
 
 
@@ -219,7 +220,7 @@ class TaskStepColumn3(qgrid_columns.Column):
         'cellClass': task_cell.StepCell3,
         'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
         'cellContextMenu': None,
-        'tooltip': 'Pipeline Step'
+        'tooltip': 'Pipeline Step',
     }
 
 ##	def __init__(self, *args, **kwargs):

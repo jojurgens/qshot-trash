@@ -251,6 +251,7 @@ class CreateTask(CreateEntity):
 			values['due_date'] = values['due_date'].toPyDate()
 		if values['bid_days'] == 0.0:
 			del(values['bid_days'])
+		values['step'] = values['step'].lower()
 		return values
 
 
@@ -264,7 +265,7 @@ class CreateTask(CreateEntity):
 			                          QtGui.QMessageBox.Ok)
 			return
 		new_task = api_task.create(entity          = None,
-		                           step            = '',
+		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
 		                           allow_no_artist = True,
@@ -383,21 +384,35 @@ class CreateAsset(CreateEntity):
 		if values['code'] and values['code'][0].isdigit():
 			self.show_error('Error', 'Asset names cannot start with numbers')
 			return
-		for k, v in (values.items()):
-			try:
-				str(v)
-			except UnicodeEncodeError:
-				self.show_error(u'Ærrrør', u'Æsset næmes cæn\'t use Æ Ø Å ør øther silly lætters')
-				return
+		code = values['code']
+		if self.project['technique'] != 'Stop Motion':
+			for k, v in (values.items()):
+				try:
+					str(v) #"Æ-Ø-Å!"
+				except UnicodeEncodeError:
+					reply = QtGui.QMessageBox.question(self,
+						            u'ÆÆÆÆÆÆÆÆH!',
+						            (u'Asset names should not use Æ, Ø, Å and other '
+					                 u"none-standard letters.<br>"
+					                 u"Try to use only "
+					                 "{t1}A-Z{t2}, {t1}_underscore_{t2}</font> and {t1}0-9{t2}.<br>"
+					                 u"A lot of Qshot's functionality may not work correctly if you use this name.<br><br>"
+					                 u'Are you sure you want to continue?').format(t1='<b><font color=yellow>',
+					                                                               t2='</b></font>'),
+						            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						            QtGui.QMessageBox.Yes)
+	
+					if reply==QtGui.QMessageBox.No:
+						return
+					code = h.str_safe(code, scandinavian=True)
 		if 1:
-			shit = asspath.AssetPath(
-			    #projectname=self.project.code,
-			    #project_type=self.project.project_type,
-			    #project_client = self.project.client or 'xxx',
-			    projectdir = self.project.path_root,
-			    code=values['code'],
-			    asset_type=values['type'] or '[ASSET_TYPE]')
-
+			shit = asspath.AssetPath(projectdir = self.project.path_root,
+			                         code  =code,
+			                         asset_type = values['type'] or '[ASSET_TYPE]')			
+			#projectname=self.project.code,
+			#project_type=self.project.project_type,
+			#project_client = self.project.client or 'xxx',
+			    
 			if self.something_dropped not in ('dir','file'):
 				self.gui.f_path_root.setText(shit)
 

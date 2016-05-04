@@ -267,13 +267,15 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
-	if not note.id:
-		import uuid
-		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	raise qshot.FUCK_THIS_SHIT("thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],")
+	import qshot.thumbnail_party as thumbnail
+##	if not note.id:
+##		import uuid
+##		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+##	thumb = thumbnail.create_note_thumbnail(None, 'Note', note['projectname'],
 ##	                                 note['id'], path,
 ##	                                 fit='none', fancy_return=True,
 ##	                                 save_to_database = False)
+	thumb = thumbnail.create_note_thumbnail(note, path)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem

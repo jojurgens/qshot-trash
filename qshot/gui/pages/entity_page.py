@@ -169,21 +169,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		# 2016 APP refactor
-		if qshot.MEGA:
-			if MEGA:
-				self.APP = MEGA
-			else:
-				self.APP = qshot._get_app_from_parent(parent)
-
-			if app_id and app_id != self.APP.__id__:
-				raise qshot.ArgumentError('app_id')
-			if config_global and config_global is not self.APP.global_config:
-				raise qshot.ArgumentError('config_global')
-			app_id = self.APP.__id__
-			config_global = self.APP.global_config
+		if MEGA:
+			self.APP = MEGA
 		else:
-			assert not MEGA
-			self.APP = ''
+			self.APP = qshot._get_app_from_parent(parent)
+
+		if app_id and app_id != self.APP.__id__:
+			raise qshot.ArgumentError('app_id')
+		if config_global and config_global is not self.APP.global_config:
+			raise qshot.ArgumentError('config_global')
+		app_id = self.APP.__id__
+		config_global = self.APP.global_config
 		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
@@ -455,7 +451,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist) # breakpoint 2015-09-11
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
@@ -559,21 +555,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.GRID.reload(*args, **kwargs)
 
 	def _onDataLoaded(self, sourceData):
-		# TODO: DONT RECEIVE SOURCEDATA?
-		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
-			sourceData = self.CONTROLLER.sourceData()
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if sourceData.count == sourceData.total_count:
-				bottomBar.hide()
-			elif sourceData.limit:
-				bottomLabel.setText(('Showing %i of %i items - '
-				                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
-				                    % (sourceData.count,sourceData.total_count))
-				bottomBar.show()
-			else:
-				bottomBar.hide()
-
 		if self.hasMainTabs():
 			try:
 				self.tab_details._load_shot_grid

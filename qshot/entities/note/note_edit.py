@@ -708,6 +708,13 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	              step = -1):
 		#if self.isCreating(): huh?
 		#	raise Exception('self.isCreating()')
+		""" 2.6 autostep
+
+		firstword, step = get_step_from_text(self)
+		if step:
+			if subject.lower().startswith(firstword+':'):
+				subject = subject[len(firstword)+1:].strip()
+		"""
 		self.__debug('')
 		gui = self.gui
 
@@ -1174,6 +1181,28 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		margin = 40
 		self.gui._row4_noteTextWidgets.setFixedHeight(
 	                                      textedit_height + image_heights + margin)
+
+def get_step_from_text(self):
+	subject = self.box.gui.f_subject.toPlainText()
+
+	steps = self.gui.step_combo.data
+	if not steps\
+	   or (' ' not in subject and ':' not in subject):
+		return '', None
+
+	if ' ' not in subject and ':' not in subject:
+		return '', None
+	firstword = firstword2 = subject.strip().split(' ')[0].split(':')[0].lower()
+	if firstword=='clean':
+		firstword2 = 'cleanup'
+	if firstword=='edit':
+		firstword2 = 'editorial'
+
+	if firstword2 in [x['code'] for x in self.gui.step_combo.data]:
+		return firstword, [x for x in self.gui.step_combo.data\
+		                   if x['code']==firstword2][0]
+	return '', None
+
 """
 def __NOTEEDIT_cancel_create_note(self):
 	qth.setValue(self.gui.f_subject_edit, '', True)

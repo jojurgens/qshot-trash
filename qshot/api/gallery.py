@@ -101,7 +101,7 @@ def create(entity, dropped,
 	records = []
 	for f in new_files:
 		_log(1, f, verbosity, start_time)
-		if f.size()==0:
+		if f.size_bytes()==0:
 			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
 			continue # todo: message
 
@@ -149,7 +149,7 @@ def create(entity, dropped,
 		    frame         = framenumber,
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
-		    file_size     = f.size(),
+		    file_size     = f.size_kb(),
 		    file_size_pretty = f.size_pretty()
 		)
 		if entity['entity_type']=='Project':

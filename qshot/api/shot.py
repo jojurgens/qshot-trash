@@ -621,9 +621,9 @@ def get_next_shotnumber(shots, insert_after=None):
 
 ##if __name__=='__main__':
 ##	shots = m.Shot.find(m.Shot.projectname=='odd',
-##		                m.Shot.seqname=='q016.0')
+##		                m.Shot.seqname=='q007.0')
 ##	for s in shots:
-##		s.audio = r'N:/Odd/editorial/sequences/q016.0/audio/shots/%s_v003.wav' % s.code
+##		s.audio = r'N:/Odd/editorial/sequences/q007.0/audio/shots/%s_v002.wav' % s.code
 ##		s.audio_offset = 0
 ##m.Shot.commit()
 

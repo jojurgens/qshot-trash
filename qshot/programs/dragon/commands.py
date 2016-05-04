@@ -10,6 +10,7 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.programs.dragon.cuts as cuts
@@ -244,10 +245,7 @@ class FinishShoot(object):
 
 		# do qube
 		# ...
-		import qshot.entities.note.note_widgets as note_widgets
-		dialog = note_widgets.CreateNoteDialog(self.widget, self.shot,
-		                                       self.shoot_tasks[0])
-		dialog.exec_()
+		self._show_note_dialog()
 
 		if self.widget and self._SHOW_MESSAGES:
 			from qshot.qt import QtGui
@@ -257,6 +255,13 @@ class FinishShoot(object):
 		elif self.callback:
 			self.callback('info', 'Finished shoot on '+self.shot)
 		self.saved = True
+
+	@qshot.catch_errors
+	def _show_note_dialog(self):
+		import qshot.entities.note.note_widgets as note_widgets
+		dialog = note_widgets.CreateNoteDialog(self.widget, self.shot,
+	                                           self.shoot_tasks[0])
+		dialog.exec_()
 
 	"""
 	def _validate_take_status(self):
