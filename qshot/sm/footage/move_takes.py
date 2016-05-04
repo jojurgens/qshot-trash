@@ -7,6 +7,11 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 #-------------------------------------------------------------------------------
 import qshot
+print 'Script:        ', __file__
+print 'Python version:', sys.version
+print 'Python exe:    ', sys.executable
+print 'Qshot:         ', qshot
+print '.'*80
 from qshot import Path
 import qshot.api._base as api
 from qshot.api.find import fancyfind
