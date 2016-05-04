@@ -49,7 +49,7 @@ class CreateThumbnailFilmstrip(object):
 
 		# get database record (if passed entity isn't one already)
 		self.entity_type = entity_type
-		ent = self.entity = resolve_entity(self.entity_type, self.entity)
+		ent = self.entity = api.resolve_entity(self.entity_type, self.entity)
 		del(entity_type)
 
 		if ext:
@@ -507,7 +507,7 @@ def create_version_thumbnails(versions,
 	args = locals().copy()
 	args.pop('versions')
 
-	versions = resolve('Version', versions)
+	versions = api.resolve('Version', versions)
 	shitamaboob = []
 	for v in versions:
 		shitamaboob.append(CreateThumbnailFilmstrip(v, lazy=False, **args))

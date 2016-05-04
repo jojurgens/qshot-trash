@@ -22,7 +22,7 @@ if 'maya' not in sys.executable:
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
-NEW_FUCKSHITTERS = []
+NEW_VERSIONS = []
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version

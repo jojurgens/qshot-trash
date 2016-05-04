@@ -437,8 +437,9 @@ class MayaPublish(object):
 
 
 def validateUniqueNames(shotNames):
-	"""Assert that given list of shot names only contains no duplicated.
-	Show ``confirmDialog`` if not"""
+	"""
+	Assert that given list of shot names has no duplicates.
+	Show ``confirmDialog`` if it does."""
 	LOG.debug('')
 	dupes = set([x for x in shotNames if shotNames.count(x) > 1])
 	if dupes:
