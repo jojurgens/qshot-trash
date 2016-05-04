@@ -157,6 +157,8 @@ class Steps3(_Steps):
 		return getattr(self, key)
 
 	def get(self, entity_type, projectcode=None, playable=False, step=''):
+		if isinstance(entity_type, bool):
+			raise TypeError('entity_type')
 		if isinstance(projectcode, bool):
 			raise TypeError('projectcode')
 		if projectcode == 'projectcode' and entity_type=='Asset':

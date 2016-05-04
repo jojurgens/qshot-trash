@@ -894,8 +894,6 @@ class PlayList(sdict):
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
 		import qshot.programs.dragon.paths as tpaths
-##		for entry in INPUT:
-##		entity = entry['_entity']
 		takepath = entry['source']
 		if '.dgn' in takepath:
 			if entry['_entity']['entity_type'] == 'Shot':
@@ -904,7 +902,7 @@ class PlayList(sdict):
 				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
 
 			paths = tpaths.get_paths(**takedata)
-			take_version = self.rv_options['take_version']
+			take_version = self.rv_options.get('take_version')
 			if take_version == '5k':
 				takepath = paths['frame'].replace('.%s', '.jpg')
 			elif take_version == 'raw':

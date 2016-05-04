@@ -48,6 +48,7 @@ _ = sdict
 import qshot.configg.step_status_config_ODD as conf_odd
 import qshot.configg.step_status_config_knerten4 as conf_k4
 import qshot.configg.step_status_config_elias as conf_elias
+import qshot.configg.step_status_config_olsenbanden_2016 as conf_olsen
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -56,20 +57,22 @@ VFX = 'vfx'
 _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
-                            comp  =   _STATUS_DEFAULT[:],
-                            cleanup  =   _STATUS_DEFAULT[:],
-                            xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+_t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
+                            comp      = _STATUS_DEFAULT[:],
+                            cleanup   = _STATUS_DEFAULT[:],
+                            xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
                             editorial = ['audio_xsheet_error','audio_error',
                                          'edit_error','conform_error',
 										'retime','length_change',
                                         'merge_shots','split_shots',
                                         'rev','apr','rej'],
-                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
-                            convert =   ['urg','ip','rej','fin','omt','hld'],
+                            shoot     = ['wtg','rdy','ip','apr','fin','omt','hld','smhld'],
+                            convert   = ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
-                            offline = ['wtg','rdy','ip','rej','hld','apr','fin'])
-#_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
+                            offline   = ['wtg','rdy','ip','rej','hld','apr','fin'])
+_t['cleanup'].append('smhld')
+_t['comp'].append('smhld')
+
 
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          anim = _STATUS_DEFAULT[:],
@@ -213,7 +216,7 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
-                AssetXXX = ({'code': 'design',                   'name': 'Design'},
+                AssetXXX = ({'code': 'design',                'name': 'Design'},
                          {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
                          {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
                          {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
@@ -257,9 +260,10 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
-        odd = conf_odd.ODD_PIPELINE_STEPS,
+        odd      = conf_odd.ODD_PIPELINE_STEPS,
         knerten4 = conf_k4.K4_PIPELINE_STEPS,
-        elias = conf_elias.ELIAS_PIPELINE_STEPS,
+        elias    = conf_elias.ELIAS_PIPELINE_STEPS,
+        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS, 
 
         stratos_melky = _(
             steps = _(
@@ -349,6 +353,7 @@ STATUS_CODES_NAMES = [
     ('prw_apr', 'Preview Approved'),
     ('ip',   'In Progress'),
     ('hld',  'Stopped'),
+    ('smhld',  'On Hold'),
     ('view',  'View'),
     ('rev',  'To Approval'),
     ('apr',  'Approved'),

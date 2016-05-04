@@ -456,6 +456,8 @@ class TaskFilterRow(QtGui.QWidget):
 				self.code = name
 				self.icon = qicons2.arrow.thin_right_8
 				self.checkable = False
+			def __getitem__(self, key):
+				return self.__dict__[key]
 
 
 		if step not in ('xsheet','editorial','convert'):

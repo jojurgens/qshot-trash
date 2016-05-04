@@ -536,6 +536,8 @@ class StatusWidget(QtGui.QWidget):
 				self.code = name
 				self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
 				self.checkable = False
+			def __getitem__(self, key):
+				return self.__dict__[key]
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '

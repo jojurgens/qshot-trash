@@ -621,6 +621,8 @@ def comboDemo(parent, data):
 			self.code = code
 			self.icon = None # qicons.arrow.thin_right_8
 			self.checkBox = True
+		def __getitem__(self, key):
+			return self.__dict__[key]
 
 	data = map(Bobby, data)
 
