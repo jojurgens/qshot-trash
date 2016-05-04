@@ -846,12 +846,13 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 		if self._shot._SHOOT_TASK:
 			if 	self._shot._SHOOT_TASK.status:
-				status = STATUSES[self._shot._SHOOT_TASK.status]
-				pixmap = status.icon.getQPixmap()
-				icon_y = y+5
-				if self.config['showThumbnails']:
-					icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-				painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
+				status = STATUSES.get(self._shot._SHOOT_TASK.status)
+				if status:
+					pixmap = status.icon.getQPixmap()
+					icon_y = y+5
+					if self.config['showThumbnails']:
+						icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+					painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
 		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
 		painter.setPen(pen)

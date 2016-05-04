@@ -363,8 +363,12 @@ def set_create_note_mode(self, on_off, hide_reply_boxes=False):
 
 def get_step_from_text(self):
 	subject = self.box.gui.f_subject.toPlainText()
-	if ' ' not in subject and ':' not in subject:
+	steps = self.gui.step_combo.data
+
+	if not steps\
+	   or (' ' not in subject and ':' not in subject):
 		return '', None
+
 	firstword = firstword2 = subject.strip().split(' ')[0].split(':')[0].lower()
 	if firstword=='clean':
 		firstword2 = 'cleanup'
