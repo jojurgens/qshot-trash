@@ -52,7 +52,7 @@ colors = {
 ##	pass
 
 
-import treeview.window2 as qtlib_window
+import window2 as qtlib_window
 
 def refresh():
 	pass

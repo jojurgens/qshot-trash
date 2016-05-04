@@ -197,24 +197,24 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 
 	def cmd_setSeqName(self):
 		# todo: Why is this triggered multiple times?
-		return # 2013
+##		return # 2013 #2016-05-04
 ##		self.assertShots()
-##		name = self.sequenceName_lineEdit.text()
-##		if self.CUTLIST.seqname == name:
-##			return
-##		self.CUTLIST.seqname = str(name)
+		name = 'q002.0' # olsenbanden
+		if self.CUTLIST.seqname == name:
+			return
+		self.CUTLIST.seqname = str(name)
 ##		#if hasattr(self.CUTLIST, 'shots_renamed'):
-##		self.cmd_rename_shots()
+		self.cmd_rename_shots()
 
 	def cmd_rename_shots(self):
-		return # 2013
+##		return # 2013 #2016-05-04
 ##		self.assertShots()
-##		tm = time.time()
-##		seqname = self.sequenceName_lineEdit.text()
-##		self.CUTLIST.rename_shots(seqname)
-##		print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
-##		self.VIEW.updateView
-##		self.updateView(groupBy=None, sortBy='cut_order') # signal
+##		tm = time.time() 
+ 		seqname = 'q00.0' # olsenbanden
+		self.CUTLIST.rename_shots(seqname)
+		print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
+		self.VIEW.updateView
+		self.updateView(groupBy=None, sortBy='cut_order') # signal
 
 	def cmd_set_image_sequence(self):
 		self.assertShots()
@@ -797,7 +797,7 @@ class RvBox(object):
 		time.sleep(1)
 
 
-def main(projectname='knutsen', demo=0, fps=24, **kwargs):
+def main(projectname='olsenbanden_2016', demo=0, fps=24, **kwargs):
 	CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 

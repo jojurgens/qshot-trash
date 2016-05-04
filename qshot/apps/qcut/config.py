@@ -1,5 +1,5 @@
 from qshot import Path
-xml_dir = Path(r'N:\%s\editorial\publish\xml')
+xml_dir = Path(r'P:\%s\editorial\publish\xml') # todo 2016-05-04: P or N (olsenbanden)
 
 
 import os

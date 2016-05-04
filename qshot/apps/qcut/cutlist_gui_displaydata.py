@@ -3,10 +3,10 @@ import treeview.data
 from treeview._import_modules import *
 from treeview._import_modules import _QBrush, _QColor
 
-here = os.path.dirname(os.path.dirname(__file__))
-sys.path.append(here)
-from qshot.lib.edl.timecode import f2t
-del(sys.path[-1], here)
+##here = os.path.dirname(os.path.dirname(__file__))
+##sys.path.append(here)
+##from qshot.lib.edl.timecode import f2t
+##del(sys.path[-1], here)
 
 
 class DisplayData(treeview.data.DisplayData):
