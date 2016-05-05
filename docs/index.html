@@ -63,6 +63,14 @@ em.clearly_highlight_element a.clearly_highlight_delete_element {
 }
 }
 </style>
+
+<script>
+$(document).ready(function() {
+    $('#showmenu').click(function() {
+            $('.menu').slideToggle("fast");
+    });
+});
+</script>
 </head>
 
 <body bgcolor="#494949" text="#CCCCCC" style="font-family: Arial; width: 850px; margin-left: 150px;">
@@ -83,7 +91,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4">Qshot </font><font size="+1"> 2.5.6</font></strong>
+<strong><font size="+4">Qshot </font><font size="+1"> 2.6</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -100,9 +108,124 @@ FISK FJERT KUK
   <a href="hotkeys.html">Hotkeys</a>
 <!-- end top links-->
 </p>
+
+<h1>Qshot 2.6</h1>
+<p><strong>April 13</strong></p>
+<p>Custom Tasks</p>
+<p><strong>Gallery:</strong><br>
+Add files to Gallery on task page</p>
+<p><strong>Text search</strong>: <br>
+Multiple lines of code or id</p>
+<p><strong>Auto step</strong><br>
+  If you type the name of the pipeline step first in 
+the subject line for a note, Qshot wil automaticalluy set that as the step on the note.
+</p>
+<p><strong>Database connections</strong><br>
+Qshot should disconnect from the database a lot less than before - this has been a major problem when connecting to Qwshot over VPN (Grini &amp; Animando)</p>
+<p><strong>New Task statuses: </strong><br>
+<img src="../icons/qshot/status/handout.png" width="16" height="16"> <em>Handout</em><br>
+T
+he director(s) need to provide instrucvtions before an artist starts on a task.</p>
+<p><img src="../icons/shotgun/task_onHold.png" alt="" width="16" height="16">On Hold<br>
+  The task has started, but is not being worked on at the moment. For example, this is used on Hakkebakke when some plates have been shot, but additional plates will be shot at a later date. <br>
+  <br>
+  This is not the same as the status <img src="../icons/qshot/status/stop.png" width="12" height="12"> <em>Stopped</em>, which should only be used in emergencies, when someone has to stop doing a task RIGHT now because theres a mistake somewhere (wrong audio or frame range, for example) anbd that problem needs tp be resolved as soon as possible.</p>
+<p><strong>Behind the scenes</strong><br>
+While there's not that many new features in this release, Qshot 2.6 contains a huge amount of bugfixes and improvements all over the place - particularly in relation to the Elias production. </p>
+<div id="showmenu"><i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> Show complete list of changes</i></div>
+<div class="menu" style="display: none;">
+
+<pre style="background-color:rgb(51,51,51)">
+**THUMBNAILS**
+  - Gigantic refactor. Everything moved to new qshot.thumbnail package.
+  - Works with Animando.
+
+**CUSTOM TASKS**
+  - Added custom tasks (not linked to entity); create task gui
+  - Task NoteCount cell
+  - Hide editorial step; wtg is none-working
+  - Auto Show/Hide Task code column
+
+**QSHOT 3 COMPATIBILITY**
+  - Moved config to _config; config_tasks to _config.status, _config.step
+  - Move a lot of classes around; task filter boxes, BuildBoxQuery, etc
+  - Deleted filterbox_new, filterbox_old
+  - Backported loginWidget, projectmenu - moved code from gui/misc
+  - Removed gui/widgetss; gui.widgets.py; moved stuff to gui/widgets
+
+**APPLICATION/ENGINE**
+  - Downported main stuff from Qshot 3
+  - Moved cmd_thumbnail_command(), cmd_open_dir() from EntityPage to Application
+  - SIGNAL_COMMAND2 - signal with operation str only, no arguments
+  - qtwidgets take APP argument, cleaning and backport from 3.0
+  - Moved restart command; some cleaning
+  - Movie Export/Scan Versions apps - mega nice refactor of gui
+  - gui methods - build_gui, show, exec_
+  - Moved ExportMovie gui from shot_actions to Application
+  - Added lib/debug; moved stuff from gui/misc to Application, Engine and debug - list_pyfiles, wing, reload_scripts, show_logwindow, build_reload_button, show_stacktrace
+  
+  APPLICATION: Moved show_logwindow, wing_debug, reload_scripts, show_shell
+  APPLICATION: Moved scan_versions() from misc to app; added debug option (don't run command line)
+
+**DB SESSION**
+  - Auto-create new session on disconnect/fail
+  - Animondo use sql over vpn
+
+**GALLERY**
+  - Show info on hover; better missing file message
+  - Toolbar - hide comment search field
+  - Fixed dragdrop to Gallery in Task page
+
+**BUGFIXES**
+  - database_error dialog - fix if passed message is an exception
+  - Odd bugfixes on scan_versions - set_master()
+  - catch_errors only die if user is jo
+
+**COPY/PASTE**
+  - Implemented on Application
+  - All editors set option.widget.isEditing
+  - Still kind'a ccrappy with readonly cells
+
+**VERSIONS**
+  - Cleanup/bugfix 
+  - Version.master set layer and master correctly on comp renders
+  - Purge Version files works w Odd
+  - 2.6 VERSIONS: Cleanup set layer, set main
+  - Scan Versions gui: Show cancel button; added qshot.PYTHONW
+
+**QGRID:** 
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip. Fixes annoying disappearing values on bottom row
+  - Removed shitty piece of code that made Gallery INSANELY slow. Still slooooow though
+  - Mega clean Grid._on_data_edited()
+
+**STUFF**
+  - obfuscate
+  - TAGS mega refactor, downport
+  - MODEL/QUERY defer, undefer; model.Base.query() cleaning; model.Base.query unittest
+  - Fixed login for new user name system
+  - Improve reload grid after creating entities
+  - Improve clear grid - nothing left behind
+  - Allow running test db on Carl/Georg
+  - Don't show toolbar label/create button if page is subtab
+  - Dont show right side panel in subtab (Task movie panel, for example)
+  - Changed grid contextmenu arguments
+  - Asset page file browser: Use assetpath.py if root folder not set on asset
+  - QTest - move sub/right splitters
+  - Text search: Multiple lines of code or id
+  - Removed ProjectMenu from CreateAsset dialog
+  - qscripts_jj2 - Updated to this version. Called by Qube/QRender to scan versions after arnold jobs done
+  - shot details widgets: A lot of cleanup, remove/comment trash
+  - Add cut_data column (solan2); show summary html
+  - Step icons can be used for statuses with same name.
+  - Do allow ÆØÅ in asset names
+</pre>
+
+</div>
+
+
 <p>&nbsp;</p>
 <h1>Qshot 2.5.6</h1>
-<p><strong>April x</strong></p>
+<p><strong>April 13</strong></p>
 <ul>
   <li>
   Various fixes and tweaks for <em>Elias</em> and <em>Knerten 4</em></li>
