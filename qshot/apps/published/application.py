@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os,sys,time
 import datetime as dt
+import weakref
 _TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -71,6 +72,9 @@ class PublishApp(_qshot_core.Application):
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
 		self.window.logEntry('execute '+operation, args)
+		if operation == 'integrator_publish':
+			self.show_qpublish()
+			return
 		if operation in self._commands._commands\
 		   or operation.startswith('register'):
 			if not self.context:
@@ -87,6 +91,18 @@ class PublishApp(_qshot_core.Application):
 		reload(publish_scratch)
 		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
+		
+	def show_qpublish(self):
+		import qpublish.qpublish as qp
+		reload (qp)
+		widget = qp.QPublish()
+		widget.update_publish_plugin_list()
+		widget.show()
+		self.THINGS.setdefault('qpublish', [])
+		self.THINGS['qpublish'].append(weakref.proxy(widget))
+		return widget
+		
+	
 
 	def __slots(self): pass
 
