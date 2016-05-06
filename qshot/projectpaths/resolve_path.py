@@ -109,7 +109,8 @@ def project(path, projectdir=''):
 	# TODO: Support unc paths and qarchive/R: paths
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
-
+	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
+		return 'qshot_test_project'
 	projectname = ''
 	path = _normpath(path)
 
@@ -145,6 +146,8 @@ def split_project(path, projectdir=''):
 	   >>> split_project('N:/knutsen/footage/q001.0/shots')
 	   [Path('N:/knutsen'), 'footage/q001.0/shots']
 	"""
+	if path.startswith('S:/pipeline/test_projects/'):
+		return 'S:/pipeline/test_projects/qshot_test_project', path.split('qshot_test_project/')[1]
 	path, projectdir = _normpath(path), _normpath(projectdir)
 	if projectdir and projectdir not in path:
 		if ':' in path:
