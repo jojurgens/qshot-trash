@@ -72,9 +72,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = None
 		version = 'beta %s (qshot %s)' % (__version__, qshot.__version__)
 		if self.APP.engine.database_config['mysql_test_database']:
-			self.setWindowTitle('Qshot Loader - TEST DATABASE - ' + version)
+			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
-			self.setWindowTitle('Qshot Loader - ' + version)
+			self.setWindowTitle('QLoad 2 - ' + version)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png

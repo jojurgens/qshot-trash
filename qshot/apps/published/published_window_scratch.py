@@ -1,3 +1,4 @@
+
 import sys
 from qshot import Path
 import qshot.sql.model as m
@@ -113,12 +114,14 @@ def enabled_actions(entity, context):
 
 	if entity['file_exists']:
 		if current_selected:
-			enabled.extend(['integrator_publish',
+			enabled.extend(['integrator_launch_file',
+			                'integrator_publish',
 			                'integrator_save_snapshot',])
 		else:
 			if MAYA:
 				enabled.extend(['integrator_import_file',
-				                'integrator_reference_file'])
+				                'integrator_reference_file',
+				                'integrator_open_file'])
 			enabled.append('integrator_launch_file')
 	else:
 		enabled.append('integrator_create_file')

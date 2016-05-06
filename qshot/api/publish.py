@@ -11,9 +11,9 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
                       workfile_records = None, add_to_session=True, commit=True,
                       **kwargs):
 	"""
-	Get ProjectFile record for workfile (matches on project-relative path), or create new one. Normally, the
-	workfile argument is just the path to file, but it can also be an actual
-	WorkFile database record."""
+	Get ProjectFile record for workfile (matches on project-relative path), or
+	create new one. Normally, the workfile argument is just the path to file,
+	but it can also be an actual WorkFile database record."""
 	# kwargs['force_create_new_record'] = True  # debug danger!
 
 	# Check arguments

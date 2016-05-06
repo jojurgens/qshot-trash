@@ -143,6 +143,7 @@ def screenGrab(APP, entities):
 def register_new_workfile(filepath, context, operation, message='', thumbnail_path=''):
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api.publish as publish
+
 	message = message.strip()
 	if operation=='register_default_file':
 		message = message or 'Default file created by Qshot Loader'
