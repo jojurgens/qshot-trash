@@ -11,10 +11,16 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 
-print 'c', os.path.exists('c:/')
-print 's', os.path.exists('s:/')
+##print 'c', os.path.exists('c:/')
+##print 's', os.path.exists('s:/')
 if not os.path.exists('s:/'):
-	raise Exception('s is missing')
+	raise Exception('s:/ is missing')
+import qshot
+print 'Script:        ', __file__
+print 'Python version:', sys.version
+print 'Python exe:    ', sys.executable
+print 'Qshot:         ', qshot
+print '.'*80
 # ------------------------------------------------------------------------------
 
 import qshot.config as CONFIG
