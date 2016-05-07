@@ -78,8 +78,8 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 			        'rangeExecution': 'chunks:%i'%chunks,
 			        'range':          framerange_str,
 			        'allNodes_Write': 'WriteEXR,WriteJPEG',
-		            'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
-		            ##'regex_outputPaths': r'Writing (.*).jpeg took [0-9.\-]+ seconds',
+		            #'regex_outputPaths': r'Writing (.*).(jpg|jpeg|png) took [0-9.\-]+ seconds',
+		            'regex_outputPaths': r'Writing (.*.(jpg|jpeg|png|SwedishIT)) took [0-9.\-]+ seconds',
 		            ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds',
 			        },
 		        'env': {
