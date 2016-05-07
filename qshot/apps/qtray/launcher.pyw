@@ -55,8 +55,15 @@ NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalA
 PROGRAMS  = {
 		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
                               'Nuke 9 (no scripts/plugins)',
-                              '-', 'Nuke Studio',
-                              '-', 'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta'],
+                              '-', 
+                              'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
+                              'Nuke 10 (no scripts/plugins)',
+                              '-',
+                              'Nuke Studio',
+                              '-', 
+                              'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
+                              '-', 
+                              'Nuke 10/Qshot 3 beta', 'NukeX 10/Qshot 3 beta', 'Nuke 10 Assist/Qshot 3 beta'],
 		    'nuke_default': 'Nuke 9',
             'nuke': {
 
@@ -68,19 +75,38 @@ PROGRAMS  = {
                         'icon': qicons.logos.nukeX9,
                         'execute': NUKE_BAT + ' nuke9 --nukex'},
 
-##		        'NukeX 9 Assist': {
-##                    'icon': qicons.logos.nuke9,
-##                    'execute': NUKE_BAT + ' nuke9 --nukeassist'},
+		        'NukeX 9 Assist': {
+                    'buttonLabel': 'N9 Assist',
+                    'icon': qicons.logos.nuke9,
+                    'execute': NUKE_BAT + ' nuke9 --nukeassist'},
 
 		        'Nuke 9 (no scripts/plugins)': {
                     'buttonLabel': 'N Default',
                     'icon': qicons.logos.nuke9grey,
                     'execute': NUKE_BAT + ' nuke9 --safe -V'},
 
+		        'Nuke 10':  {
+                    'icon': qicons.logos.nuke9,
+                    'execute': NUKE_BAT + ' nuke10'},
+
+		        'NukeX 10': {
+                        'icon': qicons.logos.nukeX9,
+                        'execute': NUKE_BAT + ' nuke10 --nukex'},
+
+		        'NukeX 10 Assist': {
+                    'icon': qicons.logos.nuke9,
+                    'execute': NUKE_BAT + ' nuke10 --nukeassist'},
+
+		        'Nuke 10 (no scripts/plugins)': {
+                    'buttonLabel': 'N Default',
+                    'icon': qicons.logos.nuke9grey,
+                    'execute': NUKE_BAT + ' nuke10 --safe -V'},
+
+
 		        'Nuke Studio': {
                     'buttonLabel': 'N Studio',
                     'icon': qicons.logos.nukeStudio,
-                    'execute': NUKE_BAT + ' nuke9 --studio'},
+                    'execute': NUKE_BAT + ' nuke10 --studio'},
 
                 'Nuke 9/Qshot 3 beta': {
                     'buttonLabel': 'N9-beta',
@@ -91,6 +117,28 @@ PROGRAMS  = {
                     'buttonLabel': 'N9X-beta',
                     'icon': qicons.logos.nukeX9,
                     'execute': NUKE_BAT + ' nuke9beta --nukex'},
+
+		        'Nuke 9 Assist/Qshot 3 beta': {
+                    'buttonLabel': 'N9-a bta',
+                    'icon': qicons.logos.nukeX9,
+                    'execute': NUKE_BAT + ' nuke9beta --nukeassist'},
+
+
+                'Nuke 10/Qshot 3 beta': {
+                    'buttonLabel': 'N10-beta',
+                    'icon': qicons.logos.nuke9,
+                    'execute': NUKE_BAT + ' nuke10beta'},
+
+		        'NukeX 10/Qshot 3 beta': {
+                    'buttonLabel': 'N10X-beta',
+                    'icon': qicons.logos.nukeX9,
+                    'execute': NUKE_BAT + ' nuke10beta --nukex'},
+
+		        'Nuke 10 Assist/Qshot 3 beta': {
+                    'buttonLabel': 'N10 asst',
+                    'icon': qicons.logos.nukeX9,
+                    'execute': NUKE_BAT + ' nuke10beta --nukeassist'},
+
 
 ##                'Nuke 10/Qshot 3 beta': {
 ##                    'buttonLabel': 'N9-beta',
@@ -371,6 +419,7 @@ class QLaunch(_base):
 	def _launch_nuke(self, *x):
 		version = self.versions['nuke']
 		puke = self.config['nuke'][version]
+		print puke['execute']
 		startfile(puke['execute'], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()
