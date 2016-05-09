@@ -197,6 +197,8 @@ class Page(EntityPage):
     <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
     <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
     <tr><td><b>Description:</b>        </td><td>{description}</td></tr>
+    <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
+    <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
 </table>'''.format(**values))
 
 	def _after_page_selected(self, *args, **kwargs):

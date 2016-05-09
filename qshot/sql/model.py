@@ -70,7 +70,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	due         = sq.Column(sq.Date,          default='')
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
-	fps         = sq.Column(sq.Integer,       default='')
+	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
 	start_date  = sq.Column(sq.Date,          default='')
 	due_date    = sq.Column(sq.Date,          default='')
