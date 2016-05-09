@@ -206,7 +206,7 @@ class QuerySet(object):
 		if joins:
 			self.add_joins(joins)
 
-		if text_search:
+		if text_search and text_search.strip():
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
