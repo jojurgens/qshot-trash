@@ -304,8 +304,11 @@ class _ShotNameMatch(object):
 	def __init__(self, searchtext):
 		self.searchtext = searchtext
 		self.searchtext_cleaned = self._clean_searchtext(searchtext)
-		self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
-		self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+		try:
+			self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
+			self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+		except:
+			self.wildcard_text = None
 
 	@classmethod
 	def _clean_searchtext(cls, searchtext):

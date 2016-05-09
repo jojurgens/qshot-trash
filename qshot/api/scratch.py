@@ -94,18 +94,29 @@ def text_search(self, entity_type, text, hacky_args=None):
 	if entity_type == 'Shot':
 		import qshot.api.shot as api_shot
 		wildcard_text = api_shot.shot_searchstring(text)
-		wildcard_text = wildcard_text.replace('*','%')
-		text = text.replace('*','%')
-		if not text.startswith('%'):
-			text = '%'+text
-		if not text.endswith('%'):
-			text += '%'
-		q = q.filter(m.or_(m.Shot.code.like(wildcard_text),
-		                   m.or_(m.Shot.title.like(text),
-		                         m.Shot.description.like(text))))
+		if wildcard_text:
+			wildcard_text = wildcard_text.replace('*','%')
+			text = text.replace('*','%')
+			if not text.startswith('%'):
+				text = '%'+text
+			if not text.endswith('%'):
+				text += '%'
+			q = q.filter(m.Shot.code.like(wildcard_text))
+			#sqh.print_query(q)
+		elif ',' or ' ' in text:
+			if ',' in text:
+				tokens = [x.strip() for x in text.split(',')]
+			else:
+				tokens = [x.strip() for x in text.split(' ')]
+			if all([x.isdigit() for x in ''.join(tokens)]):
+				q = q.filter(m.Shot.id.in_(map(int,tokens)))
+			else:
+				q = q.filter(m.or_(m.Shot.code.in_(tokens),
+				                   m.or_(m.Shot.title.like(text),
+				                         m.Shot.description.like(text))))
+		print 'TEXT SEARCH:'
 		sqh.print_query(q)
-
-		print 'WILDCARD', text,'>',wildcard_text
+		print
 		return q
 
 	q = self.query
