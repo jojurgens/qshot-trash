@@ -1131,6 +1131,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	step        = sq.Column(sq.String(32), default='')
 	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
+	status_changed = sq.Column(sq.DateTime, nullable=True)
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
@@ -1197,6 +1198,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		if (value or self.status)\
+		   and value != self.status:
+			self.status_changed = dt.datetime.now()
+		return value
 
 
 # ==============================================================================
