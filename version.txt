@@ -95,6 +95,10 @@ This is the first Animando/Elias Qshot version
 
 --------------------------------------------------------------------------------
 
+# 2.5.6d 2016-05-09
+* Hakke exr writeNode - not dpx
+* Added Nuke Assist & Nuke 10
+* Swsedish fix denoise regex_outputPaths
 
 # 2.5.6c 2016-05-02
 * Use qshot_64 for scan denoise footage
