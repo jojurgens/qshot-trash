@@ -1,13 +1,15 @@
-3.0 alpha 7
-3.0_alpha_7
+3.0 alpha 7b
+3.0_alpha_7b
 3.0
 2.5_beta_8c
 doc:2.5x
-released:2016-02-08
+released:2016-05-09
 
 https://jojurgens:XXX@github.com/qvistenanimation/qshot.git
 ================================================================================
 
+3.0 alpha 7 - 2016-05-09
+Set Hakke writenodes to exr, not dpx
 
 3.0 alpha 7 - 2016-05-02
 Hakke scan denoise footage

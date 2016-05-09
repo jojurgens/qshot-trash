@@ -12,7 +12,6 @@ if not IS_GUI:
 		print x
 	nuke.message = prnt
 
-
 import qshot.loggers as _loggers
 _logname = _loggers.get_logname(__file__)
 _logger = _loggers.register_logger(_logname)
@@ -25,9 +24,10 @@ def main(projectname='hakkebakke', shotname='',
 	If footage hasnt already been loaded into default readNodes; loads takes and
 	sets the output paths on the writeNodes
 	"""
-	DEBUG('CLEAR_LOGVIEW')
+	#DEBUG('CLEAR_LOGVIEW')
 	print '-'*100
-	print '\n[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
+	print '[QSHOT]',__file__
+	print '[QSHOT] Executing qshot.apps.sm_nuke.load_footage.load_footage() (%s)' % __file__
 	filepath = Path(os.getenv('NUKE_FILENAME',
 	                          nuke.root().knob('name').value()))
 
@@ -230,7 +230,7 @@ def set_write_paths(comp, takes, shotname):
 	if comp:
 		# set shot/output_comp paths
 		output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'
-		qWrite_master[0]['file'].setValue(output+'dpx')
+		qWrite_master[0]['file'].setValue(output+'exr')
 		qWrite_jpeg[0]['file'].setValue(output+'jpeg')
 	else:
 		# set shot/plate paths (for cleanup renders)
