@@ -110,32 +110,62 @@ FISK FJERT KUK
 </p>
 
 <h1>Qshot 2.6</h1>
-<p><strong>April 13</strong></p>
-<p>Custom Tasks</p>
-<p><strong>Gallery:</strong><br>
-Add files to Gallery on task page</p>
-<p><strong>Text search</strong>: <br>
-Multiple lines of code or id</p>
-<p><strong>Auto step</strong><br>
-  If you type the name of the pipeline step first in 
-the subject line for a note, Qshot wil automaticalluy set that as the step on the note.
+<p><strong>May 10</strong></p>
+<h3>Custom Tasks</h3>
+<p> <img src="images/custom_tasks.png" width="300" height="159"   style="padding-right:15px;"  align=left> Qshot now supports tasks that are NOT linked to a specific shot or asset. These work just as normal tasks, in that they can be assigned to a specific user, can have statuses, and one can write notes on them. </p>
+<p><img src="images/task_type_filters.png" width="150" height="36"   style="padding-left:15px;"  align=right>Custom Tasks show up in the Task page, as long as the <em>All</em> or <em>Other</em> filters are enabled.<br>
 </p>
-<p><strong>Database connections</strong><br>
-Qshot should disconnect from the database a lot less than before - this has been a major problem when connecting to Qwshot over VPN (Grini &amp; Animando)</p>
-<p><strong>New Task statuses: </strong><br>
-<img src="../icons/qshot/status/handout.png" width="16" height="16"> <em>Handout</em><br>
-T
-he director(s) need to provide instrucvtions before an artist starts on a task.</p>
-<p><img src="../icons/shotgun/task_onHold.png" alt="" width="16" height="16">On Hold<br>
+<p>&nbsp;</p>
+<h3><strong>Shot search</strong></h3>
+<p> <strong><img src="images/shot_search_multi.png" alt="" width="278" height="36"  align=left style="padding-right:15px;"></strong>You can search for multiple shots, assets etc at the same time, by entering a a list of names separated by spaces, commas or line breaks.</p>
+<p>Qshot already lets you  search for shots by using shorter version of the shot names. This has been expanded to also work with versions, takes and tasks. So now you can search for items using search text like this:</p>
+<ul>
+  <li><em>1 8</em></li>
+  <li><em>q1s8</em> - or <em>q1 s8</em></li>
+  <li><em>q001 s008</em></li>
+  <li> <em>q*1.0_s*8*</em></li>
+</ul>
+<p>With all of these variations - and many others - Qshot will search for shots named <em>q004.0_s008.0</em>, or takes, versions or tasks whose name starts with that shotname.</p>
+<h3><strong>Notes: Auto set step</strong></h3>
+<p><img src="images/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in 
+  the subject line for a note, Qshot will automatically set that as the step on the note. </p>
+<ul>
+  <li>You can't type <em>only</em> the name of the step - the subject line needs to actually contain something. Otherwise we'll just end up with a million notes with the subject <em>anim</em>.</li>
+  <li>If you separate the step and subject text with a colon ( : ), the step is removed from the subject line
+  when the note is saved</li>
+</ul>
+<h3>New Task statuses</h3>
+<p><br>
+  <img src="../icons/qshot/status/handout.png" width="16" height="16"> <strong>Handout</strong><br>
+  T
+he director(s) need to provide instructions before an artist starts on a task.</p>
+<p><img src="../icons/shotgun/task_onHold.png" alt="" width="16" height="16"><strong>On Hold</strong><br>
   The task has started, but is not being worked on at the moment. For example, this is used on Hakkebakke when some plates have been shot, but additional plates will be shot at a later date. <br>
   <br>
-  This is not the same as the status <img src="../icons/qshot/status/stop.png" width="12" height="12"> <em>Stopped</em>, which should only be used in emergencies, when someone has to stop doing a task RIGHT now because theres a mistake somewhere (wrong audio or frame range, for example) anbd that problem needs tp be resolved as soon as possible.</p>
-<p><strong>Behind the scenes</strong><br>
-While there's not that many new features in this release, Qshot 2.6 contains a huge amount of bugfixes and improvements all over the place - particularly in relation to the Elias production. </p>
-<div id="showmenu"><i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> Show complete list of changes</i></div>
+This is not the same as the status <img src="../icons/qshot/status/stop.png" width="12" height="12"> <em>Stopped</em>, which should only be used in emergencies, when someone has to stop doing a task RIGHT NOW because there's a mistake somewhere (wrong audio or frame range, for example) and that problem needs to be resolved as soon as possible.</p>
+<h3>This and that</h3>
+<p><strong>Database connections</strong><br>
+Qshot should disconnect from the database a lot less than before - this has been a major problem when using Qshot over VPN (Grini &amp; Animando)</p>
+<h3></h3>
+<p><strong>Fixes:</strong></p>
+<ul>
+  <li>  Add files to Gallery on task page</li>
+  <li> Added resolution column to project</li>
+  <li>Show info when hovering Gallery images</li>
+  <li>Added a <em>Status Changed</em> column to Tasks and Gallery. These are hidden by default </li>
+  <li> Rv playback uses project's FPS setting</li>
+  <li> A lot of bugfixes on tags</li>
+  <li>A lot of bugfixes on thumbnails</li>
+  <li> File Browser works on Asset page even if asset root path not set</li>
+  <li>Do allow ÆØÅ in asset names - but show warning    </li>
+  <li>Nuke 10/Assist - launch from Qshot and QLaunch</li>
+  <li>Improved setting correct layer on 3d renders</li>
+  <li>Added Elias Assets to the Task Status window</li>
+</ul>
+<div id="showmenu" width=999><i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> Show complete list of changes</i></div>
 <div class="menu" style="display: none;">
 
-<pre style="background-color:rgb(51,51,51)">
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
 **THUMBNAILS**
   - Gigantic refactor. Everything moved to new qshot.thumbnail package.
   - Works with Animando.
@@ -249,7 +279,7 @@ While there's not that many new features in this release, Qshot 2.6 contains a h
   This is the default. When you play a single shot, Rv will always play every frame in the take, including handles. When you play multiple shots, it plays the original edit, so that handles are omitted. <strong><br>
     </strong>
 <p><strong>  Play Whole Range</strong> <br>
-Always play everything thats been shot, including handles.
+Always play everything that's been shot, including handles.
 <p><br>
   <strong>Play In/out (modify playback range)</strong><br>
   <strong><img src="images/rv_play_in_out.png" width="305" height="144" style="padding-right:15px;"  align=left></strong>Added two columns - <em>Play In</em> and <em>Play Out</em> - to the shot list.
@@ -262,7 +292,7 @@ These let you modify what frame range is played when playback is set to <em>Play
 <br></p>
 <h3>Export Quicktime</h3>
 <p><img src="images/export_movie_2.5.jpg" width="600" height="347"></p>
-<p>Added automated Qucktime export. Just right click shots and go to Export. The Quicktimes are converted on the renderfarm with Qube/Rv. </p>
+<p>Added automated Quicktime export. Just right click shots and go to Export. The Quicktimes are converted on the renderfarm with Qube/Rv. </p>
 <p>You can select which pipeline steps to export movies for. By default, the exporter will only export movies if the latest Version for each step is newer than the corresponding Quicktimes (if they exist).</p>
 <p>You can choose to save the Quicktimes to the default editorial folder, the dailies folder, or any custom location. </p>
 <p>This does not work with Dragonframe take folders yet - the footage must have been denoised first.</p><h3>Print Shot/Asset list</h3>
@@ -330,7 +360,7 @@ These let you modify what frame range is played when playback is set to <em>Play
 <p>&nbsp; </p>
 <p>Added a Weekly Overview button to the Hakkebakke Schedule Board. This will launch a web page with the shotcards for the selected week.</p>
 <h3>Search for multiple characters/puppets and props</h3>
-<p>The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by mutiple assets </p>
+<p>The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by multiple assets </p>
 <h3><strong>Edit multiple Notes</strong></h3>
 <p> If you select multiple notes in the Note page, you can change the pipeline step or close them all at once by right clicking.</p>
 <h3><strong>This and that</strong></h3>

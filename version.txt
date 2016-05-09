@@ -1,5 +1,5 @@
-2.6-beta4
-2.6-beta4
+2.6-beta5
+2.6-beta5
 doc:2.5.6
 released:2016-05-06
 
@@ -36,9 +36,8 @@ This is the first Animando/Elias Qshot version
   - gui methods - build_gui, show, exec_
   - Moved ExportMovie gui from shot_actions to Application
   - Added lib/debug; moved stuff from gui/misc to Application, Engine and debug - list_pyfiles, wing, reload_scripts, show_logwindow, build_reload_button, show_stacktrace
-  
-  APPLICATION: Moved show_logwindow, wing_debug, reload_scripts, show_shell
-  APPLICATION: Moved scan_versions() from misc to app; added debug option (don't run command line)
+  - Moved show_logwindow, wing_debug, reload_scripts, show_shell
+  - Moved scan_versions() from misc to app; added debug option (don't run command line)
 
 **DB SESSION**
   - Auto-create new session on disconnect/fail
@@ -91,6 +90,16 @@ This is the first Animando/Elias Qshot version
   - Add cut_data column (solan2); show summary html
   - Step icons can be used for statuses with same name.
   - Do allow ∆ÿ≈ in asset names
+  - Shot name search - MULTI SHOT SEARCH - comma or space separated
+  - Removed a LOT of old Rv shit
+  - Project fps/resolution
+  - Rv FPS use project setting
+  - Nuke 10/Assist - launch from Qshot and QLaunch
+  - Gallery status_changed column
+
+
+
+
 
 
 --------------------------------------------------------------------------------

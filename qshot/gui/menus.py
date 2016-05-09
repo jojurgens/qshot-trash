@@ -810,6 +810,13 @@ class CopyMenu(QtGui.QMenu):
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]
+		try:
+			# get rid of u'unicode indicators'
+			codes = map(str, codes)
+		except:
+			# guess this has unicode - so keep it as is
+			pass
+			
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:

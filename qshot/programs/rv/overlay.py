@@ -72,7 +72,6 @@ class Huds(object):
 		    {text}
 		}}
 		""".format(**locals())
-		print text
 		return text
 
 	def get_metadata(self, options):

@@ -54,23 +54,28 @@ BETA_26 = {
 
 def __QSHOT_VERSION(): pass
 
-_version = opd(opd(__file__)) + '/version.txt'
-try:
-	_FILE = open(_version, 'r')
-	_text = _FILE.read().split('\n')
-	_FILE.close()
-	__version__	 = _text[0]
-	__detailed_version__  = _text[1]
-	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = _text[2].split(':')[-1]
-	__release_date__  = _text[3].split(':')[-1]
-except:
-	__version__ = '2.3.9'
-	__detailed_version__  = '2.3.9'
-	__doc_version__ = '2.3.9'
-	__api_version__  = 23800
-	__release_date__ = '?'
-del(_version)
+def _get_version_info():
+	opd = _os.path.dirname
+	_version = opd(opd(__file__)) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__version_number__  = _text[2].split(':')[-1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '2.3.9'
+		__detailed_version__  = '2.3.9'
+		__doc_version__ = '2.3.9'
+		#__api_version__  = 23800
+		__release_date__ = '?'
+	return (__version__, __detailed_version__, __version_number__, 
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__, __version_number__, 
+ __doc_version__, __release_date__) = _get_version_info()
 
 __packagename__ = 'Qshot'
 __previous_version__ = '2.3'

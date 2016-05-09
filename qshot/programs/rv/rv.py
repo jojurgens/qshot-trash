@@ -104,7 +104,8 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'rotate': v['rotate'],
 		    'audio_offset_frames': audio_offset,
 		    'hello-2sd2': '23-dmk'}
-
+		
+		qshot_playlist._set_fps(entry, RV_DEFAULTS)
 		if v['step'] == 'shoot':
 			entry = _hq_take_hack(None, entry)
 

@@ -13,7 +13,7 @@ OLSENBANDEN_2016_STATUS_DEFAULT = ['wtg', # Not Ready
                       'fin', # Final
                       'hld', # Stopped
                       'omt', # Omit
-                      #'smhld'# On Hold
+                      'smhld'# On Hold
                       ]
 
 OLSENBANDEN_2016_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always 
