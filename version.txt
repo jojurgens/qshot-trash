@@ -6,6 +6,7 @@ released:2016-05-09
 ==================================================
 
 # 2.5.6d 2016-05-09
+* Olsenbanden fps quickfix
 * Hakke exr writeNode - not dpx
 * Added Nuke Assist & Nuke 10
 * Swsedish fix denoise regex_outputPaths
