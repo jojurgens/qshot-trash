@@ -97,7 +97,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.noteAttachmentsWidget_placeholder_2.hide()
 
 		for i in range(5):
-			self._add_picturebox(i+1)
+			self._addAttachmentButton(i+1)
 
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
@@ -364,15 +364,18 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.to_combo.view().setMinimumHeight(100)
 
 
-	def _add_picturebox(self, index):
+	def _addAttachmentButton(self, index):
 		self.__debug('')
 		butt = note_widgets.ThumbnailButton(self)
 		self.gui.noteAttachmentsWidget.layout().addWidget(butt)
 		self.picture_boxes.append(butt)
+		butt.signal_delete_attachment.connect(self.delete_attachment)
+		butt.signal_revert_annotations.connect(self.revert_annotations)
 		butt.signal_save_annotated_image.connect(self.save_annotated_image)
 		butt.hide()
 		butt.setToolTip('pictureBox_%i'%index)
 		butt.setObjectName('pictureBox_%i'%index)
+
 
 	def __gui_state(): pass
 
@@ -1009,7 +1012,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			for i, attached in enumerate(note['attachment']):
 				if i == len(self.picture_boxes):
 					# we've run out of boxes; add another one
-					self._add_picturebox(i)
+					self._addAttachmentButton(i)
 				button = self.picture_boxes[i]
 				#print i, Path(attached[-1]['thumbnail_path']).exists(), str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path']
 				pixmap = QtGui.QPixmap(attached[-1]['thumbnail_path'])
@@ -1092,37 +1095,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		path.parent.mkdir()
 		scribbleWindow.scribbleArea.saveImage(path, 'png')
 
-
-##		import qshot.gui.thumbnail.thumbnail as thumbnail
-##		reloax(thumbnail)
-##		thumb = thumbnail.save_thumbnail(self, 'Note', note_id, path,
-##		                                 fit='none', fancy_return=True)
-##		thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
-##		thumbfile_modified = thumbfile.modified()
-##		new_name = ('%s_%s.%s' % (sourcename, thumbfile_modified, thumbfile.ext[1:]))
-##		import qshot.lib.helpers as h
-##		new_name = h.str_safe(new_name)
-##		thumbfile_new_name = thumbfile.parent / new_name
-
-		thumb = shame.thumbnail_route_saves_hackbang('note_annotated_attachment',
-			                                         note, self, path)
-
+		thumb = thumbnail_party.create_note_thumbnail(note, path)
 		thumb['annotated'] = True
-##		    'annotated':       True,
-##		    #'original_source': str(self.THUMBNAIL['source']),
-##		    #'source':          attachment[0]['source'],
-##		    #'source_date':     attachment[0]['source_date'],
-##		    #'path':            path.str,
-##		    #'ext':             source.ext,
-##		    'thumbnail_path':  thumbfile_new_name,
-##		    'thumbnail_sizes': [320],
-##		    'entity_type':     'Note',
-##		    'id':              note_id,
-##		    #'source_date':     source.modified().str,
-##		    'created_at':      dt.datetime.now(),
-##		    #'source_size':     thumb['source_size'],
-##		    'thumbnail_size':  thumb['thumbnail_size']
-##		}
+
 		attachment.append(thumb)
 		note.attachment = str(all_attachments)
 		note.commit()
