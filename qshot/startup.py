@@ -41,10 +41,21 @@ ROOT_PACKAGE = os.path.dirname(ROOT)
 ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
 
 HOSTNAME = _socket.gethostname().lower()
+# Qvisten specific - Oslo, Grini or Animando?
+# wifi:
+# 10.3.1
+# 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
+elif HOSTNAME=='desktop-jbst71s' \
+     or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
+
+if USERNAME in ('frode',):#'jo','joju'):
+	# Frode was fired for stealing cookies, and got a new job at animando
+	LOCATION = 'animando'
 
 
 def startup(): # print '\n'.join(sorted(sys.path))
@@ -128,10 +139,15 @@ class LoggedInUser(object):
 	else:
 		_USERNAME = USERNAME
 
+	# qvisten hack
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
+	elif _USERNAME=='williamashurst':
+		_USERNAME = 'will'
+	elif _USERNAME=='alisonhell':
+		_USERNAME = 'eva'
 
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]

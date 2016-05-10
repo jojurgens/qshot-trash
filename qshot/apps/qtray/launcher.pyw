@@ -579,6 +579,15 @@ class ToolsMenu(QtGui.QMenu):
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
 		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
 
+class MayaMenu(QtGui.QMenu):
+	def __init__(self, parent):
+		super(MayaMenu, self).__init__(parent)
+
+	def showEvent(self, event):
+		self.clear()
+		self.parent()._setup_maya_menu()
+		super(MayaMenu, self).showEvent(event)
+
 
 
 def qlaunchButton(parent):
