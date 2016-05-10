@@ -432,10 +432,13 @@ if 1:
 			leftPos += 16
 
 		if self.isUnderCursor(index):
-			text = 'Added by %s\n%s' % (data['created_by_str'],
-			                            data['created_at'].strftime('%Y-%m-%d'),)
+			text = 'File saved %s\nAdded by %s, %s' % (data['file_modified'].strftime('%Y-%m-%d'),
+			                                           data['created_by_str'],
+			                                           data['created_at'].strftime('%Y-%m-%d'),)
 			if data['type']:
 				text = '%s\n%s' % (data['type'].capitalize(),  text)
+			if data['status_changed']:
+				text += '\nStatus changed: %s' % (data['status_changed'].strftime('%Y-%m-%d'))
 			
 			lineCount = len(text.split('\n'))
 			lineLength = max(text.split('\n'), key=len)

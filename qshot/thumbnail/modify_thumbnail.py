@@ -114,7 +114,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				shots_wo_versions.append(x)
 
 	versions = [v for v in versions \
-	            if v.status not in ('purge','purged','omt','fin')]
+	            if v['status'] not in ('purge','purged','omt','fin')]
 	if versions:
 		args = {'versions': versions,
 		        'refresh':  True,

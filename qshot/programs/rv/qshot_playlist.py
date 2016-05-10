@@ -68,6 +68,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': audio_offset_hack,
 			    'hello-2sd2': '234122mk'
 			})
+		try:
+			playback_shots[-1]['fps'] = take['project']['fps']
+		except:
+			fps = self.rv_options['outfps']
 
 		if OPTIONS:
 			OPTIONS.pop('playback_format', None)
@@ -279,12 +283,23 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
 
 
-	# final fixes - these may belomg in different places
+	# final fixes - these may belong in different places
 	for cut in playback_shots:
+		_set_fps(cut, OPTIONS)
 		if cut['audio']:
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
+
+
+def _set_fps(cut, rv_options):
+	if 'fps' not in cut:
+		try:
+			cut['fps'] = cut['_entity']['project']['fps']
+		except:
+			cut['fps'] = self.rv_options['outfps']
+	if cut['fps'] == 0:	
+		cut['fps'] = self.rv_options['outfps']		
 
 
 def _set_handles(shot, version, options,

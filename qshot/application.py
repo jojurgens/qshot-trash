@@ -69,6 +69,15 @@ class QshotApp(_qshot_core.Application):
 	def export_movies(self, args):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
 
+	def import_take(self, args):
+		from qshot.sm.footage.import_take_gui import ImportTakeDialog
+		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window, 
+		                                                    args['target_take'])
+		gui.resize(1000,700)
+		gui.show()
+		
+				
+
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
 		project = project or entities[0]['project']

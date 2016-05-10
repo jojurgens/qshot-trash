@@ -61,7 +61,8 @@ class NukeActions(QtCore.QObject):
 		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'comp', icon,
 	                        self.comp_files,
-	                        ((9,False, False), (9,True,False)))
+	                        ((9,False, False), (9,True,False), (9,False,True),
+		                     (10,False, False), (10,True,False), (10,False,True)))
 
 
 	def createOrLaunchCleanup(self):
@@ -78,7 +79,8 @@ class NukeActions(QtCore.QObject):
 		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'cleanup', icon,
 	                        self.cleanup_files,
-	                        ((9,False, False), (9,True,False)))
+	                        ((9,False, False), (9,True,False), (9,False,True),
+		                     (10,False, False), (10,True,False), (10,False,True)))
 
 	def commands(self):
 		menu = self.menu
@@ -195,10 +197,13 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 	import qshot.apps.qtray.launcher as launcher
 
 	nukeX = 'X' if nukeX else ''
+	if assist:
+		nuke_version = '%s Assist' % nuke_version
 	what = 'Nuke%s %s/Qshot 3 beta' % (nukeX, nuke_version)
 	batfile = launcher.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
+	print cmd
 	subprocess.Popen(cmd)
 
 def open_dir(path):

@@ -179,7 +179,7 @@ PATHS = {
     'app_beyond_compare': PROG + 'applications/Beyond Compare 3/BCompare.exe',
     'app_blender':        PROG + 'applications/Blender2.62/blender.exe',
     'app_wingIDE':        PROG + 'applications/Wing IDE 5.0/bin/wing.exe',
-    'qube_artistview':    r"C:\Program Files\pfx\qube\bin\qubeArtistView.exe",
+    'qube_artistview':    r"C:\Program Files\pfx\qube\qubeArtistView\qubeArtistView.exe",
     'qubelocker':         r"C:\Program Files\pfx\qube\bin\qubeLocker.exe",
     'qube_wranglerview':  _QUBE,
     'app_lupas_rename':   PROG + 'util/rename/LupasRename/LupasRename.exe',

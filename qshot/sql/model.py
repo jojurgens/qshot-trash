@@ -70,7 +70,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	due         = sq.Column(sq.Date,          default='')
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
-	fps         = sq.Column(sq.Integer,       default='')
+	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
 	start_date  = sq.Column(sq.Date,          default='')
 	due_date    = sq.Column(sq.Date,          default='')
@@ -374,6 +374,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_origin    = sq.Column(sq.Unicode(256), nullable=True)
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
+	status_changed = sq.Column(sq.DateTime, nullable=True)
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
@@ -389,6 +390,14 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if data.get('asset'):
 			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
+
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		if (value or self.status)\
+		   and value != self.status:
+			self.status_changed = dt.datetime.now()
+		return value
 
 # ==============================================================================
 
@@ -1122,6 +1131,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	step        = sq.Column(sq.String(32), default='')
 	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
+	status_changed = sq.Column(sq.DateTime, nullable=True)
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
@@ -1188,6 +1198,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		if (value or self.status)\
+		   and value != self.status:
+			self.status_changed = dt.datetime.now()
+		return value
 
 
 # ==============================================================================

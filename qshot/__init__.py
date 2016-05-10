@@ -28,7 +28,7 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
-elif _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
@@ -44,33 +44,38 @@ opd = _os.path.dirname
 # enable beta features
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju'),#,'raymond','frode'),
+    'projectfiles':  USERNAME in ('Xjo','Xjoju'),#,'raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
-    'copy_paste':    True,
-    'copy_paste_hotkeys': True
+    'copy_paste':    USERNAME in ('Xjo','joju'),
+    'copy_paste_hotkeys': USERNAME in ('Xjo','joju'),
 }
 
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
 
-_version = opd(opd(__file__)) + '/version.txt'
-try:
-	_FILE = open(_version, 'r')
-	_text = _FILE.read().split('\n')
-	_FILE.close()
-	__version__	 = _text[0]
-	__detailed_version__  = _text[1]
-	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = _text[2].split(':')[-1]
-	__release_date__  = _text[3].split(':')[-1]
-except:
-	__version__ = '2.3.9'
-	__detailed_version__  = '2.3.9'
-	__doc_version__ = '2.3.9'
-	__api_version__  = 23800
-	__release_date__ = '?'
-del(_version)
+def _get_version_info():
+	opd = _os.path.dirname
+	_version = opd(opd(__file__)) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__version_number__  = _text[2].split(':')[-1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '2.3.9'
+		__detailed_version__  = '2.3.9'
+		__doc_version__ = '2.3.9'
+		#__api_version__  = 23800
+		__release_date__ = '?'
+	return (__version__, __detailed_version__, __version_number__, 
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__, __version_number__, 
+ __doc_version__, __release_date__) = _get_version_info()
 
 __packagename__ = 'Qshot'
 __previous_version__ = '2.3'
@@ -492,6 +497,10 @@ class LoggedInUser(object):
 
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+		
+	if _USERNAME=='williamashurst':
+		_USERNAME = 'will'		
+
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 

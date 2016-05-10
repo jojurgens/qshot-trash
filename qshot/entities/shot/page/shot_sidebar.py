@@ -175,7 +175,9 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug2('')
-		return any([box.has_filters() for box in self.boxes.values()])
+		box_has_filters = any([box.has_filters() for box in self.boxes.values()])
+		filters = self.get_filters()
+		return box_has_filters or filters.get('text_search','').strip() != ''
 
 
 	def get_filters(self, caller='?'):

@@ -90,6 +90,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
+		    ('status_changed',   '',   'str',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),

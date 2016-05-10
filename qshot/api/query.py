@@ -206,7 +206,7 @@ class QuerySet(object):
 		if joins:
 			self.add_joins(joins)
 
-		if text_search:
+		if text_search and text_search.strip():
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
@@ -431,9 +431,9 @@ class QuerySet(object):
 		# UNDEFER HACK 2016-03-14
 		# simply add deferred columns here as needed. This wil be made config'able
 		defer, undefer = [], []
-		if entity_type=='Shot':
-			if not project:
-				raise qshot.ArgumentError('project not specified')
+		if not project:
+			print "API WARNING: project not specified"
+		else:
 			projectname = ''
 			if isinstance(project, basestring):
 				projectname = project

@@ -370,7 +370,6 @@ class EntityPage_Gui(object):
 			        lambda *x: sidebar.FILTERS_CHANGED(*x))
 		else:
 			def thatThingWasDone_diddleDiddle():
-				print 'DINGBAT DILDO--------------------------------------------'
 				# this is bound to be buggy
 				filters = sidebar.get_filters()
 				filters.pop('uid', None)

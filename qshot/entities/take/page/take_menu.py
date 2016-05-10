@@ -65,7 +65,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 		self.makeAction('Refresh Take Data',
-				        self.scan_scene,
+				        lambda: self.scan_scene(False),
+				        icon = qicons2.actions.search,
+		                tooltip = qshot.help.take_refresh_take_data)
+
+		self.makeAction('Refresh Take/Thumbnail',
+				        lambda: self.scan_scene(True),
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
@@ -113,6 +118,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                self.beyond_compare,
 		                icon = qicons.apps.beyond_compare,
 		                tooltip = qshot.help.take_beyond_compare)
+
+		self.makeAction('Import Take',
+		                self.import_take,
+		                icon = qicons.actions.install)
 		self.addSeparator()
 
 
@@ -175,6 +184,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                'http://www.scootersoftware.com/download.php</a>'))
 			msgBox.exec_()
 
+	def import_take(self):
+		self.signal_command.emit('import_take', {'target_take':self.first.sourcedata})
+
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
 		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
@@ -216,13 +228,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	# moved in 3.0
-	def scan_scene(self, *x):
+	def scan_scene(self, refresh_thumbnail):
 		import qshot.programs.dragon.scan_scene as scan
 		errors = []
 		for t in self.selected:
 			try:
 				scan.scan_takedir(t.sourcedata,
-					              refresh_thumbnail=False)
+					              refresh_thumbnail=refresh_thumbnail)
 				self.signal__reload_data.emit()
 			except Exception as err:
 				errors.append((t.sourcedata['code'], unicode(err)))
