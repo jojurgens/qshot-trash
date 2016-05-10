@@ -188,6 +188,38 @@ class Application(object):
 	                                    [QMessageBox.No, QMessageBox.No][default_yes])
 		return reply == QMessageBox.Yes
 
+	def show_question2(self, text, title='Question',
+	                   informative_text = '',
+	                   detailed_text = '',
+	                   default_button = None,
+	                   buttons = None,
+	                   move_to_cursor = True,
+	                   move_to_widget = False):
+		from qshot.qt import QtGui, QtCore
+		default_button = default_button or QtGui.QMessageBox.Yes
+		buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+
+		msg = QtGui.QMessageBox(self.window)
+		if detailed_text:
+			msg.setDetailedText(detailed_text)
+		if informative_text:
+			msg.setInformativeText(informative_text)
+		if text:
+			msg.setText(text)
+
+		msg.setStandardButtons(buttons)
+		msg.setDefaultButton(default_button)
+		msg.setIcon(QtGui.QMessageBox.Question)
+		sizeHint = msg.sizeHint()
+		msg.resize(sizeHint)
+		if move_to_widget:
+			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
+		if move_to_cursor:
+			cpos = QtGui.QCursor.pos()
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+		x = msg.exec_()
+		return x
+
 	def _show_messagebox(self, level, message, title=''):
 		#self.__log.debug('%s %s' % (level, message))
 		from qshot.qt.QtGui import QMessageBox
