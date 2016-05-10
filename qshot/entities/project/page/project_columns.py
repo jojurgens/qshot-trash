@@ -33,8 +33,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':True}),
 
-			#('resolution',       '',            'str',      True,  {'hidden': True}),
-			('fps',               '',            'int',      True,  {'hidden': True, 'hidden': True}),
+			('resolution',       '',            'str',       True,  {'hidden': False}),
+			('fps',               '',           'int',       True,  {'hidden': False}),
 
 
 			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),

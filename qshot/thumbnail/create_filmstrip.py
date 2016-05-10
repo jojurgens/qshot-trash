@@ -501,7 +501,8 @@ def create_version_thumbnails(versions,
                               entity_type='Version',
                               fit = ''):
 	if not isinstance(versions, list):
-		raise TypeError('versions must be list')
+		#raise TypeError('versions must be list')
+		versions = [versions]
 
 	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
 	args = locals().copy()

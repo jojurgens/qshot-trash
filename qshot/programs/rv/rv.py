@@ -104,7 +104,8 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'rotate': v['rotate'],
 		    'audio_offset_frames': audio_offset,
 		    'hello-2sd2': '23-dmk'}
-
+		
+		qshot_playlist._set_fps(entry, RV_DEFAULTS)
 		if v['step'] == 'shoot':
 			entry = _hq_take_hack(None, entry)
 
@@ -155,7 +156,6 @@ def DO_VERSION_BANG(e, proxy=True):
 	}
 
 
-# 2.4
 if BETA:
 	def resolve_version_paths(version, playback_format='proxy'):
 		if playback_format=='fullres':
@@ -171,7 +171,6 @@ if BETA:
 				version['path_proxy'] = versionmodel.pathXX(version, False)
 			version['source_path'] = version['path_proxy']
 		return version
-# /2.4
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 
@@ -198,12 +197,7 @@ class PlayList(sdict):
 	             audio = True,
 
 	             range = '',
-	             ##	             outfps = RV_DEFAULTS['outfps'],
 	             gaps = 0,
-
-	             ##	             AUDIO_OFFSET = None,
-	             ##	             AUDIO_OFFSET_FRAMES = None,
-	             ##	             AUDIO_STARTFRAME = None,
 
 	             width = None,
 	             height = None,
@@ -218,18 +212,7 @@ class PlayList(sdict):
 
 	             # rvio:
 	             OUTPUT = None,
-	             #quality = '1',#rvio_defaults.quality,
-	             #codec = rvio_defaults.codec,
-
-	             #rthreads = 7,
-	             #outgamma = 0.8,
-
 	             frameburn = True,
-
-	             #UGLY = 9898,
-	             #audio_only_DEPRECATED = False,
-
-	             #overlay_framenumber = True,
 	             **kwargs):
 		self.__debug('')
 
@@ -240,10 +223,6 @@ class PlayList(sdict):
 		for k,v in RV_DEFAULTS.items():
 			if k not in self.rv_options:
 				self.rv_options[k] = v
-
-# 2014-06-13 dont think this is in use
-##		 self.outres = self.get_outres()
-##		self.audio_only_DEPRECATED = audio_only_DEPRECATED
 
 
 	def __setitem__(self, key, value):#x
@@ -258,21 +237,6 @@ class PlayList(sdict):
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
-##		args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
-
-##		if 'wav' in output:
-##			name, ext = os.path.splitext(dest)
-##			dest = '%s_h%02d_t%02d%s' % (name, head, tail, ext)
-
-##		prinxt 'SOLAN DPX HACK'
-##		source = source.replace('[ ','')
-##		source = source.replace(' ] ','')
-##		source = source.split('"')[1]
-
-##		OH BUT WHAT THE FUCK!
-##		source = source.replace('%04d','####')
-
-		#args['source'] = source.replace('.jpg','.dpx').replace('.jpeg','.dpx')
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 
 		args['source'] = source
@@ -323,12 +287,6 @@ class PlayList(sdict):
 		       ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-##		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
-##		                                               r'\rvio_test')
-##		print cmd
-##		import subprocess
-##		subprocess.Popen(cmd).communicate()
-##		return q2duwe
 		return cmd
 
 	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
@@ -346,7 +304,6 @@ class PlayList(sdict):
 			out_width, out_height = 0, 0
 			if tallest > self.rv_options['max_height'] and tallest > widest:
 				out_height = self.rv_options['max_height']
-##				args['outres'] = ' -resize 0 %i ' % self.rv_options['max_height']
 			elif widest > self.rv_options['max_width']:
 				out_width = self.rv_options['max_width']
 
@@ -356,20 +313,8 @@ class PlayList(sdict):
 					out_width = 0
 					out_height = self.rv_options['max_height']
 
-##				args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
 		if out_width and out_height:
 			print 'wasnt supposed to be like this'
-
-		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
-			# PROJECT OVERRIDE
-			# todo: use outres or resize elsewhere?
-			print 'Stupid Solan outres fix'
-			raise Exception('-resize 1280 720')
-
-##		if not out_width and self.rv_options['max_width']:
-##			# bah, force resize shit; wasnt working on solan. Fix later
-##			print 'Stupid outres fix'
-##			return ' -resize %i 0 ' % self.rv_options['max_width']
 
 		if out_width:
 			return ' -resize %i 0 ' % out_width
@@ -378,16 +323,6 @@ class PlayList(sdict):
 
 		return ''
 
-
-##	def get_first_frame(self):
-##		first_frame = self.args['INPUT']
-##		if isinstance(first_frame, list):
-##			result = Path(first_frame[0]['image_sequence'])
-##		else:
-##			result = Path(first_frame)
-##
-##		self.__debug("get_first_frame > '%s'" % result)
-##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False, rvio=False):
@@ -474,20 +409,6 @@ class PlayList(sdict):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)
 
-
-##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
-##			return '"%s"' % shot['source']
-##		SOLAN_SHOT_HACK = False
-##		if shot['_entity']['entity_type']=='Shot' \
-##		   and shot['_entity']['projectname']=='solan2'\
-##		   and shot['_version']['take_id']:
-##			if rvpush:
-##				framerange = '-in %i -out %i' % (shot['_version']['source_in'], shot['_version']['source_out'])
-##			else:
-##				framerange = '%s-%s' % (shot['_version']['source_in'], shot['_version']['source_out'])
-##			SOLAN_SHOT_HACK = True
-##
-##		if not SOLAN_SHOT_HACK:
 		if shot.get('cut_in') not in (None, ''):
 			if rvpush:
 				framerange = '-in %i -out %i' % (shot['cut_in']-head, shot['cut_out']+tail)
@@ -528,29 +449,6 @@ class PlayList(sdict):
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
-
-##		if not imseq:
-##			# VERY TEMP HACK
-##			# qshot VERSIONS
-##			version = shot['version_latest']
-##			if not version:
-##				imseq = 'solid'
-##			else:
-##				imseq = shot['version_latest']['path_full']
-##				for i in range(2,8):
-##					imseq = imseq.replace('%0{0}d'.format(i),'#')
-##				framerange = '%s-%s' % (shot['version_latest']['source_in']-head,
-##					                    shot['version_latest']['source_out']+tail)
-
-##		elif IMSEQ_UNC:
-##			# Quicktime struggles with rendering to network paths with Windows driveletters,
-##			#   so auto convert to UNC if output is a QuickTime movie
-##			# convert to unc, insert # insrtead of frame number
-##			raise Exception('yeah, its getting called')
-##			imseq = unc and util.to_unc(imseq) or imseq
-##			if '#' not in imseq and '%' not in imseq:
-##				imseq = Path(imseq).splitnum('#1', join=True)
-##			imseq = '"%s"' % imseq
 
 
 	def movieproc(self, imseq, shot):
@@ -712,7 +610,7 @@ class PlayList(sdict):
 		           ) % rvio_overlay
 		return overlay
 
-
+# REMOVED Nov 24 2014
 ##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
 ##		         '"Render Date=%(up)s" ') % rvio_overlay
 ##		if rvio_overlay['comp_comments']:
@@ -749,7 +647,7 @@ class PlayList(sdict):
 				return
 		except:
 			pass
-
+# REMOVED March 17 2016
 ##		if not Path(cut['audio']).exists():
 ##			cut['audio_string'] = ''
 ##			# sessions DONT use audio_string, so also cear audio entry here
@@ -789,16 +687,6 @@ class PlayList(sdict):
 			cut['audio_string'] = ''
 
 		self.__debug("set_shot_audio > '%s'" % cut['audio_string'])
-
-##		if self.rv_options['session_beta']:
-##			if cut.get('audio'):
-##				return {
-##				    'audio': cut['audio'],
-##				    'audio_offset': cut['audio_offset_seconds']
-##				}
-##			else:
-##				return {}
-##		else:
 		return cut['audio_string']
 
 
@@ -812,7 +700,6 @@ class PlayList(sdict):
 		else:
 			output = output.parent / output.name
 
-##		output.parent.mkdir() # craaaazy
 		output = unicode(output)
 		if os.name=='nt':
 			output = output.replace('/', '\\')
@@ -820,28 +707,12 @@ class PlayList(sdict):
 			# todo: this is buried pretty deep, isnt't it?
 			output = util.to_unc(output)
 
-##		if 'wav' in output and 's:
-##			name, ext = os.path.splitext(output)
-##			output = Path('%s_h%02d_t%02d%s' % (name, head, tail, ext))
-
 		self.__debug("get_output > '%s'"%output)
 		return output
 
 
 	def has_audio(self):
 		return self.args['AUDIO'] not in ('', None)
-
-# 2014-06-13 dont think this is in use
-##	def get_outres(self, flag=False):
-##		result = ''
-##		if not self.args['width']:
-##			result = ''
-##		else:
-##			result = '%s %s' % (self.args['width'], self.args['height'])
-##			if flag:
-##				result = '-outres ' + result
-##		self.__debug("get_outres > '%s'"%result)
-##		return result
 
 
 	def use_session(self):
@@ -1060,7 +931,7 @@ class Rv(object):
 		return self.playlist.rvio_command(output, tempname=tempname,
 		                                  head=head, tail=tail, **rv_options)
 
-
+# REMOVED Oct 2014
 ##	def convert(self, output, callback=None, wait=False, head=0, tail=0,
 ##	            execute=True, tempname=False, **kwargs):
 ##		'''Convert the footage to video using RVIO.
@@ -1122,23 +993,23 @@ class Rv(object):
 
 
 
-keys = (
-    ('pa'          , 'pixel_aspect_ratio', float, 'Per-source pixel aspect ratio'),
-    ('ro'          , 'range_offset'      , int  , 'Per-source range offset'),
-    ('fps'         , 'fps'               , float, 'Per-source or global fps'),
-    ('ao'          , 'audio_offset_seconds'      , float, 'Per-source audio offset in seconds'),
-    ('aof'         , 'audio_offset_frames',int,   'Per-source audio offset in frames'),# not implemented
-    ('so'          , 'stereo_offset'     , float, 'Per-source stereo relative eye offset'),
-    ('volume'      , 'volume'            , float, 'Per-source or global audio volume (default=1)'),
-    ('flut'        , 'file_lut'          , str  , 'Per-source file LUT'),
-    ('llut'        , 'source_lut'        , str  , 'Per-source look LUT'),
-    ('pclut'       , 'pre_cache'         , str  , 'Per-source pre-cache software LUT'),
-    ('cmap'        , 'channel_mapping'   , str  , 'Per-source channel mapping (channel names, separated by ',')'),
-    ('crop'        , 'crop'              , int  , 'Per-source crop (xmin, ymin, xmax, ymax)'),
-    ('uncrop'      , 'uncrop'            , int  , 'Per-source uncrop (width, height, xoffset, yoffset)'),
-    ('in_'         , 'cut_in'            , int  , 'Per-source cut-in frame'),
-    ('out'         , 'cut_out'           , int  , 'Per-source cut-out frame'),
-    ('noMovieAudio', 'no_audio'          , bool , 'Disable source movie\'s baked-in audio'))
+##keys = (
+##    ('pa'          , 'pixel_aspect_ratio', float, 'Per-source pixel aspect ratio'),
+##    ('ro'          , 'range_offset'      , int  , 'Per-source range offset'),
+##    ('fps'         , 'fps'               , float, 'Per-source or global fps'),
+##    ('ao'          , 'audio_offset_seconds'      , float, 'Per-source audio offset in seconds'),
+##    ('aof'         , 'audio_offset_frames',int,   'Per-source audio offset in frames'),# not implemented
+##    ('so'          , 'stereo_offset'     , float, 'Per-source stereo relative eye offset'),
+##    ('volume'      , 'volume'            , float, 'Per-source or global audio volume (default=1)'),
+##    ('flut'        , 'file_lut'          , str  , 'Per-source file LUT'),
+##    ('llut'        , 'source_lut'        , str  , 'Per-source look LUT'),
+##    ('pclut'       , 'pre_cache'         , str  , 'Per-source pre-cache software LUT'),
+##    ('cmap'        , 'channel_mapping'   , str  , 'Per-source channel mapping (channel names, separated by ',')'),
+##    ('crop'        , 'crop'              , int  , 'Per-source crop (xmin, ymin, xmax, ymax)'),
+##    ('uncrop'      , 'uncrop'            , int  , 'Per-source uncrop (width, height, xoffset, yoffset)'),
+##    ('in_'         , 'cut_in'            , int  , 'Per-source cut-in frame'),
+##    ('out'         , 'cut_out'           , int  , 'Per-source cut-out frame'),
+##    ('noMovieAudio', 'no_audio'          , bool , 'Disable source movie\'s baked-in audio'))
 
 
 

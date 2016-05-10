@@ -466,6 +466,7 @@ class TaskFilterRow(QtGui.QWidget):
 			statuses.insert(i, Bobby('Not started')); i+= 1
 			statuses.insert(i, Bobby('Working'));     i+= 1
 			statuses.insert(i, Bobby('Work/Apr'));   i+= 1
+			statuses.insert(i, Bobby('Work/Apr/Final'));   i+= 1
 			statuses.insert(i, Bobby('Approval'));    i+= 1
 			statuses.insert(i, Bobby('Not Final'));   i+= 1
 			statuses.insert(i, Bobby('Apr/Final'));  i+= 1

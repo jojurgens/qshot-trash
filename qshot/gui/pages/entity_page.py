@@ -1373,6 +1373,20 @@ class EntityPage(object):
 			cell.updateStatusColumn(self, **args)
 			self.reloadPanel('Task')
 		else:
+			"""2.6
+			
+			# suckbug:
+			# Signals emitted from subtabs arent sent up to MainWindow.
+			# Not sure if we won't get double calls in places, if we just fix it,
+			# so only do it for stuff we really need
+			if self.isSubTab():
+				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take'):
+					mainWindow = self.config_global['mainwindow_instance']
+					mainWindow._command_delegator(what, args)
+				else:
+					raise qshot.FUCK_THIS_SHIT("Cannot pass signal '%s' up to mainWindow" % what)
+
+			"""
 			self.APP.window._command_delegator(what, args)
 
 

@@ -450,9 +450,13 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 
-		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
-		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
+##		    ('Ctrl+C', lambda: self.APP.execute_command('copy_link'), 'Copy Link'),
+##		    ('Ctrl+V', lambda: self.APP.execute_command('paste_link'), 'Paste Link')
 		]
+		if qshot.BETA_26['copy_paste']:
+			self._hotkeyActions.extend([
+			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
+			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
 
 		if CONFIG.TAB_NAVIGATION:
 			# Control-tab navigation between pages. Don't do it while gui is

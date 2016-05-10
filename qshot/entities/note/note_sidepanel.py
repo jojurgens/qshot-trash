@@ -150,7 +150,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def closeNote(self): # 2.5/3.0 sync 2015-09-03
 		#LOG('')
-		note = Note.find_one(Note.id==self.box._note_values['id'])
+		note_id = self.box._note_values['id'] # rollbar readable
+		note = Note.find_one(Note.id==note_id)
 		note.closed = True
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.closeNote')
@@ -177,8 +178,7 @@ class NoteWidget(_widgetOrQGroup):
 		note.closed = False
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.openNote')
-		self.signal_note_opened.emit([self.box._note_values['id']],
-			                         'NoteWidget.openNote')
+		self.signal_note_opened.emit([note.id, 'NoteWidget.openNote'])
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03

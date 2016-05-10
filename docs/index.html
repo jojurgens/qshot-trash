@@ -63,6 +63,14 @@ em.clearly_highlight_element a.clearly_highlight_delete_element {
 }
 }
 </style>
+
+<script>
+$(document).ready(function() {
+    $('#showmenu').click(function() {
+            $('.menu').slideToggle("fast");
+    });
+});
+</script>
 </head>
 
 <body bgcolor="#494949" text="#CCCCCC" style="font-family: Arial; width: 850px; margin-left: 150px;">
@@ -83,7 +91,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4">Qshot </font><font size="+1"> 2.5.6</font></strong>
+<strong><font size="+4">Qshot </font><font size="+1"> 2.6</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -100,9 +108,155 @@ FISK FJERT KUK
   <a href="hotkeys.html">Hotkeys</a>
 <!-- end top links-->
 </p>
+
+<h1>Qshot 2.6</h1>
+<p><strong>May 10</strong></p>
+<h3>Custom Tasks</h3>
+<p> <img src="images/custom_tasks.png" width="300" height="159"   style="padding-right:15px;"  align=left> Qshot now supports tasks that are NOT linked to a specific shot or asset. These work just as normal tasks, in that they can be assigned to a specific user, can have statuses, and one can write notes on them. </p>
+<p><img src="images/task_type_filters.png" width="150" height="36"   style="padding-left:15px;"  align=right>Custom Tasks show up in the Task page, as long as the <em>All</em> or <em>Other</em> filters are enabled.<br>
+</p>
+<p>&nbsp;</p>
+<h3><strong>Shot search</strong></h3>
+<p> <strong><img src="images/shot_search_multi.png" alt="" width="278" height="36"  align=left style="padding-right:15px;"></strong>You can search for multiple shots, assets etc at the same time, by entering a a list of names separated by spaces, commas or line breaks.</p>
+<p>Qshot already lets you  search for shots by using shorter version of the shot names. This has been expanded to also work with versions, takes and tasks. So now you can search for items using search text like this:</p>
+<ul>
+  <li><em>1 8</em></li>
+  <li><em>q1s8</em> - or <em>q1 s8</em></li>
+  <li><em>q001 s008</em></li>
+  <li> <em>q*1.0_s*8*</em></li>
+</ul>
+<p>With all of these variations - and many others - Qshot will search for shots named <em>q004.0_s008.0</em>, or takes, versions or tasks whose name starts with that shotname.</p>
+<h3><strong>Notes: Auto set step</strong></h3>
+<p><img src="images/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in 
+  the subject line for a note, Qshot will automatically set that as the step on the note. </p>
+<ul>
+  <li>You can't type <em>only</em> the name of the step - the subject line needs to actually contain something. Otherwise we'll just end up with a million notes with the subject <em>anim</em>.</li>
+  <li>If you separate the step and subject text with a colon ( : ), the step is removed from the subject line
+  when the note is saved</li>
+</ul>
+<h3>New Task statuses</h3>
+<p><br>
+  <img src="../icons/qshot/status/handout.png" width="16" height="16"> <strong>Handout</strong><br>
+  T
+he director(s) need to provide instructions before an artist starts on a task.</p>
+<p><img src="../icons/shotgun/task_onHold.png" alt="" width="16" height="16"><strong>On Hold</strong><br>
+  The task has started, but is not being worked on at the moment. For example, this is used on Hakkebakke when some plates have been shot, but additional plates will be shot at a later date. <br>
+  <br>
+This is not the same as the status <img src="../icons/qshot/status/stop.png" width="12" height="12"> <em>Stopped</em>, which should only be used in emergencies, when someone has to stop doing a task RIGHT NOW because there's a mistake somewhere (wrong audio or frame range, for example) and that problem needs to be resolved as soon as possible.</p>
+<h3>Database connections</h3>
+<p> Improved the connection to Qshot's database over VPN. Qshot will hopefully disconnect a lot less than before - this has been a major problem at Grini and Animando</p>
+<h3>Import Takes</h3>
+<p> Added a tool to import footage from takes that are named wrong or created outside Qshot. First create the take you want to import footage into, then right click it and select <em>Import Take</em>.</p>
+<h3>This and that</h3>
+<ul>
+  <li>  Add files to Gallery on task page</li>
+  <li> Added resolution column to project</li>
+  <li>Show info when hovering Gallery images</li>
+  <li>Added a <em>Status Changed</em> column to Tasks and Gallery. These are hidden by default </li>
+  <li> Rv playback uses project's FPS setting</li>
+  <li> A lot of bugfixes on tags</li>
+  <li>A lot of bugfixes on thumbnails</li>
+  <li> File Browser works on Asset page even if asset root path not set</li>
+  <li>Do allow ÆØÅ in asset names - but show warning    </li>
+  <li>Nuke 10/Assist - launch from Qshot (Hakkebakke only) and QLaunch</li>
+  <li>Improved setting correct layer on 3d renders</li>
+  <li>Added Elias Assets to the Task Status window</li>
+  <li>Added <em>Refresh Thumbnail</em> command to take right click menu</li>
+</ul>
+<div id="showmenu" width=999><i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> Show complete list of changes</i></div>
+<div class="menu" style="display: none;">
+
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
+**THUMBNAILS**
+  - Gigantic refactor. Everything moved to new qshot.thumbnail package.
+  - Works with Animando.
+
+**CUSTOM TASKS**
+  - Added custom tasks (not linked to entity); create task gui
+  - Task NoteCount cell
+  - Hide editorial step; wtg is none-working
+  - Auto Show/Hide Task code column
+
+**QSHOT 3 COMPATIBILITY**
+  - Moved config to _config; config_tasks to _config.status, _config.step
+  - Move a lot of classes around; task filter boxes, BuildBoxQuery, etc
+  - Deleted filterbox_new, filterbox_old
+  - Backported loginWidget, projectmenu - moved code from gui/misc
+  - Removed gui/widgetss; gui.widgets.py; moved stuff to gui/widgets
+
+**APPLICATION/ENGINE**
+  - Downported main stuff from Qshot 3
+  - Moved cmd_thumbnail_command(), cmd_open_dir() from EntityPage to Application
+  - SIGNAL_COMMAND2 - signal with operation str only, no arguments
+  - qtwidgets take APP argument, cleaning and backport from 3.0
+  - Moved restart command; some cleaning
+  - Movie Export/Scan Versions apps - mega nice refactor of gui
+  - gui methods - build_gui, show, exec_
+  - Moved ExportMovie gui from shot_actions to Application
+  - Added lib/debug; moved stuff from gui/misc to Application, Engine and debug - list_pyfiles, wing, reload_scripts, show_logwindow, build_reload_button, show_stacktrace
+  
+  APPLICATION: Moved show_logwindow, wing_debug, reload_scripts, show_shell
+  APPLICATION: Moved scan_versions() from misc to app; added debug option (don't run command line)
+
+**DB SESSION**
+  - Auto-create new session on disconnect/fail
+  - Animondo use sql over vpn
+
+**GALLERY**
+  - Show info on hover; better missing file message
+  - Toolbar - hide comment search field
+  - Fixed dragdrop to Gallery in Task page
+
+**BUGFIXES**
+  - database_error dialog - fix if passed message is an exception
+  - Odd bugfixes on scan_versions - set_master()
+  - catch_errors only die if user is jo
+
+**COPY/PASTE**
+  - Implemented on Application
+  - All editors set option.widget.isEditing
+  - Still kind'a ccrappy with readonly cells
+
+**VERSIONS**
+  - Cleanup/bugfix 
+  - Version.master set layer and master correctly on comp renders
+  - Purge Version files works w Odd
+  - 2.6 VERSIONS: Cleanup set layer, set main
+  - Scan Versions gui: Show cancel button; added qshot.PYTHONW
+
+**QGRID:** 
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip. Fixes annoying disappearing values on bottom row
+  - Removed shitty piece of code that made Gallery INSANELY slow. Still slooooow though
+  - Mega clean Grid._on_data_edited()
+
+**STUFF**
+  - obfuscate
+  - TAGS mega refactor, downport
+  - MODEL/QUERY defer, undefer; model.Base.query() cleaning; model.Base.query unittest
+  - Fixed login for new user name system
+  - Improve reload grid after creating entities
+  - Improve clear grid - nothing left behind
+  - Allow running test db on Carl/Georg
+  - Don't show toolbar label/create button if page is subtab
+  - Dont show right side panel in subtab (Task movie panel, for example)
+  - Changed grid contextmenu arguments
+  - Asset page file browser: Use assetpath.py if root folder not set on asset
+  - QTest - move sub/right splitters
+  - Text search: Multiple lines of code or id
+  - Removed ProjectMenu from CreateAsset dialog
+  - qscripts_jj2 - Updated to this version. Called by Qube/QRender to scan versions after arnold jobs done
+  - shot details widgets: A lot of cleanup, remove/comment trash
+  - Add cut_data column (solan2); show summary html
+  - Step icons can be used for statuses with same name.
+  - Do allow ÆØÅ in asset names
+</pre>
+
+</div>
+
+
 <p>&nbsp;</p>
 <h1>Qshot 2.5.6</h1>
-<p><strong>April x</strong></p>
+<p><strong>April 13</strong></p>
 <ul>
   <li>
   Various fixes and tweaks for <em>Elias</em> and <em>Knerten 4</em></li>
@@ -126,7 +280,7 @@ FISK FJERT KUK
   This is the default. When you play a single shot, Rv will always play every frame in the take, including handles. When you play multiple shots, it plays the original edit, so that handles are omitted. <strong><br>
     </strong>
 <p><strong>  Play Whole Range</strong> <br>
-Always play everything thats been shot, including handles.
+Always play everything that's been shot, including handles.
 <p><br>
   <strong>Play In/out (modify playback range)</strong><br>
   <strong><img src="images/rv_play_in_out.png" width="305" height="144" style="padding-right:15px;"  align=left></strong>Added two columns - <em>Play In</em> and <em>Play Out</em> - to the shot list.
@@ -139,7 +293,7 @@ These let you modify what frame range is played when playback is set to <em>Play
 <br></p>
 <h3>Export Quicktime</h3>
 <p><img src="images/export_movie_2.5.jpg" width="600" height="347"></p>
-<p>Added automated Qucktime export. Just right click shots and go to Export. The Quicktimes are converted on the renderfarm with Qube/Rv. </p>
+<p>Added automated Quicktime export. Just right click shots and go to Export. The Quicktimes are converted on the renderfarm with Qube/Rv. </p>
 <p>You can select which pipeline steps to export movies for. By default, the exporter will only export movies if the latest Version for each step is newer than the corresponding Quicktimes (if they exist).</p>
 <p>You can choose to save the Quicktimes to the default editorial folder, the dailies folder, or any custom location. </p>
 <p>This does not work with Dragonframe take folders yet - the footage must have been denoised first.</p><h3>Print Shot/Asset list</h3>
@@ -207,7 +361,7 @@ These let you modify what frame range is played when playback is set to <em>Play
 <p>&nbsp; </p>
 <p>Added a Weekly Overview button to the Hakkebakke Schedule Board. This will launch a web page with the shotcards for the selected week.</p>
 <h3>Search for multiple characters/puppets and props</h3>
-<p>The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by mutiple assets </p>
+<p>The menus for searching for assets in the Shot page now have checkboxes so that you can search for shots by multiple assets </p>
 <h3><strong>Edit multiple Notes</strong></h3>
 <p> If you select multiple notes in the Note page, you can change the pipeline step or close them all at once by right clicking.</p>
 <h3><strong>This and that</strong></h3>

@@ -823,7 +823,8 @@ def main(parent=None, show=False):
 	window = StatusWindow(parent,
 	                      defaultWidth=600,
 	                      defaultHeight=800)
-	tabs = [['Asset', 'odd', 'Odd Assets'],
+	tabs = [['Asset', 'elias', 'Elias Assets'],
+	        ['Asset', 'odd', 'Odd Assets'],
 	        ['Shot',  'odd', 'Odd Shots'],
 	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
 

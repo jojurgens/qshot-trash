@@ -12,7 +12,7 @@ if __name__=='__main__':
 from qshot import Path
 from qshot.sql.helpers import execute
 HERE = Path(__file__).parent
-WEEKS = 30
+WEEKS = 33
 
 def query(final):
 	if final:

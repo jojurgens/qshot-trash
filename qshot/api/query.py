@@ -173,7 +173,7 @@ class QuerySet(object):
 		if joins2:
 			self.add_joins(joins2)
 
-		if text_search:
+		if text_search and text_search.strip():
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:

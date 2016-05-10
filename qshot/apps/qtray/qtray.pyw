@@ -1,4 +1,6 @@
-import os, sys
+__version__ = '2.6'
+
+import os, sys, time
 print sys.executable
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -123,6 +125,7 @@ class Menu(object):
 			                             developer=False, dontClose=True)
 		self._windows[what].show()
 
+
 class StandaloneMenu(QtGui.QMenu, Menu):
 	def __init__(self, parent):
 		QtGui.QMenu.__init__(self, parent)
@@ -147,6 +150,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 		self.createMenuItems(CONTENTS)
 
 		#self.menus['Restart/Switch'].setTitle('qTray')
+
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
@@ -174,6 +178,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		elif 'beta' in __file__:
 			self.showMessage('Qtray', message, icon, 100)
 
+
 		self.menu = QtGui.QMenu()
 		self.setContextMenu(self.menu)
 		self.menu.setTearOffEnabled(True)
@@ -183,6 +188,24 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 		# load Launcher so it's ready when the user click the tray button
 		self.loadLauncher(False)
+
+		self._versionCheckThread = VersionCheckThread(self)
+		self._versionCheckThread.showUpdateWarning.connect(self._whenUpdated)
+		#    lambda: self.showMessage('Restart', 'QTray has been updated.\nPlease click this message click the green Qvisten icon and select Restart',
+		#                             icon, 1000))
+		self._versionCheckThread.start()
+		
+	def _whenUpdated(self):
+		try:
+			self.setIcon(self.getIcon(die=True).getQIcon())
+			from qshot.qt import QtGui
+			QtGui.QApplication.processEvents()
+		except:
+			pass
+		self.showMessage('Restarting QTray', 
+		                 'QTray has been updated and will now restart')
+		time.sleep(5)
+		self.restart()
 
 
 	def getIcon(self, die=False):
@@ -255,6 +278,19 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			pyfile = pyfile[:-1]+'w'
 		os.startfile(pyfile)
 		self.die()
+
+
+class VersionCheckThread(QtCore.QThread):
+	showUpdateWarning = QtCore.Signal()
+	
+	def run(self):
+		while 1:
+			with open(__file__) as f:
+				text = f.read().split('\n')
+				current_version = text[0].split("'")[1].strip()
+			if __version__ != current_version:
+				self.showUpdateWarning.emit()
+			time.sleep(600)
 
 def main():
 	qapp = QtGui.QApplication(sys.argv)
