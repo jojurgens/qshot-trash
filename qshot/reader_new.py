@@ -75,7 +75,8 @@ def add_master_version_to_shot(entities, step,
 	tm = time.time()
 
 	# careful with argument order; ShotQueryResult.fetch_master_versions is different
-	if 'ShotQueryResult.fetch_master_versions' not in caller:
+	if 'ShotQueryResult.fetch_master_versions' not in caller\
+	   and caller not in ('_loadProgressively__versions',):
 		caller # breakpoint
 	if inject_thumbnail is None:
 		inject_thumbnail = inject

@@ -47,7 +47,7 @@ else:
 		   or '/qshot_stable/' in __file__.replace('\\','/'):
 			TEST_DB = False
 		# =================================================
-				
+
 	# Jo's home machine
 	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'

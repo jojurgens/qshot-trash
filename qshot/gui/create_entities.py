@@ -407,18 +407,18 @@ class CreateAsset(CreateEntity):
 					                                                               t2='</b></font>'),
 						            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 						            QtGui.QMessageBox.Yes)
-	
+
 					if reply==QtGui.QMessageBox.No:
 						return
 					code = h.str_safe(code, scandinavian=True)
 		if 1:
 			shit = asspath.AssetPath(projectdir = self.project.path_root,
 			                         code  =code,
-			                         asset_type = values['type'] or '[ASSET_TYPE]')			
+			                         asset_type = values['type'] or '[ASSET_TYPE]')
 			#projectname=self.project.code,
 			#project_type=self.project.project_type,
 			#project_client = self.project.client or 'xxx',
-			    
+
 			if self.something_dropped not in ('dir','file'):
 				self.gui.f_path_root.setText(shit)
 
@@ -636,12 +636,13 @@ class CreateSequence(CreateEntity):
 			return
 
 		entities = []
+		kwargs.pop('project')
 		for c in codes:
 			entities.append(
-			    api_seq.create(project=self.project,
-			                   code=c,
-			                   assert_unique=False,
-			                   commit=False, **kwargs))
+			    api_seq.create(project = self.project,
+			                   code = c,
+			                   assert_unique = False,
+			                   commit = False, **kwargs))
 
 		m.commit()
 		return entities

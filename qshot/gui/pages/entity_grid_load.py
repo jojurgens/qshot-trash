@@ -300,7 +300,8 @@ class GridLoader(object):
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
 		                                            inject_thumbnail = False,
-		                                            columns = columns)
+		                                            columns = columns,
+		                                            caller = '_loadProgressively__versions')
 		if not versions:
 			return
 

@@ -133,7 +133,7 @@ class GuiConfig(object):
 
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
-				raise exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
 			else:
 				try:
 					settings[k] = qsettings.value(k)

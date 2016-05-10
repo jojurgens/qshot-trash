@@ -391,7 +391,7 @@ def test_clean_searchtext():
 		cleaned  =  _ShotNameMatch._clean_searchtext(pattern)
 
 		if  expect_cleaned != cleaned:
-			# Do it again, in case we want to set a breakpoint here
+			# Debug hack: Do it again, in case we want to set a breakpoint here
 			_ShotNameMatch._clean_searchtext(pattern)
 			raise AssertionError("%i: Passed '%s' - expected cleaned string %s; got '%s'"
 			                     % (i, pattern, expect_cleaned, cleaned))
@@ -406,7 +406,7 @@ def test_split_seq_shot():
 		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
 
 		if  [expect_seq, expect_shot] != [seq, shot]:
-			# Do it again, in case we want to set a breakpoint here
+			# Debug hack: Do it again, in case we want to set a breakpoint here
 			_ShotNameMatch._split_seq_shot(cleaned)
 			raise AssertionError("%i: Passed '%s' - expected seq/shot %s; got '%s'"
 			                     % (i, pattern, [expect_seq, expect_shot], [seq, shot]))
