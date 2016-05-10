@@ -28,7 +28,7 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
-elif _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
@@ -497,6 +497,10 @@ class LoggedInUser(object):
 
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+		
+	if _USERNAME=='williamashurst':
+		_USERNAME = 'will'		
+
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 
