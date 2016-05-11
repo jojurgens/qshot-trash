@@ -586,7 +586,7 @@ def show_splashscreen(image_path):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (222,222,222),
+	X = {'versionColor': (255,55,55),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
@@ -618,9 +618,8 @@ def show_splashscreen(image_path):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + 5,  75, 15,
-						     Qt.AlignRight | Qt.AlignTop,
-						     detailed_version)
+			painter.drawText(x + w - 80, y + h -15,  75, 15,
+			                 Qt.AlignRight | Qt.AlignBottom, version)
 			y += 17
 
 			import database_config
@@ -628,10 +627,9 @@ def show_splashscreen(image_path):
 				painter.drawText(x + w - 80, y,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             'test db')
-				y += 17
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
+	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
 	SPLASH = Splash(pixmap)
 	SPLASH.show()
 

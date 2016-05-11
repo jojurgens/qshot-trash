@@ -1,4 +1,4 @@
-__version__ = '2.6'
+__version__ = '2.6-beta5'
 
 import os, sys, time
 print sys.executable
