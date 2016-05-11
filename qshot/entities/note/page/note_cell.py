@@ -270,13 +270,13 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		rightTextOffset = fontMetrics.width(rowdata['author'])
 		rightTextStart = r-rightTextOffset-rightIconOffset
 
-		if step=='shoot':
-			# solan hack
-			painter.drawText(x+20, y, rightTextStart, 20,
-			                 align, subject)
-		else:
-			painter.drawText(x+18, y, rightTextStart-25, 20,
-			                 align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
+##		painter.drawText(x+18, y, rightTextStart-25, 20,
+##	                     align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
+		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
+		painter.drawText(x + iconWidth, y,
+		                 rightTextStart-25, 20, align,
+		                 subject)
+##		                 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
 
 		painter.restore()
 		painter.save()
@@ -289,7 +289,9 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		if not rowdata['closed']:
 			painter.restore()
 
-		painter.drawText(x, y+16, w, 16, align, rowdata['content'])
+		if rowdata['content']:
+			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
+			painter.drawText(x, y+16, w, 16, align, content)
 
 		if rowdata['closed']:
 			painter.restore()
