@@ -1,15 +1,11 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
 
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 
-class _NoteEditArea_base(QtGui.QWidget):
+class _NoteEditArea_base(QtGui.QWidget): # less errors when reloading live code
 	signal_request_reload = QtCore.Signal(int)
 	signal_reply_saved = QtCore.Signal(int, int, str)
-##	signal _note_saved = QtCore.Signal(list, str)
-##	signal _note_closed = QtCore.Signal(list, str)
-##	signal _note_opened = QtCore.Signal(list, str)
 
 
 def set_step(self, note, step):
@@ -58,52 +54,6 @@ def filepath_unicode_check(widget, path):
 	return True
 
 
-def STEP_MENU_GRID_refresh(menu, notes):
-	menu.clear()
-	if not all([x['projectname'] == notes[0]['projectname']
-	            for x in notes])\
-	   or not all([x['linked_entity_type'] == notes[0]['linked_entity_type']
-	               for x in notes]):
-		qth.makeAction(menu, ('Can only set step when all selected notes '
-		                      'belong to same project and to same entity '
-		                      'type (Shot or Asset, etc)'))
-		return
-	note = notes[0]
-	if 'project' in note:
-		projectname = note['project']['code']
-	else:
-		projectname = note['projectname']
-
-	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
-
-	menu.add_items(steps, 'name', first_empty=False)
-	menu.signal_entitymenu_changed.connect(
-	    lambda step: set_step_multi(menu, notes, step))
-	return menu
-
-
-##def __STEP_MENU_refresh(self, note):
-####	entity_ = note['step']
-##	if 'project' in note:
-##		projectname = note['project']['code']
-##	else:
-##		projectname = note['projectname']
-##
-##	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
-##	current_step = [st for st in steps if st.code == note['step']]
-##
-##	if current_step:
-##		current_step = current_step[0]
-##
-##	menu = entity_widgets.EntityMenu(self.gui.step_button)
-##	menu.add_items(steps, 'name', True, current_step)
-##	self.gui.step_button.setMenu(menu)
-##	_set_step_button_icon(self, steps, current_step)
-##
-##	menu.signal_entitymenu_changed.connect(lambda step: set_step(self, note, step))
-##	menu.signal_entitymenu_changed.connect(lambda step: _set_step_button_icon(self, steps, step))
-
-
 def _set_step_button_icon(self, steps, current_step):
 	if not current_step:
 		self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
@@ -113,3 +63,82 @@ def _set_step_button_icon(self, steps, current_step):
 			self.gui.step_button.setIcon(icons[0].getQIcon())
 		else:
 			self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
+
+
+
+# REMOVED Dec 2, 2015 - from note_edit.py
+"""
+def __NOTEEDIT_cancel_create_note(self):
+	qth.setValue(self.gui.f_subject_edit, '', True)
+	qth.setValue(self.gui.f_content_edit, '', True)
+	if self._last_shown_note_values:
+		# TODO: Also select grid bang
+		self.load_note_in_form(self._last_shown_note_values)
+	else:
+		self.hi de()
+	self.set_create_note_mode(False)
+	if CONFIG.SET_FOCUS_NOTE_GRID:
+		self.DADDY.set_focus_to_grid()
+
+
+def __on_double_clicked(self, parent, view, index):
+	current_selection = self.get_selected_entities()
+	if str(current_selection[0]['format']) in ('movie, document'):
+		os.startfile(current_selection[0]['path'])
+		return
+
+	if current_selection[0]['format'] == 'imseq':
+		import qconfig.environment as qenv
+		rv = qenv.get_rv()
+		import subprocess
+		subprocess.Popen('"%s" "%s"' % (rv, current_selection[0]['path']))
+		return
+
+	images, startAt = [], 0
+	for i, row in enumerate(self.GRID.ENTITY_LIST2):
+		img = row['path']
+		if Path(img).filetype != 'image':
+			continue
+		if img==current_selection:
+			startAt = i
+		images.append(img)
+
+##	IMAGEVIEWER_do_load_shitbang(self, startAt, images)
+def __load_imageViewer(self, images, startAt):
+	if not self.imageViewer:
+		import qshot.qt.imageviewer as imageviewer
+
+		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
+		                                          closeOnEscapePressed=True)
+		self.imageViewer.show()
+	else:
+##		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.images = images
+		self.imageViewer.startAt = startAt
+		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.raise_()
+		self.imageViewer._imageViewer.fitToWindow(force=True)
+		self.imageViewer.show()
+
+def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
+	LOG('')
+	""Note: Just setting self.imageViewer=None after closing caused crashing. So we
+	preserve the existing widget for reuse""
+
+	if not self.imageViewer:
+		import qshot.qt.imageviewer as imageviewer
+
+		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
+		                                          closeOnEscapePressed=True)
+		self.imageViewer.show()
+	else:
+##		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.images = images
+		self.imageViewer.startAt = startAt
+		self.imageViewer.jumpTo(startAt)
+		self.imageViewer.raise_()
+		self.imageViewer._imageViewer.fitToWindow(force=True)
+		self.imageViewer.show()
+
+
+"""

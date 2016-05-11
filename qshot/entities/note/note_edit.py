@@ -1,10 +1,5 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
-"""
-Renamed methods
 
-
-"""
 import os
 import datetime as dt
 from datetime import datetime
@@ -33,10 +28,7 @@ import qshot.thumbnail_party as thumbnail_party
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-RELOAD = CONFIG.debug['reload_notes']
 SET_STATUS = False
-SHOW_RECIPIENTS = False
-STYLESHEET_BORDER = 1
 
 
 def _hideEvent_(class_, slef, event):
@@ -74,7 +66,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self._note_values = {}
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
-##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 		self._emailThreads = []
@@ -84,18 +75,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		self.gui.setupUi(self)
 
-
-##		self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
-##		self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
-##		self.gui.pictureBox__verticalLayout.addWidget(gui.note_picture)
-##		self.gui.pictureBox__verticalLayout.setContentsMargins(0,0,0,0)
-##		self.gui.pictureBox__verticalLayout.setSpacing(10)
-##		self.gui._row4_noteTextWidgets.layout().addLayout(self.gui.pictureBox__verticalLayout)
-
 		self.picture_boxes = []
-##		gui.note_picture.hide()
 		gui.noteAttachmentsWidget_placeholder_2.hide()
-
 		for i in range(5):
 			self._addAttachmentButton(i+1)
 
@@ -123,9 +104,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		gui.button_reply_save.clicked[bool].connect(self.save_reply)
 		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-##		gui.note_picture.signal_save_annotated_image.connect(self.save_annotated_image)
-##		gui.note_picture.signal_delete_attachment.connect(self.delete_attachment)
-##		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
 		#self._monkeypatch()
@@ -309,8 +287,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				state = 'no_notes'
 			else:
 				state = 'no_entity'
-		vis.set_create_note_mode(self, state, hide_reply_boxes,
-		                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS)
+		vis.set_create_note_mode(self, state, hide_reply_boxes)
 
 
 	def _onEditingStuff(self):
@@ -399,14 +376,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			return False
 
 
-##	def _set_dirty(self):
-##		"""Renamed from NOTEEDIT_set_dirty
-##		only called by cancel_create_note, _monkeypatch"""
-##		self.__debug('')
-##		if self.creating_something=='note':
-##			return None
-
-
 	def check_for_unsaved_changes(self, **kwargs):
 		"""Renamed from NOTEEDIT_check_for_unsaved_changes"""
 		self.__debug('')
@@ -439,13 +408,13 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 	def revert_note(self):
 		self.load_note_in_form(self._note_values)
-##		self._set_dirty()
 
 
 	def cancel_create_note(self):
 		self.load_note_in_form(self._note_values,'cancel_create_note')
 		self.DADDY.GRID.select_default_row()
 
+# Apr 4, 2016
 ##		qth.setValue(self.gui.f_subject_edit, '', True)
 ##		qth.setValue(self.gui.f_content_edit, '', True)
 ##		if self._last_shown_note_values:
@@ -470,6 +439,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def load_note_in_form(self, note, caller=''):
 		"""Renamed from NOTEEDIT_load_note_in_form"""
 		self.__debug('')
+# Dec 2, 2015
 ##		self.gui._row4_noteTextWidgets.setStyleSheet('border: solid 1px red; background-color:yellow')
 ##		self.gui.noteAttachmentsWidget.setStyleSheet('border: solid 1px blue; background-color:pink')
 #		always clear before loading next note, so we can save any changes in time
@@ -500,7 +470,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			                         joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
-
+# Dec 2, 2015
 ##		self.check_for_unsaved_changes()
 
 		if self.creating_something=='note':
@@ -550,7 +520,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 			# only todo notes have status for now
 			self.gui.button_status.setVisible(note['type'] == 'todo')
-
+# Dec 2, 2015
 ##		if icon_step:
 ##			self.gui.step_button.setIcon(icon_step.getQIcon())
 ##		else:
@@ -729,6 +699,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			ARGS = {'subject': subject,
 				    'content': content,
 				    'author': qshot.LoggedInUser.name.capitalize(),
+# Dec 2, 2015
 ##			        'linked_entity': self.linked_entity['id'],
 				    'auto_create_tasks': True,
 				    'commit': False}
@@ -743,14 +714,15 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			else:
 				ARGS['type'] = 'todo'
 			DEBUG.append(8)
-
-			# Set ARGS['assets/shots/tasks']
-# 3.0 DIFF, DONT KNOW WHAT IT WAS FOR
+# Dec 2, 2015
+## Set ARGS['assets/shots/tasks']
+## 3.0 DIFF, DONT KNOW WHAT IT WAS FOR
 ##			if self.linked_entity['entity_type']:
 ##				ARGS['shots'] = [self.linked_entity['shot']]
 ##			else:
 			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 			DEBUG.append(9)
+# Dec 2, 2015
 ##			if self.linked_entity['entity_type'] == 'Asset':
 ##				ARGS['assets'] = [self.linked_entity]
 ##			elif self.linked_entity['entity_type'] == 'Shot':
@@ -779,7 +751,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self.DADDY.set_focus_to_grid()
 		DEBUG.append(15)
 
-		# Usually we always load the saved note, but if user is leaving...
+# Dec 2, 2015
+##		# Usually we always load the saved note, but if user is leaving...
 ##		if inject:
 ##			note_data = note.extract()
 ##			self.DADDY.GRID.inject2([
@@ -821,7 +794,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				if note_data['id'] == note.id:
 					current_notes[i] = note.extract()
 					self._note_values = current_notes[i]
-
+# Dec 2, 2015
 ##		if self.is_note_page or self.config_page['page_type']=='Note':
 ##		 reload notes in main grid
 ##		self.DADDY.GRID.reload()
@@ -1129,79 +1102,3 @@ def get_step_from_text(self):
 		return firstword, [x for x in self.gui.step_combo.data\
 		                   if x['code']==firstword2][0]
 	return '', None
-
-"""
-def __NOTEEDIT_cancel_create_note(self):
-	qth.setValue(self.gui.f_subject_edit, '', True)
-	qth.setValue(self.gui.f_content_edit, '', True)
-	if self._last_shown_note_values:
-		# TODO: Also select grid bang
-		self.load_note_in_form(self._last_shown_note_values)
-	else:
-		self.hi de()
-	self.set_create_note_mode(False)
-	if CONFIG.SET_FOCUS_NOTE_GRID:
-		self.DADDY.set_focus_to_grid()
-
-
-def __on_double_clicked(self, parent, view, index):
-	current_selection = self.get_selected_entities()
-	if str(current_selection[0]['format']) in ('movie, document'):
-		os.startfile(current_selection[0]['path'])
-		return
-
-	if current_selection[0]['format'] == 'imseq':
-		import qconfig.environment as qenv
-		rv = qenv.get_rv()
-		import subprocess
-		subprocess.Popen('"%s" "%s"' % (rv, current_selection[0]['path']))
-		return
-
-	images, startAt = [], 0
-	for i, row in enumerate(self.GRID.ENTITY_LIST2):
-		img = row['path']
-		if Path(img).filetype != 'image':
-			continue
-		if img==current_selection:
-			startAt = i
-		images.append(img)
-
-##	IMAGEVIEWER_do_load_shitbang(self, startAt, images)
-def __load_imageViewer(self, images, startAt):
-	if not self.imageViewer:
-		import qshot.qt.imageviewer as imageviewer
-
-		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-		                                          closeOnEscapePressed=True)
-		self.imageViewer.show()
-	else:
-##		self.imageViewer.jumpTo(startAt)
-		self.imageViewer.images = images
-		self.imageViewer.startAt = startAt
-		self.imageViewer.jumpTo(startAt)
-		self.imageViewer.raise_()
-		self.imageViewer._imageViewer.fitToWindow(force=True)
-		self.imageViewer.show()
-
-def IMAGEVIEWER_do_load_shitbang(self, startAt, images):
-	LOG('')
-	""Note: Just setting self.imageViewer=None after closing caused crashing. So we
-	preserve the existing widget for reuse""
-
-	if not self.imageViewer:
-		import qshot.qt.imageviewer as imageviewer
-
-		self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-		                                          closeOnEscapePressed=True)
-		self.imageViewer.show()
-	else:
-##		self.imageViewer.jumpTo(startAt)
-		self.imageViewer.images = images
-		self.imageViewer.startAt = startAt
-		self.imageViewer.jumpTo(startAt)
-		self.imageViewer.raise_()
-		self.imageViewer._imageViewer.fitToWindow(force=True)
-		self.imageViewer.show()
-
-
-"""

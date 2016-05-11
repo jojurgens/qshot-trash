@@ -321,7 +321,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page['page_type'] != 'Note':
 			splitterTopFrame = note_widgets._NoteWidget(self)
 			splitterTopFrame.setObjectName('splitterTopFrame')
-			splitterTopLayout = QtGui.QVBoxLayout()
+			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
 			splitterTopFrame.setLayout(splitterTopLayout)
 			splitterTopLayout.addWidget(self.headerWidget)
 			splitterTopLayout.addWidget(self.GRID.CONTROLLER.gridView)
@@ -417,14 +417,6 @@ class NoteWidget(note_widgets._NoteWidget):
 				                              self, self.widgets)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		return noteEditArea
-
-##		box.signal_note_saved.connect(lambda: self.emit_signal(self.signal_note_saved))
-##		box.signal_note_closed.connect(lambda: self.emit_signal(self.signal_note_closed))
-##		box.signal_note_opened.connect(lambda: self.emit_signal(self.signal_note_opened))
-##		box.signal_reply_saved.connect(lambda: self.emit_signal(self._on_reply_saved))
-##		return box
-##	def _on_editArea_request_parentgrid_reload(self, note_id):
-##		self.reload(); self.signal_request_parentgrid_reload.emit()
 
 	def __slots(): pass
 

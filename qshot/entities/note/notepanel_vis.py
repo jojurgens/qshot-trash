@@ -5,8 +5,7 @@ import qshot.entities.note.notepanel_scratch as notepanel_scratch
 reload(notepanel_scratch)
 
 if 1:
-	def set_create_note_mode(self, state, hide_reply_boxes,
-	                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS):
+	def set_create_note_mode(self, state, hide_reply_boxes):
 		"""Renamed from scratch.set_create_note_mode"""
 		#self.__debug('')
 		panel, gui = self.parent().parent(), self.gui

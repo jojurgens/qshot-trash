@@ -4,9 +4,9 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
+from qshot.entities.note.page.note_cell import _ICONS2
 
 import qshot.config as CONFIG
-RELOAD = CONFIG.debug['reload_notes']
 DELETE_ATTACHMENT_BUTTON = True
 REMOVE_ANNOTATION = True
 
@@ -28,7 +28,6 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
-		self.shitty_height_hack = None
 		self.setAcceptDrops(True)
 
 	def setText(self, text):
@@ -45,7 +44,6 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 
-from qshot.entities.note.page.note_cell import _ICONS2
 class MenuButton(QtGui.QMenu):
 ##	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
@@ -89,9 +87,6 @@ class MenuButton(QtGui.QMenu):
 
 	def on_changed(self, code):
 		kwargs = {self.what: code} # step, type, status
-
-		import qshot.entities.note.note_edit_scratch as note_edit_scratch
-		if RELOAD: reload(note_edit_scratch)
 		self.parent().save_note(**kwargs)
 
 		if self.what=='step':
@@ -100,8 +95,6 @@ class MenuButton(QtGui.QMenu):
 		else:
 			values_by_code = dict((i[0],i) for i in _ICONS2[self.what])
 			self.button.setIcon(values_by_code[code][2].getQIcon())
-
-
 
 
 class DroppableFrame(QtGui.QFrame):
@@ -156,18 +149,18 @@ class ThumbnailMenu(QtGui.QMenu):
 		from qshot import Path
 
 		qth.makeAction(self, 'Annotate Image',
-				           lambda *x: parent.show_scribble_window(),
-			               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
+		               lambda *x: parent.show_scribble_window(),
+		               (os.path.dirname(__file__)+'/ui/icons/Paintbrush.png'))
 
 		if DELETE_ATTACHMENT_BUTTON:
 			qth.makeAction(self, 'Delete Attachment',
-				           lambda *x: parent._deleteAttachment(),
+			               lambda *x: parent._deleteAttachment(),
 			               qicons.actions.trash_blue)
 
 		if REMOVE_ANNOTATION and len(parent.THUMBNAIL) > 1:
 			qth.makeAction(self, 'Remove Annotations',
-				           lambda *x: parent._removeAnnotation(),
-				           qicons.actions.undo_blue_16)
+			               lambda *x: parent._removeAnnotation(),
+			               qicons.actions.undo_blue_16)
 
 
 		thm = self.parent().THUMBNAIL[0]
@@ -188,7 +181,6 @@ class ThumbnailMenu(QtGui.QMenu):
 			Path(thm['thumbnail_origin']).selectfile()
 		else:
 			Path(thm['thumbnail_source']).selectfile()
-
 
 
 class ThumbnailButton(QtGui.QPushButton):
@@ -239,7 +231,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		import datetime as dt
 		try:
 			filedate = dt.datetime.strptime(attached[0]['thumbnail_source_date'],
-		                                    '%Y-%m-%d %H:%M:%S')
+			                                '%Y-%m-%d %H:%M:%S')
 			pretty_date = filedate.strftime('%B %d, %Y - %H:%M')
 			age = h.time_ago(filedate)
 		except TypeError:
@@ -247,10 +239,10 @@ class ThumbnailButton(QtGui.QPushButton):
 			age = ''
 			# <b>Source:</b>
 		tooltip = ('{thumbnail_origin}<br>'
-	               '{pretty_date} ({age})')\
-	        .format(thumbnail_origin = attached[0]['thumbnail_origin'],
-	                pretty_date = pretty_date,
-	                age = age)
+		           '{pretty_date} ({age})')\
+		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
+		            pretty_date = pretty_date,
+		            age = age)
 		if 'qshot-dev' in __file__:
 			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
 
@@ -289,11 +281,11 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.setFixedHeight(max_height)
 		self.setIconSize(QtCore.QSize(max_width, max_height))
 		self._dimensions = {
-	        'thumbnail': (w, h),
-	        'pixmap': (max_width, max_height),
-	        'button': (self.width(),self.height()),
-	        'result': (max_width, max_height)
-	    }
+		    'thumbnail': (w, h),
+		    'pixmap': (max_width, max_height),
+		    'button': (self.width(),self.height()),
+		    'result': (max_width, max_height)
+		}
 	##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
 
 
@@ -311,10 +303,6 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def mousePressEvent(self, event):
 		"""Launch the Scribble window if mouse press is in upper right corner"""
-##		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
-##			super(ThumbnailButton, self).mousePressEvent(event)
-##			self.contextMenu.show()
-##			return
 		pos = event.pos()
 		x, y = pos.x(), pos.y()
 		rect = self.rect()
@@ -322,15 +310,15 @@ class ThumbnailButton(QtGui.QPushButton):
 		x,y,w,h = pos.x(),pos.y(), rect.width(), rect.height()
 		print 'x/w: %i/%i - w-x: %i' % (x,w, (w-x))
 
-		if x >= w-20 and y <= h+20:
+		if x >= w-20 and y <= 25:
 			self.show_scribble_window()
 
 		elif DELETE_ATTACHMENT_BUTTON\
-		     and x >= w-45 and x < w-30  and y <= h+20:
+		     and x >= w-45 and x < w-30  and y <= 25:
 			self._deleteAttachment()
 
 		elif REMOVE_ANNOTATION\
-		     and x >= w-72 and x < w-50  and y <= h+20\
+		     and x >= w-72 and x < w-50  and y <= 25\
 		     and len(self.THUMBNAIL) > 1:
 			self._removeAnnotation()
 		else:
@@ -338,16 +326,9 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def _deleteAttachment(self):
 		app = qshot._get_app_from_parent(self)
-		reply = app.show_question2('Are you sure you want to this attachment?',
+		reply = app.show_question2('Are you sure you want to remove this attachment?',
 		                           'Delete attachment',
 		                           move_to_cursor=True)
-
-##		reply = QtGui.QMessageBox.question(self,
-##	                        'Delete',
-##	                        'Are you sure you want to this attachment?',
-##	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##	                        QtGui.QMessageBox.Yes)
-##		reply
 		if reply == QtGui.QMessageBox.Yes:
 			self.signal_delete_attachment.emit(self.THUMBNAIL)
 
@@ -372,8 +353,9 @@ class ThumbnailButton(QtGui.QPushButton):
 
 		import qshot.qt.imageviewer as imageviewer
 		self.imageViewer = imageviewer.load(None, self, images, startAt,
-			                                closeOnEscapePressed=True)
+		                                    closeOnEscapePressed=True)
 
+# draw a dark rectangle under attachment iconButtons
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
 ##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
@@ -394,6 +376,7 @@ class ThumbnailButton(QtGui.QPushButton):
 			w,y = rect.width(), rect.y()
 			painter.begin(self)
 
+# draw a dark rectangle under attachment iconButtons
 ##			painter.setPen(QtGui.QColor(22,22,22))
 ##			if REMOVE_ANNOTATION and  len(self.THUMBNAIL)>1:
 ##				painter.drawRect(w-75, 0, w, 25)
@@ -503,11 +486,7 @@ if __name__=='__main__':
 	lay.addWidget(butt)
 	lay.addWidget(frame)
 
-##	thumbButtton = ThumbnailButton(widget)
-##	lay.addWidget(thumbButtton)
-
 	widget.show()
-
 	app.exec_()
 
 

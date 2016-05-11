@@ -143,7 +143,6 @@ debug = {
     'print_load_time':     PRINT_TIMING,
 
     'reload_details_scratch': False,
-    'reload_notes':        True,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,
