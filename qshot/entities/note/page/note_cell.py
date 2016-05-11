@@ -244,9 +244,9 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 				painter.drawPixmap(x,y, stepIcon)
 
 		noteType = rowdata['type']
-		if noteType not in ('todo',None,''):
+		if noteType:
 			painter.drawPixmap(r-16,y, self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 15
+			rightIconOffset = 17
 		else:
 			rightIconOffset = 0
 		painter.save()
@@ -259,29 +259,33 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		font.setWeight(75)
 		font.setBold(True)
 		painter.setFont(font)
+
 		subject = rowdata['subject']
 		if subject:
 			subject = subject.capitalize()
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
-		if rowdata['author']=='Raymond':
-			rightTextOffset = 80
-		else:
-			rightTextOffset = 50
+		fontMetrics = QtGui.QFontMetrics(font)
+		rightTextOffset = fontMetrics.width(rowdata['author'])
+		rightTextStart = r-rightTextOffset-rightIconOffset
 
 		if step=='shoot':
 			# solan hack
-			painter.drawText(x+20, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
+			painter.drawText(x+20, y, rightTextStart, 20,
+			                 align, subject)
 		else:
-			painter.drawText(x+18, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
+			painter.drawText(x+18, y, rightTextStart-25, 20,
+			                 align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
 
 		painter.restore()
 		painter.save()
 
 		# AUTHOR
 		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
-		painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
+		painter.drawText(rightTextStart, y,
+		                 rightTextOffset-2, 20,
+		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
 		if not rowdata['closed']:
 			painter.restore()
 
