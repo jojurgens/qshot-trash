@@ -602,10 +602,10 @@ border: 1px solid rgb(50,50,50);</string>
              <enum>QFrame::Plain</enum>
             </property>
             <layout class="QHBoxLayout" name="_horizontalLayout_7">
-             <property name="leftMargin">
-              <number>5</number>
+             <property name="spacing">
+              <number>3</number>
              </property>
-             <property name="rightMargin">
+             <property name="margin">
               <number>5</number>
              </property>
              <item>
@@ -615,8 +615,14 @@ border: 1px solid rgb(50,50,50);</string>
                </property>
                <item>
                 <widget class="NoteSubjectLineEdit" name="f_subject_edit">
+                 <property name="font">
+                  <font>
+                   <weight>75</weight>
+                   <bold>true</bold>
+                  </font>
+                 </property>
                  <property name="styleSheet">
-                  <string notr="true">border: 1px solid transparent</string>
+                  <string notr="true">border: 1px solid transparent;font-color:white</string>
                  </property>
                  <property name="frame">
                   <bool>false</bool>

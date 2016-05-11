@@ -72,7 +72,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
-
 		self.gui.setupUi(self)
 
 		self.picture_boxes = []
@@ -495,7 +494,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			if field:
 				qth.setValue(field, v, blockSignals=True)
 
-		# get that goddamn textbox to set its height properly
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
 			icon_type = note_cell._ICONS['type'].get(note['type'])

@@ -793,7 +793,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def on_view_selection_changed_VIEW(self, page, view, selected):
 		self.__debug('on_view_selection_changed_VIEW()')
-		self.statusbar_contents.set_info('', page) #
+		self.statusbar_contents.set_info('', page)
 
 	def on_after_selection_changed_VIEW(self, page, view, selected):
 		self

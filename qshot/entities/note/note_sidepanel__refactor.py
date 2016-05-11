@@ -21,7 +21,6 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject = NewNoteLineEdit(self)
 		#self.f_subject.startedEditing.connect(self.startedEditing)
 		self.f_content = note_widgets.AutoSizeTextEdit(self)
-		#self.f_content.setMaximumHeight(88)
 ##		self.f_content.hide()
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.setObjectName('f_subject')

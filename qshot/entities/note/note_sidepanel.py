@@ -12,7 +12,6 @@ import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
-##import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
