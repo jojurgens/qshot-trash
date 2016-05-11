@@ -396,7 +396,7 @@ def extract_video_thumbnail(f):
 	                                     imageFileName = f.stem + '.jpg',
 	                                     overwrite=True)
 	if not movie_image.exists()\
-	   or movie_image.size()==0:
+	   or movie_image.size_kb()==0:
 		movie_image = Path(qshot.storage('filetypes') + '/movie.png')
 	return movie_image
 

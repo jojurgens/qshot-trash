@@ -133,18 +133,16 @@ class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
 			reload(scratch)
 
 		task_display_options_HACK_HACK_HACK = {
-		    'show_all_tasks': SHOW_ALL_TASKS,
-		    'show_assigned_waiting': SHOW_ASSIGNED_WAITING,
+		    'show_all_tasks':          SHOW_ALL_TASKS,
+		    'show_assigned_waiting':   SHOW_ASSIGNED_WAITING,
 		    'show_unassigned_waiting': SHOW_UNASSIGNED_WAITING,
-	        'show_assigned_omit': SHOW_ASSIGNED_OMIT,
-		    'show_unassigned_omit': SHOW_UNASSIGNED_OMIT,
-	        'show_time_range': SHOW_TIME_RANGE}
+	        'show_assigned_omit':      SHOW_ASSIGNED_OMIT,
+		    'show_unassigned_omit':    SHOW_UNASSIGNED_OMIT,
+	        'show_time_range':         SHOW_TIME_RANGE}
 		scratch.paint(self, painter, option, index, task_display_options_HACK_HACK_HACK)
 
 	def helpEvent(self, event):
 		event
-
-
 
 
 class StatusCell(qshot.qgrid.data.Cell):
