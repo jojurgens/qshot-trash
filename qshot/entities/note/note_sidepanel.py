@@ -421,13 +421,6 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __slots(): pass
 
-	def resizeEvent(self, event):
-		self.__debug('')
-		super(NoteWidget, self).resizeEvent(event)
-		if self.edit_area:
-			self.edit_area.gui.f_content_edit.fitHeight()
-
-
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
 		if hotkey=='Ctrl+S':

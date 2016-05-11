@@ -15,12 +15,12 @@ import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 class NoteSubjectLineEdit(QtGui.QLineEdit):
 	def focusInEvent(self, event):
 		self.setStyleSheet('border: 1px solid grey')
-		super(AutoSizeTextEdit, self).focusInEvent(event)
+		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
 			self.setStyleSheet('border: 1px solid transparent')
-		super(AutoSizeTextEdit, self).focusInEvent(event)
+		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
@@ -28,53 +28,12 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
-		self._autoFitHeight = False
-##		self.document().contentsChanged.connect(self.fitHeight)
 		self.shitty_height_hack = None
 		self.setAcceptDrops(True)
 
-	def setAutoSize(self, onoff):
-		pass
-##		self._autoFitHeight = onoff
-##		if onoff:
-##			self.fitHeight()
-##
-##	_UGLY_HACK = {
-##        1: 20,
-##        2: 20,
-##        3: 20,
-##        4: 19,
-##        5: 19,
-##        6: 18,
-##        7: 17,
-##        8: 17,
-##        9: 16,
-##        10: 16
-##    }
-
-	def fitHeight(self):
-		self.setStyleSheet('background-color:fuchsia')
-		#self.resize(self.sizeHint())
-##		return
-##		if not self._autoFitHeight:
-##			return
-##
-##		doc_height = self.document().size().height()
-##
-##		if doc_height < 11:
-##			new_height = doc_height * self._UGLY_HACK[int(doc_height)]
-##		else:
-##			new_height = doc_height * 16
-##
-####		if self.heightMin <= docHeight <= self.heightMax:
-####		self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-####		if self.height() == (new_height + self.contentsMargins().top()*2)
-####		 'setFixedHeight', (new_height + self.contentsMargins().top()*2)
-##		self.setFixedHeight(new_height + self.contentsMargins().top()*2)
-##
-##	def resizeEvent(self, event):
-##		super(AutoSizeTextEdit, self).resizeEvent(event)
-##		self.resized.emit(self.width(), self.height())
+	def setText(self, text):
+		super(AutoSizeTextEdit, self).setText(text)
+		self.updateGeometry()
 
 	def focusInEvent(self, event):
 		self.setStyleSheet('border: 1px solid grey')

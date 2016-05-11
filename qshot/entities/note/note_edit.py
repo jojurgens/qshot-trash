@@ -128,10 +128,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 ##		gui.note_picture.signal_revert_annotations.connect(self.revert_annotations)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
-##		self.gui.f_content_edit.setAutoSize(True)
-##		self.gui.f_content_edit.resized.connect(
-##		    lambda x,y: self.shitty_height_hack())
-
 		#self._monkeypatch()
 		# Call self._onEditingStuff when editing existing note
 		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
@@ -498,12 +494,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				self.__debug('   Note is open; enable form')
 			#self.setEnabled(True)
 
-		# Usually, content field height is set dynamically by ``contentsChanged``
-		# signal, but wait until done while loading, as we need to refresh in order
-		# to figure out height correctly
-##		self.gui.f_content.blockSignals(True)
-##		self.gui.f_content._autoFitHeight = False # wtf
-
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
 			note = find_note(m.Note.id==note['id'],
@@ -576,9 +566,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
 
 		self._load_images(note)
-		self.gui.f_content_edit._autoFitHeight = True # wtf
-		self.gui.f_content_edit.fitHeight()
-		self.gui.f_content_edit.blockSignals(False)
 
 
 	def load_replies(self, replies):
@@ -633,7 +620,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			gui.f_note_id.setText(str(reply['note_id']))
 			gui.f_id.setText(str(reply['id']))
 			gui.f_content.setPlainText(reply['content'])
-			#notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
 
 
 	def clearNoteEdit(self, totally=True):
@@ -1024,8 +1010,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				button.show()
 				button.setToolTip(attached)
 
-		self.shitty_height_hack()
-
 
 	def _on_received_drop(self, path):
 		"""Renamed from DATA_save_dropped_attachment"""
@@ -1141,21 +1125,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 
 
 	def __shit():pass
-
-	def shitty_height_hack(self):
-		self.__debug('')
-		return
-		textedit_height = (self.gui.f_subject_edit.height()
-	                       + self.gui.f_content_edit.height())
-
-		image_heights = 0
-		for box in self.picture_boxes:
-			if box.isVisible():
-				image_heights += box.height()
-
-		margin = 40
-		self.gui._row4_noteTextWidgets.setFixedHeight(
-	                                      textedit_height + image_heights + margin)
 
 def get_step_from_text(self):
 	subject = self.box.gui.f_subject.toPlainText()

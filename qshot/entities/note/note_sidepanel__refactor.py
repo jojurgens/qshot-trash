@@ -20,8 +20,8 @@ class NewNoteBox(QtGui.QFrame):
 
 		self.f_subject = NewNoteLineEdit(self)
 		#self.f_subject.startedEditing.connect(self.startedEditing)
-		self.f_content = QtGui.QTextEdit(self)
-		self.f_content.setMaximumHeight(88)
+		self.f_content = note_widgets.AutoSizeTextEdit(self)
+		#self.f_content.setMaximumHeight(88)
 ##		self.f_content.hide()
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.setObjectName('f_subject')
@@ -33,8 +33,8 @@ class NewNoteBox(QtGui.QFrame):
 		lay.setContentsMargins(0,0,0,0)
 ##		self.setMinimumHeight(20)
 ##		self.setMaximumHeight(20)
-		self.setSizePolicy(QtGui.QSizePolicy.Expanding,
-		                   QtGui.QSizePolicy.Minimum)
+		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
+		#                   QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
 
 	def setCreateMode(self, onOff):
@@ -228,8 +228,6 @@ class ReplyWidget(QtGui.QGroupBox):
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
-
-		#notepanel_scratch.TEXTEDIT_on_textedit_sizechange(gui.f_content_edit)
 
 		if _DEBUG:
 			replybox.gui._verticalLayout.insertWidget(

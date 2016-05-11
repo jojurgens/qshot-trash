@@ -113,31 +113,3 @@ def _set_step_button_icon(self, steps, current_step):
 			self.gui.step_button.setIcon(icons[0].getQIcon())
 		else:
 			self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
-
-
-
-_textedit_grow = 15
-def TEXTEDIT_on_textedit_sizechange(textedit):
-	#LOG('')
-	doc_height = textedit.document().size().height()
-	grow = 18
-##		if doc_height==1:
-##			doc_height = 2
-##		elif doc_height < 4:
-##			grow = 17
-##		if doc_height > 10:
-##			grow = 14
-##		if doc_height > 30:
-##			grow = 13
-	if doc_height==1:
-		doc_height = 2
-	elif doc_height < 4:
-		grow = 20
-	if doc_height > 10:
-		grow = 15
-	if doc_height > 30:
-		grow = 14
-	new_height = doc_height * grow
-##	if self.heightMin <= docHeight <= self.heightMax:
-##	self.box.gui.f_created_at.setText(str('g:%i, d:%i, n:%i' % (grow, doc_height, new_height)))
-	textedit.setFixedHeight(new_height + textedit.contentsMargins().top()*2)
