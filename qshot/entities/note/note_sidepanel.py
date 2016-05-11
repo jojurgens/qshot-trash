@@ -169,6 +169,12 @@ class NoteWidget(note_widgets._NoteWidget):
 	def add_note(self):
 		"""Set gui mode to CreateNew (hide some and show other widgets)"""
 		self.__debug('')
+		if not self.isVisible() or self.width() < 40 and not self.linked_entity:
+			QtGui.QMessageBox.warning(self, "This is a stupid bug",
+						               'Note panel not visible',
+						               QtGui.QMessageBox.Ok)
+			return
+
 		if self.config_page['page_type']=='Note':
 			QtGui.QMessageBox.critical(self, 'Error',
 						               ('Notes cannot be added from the main Note page, because \n'
@@ -335,6 +341,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
 		self.newNoteBox.setObjectName('NewNoteBox')
 		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
+		self.edit_area.set_create_note_mode('no_entity')
 
 		self.widgets.update({
 				'button_add_note': self.box.gui.button_add_note,

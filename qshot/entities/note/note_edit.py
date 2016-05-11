@@ -83,7 +83,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui = gui = ui.Ui_Form()
 
 		self.gui.setupUi(self)
-		self.set_create_note_mode('no_entity')
+
 
 ##		self.gui.pictureBoxWidget.layout().addLayout(self.gui.pictureBox__verticalLayout)
 ##		self.gui.pictureBox__verticalLayout = QtGui.QVBoxLayout()
@@ -579,23 +579,6 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		# -------------------------------------------------------------
 		def _add_replybox(self):
 			replybox = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
-##			QtGui.QWidget(self)
-##			replybox.gui = reply_ui.Ui_Form()
-##			replybox.gui.setupUi(replybox)
-##			self.gui._row6_replies.children()[0].addWidget(replybox)
-##			self.reply_boxes.append(replybox)
-##
-##			replybox.gui.label.hide()
-##			replybox.gui.label_2.hide()
-##			replybox.gui.f_note_id.hide()
-##			replybox.gui.f_id.hide()
-##
-##			if _DEBUG:
-##				replybox.gui._verticalLayout.insertWidget(
-##				    0, QtGui.QLabel('replyBox a971'))
-##			if _DEBUG_COLORS:
-##				replybox.setStyleSheet('background-color:orange')
-		# -------------------------------------------------------------
 
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,

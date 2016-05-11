@@ -9,8 +9,8 @@ if 1:
 	                         _DEBUG_COLORS, STYLESHEET_BORDER, SHOW_RECIPIENTS):
 		"""Renamed from scratch.set_create_note_mode"""
 		#self.__debug('')
-		panel = self.parent().parent()
-		gui = self.gui
+		panel, gui = self.parent().parent(), self.gui
+
 
 		# validate state and set combo
 		if isinstance(state, bool):
@@ -22,10 +22,9 @@ if 1:
 			raise qshot.ArgumentError('state=%s' % state)
 		qth.setComboValue(gui.state_combo, state, True)
 
-		if hasattr(panel, 'newNoteBox'):
-			panel.newNoteBox.setVisible(state!='no_entity')
+		self.DADDY.newNoteBox.setVisible(state!='no_entity')
 
-		# no entity loadeed, or entity has no notes
+		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity'): #  '_row4_noteTextWidgets',
 			for k in ('_row1_authorDateStatus', '_row2_typeRadioButtonRow',
 			          '_row3_saveCancel_newNote', '_row4_noteTextWidgets',
