@@ -262,7 +262,10 @@ if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
 	#if 'qshot-dev' not in __file__:
-	qshot.attach_rollbar()
+	
+	# huh, movie.py broke on Carl's machine if Rollbar enabled
+	## qshot.attach_rollbar()
+
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
 		if 'solan' in projectname or 'solan' in projectname:
