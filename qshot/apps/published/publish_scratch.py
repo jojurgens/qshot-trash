@@ -205,6 +205,8 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 	return pub_record
 
+
+
 def create_thumbnail(publish_record, workfile, context, thumbnail):
 	import qshot.thumbnail_party as thumb
 

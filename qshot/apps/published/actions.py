@@ -4,6 +4,7 @@ import fnmatch
 import datetime as dt
 import qshot
 from qshot import Path
+import _qshot_core 
 from qshot.qt import QtCore, QtGui, Qt, mayaWindow
 import qshot.icons2 as qicons
 import integrator
@@ -75,7 +76,7 @@ _ACTIONS = {
                            'tooltip': _tooltip('integrator_publish',
                                               'Publish currently open file')},
 
-    'integrator_save_as': {'label': 'Save As',
+    'integrator_save_as': {'label': 'Save to',
                            #'menulabel':'Save Current As',
                            'icon': qicons.actions.save_as,
                            'shortcut': 'Ctrl+Shift+S',
@@ -111,21 +112,23 @@ class CommandManager(QtCore.QObject):
 	def __init__(self, widget, APP):
 		super(CommandManager, self).__init__(widget)
 		self.APP = APP
-		self._integrator    = integrator.SceneOperation()
-		self._open_file     = OpenCommand(     widget, self, self.APP, self._integrator)
-		self._create_file   = CreateCommand(   widget, self, self.APP, self._integrator)
-		self._reference_file= ReferenceCommand(widget, self, self.APP, self._integrator)
-		self._save_snapshot = SnapShotCommand(widget, self, self.APP, self._integrator)
-		self._register_file = RegisterCommand( widget, self, self.APP, None)
-		self._launch_file   = LaunchFile(      widget, self, self.APP, None)
+		self._integrator     = integrator.SceneOperation()
+		self._open_file      = OpenCommand(     widget, self, self.APP, self._integrator)
+		self._create_file    = CreateCommand(   widget, self, self.APP, self._integrator)
+		self._reference_file = ReferenceCommand(widget, self, self.APP, self._integrator)
+		self._save_snapshot  = SnapShotCommand( widget, self, self.APP, self._integrator)
+		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
+		self._register_file  = RegisterCommand( widget, self, self.APP, None)
+		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
 
 		self._commands = {
-			'integrator_open_file': self._open_file,
-			'integrator_launch_file': self._launch_file,
-			'integrator_create_file': self._create_file,
-			'integrator_save_snapshot': self._save_snapshot,
-			'register_default_file': self._register_file,
-			'register_existing_file': self._register_file,
+			'integrator_open_file':      self._open_file,
+			'integrator_launch_file':    self._launch_file,
+			'integrator_create_file':    self._create_file,
+			'integrator_save_as':        self._save_as,
+			'integrator_save_snapshot':  self._save_snapshot,
+			'register_default_file':     self._register_file,
+			'register_existing_file':    self._register_file,
 			'integrator_reference_file': self._reference_file,
 		}
 
@@ -189,6 +192,7 @@ class Command(QtCore.QObject):
 	def __init__(self, widget, manager, APP, integrator):
 		super(Command, self).__init__(widget)
 		self.APP = APP
+		isinstance(self.APP, _qshot_core.Application)
 		self._integrator = integrator
 		self._manager = manager
 		self._name = self.__class__.__name__
@@ -263,7 +267,6 @@ class OpenCommand(Command):
 		# bump the signal upstairs
 		super(OpenCommand, self).on_shit_created(filepath, context, command)
 		self.execute(path, context, 'strict')
-
 
 
 class CreateCommand(Command):
@@ -352,7 +355,7 @@ class _SnapShot_Register_base(Command):
 		dialog._gui.commit_message.setFocus()
 
 
-	def validate(self, operation, filepath, context):
+	def validate(self, operation, filepath, context, quiet=False):
 		# make sure the file actually exists
 		if not Path(filepath).exists():
 			self.APP.show_error('File does not exist or is not accessible')
@@ -365,12 +368,14 @@ class _SnapShot_Register_base(Command):
 		                             errors='ignore')
 
 		if workfile and operation=='register':
-			self.APP.show_error('File has already been registered')
+			if not quiet:
+				self.APP.show_error('File has already been registered')
 			return False
 		elif not workfile and operation=='save_snapshot':
-			self.APP.show_error('Found no matching database record for file.\n'
-		                        'This may be because it hasn\'t been registered.')
-			return False
+			if not quiet:
+				self.APP.show_error('Found no matching database record for file.\n'
+				                    'This may be because it hasn\'t been registered.')
+			return FILE_NOT_REGISTERED
 
 		return True
 
@@ -409,20 +414,20 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
 
-	def register(self, message, thumbnail_path):
-		self.__log.debug('%s - %s' % (message, thumbnail_path))
-		import publish_scratch
-		reload(publish_scratch)
-		pub_record = \
-			publish_scratch.register_snapshot(self.APP.context.filepath,
-				                              self.snapshot_file,
-				                              self.APP.context,
-				                              message, thumbnail_path)
-		# do thumbnail here?
-		self.result = {
-			'publish_record': pub_record,
-			'thumbnail': pub_record.thumbnail}
-		return self.result
+##	def register(self, message, thumbnail_path):
+##		self.__log.debug('%s - %s' % (message, thumbnail_path))
+##		import publish_scratch
+##		reload(publish_scratch)
+##		pub_record = \
+##			publish_scratch.register_snapshot(self.APP.context.filepath,
+##				                              self.snapshot_file,
+##				                              self.APP.context,
+##				                              message, thumbnail_path)
+##		# do thumbnail here?
+##		self.result = {
+##			'publish_record': pub_record,
+##			'thumbnail': pub_record.thumbnail}
+##		return self.result
 
 
 class SnapShotCommand(_SnapShot_Register_base):
@@ -432,9 +437,20 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		if not self.validate('save_snapshot', filepath, context):
-			return False
+		validate = self.validate('save_snapshot', filepath, context, quiet=True)
+		if validate == FILE_NOT_REGISTERED:
+			reply = self.APP.show_question2('File must be added to the database '
+			                               ' before snapshots can be saved.'
+			                               ' Do you want to do that now?')
+			if reply == QtGui.QMessageBox.Yes:	
+				import publish_scratch as pub
+				reload(pub)
+				pub.register_new_workfile(filepath, context, 
+				                          'register_existing_file', '', '')
+			else:
+				return False
 		return super(SnapShotCommand, self).execute(filepath, context)
+
 
 	def _do_it(self, message, thumbnail_path, save_file):
 		self.__log.info('%s - %s' % (message, thumbnail_path))
@@ -504,6 +520,14 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self.__log.debug('compressed file: %s' % self.snapshot_file)
 		self.logEntry('compressed file', filepath=self.snapshot_file)
 
+
+class SaveAsCommand(_SnapShot_Register_base):
+	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
+	_screengrabWindowTitle = 'Save As'
+
+
+	def _do_it(self, message, thumbnail_path, save_file):
+		self.APP.show_info('Not implemented', 'Save As')
 
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')

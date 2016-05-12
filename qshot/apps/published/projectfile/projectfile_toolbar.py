@@ -43,7 +43,7 @@ class ToolBar(ToolBar):
 			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 			self.combo.hide()
 
-		if 'qshot-devxxxx' in __file__:
+		if 'qshot-dev' in __file__:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			lay.addWidget(self.reloadButton)
 

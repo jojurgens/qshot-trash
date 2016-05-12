@@ -74,7 +74,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if self.APP.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
-			self.setWindowTitle('QLoad 2 - ' + version)
+			self.setWindowTitle('QLoad 2 - beta 1')
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
@@ -111,8 +111,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -248,8 +248,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.logEntry('set_context', {'filepath': self.context.filepath,
 		#                              'context': self.context})
 		#print self.context
-		self.contextLabel.setText(self.context.info(html=False))
-		self.contextLabel.setToolTip(self.context.info(html=True))
+		if hasattr(self, 'contextLabel'):
+			self.contextLabel.setText(self.context.info(html=False))
+			self.contextLabel.setToolTip(self.context.info(html=True))
 
 
 	def __settings(self): pass

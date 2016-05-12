@@ -158,6 +158,10 @@ class PublishApp(_qshot_core.Application):
 						print 'Not deleted:',f
 
 
+	def reload(self, **args):
+		if args['what'] == 'filelist':
+			self.window.fileList.reloadGrid(highlight=1000)
+			
 	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
 		self._log.debug('')
 		self.setBusyCursor()
