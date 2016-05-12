@@ -7,6 +7,17 @@ released:2016-05-12
 
 # 2.6 - 2016-05-12
 
+2.6.0b - 2016-05-12
+* Show project switchMenu on Movie pageLink button
+* light/render hack on Movie too
+* reader: Light/render hack for loading shotlist versions
+* api.query: Version light/render hack; always filter for both
+
+
+
+
+
+
 This is the first Animando/Elias Qshot version
 
 **THUMBNAILS**

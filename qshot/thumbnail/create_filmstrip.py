@@ -396,7 +396,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 		if Path(f.split('[')[0]).exists():
 			existing_frames.append(f)
 	if len(existing_frames) < 2:
-		PRINT("NO FRAMES FOR FILMSTRIP", Path(frames[0]))
+		PRINT("NO FRAMES FOR FILMSTRIP: %s" % Path(frames[0]))
 		return
 
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
