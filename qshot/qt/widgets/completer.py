@@ -621,14 +621,14 @@ def main():
 ##		m_edit.addCommand("Tabtabtab", main, "Tab")
 ##	except ImportError:
 ##		# For testing outside Nuke
-##		app = QtGui.QApplication(sys.argv)
+##		qapp = QtGui.QApplication(sys.argv)
 ##		main()
-##		app.exec_()
+##		qapp.exec_()
 """
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	widget = QtGui.QWidget()
 	lay = QtGui.QVBoxLayout(widget)
 	cmpl = main()
@@ -665,4 +665,4 @@ if __name__=='__main__':
 	lay.addWidget(QtGui.QPushButton('bbb'))
 
 	widget.show()
-	app.exec_()
+	qapp.exec_()

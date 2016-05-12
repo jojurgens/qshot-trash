@@ -16,6 +16,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.hooks
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtCore import Qt
@@ -87,17 +88,21 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent,
-	             config_global=None,
-	             app_id=None,
-	             HACK=False):
+	def __init__(self, parent, APP):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
 
-		self._app_id = app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = APP
+		if qshot.MEGA:
+			self._app_id = APP.app_id
+			self.config_global = APP.global_config
+		else:
+			assert not APP
+			self._app_id = parent.parent()._app_id
+			self.config_global = parent.parent().config_global
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
-
-		self.config_global = config_global
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -110,10 +115,7 @@ class PageManager(QtGui.QWidget):
 		self.centralwidget = self
 		self.widget = self
 
-		if HACK:
-			self.add_page('pelle2', 'Shot') # decr
 
-	# linkbar
 	def add_page(self, project, etype, build=True, select_initial_entity=None):
 		self.__debug('')
 		if isinstance(project, basestring):
@@ -149,10 +151,11 @@ class PageManager(QtGui.QWidget):
 
 	def _connect_slots(self, page):
 		self.__debug('')
-		EMIT = self.emit_signal
-		page.widget.signal_command.connect(
-	        lambda *x: EMIT('signal_command', self.signal_command, *x))
 
+		# `signal_command` will be passed on to `MainWindow._command_delegator()`
+		page.widget.signal_command.connect(lambda *x: self.signal_command.emit(*x))
+
+		EMIT = self.emit_signal
 		# todo: maybe bump this up to mainwindow
 		page.widget.signal_go_to_project.connect(
 	        lambda *x: EMIT('signal_go_to_project',
@@ -232,6 +235,7 @@ class PageManager(QtGui.QWidget):
 
 		# default_args
 		args = {
+		    'MEGA': self.APP,
 		    'app_id': self._app_id,
 		    'project': project,
 		    'projectname': project['code'],
@@ -244,7 +248,6 @@ class PageManager(QtGui.QWidget):
 		self.__debug('add_entity_page done')
 		return page
 
-
 	def setPageXXX(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False,
 	             select_initial_entity=None, caller=''):
@@ -255,7 +258,15 @@ class PageManager(QtGui.QWidget):
 		if isinstance(project, basestring):
 			raise TypeError('project')
 
-		if page_type=='Take' and project['technique'] != 'Stop Motion':
+		project = qshot.hooks.before_set_project(project)
+
+		if page_type=='Take' \
+		   and not (project['technique'] == 'Stop Motion'
+		            or project['code'] == 'knerten4'):
+			# Just set type to Shot if we're switching from a sm to a 3d project
+			page_type = 'Shot'
+
+		if page_type=='Movie' and qshot.LOCATION=='animando':
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
@@ -411,10 +422,6 @@ class PageManager(QtGui.QWidget):
 		self.__debug(name)
 		name = str(name)
 		self.__debug('PageManager._on_page_selected')
-
-		if self.projectname=='pelle2' and name=='Take':
-			self.__debug('project hack: don\'t set page to Take on pelle2')
-			name = 'Shot'
 
 		shitbuttons = {
 		    'Sequence': self.gui.pageLink_Sequence,

@@ -173,7 +173,7 @@ class ResizableFrame(QtGui.QFrame):
 				self._dragStartGeometry = self.geometry()
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QHBoxLayout()
 	frame1 = ResizableFrame(left=False, top=False, bottom=False, realResize=True)
@@ -192,4 +192,4 @@ if __name__=='__main__':
 	mainWidget.resize(400, 100)
 
 	mainWidget.show()
-	app.exec_()
+	qapp.exec_()

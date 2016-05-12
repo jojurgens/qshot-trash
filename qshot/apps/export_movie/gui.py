@@ -24,12 +24,7 @@ from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
 from qshot.qt.window import MainWindow
 import qshot.icons2 as qicons
-import qshot.qgrid.delegates
-import qshot.qgrid.view
-import qshot.qgrid.model
-import qshot.qgrid.menus
 import qshot.programs.rv.rv as rv
-
 from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot.apps.export_movie.ui.export_movie_ui as ui
@@ -37,12 +32,19 @@ import qshot.apps.export_movie.export as export
 import qshot.apps.export_movie.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.view as qgrid_view
+	import qshot.qgrid.model as qgrid_model
+	import qshot.qgrid.menus as qgrid_menus
+
 RELOAD = False
 
 from qshot import loggers
 LOG_ALL = True
 
-import qshot.qgrid.data as data
+#import qshot.qgrid.data as qgrid_data
 
 DARK = True
 BUGGY = True
@@ -1035,7 +1037,6 @@ class ExportMovieWindow(MainWindow):
 
 	def _setup_qgrid(self):
 		self.__debug('')
-		import qshot.qgrid.controller
 		args = dict(
 		    parent = self.gui.centralwidget,
 			app_id = self._app_id,
@@ -1047,10 +1048,10 @@ class ExportMovieWindow(MainWindow):
 	        thumbnailRatio = 1.77777777,
 			classes = {
 				'view': View,
-				'model': Model,
+				'model': TreeModel,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
-		controller = qshot.qgrid.controller.Controller(**args)
+		controller = qgrid_controller.Controller(**args)
 		controller.views.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)
@@ -1250,7 +1251,7 @@ class ToolBar(tb2.ToolBar):
 ##		self.view_buttons = tb2.ViewButtons(self, )
 ##		self.mainLayout.addWidget(self.view_buttons)
 
-##class HtmlDelegate(qshot.qgrid.delegates.HtmlDelegate):
+##class HtmlDelegate(qgrid_delegates.HtmlDelegate):
 ##	def getColors(self, painter, option, index, data=None):
 ##		fontColor, backgroundColor = \
 ##		        super(HtmlDelegate, self).getColors(painter, option, index, data)
@@ -1261,7 +1262,7 @@ class ToolBar(tb2.ToolBar):
 
 
 
-class View(qshot.qgrid.view.TreeView):
+class View(qgrid_view.TreeView):
 ##	def __init__(self, *args, **kwargs):
 ##		super(View, self).__init__(*args, **kwargs)
 ##
@@ -1287,13 +1288,13 @@ class View(qshot.qgrid.view.TreeView):
 
 
 
-class Model(qshot.qgrid.model.TreeModel):
+class TreeModel(qgrid_model.TreeModel):
 	def __init__(self, *args, **kwargs):
-		super(Model, self).__init__(*args, **kwargs)
+		super(TreeModel, self).__init__(*args, **kwargs)
 
 ##	def data(self, index, role):
 ##		if role != Qt.ForegroundRole:
-##			return super(Model, self).data(index, role)
+##			return super(TreeModel, self).data(index, role)
 ##		return (CONFIG.namedColors['lightGray'], CONFIG.namedColors['darkGray'])[dark]
 
 	_dupe_file_warning = ('A file with the same name already exists.\n'
@@ -1307,7 +1308,7 @@ class Model(qshot.qgrid.model.TreeModel):
 		if not str(newValue).endswith('.mov') and not str(newValue).endswith('.mp4'):
 			newValue +=  '.mov'
 
-		super(Model, self).setData(index, newValue, role)
+		super(TreeModel, self).setData(index, newValue, role)
 
 		# highlight if file exists
 		treeItem = index.internalPointer()
@@ -1324,7 +1325,7 @@ class Model(qshot.qgrid.model.TreeModel):
 				'tooltip': self._dupe_file_warning % date})
 
 	def setupModelData_addRow(self, rowData, parent, columnNames, isGroupingRow, groupSortValue=None):#, key):
-		super(Model, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
+		super(TreeModel, self).setupModelData_addRow(rowData, parent, columnNames, isGroupingRow, groupSortValue)
 		outputpath = Path(rowData['output_dir']['value'],
 		                  rowData['output_name']['value'])
 
@@ -1413,12 +1414,12 @@ def main(splashscreen=None):
 	                         splashscreen=splashscreen)
 
 ##def motif():
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	win = ExportMovieWindow(standalone=True)
 ##	import qshot.qt.darkscheme as ds
 ##	ds.applyScheme(win, style='motif')
 ##	win.shots()
-##	sys.exit(app.exec_())
+##	sys.exit(qapp.exec_())
 
 
 ##from qshot.sql.model import Shot

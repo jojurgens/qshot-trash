@@ -645,17 +645,17 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 				text = []
 				for ass in assets:
 					#'<img src=":/icons/transparent.png" width=10px>'
-					text.append(('<b>{code}</b> '
-					             '<font color=grey>({type})</font>').format(**ass.__dict__))
+					text.append((u'<b>{code}</b> '
+					             u'<font color=grey>({type})</font>').format(**ass.__dict__))
 
 				#text.append('</table>')
 				assets = '<br><i>Assets:</i><br>' + '<br>'.join(text)
 			else:
 				assets = '<i>Assets:</i> None'
 
-			text = ('<b>{code}</b><br>'
-			        '{frames} frames ({seconds}onds)<br>'
-			        '{assets}').format(code=shot.code, frames=shot.cut_duration,
+			text = (u'<b>{code}</b><br>'
+			        u'{frames} frames ({seconds}onds)<br>'
+			        u'{assets}').format(code=shot.code, frames=shot.cut_duration,
 			                           seconds=shot.seconds, assets=assets)
 			self.setToolTip(text)
 
@@ -699,14 +699,23 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 	def mousePressEvent(self, event):
 		if Qg.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
+
+		if not self._shot:
+			# let's just assume user pressed an empty box
+			# todo: I forgot how self._shot is set
+			super(ShotBox, self).mousePressEvent(event)
+			return
+
 		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			self.repaint()
 			self.play()
+
 		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
 			hahahaha_what_a_lazy_bastard = \
 			    self.parent().parent().parent().parent().parent().parent().parent().parent()
 			hahahaha_what_a_lazy_bastard.signal_loadShot.emit([self._shot])
+
 		elif self.isDraggable(event):
 			r = self.rect()
 			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
@@ -725,6 +734,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 			if not drag.exec_():
 				pass#self._accordionWidget.emitItemDragFailed(self)
+
 		super(ShotBox, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
@@ -836,12 +846,13 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 		if self._shot._SHOOT_TASK:
 			if 	self._shot._SHOOT_TASK.status:
-				status = STATUSES[self._shot._SHOOT_TASK.status]
-				pixmap = status.icon.getQPixmap()
-				icon_y = y+5
-				if self.config['showThumbnails']:
-					icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
-				painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
+				status = STATUSES.get(self._shot._SHOOT_TASK.status)
+				if status:
+					pixmap = status.icon.getQPixmap()
+					icon_y = y+5
+					if self.config['showThumbnails']:
+						icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
+					painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
 		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
 		painter.setPen(pen)
@@ -1008,7 +1019,7 @@ def main(parent=None, standalone=False, showImmediately=False,
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
-		app = Qg.QApplication([])
+		qapp = Qg.QApplication([])
 
 	widget = ScheduleBoard(parent)
 	widget.setWindowTitle('Schedule Board')
@@ -1028,7 +1039,7 @@ def main(parent=None, standalone=False, showImmediately=False,
 	if show:
 		widget.show()
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	return widget
 
 if __name__=='__main__':

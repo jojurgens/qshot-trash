@@ -1,13 +1,15 @@
 import qshot
-import qshot.qgrid.columns
+import qshot
 import qshot.icons2 as qicons
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
 	__debug = register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
@@ -31,8 +33,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 			('pitch',             '',            'bool',     False, {'hidden': True, 'private':True}),
 
-			#('resolution',       '',            'str',      True,  {'hidden': True}),
-			('fps',               '',            'int',      True,  {'hidden': True, 'hidden': True}),
+			('resolution',       '',            'str',       True,  {'hidden': False}),
+			('fps',               '',           'int',       True,  {'hidden': False}),
 
 
 			('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
@@ -123,7 +125,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, qshot.qgrid.columns.Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]
@@ -139,7 +141,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 
 DBCONFIG = qshot.dbconfig()
-class ProjectStatusColumn(qshot.qgrid.columns.Column):
+class ProjectStatusColumn(qgrid_columns.Column):
 	_icon_class = qicons.ProjectStatusIcons
 	_defaults = {
 	    'datatype':          'str',

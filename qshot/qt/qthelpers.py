@@ -52,7 +52,7 @@ def makeBrush(arg):
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
-               actionName = None, shortcut = ''):
+               actionName = None, shortcut = '', shortcut_tooltip = True):
 	action = QtGui.QAction(parent)
 ##	try:
 ##		print '   -- makeAction', label
@@ -73,6 +73,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 			action.setIcon(icon)
 
 	if tooltip:
+		if shortcut:
+			tooltip = tooltip+'<br><font color=grey>%s</font>' % \
+			    shortcut.replace('Ctrl', 'Control').replace('+', '-')
 		action.setToolTip(tooltip)
 		action.setStatusTip(tooltip)
 	elif actionName and hasattr(qshot.help, actionName):
@@ -287,7 +290,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setG
 	if blockSignals and not isinstance(widget, QtGui.QComboBox):
 		widget.blockSignals(signalsBlocked)
 
-def setComboValue(widget, value, blockSignals, addMissing=None):
+def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT IMPLEMENTED'):
 	"""Sets given value on combo.
 
 	Will add given value to combo if it doesn't exist, as long as ``addMissing

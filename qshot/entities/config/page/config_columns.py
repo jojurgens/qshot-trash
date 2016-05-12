@@ -1,7 +1,11 @@
-import qshot.qgrid.columns
+import qshot
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, gridConfig=None, **swallow):
 		self._columns_config = [

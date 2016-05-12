@@ -54,7 +54,7 @@ class ResizableWidget(QtGui.QFrame):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	mainWidget.setFixedWidth(500)
 	layout = QtGui.QHBoxLayout(mainWidget)
@@ -89,4 +89,4 @@ if __name__=='__main__':
 	mainWidget.resize(400, 100)
 
 	mainWidget.show()
-	app.exec_()
+	qapp.exec_()

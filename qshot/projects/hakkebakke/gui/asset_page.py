@@ -92,9 +92,9 @@ class TaskPanel(QtGui.QScrollArea):
 		self.setWidget(widget)
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	window = q.QMainWindow()
 	widget = TaskPanel(window, None)
 	window.setCentralWidget(widget)
 	window.show()
-	app.exec_()
+	qapp.exec_()

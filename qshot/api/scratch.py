@@ -45,10 +45,32 @@ def solan_quicklink(shot_query, condition):
 	return shot_query
 
 
-# removed expand_shotname() from here
-
 def text_search(self, entity_type, text, hacky_args=None):
-	text = text.replace('','')
+	text = text.strip()
+	if '\n' in text:
+		# this could be note/comment text, but nevermind
+		chunks = [x.strip() for x in text.split('\n')]
+		if all([x.isdigit() for x in ''.join(chunks)]):
+			self.query = self.query.filter(self.table.id.in_(map(int, chunks)))
+		#elif entity_type.in_('Shot','Sequence')\
+		#     and all([x in ('0123456789,') for x in text]):
+		else:
+			# Always search for code when string contains line breaks. This won't let
+			# us search for text in notes, description, etc with linebreaks though
+			self.query = self.query.filter(self.table.code.in_(chunks))
+		return self.query
+
+	elif text.strip().startswith('['):
+		# cheap id/code search hack, when passing Python list
+		text = text.strip().replace('[','').replace(']','').replace(' ','')\
+		                   .replace("u'",'').replace("'",'')
+		values = text.split(',')
+		if all([x in ('0123456789,') for x in text]):
+			self.query = self.query.filter(self.table.id.in_(values))
+		else:
+			self.query = self.query.filter(self.table.code.in_(values))
+		return self.query
+			
 	if 'qshot://' in text:
 		projectname, entity_type, values = \
 		    text.strip().replace('qshot://','').split('/')
@@ -60,16 +82,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			self.query = self.query.filter(
 			    self.table.code.in_(values))
-		return self.query
-
-	elif text.strip().startswith('['):
-		# cheap id/code search hack
-		text = text.strip().replace('[','').replace(']','').replace(' ','')
-		values = text.split(',')
-		if all([x in ('0123456789,') for x in text]):
-			self.query = self.query.filter(self.table.id.in_(values))
-		else:
-			self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
 
 	if any([text.startswith(x+':') for x in ('id','cut_duration','cut_in','cut_out',
@@ -84,44 +96,76 @@ def text_search(self, entity_type, text, hacky_args=None):
 	if entity_type == 'Shot':
 		import qshot.api.shot as api_shot
 		wildcard_text = api_shot.shot_searchstring(text)
-		wildcard_text = wildcard_text.replace('*','%')
-		text = text.replace('*','%')
-		if not text.startswith('%'):
-			text = '%'+text
-		if not text.endswith('%'):
-			text += '%'
-		q = q.filter(m.or_(m.Shot.code.like(wildcard_text),
-		                   m.or_(m.Shot.title.like(text),
-		                         m.Shot.description.like(text))))
-		sqh.print_query(q)
-
-		print 'WILDCARD', text,'>',wildcard_text
+		if wildcard_text:
+			wildcard_text = wildcard_text.replace('*','%')
+			text = text.replace('*','%')
+			if not text.startswith('%'):
+				text = '%'+text
+			if not text.endswith('%'):
+				text += '%'
+			q = q.filter(m.Shot.code.like(wildcard_text))
+			#sqh.print_query(q)
+		elif ',' or ' ' in text:
+			if ',' in text:
+				tokens = [x.strip() for x in text.split(',')]
+			else:
+				tokens = [x.strip() for x in text.split(' ')]
+			if all([x.isdigit() for x in ''.join(tokens)]):
+				q = q.filter(m.Shot.id.in_(map(int,tokens)))
+			else:
+				q = q.filter(m.or_(m.Shot.code.in_(tokens),
+				                   m.or_(m.Shot.title.like(text),
+				                         m.Shot.description.like(text))))
+		#print 'TEXT SEARCH:'
+		#sqh.print_query(q)
+		#print
 		return q
+
+
+	if entity_type in ('Task','Take','Version'):
+		# Attempt to use ``shot_searchstring`` with these enttypes
+		# If searh string contains compatible values, we'll use that for searching
+		import qshot.api.shot as api_shot
+		wildcard_text = api_shot.shot_searchstring(text)
+		if wildcard_text:
+			wildcard_text = wildcard_text.replace('*','%')
+			if not wildcard_text.endswith('%'):
+				wildcard_text += '%'
+			q = q.filter(m.TABLES[entity_type].code.like(wildcard_text+'%'))
+			return q
 
 	q = self.query
 	text_orig = text
 ##	text = text.replace(' ', ',').replace('\n', ',')
-	text = text.replace(',,',',')
-	if ',' in text:
-		codes = [x.strip() for x in text.split(',')]
-		q = q.filter(m._or(self.table.code.in_(codes)))
-		return q
+	if entity_type != 'Shot':
+		text = text.replace(',,',',')
+		if ',' in text:
+			codes = [x.strip() for x in text.split(',')]
+			q = q.filter(m.or_(self.table.code.in_(codes)))
+			return q
+		elif '\n' in text:
+			codes = [x.strip() for x in text.split('\n')]
+			q = q.filter(m.or_(self.table.code.in_(codes)))
+			return q
 
 	# todo: Handle space as comma when searching for multiple_ But can interfere with expand shiotname
 	text = text.replace('*', '%')
 
 	if entity_type=='Asset':
 		if all([x.isdigit() for x in text]):
-			q = q.filter(m._or(m.Asset.id==int(text), m.Asset.sg==int(text)))
+			q = q.filter(m.or_(m.Asset.id==int(text), m.Asset.sg==int(text)))
 		else:
 			if len(text) < 3:
-				text = text+'%'
+				text_wc = text+'%'
 			else:
-				text = '%'+text+'%'
+				text_wc = '%'+text+'%'
 
-			q = q.filter(m._or(
-				m.Asset.code.like(text),
-				m.Asset.description.like(text)))
+			clauses = [m.Asset.code.like(text_wc),
+			           m.Asset.description.like(text_wc)]
+			
+			if ' ' in text:	
+				clauses.append(m.Asset.code.in_(text.replace('  ',' ').split(' ')))
+			q = q.filter(m.or_(*clauses))
 
 	elif entity_type=='Task':
 		text = text.replace('*','%')
@@ -154,7 +198,6 @@ def text_search(self, entity_type, text, hacky_args=None):
 			            | m.Take.shotname.__eq__(dragon_shotname))
 
 		q = q.filter(clauses)
-		sqh.print_query(q)
 
 
 	elif entity_type=='Version':
@@ -169,6 +212,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		                   m.Version.comment.like(text),
 		                   m.Version.path_root.like(text)))
 
+	sqh.print_query(q)
 	return q
 ##if __name__=='__main__':
 ##	_test_make_project_clause()

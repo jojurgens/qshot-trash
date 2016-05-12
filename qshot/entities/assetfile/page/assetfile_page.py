@@ -4,7 +4,6 @@ import os
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
-import qshot.gui.thumbnail.thumbnail as thumbnail
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -19,6 +18,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step='',
+	         load_secret='',
 	         MEGALOAD = ''):
 
 		# Current entities are whichever entities were selected in the parent grid.
@@ -43,11 +43,11 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		conditions = self.buildQuery()
 		self.page.GRID.LOADER.load(conditions,
-		                           clear=clear,
-		                           force=force,
-		                           inject=inject,
-		                           SECRET_ARGUMENT = 'GalleryLoadManager.load()',
-		                           caller=caller)
+		                           clear = clear,
+		                           force = force,
+		                           inject = inject,
+		                           load_secret = 'sdkj233',
+		                           caller = caller)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		return entities # emit on loaded
 
@@ -105,7 +105,7 @@ class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
 			conditions.append(['comment', 'contains', filters['comment']])
 
 
-		#self.__debug(str(conditions))
+		#self.__log.debug(str(conditions))
 
 		conditions = {
 			'conditions': {
@@ -134,10 +134,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	            }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		self.subtab = kwargs.pop('subtab', None)
@@ -157,8 +154,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		     maintain_selection=True,
 	         caller='Assetfile-page',
 	         step=''):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
+		
+		# 2.6 refactor
+		# 'stupid_tasknote_hack':
 		entities = self.loadManager.load(**args)
 
 		if entities:
@@ -180,7 +180,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def	_set_toolbar(self):
-		self.__debug('')
+		self.__log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
@@ -195,11 +195,23 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		return self.toolBar.get_filters()
 
 
+	def _taskpage_bugfix(self):
+		"""Dropping on Gallery panel in Task page is broken - and in diffenernt 
+		ways too in 2x and 3. Not sure how it used to work"""
+		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
+		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
+			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+		else:
+			return self.current_entities
+
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		# todo 2015-06-18: Extract this; shouldnt be grid dependent
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
+
+		if not dropped:
+			raise qshot.ArgumentError('dropped is %s' % dropped)
 
 		if not api_gallery.check_unc(dropped[0]):
 			self.show_error((r"Can't use UNC paths (\\qfile01, etc). "
@@ -226,18 +238,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Nope, can\'t do, sorry')
 			return
 		try:
-			self.__signal(unicode(dropped))
+			self.__log.info(unicode(dropped))
 		except:
-			self.__signal('')
+			self.__log.info('')
 		# todo: receive cell or index?
-		reload(qshot.gui.thumbnail.thumbnail)#r
 
 		if link_type=='Project':
-			entity = self.config_page['project'].copy()
+			entity = self.config_page['project'].__dict__.copy()
 			entity.update({'entity_type': 'Project',
 			               'projectname': entity['name']})
 		else:
-			entity = self.current_entities[0]
+			entity = self._taskpage_bugfix()[0]
 
 		added, exists, message = api_gallery.create(entity, dropped,
 	                                                type=self.step.capitalize(),
@@ -255,7 +266,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			    entity['projectname'], self.step.capitalize())
 
 		#self.load(self.current_entities, force=True, clear=False)
-		self.loadManager.megaLoad(force=True, clear=False)
+		self.loadManager.megaLoad(force=True, clear=False, load_secret='ked9e3jd')
 		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
@@ -283,17 +294,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.info('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		if current_selection[0]['format'] == 'document'\
 		   or (current_selection[0]['format']=='movie' \
 		       and self.config_global['playback']['quicktime_in_rv']==False):
-			self.__debug('open file')
+			self.__log.debug('open file')
 			os.startfile(current_selection[0]['path'])
 			return
 
 		if str(current_selection[0]['format']) in ('imseq','movie'):
-			self.__debug('start rv')
+			self.__log.debug('start rv')
 			import qconfig.environment as qenv
 			rv = qenv.get_rv()
 			import subprocess
@@ -318,7 +329,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			images.append(img)
 
 		import qshot.qt.imageviewer as imageviewer
-		self.__debug('load %i images in ImageViewer' % len(images))
+		self.__log.debug('load %i images in ImageViewer' % len(images))
 		imageviewer.load(None, self, images, startAt)
 
 ##	def _load_imageViewer(self, images, startAt):

@@ -1,13 +1,15 @@
 import sys, time
 import datetime as dt
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.db as db
 from qshot import Path
-import qshot.qgrid.menus
 import qshot.gui.menus
+if qshot.QGRID1:
+	import qshot.qgrid.menus as qgrid_menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -38,7 +40,7 @@ def file_operations_menu(self, parent_menu=None, task_specific=True):
 
 
 
-""" 
+"""
 	def load_footage(self):
 		data = self.firstEntity()
 		import qshot.sm.nuke.load_takes_comp as load
@@ -122,6 +124,10 @@ class _TaskSummaryMenu_base(object):
 		self.__debug('')
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
+
+		# Add menuItem with column title
+		self.makeAction(step.capitalize(), enabled=False)
+		self.addSeparator()
 
 		# solan comp shit
 		try:
@@ -256,8 +262,8 @@ class _TaskSummaryMenu_base(object):
 		entities = []
 		for item in self.selectedItems:
 			ent = item.itemRowSourceData
-			if 'tasks' in ent:
-				tasks_by_step = dict((t['step'], t) for t in ent['tasks'])
+			if '_tasks' in ent:
+				tasks_by_step = dict((t['step'], t) for t in ent['_tasks'])
 			else:
 				tasks_by_step = {}
 
@@ -266,12 +272,12 @@ class _TaskSummaryMenu_base(object):
 			else:
 				entities.append((ent['entity_type'], ent['id']))
 
-
 		args = {'entities':entities,
 		        'step': self.step,
 		        'key': key, # need this for backward comp with grid.inject_task
 		        'value': value, # need this for backward comp with grid.inject_task
 		        'values': {key: value}}
+
 		if multiple:
 			#raise Exception('not tested')
 			args['values'] = multiple
@@ -368,7 +374,7 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self, 'm-9718')
 
 
-#class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
+#class TaskSummaryMenu(_TaskSummaryMenu_base, qgrid_menus.ViewContextMenu):
 class TaskSummaryMenu(_TaskSummaryMenu_base,
                       qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(dict)
@@ -376,18 +382,20 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
-	def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
-	             show_task_history=True):
+	def __init__(self, parent, MEGA, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
-		self.selected = selected
+		self.selected = parent.getSelected()
 		self.selectedItems = parent.getSelectedItems()
-		self.single = len(selected)==1
-		self.first = selected and selected[0] or {}
+		self.single = len(self.selected)==1
+		self.first = self.selected and self.selected[0] or {}
 		self.firstItem = self.selectedItems and self.selectedItems[0] or None
-		self.columnConfig = columnConfig
+		self.columnConfig = self.first.columnConfig
+
+		# Remove darkened background on disabled menu items
+		qshot.gui.menus.dontDarkenDisabled(self)
 
 		if self.first:
 			self.data = self.first.sourcedata
@@ -408,7 +416,7 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.setup_menu()
 		self.addSeparator()
 
-		if show_task_history:
+		if kwargs.get('show_task_history') is not False:
 			try:
 				if self.first.sourcedata['entity_type']=='Task':
 					self.makeAction('Show History',
@@ -441,7 +449,8 @@ class TaskStatusMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskStatusMenu').debug
 	def setup_menu(self):
 		self.__debug('')
-		#self.add_header_icon()
+		self.makeAction('Status', enabled=False)
+		self.addSeparator()
 		self._add_statuses()
 
 class TaskUserMenu(TaskSummaryMenu):
@@ -449,6 +458,8 @@ class TaskUserMenu(TaskSummaryMenu):
 	def setup_menu(self):
 		self.__debug('')
 		#self.add_header_icon()
+		self.makeAction('User', enabled=False)
+		self.addSeparator()
 		self._add_users()
 
 

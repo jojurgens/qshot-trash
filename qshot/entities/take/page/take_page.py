@@ -30,10 +30,7 @@ class Page(shot_page.Page):
 	        'has_text_search': True,
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)
@@ -43,7 +40,8 @@ class Page(shot_page.Page):
 	def _initialLoad(self):
 		"""Buggy cocksucker - load a lot of takes if no filters"""
 		if self.sidebar.hasFilters():
-			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()')
+			self.loadManager.megaLoad(None, caller='TakePage._initialLoad()',
+			                          load_secret='asds9dui029q')
 
 	def set_step(self, step):
 		pass

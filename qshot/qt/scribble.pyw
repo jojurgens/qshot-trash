@@ -128,7 +128,7 @@ class ScribbleArea(QtGui.QWidget):
 
 		#pixmap = pixmap.scaled(MAX_W, MAX_H)
 		# HACK: Dont scale if it's already an annotated Qshot image
-		if '_annotated' not in fileName:			
+		if '_annotated' not in fileName:
 			pixmap = pixmap.scaled(w*2, h*2).scaled(w, h,
 				                                    Qt.KeepAspectRatio ,
 				                                    Qt.SmoothTransformation)
@@ -598,7 +598,7 @@ if __name__ == '__main__':
 	       sysexit=False)
 ##	import sys
 ##
-##	app = QtGui.QApplication(sys.argv)
+##	qapp = QtGui.QApplication(sys.argv)
 ##	window = ScribbleWindow()
 ##	window.show()
-##	sys.exit(app.exec_())
+##	sys.exit(qapp.exec_())

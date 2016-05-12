@@ -1,31 +1,13 @@
 # -*- coding: utf-8 -*-
 
-
-##import os, sys
-### ------------------------------------------------------------------------------
-### set sys.path
-##import imp
-##x = os.path.dirname(__file__)
-##while os.path.basename(x) != 'qshot':
-##	x = os.path.dirname(x)
-##startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-##startup.startup()
-##del(imp, startup)
-### ------------------------------------------------------------------------------
-
-
-from qshot.qt import QtGui, QtCore, Qt
+import qshot
+from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot.loggers as loggers
-import qshot.config as CONFIG
-import qshot.configg.gui as config2
-import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
 import qshot.api.asset as api_asset
-import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.entities.asset.page.asset_columns as asset_columns
 getdata = requests._asset_sidebar__get_stuff
 
 
@@ -51,13 +33,15 @@ class SideBar(sidebar.SideBar):
 		                                          self._WIDGETNAMEX+'/box/tags',
 		                                          tags, 140)
 
+		APP = qshot._get_app_from_parent(self.parent())
+		APP.register_widget('Asset', self.config_page['project']['id'],
+		                    'tagListWidget', self.boxes['tags'].listWidget)
+
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
 				                                        self._WIDGETNAMEX+'/box/asset_subtype',
 				                                        subtypes, 140)
-			#Box_FilterColumn(self, 'Asset', self._projectname,
-			#                 column='subtype', objectName=self.objectName())
 
 		self.boxes['taskfilters'] = \
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,

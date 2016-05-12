@@ -11,8 +11,8 @@ import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 import qshot.loggers
 
-import qconfig as qenv
-_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
+##import qconfig as qenv
+##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
 class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
@@ -20,7 +20,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	_auto_set_code = False
 	_force_project = False
 
-	_ROOT_FEATURE = _ROOT_FEATURE
+##	_ROOT_FEATURE = _ROOT_FEATURE
 
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
@@ -54,11 +54,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	overshoot    = sq.deferred(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
-	_filetypes      = sq.Column(sq.String(32),  info={'join': ','})
-	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join': ','})
-	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;',
-	                                                    'no_events': True})
+	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
+	_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
+	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
 	_metadata = sq.deferred(sq.Column(sq.VARCHAR(1000),
 	                                  info={'no_events': True, 'eval': 'dict'}))
 	missing_frameranges = sq.Column(sq.String(1000))
@@ -68,10 +67,10 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	def __init__(self, code='', path_root='', path_base='', **kwargs):
 		loc = locals().copy();del(loc['self'],loc['kwargs']);loc.update(kwargs)
-		try:
-			self.__debug(unicode(loc)) # unicode!
-		except:
-			self.__debug('%s.__init__(?)' % self.__class__.__name__)
+##		try:
+##			self.__debug(unicode(loc)) # unicode!
+##		except:
+##			self.__debug('%s.__init__(?)' % self.__class__.__name__)
 
 		super(Version, self).__init__(**loc)
 
@@ -173,6 +172,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 				else:
 					path = os.path.normpath(os.path.join(project_root, self.path_base))
 
+			# 2016-02-18 - this needs fixing other places too im sure
+			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
 			if fullres:
 				if 'dpx' in self._filetypes:
 					result = path[:-2]+'dpx'
@@ -227,10 +228,12 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			if fullres:
 				if 'dpx' in self._filetypes:
 					return path[:-2]+'dpx'
-				if 'exr' in self._filetypes:
+				elif 'exr' in self._filetypes:
 					return path[:-2]+'exr'
 
-			elif 'jpg' in self._filetypes:
+			# 2016-02-18 - this needs fixing other places too im sure
+			# If fullres is True but now exr/dpx exists, OBVIOUSLY we will return the lowres
+			if 'jpg' in self._filetypes:
 				return path[:-2]+'jpg'
 			elif 'jpeg' in self._filetypes:
 				return path[:-2]+'jpeg'

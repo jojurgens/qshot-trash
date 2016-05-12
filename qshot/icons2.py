@@ -26,7 +26,7 @@ class Icon(Path):
 			if str(self)+'-inverted' not in self.__cached_pixmaps__:
 				from qshot.qt.QtGui import QImage, QPixmap
 				img = QImage(self)
-				img.invertPixels()
+				img.invertPixels() # QtGui.QImage.InvertRgb
 				self.__cached_pixmaps__[str(self)+'-inverted']\
 				    = QPixmap.fromImage(img)
 			return self.__cached_pixmaps__[str(self)+'-inverted']
@@ -94,6 +94,7 @@ class _Icons(_sdict):
 ICONS = Icon(_ROOT)
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')
+fileicons         = _Icons(ICONS + 'fileicons/')
 filetypes.folder  = ICONS + 'fileicons/folder.gif'
 filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
 filetypes.tree    = ICONS + 'fileicons/tree.png'
@@ -138,7 +139,7 @@ shotgun = Shotgun()
 
 class Qshot(_Icons):
 	def __init__(self, rootpath=ICONS + 'qshot/'):
-		for subdir in ('entities', 'status', 'step', 'solan'):
+		for subdir in ('', 'entities', 'status', 'step', 'solan'):
 			path = rootpath+subdir
 			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
 				key = ic.split('.')[0]

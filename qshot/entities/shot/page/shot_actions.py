@@ -15,6 +15,8 @@ class open_takefolder(qshot.Command):
 
 	def main(self):
 		self.paths = self.get_paths()
+		if self.paths is False:
+			return
 		if self.paths is None:
 			raise Exception('No paths')
 
@@ -37,7 +39,7 @@ class open_takefolder(qshot.Command):
 			#take = api.find('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
 				self.warning('This shot has no takes')
-				return None
+				return False
 
 			take = takequery.data[0]
 		else:
@@ -281,49 +283,49 @@ def copy_shit(menu):
 
 # may ways of doing this:
 
-def showExportMovieWindow(parent, *x):
-	import qshot.entities.shot.shot_commands_branch_fail as sc
-	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
+##def showExportMovieWindow(parent, *x):
+##	import qshot.entities.shot.shot_commands_branch_fail as sc
+##	sc.exportMovieWindow([x.sourcedata for x in parent.selected], parent)
 
-def batchExportMovies(parent, step):
-	import qshot.entities.shot.shot_commands_branch_fail as sc
-	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
+##def batchExportMovies(parent, step):
+##	import qshot.entities.shot.shot_commands_branch_fail as sc
+##	sc.batch_export_quicktime([x.sourcedata for x in parent.selected], step)
 
-def batchExportMoviesWindow(parent, shots):
-	if isinstance(parent, QtGui.QMenu):
-		if selectedOnly:
-			shots = parent.selectedEntities()
-		else:
-			shots = parent.entities
-
-	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-	#reload(gui)
-	window = gui.Window(parent, shots=shots)
-	#parent._EXPORT_MOVIES_GUI.show()
-	window.show()
-	return window
-
-
-def batchExportMoviesWindow2(parent, shots):
-	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-	reload(gui)
-	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
-	parent._EXPORT_MOVIES_GUI.show()
+##def batchExportMoviesWindow(parent, shots):
+##	if isinstance(parent, QtGui.QMenu):
+##		if selectedOnly:
+##			shots = parent.selectedEntities()
+##		else:
+##			shots = parent.entities
+##
+##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+##	#reload(gui)
+##	window = gui.Window(parent, shots=shots)
+##	#parent._EXPORT_MOVIES_GUI.show()
+##	window.show()
+##	return window
 
 
-# now, THIS is the newest
-def showExportMovieWindow2016(page, what):
-	shots = page.ENTITY_LIST2 if what == 'export_all_mov' \
-	    else page.selectedEntities()
+##def batchExportMoviesWindow2(parent, shots):
+##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+##	reload(gui)
+##	parent._EXPORT_MOVIES_GUI = gui.Window(parent, shots=shots)
+##	parent._EXPORT_MOVIES_GUI.show()
 
-	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
-	reload(gui)
-	window = gui.Window(page.widget, shots=shots)
-	window.show()
-	page._pageWindows.setdefault('ExportMovieWindow', [])
-	# use weakref here
-	page._pageWindows['ExportMovieWindow'].append(window)
-	return window
+
+### now, THIS is the newest
+##def showExportMovieWindow2016(page, what):
+##	shots = page.ENTITY_LIST2 if what == 'export_all_mov' \
+##	    else page.selectedEntities()
+##
+##	import qshot.apps.export_shots_to_mov.export_shots_to_mov_gui as gui
+##	reload(gui)
+##	window = gui.Window(page.widget, shots=shots)
+##	window.show()
+##	page._pageWindows.setdefault('ExportMovieWindow', [])
+##	# use weakref here
+##	page._pageWindows['ExportMovieWindow'].append(window)
+##	return window
 
 ##def approve__shoot(menu):
 ##	from qshot.api._base import resolve
@@ -624,14 +626,3 @@ def copyPasteAssets(widget, controller, what):
 
 	elif what=='clear_assets':
 		tits.clear(widget, [x['id'] for x in slected], refreshGui=True)
-
-ACTION_JACKSONS = {
-    'submit_pushin_crop': {
-        'label':    'Submit Pushin/Crop Jobs',
-        'callback': submit_pushcrop,
-        'icon':     qicons.actions.crop_darkbg},
-    'sm_search_for_comp_versions': {
-        'label':    'Search for Comp Versions',
-        'callback': scan_versions,
-        'icon':     qicons.actions.search},
-}

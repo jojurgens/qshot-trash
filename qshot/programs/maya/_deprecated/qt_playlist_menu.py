@@ -360,9 +360,9 @@ class MayaScenesMenu(QtGui.QMenu):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	butt = QtGui.QPushButton()
 	menu = MayaCommandsMenu()
 	butt.setMenu(menu)
 	butt.show()
-	app.exec_()
+	qapp.exec_()

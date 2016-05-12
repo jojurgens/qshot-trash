@@ -1,9 +1,6 @@
 import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look, NO_CHROME
-import debugging
-from _default_projects import DEFAULT_PROJECTS as default_projects
-no_project = default_projects['no_project']
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 
@@ -13,7 +10,7 @@ TAKES_IN_SHOTDIR = True
 FEATURE        = 'N:/'
 FEATURE_UNC    = r'\\qfile01\feature'
 GRINI          = 'G:/'
-FEATURE_UNC    = r'\\smfile01\feature'
+GRINI_UNC      = r'\\smfile01\feature'
 COMMERCIAL     = 'P:/'
 COMMERCIAL_UNC = r'\\qfile01\commercial'
 PIPELINE       = 'S:/'
@@ -30,27 +27,21 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 		raise Exception('must end with /')
 
 # ------------------------------------------------------------------------------
-# 2016-02-08
-NO_CROME = True
-# ------------------------------------------------------------------------------
-
-# debug KeyValue when setting data
-
-# FastGrid - Lazy load settings
+# QGRID
 FASTGRID = True
 FASTGRID_minimum = 0
 LAZY_LOAD_VERSIONS = 100
+# ------------------------------------------------------------------------------
 
-PRINT_SETTING_DATA = False
+PRINT_SETTING_DATA = False # entity_grid, delegates, model
 # 2.5
-TEXT_SEARCH_DELAY = None
-OMINIBAR_SHOTSEARCH = False
+TEXT_SEARCH_DELAY = None # entity_page_gui, page_layout
+OMINIBAR_SHOTSEARCH = False # page_layout
 
-TASK_LIMIT_BANG = False
+TASK_LIMIT_BANG = False # reader_new
 # 2.3.7
-SPLITTABWIDGET = True
+SPLITTABWIDGET = True # entity_tabs
 QUICKFILTERS = False
-HIDE_OFFLINE = False
 
 ASSET_SUBTASKS = False
 TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
@@ -61,8 +52,7 @@ VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 MENU_SHOW_RV_COMMANDS = False
 MENU_TOP_LEVEL_SELECTION_ACTIONS = False
 MENU_SHOW_RV_ACTIONS = True
-TAB_NAVIGATION = False
-CRASH_BANG_BOOM = True #_socket.gethostname().lower() in ('knut','stasjon70','stasjon50')
+TAB_NAVIGATION = True
 SHOW_GRID_FOCUS = False
 
 # debug and beta settings
@@ -76,8 +66,9 @@ IS_MAYA = False
 DEMO = False
 GUI_DEBUG = False
 GUI_TIPS = 'qshot-dev' in __file__
-PRINT_TIMING = False
+
 LOCATE = False
+PRINT_TIMING = False
 
 # database
 SESSION_ERROR_CALLBACK = True
@@ -113,8 +104,6 @@ FANCY_FASTLOAD_VERSIONS = 1
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
 NOTE_REDESIGN = True
-#NUKE_FILTERBUTTONS = True
-#TAKE_STATUS_SAVE = True
 NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = 666
@@ -170,7 +159,6 @@ debug = {
     'reload_exploretab':   False,
     'reload_menu':         False,
     'reload_task_contextMenu': False,
-    'reload_task_sidebar_queries': False,
     'reload_query_condition': False,
     'reload_dragon_create': False,
     'reload_grid_menus':   False,
@@ -192,8 +180,6 @@ if not IS_DEV and not IS_BETA:
 
 # ------------------------------------------------------------------------------
 
-
-default_project =  default_projects['hakkebakke']
 default_page = 'Help'
 
 fps = 24
@@ -212,7 +198,7 @@ def _set_color(widget, r,g,b):
 
 
 def _set_tooltip(widgets, text):
-	if GUI_TIPS:
+	if GUI_TIPS and text:
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:
@@ -235,4 +221,3 @@ def _set_frame(widget, tooltip=''):
 # 0 Qt.NoFocus
 # 2 Qt.ClickFocus
 view_focus = 0
-use_view_under_mouse = False

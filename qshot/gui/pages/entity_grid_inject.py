@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -128,7 +130,7 @@ class GridInject(object):
 
 
 	def inject_task(self, saved_tasks, step, key, value):
-		"""Updates task cells after saving"""
+		"""Updates task cells after saving""" # todo: Merge w inset_column
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
@@ -267,25 +269,40 @@ class GridInject(object):
 		with values to inject. For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks', 'assets', 'shot_count'):
+		if key not in ('version_latest','tasks', 'assets', 'shot_count', 'location'):
 			key # breakpoint
 
-		if CONFIG.FASTGRID:# fastgrid
-			rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
-		else:
-			rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
+		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
 		for ent in self.ENTITY_LIST2:
 			ID = ent['id']
 			if ID not in data.keys():
+				print "Can't inject",ID
 				continue
+			if ID not in rows_by_id:
+				# The entity we're supposed to inject into no longer exists
+				# That's probably because the grid contents have changed in the
+				# meantime, so just pretend like nothing happened and move on
+				ID # breakpoint 2016-04-22
+				continue
+
 			value = data.get(ID, [])
 			row     = rows_by_id[ID]
-# fastgrid----------------------------------------------------------------------
-			cell    = row.rowGetCell(key, None)
-			if not cell:
-				# 2015-12-06 issue - bbb sequence results contains tasks, but columns not defined
-				return
+			if key=='tasks':
+				cell = None
+			else:
+				cell = row.rowGetCell(key, None)
+
+			if not cell and key != 'tasks':
+				# If cell is None, we'll just assume that the row for given entity
+				# has been removed - deal w later
+				# Dont check for this in task summary columns, because the `tasks`
+				# entry itself ha no column in the grtid
+				try:
+					print 'No cell for',ent
+				except UnicodeEncodeError:
+					pass
+				continue
 
 			# todo 2015-12-05 - how to know if we're setting a relationship column,
 			# or just boring text/number/bool
@@ -302,7 +319,7 @@ class GridInject(object):
 						                      use_list=False, inject_hack_shit=True)
 				else:
 					ent[key]= data.get(ID)
-# / end fastgrid-----------------------------------------------------------------
+
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' \
 			   and ent['entity_type'] != 'Take':
@@ -314,24 +331,27 @@ class GridInject(object):
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
 				cell.inject_take_shitbang(data.get(ID, []))
-# should we just disable this? it cocks up assets
-##			else:
-##				__current_value = row.rowGet(key)
-##				value = data.get(ID, [])
-##				row[key] = value
+			# should we just disable this? doesnt work with assets
+			##else:
+			##	__current_value = row.rowGet(key)
+			##	value = data.get(ID, [])
+			##	row[key] = value
 
 			if key=='tasks':
 				# inject the task values into each task cell. The display_value
 				# will only be set when requested by a delegate, but we need to
 				# set the value, in order for the sorting and grouping to work
-				row['tasks'] = value
-				for task in row['tasks']:
+				row['titfuckers'] = value
+				for task in row['titfuckers']:
 					# Cant't be sure grid columns are defined for all tasks that
 					# exist in db - so do nothing of no corresponding cell found
 					taskcell = row.rowGet('task:'+task['step'], None)
 					if taskcell:
 						taskcell.setCellData(task)
 			else:
+				# If cell is None, we'll just assume that the row for given entity
+				# has been removed - deal w later
+				#print 'No cell for',ent
 				cell.inject(value, self.model(), highlight)
 
 		self._emit_layoutChanged()

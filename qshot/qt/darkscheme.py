@@ -8,7 +8,9 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.configg.gui import look, SCHEME, CUSTOM_STYLESHEETS
+from qshot.configg.gui import look, SCHEME
+from qshot.loggers import register_logger, get_logname
+LOG = register_logger(get_logname(__file__))
 
 COLORS = look['colors']
 
@@ -75,6 +77,7 @@ class DarkScheme(object):
 		By default the generated palette is also applied to the whole application
 		To override supply the apply=False argument
 		"""
+		LOG.debug('generateScheme start')
 		# self.__debug('')
 		if 'maya' in sys.executable.lower():
 			return
@@ -82,7 +85,7 @@ class DarkScheme(object):
 			self.palette = palette
 
 		BASE_COLOR = self.getColor('base')
-		BAS_BRIGHTNESS = BASE_COLOR.red()
+		BASE_BRIGHTNESS = BASE_COLOR.red()
 		BASE_BRUSH = QtGui.QBrush(BASE_COLOR)
 		WINDOW_BRUSH = self.makeBrush('window')
 
@@ -233,6 +236,7 @@ class DarkScheme(object):
 			QApplication.setPalette(cbPalette, 'QtGui.QPushButton')
 			QApplication.setPalette(cbPalette, 'QtGui.QCheckBox')
 			QApplication.setPalette(cbPalette, 'QtGui.QComboBox')
+		LOG.debug('generateScheme done')
 
 
 	def applyDisabledColors(self):
@@ -261,7 +265,7 @@ class DarkScheme(object):
 
 	def applyViewScheme(self, widget):
 		'''Apply dark scheme to View widgets (TreeView etc)'''
-		# self.__debug('')
+		LOG.debug('applyViewScheme')
 
 		def setBrush(whats, values):
 			brush = Qg.QBrush(Qg.QColor(*values))
@@ -315,12 +319,14 @@ class DarkScheme(object):
 def applyScheme(gui, dark=True, style=look['style'],
                 applyNewStyleSheet_yesReally=True):
 	if 'maya' in sys.executable.lower():
+		LOG.debug('applyScheme - abort: this is Maya')
 		return
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
-	tm = time.time()
+	TM = tm = time.time()
 	colorScheme = DarkScheme()
-	print '\nScheme', round(time.time()-tm, 3)
+	LOG.debug('Generated scheme in %s seconds' % round(time.time()-tm, 3))
+
 	tm = time.time()
 	if dark:
 		if isinstance(gui, Qg.QWidget) \
@@ -338,20 +344,23 @@ def applyScheme(gui, dark=True, style=look['style'],
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		print '\nApply', round(time.time()-tm, 3)
+		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
-		if applyNewStyleSheet_yesReally:
+		import qshot
+		if applyNewStyleSheet_yesReally\
+		   and qshot.SCHEME!='light':
 			tm = time.time()
 			import qshot.configg.colors.dark
 			stylesheet = qshot.configg.colors.dark.default_stylesheet()
 			if stylesheet:
 				QtGui.QApplication.instance().setStyleSheet(stylesheet)
-			print '\nApply Stylesheet', round(time.time()-tm, 3)
+			LOG.debug('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))
 
 		if style:
 			# Apply style. Default is Plastique. This should not be done in Maya
 			QtGui.QApplication.instance().setStyle(style)
-
+			LOG.debug('Applied style %s' % style)
+		LOG.debug('Finished applyScheme() in %s seconds' % round(time.time()-TM, 3))
 
 	return colorScheme
 
@@ -462,7 +471,7 @@ if __name__=='__main__':
 ##	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot\qt\examples')
 ##	import colorSchemeGallery
 ##	ploink = colorSchemeGallery.WidgetGallery(self)
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	#import colorSchemeGallery
 	#widget = colorSchemeGallery.WidgetGallery()
 	vigg = QtGui.QWidget()
@@ -480,4 +489,4 @@ if __name__=='__main__':
 	widget = EditScheme(vigg)
 	widget.show()
 	widget.move(666,666)
-	app.exec_()
+	qapp.exec_()

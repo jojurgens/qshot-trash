@@ -277,7 +277,7 @@ if __name__=='__main__':
 	        'reply_id': 749}
 
 ##	from qshot.qt import QtGui
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	widget = QtGui.QWidget()
 	try:
 		reply_added_message(sys.argv[1])

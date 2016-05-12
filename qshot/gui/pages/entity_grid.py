@@ -4,12 +4,14 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.reader2 as read
-import qshot.qgrid.controller
-import qshot.gui.pages.entity_grid_load
+import qshot.gui.pages.entity_grid_load  as entity_grid_load1
+import qshot.gui.pages.entity_grid_load2 as entity_grid_load2
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
 import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
 
 class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
@@ -23,14 +25,17 @@ class Grid(entity_grid_inject.GridInject):
 	def __init__(self,
 	             DADDY = None,
 	             page_type = '',
+	             project = None,
 	             projectname = '',
 	             name = '',
+	             MEGA = None,
 	             app_id_REFACTOR_2015 = None,
 	             parent_widget = None,
-	             classes = None,
+	             modules = None,
 	             gridConfig = None
 	             ):
 		self._DADDY = DADDY # never accessed?
+		self.APP = MEGA
 		self._pageGui = DADDY
 		if hasattr(DADDY, 'DADDY'):
 			self._parentPage = DADDY.DADDY
@@ -38,16 +43,20 @@ class Grid(entity_grid_inject.GridInject):
 			self._parentPage = 'UUUUUNKNOOOOOOOOOOWN'
 		self.gridConfig = gridConfig
 		self.page_type = page_type
+		self.projectname = project
 		self.projectname = projectname
 		self._name = name
 		self._parent_widget = parent_widget
-		self._classes = classes
+		self.modules = modules or {}
 		self._app_id_REFACTOR_2015 = app_id_REFACTOR_2015
 		self.ENTITY_LIST2 = []
 		self.RECEIVED = []
 		self._selected_rows = None
 
-		self.LOADER = qshot.gui.pages.entity_grid_load.GridLoader()
+		if page_type in qshot.LOADER2: # ['Sequence', 'Version']
+			self.LOADER = entity_grid_load2.GridLoader(self, self.APP, project)
+		else:
+			self.LOADER = entity_grid_load1.GridLoader(self, self.APP, project)
 		self.LOADER.parent = self
 		self.LOADER.pageType = self.page_type
 		self.LOADER.projectname = self.projectname
@@ -64,35 +73,39 @@ class Grid(entity_grid_inject.GridInject):
 		return self.ENTITY_LIST2
 
 	def _afterLoad(self, *args, **kwargs):
-		print 'DONT CALL GRID._afterLoad'
+		#print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):
 		self.__debug('')
-		columnconfig_module = qshot._get_page_module(self.page_type,
-		                                             self.projectname, 'columns')
-		columnconfig = columnconfig_module.ColumnConfig(
-		                                    projectname=self.projectname,
-		                                    gridConfig = self.gridConfig,
-		                                    junior=self.gridConfig.get('junior', False))
+		if 'columns' in self.modules and callable(self.modules['columns']):
+			columnClass = self.modules['columns']
+		else:
+			module = qshot._get_page_module(self.page_type, self.projectname,
+				                            'columns', modules=self.modules)
+			columnClass = module.ColumnConfig
+		# this shit, man - classes is passing the module, not the class. Need to refactor
+		colConfig = columnClass(projectname=self.projectname,
+		                        gridConfig = self.gridConfig,
+		                        junior=self.gridConfig.get('junior', False))
 
-		self.CONTROLLER = qshot.qgrid.controller.Controller(
+		self.CONTROLLER = qgrid_controller.Controller(
 		                        name = '%s/%s' % (self._name, self.projectname),
 		                        app_id_REFACTOR_2015 = self._app_id_REFACTOR_2015,
 		                        parent = self._parent_widget,
-		                        classes = self._classes,
-		                        columnConfig = columnconfig.columns,
+		                        classes = self.modules,
+		                        columnConfig = colConfig.columns,
 		                        **self.gridConfig)
 		self._views = self.CONTROLLER.viewManager
 
 		self.CONTROLLER.signal_modelDataEdited.connect(
 		    lambda *x: self._on_data_edited(*x))
 
-		def modelSorted(*x):
-			# not sure what this does, something that happens after grouping
-			if hasattr(self._DADDY.widget, 'model_sorted'):
-				self._DADDY.widget.model_sorted.emit(*x) # does nothing
-		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
+##		def modelSorted(*x):
+##			# not sure what this does, something that happens after grouping
+##			if hasattr(self._DADDY.widget, 'model_sorted'):
+##				print DeprecationWarning("self._DADDY.widget.model_sorted.emit(*x) # does nothing")
+##		self.CONTROLLER.signal_modelSorted.connect(modelSorted)
 
 ##		if CONFIG.TASK_TOTAL:
 ##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
@@ -102,68 +115,27 @@ class Grid(entity_grid_inject.GridInject):
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
 	                    MULTI_SAVE=False, highlight=False):
-		import qshot.sql.save
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 1'
-
-		if isinstance(rowdata, dict):
-			# Appearently, this is called with list when saving multiple rows, and
-			# just single row otherwise. Clean up later
-			rowdata = [rowdata]
-
-##		if isinstance(rowdata, dict):
-##			rowdata = [rowdata]
-##		elif not isinstance(rowdata, list):
-##			raise TypeError('rowdata must be list')
-##		if rowdata and isinstance(rowdata[0], list) and len(rowdata)==1:
-##			rowdata = rowdata[0]
-
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if self.page_type=='Asset' and column['code']=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			reply = QtGui.QMessageBox.question(self.view(),
-			                                   'Careful, young Skywalker', message,
-			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                   QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.No:
-				self.reload()
-				return
-
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 2'
-		print '\n',('-'*80),'Grid._on_data_edited()\n'
 
 		if bugfixwhore and bugfixwhore in self.RECEIVED:
 			# are we still using bugfixwhore?
-			self.__critical('bugfixwhore - already received, abort')
+			self.__info('_on_data_edited bugfixwhore - already received, abort')
 			self.RECEIVED.append(bugfixwhore)
 			# breakpoint!
 			return
 		self.RECEIVED.append(bugfixwhore)
 
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 3'
+		if not self.APP.validate(self.page_type, column, value, rowdata):
+			# Just reload whole grid, so updated value is removed.
+			# Of course this should be done in a  better way
+			self.reload()
+			return
 
-		self.__signal('received model.DATA_CHANGED')
-		try:
-			self.DADDY.widget.setCursor(Qt.BusyCursor)
-		except:
-			try:
-				self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
-			except:
-				pass
+		if isinstance(rowdata, dict):
+			# Appearently, this is called with list when saving multiple rows,
+			# and just single row otherwise. Clean up later
+			rowdata = [rowdata]
 
-		if isinstance(column, basestring):
-			column # breakpoint
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 4'
+		self.APP.window.setCursor(Qt.BusyCursor)
 
 		# TAKE HACK
 		if isinstance(rowdata, list):
@@ -180,30 +152,20 @@ class Grid(entity_grid_inject.GridInject):
 					if not changed_status:
 						return
 
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 5'
+		# sloppy coding - sometimes we get a list and sometimes just one entity
+		import qshot.api.entitylist as elist
+		if isinstance(rowdata, elist.Entity):
+			rowdata = [rowdata]
 
-##		if not MULTI_SAVE:
-##			rowdata = [rowdata]
-		self.__debug('call requests.set_value)')
-		changed_records = requests.set_value(rowdata[0]['entity_type'],
+		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
 	                                         [d['id'] for d in rowdata],
 	                                         column['code'],
 	                                         value)
 
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 6'
-
 		self._after_data_changed(column['code'], value, changed_records,
 			                     highlight=highlight)
 
-		#try:
-		self._DADDY.widget.setCursor(Qt.ArrowCursor)
-		#except:
-		#	self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
-
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 8'
+		self.APP.window.setCursor(Qt.ArrowCursor)
 
 
 	def _after_data_changed(self, colname, value, changed_records, highlight=False):

@@ -10,7 +10,7 @@ import os
 
 
 _default_options = {
-    'color': QColor(222, 222, 222), # jj cheap darkscheme hack
+    'color': QColor(210, 210, 210), # jj cheap darkscheme hack
     'color_disabled': QColor(150, 150, 150),
     'opacity': 1.0,
     'scale_factor': 1.0,

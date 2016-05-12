@@ -617,7 +617,7 @@ def move_shots(widget):
 def main():
 	#shot = schedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = ScheduleBoard()
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
@@ -626,7 +626,7 @@ def main():
 	#widget.setWindowIcon(qicons2.launcher.calendar.getQIcon())
 	widget.setWindowIcon(qicons2.view.calendar_color.getQIcon())
 	widget.show()
-	app.exec_()
+	qapp.exec_()
 
 if __name__=='__main__':
 	main()

@@ -1,0 +1,457 @@
+import time
+import qshot
+from qshot.qt import QtCore, QtGui, Qt
+import qshot.config_tasks as config_tasks
+import qshot.gui.menus
+import qshot.qt.qthelpers as qth
+import qshot.lib.helpers as h
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.config as QGRID_CONFIG2
+
+# merge w project.ProjectDelegate
+# deprecate identical class in task_cell
+
+class IconTextDelegate(qgrid_delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+
+		'''Paints an icon on the left of the text'''
+##		if cell._rowSourceData.get('entity_type')=='Task'\
+##		   and cell._rowSourceData.get('link_type')=='Shot':
+##			font = painter.font()
+##			font.setUnderline(True)
+##			painter.setFont(font)
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+
+		painter.save()
+		self.paintBackground(painter, option, index, cell)
+
+		if cell.get('pixmap'):
+			painter.drawPixmap((option.rect.left() + 2),
+			                   option.rect.y()+2, cell['pixmap'])
+
+		if cell._rowSourceData.get('entity_type')=='Note'\
+		   and cell._rowSourceData.get('closed'):
+			# closed notes textColor hack
+			fontColor = QtGui.QColor(188,188,188)
+		else:
+			fontColor, bacgr = self.getColors(painter, option, index, cell)
+			#fontColor = QtGui.QColor(*COLORS['text'][1])
+		painter.setPen(fontColor.toRgb())
+
+		r = option.rect
+		value = cell['value_display']
+		if self.columnSingle.code=='project_entity':
+			d = cell._rowSourceData
+			painter.drawText(r.x() + 22,
+			                 r.y() + 2,
+			                 r.width() - 6,
+			                 r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 d['link_code'] or '')
+			fontColor = QtGui.QColor(155,155,155)
+			painter.setPen(fontColor.toRgb())
+			painter.drawText(r.x() + 2,
+			                 r.y() + 22,
+			                 r.width() - 6,
+			                 r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 '(%s)' % d['projectname'])
+		else:
+			if r.height()<30 and cell['_columnConfig']['code'] in ('start_date','due_date'):
+				# cheap hack - dont draw both lines pof text when row height is < 30
+				value = value.split('\n')[0]
+			if r.width() > 49:#hack
+				painter.drawText(r.x() + 22,
+					             r.y() + 2,
+					             r.width() - 6,
+					             r.height() - 2,
+					             Qt.AlignLeft | Qt.AlignTop,
+					             value)
+			elif r.height() > 30 and r.width() > 30:
+				painter.drawText(r.x() + 2,
+					             r.y() + 20,
+					             r.width() - 6,
+					             r.height() - 2,
+					             Qt.AlignLeft | Qt.AlignTop,
+					             value)
+		painter.restore()
+		self.drawGrid(painter, option, index)
+
+
+##class EntityCodeDelegate(qgrid_delegates.BaseDelegate):
+##	pass
+####	def paint(self, painter, option, index):
+####		import qshot.enti ties.qgrid
+####		qshot.entit ies.q grid.paint(self, painter, option, index)
+##
+##def paint(self, painter, option, index):
+##	painter.save()
+##	item = index.internalPointer()
+##	data = item.itemData[index.column()]
+##
+##	if qsconfig.FASTGRID \
+##	   and isinstance(data, qgrid_data.PlaceHolderCell):
+##		data = item.replacePlaceHolderCell(index.row(), index.column())
+##	value = data['value']
+##
+##	if data['isGroupingRow']:
+##		return self.paintGroupRow(painter, option, index, data)
+##
+##	self.paintBackground(painter, option, index, cell)
+##
+##	font = QtGui.QFont()
+##	font.setBold(True)
+##	painter.setFont(font)
+##
+##	fontColor = self._CACHED_COLORS['fontQColor']
+##	#fontColor = QtGui.QColor(235,235,235)
+##	painter.setPen(fontColor.toRgb())
+##
+##	r = option.rect
+##
+##	painter.drawText(r.x()+3,
+##	                 r.y() + 2,
+##	                 r.width() - 6,
+##	                 r.height() - 2,
+##	                 Qt.AlignLeft | Qt.AlignTop,
+##	                 data['value_display'])
+##
+##
+##
+####	note_count = {'open_sticky':0, 'open':0, 'open_todo':0,
+####	               'open_comment':0, 'closed':0}
+####	tasks = data._rowSourceData.get('tasks')
+####	if isinstance(tasks, list):
+####		for t in tasks:
+####			if t['note_count']:
+####				for k in ['open_sticky', 'open', 'open_todo', 'open_comment', 'closed']:
+####					note_count[k] += t['note_count'][k]
+####	if note_count['open']:
+####		if note_count['open_todo']:
+####			note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+####		else:
+####			note_icon = qicons.qshot.note_10.getQPixmap()
+####		painter.drawPixmap((r.x()+5),
+####		                   option.rect.y()+23, note_icon)
+####
+####		note_count
+##
+##
+##
+##	painter.restore()
+##	self.drawGrid(painter, option, index)
+
+
+
+
+# ==============================================================================
+
+def __status(): pass
+
+class StatusColumn(qgrid_columns.Column):
+	_defaults = {
+	    'datatype': 'status',
+	    'name': 'status',
+	    'nicename': 'Status',
+	    'cellClass': 123, # defined below
+	    'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
+	    'width': 25,
+	    'copyable': False,
+	    'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(StatusColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass
+
+
+class StatusCell(qgrid_data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+	_setDataForSorting = False
+
+	def __init__(self, *args, **kwargs):
+		self.pixmap = ''
+		super(StatusCell, self).__init__(*args, **kwargs)
+		#import qshot.config_tasks
+		#st = qshot.config_tasks.STATUSES
+
+
+	def setCellData(self):
+		tm = time.time()
+		status_code = self._celldata
+		if not status_code:
+			self.value, self.value_display, self.value_sort = '','',''
+		self.pixmap = ''
+
+		entity_type = self._rowSourceData['entity_type']
+		projectname = self._rowSourceData['projectname']
+		project_statuses = qshot.config_tasks.get_statuses(entity_type, projectname, 'StatusCell.setCellData')
+		status = [st for st in project_statuses if st.code==status_code]
+		if not status:
+			self.value, self.value_display, self.value_sort = status_code,status_code,status_code
+			self.pixmap = ''
+		else:
+			self.value = status[0]
+			self.value_display = status[0].name
+			self.value_sort = status[0].weight
+			if status[0].icon:
+				self.pixmap = status[0].icon.getQPixmap()
+##				img = self._icons.get(status[0].code)
+##				if img:
+##					self.pixmap = self.cachedPixmap(img)
+##				else:
+##					self._icons[status[0].code] = QtGui.QPixmap(img)
+##					self.pixmap = self._icons[status[0].code]
+
+		self._cellTime = time.time()-tm
+
+
+
+class StatusDelegate(qgrid_delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
+			reload(qshot.scratch)
+		qshot.scratch.StatusDelegate__paint(self, painter, option, index)
+
+
+
+class StatusContextMenu(qshot.gui.menus.ViewContextMenu):
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	# TODO 2015-06-07: Several status menus - task_menu.TaskStatusMenu, status.StatusContextMenu, qgrid.StatusContextMenu
+
+	__debug = qshot.loggers.register_logger('StatusContextMenu').debug
+
+	def __init__(self, parent, MEGA):
+		self.__debug('')
+		super(StatusContextMenu, self).__init__(parent, MEGA)
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def add_items(self):
+		self.__debug('')
+		if self.first.columnConfig.code == 'sm_crop':
+			statuses = qshot.config_tasks.get_statuses('sm_crop',
+	                                           self.data['projectname'])
+		else:
+			statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+			                                           self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+			                lambda x, status_code=status.code: self.emit_set_status(status_code),
+			                icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+		               lambda x: self.emit_set_status(''))
+	setup_menu = add_items
+
+	def emit_set_status(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		#self.set_status.emit(ids, status_code)
+		ids = [e.sourcedata['id'] for e in self.selected]
+
+		self.signal_command.emit('save_multiple', {'colname': self.first.columnConfig.code,
+		                                           'ids': ids,
+		                                           'value':status_code})
+
+
+StatusColumn._defaults['cellClass'] = StatusCell
+StatusColumn._defaults['cellDelegateClass'] = StatusDelegate
+StatusColumn._defaults['cellContextMenu'] = StatusContextMenu
+
+
+# ==============================================================================
+
+def __currentStep(): pass
+
+
+
+
+class CurrentStepColumn(qgrid_columns.Column):
+	_defaults = {
+	    'datatype': 'status',
+	    'name': 'current_step',
+	    'nicename': 'Current Step',
+	    'cellClass': 123, # defined below
+	    'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
+	    'width': 25,
+	    'copyable': False,
+	    'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(CurrentStepColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass
+
+
+class CurrentStepCell(qgrid_data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+
+	def setCellData(self):
+		tm = time.time()
+
+		import qshot.scratch
+		#reload(qshot.scratch)
+		try:
+			qshot.scratch.CurrentStepCell_setCellData(self)
+		except:
+			self.value = None
+			self.value_display = 'goddamn error 397387'
+
+		self._cellTime = time.time()-tm
+
+
+class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
+	def paint(self, painter, option, index, data=None):
+		if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
+			reload(qshot.scratch)
+		qshot.scratch.CurrentStepDelegate__paint(self, painter, option, index)
+
+
+
+class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
+	set_status = QtCore.pyqtSignal(unicode, list, unicode)
+	#column_config = StatusColumn()
+
+	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
+
+	def __init__(self, parent, position, selected, columnConfig):
+		self.__debug('')
+		super(CurrentContextMenu, self).__init__(parent, position)
+
+	def add_items_first(self):
+		pass
+	def add_items_last(self):
+		pass
+
+	def add_items(self):
+		self.__debug('')
+		statuses = qshot.config_tasks.get_statuses(self.data['entity_type'],
+		                                           self.data['projectname'])
+
+		for status in statuses:
+			icon = status.icon
+			if icon:
+				icon = icon.getQIcon()
+			self.makeAction(status.name,
+			                lambda x, status_code=status.code: self.emit_set_status(status_code),
+			                icon)
+		self.addSeparator()
+
+		qth.makeAction(self, 'Clear Status',
+		               lambda x: self.emit_set_status(''))
+	setup_menu = add_items
+
+	def emit_set_status(self, status_code):
+		self.__debug('emit_set_status %s' % (status_code))
+		#self.set_status.emit(ids, status_code)
+		ids = [e.sourcedata['id'] for e in self.selected]
+
+		self.signal_command.emit('save_multiple', {'colname': 'status',
+		                                           'ids': ids,
+		                                           'value':status_code})
+
+
+CurrentStepColumn._defaults['cellClass'] = CurrentStepCell
+CurrentStepColumn._defaults['cellDelegateClass'] = CurrentStepDelegate
+CurrentStepColumn._defaults['cellContextMenu'] = CurrentContextMenu
+
+
+# ==============================================================================
+
+class HideZeroCell(qgrid_data.Cell):
+	"""Dont't display anything if value is zero or less"""
+
+	def setCellData(self):
+		tm = time.time()
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		self.value_sort = str(self.value)
+		if self.value in (666, -1, 0, '', None):
+			self.value_display = ''
+			self.value_grouping = 'None'
+		else:
+			self.value_display = self.value_grouping = str(self.value)
+		self._cellTime = time.time()-tm
+
+
+
+class DateCell(qgrid_data.Cell):
+	_icons = qshot.config_tasks.STATUSES._icons
+
+	def setCellData(self):
+		tm = time.time()
+		self.value = self._rowSourceData.get(self._columnConfig.code)
+		if self.value:
+			datestr = self.value.strftime('%d %B')
+			self.value_display = datestr
+		else:
+			self.value_display = ''
+
+		self._cellTime = time.time()-tm
+
+
+# ------------------------------------------------------------------------------
+
+
+
+class SecondsCell(qgrid_data.Cell):
+
+	def setCellData(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = rowdata['seconds']
+		self.value_display = rowdata['seconds']
+		if rowdata['cut_duration']:
+			self.value_sort = '%05d' % rowdata['cut_duration']
+		else:
+			self.value_sort = 'zzzz'
+		self._cellTime = time.time()-tm
+
+
+
+
+class PathColumn(qgrid_columns.Column):
+	_defaults = {
+	    'datatype': 'str',
+	    #'name': 'status',
+	    #'nicename': 'Status',
+	    #'cellClass': 123, # defined below
+	    #'cellDelegateClass': 123, # defined below
+	    'cellContextMenu': 123, # defined below,
+	    'showMenuOnDoubleClick': True,
+	    #'width': 25,
+	    'copyable': False,
+	    #'progressBar': True
+	}
+	def __init__(self, *args, **kwargs):
+		super(PathColumn, self).__init__(*args, **kwargs)
+
+	def contextmenu(self):
+		return None
+
+	def save(self):
+		pass

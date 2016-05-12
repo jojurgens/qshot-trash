@@ -1,3 +1,5 @@
+__all__ = ['create', 'update', 'create_or_update', 'create_if',
+           'get_users_per_step', 'get_user_task_count_by_step', 'find']
 import time
 import datetime as dt
 import qshot
@@ -21,8 +23,9 @@ from qshot.loggers import register_logger, get_logname, TIMING_QUERY
 __debug = register_logger(get_logname(__file__)).debug
 __critical = register_logger(get_logname(__file__)).critical
 
-
-def create(entity, step,
+# 3.0
+def create(entity,
+           step       = '',
            status     = NULL,
            artist     = NULL,
            code       = NULL,
@@ -32,41 +35,63 @@ def create(entity, step,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
+           project    = NULL,
+           pipeline_task = True,
            commit =  True,
            **kwargs):
-	if not isinstance(entity, (m.DeclarativeBase, dict)):
-		raise TypeError("'entity' must be dict, Entity or SqlAlchemy instance")
-	entity = base.resolve_entity(entity['entity_type'], entity)
 
-	if not step:
-		raise qshot.ArgumentError('Task.step may not be NULL')
-	if entity.entity_type not in ('Asset', 'Shot'):
-		raise qshot.ArgumentError('Tasks can only be linked to shots or assets (for now)')
-	for x,y in [('status',status), ('artist',artist),('code',code)]:
-		if y in (-1,'',None):
-			raise qshot.ArgumentError('%s=%s' % (x,y))
+	if pipeline_task:
+		if not entity:
+			raise qshot.ArgumentError('pipeline_task must specify entity')
 
-	if code is NULL:
-		code = entity.code+'_'+step.lower()
+		if not isinstance(entity, (m.DeclarativeBase, dict)):
+			raise TypeError('yeah, i know. improve this')
+
+		entity = base.resolve_entity(entity['entity_type'], entity)
+
+		if entity.entity_type not in ('Asset', 'Shot'):
+			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
+
+		for x,y in [('status',status), ('artist',artist),('code',code)]:
+			if y in (-1,'',None):
+				raise qshot.ArgumentError('%s=%s' % (x,y))
+
+	if not pipeline_task:
+		if project:
+			project = base.resolve_entity('Project', project)
+		else:
+			project = None
+	else:
+		project = entity.project
+
+	if code in (-1,'',None, NULL):
+		# todo: Should just raise if creating new task and equivalent task
+		# already exist for given entity/step?
+		if pipeline_task:
+			# auto set code on pipeline tasks
+			code = entity.code+'_'+step.lower()
+		else:
+			raise qshot.ArgumentError('Task.code missing')
 
 	task = Task(code = code,
-	            project = entity.project,
+	            project = project,
 	            step = step)
-	update(task, artist=artist, status=status, commit=commit, **kwargs)
 
-	#setattr(task, entity.entity_type.lower(), )
-	task[entity.entity_type.lower()] = entity
-##	if entity.entity_type=='Asset':
-##		task.asset = entity
-##	elif entity.entity_type=='Shot':
-##		task.shot = entity
+	if pipeline_task:
+		task[entity.entity_type.lower()] = entity
+	else:
+		task.link_type = kwargs.pop('link_type')
 
-	task.add_to_session()
 	update(task, status, artist, code, bid_days, duration, progress,
 	       worked, start_date, due_date, commit=False)
+
+	task.add_to_session()
 	if commit:
 		task.commit()
 	return task
+
+
+
 
 
 def update(tasks,
@@ -103,15 +128,17 @@ def update(tasks,
 	updated = []
 	for task in tasks:
 		# resolve and set user
-		if artist is not NULL:
+		if artist:
 			artist_record = base.resolve('User', artist)
-			if task.users == [artist_record]:
-				task
-			task.users = [artist_record] # fires off a lot of queries!
-			task.usernames = artist_record.shortname
+			if task.users != [artist_record]:
+				task.users = [artist_record] # fires off a lot of queries!
+				task.usernames = artist_record.shortname
+				updated.append(task)
 		else:
-			task.users = []
-			task.usernames = ''
+			if task.users != []:
+				task.users = []
+				task.usernames = ''
+				updated.append(task)
 ##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
@@ -337,11 +364,16 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
 	thumbnail = ('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail]
 
+	format_strings = {'count': ('COUNT(User.id) AS "task_count", '
+	                            if count else ''),
+	                  'thumbnail': ('User.path_thumbnail AS "path_thumbnail", '
+	                                if thumbnail else '')}
+	##('', 'User.path_thumbnail AS "path_thumbnail", ')[thumbnail])]
 	query = ['''
 		SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
 		{count}{thumbnail} User.active AS "active"
 		FROM (SELECT Task.id AS `Task_id`  FROM Task
-	    	WHERE Task.retired = 0'''.format(**locals())]
+	    	WHERE Task.retired = 0'''.format(**format_strings)]
 
 	if entity_type:
 		query.append("\t\tAND Task.link_type='%s'"%entity_type)
@@ -358,7 +390,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 
 	query = '\n'.join(query)
 	result = db.execute(query,
-	                    query_name = 'get_users_per_step #2342',
+	                    query_name = 'q::get_users_per_step #2342',
 	                    inject = {'entity_type': entity_type,
 	                              'step': step,
 	                              'projectname': projectname})

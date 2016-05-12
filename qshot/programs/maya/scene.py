@@ -665,11 +665,17 @@ def get_svn_revision(scene=None):
 
 def openFile(path):
 	"""Uses Maya's standard ``performFileAction``, so that all
-	preferences are respected *reference loading, for example)"""
-	savePrompt()
+	preferences are respected (reference loading, for example)"""
+	# We should use savePrompt, which won't ask to save if scene is empty,
+	# but we're using default Maya open functionality (performFileAction),
+	# so Maya will ask no matter what
+	## savePrompt()
 	path = path.replace('\\','/')
-	operationMode = 'Open'
-	# "Import" "Open" Reference
+	operationMode = 'Open' # "Import" "Open" Reference
+
+	# Use default Maya open functionality (performFileAction) so that referencing
+	# settings are observed. Should refactor this so that we dont't have to rely
+	# on Maya's function
 	saveOperationMode = p.melGlobals.get('gv_operationMode', 'string')
 	p.melGlobals.set('gv_operationMode', operationMode.capitalize())
 	result = p.mel.performFileAction(path, 1, '')

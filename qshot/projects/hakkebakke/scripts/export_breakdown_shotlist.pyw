@@ -211,7 +211,7 @@ def gui(parent=None, standalone=True):
 	from qshot.qt import QtCore, QtGui, set_windows_app_id
 	import qshot.icons2 as qicons
 	if standalone:
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 		set_windows_app_id('Export Shotlist')
 	wid = QtGui.QWidget(parent)
 	wid.setWindowTitle("Export Shotlist")
@@ -229,7 +229,7 @@ def gui(parent=None, standalone=True):
 	butt3.clicked[bool].connect(lambda x: folder.startfile())
 	wid.show()
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 
 
 if __name__=='__main__':

@@ -1,0 +1,522 @@
+import os, sys, time
+
+import _qshot_core
+import qshot as _qshot
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.commands as qshot_commands
+from qshot import Path
+
+class QshotApp(_qshot_core.Application):
+	__id__ = ('qScripts','qShot_%s%s' \
+	           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+
+	name = 'Qshot'
+
+	_beta = {
+	    'use_view_under_mouse': False
+	}
+
+	def __init__(self, app=None, widget=None, projectname='', ):
+		self.app_id = self.__id__
+		self.id = self.__id__
+		super(QshotApp, self).__init__(app, widget, projectname)
+
+		self.THINGS = {'BatchGuiApp':[],
+			           'tagCombo': {},
+			           'tagListWidget': {}}
+		self.APPS = {'BatchGuiApp':[]}
+
+		self.reader = DataReader(self)
+
+		# WingIDE helpers
+		import qshot.gui.main
+		isinstance(self.window, qshot.gui.main.QshotWindow)
+
+	#---------------------------------------------------------------------------
+	# App guis
+	#---------------------------------------------------------------------------
+	def __apps(self): pass
+
+	def _show_shabang_kaboohm(self, operation, args):
+		entities = args['entities']
+		import qshot.apps.footage.scan_footage as scan_footage
+		reload(scan_footage)
+
+		project = {'id':entities[0]['project']['id'],
+		           'code':entities[0]['project']['code'],
+		           'path_root':entities[0]['project']['path_root']}
+		entities = [{'id':x['id'],
+		             'code':x['code']} for x in entities]
+
+		app = scan_footage.BatchGuiApp(self, self.window, project,
+		                               what = operation,
+		                               shots = entities)
+		app.show()
+
+		#self.THINGS.setdefault(name, [])
+		#self.APPS.setdefault(name, [])
+		# use weakref here?
+		# some kind of handling when closing?
+		self.THINGS['BatchGuiApp'].append(app.window)
+		self.APPS['BatchGuiApp'].append(app)
+		return app
+
+	def show_loader(self, parent, showSplashScreen=True):
+		if showSplashScreen:
+			import _qshot_core
+			splashcreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+		self.setBusyCursor(2000)
+
+		import qshot.apps.published.published_window as pub
+		self.pubAPP = pub.PublishApp(self, self.window)
+		self.pubAPP.show()
+
+		self.setArrowCursor()
+		if showSplashScreen:
+			import _qshot_core
+			splashcreen.hide()
+			splashcreen.deleteLater()
+
+	def scan_versions(self, args):
+		return self._show_shabang_kaboohm('export_versions_dialog', args)
+
+	def export_movies(self, args):
+		return self._show_shabang_kaboohm('export_movie_dialog', args)
+
+	def import_take(self, args):
+		from qshot.sm.footage.import_take_gui import ImportTakeDialog
+		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window, 
+		                                                    args['target_take'])
+		gui.resize(1000,700)
+		gui.show()
+		
+				
+
+	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		entities = entities or self.selectedEntities(page)
+		project = project or entities[0]['project']
+		cmd = ('C:/Python26/python.exe ' + _qshot.ROOT + '/api/movie.py ' \
+		       + project['code'])
+
+		bat = Path().tempfile(suffix='.bat').write(cmd)
+		print bat
+		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(cmd)
+		bat.startfile()
+
+
+	#---------------------------------------------------------------------------
+	# COMMANDS
+	#---------------------------------------------------------------------------
+	def __commands(self): pass
+
+	def open_dir(self, entities):
+		#self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
+		page = self.window.currentPage()
+		entity_type = self.get_entity_type(entities)
+
+		if entity_type in ('Shot', 'Version'):
+			if entity_type == 'Shot' \
+			   and page.project['technique'] == 'Stop Motion':
+				import qshot.entities.take.page.take_actions as take_actions
+				take_actions.open_shot_folder(page.widget, page.get_selected_entities())
+				return
+			missing = []
+
+			def callback(missing, entity_type, entity, projectpaths, path, result):
+				if not result:
+					missing.append(path)
+
+			for e in entities:
+				self._command_open_dir(entity_type, e,
+				                       callback = lambda *x: callback(missing, *x))
+			if missing:
+				if len(missing)==1:
+					self.show_warning('Could not find folder\n' + missing[0])
+				else:
+					self.show_warning('Could not find folders\n' + '\n'.join(missing))
+			return
+
+		if entity_type == 'Sequence':
+			paths = []
+			for e in entities:
+				paths.append('%s/footage/%s' % (e['project']['path_root'],
+				                                e['code']))
+
+		elif entity_type == 'Take':
+			import qshot
+			import qshot.programs.dragon.paths as dragon_paths
+			paths = []
+			for e in entities:
+				takedata = qshot.compatibility.entity_dict(e)
+				takedir = dragon_paths.get_paths(**takedata)['take_dir']
+				paths.append(takedir)
+
+		else:
+			paths = [e['path_root'] for e in entities]
+			paths = [p for p in paths if p]
+
+		if not paths:
+			self.show_error('The root folder has not been set for any of the selected items')
+			return
+
+		missing = []
+		for path in paths:
+			if os.path.exists(path):
+				if path.startswith('//'):
+					path = path.replace('/','\\')
+				os.startfile(path)
+			else:
+				missing.append(path)
+
+		if missing:
+			self.show_error('Could not find\n.%s' % '\n'.join(missing))
+
+	def _command_open_dir(self, entity_type, entity, projectpaths=None, callback=None):
+		qshot_commands.open_dir(entity_type, entity, projectpaths, callback)
+
+
+	def thumbnail_command(self, operation, entities):
+		#self.__log.debug(u"EntityPage.cmd_thumbnail_command(operation='%s')" % operation)
+		import qshot.thumbnail_party
+		entity_type = self.get_entity_type(entities)
+
+		if operation in ('height', 'width', 'longest'):
+			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities, operation)
+
+		elif operation in ('clear', 'clear_thumbnail'):
+			qshot.thumbnail_party.clear_thumbnails(entities)
+
+		elif operation=='clear_filmstrip':
+			qshot.thumbnail_party.clear_filmstrips(entities)
+
+		elif operation=='refresh':
+			qshot.thumbnail_party.refresh_thumbnails(entity_type, entities)
+
+
+	#---------------------------------------------------------------------------
+	# API
+	#---------------------------------------------------------------------------
+	def __api(self): pass
+
+	def get_entity_type(self, entities):
+		if not entities:
+			raise qshot.ArgumentError('No entities specified')
+		typ = [e['entity_type'] for e in entities]
+		if len(set(typ)) > 1:
+			raise qshot.ArgumentError('More than one entity type in list')
+		return typ[0]
+
+	def validate(self, entity_type, column, value, entity=None):
+		# validate_save entity_type  key
+		#               Asset        code
+		#               Take         status
+		if entity_type=='Asset' and column=='code':
+			message = ('Are you absolutely sure that you want to rename this asset?\n'
+			           'If any work has been done on it, or tasks have already been\n'
+			           'this may cause a lot of problems.\n\n'
+			           'If you\'re currently setting up a new project, or are simply \n'
+			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
+			           'probably be fine. Otherwise, talk to Jo first.')
+			if not self.show_question(message):
+				self.page().reloadGrid()
+				return False
+		return True
+
+	def load(self, *args, **kwargs):
+		return self.reader.load(*args, **kwargs)
+
+	#---------------------------------------------------------------------------
+	# GUI interaction
+	#---------------------------------------------------------------------------
+	def __gui_interaction(): pass
+
+	def page(self):
+		return self.window.page()
+
+	def selectedEntities(self, page):
+		if not page:
+			page = self.window.page()
+		return page.selectedEntities()
+
+	def register_widget(self, page_type, project_id, name, widget):
+		self.THINGS[name].setdefault((page_type, project_id), [])
+		self.THINGS[name][(page_type, project_id)].append(widget)
+
+	# debug things
+	def _shell_globals(self, print_=False):
+		glob = {}#globals().copy()
+		glob['app']  = self
+		glob['qs']   = self.window
+		glob['qshot']   = _qshot
+		glob['page'] = lambda: self.window.current_page()
+		glob['grid'] = lambda: self.window.current_page().GRID
+		glob['controller'] = lambda: self.window.current_page().GRID.CONTROLLER
+		glob['view'] = lambda: self.window.current_page().GRID.CONTROLLER.VIEW
+		glob['subtabs'] = lambda: self.window.current_page().subtabs
+		glob['noteWidget'] = lambda: self.window.current_page().note_edit
+		glob['refreshGlobals'] = self._shell_globals
+		if print_:
+			print ("""Welcome to the Qshot Shell.
+A couple of globals - press the Refresh Global to update:
+app
+engine
+qs          qshot window
+qs          qshot package
+page()      currently loaded page
+data()        afffafa
+subtabs()     {subtabs}
+noteWidget()  noteWidget
+controller()  controller
+view()        view
+viewManager() viewManager
+""").format(**glob)
+		return glob
+
+	def restart(self, exit=True, pyw=True, caller=''):
+		self.window.setCursor(Qt.BusyCursor)
+		QtCore.QTimer.singleShot(1000, lambda: self.window.setCursor(Qt.ArrowCursor))
+		QtGui.QApplication.processEvents()
+		try:
+			qsettings = self.window.config_global.save()
+			if not exit:
+				qsettings.setValue('OVERRIDE_offset_window', True)
+			_qshot._update_session_info('result','restart')
+		except:
+			pass
+		pyfile = _qshot.ROOT + "/MAIN.pyw"
+		if not pyw:
+			pyfile = _qshot.ROOT + "/gui/main.py"
+		os.startfile(pyfile)
+		if exit:
+			sys.exit(0)
+
+
+	#---------------------------------------------------------------------------
+	# GUI commands
+	#---------------------------------------------------------------------------
+	def __gui_commands(self): pass
+
+
+	def copy_link(self, setClipboard=True, entities=None):
+		tm = time.time()
+		page = self.window.page()
+		if page.view().isEditing:
+			return
+		if not entities:
+			entities = page.selectedEntities()
+
+		if setClipboard and not entities:
+			self.show_warning('Nothing Selected', 'Copy Error')
+			return
+##		##import qshot.scratch
+##		##reload(qshot.scratch)
+##		##return qshot.scratch.copyLink(self, entities, setClipboard)
+##
+##		#if not all([e['entity_type'] in ('Shot','Asset','Version')]
+##		if 'time_called' in kwargs:
+##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
+##		tm = time.time()
+##		if not entities:
+##			entities = widget.currentPage().get_selected_entities()
+		if not entities:
+			return ''
+		entity_type = set([x['entity_type'] for x in entities])
+
+		if len(entity_type) > 1:
+			self.show_warning('Can only copy one type of entity at a time')
+		entity_type = entity_type.pop()
+
+		projectname = set([x.get('projectname') for x in entities])
+		ids = map(str, [x['id'] for x in entities])
+		codes = [x['code'] for x in entities]
+		len_codes = len(','.join(codes))
+
+		links = ','.join(codes)
+		link_attr = 'code'
+		if len(links) > 60 \
+		   or entity_type not in ('Sequence','Shot','Take','Asset'):
+			links = ','.join(ids)
+			link_attr = 'id'
+
+		# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
+		#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
+		url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+
+		if setClipboard:
+			from qshot.qt import QtGui
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(url)
+			print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+
+			urlText = url
+			if len(url)>80:
+				urlText = url[:80]+'...'
+			message = ('<b>Copied URL for %i selected %s '
+				       'to memory:</b><br>%s') \
+				      % (len(entities), entity_type.lower()+'s', urlText)
+			self.window.show_info_popup(message, 3000)
+		return url
+
+	def paste_link(self, *x):
+		from qshot.qt import QtGui
+		text = QtGui.QApplication.clipboard().text()
+		if text.startswith('qshot://'):
+			self.window.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+			QtGui.QApplication.processEvents()
+
+			projectname, entity_type, values = \
+				text.strip().replace('qshot://','').split('/')
+			self.window.setPage(entity_type, projectname,
+			                    after_switch_args={'setUrl': text.strip()})
+		else:
+			self.window.show_info_popup(('No Qshot URL in memory'), 2000)
+##		if secretArgument!=2309309:
+##			raise Exception('Not supposed to happen')
+##		import qshot.scratch
+##		reload(qshot.scratch)
+##		return qshot.scratch.pasteLink(self)
+
+	def parse_link(self, url):
+		projectname, entity_type, values = \
+				url.strip().replace('qshot://','').split('/')
+		values = [x.strip() for x in values.split(',')]
+		if all([all([x.isdigit() for x in word]) for word in values]):
+			values = map(int, values)
+		return projectname, entity_type, values
+
+	# callbacks
+	#def tags_updated(self, view, column, editor, index, values):
+	def tags_updated(self, colname, rowdata, values):
+		"""Called from TagColumn and TagEditor after saving tags"""
+		import qshot.gui.tagEditor2 as tageditor
+		tageditor.application_refreshTagWidgets(self, colname, rowdata, values)
+
+
+
+class DataReader(QtCore.QObject):
+	def __init__(self, app):
+		self.app = app
+		isinstance(app, QshotApp)
+		self.engine = app.engine
+		self.api = app.api
+
+
+	def load(self, entity_type, project, basicfilters, conditions,
+	         step = '',
+	         LOAD_ID = None,
+	         limit = None,
+	         caller = '',
+	         query_name = '',
+	         reader_call_balooba  =  '',
+	         loadObject=None):
+
+		caller += 'App.reader.load> '
+
+		# SHOT
+		if entity_type=='Shot':
+			import qshot.reader_new as read3
+			result = read3.find_shots(project = project['code'],
+			                          step = step,
+			                          caller = caller,
+			                          query_name = query_name,
+			                          #LOAD_ID = LOAD_ID,
+			                          **filters)
+			return result
+
+		if entity_type == 'Config':
+			return get_dbconfig(filters, loadObject)
+
+		if filters == -1: # no_value break
+			print 'Warning: load filters not set'
+			# no_value break
+			filters = {}
+		elif filters == _qshot.NO_VALUE:
+			print 'Warning: load filters not set'
+			filters = {}
+		filters = filters or {}
+
+		if project == 'Qvisten': # hack
+			project = 'All'
+
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+
+		# CUT
+		if entity_type == 'Cut':
+			raise qshot.ArgumentError('Cut')
+
+		# PLAYLIST
+		if entity_type == 'Playlist':
+			return find_playlist(filters)
+
+		# SEQUENCE
+		elif entity_type=='Sequence':
+			result = api.find('Sequence', filters,
+			                  projectname=projectname,
+			                  query_name=query_name)
+			result.execute(True, caller)
+
+		# TAKE
+		elif entity_type=='Take':
+			raise Exception('NEW STYLE FUCKMONKEY')
+
+		# VERSION
+		elif entity_type=='Version':
+			# 2015-12-28 - pray that we dont need projectname, cause Task page
+			# doesn't have it - project=projectname,
+			result = read3.READ_find_versions(query_name=query_name, **filters)
+
+		# PROJECT
+		elif entity_type=='Project':
+			import qshot.entities.project.find as project_find
+			result = project_find.find(filters, query_name=query_name)
+
+		# TASK
+		elif entity_type=='Task':
+			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
+
+		# ASSETFILE
+		elif entity_type=='Assetfile':
+			result = api.gallery.find(query_name=query_name,
+			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
+
+##		# MOVIE
+##		elif entity_type=='Movie':
+##			result = api.find('Movie', filters,
+##			                  query_name=query_name)
+
+		# OTHERS
+		else:
+			if entity_type not in ('Asset','Movie','Computer'):
+				raise Exception('yeah okay') # just checkin'
+			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+				filters.pop(k, None)
+			if not filters and not projectname:
+				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
+			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
+
+		return result
+##		# OTHERS
+##		else:
+##			if isinstance(filters, int):
+##				raise TypeError('filters is int')
+##			queryset = api.query.QuerySet(entity_type,
+##			                              query_name=query_name,
+##			                              project = projectname,
+##		                                  **filters)
+##
+##			records = queryset.query.all()
+##			result = [e.extract() for e in records]
+##
+##			# temp hack here, haha
+##			for i, e in enumerate(result):
+##				for k, v in e.items():
+##					if 'path' in k and isinstance(v,basestring) \
+##					   and '\\' in v and not v.startswith('\\'):
+##						e[k] = v.replace('\\','/')
+##		return result
+

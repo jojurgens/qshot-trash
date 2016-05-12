@@ -28,6 +28,8 @@ class Row(DictMixin):
 		self.LAZY = []
 
 	def __setitem__(self, key, value):
+		if key == 'tasks':
+			raise KeyError('tasks')
 		self.__dict__[key] = value
 
 	def __getitem__(self, key):
@@ -57,6 +59,9 @@ class Row(DictMixin):
 		if isinstance(key, int):
 			key = self._columns._columns_[key].code
 
+		if key=='tasks' and 'tasks' not in self.__dict__:
+			print "key=='tasks' and 'tasks' not in self.__dict__"
+			return None
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
 			if eager:
@@ -232,14 +237,17 @@ class Cell(DictMixin):
 ##	highlight_color = (113,154,93) # ligh green
 	highlight_color = (93,129,75)
 
-	def highlightCell(self, model, color=None, duration=1000):
+	def highlightCell(self, model, color=None,
+	                  duration=1000, blockSignals=False):
 		#self.foregroundColor = Color2((71,127,83))
 		# self.highlight_color = (99,64,75)
+		#color = color or (99,64,75)
 		color = color or self.highlight_color
 		self.foregroundColor = Color2(color)
 		self.highlighted = True
 
-		model.layoutChanged.emit()
+		if not blockSignals:
+			model.layoutChanged.emit()
 		def restore_color():
 			self.foregroundColor = None
 			self.highlighted = False
@@ -344,6 +352,10 @@ class DisplayData(QtCore.QObject):
 	def data(self):
 		print 'DEPRECTAED: DisplayData.data'
 		return self.rows
+
+	def clear(self):
+		self.rows = []
+		self.sourceData = []
 
 	@property
 	def length(self):

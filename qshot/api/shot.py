@@ -1,3 +1,5 @@
+___all__ = [ 'TABLE' , 'add_master_version_to_shot' , 'create' , 'find' , 'get_next_shotnumber' ,
+            'shot_searchstring' ]
 import time
 import qshot
 import qshot.config as CONFIG
@@ -201,8 +203,11 @@ class _ShotNameMatch(object):
 	def __init__(self, searchtext):
 		self.searchtext = searchtext
 		self.searchtext_cleaned = self._clean_searchtext(searchtext)
-		self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
-		self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+		try:
+			self.seq, self.shot = self._split_seq_shot(self.searchtext_cleaned)
+			self.wildcard_text = self._wildcard_text(self.seq, self.shot)
+		except:
+			self.wildcard_text = None
 
 	@classmethod
 	def _clean_searchtext(cls, searchtext):
@@ -386,7 +391,7 @@ def test_clean_searchtext():
 		cleaned  =  _ShotNameMatch._clean_searchtext(pattern)
 
 		if  expect_cleaned != cleaned:
-			# Do it again, in case we want to set a breakpoint here
+			# Debug hack: Do it again, in case we want to set a breakpoint here
 			_ShotNameMatch._clean_searchtext(pattern)
 			raise AssertionError("%i: Passed '%s' - expected cleaned string %s; got '%s'"
 			                     % (i, pattern, expect_cleaned, cleaned))
@@ -401,7 +406,7 @@ def test_split_seq_shot():
 		seq, shot =  _ShotNameMatch._split_seq_shot(cleaned)
 
 		if  [expect_seq, expect_shot] != [seq, shot]:
-			# Do it again, in case we want to set a breakpoint here
+			# Debug hack: Do it again, in case we want to set a breakpoint here
 			_ShotNameMatch._split_seq_shot(cleaned)
 			raise AssertionError("%i: Passed '%s' - expected seq/shot %s; got '%s'"
 			                     % (i, pattern, [expect_seq, expect_shot], [seq, shot]))

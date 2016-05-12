@@ -441,8 +441,47 @@ class EllideLabel(QtGui.QLabel):
 		painter.drawText(self.rect(), self.alignment(), elided)
 
 
+class CreateNoteDialog(QtGui.QDialog):
+	def __init__(self, parent, shot, task):
+		super(CreateNoteDialog, self).__init__(parent)
+		import qshot.entities.note.ui.create_note_dialog_ui as ui
+		self.gui = ui.Ui_Dialog()
+		self.gui.setupUi(self)
+		self.shot = shot
+		self.task = task
+
+	def accept(self):	
+		if qshot.USERNAME.lower() == 'unit':
+			user = None
+		else:
+			try:
+				user = qshot.LoggedInUser.user
+			except Exception as err:
+				print 'USERNAME ERROR:',repr(err)
+				user = None
+		import qshot.api.note as api_note
+		api_note.create(subject = self.gui.f_subject.text(),
+		                content = self.gui.f_content.toPlainText(),
+		                author = user,
+		                type = ('comment' if self.gui.type_info.isChecked()\
+		                        else ('todo' if self.gui.type_todo.isChecked()\
+		                              else 'sticky')),
+		                step = 'shoot',
+		                shots = [self.shot],
+		                tasks = [self.task],
+		                project = self.shot['project'],
+		                commit = True)
+		super(CreateNoteDialog, self).accept()
+
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
+	widget = create_note_dialog()
+	widget.show()
+	app.exec_()
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	lay = QtGui.QVBoxLayout(widget)
 	text = PlainTextEdit(None)
@@ -462,4 +501,4 @@ if __name__=='__main__':
 
 	widget.show()
 
-	app.exec_()
+	qapp.exec_()

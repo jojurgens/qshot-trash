@@ -1,8 +1,8 @@
-
-from qshot.qgrid.columns import Column
-import qshot.qgrid.columns as qgrid_columns
+import qshot
 from qshot.loggers import register_logger
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -29,9 +29,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('phone',         '',             'str',  True,     {'multiEdit':True}),
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    None),
-		    ('intern',     '',                'bool',  True,    None),
-		    ('superuser',     '',             'bool',  True,    {'hidden':True}),
-		    ('poweruser',     '',             'bool',  True,    {'hidden':True}),
+		    ('intern',     '',                'bool',  True,    None),	
+			('assign_tasks',  '',             'bool',  True,    {'hidden':True}),
+		    #('superuser',     '',             'bool',  True,    {'hidden':True}),
+		    #('poweruser',     '',             'bool',  True,    {'hidden':True}),
 		    ('location',      '',             'str',  True,     None),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]

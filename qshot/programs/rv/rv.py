@@ -15,6 +15,10 @@ import qshot.lib.qrender_util as util
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.loggers
 
+IN_OUT_REFACTOR = True
+if IN_OUT_REFACTOR:
+	import qshot.programs.rv.qshot_playlist as qshot_playlist
+
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 
 # blahrggh - move to global
@@ -100,7 +104,8 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'rotate': v['rotate'],
 		    'audio_offset_frames': audio_offset,
 		    'hello-2sd2': '23-dmk'}
-
+		
+		qshot_playlist._set_fps(entry, RV_DEFAULTS)
 		if v['step'] == 'shoot':
 			entry = _hq_take_hack(None, entry)
 
@@ -126,117 +131,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			return None
 
 	return playlist
-##
-##FITTEBOING = True
-##def get_playlist_from_tasks(tasks, proxy):
-##	if FITTEBOING:
-##		return get_playlist_from_tasks_REFACTOR(tasks, proxy)
-##	shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
-##	import qshot.api
-##	from qshot.entities.version import version
-##
-##	shots = qshot.api.find_by_id('Shot', shot_ids, ['versions'], True)
-##	shots = dict((s['id'], s) for s in shots)
-##
-##	versions = []
-##	for t in tasks:
-##		if t['link_type']=='Asset':
-##			continue
-##		shot = shots[t['shot_id']]
-##		step = t['step']
-##
-##		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
-##		step = t['step'] # 2.3
-##		if step=='light':
-##			step= 'render'
-##		latest_version = version.get_latest_version(step, shot['versions'])
-##
-##		if latest_version:
-##			latest_version['shot'] = shot
-##			latest_version['TASK'] = t # todo: link versions and tasks?
-##			versions.append(latest_version)
-##		else:
-##			try:
-##				print 'No matching version found for task', t['code']
-##			except UnicodeDecodeError:
-##				print 'No matching version found for task', t['id']
-##
-##	return get_playlist(versions, proxy)
-##
-##def get_playlist(entities, proxy):
-##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-##	playlist = []
-####	options = self.config_global['playback'].copy()
-####	if self.page_type == 'Sequence':
-####		import qshot.reader2
-####		seq_ids = [e['id'] for e in entities]
-####		seqnames = [e['code'] for e in entities]
-####
-####		entities = qshot.reader2.find_shots(
-####		    project = self.projectname,
-####		    step = 'comp',
-####		    seqnames = [e['code'] for e in entities])
-##
-##	for e in entities:
-##		# todo: head/tail (from version)
-##		if e['entity_type']=='Shot':
-##			entry = DO_SHOT_BANG(e, options)
-##			playlist.append(entry)
-##
-##		elif e['entity_type'] == 'Version':
-##			entry = DO_VERSION_BANG(e)
-##			playlist.append(entry)
-##		else:
-##			raise NotImplementedError(self.page_type)
-##	return playlist
 
-
-### used by task playback - BROKEN
-### is this ever reached?
-##def DO_SHOT_BANG(e, options):
-##	source = ''
-##	version = e.get('version_latest', {})
-##	# RAISE IF NO VERSION
-##	audio, audio_offset = e['audio'], e['audio_offset']
-##	cut_in, cut_out = e['cut_in'], e['cut_out']
-##	if version:
-##		if options['format']=='fullres':
-##			source = version['path_fullres']
-##		else:
-##			source = version['path_proxy']
-##
-##		# audio data *may* be stored on Version. Use that if so; otherwise,
-##		# use audio on Shot (if available)
-##		if version['audio']:
-##			audio, audio_offset = e['audio'], e['audio_offset']
-##
-##		if e['projectname']=='solan':
-##			cut_in, cut_out = version['source_in'],version['source_out']
-####			audio, audio_offset = None, None
-##
-####			# oh dang diggedy - do we use cut_in/cut_out from Shot (If it is set)
-####			# OR Version.source_in/out
-####			CUTCOCK = (e['cut_in'], e['cut_out'],
-####		               version['source_in'],version['source_out'])
-##
-##	if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-##		cut_in, cut_out = None, None # breakpoint
-##
-##	if audio_offset is None:
-##		audio_offset = 0
-##	if ':' not in audio:
-##		audio
-##	audio_offset += options['audio_offset']
-##
-##	return {
-##		'code': e['code'],
-##		'cut_in': cut_in,
-##		'cut_out': cut_out,
-##		'source': source,
-##		'audio': audio,
-##		'audio_offset_frames': audio_offset,
-##		'hello-get_playlist_from_shotlist': 'ddje9ejk'
-##	}
 
 
 # used by task playback - BROKEN
@@ -261,329 +156,6 @@ def DO_VERSION_BANG(e, proxy=True):
 	}
 
 
-# ------------------------------------------------------------------------------
-
-
-##class get_playlist_from_shotlist(object):
-##	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-##def __init__(self, page, entities, step_DEPRECATED='',
-##                 quicktime_TEMP_HACK=False,
-##                 PAGE_TYPE=None, STEP=None, OPTIONS=None,
-##                 STEP_when_called_from_another_script=None):
-
-def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
-                               quicktime_TEMP_HACK=False,
-                               PAGE_TYPE=None, STEP=None, OPTIONS=None,
-                               STEP_when_called_from_another_script=None):
-	"""Extracts Rv playlist data from a list of Shot or Version entities"""
-	if page is not None:
-		if OPTIONS or PAGE_TYPE:
-			raise qshot.ArgumentError('Cannot pass both page and page_type/options')
-		OPTIONS = page.config_global['playback'].copy()
-		PAGE_TYPE = page.page_type
-
-	if PAGE_TYPE == 'Sequence':
-		if not BETA:
-			import qshot.reader2
-		if STEP_when_called_from_another_script:
-			# dont think this is in use - maybe MovieDrop?
-			STEP = STEP_when_called_from_another_script
-		else:
-			print 'force date as playback step with sequence'
-			STEP = 'date'#self.step
-
-		if BETA:
-			entities = api.find('Shot', sequence_id=[e['id'] for e in entities])
-			entities._SHITFUCK_ITER_HACK = True
-			entities.execute(True, 'get_playlist_from_shotlist')
-			entities.fetch_master_versions(STEP)
-		else:
-			entities = qshot.reader2.get_shots_in_sequences(
-			                                 entities, versions=True, step=STEP)
-			# 2.5.2 add tasks
-			qshot.reader2._fetch_linked_tasks('Shot', entities, inject=True)
-
-	# --------------------------------------------------------------------------
-	if any([e['entity_type']=='Take' for e in entities]):
-		print 'Quick and dirty play take hack' # 2014-06-13
-		from qshot.sql.model import Take
-		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
-		                  joinedload=['versions','audio_file'])
-
-		playback_shots = []
-		for take in takes:
-			if not take.versions:
-				continue # todo: show placeholder?
-			v = take.versions[-1]#.extract()
-			# silly billy 2014-06-13: normally offset is negative, but on takes
-			# it is positive. This needs mega improve, man
-			if take.audio_offset:
-				audio_offset_hack = take.audio_offset * -1
-			else:
-				audio_offset_hack = 0
-
-			playback_shots.append({
-			    '_entity': take,
-			    '_version':v,
-			    'code':    v['code'],
-			    'cut_in':  v['source_in'],
-			    'cut_out': v['source_out'],
-			    'rotate':  v['rotate'],
-			    'source':  v.pathXX(),
-			    # 2014-09-11 dont play aduio
-			    'audio':   take.audio,
-			    # todo 2014-06-13: cleanup audio_offset
-			    'audio_offset_frames': audio_offset_hack,
-			    'hello-2sd2': '234122mk'
-			})
-
-		if OPTIONS:
-			OPTIONS.pop('playback_format', None)
-			OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
-		return OPTIONS, playback_shots
-	# --------------------------------------------------------------------------
-	# end take specific hack
-	playback_shots = []
-	for e in entities:
-		# debug vars
-		_entity_id = e.get('ID', e.get('id'))
-		_entity_code = e.get('code')
-		_entity_type = e['entity_type']
-
-		# todo: head/tail (from version)
-		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
-			import qshot
-			# odd kristin hack
-			if PLAY_QUICKTIME_HACK:
-				import qshot.projectpaths.projectpaths_new as prpnew
-				shot = entities[0]
-				step = shot['version_latest']['step']
-				if step == 'light':
-					step = 'render'
-				elif step not in ('animatic','block','light','render','comp'):
-					step = 'anim'
-
-				ppaths = prpnew.ProjectPaths('odd',
-				                             shot['seqname'],
-				                             shot['code'],
-				                             step=step)
-				movie_path = ppaths.movie_shot
-				print movie_path
-				if movie_path.exists():
-					movie_path.startfile()
-				return None, None
-
-			if quicktime_TEMP_HACK:
-				movie = e['thumbnail'].get('movie')
-				if movie:
-					playback_shots.append({
-					    'code': e['code'],
-					    'format': 'movie',
-					    'source': movie['path'],
-					    'hello-get_playlist_from_shotlist': '2315423qwdr'
-##					    'cut_in': cut_in,
-##					    'cut_out': cut_out,
-##					    'audio': audio,
-##					    'audio_offset_frames': audio_offset,
-					})
-			else:
-				source = ''
-				version = e.get('version_latest', {})
-				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
-				cut_in, cut_out = e['cut_in'], e['cut_out']
-
-				if not version:
-					# 2014-09-30 - Add empty cuts when no version - this is godamn failing
-					# 2015-08-24 - Goddamn fail
-					if cut_in is None:
-						cut_in = 0
-					playback_shots.append({
-					    '_entity': e, '_version': '', 'code':    e['code'],
-					    'format':  'imseq', 'cut_in':  cut_in, 'cut_out': cut_in + 10,
-					    'rotate':  0, 'source':  e['code'],
-					    'audio':'', 'audio_offset_frames': 0,
-					    'hello-get_playlist_from_shotlist': '34e34'
-					})
-					continue
-
-				if version['step'] == 'animatic' and version['project']['code'] in ('hakkebakke', 'solan2'):
-					# PROJECT OVERRIDE
-					if version['audio'] == 'x':
-						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
-						audio, audio_offset = None, None
-					else:
-						if version['audio']:
-							audio = version['audio']
-						if version['audio_offset'] is not None:
-							audio_offset = version['audio_offset']
-
-				if version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
-					print 'hakkebakke animatic rvio hack'
-					source = '{path_root}/{path_base}'.format(**version.__dict__)%'mov'
-
-				elif version['step'] == 'shoot':
-					# another filthy solan hack
-					import qshot.programs.dragon.paths as tpaths
-					#if BETA:
-					#	resolve_version_paths(version, 'proxy') # 2.4
-					takepath = Path(version['path_proxy']).parent.parent
-					takedata = tpaths.resolve_takedata_from_path(takepath)
-					paths = tpaths.get_paths(**takedata)
-					source = paths['frame_hq'].replace('.%s', '.jpg')
-				elif BETA:
-					resolve_version_paths(version, OPTIONS['format']) # 2.4
-					source = version['source_path']
-				elif OPTIONS['format']=='fullres':
-					source = version['path_fullres']
-				else:
-					source = version['path_proxy']
-
-				if e['projectname']=='solan':
-					# PROJECT OVERRIDE
-					cut_in, cut_out = version['source_in'],version['source_out']
-					source = str(source).replace('\\','/')\
-					    .replace('N:/solan', 'C:/QVISTEN/SOLAN')\
-					    .replace('n:/solan', 'R:/featUre/SOlAn')
-
-				if cut_in == -1 or cut_out == -1: # TODO: where the hell is cut_in set to -1?
-					cut_in, cut_out = None, None # breakpoint
-
-				if audio_offset is None:
-					audio_offset = 0
-				audio_offset += OPTIONS['audio_offset']
-
-				if CONFIG.HANDLES_V2:
-					handles = 0
-					# compare this with 2.5!
-					cut_in, cut_out, audio_offset = \
-					    _do_handles(e, version, OPTIONS, cut_in, cut_out, audio_offset,
-					                single_cut = len(entities)==1)
-
-				rotate = version.get('rotate', 0)
-				playback_shots.append({
-				    '_entity': e,
-				    '_version':version,
-				    'code':    e['code'],
-				    'format':  'imseq',
-				    'cut_in':  cut_in,
-				    'cut_out': cut_out,
-				    'rotate':  rotate,
-				    'source':  source,
-				    'audio':   audio,
-				    'audio_offset_frames': audio_offset,
-				    'hello-get_playlist_from_shotlist': 'ddje9ejk'
-				})
-
-		elif PAGE_TYPE == 'Version':
-			if BETA:
-				resolve_version_paths(e, OPTIONS['format'])# 2.4
-			playback_shots.append({
-			    '_entity': e,
-			    '_version':e,
-			    'code':    e['shot']['code'],
-			    'cut_in':  e['source_in'],
-			    'cut_out': e['source_out'],
-			    'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
-			    'audio':   e['audio'],
-			    'audio_offset_frames': e['audio_offset'],
-			    'hello-2sd2': '23-dmk'
-			})
-
-		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
-			if e['shotname'] == 'None':
-				continue
-			playback_shots.append({
-			    '_entity': e,
-			    '_version':e['version_latest'],
-			    'code':    e['shotname'],
-			    'cut_in':  e['conform_source_in'],
-			    'cut_out': e['conform_source_out'],
-			    'source':  e['version_latest']['path_proxy'],
-			    'audio':   '',#e['audio'],
-			    'audio_offset_frames': 0,#e['audio_offset'],
-			    'hello-2sd2': '7879872'
-			})
-
-		elif PAGE_TYPE == 'Playlist':
-			playback_shots.append({
-			    '_entity': e['shot'],
-			    '_version':e['version'],
-			    'entity_type': 'Playlistentry',
-			    'code':    e['shot']['code'],
-			    'cut_in':  e['shot']['cut_in'],
-			    'cut_out': e['shot']['cut_out'],
-			    'source':  e['version']['path_proxy'],
-			    'audio':   e['version']['audio'] or e['shot']['audio'],
-			    'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
-			    'hello-2sd2': '898989'
-			})
-
-
-		else:
-			raise NotImplementedError(PAGE_TYPE)
-
-	OPTIONS.pop('playback_format', None)
-##	OPTIONS.pop('rvpush', None) # cleanup
-	OPTIONS = dict((str(k), v) for k,v in OPTIONS.items())
-
-
-	# final fixes - these may belomg in different places
-	for cut in playback_shots:
-		if cut['audio']:
-			if ':' not in cut['audio']:
-				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
-	return OPTIONS, playback_shots
-
-def _do_handles(shot, version, options, cut_in, cut_out, audio_offset, single_cut=False):
-	orig_cut_in, orig_cut_out, orig_audio_offset = cut_in, cut_out, audio_offset
-
-	projectname, step = version['project']['code'],version['step']
-	play_range = options['playback_range'].get(projectname)
-
-	if projectname in ('solan2','hakkebakke'):
-		# stop motion playback hackhack
-		if play_range == 'all' or (single_cut and play_range != 'handles'):
-			cut_in, cut_out = version['source_in'], version['source_out']
-			if audio_offset in (0,10):
-				audio_offset = 0
-		elif play_range == 'handles':
-			cut_in = version['source_in'] + 4
-			cut_out = cut_in + shot['cut_duration'] - 4
-			cut_out -= 1 # carl was right, i was wrong
-		elif version['step']!='animatic':
-			# problem with q045.0_s009.0 - different audio_offset on shot
-			cut_in = version['source_in'] + 10
-			cut_out = cut_in + shot['cut_duration']
-			cut_out -= 1 # carl was right, i was wrong
-			#print shot['code'], cut_in, cut_out
-		return cut_in, cut_out, audio_offset
-
-	if play_range == 'all':
-		head = cut_in - version['source_in']
-		cut_in, cut_out = version['source_in'], version['source_out']
-		audio_offset -= head
-	elif play_range == 'handles':
-		handles_project = options['handle_length'].get(projectname,
-		                                               options['handle_length']['default'])
-		#if handles_project:
-		handles = handles_project.get(version['step'],
-		                              handles_project.get('default'))
-		handles = handles[0]
-
-		audio_offset -= cut_in - version['source_in'] # i THINK this works
-		cut_in -= handles
-		cut_out += handles
-	elif cut_in and version['source_in']:
-		audio_offset -= (cut_in - version['source_in'])
-
-##	print 'HANDLES', version['code']
-##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
-##	print '      new:', cut_in, cut_out, audio_offset
-##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
-	return cut_in, cut_out, audio_offset
-
-
-# 2.4
 if BETA:
 	def resolve_version_paths(version, playback_format='proxy'):
 		if playback_format=='fullres':
@@ -599,18 +171,12 @@ if BETA:
 				version['path_proxy'] = versionmodel.pathXX(version, False)
 			version['source_path'] = version['path_proxy']
 		return version
-# /2.4
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 
 
 class RvioCommand(unicode):
 	def __new__(self, text, args):
-##		HACK SHITFUCK, FIX LATER
-##		#prinxt 'rvio command line hack blaaaahhhhrrrgghh'
-##		#text = text.replace('"[ "', '[ ').replace(']"', ']').replace('####', '#')
-##		#for ext in ('jpg','jpeg','png','tif','tiff','exr','dpx'):
-##		#	text = text.replace(ext+'"', ext)
 		return unicode.__new__(self, text)
 	def __init__(self, cmd, args):
 		self.__dict__ = args.copy()
@@ -631,12 +197,7 @@ class PlayList(sdict):
 	             audio = True,
 
 	             range = '',
-	             ##	             outfps = RV_DEFAULTS['outfps'],
 	             gaps = 0,
-
-	             ##	             AUDIO_OFFSET = None,
-	             ##	             AUDIO_OFFSET_FRAMES = None,
-	             ##	             AUDIO_STARTFRAME = None,
 
 	             width = None,
 	             height = None,
@@ -651,18 +212,7 @@ class PlayList(sdict):
 
 	             # rvio:
 	             OUTPUT = None,
-	             #quality = '1',#rvio_defaults.quality,
-	             #codec = rvio_defaults.codec,
-
-	             #rthreads = 7,
-	             #outgamma = 0.8,
-
 	             frameburn = True,
-
-	             #UGLY = 9898,
-	             #audio_only_DEPRECATED = False,
-
-	             #overlay_framenumber = True,
 	             **kwargs):
 		self.__debug('')
 
@@ -673,10 +223,6 @@ class PlayList(sdict):
 		for k,v in RV_DEFAULTS.items():
 			if k not in self.rv_options:
 				self.rv_options[k] = v
-
-# 2014-06-13 dont think this is in use
-##		 self.outres = self.get_outres()
-##		self.audio_only_DEPRECATED = audio_only_DEPRECATED
 
 
 	def __setitem__(self, key, value):#x
@@ -691,21 +237,6 @@ class PlayList(sdict):
 		args = self.rv_options.copy()
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
-##		args['executable'] = r"C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe"
-
-##		if 'wav' in output:
-##			name, ext = os.path.splitext(dest)
-##			dest = '%s_h%02d_t%02d%s' % (name, head, tail, ext)
-
-##		prinxt 'SOLAN DPX HACK'
-##		source = source.replace('[ ','')
-##		source = source.replace(' ] ','')
-##		source = source.split('"')[1]
-
-##		OH BUT WHAT THE FUCK!
-##		source = source.replace('%04d','####')
-
-		#args['source'] = source.replace('.jpg','.dpx').replace('.jpeg','.dpx')
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 
 		args['source'] = source
@@ -722,12 +253,12 @@ class PlayList(sdict):
 			version = self.args['INPUT'][0]['_version']
 			if 'solan2' in shot['projectname']:
 				args['overlay'] = self.add_overlay__solan(shot, version)
+			elif 'knutsen' in shot['projectname']:
+				args['overlay'] = self.add_overlay__knutsen(shot, version)
 		else:
 			args['overlay'] = ''
 
 # 2.5 version
-			if 'knutsen' in shot['projectname']:
-				args['overlay'] = self.add_overlay__knutsen(shot, version)
 
 		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
@@ -756,12 +287,6 @@ class PlayList(sdict):
 		       ' -o "%(output)s"') % args
 
 		cmd = RvioCommand(cmd, args)
-##		cmd = cmd.replace('100-280','200-250').replace(r'\sequences\q009.0\shots\comp\q009.0_s013.5_comp_v002',
-##		                                               r'\rvio_test')
-##		print cmd
-##		import subprocess
-##		subprocess.Popen(cmd).communicate()
-##		return q2duwe
 		return cmd
 
 	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
@@ -779,7 +304,6 @@ class PlayList(sdict):
 			out_width, out_height = 0, 0
 			if tallest > self.rv_options['max_height'] and tallest > widest:
 				out_height = self.rv_options['max_height']
-##				args['outres'] = ' -resize 0 %i ' % self.rv_options['max_height']
 			elif widest > self.rv_options['max_width']:
 				out_width = self.rv_options['max_width']
 
@@ -789,20 +313,8 @@ class PlayList(sdict):
 					out_width = 0
 					out_height = self.rv_options['max_height']
 
-##				args['outres'] = ' -resize %i 0 ' % self.rv_options['max_width']
 		if out_width and out_height:
 			print 'wasnt supposed to be like this'
-
-		if 'solan2' in args['output'] and '_comp.mov' in args['output']:
-			# PROJECT OVERRIDE
-			# todo: use outres or resize elsewhere?
-			print 'Stupid Solan outres fix'
-			raise Exception('-resize 1280 720')
-
-##		if not out_width and self.rv_options['max_width']:
-##			# bah, force resize shit; wasnt working on solan. Fix later
-##			print 'Stupid outres fix'
-##			return ' -resize %i 0 ' % self.rv_options['max_width']
 
 		if out_width:
 			return ' -resize %i 0 ' % out_width
@@ -811,16 +323,6 @@ class PlayList(sdict):
 
 		return ''
 
-
-##	def get_first_frame(self):
-##		first_frame = self.args['INPUT']
-##		if isinstance(first_frame, list):
-##			result = Path(first_frame[0]['image_sequence'])
-##		else:
-##			result = Path(first_frame)
-##
-##		self.__debug("get_first_frame > '%s'" % result)
-##		return result
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False, rvio=False):
@@ -879,8 +381,6 @@ class PlayList(sdict):
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
 		import qshot.programs.dragon.paths as tpaths
-##		for entry in INPUT:
-##		entity = entry['_entity']
 		takepath = entry['source']
 		if '.dgn' in takepath:
 			if entry['_entity']['entity_type'] == 'Shot':
@@ -889,7 +389,7 @@ class PlayList(sdict):
 				takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
 
 			paths = tpaths.get_paths(**takedata)
-			take_version = self.rv_options['take_version']
+			take_version = self.rv_options.get('take_version')
 			if take_version == '5k':
 				takepath = paths['frame'].replace('.%s', '.jpg')
 			elif take_version == 'raw':
@@ -909,20 +409,6 @@ class PlayList(sdict):
 			raise DeprecationWarning('audio_string')
 		self.set_shot_audio(shot)
 
-
-##		if Path(shot.get('source','')).ext.lower() in ('.mov','.mp4',',mv4'):
-##			return '"%s"' % shot['source']
-##		SOLAN_SHOT_HACK = False
-##		if shot['_entity']['entity_type']=='Shot' \
-##		   and shot['_entity']['projectname']=='solan2'\
-##		   and shot['_version']['take_id']:
-##			if rvpush:
-##				framerange = '-in %i -out %i' % (shot['_version']['source_in'], shot['_version']['source_out'])
-##			else:
-##				framerange = '%s-%s' % (shot['_version']['source_in'], shot['_version']['source_out'])
-##			SOLAN_SHOT_HACK = True
-##
-##		if not SOLAN_SHOT_HACK:
 		if shot.get('cut_in') not in (None, ''):
 			if rvpush:
 				framerange = '-in %i -out %i' % (shot['cut_in']-head, shot['cut_out']+tail)
@@ -963,29 +449,6 @@ class PlayList(sdict):
 
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
-
-##		if not imseq:
-##			# VERY TEMP HACK
-##			# qshot VERSIONS
-##			version = shot['version_latest']
-##			if not version:
-##				imseq = 'solid'
-##			else:
-##				imseq = shot['version_latest']['path_full']
-##				for i in range(2,8):
-##					imseq = imseq.replace('%0{0}d'.format(i),'#')
-##				framerange = '%s-%s' % (shot['version_latest']['source_in']-head,
-##					                    shot['version_latest']['source_out']+tail)
-
-##		elif IMSEQ_UNC:
-##			# Quicktime struggles with rendering to network paths with Windows driveletters,
-##			#   so auto convert to UNC if output is a QuickTime movie
-##			# convert to unc, insert # insrtead of frame number
-##			raise Exception('yeah, its getting called')
-##			imseq = unc and util.to_unc(imseq) or imseq
-##			if '#' not in imseq and '%' not in imseq:
-##				imseq = Path(imseq).splitnum('#1', join=True)
-##			imseq = '"%s"' % imseq
 
 
 	def movieproc(self, imseq, shot):
@@ -1147,7 +610,7 @@ class PlayList(sdict):
 		           ) % rvio_overlay
 		return overlay
 
-
+# REMOVED Nov 24 2014
 ##		slate = (' -leader simpleslate "Qvisten Animation" "Show=Solan" "Shot=%(down)s" '
 ##		         '"Render Date=%(up)s" ') % rvio_overlay
 ##		if rvio_overlay['comp_comments']:
@@ -1184,7 +647,7 @@ class PlayList(sdict):
 				return
 		except:
 			pass
-
+# REMOVED March 17 2016
 ##		if not Path(cut['audio']).exists():
 ##			cut['audio_string'] = ''
 ##			# sessions DONT use audio_string, so also cear audio entry here
@@ -1224,16 +687,6 @@ class PlayList(sdict):
 			cut['audio_string'] = ''
 
 		self.__debug("set_shot_audio > '%s'" % cut['audio_string'])
-
-##		if self.rv_options['session_beta']:
-##			if cut.get('audio'):
-##				return {
-##				    'audio': cut['audio'],
-##				    'audio_offset': cut['audio_offset_seconds']
-##				}
-##			else:
-##				return {}
-##		else:
 		return cut['audio_string']
 
 
@@ -1247,7 +700,6 @@ class PlayList(sdict):
 		else:
 			output = output.parent / output.name
 
-##		output.parent.mkdir() # craaaazy
 		output = unicode(output)
 		if os.name=='nt':
 			output = output.replace('/', '\\')
@@ -1255,28 +707,12 @@ class PlayList(sdict):
 			# todo: this is buried pretty deep, isnt't it?
 			output = util.to_unc(output)
 
-##		if 'wav' in output and 's:
-##			name, ext = os.path.splitext(output)
-##			output = Path('%s_h%02d_t%02d%s' % (name, head, tail, ext))
-
 		self.__debug("get_output > '%s'"%output)
 		return output
 
 
 	def has_audio(self):
 		return self.args['AUDIO'] not in ('', None)
-
-# 2014-06-13 dont think this is in use
-##	def get_outres(self, flag=False):
-##		result = ''
-##		if not self.args['width']:
-##			result = ''
-##		else:
-##			result = '%s %s' % (self.args['width'], self.args['height'])
-##			if flag:
-##				result = '-outres ' + result
-##		self.__debug("get_outres > '%s'"%result)
-##		return result
 
 
 	def use_session(self):
@@ -1330,7 +766,7 @@ class Rv(object):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
-			'no_value break'
+			print 'no_value break 989898'
 		if input_string in (-1, qshot.NO_VALUE):
 			return
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
@@ -1349,9 +785,15 @@ class Rv(object):
 		return sessionfile
 
 	def _boring_play(self, input_string, get_command=False):
-		rv = qenv.get_rv()
-		fullscreen = ['','-fullscreen'][self.rv_options.get('fullscreen', False) or False]
-		cmd = '"{rv}" {fullscreen} {input_string}'.format(**locals()).replace('/','\\')
+##		rv = qenv.get_rv()
+##		fullscreen = ['','-fullscreen'][self.rv_options.get('fullscreen', False) or False]
+		cmd = '"{rv}" {fullscreen} {input_string}'
+		cmd = cmd.format(rv = qenv.get_rv(),
+		                 fullscreen = ('-fullscreen'\
+		                               if self.rv_options.get('fullscreen') else ''),
+		                 input_string = input_string)
+		cmd = cmd.replace('/','\\')
+
 
 		print '.'*80
 		print cmd
@@ -1437,15 +879,20 @@ class Rv(object):
 		is_quicktime = any([Path(chunk).ext.lower() in ('.mov','.mp4',',mv4')\
 		                    for chunk in chunks])
 		"""
+		format_strings = {'rvpush_exe':rvpush_exe,
+		               'tag': tag,
+		               'rvpush_operation': rvpush_operation,
+		               'input_string': input_string,
+		               'fullscreen': fullscreen}
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 		if self.use_session():# and not is_quicktime:
 			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} "{input_string}" {fullscreen} '\
-			       .format(**locals()))
+			       .format(**format_strings))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')
 		else:
 			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string} {fullscreen} '\
-			       .format(**locals()))
+			       .format(**format_strings))
 
 		print '.'*80
 		print cmd
@@ -1484,7 +931,7 @@ class Rv(object):
 		return self.playlist.rvio_command(output, tempname=tempname,
 		                                  head=head, tail=tail, **rv_options)
 
-
+# REMOVED Oct 2014
 ##	def convert(self, output, callback=None, wait=False, head=0, tail=0,
 ##	            execute=True, tempname=False, **kwargs):
 ##		'''Convert the footage to video using RVIO.
@@ -1546,23 +993,23 @@ class Rv(object):
 
 
 
-keys = (
-    ('pa'          , 'pixel_aspect_ratio', float, 'Per-source pixel aspect ratio'),
-    ('ro'          , 'range_offset'      , int  , 'Per-source range offset'),
-    ('fps'         , 'fps'               , float, 'Per-source or global fps'),
-    ('ao'          , 'audio_offset_seconds'      , float, 'Per-source audio offset in seconds'),
-    ('aof'         , 'audio_offset_frames',int,   'Per-source audio offset in frames'),# not implemented
-    ('so'          , 'stereo_offset'     , float, 'Per-source stereo relative eye offset'),
-    ('volume'      , 'volume'            , float, 'Per-source or global audio volume (default=1)'),
-    ('flut'        , 'file_lut'          , str  , 'Per-source file LUT'),
-    ('llut'        , 'source_lut'        , str  , 'Per-source look LUT'),
-    ('pclut'       , 'pre_cache'         , str  , 'Per-source pre-cache software LUT'),
-    ('cmap'        , 'channel_mapping'   , str  , 'Per-source channel mapping (channel names, separated by ',')'),
-    ('crop'        , 'crop'              , int  , 'Per-source crop (xmin, ymin, xmax, ymax)'),
-    ('uncrop'      , 'uncrop'            , int  , 'Per-source uncrop (width, height, xoffset, yoffset)'),
-    ('in_'         , 'cut_in'            , int  , 'Per-source cut-in frame'),
-    ('out'         , 'cut_out'           , int  , 'Per-source cut-out frame'),
-    ('noMovieAudio', 'no_audio'          , bool , 'Disable source movie\'s baked-in audio'))
+##keys = (
+##    ('pa'          , 'pixel_aspect_ratio', float, 'Per-source pixel aspect ratio'),
+##    ('ro'          , 'range_offset'      , int  , 'Per-source range offset'),
+##    ('fps'         , 'fps'               , float, 'Per-source or global fps'),
+##    ('ao'          , 'audio_offset_seconds'      , float, 'Per-source audio offset in seconds'),
+##    ('aof'         , 'audio_offset_frames',int,   'Per-source audio offset in frames'),# not implemented
+##    ('so'          , 'stereo_offset'     , float, 'Per-source stereo relative eye offset'),
+##    ('volume'      , 'volume'            , float, 'Per-source or global audio volume (default=1)'),
+##    ('flut'        , 'file_lut'          , str  , 'Per-source file LUT'),
+##    ('llut'        , 'source_lut'        , str  , 'Per-source look LUT'),
+##    ('pclut'       , 'pre_cache'         , str  , 'Per-source pre-cache software LUT'),
+##    ('cmap'        , 'channel_mapping'   , str  , 'Per-source channel mapping (channel names, separated by ',')'),
+##    ('crop'        , 'crop'              , int  , 'Per-source crop (xmin, ymin, xmax, ymax)'),
+##    ('uncrop'      , 'uncrop'            , int  , 'Per-source uncrop (width, height, xoffset, yoffset)'),
+##    ('in_'         , 'cut_in'            , int  , 'Per-source cut-in frame'),
+##    ('out'         , 'cut_out'           , int  , 'Per-source cut-out frame'),
+##    ('noMovieAudio', 'no_audio'          , bool , 'Disable source movie\'s baked-in audio'))
 
 
 

@@ -1,6 +1,6 @@
 import os
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.loggers as loggers
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -19,7 +19,7 @@ import qshot.gui.widgets.statusCombo as statusCombo
 LABEL_WIDTH = 65 # move to config
 SHOW_COMBO_COMPARISION = False # deprectaed is/is_not combo
 
-class UsersPerStepThread(QtCore.QThread):
+class UsersPerStepThread(NoCrashThread):
 	gotit = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent, entity_type, projectname):
@@ -63,10 +63,7 @@ class TaskFilters(QtGui.QWidget):
 
 	def _get_things_from_db(self):
 		self._userQueryThread = UsersPerStepThread(self, self.entity_type, self.projectname)
-		if os.getenv('QSHOT_SQLITE'):
-			self._userQueryThread.run()
-		else:
-			self._userQueryThread.start()
+		self._userQueryThread.startOrRun(checkSqlite=True)
 		self._userQueryThread.gotit.connect(self._lazyLoad_userCombos)
 		return []
 
@@ -459,6 +456,8 @@ class TaskFilterRow(QtGui.QWidget):
 				self.code = name
 				self.icon = qicons2.arrow.thin_right_8
 				self.checkable = False
+			def __getitem__(self, key):
+				return self.__dict__[key]
 
 
 		if step not in ('xsheet','editorial','convert'):
@@ -467,6 +466,7 @@ class TaskFilterRow(QtGui.QWidget):
 			statuses.insert(i, Bobby('Not started')); i+= 1
 			statuses.insert(i, Bobby('Working'));     i+= 1
 			statuses.insert(i, Bobby('Work/Apr'));   i+= 1
+			statuses.insert(i, Bobby('Work/Apr/Final'));   i+= 1
 			statuses.insert(i, Bobby('Approval'));    i+= 1
 			statuses.insert(i, Bobby('Not Final'));   i+= 1
 			statuses.insert(i, Bobby('Apr/Final'));  i+= 1
@@ -599,7 +599,7 @@ class _MatchOptions(QtGui.QWidget):
 
 
 if __name__ == '__main__':
-	from qshot.qgrid._dependencies.window2 import launch
+	from qshot.qt.launch import launch
 	launch(TaskFilters, None, entity_type='Shot', steps=None,
 	       projectname='pelle2', dark=True, useBoringCombo=True)
 	#TaskFilters(None, 'Shot', None, ('x', '23ije'), 'pelle2').show()

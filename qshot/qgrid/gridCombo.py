@@ -280,7 +280,7 @@ def connectComboToGrid(grid, combo, key='code'):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	from controller import Controller
 	grid = Controller(None,
 		              lazy = False,
@@ -305,4 +305,4 @@ if __name__=='__main__':
 	layout.addWidget(combo)
 	layout.addWidget(grid.VIEW)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

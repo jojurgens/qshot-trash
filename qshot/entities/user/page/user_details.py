@@ -16,7 +16,7 @@ class Details(qshot.gui.pages.details.Details):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	import qshot.entities.user.page.ui.user_page_ui as ui
 	hidden_widget = QtGui.QWidget(None)
@@ -25,4 +25,4 @@ if __name__=='__main__':
 
 	gui = Details(None, project_gui)
 	hidden_widget.show()
-	app.exec_()
+	qapp.exec_()

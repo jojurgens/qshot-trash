@@ -1,11 +1,14 @@
+# -*- coding: utf-8-*-
 import time
 from qshot.qt import QtCore,QtGui,Qt
 Qc,Qg = QtCore, QtGui
+import qshot
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
-import qshot.qgrid.data
-import qshot.entities.qgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
@@ -26,7 +29,7 @@ _ICONS2 = {
     ]
 }
 
-class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class DateCell(qgrid_data.Cell): # from TaskCodeCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -38,7 +41,7 @@ class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._cellTime = time.time()-tm
 
 
-class AuthorDateSummary(qshot.qgrid.data.Cell):
+class AuthorDateSummary(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -58,7 +61,7 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -66,7 +69,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		self._cellTime = time.time()-tm
 
 
-class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 	_icons = _ICONS
 ##	def __init__(self, *args, **kwargs):
 ##		if not self._icons:
@@ -91,7 +94,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 
 #-------------------------------------------------------------------------------
-class EntityCell(qshot.qgrid.data.Cell): # move up class
+class EntityCell(qgrid_data.Cell): # move up class
 	_icons = _ICONS
 
 	def setCellData(self):
@@ -131,15 +134,15 @@ class ProjectEntityCell(EntityCell):
 		tm = time.time()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
-		self.value_display = '{link_code}\n({projectname})'.format(**d)
-		self.value_sort = '{projectname} {link_code})'.format(**d)
+		self.value_display = u'{link_code}\n({projectname})'.format(**d)
+		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		self._cellTime = time.time()-tm
 
 class AllShitCell(NoteIconCell):
 	pass
 
 
-class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
+class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
 	_icons = _ICONS
 	def __init__(self, *args, **kwargs):

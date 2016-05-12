@@ -7,7 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-__all__ = ['Kreate_if','set_movie_info','find_outdated_movies']
+__all__ = ['create_or_update','set_movie_info','find_outdated_movies']
 
 import datetime as dt
 NOW = dt.datetime.now()
@@ -20,18 +20,21 @@ from qshot.programs.dragon.paths import get_paths
 
 
 
-def Kreate_if(entity, step='', moviefile='', is_master=False, commit=True):
+def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
 
-	entity = api.resolve(entity['entity_type'], entity) # slooooooooow
+	entity = api.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
 
-	for m in entity.movies:
-		if m.step==step and m.path_base==moviefile:
-			movie = m
+	# Match by step and path to movies that have already been registered
+	# on this shot. If we find a match, we'll just update file size and date; 
+	# otherwise, we create a new record
+	for mov in entity.movies:
+		if mov.step==step and mov.path_base==moviefile:
+			movie = mov 
 			break
 
 	if not movie:
@@ -78,7 +81,7 @@ def Kreate_if(entity, step='', moviefile='', is_master=False, commit=True):
 def _set_thumbnail(entity, step, movie):
 	if entity.projectname in ('solan2','hakkebakke'):
 		# Comp movie may actually represent the denoise or cleanup, so use
-		# thumbnail from whichever Version is available
+		# thumbnail from whichever Version is available - ************************** JESUS CHRIST THIS IS SLOW!
 		if step=='comp':
 			step_versions = [v for v in entity.versions
 			                 if v.step in ('denoise','cleanup','comp') and v.master]
@@ -141,13 +144,13 @@ def _batch_update_solan():
 	return MOVIES
 
 
-def _batch_update_knutsen(projectname, master_only=None):
+def scan_movies(projectname, master_only=None):
 	import time
 	tm = TM = time.time()
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	print 'Fetching %s shots from database' % projectname
-	seqs = api.find('Sequence', projectname=projectname)#, code='q001.0')
+	seqs = api.find('Sequence', project=projectname)#, code='q001.0')
 
 	# hack until we have join along path
 	project = api.find_one('Project', code=projectname)
@@ -163,37 +166,24 @@ def _batch_update_knutsen(projectname, master_only=None):
 	RECORDS_same = []
 	ORPHANS = []
 	y = 1
-	def scan_moviedirBAB(seq):
-		path_template = shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
-		seqshots = dict((s.code, s) for s in seq.shots)
-		seqmov_dir = Path(path_template % seq.code)
-		if not seqmov_dir.exists():
-			return
-
-		for step in steps: # step = 'anim'
-			stepdir = seqmov_dir / step
-			if not stepdir.exists():
-				continue
-			movs = stepdir.movies()
-
-			for mov in movs:
-				shotname = mov.stem[:13]
-				shot = seqshots.get(shotname)
-				if shot:
-					is_master = mov.stem == '%s_%s' % (shotname, step)
-					if master_only and not is_master:
-						NOT_MASTER.append([shot, step, mov, True])
-					else:
-						MOVIES.append([shot, step, mov, is_master])
-				else:
-					ORPHANS.append((seq.code, mov))
 	for seq in seqs:
-		scan_moviedirBAB(seq)
+		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS)
 	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
-	tm = time.time()
 
+	# --------------------------------------------------------------------------
+	# got all new movies, now update or create database records
+	
+	# resolve shots *should do all of this with api; not sqlalchemy 
+	shot_ids = [x[0].id for x in MOVIES]
+
+	# FUCK ME ON RESOLVE - does query for every goddamn id in list
+	#db_shots = api.resolve('Shot', shot_ids, joinedload=['versions'])
+	db_shots = Shot.find(Shot.id.in_(shot_ids), joinedload=['versions','movies'])
+	db_shots = dict((s.id, s) for s in db_shots)
+	tm = time.time()
 	for i, (shot, step, mov, is_master) in enumerate(MOVIES):
-		movie = Kreate_if(shot, step, mov, is_master, commit=False)
+		shot = db_shots[shot.id]
+		movie = create_or_update(shot, step, mov, is_master, commit=False)
 		if movie.NEW:
 			RECORDS_new.append(movie)
 		else:
@@ -212,6 +202,32 @@ def _batch_update_knutsen(projectname, master_only=None):
 	        'updated': RECORDS_update,
 	        'unchanged': None,
 	        'orphans': ORPHANS}
+
+
+def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
+	path_template = seq.shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
+	seqshots = dict((s.code, s) for s in seq.shots)
+	seqmov_dir = Path(path_template % seq.code)
+	if not seqmov_dir.exists():
+		return
+
+	for step in steps: # step = 'anim'
+		stepdir = seqmov_dir / step
+		if not stepdir.exists():
+			continue
+		movs = stepdir.movies()
+
+		for mov in movs:
+			shotname = mov.stem[:13]
+			shot = seqshots.get(shotname)
+			if shot:
+				is_master = mov.stem == '%s_%s' % (shotname, step) # master does not have version number in name - eg s001_comp.mov; not s001_comp_v001.mov
+				if master_only and not is_master:
+					NOT_MASTER.append([shot, step, mov, True])
+				else:
+					MOVIES.append([shot, step, mov, is_master])
+			else:
+				ORPHANS.append((seq.code, mov))
 
 
 def set_movie_info(movies, commit=100):
@@ -426,19 +442,19 @@ if __name__=='__main__':
 			                      Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			_batch_update_knutsen(projectname)
+			#scan_movies(projectname)
 			movs = Movie.query().filter(or_(Movie._info==None,
 			                                Movie.info_date==None,
 			                                Movie.info_date < Movie.file_date),
 			                            Movie.projectname==projectname)
 			movs = movs.all()
-	else:
-		_batch_update_solan()
-		_batch_update_knutsen()
-		#print 'Set info on %i movies' % len(movs)
-		movs = Movie.find(Movie.projectname==projectname,
-		                  or_(Movie.info_date==None,
-			                  Movie.info_date < Movie.file_date))
+##	else:
+##		#_batch_update_solan()
+##		scan_movies()
+##		#print 'Set info on %i movies' % len(movs)
+##		movs = Movie.find(Movie.projectname==projectname,
+##		                  or_(Movie.info_date==None,
+##			                  Movie.info_date < Movie.file_date))
 
 	set_movie_info(movs)
 	print 'Done'

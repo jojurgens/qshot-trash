@@ -43,10 +43,10 @@ def PANEL_on_hotkey_pressed(self, hotkey):
 		self.box.gui.f_subject.setFocus(True)
 	if hotkey=='Ctrl+D' and CONFIG.IS_DEV:
 		reply = QtGui.QMessageBox.question(self,
-		                        'Did  you mean to press Control-S',
-		                        'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
-		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		                        QtGui.QMessageBox.No)
+		                                   'Did  you mean to press Control-S',
+		                                   'Do you want to duplicate the selected note? NOT IMPLEMENTED!',
+		                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+		                                   QtGui.QMessageBox.No)
 
 ##	hotkeys = [('Ctrl+S',     lambda: hotkey_pressed('s'), ''),
 ##               ('Ctrl+N',     lambda: hotkey_pressed('n'), ''),
@@ -85,7 +85,7 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	import sys
 	if not 'rv/bin' in sys.executable.replace('\\','/').lower()\
 	   and (not self.isVisible() and self.state!='hidden'\
-	       or self.width()==0):
+	        or self.width()==0):
 		LOG('note sidepanel hidden; cancel load')
 		return
 	self.box.check_for_unsaved_changes()
@@ -107,8 +107,14 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if link_type == 'Task':
 		# fottland request 2014-09-18
 		name = '_'.join(linked_entity['code'].split('_')[:-1])
-		self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
-		            % (linked_entity['linked_entity']['entity_type'], name))
+		# customtask
+		if linked_entity.get('linked_entity'):
+			self.headerWidget.titleLabel.setText("Notes on %s \n'%s'" \
+			                                     % (linked_entity['linked_entity']['entity_type'], name))
+		else:
+			self.headerWidget.titleLabel.setText("Notes on task \n'%s'" \
+			                                     % (linked_entity['code']))
+		# /customtask
 	elif link_type == 'Note':
 		self.headerWidget.titleLabel.setText(
 		    "Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
@@ -128,18 +134,34 @@ def PANEL_load_notes(self, link_type, linked_entity):
 	if link_type=='Task':
 		# fottland request 2014-09-18
 		# show ALL notes when selecting a task
-		if BETA3:
-			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-			                                             linked_entity['linked_entity'],
-			                                             caller='NoteWidget.load_notes',
-			                                             replies=True)
-		else:		
-			notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-		                                                 linked_entity['linked_entity'], True,
-		                                                 'NoteWidget.load_notes')
+		if BETA3: # 2.6 fixy
+			if linked_entity['link_type'] == 'stupid_tasknote_hack':
+				linked_ent_hack = {'linked_entity': {'entity_type': 'Task',
+				                                     'id': linked_entity['id']}}
+				notes = api_note.find_notes_by_linked_entity('Task', linked_ent_hack,
+				                                             True, 'NoteWidget.load_notes')
+
+			else:
+				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+					                                         linked_entity['linked_entity'],
+					                                         caller='NoteWidget.load_notes',
+					                                         replies=True)
+		else: # 2.6 fixy
+			# customtask
+			if linked_entity['link_type'] not in ('', 'stupid_tasknote_hack'):
+				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
+				                                             linked_entity['linked_entity'], True,
+				                                             'NoteWidget.load_notes')
+			else:
+				#[standalonetask]
+				linked_ent_hack = {'linked_entity': {'entity_type': 'Task',
+				                                     'id': linked_entity['id']}}
+				notes = api_note.find_notes_by_linked_entity('Task', linked_ent_hack,
+				                                             True, 'NoteWidget.load_notes')
+			# /customtask
 	elif self.linked_entity['entity_type'] == 'Note':
-			# hacky. Suppose we're on the note page
-			notes = [self.linked_entity]
+		# hacky. Suppose we're on the note page
+		notes = [self.linked_entity]
 	else:
 		if BETA3:
 			notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
@@ -250,9 +272,13 @@ def grid_load(self, notes, filter_hack=True, select_row=True):
 			#if activeRows:
 			# this will emit the signal that will then clear the grid
 			# when grouping is on. Obscure shit
-			isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
-			view.selectRows([rows[-1]],
-		                blockSignals=isGrouping)
+			if qshot.QGRID2:
+				isGrouping = view.CONTROLLER.gridConfig['grouping2'] is not None
+				view.selectRows([rows[-1]], blockSignals=isGrouping)
+			else:
+				isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
+				view.selectRows([rows[-1]],
+			                blockSignals=isGrouping)
 ##		self._emit_layoutChanged
 
 

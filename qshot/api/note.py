@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+__all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
+           'find_notes_by_linked_entity']
+import sys
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -82,14 +85,15 @@ def create(subject        = '',
 	project = base.resolve_entity('Project', project)
 
 	#if type=='sticky':
-	#	check_sticky_count(assets, shots, tasks)
+	#	_check_sticky_count(assets, shots, tasks)
 
 	for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
 		if len(things)>1:
 			raise NotImplementedError(
 			    'Notes can be linked to one %s only for the time being'%name)
 
-	if not assets and not shots:
+	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
+	   and not assets and not shots:
 		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
 			if not tasks[0].id:
@@ -117,24 +121,27 @@ def create(subject        = '',
 ##		linked = NOTE.shots = shots
 ##		NOTE.linked_entity_type = 'Shot'
 
-
 	NOTE = m.Note(code=code)
 
-	if not ticket:
+	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
+		NOTE.link_code = tasks[0]['code']
+		NOTE.tasks = tasks
+	elif not ticket:
 		if assets:
 			linked = NOTE.assets = assets
-			NOTE.linked_entity_type = 'Asset'
-			NOTE.link_code = ','.join([x.code for x in assets])
+			#NOTE.linked_entity_type = 'Asset'
+			#NOTE.link_code = ','.join([x.code for x in assets])
 		elif shots:
 			shots = api.resolve('Shot', shots)
 			linked = NOTE.shots = shots
-			NOTE.linked_entity_type = 'Shot'
+			#NOTE.linked_entity_type = 'Shot'
 		else:
 			# note isnt attached to session yet, so safe to raise here
 			raise ValueError(u'Note must be linked to an asset or a shot')
 
-	if not ticket:
+	#if not ticket:
 		NOTE.link_code = ','.join([x.code for x in linked])
+		NOTE.linked_entity_type = linked[0]['entity_type']
 
 		# SET PROJECT
 		if not project:
@@ -184,7 +191,7 @@ def create(subject        = '',
 
 	return NOTE
 
-def check_sticky_count(assets, shots, tasks, error_callback=None):
+def _check_sticky_count(assets, shots, tasks, error_callback=None):
 	if tasks:
 		tasks = tasks[0].get_siblings()
 	if tasks:
@@ -274,14 +281,15 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
-	import qshot.gui.thumbnail.thumbnail as thumbnail
-	if not note.id:
-		import uuid
-		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
-	                                 note['id'], path,
-	                                 fit='none', fancy_return=True,
-	                                 save_to_database = False)
+	import qshot.thumbnail_party as thumbnail
+##	if not note.id:
+##		import uuid
+##		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+##	thumb = thumbnail.create_note_thumbnail(None, 'Note', note['projectname'],
+##	                                 note['id'], path,
+##	                                 fit='none', fancy_return=True,
+##	                                 save_to_database = False)
+	thumb = thumbnail.create_note_thumbnail(note, path)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem
@@ -330,7 +338,7 @@ class NoteList(UserList):
 		connection = connection or api.db.ConnectionWrapper()
 		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
 		                             % ','.join(map(str,notedict.keys())),
-		                             query_name = 'NoteList.fetch_replies')
+		                             query_name = 'q::NoteList.fetch_replies')
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note
@@ -394,15 +402,17 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 
 	connection = api.db.ConnectionWrapper()
 	notes = connection.execute(query, entity_type='Note',
-	                           query_name = 'find_notes_by_linked_entity')
+	                           query_name = 'q::find_notes_by_linked_entity')
 	notes = NoteList(notes)
 	notes.fetch_replies(connection)
 	connection.close()
 	return notes
 
 
-if __name__=='__main__':
-	import imp, sys
-	import qshot
-	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
-	test._run()
+
+
+
+##	import imp, sys
+##	import qshot
+##	test = imp.load_module('test', *imp.find_module('api_note', [qshot.testdir]))
+##	test._run()

@@ -1,28 +1,26 @@
 import time, os, sys
+import qshot
 from qshot.qt import Qc, Qg, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
-import qshot.qgrid.data
-import qshot.qgrid.columns
-import qshot.entities.qgrid
-import qshot.qgrid.columns as qgrid_columns
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_columns as task_columns
 #from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 #from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
-#import qshot.qgrid.delegates
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.icons2 as qicons2
 import qshot.entities.note.page.note_cell as note_cell
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
-class EntityColumn(qshot.qgrid.columns.Column): # same'ish as TaskCodeColumn
+class EntityColumn(qgrid_columns.Column): # same'ish as TaskCodeColumn
 	_defaults = {
 	    #'datatype': 'str',
 	    'name': 'link_code',
 	    'editable': False,
 	    'nicename': 'Entity',
 	    'cellClass': note_cell.EntityCell,
-	    'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+	    'cellDelegateClass': qgrid_entities.IconTextDelegate,
 	    #'cellContextMenu': None
 	}
 
@@ -50,7 +48,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    FilmStripColumn(width=63, hidden=junior),
 
 			('type',          '',          'str',    False,   {'cellClass': note_cell.NoteIconCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                       'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		                                                       'hidden': showHide('type')},
 		     ),
 
@@ -59,7 +57,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                       'hidden': not junior}),
 
 		    ('project_entity','Project/Entity', 'str',False,  {'cellClass': note_cell.ProjectEntityCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                       'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		                                                       'hidden': showHide('project_entity')}),
 
 		    ('author_date',   'Auth/Date',    'str',False,    {'html': True,
@@ -69,7 +67,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('projectname',   'Project',   'str',    False,   {'hidden': True}),
 
 			('link_code',     'Entity',    'str',    False,   {'cellClass': note_cell.EntityCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		                                                       'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		                                                       'hidden': True}),
 
 		    task_columns.TaskStepColumn(gridConfig=666, width=20, hidden=showHide('status')),
@@ -78,7 +76,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('status',        '',          'str',    False,   {'hidden': True,
 		                                                       'cellClass': note_cell.NoteIconCell,
-		                                                       'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+		                                                       'cellDelegateClass': qgrid_entities.IconTextDelegate}),
 
 			('closed',        '',          'bool',   False,   {'hidden': True}),
 		    ('reply_count',   'Replies',   'int',    False,   {'hidden': True,
@@ -93,7 +91,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                       'showToolTip': True,
 		                                                       'hidden': showHide('content')}),
 
-			#('status',        'S',         'str',   False,   {'cellClass': TaskSummaryCell, 'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
+			#('status',        'S',         'str',   False,   {'cellClass': TaskSummaryCell, 'cellDelegateClass': qgrid_entities.IconTextDelegate, 'cellContextMenu': task_menu.TaskSummaryMenu}),
 			#('to',            '',          'str',    False,    {}),
 			]
 
@@ -155,7 +153,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					col.update(config)
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 

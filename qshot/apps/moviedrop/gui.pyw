@@ -30,16 +30,16 @@ if __name__=='__main__':
 
 	SPLASH = None
 ##	if not any([x.lower() in sys.executable.lower() for x in ('maya','nuke','hiero')]):
-##		app = QtGui.QApplication([])
+##		qapp = QtGui.QApplication([])
 ##
 ##		_splash_pix = QtGui.QPixmap(os.path.dirname(__file__) + '/splash.png')
 ##
 ##		SPLASH = QtGui.QSplashScreen(_splash_pix)
 ##		SPLASH.setMask(_splash_pix.mask())
 ##		SPLASH.show()
-##		app.pro2cessEvents()
+##		qapp.pro2cessEvents()
 ##
-##		app.SPLASH_SCREEN_FUCK = True
+##		qapp.SPLASH_SCREEN_FUCK = True
 
 
 	try:

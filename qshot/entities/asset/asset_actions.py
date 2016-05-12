@@ -5,7 +5,7 @@ import qshot.icons2 as qicons2
 from qshot import Path
 import qshot.qt.qthelpers as qth
 import qshot.projectpaths.assetpath as assetpath
-from qshot.gui.misc import show_stacktrace
+import qshot.lib.debug
 
 """
 from PySide import QtGui
@@ -232,7 +232,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 		rootdir = assetpath.assetdir(assetdata['project_id'],
 		                             assetdata['id'], step)
 	except Exception as err:
-		show_stacktrace(widget, err)
+		qshot.lib.debug.show_stacktrace(widget, err)
 
 	files_create, files_exist = _get_what_to_create(rootdir)
 
@@ -284,7 +284,7 @@ def create_assetfiles(widget, rows, create_rootdir=False, error_callback=None):
 			create_assetfiles_folders(rootdir, files_create)
 		except Exception as err:
 			if widget:
-				show_stacktrace(widget, err, 'Damnit', raise_exception=False)
+				qshot.lib.debug.show_stacktrace(widget, err, 'Damnit', raise_exception=False)
 			raise type(err), err, sys.exc_info()[2]
 
 		# Hacky: pretend stuff was selected in order to refresh subtabs,

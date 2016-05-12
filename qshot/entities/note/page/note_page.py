@@ -85,7 +85,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 		return self._notePanel
 
 	def _set_toolbar(self):#, width=None, height=None):
-		#self.__debug('')
+		#self.__log.debug('')
 		toolbar_module = self._get_module(self.projectname, 'toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget,  page=self.page,
@@ -118,7 +118,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Note'
-	_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 	    'classes': {
@@ -140,10 +139,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        }
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+	__log = register_logger(_LOGNAME+'.Page')
 
 	#def reloadGrid(self, *args, **kwargs):
 ##		gui.f_task_id.setEnabled(False)
@@ -156,7 +152,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _after_grid_selection_changed(self, view, rows):
-		self.__debug(str(len(rows))+' rows')
+		self.__log.debug(str(len(rows))+' rows')
 		if rows:
 			self._notePanel.GRID.load_notes([rows[-1]['sourcedata']])
 		else:
@@ -184,7 +180,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__debug('')
+		self.__log.debug('')
 		toolbar = note_toolbar.ToolBar(self.widget,
 		                               page_type = self.page_type,
 		                               project = {'code': self.projectname},
@@ -212,6 +208,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.note_widget.clearNotes()
 			self.note_widget.setDisabled(True)
 		else:
+			if not self.notePanel():
+				print '\nFUCKFAIL: Page.notePanel()'
+				return
 			self.notePanel().setDisabled(False)
 			super(Page, self)._after_grid_selection_changed_DATA(view, rows,
 			                                                     thisSuckerIsCalledByDetailsTab)

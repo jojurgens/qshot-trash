@@ -91,7 +91,7 @@ class ToolBar(tb3.ToolBar,
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	tb = ToolBar(None, None)
 	tb.show()
-	app.exec_()
+	qapp.exec_()

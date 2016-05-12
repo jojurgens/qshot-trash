@@ -1,7 +1,8 @@
 # -*- coding: utf-8-*-
 import os, time, sys
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+import _qshot_core
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
 import qshot.api.db as db
@@ -14,35 +15,69 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+def __scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+	_NEW_BALOOBA = True
+	if _NEW_BALOOBA:
+		project = rows[0]['sourcedata']['project']['ID']
+		shots = []
+		for row in rows:
+			shots.append({'id': row['sourcedata']['id'],
+			              'code': row['sourcedata']['code'],
+			              'project': project})
 
-	args = {'python': r'c:\python26\python.exe',
-	        'root': qshot.ROOT,
-	        'projectname': rows[0]['sourcedata']['projectname'],
-	        'steps': steps,
-	        'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
-	if args['projectname'] in ('solan2','hakkebakke'):
-		args['steps'] = 'comp'
+		args = {'project': project,
+			    'shots': shots,
+		        'seqs': None,
+		        'what': 'export_versions_dialog'}
+		pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
+##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
+##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
+##			      ' "{args}"').format(python = qshot.PYTHON,
+##		                              root = qshot.ROOT,
+##		                              args = args)
+		command = ('{python} {root}/apps/footage/'
+		           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+		                                                        root = qshot.ROOT,
+		                                                        pickle = pickle)
+		import subprocess
+		process = subprocess.Popen(command,
+		                           stdin=subprocess.PIPE,
+		                           stdout=subprocess.PIPE,
+		                           stderr=subprocess.STDOUT,
+		                           creationflags=0x08000000)
+	else:
+		args = {'python': qshot.PYTHONW,
+			    'root': qshot.ROOT,
+			    'projectname': rows[0]['sourcedata']['projectname'],
+			    'steps': steps,
+			    'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
+		if args['projectname'] == 'odd':
+			args['steps'] += ',color2d'
+		if args['projectname'] in ('solan2','hakkebakke'):
+			args['steps'] = 'comp'
 
-	command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-	          ' {projectname} {steps} {shotnames}').format(**args)
+		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
+			      ' {projectname} {steps} {shotnames}').format(**args)
 
-	if args['projectname']  in ('solan2','hakkebakke'):
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'denoise {projectname} {shotnames} x x').format(**args)
-		command += ('\n{python} {root}/sm/footage/scan_footage.py '
-		           'cleanup {projectname} {shotnames} x x').format(**args)
+		if args['projectname']  in ('solan2','hakkebakke'):
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'denoise {projectname} {shotnames} x x').format(**args)
+			command += ('\n{python} {root}/sm/footage/scan_footage.py '
+				       'cleanup {projectname} {shotnames} x x').format(**args)
 
-	bat = Path().tempfile(suffix='.bat').write(command)
-	print command
-	bat.startfile()
+		bat = Path().tempfile(suffix='.bat').write(command)
+		print command
+		print bat
+		bat.startfile()
 	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
+
+
 ##	if project == 'solan2':
 ##		shots = [row.sourcedata for row in rows]
-##		#import qshot.api as api
+##		#from qshot.api.find import fancyfind
 ##		shot_ids = [s['id'] for s in shots]
 ##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
 ##		from qshot.sql.model import Shot
@@ -60,172 +95,41 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 
 
 
-# DEPERACTED
-class ProjectButtonMenu(QtGui.QMenu):
-	project_menu_changed = QtCore.pyqtSignal(dict)
-	__debug = register_logger(_LOGNAME+'.ProjectButtonMenu').debug
+def history_go(self, where): # self.history_current, self.history = -1,[]
+	if (self.history_current, where) == (-1, 1):
+		return
+##	if self.history_current == where:
+##		return
 
+	try:
+		project, page = self.history[self.history_current + where]
+	except:
+		return
+	print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
+	if project != self.current_page().project:
+		self.signal_go_to_project.emit(project, False)
 
-	_HACK_NAME_OVERRIDES = {
-                    'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
-                    'pelle2': u'Pelle Politibil 2: på Sporet',
-                    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
-                    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
+	self.set_page(project, page, add_to_history=False)
 
-	def __init__(self, parent, owner, button):
-		super(ProjectButtonMenu, self).__init__(parent)
-		self.setTearOffEnabled(True)
-		self.DICT = self.__dict__
-		self.button = button
-		self.projects = {}
+	self.history_current = self.history_current + where
 
-		self.omnibar = self._build_omnibar()
-		wac=QtGui.QWidgetAction(self)
-		wac.setDefaultWidget(self.omnibar)
-		self.addAction(wac)
+def __historyMenu__showMenu(self, pos):
+	for ac in self.actions():
+		self.removeAction(ac)
+	from qshot.qt.qthelpers import makeAction
+	history = self.parent().pages.history
+	if len(history)<2:
+		return
+	history = history[:-1]
+	history.reverse()
+	for entry in history:
+		if entry[1] in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
+			projectname = ''
+		else:
+			projectname = entry[0]['name'] + ' - '
+		makeAction(self, '%s%s' % (projectname, entry[1]))
 
-		project_cache = project_find.CachedQueries()
-		projects1 = project_cache.active_projects
-		testprojects = project_cache.get_testprojects()
-
-		main_projects =  [x for x in projects1 if 'delete' not in x['code']]
-		more_projects = []
-		show_last = []
-		self.addSeparator()
-
-		self.add_project_actions(self, main_projects)
-		self.addSeparator()
-
-		if more_projects:
-			submenu_in_production = QtGui.QMenu(self)
-			submenu_in_production.setTearOffEnabled(True)
-			submenu_in_production.setTitle('In Production')
-			self.addMenu(submenu_in_production)
-			self.add_project_actions(submenu_in_production, more_projects)
-
-		old_projects = project_cache.get_more_projects_hack()
-		submenu_old_projects = QtGui.QMenu(self)
-		submenu_old_projects.setTearOffEnabled(True)
-		submenu_old_projects.setTitle('Old Projects')
-		self.addMenu(submenu_old_projects)
-		self.add_project_actions(submenu_old_projects, old_projects)
-
-		testprojects = project_cache.get_testprojects()
-		submenu_testprojects = QtGui.QMenu(self)
-		submenu_testprojects.setTearOffEnabled(True)
-		submenu_testprojects.setTitle('Test Projects')
-		self.addMenu(submenu_testprojects)
-		self.add_project_actions(submenu_testprojects, testprojects)
-
-		for x in sorted(show_last, key=lambda x: x['code']):
-			self.add_project_actions(self, [x])
-
-		if CONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-9735')
-
-
-	def add_project_actions(self, parent, projects):
-		for prj in projects:
-			name = prj['name'] or prj['code']
-			name = self._HACK_NAME_OVERRIDES.get(name, name)
-			name = name.replace('&', '&&')
-			icon = self._get_icon(prj)
-
-			if QtCore.PYSIDE:
-				# Dear lord, how can there be a difference between PyQt and PySide on
-				# something as basic as the clicked signal?
-				callback = lambda p=prj, ic=icon: self._on_project_selected(p, ic)
-			else:
-				callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
-
-			ac = qth.makeAction(parent, name, callback, icon)
-##			if name in ('knutsen','solan2'):
-##				project_subMenu = QtGui.QMenu(self)
-##				project_subMenu.setTearOffEnabled(True)
-##				project_subMenu.setTitle(name + 'Pages')
-
-
-			ac._DATA = prj
-		self.projects.update(dict((e['id'], e) for e in projects))
-
-	def _get_icon(self, prj):
-		prj = self.projects.get(prj['id'], prj)
-		icon = prj['project_type'] and qicons.getProjectIcon('project_type', prj['project_type']) or None
-		if prj.get('status')=='Test':
-			icon = qicons.getProjectIcon('status', 'test')
-		return icon
-
-	def _on_project_selected(self, project, icon):
-		name = project['name'].replace('&','&&')
-		self.button.setText(name+'  ')
-		if icon:
-			self.button.setIcon(icon.getQIcon())
-		self.project_menu_changed.emit(project)
-
-	def set_project(self, project,  blockSignals=True):
-		name = project['name']
-		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
-
-		self.button.setText(name+' ')
-		icon = self._get_icon(project)
-		if icon:
-			self.button.setIcon(icon.getQIcon())
-
-
-	def _build_omnibar(self):
-		import qshot.qt.omnibar.omnibar as omnibar
-		import qshot.qt.omnibar.loader as loader
-		import qshot.qt.omnibar.constants as constants
-
-		class DataLoader(loader.LoaderThread):
-			"""Thread to populate the initial file list"""
-			def __init__(self, root='', mask=None, func=None, parent=None):
-				super(DataLoader, self).__init__(func, parent)
-				self._root = root
-				self._mask = mask
-
-			def __len__(self):
-				"""Returns how much of the long name to trim"""
-				return len(self._root)
-
-			def run(self):
-				tm = time.time()
-				from qshot.sql.helpers import execute
-				assets = execute(("SELECT id, code, name, project_type, agency, client, "
-			                      "year, technique, status FROM Project"),
-				                 scoped_session=True)
-				# bug 37839 - _completer.activated passes string, not data
-				self._DATA_HACK = assets
-
-				for ass in assets:
-					subject = (ass['name'] or ass['code'])
-					item = QtGui.QStandardItem(subject)
-					content = str(ass['year']) or ''
-					item.setData(subject.lower(), constants.FILTER_ROLE)
-					item.setData(ass, constants.DATA_ROLE)
-
-					item.setData('{project_type}/{technique} - {year}'.format(**ass),
-				                 constants.LONG_NAME_ROLE)
-##					item.setData('%i <b>%s</b>: %s' % (ass['id'], content, ass['technique']),
-##					            constants.LONG_NAME_ROLE)
-##					item.setData(self._func, constants.COMMAND_ROLE)
-
-					self._model.appendRow(item)
-##				print 'OmniBar QThread got %i in %s' % (len(assets), time.time()-tm)
-
-		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=True)
-		omnibar._view.setMinimumWidth(250)
-		omnibar._view.setMaximumHeight(600)
-
-		def shitSelected(slef, project):
-			icon = slef._get_icon(project)
-			slef._on_project_selected(project, icon)
-			slef.hide()
-
-		omnibar.somethingSelected.connect(lambda x: shitSelected(self, x))
-		return omnibar
-
+	self.exec_(QtGui.QCursor.pos())
 
 
 class ConfigMenu(QtGui.QMenu):
@@ -241,11 +145,19 @@ class ConfigMenu(QtGui.QMenu):
 
 	__debug = register_logger(_LOGNAME+'.ConfigMenu').debug
 
-	def __init__(self, parent, app_id):
+	def __init__(self, parent, MEGA):
 		self.__debug('')
 		QtGui.QMenu.__init__(self, parent)
 		self._DICT = self.__dict__
-		self._app_id = app_id
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			self.APP = MEGA
+			self._app_id = MEGA.__id__
+		else:
+			self._app_id = MEGA.__id__
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 		self.report_window = None
 		self.setTearOffEnabled(True)
 		self.add_items()
@@ -270,21 +182,13 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self.__debug('')
-		import qshot.loggers
-		qshot.loggers.LOGGING = True
-		os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
-
-	def show_shell(self, *x):
-		self.__debug('')
-		import qshot.qt.window
-		qshot.qt.window.internalShell(self.parent())
-
+		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview2.pyw')
 	def show_dicteditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
 			sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
-		settings = self.parent().config_global._saved_settings
+		settings = self.parent().config_global.savedQsettings
 		from copy import deepcopy
 		settingss = {'views':{},'widgets':{}}
 		for k,v in settings.items():
@@ -317,18 +221,18 @@ class ConfigMenu(QtGui.QMenu):
 		import socket
 		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
 			qth.makeAction(self, 'Qshot Junior',
-				           self.show_junior,
+				           lambda *x:show_junior(self.mainWindow()),
 			               checkable=True,)
 			self.addSeparator()
 
 		if 'qshot-dev' in __file__:
 			qth.makeAction(self, 'Show Shell',
-				           self.show_shell,
+				           lambda: self.APP.execute_command('show_shell'),
 			               qicons.icons.command_prompt_16)
 
 			qth.makeAction(self, 'Show Log Window',
-			               self.show_logwindow,
-			               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+			               lambda: self.APP.execute_command('show_logwindow'),
+			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 			qth.makeAction(self, 'Page Test',
 				           lambda: runPageTest(self.parent()))
@@ -359,6 +263,7 @@ class ConfigMenu(QtGui.QMenu):
 		               lambda *x: self.signal_show_task_history.emit('odd'))
 		qth.makeAction(history, 'Show Task History (Hakkebakke)',
 		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
+		history.addSeparator()
 		qth.makeAction(history, 'Show Editorial History (Odd)',
 		               lambda *x: self.signal_show_editorial_history.emit('odd'))
 		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',
@@ -425,12 +330,12 @@ class ConfigMenu(QtGui.QMenu):
 		if CONFIG.SHOW_DUPE_BUTTON:
 			qth.makeAction(self,
 				    'Start new Qshot',
-				    lambda *x: restart_command(self.parent(), False),
+				    lambda *x: self.APP.restart(exit=False),
 		            qicons.actions.duplicate_window_darkbg)
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: restart_command(self.parent(), True),
+				    lambda *x: self.APP.restart(exit=False),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
@@ -455,7 +360,6 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent().resize(width, height)
 
 
-
 	def switchCSS(self):
 		if not hasattr(self, 'DARKERSTYLE'):
 			self.DARKERSTYLE = True
@@ -466,7 +370,7 @@ class ConfigMenu(QtGui.QMenu):
 
 
 	def add_debug_menu(self):
-		submenu = DebugMenu(self)
+		submenu = DebugMenu(self, self.APP)
 		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
@@ -475,70 +379,76 @@ class ConfigMenu(QtGui.QMenu):
 	def mainWindow(self):
 		return self.parent()
 
-	def show_junior(self, *x):
-		window = self.mainWindow()
-		lay = window.gui.button_open_projectdir.parent().layout()
-		lay.addWidget(window.gui.toolButton)
-		window.gui.toolButton.setStyleSheet('color:white')
-		window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
 
-		if not getattr(self, 'JUNIOR_HACK', False):
-			window.gui.top_navBar_scrollArea.hide()
-			self.JUNIOR_HACK = True
-		else:
-			window.gui.top_navBar_scrollArea.show()
-			self.JUNIOR_HACK = False
+def show_junior(window):
+	subBarLayout = window.gui.button_open_projectdir.parent().layout()
+	pageLayout = window.page().GUI.page_layout
+	window.gui.toolButton.setStyleSheet('color:white')
+	window.gui.toolButton.setIcon(qicons.actions.config.QIcon)
 
-		page = window.currentPage()
-		try:
-			det = page.detailsTab()
-			det2 = page.tab_details
-			det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
-			det2.gui.widget_2.setContentsMargins(0,0,0,0)
-			det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
-			det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
-		except:
-			pass
-		window.currentPage().GUI.pageLayout.kakkakak.setContentsMargins(0, 0, 0, 0)
-##		except:
-##			pass
+	if not getattr(window, 'JUNIOR_HACK', False):
+		window.gui.top_navBar_scrollArea.hide()
+		window.gui.widget.setFixedHeight(30)
+		window.JUNIOR_HACK = True
+		subBarLayout.addWidget(window.gui.fullScreenButton)
+		subBarLayout.addWidget(window.gui.toolButton)
+
+		#pageLayout.mainContentLayout.setContentsMargins(0,0,0,0)
+	else:
+		window.gui.top_navBar_scrollArea.show()
+		window.gui.widget.setFixedHeight(90)
+		window.JUNIOR_HACK = False
+		#pageLayout.mainContentLayout.setContentsMargins(10,0,0,0)
+
+	page = window.currentPage()
+	try:
+		det = page.detailsTab()
+		det2 = page.tab_details
+		det2.gui.mainFrame_right.setContentsMargins(9,0,9,9)
+		det2.gui.widget_2.setContentsMargins(0,0,0,0)
+		det2.gui.scrollAreaWidgetContents_2.setContentsMargins(9,0,9,9)
+		det2.gui.f_code.setStyleSheet('color: rgb(250, 250, 250);font-size:14pt;font-weight:bold')
+	except:
+		pass
 
 
 
 
 class DebugMenu(QtGui.QMenu):
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
+		self.DICT = self.__dict__
+		self.APP = MEGA
 		submenu = self
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
 
 		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Qshot Loader',
+		               self.APP.show_loader,
+					   qicons.qshot.load4)
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
 		qth.makeAction(submenu, 'Switch CSS',
 		               lambda: parent.switchCSS())
 
-		qth.makeAction(submenu, 'Click Grid Test (1000)',
-		               lambda: runClickTest(parent.parent(), 1000))
-
-		submenu.addSeparator()
-
-		qth.makeAction(submenu, 'Wing Debug', lambda: wingDebug(),
+		qth.makeAction(submenu, 'Wing Debug',
+		               lambda: self.APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(submenu, 'Show Shell',
-		               parent.show_shell,
-		               qicons.icons.command_prompt_16)
+		               lambda: self.APP.execute_command('show_shell'),
+		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
-##		qth.makeAction(submenu, 'ObjBrowser',
-##		               self.objBrowser,
-##		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
+
+		qth.makeAction(submenu, 'ObjBrowser',
+		               self.objBrowser,
+		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
 
 		qth.makeAction(submenu, 'Show Log Window',
-	                parent.show_logwindow,
-	                qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+	                lambda: self.APP.execute_command('show_logwindow'),
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,
@@ -550,6 +460,12 @@ class DebugMenu(QtGui.QMenu):
 
 		self.shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())
+
+		self.shitACtion = qth.makeAction(self, 'app.windows()',
+		                            lambda *x: self.mainWindow().APP.windows())
+
+		self.shitACtion = qth.makeAction(self, 'app.orphans()',
+		                            lambda *x: self.mainWindow().APP.orphans())
 
 
 
@@ -565,6 +481,10 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
+		               qicons.icons.firebug)
+
+		qth.makeAction(submenu, 'Show StackTrace',
+		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)
 
 		qth.makeAction(submenu, 'Database Connections',
@@ -597,13 +517,23 @@ class DebugMenu(QtGui.QMenu):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
 		shot.add_to_session()
-		shot.commit()
+		shot.commit(auto_reconnect=False)
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
 
+	def showStackTrace(self):
+		try:
+			self.raiseException()
+		except Exception as err:
+			import qshot.lib.debug
+			qshot.lib.debug.show_stacktrace(self, err)
+
 	def addWidgetToolTips(self):
-		qth.addWidgetToolTips(self.parent().parent())
+		try:
+			qth.addWidgetToolTips(self.parent().parent())
+		except:
+			qth.addWidgetToolTips(self.parent())
 
 ##	def findByAddress(self):
 ##		w = qth.findByAddress(self.parent().parent())
@@ -627,29 +557,26 @@ class DebugMenu(QtGui.QMenu):
 		sys.path.append(r'S:\pipeline\resources\python\pyqt\objbrowser')
 		from objbrowser import ObjectBrowser
 		import qshot
+		parent = self.parent()
+		window = self.mainWindow()
 		data = {'CONFIG_MENU': parent,
-	            'WINDOW': parent.owner,
-	            'WINDOW_DICT': parent.owner.__dict__,
-	            'PAGE': parent.owner.currentPage(),
-	            'PAGE_DICT': parent.owner.currentPage().__dict__,
-	            'WINDOW_DICT': parent.owner.__dict__,
+	            'WINDOW': window,
+	            'WINDOW_DICT': window.__dict__,
+	            'APP': window.APP,
+	            'PAGE': window.currentPage(),
+	            'PAGE_DICT': window.currentPage().__dict__,
 	            'QSHOT': qshot,
 	            'CONFIG': CONFIG}
-		self.objBrowser = ObjectBrowser(data)
+		self.objBrowser = ObjectBrowser(data,
+		                                show_routine_attributes=False,
+		                                show_special_attributes=False)
 		self.objBrowser.show()
 
+	def mainWindow(self):
+		return self.parent().parent()
 
 
-def wingDebug():
-	if not any(['Wing IDE' in p for p in sys.path]):
-		if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-		else:
-			sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-	import wingdbstub
-	Ensure = wingdbstub.Ensure
-	Ensure()
-	wingdbstub
+
 
 def report_bug(self, window):
 	import database_config
@@ -674,99 +601,7 @@ def on_saved_bug_report(mainwindow, note_id):
 	if mainwindow.pages.pages['Ticket']:
 		mainwindow.pages.pages['Ticket'].load(force=[note_id]) # and highlight row
 
-##def restart_command(window, exit=True):
-##	qsettings = window.config_global.save()
-##	if not exit:
-##		qsettings.setValue('OVERRIDE_offset_window', True)
-##	pyfile = qshot.ROOT + "/MAIN.pyw"
-##	os.startfile(pyfile)
-##	qshot._update_session_info('result','restart')
-##	sys.exit(0)
 
-def restart_command(window, exit=True, pyw=True):
-	import qshot.startup
-	window.setCursor(Qt.BusyCursor)
-	QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
-	QtGui.QApplication.processEvents() # ok
-	try:
-		qsettings = window.config_global.save()
-		if not exit and not qshot.DEV:
-			qsettings.setValue('OVERRIDE_offset_window', True)
-		qshot.startup._update_session_info('result','restart')
-	except:
-		pass
-	pyfile = qshot.ROOT + "/MAIN.pyw"
-	if not pyw:
-		pyfile = qshot.ROOT + "/gui/main.py"
-	os.startfile(pyfile)
-	if exit:
-		sys.exit(0)
-restart = restart_command
-
-def setup_new_qshot_button(parent):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.duplicate_window.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Start new Qshot')
-	button.setStatusTip('Start new Qshot')
-	button.clicked.connect(lambda *x: restart_command(parent, False))
-	return button
-
-
-
-def setup_restart_button(window):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.undo_grey_16.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Restart')
-	button.setStatusTip('Restart')
-	button.clicked[bool].connect(lambda *x:\
-	                             restart_command(window, True,
-	                                             pyw='qshot-dev' not in __file__))
-	return button
-
-def setup_reload_button(parent, what='Qshot'):
-	button = QtGui.QPushButton()
-	button.setToolTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
-	button.setStatusTip('Reload all scripts that have been changed since %s was started. Please note that this quite often will not work.')
-
-	button.setIcon(qicons.actions.refresh.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip('Reload Python scripts')
-	button.setStatusTip('Reload Python scripts')
-	def command(*x):
-		import qshot.lib.refresh
-		qshot.lib.refresh.refresh(None)
-	button.clicked[bool].connect(command)
-	return button
-
-
-def setup_fullscreen_button(self):
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.fullscreen.getQIcon())
-	button.setFlat(True)
-	button.resize(16, 16)
-	button.setToolTip('Show in FullScreen')
-	button.setStatusTip('Show in FullScreen')
-	self.FULLSCREEN = False
-	def command(*x):
-		if not self.FULLSCREEN:
-			self.showFullScreen()
-			button.setToolTip('Show in FullScreen')
-			button.setStatusTip('Show in FullScreen')
-			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
-			self.FULLSCREEN = True
-		else:
-			self.showNormal()
-			button.setToolTip('Return from FullScreen')
-			button.setStatusTip('Return from FullScreen')
-			button.setIcon(qicons.actions.fullscreen.getQIcon())
-			self.FULLSCREEN = False
-	button.clicked[bool].connect(command)
-	return button
 
 
 def show_database_connections(parent):
@@ -845,7 +680,7 @@ def test_database_connection(parent):
 ##		win.buttonClicked.connect(lambda *x: sys.exit(0))
 
 
-def show_database_error(parent, what, err, message='', raise_exception=True):
+def show_database_error(parent, APP, what, err, message='', raise_exception=True):
 	_LOG('show_database_error')
 	if isinstance(err, (list, tuple)):
 		err = err[0]
@@ -860,56 +695,27 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if what=='commit':
 		message = message or ('A database error has ocurred, or Qshot lost '
 		                      'connection to the database If you were editing '
-		                      'data, this has probably not been saved.')
-		#ok,yes,cancel,restart = False,True,True,True
-	if what=='connection':
+		                      'data, this has probably not been saved.\n\n'
+		                      'Qshot will now try to reconnect to the database. '
+		                      'If the problem continues, please restart.')
+	elif what=='connection':
 		message = ('Could not connect to the database. This may be caused by a '
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,\nplease alert Jo and Alexander\n\n')
+
+	if isinstance(message, Exception):
+		message = repr(message)
+
 	win = qtwin.MessageDialog(parent,
 	                          title = 'Database Error',
 	                          message = message,
 	                          height = 200,
-	                          #message2 = ['','Do you want to restart Qshot'][what=='c
 	                          text = 'Original error message:\n' + '\n'.join(trace),
-	                          offerRestart = True)
+	                          showOk = True,
+	                          showCancel = False,
+	                          offerRestart = False)
 	win.show()
-	def onButtonClicked(what):
-		if what=='OK':
-			restart(parent)
-	win.buttonClicked.connect(onButtonClicked)
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
-
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	show_database_error(None, 'connection', 'fuckwith')
-	app.exec_()
-
-def show_stacktrace(parent, err,
-                    message2='',
-                    raise_exception = True):
-	_LOG('show_stacktrace')
-	if isinstance(err, (list, tuple)):
-		err = err[0]
-	from qshot.lib.error_handling import stacktrace
-	trace = stacktrace(err)
-	print '\n'.join(trace)
-
-	import qshot.qt.window as qtwin
-	win = qtwin.MessageDialog(parent,
-	                          title='Error',
-	                          message = str(err),
-	                          text='\n'.join(trace),
-	                          message2 = message2,
-	                          showDetails = False,
-	                          showOk=True, showYes=False, showCancel=False)
-	win.show()
-	if raise_exception:
-		raise type(err), err, sys.exc_info()[2]
-
 
 
 def show_about_qshot(parent):
@@ -993,8 +799,9 @@ class Message(QtGui.QDialog):
 
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
 	if standalone:
-		app = QtGui.QApplication([])
-	from qshot.qgrid.controller import Controller
+		qapp = QtGui.QApplication([])
+	if qshot.QGRID1:
+		from qshot.qgrid.controller import Controller
 
 	columns = []
 	column_widths = {'attribute_name': 106,
@@ -1066,7 +873,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	grid = Controller(histWindow,
 		              lazy = False,
 		              name = 'qshot_eventlog2',
-		              app_id = ['qshot', 'eventlog2'],
+		              #app_id = ['qshot', 'eventlog2'],
 		              columnConfig = columns,
 		              data = data)
 	histWindow.setCentralWidget(grid.VIEW)
@@ -1080,7 +887,7 @@ def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, col
 	histWindow.show()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 
 
 class HelpPage(QtGui.QWidget):
@@ -1177,7 +984,7 @@ class NoteCountLabel(QtGui.QLabel):
 
 
 
-class NoteCountThread(QtCore.QThread):
+class NoteCountThread(NoCrashThread):
 	got_count = QtCore.pyqtSignal(list, list)
 	def __init__(self, parent):
 		super(NoteCountThread, self).__init__(parent)
@@ -1302,6 +1109,26 @@ def runPageTest(window):
 		#	pass
 		if page.sub_tabs:
 			view = page.GRID.view2()
+			try: # 2.6 new
+				# attempt to make SubTab visible by setting QSplitter sizes
+				splitter = page.GUI.page_layout.centerSplitter
+				hSplitSize = splitter.sizes()
+				if hSplitSize[1] == 0:
+					splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
+					QtGui.QApplication.processEvents()
+			except:
+				pass
+			try:
+				# attempt to make RightTab visible by setting QSplitter sizes
+				splitter = page.GUI.page_layout.splitter_main_vertical
+				vSplitSize = splitter.sizes()
+				QtGui.QApplication.processEvents()
+				if vSplitSize[1] == 0:
+					splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+					QtGui.QApplication.processEvents()
+			except:
+				pass
+
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
 				page.sub_tabs.setCurrentWidget(tab)
 				QtGui.QApplication.processEvents() # ok

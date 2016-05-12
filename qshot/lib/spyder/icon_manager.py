@@ -2,6 +2,7 @@ import os
 import qtawesome as qta
 ##from baseconfig import get_image_path
 #from spyderlib.config import CONF
+import qshot
 from qshot.qt.QtGui import QIcon, QWidget, QStyle
 
 
@@ -181,6 +182,10 @@ _qtaargs = {
     'attribute':               [('spyder.circle-letter-a',), {'color': 'magenta'}],
     'module':                  [('spyder.circle-letter-m',), {'color': '#daa520'}],
     'no_match':                [('fa.circle',), {'color': 'gray'}],
+
+    # qshot
+    'folder':                  [('fa.folder',), {}],
+    'database':                [('fa.database',), {}],
 }
 
 
@@ -228,11 +233,28 @@ def icon(name, resample=False):
     #theme =  CONF.get('main', 'icon_theme')
     theme = 'spyder 3'
     if theme == 'spyder 3':
-        if not _resource['loaded']:
+        if 1:#not _resource['loaded']:
             qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json', directory=_resource['directory'])
             _resource['loaded'] = True
         args, kwargs = _qtaargs[name]
         return qta.icon(*args, **kwargs)
+
+def icon2(name, **kwargs):
+    """Get icon using original FontAwesome name.
+
+    First argument is name of icon - for exampe ``fa.italic``, ``fa.bold``.
+    kwargs contains arguments to the font painter. Defaults are: ::
+
+       {
+        'color': QColor(200, 200, 200),
+        'color_disabled': QColor(150, 150, 150),
+        'opacity': 1.0,
+        'scale_factor': 1.0,
+        }
+    """
+    if any([k not in ('color', 'color_disabled', 'opacity', 'scale_factor') for k in kwargs]):
+        raise qshot.ArgumentError('Unknown argument to icon_manager.icon2')
+    return qta.icon(name, **kwargs)
 ##    elif theme == 'spyder 2':
 ##        icon = get_icon(name + '.png', resample=resample)
 ##        return icon if icon is not None else QIcon()

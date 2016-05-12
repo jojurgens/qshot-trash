@@ -1,16 +1,21 @@
 # -*- coding: utf-8 -*-
 import qshot
-import qshot.loggers as loggers
+import qshot.loggers
 import qshot.api.db as db
-import qshot.gui.pages.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as cnf_tasks
 import qshot.gui.pages.sidebar as sidebar
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
+getdata = requests._take_sidebar__get_stuff
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Take)')
+	__debug2 = (qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 
 
 	def _addItems(self, seqlist_height=120):
@@ -18,22 +23,34 @@ class SideBar(shot_sidebar.SideBar):
 		seqlist_height = 250
 
 		from qshot.lib.dicts import odict
-		boxes = {}
+		boxes = odict()
 
+		# SEQUENCES
 		boxes['seqlist'] = self._addBoxEntry('seqlist', 'Sequence', seqlist_height,
 		                                     sidebar_seqlist.Box_SeqList)
 
-		values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
-		boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
-		                                   values = values)
+		# LAYERS
+		if self._projectname!='knerten4':
+			values = [(x,None) for x in ['anim1','anim2','clean1','bg1','fg1']]
+			boxes['layer'] = self._addBoxEntry('layer', 'Layer', 100, Box_Layer,
+				                               values = values)
 
+		# STATUS
 		values = cnf_tasks.get_statuses('Take', 'solan2')
 		values = [(st.name, st.icon) for st in values]
 		boxes['status'] = self._addBoxEntry('status', 'Status', 150, Box_Status,
 		                                    values = values)
-
-		boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
+		# TAGS
+		if self._projectname=='knerten4':
+			tags = getdata('tags', self._projectname)
+			boxes['tags'] = self._addBoxEntry('tags', 'Tags', 220,
+			                                     sidebar.FilterBox,
+			                                     values=tags)
+		#SHOOT
+		if self._projectname!='knerten4':
+			boxes['shoot'] = self._addBoxEntry('shoot', 'Shoot', None, Box_Shoot)
 		boxes['camera'] = self._addBoxEntry('camera', 'Camera', None, Box_Camera)
+
 
 		box_order = self._settings.get('box_order', [])# or boxes.keys()
 		if len(box_order) != len(boxes):
@@ -122,19 +139,29 @@ class SideBar(shot_sidebar.SideBar):
 			condition_groups.append(
 			    make_condition([['status','is',statuses]]))
 
-		layers = self.boxes['layer'].get_selected()
-		if layers:
-			condition_groups.append(
-			    make_condition([['layer','is',layers]]))
+		if 'layer' in self.boxes:
+			layers = self.boxes['layer'].get_selected()
+			if layers:
+				condition_groups.append(
+				    make_condition([['layer','is',layers]]))
 
 
-		shoot = self.boxes['shoot'].getFilters('SideBar.get_filters')
-		if shoot:
-			condition_groups.append(shoot)
+		if 'shoot' in self.boxes:
+			shoot = self.boxes['shoot'].getFilters('SideBar.get_filters')
+			if shoot:
+				condition_groups.append(shoot)
 
-		camera = self.boxes['camera'].getFilters('SideBar.get_filters')
-		if camera:
-			condition_groups.append(camera)
+		if 'camera' in self.boxes:
+			camera = self.boxes['camera'].getFilters('SideBar.get_filters')
+			if camera:
+				condition_groups.append(camera)
+
+		if 'tags' in self.boxes:
+			tags = self.boxes['tags'].listWidget.selectedItems()
+			tags = [x.text() for x in tags]
+			if tags:
+				condition_groups.append(
+					make_condition([['tagstr', 'is', tags]]))
 
 		filters = {}
 		text_search = self.SEARCH_FIELD_UGLY_HACK.text()

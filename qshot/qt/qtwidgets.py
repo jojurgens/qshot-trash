@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
 DRAW_OBJECTNAME = False
@@ -22,7 +23,7 @@ class _Base(object):
 	             #onChanged = None,
 
 	             parentLayout = None,
-
+	             APP = None,
 	             debugColor = 'green',
 	             **kwargs):
 
@@ -59,6 +60,10 @@ class _Base(object):
 
 		if fixedSize:
 			self.setFixedSize(*fixedSize)
+
+		if APP:
+			print 'ADD APP WIDGET', self, self.objectName()
+			APP.THINGS[objectName] = self
 
 		if DRAW_OBJECTNAME:
 			self.setMouseTracking(True)
@@ -177,6 +182,7 @@ class LineEdit(q.QLineEdit, _Base):
 	def setValue(self, value, blockSignals=False):
 		self.setText(value)
 
+
 class DateEdit(q.QDateEdit, _Base):
 	def __init__(self, parent = None,
 	             objectName = '',
@@ -234,7 +240,7 @@ class PushButton(q.QPushButton, _Base):
 	             clicked = None,
 	             checkable = False,
 	             checked = False,
-
+	             APP = None,
 	             objectName = '',
 	             minimumWidth = None,
 	             minimumHeight = None,
@@ -263,7 +269,6 @@ class PushButton(q.QPushButton, _Base):
 			self.clicked[bool].connect(clicked)
 
 
-
 class FlatHoverButt2(PushButton):
 	def __init__(self, parent, **kwargs):
 		kwargs['flat'] = True
@@ -283,98 +288,144 @@ class FlatHoverButt2(PushButton):
 		#self.setFlat(False)
 
 
-class PushButton(QtGui.QPushButton, _Base):
+
+class _QWidget_QLayout_base(object):
 	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = False,
-	             clicked = None,
-	             checkable = False,
-	             checked = False,
-
 	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             fixedSize = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             noFocus = True,
-	             #onChanged = None,
 	             parentLayout = None,
-	             debugColor = 'green'):
-		QtGui.QPushButton.__init__(self, parent)
-		args = locals().copy();del(args['self'])
-		_Base.__init__(self, **args)
+	             margin = 0,
+	             spacing = 0):
+		super(_QWidget_QLayout_base, self).__init__(parent)
+		if isinstance(parentLayout, basestring):
+			raise TypeError('parentLayout - expected Qt layout; got string')
+		if objectName and not isinstance(objectName, basestring):
+			raise TypeError('objectName')
+		if not isinstance(margin, (type(None), int)):
+			raise TypeError('margin')
+		if not isinstance(spacing, (type(None), int)):
+			raise TypeError('spacing')
 
-		self.setCheckable(checkable)
-		self.setChecked(False)
-		self.setFlat(flat)
-		if clicked:
-			self.clicked[bool].connect(clicked)
-# 2.5
-"""
+		self.DICT = self.__dict__
+		self._parent = parent
+		if isinstance(self, QtGui.QWidget):
+			self._parentLayout = parentLayout
+			if parentLayout is not None:
+				parentLayout.addWidget(self)
 
-class PushButton(QtGui.QPushButton, _Base):
+		if not objectName:
+			objectName # breakpoint
+		self.setObjectName(objectName)
+
+		if hasattr(self, 'setMargin') and isinstance(margin, int):
+			self.setContentsMargins(margin, margin, margin, margin)
+		elif hasattr(self, 'setMargin') and isinstance(margin, (list, tuple)):
+			self.setContentsMargins(*margin)
+
+		if hasattr(self, 'setSpacing') and isinstance(spacing, int):
+			self.setSpacing(spacing)
+
+
+class qHBoxLayout(_QWidget_QLayout_base, QtGui.QHBoxLayout):
+	pass
+
+class qVBoxLayout(_QWidget_QLayout_base, QtGui.QVBoxLayout):
+	pass
+
+
+class qWidget(_QWidget_QLayout_base, QtGui.QWidget):
 	def __init__(self, parent,
-	             text = '',
-	             icon = None,
-	             flat = False,
-	             clicked = None,
-	             checkable = False,
-	             checked = False,
-
 	             objectName = '',
-	             minimumWidth = None,
-	             minimumHeight = None,
-	             maximumWidth = None,
-	             maximumHeight = None,
-	             fixedSize = None,
-	             styleSheet = '',
-	             tip = None,
-	             toolTip = None,
-	             statusTip = None,
-	             enabled = None,
-	             disabled = None,
-	             visible = True,
-	             noFocus = True,
-	             #onChanged = None,
 	             parentLayout = None,
-	             debugColor = 'green'):
-		QtGui.QPushButton.__init__(self, parent)
-		args = locals().copy();del(args['self'])
-		_Base.__init__(self, **args)
+	             margin = 0,
+	             spacing = 0,
+	             direction = ''):
+		super(qWidget, self).__init__(parent, objectName, parentLayout, margin, spacing)
 
-		self.setCheckable(checkable)
-		self.setChecked(False)
-		self.setFlat(flat)
-		if clicked:
-			self.clicked[bool].connect(clicked)
-"""
+		layout = None
+		if direction in ('vertical', Qt.Vertical):
+			name = objectName+'_HBoxLayout' if objectName else 	''
+			layout = qVBoxLayout(self, objectName+'/VBoxLayout', parentLayout, margin, spacing)
+		elif direction in ('horizontal', Qt.Horizontal):
+			name = objectName+'_HBoxLayout' if objectName else 	''
+			layout = qHBoxLayout(self, objectName+'/VBoxLayout', parentLayout, margin, spacing)
+		elif direction:
+			raise qshot.ArgumentError("direction")
+
+		if layout:
+			self.setLayout(layout)
+
+	def spacer(self, layout, width, height):
+		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
+	                                   QtGui.QSizePolicy.Minimum)
+		layout.addItem(spacerItem)
+		return spacerItem
+
+
+
+
+class Label(_Base, QtGui.QLabel):
+	# args can be text, parent- or just parent
+	def __init__(self, *args, **kwargs):
+		QtGui.QLabel.__init__(self, *args)
+		_Base.__init__(self, **kwargs)
+##		if len(args)==2:
+##			assert isinstance(args[0], basestring)
+##			assert isinstance(args[1], QtGui.QWidget)
+##			parent, text = args
+##		elif len(args) == 1:
+##			text = args[0]
+##			super(Label, self).__init__(args[0], **kwargs)
+##			self.setText(text)
+##			if isinstance(args[0], basestring):
+##				super(Label, self).__init__(
+##		super(EllideLabel, self).__init__(parent, **kwargs)
+##		self._text = ''
+
+
+class EllideLabel(Label):
+	"""http://stackoverflow.com/a/11764662/378409"""
+	def __init__(self, *args, **kwargs):
+		self._text = args[0] if isinstance(args[0],basestring) else ''
+		super(EllideLabel, self).__init__(*args, **kwargs)
+
+	def setText(self, text):
+		self._text = text
+		self.repaint()
+
+	def paintEvent( self, event ):
+		painter = QtGui.QPainter(self)
+
+		metrics = QtGui.QFontMetrics(self.font())
+		elided  = metrics.elidedText(self._text, Qt.ElideRight, self.width())
+
+		painter.drawText(self.rect(), self.alignment(), elided)
+
+
 if __name__=='__main__':
-	app = q.QApplication([])
-	def callback():
-		print 'CLICKED'
-	b = FlatHoverButt2(None, text='Hello, shitbrain', flat=True,
-	                   styleSheet='color:blue', objectName='balle',
-	                   clicked=callback)
-	#fb = FlatHoverButt(None, 'fittekule')
-
-	b.show()
-##	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
-##	w1.setValue(QtCore.QDate.currentDate(), True)
-##	def onChanged(x):
-##		print x
-##	w1.dateChanged.connect(onChanged)
-##	w1.show()
-####	w2 = SpinBox(value=10101)
-####	w2.show()
-####	w3 = LineEdit(value='abcdefg')
-####	w3.show()
-	app.exec_()
+	qapp = q.QApplication([])
+	w = QtGui.QWidget()
+##	lab1 = EllideLabel(w)
+##	lab1.show()
+	lab2 = QtGui.QLabel('xsdksjdkjskdjskdjksjd', w)
+	lab2.show()
+	lab3 = EllideLabel('xsdksjdk djskdjksjdx sdksjdkjskdjskdjksj ojkjikjk jk jk jkjjjjkjkj asduiohwx xsdksjdk djskdjksjdx sdksjdkjskdjskdjksj ojkjikjk jk jk jkjjjjkjkj asduiohwx')
+	lab3.show()
+##	def callback():
+##		print 'CLICKED'
+##	b = FlatHoverButt2(None, text='Hello, shitbrain', flat=True,
+##	                   styleSheet='color:blue', objectName='balle',
+##	                   clicked=callback)
+##	#fb = FlatHoverButt(None, 'fittekule')
+##
+##	#b.show()
+####	w1 = DateEdit(objectName='dada', clearable=True, calendarPopup=True)
+####	w1.setValue(QtCore.QDate.currentDate(), True)
+####	def onChanged(x):
+####		print x
+####	w1.dateChanged.connect(onChanged)
+####	w1.show()
+######	w2 = SpinBox(value=10101)
+######	w2.show()
+######	w3 = LineEdit(value='abcdefg')
+######	w3.show()
+	qapp.exec_()

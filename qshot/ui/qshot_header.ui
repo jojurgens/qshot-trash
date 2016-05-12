@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1232</width>
-    <height>216</height>
+    <width>601</width>
+    <height>146</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -93,7 +93,7 @@ border-bottom-color: rgb(0, 0, 0);</string>
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>1232</width>
+            <width>671</width>
             <height>62</height>
            </rect>
           </property>
@@ -4082,17 +4082,150 @@ QPushButton:hover{color:orange;}</string>
      </widget>
     </item>
     <item>
-     <widget class="QLineEdit" name="url">
-      <property name="focusPolicy">
-       <enum>Qt::NoFocus</enum>
+     <layout class="QHBoxLayout" name="horizontalLayout_10">
+      <property name="spacing">
+       <number>6</number>
       </property>
-      <property name="styleSheet">
-       <string notr="true">color: rgb(139, 139, 139);</string>
+      <property name="leftMargin">
+       <number>6</number>
       </property>
-      <property name="frame">
-       <bool>false</bool>
+      <property name="topMargin">
+       <number>2</number>
       </property>
-     </widget>
+      <property name="rightMargin">
+       <number>6</number>
+      </property>
+      <item>
+       <widget class="QLineEdit" name="url">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="focusPolicy">
+         <enum>Qt::ClickFocus</enum>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">color: rgb(139, 139, 139); background-color:rgb(55,55,55)</string>
+        </property>
+        <property name="frame">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButton_3">
+        <property name="minimumSize">
+         <size>
+          <width>65</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>65</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+	padding: 2px;
+    background: rgb(80,80,80);
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
+        </property>
+        <property name="text">
+         <string>Copy Link</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButton_4">
+        <property name="minimumSize">
+         <size>
+          <width>65</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>65</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+	padding: 2px;
+    background: rgb(80,80,80);
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
+        </property>
+        <property name="text">
+         <string>Paste Link</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pushButton_5">
+        <property name="minimumSize">
+         <size>
+          <width>70</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>70</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QPushButton {
+	padding: 2px;
+    background: rgb(80,80,80);
+    color: rgb(222,222,222); 
+    border:  1px  solid rgb(55,55,55);
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(110,110,110);
+    color: rgb(239,239,239); 
+    border:  1px  solid rgb(80,80,80);
+   /*border: 1px solid rgb(110,192,255); blue*/
+ }
+/*
+color: rgb(139, 139, 139); background-color:rgb(55,55,55)
+*/</string>
+        </property>
+        <property name="text">
+         <string>Favorites</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </item>
     <item>
      <spacer name="horizontalSpacer_3">

@@ -1,15 +1,17 @@
+import qshot
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-from qshot.qgrid.columns import Column
+import qshot.entities.qgrid_entities as qgrid_entities
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.version.page.version_cell as version_cell2
-import qshot.entities.qgrid as qgrid
-import qshot.qgrid.delegates
 import qshot.configg.layers as cnf_layers
-import qshot.qgrid.columns
 from qshot import Path
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -22,7 +24,7 @@ def get_layers(parent, option, index):
 	return cnf_layers.get_layer_names(project['path_root'],
 	                                  project['technique'])
 
-class LayerCell(qshot.qgrid.data.Cell):
+class LayerCell(qgrid_data.Cell):
 	def validate(self, value):
 		#module = cnf.get_projectconfig_module(self.sourceData[0]['project'])
 		valid, message = cnf_layers.validate_layer_name(
@@ -30,7 +32,7 @@ class LayerCell(qshot.qgrid.data.Cell):
 		return valid, value, message
 
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid_delegate as delegate
 	__debug = qshot.loggers.register_logger(_LOGNAME + '.ColumnConfig').debug
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.__debug('')
@@ -51,8 +53,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		        'offsetTop': 5
 		        }),
 
-		    qgrid.StatusColumn(gridConfig=gridConfig,
-		                       progressBar=False),
+		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
+		                                progressBar=False),
 
 		    ('shotname',      'Shot',             'str',    False,    {'hidden': True, 'wordwrap': True, 'cellClass':EntityCell}),
 
@@ -60,7 +62,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 		    #('layer',          '',                'str',    True,     {'hidden': True, 'wordwrap': True}),
 		    ('layer', 'Layer', 'str',  True, {
 		        'cellClass': LayerCell,
-		        'cellDelegateClass': qshot.qgrid.delegates.ComboDelegate,
+		        'cellDelegateClass': qgrid_delegates.ComboDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_layers,
 		            'allow_custom': False,
@@ -74,8 +76,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 		    ('code',          'Code',             'str',    True,     {
 		        'html': True,
-		        'cellClass':version_cell.VersionCodeCell,
-		        'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		        'cellClass': version_cell.VersionCodeCell,
+		        'cellDelegateClass': qgrid_delegates.HtmlDelegate,
 		    	}),
 
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
@@ -172,7 +174,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):#import qshot.qgrid.grid_de
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				entry.width = columns_width[entry.code]
@@ -188,7 +190,7 @@ import qshot.ui.icons.qrc
 def SummaryCell_setDATA(self):
 	#def tr(k, v):
 	#	return '<tr><td><b>%s:</b></td><td>%s</td></tr>' % (k, v)
-	data = self._rowSourceData.copy()
+	data = self._rowSourceData.copy_data()
 	data.update({'date':'?', 'ext': '?', 'age': '?'})
 	if data['file_modified']:
 		data['date'] = str(data['file_modified']).split(' ')[0]
@@ -261,10 +263,11 @@ def TAKE_CODE_setDATA(self):
 def CODE_setDATA(self):
 	data = self._rowSourceData
 	# 2.37 CutPage
+
 	CUT = self.sourceData[0]['entity_type'] == 'Cut'
 	if CUT:
 		if 'Black Video' in data['code']:
-			self.value_display = '<font color=orange>Black Video</font>'
+			self.value_display = '<FONTCOLOR=orange>Black Video</font>'
 			return self.value_display
 		shotname = data['shotname']
 		version  = data['version']
@@ -280,13 +283,16 @@ def CODE_setDATA(self):
 	step    = data['step']
 
 	text = self.value
-	#text = '<font color=grey>'+self.value+'</font>'
+	#text = '<FONTCOLOR=grey>'+self.value+'</font>'
+
+	# --------------------------------------------------------------------------
+	# highlight shotname
 	if shotname not in text:
 		if (text[0],text[4],text[6:8],text[11]) == ('q', '.', '_s', '.'):
 			shotname = text[:13]
 
 	if text == shotname:
-		text = '<font color=lightblue>%s</font>' % text
+		text = '<FONTCOLOR=lightblue>%s</font>' % text
 		self.value_display = text
 		return text
 
@@ -298,81 +304,76 @@ def CODE_setDATA(self):
 
 		x, text = text.split(shotname)
 		#text =
-		#text = text.replace(shotname, '<font color=lightblue>%s</font>'%shotname)
+		#text = text.replace(shotname, '<FONTCOLOR=[LITEBLUE]>%s</font>'%shotname)
 		if 's00' in shotname:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
 		elif 's0' in shotname:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
 		else:
-			shotname = ('<font color=lightblue>%s<b>%s</b>'
-			            '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
+			shotname = ('<FONTCOLOR=[LITEBLUE]>%s<b>%s</b>'
+			            '<FONTCOLOR=[LITEBLUE]>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
 		text = shotname + text
 
+	# --------------------------------------------------------------------------
+	# highlight step
+	animatic = False
+	for x in ('animatic1','animatic2','animatic35','animatic3',
+	          'animatic4','animatic5','animatic5'):
+		if x in text:
+			animatic = True
+			text.replace(x, '<FONTCOLOR=#3c6>%s</font>' % x)
 
-##		if 's00' in shotname:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:10], shotname[10:12], shotname[12:])
-##		elif 's0' in shotname:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:9], shotname[9:12], shotname[12:])
-##		else:
-##			shotname = ('<font color=lightblue>%s</font><font color=#0cf>%s</font>'
-##				        '<font color=lightblue>%s</font>') % (shotname[:8], shotname[8:12], shotname[12:])
-##		text = shotname + text
+	if not animatic:
+		if step and step in text:
+			text = text.replace(step, '<FONTCOLOR=#3c6>%s</font>'%step)
+		else:
+			for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
+				text = text.replace(k, '<FONTCOLOR=#3c6>%s</font>'%k)
+		for k in ('test','Test','TEST'):
+			text = text.replace(k, '<FONTCOLOR=red>%s</font>'%k)
+	# --------------------------------------------------------------------------
 
-
-	if 'animatic35' in text:
-		text = text.replace('animatic35', '<font color=#3c6>animatic35</font>')
-	elif 'animatic6' in text:
-		text = text.replace('animatic6', '<font color=#3c6>animatic35</font>')
-	elif step and step in text:
-		text = text.replace(step, '<font color=#3c6>%s</font>'%step)
-	else:
-		for k in ('animatic','layout','block','anim','light','vfx','render','comp'):
-			if k in text.replace('lightblue','xxx'):
-				text = text.replace(k, '<font color=#3c6>%s</font>'%k)
-	for k in ('test','Test','TEST'):
-		if k in text:
-			text = text.replace(k, '<font color=red>%s</font>'%k)
 	if CUT:
-		text = text.replace('.mov', '<font color=grey>.mov</font>')
+		text = text.replace('.mov', '<FONTCOLOR=grey>.mov</font>')
 
 	for spelling in ('volumetrics','volumetric','VolumeLight','volumeLight','Volume','volumes','Vol',):
 		if spelling in text:
-			text = text.replace(spelling, '<font color=#fc6>%s</font>'%spelling)
+			text = text.replace(spelling, '<FONTCOLOR=#fc6>%s</font>'%spelling)
 			break
-	if layer and layer in text:
-		text = text.replace(layer, '<font color=#fc6>%s</font>'%layer)
+	if layer and '_'+layer in text:
+		text = text.replace('_'+layer, '_<FONTCOLOR=#fc6>%s</font>'%layer)
 	elif layer:
 		for prefix in ('custom_','fix_','fx_'):
 			layershort = layer.replace(prefix,'')
 			if layershort in text:
-				text = text.replace(layershort, '<font color=#fc6>%s</font>'%layershort)
+				text = text.replace(layershort, '<FONTCOLOR=#fc6>%s</font>'%layershort)
 
 	if version and version in text:
-		text = text.replace(version, '<font color=#cf6>%s</font>'%version)
+		text = text.replace(version, '<FONTCOLOR=#cf6>%s</font>'%version)
 	elif text[-5:-2] == '-v0':
-		text = text[:-5] + '-<font color=#cf6>' + text[-4:] + '</font>'
+		text = text[:-5] + '-<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif text[-5:-2] == '_v0':
-		text = text[:-5] + '_<font color=#cf6>' + text[-4:] + '</font>'
+		text = text[:-5] + '_<FONTCOLOR=#cf6>' + text[-4:] + '</font>'
 	elif '-v0' in text:
 		splat = text.split('-v0')
 		if len(splat)==2:
 			splot = splat[1].split('_')
 			if len(splot)==2:
-				text = '%s_<font color=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
+				text = '%s_<FONTCOLOR=#cf6>v0%s</font>_%s' % (splat[0], splot[0],splot[1])
 ##			else:
 ##				splot = splat[1].split('-')
 ##				if len(splot)==2:
-##					text = '%s_<font color=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
+##					text = '%s_<FONTCOLOR=#cf6>v0%s</font>-%s' % (splat[0], splot[0],splot[1])
 
 
 	if '_main-' in text and layer!='main':
-		text = text.replace('_main-', '_<font color=#B6B6B4>main</font>-') # gray cloud
+		text = text.replace('_main-', '_<FONTCOLOR=#B6B6B4>main</font>-') # gray cloud
 	elif '_main_' in text and layer!='main':
-		text = text.replace('_main_', '_<font color=#B6B6B4>main</font>_')
+		text = text.replace('_main_', '_<FONTCOLOR=#B6B6B4>main</font>_')
 
+	text = text.replace('FONTCOLOR', 'font color')\
+	           .replace('[LITEBLUE]', 'lightblue')
 	self.value_display = text
 	return text

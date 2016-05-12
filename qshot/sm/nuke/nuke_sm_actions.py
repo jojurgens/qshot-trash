@@ -53,17 +53,12 @@ class NukeActions(QtCore.QObject):
 			               "Error 38382: "+repr(err), enabled=False)
 			return
 
-		comp_files, clnp_files = [],[]
+		self.comp_files, self.cleanup_files = [], []
 		self.comp_dir_exists = self.paths['comp_dir'].exists()
 
-		if self.comp_dir_exists:
-			comp_files = [f for f in self.paths['comp_dir'].files('*.nk')
-			              if 'cleanup' not in f]# and 'carl' not in f.lower() and 'eva' not in f.lower()]
-			clnp_files = [f for f in self.paths['comp_dir'].files('*.nk')
-			              if 'cleanup' in f]#  if 'cleanup' in f or ('carl' in f.lower() or 'eva' in f.lower())]
-
-		self.comp_files = comp_files
-		self.cleanup_files = clnp_files
+		if self.comp_dir_exists: # 2016-02-15 - fix stupid old Solan hack - from now on comp files MUST be named comp
+			self.comp_files    = self.paths['comp_dir'].files('*_comp*.nk')
+			self.cleanup_files = self.paths['comp_dir'].files('*_cleanup*.nk')
 
 	def createOrLaunchComp(self):
 		label = 'Launch Nuke Comp'
@@ -79,7 +74,8 @@ class NukeActions(QtCore.QObject):
 		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'comp', icon,
 	                        self.comp_files,
-	                        ((9,False, False), (9,True,False)))
+	                        ((9,False, False), (9,True,False), (9,False,True),
+		                     (10,False, False), (10,True,False), (10,False,True)))
 
 
 	def createOrLaunchCleanup(self):
@@ -96,7 +92,8 @@ class NukeActions(QtCore.QObject):
 		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'cleanup', icon,
 	                        self.cleanup_files,
-	                        ((9,False, False), (9,True,False)))
+	                        ((9,False, False), (9,True,False), (9,False,True),
+		                     (10,False, False), (10,True,False), (10,False,True)))
 
 	def commands(self):
 		menu = self.menu
@@ -223,10 +220,13 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, **swall
 	import qshot.apps.qtray.launcher as launcher
 
 	nukeX = 'X' if nukeX else ''
+	if assist:
+		nuke_version = '%s Assist' % nuke_version
 	what = 'Nuke%s %s/Qshot 3 beta' % (nukeX, nuke_version)
 	batfile = launcher.PROGRAMS['nuke'][what]['execute']
 
 	cmd = r'%s "%s"' % (batfile, filepath)
+	print cmd
 	subprocess.Popen(cmd)
 
 def open_dir(path):
@@ -254,6 +254,3 @@ def buildMenu(parent, shot, subMenu=False):
 	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
 	nukeMenu._nukeActions.refresh(shot)
 	nukeMenu._nukeActions.build()
-
-##	makeActionShit(nukeMenu, 'sm_search_for_comp_versions', parent)
-##	makeActionShit(nukeMenu, 'submit_pushin_crop', parent)

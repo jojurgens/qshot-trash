@@ -368,7 +368,7 @@ def _testDragTable():
 	words = (u'Øyvind,Åse,Bæpe,æøå')
 	words = words.split(u',')
 	from qshot.qt.darkscheme import applyScheme
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	w = DataTableDialog(None, words)
 	def callback(what, data):
 		print what+':', data
@@ -378,7 +378,7 @@ def _testDragTable():
 
 	applyScheme(w)
 	w.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 #********************************************************************
 #

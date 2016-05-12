@@ -50,8 +50,8 @@ class GarbageMan(object):
         obj_diff = num_objects_after - self.num_objects_before
         msg = ("Memory before: %0.2fMb, current: %0.2fMb, leaked: %0.2fMb (%d new Python objects)"
                % (self.bytes_before, bytes_after, bytes_diff, obj_diff))
-        #app = sgtk.platform.current_bundle()
-        #app.log_debug(msg)
+        #sg_app = sgtk.platform.current_bundle()
+        #sg_app.log_debug(msg)
         print message_prefix + msg
 
 def dbg_info(func):
@@ -93,8 +93,8 @@ def dbg_info(func):
         obj_diff = num_objects_after - num_objects_before
         msg = ("Memory before: %0.2fMb, current: %0.2fMb, leaked: %0.2fMb (%d new Python objects)"
                % (bytes_before, bytes_after, bytes_diff, obj_diff))
-        #app = sgtk.platform.current_bundle()
-        #app.log_debug(msg)
+        #sg_app = sgtk.platform.current_bundle()
+        #sg_app.log_debug(msg)
         print msg
         report_non_destroyed_qobjects()
 
@@ -129,6 +129,8 @@ def monitor_qobject_lifetime(obj, name=""):
     else:
         print '%s has no destroyed' % name
 
+import qshot
+KEEP_ALIVE = []
 def _on_qobject_destroyed(name, uid):
     """
     Slot triggered whenever a monitored qobject is destroyed - reports to debug that the object
@@ -137,9 +139,12 @@ def _on_qobject_destroyed(name, uid):
     :param name:    Name of the instance that was destroyed
     :param uid:     Unique id of the QObject used to look it up in the monitored list
     """
-    # app = sgtk.platform.current_bundle()
-    # app.log_debug("%s destroyed" % name)
-    print("DESTROYED %s" % name)
+##    sg_app = sgtk.platform.current_bundle()
+##    sg_app.log_debug("%s destroyed" % name)
+#     print("DESTROYED %s" % name)
+    if qshot.PYSIDE_CRASH:
+        KEEP_ALIVE.append(name)
+        return
     global _g_monitored_qobjects
     if uid in _g_monitored_qobjects:
         del _g_monitored_qobjects[uid]
@@ -154,7 +159,7 @@ def report_non_destroyed_qobjects(clear_list = True):
     :param clear_list:  If true then the list of monitored QObjects will be cleared after
                         this function has reported them.
     """
-    app = QtGui.QApplication.instance()
+    qapp = QtGui.QApplication.instance()
     global _g_monitored_qobjects
     print("%d monitored QObjects have been destroyed" % len(_g_destroyed_qobjects))
     print("%d monitored QObjects have not been destroyed" % len(_g_monitored_qobjects))

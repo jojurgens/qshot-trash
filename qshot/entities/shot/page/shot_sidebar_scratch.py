@@ -144,6 +144,8 @@ def odd_boxes(self, boxes):
 	#boxes.sm_shoot_more = ('sm_shoot_more', 'Shoot')
 	boxes.sm_vfx = ('sm_vfx', 'Vfx')
 
+def elias_boxes(self, boxes):
+	boxes.sm_misc = ('sm_misc', 'Shot Data')
 
 # deperecated:
 

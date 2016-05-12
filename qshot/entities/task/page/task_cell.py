@@ -7,16 +7,10 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
 import qshot.lib.helpers as h
-import qshot.qgrid.columns
-#import qshot.qgrid.data
-import qshot.config as CONFIG
-import qshot.gui.datatypes.status
-import qshot.entities.qgrid
-import qshot.entities.task.page.task_menu as task_menu
-import qshot.config as QCONFIG
-import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.config as QGRID_CONFIG2
+import qshot.gui.datatypes.status
+import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.task.page.task_menu as task_menu
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -59,11 +53,17 @@ class StepCell3(qshot.qgrid.data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		entity_type = self._rowSourceData['entity_type']
+
 		columnCode = self._columnConfig['code']
 		if entity_type=='Task':
 			entity_type = self._rowSourceData['link_type']
 		elif entity_type == 'Note':
 			entity_type = self._rowSourceData['linked_entity_type']
+
+		if entity_type == 'stupid_tasknote_hack':
+			self.value_display = '`step`'
+			self._cellTime = time.time()-tm
+			return
 
 		if self._rowSourceData.get('projectname')=='hakkebakke':
 			if not self._hakkestepshack:
@@ -99,8 +99,8 @@ class StepCell3(qshot.qgrid.data.Cell):
 			self.value_display = self.value = self.value_sort = data or ''
 
 			if entity_type not in self._steps:
-				self._steps[entity_type] = dict((x.code,x)
-					            for x in config_tasks.get_steps3(entity_type, ''))
+				steps = config_tasks.get_steps3(entity_type, '')
+				self._steps[entity_type] = dict((x.code,x) for x in steps)
 			step = self._steps[entity_type].get(data)
 			if step:
 				self.value_display = step.name
@@ -150,6 +150,8 @@ class TaskCodeCell(StatusCell):
 
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = self.value_sort = self.value_display = data or ''
+		if data:
+			self.value_display = self.value_display.replace('_',' ')
 
 		img = self._icons.get(self._rowSourceData['link_type'])
 		if img:
@@ -303,7 +305,7 @@ def pretty_date2(date, date_format='%b %d'):
 	return date_display
 
 
-class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
+class TaskLinkDelegate(qgrid_entities.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskLinkDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
@@ -336,7 +338,7 @@ class TaskLinkDelegate(qshot.entities.qgrid.IconTextDelegate):
 				                   option.rect.y()+3,  note_icon)
 
 
-class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
+class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
 	def paint(self, painter, option, index):
 		super(TaskCodeDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)
@@ -353,3 +355,33 @@ class TaskCodeDelegate(qshot.entities.qgrid.IconTextDelegate):
 
 				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 				                   option.rect.y()+3,  note_icon)
+
+class TaskNoteCountCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		tm = time.time()
+		data = self._rowSourceData.get(self._columnConfig.code)
+		self.value = self.value_display = data or ''
+		self.value_display = ''
+		if self.value:
+			self.value_sort = self.value['open']
+		else:
+			self.value_sort = 999999999
+
+class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def paint(self, painter, option, index):
+		super(TaskNoteCountDelegate, self).paint(painter, option, index)
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+
+
+		note_count = cell._rowSourceData.get('note_count')
+		if note_count:
+			if note_count['open']:
+				if note_count['open_todo']:
+					note_icon = qicons.qshot.note_yellow_10.getQPixmap()
+				else:
+					note_icon = qicons.qshot.note_10.getQPixmap()
+
+				pos = (option.rect.x() + option.rect.width() / 2) - 6
+				painter.drawPixmap(pos, option.rect.y()+3,  note_icon)

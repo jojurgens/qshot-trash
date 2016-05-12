@@ -10,9 +10,11 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.qt.delayedSignalProxy
 import qshot.gui.pages.details_widgets as details_widgets
+import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.pages.details_moviepanel as details_moviepanel
 from qshot.gui.pages.details_config import getPageConfig
 import qshot.gui.pages.details_scratch as scratch
+import qshot._shameful_hacks as shame
 import qshot.entities.shot.page.shot_actions as shat
 
 
@@ -45,14 +47,23 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, pageType_not_used, project, DADDY, standalone=False):
+	def __init__(self, parent, MEGA, project, DADDY, standalone=False):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
 		self.project = project
 		self.projectname = project['code']
 		self._standalone = standalone
+
+
+		import _qshot_core
+		import entity_page
+		assert isinstance(MEGA, _qshot_core.Application)
+		assert isinstance(DADDY, entity_page.EntityPage)
+
+
 		self.DADDY = DADDY
+		self.APP = MEGA
 		self.config_page = self.DADDY.config_page
 		self.current_entity = None
 		self._current_quicktime = None
@@ -135,7 +146,7 @@ class Details(QtGui.QWidget):
 
 ##			if QtGui.qt5:
 ##				# this is just too much trouble - screw it
-##				from qshot.gui.widgetss import qt5_videowidget
+##				from qshot.gui.widgets import qt5_videowidget
 ##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
 ##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
 ##				self.videoWidget.setMinimumHeight(200)
@@ -416,11 +427,15 @@ QPushButton::menu-indicator {
 			except:
 				entity = None
 
-		self.setThumbnail(entity)
-		self.showThumbnail()
+		self.setThumbnail(entity, secretArgument=938398383)
+		#self.showThumbnail()
 
-	def setThumbnail(self, entity):
+	def setThumbnail(self, entity, secretArgument=None):
+		if secretArgument!=938398383:
+			secretArgument = 'breakpoint 2016-02-05'
 		self.thumbController.setThumbnail(entity)
+		if hasattr(self.gui, 'movieWarning'):
+			self.gui.movieWarning.setText('')
 
 
 	def clear(self): # from messy home version. test this!
@@ -604,6 +619,7 @@ class _FormBase(object):
 		self.__debug('_FormBase.__init__')
 		self.form = self
 		self.DADDY = daddy
+		self.APP = daddy.APP
 		self.pconfig = pconfig
 		self._popup_messages = []
 		self._popup_messages_showing = False
@@ -612,7 +628,7 @@ class _FormBase(object):
 	def main(self):
 		self._setupUi()
 		self._connect_slots()
-		self._setup_completers()
+		self._setupCompleters()
 		self._fill_combos()
 
 	def __repr__(self):
@@ -800,7 +816,7 @@ class _FormBase(object):
 				qth.setValue(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, details_widgets.TagWidget):
+			elif isinstance(widget, (tagEditor2.TagEditor)):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.DADDY.setting_initial_values = False
@@ -840,11 +856,11 @@ class _FormBase(object):
 
 
 	def set_dirty(self, dirty=None, caller=''):
-		self.__debug('')
+		#self.__debug('')
 		if dirty is None:
 			dirty = self.is_dirty()
 
-		self.__debug2('set_dirty %s %s' % (dirty, caller))
+		self.__debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
 ##			self.DADDY._sig_hide_info_popup.emit()
 
@@ -924,15 +940,15 @@ class Form(_FormBase):
 		self.gui.f_title.setFocus()
 		self.clear()
 
-		if self.DADDY.config_page['projectname'] == 'solan2'\
-		   and USERNAME in ('carl'):
-			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
-			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
-			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
-		if self.DADDY.config_page['projectname']=='solan2'\
-		   and USERNAME in ('carl',):
-			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
-			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
+##		if self.DADDY.config_page['projectname'] == 'solan2'\
+##		   and USERNAME in ('carl'):
+##			self.copyButton = details_widgets.DragDataBitch(None, DADDY_PANEL=self.DADDY)
+##			self.gui.titleHeader_frame.layout().insertWidget(1, QtGui.QLabel('  '))
+##			self.gui.titleHeader_frame.layout().insertWidget(2, self.copyButton)
+##		if self.DADDY.config_page['projectname']=='solan2'\
+##		   and USERNAME in ('carl',):
+##			self.dropButton = details_widgets.DroppableButt(None, DADDY_FORM=self)
+##			self.gui.horizontalLayout_11.insertWidget(5, self.dropButton)
 
 		def override_wheelEvent(event):
 			if event.modifiers() == Qt.ControlModifier:
@@ -968,7 +984,6 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_shot'):
 			self.shotMenu = details_widgets.EditMenu(self.DADDY)
 			self.gui.button_shot.setMenu(self.editMenu)
-
 
 
 	def _fill_combos(self):
@@ -1058,9 +1073,11 @@ class Form(_FormBase):
 		    lambda *x: shat.copyPasteAssets(self.DADDY, contr, 'paste_char'))
 
 
-
+	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, DADDY):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
+		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
+		"""
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
@@ -1105,6 +1122,7 @@ class Form(_FormBase):
 	                  (self.gui.rb_dialogueYes, True)]:
 			rb.clicked.connect(lambda w=rb, v=value, *x:
 		                           scratch.save(DADDY, w, 'has_dialogue', v))
+		"""
 
 
 	def _connect_puppet_widgets(self):
@@ -1115,45 +1133,27 @@ class Form(_FormBase):
 		self.gui.puppet_combo.currentIndexChanged.connect(
 	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
-	def _setup_completers(self, refresh=False, which=None,
-	                      caller='Details._setup_completers'):
+	def _setupCompleters(self, refresh=False, which=None,
+	                     caller='Details._setupCompleters'):
 		if refresh:
-			# hack diddle diddle
 			self.pconfig = getPageConfig(self.DADDY.projectname, True)
 			self.DADDY.pconfig = self.pconfig
-		puppet_names = []
-		for pu in self.pconfig.PUPPETS:
-			puppet_names.extend(pu.split(' '))
 
-		class CompleterData(object):
-			def __init__(self, what, project_id, pconfig):
-				self.project_id = project_id
-				self.what = what
-				self.pconfig = pconfig
+		pid = self.DADDY.project['id']
+		self.gui.f_tagstr._entity_type = 'Shot'
+		self.gui.f_tagstr._project_id = pid
 
-			def words(self):
-				if self.what == 'tags':
-					from qshot.api.cache import Tags
-					return Tags.get('Shot', self.project_id, refresh=True)
-				elif self.what=='prop':
-					return self.pconfig.PROPS
-				elif self.what=='puppet':
-					return self.pconfig.PUPPETS
-				elif self.what=='set':
-					return self.pconfig.SETS
-
-		pid = self.DADDY.project['id'],
+		tags, props, puppets = (self.gui.f_tagstr, self.gui.f_sm_prop_anim,
+		                        self.gui.f_sm_puppet)
+		tags.APP = props.APP = puppets.APP = self.APP
 		if not which or 'tags' in which:
-			tagstr_data = CompleterData('tags', pid, None)
-			self.gui.f_tagstr.setCompleter(None, tagstr_data)
+			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
 
 		if not which or 'prop' in which:
-			self.gui.f_sm_prop_anim.setCompleter(None,
-			                            CompleterData('prop', pid, self.pconfig))
+			props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
 
 		if not which or 'puppet' in which:
-			self.gui.f_sm_puppet.setCompleter(None,
-			                            CompleterData('prop', pid, self.pconfig))
+			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
 
 
 	def _on_widget_lost_focus(self, widget, value):
@@ -1180,7 +1180,7 @@ class Form(_FormBase):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		self._set_shortname_label(ent)
+		#self._set_shortname_label(ent)
 
 		# dialogue radioButtons
 		self._set_dialogue_radioButtons(ent['has_dialogue'])
@@ -1215,30 +1215,29 @@ class Form(_FormBase):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(
-			        **qshot._entity_dict(sourcedata[0])))
+				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None
 
-	def _set_shortname_label(self, ent):
-		self.gui.f_shortname.setText(ent['shortname'])
-		color = ent['_color']
-		if color:
-			COLORS = COLORS = {
-		        'red':  [(1,1,1), (255,57,57)],
-		        'green': [(1,1,1), (59,167,0)],
-		        'pink': [(1,1,1), (255,90,241)],
-		        'orange': [(255,198,0), (255,156,0)],
-		        'brown': [(190,85,0), (184,108,0)],
-		        'turquoise': [(0,234,255), (0,176,189)],
-		        'blue': [(112,159,255),    (0,96,255)],
-		        'fuchsia': [(201, 137, 255), (172,32,207)]
-		        }
-			rgb = COLORS[color][0]
-			if rgb==(1,1,1):
-				rgb = COLORS[color][1]
-			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
+##	def _set_shortname_label(self, ent):
+##		self.gui.f_shortname.setText(ent['shortname'])
+##		color = ent['_color']
+##		if color:
+##			COLORS = COLORS = {
+##		        'red':  [(1,1,1), (255,57,57)],
+##		        'green': [(1,1,1), (59,167,0)],
+##		        'pink': [(1,1,1), (255,90,241)],
+##		        'orange': [(255,198,0), (255,156,0)],
+##		        'brown': [(190,85,0), (184,108,0)],
+##		        'turquoise': [(0,234,255), (0,176,189)],
+##		        'blue': [(112,159,255),    (0,96,255)],
+##		        'fuchsia': [(201, 137, 255), (172,32,207)]
+##		        }
+##			rgb = COLORS[color][0]
+##			if rgb==(1,1,1):
+##				rgb = COLORS[color][1]
+##			self.gui.f_shortname.setStyleSheet('color: rgb(%i,%i,%i)' % rgb)
 
 
 	def _set_breakdown_status_buttons(self, same, reject, missing):

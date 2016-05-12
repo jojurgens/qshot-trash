@@ -16,10 +16,14 @@ from qshot.qt.widgets.separator import Separator
 
 
 class Window(Qg.QDialog):
+	_windowTitle = 'Export Quicktime'
+	_label = 'Exporting %i Shots'
 	def __init__(self, parent,
-	             seqs=None, shots=None, app_id=qshot.__id__):
+	             seqs=None, shots=None, project=None, app_id=qshot.__id__):
 		super(Window, self).__init__(parent)
-		if seqs:
+		if project:
+			self.project = project
+		elif seqs:
 			self.project = seqs[0]['project']
 		else:
 			self.project = shots[0]['project']
@@ -29,7 +33,7 @@ class Window(Qg.QDialog):
 		self.steps = config_tasks.get_steps3('Shot', self.project['code'], playable=True)
 		self.checkBoxes = {}
 
-		self.setWindowTitle('Export Quicktime')
+		self.setWindowTitle(self._windowTitle)
 		self.setWindowModality(Qt.NonModal)
 		self._app_id = app_id
 		self.resize(800, 500)
@@ -61,7 +65,7 @@ class Window(Qg.QDialog):
 		self.outputSettings = _OutputSettingsWidget(self, self.project)
 		self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
-		title = Qg.QLabel('Exporting %i Shots' % len(self.shots))
+		title = Qg.QLabel(self._label % len(self.shots))
 		if title:
 			title.setStyleSheet('font-size:12px;font-weight:bold')
 			self.processWidget.verticalLayout.insertWidget(0, title)
@@ -305,7 +309,7 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 
 
 if __name__ == "__main__":
-	app = Qg.QApplication([])
+	qapp = Qg.QApplication([])
 	mainWidget = Qg.QWidget()
 	layout = Qg.QVBoxLayout(mainWidget)
 	widget = Qg.QPushButton('booger')
@@ -321,4 +325,4 @@ if __name__ == "__main__":
 	scheme.applyScheme(Form)
 	mainWidget.show()
 	Form.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

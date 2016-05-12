@@ -35,8 +35,45 @@ class _fetchtst(unittest.TestCase):
 
 		SESSION['data'] = _setup_testdata.project_seq_shots(commit=False)
 		_setup_testdata.shots_with_tasks(SESSION['data'], commit=False)
-		_setup_testdata.assets_with_tasks(SESSION['data'])
-		_setup_testdata.takes_with_versions(SESSION['data'])
+		_setup_testdata.assets_with_tasks(SESSION['data'], commit=False)
+		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
+
+
+
+class test_One_to_Many(_fetchtst):
+	def test_fetch_one_to_many_1(self):
+		# ShotList.fetch_versions()
+		# ShotList.fetch_movies()
+		# TakeList.fetch_versions()
+		expect = ['seq1_shot1_anim1_t1_shoot',
+		          'seq1_shot1_anim1_t1_denoise',
+		          'seq1_shot1_anim1_t2_shoot',
+		          'seq1_shot1_anim2_t1_shoot',
+		          'seq1_shot1_anim2_t1_denoise',
+		          'seq1_shot1_anim2_t1_cleanup',
+		          'seq1_shot1_clean1_t1_shoot']
+
+		p,q = self.data['project'], self.data['seq2']
+		shots1 = api.find('Shot', project=self.data['project'], seqname=q.code) # [s.code for s in shots1]
+		versions1 = shots1._fetch_one_to_many('Version')
+		assert [v.code for v in versions1] == expect
+		assert [v.code for v in shots1[0]._versions] == expect
+		assert [v._shot == shots1[0] for v in versions1]
+
+		shots2 = api.find('Shot', project=self.data['project'])
+		versions2 = shots2._fetch_other_side('Version')
+		assert [v.code for v in versions2] == expect
+# _fetch_other_side() has no backref
+##		assert [v.code for v in shots2[0]._versions] == expect
+##		assert [v._shot == shots2[0] for v in versions2]
+
+		self.startSession()
+
+		shots3 = api.find('Shot', project=self.data['project'])
+		versions3 = shots3.fetch_versions()
+		assert [v.code for v in versions3] == expect
+		assert [v.code for v in shots3[0]._versions] == expect
+		assert [v._shot == shots3[0] for v in versions3]
 
 
 class test_Api_Take_fetch(_fetchtst):
@@ -50,7 +87,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 	def test_shot__sequences(self):
 		shots = api.find('Shot', project=self.data['project'])
-		seqs = shots.fetch_sequences()
+		seqs = shots.fetch_sequences() # calls _fetch_many_other_side
 		assert seqs[0].id == self.data['seq1'].id
 		assert seqs[1].id == self.data['seq2'].id
 
@@ -134,11 +171,14 @@ class test_Api_Task_fetch(_fetchtst):
 		assert tasks2[0] is oneshot2.tasks[0]
 
 
+	# unittest 78393
 	def test_fetch_tasks_on_asset(self): # same as above, but with assets
 		# repeat, with assets
 		oneasset = api.find('Asset', id=self.data['assets']['bobby'].id)
 		oneasset._debug_task_property =  False
-		tasks1 = oneasset.fetch_tasks()
+
+		# feth_tasks() calls reader._fetch_linked_tasks()
+		tasks1 = oneasset.fetch_tasks() # calls
 
 		oneasset2 = api.find('Asset', id=self.data['assets']['bobby'].id)
 		oneasset2._debug_task_property =  False
@@ -172,6 +212,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 
 def run():
+	run_test(test_One_to_Many)
 	run_test(test_Api_Take_fetch)
 	run_test(test_Api_Task_fetch)
 

@@ -167,7 +167,7 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_code.setMaximumWidth(150)
 		self.text_search_code.setEnabled(True) # huh?
 		self.text_search_code.setPlaceholderText('Comment')
-
+		self.text_search_code.hide()
 
 	def _build_entity_combo(self, entity_type):
 		if entity_type=='Sequence':
@@ -391,7 +391,7 @@ def knutsen_shots_w_gallery(project_id):
 	return sequence_names, shot_ids
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = ToolBar(None,
 	                 page_type='Assetfile',
 	                 project='knutsen',
@@ -412,4 +412,4 @@ if __name__=='__main__':
 	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
 
 	widget.show()
-	app.exec_()
+	qapp.exec_()

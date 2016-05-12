@@ -27,11 +27,13 @@ class _TaskMixin(object):
 		#	raise Exception('ajsdhljhdljksadhlajksdhlakjdhlkajs')
 		if not hasattr(self, '_tasks'):
 			self._tasks = self.fetch_tasks()
-		self._debug_task_property = True
+		self._debug_task_property = True # huh?
 		return self._tasks
 
+	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
-	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False):
+	# calls reader2._fetch_linked_tasks()
+	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False, caller=''):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
@@ -43,7 +45,8 @@ class _TaskMixin(object):
 		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      columns = columns,
 		                                      _return_locals = True)
-
+		if not taskresult:
+			return []
 		all_tasks = TaskList()._inject_data(taskresult['data'])
 
 		if _inject_debug_data:
@@ -96,7 +99,7 @@ class _ShotParentMixin(object):
 			self._shots = self.fetch_shots()
 		return self._shots
 
-	def fetch_shots(self, connection=None):
+	def fetch_shots(self):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
@@ -154,6 +157,9 @@ class UserList(EntityList):
 
 class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
+	def __init__(self, *args, **kwargs):
+		super(AssetEntity, self).__init__(*args, **kwargs)
+		self._path = None
 
 	@property
 	def path(self):
@@ -162,7 +168,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 			project = self.project
 			self._path = asp.AssetPath(projectname = project['code'],
 			                           project_type = "project['project_type']",
-			                           project_client = "project['client']",
+			                           #project_client = "project['client']",
 			                           projectdir = project['path_root'],
 			                           code = self['code'],
 			                           asset_type = self['type'],
@@ -253,8 +259,11 @@ class ShotEntity(Entity, _TaskMixin):
 	def get_task_by_status(self, status):
 		return self._get_task(None, status)
 
+	@property
 	def takes(self):
-		return self._fetch_children('Take')
+		if not hasattr(self, '_takes'):
+			raise qshot.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
+		return self._takes
 
 
 
@@ -265,34 +274,60 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
-	def _fetcjh_o2m(self, entity_type):
+	def _fetch_one_to_many_1(self, entity_type):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
+
+		# Pass project as well, so that we can use project specific model
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
 		entities = _api.find(entity_type,
 		                     shot_id = [s['id'] for s in self],
+		                     project = project,
+		                     query_name = 'ShotList._fetch_one_to_many_1',
 		                     order_by = order_by[entity_type])
 		entities_by_shot = {}
 		for x in entities:
 			entities_by_shot.setdefault(x.shot_id, [])
 			entities_by_shot[x['shot_id']].append(x)
-			x['shot'] = self._by_id[x.shot_id]
+			x.set_relationship_attr('shot', self._by_id[x.shot_id])
 		for s in self:
 			# only do this if no filters
-			s[entity_type.lower()+'s'] = entities_by_shot.get(s['id'], [])
+			s.set_relationship_attr(entity_type.lower()+'s',
+			                        entities_by_shot.get(s['id'], []))
 		return entities
 
+	@property
+	def frames(self):
+		dur = 0
+		for x in self:
+			if not x.cut_duration:
+				raise ValueError('cut_duration not set on all shots')
+			dur += x.cut_duration
+		return int(dur)
+
+	# --------------------------------------------------------------------------
+	# Relation properties and fetch methods
+	@property
+	def versions(self):
+		return getattr(self, '_versions', self.fetch_versions())
+
 	def fetch_versions(self):
-		return self._fetcjh_o2m('Version')
+		return self._fetch_one_to_many_1('Version')
+
+	@property
+	def movies(self):
+		return getattr(self, '_movies', self.fetch_movies())
 
 	def fetch_movies(self):
-		return self._fetcjh_o2m('Movie')
+		return self._fetch_one_to_many_1('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
 		    'Sequence', SequenceList, 'sequence_id')
 		_base.merge_parents_children(other_side, None, self, 'sequence', 'sequence_id')
 		return other_side
-
 
 	def fetch_master_versions(self, step='date',
 	                          columns = None,
@@ -304,19 +339,14 @@ class ShotList(EntityList, _TaskMixin):
 		return read.add_master_version_to_shot(self, step, inject,
 		                                       inject_thumbnail, columns, caller)
 
+	@property
+	def takes(self):
+		return self.dang_diddle_diddle('takes')
+
 	def fetch_takes(self):
 		# blaahhrrgh - Takes are m2m, though in real life theyre only o2m - maybe
 		# just inject takes into shots
 		return self._fetch_many_to_many('Take')
-
-	@property
-	def frames(self):
-		dur = 0
-		for x in self:
-			if not x.cut_duration:
-				raise ValueError('cut_duration not set on all shots')
-			dur += x.cut_duration
-		return int(dur)
 
 	"""
 	def sequence_dict(self):
@@ -387,11 +417,14 @@ class VersionEntity(Entity):
 		return self._get_parent('Take')
 
 
-	#@qshot.catch_errors
+	@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
 		# fastgrid
-		import qshot.api.version as api_version
-		return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		try:
+			import qshot.api.version as api_version
+			return api_version.get_path(self, fullres=fullres, splitroot=splitroot)
+		except Exception as err:
+			return repr(err)
 
 	def edit_info(self, separator=''):
 		return _api.version.extract_edit_info(self)
@@ -507,7 +540,9 @@ class TakeEntity(Entity):
 
 	@property
 	def versions(self):
-		return self._fetch_children('Version', use_cache=True)
+		if not hasattr(self, '_versions'):
+			self._fetch_children('Version', use_cache=True)
+		return self._versions
 
 	def master_version(self):
 		return _api.take.get_master_version(self)
@@ -518,13 +553,14 @@ class TakeList(EntityList):
 	entity_type = 'Take'
 	# __entity_class__ = TakeEntity
 
-	def _fetcjh_o2m(self, other_type):
+	def _fetch_one_to_many_2(self, other_type):
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
 		etyp = self.entity_type.lower()
 		pk = etyp+'_id'
 		entities = _api.find(other_type,
 		                     order_by = order_by[other_type],
+		                     query_name = 'q::TakeList._fetch_one_to_many_2',
 		                     **{pk: [s['id'] for s in self]})
 
 		entities_by_parent_id = {}
@@ -542,12 +578,13 @@ class TakeList(EntityList):
 
 	@property
 	def versions(self):
-		if not hasattr(self, '_versions'):
-			self._versions = self.fetch_versions()
-		return self._versions
+		return self.dang_diddle_diddle('versions')
+##		if not hasattr(self, '_versions'):
+##			self._versions = self.fetch_versions()
+##		return self._versions
 
 	def fetch_versions(self):
-		return self._fetcjh_o2m('Version')
+		return self._fetch_one_to_many_2('Version')
 
 
 def __gallery_task_note_tag(): pass
@@ -562,8 +599,16 @@ class GalleryList(EntityList):
 class TaskEntity(Entity):
 	entity_type = 'Task'
 	_meta = {# fastgrid
-	    'custom_columns': ['note_count']
+	    'custom_columns': ['note_count', 'status_name', 'status_icon',
+	                       'weight', 'step_icon']
 	}
+	def __init__(self, *args, **kwargs):
+		super(TaskEntity, self).__init__(*args, **kwargs)
+		import qshot.config_tasks
+		self.status_name, self.status_icon, self.weight = \
+		    qshot.config_tasks.get_status_name_icon_weight(self.status)
+		self.step_icon = qshot.config_tasks.get_step_icon(self.step)
+		self
 
 	@property
 	def asset(self): return self._get_parent('Asset', True, 'Task.asset')
@@ -571,6 +616,23 @@ class TaskEntity(Entity):
 	def sequence(self): return self._get_parent('Sequence', True, 'Task.sequence')
 	@property
 	def shot(self): return self._get_parent('Shot', True, 'Task.shot')
+
+##	@property
+##	def step_icon(self):
+##		import qshot.config_tasks
+##		return qshot.config_tasks.get_step_icon(self.step)
+##
+##	@property
+##	def status_icon(self):
+##		import qshot.config_tasks as cnf
+##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
+##		return icon
+##
+##	@property
+##	def weight(self):
+##		import qshot.config_tasks as cnf
+##		name, icon, weight = cnf.get_status_name_icon_weight(self.status)
+##		return weight
 
 	"""Not sure where thumbnails are decoded - clean up later"""
 ##	@property
@@ -595,6 +657,15 @@ class TaskList(EntityList):
 		_base.merge_parents_children(other_side, 'tasks', self, 'asset', 'asset_id')
 		return other_side
 
+	def __sort_by_step(self):
+		"""Sorts first by entity (same as AssetList/ShotList default sort)
+		then by step weight. This is the default"""
+		raise NotImplementedError
+
+	def __sort_by_status(self):
+		"""Sorts first by entity (same as AssetList/ShotList default sort)
+		then by status weight"""
+		raise NotImplementedError
 
 class NoteEntity(Entity):
 	entity_type = 'Note'

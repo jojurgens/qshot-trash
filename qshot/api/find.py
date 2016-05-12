@@ -18,7 +18,7 @@ import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
 __critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
-_NO_VALUE = _qshot.NO_VALUE
+NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
 
 def fancyfind(*args, **kwargs):
@@ -46,32 +46,34 @@ def find(entity_type,
          linked = None,
 
          columns    = None,
-         column_names = None,
          group_by   = None,
          order_by   = None,
          joinedload = None,
 
          # copuple of standard arguments. We just include these to help the IDE's autofill
-         id         = _NO_VALUE,
-         code       = _NO_VALUE,
-         project    = _NO_VALUE,
+         id         = NULL,
+         code       = NULL,
+         project    = NULL,
 
          # hacky clauses
-         sequences  = _NO_VALUE,
+         sequences  = NULL,
 
          # relational clauses
-         asset      = _NO_VALUE, # Task, Shot
-         shot       = _NO_VALUE, # Task
+         asset      = NULL, # Task, Shot
+         shot       = NULL, # Task
 
          load_id        = None,
          extract_thumbnails = None,
-         caller = 'api.find',
-         query_name = '',
+         caller         = 'api.find',
+         query_name     = '',
+         secret         = '',
 
          *expressions,
          **kwargs
          ):
 	tm = time.time()
+	if 'column_names' in kwargs:
+		raise qshot.QueryRefactor('column_names')
 
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
@@ -80,6 +82,8 @@ def find(entity_type,
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
+	elif fancyfilters:
+		fancyfilters
 
 	if conditions and isinstance(conditions['conditions'], dict):
 		# sanitize - condition dict with another condition dict inside
@@ -88,15 +92,16 @@ def find(entity_type,
 	if conditions and conditions.keys() == ['conditions']:
 		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
 
-
-	if project not in (None,'',_NO_VALUE):
+	if project in (qshot.NO_VALUE, 0, -1, ''):
+		raise qshot.ArgumentError('project')
+	elif project:
 		# Add the project argument to filters or conditions. Note that if neither is
 		# passed, this will create a condition with the project filter added. It
 		# may also fire off a databasse query, if user is passing project name and
 		# project doesn't exist in ProjectCache
-		conditions, fancyfilters = \
+		conditions, fancyfilters, project = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
-		del(project)
+		#del(project)
 
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
@@ -107,7 +112,7 @@ def find(entity_type,
 	for k, v in initial_args.items():
 		if k in ('entity_type', 'kwargs'):
 			continue
-		elif v == _NO_VALUE: # 2014-06-22 exclude _NO_VALUE args immediately
+		elif v == NULL: # 2014-06-22 exclude NULL args immediately
 			continue
 		elif isinstance(v, _BinaryExpression):
 			expressions.append(v)
@@ -203,7 +208,7 @@ def _sanitize_find_arguments(args):
 	for k,v in args.items():
 		if v == -1:
 			raise qshot.ArgumentError('-1')
-		if v==_NO_VALUE:
+		if v==NULL:
 			args.pop(k)
 	return args
 
@@ -215,7 +220,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	may also fire off a databasse query, if user is passing project name and
 	project doesn't exist in ProjectCache"""
 	if project == 'HACK SHIT':
-		# dirty gui hack, jsut pretend like everything is okay
+		# dirty gui hack, just pretend like everything is okay
 		return conditions, fancyfilters
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
@@ -242,7 +247,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 		fancyfilters.append(['project_id', 'is', project['id']])
 	else:
 		conditions = project_condition
-	return conditions, fancyfilters
+	return conditions, fancyfilters, project
 
 
 def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_type):
@@ -253,7 +258,7 @@ def _make_binary_expressions_from_keyword_args(ARGS, TABLE, QUERY_ARGS, entity_t
 			continue
 		if v == -1:
 			raise ArgumentError('-1')
-		if v != _NO_VALUE:
+		if v != NULL:
 			if k == 'project':
 				raise DeprecationWarning('project')
 				#import query_helpers as _qh
@@ -308,7 +313,9 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
-	queryset = _api_query.QuerySet(entity_type, **QUERY_ARGS)
+	queryset = _api_query.QuerySet(entity_type,
+	                               secret_argument='30e3jd9ea211',
+	                               **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)

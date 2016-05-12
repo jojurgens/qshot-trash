@@ -13,7 +13,7 @@ from qshot import Path
 import qshot.config
 qshot.config.RAISE_ON_THUMBNAIL_FAIL = True
 import qshot.api as api
-import qshot.api.thumbnail2 as api_thumbnail
+import qshot.thumbnail.modify_thumbnail as modify_thumbnail
 from qshot.sql.model import Version
 from qshot import Path
 LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
@@ -29,6 +29,8 @@ def create_missing_filmstrips(projectname):
 	missing_thumbnails = []
 	for v in versions.records:
 		if v.length == 1: # huh, not thumbnail?
+			continue
+		if v.id in (40536,40732, 40539, 43710,40532):
 			continue
 		thumb = v.thumbnail
 		if thumb:
@@ -72,18 +74,18 @@ def create_missing_filmstrips(projectname):
 			missing_thumbnails.pop(missing_thumbnails.index(v))
 
 	if missing_both:
-		api_thumbnail.refresh_thumbnails2('Version', missing_both,
-			                              refresh_thumbnail=True,
-			                              refresh_filmstrip=True)
+		modify_thumbnail.refresh_thumbnails2('Version', missing_both,
+		                                      refresh_thumbnail=True,
+		                                      refresh_filmstrip=True)
 
 	if missing_filmstrips:
-		api_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
-			                              refresh_thumbnail=False,
-			                              refresh_filmstrip=True)
+		modify_thumbnail.refresh_thumbnails2('Version', missing_filmstrips,
+		                                      refresh_thumbnail=False,
+		                                      refresh_filmstrip=True)
 	if missing_thumbnails:
-		api_thumbnail.refresh_thumbnails2('Version', missing_thumbnails,
-			                              refresh_thumbnail=True,
-			                              refresh_filmstrip=False)
+		modify_thumbnail.refresh_thumbnails2('Version', missing_thumbnails,
+		                                      refresh_thumbnail=True,
+		                                      refresh_filmstrip=False)
 # knutsen 55
 def main(projectname):
 	tm = time.time()
@@ -94,12 +96,15 @@ def main(projectname):
 
 if __name__=='__main__':
 	import time
-	tm = time.time()
-	if len(sys.argv)>1:
-		main(sys.argv[1])
-	else:
-		main('hakkebakke')
-		main('odd')
-	#time.sleep(900)
+	while 1:
+		tm = time.time()
+		if len(sys.argv)>1:
+			main(sys.argv[1])
+		else:
+			main('odd')
+			main('hakkebakke')
+		time.sleep(900)
 	print round(time.time()-tm, 3)
+
+
 

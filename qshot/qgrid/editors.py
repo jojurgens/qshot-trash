@@ -306,7 +306,7 @@ class CustomQCompleter2(QtGui.QCompleter):
 
 if __name__ == '__main__':
 
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	gui = MyGui()
 	gui.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

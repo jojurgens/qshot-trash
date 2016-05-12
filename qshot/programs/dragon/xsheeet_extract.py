@@ -54,7 +54,7 @@ if __name__=='__main__':
 		english   =  (' '.join(english)).replace('  ',' ')
 		#print '   ',' '.join(norwegian)
 		#print '   ',' '.join(english)
-		#english
+
 		if s.dialogue != norwegian:
 			s.dialogue = norwegian
 			print 'Update %s Norwegian' % s.code
@@ -62,6 +62,6 @@ if __name__=='__main__':
 			s.dialogue_english = english
 			print 'Update %s English' % s.code
 		if s.dialogue == norwegian and s.dialogue_english == english:
-			print 'Same:', s.code, norwegian, english
+			print 'Same:', s.code
 	s.commit()
 

@@ -60,7 +60,7 @@ _projects = db.execute(
        AND (Project.status='active' OR Project.code='%s')
     GROUP BY Project.id
     ORDER BY Project.name"""% INCLUDE_BUNNY,
-    query_name = 'note_sidebar._projects'
+    query_name = 'q::note_sidebar._projects'
 )
 
 PROJECTS = []

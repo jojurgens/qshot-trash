@@ -40,7 +40,6 @@ class QuerySet(object):
 	             project = None,
 
 	             columns = None,
-	             column_names = None,
 	             precommit = False,
 	             joinedload = None,
 	             lazyload = None,
@@ -52,32 +51,48 @@ class QuerySet(object):
 	             caller = None,
 	             query_name = '',
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
-
+	             secret_argument = None,
 	             **kwargs):
+		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
-		if not self._query_name:
-			self._query_name # breakpoint 2016-01-30
 
-		if not columns:
-			columns = []
-		else:
+		if 'column_names' in kwargs:
+			raise qshot.QueryRefactor('column_names')
+		if secret_argument != '30e3jd9ea211' and qshot.QueryRefactor:
+			raise qshot.QueryRefactor('QuerySet')
+		if not query_name and qshot.QueryRefactor:
+			print "qshot.QueryRefactor('query_name')"
+		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
+			raise_debug_error('conditions/fancyfilters')
+
+		if kwargs.get('with_thumbnail'): # Assetlib hack
+			raise qshot.QueryRefactor(
+			    'self.query = self.query.filter(m.Asset._thumbnail != None)')
+
+		if kwargs.get('with_path'): # Assetlib hack
+			raise qshot.QueryRefactor(
+			    'self.query = self.query.filter(m.Asset.path_root != None)')
+
+		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
+
+		columns = columns or []
+		if columns:
 			if not isinstance(columns, (list, tuple)):
-				raise TypeError("'columns' must be list")
+				columns = [columns]
 			for i,c in enumerate(columns):
 				if isinstance(c, basestring):
 					columns[i] = COLUMNS[c]
 
-		if column_names:
-			for col in column_names: # breakpoint 2015-10-07
-				columns.append(COLUMNS['Version'][col])
-				raise Exception('column_names')
-
-		if not conditions:
-			conditions = {}
-		else:
+		#if not conditions:
+		#	conditions = {}
+		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
+			if not isinstance(conditions, (list, tuple, dict)):
+				raise TypeError('conditions (expected list or dict)')
+			if fancyfilters:
+				raise Exception('Cannot pass both types of conditions')
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
@@ -87,14 +102,6 @@ class QuerySet(object):
 
 		if PRINT or CONFIG2.print_calls['api.query/args']:
 			print 'query.QuerySet(**%s)' % pprint.pformat(self.args)
-
-		# raise if wrongness
-		if not isinstance(conditions, (list, tuple, dict)):
-			raise TypeError('conditions (expected list or dict)')
-		if fancyfilters and conditions:
-			raise Exception('Cannot pass both types of conditions')
-		if fancyfilters in (qshot.NO_VALUE, -1):
-			raise_debug_error(str(fancyfilters))
 
 		# FANCYFILTERS TO CONDITIONS -------------------------------------------
 		joins, joins2 = [], []
@@ -127,30 +134,34 @@ class QuerySet(object):
 			conditions = fancyfilters
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
+
+		defer, undefer = self._defer_hack(entity_type, project)
 		# ----------------------------------------------------------------------
 
 		# DO INITIAL QUERY
-		CLS = self.table = m.TABLES[entity_type]
 		self.query = CLS.query(*columns,
-		                       joinedload=joinedload,
-		                       lazyload=lazyload,
-		                       precommit=precommit)
+		                       defer = defer,
+		                       undefer = undefer,
+		                       joinedload = joinedload,
+		                       lazyload = lazyload,
+		                       precommit = precommit)
 		# ----------------------------------------------------------------------
 		# ADD STUFF TO QUERY
 
 		if expressions:
+##			if qshot.QueryError\
+##			   and query_name not in ('q:add_master_version_to_shot',):
+##				raise qshot.QueryError('expressions')
 			self.add_expressions(*expressions)
 
-		if project and entity_type!='Assetfile':
-			self.add_project(project)
+		#if project and entity_type!='Assetfile':
+		#	self.add_project(project)
 
-		if kwargs.get('with_thumbnail'): # Assetlib hack
-			self.query = self.query.filter(m.Asset._thumbnail != None)
+##		import qshot.api.scratch as api_scratch
+##		reload(api_scratch)
+##		api_scratch.do_goddamn_project_shit(project, conditions)
 
-		if kwargs.get('with_path'): # Assetlib hack
-			self.query = self.query.filter(m.Asset.path_root != None)
-
-		QUERY_BF_LINKED_HACKKK = self.query
+		QUERY_BF_LINKED_HACKKK = self.query # huh?
 
 		if linked:
 			self.add_linked(linked, goddamn_linked_task_cocksucker)
@@ -162,13 +173,13 @@ class QuerySet(object):
 		if joins2:
 			self.add_joins(joins2)
 
-		if text_search:
+		if text_search and text_search.strip():
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
 			self.include_ids(include_ids)
 
-		if conditions == -1:
+		if conditions in (qshot.NO_VALUE, -1):
 			raise Exception('no_value break')
 
 		# SOLAN TASK HACK
@@ -210,12 +221,12 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 
-		if group_by:
+		if group_by: # this hould be in Base.query()
 			if not isinstance(group_by, (list, tuple)):
 				group_by = [group_by]
 			self.group_by(*group_by)
 
-		if order_by:
+		if order_by: # this hould be in Base.query()
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
@@ -257,29 +268,32 @@ class QuerySet(object):
 		self.query = api_scratch.text_search(self, entity_type, text)
 		return self
 
-	def add_project(self, project): # move to find
-		if project == _default_projects['no_project']['code']:
-			return self
-		elif project==_default_projects['qvisten_assets']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
-			                 m.Asset.tagstr!='char',
-			                 m.Asset.tagstr.notlike('char#%'),
-			                 m.Asset.tagstr.notlike('%#char#%'),
-			                 m.Asset.tagstr.notlike('%#char'))
-			self.query = self.query.filter(expression)
-			return self
-		elif project==_default_projects['qvisten_characters']['code']:
-			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
-			                 OR(m.Asset.tagstr=='char',
-			                    m.Asset.tagstr.like('char#%'),
-			                    m.Asset.tagstr.like('%#char#%'),
-			                    m.Asset.tagstr.like('%#char')))
-			self.query = self.query.filter(expression)
-			return self
-
-		clause = qh.make_project_clause(self.table, project)
-		self.query = self.query.filter(clause)
-		return self
+##	def add_project(self, project):
+##		# GIGA REFACTOR
+##		# Always add project to conditions, BUT preserve project argument!
+##		project
+##		if project == _default_projects['no_project']['code']:
+##			return self
+##		elif project==_default_projects['qvisten_assets']['code']:
+##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_IGNORE)),
+##			                 m.Asset.tagstr!='char',
+##			                 m.Asset.tagstr.notlike('char#%'),
+##			                 m.Asset.tagstr.notlike('%#char#%'),
+##			                 m.Asset.tagstr.notlike('%#char'))
+##			self.query = self.query.filter(expression)
+##			return self
+##		elif project==_default_projects['qvisten_characters']['code']:
+##			expression = AND(NOT(m.Asset.projectname.in_(api_base._ASSETLIB_CHAR_IGNORE)),
+##			                 OR(m.Asset.tagstr=='char',
+##			                    m.Asset.tagstr.like('char#%'),
+##			                    m.Asset.tagstr.like('%#char#%'),
+##			                    m.Asset.tagstr.like('%#char')))
+##			self.query = self.query.filter(expression)
+##			return self
+##
+##		clause = qh.make_project_clause(self.table, project)
+##		self.query = self.query.filter(clause)
+##		return self
 
 
 	def include_ids(self, ids):
@@ -397,6 +411,32 @@ class QuerySet(object):
 ##		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
 
+
+
+
+	def _defer_hack(self, entity_type, project):
+		# UNDEFER HACK 2016-03-14
+		# simply add deferred columns here as needed. This wil be made config'able
+
+		if entity_type!='Shot':
+			return [], []
+
+		if not project:
+			print 'Warning: No project specified. cannot apply project specific query settings'
+			return [], []
+
+		defer, undefer = [], []
+
+		projectname = ''
+		if isinstance(project, basestring):
+			projectname = project
+		else:
+			projectname = project['code']
+		if projectname == 'solan2':
+			undefer = 'cut_data'
+
+		return defer, undefer
+
 	def print_query(self, pretty=True, separator=''):
 		if isinstance(pretty, basestring) or isinstance(separator, bool):
 			raise TypeError('separator argument goes last')
@@ -442,6 +482,20 @@ class QuerySet(object):
 		self.query = self.query.filter(*args)
 		return self.query
 
+
+	def _validate_project_argument_HACK(self, project, entity_type, query_name, CLS):
+		if not project and qshot.QueryRefactor\
+	       and entity_type not in ('Project','Note','Task','Assetfile')\
+	       and 'project_id' in CLS.columns()\
+	       and query_name not in ('q::add_master_version_to_shot',
+	                              'q::fetch_many_to_many',
+	                              'q::fetch_children',
+	                              'q::fetch_other_side',
+	                              'q::TakeList._fetch_one_to_many_2'):
+			if 'qshot-dev' in __file__:
+				raise qshot.QueryRefactor('project is None')
+			else:
+				print 'Warning: Project not specified in query'
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,

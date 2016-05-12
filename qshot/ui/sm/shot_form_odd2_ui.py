@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(839, 657)
+		Form.resize(943, 820)
 		Form.setStyleSheet(_fromUtf8(""))
 		self.verticalLayout_21 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_21.setMargin(0)
@@ -26,7 +26,7 @@ class Ui_Form(object):
 		self.main_scrollArea.setObjectName(_fromUtf8("main_scrollArea"))
 
 		self.scrollAreaWidgetContents_3 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 839, 657))
+		self.scrollAreaWidgetContents_3.setGeometry(QtCore.QRect(0, 0, 943, 820))
 		self.scrollAreaWidgetContents_3.setObjectName(_fromUtf8("scrollAreaWidgetContents_3"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.scrollAreaWidgetContents_3)
@@ -69,21 +69,16 @@ class Ui_Form(object):
 		self.f_code.setMinimumSize(QtCore.QSize(200, 29))
 		font = QtGui.QFont()
 		font.setPointSize(20)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.f_code.setFont(font)
 		self.f_code.setStyleSheet(_fromUtf8("color: rgb(250, 250, 250);font-size:20pt;font-weight:bold"))
 		self.f_code.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.f_code.setObjectName(_fromUtf8("f_code"))
 
 		self.horizontalLayout.addWidget(self.f_code)
-		spacerItem = QtGui.QSpacerItem(10, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
-		self.verticalLayout_7 = QtGui.QVBoxLayout()
-		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
-
-		spacerItem1 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_7.addItem(spacerItem1)
 		self.gridCombo = GridSelectCombo(self.widget_2)
 		self.gridCombo.setMinimumSize(QtCore.QSize(165, 0))
 		self.gridCombo.setMaximumSize(QtCore.QSize(165, 16777215))
@@ -102,14 +97,52 @@ class Ui_Form(object):
 		self.gridCombo.setStyleSheet(_fromUtf8("font-size: 8pt"))
 		self.gridCombo.setObjectName(_fromUtf8("gridCombo"))
 
-		self.verticalLayout_7.addWidget(self.gridCombo)
-		self.horizontalLayout.addLayout(self.verticalLayout_7)
+		self.horizontalLayout.addWidget(self.gridCombo)
+		self.quicktimeSettingsButton = QtGui.QPushButton(self.widget_2)
+		self.quicktimeSettingsButton.setMinimumSize(QtCore.QSize(30, 25))
+		self.quicktimeSettingsButton.setMaximumSize(QtCore.QSize(30, 25))
+		self.quicktimeSettingsButton.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.quicktimeSettingsButton.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 1px;\n"
+"	font-size: 8pt;\n"
+"    background: rgb(85,85,85);\n"
+"    color: #FFF;\n"
+"    border: 1px solid #373737;\n"
+"    border-radius: 2px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"	background:  rgb(99,99,99);\n"
+"    border: 1px solid #c7dde1;\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background:  rgb(120,120,120);\n"
+"    border: 1px solid #c7dde1;\n"
+" }\n"
+"QPushButton::menu-indicator {\n"
+"    subcontrol-origin: padding;\n"
+"    subcontrol-position: right center;\n"
+"    left:21px;\n"
+"    right:21px;\n"
+"}"))
+		self.quicktimeSettingsButton.setText(_fromUtf8(""))
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.quicktimeSettingsButton.setIcon(icon)
+		self.quicktimeSettingsButton.setFlat(False)
+		self.quicktimeSettingsButton.setObjectName(_fromUtf8("quicktimeSettingsButton"))
+
+		self.horizontalLayout.addWidget(self.quicktimeSettingsButton)
 		self.verticalLayout_22.addWidget(self.widget_2)
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
 
+		self.verticalLayout_23 = QtGui.QVBoxLayout()
+		self.verticalLayout_23.setObjectName(_fromUtf8("verticalLayout_23"))
+
+		spacerItem1 = QtGui.QSpacerItem(20, 6, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_23.addItem(spacerItem1)
 		self.f_title = LineEdit(self.mainFrame_right)
-		self.f_title.setMinimumSize(QtCore.QSize(240, 25))
+		self.f_title.setMinimumSize(QtCore.QSize(240, 23))
 		self.f_title.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		palette = QtGui.QPalette()
 		brush = QtGui.QBrush(QtGui.QColor(230, 230, 230))
@@ -254,53 +287,40 @@ class Ui_Form(object):
 		self.f_title.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.f_title.setObjectName(_fromUtf8("f_title"))
 
-		self.horizontalLayout_2.addWidget(self.f_title)
-		spacerItem2 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout_23.addWidget(self.f_title)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_23)
+		spacerItem2 = QtGui.QSpacerItem(40, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem2)
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setSpacing(0)
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		self.movieWarning = MovieAgeWarning(self.mainFrame_right)
+		self.movieWarning.setMinimumSize(QtCore.QSize(170, 0))
+		self.movieWarning.setStyleSheet(_fromUtf8("color:yellow"))
+		self.movieWarning.setText(_fromUtf8(""))
+		self.movieWarning.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
+		self.movieWarning.setObjectName(_fromUtf8("movieWarning"))
+
+		self.verticalLayout_7.addWidget(self.movieWarning)
+		self.horizontalLayout_13 = QtGui.QHBoxLayout()
+		self.horizontalLayout_13.setSpacing(0)
+		self.horizontalLayout_13.setObjectName(_fromUtf8("horizontalLayout_13"))
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_13.addItem(spacerItem3)
 		self.label_length = QtGui.QLabel(self.mainFrame_right)
 		self.label_length.setMinimumSize(QtCore.QSize(100, 0))
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		self.label_length.setFont(font)
 		self.label_length.setStyleSheet(_fromUtf8("font-size:10pt; color:rgb(230,230,230)"))
-		self.label_length.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
+		self.label_length.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 
-		self.horizontalLayout_2.addWidget(self.label_length)
-		self.quicktimeSettingsButton = QtGui.QPushButton(self.mainFrame_right)
-		self.quicktimeSettingsButton.setMinimumSize(QtCore.QSize(30, 25))
-		self.quicktimeSettingsButton.setMaximumSize(QtCore.QSize(30, 25))
-		self.quicktimeSettingsButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.quicktimeSettingsButton.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 1px;\n"
-"	font-size: 8pt;\n"
-"    background: rgb(85,85,85);\n"
-"    color: #FFF;\n"
-"    border: 1px solid #373737;\n"
-"    border-radius: 2px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"	background:  rgb(99,99,99);\n"
-"    border: 1px solid #c7dde1;\n"
-" }\n"
-"QPushButton::pressed {\n"
-"    background:  rgb(120,120,120);\n"
-"    border: 1px solid #c7dde1;\n"
-" }\n"
-"QPushButton::menu-indicator {\n"
-"    subcontrol-origin: padding;\n"
-"    subcontrol-position: right center;\n"
-"    left:21px;\n"
-"    right:21px;\n"
-"}"))
-		self.quicktimeSettingsButton.setText(_fromUtf8(""))
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/applications/quicktime_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.quicktimeSettingsButton.setIcon(icon)
-		self.quicktimeSettingsButton.setFlat(False)
-		self.quicktimeSettingsButton.setObjectName(_fromUtf8("quicktimeSettingsButton"))
-
-		self.horizontalLayout_2.addWidget(self.quicktimeSettingsButton)
+		self.horizontalLayout_13.addWidget(self.label_length)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_13)
+		self.horizontalLayout_2.addLayout(self.verticalLayout_7)
 		self.verticalLayout_22.addLayout(self.horizontalLayout_2)
 		self.previewSplitter = StatefulSplitter(self.mainFrame_right)
 		self.previewSplitter.setOrientation(QtCore.Qt.Vertical)
@@ -314,7 +334,7 @@ class Ui_Form(object):
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.scrollAreaWidgetContents_2 = QtGui.QWidget()
-		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 536, 435))
+		self.scrollAreaWidgetContents_2.setGeometry(QtCore.QRect(0, 0, 441, 559))
 		self.scrollAreaWidgetContents_2.setObjectName(_fromUtf8("scrollAreaWidgetContents_2"))
 
 		self.verticalLayout_5 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents_2)
@@ -364,6 +384,14 @@ class Ui_Form(object):
 		self.verticalLayout_17.setMargin(0)
 		self.verticalLayout_17.setObjectName(_fromUtf8("verticalLayout_17"))
 
+		self.widget_3 = QtGui.QWidget(self.mainFrame_left)
+		self.widget_3.setObjectName(_fromUtf8("widget_3"))
+
+		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.widget_3)
+		self.horizontalLayout_9.setMargin(0)
+		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
+
+		self.verticalLayout_17.addWidget(self.widget_3)
 		self.left_scrollArea = QtGui.QScrollArea(self.mainFrame_left)
 		self.left_scrollArea.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.left_scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
@@ -373,7 +401,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 225, 685))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 424, 685))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -387,7 +415,6 @@ class Ui_Form(object):
 
 		self.verticalLayout_18 = QtGui.QVBoxLayout(self.widget)
 		self.verticalLayout_18.setSpacing(0)
-		self.verticalLayout_18.setMargin(0)
 		self.verticalLayout_18.setMargin(0)
 		self.verticalLayout_18.setObjectName(_fromUtf8("verticalLayout_18"))
 
@@ -417,8 +444,8 @@ class Ui_Form(object):
 		self.label_8 = QtGui.QLabel(self.box_notes)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_8.setFont(font)
 		self.label_8.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_8.setObjectName(_fromUtf8("label_8"))
@@ -439,8 +466,8 @@ class Ui_Form(object):
 		self.label_14 = QtGui.QLabel(self.box_notes)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_14.setFont(font)
 		self.label_14.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_14.setObjectName(_fromUtf8("label_14"))
@@ -482,15 +509,15 @@ class Ui_Form(object):
 		self.label_2 = QtGui.QLabel(self.box_animation)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_2.setFont(font)
 		self.label_2.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 
 		self.horizontalLayout_4.addWidget(self.label_2)
-		spacerItem3 = QtGui.QSpacerItem(28, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem3)
+		spacerItem4 = QtGui.QSpacerItem(28, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem4)
 		self.verticalLayout_11.addLayout(self.horizontalLayout_4)
 		self.f_sm_anim = CompletionTextEdit(self.box_animation)
 		self.f_sm_anim.setMinimumSize(QtCore.QSize(0, 0))
@@ -509,6 +536,7 @@ class Ui_Form(object):
 		self.box_puppets_rig.setMinimumSize(QtCore.QSize(0, 0))
 		self.box_puppets_rig.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
+		font.setKerning(True)
 		self.box_puppets_rig.setFont(font)
 		self.box_puppets_rig.setMouseTracking(True)
 		self.box_puppets_rig.setStyleSheet(_fromUtf8("background-color: rgb(70, 70, 70);"))
@@ -527,15 +555,15 @@ class Ui_Form(object):
 		self.label_5 = QtGui.QLabel(self.box_puppets_rig)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_5.setFont(font)
 		self.label_5.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_5.setObjectName(_fromUtf8("label_5"))
 
 		self.horizontalLayout_24.addWidget(self.label_5)
-		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_24.addItem(spacerItem4)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_24.addItem(spacerItem5)
 		self.frame_3 = QtGui.QFrame(self.box_puppets_rig)
 		self.frame_3.setFrameShape(QtGui.QFrame.NoFrame)
 		self.frame_3.setFrameShadow(QtGui.QFrame.Raised)
@@ -585,16 +613,16 @@ class Ui_Form(object):
 		self.label_11 = QtGui.QLabel(self.box_sets_props)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_11.setFont(font)
 		self.label_11.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_11.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.label_11.setObjectName(_fromUtf8("label_11"))
 
 		self.horizontalLayout_27.addWidget(self.label_11)
-		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_27.addItem(spacerItem5)
+		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_27.addItem(spacerItem6)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_27)
 		self.f_sm_puppet = TagWidget(self.box_sets_props)
 		self.f_sm_puppet.setMinimumSize(QtCore.QSize(0, 0))
@@ -618,16 +646,16 @@ class Ui_Form(object):
 		self.label_9 = QtGui.QLabel(self.box_sets_props)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_9.setFont(font)
 		self.label_9.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_9.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.label_9.setObjectName(_fromUtf8("label_9"))
 
 		self.horizontalLayout_25.addWidget(self.label_9)
-		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_25.addItem(spacerItem6)
+		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_25.addItem(spacerItem7)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_25)
 		self.f_sm_prop_anim = TagWidget(self.box_sets_props)
 		self.f_sm_prop_anim.setMinimumSize(QtCore.QSize(0, 71))
@@ -647,8 +675,8 @@ class Ui_Form(object):
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem7)
+		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem8)
 		self.button_edit = QtGui.QPushButton(self.box_sets_props)
 		self.button_edit.setMinimumSize(QtCore.QSize(93, 25))
 		self.button_edit.setMaximumSize(QtCore.QSize(80, 16777215))
@@ -684,8 +712,8 @@ class Ui_Form(object):
 		self.label_4.setMinimumSize(QtCore.QSize(0, 20))
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_4.setFont(font)
 		self.label_4.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_4.setObjectName(_fromUtf8("label_4"))
@@ -828,8 +856,8 @@ class Ui_Form(object):
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Trebuchet MS"))
 		font.setPointSize(11)
-		font.setWeight(50)
 		font.setBold(False)
+		font.setWeight(50)
 		self.f_shortname.setFont(font)
 		self.f_shortname.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_shortname.setStyleSheet(_fromUtf8("color: orange;"))
@@ -944,8 +972,8 @@ class Ui_Form(object):
 		self.label_13.setMinimumSize(QtCore.QSize(36, 0))
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_13.setFont(font)
 		self.label_13.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_13.setObjectName(_fromUtf8("label_13"))
@@ -973,7 +1001,6 @@ class Ui_Form(object):
 		self.horizontalLayout_18 = QtGui.QHBoxLayout(self.shotGroupButtons_widget)
 		self.horizontalLayout_18.setSpacing(0)
 		self.horizontalLayout_18.setMargin(0)
-		self.horizontalLayout_18.setMargin(0)
 		self.horizontalLayout_18.setObjectName(_fromUtf8("horizontalLayout_18"))
 
 		self.button_showShotGroup = QtGui.QPushButton(self.shotGroupButtons_widget)
@@ -988,7 +1015,7 @@ class Ui_Form(object):
 		self.button_loadShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_loadShotGroup.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_loadShotGroup.setIcon(icon1)
 		self.button_loadShotGroup.setFlat(True)
 		self.button_loadShotGroup.setObjectName(_fromUtf8("button_loadShotGroup"))
@@ -1072,8 +1099,8 @@ class Ui_Form(object):
 
 		self.label_7 = QtGui.QLabel(self.box_layers)
 		font = QtGui.QFont()
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_7.setFont(font)
 		self.label_7.setObjectName(_fromUtf8("label_7"))
 
@@ -1135,7 +1162,7 @@ class Ui_Form(object):
 "    right:7px;\n"
 "}"))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_create_take.setIcon(icon4)
 		self.button_create_take.setObjectName(_fromUtf8("button_create_take"))
 
@@ -1174,8 +1201,8 @@ class Ui_Form(object):
 		self.label_6.setGeometry(QtCore.QRect(110, 0, 48, 20))
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		font.setWeight(50)
 		font.setBold(False)
+		font.setWeight(50)
 		self.label_6.setFont(font)
 		self.label_6.setStyleSheet(_fromUtf8("font-size: 8pt"))
 		self.label_6.setObjectName(_fromUtf8("label_6"))
@@ -1240,15 +1267,15 @@ class Ui_Form(object):
 		self.label_12 = QtGui.QLabel(self.box_post)
 		font = QtGui.QFont()
 		font.setPointSize(12)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_12.setFont(font)
 		self.label_12.setStyleSheet(_fromUtf8("color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold"))
 		self.label_12.setObjectName(_fromUtf8("label_12"))
 
 		self.horizontalLayout_20.addWidget(self.label_12)
-		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_20.addItem(spacerItem8)
+		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_20.addItem(spacerItem9)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_20)
 		self.horizontalLayout_17 = QtGui.QHBoxLayout()
 		self.horizontalLayout_17.setObjectName(_fromUtf8("horizontalLayout_17"))
@@ -1296,8 +1323,8 @@ class Ui_Form(object):
 		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
 
 		self.verticalLayout_25.addWidget(self.f_vfx_prep)
-		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_25.addItem(spacerItem9)
+		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_25.addItem(spacerItem10)
 		self.horizontalLayout_17.addLayout(self.verticalLayout_25)
 		self.verticalLayout_28 = QtGui.QVBoxLayout()
 		self.verticalLayout_28.setObjectName(_fromUtf8("verticalLayout_28"))
@@ -1320,8 +1347,8 @@ class Ui_Form(object):
 		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
 
 		self.verticalLayout_28.addWidget(self.f_vfx_cg)
-		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_28.addItem(spacerItem10)
+		spacerItem11 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_28.addItem(spacerItem11)
 		self.horizontalLayout_17.addLayout(self.verticalLayout_28)
 		self.verticalLayout_29 = QtGui.QVBoxLayout()
 		self.verticalLayout_29.setObjectName(_fromUtf8("verticalLayout_29"))
@@ -1344,11 +1371,11 @@ class Ui_Form(object):
 		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
 
 		self.verticalLayout_29.addWidget(self.f_vfx_mattepainting)
-		spacerItem11 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_29.addItem(spacerItem11)
+		spacerItem12 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_29.addItem(spacerItem12)
 		self.horizontalLayout_17.addLayout(self.verticalLayout_29)
-		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_17.addItem(spacerItem12)
+		spacerItem13 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_17.addItem(spacerItem13)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_17)
 		self.f_sm_vfx = CompletionTextEdit(self.box_post)
 		font = QtGui.QFont()
@@ -1369,7 +1396,7 @@ class Ui_Form(object):
 		self.helpButton.setText(_fromUtf8(""))
 		icon5 = QtGui.QIcon()
 		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon5.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
 		self.helpButton.setIcon(icon5)
 		self.helpButton.setCheckable(True)
 		self.helpButton.setFlat(True)
@@ -1411,21 +1438,21 @@ class Ui_Form(object):
 		self.label_3 = QtGui.QLabel(self.box_camera)
 		font = QtGui.QFont()
 		font.setPointSize(12)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_3.setFont(font)
 		self.label_3.setStyleSheet(_fromUtf8("color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold"))
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 
 		self.horizontalLayout_16.addWidget(self.label_3)
-		spacerItem13 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_16.addItem(spacerItem13)
+		spacerItem14 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_16.addItem(spacerItem14)
 		self.button_cameraAttachment = QtGui.QPushButton(self.box_camera)
 		self.button_cameraAttachment.setMaximumSize(QtCore.QSize(20, 20))
 		self.button_cameraAttachment.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_cameraAttachment.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/image.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_cameraAttachment.setIcon(icon7)
 		self.button_cameraAttachment.setFlat(True)
 		self.button_cameraAttachment.setObjectName(_fromUtf8("button_cameraAttachment"))
@@ -1439,8 +1466,8 @@ class Ui_Form(object):
 		self.focalLengthLabel_4.setMaximumSize(QtCore.QSize(82, 16777215))
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.focalLengthLabel_4.setFont(font)
 		self.focalLengthLabel_4.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.focalLengthLabel_4.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
@@ -1477,8 +1504,8 @@ class Ui_Form(object):
 		self.label_15 = QtGui.QLabel(self.box_camera)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_15.setFont(font)
 		self.label_15.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_15.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
@@ -1502,8 +1529,8 @@ class Ui_Form(object):
 		self.label_10 = QtGui.QLabel(self.box_camera)
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		font.setWeight(75)
 		font.setBold(True)
+		font.setWeight(75)
 		self.label_10.setFont(font)
 		self.label_10.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
 		self.label_10.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
@@ -1546,145 +1573,147 @@ class Ui_Form(object):
 		Form.setTabOrder(self.f_sm_moco, self.f_sm_vfx)
 
 	def retranslateUi(self, Form):
-		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_code.setText(QtGui.QApplication.translate("Form", "q001.0_s001.0", None, QtGui.QApplication.UnicodeUTF8))
-		self.gridCombo.setStatusTip(QtGui.QApplication.translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_title.setStatusTip(QtGui.QApplication.translate("Form", "Alt+I", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_title.setWhatsThis(QtGui.QApplication.translate("Form", "Ql", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_length.setText(QtGui.QApplication.translate("Form", "888 fr / 367 sec", None, QtGui.QApplication.UnicodeUTF8))
-		self.thumbSucker23.setToolTip(QtGui.QApplication.translate("Form", "filmStripButton", None, QtGui.QApplication.UnicodeUTF8))
-		self.thumbSucker23.setStatusTip(QtGui.QApplication.translate("Form", "filmStripButton", None, QtGui.QApplication.UnicodeUTF8))
-		self.webView.setToolTip(QtGui.QApplication.translate("Form", "webView", None, QtGui.QApplication.UnicodeUTF8))
-		self.webView.setStatusTip(QtGui.QApplication.translate("Form", "webView", None, QtGui.QApplication.UnicodeUTF8))
-		self.placeholder_shot_tab.setText(QtGui.QApplication.translate("Form", "PLACEHOLDER SHOT TAB", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_8.setText(QtGui.QApplication.translate("Form", "Notes", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_notes.setStatusTip(QtGui.QApplication.translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_notes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.f_code.setText(_translate("Form", "q001.0_s001.0", None))
+		self.gridCombo.setStatusTip(_translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None))
+		self.f_title.setStatusTip(_translate("Form", "Alt+I", None))
+		self.f_title.setWhatsThis(_translate("Form", "Ql", None))
+		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
+		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
+		self.label_length.setText(_translate("Form", "888 fr / 367 sec", None))
+		self.thumbSucker23.setToolTip(_translate("Form", "filmStripButton", None))
+		self.thumbSucker23.setStatusTip(_translate("Form", "filmStripButton", None))
+		self.webView.setToolTip(_translate("Form", "webView", None))
+		self.webView.setStatusTip(_translate("Form", "webView", None))
+		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
+		self.label_8.setText(_translate("Form", "Notes", None))
+		self.f_sm_notes.setStatusTip(_translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None))
+		self.f_sm_notes.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_14.setText(QtGui.QApplication.translate("Form", "Tags", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_2.setText(QtGui.QApplication.translate("Form", "3d Animation", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_anim.setStatusTip(QtGui.QApplication.translate("Form", "Alt+A - Notes for the animator", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_anim.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_14.setText(_translate("Form", "Tags", None))
+		self.label_2.setText(_translate("Form", "3d Animation", None))
+		self.f_sm_anim.setStatusTip(_translate("Form", "Alt+A - Notes for the animator", None))
+		self.f_sm_anim.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_5.setText(QtGui.QApplication.translate("Form", "2d Animation", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_rig.setStatusTip(QtGui.QApplication.translate("Form", "Alt+R", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_rig.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_5.setText(_translate("Form", "2d Animation", None))
+		self.f_sm_rig.setStatusTip(_translate("Form", "Alt+R", None))
+		self.f_sm_rig.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_11.setText(QtGui.QApplication.translate("Form", "Char", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_9.setText(QtGui.QApplication.translate("Form", "Props", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_prop_anim.setWhatsThis(QtGui.QApplication.translate("Form", "asset:prop", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_edit.setText(QtGui.QApplication.translate("Form", "Copy/Paste", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_4.setText(QtGui.QApplication.translate("Form", "BG comments", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_set.setStatusTip(QtGui.QApplication.translate("Form", "Alt+E - Set comments", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_set.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_11.setText(_translate("Form", "Char", None))
+		self.label_9.setText(_translate("Form", "Props", None))
+		self.f_sm_prop_anim.setWhatsThis(_translate("Form", "asset:prop", None))
+		self.button_edit.setText(_translate("Form", "Copy/Paste", None))
+		self.label_4.setText(_translate("Form", "BG comments", None))
+		self.f_sm_set.setStatusTip(_translate("Form", "Alt+E - Set comments", None))
+		self.f_sm_set.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.breakdown_same.setText(QtGui.QApplication.translate("Form", "  Same  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_shortname.setText(QtGui.QApplication.translate("Form", "m88", None, QtGui.QApplication.UnicodeUTF8))
-		self.breakdown_reject.setText(QtGui.QApplication.translate("Form", "  Reject  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.breakdown_missing.setText(QtGui.QApplication.translate("Form", "  Missing  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.breakdown_copy.setText(QtGui.QApplication.translate("Form", "  Copy  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.breakdown_clear.setText(QtGui.QApplication.translate("Form", "  Clear  ", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_13.setText(QtGui.QApplication.translate("Form", "Same as", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_showShotGroup.setToolTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_showShotGroup.setStatusTip(QtGui.QApplication.translate("Form", "Add shots to Shot Groups", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_showShotGroup.setText(QtGui.QApplication.translate("Form", "+", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadShotGroup.setToolTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_loadShotGroup.setStatusTip(QtGui.QApplication.translate("Form", "Load all shots belonging to same Shot Group as current", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_paste.setToolTip(QtGui.QApplication.translate("Form", "Paste props", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_paste.setStatusTip(QtGui.QApplication.translate("Form", "Paste props", None, QtGui.QApplication.UnicodeUTF8))
-		self.puppet_copy.setToolTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.puppet_copy.setStatusTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.puppet_paste.setToolTip(QtGui.QApplication.translate("Form", "Paste puppets", None, QtGui.QApplication.UnicodeUTF8))
-		self.puppet_paste.setStatusTip(QtGui.QApplication.translate("Form", "Paste puppets", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_copy_2.setToolTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_copy_2.setStatusTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_copy_2.setWhatsThis(QtGui.QApplication.translate("Form", "asset:set 3d", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_copy.setToolTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_copy.setStatusTip(QtGui.QApplication.translate("Form", "Copy ALL assets", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_paste_2.setToolTip(QtGui.QApplication.translate("Form", "Paste props", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_paste_2.setStatusTip(QtGui.QApplication.translate("Form", "Paste props", None, QtGui.QApplication.UnicodeUTF8))
-		self.prop_paste_2.setWhatsThis(QtGui.QApplication.translate("Form", "asset:set 3d", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_7.setText(QtGui.QApplication.translate("Form", "Extra Layers", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_passes.setStatusTip(QtGui.QApplication.translate("Form", "Alt+A - Notes for the animator", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_passes.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.breakdown_same.setText(_translate("Form", "  Same  ", None))
+		self.f_shortname.setText(_translate("Form", "m88", None))
+		self.breakdown_reject.setText(_translate("Form", "  Reject  ", None))
+		self.breakdown_missing.setText(_translate("Form", "  Missing  ", None))
+		self.breakdown_copy.setText(_translate("Form", "  Copy  ", None))
+		self.breakdown_clear.setText(_translate("Form", "  Clear  ", None))
+		self.label_13.setText(_translate("Form", "Same as", None))
+		self.button_showShotGroup.setToolTip(_translate("Form", "Add shots to Shot Groups", None))
+		self.button_showShotGroup.setStatusTip(_translate("Form", "Add shots to Shot Groups", None))
+		self.button_showShotGroup.setText(_translate("Form", "+", None))
+		self.button_loadShotGroup.setToolTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))
+		self.button_loadShotGroup.setStatusTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))
+		self.prop_paste.setToolTip(_translate("Form", "Paste props", None))
+		self.prop_paste.setStatusTip(_translate("Form", "Paste props", None))
+		self.puppet_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.puppet_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.puppet_paste.setToolTip(_translate("Form", "Paste puppets", None))
+		self.puppet_paste.setStatusTip(_translate("Form", "Paste puppets", None))
+		self.prop_copy_2.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.prop_copy_2.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.prop_copy_2.setWhatsThis(_translate("Form", "asset:set 3d", None))
+		self.prop_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.prop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.prop_paste_2.setToolTip(_translate("Form", "Paste props", None))
+		self.prop_paste_2.setStatusTip(_translate("Form", "Paste props", None))
+		self.prop_paste_2.setWhatsThis(_translate("Form", "asset:set 3d", None))
+		self.label_7.setText(_translate("Form", "Extra Layers", None))
+		self.f_sm_passes.setStatusTip(_translate("Form", "Alt+A - Notes for the animator", None))
+		self.f_sm_passes.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_mattepaint.setItemText(1, QtGui.QApplication.translate("Form", "Good Painting", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_mattepaint.setItemText(2, QtGui.QApplication.translate("Form", "Bad Painting", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_mattepaint.setItemText(3, QtGui.QApplication.translate("Form", "Ugly Painting", None, QtGui.QApplication.UnicodeUTF8))
-		self.button_create_take.setText(QtGui.QApplication.translate("Form", "ODD", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_dialogueNo.setText(QtGui.QApplication.translate("Form", "No", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_6.setText(QtGui.QApplication.translate("Form", "Dialogue: ", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_dialogueUnknown.setText(QtGui.QApplication.translate("Form", "?", None, QtGui.QApplication.UnicodeUTF8))
-		self.rb_dialogueYes.setText(QtGui.QApplication.translate("Form", "Yes", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_assets_set.setWhatsThis(QtGui.QApplication.translate("Form", "asset:set 3d", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_12.setText(QtGui.QApplication.translate("Form", "Post", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_chromakey.setText(QtGui.QApplication.translate("Form", "Chroma", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_setextension.setText(QtGui.QApplication.translate("Form", "Set Ext", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_rigremoval.setText(QtGui.QApplication.translate("Form", "Rig Rem", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_roto.setText(QtGui.QApplication.translate("Form", "Roto", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_tracking.setText(QtGui.QApplication.translate("Form", "Tracking", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_prep.setText(QtGui.QApplication.translate("Form", "Prep", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_deflicker.setText(QtGui.QApplication.translate("Form", "Deflick", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_5k.setText(QtGui.QApplication.translate("Form", "5k", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_cg.setText(QtGui.QApplication.translate("Form", "CG", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_comp.setText(QtGui.QApplication.translate("Form", "Comp", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_backdrop.setText(QtGui.QApplication.translate("Form", "Backdrop", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_vfx_mattepainting.setText(QtGui.QApplication.translate("Form", "Mattepaint", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_vfx.setStatusTip(QtGui.QApplication.translate("Form", "Alt+V", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_vfx.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.f_sm_mattepaint.setItemText(1, _translate("Form", "Good Painting", None))
+		self.f_sm_mattepaint.setItemText(2, _translate("Form", "Bad Painting", None))
+		self.f_sm_mattepaint.setItemText(3, _translate("Form", "Ugly Painting", None))
+		self.button_create_take.setText(_translate("Form", "ODD", None))
+		self.rb_dialogueNo.setText(_translate("Form", "No", None))
+		self.label_6.setText(_translate("Form", "Dialogue: ", None))
+		self.rb_dialogueUnknown.setText(_translate("Form", "?", None))
+		self.rb_dialogueYes.setText(_translate("Form", "Yes", None))
+		self.f_assets_set.setWhatsThis(_translate("Form", "asset:set 3d", None))
+		self.label_12.setText(_translate("Form", "Post", None))
+		self.f_vfx_chromakey.setText(_translate("Form", "Chroma", None))
+		self.f_vfx_setextension.setText(_translate("Form", "Set Ext", None))
+		self.f_vfx_rigremoval.setText(_translate("Form", "Rig Rem", None))
+		self.f_vfx_roto.setText(_translate("Form", "Roto", None))
+		self.f_vfx_tracking.setText(_translate("Form", "Tracking", None))
+		self.f_vfx_prep.setText(_translate("Form", "Prep", None))
+		self.f_vfx_deflicker.setText(_translate("Form", "Deflick", None))
+		self.f_vfx_5k.setText(_translate("Form", "5k", None))
+		self.f_vfx_cg.setText(_translate("Form", "CG", None))
+		self.f_vfx_comp.setText(_translate("Form", "Comp", None))
+		self.f_vfx_backdrop.setText(_translate("Form", "Backdrop", None))
+		self.f_vfx_mattepainting.setText(_translate("Form", "Mattepaint", None))
+		self.f_sm_vfx.setStatusTip(_translate("Form", "Alt+V", None))
+		self.f_sm_vfx.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_3.setText(QtGui.QApplication.translate("Form", "Camera", None, QtGui.QApplication.UnicodeUTF8))
-		self.focalLengthLabel_4.setText(QtGui.QApplication.translate("Form", "Time of day", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setStatusTip(QtGui.QApplication.translate("Form", "Alt+D - Time of day", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setWhatsThis(QtGui.QApplication.translate("Form", "Alt+D", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(1, QtGui.QApplication.translate("Form", "Sunrise", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(2, QtGui.QApplication.translate("Form", "Morning", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(3, QtGui.QApplication.translate("Form", "Noon", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(4, QtGui.QApplication.translate("Form", "Day", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(5, QtGui.QApplication.translate("Form", "Afternoon", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(6, QtGui.QApplication.translate("Form", "Sunset", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(7, QtGui.QApplication.translate("Form", "Evening", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_time_of_day.setItemText(8, QtGui.QApplication.translate("Form", "Night", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_15.setText(QtGui.QApplication.translate("Form", "Camera/Light", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_camera.setStatusTip(QtGui.QApplication.translate("Form", "Alt+C - Notes for the camera crew", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_camera.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_3.setText(_translate("Form", "Camera", None))
+		self.focalLengthLabel_4.setText(_translate("Form", "Time of day", None))
+		self.f_time_of_day.setStatusTip(_translate("Form", "Alt+D - Time of day", None))
+		self.f_time_of_day.setWhatsThis(_translate("Form", "Alt+D", None))
+		self.f_time_of_day.setItemText(1, _translate("Form", "Sunrise", None))
+		self.f_time_of_day.setItemText(2, _translate("Form", "Morning", None))
+		self.f_time_of_day.setItemText(3, _translate("Form", "Noon", None))
+		self.f_time_of_day.setItemText(4, _translate("Form", "Day", None))
+		self.f_time_of_day.setItemText(5, _translate("Form", "Afternoon", None))
+		self.f_time_of_day.setItemText(6, _translate("Form", "Sunset", None))
+		self.f_time_of_day.setItemText(7, _translate("Form", "Evening", None))
+		self.f_time_of_day.setItemText(8, _translate("Form", "Night", None))
+		self.label_15.setText(_translate("Form", "Camera/Light", None))
+		self.f_sm_camera.setStatusTip(_translate("Form", "Alt+C - Notes for the camera crew", None))
+		self.f_sm_camera.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_10.setText(QtGui.QApplication.translate("Form", "Camera Move", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_moco.setStatusTip(QtGui.QApplication.translate("Form", "Alt+M - Camera moves", None, QtGui.QApplication.UnicodeUTF8))
-		self.f_sm_moco.setHtml(QtGui.QApplication.translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_10.setText(_translate("Form", "Camera Move", None))
+		self.f_sm_moco.setStatusTip(_translate("Form", "Alt+M - Camera moves", None))
+		self.f_sm_moco.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionSetFocus_anim.setText(QtGui.QApplication.translate("Form", "setFocus_anim", None, QtGui.QApplication.UnicodeUTF8))
-		self.actionSetFocus_anim.setShortcut(QtGui.QApplication.translate("Form", "Alt+A", None, QtGui.QApplication.UnicodeUTF8))
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
+		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.filmstrip import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, TagWidget, LineEdit
-from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, WebView
+from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, MovieAgeWarning, WebView
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 

@@ -1,4 +1,4 @@
-import qshot.entities.qgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.note.page.note_columns as note_columns
 import qshot.entities.note.page.note_cell as note_cell
@@ -14,7 +14,7 @@ class ColumnConfig(note_columns.ColumnConfig):
 
 			('status',        '',          'str',    False,    {'hidden': False,
 		                                                        'cellClass': note_cell.NoteIconCell,
-		                                                        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate}),
+		                                                        'cellDelegateClass': qgrid_entities.IconTextDelegate}),
 
 			('closed',        '',          'bool',    False,    {'hidden': True}),
 

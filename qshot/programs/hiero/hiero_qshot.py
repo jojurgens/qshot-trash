@@ -74,8 +74,8 @@ def main():
 		hiero_ui.QSHOT.setVisible(True)
 	else:
 ##		from PyQt4 import QtGui, QtCore
-##		app = QtGui.QApplication.instance()
-##		mainWindow = [x for x in app.topLevelWidgets() \
+##		qapp = QtGui.QApplication.instance()
+##		mainWindow = [x for x in qapp.topLevelWidgets() \
 ##		              if isinstance(x, QtGui.QMainWindow)]
 ##		parentWidget = mainWindow[0].centralWidget() if mainWindow else None
 ##		gui = HieroQshot(parentWidget)
@@ -88,7 +88,7 @@ if __name__=='__main__':
 	import qshot
 	qshot.EXECUTABLE = 'hiero'
 	from qshot.qt import QtGui
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = HieroQshot()
 	widget.show()
-	app.exec_()
+	qapp.exec_()

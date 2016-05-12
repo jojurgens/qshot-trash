@@ -78,9 +78,9 @@ def setCameraSettings():
 	import apps.maya.scene.sceneState as sceneState
 
 	sceneState.setupCameras()
-	setup.setAspectRatio(1.85)
-	setup.setClipTransparency(0.99)
-	setup.setImagePlaneCache()
+	qcmd.setAspectRatio(1.777777777) # olsenbanden
+	#qcmd.setClipTransparency(0.99)# olsenbanden
+	#setup.setImagePlaneCache()# olsenbanden
 
 
 def saveScene(projectName, seqName):

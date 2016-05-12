@@ -1,11 +1,10 @@
 import os
-import qshot
 from qshot import Path
 
 class ResolveError(Exception):
 	pass
 
-def resolve_path(what, path):
+def resolve_path(what, path=''):
 	"""Helper function that can extract the names of project, asset, sequence
 	and shot from a path.
 	::
@@ -25,6 +24,10 @@ def resolve_path(what, path):
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
+	if not path and qshot.EXECUTABLE=='maya':
+		import pymel.core as pc
+		path = pc.sceneName()
+
 	what = what.lower()
 	if what == 'project':
 		return project(path)
@@ -76,9 +79,14 @@ def resolve_path(what, path):
 
 def _normpath(path):
 	path = str(os.path.normpath(path))
-	return path.replace('\\','/')
+	if path=='.':
+		path = ''
+	path = path.replace('\\','/')
+	if path.endswith('/'):
+		path = path[:-1]
+	return path
 
-def project(path):
+def project(path, projectdir=''):
 	"""Extracts the projectname from a path. Note that this will maintain the
 	case of the folder name, which may not match the project code in Qshot (the
 	root folder name should always be lower case)
@@ -101,9 +109,15 @@ def project(path):
 	# TODO: Support unc paths and qarchive/R: paths
 	# As a last resort, maybe analyze the contents of each folder to figure
 	# out which one is the project folder
-
+	if 'test_projects/qshot_test_project' in path.replace('\\','/'):
+		return 'qshot_test_project'
 	projectname = ''
 	path = _normpath(path)
+
+	if projectdir:
+		projectdir = _normpath(projectdir)
+		return projectdir.split('/')[-1]
+
 	if ':/' not in path:
 		raise ResolveError('Windows drive letter paths only')
 	if ':/qvisten/' in path.lower():
@@ -113,17 +127,37 @@ def project(path):
 	return projectname
 
 
+if __name__=='__main__':
+	# how the hell to do this without db or folder lookup for none-standard paths
+	print project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma')
+	print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
+	print project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma')
+	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
+	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
 
-def split_project(path):
+
+def split_project(path, projectdir=''):
 	"""Splits the path after the project root folder. ::
 
+	This will use the PROJECTDIR environment variable if it has been set;
+	otherwise, we will attempt to split acording to the standard Qvisten folder
+	structure - {drive}/{projectname} - eg N:/knutsen
+
 	   >>> split_project('N:/knutsen/footage/q001.0/shots')
-	   ['N:/knutsen', 'footage/q001.0/shots']
+	   [Path('N:/knutsen'), 'footage/q001.0/shots']
 	"""
-	path = _normpath(path)
-	splat = path.partition(project(path))
-	return [Path(splat[0] + splat[1]),
-	        splat[2][1:]]
+	if path.startswith('S:/pipeline/test_projects/'):
+		return 'S:/pipeline/test_projects/qshot_test_project', path.split('qshot_test_project/')[1]
+	path, projectdir = _normpath(path), _normpath(projectdir)
+	if projectdir and projectdir not in path:
+		if ':' in path:
+			raise ResolveError("Could not separate project root '%s' from path '%s'" % (projectdir, path))
+		# most likely this is a relative path already
+		return ['', path]
+	projectname = project(path, projectdir)
+	splat = path.partition(projectname)
+	return [Path(splat[0] + splat[1]),  splat[2][1:]]
+
 
 def split_asset_root(path):
 	"""Returns the remainder of the path after the asset root folder. ::
@@ -156,6 +190,8 @@ def asset(path):
 	if len(xpath) < 2:
 		raise ResolveError("Could not extract asset name from path '%s'" % path)
 	return xpath[1]
+if __name__=='__main__':
+	assert asset('C:/myProject/asset/char/bobby/') == 'bobby'
 
 
 def split_footage(path):
@@ -217,14 +253,23 @@ def shot(path):
 	return shotname
 
 # lazy bastards who can't be bothered to type [1]
-def chop_project(path):
+def chop_project(path, projectdir=''):
 	"""Returns the remainder of the path after the project root folder. ::
 
-	   >>> chop_project('N:/knutsen/footage/q001.0/shots')
-	   'footage/q001.0/shots'
+       >>> chop_project('N:/knutsen/footage/q001.0/shots')
+       'footage/q001.0/shots'
+       ...
+       >>> chop_project('s:/folder/something/test_projects/myTestProject/asset/char/bob/',
+       ... 	             r'S:\folder\something\test_projects/myTestProject')
+       'asset/char/bob/'
 	"""
-	return split_project(path)[1]
+	return split_project(path, projectdir)[1]
 
+if __name__=='__main__':
+	print chop_project('s:/folder/something/test_projects/qshot_test_project/asset/char/bob/',
+	                   r'S:\folder\something\test_projects/qshot_test_project')
+	print chop_project('asset/char/bob/model/dev/bob_model.ma',
+	                   u'S:/pipeline/test_projects/qshot_test_project')
 def chop_asset_root(path):
 	return split_asset_root(path)[1]
 

@@ -1,16 +1,18 @@
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.qgrid.controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
-import qshot.qgrid.delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
 import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
+if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
+	import qshot.qgrid.delegates as qgrid_delegates
 
-class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
+class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		if 'qshot-dev' in __file__:
@@ -307,7 +309,7 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		        'cellDelegateClass': ShotShitDelegate
 		    }]
 
-		self.grid = qshot.qgrid.controller.Controller(self,
+		self.grid = qgrid_controller.Controller(self,
 		                                              lazy = False,
 		                                              name = 'ShotGroupDialog',
 		                                              app_id = self._app_id,
@@ -330,8 +332,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
-		app = QtGui.QApplication([])
-		app.dark = True
+		qapp = QtGui.QApplication([])
+		qapp.dark = True
 
 	gui = ShotGroupDialog(parent,
 	                      projectname=projectname,
@@ -346,7 +348,7 @@ def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=Non
 	QtGui.QApplication.processEvents()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 
@@ -370,9 +372,9 @@ if __name__=='__main__':
 ##
 ##
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	widget = QtGui.QLineEdit()
 ##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shotgroup_id':3}))
 ##
 ##	widget.show()
-##	app.exec_()
+##	qapp.exec_()

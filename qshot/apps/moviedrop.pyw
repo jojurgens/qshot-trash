@@ -11,7 +11,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
@@ -36,4 +36,4 @@ if __name__=='__main__':
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
 	          r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
 	gui.scan([r'N:\knutsen\footage\q002.0\shots\q002.0_s001.0\output_render\main-v003'])
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

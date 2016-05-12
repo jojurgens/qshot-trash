@@ -164,7 +164,7 @@ def mayaLoad(new=False):
 
 
 if __name__=='__main__':
-    app = QApplication(sys.argv)
+    qapp = QApplication(sys.argv)
     form = Client()
     form.show()
-    app.exec_()
+    qapp.exec_()

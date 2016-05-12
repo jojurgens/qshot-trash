@@ -37,8 +37,6 @@ from qshot import Path
 import datetime
 import qshot.api as api
 import qshot.reader2 as read
-import qshot.gui.thumbnail.filmstrip as filmstrip
-import qshot.gui.thumbnail.thumbnail as thumbnail
 seqs = fancyfind('Sequence', project=['solan2'],
                  joinedload=['shots'])
 for seq in seqs.records:
@@ -59,7 +57,7 @@ for seq in seqs.records:
 		Path(filmstrip_path).parent.mkdir()
 
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
-		strip = filmstrip._filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
+		strip = filmDEPERACTE#Dstrip.filmstrip_montage('', 320, 180, sourcefiles, filmstrip_path)
 		thumb_enty = seq.thumbnail
 		thumb_enty['filmstrip_frames'] = len(sourcefiles)
 		thumb_enty['filmstrip_gapsize'] = None

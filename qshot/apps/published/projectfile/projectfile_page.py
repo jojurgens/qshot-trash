@@ -1,0 +1,108 @@
+from qshot.qt import QtGui,QtCore,Qt
+import qshot.api as api
+import qshot.gui.pages.entity_page
+import projectfile_scratch as scratch
+from qshot.config import default_projects
+
+import projectfile_columns
+import projectfile_entity_tabs
+import projectfile_menu
+import projectfile_toolbar
+import projectfile_scratch
+
+class Page(qshot.gui.pages.entity_page.EntityPage):
+	page_type = 'PublishFile'
+	_config_overrides = {
+	    'classes': {
+	        'GridContextMenuX': projectfile_menu.ViewContextMenu,
+	        'GridContextMenuX_module': projectfile_menu,
+	        'columns': projectfile_columns,
+	        'entity_tabs': projectfile_entity_tabs,
+	        'toolbar': projectfile_toolbar,
+	    },
+	    'config': {
+	        'auto_load': True,
+	        'has_toolbar': True,
+	        'has_sidebar': False,
+	        'has_right_sidebar': True,
+	        'has_notes': True,
+	        'has_subtabs': True,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777,
+	            'hello_0': 'Page._config_overrides'
+	        }
+	    }
+	}
+	def __init__(self, parent, *args, **kwargs):
+		super(Page, self).__init__(parent, *args, **kwargs)
+
+	def load(self, parentEntity, context, selectFirstRow=True,
+	         emit_selection_changed=True):
+		self._loadArguments_hack = (parentEntity, context)
+		reload(projectfile_scratch)
+		filters = self.toolBar.getFilters()
+		files = projectfile_scratch.load(self, parentEntity, context, **filters)
+
+		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
+		self.GRID.LOADER._afterLoad(files,
+		                            emit_selection_changed = not selectFirstRow,
+		                            caller = 'publishfile_page.Page.load')
+
+
+		# Select first, unless a previously saved selection has already been applied
+		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
+			self.GRID.view().selectRows(0)
+
+	def reloadGrid(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
+		if not isinstance(caller, basestring):
+			raise TypeError('caller')
+		if highlight and not isinstance(highlight, int):
+			raise TypeError('highlight')
+		selectedCodes = [x['code'] for x in self.selectedEntities()]
+		parentEntity, context = self._loadArguments_hack
+		self.load(parentEntity, context, selectFirstRow=False)
+		self.CONTROLLER.viewManager\
+	        .selectRowsByKey('code', selectedCodes,
+	                         blockSignals=False, highlight=highlight)
+
+	def _command_delegator(self, what, args):
+		# cheap hack, should use signals and fanciness
+		if 'entities' not in args:
+			args['entities'] = self.selectedEntities()
+		self.APP.execute_command(what, args)
+
+##	def _command_dele gator2(self, what, args=None):
+##		self.APP.execute_command(what, args)
+
+
+
+
+def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):
+	if not config_global:
+		from qshot.gui.main_config import Config
+		config_global = Config(parent)
+
+	page = Page(parent,
+                app_id = app_id or ('qScripts', 'PublishFilePage'),
+                project = default_projects['no_project'],
+                projectname = default_projects['no_project']['code'],
+	            #config_page = {'hello': 'publishfile_page.standalone()'},
+                config_global = config_global,
+                gridConfig = {'tiss': 'promp'})
+	page.build()
+##	page.toolBar.view_buttons.hide()
+##	page.toolBar.view_buttons.ALWAYS_HIDE_HACK = True
+##	page.toolBar.view_buttons_menuButton.hide()
+##	page.toolBar.view_buttons_menuButton.ALWAYS_HIDE_HACK = True
+	return page
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	page = standalone(None, None)
+	import qshot.qt.darkscheme as scheme
+	scheme.applyScheme(page.widget)
+	page.GRID.view().show()
+	page.widget.show()
+	page.widget.resize(900, 600)
+	qapp.exec_()

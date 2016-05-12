@@ -1,13 +1,13 @@
 import time
+import qshot
 from qshot.qt import QtCore
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
 import qshot.api as api
 import qshot.sql.model as m
-##import qshot.gui.pages.version.version_columnconfig as columnconfig
-##import qshot.gui.pages.version.version_toolbar as version_toolbar
 import qshot.loggers as loggers
-from qshot.qgrid.columns import Column
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -20,7 +20,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("User>LoadManager.load() - caller: %s" % caller)
 		import qshot.api as api
-		query = api.find('User')
+		query = api.find('User', query_name='user.LoadManager.load')
 		assert query._raw is None
 		# todo 2015-07-05: make sure this is lazy executed
 
@@ -71,27 +71,27 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self)._init_slots_after_build()
 		load = self.loadManager.megaLoad
 		self.toolBar.flt_search_text.textEditedDelayed.connect(
-		    lambda x: load(caller='toolBar.flt_search_text'))
+		    lambda x: load(caller='toolBar.flt_search_text', load_secret='asd2d1'))
 		self.toolBar.flt_search_text.textEditedUndelayed.connect(
-		    lambda x: load(caller='toolBar.flt_search_text'))
+		    lambda x: load(caller='toolBar.flt_search_text', load_secret='asd2d2'))
 
 		self.toolBar.flt_active_only.clicked[bool].connect(
-		    lambda x: load(caller='toolBar.flt_active_only'))
+		    lambda x: load(caller='toolBar.flt_active_only', load_secret='asd2d3'))
 
 		self.toolBar.flt_long_gone.clicked[bool].connect(
-		    lambda x: load(caller='toolBar.flt_long_gone'))
+		    lambda x: load(caller='toolBar.flt_long_gone', load_secret='asd2d4'))
 
 		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
 			rb.clicked.connect(
-		    lambda x: load(caller='toolBar.location'))
+		    lambda x: load(caller='toolBar.location', load_secret='asd2d5'))
 
 	def _initialLoad(self, force=False):
 		# ugly, make this whole loadManager subclassing better
-		return self.megaload('_initialLoad')
+		return self.megaload('_initialLoad', load_secret='asd2d0')
 
-	def megaload(self, caller=''):
+	def megaload(self, caller, load_secret):
 		filters = self.getUserFilters()
-		self.loadManager.megaLoad(filters, caller=caller)
+		self.loadManager.megaLoad(filters, caller=caller, load_secret=load_secret)
 
 
 	def getUserFilters(self, caller='?'):

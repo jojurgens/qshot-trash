@@ -55,6 +55,7 @@ if 1:
 	                 limit = None,
 	                 caller = '',
 	                 query_name = '',
+	                 load_secret = '',
 	                 reader_call_balooba  =  '',
 	                 loadObject=None):
 		global COUNT_CALLS
@@ -64,6 +65,9 @@ if 1:
 		if CONFIG.debug['print_query_timing']:
 			print "\n%s calls to read%s" % (COUNT_CALLS,reader_call_balooba)
 
+		if not load_secret:
+			print "WARNING reader2 load_secret"
+
 		caller += 'reader.GET_FUCKSHIT > '
 
 		if entity_type == 'Config':
@@ -71,7 +75,7 @@ if 1:
 
 		if filters == -1: # no_value break
 			print 'Warning: load filters not set'
-			'no_value break'
+			# no_value break
 			filters = {}
 		elif filters == NO_VALUE:
 			print 'Warning: load filters not set'
@@ -153,7 +157,7 @@ if 1:
 ##		else:
 ##			if isinstance(filters, int):
 ##				raise TypeError('filters is int')
-##			queryset = api.query.QuerySet(entity_type,
+##			queryset = api.query.Qu erySet(entity_type,
 ##			                              query_name=query_name,
 ##			                              project = projectname,
 ##		                                  **filters)
@@ -191,7 +195,7 @@ def get_dbconfig(filters, loadObject):
 	return data
 
 def get_seqnames(projectname, title=True, status=True, task_status='',
-                 order_by='code', caller=''):
+                 order_by='code', caller='', show_omit=False):
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	Q, T = m.Sequence, m.Task
@@ -203,12 +207,17 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 	if projectname=='solan2':
 		fields.append(Q.old_name)
 
-	seq_query = Q.find_columns(fields,
+	if show_omit:
+		seq_query = Q.find_columns(fields,
 	                       [Q.projectname==projectname, Q.exclude_omit()],
+	                       return_query=True)
+	else:
+		seq_query = Q.find_columns(fields,
+	                       [Q.projectname==projectname],
 	                       return_query=True)
 	connection = db.ConnectionWrapper(auto_close=False)
 	seqs = connection.execute(seq_query,
-	                          query_name = 'reader.get_seqnames')
+	                          query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
 		task_query = T.find_columns([T.sequence_id, T.status],
@@ -219,7 +228,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 
 		tasks = connection.execute(task_query,
 		                           caller = caller,
-		                           query_name = 'reader.get_seqnames (task_query)')
+		                           query_name = 'q::reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
@@ -239,6 +248,8 @@ if __name__=='__main__':
 	get_seqnames('hakkebakke', task_status = 'ip')
 
 
+# unittest 78393
+# Called by _TaskMixin.fetch_tasks
 def _fetch_linked_tasks(link_type,
                         entity_list,
                         inject = False,
@@ -250,13 +261,15 @@ def _fetch_linked_tasks(link_type,
 	tm = time.time()
 	if not entity_list:
 		return {}
-	if not caller:# != '_TaskMixin.fetch_tasks':
+	if caller not in ('_TaskMixin.fetch_tasks',
+	                  'Grid._loadProgressively',
+	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
 
 	# hopefully works w api 2: dont fail on nonezero
 	if entity_list\
 	   and (isinstance(entity_list[0], dict)\
-	        or 'Entity' in str(entity_list[0])):
+	        or 'Entity' in unicode(entity_list[0])):
 		ids = [x['id'] for x in entity_list]
 	elif isinstance(entity_list[0], (int,long)):
 		ids = entity_list
@@ -293,7 +306,7 @@ def _fetch_linked_tasks(link_type,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()
 	tasks = db.execute(query,
-	                   query_name = 'reader._fetch_linked_tasks #348239')
+	                   query_name = 'q::reader._fetch_linked_tasks #348239')
 	if CONFIG.debug['print_query_timing']:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
@@ -480,7 +493,7 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = db.execute(query, query_name = 'shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
+	result = db.execute(query, query_name = 'q::shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
 
 	assets = {}
 	for x in result:

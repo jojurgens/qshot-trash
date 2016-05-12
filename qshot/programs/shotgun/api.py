@@ -1,5 +1,6 @@
 import sys
-import qshot.programs.shotgun.shotgun_api3.shotgun as api3
+sys.path.append(r'C:\tank\polly\tank\install\core\python\tank_vendor')
+import shotgun_api3.shotgun as api3
 
 URL = 'maya' in sys.executable\
     and 'http://electricputty.shotgunstudio.com' \

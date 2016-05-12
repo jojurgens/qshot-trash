@@ -50,36 +50,27 @@ def list_cleanup(data, unique=True, remove_none=True, sort=True):# sortNumeric
 	return data
 
 
-def numsort( l ):
+def natural_sort( l ):
 	"""
-    Sort the given list alphanumerically, the way that humans expect. ::
+	Sort the given list alphanumerically, the way that humans expect. ::
 
-      >>> data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-      >>> sorted(data)
-      ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
-      >>> numsort(data)
-      ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
+	  >>> data = 'a01 A002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
+	  >>> sorted(data)
+	  ['a0004a', 'a002', 'a01', 'a05', 'a05.5', 'a06a', 'a3', 'a7a']
+	  >>> natural_sort(data)
+	  ['a01', 'a002', 'a3', 'a0004a', 'a05', 'a05.5', 'a06a', 'a7a']
 
-    http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
+	http://www.blog.pythonlibrary.org/2012/01/07/reportlab-converting-hundreds-of-images-into-pdfs/
 	"""
 	import re
 	convert = lambda text: int(text) if text.isdigit() else text
-	alphanum_key = lambda key: [ convert(c) for c in re.split('([0-9]+)', key) ]
+	alphanum_key = lambda key: [ convert(c) for c in re.split('([0-9]+)', key.lower()) ]
 	return sorted(l, key = alphanum_key)
 
-##data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-##prinxt sorted(data)
-##prinxt numsort(data)
-
-##def flatten(*l):
-##	import collections
-##	for el in l:
-##		if isinstance(el, collections.Iterable) and not isinstance(el, basestring):
-##			for sub in flatten(el):
-##				yield sub
-##		else:
-##			yield el
-##print [x for x in flatten([1,2,3,[2,3,4,5]])]
+# natural sort a dict:
+##	nicesort = natural_sort([x['code'] for x in self.sequences])
+##	seqs = dict((q['code'], q) for q in self.sequences)
+##	self.sequences = [seqs[q] for q in nicesort]
 
 def flatten(x):
 	"""

@@ -24,10 +24,10 @@ from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
 from qshot.configg.gui import scheme
+import qshot.lib.spyder.icon_manager as ima
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 
 TABNAMES = {
     'explore': 'fileBrowser',
@@ -52,15 +52,21 @@ LOAD_LAST = False
 SPACE = 0
 
 
-SPLITTABWIDGET = CONFIG.SPLITTABWIDGET
-if SPLITTABWIDGET:
-	class _lazyWidgetBase(_TabWidget):
+
+
+if CONFIG.SPLITTABWIDGET:
+	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
+	class __LazyWidgetBase(_TabWidget):
+		pass
+	class __EntityTabWidgetBase(SplitTabWidget):
 		pass
 else:
-	class _lazyWidgetBase(QtGui.QWidget):
+	class __LazyWidgetBase(QtGui.QWidget):
+		pass
+	class __EntityTabWidgetBase(QtGui.QTabWidget):
 		pass
 
-class LazyWidget(_lazyWidgetBase):
+class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(str, str, object, object)
 
 	def __init__(self, parent, build_method, whatsThisShit=''):#, widget_class_, **build_arguments):
@@ -101,7 +107,7 @@ class LazyWidget(_lazyWidgetBase):
 
 
 
-class EntityTabWidget(SplitTabWidget):
+class EntityTabWidget(__EntityTabWidgetBase):
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
@@ -109,21 +115,32 @@ class EntityTabWidget(SplitTabWidget):
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None, tabConfig=None, **kwargs):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
+	             MEGA=None, tabConfig=None, **kwargs):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if MEGA and not qshot.MEGA:
+			raise RuntimeError('MEGA')
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		#qshot._get_app_from_parent(pa
+
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
 		super(EntityTabWidget, self).__init__(parent,
 				                              objectName=self._WIDGETNAMEX)
 
-		if not SPLITTABWIDGET:
+		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-		self.setFrameStyle(QtGui.QFrame.NoFrame)
+			self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -181,7 +198,7 @@ class EntityTabWidget(SplitTabWidget):
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
 		              u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
 		              u'solan2_animatic35', u'test_project', 'hakkebakke',
-		              'hakkebakke_purgatory']
+	                  'hakkebakke_purgatory','elias']
 
 
 	def _buidLazyTabs(self):
@@ -318,7 +335,8 @@ class EntityTabWidget(SplitTabWidget):
 					'operator': 'and'}}
 				_HELLO = 14
 				self.LOAD(tab.content.loadManager.megaLoad,
-				          filters, clear=False, caller='EntityTabWidget')
+				          filters, clear=False,
+				          caller='EntityTabWidget', load_secret='ejdiejd2')
 
 			elif tab_name == 'ShotCardTab':
 				self.LOAD(tab.load, allData)
@@ -396,6 +414,14 @@ class EntityTabWidget(SplitTabWidget):
 			LOAD(page_type, None, data)
 		self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
 
+	# 2.5:
+	"""
+
+		if self.config_page['projectname'] != 'knerten4':
+			self.tabs['Explore'].content.set_shitfucker(page_type, None, data)
+			self.__info('ExploreTab.load done - %s seconds'%round(time.time()-tm, 4))
+
+	"""
 	def setDefaultSize(self, width, height):
 		print 'SET DEFAULT SIZE', width, height
 		if width:
@@ -455,12 +481,32 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         initialView = 'boxView',
 		         sortBy = '',
 		         grouping_NEW_CONFIG = '',
+	             MEGA = None,
 		         #config_page = None,
 		         toolbar_module = None):
+		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
+		# parent_page_config and page_type is already set as _widget_namex
+		# 2016-03-04 - ALSO pass APP
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if not MEGA:
+			# fuckit, deal w later
+			self.APP = qshot._get_app_from_parent(parent)
+		else:
+			self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+		if page_type != self._widget_namex:
+			print qshot.ArgumentError('page_type != self._widget_namex > %s %s' % (page_type, self._widget_namex))
+			# initialView != 'boxView' or toolbar_module
+		if grouping_NEW_CONFIG and page_type!='FileStructure':
+			raise qshot.ArgumentError('bla bla bla')
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
+
 		self.__debug('')
 		self._built = False
+		self._page_type = page_type
 		#if config_page and not self.config_page:
 		#	self.config_page = config_page # remove from subclass inits
 
@@ -474,10 +520,6 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 			self.HACKSHIT_EntityTabWidget_Page = 'ERROR 939230'
 		self.HACKSHIT_EntityTabWidget = parent
 		self.parent_page_config = parent_page_config
-
-		self.page_module = qshot._get_page_module(page_type,
-				                                  parent_page_config['projectname'],
-				                                  'page')
 
 		config_page = {
 			'has_sidebar': False,
@@ -532,7 +574,15 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 
 	def build(self):
 		self.__debug('')
-		self.content = self.page_module.Page(self, **self.args)
+		if self._page_type == 'PublishEvent':
+			# goddamn hack - just import explicitely when using custom module locations
+			import qshot.apps.published.publishevents_panel as page_module
+		else:
+			page_module = qshot._get_page_module(self._page_type,
+			                                     self.parent_page_config['projectname'],
+			                                     'page')
+
+		self.content = page_module.Page(self, **self.args)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
@@ -566,7 +616,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 				'conditions': [['take_id', 'is', [d['id'] for d in data]]],
 				'operator': 'and'}}
 
-		self.content.loadManager.megaLoad(filters, clear=False, caller='EntityTabWidget')
+		self.content.loadManager.megaLoad(filters, clear=False,
+		                                  caller='EntityTabWidget',
+		                                  load_secret='ewujdi')
 		self.content.SUBTAB_PARENT_ENTITIES_HACK = data
 
 	def setGrouping(self, colName, parentEntityIds):
@@ -582,7 +634,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 	def clear(self):
 		self.__debug('clear %s'%self._WIDGETNAMEX)
 		if self._built:# bug737 lazy showEvent buyild not working
-			self.content.views().clear()
+			self.content.CONTROLLER.clear()
 			#print '2.4: self.content.GRID._current_filters = None'
 			self.content.GRID.LOADER._current_filters = None
 
@@ -715,7 +767,7 @@ class TabConfig(object):
 
 	def _addExploreTab(self):
 		self.daddy.addLazyTab(ExploreTab, TABNAMES['explore'], 'File Browser',
-				              qicons.filetypes.folders.folder_grey.getQIcon())
+		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
 		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']
@@ -771,6 +823,9 @@ class TabConfig(object):
 						          'Edit', 'Edit',
 						          qicons2.actions.edit_document.getQIcon())
 		else:
+			class CockWidget(QtGui.QWidget):
+				def __init__(self, parent, *x, **xx):
+					super(CockWidget, self).__init__(parent)
 			self.daddy.addLazyTab(CockWidget,
 						          'AnalSverd', 'AnalSverd',
 						          qicons2.icons.bug.getQIcon())
@@ -791,9 +846,6 @@ EntityTabWidget._TabConfig_class = TabConfig
 
 #-------------------------------------------------------------------------------
 
-class CockWidget(QtGui.QWidget):
-	def __init__(self, parent, *x, **xx):
-		super(CockWidget, self).__init__(parent)
 
 class SidebarRight(EntityTabWidget):
 
@@ -823,7 +875,16 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-			self.TABS.append(['AnalSverd', self._addWhateverTab])
+##			#self.TABS.append(['AnalSverd', self._addWhateverTab])
+			if self.parentPageType=='PublishFile':
+				# I know - how to actually add tabs is pretty confusing and done in several ways
+				self.TABS.append(['PublishEvent', self._addPublishEventTab])
+
+		def _addPublishEventTab(self):
+			import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
+			self.daddy.addLazyTab(tabs.PublishEventTab,
+				                  'PublishEvent', 'Publish/Save',
+				                  qicons.actions.save_grey.getQIcon())
 
 
 	def _getTabConfig(self):
@@ -1170,6 +1231,7 @@ class LinkedTasksTab(EntityTab):
 		if not ids:
 			self.content.clear()
 			return
+		records = None
 		if page_type=='Assetfile':
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
@@ -1451,7 +1513,7 @@ class ShotCardTab(EntityTab):
 		webbrowser.open_new_tab(page)
 
 _base = qshot.qt.widgets.stateful.StatefulFrame
-if SPLITTABWIDGET:
+if CONFIG.SPLITTABWIDGET:
 	_base = _TabWidget
 
 class ExploreTab(_base):
@@ -1481,7 +1543,7 @@ class ExploreTab(_base):
 
 
 _base = QtGui.QWidget
-if SPLITTABWIDGET:
+if CONFIG.SPLITTABWIDGET:
 	_base = _TabWidget
 class ProjectUsersTab(_base):
 	_widget_namex = 'ProjectUsers'
@@ -1559,7 +1621,7 @@ class ProjectFileSizes(_base):
 def demo():
 	mainWidget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(mainWidget)
-	if SPLITTABWIDGET:
+	if CONFIG.SPLITTABWIDGET:
 		tabWidget = TearOffableTabWidget(mainWidget)
 	else:
 		tabWidget = TearOffableTabWidget(mainWidget, _WIDGETNAMEX='sdlsdkjsd')
@@ -1567,12 +1629,12 @@ def demo():
 	layout.addWidget(tabWidget)
 
 	tabWidget.setContentsMargins(5,5,5,5)
-	if not SPLITTABWIDGET:
+	if not CONFIG.SPLITTABWIDGET:
 		tabBar = tabWidget.tabBar()
 		tabBar.setExpanding(True)
 
 	qwidget = QtGui.QWidget
-	if SPLITTABWIDGET:
+	if CONFIG.SPLITTABWIDGET:
 		qwidget = _TabWidget
 	#widget.setDocumentMode(True)
 	for x in ('a','b','c','d','e'):
@@ -1596,10 +1658,10 @@ def demo():
 	return mainWidget
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	from qshot.qt.darkscheme import applyScheme
 	mainWidget = demo()
 	applyScheme(mainWidget)
 	mainWidget.show()
 	mainWidget.move(100,100)
-	app.exec_()
+	qapp.exec_()

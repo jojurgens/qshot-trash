@@ -1,8 +1,12 @@
+
+QSHOT_3 = True
+QGRID1 = True
+QGRID2 = not QGRID1
+LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
-NEW_FILTERS = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
-HIDE_OFFLINE = True # 3.0 compatibility hack
+SCHEME = 'dark'
 import os as _os
 import sys as _sys
 
@@ -14,7 +18,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV)
+                           NO_SPLASHSCREEN, DEV, LOCATION)
 rootdir = ROOT
 _startup.startup()
 
@@ -27,46 +31,57 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
-if _sys.version.startswith('2.6') and QT_VERSION=='PySide':
-	print 'WARNING: PySide for Python 2.6 is not reccomended'
-if any([x in _sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
-	QT_VERSION = 'PySide'
-##	if USERNAME in ('jo','joju'):
-##		QT_VERSION = 'PyQt4'
+from _qshot_core import QT_VERSION
+PYSIDE_CRASH = QT_VERSION == 'PySide'
+##if PYSIDE_CRASH:
+##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
+##	import gc
+##	gc.disable() # oh maaaaan
 
 
 if len(_sys.argv) > 1 and _sys.argv[1] == 'log':
 	LOG_TO_FILE = True
-	print 'Enable LOG_TO_FILE'
 else:
 	LOG_TO_FILE = _os.path.exists(r"C:\qvisten_pipeline\QSHOT_LOG_TO_FILE")
+if LOG_TO_FILE:
 	print 'Enable LOG_TO_FILE'
-
 # ==============================================================================
 
 # enable beta features
 
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju','raymond','frode'),
+    'filestructure':  USERNAME in ('jo','joju','raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
 
-_version = _os.path.dirname(_os.path.dirname(__file__)) + '/version.txt'
-_FILE = open(_version, 'r')
-_text = [x.strip() for x in _FILE.read().split('\n')]
-_FILE.close()
+def _get_version_info():
+	opd = _os.path.dirname
+	_version = opd(opd(__file__)) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__version_number__  = _text[2].split(':')[-1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '2.3.9'
+		__detailed_version__  = '2.3.9'
+		__doc_version__ = '2.3.9'
+		#__api_version__  = 23800
+		__release_date__ = '?'
+	return (__version__, __detailed_version__, __version_number__,
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__, __version_number__,
+ __doc_version__, __release_date__) = _get_version_info()
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__version__	 = _text[0]
-__detailed_version__  = _text[1]
-__version_number__  = _text[2].split(':')[-1]
-__doc_version__  = _text[2].split(':')[-1]
-__release_date__  = _text[3].split(':')[-1]
 __packagename__ = 'Qshot'
 __previous_version__ = '3.0'
 __version_string__ = '%s' % __version__
@@ -96,6 +111,7 @@ def __SCRIPT_PATHS(): pass
 ##ROOT_PACKAGE = shitdir
 ##ROOT_EXTERNAL = shitdir + '/external'
 ##PYTHON = 'C:/python26/python.exe'
+##PYTHONW = 'C:/python26/pythonw.exe'
 ##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 ##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
@@ -122,6 +138,10 @@ class ShotgunError(Exception):
 class QueryError(Exception):
 	pass
 class FindOneError(Exception):
+	pass
+class FUCK_THIS_SHIT(Exception):
+	pass
+class QueryRefactor(Exception):
 	pass
 
 
@@ -194,6 +214,22 @@ def attach_rollbar(swallow_stdout=True):
 	return rollbar
 
 
+def get_rollbar():
+	global ROLLBAR
+	if ROLLBAR:
+		import rollbar
+		return rollbar
+	else:
+		environment = get_environment()
+		version = __detailed_version__
+
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+		ROLLBAR = True
+	return rollbar
+
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
@@ -208,10 +244,6 @@ class _NULL(object):
 	def __repr__(self):
 		return 'NULL'
 NULL = _NULL()
-if NULL:
-	print 'NULL 1'
-else:
-	print 'NADA'
 
 DEBUG = {}
 MODULES = {}
@@ -341,7 +373,9 @@ def __SESSION():pass
 ##def get_module(what, page_type, projectname, default):
 ##	return get_page_module(page_type, projectname, what,
 
-def get_page_module(page_type, projectname, what, default=None):
+def get_page_module(page_type, projectname, what, default=None, modules=None):
+	if modules and what in modules:
+		return modules[what]
 	import imp
 	page_type = page_type.lower()
 	if page_type=='mytasks':
@@ -380,6 +414,7 @@ def get_page_module(page_type, projectname, what, default=None):
 _get_page_module = get_page_module
 
 
+
 if __name__=='__main__':
 	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
@@ -393,29 +428,50 @@ USER_SIGNATURES = {
 	'martin':  'mask'
 }
 
+
+import qshot.loggers as _loggers
 class Command(object):
+	__log = _loggers.register_logger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
+	_lazy = True
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=False, **kwargs):
+	def __init__(self, parent=None, lazy=None, **kwargs):
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
+		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent
 		self.args = kwargs
+		if lazy is None:
+			lazy = self._lazy
 		if not lazy:
 			#self.before()
-			self.main()
+			self.execute()
 			#self.after()
 			#self.command_run.emit(self.__class__.__name__, self.__dict__)
 			if self._report:
 				self.report()
 
-	def main(self, *args, **kwargs):
+	def execute(self, *args, **kwargs):
+		self.__log.info('')
+		self.main()
+		if self._report:
+			self.report()
 		raise Exception('The main() method must be implemented on the subclass')
 
+	def before(self):
+		pass
+
+	def main(self):
+		raise Exception('The main() method must be implemented on the subclass')
+
+	def after(self):
+		pass
+
 	def warning(self, message):
-		from qshot.qt import QtGui
+		self.__log.warning('')
 		if self.parent and message:
+			from qshot.qt import QtGui
 			QtGui.QMessageBox.warning(self.parent, 'Warning',
 				                      message,
 			                          QtGui.QMessageBox.Ok)
@@ -435,6 +491,7 @@ class Command(object):
 			                          message, QtGui.QMessageBox.Ok)"""
 
 	def messageBox(self, level, message, title=''):
+		self.__log.debug('%s %s' % (level, message))
 		from qshot.qt import QtGui
 		if level=='info':
 			box = QtGui.QMessageBox.information
@@ -451,6 +508,7 @@ class Command(object):
 
 
 	def report(self, message='', level='info', **extra_data):
+		self.__log.debug('%s %s' % (level, message))
 		import sys,pprint
 		#if shitbang:
 		#	message += '\n' + pprint.pformat(shitbang)
@@ -469,25 +527,25 @@ class Command(object):
 
 
 	def raise_exception(self, err):
+		self.__log.error(repr(err))
 		raise type(err), err, _sys.exc_info()[2]
 
 
-	def show_traceback(self, x):
+	def show_traceback(self, exception):
 		from qshot.qt import QtGui
-		if isinstance(x, (OSError, WindowsError)):
-			message = unicode(x)
-		else:
-			message = repr(x)
+		message = u'%s: %s' % (exception.__class__.__name__,
+	                          unicode(exception))
 
 		from qshot.lib.error_handling import stacktrace
-		stack = stacktrace(x)
+		stack = stacktrace(exception)
 
 		import qshot.programs.dragon.create_take_gui as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
 				        message, more_text='\n'.join(stack))
-		self.raise_exception(x)
+		self.raise_exception(exception)
 
 	def registerGuiToMainWindow(self, what, gui):
+		self.__log.debug('%s %s' % (what, gui))
 		windowList = self.parent.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT
 		windowList[what].append(gui)
 
@@ -504,14 +562,54 @@ def _entity_dict(entity):
 		return entity
 	return entity.copy_data()
 
+class _Compatibility(object):
+	@classmethod
+	def copy_data(cls, entity):
+		return copy_data(entity)
+
+	@classmethod
+	def entity_dict(cls, entity):
+		return _entity_dict(entity)
+compatibility = _Compatibility()
+
+
+def storage(what=''):
+	what = what or ''
+	if 'elias' in what or LOCATION == 'animando':
+		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg' in what:
+		storage = 'R:/kongsberg/qshot_storage'
+	else:
+		storage = 'S:/pipeline/qshot_storage2'
+
+	if what in ('placeholders', 'project_banners', 'filetypes'):
+		return Path(storage + '/misc/' + what)
+	return Path(storage)
+
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+MEGA = True
+
+def _get_app_from_parent(parent):
+	if not MEGA:
+		return False
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		if not upstairs:
+			return None
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 if __name__=='__main__':
 	print get_environment()['text']
 	find('Asset', projectname='knutsen', code='amanda')
-##	import qshot
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-##	qshot.LoggedInUser.set_user('hege')
-##	print qshot.LoggedInUser.name
-##	print qshot.LoggedInUser.user
-####	print qshot.LoggedInUser.name
-####	print qshot.LoggedInUser.user

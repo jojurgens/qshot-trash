@@ -1,6 +1,10 @@
+import qshot
 from qshot.entities.shot.page.shot_toolbar import *
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-import qshot.qgrid.menus
+if qshot.QGRID1:
+	import qshot.qgrid.menus as qgrid_menus
+else:
+	import qshot.qgrid2.menus as qgrid_menus
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(ToolBar):
@@ -9,6 +13,11 @@ class ToolBar(ToolBar):
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
+
+	def __init__(self, parent, MEGA=None, **kwargs): # 2.6
+		self.APP = qshot._get_app_from_parent(parent)
+		assert self.APP is MEGA
+		super(ToolBar, self).__init__(parent, **kwargs)
 
 	def add_items(self):
 		lay = self.mainLayout
@@ -54,8 +63,8 @@ class ToolBar(ToolBar):
 		self.groupingButtons = []
 		for i in range(3):
 			groupButt = QtGui.QPushButton('Group %i' % (i+1))
-			menu = qshot.qgrid.menus.GroupingMenu(self, self.view_controller.COLUMNS,
-			                                      view = self.view_controller.viewManager.gridView)
+			menu = qgrid_menus.GroupingMenu(self, self.APP, self.view_controller.COLUMNS,
+			                                view = self.view_controller.viewManager.gridView)
 			menu.sig_setGrouping.connect(
 			    lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
 			groupButt.setMenu(menu)
@@ -80,8 +89,8 @@ class ToolBar(ToolBar):
 
 	def add_view_buttons(self):
 		super(ToolBar, self).add_view_buttons()
-		from qshot.gui.misc import setup_reload_button
-		butt = setup_reload_button(self)
+		from qshot.lib.debug import build_reload_button
+		butt = build_reload_button(self)
 		self.addWidget(butt)
 
 	def _emitChanged(self, *x):

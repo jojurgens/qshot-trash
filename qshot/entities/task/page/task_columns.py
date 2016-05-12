@@ -2,14 +2,13 @@ import sys
 edit = True
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns as qgrid_columns
-import qshot.entities.qgrid
-import qshot.qgrid.data
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
-from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+from qshot.gui.datatypes.thumbnail import ThumbnailColumn, FilmStripCell
+import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
-import qshot.qgrid.delegates
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
 
@@ -51,25 +50,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    'gridConfig': self.gridConfig,
 		    'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
 		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
-		    'defaultColumnWidths': {'SORT_FIELD': 0,
-		                            'code': 153,
-		                            'link': 140,
-		                            'created_at': 50,
-		                            'created_by_str': 50,
-		                            'due_date': 115,
-		                            'duration_str': 72,
-		                            'estimate_str': 52,
+		    'defaultColumnWidths': {' ': 0,
+		                            'SORT_FIELD': 0,
+		                            'bid_days': 31,
+		                            'code': 163,
+		                            'created_at': 65,
+		                            'created_by_str': 52,
+		                            'due_date': 74,
 		                            'hack': 0,
-		                            'id': 40,
-		                            'projectname': 64,
-		                            'sg': 423,
+		                            'id': 38,
+		                            'link': 116,
+		                            'note_count': 20,
+		                            'projectname': 48,
+		                            'remaining': 49,
+		                            'seq_asstype': 61,
+		                            'sg': 71,
 		                            'start_date': 111,
-		                            'status': 64,
+		                            'status': 27,
 		                            'step': 74,
 		                            'thumbnail': 39,
-		                            'updated_at': 120,
+		                            'updated_at': 64,
 		                            'updated_by_str': 75,
-		                            'usernames': 64},
+		                            'usernames': 65,
+		                            'worked': 36},
 		'columns_hide': {}
 		}
 		return args
@@ -86,12 +89,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
 		                        gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': True}),
-
 		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
 
 		    ('link',    'Link',          'str',        False,
 		            {'cellClass':task_cell.TaskLinkCell,
-		             'cellDelegateClass': task_cell.TaskLinkDelegate
+		             'cellDelegateClass': qgrid_entities.IconTextDelegate
 		             }),
 
 		    ('seq_asstype',    'Sequence',          'str',        False,
@@ -99,10 +101,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 		    TaskStepColumn(gridConfig=gridConfig),
 		    TaskCodeColumn(gridConfig=gridConfig),
+		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
+		    ('status_changed',   '',   'str',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
-		    ('bid_days',   'Default Days',    'float',   True  , {'hidden':False, 'tip': TIP}),
+		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
 
 		    ('duration',   'Estimated Days',   'float',      True,
 		     {'cellContextMenu': task_menu.TaskDateMenu,
@@ -123,7 +127,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
 		             'hidden': True,
-		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True
 		             }),
@@ -131,14 +135,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('due_date',      'Deadline',          'entitylist', False,
 		            {'wordwrap': True,
 		             'cellClass':task_cell.TaskDateCell,
-		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
 
-		    #('sg',            'Shotgun Id',  'int',        False, {'hidden': True}),
-			('note_count',    '',  'str',        False, {'hidden': True}),
+			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
-		]
+		]		
+		# self.columns_by_name['created_at']['hidden'] = False # 2.6
 		return columnConfig
 
 
@@ -148,11 +152,29 @@ class TaskCodeColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
         'name': 'code',
-        'editable': QCONFIG2.permissions.edit['Task.code'],
+        'editable': True,
 	    'hidden': True,
         'nicename': 'Name',
         'cellClass': task_cell.TaskCodeCell,
-        'cellDelegateClass': task_cell.TaskCodeDelegate,
+	    #'cellDelegateClass': task_cell.TaskCodeDelegate,
+	    'html': True,
+	    'wordwrap': True,
+        'cellContextMenu': None
+    }
+
+
+class TaskNoteCountColumn(qgrid_columns.Column):
+	_defaults = {
+        'datatype': 'str',
+        'code': 'note_count',
+        'name': 'Notesx',
+        'editable': False,
+	    'hidden': False,
+        'nicename': 'Notes',
+        'cellClass': task_cell.TaskNoteCountCell,
+	    'cellDelegateClass': task_cell.TaskNoteCountDelegate,
+	    'html': True,
+	    'wordwrap': True,
         'cellContextMenu': None
     }
 
@@ -163,7 +185,7 @@ class TaskThumbnailColumn(qgrid_columns.Column):
         'code': 'thumbnail',
         'editable': False,
         'nicename': 'Thumbnail',
-        'cellClass': qshot.gui.datatypes.thumbnail.FilmStripCell,
+        'cellClass': FilmStripCell,
         'cellContextMenu': None,
         'showMenuOnDoubleClick': False
     }
@@ -180,9 +202,10 @@ class TaskStepColumn(qgrid_columns.Column):
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
-        'tooltip': 'Pipeline Step'
+        'tooltip': 'Pipeline Step',
+	    'editable': True
     }
 	def __init__(self, *args, **kwargs):
 		super(TaskStepColumn, self).__init__(*args, **kwargs)
@@ -199,9 +222,9 @@ class TaskStepColumn3(qgrid_columns.Column):
         'nicename': 'Step', # clean up this mess, Name is Name, not NiceName BABABABAHWSHSD
         #'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StepCell3,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': None,
-        'tooltip': 'Pipeline Step'
+        'tooltip': 'Pipeline Step',
     }
 
 ##	def __init__(self, *args, **kwargs):
@@ -219,7 +242,7 @@ class TaskStatusColumn(qgrid_columns.Column):
         'nicename': 'Status',
         'listValues': [st.name for st in _statuses],
         'cellClass': task_cell.StatusCell,
-        'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
+        'cellDelegateClass': qgrid_entities.IconTextDelegate,
         'cellContextMenu': task_menu.TaskStatusMenu,
         'showMenuOnDoubleClick': True
         #'cellContextMenu': TaskStatusMenu

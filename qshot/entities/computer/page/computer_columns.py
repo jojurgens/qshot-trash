@@ -1,4 +1,8 @@
-import qshot.qgrid.columns as qgrid_columns
+import qshot
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
@@ -15,9 +19,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
             ('hack',                   '.',             'str',      False,  {'hidden':True, 'private':True}),
             ('id',                    'Qshot id',             'int',      False,  {'hidden':True}),
             ('spiceworks_id',         'SpiceWorks id',             'int',      False,  {'hidden':True}),
-             ('production',            '',              'bool',     True,   {}),
+             #('production',            '',              'bool',     True,   {}),
              ('device_type',           'Type',          'str',      False,   {}),
-             ('code',                  'Name',              'str',      False,   {}),
+             ('code',                  '',              'str',      False,   {'hidden':True}),
+             ('name',                  '',              'str',      False,   {}),
+             ('category',              '',              'str',      True,   {}),
              ('primary_owner_name',    'Owner',         'str',      False,   {}),
 
             ('qshot',                  '',              'str',      True,   {}),

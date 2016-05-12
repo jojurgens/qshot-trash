@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+
+# 2.5: _after_build() - @qshot.catch_errors # Georg bizarro bug - self.accordions empty
+
 import sys, time
 import pprint
 import qshot
@@ -9,10 +12,11 @@ import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.stateful as stateful
 accordion.AccordionWidget.NoDragDrop = True
 import qshot
-import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+#import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
+if qshot.QGRID1:
+	import qshot.qgrid.methods
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -106,8 +110,10 @@ class SideBar(stateful.StatefulScrollArea):
 		self.mainLayout.insertWidget(0, acc)
 
 		self._addItems()
+
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
+
 		self.refreshClearButtons()
 		self.applySidebarSettings()
 		self._setupBoxSignals()
@@ -146,7 +152,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'customSearch')\
 		   and self.customSearch.checkBox.isChecked():
-			if self.custom_search.text().strip().startswith('qshot://'):
+			if self.customSearch.text().strip().startswith('qshot://'):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
@@ -670,6 +676,7 @@ class CustomSearchWidget(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(CustomSearchWidget, self).__init__(parent)
+		self.hide()
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 		self.checkBox = QtGui.QCheckBox('Custom Filter')
@@ -697,6 +704,7 @@ class CustomSearchWidget(QtGui.QWidget):
 
 	def setActive(self, state, blockSignals=True):
 		qth.setValue(self.checkBox, state, blockSignals)
+		self.show()
 
 	def clearCustomSearch(self, *x):
 		"""Disable custom_search checkBox and re-enabole accordion"""
@@ -705,6 +713,10 @@ class CustomSearchWidget(QtGui.QWidget):
 		qth.setValue(self.lineEdit, '', True)
 		QtGui.QApplication.processEvents() # 2015-02-01
 		self.parent()._emit_filters_changed()
+		self.hide()
+
+	def text(self):
+		return self.lineEdit.text().strip()
 
 def _demo(sidebar_class, config_page, launch=True, **kwargs):
 	from qshot.qt.window import MainWindow

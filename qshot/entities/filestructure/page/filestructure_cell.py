@@ -1,10 +1,12 @@
 import time
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.qgrid.data as qgrid_data
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.entities.qgrid as qqgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as conftasks
 import qshot.icons2 as qicons
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 
 class ProjectFilesIconCell(qgrid_data.Cell):
 
@@ -24,7 +26,7 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 		#if code=='status' and self._rowSourceData['closed']:
 		#	img = _ICONS['status']['closed']
 		if self.value:
-			if code == 'code' \
+			if code in ('code','name') \
 			   and self._columnConfig.gridConfig['config_page']['page_type'] == 'PublishEvent':
 				img = qicons.qshot.qpublish16
 			elif code=='category':
@@ -64,7 +66,7 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 def _delegate_getColors(data, fontColor, backgroundColor):
 	rowData = data._rowSourceData
 	if rowData['entity_type'] == 'ProjectFile':
-		if not rowData['exists']:
+		if not rowData['file_exists']:
 			fontColor = QtGui.QColor(133,133,133)
 		elif rowData['category'] == 'Public':
 			fontColor = QtGui.QColor('#75e194') # green
@@ -79,7 +81,7 @@ class ProjectFileDelegate(qgrid_delegates.BaseDelegate):
 		    super(ProjectFileDelegate, self).getColors(painter, option, index, data, **kwargs)
 		return _delegate_getColors(data, fontColor, backgroundColor)
 
-class ProjectFileIconDelegate(qqgrid.IconTextDelegate):
+class ProjectFileIconDelegate(qgrid_entities.IconTextDelegate):
 	def getColors(self, painter, option, index, data, *args, **kwargs):
 		fontColor, backgroundColor = \
 		    super(ProjectFileIconDelegate, self).getColors(painter, option, index, data, **kwargs)

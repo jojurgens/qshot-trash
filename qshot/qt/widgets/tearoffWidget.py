@@ -80,7 +80,7 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 		event.ignore()
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(widget)
 	#widget.setLayout(layout)
@@ -90,4 +90,4 @@ if __name__=='__main__':
 	#tearOff.setLayout(toLayout)
 	layout.addWidget(tearOff)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

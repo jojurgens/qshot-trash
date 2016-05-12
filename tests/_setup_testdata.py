@@ -25,7 +25,7 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
-def project_seq_shots(commit=True):
+def project_seq_shots(commit=True, num_shots=5):
 	print 'setupData2', m.Project.session
 	project = m.Project('project')
 	project.add_to_session()
@@ -33,18 +33,20 @@ def project_seq_shots(commit=True):
 	seq1 = m.Sequence('seq1', project=project)
 	seq2 = m.Sequence('seq1', project=project)
 
-	shots2 = [m.Shot('seq2_shot%i' % (i+1),
-	                 cut_in=0, cut_out=10,
-	                 project=project, sequence=seq2) for i in range(5)]
 	shots1 = [m.Shot('seq1_shot%i' % (i+1),
 	                 cut_in=0, cut_out=10,
-	                 project=project, sequence=seq1) for i in range(5)]
+	                 project=project, sequence=seq1) for i in range(num_shots)]
+
+	shots2 = [m.Shot('seq2_shot%i' % (i+1),
+	                 cut_in=0, cut_out=10,
+	                 project=project, sequence=seq2) for i in range(num_shots)]
 	if commit:
 		project.commit()
 
 	return {
 	    'project': project,
-	    'seq1': seq1, 'seq2': seq2,
+	    'seq1': seq1,
+	    'seq2': seq2,
 	    'shots1': shots1,
 	    'shots2': shots2}
 
@@ -105,27 +107,51 @@ def assets_with_tasks(data, commit=True):
 		m.Asset.commit()
 
 
+
 def takes_with_versions(data, commit=False):
 	data = data or project_seq_shots(commit=False)
-	shot = data['shots1'][0]
-	data['takes'] = {
-	    'anim1_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, main=True),
-	    'anim1_t2':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1, status='rej'),
-	    'anim2_t1':  m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1),
-	    'clean1_t1': m.Take(shot.code+'_anim1_t1', shots=[shot], project=data['project'], layer='anim1', takenum=1)}
+	p,s = data['project'],data['shots1'][0]
+	t = data['takes'] = {
+	    'anim1_t1':  m.Take(s.code+'_anim1_t1', shots=[s], project=p, layer='anim1', takenum=1, main=True),
+	    'anim1_t2':  m.Take(s.code+'_anim1_t1', shots=[s], project=p, layer='anim1', takenum=1, status='rej'),
+	    'anim2_t1':  m.Take(s.code+'_anim1_t1', shots=[s], project=p, layer='anim1', takenum=1),
+	    'clean1_t1': m.Take(s.code+'_anim1_t1', shots=[s], project=p, layer='anim1', takenum=1)}
 
-	def make_version(layer, takenum, step, **kwargs):
+	def make_version(project, shot, takes, layer, takenum, step, **kwargs):
 		return m.Version(shot.code+'_%s_t%i_%s' % (layer, takenum, step),
-		                 take = data['takes']['%s_t%i' % (layer, takenum)],
-		                 shot=shot, project=data['project'], **kwargs)
+			             take = data['takes']['%s_t%i' % (layer, takenum)],
+			             shot = shot,
+			             project = project,
+			             **kwargs)
+
 	data['versions'] = {
-	    'anim1_t1_shoot':   make_version('anim1', 1, 'shoot', master=True),
-	    'anim1_t1_denoise': make_version('anim1', 1, 'denoise', master=True),
-	    'anim2_t1_shoot':   make_version('anim1', 2, 'shoot'),
-	    'anim1_t2_shoot':   make_version('anim2', 1, 'shoot'),
-	    'anim1_t2_denoise': make_version('anim2', 1, 'denoise'),
-	    'anim1_t2_cleanup': make_version('anim2', 1, 'cleanup'),
-	    'clean1_t1_shoot':  make_version('clean1', 1, 'shoot')}
+	    'anim1_t1_shoot':   make_version(p, s, t, 'anim1', 1, 'shoot',   master=True),
+	    'anim1_t1_denoise': make_version(p, s, t, 'anim1', 1, 'denoise', master=True),
+	    'anim2_t1_shoot':   make_version(p, s, t, 'anim1', 2, 'shoot'),
+	    'anim1_t2_shoot':   make_version(p, s, t, 'anim2', 1, 'shoot'),
+	    'anim1_t2_denoise': make_version(p, s, t, 'anim2', 1, 'denoise'),
+	    'anim1_t2_cleanup': make_version(p, s, t, 'anim2', 1, 'cleanup'),
+	    'clean1_t1_shoot':  make_version(p, s, t, 'clean1',1, 'shoot')}
+	if commit:
+		m.Take.commit()
+
+
+def seq2_shot_with_versions(data, commit=False):
+	data = data or project_seq_shots(commit=False)
+	shot = data['shots2'][0]
+	def make_version(layer, versionnum, step, **kwargs):
+		return m.Version(shot.code+'_%s_v%03d' % (layer, versionnum),
+		                 shot = shot, project = data['project'],
+		                 step = step, **kwargs)
+	data['versions'] = {
+	    'main_v001':  make_version('anim1', 1, 'render', master=True),
+	    'main_v002':  make_version('anim1', 1, 'render', master=True),
+	    'main_v003':  make_version('anim1', 2, 'render'),
+	    'main_v004':  make_version('anim2', 1, 'render', master=True),
+	    'fix_v001':   make_version('fix',   1, 'render'),
+	    'fix_v002':   make_version('fix',   2, 'render'),
+	    'fix_v003':   make_version('fix',   2, 'render')}
+
 	if commit:
 		m.Take.commit()
 

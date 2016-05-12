@@ -6,7 +6,7 @@ import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
-from qshot.config import no_project
+from qshot.config import default_projects
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger
@@ -31,16 +31,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        }
 	    }
 	}
-	__debug = register_logger(_LOGNAME + '.Page').debug
+	__log = register_logger(_LOGNAME + '.Page')
 
 	def __init__(self, *args, **kwargs):
-		self.__debug('')
+		self.__log.debug('')
 		self.___BUILT = False
 		super(Page, self).__init__(*args, **kwargs)
 
 	def _afterBuild(self): # signal?
 		#super(Page, self).build()
-		self.__debug('')
+		self.__log.debug('')
 		if self.___BUILT:
 			print 'project.Page.build() called twice'
 		self.___BUILT = True
@@ -77,13 +77,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 ##	def _build_pagelayout(self):
-##		self.__debug('')
+##		self.__log.debug('')
 ##		from qshot.entities.project.page.project_page_layout import PageLayout
 ##		self.GUI.page_layout = PageLayout(self.widget, self._widget_name)
 
 
 ##	def _set_toolbar(self, width=None, height=None):
-##		self.__debug('')
+##		self.__log.debug('')
 ##		steps = qshot.config_tasks.get_steps('Shot', self.projectname)
 ##		tb = project_toolbar.Toolbar(self.widget, self,
 ##		                             APP_ID = self._app_id,
@@ -118,12 +118,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	                                thisSuckerIsCalledByDetailsTab=False):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
-		self.details.set_values([x.sourcedata for x in rows])
-		self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
-
+		if not self.details:
+			print '\nFUCKFAIL: ProjectPage.details'
+			return
+		if rows:
+			self.details.set_values([x.sourcedata for x in rows])
+			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+		else:
+			self.details.clear()
 
 	def _startfile(self, what):
-		self.__debug(what)
+		self.__log.debug(what)
 		rows = self.view2().getSelected()
 		if len(rows)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
@@ -141,7 +146,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _cmd_open_thing(self, what):
-		self.__debug(what)
+		self.__log.debug(what)
 		entities = self.get_selected_entities()
 
 		def thing_exists(thing):
@@ -200,7 +205,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				Path(thing).startfile()
 
 	def cmd_play_rv(self, thing):
-		self.__debug('')
+		self.__log.debug('')
 		import qconfig.environment as qenv
 		import subprocess
 		rv = qenv.get_rv(local_first=True)
@@ -208,7 +213,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def cmd_play(self, *x):
-		self.__debug('')
+		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(500, lambda: self.widget.setCursor(Qt.ArrowCursor))
 ##		WIDGET = self.widget
@@ -225,7 +230,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def cmd_open_folder(self):
-		self.__debug('')
+		self.__log.debug('')
 		self._cmd_open_thing('root folder')
 
 	def get_info(self):
@@ -321,7 +326,7 @@ def pretty_number(n):
 	def _on_grid_selection_changed(self, view, rows):
 		super(Page, self)._on_grid_selection_changed(view, rows)
 		if rows:
-			self.__debug('emit signal_go_to_project')
+			self.__log.debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
 
 
@@ -337,8 +342,8 @@ class ProjectWindow(QtGui.QMainWindow):
 
 		self.page = Page(self,
 		                 app_id = ('qScripts', 'qShot_2.4'),
-		                 project = no_project,
-		                 projectname = no_project['code'],
+		                 project = default_projects['no_project'],
+		                 projectname = default_projects['no_project']['code'],
 		                 config_global = self.config_global)
 		self.setCentralWidget(self.page.widget)
 		self.page.build()
@@ -346,7 +351,7 @@ class ProjectWindow(QtGui.QMainWindow):
 	def showEvent(self, event):
 		super(ProjectWindow, self).showEvent(event)
 		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-		self.page.loadManager.megaLoad()
+		self.page.loadManager.megaLoad(load_secret='sdaoisdoao')
 
 	@classmethod
 	def launch(cls):
@@ -360,7 +365,7 @@ if __name__=='__main__':
 	tm = time.time()
 	ProjectWindow.launch()
 ##	from qshot.gui.main_config import Config
-##	#app = QtGui.QApplication([])
+##	#qapp = QtGui.QApplication([])
 ##	class ProjectWindow(QtGui.QMainWindow):
 ##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 ##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
@@ -377,4 +382,4 @@ if __name__=='__main__':
 ##	page.build()
 ##	window.show()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
-	app.exec_()
+	qapp.exec_()

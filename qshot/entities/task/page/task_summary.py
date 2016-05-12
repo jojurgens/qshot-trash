@@ -1,15 +1,17 @@
 import datetime as dt
 import os, time
-import qshot.icons2 as qicons
 from random import randint
 import qshot
 from qshot.qt import QtGui, Qt, QtCore
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
-import qshot.qgrid.config as QGRID_CONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.lib.timedate as timedate
-import qshot.qgrid.delegates
+if qshot.QGRID1:
+	import qshot.qgrid.config as QGRID_CONFIG2
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -214,7 +216,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 
 
-class TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
+class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
 	_colors = {
@@ -712,7 +714,7 @@ def pretty_date(date, date_format='%B %d'):
 
 
 
-class TaskSummaryColumn(qshot.qgrid.columns.Column):
+class TaskSummaryColumn(qgrid_columns.Column):
 	def __init__(self, step, **kwargs):
 		import task_menu
 		self._defaults = {

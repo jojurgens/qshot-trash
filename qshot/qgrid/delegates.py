@@ -1,5 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
+__all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
+           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
+           'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
+           'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
+           'Qt', 'SpinBoxDelegate', 'ViewError']
+
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 
@@ -10,6 +16,7 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
@@ -36,92 +43,68 @@ REUSE = True
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
+	_manualWordWrap = WORDWRAP
 ##	def __init__(self, *args, **kwargs):
 ##		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
-	if REUSE:
-		def __init__(self, *args, **kwargs):
-			super(HtmlDelegate, self).__init__(*args, **kwargs)
-##			self._pens = QtGui.QPen(QtGui.QColor(222,222,2))
-			self._metrics = None
-			self._lineHeight = 0
+	def __init__(self, *args, **kwargs):
+		super(HtmlDelegate, self).__init__(*args, **kwargs)
+		self._metrics = None
+		self._lineHeight = None
+		self._margin_left = 2
+		self._margin_right = 2
+		self._horizontal_align = Qt.AlignLeft
+		self._vertical_align = Qt.AlignTop
 
 	def paintText(self, painter, option, index, cell, fontColor, text):
-		if TIMING:
-			TM = time.time()
-			colName = cell._columnConfig.code
-			TIMING['HtmlDelegate'].setdefault(colName, 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-setup', 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-wrap', 0)
-##			TIMING['HtmlDelegate'].setdefault(colName+'-paint', 0)
-			TIMING['HtmlDelegate'].setdefault(colName+'-DOC', 0)
-		else:
-			colName = None
+		self.__timing0_a(cell)
 
-		if WORDWRAP and not self.columnSingle['html']:
+		if self._manualWordWrap and not self.columnSingle['html']:
 			self.__paintText_wordWrap(painter, option, index, cell, fontColor, text)
 		else:
 			self.__paintText_Qdoc(painter, option, cell, fontColor, text)
 
-		if TIMING:
-			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
-				text = ('\n\nHtmlDelegate %i calls; '
-				        '\nWRAP total: %s'
-				        '\nDOC  total: %s') % (TIMING['HtmlDelegate-calls'],
-				                               round(TIMING['HtmlDelegate-total'], 4),
-				                               round(TIMING['HtmlDelegate-DOC-total'], 4))
-				for k in sorted(TIMING['HtmlDelegate']):
-					text += '\n%s%s' % (k.ljust(23, '.'),
-					                    round(TIMING['HtmlDelegate'][k], 4))
-					if 'DOC' in k:
-						text += '\n'
-
-				#text += '%sDOC: %s'
-				print text
+		self.__timing0_b()
 
 
 	def __paintText_wordWrap(self, painter, option, index, cell, fontColor, text):
-		if TIMING:
-			TM = time.time()
-			if colName+'-setup' in TIMING['HtmlDelegate']:
-				tmm = time.time()
+		"""
+		Caculate wordwrap with QFontMetrics rather than using a QTextDocument
+		for wordwrap. This is signifantly faster.
+
+		Html is not supported, so the delegate will switch to __paintText_Qdoc automatically when needed.
+
+		TODO: Deal w backslah/forward slash
+			  Allow breaking anywhere when only one word on line (Qt default)
+			  Consider supporting som kind of word wrap library?
+		"""
+		TM, tmm = self.__timing1()
 		rect = option.rect
-		margin_left = 2
-		margin_right = 2
-		horizontal_align=Qt.AlignLeft
-		vertical_align=Qt.AlignTop
 
-		if REUSE:
-			painter.setPen(fontColor.toRgb())
-			if not self._metrics:
-				self._metrics = QtGui.QFontMetrics(painter.font())
-				self._lineHeight = self._metrics.height()
-			metrics = self._metrics
-		else:
-			painter.setPen(fontColor.toRgb())
-			metrics = QtGui.QFontMetrics(painter.font())
+		painter.setPen(fontColor.toRgb())
+		if not self._metrics:
+			# Store metrics for painter's font the fist time this method is called
+			self._metrics = QtGui.QFontMetrics(painter.font())
+			self._lineHeight = self._metrics.height()
+		metrics = self._metrics
 
-		rectWidth = rect.width() - margin_left - margin_right
+		rectWidth = rect.width() - self._margin_left - self._margin_right
 		rectHeight = rect.height()
 
-		if TIMING:
-			if colName+'-setup' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-setup'] += time.time() - tmm
-			if colName+'-wrap' in TIMING['HtmlDelegate']:
-				tmm = time.time()
+		tmm = self.__timing2(tmm)
 
 		maxLines = rectHeight / self._lineHeight
 		wordWidths = []
 		if ':' in text and ('/' in text or '\\' in text):
 			# todo: specify in columnConfig if this is a path, oh and win/lin slash setting
-			text = text.replace('/','\\')
+			text = text.replace('/','\\') # if nt
 			separatorWidth = metrics.width('\\')
 			for x in text.split('\\'):
 				wordWidth = metrics.width(x)
 				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+'\\'])
 			wordWidths[-1][2] = wordWidths[-1][2][:-1]
 		elif ' ' in text:
-			separatorWidth = metrics.width(' ')
+			separatorWidth = metrics.width(' ') # separatorWIdth is width of single space
 			for x in text.split(' '):
 				wordWidth = metrics.width(x)
 				wordWidths.append([wordWidth+separatorWidth, wordWidth, x+' '])
@@ -164,33 +147,24 @@ class HtmlDelegate(BaseDelegate):
 				currentLineWidth = wordWidth
 		LINES.append(''.join(currentLine))
 
-		if TIMING:
-			if colName+'-wrap' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-wrap'] += time.time() - tmm
-			if colName+'-paint' in TIMING['HtmlDelegate']:
-				tmm = time.time()
+		tmm = self.__timing3(tmm)
 
-		textRect = QtCore.QRect(rect.x() + margin_left,
+		textRect = QtCore.QRect(rect.x() + self._margin_left,
 		                        rect.y() + 2,
 		                        rectWidth,
 		                        rectHeight) # rectHeight not -10, because the row might not be high enough for this
-		#painter.fillRect(textRect, QtGui.QColor('blue'))
-		painter.drawText(rect.x() + margin_left,
+
+		painter.drawText(rect.x() + self._margin_left,
 		                        rect.y() + 2,
 		                        rectWidth,
 		                        rectHeight,
-	                     vertical_align | horizontal_align,
+	                     self._vertical_align | self._horizontal_align,
 	                     '\n'.join(LINES))
-		if TIMING:
-			if colName+'-paint' in TIMING['HtmlDelegate']:
-				TIMING['HtmlDelegate'][colName+'-paint'] += time.time() - tmm
+		self.__timing4(tmm, TM)
 
-			TM = time.time() - TM
-			TIMING['HtmlDelegate-total'] += TM
-			TIMING['HtmlDelegate-calls'] += 1
-			TIMING['HtmlDelegate'][colName] += TM
 
 	def __paintText_Qdoc(self, painter, option, cell, fontColor, text):
+		"""Use a QTextDocument for draing text, rather than calculating wordwrap manually"""
 		TMD = time.time()
 		rect = option.rect
 		width, height = rect.width(), rect.height()
@@ -246,6 +220,69 @@ class HtmlDelegate(BaseDelegate):
 			TIMING['HtmlDelegate-DOC-total'] += TMD
 
 
+
+
+
+	def __timing0_a(self, cell):
+			if TIMING:
+				TM = time.time()
+				colName = cell._columnConfig.code
+				TIMING['HtmlDelegate'].setdefault(colName, 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-setup', 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-wrap', 0)
+##			TIMING['HtmlDelegate'].setdefault(colName+'-paint', 0)
+				TIMING['HtmlDelegate'].setdefault(colName+'-DOC', 0)
+	def __timing0_b(self):
+		if TIMING:
+			if TIMING['HtmlDelegate-calls'] % 1000 == 0:
+				text = ('\n\nHtmlDelegate %i calls; '
+			            '\nWRAP total: %s'
+			            '\nDOC  total: %s') % (TIMING['HtmlDelegate-calls'],
+			                                   round(TIMING['HtmlDelegate-total'], 4),
+			                                   round(TIMING['HtmlDelegate-DOC-total'], 4))
+				for k in sorted(TIMING['HtmlDelegate']):
+					text += '\n%s%s' % (k.ljust(23, '.'),
+				                        round(TIMING['HtmlDelegate'][k], 4))
+					if 'DOC' in k:
+						text += '\n'
+				#text += '%sDOC: %s'
+				print text
+	def __timing1(self):
+		if TIMING:
+			TM = time.time()
+			if colName+'-setup' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+			return TM, tmm
+		return None, None
+	def __timing2(self, tmm):
+		if TIMING:
+			if colName+'-setup' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-setup'] += time.time() - tmm
+			if colName+'-wrap' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+		return tmm
+	def __timing3(self, tmm):
+		if TIMING:
+			if colName+'-wrap' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-wrap'] += time.time() - tmm
+			if colName+'-paint' in TIMING['HtmlDelegate']:
+				tmm = time.time()
+		return tmm
+	def __timing4(self, tmm, TM):
+		if TIMING:
+			if colName+'-paint' in TIMING['HtmlDelegate']:
+				TIMING['HtmlDelegate'][colName+'-paint'] += time.time() - tmm
+
+			TM = time.time() - TM
+			TIMING['HtmlDelegate-total'] += TM
+			TIMING['HtmlDelegate-calls'] += 1
+			TIMING['HtmlDelegate'][colName] += TM
+
+"""
+
+	def createEditor(self, parent, option, index):
+		# BaseDelegate's createEditor isn't called by PySide for some reason
+		pass
 ##	def createEditor(self, parent, option, index):
 ##		if not self.editable:
 ##			return
@@ -294,7 +331,7 @@ class HtmlDelegate(BaseDelegate):
 ####		editor.selectAll()
 ####		cursor.setPosition(0)
 ####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
-
+"""
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -340,6 +377,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 		if self.noButtons:
 			self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.editor
 
 	def setEditorData(self, spinBox, index):
@@ -378,6 +417,8 @@ class DateDelegate(BaseDelegate):
 		raise Exception('import camelot_editors')
 		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
@@ -399,7 +440,7 @@ class DateDelegate(BaseDelegate):
 BACKGROUND_IMAGE_LOAD = False
 if BACKGROUND_IMAGE_LOAD:
 	import time
-	class PixThread(QtCore.QThread):
+	class PixThread(QtCo re.QTh read):
 		loadedImage = QtCore.pyqtSignal(str, QtGui.QPixmap)
 		def __init__(self, parent):
 			super(PixThread, self).__init__(parent)
@@ -586,50 +627,54 @@ class PixmapThread(QtCore.QThread):
 				except AttributeError as err:
 					break # probably shutting down
 				except Exception as err:
-					print 'WHAT TEH SHITFUCK', repr(err)
+					print 'WHAT THE SHITFUCK', repr(err)
 
 
 class _FilmStripMixin(BaseDelegate):
 	def __init__(self, parent, *args, **kwargs):
 		super(_FilmStripMixin, self).__init__(parent, *args, **kwargs)
 		self._loadedPixmaps2 = {}
-		self._pixmapThread = PixmapThread(self)
-		self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
-		self._pixmapThread.start()
-		self._loadedPixmaps = self._pixmapThread.LOADED
-
-	def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
-		if '%' in pathTemplate:
-			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+		if qshot.qt.PIXMAP_THREAD:
+			self._pixmapThread = PixmapThread(self)
+			self._pixmapThread.loadedPixmap.connect(self._onPixmapLoaded)
+			self._pixmapThread.start()
+			self._loadedPixmaps = self._pixmapThread.LOADED
 		else:
-			self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
+			self._loadedPixmaps = {}
 
-		#self.parent().model().layoutChanged.emit()
-		#self.parent().repaint()
+	if qshot.qt.PIXMAP_THREAD:
+		def _onPixmapLoaded(self, pathTemplate, thumbOrigWidth, row, column):
+			if '%' in pathTemplate:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = (pathTemplate % thumbOrigWidth)
+			else:
+				self._loadedPixmaps2[(pathTemplate, thumbOrigWidth)] = pathTemplate
 
-		def dooba(index):
-			self.parent().model().layoutChanged.emit()
+			#self.parent().model().layoutChanged.emit()
 			#self.parent().repaint()
-			#self.parent().model().dataChanged.emit(index, index)
 
-		index = self.parent().model().index(row, column)
+			def dooba(index):
+				self.parent().model().layoutChanged.emit()
+				#self.parent().repaint()
+				#self.parent().model().dataChanged.emit(index, index)
 
-		# model.layoutChanged emits may be swallowed if Qt is busy processing
-		# thumbnails, so keep banging the model
-		dooba(index)
-		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-		else:
-			QtCore.QTimer.singleShot(250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(500, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(750, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1000, lambda: dooba(index))
-			#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
-			QtCore.QTimer.singleShot(1500, lambda: dooba(index))
-			QtCore.QTimer.singleShot(2000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(3000, lambda: dooba(index))
-			QtCore.QTimer.singleShot(5000, lambda: dooba(index))
+			index = self.parent().model().index(row, column)
+
+			# model.layoutChanged emits may be swallowed if Qt is busy processing
+			# thumbnails, so keep banging the model
+			dooba(index)
+			if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+			else:
+				QtCore.QTimer.singleShot(250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(500, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(750, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1000, lambda: dooba(index))
+				#QtCore.QTimer.singleShot(1250, lambda: dooba(index))
+				QtCore.QTimer.singleShot(1500, lambda: dooba(index))
+				QtCore.QTimer.singleShot(2000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(3000, lambda: dooba(index))
+				QtCore.QTimer.singleShot(5000, lambda: dooba(index))
 
 	def _paintFilmStrip(self, painter, option, index):
 		# used by boxView - not gridView
@@ -733,6 +778,10 @@ class FilmStripDelegate(_FilmStripMixin):
 	def flags(self, index):
 		return Qt.ItemIsEnabled | Qt.ItemIsSelectable
 
+	def createEditor(self, parent, option, index):
+		# BaseDelegate's createEditor isn't called by PySide for some reason
+		pass
+
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -833,7 +882,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			return
 
 
-# fastgrid----------------------------------------------------------------------
+		# fastgrid----------------------------------------------------------------------
 		imageColumnKey = [c.code for c in index.model().COLUMNS
 		                  if c['datatype'] in ('image','filmstrip')]
 		img = item.getRowCellValue(imageColumnKey[0], eager=True)
@@ -855,50 +904,23 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
 ##			painter.fillRect(option.rect, backgroundColor)
 ##			self.drawGrid(painter, option, index, drawTopGridLine)
-##			if self.gridXConfig['gradiated']:
-##				self.drawGradient(painter, option, index)
 		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-# /end fastgrid-----------------------------------------------------------------
+		# /end fastgrid-----------------------------------------------------------------
 
+		self._TIMING['total'] += time.time()-tm_total
+		tm_paint = time.time()
 
-		if 1:
-			"""
-			FUCK YOU< YOU INCOMPETENT SHIT
-			if img and img not in self.pixmaps:
-				pixmap = QtGui.QPixmap(img)
-				self.pixmaps[img] = [pixmap, pixmap.width()]
+		# do paint
+		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
 
+		self._TIMING['total+paint'] += time.time()-tm_total
+		self._TIMING['paint'] += time.time()-tm_paint
 
-##			if self.FISKEFEST:
-##				html = self._get_html__infoBox(img, item, doc)
-##			else:
-##			if sourcedata['entity_type'] not in ('Shot','Version','Task'):
-##				import scratch
-##				scratch.doOldStyleThing(**locals())
-
-##			if not img or img == 'Loading...': # deprecate Loading...
-##				html = self._get_html__thumbBox_empty(item, doc)
-##				return
-##			else:
-##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-##				if sourcedata:
-			#if 1:
-"""
-
-			self._TIMING['total'] += time.time()-tm_total
-			tm_paint = time.time()
-
-			# do paint
-			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
-
-			self._TIMING['total+paint'] += time.time()-tm_total
-			self._TIMING['paint'] += time.time()-tm_paint
-
-			if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
-				print 'PAINT:'
-				print '        total', round(self._TIMING['total'], 3)
-				print '        paint', round(self._TIMING['paint'], 3)
-				print '  total+paint', round(self._TIMING['total+paint'], 3)
+		if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
+			print 'PAINT:'
+			print '        total', round(self._TIMING['total'], 3)
+			print '        paint', round(self._TIMING['paint'], 3)
+			print '  total+paint', round(self._TIMING['total+paint'], 3)
 		"""
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
@@ -1002,13 +1024,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		rowdata = item.sourceData()
 
 		if rowdata.get('entity_type')=='Version':
-			shot, step, name = rowdata['shot']['code'], rowdata['step'], rowdata['name']
+			args = {'master_icon':'', 'spacer':''}
+			args['shot'], args['step'], args['name'] = \
+			    rowdata['shot']['code'], rowdata['step'], rowdata['name']
 
-			master_icon, spacer = '', ''
 			if rowdata['master']:
-				if step=='comp':
+				if args['step']=='comp':
 					icon = qicons.gui.checkbox_12_green
-				elif step=='light':
+				elif args['step']=='light':
 					icon = qicons.gui.checkbox_12_blue
 				else:
 					icon = qicons.gui.checkbox_12_grey
@@ -1020,16 +1043,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 				doc.addResource(QtGui.QTextDocument.ImageResource,
 			                    QtCore.QUrl('file:///'+qicons.gui.transparent),
 				                qicons.gui.transparent.getQPixmap())
-				master_icon = '<img src=file:///%s> '%icon
-				spacer = '<img src="file:///%s" width=14> '%qicons.gui.transparent
+				args['master_icon'] = '<img src=file:///%s> '%icon
+				args['spacer']      = '<img src="file:///%s" width=14> '%qicons.gui.transparent
 
 			text = ('{master_icon}{shot} {step}{spacer}<br>'
-			        '{spacer}{name}{spacer}').format(**locals())
+			        '{spacer}{name}{spacer}').format(**args)
 
 		else:
 			text = (item.getDisplayValue('name', '') \
 		            or item.getDisplayValue('code', '83ji2'))
 		return text
+
 
 	def _get_html__infoBox(self, img, item, doc):
 		if qshot_config.debug['reload_paint_thumbnail']:
@@ -1287,6 +1311,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
+	"""This is deprecated, I think"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
@@ -1330,7 +1355,9 @@ class CompleterDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.widget
 
 
 	def onItemSelected(self, text):
@@ -1433,7 +1460,9 @@ class ComboDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return combo
 
 
 ##	def onItemSelected(self, text):

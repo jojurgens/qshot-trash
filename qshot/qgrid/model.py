@@ -20,9 +20,6 @@ import config as qgrid_config
 qgrid_config.MODELTEST = False
 import model_sort
 
-##if qsconfig.FASTGRID:
-##	import qshot.qgrid.data
-
 DEFAULT_COLNUM = 1
 
 def _assertModelIndex(func):
@@ -53,6 +50,7 @@ ii = {'i': 0, 'getItem': 666} # grouping
 # jadda jadda, refactor again - using decorator
 TIMING2 = {
     'count': 0,
+    'print': False,
     'TreeItem.child': [0,0],
     'TreeItem.parent': [0,0],
     'TreeModel.data': [0,0],
@@ -63,11 +61,12 @@ TIMING2 = {
     'TreeModel.columnCount': [0,0],
     'TreeModel.setupModelData': [0,0],
 }
+
 def timing2(func):
 	def print_line(timing, count, what):
 		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
 	def do_print():
-		if TIMING2['count'] % 5000 == 0:
+		if TIMING2['print'] and TIMING2['count'] % 5000 == 0:
 			TIMING2['count'] = 0
 			print '-'*80
 			print 'TIMING2:'
@@ -94,10 +93,7 @@ def timing2(func):
 
 	return wrapper
 
-def FUCKPRINT(text): # grouping
-	if ii['i'] < 100:
-		print ii['i'],text
-		ii['i'] = ii['i']+1
+
 if TIMING:
 	def _timing(what, tm):
 		def print_line(timing, count, what):
@@ -152,23 +148,10 @@ class TreeItem(object):
 
 
 	def getRowCellValue(self, key, eager=False):
-		'''Gets the value for the current column. This is usually the same as the
-		original source data. It is *not* necessarily the same as ``value_display``
-		(the value that is shown in the gui) or ``value_sort``.'''
 		return self.rowObject.rowGetCellValue(key, eager=eager)
 
 
 	def getRowCell(self, key, eager=False, caller=''):
-		"""
-		Gets the cell from the Row instance. This automatically replaces
-		PlaceHolder cells with real cells. It is called by:
-
-		* HtmlBoxDelegate.paint
-		* FilmStripDelegate._getData
-		* FilmStripDelegate_paintFilmStrip
-		* FilmStripDelegate.thumbBox_paintText
-		oh, and a lot more by now
-		"""
 		return self.rowObject.rowGetCell(key, eager=eager, caller=caller+'TreeItem.getRowCell>')
 
 
@@ -291,7 +274,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = lambda x: x #qshot.loggers.register_logger(__logname).warn
+	__nag     = lambda *x: x #qshot.loggers.register_logger(__logname).warn
 	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
@@ -303,13 +286,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	# most data() functionality removed in grouping branch
 	@timing2
 	def data(self, index, role):
-		'''Returns the data for the given ``role`` (*Qt.DisplayRole*) for the grid
-		``Cell`` referred to by the ``index`` (*QModelIndex*).
-
-		This only implements ``Qt.DisplayRole`` and ``Qt.EditRole``. All other
-		functionality (colors, fonts, aligment, etc) that is usually handled by
-		this method are implemented in the delegates.
-		'''
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
 				        Qt.ToolTipRole,
@@ -396,18 +372,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 
 	def setData(self, index, newValue, role):
-		'''
-		Sets the role data for the item at index to value.
-
-		:param QModelIndex index:
-		:param QVariant newValue:
-		:param Qt.EditRole role:
-		:return bool:
-
-		Called after data has been edited (I think)
-
-		Emits ``dataChanged()``. Returns ``bool``.
-		'''
 		self.__debug('')
 
 		if qsconfig.PRINT_SETTING_DATA:
@@ -467,25 +431,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 
 	def flags(self, index):
-		'''
-		Used by other components to obtain information about each item provided by the model. In many models, the
-		 combination of flags should include Qt.ItemIsEnabled and Qt.ItemIsSelectable.
-
-		Returns the item flags for the given index.
-
-		* 0: 'DisplayRole'          The key data to be rendered in the form of text. (QString)
-		* 1: 'DecorationRole'       The data to be rendered as a decoration in the form of an icon. (QColor, QIcon or QPixmap)
-		* 13: 'sizeHintRole'        The size hint for the item that will be supplied to views. (QSize)
-
-		Appearance/metadata roles:
-
-		* 6: 'FontRole'             The font used for items rendered with the default delegate. (QFont)
-		* 7: 'TextAlignmentRole'	The alignment of the text for items rendered with the default delegate. (Qt::AlignmentFlag)
-		* 8: 'BackgroundRole'	    The background brush used for items rendered with the default delegate. (QBrush)
-		* 9: 'ForegroundRole'	    The foreground brush (text color, typically) used for items rendered with the default delegate. (QBrush)
-		* 10: 'CheckStateRole'	    This role is used to obtain the checked state of an item. (Qt::CheckState)
-		* 14: 'InitialSortOrderRole' 4.8 - Obtain the initial sort order of a header view section. (Qt::SortOrder).
-		'''
 		# self.log4(c='TreeModelCore', a='index=%s' % index)
 		#tm = time.time() if TIMING else None
 
@@ -508,21 +453,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 ##		return result
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
-		"""
-		Public method to get the header data.
-
-		:param int section:
-		   Number of section (column) to get data for.
-		:param Qt.Orientation orientation:
-		   Header orientation (int)
-		:param Qt.ItemDataRole role:
-		   Role of data (int; see ``flags`` for list of main roles)
-		:return QVariant: requested header data.
-
-		This adds the header icons if ``headerIcon`` is set in the columns config.
-
-		TODO: Header line breaks.
-		"""
 		if TIMING:
 			TIMING['headerData'][0] += 1
 
@@ -553,27 +483,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	@timing2
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
-		"""
-		Returns the index of the item in the model specified by the given row ,
-		column and parent index.
-
-		:param int row: The row number
-		:param int column: The column number
-		:param QModelIndex parent: The parent row's modelIndex (usually root)
-		:return: QModelIndex:
-
-		Models must implement an index() function to provide indexes for views and
-		delegates to use when accessing data. Indexes are created for other components
-		when they are referenced by their row and column numbers, and their parent
-		model index. If an invalid model index is specified as the parent, it is up to
-		the model to return an index that corresponds to a top-level item in the
-		model.
-		http://www.mail-archive.com/pyqt@riverbankcomputing.com/msg19400.html
-
-		When reimplementing this function in a subclass, call
-		``QtCore.QAbstractItemModel.createIndex()`` to generate model indexes
-		that other components can use to refer to items in your model.
-		"""
 		tm = time.time() if TIMING else None
 
 		if qshot.loggers.annoying_logging['Model.index']:
@@ -596,8 +505,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				self.__nag('invalid index')
 			_timing('index1', tm) if TIMING else None
 			raise exception('invalid 1')
-			return QtCore.QModelIndex() # breakpoint
-		# FUCKPRINT('        index(%i, %i, %s)' % (row, colNum, parent))
 
 		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.
@@ -654,14 +561,14 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if childItem:
 			if qshot.loggers.annoying_logging['Model.index']:
-				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, column, childItem))
+				self.__nag('index() return self.createIndex(%i, %i, %s)'%(row, colNum, childItem))
 			index = self.createIndex(row, colNum, childItem)
 			_timing('index>createIndex', tm) if TIMING else None
 			return index
 
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() return QtCore.QModelIndex()')
-		index = QtCore.QModelIndex()# breakpoint
+		index = QtCore.QModelIndex()# breakpoint?
 		if qshot.loggers.annoying_logging['Model.index']:
 			self.__nag('index() done')
 		_timing('index5', tm) if TIMING else None
@@ -669,24 +576,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	@timing2
 	def parent(self, index):
-		'''
-		Returns the parent of the model item with the given index. If the item has
-		no parent, an invalid ``QModelIndex`` is returned.
-
-		``( const QModelIndex & index ) const``. Returns ``QModelIndex``.
-
-		A common convention used in models that expose tree data structures is that
-		only items in the first column have children. For that case, when
-		reimplementing this function in a subclass the column of the returned
-		``QModelIndex`` would be 0.
-
-		When reimplementing this function in a subclass, be careful to avoid
-		calling ``QModelIndex`` member functions, such as ``QModelIndex.parent()``,
-		since indexes belonging to your model will simply call your implementation,
-		leading to infinite recursion.
-
-		http://qt-project.org/doc/qt-4.8/qabstractitemmodel.html#parent'''
-
 		# Original Qt:
 		#def parent(self, index):
 		#	if not index.isValid():
@@ -705,7 +594,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if __logging:
 			# insane amount of __logging due to lots of crashing when
 			# performing removeRows
-			nag = nag
+			nag = self.__nag
 			self._call_counter['parent'] += 1
 			count = self._call_counter['parent']
 			nag('%i %s' % (count, index))
@@ -823,14 +712,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 
 	def removeRows(self, position, rows, parent=QtCore.QModelIndex()): # qt unchanged
-		'''On models that support this, removes ``count`` rows starting with the given
-		row under parent parent from the model.
-
-		``( int row, int count, const QModelIndex & parent = QModelIndex() )``.
-		Returns ``bool``.
-
-		http://developer.qt.nokia.com/doc/qt-4.8/qabstractitemmodel.html#removeRows
-		'''
 		self.__debug('')
 
 		parentItem = self.getItem(parent)
@@ -898,7 +779,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('columnCount', tm) if TIMING else None
 		return self.rootItem.columnCount()
 
-
+if qshot.PYSIDE_CRASH:
+	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
 class TreeModel(TreeModelCore):
 	"""
@@ -931,6 +813,8 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False,
 	             caller = '',
 	             objectName = ''):
+		if qshot.PYSIDE_CRASH:
+			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
@@ -1018,13 +902,6 @@ class TreeModel(TreeModelCore):
 
 	@timing2
 	def setupModelData(self, caller=''):#, data, parent):
-		"""
-		Takes the original data in self.DATA and sets it up with the grouping it
-		will be shown with.
-
-		No, thats not quite true. This is called twice when using grouping.
-		Or actually model is reset"""
-
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
 		if qsconfig.debug['reload_model_sort']: reload(model_sort)
@@ -1065,7 +942,6 @@ class TreeModel(TreeModelCore):
 
 
 	def sort(self, numcol, order=None, _initial_sort=False):
-		"""Sort model by given column number."""
 ##		key = key and str(key) or None
 		self.__debug('TreeModel.sort - %s, %s' % (numcol, order))
 
@@ -1158,7 +1034,7 @@ class TreeModel(TreeModelCore):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	import qshot.configg.gui
 	qshot.configg.gui.SCHEME = 'light'
 	from controller import Controller
@@ -1222,11 +1098,23 @@ if __name__=='__main__':
 	import _ModelTest as m
 	# ModelTest doesnt work w grouping
 	#m.ModelTest(grid.model())
-	grid.gridView.move(1000,100)
-	grid.gridView.resize(400,600)
-	grid.gridView.show()
-	import qshot.qt.darkscheme
-	qshot.qt.darkscheme.applyScheme(grid.gridView)
-
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
-	app.exec_()
+
+	widget = QtGui.QWidget()
+	lay = QtGui.QVBoxLayout(widget)
+	lay.addWidget(grid.gridView)
+
+	butt = QtGui.QPushButton('Add Shit')
+	lay.addWidget(butt)
+	import scratch
+
+	def injectRow(*x):
+		reload(scratch)
+		scratch.injectRow(grid)
+	butt.clicked.connect(injectRow)
+
+	import qshot.qt.darkscheme
+	qshot.qt.darkscheme.applyScheme(widget)
+	widget.resize(400, 600)
+	widget.show()
+	qapp.exec_()

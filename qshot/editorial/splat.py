@@ -16,18 +16,20 @@ from qshot.api._base import resolve
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 
 
-no_fuck_bang = ['id','sg','code','project_id', 'projectname', 'retired',
+DONT_COPY_COLUMNS = ['id','sg','code','project_id', 'projectname', 'retired',
                 'sm_puppet_count', 'sm_puppet',
                 'created_at', 'created_by_id','created_by_str',
                 'updated_at','updated_by_id','updated_by_str']
 
-def split_shot(project, shot, start_second=1897, second_shot_name='', versions=None):
+def split_shot(project, shot,
+               second_shot_startframe=1897,
+               second_shot_name='', versions=None, commit=True):
 	project = resolve('Project', project)
 	shot = resolve('Shot', shot, project)
 	if versions:
 		if not isinstance(versions, (list,tuple)):
 			versions = [versions]
-		versions = resolve('Version', versions)
+		versions = resolve('Version', versions, project)
 	else:
 		versions = shot.versions
 	#version = shot.versions[0]
@@ -39,15 +41,18 @@ def split_shot(project, shot, start_second=1897, second_shot_name='', versions=N
 	                assets = shot.assets,
 	                sequence = shot.sequence,
 	                project = project,
-	                cut_in = start_second,
-	                edit_in = start_second)
+	                cut_in = second_shot_startframe,
+	                edit_in = second_shot_startframe)
 	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
-		print '    ',k.ljust(20), getattr(new_shot, k)
+		try:
+			print '    ',k.ljust(20), getattr(new_shot, k)
+		except:
+			pass
 
 	for code in sorted(shot_columns.keys()):
 		column = shot_columns[code]
-		if code in no_fuck_bang\
+		if code in DONT_COPY_COLUMNS\
 		   or code in ['title','cut_in','edit_in',
 		               'cut_duration']:
 			continue
@@ -59,22 +64,22 @@ def split_shot(project, shot, start_second=1897, second_shot_name='', versions=N
 	new_versions = []
 	for version in versions:
 		new_version = Version(version.code + '-duplicate',
-	                      shot = new_shot,
-	                      project = project)
+		                      shot = new_shot,
+		                      project = project)
 		new_versions.append(new_version)
 ##		print new_version
 
 		#print '\nVERSION', version
 		for code in sorted(version_columns.keys()):
 			column = version_columns[code]
-			if code in no_fuck_bang\
+			if code in DONT_COPY_COLUMNS\
 			   or code in ('length','shot_id','source_in'):
 				continue
 			value = getattr(version, code)
 			if value not in (None, ''):
 				print '    ',code.ljust(20), value
 				setattr(new_version, code, value)
-		new_version.source_in = start_second
+		new_version.source_in = second_shot_startframe
 		new_version.shot = new_shot
 ##		print '    ','source_in'.ljust(20), new_version.source_in
 ##		print '    ','length'.ljust(20), new_version.length
@@ -82,12 +87,12 @@ def split_shot(project, shot, start_second=1897, second_shot_name='', versions=N
 
 	versions = versions + new_versions
 
-	shot.cut_out = start_second - 1
-	shot.edit_out = start_second - 1
-	version.source_out = start_second - 1
+	shot.cut_out = second_shot_startframe - 1
+	shot.edit_out = second_shot_startframe - 1
+	version.source_out = second_shot_startframe - 1
 
 ##	for new_version in new_versions:
-##		new_version.source_in = start_second
+##		new_version.source_in = second_shot_startframe
 ##		new_version.shot = new_shot
 
 	print '-'*80
@@ -116,16 +121,19 @@ def split_shot(project, shot, start_second=1897, second_shot_name='', versions=N
 
 
 	new_shot.add_to_session()
-	Shot.commit()
+	if commit:
+		Shot.commit()
 
-##shots = Shot.find(Shot.projectname=='hakkebakke',
-##                  Shot.seqname=='q018.0')
-##for s in shots:
-##	if '_s' not in s.code:
-##		s.code = s.code.replace('_','_s')
-##		print s.code
-##Shot.commit()
+##if __name__=='__main__':
+##	split_shot('hakkebakke', 'q014.7_s059.0',
+##	           second_shot_startframe = 176,
+##	           second_shot_name = 'q014.7_s060.0',
+##	           versions = ['q014.7_s059.0_animatic1_v004'])
+
 
 if __name__=='__main__':
-	split_shot('hakkebakke', 'q020.4_s079.0', 5227, 'q020.4_s079.5',
-	           ['q020.4_s079.0_animatic1_v002'])
+	# FIX: version length
+	split_shot('hakkebakke', 'q014.7_s063.0',
+	           second_shot_startframe = 716,
+	           second_shot_name = 'q014.7_s063.3',
+	           versions = ['q014.7_s063.0_animatic1_v004'])

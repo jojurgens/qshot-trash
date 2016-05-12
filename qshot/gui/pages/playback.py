@@ -13,7 +13,6 @@ import qshot.gui.toolbar3 as tb3
 from qshot.config import FEATURE, COMMERCIAL
 
 import qshot.icons2 as qicons
-import qshot.qgrid.controller
 
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
@@ -263,13 +262,15 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 ##		self._actions_overlay()
 		self.addSeparator()
 
-		if parent.project['code'] in ('knutsen', 'solan', 'solan2', 'amnesty_international'): # dbconfig
+		if parent.project['code'] in ('knutsen', 'solan', 'solan2',
+		                              'hakkebakke',
+		                              'amnesty_international',): # dbconfig
 			self._actions_handles(parent)
 			self.addSeparator()
 
 
-##		# quicktime_in_rv
-##		if parent.project['code']!="solan2":
+		# quicktime_in_rv
+##		if parent.project['code']=="odd" and 'qshot-dev' in __file__:
 ##			quicktime = self.addFuckAction('Play Quicktimes in Rv', 'quicktime_in_rv', None,
 ##				                   lambda x: self.set_rv_option('quicktime_in_rv', x),
 ##				                   tooltip='Quicktime sucks')
@@ -295,15 +296,16 @@ class PlaybackOptionsMenu(QtGui.QMenu):
 	                   checkable = True,
 	                   checked = self.get_playback_range(projectname)=='all')
 
-		qth.makeAction(self, 'Play With Handles',
-	                   lambda *x: self.set_playback_range('handles', projectname),
-	                   actionGroup = actionGroup_range,
-	                   checkable = True,
-	                   checked = self.get_playback_range(projectname)=='handles')
+		if projectname not in ('solan2','solan3','hakkebakke'):
+			qth.makeAction(self, 'Play With Handles',
+				           lambda *x: self.set_playback_range('handles', projectname),
+				           actionGroup = actionGroup_range,
+				           checkable = True,
+				           checked = self.get_playback_range(projectname)=='handles')
 
-		qth.makeAction(self, 'Set Handle Length...',
-	                   self.set_handles,
-	                   tooltip='Set number of handle frames to play')
+			qth.makeAction(self, 'Set Handle Length...',
+				           self.set_handles,
+				           tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.config_global['playback']
@@ -863,7 +865,7 @@ def export_quicktime_command(entity_type, entities, playback_settings, error_cal
 			sessionfilepath
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = PlaybackOptionsMenu(None, {'playback':{
             'fullscreen':      False,
 	        'quicktime_in_rv': True,
@@ -879,4 +881,4 @@ if __name__=='__main__':
 	                             'solan':   {'default': (6,6)}}
 	        }}, {})
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -17,14 +17,12 @@ _time_load = _loggers._time_load
 from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
-
 import qshot
 import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 from qshot.qt.color import Color2
 import qshot.configg.gui as gui_config
-import qshot.qgrid.controller
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
@@ -35,9 +33,6 @@ import qshot.icons2 as qicons
 import qshot.gui.pages.entity_grid as entity_grid
 LABELS = False
 SPACE = 0
-
-#
-
 
 class LazyWidget(QtGui.QWidget):
 	__log = _loggers.register_logger(_LOGNAME+'.LazyWidget')
@@ -70,8 +65,10 @@ class LazyWidget(QtGui.QWidget):
 class EntityPage_Gui(object):
 	__log = _loggers.register_logger(_LOGNAME+'.EntityPage')
 
-	def __init__(self, page):
+	def __init__(self, page, MEGA):
 		self.page = page
+		self.APP = MEGA
+
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):
 			setattr(self, k, getattr(page, k))
@@ -146,8 +143,10 @@ class EntityPage_Gui(object):
 		# Really ought to be much more automatic - at least for EntityTabs
 
 		import qshot # wtf
+		modules = self.config_page.classes2
 		if what=='entity_tabs':
-			module = qshot._get_page_module(self.page_type, projectname, what, default)
+			module = qshot._get_page_module(self.page_type, projectname,
+			                                what, default, modules)
 			if not module:
 				import qshot.gui.pages.entity_tabs as module
 			return module
@@ -188,7 +187,8 @@ class EntityPage_Gui(object):
 		import qshot.gui.pages.page_layout as page_layout
 		self.page_layout = page_layout.PageLayout(self.widget,
 		                                          self.config_page,
-		                                          page = self.DADDY)
+		                                          page = self.DADDY,
+		                                          MEGA = self.APP)
 
 		if self.hasMainTabs() and self.isMainTab():
 			self.page_layout.centerTabWidget.blockSignals(True) # huh, why is _onSwitchMainTab getting called
@@ -198,6 +198,20 @@ class EntityPage_Gui(object):
 		config = self.config_page
 		pg = self.page_layout
 
+
+		# 2.6 refactor - hide task sright panel in subtab
+		"""
+				if not hasattr(self, 'HACKSHIT_EntityTab')\
+		   and (config['has_details'] \
+		        or config.get('has_notes') \
+		        or config.get('has_movie')):
+			layout, TAB = self._hacky_sidebar_right_tabs(pg)
+			self.sidebar_right_tabwidget = TAB
+		else:
+			pg._widget_right.hide()
+			return
+		"""
+		##############if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
@@ -219,7 +233,8 @@ class EntityPage_Gui(object):
 
 			if (config['has_details']) \
 		       or config.get('has_notes') \
-			   or config.get('has_movie')\
+			   or config.get('has_movie') \
+			   or config.get('has_right_sidebar')\
 			   and not config.get('hideSidePanelFuckYouVeryMuch'):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
@@ -227,34 +242,28 @@ class EntityPage_Gui(object):
 
 	def _buildSidePanel(self):
 		self.__log.debug('')
-		import qshot.gui.pages.entity_tabs as entity_tabs
-		self.sidePanel = entity_tabs.SidebarRight(self.widget,
-		                                          {'config_page':self.config_page,
-		                                           'projectname': self.config_page['projectname'],
-		                                           'page_type': self.config_page['page_type'],
-		                                           'app_id': self.config_global['app_id'],
-		                                           'config_global': self.config_global},
-		                                          self)
-		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
-		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+		panel = self.page_layout.mainSplitter_rightWidget
+		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
+		                                   'projectname': self.config_page['projectname'],
+		                                   'page_type':   self.config_page['page_type'],
+		                                   'app_id':      self.config_global['app_id'],
+		                                   'config_global': self.config_global},
+		                                  HACK_SHIT_daddy_Page = self.page,
+		                                  tabPosition = QtGui.QTabWidget.East)
+		panel._uglyHack_injectSplitter(self.page_layout,
+		                               self.config_page['name']+'/sidePanel/splitter_center')
+		return tabWidget
 
-		import qshot.qt.widgets.stateful as stateful
-		self.page_layout.mainSplitter_right_horSplitter = \
-		    stateful.StatefulSplitter(self.page_layout,
-		                              self.config_page['name']+'/splitter_center',
-		                              initialSize = (None, 100),
-		                              stretchFactor = [(0,1),(1,0)])
-
-		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
-		rightSplitter.addWidget(self.sidePanel)
-		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
-		return self.sidePanel
-
-
+	"""
+	2.5:
+		if self.projectname =='elias'\
+		   and self.page_type=='Shot':
+			SCRATCH.addScreenplayTab(self, TAB)
+	"""
 	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()
-		self.__log.critical('Build %sPage' % self.page_type)
+		self.__log.info('Build %sPage' % self.page_type)
 
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 		self.main_layoutX.setContentsMargins(0, 0, 10, 0) # ltrb
@@ -300,7 +309,7 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self.__log.critical('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		self.__log.info('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
 		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
 
@@ -339,10 +348,11 @@ class EntityPage_Gui(object):
 
 			module = self._import_module('entity_tabs')
 			sub_tabs = module.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page = self.page,
-			                                       hideOnTearOff = parent_widget,
-			                                       parentLayout = parent_layout,
-			                                       positionInLayout = 0)
+			                                  HACK_SHIT_daddy_Page = self.page,
+			                                  MEGA = self.APP,
+			                                  hideOnTearOff = parent_widget,
+			                                  parentLayout = parent_layout,
+			                                  positionInLayout = 0)
 			parent_layout.addWidget(sub_tabs)
 			#def bhsghgdgshdgshgd():
 			#	self._onLazyWidgetBuilt(*x)
@@ -370,7 +380,6 @@ class EntityPage_Gui(object):
 			return None
 		tm = ttm()
 		sidebar = module.SideBar(self.widget, config_page=self.config_page)
-
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -402,13 +411,6 @@ class EntityPage_Gui(object):
 		if self.page_type=='Task':
 			sidebar._STUPID_method__move_this()
 
-##		if self.page_type=='Task':
-##			def doodah(text):
-##				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-##				task_sidebar_scratch.on_searchfield_textChanged(sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
-##
-##			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
-
 		# sidebar.sidebar_filters_changed initiates reload of main grid
 		if CONFIG.TEXT_SEARCH_DELAY:
 			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
@@ -423,9 +425,8 @@ class EntityPage_Gui(object):
 				    sidebar.FILTERS_CHANGED)
 		else:
 			def thatThingWasDone_diddleDiddle():
-				print 'DINGBAT DILDO--------------------------------------------'
 				# this is bound to be buggy
-				filters = sidebar.get_filters()
+				filters = sidebar.getSidebarFilters('_build_sidebar')
 				filters.pop('uid', None)
 				if filters == {'custom_search_filter': False, 'text_search': u''}:
 					self.clear()
@@ -457,14 +458,16 @@ class EntityPage_Gui(object):
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
-			tab_details = module.DetailsTab(self.widget, self.page_type,
-			                                self.project, self)
+			tab_details = module.DetailsTab(self.widget, self.APP,
+			                                self.project, self.page)
 			self.mainTabs['entityForm'] = tab_details
 			self.panels['entityMainForm'] = tab_details
 			tab_details.TAB_NAME = 'entityForm'
 
 			if hasattr(tab_details.gui, 'gridCombo'):
-				import qshot.qgrid.gridCombo
+				import qshot
+				if qshot.QGRID1:
+					import qshot.qgrid.gridCombo
 				qshot.qgrid.gridCombo.connectComboToGrid(self.GRID.CONTROLLER,
 				                                         tab_details.gui.gridCombo)
 
@@ -582,6 +585,7 @@ class EntityPage_Gui(object):
 			                                 #is_subtab = self.is_subtab,
 			                                 view_controller = self.CONTROLLER,
 			                                 toolbarParentPage = self, # 2016-01-23 # e38378973
+			                                 MEGA = self.APP
 			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3
@@ -611,12 +615,14 @@ class EntityPage_Gui(object):
 			else:
 				# sidebar: toolbar.signal_reload_grid.connect(lambda: self.gridLoader.reload(caller='button', busyCursor=False))
 				toolbar.signal_reload_grid.connect(lambda: \
-				                                   self.page.reloadGrid('reloadButton(signal_reload_grid)', busyCursor=False))
+				                self.page.reloadGrid(caller='jklhlkjhklj',
+				                                     #load_secret = '30i30ei30',
+				                                     busyCursor=False))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.page.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self.page._command_delegator(*x))
-
+		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
 		if qshot.USERNAME=='jo':
 			try:
 				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
@@ -633,23 +639,18 @@ class EntityPage_Gui(object):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid', entity_grid)
 
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
+		            project        = self.config_page['project'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
-		            #app_id_REFACTOR_2015 = self.config_global['app_id_REFACTOR_2015'],
+		            app_id_REFACTOR_2015 = self._app_id,
 
 		            parent_widget  = self.widget,
-		            classes        = self.config_page['classes2'],
+		            modules        = self.config_page['classes2'],
 		            gridConfig     = self.config_page['gridConfig']
 		            )
-		"""sidebar:
-		self.grid = self.GRID = module.Grid(**args)
-		self.GRID.add_view()
-		self.gridLoader = self.GRID.LOADER
-		self.CONTROLLER = self.GRID.CONTROLLER
-		self.CONTROLLER.signal_dataLoaded.connect(self.onControllerLoaded)
-		"""
 		self.grid = self.GRID = module.Grid(**args)
 		self.GRID.add_view()
 		self.gridLoader = self.GRID.LOADER
@@ -798,8 +799,7 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 
@@ -815,6 +815,10 @@ class EntityPage_Gui(object):
 
 	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
 		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
+		# self.widget.signal_command.emit('subTabs_lazyWidgetBuilt', locals())
+		# @8474874 goddamm laziness: Connect signals later
+		args = locals().copy(); del(args['self'])
+		self.APP.execute_command('subTabs_lazyWidgetBuilt', args)
 
 
 
@@ -871,13 +875,3 @@ class SolanAnimaticTab(QtGui.QWidget):
 	def load_shitbang(self, data):
 		import qshot.gui.pages.details_scratch as details_scratch
 		details_scratch.load_shitbang(self, data)
-
-class PageWrapper(object):
-	def __init__(self, page):
-		self.page = page
-		self.widget = page
-		self.parent = page.widget.parent()
-##			def sync_selection(self, view, indexes):
-##				import qshot.gui.pages.entity_page_scratch as scratch
-##				relo ad(s cratch)
-##				scratch.sync_selection(self, view, indexes)

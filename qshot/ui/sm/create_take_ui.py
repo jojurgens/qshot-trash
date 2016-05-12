@@ -850,7 +850,7 @@ class Ui_MainWindow(object):
 		self.actionCopy_Data.setText(QtGui.QApplication.translate("MainWindow", "Copy Data", None, QtGui.QApplication.UnicodeUTF8))
 		self.actionPaste_Data.setText(QtGui.QApplication.translate("MainWindow", "Paste Data", None, QtGui.QApplication.UnicodeUTF8))
 
-from qshot.qt.widgets.filmstrip import FilmStripButton
+from qshot.thumbnail.widgets import FilmStripButton
 from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
 from qshot.gui.widgets.statusWidgets import StatusCombo
 import qshot.ui.icons.qrc

@@ -3,11 +3,7 @@ sys.path.insert(0, r'C:\qvisten_pipeline\qshot')
 from qshot.qt import QtCore, QtGui, Qt
 import environment as env
 import environment_setup
-
-try:
-	from qshot.qgrid._dependencies.window3 import MainWindow
-except:
-	from qshot.qt.window import MainWindow
+from qshot.qt.window import MainWindow
 
 class EnvironmentGui(MainWindow):
 	_app_id = ('qconfig', 'EnvironmentGui')

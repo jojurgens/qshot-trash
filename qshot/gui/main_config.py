@@ -6,42 +6,21 @@ from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
-import qshot.qgrid.config as qgrid_config
 import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
-"""
+_marker = object
 
-    'odd': {
-        'code': 'odd',
-        'id': 977,
-        'name': 'Odd er et Egg',
-        'technique': '3d',
-        'project_type': 'Short Film',
-        'hello238': '2534weq222',
-        'status': 'Active'},
-    'elias': {
-        'code': 'odd',
-        'id': 1001,
-        'name': 'Elias',
-        'technique': '3d',
-        'project_type': 'Feature Film',
-        'hello238': '2534weq222',
-        'status': 'Active'}
-"""
-
-
-class Config(DictMixin):
+class GuiConfig(object):
 	__shared_state = {}
 	__debug = register_logger(_LOGNAME+'.Config').debug
 	projects = api_cache.ProjectCache()
 
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
-	    'initial_project': CONFIG.default_project,
+	    'initial_project': CONFIG.default_projects['default'],
 	    'fontSize': None,
 	    'panelFontSize': {},
-	    #'fast_load': True,
 	    'widgets': {},
 	    'main_window': {
 	        'geometry': None,
@@ -96,28 +75,52 @@ class Config(DictMixin):
 	def __init__(self, parent,
 	             clear_settings=False,
 	             standalone=False,
-	             app_id=None):
+	             app_id=None,
+	             APP=None):
 		self.__dict__ = self.__shared_state
-		if self.__shared_state:
-			return
-		self.__debug('')
+##		if self.__shared_state:
+##			self.APP.global_config = self
+##			if APP.__id__ != self.app_id:
+##				raise qshot.FUCK_THIS_SHIT('app_id')
+##		else:
+##			self.__debug('')
 
 		self._parent = parent
 		self._standalone = standalone
-		self.app_id = app_id or qshot.__id__
-		self.app_id_REFACTOR_2015 = self.app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if APP:
+			if not qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.APP = APP
+			self.APP.global_config = self
+			self.app_id = APP.__id__
+			self.app_id_REFACTOR_2015 = APP.__id__
+		else:
+			if qshot.MEGA:
+				raise RuntimeError('MEGA')
+			self.app_id = app_id or qshot.__id__
+			self.app_id_REFACTOR_2015 = self.app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		if clear_settings:
-			self._saved_settings = {}
+			self.savedQsettings = {}
 		else:
 			self.get_saved_settings()
 		self.set_defaults()
 
-		self.playback['audio_offset'] = 0
+		self.savedQsettings['playback']['audio_offset'] = 0
 
 	def __repr__(self):
 		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s'
 		        % (self.app_id, self.app_id_REFACTOR_2015))
+
+	def get(self, key, default = _marker):
+		if default != _marker:
+			return self.savedQsettings.get(key, default)
+		return self.savedQsettings.get(key)
+
+	def __getitem__(self, key):
+		return self.savedQsettings.get(key)
 
 	def get_saved_settings(self):
 		tm = time.time()
@@ -130,7 +133,7 @@ class Config(DictMixin):
 
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
-				raise exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
+				raise Exception("qsettings.remove('mainwindow_instance') # breakpoint 2015-12")
 			else:
 				try:
 					settings[k] = qsettings.value(k)
@@ -138,28 +141,16 @@ class Config(DictMixin):
 					# possibly a QVariant error, or switching PySide/PyQt
 					print 'ERROR Config.get_saved_settings:', repr(err)
 
-
-		# gui crashes in WingIde, and NOT standalone.
-		# bunch of code existed here for fixing; look in the git history 2014-10-05
-		# git history 2014-10-05
-		# 3.0
-
 		if settings.get('last_version_used', '').split(' ')[0] != qshot.__doc_version__:
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__
-		"""
-		2.5
-		if settings.get('last_version_used') != qshot.__version__:
+
+		if settings.get('doc_version') != qshot.__doc_version__:
+			# Show docs on startup if they have been updated since last session
 			settings.pop('initial_page', None)
-			settings['last_version_used'] = qshot.__version__
-		"""
 
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
-
-		if settings.get('doc_version') != qshot.__doc_version__:
-			# show docs if they have been updated since last time qshot ran on this machine
-			settings.pop('initial_page', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
@@ -169,9 +160,7 @@ class Config(DictMixin):
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
-		self._saved_settings = settings
 
-		# 239
 		# hack hack hack hack hack hack hack hack hack hack
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
@@ -181,15 +170,16 @@ class Config(DictMixin):
 		try:
 			settings['initial_project'] = self.projects.get(prj)
 		except qshot.FindOneError:
-			# if spanking new db, no project exists
+			# If spanking new db, no project exists
 			settings['initial_project'] = None
 
-		self._saved_settings = settings
+		self.savedQsettings = settings
 
-		self.__dict__.update(settings)
+		#self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 # doesnt work?
+# bunch of code existed here for fixing crashes; look in the git history 2014-10-05
 ##	def _copy_settings_from_previous(self, settings):
 ##		'''When launching a new version for the first time, copy over settings
 ##		from previously used one (if any). Do not copy grid settings, since
@@ -205,7 +195,6 @@ class Config(DictMixin):
 ##			#	settings[k] = previous_qsettings.value(k)
 ##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
 ##		return settings
-	# bunch of code existed here for fixing; look in the git history 2014-10-05
 
 	def set_defaults(self):
 		self.__debug('')
@@ -220,25 +209,25 @@ class Config(DictMixin):
 				elif k not in slef:
 					slef[k] = v
 			return slef
-		set_values(self, self._defaults)
+		set_values(self.savedQsettings, self._defaults)
 
-		if 'pages' not in self:
-			self.pages = {}
+		if 'pages' not in self.savedQsettings:
+			self.savedQsettings['pages'] = {}
 
 		import qshot.gui.main_pages as main_pages
 		for page_type in main_pages.PageManager.pages:
-			self.pages.setdefault(page_type, {})
+			self.savedQsettings['pages'].setdefault(page_type, {})
 
 		for k,v in self._defaults['playback'].items():
-			if k not in self.playback:
-				self.playback[k] = v
+			if k not in self.savedQsettings['playback']:
+				self.savedQsettings['playback'][k] = v
 
-		handle_length = self.playback.get('handle_length')
+		handle_length = self.savedQsettings['playback'].get('handle_length')
 		if not handle_length or isinstance(handle_length, (int,long)):
-			self.playback['handle_length'] = self._defaults['playback']['handle_length']
+			self.savedQsettings['playback']['handle_length'] = self._defaults['playback']['handle_length']
 
-		if 'quicktime' not in self.playback:
-			self.playback['quicktime'] = {
+		if 'quicktime' not in self.savedQsettings['playback']:
+			self.savedQsettings['playback']['quicktime'] = {
 			    'play_with_rv': False,
 			    'play_with_quicktime': True,
 			    'auto_load': False,
@@ -246,14 +235,15 @@ class Config(DictMixin):
 			    'loop': False,
 			    'play_audio': True
 			}
-		self.playback.setdefault('play_audio', True)
-		self.playback.pop('audio', None)
-		self.playback['quicktime'].setdefault('play_audio', True)
+		self.savedQsettings['playback'].setdefault('play_audio', True)
+		self.savedQsettings['playback'].pop('audio', None)
+		self.savedQsettings['playback']['quicktime'].setdefault('play_audio', True)
 
 
 	def save(self):
 		self.__debug('')
 		tm = time.time()
+		SAVE = self.savedQsettings
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults. don't save prefs if that's the
@@ -266,21 +256,33 @@ class Config(DictMixin):
 		qsettings = QtCore.QSettings(*self.app_id)
 
 		if not self._standalone:
-			self.initial_page = self._parent.currentPage().page_type
-			self.initial_project = self._parent.project
+			SAVE['initial_page'] = self.APP.page().page_type
+			SAVE['initial_project'] = self._parent.project['code']
 
 			if self._parent._unMaximisedSize:
 				self._parent.hide()
 				self._parent.toggleMaximize()
-		self.main_window['geometry'] = self._parent.saveGeometry()
-		self.main_window['state'] = self._parent.saveState(1)
+		SAVE['main_window']['geometry'] = self._parent.saveGeometry()
+		SAVE['main_window']['state'] = self._parent.saveState(1)
 
-		for k, v in self.items():
+		for k, v in SAVE.items():
+			if k=='APP':
+				continue
 			if k.startswith('_') or k.startswith('OVERRIDE'):
+##				print 'remove:  ',k,v
 				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
+##			elif k == 'initial_project':
+####				print 'setValue:',k,v.code
+##				try:
+##					qsettings.setValue('initial_project', v['code'])
+##				except Exception as err:
+##					print 'Failed to save initial_project setting:', repr(err)
+			elif 'Entity' in str(v):
+				raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
+##				print 'setValue:',k,v
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
@@ -288,7 +290,7 @@ class Config(DictMixin):
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
 		qsettings.setValue('solan_seqCol_hack', True)
-		qsettings.setValue('dragDrop', self.dragDrop)
+		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 
@@ -296,7 +298,7 @@ class Config(DictMixin):
 	def save_pages(self, qsettings):
 		page_settings = qsettings.value('pages')
 		if not page_settings:
-			page_settings = self.pages
+			page_settings = self.savedQsettings['pages']
 
 		# save default step for each Shot page
 		for projectname, shotpage in self._parent.pages.pages['Shot'].items():
@@ -322,24 +324,27 @@ class Config(DictMixin):
 			import qshot.gui.pages.sidebar_seqlist as sb
 			entitylists = []
 			widgets = []
+			__other_stuff = []
 			def recurse_children(widget):
 				if hasattr(widget, 'saveSettings')\
 					or hasattr(widget, 'save_settings'):
 					widgets.append(widget)
-				if isinstance(widget, sb.SeqListWidget):
+				elif isinstance(widget, sb.SeqListWidget):
 					entitylists.append(widget)
+				else:
+					__other_stuff.append(widget)
 				try:
 					for c in widget.children():
 						recurse_children(c)
 				except:
 					pass
 			recurse_children(topWidget)#, is_stateful)
-			return entitylists, widgets
+			return entitylists, widgets, __other_stuff
 
 		# Remember EntityList selection hack @38k39x
 		# This is used to save seqlists and similar in Sidebars.
 		# Will be deprecated once we get rid of that ugly old Sidebar
-		entitylists, widgets = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
+		entitylists, widgets, __other_stuff = getEntitylistWidgets_HACH_JADDA_JADDA(self._parent)
 		sel_ent_lists = qsettings.value('entitylist_selections', {})
 		sel_ent_lists = sel_ent_lists or {} # bug 2014-07-05
 		for entlist in entitylists:
@@ -356,10 +361,13 @@ class Config(DictMixin):
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
 					raise Exception('save_settings')
-				if 'XTreeWidget' not in str(widget):
+				# call the saveSettings method on each widget that has one
+				if not hasattr(widget, 'XTreeWidget'):
 					widget.saveSettings()
 
 			elif hasattr(widget, 'saveSidebarSettings'):
+				# sidebars curretly have a silly name for the saveSettings method
+				# thats just to make searching tyhe code easier
 				if hasattr(widget, 'saveSettings'):
 					raise Exception('saveSettings')
 				widget.saveSidebarSettings()
@@ -367,19 +375,19 @@ class Config(DictMixin):
 				widget.save_settings()
 
 		widgetdata = stateful.getStates(self._parent.centralWidget())
-		savedata = qsettings.value('widgets', {})
-		savedata.update(widgetdata)
-		qsettings.setValue('widgets', savedata)
+		SAVE = qsettings.value('widgets', {})
+		SAVE.update(widgetdata)
+		qsettings.setValue('widgets', SAVE)
 
 
 	def save_grids(self, qsettings):
 		self.__debug('')
 
 		def getGrids(topWidget):
-			import qshot.qgrid.view as view
+			import qshot.qgrid.view as qgrid_view
 			grids = []
 			def recurse_children(widget):
-				if isinstance(widget, view.TreeView):
+				if isinstance(widget, qgrid_view.TreeView):
 					grids.append(widget)
 				else:
 					try:

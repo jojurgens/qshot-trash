@@ -1,8 +1,6 @@
 """
 High quality porn for everyone - no, not you, Raymond!
-"""
 
-"""
 http://www.imagemagick.org/discourse-server/viewtopic.php?f=22&t=18514
 If you care about the overall quality of a destructively
 compressed jpeg, a reasonable thing to do is to compare the visual

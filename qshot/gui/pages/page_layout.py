@@ -1,10 +1,12 @@
 # -*- coding: utf-8-*-
 import sys
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
-import qshot.qt.widgets.stateful as stateful
+import qshot.qt.widgets.stateful as stfl
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.gui.widgets.searchField import SearchField, omniShotSearch
@@ -15,6 +17,8 @@ TIP = CONFIG._set_tooltip
 
 _DEBUG = False
 _DEBUG_COLORS = False
+if _DEBUG:
+	from qshot.qt.widgets.misc import RotatedLabel
 
 import qshot.qt.color as c
 _COLORS = {
@@ -23,110 +27,23 @@ _COLORS = {
 	'color_index': 0
 }
 SPACE_ABOVE = 10
-if _DEBUG:
-	from qshot.qt.widgets.misc import RotatedLabel
-
 SPACE_AROUND_SEARCHBOX = 10, 0, 5, 0
 
-class _QtBase(object):
-	def __init__(self, parent=None,
-	             objectName='',
-	             parentLayout=None,
-	             margin=0, spacing=0):
-		super(_QtBase, self).__init__(parent)
-		if isinstance(parentLayout, basestring):
-			raise TypeError('parentLayout - expected Qt layout; got string')
-		if objectName and not isinstance(objectName, basestring):
-			raise TypeError('objectName')
-		self.DICT = self.__dict__
-		self._parent = parent
-		self._parentLayout = parentLayout
-		if parentLayout:
-			parentLayout.addWidget(self)
-
-		self.setObjectName(objectName)
-		if not objectName:
-			objectName # breakpoint
-		if not _DEBUG:
-			if hasattr(self, 'setMargin'):
-				self.setMargin(0)
-			if hasattr(self, 'setSpacing'):
-				self.setSpacing(0)
-			self.setContentsMargins(0,0,0,0)
-
-
-class qHBoxLayout(_QtBase, QtGui.QHBoxLayout):
-	pass
-
-class qVBoxLayout(_QtBase, QtGui.QVBoxLayout):
-	pass
-
-class qWidget(_QtBase, QtGui.QWidget):
-##	def __init__(self, parent, *args, **kwargs):
-##		QtGui.QWidget.__init__(self, parent)
-##		_QtBase.__init__(self, parent, *args, **kwargs)
-##
-##		self.setMouseTracking(True)
-
-##	def enterEvent(self,event):
-##		self.setStyleSheet('border: solid 1px yellow')
-##		QtGui.QToolTip.showText(QtGui.QCursor.pos(), self.objectName(), self)
-##		super(qWidget, self).enterEvent(event)
-##	def leaveEvent(self, event):
-##		super(qWidget, self).leaveEvent(event)
-##		#self.repaint()
-##		self.setStyleSheet('')
-
-##	def paintEvent(self, event):
-##		if self.underMouse():
-##			painter = QtGui.QPainter(self)
-##			#painter.save()
-##			r = self.rect()
-##			rr = QtCore.QRect(r.x()-1, r.y()-1, r.width()-1, r.height()-1)
-##			#painter.fillRect(r, QtGui.QColor('orange'))
-##			#painter.drawRect(rr)
-##			painter.drawText(r.x(), r.y(), self.parent().objectName())
-##			#painter.restore()
-##		else:
-##			super(qWidget, self).paintEvent(event)
-
-	def spacer(self, layout, width, height):
-		spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
-	                                   QtGui.QSizePolicy.Minimum)
-		layout.addItem(spacerItem)
-		return spacerItem
-
-
-
-def makeWidget(class_, parent, name, parentLayout=None, tip=''):
-	widget = class_(parent)
-	widget.setObjectName(name)
-	if parentLayout:
-		parentLayout.addWidget(layout)
-	if tip:
-		TIP(widget, tip)
-	return widget
-
-
-class qTabWidget(_QtBase, QtGui.QTabWidget):
-	pass
-class qGroupBox(_QtBase, QtGui.QGroupBox):
-	pass
-class _StatefulSplitter(stateful.StatefulSplitter):
-	def __enter__(self, *args): return self
-	def __exit__(self, *args): return self
 
 def WITH(x):
 	return True
 
-def __MAIN_CLASS_COMES_NOW():pass
-
-class PageLayout(qWidget):
+class PageLayout(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.PageLayout').debug
 
-	def __init__(self, parent, config_page, classes=None, page=None):
-		super(PageLayout, self).__init__(parent, '38938 PageLayout')
+	def __init__(self, parent, config_page, classes=None, page=None, MEGA=None):
+		super(PageLayout, self).__init__(parent, 'PageLayout')
 		self.__debug('')
+		self.APP = MEGA
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if not qshot.MEGA and MEGA:
+			raise RuntimeError('MEGA')
 
 		if _DEBUG_COLORS:
 			color = [int(x*255) for x in _COLORS['colors'][0]]
@@ -141,7 +58,6 @@ class PageLayout(qWidget):
 				self._classes = self.__class__.__classes__.copy()
 			else:
 				self._classes = {}
-
 		if classes:
 			self._classes.update(classes)
 
@@ -157,82 +73,67 @@ class PageLayout(qWidget):
 
 	def build(self):
 		self.__debug('')
-		self.mainPageLayout = qHBoxLayout(self, 'mainPageLayout')#.mainPageLayout
-
+		self.mainPageLayout = qtw.qHBoxLayout(self, 'mainPageLayout')
 
 		if self.page.GUI.hasMainTabs():
 			# this is parented later, but we need it BEFORE building grids, in order
 			# to hook up signals
-			self.centerTabWidget = ShitTab(self, self.config_page['name']+'/centerTabWidget')
-			#self.centerTabWidget.setDocumentMode(True)
+			self.centerTabWidget = \
+			    stfl.StatefulTabWidget(self, self.config_page['name']+'/centerTabWidget')
+			self.centerTabWidget.setDocumentMode(True)
+
 		if WITH(self.mainPageLayout):
 			if _DEBUG:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 
 			self.sidebar_widget = SidebarWidget(self, self.config_page,
 			                                    self.config_page['name']+'/SidebarWidget')
-			TIP(self.sidebar_widget, 'sidebar_widget #7182 - parent: mainPageLayout')
-			if CONFIG.IS_MAYA:
-				self.sidebar_widget.hide()
+			TIP(self.sidebar_widget, 'sidebar_widget #7182')
 
 			if _DEBUG:
-				x,y = _silly_frame(self, u'SidebarWidget',
-                             self.mainPageLayout,
-                             'vertical',
-                             tip = 'fake nigger')
+				x,y = _silly_frame(self, u'SidebarWidget', self.mainPageLayout,
+                             'vertical', tip = 'SidebarWidget #3fga')
 				y.addWidget(self.sidebar_widget)
 			else:
-				self.main_tabWidget = qWidget(self, objectName='main_tabWidget 23323')
+				self.main_tabWidget = qtw.qWidget(self, objectName='main_tabWidget 23323')
 				self.mainPageLayout.addWidget(self.sidebar_widget)
 
 		self._add_main_tabwidget()
 
 	def _add_splitter_main_vertical(self):
 		self.splitter_main_vertical = \
-		    _StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
-		                      stretchFactor = [(0,1),(1,0)],
-		                      initialSize = (None, 100),
-		                      collapse = True)
+		    stfl.StatefulSplitter(self, self.config_page['name']+'/splitter_mainx',
+		                              stretchFactor = [(0,1),(1,0)],
+		                              initialSize = (None, 100),
+		                              collapse = True)
 		if _DEBUG:
-			#fakeLayout = QtGui.QVBoxLayout()
-			lab = QtGui.QLabel('splitter_main_vertical')
-			lab.setMaximumHeight(20)
-			lab.setStyleSheet('background-color:darkgrey; color:black')
-			lab.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
-			#fakeLayout.a
-			##self.mainContentLayout.addLayout(fakeLayout)
-			self.mainContentLayout.addWidget(lab)
+			_debugLabel(self.mainContentLayout, 'splitter_main_vertical', 'vertical')
+			TIP(self.splitter_main_vertical, 'splitter_main_vertical #92k')
 		else:
 			self.splitter_main_vertical.setContentsMargins(0,0,0,0)
 		self.mainContentLayout.addWidget(self.splitter_main_vertical)
-		TIP(self.splitter_main_vertical, 'splitter_main_vertical #9341 parent:')
 
 
 	def _add_splitter_main_vertical__leftSplitter(self):
 		self.mainSplitter_leftWidget, self.mainSplitter_leftLayout = \
             _silly_frame(self, u'mainSplitter_left',
                          self.splitter_main_vertical, 'horizontal',
-                         tip='mainSplitter_left #347 - child of splitter_main_vertical')
+                         tip='mainSplitter_leftWidget #df23')
 
 
 	def _add_splitter_main_vertical__rightSplitter(self):
-		self.mainSplitter_rightWidget, self.mainSplitter_rightLayout = \
-            _silly_frame(self, u'mainSplitter_right',
-                             self.splitter_main_vertical,
-                             'vertical',
-                             tip = 'mainSplitter_right #384 parent: splitter_main_vertical')
-		# space above NotePanel
-##		if self.page.GUI.hasMainTabs():
-##			self.mainSplitter_rightLayout.addItem(QtGui.QSpacerItem(1, 30,
-##		                                                 QtGui.QSizePolicy.Fixed,
-##		                                                 QtGui.QSizePolicy.Fixed))
+		self.mainSplitter_rightWidget = _MainSplitterRight(self, 'mainSplitter_right', 'vertical',
+		                                                   'mainSplitter_right #384 parent: splitter_main_vertical',
+		                                                   self.APP)
+		self.mainSplitter_rightLayout = self.mainSplitter_rightWidget.layout()
+		self.splitter_main_vertical.addWidget(self.mainSplitter_rightWidget)
 
 
 	def _add_main_tabwidget(self):
 		self.__debug('')
 		self.mainContentWidget, self.mainContentLayout = \
 		    _silly_frame(self, 'mainContent',  self.mainPageLayout, 'vertical',
-		                 tip='mainContentWidget #9210 - parent: mainPageLayout')
+		                 tip='mainContentWidget #9210')
 
 		if WITH(self.mainContentLayout):
 			# space above grid and notes; not sidebar
@@ -240,6 +141,7 @@ class PageLayout(qWidget):
 				self.mainContentLayout.setContentsMargins(10, 0, 0, 0)# ltrb
 
 			self._add_splitter_main_vertical()
+
 			if WITH(self.splitter_main_vertical):
 
 				self._add_splitter_main_vertical__leftSplitter()
@@ -251,53 +153,45 @@ class PageLayout(qWidget):
 						self.mainSplitter_leftWidget.setLayout(self.mainSplitter_leftLayout)
 
 						# splitter_center contains the upper grid and the lower subtabs
-						self.centerSplitter = _StatefulSplitter(self,
-					                                            self.config_page['name']+'/splitter_center',
-					                                            initialSize = (None, 100),
-					                                            stretchFactor = [(0,1),(1,0)])
-						TIP(self.centerSplitter, 'centerSplitter')
+						self.centerSplitter = \
+						    stfl.StatefulSplitter(self,
+						                          self.config_page['name']+'/splitter_center',
+						                          initialSize = (None, 100),
+						                          stretchFactor = [(0,1),(1,0)])
+						TIP(self.centerSplitter, self.centerSplitter.objectName() +' #292s')
 
 						if WITH(self.centerSplitter):
 							import qshot
-							#if 'rv' in qshot.EXECUTABLE:
-							#	self.centerSplitter.setOrientation(Qt.Horizontal)
-							#else:
 							self.centerSplitter.setOrientation(Qt.Vertical)
 
 							self.mainSplitter_leftLayout.addWidget(self.centerSplitter)
 
 							self.centerSplitter_topWidget, self.centerSplitter_topLayout = \
-						        _silly_frame(self, u'centerSplitter_top', self.centerSplitter,
-						                     tip = 'fitteberg')
+						        _silly_frame(self, u'centerSplitter_top',
+							                 self.centerSplitter,
+						                     tip = 'centerSplitter_top #2wr')
 
 							self.centerSplitter_bottomWidget, self.centerSplitter_bottomLayout = \
-						        _silly_frame(self, u'centerSplitter_bottom', self.centerSplitter,
-						                     tip = 'fittefjell')
+						        _silly_frame(self, u'centerSplitter_bottom',
+							                 self.centerSplitter,
+						                     tip = 'centerSplitter_bottom #5f1')
 
 							self.spacer(self.mainSplitter_leftLayout, 1, 10)
 
 
 	def _setup_subtabs(self, cls=None):
 		self.__debug('')
-
 		if cls is None and self._classes.get('subtabs'):
 			cls = self._classes['subtabs']
 		if cls is not None:
 			self._subtabs_widget = cls(self)
 			self._add_subtabs(self._subtabs_widget)
-			TIP(self._subtabs_widget, 'centerSplitter_bottomLayout > %s 13412' % cls)
+			TIP(self._subtabs_widget, 'centerSplitter_bottomLayout > %s #13412' % cls)
 
 	def _add_subtabs(self, widget_instance):
 		# adds the subtabs widget to the layout
 		self.__debug('')
 		self.centerSplitter_bottomLayout.addWidget(widget_instance)
-
-
-##	def set_main_layout(self):
-##		self.__debug('')
-##		suppe = QtGui.QVBoxLayout(self.parent())
-##		suppe.addWidget(QtGui.QPushButton('ahahaha'))
-##		self._view_mainLayout = suppe
 
 	def insert_grid(self, grid):
 		self.grid_mainLayout = grid.views.setupLayout(self)
@@ -305,31 +199,13 @@ class PageLayout(qWidget):
 			self.grid_mainLayout.insertWidget(0, QtGui.QLabel('pageLayout.grid_mainLayout'))
 
 		if self.page.GUI.hasMainTabs():
-			TIP(self.centerTabWidget, 'centerTabWidget 0303-2')
+			TIP(self.centerTabWidget, 'centerTabWidget #0303-2')
 			self.centerTabWidget.setDocumentMode(True)
 			self.centerSplitter_topLayout.addWidget(self.centerTabWidget)
 
-			gridWidget = makeWidget(QtGui.QWidget, self, 'gridWidget', tip='gridWidget')
+			gridWidget = qtw.qWidget(self, 'gridWidget')
 			gridWidget.setLayout(self.grid_mainLayout)
-			gridWidget.setStyleSheet('')
 			self.centerTabWidget.addTab(gridWidget, self.config_page['page_type']+' List')
-
-##			if self.config_page['page_type']=='Asset':
-##				self.entity_details = AssetDetails(self)
-##				self.centerTabWidget.addTab(self.entity_details.widget,
-##			                    self.config_page['page_type']+' Details')
-##				self.centerTabWidget.setTabIcon(1, qicons.shotgun.Asset.getQIcon())
-##			else:
-##				import qshot.gui.ui.shot_page_ui as shot_page_ui
-##				self.entity_details = QtGui.QWidget()
-##				form = shot_page_ui.Ui_Form()
-##				form.setupUi(self.entity_details)
-##
-##				self.centerTabWidget.addTab(self.entity_details,
-##					                self.config_page['page_type']+' Details')
-##
-##			#self.centerTabWidget.setTabsClosable(True)
-##			#self.centerTabWidget.tabBar().tabButton(0, QtGui.QTabBar.RightSide).resize(0, 0)
 			self.centerTabWidget.setTabIcon(0, qicons.gui.grid.getQIcon())
 			#self.centerTabWidget.setTabIcon(2, qicons.shotgun.Shot.getQIcon())
 			# space below tabBar
@@ -356,56 +232,61 @@ class PageLayout(qWidget):
 		self.sidebar_widget.setMaximumWidth(width)
 
 
-def _silly_frame(owner, name, parent, direction='vertical', tip=''):
-	if direction=='vertical':
-		arrow = u'→'
-	else:
-		arrow = u'↓'
-	if _DEBUG:
-		widget = qGroupBox(owner, '2213 - '+name)
-		widget.setTitle(name.split('.')[-1]+arrow)
+def _silly_frame(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG):
+	print '--', objectName
+	if _debug:
+		arrow = u'→' if direction=='vertical' else u'↓'
+		widget = QtGui.QGroupBox(parent)
+		widget.setObjectName(objectName)
+		widget.setTitle(objectName+arrow)
 		widget.setStyleSheet("""
-		QGroupBox {
-		    border: 2px solid gray;
-		    margin-top: 1ex; /* leave space at the top for the title */
-		}
-
-		QGroupBox::title {
-		    subcontrol-origin: margin;
-		    subcontrol-position: top center; /* position at the top center */
-		    padding: 0 3px;
-		}""")
+		    QGroupBox {border: 2px solid gray;
+		               margin-top: 1ex; /* leave space at the top for the title */}
+		    QGroupBox::title {subcontrol-origin: margin;
+		                      subcontrol-position: top center; /* position at the top center */
+		                      padding: 0 3px;}""")
+		if parentLayout is not None:
+			parentLayout.addWidget(widget)
+		layout = (QtGui.QHBoxLayout(widget) if direction == 'horizontal' \
+		          else QtGui.QVBoxLayout(widget))
+		layout.setContentsMargins(10,10,10,10)
+		widget.setLayout(layout)
+		return widget, layout
 	else:
-		widget = qWidget(owner)
-		if not _DEBUG:
-			widget.setContentsMargins(0,0,0,0)
+		widget = qtw.qWidget(parent, objectName, parentLayout,
+		                     margin=0, direction=direction)
 
 	if _DEBUG_COLORS:
+		if _COLORS['color_index'] > len(_COLORS['colors'])-1:
+			_COLORS['color_index'] = 0
 		color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
 		widget.setStyleSheet('background-color: rgb(%s)' \
 			                % ','.join(map(str, color)))
 		_COLORS['color_index'] += 1
 
-	parent.addWidget(widget)
-
-	if direction=='vertical':
-		layout = qVBoxLayout(None, name)
-	else:
-		layout = qHBoxLayout(None, name)
-
-	widget.setLayout(layout)
-	widget.setObjectName(name) # 2.5 oct 30
-	if not _DEBUG:
-		layout.setContentsMargins(0,0,0,0)
-	#print widget,widget.objectName(), layout, layout.objectName()
-	if tip:
-		TIP(widget, tip)
+	layout = widget.layout()
+	#if _debug:
+	#_debugLabel(layout, objectName, direction)
+	TIP(widget, tip)
 	return widget, layout
 
-class ShitTab(stateful.StatefulTabWidget):
-	def __init__(self, parent, _WIDGETNAMEX):
-		super(ShitTab, self).__init__(parent, _WIDGETNAMEX)
-		self.setDocumentMode(True)
+
+def _debugLabel(parentLayout, text, direction='horizontal'):
+	if not _DEBUG:
+		return
+	arrow = u'→' if direction=='vertical' else u'↓'
+	if direction=='vertical':
+		lab = QtGui.QLabel(text+arrow)
+		lab.setMaximumHeight(20)
+		#lab.setStyleSheet('background-color:darkgrey; color:black')
+		lab.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
+		parentLayout.addWidget(lab)
+	else:
+		lab = RotatedLabel(text)
+		parentLayout.addWidget(lab)
+		lab.setStyleSheet('background-color:darkgrey; color:black')
+	return lab
+
 
 class AssetDetails(object): # is this in use?
 	def __init__(self, parent):
@@ -420,7 +301,7 @@ class AssetDetails(object): # is this in use?
 		scratch.AssetDetails__load(self, data)
 
 
-class SidebarWidget(qWidget):
+class SidebarWidget(qtw.qWidget):
 	__debug = register_logger(_LOGNAME+'.SidebarWidget').debug
 
 	def __init__(self, parent, config_page, objectName=''):
@@ -432,46 +313,29 @@ class SidebarWidget(qWidget):
 		self.setMinimumWidth(config_page['sidebar_width'])
 		self.setMaximumWidth(config_page['sidebar_width'])
 
-		self.sidebarWidgetMainLayout = qVBoxLayout(self, 'SidebarWidget.main_layout')
+		self.sidebarWidgetMainLayout = qtw.qVBoxLayout(self, 'SidebarWidget.main_layout')
 
-		if _DEBUG:
-			if _DEBUG_COLORS:
-				color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
-				self.setStyleSheet('background-color: rgb(%s)' \
-				                   % ','.join(map(str, color)))
-				_COLORS['color_index'] += 1
+		if _DEBUG_COLORS:
+			color = [int(x*255) for x in _COLORS['colors'][_COLORS['color_index']]]
+			self.setStyleSheet('background-color: rgb(%s)' \
+		                       % ','.join(map(str, color)))
+			_COLORS['color_index'] += 1
 
 		if WITH(self.sidebarWidgetMainLayout):
 			self.setLayout(self.sidebarWidgetMainLayout)
 			# removed a shitbunch from here - tab stuff, i think
 
-		self.sidebar_tab, self._sidebar_layout = \
-		    _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout)
-		#self._sidebar_layout.setContentsMargins(0, 0, 10, 0) # ltrb
-
-		#sidebar_tab = qWidget(tooltip='9287 sidebar_tab')
-		#self.sidebar_tab = sidebar_tab
-
-
-# sidebar tab
-##							sidebar_tab.setContentsMargins(5, 5, 0, 0)
-##							sidebar_groupbox.addTab(sidebar_tab, 'Filter')
-##							if CONFIG.DEMO:
-##								sidebar_groupbox.addTab(qWidget(), 'Browse')
-##								sidebar_groupbox.addTab(qWidget(), 'PlayLists')
-			#self._sidebar_layout = QtGui.QVBoxLayout()
-			#self._sidebar_layout.setContentsMargins(0, 0, 10, 0) # ltrb
-			#if _DEBUG:
-			#	self._sidebar_layout.addWidget(QtGui.QLabel('_sidebar_layout'))
-
-			#sidebar_tab.setLayout(self._sidebar_layout)
-	# sidebar tab
-	##							self.sidebarWidgetMainLayout.addWidget(sidebar_groupbox)
-			#self.sidebarWidgetMainLayout.addWidget(sidebar_tab)
+		x = _silly_frame(self, 'sidebar_tab', self.sidebarWidgetMainLayout,
+		                 tip = 'sidebar_tab #93js')
+		self.sidebar_tab, self._sidebar_layout = x
+		if _DEBUG:
+			self.sidebar_tab.setMaximumWidth(250)
 
 		# search lineEdit
 		self.search_frame, self.search_layout = \
-		    _silly_frame(self, 'search_frame', self._sidebar_layout, 'horizontal')
+		    _silly_frame(self, 'search_frame', self._sidebar_layout, 'horizontal',
+		                 tip = 'search_frame #034j')
+
 		# add a little space under search line to line up with grid
 		#self.search_layout.setContentsMargins(20, 0, 40, 0) # ltrb
 		qHbox = self.search_layout
@@ -484,13 +348,12 @@ class SidebarWidget(qWidget):
 			if not _DEBUG:
 				self.search_layout.setContentsMargins(*SPACE_AROUND_SEARCHBOX) # searchField area
 
-
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SideBarWidget, but then they're connected to the sidebar by
 			# entity_page._build_sidebar()
 			self.searchButton_UGLY = SearchIconButton(self)
 
-			TIP(self, 'SearchIconButton:af212')
+			TIP(self, 'SearchIconButton #af212')
 			self.search_layout.addWidget(self.searchButton_UGLY)
 			spacer(self.search_layout, 1, 15)
 
@@ -520,11 +383,69 @@ class SidebarWidget(qWidget):
 		self.search_lineedit_UGLY.setMinimumLength(
 	            minLength.get(prj, minLength['default']))
 
-		TIP(self.search_lineedit_UGLY, 'SearchField:af213')
+		TIP(self.search_lineedit_UGLY, 'SearchField #af213')
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 
 		if not self.config_page['has_text_search']:
 			self.search_lineedit_UGLY.setDisabled(True)
+
+
+
+class _MainSplitterRight(qtw.qWidget):
+	def __init__(self, parent, objectName, direction, tip, MEGA):
+		super(_MainSplitterRight, self).__init__(parent, objectName)
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self._stuff = {}
+		self.setObjectName(objectName)
+		if direction == 'vertical':
+			layout = self._stuff['_mainLayout'] = qtw.qVBoxLayout(self, objectName)
+		else:
+			layout = self._stuff['_mainLayout']  = qtw.qHBoxLayout(self, name)
+		self.setLayout(self._stuff['_mainLayout'])
+
+		if _DEBUG:
+			self.setStyleSheet('border: 1px solid darkblue;')
+			self.setToolTip(tip)
+			layout.setContentsMargins(5,5,5,5)
+
+			_debugLabel(layout, objectName, direction)
+##			arrow = u'→' if direction=='vertical' else u'↓'
+##			label = self._stuff['_debugLabel'] = QtGui.QLabel(arrow+objectName, self)
+##
+##			if direction=='vertical':
+##				label.setMaximumHeight(20)
+##			else:
+##				label.setMaximumWidth(20)
+##			layout.addWidget(label)
+		else:
+			self.setContentsMargins(0,0,0,0)
+			layout.setContentsMargins(0,0,0,0)
+
+	def insertTabWidget(self, config, HACK_SHIT_daddy_Page=None,
+	                    tabPosition=QtGui.QTabWidget.North):
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.tabWidget = entity_tabs.SidebarRight(self, config,
+		                                          HACK_SHIT_daddy_Page, MEGA=self.APP)
+		self.tabWidget.setTabPosition(tabPosition)
+		return self.tabWidget
+
+	def _uglyHack_injectSplitter(self, pageLayout, objectName):
+		"""
+		Unbelievably ugly hack: Creating the splitter for right side panel here.
+		This makes no sense, but thew hole pageLayout class just gives me nose bleeds,
+		so leave as is for now"""
+		self._splitter = \
+		    stfl.StatefulSplitter(pageLayout, objectName,
+		                              initialSize = (None, 100),
+		                              stretchFactor = [(0,1),(1,0)])
+
+		self._splitter.addWidget(self.tabWidget)
+		pageLayout.mainSplitter_rightLayout.addWidget(self._splitter)
+
 
 def spacer(layout, width, height):
 	spacerItem = QtGui.QSpacerItem(width, height, QtGui.QSizePolicy.Fixed,
@@ -567,7 +488,8 @@ class UrlMenu(QtGui.QMenu):
 
 if __name__=='__main__':
 	def demo():
-		from qshot.qgrid._dependencies.window3 import MainWindow
+		if qshot.QGRID1:
+			from qshot.qgrid._dependencies.window3 import MainWindow
 
 		class SubTabs(QtGui.QTabWidget):
 			def __init__(self, parent):

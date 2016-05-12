@@ -1,9 +1,6 @@
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
-import qshot.qgrid.data
-import qshot.qgrid.columns
-import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 #CONFIG.tag_separator = '#'):
 
@@ -99,7 +96,7 @@ def editorCallback(menu, operation, tags, entities):
 		                          'key':'tagstr',
 		                          'value': e['tagstr']})
 
-	#import qshot.entities.qgrid as qgrid
+	#import qshot.entit ies.qgr id as qgrid
 	try:
 		afterDelegateSetValue(menu.parent(), taglist)
 	except Exception as err:
@@ -215,10 +212,10 @@ class AfterSave(object):
 
 
 if __name__=='__main__':
-	app = qg.QApplication([])
+	qapp = qg.QApplication([])
 	widget = Dialog(None, 'Asset')
 	widget.show()
 	def cb(*x):
 		print x
 	widget.valueChanged.connect(cb)
-	app.exec_()
+	qapp.exec_()

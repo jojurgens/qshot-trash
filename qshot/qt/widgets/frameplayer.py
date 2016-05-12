@@ -377,7 +377,7 @@ if __name__=='__main__':
 	import sys
 
 	from PyQt4 import QtGui
-	app = QtGui.QApplication(sys.path)
+	qapp = QtGui.QApplication(sys.path)
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	player = FramePlayer()
@@ -404,7 +404,7 @@ if __name__=='__main__':
 	player._playlist = playlist
 	player.set_cut(0)
 
-	app.exec_()
+	qapp.exec_()
 
 
 

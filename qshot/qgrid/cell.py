@@ -1,5 +1,6 @@
 import time
 import data as qgrid_data
+import qshot.config_tasks
 
 
 class HideZeroCell(qgrid_data.Cell):

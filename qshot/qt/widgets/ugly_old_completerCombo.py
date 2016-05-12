@@ -614,15 +614,15 @@ ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.low
 
 
 if __name__ == "__main__":
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	combo = CompleterCombo()
 	combo.setItems(ANIMALS)
 	combo.show()
 
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 
-##	app = QtGui.QApplication(sys.argv)
+##	qapp = QtGui.QApplication(sys.argv)
 ##	widget = QtGui.QWidget()
 ##	hbox = QtGui.QHBoxLayout(widget)
 ##	label = QtGui.QLabel(widget)
@@ -633,4 +633,4 @@ if __name__ == "__main__":
 ##	hbox.addWidget(combo)
 ##	widget.show()
 ##
-##	sys.exit(app.exec_())
+##	sys.exit(qapp.exec_())

@@ -17,7 +17,7 @@ class CachedQueries(object):
 		#tm = time.time()
 		query = "SELECT id, name, active, location, shortname, email FROM User ORDER BY code"
 		users = db.execute(query,
-		                   query_name = 'user.find.CachedQueries')
+		                   query_name = 'q::user.find.CachedQueries')
 
 		#if CONFIG2.print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
@@ -70,7 +70,7 @@ ORDER BY User.name /* 8798 */''')
 	query = '\n'.join(query)
 
 	result = db.execute(query,
-	                    query_name = 'user.find.get_step_users')
+	                    query_name = 'q::user.find.get_step_users')
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}

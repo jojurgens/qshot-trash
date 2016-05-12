@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>302</width>
-    <height>547</height>
+    <height>515</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -100,51 +100,6 @@
             </size>
            </property>
           </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_9">
-         <item>
-          <widget class="QLabel" name="label_6">
-           <property name="minimumSize">
-            <size>
-             <width>60</width>
-             <height>0</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>60</width>
-             <height>16777215</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Add multiple names, separated by comma, to add several assets at once</string>
-           </property>
-           <property name="statusTip">
-            <string>Add multiple names, separated by comma, to add several assets at once</string>
-           </property>
-           <property name="text">
-            <string>Project</string>
-           </property>
-           <property name="alignment">
-            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="ProjectMenuButton" name="f_project">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>24</height>
-            </size>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
          </item>
         </layout>
        </item>
@@ -545,10 +500,10 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="text">
             <string>Root Folder</string>
@@ -561,10 +516,10 @@
          <item>
           <widget class="QLineEdit" name="f_path_root">
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
           </widget>
          </item>
@@ -587,10 +542,10 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="text">
             <string>Master File</string>
@@ -603,10 +558,10 @@
          <item>
           <widget class="QLineEdit" name="f_path_ref">
            <property name="toolTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
            <property name="statusTip">
-            <string>qShot will use default path if no root folder or master file is entered</string>
+            <string>Qshot will use default path if no root folder or master file is entered</string>
            </property>
           </widget>
          </item>
@@ -698,11 +653,6 @@ to autofill most fields
    <class>DropThumbnail</class>
    <extends>QPushButton</extends>
    <header location="global">qshot.gui.widgets.dropthumbnail</header>
-  </customwidget>
-  <customwidget>
-   <class>ProjectMenuButton</class>
-   <extends>QPushButton</extends>
-   <header location="global">qshot.gui.widgets.projectmenu</header>
   </customwidget>
  </customwidgets>
  <resources/>

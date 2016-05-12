@@ -7,7 +7,8 @@ in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
 import time, sys, os, socket
-LOGGING = False # 'qshot-dev' in __file__
+import qshot
+
 
 # TODO 2015-06-11: Refactor this so that we just use loglevel?
 if 'maya' in sys.executable.lower():
@@ -15,7 +16,9 @@ if 'maya' in sys.executable.lower():
 	LOGGING = p.optionVar.get('qscripts_logging', False)
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
-import qshot
+else:
+	LOGGING = qshot.LOG_TO_FILE or os.getenv('USERNAME') in ('jo','joju')
+
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we
 # can start actual logging while a process is running
@@ -144,7 +147,6 @@ def timing(what, text, tm): # 2.4 only
 	TIMING.setdefault(what, [])
 	TIMING[what].append((text, tm))
 	message = ' --- {0:>5}: {1:<10} - {2} s'.format(round(tm, 3), what, text)
-	print message
 	_log_time(message)
 	return time.time()
 
@@ -311,7 +313,7 @@ def register_logger(name):
 def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 	import logging, logging.handlers
 	global LOADLOG, LOADLOG2, _timelog, _startup, sideBarLog, sideBarLog2
-	
+
 	if qshot.LOG_TO_FILE:
 		_setup_log_to_file()
 
@@ -327,21 +329,22 @@ def setup(force=False, log_to_stdout=LOG_TO_STDOUT):
 			self._log(CUSTOM_LEVELS['debugv'], message, args, **kws)
 	logging.Logger.debugv = debugv
 
-	LOADLOG = register_logger('loading').warn
-	LOADLOG2 = register_logger('loading').info
-	_timelog = register_logger('timer').info
-	_startup = register_logger('startup').info
+	LOADLOG = register_logger('loading').info
+	LOADLOG2 = register_logger('loading').debug
+	_timelog = register_logger('timer').debug
+	_startup = register_logger('startup').debug
 
 	rootLogger.setLevel(logging.DEBUG)
 	if log_to_stdout:
-		ch = logging.StreamHandler(sys.stdout)
-		ch.setLevel(logging.DEBUG)
-		formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
-		ch.setFormatter(formatter)
-		rootLogger.addHandler(ch)
+		handler = logging.StreamHandler(sys.stdout)
+		formatter = logging.Formatter('PRINTFUCK %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+		#handler.setLevel(logging.DEBUG)
+	else:
+		handler = logging.handlers.SocketHandler('localhost', 9020)
 
-	socketHandler = logging.handlers.SocketHandler('localhost', 9020)
-	rootLogger.addHandler(socketHandler)
+	formatter = logging.Formatter('%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s')
+	handler.setFormatter(formatter)
+	rootLogger.addHandler(handler)
 
 def _setup_log_to_file():
 	logdir = r'C:\qvisten_pipeline\qshot_logs'
@@ -405,6 +408,8 @@ def loc(locals_):
 
 
 def get_logname(path):
+##	root = qshot.ROOT_PACKAGE.replace('\\','/')
+##	path2 = path.replace('\\','/').replace(root,'')
 	path2 = path.replace('\\','/').split('/qshot/')[-1]
 	path2 = path2.split('/qscripts/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
@@ -413,7 +418,7 @@ def get_logname(path):
 		if thing in path2:
 			path2 = path2.split('/%s/' % thing)[-1]
 			print '.'+thing+path2.replace('/','.')
-	return path2
+	return path2.replace('/','.')
 
 def setLevel(level):
 	import logging

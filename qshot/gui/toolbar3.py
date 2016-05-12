@@ -1,32 +1,68 @@
 import os
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-import qshot.qgrid.toolbar as qgrid_toolbar
 from qshot.qt.widgets.misc import FlatHoverButt
-
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+if qshot.QGRID1:
+	import qshot.qgrid.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
 	signal_reload_grid = QtCore.pyqtSignal()
 	signal_open_dir = QtCore.pyqtSignal()
 	signal_create = QtCore.pyqtSignal()
 	signal_command = QtCore.pyqtSignal(str, dict)
+	signal_command2 = QtCore.pyqtSignal(str)
+
+	_buttonStyleSheet = """
+	QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(40,40,40);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }"""
+	_buttonMenuStyle = _buttonStyleSheet.replace('padding-right:  10px;',
+	                                             'padding-right:  7px;')\
+	                                    .replace('left:    7px;',
+	                                             'left:    3px;')
 
 	def __init__(self, parent, page,
 	             page_type = '',
 	             project = '',
 	             DADDY_DEPRECATE  =  None,
+	             MEGA = None,
 	             config_global = None,
 	             config_page = None,
 	             view_controller = None,
 	             toolbarParentPage = None, # 2016-01-23 # e38378973
 	             ):#, projectname_deprecate=''):
 		super(ToolBar, self).__init__(parent)
+		self.APP = MEGA or qshot._get_app_from_parent(parent)
 
 		self.DICT = self.__dict__
+		#self.APP = qshot._get_app_from_parent(parent)
 		self.view_controller = view_controller
 		self.page_type = page_type
 		self.page = page
@@ -43,9 +79,6 @@ class ToolBar(QtGui.QToolBar):
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
-
-		if 'qshot-dev' in __file__:
-			self.setToolTip(self._WIDGET_NAME)
 
 		self.mainLayout = self
 		self.setContentsMargins(0,0,0,0)
@@ -83,14 +116,19 @@ class ToolBar(QtGui.QToolBar):
 		self._add_edit_button()
 		self._add_open_dir_button()
 
+	def pageIsSubtab(self):
+		return hasattr(self.page, 'HACKSHIT_EntityTab')
+
 	@qshot.catch_errors
 	def _addTitleLabel(self):
-		if 'page_type' in self.config_page:
+		if 'page_type' in self.config_page and not self.pageIsSubtab():
 			pagetype = self.config_page['page_type']
 
-			if pagetype in ('Task', 'Take', 'Movie', 'Version', 'Assetfile',
+			if pagetype in ('Take', 'Movie', 'Version', 'Assetfile',
 			                'Playlist','PublishEvent','ProjectFile','PublishFile'):
-				if pagetype=='Assetfile':
+				if pagetype=='PublishEvents':
+					pagetype = 'Snapshots/Publishes '
+				elif pagetype=='Assetfile':
 					pagetype = 'Gallery '
 				else:
 					pagetype += 's '
@@ -132,14 +170,18 @@ class ToolBar(QtGui.QToolBar):
 				return widget
 
 
-	def _add_create_button(self, force=False, blue=True, gray=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
-			butt = QtGui.QPushButton(self)
-			butt.setText('Add %s ' % self.config_page['page_type'])
-			butt.setIcon(qicons.actions.new.getQIcon())
-			butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
-			self.mainLayout.addWidget(butt)
-			self.createButton = butt
+	def _add_create_button(self, force=False):
+		if not self.pageIsSubtab():
+			if force or self.config_page['page_type'] in config_gui.pages['has_add_entity']:
+				self.createButton = butt = QtGui.QPushButton(self)
+				self.createButton.setObjectName('createButton-'+self.config_page['page_type'])
+				butt.setText('Add '+self.config_page['page_type'])
+				butt.setIcon(qicons.actions.new.getQIcon())
+				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
+				self.mainLayout.addWidget(butt)
+
+				#if 'qshot-dev' in __file__:
+				self.createButton.setStyleSheet(self._buttonStyleSheet)
 
 ##			import qshot.configg.gui as gui
 ##			if blue:
@@ -149,7 +191,8 @@ class ToolBar(QtGui.QToolBar):
 
 
 	def _add_edit_button(self, force=False):
-		if force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']:
+		if not self.pageIsSubtab() \
+		   and (force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']):
 			butt = FlatHoverButt(self,
 				                         icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
@@ -160,7 +203,7 @@ class ToolBar(QtGui.QToolBar):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = FlatHoverButt(self,
 			                     tip = 'Open folder(s) - Control+O',
-			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
+			                     icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
@@ -197,16 +240,19 @@ class ToolBar(QtGui.QToolBar):
 		if not self.view_controller:
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)
+		has_viewButtons = self.config_page.get('has_viewButtons', True)
 		v = self.view_buttons_controller = \
-	        qgrid_toolbar.ViewButtonsController(self, self.view_controller)
+	        qgrid_toolbar.ViewButtonsController(self, self.view_controller,
+		                                       has_viewButtons = has_viewButtons)
 		self.view_buttons = v.buttonWidget
 		self.view_buttons_menuButton = v.menuButton
 		self.mainLayout.addWidget(v.menuButton)
 		self.mainLayout.addWidget(v.buttonWidget)
 
+
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
-		if 1:#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
+		if hasattr(self, 'view_buttons'):#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
 			if not QtGui.qt5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton

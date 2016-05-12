@@ -1,4 +1,4 @@
-DEFAULT_PROJECTS = {
+default_projects = {
     'no_project': {'code': 'HACK SHIT',
                    'id': -1,
                    'technique': 'HACK SHIT',
@@ -42,6 +42,14 @@ DEFAULT_PROJECTS = {
         'project_type': 'Short Film',
         'hello238': '2534weq222',
         'status': 'Active'},
+    'elias': {
+        'code': 'elias',
+        'id': 1001,
+        'name': 'Elias',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': '2534weq222',
+        'status': 'Active'},
 
     'big_buck_bunny': {
         'code': 'big_buck_bunny',
@@ -53,38 +61,43 @@ DEFAULT_PROJECTS = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
-    'qvisten_assets': {'code':'qvisten_assets',
-                      'name':'Qvisten',
-                      'id': 0,
-                      'project_type': 'Library',
-                      'technique': '3d',
-                      'status': 'Done',
-                      'HELLO': 'qshot.config.default_projects', },
+    'qvisten_assets': {
+        'code':'qvisten_assets',
+        'name':'Qvisten',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
 
-    'qvisten_characters': {'code':'qvisten_characters',
-                           'name':'Qvisten Characters',
-                           'id': 0,
-                           'project_type': 'Library',
-                           'technique': '3d',
-                           'status': 'Done',
-                           'HELLO': 'qshot.config.default_projects', },
+    'qvisten_characters': {
+        'code':'qvisten_characters',
+        'name':'Qvisten Characters',
+        'id': 0,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
 
-    'mayarigs': {'code':'mayarigs',
-                           'name':'Maya Rigs',
-                           'id': 966,
-                           'project_type': 'Library',
-                           'technique': '3d',
-                           'status': 'Done',
-                           'HELLO': 'qshot.config.default_projects', },
+    'mayarigs': {
+        'code':'mayarigs',
+        'name':'Maya Rigs',
+        'id': 966,
+        'project_type': 'Library',
+        'technique': '3d',
+        'status': 'Done',
+        'HELLO': 'qshot.config.default_projects', },
 
-    'assetlib_demo': {'code': 'assetlib_demo',
-                     'name': 'Blender Assets',
-                     'config': {},
-                     'id': 834,
-                     'technique': '3d',
-                     'project_type': 'Library',
-                     'status': 'Done',
-                     'config': {},
-                     'hello238': 'qshot.config.default_projects'},
-
+    'assetlib_demo': {
+        'code': 'assetlib_demo',
+        'name': 'Blender Assets',
+        'config': {},
+        'id': 834,
+        'technique': '3d',
+        'project_type': 'Library',
+        'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
 }
+
+default_projects['default'] = default_projects['hakkebakke']

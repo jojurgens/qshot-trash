@@ -1,3 +1,5 @@
+__all__ = ['find', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
+
 # fail rb16 rb25
 if __name__=='__main__':
 	import os, sys, imp
@@ -28,10 +30,7 @@ LATEST_SHITBANG_VERSION = True
 
 def __qshot_3_0(): pass
 
-def find(conditions, show_latest_version=False, query_name='api.gallery.find'):
-	#import query
-	#queryset = query.QuerySet('Assetfile',  conditions)
-
+def find(conditions, show_latest_version=False, query_name='q::api.gallery.find'):
 	tm = time.time()
 
 	find = api.find('Assetfile',
@@ -76,6 +75,7 @@ def create(entity, dropped,
            caller = '',
            **kwargs):
 	#LOG(dropped)
+	import qshot.thumbnail_party as thumbnail_party # avoid circular import
 	if start_time is None:
 		start_time = time.time()
 	_log(2, '-'*80, verbosity, start_time)
@@ -92,13 +92,13 @@ def create(entity, dropped,
 	files = map(Path, dropped)
 
 	# Exclude items in ``files`` that have already been added to given ``entity``
-	new_files, existing_files = exclude_existing(entity, files)
+	new_files, existing_files = _exclude_existing(entity, files)
 
 	records = []
 	temp = []
 	for i, f in enumerate(new_files):
 		_log(1, f, verbosity, start_time)
-		if f.size()==0:
+		if f.size_bytes()==0:
 			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
 		else:
 			temp.append(f)
@@ -158,7 +158,7 @@ def create(entity, dropped,
 		    frame         = framenumber,
 		    file_created  = f.created().datetime,
 		    file_modified = f.created().datetime,
-		    file_size     = f.size(),
+		    file_size     = f.size_kb(),
 		    file_size_pretty = f.size_pretty()
 		)
 		if entity['entity_type']=='Project':
@@ -173,7 +173,15 @@ def create(entity, dropped,
 		if qube_label:
 			args['data'] = _extract_qube_data(qube_label, start_time, verbosity)
 
-		if entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User'):
+		if entity['entity_type']=='Task':
+			link_type = entity['link_type'].lower()
+			args['%s_id' % link_type] = entity['%s_id' % link_type]
+			args['type'] = entity['step']			
+			args['link_type']    = entity['link_type']
+			
+			# linkname will be wrong - need query, but fix that later
+			link_name    = entity['code']
+		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
@@ -218,22 +226,15 @@ def create(entity, dropped,
 				            save_to_database = False)
 
 				if errors=='strict':
-					_log(1, 'thumbnail.create(**(%s))'%str(args), verbosity, start_time)
-					thumb = shame.thumbnail_route_saves_hackbang('gallery_create',
-					                                             secret_argument='2398238', **args)
+					_log(1, 'thumbnail.create_gallery_thumbnail(**(%s))'%str(args), verbosity, start_time)
+					thumb = thumbnail_party.create_gallery_thumbnail(**args)
 				else:
 					try:
-						_log(1, '\nthumbnail.create(**(%s))\n'%str(args), verbosity, start_time)
-						shame.thumbnail_route_saves_hackbang('gallery_create', **args)
+						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)
+						thumb = thumbnail_party.create_gallery_thumbnail(**args)
 					except Exception as err:
 						print 'THUMBNAIL ERROR 9895:', err
 						thumb = None
-
-				# Copy the source image to qshot storage.
-				# If dropped is movie, we will be copying the extracted image from
-				# the users temp folder
-				# TODO: Should we copy movies as well, maybe not if theyre huge
-				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
 
 			if thumb:
 				_log(2, 'Set thumbnail', verbosity, start_time)
@@ -241,6 +242,14 @@ def create(entity, dropped,
 					for k, v in no_fucking_unicode.items():
 						_log(3, '{0:>16} - {1}'.format(k,v), 3)
 
+
+				# Copy the source image to qshot storage.
+				# If dropped is movie, we will be copying the extracted image from
+				# the users temp folder
+				# TODO: Should we copy movies as well, maybe not if theyre huge
+				copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity)
+
+				# Set thumbnail on database record
 				record._thumbnail = str(thumb)
 
 		record.commit()
@@ -270,10 +279,13 @@ def check_unc(f):
 		return False#raise Exception('Cannot handle unc paths, man') # refactor Path, you bitch
 	return True
 
-def exclude_existing(entity, files):
+def _exclude_existing(entity, files):
 	"""Exclude items in ``files`` that have already been added to given ``entity``."""
 	# TODO: Pass list of assetfile records
-	relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
+	if entity['entity_type'] == 'Task':
+		relation_column = getattr(AF, entity['link_type'].lower()+'_id')
+	else:
+		relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity['entity_type'],
 	                     retired = False)
@@ -334,7 +346,7 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
 		# no-thumbnail file type
 		_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
-		thumbnail_source = r"S:\pipeline\qshot_storage\misc\filetypes\%s.png" % ext
+		thumbnail_source = qshot.storage('filetypes') + '/%s.png' % ext
 
 	elif filetype == 'movie':
 		_log(2, 'extract_video_thumbnail()', verbosity, start_time)
@@ -395,7 +407,7 @@ def extract_video_thumbnail(f):
 	                                     overwrite=True)
 	if not movie_image.exists()\
 	   or movie_image.size()==0:
-		movie_image = Path(r"S:\pipeline\qshot_storage\misc\filetypes\movie.png")
+		movie_image = Path(qshot.storage('filetypes') + '/movie.png')
 	return movie_image
 
 

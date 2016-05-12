@@ -507,6 +507,6 @@ def _demo():
 	return window
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	gui = _demo()
-	app.exec_()
+	qapp.exec_()

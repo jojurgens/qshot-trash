@@ -7,6 +7,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	elif 'hakke' in projectname:
 		import qshot.gui.pages.details_config_hakke as pageConfig
+	elif 'elias' in projectname:
+		import qshot.gui.pages.details_config_elias as pageConfig
 	else:
 		import qshot.gui.pages.details_config_odd as pageConfig
 	if refresh:
@@ -155,7 +157,7 @@ def time_of_day(projectname):
 	_tits_of_day = db.execute(("SELECT time_of_day FROM shot "
 	                            "WHERE projectname='%s' "
 	                            "GROUP BY time_of_day") % projectname,
-	                          query_name = '%s details_config.time_of_day #899dw1' % projectname)
+	                          query_name = 'q::%s details_config.time_of_day #899dw1' % projectname)
 	return [x['time_of_day'] for x in _tits_of_day if x['time_of_day']]
 
 
@@ -164,7 +166,7 @@ def get_animators(projectname):
 	            "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	            "GROUP BY animator ORDER BY animator") % projectname
 	ANIMATORS = db.execute(querystr,
-	                       query_name = '%s details_config.get_animators #899dw2' % projectname)
+	                       query_name = 'q::%s details_config.get_animators #899dw2' % projectname)
 	ANIMATORS = [x['animator'] for x in ANIMATORS]
 	if projectname=='hakkebakke':
 		ANIMATORS.extend(['Kristian','Eirik','Simon'])
@@ -177,7 +179,7 @@ def get_assets(projectname):
 		                   "WHERE projectname='%s' AND retired=0 "
 		                   "AND track_shots=1 "
 	                       "ORDER BY code") % projectname,
-	                    query_name = '%s details_config.get_assets #899dw3' % projectname)
+	                    query_name = 'q::%s details_config.get_assets #899dw3' % projectname)
 	return [x for x in assets if x['type']]
 
 def get_puppets(projectname, assets=None, newStyle=False):
@@ -209,7 +211,7 @@ def get_mattepaints(projectname):
 	query = ("SELECT sm_mattepaint FROM shot WHERE projectname = '%s'"
 	         "GROUP BY sm_mattepaint ORDER BY sm_mattepaint" % projectname)
 	result = db.execute(query,
-	                    query_name = '%s details_config.get_mattepaints #899dw4' % projectname)
+	                    query_name = 'q::%s details_config.get_mattepaints #899dw4' % projectname)
 	return [x['sm_mattepaint'] for x in result if x['sm_mattepaint']]
 
 LUT = ['Interior', 'Exterior', 'Night']

@@ -157,6 +157,7 @@ class ViewManager(object):
 ##	else:
 	def clear(self, clear_model=False):
 		self.__debug('')
+		#print DeprecationWarning('ViewManager.clear()')
 		if clear_model:
 			self.controller.clear()
 		else:
@@ -349,39 +350,49 @@ class ViewManager(object):
 		[v.setSelectionMode(mode) for v in self.views()]
 
 	def selectRows(self, *args, **kwargs):
+		"""Select rows by index or row number"""
 		self.currentView.selectRows(*args, **kwargs)
+
 
 	def selectRowsById(self, ids, emit_selection_changed=False,
 	                   highlight=0, highlightColor=None):
-		self.__debug('maintain selection: %s'%ids)
-		view = self.currentView
-		if not ids:
-			view.clearSelection(blockSignals=not emit_selection_changed)
-			return
+		self.selectRowsByKey('id', ids, emit_selection_changed,
+		                     highlight, highlightColor)
 
-		# goddamn bug
-		ids = map(int, ids)
+	def selectRowsByKey(self, key, values, blockSignals=False,
+	                   highlight=0, highlightColor=None):
+		"""Select rows by index or row number"""
+		self.__debug('selectRowsByKey %s, %s' % (key, values[:10]))
+		view = self.currentView
+		if not values:
+			view.clearSelection(blockSignals=blockSignals)
+			return
+		if not isinstance(values, (list, tuple)):
+			raise TypeError('values must be list')
+		if any([x is None for x in values]):
+			# We cant reselect rows if id isnt set on all rows
+			return
 
 		indexes, items = [], []
 		for index in view.getRows(indexes=True):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue
-			id = item.getRowCellValue('id')
-			if id in ids:
+			rowValue = item.getRowCellValue(key)
+			if rowValue in values:
 				indexes.append(index)
 				items.append(item)
 
 		# OFF FOR NOW
-		highlight = 0
 		if highlight:
 			for it in items:
 				for cell in it.itemData:
 					cell.highlightCell(self.model(), color=highlightColor,
-					                   duration=highlight)
+					                   duration=highlight, blockSignals=True)
 
 		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		view.selectRows(indexes, blockSignals=blockSignals)
+
 
 	def selectAll(self):
 		self.currentView.selectAll()

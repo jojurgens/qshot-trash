@@ -1,5 +1,5 @@
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 
 
 class CreateXsheet(qshot.Command):
@@ -49,6 +49,7 @@ class CreateXsheet(qshot.Command):
 
 
 class ExportAudio(qshot.Command):
+	_lazy = False
 
 	def main(self, *x):
 		widget = self.parent
@@ -110,7 +111,7 @@ def progress(data, *args):
 
 
 
-class CommandThread(QtCore.QThread):
+class CommandThread(NoCrashThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
 

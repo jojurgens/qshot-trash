@@ -13,7 +13,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     try:
         _splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
         SPLASH = QtGui.QSplashScreen(_splash_pix)
@@ -34,4 +34,4 @@ if __name__=='__main__':
     darkScheme.applyStyle(window)
     window.tabWidget.setCurrentWidget(window.solanWeekly)
     SPLASH.hide()
-    app.exec_()
+    qapp.exec_()

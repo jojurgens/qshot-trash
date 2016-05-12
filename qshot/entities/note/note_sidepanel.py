@@ -67,6 +67,7 @@ class NoteWidget(_widgetOrQGroup):
 	def __init__(self, parent, config_page, DEMO=False):
 		self.__critical('')
 		super(NoteWidget, self).__init__(parent, 'NoteWidget')
+		self.APP = qshot._get_app_from_parent(parent)
 
 		self.__debug('')
 		self.DICT = self.__dict__
@@ -81,7 +82,7 @@ class NoteWidget(_widgetOrQGroup):
 		self.setLayout(self.noteWidgetLayout)
 
 		self.note_edit_0_frame = _widgetOrQGroup(self, 'note_edit_0_frame', (0,0,0,0))
-		self.editAreaLayout = qvBoxLayout(self, 'editAreaLayout')
+		self.editAreaLayout = qvBoxLayout(self.note_edit_0_frame, 'editAreaLayout')
 		self.editAreaLayout.setContentsMargins(6, 6, 0, 0)# ltrb
 		self.editAreaLayout.setSpacing(0)
 		self.note_edit_0_frame.setLayout(self.editAreaLayout)
@@ -149,7 +150,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def closeNote(self): # 2.5/3.0 sync 2015-09-03
 		#LOG('')
-		note = Note.find_one(Note.id==self.box._note_values['id'])
+		note_id = self.box._note_values['id'] # rollbar readable
+		note = Note.find_one(Note.id==note_id)
 		note.closed = True
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.closeNote')
@@ -176,8 +178,7 @@ class NoteWidget(_widgetOrQGroup):
 		note.closed = False
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.openNote')
-		self.signal_note_opened.emit([self.box._note_values['id']],
-			                         'NoteWidget.openNote')
+		self.signal_note_opened.emit([note.id, 'NoteWidget.openNote'])
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -215,7 +216,7 @@ class NoteWidget(_widgetOrQGroup):
 		# just fetch all notes again
 		# tightly coupled hackshit
 		if current_note_id == -1:
-			'no_value break' # breakpoint 2015-09-01
+			print 'no_value break 989797' # breakpoint 2015-09-01
 		if current_note_id in (-1, qshot.NO_VALUE):
 			current_selection = self.GRID.view2().getSelected() # breakpoint 2015-09-01
 			if current_selection:
@@ -366,7 +367,8 @@ class NoteWidget(_widgetOrQGroup):
 
 	def _build_grid(self): # gui
 		self.__debug('')
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
@@ -622,7 +624,7 @@ class NotePanelHeader(_widgetOrQGroup):
 		#layout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = note_widgets.EllideLabel(self)
-		self.titleLabel.setText('tits')
+		self.titleLabel.setText('')
 		self.titleLabel.setFixedHeight(30)
 		self.titleLabel.setAlignment(Qt.AlignCenter)
 
@@ -733,10 +735,10 @@ if __name__=='__main__':
 	from qshot.qt.launch import launch
 	from qshot.qt.darkscheme import applyScheme
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=False)
 	note_widget.resize(400, 800)
 	note_widget.setWindowTitle('Notes')
 	applyScheme(note_widget)
 	note_widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -418,7 +418,7 @@ class ConformToolbar(toolbar.EntityToolBar):
 	filters_changed = QtCore.pyqtSignal()
 
 	def add_items(self):
-		self.__debug('')
+		self.__log.debug('')
 
 		self.layout.addWidget(QtGui.QLabel('Select Reel: '))
 		self.reel_combo = QtGui.QComboBox()

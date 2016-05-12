@@ -8,7 +8,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-
+import datetime as dt
 import qshot
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
@@ -18,7 +18,8 @@ import qshot
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
 import qshot.icons2 as qicons
-import qshot.ui.create.create_user_ui as create_user_ui
+import qshot.ui.create.create_user_ui  as create_user_ui
+import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
@@ -54,6 +55,7 @@ class CreateEntity(qtwindow.MainWindow):
 		self.project = resolve('Project', project) if project else None
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
+		self.popup = None
 		super(CreateEntity, self).__init__(parent)
 
 
@@ -115,6 +117,7 @@ class CreateEntity(qtwindow.MainWindow):
 				values[k] = widget.getValue()
 			else:
 				values[k] = self.getValue(widget) # qt.MainWindow method
+		values['project'] = self.project
 		return values
 
 
@@ -204,6 +207,86 @@ class CreateEntity(qtwindow.MainWindow):
 	def _create_entities(self, **kwargs):
 		raise Exception("The '_create_entities' method must be implemented in the entity subclass")
 
+	def show_info_popup(self, message, timeout=1000):
+		if timeout<100:
+			print 'timeout is in microseconds, you monkey'
+		from qshot.qt.gpl.message import PopupMessageWidget
+		if isinstance(message, (list,tuple)):
+			message = '<br>'.join(message)
+
+		if not self.popup:
+			self.popup = PopupMessageWidget(self)
+		self.popup.showMessage(message, timeout=timeout)
+
+		#left_pos = (self.sendButton.width()/2) - (self.popup.width()/2)
+		#self.popup.updatePosition(QtCore.QPoint(left_pos, self.sendButton.y()+self.sendButton.height()+10))
+
+		self.popup.show()
+		QtGui.QApplication.processEvents() # ok
+		return self.popup
+
+
+
+
+
+class CreateTask(CreateEntity):
+	entity_type = 'Task'
+	ui_file = create_task_ui
+
+	def __init__(self, parent, project=None, standalone=False):
+		super(CreateTask, self).__init__(parent, project, standalone)
+		self.resize(247, 287)
+
+		self.gui.f_due_date.setDate(QtCore.QDate(dt.datetime.now()))
+		self.gui.f_code.setFocus()
+
+	def resizeEvent(self, event):
+		super(CreateTask, self).resizeEvent(event)
+		print self.width(), self.height()
+
+	def get_values(self):
+		values = super(CreateTask, self).get_values()
+		values['project'] = self.gui.f_project.currentText()
+		if not self.gui.enable_due_date.isChecked():
+			del(values['due_date'])
+		else:
+			values['due_date'] = values['due_date'].toPyDate()
+		if values['bid_days'] == 0.0:
+			del(values['bid_days'])
+		values['step'] = values['step'].lower()
+		return values
+
+
+	def save(self):
+		import qshot.api.task as api_task
+		values = self.get_values()
+		note = values.pop('note')
+		if not values['code']:
+			QtGui.QMessageBox.warning(self, 'Error',
+			                          'Task Name is empty',
+			                          QtGui.QMessageBox.Ok)
+			return
+		new_task = api_task.create(entity          = None,
+		                           #step            = '',
+		                           status          = 'rdy',
+		                           pipeline_task   = False,
+		                           allow_no_artist = True,
+		                           link_type       = 'stupid_tasknote_hack',
+		                           **values)
+		if note:
+			import qshot.api.note as api_note
+			note = api_note.create(subject = new_task.code,
+			                       content = note,
+			                       tasks   = [new_task],
+			                       author  = qshot.LoggedInUser.user['shortname'],
+			                       type    = 'sticky')
+			self.show_info_popup('Task and Note saved')
+		self.show_info_popup('Task saved')
+		self.gui.f_code.setPlainText('')
+		self.gui.f_note.setPlainText('')
+		self.gui.f_code.setFocus()
+
+		self.after_save.emit([new_task])
 
 
 
@@ -220,7 +303,7 @@ class CreateConfig(CreateEntity):
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
-	import qshot.api.config as _api_config
+	#import qshot.api.config as _api_config
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		import qshot.api.user as api_user
@@ -232,6 +315,9 @@ class CreateUsers(CreateEntity):
 		except Exception as err:
 			self.show_error('Database error', repr(err))
 		return [create]
+
+
+
 
 """
 THUMBNAIL
@@ -304,20 +390,34 @@ class CreateAsset(CreateEntity):
 		if values['code'] and values['code'][0].isdigit():
 			self.show_error('Error', 'Asset names cannot start with numbers')
 			return
-		for k, v in (values.items()):
-			try:
-				str(v)
-			except UnicodeEncodeError:
-				self.show_error(u'Ærrrør', u'Æsset næmes cæn\'t use Æ Ø Å ør øther silly lætters')
-				return
+		code = values['code']
+		if self.project['technique'] != 'Stop Motion':
+			for k, v in (values.items()):
+				try:
+					str(v) #"Æ-Ø-Å!"
+				except UnicodeEncodeError:
+					reply = QtGui.QMessageBox.question(self,
+						            u'ÆÆÆÆÆÆÆÆH!',
+						            (u'Asset names should not use Æ, Ø, Å and other '
+					                 u"none-standard letters.<br>"
+					                 u"Try to use only "
+					                 "{t1}A-Z{t2}, {t1}_underscore_{t2}</font> and {t1}0-9{t2}.<br>"
+					                 u"A lot of Qshot's functionality may not work correctly if you use this name.<br><br>"
+					                 u'Are you sure you want to continue?').format(t1='<b><font color=yellow>',
+					                                                               t2='</b></font>'),
+						            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						            QtGui.QMessageBox.Yes)
+
+					if reply==QtGui.QMessageBox.No:
+						return
+					code = h.str_safe(code, scandinavian=True)
 		if 1:
-			shit = asspath.AssetPath(
-			    #projectname=self.project.code,
-			    #project_type=self.project.project_type,
-			    #project_client = self.project.client or 'xxx',
-			    projectdir = self.project.path_root,
-			    code=values['code'],
-			    asset_type=values['type'] or '[ASSET_TYPE]')
+			shit = asspath.AssetPath(projectdir = self.project.path_root,
+			                         code  =code,
+			                         asset_type = values['type'] or '[ASSET_TYPE]')
+			#projectname=self.project.code,
+			#project_type=self.project.project_type,
+			#project_client = self.project.client or 'xxx',
 
 			if self.something_dropped not in ('dir','file'):
 				self.gui.f_path_root.setText(shit)
@@ -384,8 +484,8 @@ class CreateAsset(CreateEntity):
 			             'target_height': 320,
 			             'target_width': 320,
 			             'thumbnail_data': None}
-			import qshot._shameful_hacks as shame
-			shame.thumbnail_path_2015('CreateAsset', **thumbArgs)
+			import qshot.thumbnail_party as thumbnail_party
+			thumbnail_party.create_asset_thumbnail(**thumbArgs)
 		return entities
 
 
@@ -536,12 +636,13 @@ class CreateSequence(CreateEntity):
 			return
 
 		entities = []
+		kwargs.pop('project')
 		for c in codes:
 			entities.append(
-			    api_seq.create(project=self.project,
-			                   code=c,
-			                   assert_unique=False,
-			                   commit=False, **kwargs))
+			    api_seq.create(project = self.project,
+			                   code = c,
+			                   assert_unique = False,
+			                   commit = False, **kwargs))
 
 		m.commit()
 		return entities
@@ -595,8 +696,8 @@ class CreateShots(CreateEntity):
 		setText('\n'.join(new_names))
 
 	def get_next_shotnumber(self, insert_after=None):
-		import qshot.api.shot as api_shots
-		return api_shots.get_next_shotnumber(self.shots)
+		import qshot.api.shot as api_shot
+		return api_shot.get_next_shotnumber(self.shots)
 
 	def shotname(self, num):
 		return '%s_s%03d.0' % (self.sequence.code, num)
@@ -666,8 +767,13 @@ class CreateShots(CreateEntity):
 
 
 def show_dialog(parent, entity_type, project=None, sequence=None):
+	if project=='HACK SHIT':
+		project = None
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)
+		dialog.show()
+	if entity_type == 'Task':
+		dialog = CreateTask(parent, project)
 		dialog.show()
 	if entity_type == 'Asset':
 		dialog = CreateAsset(parent, project)
@@ -686,7 +792,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 if __name__=='__main__':
 	CreateConfig.launch(dark=True, standalone=True, sysexit=False)
-	CreateAsset.launch(dark=True, project='knutsen', standalone=True, sysexit=False)
+	CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
 ##	cuts = CreateAsset.launch(dark=True, project='knutsen', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)
 ####	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)

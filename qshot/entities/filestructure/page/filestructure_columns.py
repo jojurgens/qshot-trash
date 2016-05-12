@@ -1,9 +1,7 @@
 import time
 from qshot.qt import QtGui
-from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger, get_logname
-import qshot.qgrid.data
-import qshot.qgrid.delegates
+import qshot.qgrid.delegates as qgrid_delegates
 import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
 _LOGNAME = get_logname(__file__)
@@ -102,7 +100,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columnWidths:
 					entry.width = columnWidths[entry.code]

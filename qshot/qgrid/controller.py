@@ -18,6 +18,35 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 
 _HEADER_STATE = False
+DATA_THREAD = False
+
+if DATA_THREAD:
+	_base_class = QtCore.QThread
+else:
+	_base_class = QtCore.QObject
+class DataLoader(_base_class):
+	data_inited = QtCore.Signal(object, object)
+
+##	def __init__(self, parent, app):
+##		self._app = app
+##		self._running = False
+##		self._calls = []
+##		super(DataLoader, self).__init__(parent)
+
+	def push(self, columns, data_class, data, gridConfig):
+		self._columns = columns
+		self._data = data
+		self._data_class = data_class
+		self._gridConfig = gridConfig
+
+	def run(self):
+		data = self._data_class(self._data,
+		                        columns = self._columns,
+		                        gridConfig = self._gridConfig,
+		                        requestRefreshCallback = None,
+		                        controller = None)
+		self.data_inited.emit(data)
+
 
 class Controller(QtCore.QObject):
 	__version__ = 1
@@ -93,6 +122,7 @@ class Controller(QtCore.QObject):
 		         name='',
 		         app_id = None,
 	             app_id_REFACTOR_2015 = None,
+	             MEGA = None,
 		         data = None,
 		         columnConfig = None,
 	             config_page = None,
@@ -144,14 +174,28 @@ class Controller(QtCore.QObject):
 	             overrides = qshot.NULL,
 		         fiskeFett = qshot.NULL,
 
+
 	             **swallow
 		         ):
 		self.__debug('')
-		if app_id            not in (None, qshot.NULL): raise qshot.ArgumentError('app_id')
-		if sortBy            not in (None, qshot.NULL): raise qshot.ArgumentError('sortBy')
-		if groupBy           not in (None, qshot.NULL): raise qshot.ArgumentError('groupBy')
-		if alwaysHideColumns not in (None, qshot.NULL): raise qshot.ArgumentError('alwaysHideColumns')
-		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+##		#if app_id            not in ('', None, qshot.NULL): raise qshot.ArgumentError('app_id')
+##		if sortBy            not in ('SORT_FIELD', '', None, qshot.None): raise qshot.ArgumentError('sortBy')
+##		if groupBy           not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('groupBy')
+##		if alwaysHideColumns not in ('', None, qshot.NO_VALUE): raise qshot.ArgumentError('alwaysHideColumns')
+##		if columnWidth_overrideShitbang not in (None, qshot.NULL): raise qshot.ArgumentError('columnWidth_overrideShitbang')
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+			if not self.APP:
+				print 'No App instance'
+		else:
+			assert not MEGA
+			self.APP = 0.0
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
@@ -230,7 +274,11 @@ class Controller(QtCore.QObject):
 		self.__debug('> Controller._initColumns')
 		self._initColumns(columnConfig)
 		self.__debug('> Controller._setupData')
-		self.DATA = self._setupData(data)
+
+		if data:
+			raise qshot.ArgumentError('data passed to controller')
+		self.DATA = None #self._setupData(data)
+
 		self.__debug('> Controller>._setupModel')
 		self.MODEL = self._setupModel()
 		self.__debug('> Controller>._setupModel done')
@@ -279,28 +327,6 @@ class Controller(QtCore.QObject):
 		isinstance(self.COLUMNS, _qgrid_columns.ColumnList) # wing ide
 
 
-	def _setupData(self, data, inject=False):
-		self.__debug2014__ID_DATA__setupData = id(data)
-		self.__debug('')
-		if inject:
-			new_rows = []
-			for i, row in enumerate(data):
-				new_rows.append(self.DATA.append(row))
-			assert len(data)==len(new_rows)
-			for i, d in enumerate(data):
-				assert d['id']==int(new_rows[i]['id']['value'])
-			self.DATA.highlightRows(new_rows)
-		else:
-			data_class = self._classes['Data']
-
-			self.DATA = data_class(data,
-			                       columns = self.COLUMNS,
-			                       gridConfig = self.gridConfig,
-			                       requestRefreshCallback = self.onCellRequestRefresh,
-			                       controller = self)
-		return self.DATA
-
-
 	def _setupModel(self, sortBy='', groupBy='', caller=''):
 		self.__debug('')
 		if sortBy or groupBy:
@@ -333,18 +359,6 @@ class Controller(QtCore.QObject):
 			_ModelTest.installModelTest(model)
 		return model
 
-
-	def refreshModel(self, caller=''):
-		caller += 'Cntr.refreshModel > '
-		model = self._setupModel(caller=caller)
-		self.MODEL = model
-
-##		if _guiConfig.fancy_tooltip:
-##			import _dependencies.areatips as areatips
-##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-##			self.MODEL.VIEW = self.gridView
-
-		return model
 
 	def beforeSort(self, numcol, order, initialSort):
 		self._rowSelectionBeforeSort = [x.sourcedata['id'] \
@@ -478,21 +492,95 @@ class Controller(QtCore.QObject):
 		# TODO: This can cause obscene slowdown if called by thumbnail from Gallery page, and maybe some others
 		self.MODEL.layoutChanged.emit()
 
+	def __load(): pass
 
 	def load(self, data=None, emit_layout_changed=True, inject=False, caller='', **DEPRECATE_KWARGS):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
 		caller += 'Cntr.load > '
 		if DEPRECATE_KWARGS:
-			print 'Controller.load got kwargs', DEPRECATE_KWARGS
+			raise Exception('Controller.load got kwargs %s' % DEPRECATE_KWARGS)
 
-		self.DATA = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
+		#data = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
+
+		if inject:
+			raise Exception('Controller.inject')
+		if inject:
+			raise Exception('emit_layout_changed')
+##			new_rows = []
+##			for i, row in enumerate(data):
+##				new_rows.append(self.DATA.append(row))
+##			assert len(data)==len(new_rows)
+##			for i, d in enumerate(data):
+##				assert d['id']==int(new_rows[i]['id']['value'])
+##			self.DATA.highlightRows(new_rows)
+
+		if DATA_THREAD:
+			def onShitDone(data):
+				self.DATA = data
+			self.thread = DataLoader(self)
+			self.thread.push(self.COLUMNS, self._classes['Data'],
+		                     data, self.gridConfig)
+			self.thread.data_inited.connect(onShitDone)
+			self.thread.start()
+		else:
+			data_class = self._classes['Data']
+			data = data_class(data,
+			                  columns = self.COLUMNS,
+			                  gridConfig = self.gridConfig,
+			                  requestRefreshCallback = self.onCellRequestRefresh,
+			                  controller = None)
+			self.onDisplayDataBuilt(data)
 
 ##		if data is not self.DATA.sourceData:
 ##			print 'WARNING 9856: Controller data mismatch'
 
-		self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
-		self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
+	# deprecated ---------------------------------------------------------------
+	if 0:
+		if 0:
+			def __setupData(self, data, inject=False):
+				self.__debug2014__ID_DATA__setupData = id(data)
+				self.__debug('')
+				if inject:
+					new_rows = []
+					for i, row in enumerate(data):
+						new_rows.append(self.DATA.append(row))
+					assert len(data)==len(new_rows)
+					for i, d in enumerate(data):
+						assert d['id']==int(new_rows[i]['id']['value'])
+					self.DATA.highlightRows(new_rows)
+				else:
+					data_class = self._classes['Data']
+
+					self.DATA = data_class(data,
+						                   columns = self.COLUMNS,
+						                   gridConfig = self.gridConfig,
+						                   requestRefreshCallback = self.onCellRequestRefresh,
+						                   controller = self)
+				return self.DATA
+
+			def __refreshModel(self, caller=''):
+				caller += 'Cntr.refreshModel > '
+				model = self._setupModel(caller=caller)
+				self.MODEL = model
+
+##		if _guiConfig.fancy_tooltip:
+##			import _dependencies.areatips as areatips
+##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
+##			self.MODEL.VIEW = self.gridView
+
+				return model
+	# /deprecated --------------------------------------------------------------
+
+
+	def onDisplayDataBuilt(self, data):
+		self.DATA = data
+		emit_layout_changed = True
+		inject = False
+		#self.__debug('Controller.updateView > self.refreshModel(**%s)'%DEPRECATE_KWARGS)
+		#self.refreshModel(caller=caller, **DEPRECATE_KWARGS)
+		#model = self._setupModel(caller=caller)
+		self.MODEL = self._setupModel()# caller=caller)
 
 		self.DATA.emitLayoutChanged.connect(lambda: self.MODEL.layoutChanged.emit())
 
@@ -500,6 +588,7 @@ class Controller(QtCore.QObject):
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
 		self.doGroupingShit()
+# onDisplayDataBuilt
 ##		else:
 ##			# SORTING FIXME 2014-10-24
 ####			modelGroupBy = self.MODEL.modelGroupBy
@@ -522,10 +611,11 @@ class Controller(QtCore.QObject):
 ##		if QCONFIG.TASK_TOTAL and 'QueryResult' in str(type(self.sourceData())):
 ##			self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData()._raw)
 ##		else:
-		self.emitSignal('8972 signal_dataLoaded', self.signal_dataLoaded, self.sourceData())
+		self.signal_dataLoaded.emit(self.sourceData())
 
 		if emit_layout_changed:
-			self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
+			self.MODEL.layoutChanged.emit()
+			#self.emitSignal('7954 model.layoutChanged()', self.MODEL.layoutChanged)
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
@@ -567,8 +657,9 @@ class Controller(QtCore.QObject):
 
 	def clear(self):
 		self.__debug('')
-		self.DATA.ROWS = []
-		self.MODEL.clear()
+		if self.DATA:
+			self.DATA.clear()
+			self.MODEL.clear()
 
 
 	def clearSelection(self, focusedOnly=False):
@@ -746,6 +837,17 @@ class Controller(QtCore.QObject):
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
 		settings['columnsVisible']  = settings.get('columnsVisible', [])
+
+##		if self._name=='HACK SHIT-Task/HACK SHIT'\
+##		   and 'code' not in settings['columnsVisible']:
+##			settings
+
+		if self._name=='elias-Shot/elias'\
+		   and 'location' not in settings['columnsVisible']:
+			# goodamn elias hack
+			settings['columnsHidden']   = []
+			settings['columnsVisible']  = []
+			
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
@@ -830,13 +932,17 @@ class Controller(QtCore.QObject):
 	def viewUnderMouse(self):
 		return self.gridView._last_under_mouse[0]
 
-	def getSourceData(self):
-		return self.DATA.sourceData # breakpoint 2014-10-02
+	def __getSourceData(self):
+		raise DeprecationWarning('getSourceData')
+		return self.DATA.sourceData
 
-	def data(self):
-		return self.DATA.sourceData # breakpoint 2014-10-02
+	def __data(self):
+		raise DeprecationWarning('data')
+		return self.DATA.sourceData
 
 	def sourceData(self):
+		if not self.DATA:
+			return []
 		return self.DATA.sourceData
 
 	def model(self):
@@ -873,7 +979,6 @@ class Controller(QtCore.QObject):
 		#print wtf
 		if fail:
 			print 'fail:', ' '.join(sorted(set(fail)))
-
 
 		import qshot.gui.datatypes.thumbnail as thm
 		print 'THUMBNAIL:'

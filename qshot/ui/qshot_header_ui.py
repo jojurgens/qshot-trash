@@ -47,7 +47,7 @@ class Ui_MainWindow(object):
 		self.top_navBar_scrollArea.setObjectName(_fromUtf8("top_navBar_scrollArea"))
 
 		self.top_navBar_scrollAreaWidgetContents = QtGui.QWidget()
-		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 1232, 62))
+		self.top_navBar_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 671, 62))
 		self.top_navBar_scrollAreaWidgetContents.setObjectName(_fromUtf8("top_navBar_scrollAreaWidgetContents"))
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.top_navBar_scrollAreaWidgetContents)
@@ -68,7 +68,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setStyleSheet(_fromUtf8("background-color: transparent"))
 		self.logoButton.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -978,7 +978,7 @@ class Ui_MainWindow(object):
 		self.window_minimizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_minimizeButton.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_minimizeButton.setIcon(icon2)
 		self.window_minimizeButton.setIconSize(QtCore.QSize(29, 20))
 		self.window_minimizeButton.setFlat(True)
@@ -991,7 +991,7 @@ class Ui_MainWindow(object):
 		self.window_maximizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_maximizeButton.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_maximizeButton.setIcon(icon3)
 		self.window_maximizeButton.setIconSize(QtCore.QSize(27, 20))
 		self.window_maximizeButton.setFlat(True)
@@ -1004,7 +1004,7 @@ class Ui_MainWindow(object):
 		self.window_closeButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.window_closeButton.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.window_closeButton.setIcon(icon4)
 		self.window_closeButton.setIconSize(QtCore.QSize(49, 20))
 		self.window_closeButton.setFlat(True)
@@ -1042,7 +1042,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot-dev/icons/icons/link24_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton_2.setIcon(icon5)
 		self.linkButton_2.setIconSize(QtCore.QSize(18, 18))
 		self.linkButton_2.setFlat(True)
@@ -1060,7 +1060,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon6)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1076,7 +1076,7 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon7)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -1106,7 +1106,7 @@ class Ui_MainWindow(object):
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.previousButton.setIcon(icon8)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
@@ -1118,7 +1118,7 @@ class Ui_MainWindow(object):
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.nextButton.setIcon(icon9)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
@@ -1515,7 +1515,7 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_open_projectdir.setText(_fromUtf8(""))
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.button_open_projectdir.setIcon(icon10)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
@@ -1531,7 +1531,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 		self.linkButton.setText(_fromUtf8(""))
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.linkButton.setIcon(icon11)
 		self.linkButton.setObjectName(_fromUtf8("linkButton"))
 
@@ -1548,13 +1548,86 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
 		self.verticalLayout.addWidget(self.url_frame)
+		self.horizontalLayout_10 = QtGui.QHBoxLayout()
+		self.horizontalLayout_10.setSpacing(6)
+		self.horizontalLayout_10.setContentsMargins(6, 2, 6, -1)
+		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
+
 		self.url = QtGui.QLineEdit(self.centralwidget)
-		self.url.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139);"))
+		self.url.setMinimumSize(QtCore.QSize(0, 18))
+		self.url.setFocusPolicy(QtCore.Qt.ClickFocus)
+		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139); background-color:rgb(55,55,55)"))
 		self.url.setFrame(False)
 		self.url.setObjectName(_fromUtf8("url"))
 
-		self.verticalLayout.addWidget(self.url)
+		self.horizontalLayout_10.addWidget(self.url)
+		self.pushButton_3 = QtGui.QPushButton(self.centralwidget)
+		self.pushButton_3.setMinimumSize(QtCore.QSize(65, 0))
+		self.pushButton_3.setMaximumSize(QtCore.QSize(65, 18))
+		self.pushButton_3.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 2px;\n"
+"    background: rgb(80,80,80);\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
+		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
+
+		self.horizontalLayout_10.addWidget(self.pushButton_3)
+		self.pushButton_4 = QtGui.QPushButton(self.centralwidget)
+		self.pushButton_4.setMinimumSize(QtCore.QSize(65, 0))
+		self.pushButton_4.setMaximumSize(QtCore.QSize(65, 18))
+		self.pushButton_4.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 2px;\n"
+"    background: rgb(80,80,80);\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
+		self.pushButton_4.setObjectName(_fromUtf8("pushButton_4"))
+
+		self.horizontalLayout_10.addWidget(self.pushButton_4)
+		self.pushButton_5 = QtGui.QPushButton(self.centralwidget)
+		self.pushButton_5.setMinimumSize(QtCore.QSize(70, 0))
+		self.pushButton_5.setMaximumSize(QtCore.QSize(70, 18))
+		self.pushButton_5.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 2px;\n"
+"    background: rgb(80,80,80);\n"
+"    color: rgb(222,222,222); \n"
+"    border:  1px  solid rgb(55,55,55);\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(110,110,110);\n"
+"    color: rgb(239,239,239); \n"
+"    border:  1px  solid rgb(80,80,80);\n"
+"   /*border: 1px solid rgb(110,192,255); blue*/\n"
+" }\n"
+"/*\n"
+"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
+"*/"))
+		self.pushButton_5.setObjectName(_fromUtf8("pushButton_5"))
+
+		self.horizontalLayout_10.addWidget(self.pushButton_5)
+		self.verticalLayout.addLayout(self.horizontalLayout_10)
 		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -1618,7 +1691,7 @@ class Ui_MainWindow(object):
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon12)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -1636,7 +1709,7 @@ class Ui_MainWindow(object):
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon14.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot_64/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon14)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
@@ -1741,6 +1814,9 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Movie.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Movie.setText(_translate("MainWindow", "Movies", None))
 		self.projectButton.setText(_translate("MainWindow", "Knutsen og Ludvigsen", None))
+		self.pushButton_3.setText(_translate("MainWindow", "Copy Link", None))
+		self.pushButton_4.setText(_translate("MainWindow", "Paste Link", None))
+		self.pushButton_5.setText(_translate("MainWindow", "Favorites", None))
 		self.actionPlay_All.setText(_translate("MainWindow", "Play All", None))
 		self.actionPlay_Selected.setText(_translate("MainWindow", "Play Selected", None))
 		self.actionPlay_Versions.setText(_translate("MainWindow", "Play Versions", None))

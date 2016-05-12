@@ -1,33 +1,38 @@
 import sys, time
 _MAYA = False#'maya' in sys.executable
+
 import qshot
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
-import qshot.qgrid.data
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
-import qshot.entities.version.page.version_columns as kuk
+import qshot.entities.version.page.version_columns as vcol
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
 
 edit = True
 
-class SummaryCell(qshot.qgrid.data.Cell):
+class SummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		if qshot.DEV:
-			kuk.SummaryCell_setDATA(self)
+			vcol.SummaryCell_setDATA(self)
 		else:
 			try:
-				kuk.SummaryCell_setDATA(self)
+				vcol.SummaryCell_setDATA(self)
 			except Exception as err:
 				self.value_display = self._rowSourceData['code']
 
 		self._cellTime = time.time()-tm
 
 
-class RenderSummaryCell(qshot.qgrid.data.Cell):
+class RenderSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 
-		import qshot.entities.version.page.version_columns as kuk
+		import qshot.entities.version.page.version_columns as vcol
 ##		if 0:
 ####			if not self._rowSourceData['data']:
 ####				self.value_display = ''
@@ -59,7 +64,7 @@ class RenderSummaryCell(qshot.qgrid.data.Cell):
 ####			self.value_display = text
 ####			return text
 		try:
-			kuk.RenderSummaryCell_setDATA(self)
+			vcol.RenderSummaryCell_setDATA(self)
 		except Exception as err:
 			self.value_display = 'RenderSummaryCell error: '+repr(err)
 		self._cellTime = time.time()-tm
@@ -74,7 +79,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('hack',          '.',         'str',      False,   {'hidden':True, 'width':15, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False  , {'hidden':True}),
-		    ('code',          '',          'str',      False  , {'hidden':True}),
+		    ('code',          '',          'str',      True  , {'hidden':True}),
 		    ('summary',       '',          'str',      False  , {'html': True, 'cellClass': SummaryCell}),
 		    ('render',        '',          'str',      False  , {'html': True, 'cellClass': RenderSummaryCell}),
 		    ('comment',       '',          'str',      True   , {'wordwrap': True, 'lineBreaks': True}),
@@ -82,7 +87,8 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('type',          '',          'str',      True   , {'hidden':True}),
 		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
 		    ('status',        '',          'str',      False  , {'hidden':True}),
-		    ('format',        '',          'str',      True  , {'hidden':True}),
+		    ('status_changed','',          'str',      False  , {'hidden':True}),
+		    ('format',        '',          'str',      True   , {'hidden':True}),
 		    ('file_modified', 'Modified',  'str',      False  , {'hidden':True}),
 		    ('file_size_pretty', 'Size',   'str',      False  , {'hidden':True}),
 		    ('created_at',  'Date Added',  'str',      False  , {'hidden':True}),
@@ -134,7 +140,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 				if entry.code in _widths:

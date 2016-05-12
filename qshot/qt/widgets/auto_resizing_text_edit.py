@@ -104,12 +104,12 @@ if __name__=='__main__':
 	import sys
 	from qshot.qt import QtCore, QtGui
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	Form = QtGui.QWidget()
 	ui = Ui_Form()
 	ui.setupUi(Form)
 	Form.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 
-	app.exec_()
+	qapp.exec_()

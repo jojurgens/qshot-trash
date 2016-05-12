@@ -186,33 +186,33 @@ app_versions = {
     'rvio': rv_version
 }
 
-def get_app(app, app_path, app_version, **kwargs):
+def get_app(application, app_path, app_version, **kwargs):
 	# TODO: Project overrides? Version overrides!
 	if app_path and '%' not in app_path:
 		return app_path
 
-	if app=='maya':
+	if application=='maya':
 		raise ValueError('Please specify mayabatch or mayarender for the application path')
 
-	if app not in app_paths:
-		raise ValueError('No application path has been defined for ' + app)
+	if application not in app_paths:
+		raise ValueError('No application path has been defined for ' + application)
 
-	exe = app_path or app_paths[app]
+	exe = app_path or app_paths[application]
 
 	if '%s' in exe:
 		version = ''
 		if app_version:
-			version = app_version.get(app)
+			version = app_version.get(application)
 		else:
 			# NEW BUG HERE! NO NO NO
 			app_version = {}
-		if not version and 'maya' in app and 'maya' in app_version: # allow using 'maya' rather than mayabatch/mayarender
+		if not version and 'maya' in application and 'maya' in app_version: # allow using 'maya' rather than mayabatch/mayarender
 			version = app_version['maya']
 		else:
-			version = app_versions.get(app)
+			version = app_versions.get(application)
 
 		if not version:
-			raise ValueError('No application version has been defined for ' + app)
+			raise ValueError('No application version has been defined for ' + application)
 		exe = exe % version
 	return exe
 

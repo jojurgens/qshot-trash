@@ -49,9 +49,13 @@ class SplitTabWidget(QtGui.QSplitter):
         self._tabPosition = None
         self.removeTabWidgets()
 
-        QtCore.QObject.connect(QtGui.qApp,
-                QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
-                self._focus_changed)
+        if QtGui.PYSIDE:
+            Qapp = QtGui.QApplication.instance() # hmmmm
+        else:
+            Qapp = QtGui.qApp
+        QtCore.QObject.connect(Qapp,
+                               QtCore.SIGNAL('focusChanged(QWidget *,QWidget *)'),
+                               self._focus_changed)
 
     def removeTabWidgets(self):
         """ Restore the widget to its pristine state. """
@@ -403,8 +407,10 @@ class SplitTabWidget(QtGui.QSplitter):
             self._selected_hotspot = hs
 
     def _drop(self, pos, stab_w, stab):
-        #if not hasattr(self, '_rband'):
-        #   print 'SplitTabWidget drop fail - attr _rband not set')
+        if not hasattr(self, '_rband') \
+           or self._rband is None:
+            print 'SplitTabWidget drop fail - attr _rband not set'
+            return
         self._rband.hide()
 
         # Get the destination locations.
@@ -589,7 +595,7 @@ class SplitTabWidget(QtGui.QSplitter):
         miss = (None, self._HS_NONE, None)
 
         # Get the bounding rect of the cloned QTbarBar.
-        top_widget = QtGui.qApp.topLevelAt(global_pos)
+        top_widget = QtGui.QApplication.instance().topLevelAt(global_pos)
         if isinstance(top_widget, QtGui.QTabBar):
             cloned_rect = top_widget.frameGeometry()
         else:
@@ -1020,7 +1026,8 @@ class _DragState(object):
 
     def drag(self, pos):
         """ Handle the movement of the cloned tab during dragging. """
-
+        if not self._clone:
+            return
         self._clone.move(self._tab_bar.mapToGlobal(pos) + self._clone_offset)
         self._root._select(self._tab_bar.mapTo(self._root,
                                                pos + self._centre_offset))
@@ -1037,7 +1044,7 @@ class _DragState(object):
         self.dragging = False
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
     viggo = QtGui.QWidget(None)
     main_and_right = QtGui.QHBoxLayout(viggo)
     viggo.setLayout(main_and_right)
@@ -1069,4 +1076,4 @@ if __name__=='__main__':
     viggo.show()
 
 
-    app.exec_()
+    qapp.exec_()

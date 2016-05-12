@@ -68,23 +68,24 @@ FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 class PathWalkWarning(Warning):
 	pass
 
-if os.name=='nt':
-	class PathMissing(WindowsError):
-		def __init__(self, path, locals_=None, **kwargs):
-			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-			self.locals = locals_ and locals_.copy() or None
-			self.__dict__.update(kwargs)
-			#raise WindowsError(path)
-		def __str__(self):
-			return repr(self.message)
-else:
-	class PathMissing(OSError):
-		def __init__(self, path, locals_=None, **kwargs):
-			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-			self.locals = locals_.copy()
-			self.__dict__.update(kwargs)
-		def __str__(self):
-			return repr(self.message)
+# same class twice cant be obfuscated
+##if os.name=='nt':
+##	class PathMissing(WindowsError):
+##		def __init__(self, path, locals_=None, **kwargs):
+##			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
+##			self.locals = locals_ and locals_.copy() or None
+##			self.__dict__.update(kwargs)
+##			#raise WindowsError(path)
+##		def __str__(self):
+##			return repr(self.message)
+##else:
+class PathMissing(OSError):
+	def __init__(self, path, locals_=None, **kwargs):
+		self.message = "The system cannot find the file specified: '%s'" % unicode(path)
+		self.locals = locals_.copy()
+		self.__dict__.update(kwargs)
+	def __str__(self):
+		return repr(self.message)
 
 
 def _handleException(exc, mode, warningObject):
@@ -897,11 +898,12 @@ class PathStr(_base):
 		name, ext = self.splitext()
 		return self.__class__(name + string + ext)
 
-	def slash(self, backslash): # > PathStr
-		'''Return new path object with forward or backward slashes only. **BROKEN**'''
+	def slash(self, backslash=None): # > PathStr
+		'''Return new path object with forward or backward slashes only.
+		This will use the OS default, unless backslash is True or False.'''
 		# todo: maintain backslash
-		#if backslash is None:
-		#	backslash = '/' in self.__str__()
+		if backslash is None:
+			backslash = os.name=='nt'
 		return self.__class__(_base(self), backslash=backslash)
 ##		if backslash:
 ##			self = self.__class__(self.replace('/', '\\'), backslash=True)
@@ -1201,7 +1203,7 @@ class orendorff_path(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		if 'qshot-dev' in __file__:
-			if destination.name == self.name and '.' in self.name and self.isfile():
+			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
@@ -1928,8 +1930,6 @@ class Stat(object):
 ##		return {
 ##		    'bytes': size,
 ##		    'kb': get_size
-
-
 
 	def size(self, kb=True, mb=False, gb=False):
 		print 'warning: size() deprecated' # breakpoint 2015-09-02

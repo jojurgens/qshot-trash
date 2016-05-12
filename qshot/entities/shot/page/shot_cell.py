@@ -1,10 +1,14 @@
 import time
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.qgrid.delegates as delegates
-import qshot.qgrid.delegates_base as delegates_base
+import qshot.entities.shot.shot_info as shot_info
 from qshot.qt.color import Color2
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.delegates_base as delegates_base
+	import qshot.qgrid.editors
 
-class ShortNameDelegate(delegates.BaseDelegate):
+class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item = index.internalPointer()
@@ -65,7 +69,7 @@ class ShortNameDelegate(delegates.BaseDelegate):
 		painter.restore()
 
 
-##class PriorityColorDelegate(delegates.BaseDelegate):
+##class PriorityColorDelegate(qgrid_delegates.BaseDelegate):
 ##	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 ##		data = data or index.internalPointer().itemData[index.column()]
 ##		columnCode = data._columnConfig['code']
@@ -84,18 +88,54 @@ class ShortNameDelegate(delegates.BaseDelegate):
 ##		return fontColor, backgroundColor
 
 
-class TagDelegate(delegates.BaseDelegate):
-	def createEditor(self, parent, option, index):
-		import qshot.qgrid.editors
-		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
-		return self.eeditor
+##class TagDelegate(qgrid_delegates.BaseDelegate):
+##	def createEditor(self, parent, option, index):
+##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())
+##		return self.eeditor
+##
+##	def setModelData(self, editor, model, index):
+##		#super(TagDelegate, self).setModelData(editor, model, index)
+##		delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
+##		import qshot.api.cache as api_cache
+##		item = index.internalPointer()
+##		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
+##		                          item.sourceData_JUST_ONE()['project_id'],
+##		                          refresh=True)
+##		print tags
 
-	def setModelData(self, editor, model, index):
-		#super(TagDelegate, self).setModelData(editor, model, index)
-		delegates_base.EditDelegate_mixin.setModelData(self, editor, model, index)
-		import qshot.api.cache as api_cache
-		item = index.internalPointer()
-		tags = api_cache.Tags.get(item.sourceData_JUST_ONE()['entity_type'],
-		                          item.sourceData_JUST_ONE()['project_id'],
-		                          refresh=True)
-		print tags
+
+
+class CutDataCell(qshot.qgrid.data.Cell):
+	def set_data(self):
+		from qshot.lib.edl.timecode import f2t
+		if self.value:
+			try:
+				self.value_display = shot_info.get_reel_summary_html(self.value)
+				self.value_edit = '\n'.join([f2t(x[2]) for x in self.value])
+			except:
+				# BUG 2016-04-04: 'cut_data': u'asdasdfasdf', id:21791
+				self.value_display = ''
+		else:
+			self.value_display = ''
+
+
+# too much magic to figure out
+##class PlayInOutCell(qshot.qgrid.data.Cell):
+##	def set_data(self):
+##		if not self.value:
+##			if self._column.code == 'play_in':
+##				self.value_display = '11'
+##			else:
+##				self.value_display = str(11 + self._rowSourceData['cut_duration'] - 1)
+##		else:
+##			self.value_display = str(self.value)
+##
+##
+##class PlayInOutDelegate(qshot.qgrid.delegates.BaseDelegate):
+##	def getColors(self, painter, option, index, cell=None, alternatingRowColors=-1, hover=-1):
+##		fontColor, backgroundColor = super(PlayInOutDelegate, self)\
+##		    .getColors(painter, option, index, cell, alternatingRowColors, hover)
+##
+##		if not cell.value:
+##			fontColor = self._CACHED_COLORS['veryDimmed']
+##		return fontColor, backgroundColor

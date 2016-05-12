@@ -1,15 +1,16 @@
 import sys
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.entities.qgrid as qgrid
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.version.page.version_cell as version_cell
-from qshot.entities.qgrid import SecondsCell
-import qshot.qgrid.delegates
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor as tagEditor
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
@@ -27,7 +28,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                         'columnGroup': 'Editorial'}),
 			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
 		                                                         'align': 'right',
-		                                                         'cellClass': SecondsCell,
+		                                                         'cellClass': qgrid_entities.SecondsCell,
 		                                                         'columnGroup': 'Editorial'}),
 			('cut_in',        'Cut In',    'int',      True   , {'columnGroup': 'Editorial'}),
 			('cut_out',       'Cut Out',   'int',      True   , {'columnGroup': 'Editorial'}),

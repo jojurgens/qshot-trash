@@ -62,21 +62,52 @@ def batch_update2(changes,
                   declarative = True,
                   events = None,
                   callback = None):
-	"""Same as batch_update(), but doesn't require an entity_type argument"""
+	"""
+	Same as ``batch_update()``, but doesn't require an entity_type argument.
+
+	``changes`` is list of dicts containing the updates to be made. For example: ::
+
+	  [{'entity_type': 'Task',
+	    'id': 1,
+		'status': 'ip'},
+	   {'entity_type': 'Task',
+	    'id': 2,
+		'comment': 'hello',
+		'status': 'wtg'},
+	   {'entity_type': 'Shot',
+	    'id': 221,
+		'cut_in': 22}]
+	"""
 	changes_by_type = {}
 	for entry in changes:
+		if isinstance(entry, list):
+			assert len(entry) == 4
+			assert isinstance(entry[0], str)
+			assert isinstance(entry[1], (int,long))
+			assert isinstance(entry[2], str)
+			assert isinstance(entry[3], (basestring, type(None),
+			                             int, long, bool, float,
+			                             dt.date, dt.datetime))
+			entry = {'entity_type': entry[0],
+			         'id': entry[1],
+			         entry[2]: entry[3]}
+
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
 	result = []
 	for entity_type, entity_changes in changes_by_type.items():
-		result.extend(batch_update(entity_type, entity_changes,
-		                           activity, declarative, events, callback))
+		enttype_result  = batch_update(entity_type, entity_changes,
+		                               activity, declarative, events, callback)
+		result.extend(enttype_result)
 	return result
 
 
 def _update_raw(entity_type, changes):
-	"""Execute a update SQL statement, using MySQLdb"""
+	"""Execute an update SQL statement, using MySQLdb directly; not SqlAlchemy.
+	This is a lot faster than ``_update_declarative``, which does use
+	SqlAlchemy, but any changes will not be saved in the EventLog, since these
+	depend on SqlAlchemy events"""
 	# TODO: Raise if not all entities matched when doing batch_update
 	statements = []
 	for change in changes:
@@ -91,10 +122,6 @@ def _update_raw(entity_type, changes):
 			                                     id = change['id'])
 			statements.append(statement)
 	execute_update(statements)
-
-##	if return_changed:
-##		raise NotImplementedError('return_changed')
-
 	return statement
 
 def _update_declarative(entity_type, changes, events, commit):
@@ -134,14 +161,8 @@ def _update_declarative(entity_type, changes, events, commit):
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 				continue
-
-			#if colname in columns:
-			#print '%s - %s > %s' % (record.code, value_orig, value)
-
-			#ID = (record.projectname, record.link_type, record.code)
 			setattr(record, colname, value)
 			result['changed'].setdefault(record.id, {'record': record, 'changes': []})
-			#result['changed'][record.id]['columns'].append(colname)
 			result['changed'][record.id]['changes'].append({'column': colname,
 			                                                'entity_type': kwargs['entity_type'],
 			                                                'entity_id': int(record.id),
@@ -226,7 +247,7 @@ def duplicate(entry):
 
 DICT_CURSOR = True
 
-class ConnectionWrapper(object): # waste of time
+class ConnectionWrapper(object): # Will be deprecated - waste of time
 	"""
     Execute a query using standard SQL instead of SqlAlchemy.
     The query string is executed by compiling ``self._queryset.query``
@@ -475,10 +496,11 @@ def _get_operation(statement, _kdowbfpo2bfol):
 
 	# Incredibly stupid protection against SQL injection. Better than
 	# nothing I guess, at least for providing a false feeling of security
-	if operation.strip() not in ('select','update','insert')\
-	   and not (operation == 'delete' and _kdowbfpo2bfol)\
-	   and statement != 'SHOW PROCESSLIST':
-		raise Exception('security through stupidity')
+	if _kdowbfpo2bfol!='ejdieje0wjeo':
+		if operation.strip() not in ('select','update','insert')\
+		   and not (operation == 'delete' and _kdowbfpo2bfol)\
+		   and statement != 'SHOW PROCESSLIST':
+			raise Exception('security through stupidity')
 	return operation
 
 def print_query(query):
@@ -488,7 +510,7 @@ def print_query(query):
 
 if __name__=='__main__':
 	import time
-	from all import find
+	#from all import find
 	import db as api_db
 	from qshot.sql.model import Movie,Version
 

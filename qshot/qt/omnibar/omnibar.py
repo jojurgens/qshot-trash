@@ -176,10 +176,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 		if self._label:
 			self._movie.start()
-		if os.getenv('QSHOT_SQLITE'):
-			self._loader.run()
-		else:
-			self._loader.start()
+		self._loader.startOrRun(checkSqlite=True)
 
 
 	def showEvent(self, event):

@@ -35,7 +35,7 @@ def get_shotdir(*args, **swallow):
 	the default folder. If a custom shot has been defined, *but* ``db` is False,
 	``get_shotdir`` will simply return the default folder, even though this is wrong.
 	"""
-	
+
 	# a bunch of argument magic
 	projectname, seqname, shotname = '','',''
 ##	if db not in (None,False,True,1,0):
@@ -192,7 +192,7 @@ def export_excel(what, headers, data, callback=None):
 	result = export_excel.write_excel(headers, data)
 	if callback:
 		callback(result)
-		
+
 
 
 if __name__=='__main__':
@@ -212,7 +212,7 @@ if __name__=='__main__':
 	"""
 	# using an icon
 
-	app = QtGui.QApplication()
+	qapp = QtGui.QApplication()
 	button = Qtgu.QPushButton()
 	status_dict = dict((s.code,s) for s in statuses)
 	button.setIcon(status_dict['ip'].icon.QIcon)

@@ -46,6 +46,9 @@ tasks:
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.configg.step_status_config_ODD as conf_odd
+import qshot.configg.step_status_config_knerten4 as conf_k4
+import qshot.configg.step_status_config_elias as conf_elias
+import qshot.configg.step_status_config_olsenbanden_2016 as conf_olsen
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -54,20 +57,22 @@ VFX = 'vfx'
 _STATUS_DEFAULT = ['wtg','rdy','ip','view', 'rev','apr','rej','tchk', 'tfix', 'fin','hld','omt']
 
 # custom solan status (delivered)
-_t = _TASK_STATUS_SOLAN = _(default =  _STATUS_DEFAULT[:],
-                            comp  =   _STATUS_DEFAULT[:],
-                            cleanup  =   _STATUS_DEFAULT[:],
-                            xsheet  =   ['urg','rdy','ip','rev','rej','fin','omt','hld'],
+_t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
+                            comp      = _STATUS_DEFAULT[:],
+                            cleanup   = _STATUS_DEFAULT[:],
+                            xsheet    = ['urg','rdy','ip','rev','rej','fin','omt','hld'],
                             editorial = ['audio_xsheet_error','audio_error',
                                          'edit_error','conform_error',
 										'retime','length_change',
                                         'merge_shots','split_shots',
                                         'rev','apr','rej'],
-                            shoot =     ['wtg','rdy','ip','apr','fin','omt','hld'],
-                            convert =   ['urg','ip','rej','fin','omt','hld'],
+                            shoot     = ['wtg','rdy','ip','apr','fin','omt','hld','smhld'],
+                            convert   = ['urg','ip','rej','fin','omt','hld'],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
-                            offline = ['wtg','rdy','ip','rej','hld','apr','fin'])
-#_t['clean'].insert(_t['clean'].index('ip'), 'dlvr')
+                            offline   = ['wtg','rdy','ip','rej','hld','apr','fin'])
+_t['cleanup'].append('smhld')
+_t['comp'].append('smhld')
+
 
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          anim = _STATUS_DEFAULT[:],
@@ -102,7 +107,7 @@ CONFIG = _(
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', 'fx', VFX,'comp','plate','mocap',
-                      'shoot', 'clean','slap', 'offline'],
+                      'shoot', 'clean','slap', 'offline', 'color2d'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp')),
@@ -122,8 +127,7 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready',
-                      'anim_ready', 'render_ready', 'omt', 'hld','fin'],
+             Asset = ['design', 'model', 'look', 'rig', 'wtg', 'rdy', 'ip', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
@@ -157,7 +161,7 @@ CONFIG = _(
                             'layout', 'block',
                             'bgsketch', 'projection',
                             'anim',
-
+                            'stbrd_1','edit_1',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
                             'focus', 'sim',
@@ -195,7 +199,7 @@ CONFIG = _(
             steps = _(
                 Sequence = ('shoot', 'cleanup', 'vfx', 'comp'),
                 Shot = ('animatic','xsheet', 'shoot', 'editorial', 'denoise',
-                        'cleanup', 'vfx', 'comp'),#,'shoot','convert'),
+                        'cleanup', 'vfx', 'comp', 'textless'),#,'shoot','convert'),
                 Asset = ('design', 'func_rig', 'maipo/aukrust', 'turnaround',
                          'action_pose', 'model', 'block_out', 'sendoff', 'pedri',
                          'john_wright', 'semafor'),
@@ -212,7 +216,7 @@ CONFIG = _(
 
         hakkebakke = _(
             steps = _(
-                AssetXXX = ({'code': 'design',                   'name': 'Design'},
+                AssetXXX = ({'code': 'design',                'name': 'Design'},
                          {'code': 'design:concept',           'name': 'Design: Concept',                            'prettyname': 'Concept',                      'shortname': 'Concept',           'substep': True, 'parent_step': 'design'},
                          {'code': 'design:side_view',         'name': 'Design: Side View',                          'prettyname': 'Side View',                    'shortname': 'Side',         'substep': True, 'parent_step': 'design'},
                          {'code': 'design:front_view',        'name': 'Design: Front View',                         'prettyname': 'Front View',                   'shortname': 'Front',        'substep': True, 'parent_step': 'design'},
@@ -256,7 +260,10 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
-        odd = conf_odd.ODD_PIPELINE_STEPS,
+        odd      = conf_odd.ODD_PIPELINE_STEPS,
+        knerten4 = conf_k4.K4_PIPELINE_STEPS,
+        elias    = conf_elias.ELIAS_PIPELINE_STEPS,
+        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS, 
 
         stratos_melky = _(
             steps = _(
@@ -338,6 +345,7 @@ del(NO_TASKS, prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 STATUS_CODES_NAMES = [
     ('wtg',  'Not Ready'),
+    ('hand',  'Handout'),
     ('rdy',  'Ready'),
     ('dlvr', 'Delivered'),
     ('slap', 'Slap', {'steps': ['comp']}),
@@ -345,6 +353,7 @@ STATUS_CODES_NAMES = [
     ('prw_apr', 'Preview Approved'),
     ('ip',   'In Progress'),
     ('hld',  'Stopped'),
+    ('smhld',  'On Hold'),
     ('view',  'View'),
     ('rev',  'To Approval'),
     ('apr',  'Approved'),
@@ -361,6 +370,8 @@ STATUS_CODES_NAMES = [
     ('urg',  'Urgent'),
     ('shoot_done', 'Shoot Done'),
     ('resized', 'Resized'),
+    ('stbrd_1', 'Stboard 1'),
+    ('edit_1', 'Edit 1'),
     ('denoised', 'Denoised'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
@@ -457,13 +468,18 @@ def get_step_icon(step):
 	    'pedri_build':   qicons2.qshot.pedri,
 	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
+	    'stbrd_1':       qicons2.qshot.storyboard,
+	    'stbrd_2':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
 		icons[x] = qicons2.qshot.design
 	for x in ('bglayout','bgsketch','bgcolor'):
 		icons[x] = qicons2.qshot.texture
 	for x in ('animatic','animatic1','animatic2','animatic3',
-	          'editorial','edit','offline'):
+	          'editorial','edit','offline','edit_1','edit_2','edit_3'):
 		icons[x] = qicons2.qshot.cut
 
 	if not step:

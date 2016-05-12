@@ -28,8 +28,8 @@ class CreateFilesDialog(QtGui.QDialog):
 			self.checkboxes[step_code] = cb
 			lay.addWidget(cb)
 		lay.addWidget(QtGui.QPushButton('Yeah!'))
-		if not settings:	
-			self.checkboxes['root'].setChecked(True)	
+		if not settings:
+			self.checkboxes['root'].setChecked(True)
 
 	def getValues(self):
 		return [x for x,cb in self.checkboxes.items() if cb.isChecked()]
@@ -45,13 +45,13 @@ class CreateFilesDialog(QtGui.QDialog):
 	def saveSettings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		steps = dict((k,cb.isChecked()) for k,cb in self.checkboxes.items())
-		qsettings.setValue(('CreateFilesDialog-%s-%s' 
-		                    % (self.entity_type, self.projectname)), 
+		qsettings.setValue(('CreateFilesDialog-%s-%s'
+		                    % (self.entity_type, self.projectname)),
 		                   {'steps':steps})
 
 	def settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value(('CreateFilesDialog-%s-%s' 
+		return qsettings.value(('CreateFilesDialog-%s-%s'
 		                        % (self.entity_type, self.projectname)),{})
 
 
@@ -59,7 +59,7 @@ class CreateFilesDialog(QtGui.QDialog):
 def createFilesAction(parent, entities, steps):
 	import qshot.projectpaths.assetpath as assetpath
 	reload(assetpath)
-	result = assetpath.create_default_files(entities[0]['projectname'], 
+	result = assetpath.create_default_files(entities[0]['projectname'],
 	                                        [entities[0]], steps)
 	message = []
 	if result['exists']:
@@ -70,12 +70,12 @@ def createFilesAction(parent, entities, steps):
 			message.append('   '+f)
 	else:
 		message.append('No new files/folders created.')
-	QtGui.QMessageBox.information(parent, 'Create Files/Folders', 
+	QtGui.QMessageBox.information(parent, 'Create Files/Folders',
                                   '\n'.join(message),
                                   QtGui.QMessageBox.Ok)
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = CreateFilesDialog(None, [{'projectname': 'babab', 
+	qapp = QtGui.QApplication([])
+	widget = CreateFilesDialog(None, [{'projectname': 'babab',
 	                                   'entity_type': 'napkin_sim'}])
 	def happy():
 		print 'YEAH'
@@ -84,4 +84,4 @@ if __name__=='__main__':
 	widget.accepted.connect(happy)
 	widget.rejected.connect(sad)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

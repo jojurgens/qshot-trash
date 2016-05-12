@@ -792,7 +792,7 @@ class ToolBar(QtGui.QToolBar):
 		qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
 
 class MainWindow(QtGui.QWidget):
-	"""Sample app to test the :class:`ImageViewer` class."""
+	"""Sample qapp to test the :class:`ImageViewer` class."""
 	closed = QtCore.pyqtSignal()
 
 	def __init__(self, parent, images, startAt=0,
@@ -992,7 +992,7 @@ class MainWindow(QtGui.QWidget):
 ##		#settings.endGroup()
 
 ##def main():
-##    """Test app to run from command line.
+##    """Test qapp to run from command line.
 ##
 ##    **Usage**::
 ##
@@ -1004,8 +1004,8 @@ class MainWindow(QtGui.QWidget):
 ##    DOMAIN = "dummy-tpworks.com"
 ##    APPNAME = "Image Viewer Test"
 ##
-##    app = QtGui.QApplication(sys.argv)
-####    imageFilename = app.arguments()[-1]
+##    qapp = QtGui.QApplication(sys.argv)
+####    imageFilename = qapp.arguments()[-1]
 ####    if not os.path.exists(imageFilename):
 ####        print('File "%s" does not exist.' % imageFilename)
 ####        return
@@ -1017,10 +1017,10 @@ class MainWindow(QtGui.QWidget):
 ##        return
 ##
 ##    QtCore.QSettings.setDefaultFormat(QtCore.QSettings.IniFormat)
-##    app.setOrganizationName(COMPANY)
-##    app.setOrganizationDomain(DOMAIN)
-##    app.setApplicationName(APPNAME)
-##    app.setWindowIcon(QtGui.QIcon(":/icon.png"))
+##    qapp.setOrganizationName(COMPANY)
+##    qapp.setOrganizationDomain(DOMAIN)
+##    qapp.setApplicationName(APPNAME)
+##    qapp.setWindowIcon(QtGui.QIcon(":/icon.png"))
 ##
 ##    mainWin = MainWindow(None, pixmap)
 ##    mainWin.setWindowTitle(APPNAME)
@@ -1046,7 +1046,7 @@ class MainWindow(QtGui.QWidget):
 
 
 
-#    sys.exit(app.exec_())
+#    sys.exit(qapp.exec_())
 
 ##def imageWindow(parent, paths):#, maxWidth, maxHeight):
 ####    pixmap = QtGui.QPixmap(path)
@@ -1090,6 +1090,7 @@ def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnD
 		owner.imageViewer = MainWindow(parent, images, startAt,
 		                                closeOnEscapePressed=closeOnEscapePressed,
 		                                launchNewOnDoubleClick=launchNewOnDoubleClick)
+		owner.imageViewer.resize(1000, 800)
 		owner.imageViewer.show()
 	else:
 		#self.imageViewer.jumpTo(startAt)
@@ -1109,11 +1110,11 @@ if __name__ == '__main__':
 		   images=Path(r"D:\Google Drive\pix_SATAN\pulp2").files('*.jpg'),
 		   dark=True)
 ##
-##    app = QtGui.QApplication(sys.argv)
+##    qapp = QtGui.QApplication(sys.argv)
 ##    win = imageWindow(None, Path(r"D:\Google Drive\pix").files('*.jpg'))
 ##    win.show()
 ##    win._imageViewer.fitToWindow()
-##    app.exec_()
+##    qapp.exec_()
 
 
 """

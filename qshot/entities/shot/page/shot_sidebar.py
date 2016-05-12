@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+##__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
+##           'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
+##           'DateEdit', 'LinkLabel', 'QuickFilterButton', 'Separator', 'SideBar']
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -35,6 +38,7 @@ import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.loggers as loggers
 import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
+import qshot._shameful_hacks as shame
 
 
 class SideBar(sidebar.SideBar):
@@ -63,10 +67,16 @@ class SideBar(sidebar.SideBar):
 			boxes.sm_misc = ('sm_misc', 'Shot Data')
 			boxes.sm_shoot = ('sm_shoot', 'Shoot')
 			boxes.sm_vfx = ('sm_vfx', 'Vfx')
-			if self.config_page['projectname'] == 'solan2':
-				boxes.sm_offline = ('sm_offline', 'Solan Offline')
+
+			# solan offline search box - search for crop, lut, anim2, takecount, exposures
+			# no longer works, butkeep it so we dont forget about it - might need it again
+			##if self.config_page['projectname'] == 'solan2':
+			##	boxes.sm_offline = ('sm_offline', 'Solan Offline')
+
 		elif self.config_page['projectname']=='odd':
 			scratch.odd_boxes(self, boxes) # easier merge to 3.0
+		elif self.config_page['projectname']=='elias':
+			scratch.elias_boxes(self, boxes) # easier merge to 3.0
 		elif self.config_page['projectname']=='knutsen':
 			boxes.knutsen_box = ('knutsen_box', 'Knutsen')
 
@@ -137,16 +147,15 @@ class SideBar(sidebar.SideBar):
 			if code!='quickfilters':
 ##				print '>>>>>>>>',code,box
 				box.signal_box_changed_2015.connect(
-				    lambda *x: self._emit_filters_changed(*x))
+					lambda *x: self._emit_filters_changed(*x))
+			"""
 			self.accordions[code].clear_selection.connect(
 			    lambda b=box: b.clearSelection(blockSignals=False))
+			"""
+			shame._obfuscate_ShotSidebar__accordionClearSelection(self, box, code)
+			#self.accordions[code].clear_selection.connect(
+			#	lambda b=box: b.clear_selection(blockSignals=False))
 
-		"""if CONFIG.QUICKFILTERS and \
-		   'tasks' in self.boxes and 'quickfilters' in self.boxes:
-			clear = lambda *x: self.boxes['quickfilters'].clearSelection(blockSignals=True,
-			                                                              clearDateFilters=False)
-			self.boxes['tasks'].signal_box_changed_2015.connect(clear)
-		"""
 
 		if 'tasks' in self.boxes and 'quickfilters' in self.boxes:
 			self.boxes['tasks'].signal_box_changed_2015.connect(lambda *x: \
@@ -264,7 +273,12 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		return entries
 
 
-
+# 2.5
+"""
+		if self._projectname=='elias':
+		entries =  [
+				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
+"""
 class Box_SmShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmShotData')
@@ -332,6 +346,10 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		row.layout().insertWidget(0, icon)
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
+
+		APP = qshot._get_app_from_parent(self.parent())
+		APP.register_widget('Shot', project_id,
+		                    'tagCombo', row.widget)
 
 	def __load_and_filters(): pass
 

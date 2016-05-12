@@ -5,7 +5,7 @@ import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
 DRAW_FILMSTRIP_DATA = False
 if 1:
-	def contextMenu(self, position):
+	def controller(self, position):
 
 		# -----------------------------------------------------
 		def emit_signal(signal, *args):
@@ -92,3 +92,23 @@ if 1:
 ##			menu.sig_emitDoubleClicked.connect(self.onDoubleClicked)
 
 		menu.exec_(globalPosition)
+
+def injectRow(controller, rowData):
+	"""Very hacky solution for inserting a row. Will be improved and changed a lot"""
+	import datetime as dt
+	displayData = controller.DATA
+	if not displayData:
+		# qgrid.DisplayData hasnt been instanced yet
+		controller.load([])
+		displayData = controller.DATA
+	row = displayData.setRowData(len(displayData.rows), rowData)
+	displayData.sourceData.append(rowData)
+	displayData.rows.append(row)
+	assert controller.sourceData()[-1] == rowData
+
+	model = controller.MODEL
+	grouping = controller._grouping
+	model.clear()
+	model.setupModelData()
+	if grouping:
+		controller.setGroupingNEW(grouping)

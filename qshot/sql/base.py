@@ -17,6 +17,7 @@ import qshot.sql.helpers as sqh
 from qshot.lib.error_handling import ERROR
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
+_LOG = qshot.loggers.register_logger(_LOGNAME)
 
 EXCEPTION_CALLBACK = None # shitty hacking
 
@@ -57,7 +58,6 @@ class RequiredFieldMissing(BaseException):
 ### ------------------------------------------------------------------------------
 
 
-_LOG = qshot.loggers.register_logger(_LOGNAME)
 class Base(object):
 	#__debug = qshot.loggers.register_logger(_LOGNAME).debug
 	_SESSION = []
@@ -293,14 +293,18 @@ class Base(object):
 										                      include_columns=True, include_relations=False)
 	"""
 
+
 	# ---------------------------------------------
+	def __session(): pass
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
-			_LOG.critical('init session')
+			_LOG.debug('init session')
 			import qshot.sql.session
+			_LOG.debug('init session 1')
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			#cls._SHITBANG.append((cls, id(cls._SESSION)))
+			_LOG.debug('init session: '+str(cls._SESSION).split(' ')[-1][:-1])
 
 		if config.PRINT_SESSION_ID:
 			print 'get', str(cls._SESSION).split(' ')[-1][:-1]
@@ -309,11 +313,15 @@ class Base(object):
 
 	_get_session = classmethod(_get_session)
 
-	class _ClassProperty(property):
+	@classmethod
+	def _replace_sessions(cls, caller=''):
+		return sqh.replace_sessions('Base._replace_sessions')
+
+	class _Session(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _ClassProperty(_get_session,None)
+	session = _Session(_get_session,None)
 
 	@classmethod
 	def scoped_session(cls):
@@ -325,37 +333,22 @@ class Base(object):
 	def __session(): pass
 
 	@classmethod
-	def commit(cls):
+	def commit(cls, auto_reconnect=True, quiet=False):
 		'''Shortcut to ``session.commit``.'''
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
-		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
-			try:
-				cls.session.commit()
-			except Exception as err:
-				EXCEPTION_CALLBACK('commit', err)
-##					cls._SESSION[0].rollback() # probably does no good
-##					cls._SESSION[0].expire_all() # probably does no good
-##					cls._SESSION[0].FUCKER = 'old'
-##
-##					SESSIONS = {'bound': id(cls._SESSION[0]),
-##					            'old': id(qshot.sql.session.SESSION)}
-##
-##
-##
-##					import qshot.sql.session
-##					qshot.sql.session.replace_session()
-##					cls._SESSION[0] = qshot.sql.session.SESSION
-##
-##					SESSIONS.update({'bound2': id(cls._SESSION[0]),
-##					                 'bound2b': id(cls.session),
-##					                 'new': id(qshot.sql.session.SESSION)})
-##					SESSIONS
-##				else:
-##					raise err
-		else:
+
+		try:
 			cls.session.commit()
+		except Exception as err:
+			import qshot.config
+			if not quiet \
+			   and qshot.config.SESSION_ERROR_CALLBACK \
+			   and EXCEPTION_CALLBACK:
+				EXCEPTION_CALLBACK('commit', err)
+			if auto_reconnect:
+				cls._replace_sessions('commit')
+		# no point actually committing, since it's a new session
 
 
 	def add_to_session(self, commit=False):
@@ -441,6 +434,118 @@ class Base(object):
 		#query.all = None
 		return query
 
+	
+	def _session_is_active(self):
+		try:
+			self._SESSION[0].is_active()
+			return True
+		except:
+			return False
+		
+	@classmethod
+	def query(cls, *args, **kwargs):
+		"""
+		    :param bool precommit:
+		    :param bool scoped:
+		    :param list/str defer:
+		    :param list/str undefer:
+		    :param bool retired:
+		    :param list/str joinedload:
+		    :param list/str lazyload:
+		    :param list/str order_by:
+
+		"""
+		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
+		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
+			raise TypeError("Can't pass filter arguments to query.")
+
+		if cls._SESSION and not cls._SESSION[0].is_active:
+			cls._replace_sessions('query')
+ 
+		if cls._SESSION \
+		   and not kwargs.get('scoped'):
+			if kwargs.get('precommit') is not False:
+				"""
+				Use session.commit() before fetching data where you must be certain
+				that you have the latest version of each record.
+	
+				This is currently the default, but should be changed to optional.
+				"""
+				tm = time.time()
+				cls.commit(quiet=True)
+	
+				if time.time()-tm > 1:
+					print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+			else:
+				# Ensure that connection hasn't timed out - this isn't covered 	
+				# by session.is_active
+				try:
+					cls._SESSION[0].execute('SHOW PROCESSLIST')
+				except:
+					# Create new session. No point committing, since it's - you know - new
+					cls._replace_sessions('query')
+
+		# use existing session or create scoped one
+		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
+
+		# convert string args to list
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+			if k in kwargs:
+				v = kwargs[k]
+				if v == -1:
+					raise qshot.ArgumentError(k)
+				elif 'InstrumentedAttribute' in str(type(v)):
+					kwargs[k] = [v]
+				elif v in (qshot.NO_VALUE, '', None):
+					kwargs.pop(k)
+				elif not isinstance(kwargs.get(k), (list,tuple)):
+					kwargs[k] = [v]
+
+		# create the query
+		if args: # passing columns or whatever
+			query = session.query(*args)
+		else:
+			query = session.query(cls)
+
+		if not kwargs.get('retired'):
+			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
+
+		if kwargs.get('order_by'):
+			query = query.order_by(*kwargs['order_by'])
+
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			# can never remember how to write joinedload, lazyload, so just allow both
+			if wrong in kwargs:
+				if right in kwargs:
+					raise ArgumentError("Both versions of argument in use: '%s' and '%s'" % (wrong, right))
+				else:
+					kwargs[right] = kwargs.pop(wrong)
+
+
+
+		for what, function in (('defer', sq.orm.defer),
+							   ('undefer', sq.orm.undefer)):
+			if kwargs.get(what):
+				for value in kwargs[what]:
+					query = query.options(function(value))
+
+		for what, function in (('joinedload', sq.orm.joinedload),
+							   ('lazyload', sq.orm.lazyload)):
+			if kwargs.get(what):
+				load_options = kwargs[what]
+				for name in load_options:
+					# hm, do we have to add one at a time?
+					query = query.options(function(name))
+
+
+##		if 'qshot-dev' in __file__:
+##			import qshot.sql.session
+##			#print 'query: %s sec - %i queries' % (round(time.time()-tm, 3), len(qshot.sql.session.QUERIES))
+##			#print '-'*100
+##			print '%i queries' % (len(qshot.sql.session.QUERIES))
+
+		return query
+
 	@classmethod
 	def query_include_retired(cls, *args, **kwargs):
 		'''By default, retired entities are excluded from all queries. Not here.'''
@@ -479,7 +584,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.warn('SQL Query: found %i %s%s in %s seconds'
+		_LOG.info('SQL Query: found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
 
@@ -493,7 +598,7 @@ class Base(object):
 		query = cls._query_default_order_by(query)
 		result = query.all()
 
-		_LOG.critical('SQL Query: found %i %s%s in %s seconds'
+		_LOG.info('SQL Query: found %i %s%s in %s seconds'
 					  % (len(result), cls.__tablename__, ('','s')[len(result)>1],
 						 round(time.time()-tm, 4)))
 
@@ -544,7 +649,7 @@ class Base(object):
 				row = dict((k,v) for k,v in linked_entity.__dict__.items() if k != '_labels')
 				result.append(row)
 
-		_LOG.warn('SQL Query: found %i records in %s seconds'
+		_LOG.info('SQL Query: found %i records in %s seconds'
 				  % (len(result), round(time.time()-tm, 4)))
 
 		return result
@@ -648,11 +753,8 @@ class EntityBase(Base):
 		super(EntityBase, self).__init__(**kwargs)
 
 		columns = self.__table__.columns._data
-		if code:
-			if 'code' in columns:
-				self.code = code
-			else:
-				raise ValueError('NO NO NO this table doesnt have code')
+
+		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
 		if project:
 			if 'project_id' in columns:
 				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
@@ -661,7 +763,12 @@ class EntityBase(Base):
 			else:
 				raise ValueError('%s has no relations to Project' % self.__tablename__)
 
-		#self._vissvass = {'columns':{}, 'unknown':{}, 'related': {}}
+		if code:
+			if 'code' in columns:
+				self.code = code
+			else:
+				raise ValueError("This table doesn't have a 'code' column")
+
 
 
 	@sq.orm.reconstructor

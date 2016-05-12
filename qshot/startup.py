@@ -16,7 +16,6 @@ __all__ = ['USERNAME',
           ]
 
 
-HOSTNAME = _socket.gethostname().lower()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 DEV = USERNAME in ('jo','joju') # just enable various debug shit, not features
@@ -40,6 +39,23 @@ for k in ('maya','hiero','nuke','rv'):
 ROOT = os.path.dirname(__file__)
 ROOT_PACKAGE = os.path.dirname(ROOT)
 ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
+
+HOSTNAME = _socket.gethostname().lower()
+# Qvisten specific - Oslo, Grini or Animando?
+# wifi:
+# 10.3.1
+# 10.4.1
+if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
+	LOCATION = 'grini'
+elif HOSTNAME=='desktop-jbst71s' \
+     or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+	LOCATION = 'animando'
+else:
+	LOCATION = 'oslo'
+
+if USERNAME in ('frode',):#'jo','joju'):
+	# Frode was fired for stealing cookies, and got a new job at animando
+	LOCATION = 'animando'
 
 
 def startup(): # print '\n'.join(sorted(sys.path))
@@ -70,31 +86,19 @@ def startup(): # print '\n'.join(sorted(sys.path))
 	else:
 		sys.path.insert(3, (ROOT_EXTERNAL + os.sep + 'sqlalchemy'))
 
+	# qgrid 2 compatibility sys.pat hack hahaa
+##	sys.path.insert(4, ROOT_PACKAGE + r'\qshot')
 
-##	for i, p in enumerate(sys.path):
-##		if os.path.basename(p) == 'qscripts'  and p != qscripts_dir:
-##			sys.path[i] = qscripts_dir
-##			break
-##	if not any([(os.path.basename(x) == 'qscripts') for x in sys.path]):
-##		# oh what the fuck, this no good with new folder structure
-##		if qscripts_dir != 'C:\\':
-##			sys.path.insert(1, qscripts_dir)
-	#print '-'*80
-	#print '\n'.join(sys.path)
-	#print '-'*80
-	#sys
+##	print '-'*80
+##	print '\n'.join(sys.path)
+##	print '-'*80
+
 	if EXECUTABLE in ('nuke','hiero'):
 		_foundry_startup()
 
 	sys.path = [x for x in sys.path if x]
 	__main__.__QSHOT_STARTED__ = dt.datetime.now()
 
-
-##if 'maya' in sys.executable.lower():
-##	# temp hack: force using Maya's PySide
-##	MAYA_SITE_PACKAGES = r'%sPython\Lib\site-packages' % sys.executable.split('bin')[0]
-##else:
-##	MAYA_SITE_PACKAGES = None
 
 def _maya_startup(maya_mel):
 	"""
@@ -130,10 +134,23 @@ def _foundry_startup():
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
-	_USERNAME = os.getenv('USERNAME', os.getenv('USER'))
+	if HOSTNAME == 'production6':
+		_USERNAME = 'olve'
+	else:
+		_USERNAME = USERNAME
+
+	# qvisten hack
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
-	_USER = None
+	elif _USERNAME.lower()=='qvisteninstall':
+		_USERNAME = 'kristin'
+	elif _USERNAME=='williamashurst':
+		_USERNAME = 'will'
+	elif _USERNAME=='alisonhell':
+		_USERNAME = 'eva'
+
+	if '.' in _USERNAME:
+		_USERNAME = _USERNAME.split('.')[0]
 
 	def _get_username(cls):
 		return cls._USERNAME

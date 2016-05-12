@@ -77,9 +77,12 @@ class ToolBar(tb3.ToolBar,
 		                        icon=qicons.shotgun.Shot.getQIcon())
 		#self.toolbutton = QtGui.QPushButton('Shots ')
 		#self.toolbutton.setIcon(qicons.shotgun.Shot.getQIcon())
-		self.toolbutton.setMaximumWidth(70)
+		self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
+
+		if 'qshot-dev' in __file__:
+			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent):
@@ -148,33 +151,6 @@ class ToolBar(tb3.ToolBar,
 				#	self.addAction(ac)
 
 		self.toolbutton.setMenu(Menu(self))
-		if 'qshot-dev' in __file__:
-			self.toolbutton.setStyleSheet("""
-QPushButton {
-		padding: 7px;
-		font-weight: bold;
-		background: #4479BA;
-		/*background: rgb(100,100,100);*/
-		color:  white;
-		border: solid 1px #20538D;
-		border-radius: 4px;
-	}
-	QPushButton::hover {
-		background: orange;
-		color: black;
-	}
-	QPushButton::disabled {
-		background:  rgb(85,85,85);
-		color:  rgb(125,125,125);
-	}
-	QPushButton::menu-indicator {
-		subcontrol-origin: padding;
-		subcontrol-position: right center;
-		left:0px;
-		right:4px;
-	}""")
-
-
 
 
 ##		self._add_create_button()

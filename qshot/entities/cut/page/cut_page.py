@@ -63,7 +63,6 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 
 class Page(shot_page.Page):
 	page_type = 'Cut'
-	#_guiClass = EntityPage_Gui
 
 	_config_overrides = {
 		'classes': {
@@ -81,10 +80,8 @@ class Page(shot_page.Page):
 		    'sidebar_width': 280
 		}
 	}
+	__log = register_logger(_LOGNAME+'.Page')
 
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
 	def __init__(self, *args, **kwargs):
 		self._orig_data = None
 		self.currentEdl = ''
@@ -202,7 +199,7 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-from qshot.api.scratch import expand_shotname
+#from qshot.api.scratch import expand_shotname
 ALLLLLLLLLLL = all # fuckwit
 def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 	if not any([ok, errors, not_fin, text]):
@@ -424,7 +421,7 @@ class CutListWindow(QtGui.QMainWindow):
 			self.addAction(action)
 
 		def set_thumbnail_size(sz):
-			self.__debug('set_thumbnail_size %i'%sz)
+			self.__log.debug('set_thumbnail_size %i'%sz)
 			self.currentPage()._set_thumbnail_size(sz)
 
 	def cmd_play(self, slectedOnly):
@@ -458,6 +455,6 @@ def cutlistWindow(SPLASH=None):
 	return gui
 
 if __name__=='__main__':
-	app = QtGui.QApplication.instance() or QtGui.QApplication([]) # PySide huh?
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # PySide huh?
 	cutlistWindow()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

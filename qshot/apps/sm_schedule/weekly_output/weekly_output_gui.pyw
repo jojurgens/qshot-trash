@@ -28,10 +28,10 @@ class WeeklyOutputWidget(QtGui.QWidget):
 		self.webview.setUrl(QtCore.QUrl(url))
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = WeeklyOutputWidget()
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.resize(950,400)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

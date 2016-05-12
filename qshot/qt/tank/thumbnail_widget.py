@@ -14,7 +14,7 @@ import tempfile
 import subprocess
 import datetime, socket
 
-from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
+from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id, NoCrashThread
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
 import qshot.icons2 as qicons
 
@@ -232,14 +232,14 @@ class ThumbnailWidget(QtGui.QWidget):
 
 #mimeData.setUrls([QtCore.QUrl.fromLocalFile(paths)])
 
-	class ScreenshotThread(QtCore.QThread):
+	class ScreenshotThread(NoCrashThread):
 		"""
 		Wrap screenshot call in a thread just to be on the safe side!
 		This helps avoid the os thinking the application has hung for
 		certain applications (e.g. Softimage on Windows)
 		"""
 		def __init__(self, path):
-			QtCore.QThread.__init__(self)
+			NoCrashThread.__init__(self)
 			self._path = path
 			self._error = None
 
@@ -309,7 +309,7 @@ class ThumbnailWidget(QtGui.QWidget):
 
 			# do screenshot with thread so we don't block anything
 			screenshot_thread = ThumbnailWidget.ScreenshotThread(path)
-			screenshot_thread.start()
+			screenshot_thread.startOrRun()
 			while not screenshot_thread.isFinished():
 				screenshot_thread.wait(100)
 				QtGui.QApplication.processEvents() # ok
@@ -378,8 +378,8 @@ def main(parent, callback=None,
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = main(None)
 	#widget.layout().addWidget(QtGui.QLabel('Try to make your selection as sq'))
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -357,7 +357,7 @@ class DataLoader(LoaderThread):
 
 if __name__=='__main__':
 	loader = DataLoader()
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	omnibar = Omnibar(loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(300,20))
@@ -367,4 +367,4 @@ if __name__=='__main__':
 	omnibar.move(1200,500)
 	omnibar.show()
 
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

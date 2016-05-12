@@ -162,7 +162,7 @@ def executeListdir(self):
 ##	print url
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = Example(None)
 	widget.show()
-	app.exec_()
+	qapp.exec_()

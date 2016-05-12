@@ -8,9 +8,11 @@ from qshot.loggers import register_logger
 __debug = register_logger('requests').debug
 __critical = register_logger('requests').critical
 
-def __SAVE_VALUES(): pass
 
-def select(table, columns, where, group_by='', order_by='code'):
+
+def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):
+	if _secret_arg != '3jkedjeie':
+		print 'api.request.select called' # breakpoint 2016-03-12
 	if 'retired' not in where.lower():
 		if where:
 			where += ' AND retired=0'
@@ -21,11 +23,13 @@ def select(table, columns, where, group_by='', order_by='code'):
 		query += ' GROUP BY '+group_by
 	if order_by:
 		query += ' ORDER BY '+order_by
-	print query
+	#print query
 	return db.execute(query)
 
 
-def set_value(entity_type, ids, key, value):
+def set_value(entity_type, ids, key, value, _secret_arg=None):
+	if _secret_arg != '3jkedjeie':
+		print 'api.request.select called' # breakpoint 2016-03-12
 	assert isinstance(entity_type, basestring), 'entity_type: expected string'
 	assert isinstance(ids, (int, long, list, tuple)), 'id: expected int, long, list or tuple'
 
@@ -40,7 +44,7 @@ def set_value(entity_type, ids, key, value):
 
 def _set_single_value(entity_type, entity_id, key, value):
 	__debug(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
-	print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
+	#print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
@@ -60,7 +64,8 @@ def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''
 	``entity_type``'s table *same* value on several records at once. If
 	``append`` adds to string or adds entities etc"""
 	__debug(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
-	print(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+	#print('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
@@ -116,7 +121,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			query = ('SELECT tagstr, id FROM Asset '
 			         'WHERE projectname="%s" AND retired = 0 '
 			         'GROUP BY `tagstr`') % projectname
-		tagstrs = db.execute(query, query_name = 'requests._asset_sidebar__get_stuff')
+		tagstrs = db.execute(query, query_name = 'q::requests._asset_sidebar__get_stuff')
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
@@ -148,5 +153,25 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
 		         'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = db.execute(query, query_name = '_asset_sidebar__get_stuff')
+	shit = db.execute(query, query_name = 'q::_asset_sidebar__get_stuff')
 	return shit
+
+
+def _take_sidebar__get_stuff(column, projectname):
+	if column == 'tags':
+		query = ('SELECT tagstr, id FROM Take '
+	             'WHERE projectname="%s" AND retired = 0 '
+	             'GROUP BY `tagstr`') % projectname
+		tagstrs = sqh.execute(query)
+		tags = {}
+		for entry in tagstrs:
+			if entry['tagstr']:
+				tgs = entry['tagstr'].split('#')
+				#if tgs:
+				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+					tags.setdefault(t, [])
+					tags[t].append(entry['id'])
+		values = []
+		for t, ids in tags.items():
+			values.append({'count': len(ids), 'value': t})
+		return sorted([x['value'] for x in values], key=lambda x: x.lower())

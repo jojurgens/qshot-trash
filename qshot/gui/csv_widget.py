@@ -5,8 +5,9 @@ import csv
 from qshot.qt import QtGui, QtCore, Qt
 
 class MyWindow(QtGui.QWidget):
-    def __init__(self, fileName, parent=None):
+    def __init__(self, entity_type, fileName, parent=None):
         super(MyWindow, self).__init__(parent)
+        self.entity_type = entity_type
         self.fileName = fileName
 
         self.model = QtGui.QStandardItemModel(self)
@@ -27,7 +28,8 @@ class MyWindow(QtGui.QWidget):
         self.layoutVertical.addWidget(self.table)
         self.layoutVertical.addWidget(self.pushButtonLoad)
         self.layoutVertical.addWidget(self.pushButtonWrite)
-        self.loadCsv(fileName)
+
+        self.loadShotgunCsv(fileName)
 
     def loadCsv(self, fileName):
         with open(fileName, "rb") as fileInput:
@@ -49,7 +51,37 @@ class MyWindow(QtGui.QWidget):
             self.table.setVerticalHeaderLabels([str(i) for i,x in enumerate(rows)]);
             for i, name in enumerate(headers):
                 #self.table.setHeaderData(i, Qt.Horizontal, name)
-                self.table.setCellWidget(0, i, assetCombo(self))
+                if self.entity_type == 'Asset':
+                    self.table.setCellWidget(0, i, assetCombo(self))
+                else:
+                    self.table.setCellWidget(0, i, takeCombo(self))
+            self.headers = headers
+
+
+    def loadShotgunCsv(self, fileName):
+        with open(fileName, "rb") as fileInput:
+            rows = [x for x in csv.reader(fileInput)]
+            #headers = rows[0][0].split('\t')
+            headers = rows[0]# shotgun
+            rows = rows[1:]
+
+            self.table.setColumnCount(len(headers))
+            self.table.setRowCount(len(rows))
+
+            for rownum, rowdata in enumerate(rows):
+                for colnum, entry in enumerate(rowdata):
+                    newitem = QtGui.QTableWidgetItem(entry)
+                    self.table.setItem(rownum, colnum, newitem)
+                self.table.setRowHeight(rownum, 25)
+
+            self.table.setHorizontalHeaderLabels(headers)
+            self.table.setVerticalHeaderLabels([str(i) for i,x in enumerate(rows)]);
+            for i, name in enumerate(headers):
+                #self.table.setHeaderData(i, Qt.Horizontal, name)
+                if self.entity_type == 'Asset':
+                    self.table.setCellWidget(0, i, assetCombo(self))
+                else:
+                    self.table.setCellWidget(0, i, takeCombo(self))
             self.headers = headers
 
     def getData(self, fileName):
@@ -107,6 +139,28 @@ def assetCombo(parent):
         # combo.itemData(0,Qt.UserRole)
     return combo
 
+def takeCombo(parent):
+    import qshot.entities.take.page.take_columns as take_columns
+    columns = take_columns.ColumnConfig()
+
+    combocolumns = [('ignore', 'Don\'t Import')]
+    for c in columns.columns:
+        if not isinstance(c, dict):
+            continue
+        if c['code'].startswith('Shot>'):
+            continue
+        combocolumns.append((c['code'], c['name'].capitalize()))
+    combocolumns.append(('tagstr','Tags'))
+
+    combo = QtGui.QComboBox(parent)
+    for code,name in combocolumns:
+        #item = QtGui.QStandardItem(name)
+        combo.addItem(name, code)
+        # combo.itemData(0,Qt.UserRole)
+    combo.view().setMinimumWidth(111)
+    combo.view().setMinimumHeight(550)
+    return combo
+
 if __name__ == "__main__":
     CSV = """
 name	type	model	status	comments
@@ -121,13 +175,13 @@ street	set			outside house
 """
     import sys
 
-    app = QtGui.QApplication(sys.argv)
-    app.setApplicationName('MyWindow')
+    qapp = QtGui.QApplication(sys.argv)
+    qapp.setApplicationName('MyWindow')
 
-    main = MyWindow(r"C:\qvisten_pipeline\qshot-dev\qshot\tripletex_odd_shots.csv")
+    main = MyWindow('Take', r"C:\Users\joju\Downloads\knerten4_takes.csv")
     from qshot.qt.darkscheme import applyScheme
     applyScheme(main)
-    main.resize(600,300)
+    main.resize(1300,900)
     main.show()
 
-    sys.exit(app.exec_())
+    sys.exit(qapp.exec_())

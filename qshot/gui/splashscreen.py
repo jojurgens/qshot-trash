@@ -29,6 +29,7 @@ SPLASHES = {
 	    'cats': {
 	        'path': r"E:\sync\OneDrive\Pictures\splash\logo\cats.jpg",
 	        'versionColor': (222,222,222),
+            'drawLogo': False,
 	        'titleOffsetX': 20,
 	        'titleOffsetY': 20,
             'messageAlign': QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft,
@@ -67,7 +68,7 @@ if NO_SPLASHSCREEN:# or 'python' not in qshot.EXECUTABLE:
 
 else:
 	if 'python' in qshot.EXECUTABLE:
-		app = QtGui.QApplication.instance() or QtGui.QApplication([])
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	VERSION_COLOR = (44,44,44)
 
 	class Splash(QtGui.QSplashScreen):
@@ -164,20 +165,20 @@ else:
 			pass
 
 	if not _splash_pix:
-		_splash_pix = QtGui.QPixmap(X['path'])
-##		f = 'qshot_2.4.jpg'
-##		if os.path.exists(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f):
-##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\\"+f)
-##		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
-##			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
-##		else:
-##			_splash_pix = QtGui.QPixmap()
+		f = 'qshot_2.6.0.jpg'
+		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
+		if os.path.exists(splashdir+f):
+			_splash_pix = QtGui.QPixmap(splashdir+f)
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
+		else:
+			_splash_pix = QtGui.QPixmap()
 
-	#_splash_mask = QtGui.QPixmap(qshot.ROOT_qshot_releases + '/splash/mask.png')
+		#_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\new\happyfamily.jpg")
 
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()
 	if 'python' in qshot.EXECUTABLE:
-		app.processEvents()
-		app.SPLASH_SCREEN_FUCK = True
+		qapp.processEvents()
+		qapp.SPLASH_SCREEN_FUCK = True

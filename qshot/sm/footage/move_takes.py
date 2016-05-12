@@ -7,10 +7,18 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 #-------------------------------------------------------------------------------
 import qshot
+print 'Script:        ', __file__
+print 'Python version:', sys.version
+print 'Python exe:    ', sys.executable
+print 'Qshot:         ', qshot
+print '.'*80
 from qshot import Path
 import qshot.api._base as api
 from qshot.api.find import fancyfind
 import qshot.programs.dragon.paths as takepaths
+
+# Logging is off by default, since we use Qube
+##ROBOCOPY_LOGGING = False
 
 def move(projectname, seqname, shotname):
 	shot = fancyfind('Shot', project=projectname, code=shotname,
@@ -24,16 +32,17 @@ def move(projectname, seqname, shotname):
 	                                  seqname=shot.seqname, shotname=shot.code,
 	                                  local_shoot=False)
 	local_dir = local_paths['scene_dir']
-##	servr_dir = servr_paths['scene_dir']
 
-##	log = servr_dir / 'robocopy.txt'
-##	if not log.exists():
-##		log.mkfile()
+##	if ROBOCOPY_LOGGING:
+##		log = servr_paths['scene_dir'] / 'robocopy.txt'
+##		if not log.exists():
+##			log.mkfile()
+##		log =  #  /M /LOG+:{log}
+
 	move = '/M'
-
 	command = 'Robocopy  "{local_dir}" "{servr_dir}" /E /R:0 /W:10 /NP'\
 	    .format(local_dir = local_dir,
-	            servr_dir = servr_paths['scene_dir']) #  /M /LOG+:{log}
+	            servr_dir = servr_paths['scene_dir'])
 
 	process = subprocess.Popen(command, shell=True)
 	print process.communicate()
@@ -79,7 +88,7 @@ def submit_move_job(projectname, shotname):
 		    'priority':      10,
 		    'prod_show':     projectname,
 	        'groups':        'sm',
-		    'reservations':  'host.processors=1+,global.olof_palme=6',
+		    'reservations':  'host.processors=1+,global.olof_palme=2',
 		    'package' : {
 		        'cmdline':   '%s %s %s' % (this_file, projectname, shotname),
 		        'prototype': 'cmdrange',

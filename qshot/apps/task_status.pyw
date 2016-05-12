@@ -10,12 +10,13 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	try:
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
@@ -31,15 +32,17 @@ SHOW_TEXT = False
 import MySQLdb
 import MySQLdb.cursors
 
+import qshot
 import database_config as qsconfig
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
 from qshot.lib.edl.timecode import time_pretty
-from qshot.qgrid.controller import Controller
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 
 
 
@@ -48,7 +51,7 @@ def execute_query(querystring):
 	                     port = qsconfig.mysql_port,
 	                     user = qsconfig.mysql_user,
 	                     passwd = qsconfig.mysql_password,
-	                     db='qshot3',
+	                     db = 'qshot4', # GODDAMN IDIOT - was using qshot3 db for shot count in TaskWindow
 	                     cursorclass=MySQLdb.cursors.DictCursor)
 	cursor = db.cursor()
 	cursor.execute(querystring)
@@ -533,6 +536,8 @@ class StatusWidget(QtGui.QWidget):
 				self.code = name
 				self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
 				self.checkable = False
+			def __getitem__(self, key):
+				return self.__dict__[key]
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
@@ -732,7 +737,8 @@ class StatusWindow(MainWindow):
 	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
 
 	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
-		super(StatusWindow, self).__init__(parent)
+		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
+		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__
 
 		self.setWindowTitle('Schedule/Status')
@@ -817,7 +823,8 @@ def main(parent=None, show=False):
 	window = StatusWindow(parent,
 	                      defaultWidth=600,
 	                      defaultHeight=800)
-	tabs = [['Asset', 'odd', 'Odd Assets'],
+	tabs = [['Asset', 'elias', 'Elias Assets'],
+	        ['Asset', 'odd', 'Odd Assets'],
 	        ['Shot',  'odd', 'Odd Shots'],
 	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
 
@@ -842,4 +849,4 @@ if __name__=='__main__':
 	if len(sys.argv)>1:
 		window.tabWidget.setCurrentWidget(window.solanWeekly)
 	window.show()
-	app.exec_()
+	qapp.exec_()

@@ -1,20 +1,23 @@
 import time
-import qshot.qgrid.columns
-import qshot.qgrid.data
+import qshot
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.qgrid.cell
-import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
+
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.cell as qgrid_cell
+	import qshot.qgrid.delegates as qgrid_delegates
 
 import socket
 SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'
 
-class FileSizeCell(qshot.qgrid.data.Cell):
+class FileSizeCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		data = self._rowSourceData
@@ -24,7 +27,7 @@ class FileSizeCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+class DateCell(qgrid_data.Cell): # based on TaskDateCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -39,7 +42,7 @@ class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 		self._cellTime = time.time()-tm
 
 
-class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
+class DateFriendlyCell(qgrid_data.Cell): # based on TaskDateCell
 
 	def setCellData(self):
 		tm = time.time()
@@ -64,7 +67,7 @@ class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
 
 #('%B %m, %Y - %H.%M.%S')
 
-class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		self.projectname = projectname
@@ -92,7 +95,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                'hidden': SOLAN,
 		                'html': True,
 		                'cellClass':version_cell.VersionCodeCell,
-		                'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                'cellDelegateClass': qgrid_delegates.HtmlDelegate,
 		                }),
 		            ('seqname',         '\nSeq',              'str', False, {'hidden':True}),
 		            ('shotname',        '\nShot',             'str', False, {'hidden':not SOLAN, 'textColor': shotnameText}),
@@ -105,7 +108,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                     'width':80}),
 		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
-		                                                                     'cellClass': qshot.qgrid.cell.HideZeroCell}),
+		                                                                     'cellClass': qgrid_cell.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
 

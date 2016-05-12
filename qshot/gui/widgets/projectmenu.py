@@ -71,14 +71,15 @@ class ProjectMenu(QtGui.QMenu):
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self._add_project_actions(submenu_old_projects, more_projects)
+		self._add_project_actions(submenu_old_projects, more_projects,
+		                         ['knutsen','solan2'])
 
-		if 'qshot-dev' in __file__:
-			testProjectsMenu = QtGui.QMenu(self)
-			testProjectsMenu.setTearOffEnabled(True)
-			testProjectsMenu.setTitle('Tests')
-			self.addMenu(testProjectsMenu)
-			self._add_project_actions(testProjectsMenu, test_projects)
+		#if 'qshot-dev' in __file__:
+		testProjectsMenu = QtGui.QMenu(self)
+		testProjectsMenu.setTearOffEnabled(True)
+		testProjectsMenu.setTitle('Tests')
+		self.addMenu(testProjectsMenu)
+		self._add_project_actions(testProjectsMenu, test_projects)
 
 		for x in sorted(show_last, key=lambda x: x['code']):
 			self._add_project_actions(self, [x])
@@ -98,14 +99,21 @@ class ProjectMenu(QtGui.QMenu):
 			self.button.setIcon(icon.getQIcon())
 		return self._project
 
-	def project(self):
+	def project(self): # 3.0 only
 		return self._project
 
-	def findProject(self, projectname):
-		return api_cache.ProjectCache().get(projectname)
+	def findProject(self, projectname): # 3.0 only
+		try:
+			return api_cache.ProjectCache().get(projectname)
+		except:
+			# probably unittesting and given project doesnt exist. Or it's been
+			# renamed or deleted. Doesn't matter
+			import qshot.config
+			return qshot.config.default_projects['default']
 
-	def _add_project_actions(self, parent, projects):
-		for prj in projects:
+	def _add_project_actions(self, parent, projects, show_first=None):
+
+		def add_action(self, parent, prj):
 			name = prj['name'] or prj['code']
 			name = self._HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
@@ -113,8 +121,22 @@ class ProjectMenu(QtGui.QMenu):
 
 			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
 			ac = qth.makeAction(parent, name, callback, icon)
-
 			ac._DATA = prj
+			return ac
+
+
+		if show_first:
+			for prj in projects:
+				if prj['code'] in show_first:
+					ac = add_action(self, parent, prj)
+			parent.addSeparator()
+
+			for prj in projects:
+				if prj['code'] not in show_first:
+					ac = add_action(self, parent, prj)
+		else:
+			for prj in projects:
+				ac = add_action(self, parent, prj)
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
@@ -162,7 +184,7 @@ class DataLoader(loader.LoaderThread):
 		from qshot.api.db import execute
 		assets = execute(("SELECT id, code, name, project_type, agency, client, "
 	                      "year, technique, status FROM Project"),
-	                     query_name = 'ProjectMenu DataLoader',
+	                     query_name = 'q::ProjectMenu DataLoader',
 	                     scoped_session=True)
 
 		# bug 37839 - _completer.activated passes string, not data
@@ -187,7 +209,7 @@ class DataLoader(loader.LoaderThread):
 class ProjectMenuButton(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(dict)
 	useGetValue = True
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
 		self.menu.changed.connect(self.changed)
@@ -207,7 +229,7 @@ class ProjectMenuButton(QtGui.QPushButton):
 
 
 def _demo():
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 	button = ProjectMenuButton(mainWidget)
@@ -229,7 +251,7 @@ def _demo():
 	project = button.project()
 
 	mainWidget.show()
-	app.exec_()
+	qapp.exec_()
 
 
 if __name__=='__main__':

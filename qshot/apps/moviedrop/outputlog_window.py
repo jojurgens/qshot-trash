@@ -355,7 +355,7 @@ def demo():
 ##	bat = Path().tempfile(suffix='.bat').write('\n'.join(commands))
 
 
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	viggo = QtGui.QWidget()
 
@@ -370,7 +370,7 @@ def demo():
 	QtGui.QApplication.processEvents()
 	thread.run()
 
-	app.exec_()
+	qapp.exec_()
 
 if __name__=='__main__':
 	demo()

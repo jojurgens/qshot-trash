@@ -107,6 +107,12 @@ and versions linked to the shots will also be deleted.
 This can NOT be undone!"""[1:]
 
 #--------------------------------------------------
+purge_shot = """
+Move the selected shots to the 'Hakke Deleted Shots'
+project. This can only be undone with great difficulty
+and a lot of swearing, so be careful."""[1:]
+
+#--------------------------------------------------
 version_load_all_shotversions = """
 Load all versions belonging to the same shot
 as the selected one. This activates 'Custom Filters', which
@@ -135,6 +141,14 @@ qshot.apps.export_shots_to_mov.export_shots_to_mov_gui.Window()"""
 
 shot_export_mov = shot_export_mov_selected.replace('all selected shots',
                                                    'all currently displayed shots')
+
+
+
+create_custom_task = """
+Create custom tasks that are NOT linked to a
+specific shot or asset.  To create the default
+tasks for each entity/step, use the task columns
+on the Asset and Shot pages."""[1:]
 
 
 from qshot.lib.helpers import wordwrap

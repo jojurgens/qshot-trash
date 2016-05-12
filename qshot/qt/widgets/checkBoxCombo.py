@@ -303,6 +303,15 @@ class CheckBoxCombo(QComboBox):
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
 			self.setValues(self.getCheckedItems(), False)
 			return
+		if item.text() == 'Work/Apr/Final':
+			for it in self.children:
+				if it.text() not in ('Not Ready', 'Ready', 'Omit')\
+				   and it.text() not in helppperthings:
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				elif it.text() not in helppperthings:
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+			self.setValues(self.getCheckedItems(), False)
+			return
 		if item.text() == 'Apr/Final':
 			for it in self.children:
 				if it.text() in ('Wishlist', 'Approved','Final','Omit'):
@@ -730,7 +739,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	return combo
 
 def comboDemo():
-	app = QtGui.QApplication(sys.argv)
+	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
 
@@ -748,7 +757,7 @@ def comboDemo():
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	comboDemo()

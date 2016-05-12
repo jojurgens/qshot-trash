@@ -310,9 +310,9 @@ def _tip(widget, text):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	a = PathWidget(fileMode='ExistingFile')
 	a.show()
 	b = PathWidget()
 	b.show()
-	app.exec_()
+	qapp.exec_()

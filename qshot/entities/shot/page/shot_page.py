@@ -34,18 +34,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'sidebar_width': 280
 	    }
 	}
-
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__critical = register_logger(_LOGNAME+'.Page').critical
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, parent, projectname, **kwargs):
-		self.__critical('%s.__init__()' % self.__class__.__name__)
-
-		# a whole bunch of stuff that should be deprecated
-		self._override_modules = {} # NOT IN USE, but it should befor project specific pages perhaps
-		self.seqname = ''
-		self.sequences = []
+		self.__log.info('%s.__init__()' % self.__class__.__name__)
 		self.step = None
 		super(Page, self).__init__(parent, projectname=projectname, **kwargs)
 
@@ -54,11 +46,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def _afterBuild(self):
 		# GET SEQS *AFTER* BUILDING, SO THAT COMBO IS FILLED
-		self.__debug('')
+		self.__log.debug('')
 		super(Page, self)._afterBuild()
 
-		self.get_sequences(self.projectname)
-		page_settings = self.config_global.pages['Shot'].get(self.projectname)
+		page_settings = self.config_global.savedQsettings\
+		    ['pages']['Shot'].get(self.projectname)
 
 		if page_settings:
 			if self.projectname=='solan2' and page_settings['step']=='anim':
@@ -77,30 +69,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self.toolBar.toolbar_step_selected.connect(self.set_step)
 	#---------------------------------------------------------------------------
 
-	def __navigation():pass
-
-
-	def set_projectname(self, projectname):
-		self.__debug('')
-		projectname = str(projectname) # sip
-		if 'projectname' in vars(self) and projectname==self.projectname:
-			self.__debug('abort set_projectname - nothing to do')
-			return
-
-		# get the list of sequences. This will emit the got_sequence_list signal,
-		# which fills the toolbar Sequence combo
-		self.__debug('fill seq combo')
-		self.get_sequences(projectname)
-		super(Page, self).set_projectname(projectname)
-
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
-
 	def __misc(): pass
 
 
 	def set_step(self, step):
-		self.__debug(step)
+		self.__log.debug(step)
 		if not step:
 			step = 'date'
 		if '{' in step:
@@ -128,7 +101,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.step = step
 
 		if not self.ENTITY_LIST2:
-			self.__debug('no shotlist; abort')
+			self.__log.debug('no shotlist; abort')
 			return
 
 		self.GRID.LOADER.reload('set_step')
@@ -195,7 +168,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'
-		self.__debug(text)
+		self.__log.debug(text)
 
 ##		if CONFIG.IS_DEV:
 ##			return str(round(time.time()-tm,2)) + 's ' + text
@@ -203,17 +176,18 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_hotkey_pressed(self, hotkey):
+		if hotkey == 'Ctrl+E':
+			self._command_delegator('export_selected_mov', {})
 		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:
 			super(Page, self)._on_hotkey_pressed(hotkey)
-			if hotkey == 'Ctrl+E':
-				import qshot.entities.shot.shot_commands as sc
-				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
-				#import weakref
-				#gui = weakref.proxy(gui)
-				w = self.widget.topLevelWidget()
-				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
+##				import qshot.entities.shot.shot_commands as sc
+##				gui = sc.exportMovieWindow(self.ENTITY_LIST2, self)
+##				#import weakref
+##				#gui = weakref.proxy(gui)
+##				w = self.widget.topLevelWidget()
+##				w.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT['exportMovieWindow'].append(gui)
 
 
 	def cmd_create(self):
@@ -225,8 +199,11 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			import qshot.gui.create_entities as cr
 			reload(cr)
 			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
-			if len(slected_seq) != 1:
-				qth.showMessageBox(self.widget, 'More than one sequence loaded')
+			if len(slected_seq) == 0:
+				self.show_error('No sequence selected')
+				return
+			if len(slected_seq) > 1:
+				self.show_error2('Error', 'More than one sequence loaded')
 				return
 			gui = cr.show_dialog(self.widget, self.page_type,
 				                 project = self.projectname,
@@ -259,10 +236,16 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			self._set_shoot_finished('apr')
 
 		elif what in ('export_selected_mov', 'export_all_mov'):
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			reload(shot_actions)
-			shot_actions.showExportMovieWindow2016(self, what)
-			
+			if what == 'export_all_mov':
+				entities = self.ENTITY_LIST2
+			else:
+				entities = self.selectedEntities()
+			super(Page, self)._command_delegator('export_movies',
+			                                     {'entities': entities})
+
+##			import qshot.entities.shot.page.shot_actions as shot_actions
+##			reload(shot_actions)
+##			shot_actions.showExportMovieWindow2016(self, what)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
@@ -322,7 +305,7 @@ class EmbeddedPage(Page):
 		self.panels = None#self.GUI.panels
 		self._init_slots_after_build()
 		self._afterBuild()
-		self._built = True
+		self._internal['built'] = True
 		self.wrapper = None#Wrapper(self)
 
 	def _after_grid_selection_changed_DATA(self, view, rows):
@@ -332,7 +315,7 @@ class EmbeddedPage(Page):
 		details_scratch._after_grid_selection_changed(self, view, rows)
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = EmbeddedPage(None, 'odd')
 	widget.show()
-	app.exec_()
+	qapp.exec_()

@@ -1,0 +1,150 @@
+import os, sys
+from qshot import Path
+
+def list_pyfiles():
+	IGNORE_DIRS = ('ui','checkpoints','gmail','omnibar','tank', 'conform',
+		           'qcut','spyder','_fake_pymel', 'projects', 'projexui')
+	IGNORE_STRINGS = ('docs','deprecated',' Copy','trash','simpleGrid')
+
+	for f in Path('C:\qvisten_pipeline\qshot-dev\qshot').walk('*.py'):
+		if any(['\\%s\\'%x in f for x in IGNORE_DIRS])\
+		   or any([x in f for x in IGNORE_STRINGS]):
+			continue
+		if f.endswith('.py'):
+			yield f
+
+
+def wing(ignore_errors=True):
+	try:
+		if not any(['Wing Ide' in x for x in sys.path]):
+			pth = r'C:\Program Files (x86)\Wing IDE 5.1'
+			if not os.path.exists(pth):
+				pth = r'C:\Program Files (x86)\Wing IDE 5.0'
+			if not os.path.exists(pth):
+				raise UserWarning('Wing IDE is not installed')
+			sys.path.append(pth)
+		import wingdbstub
+		wingdbstub.Ensure()
+	except Exception as err:
+		if not ignore_errors:
+			raise(err)
+
+
+def reload_scripts():
+	print '\nqshot.lib.refresh.refresh()'
+	import qshot.lib.refresh
+	qshot.lib.refresh.refresh(None)
+	print '-'*100
+
+
+def show_logwindow():
+	import qshot.loggers
+	if not qshot.loggers.LOGGING:
+		raise UserWarning('Logging is disabled')
+	qshot.loggers.LOGGING = True
+	os.startfile(qshot.ROOT_EXTERNAL + '/logview/logview2.pyw')
+
+
+def build_reload_button(parent):
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.icons2 as qicons
+	tip = ('Reload all scripts that have been changed since %s was started. '
+           'Please note that this quite often will not work, and may cause '
+           'errors that will require a restart')
+	button = QtGui.QPushButton()
+	button.setIcon(qicons.actions.refresh.getQIcon())
+	button.setFlat(True)
+	button.resize(30, 16)
+	button.setToolTip(tip)
+	button.setStatusTip(tip)
+	button.clicked[bool].connect(reload_scripts)
+	return button
+
+
+def build_wing_button(parent):
+	import qshot.qt.qtwidgets as qtw
+	import qshot.icons2 as qicons
+	tip = ('Reload all scripts that have been changed since the program was started. '
+           'Please note that this quite often will not work, and may cause '
+           'errors that will require a restart')
+	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon
+	button = qtw.FlatHoverButt2(parent, icon=icon,
+	                            flat=True, fixedSize=(30, 16),
+	                            tip = tip,
+	                            clicked = wing)
+	return button
+
+
+def show_stacktrace(parent, err,
+                    message2='',
+                    raise_exception = True):
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	from qshot.lib.error_handling import stacktrace
+	trace = stacktrace(err)
+	print '\n'.join(trace)
+
+	import qshot.qt.window as qtwin
+	win = qtwin.MessageDialog(parent,
+	                          title='Error',
+	                          message = str(err),
+	                          text='\n'.join(trace),
+	                          message2 = message2,
+	                          showDetails = False,
+	                          showOk=True, showYes=False, showCancel=False)
+	win.show()
+	if raise_exception:
+		raise type(err), err, sys.exc_info()[2]
+
+
+
+##IMPORTS = []
+##import inspect
+##def _track_imports():
+##  import __builtin__
+##  original_import_builtin = __builtin__.__import__
+##  def newimp(name, *x):
+##    tm = time.time()
+##    caller = inspect.currentframe().f_back
+##    imported = original_import_builtin(name, *x)
+##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
+##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
+##    return imported
+##
+##  __builtin__.__import__ = newimp
+##
+##if __name__=='__main__':
+##  _track_imports()
+##
+##  import projex.sorting
+##  import projex.enum
+##  import projex.text
+##
+##  import projexui.resources
+##  import projexui.xexporter
+##  ##from projexui.widgets.xpopupwidget import XPopupWidget
+##  import projexui.xpainter
+##  from projexui.widgets.xtreewidget import *
+##
+##  for import_time, name, caller in sorted(IMPORTS):
+##    print round(import_time, 3), name, caller
+
+if __name__=='__main__':
+	for f in list_pyfiles():
+		text = f.read()
+		has_log = False
+		debug_lines = []
+		for i, line in enumerate(f.lines()):
+			starts = ['self.__debug','self.__info','self._debug','self.__log']
+			linex = line.strip()
+			if any([linex.startswith(x) for x in starts]):
+				has_log = True
+				if not linex.endswith(')'):
+					debug_lines.append([i, linex])
+		if debug_lines:
+			print f
+			for lineno, text in debug_lines:
+				print lineno, text
+			print '-'*100
+
+

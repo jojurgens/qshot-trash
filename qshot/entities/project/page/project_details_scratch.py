@@ -248,7 +248,7 @@ def on_taskbox_something_changed(self, what, step, data):
 ##	"""
 ##	C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/convert.exe
 ##	-define jpeg:size=640x480
-##	"C:\Users\joju\SkyDrive\pix\Giorgio_Vasari_-_The_battle_of_Marciano_in_Val_di_Chiana_-_Google_Art_Project.jpg"     -auto-orient     -thumbnail 300x  -gravity center -extent 300^x180   S:/pipeline/qshot_storage/thumbnails/Project/357/thumbnail_320.jpg
+##	"XXX.jpg"     -auto-orient     -thumbnail 300x  -gravity center -extent 300^x180  x/thumbnails/Project/357/thumbnail_320.jpg
 ##	"""
 ##	if not source: # clear thumbnail
 ##		raise Exception('path not set')
@@ -527,7 +527,7 @@ def get_values(self):
 			continue
 
 		if v==-1:
-			'no_value break'
+			print 'no_value break 38389'
 		if v in (-1, '', qshot.NO_VALUE):
 			v = None
 

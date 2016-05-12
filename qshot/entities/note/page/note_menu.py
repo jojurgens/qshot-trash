@@ -6,7 +6,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
-import qshot.qgrid.menus
 import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
@@ -82,7 +81,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def jump_to_shotlist(self, *x):
 		import qshot.sql.helpers as sqh
-		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
+		shot_ids = [q.sourcedata['shot_id'] for q in self.selected] # BROKEN!
 		query = ('SELECT sequence_id from Shot '
 		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
 		seq_ids = [x['sequence_id'] for x in sqh.execute(query)]

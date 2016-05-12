@@ -40,7 +40,7 @@ LOCAL_SHOOT = True # 1.1
 STATUS_REFACTOR = False
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 
 	if not SPLASHSCREEN:
 		try:
@@ -57,6 +57,7 @@ if __name__=='__main__':
 import time
 tm = time.time()
 
+import qshot
 import qshot.config as CONFIG
 import qshot.api._base as api
 import qshot.qt.window2 as window2
@@ -894,7 +895,7 @@ class Form(QtCore.QObject, details._FormBase):
 						                    thumbnail['filmstrip'])
 		else:
 			self.gui.button_shoot.setIcon(
-				qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon())
+				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
 		self.set_dirty(False)
 		self.gui.label_layer_take.setText('No Take Loaded')
@@ -928,7 +929,7 @@ class Form(QtCore.QObject, details._FormBase):
 			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
 						                    take.thumbnail['filmstrip'])
 		else:
-			icon =  qicons2.Icon(r"S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9.png").getQIcon()
+			icon =  qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon()
 			self.gui.button_shoot.setIcon(icon)
 
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
@@ -1165,14 +1166,25 @@ class Click(QtCore.QObject):
 
 class AngryBobby(QtGui.QDialog):
 	clicked = QtCore.pyqtSignal(str)
+
+	def update(self, title, message, more_text):
+		self.setWindowTitle(title)
+		self.gui.message.setText(message)
+		if more_text:
+			self.gui.plainTextEdit.setPlainText(more_text)
+		else:
+			self.gui.plainTextEdit.setPlainText('')
+
+
 	def __init__(self, parent=None,
-		         title='Error',
-		         message="I'm Angry Now",
+		         title = 'Error',
+		         message = "I'm Angry Now",
 		         more_text = '',
 		         buttons = None,
 		         showOk = True,
 		         showYes = False,
-		         showCancel = True
+		         showCancel = True,
+	             showDialog = True
 		         ):
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
@@ -1186,16 +1198,12 @@ class AngryBobby(QtGui.QDialog):
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()
 		self.gui.setupUi(self)
-		self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+		#self.gui.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
 		import qshot.icons2 as qicons2
 		self.gui.unicorn.setPixmap(qicons2.icons.rails_unicorn.getQPixmap())
 		self.setWindowIcon(qicons2.icons.rails_unicorn.getQIcon())
+		self.update(title, message, more_text)
 
-		self.gui.message.setText(message)
-		if more_text:
-			self.gui.plainTextEdit.setPlainText(more_text)
-		else:
-			self.gui.plainTextEdit.hide()
 
 		if showOk and showCancel:
 			self.gui.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
@@ -1222,7 +1230,8 @@ class AngryBobby(QtGui.QDialog):
 				self.gui.buttonArea.layout().insertWidget(1, self.buttons[label])
 				self.buttons[label].clicked.connect(lambda *x: self.onClicked(label))
 				#self.resultCodes[label] = resultCode
-		self.show()
+		if showDialog:
+			self.show()
 
 		self.gui.buttonBox.rejected.connect(lambda *x: self.onClicked('Cancel'))
 		self.gui.buttonBox.accepted.connect(lambda *x: self.onClicked('OK'))
@@ -1374,10 +1383,10 @@ if __name__=='__main__':
 		                                'gapsize': 2,
 		                                'imageHeight': 180,
 		                                'imageWidth': 3840,
-		                                'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_filmstrip_%i.jpg',
+		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_filmstrip_%i.jpg',
 		                                'sizes': '320'},
 		                  'thumbnail': {'imageHeight': 288,
-		                                'path': u'S:/pipeline/qshot_storage/thumbnails/Version/13371//q349.9_s001.0_thumbnail_%i.jpg',
+		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
 		                                'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
 	ARGS = {}
@@ -1389,4 +1398,4 @@ if __name__=='__main__':
 	window = CreateTakeGui(**ARGS)
 	applyScheme(window)
 	window.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())

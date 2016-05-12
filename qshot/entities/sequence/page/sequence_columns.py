@@ -1,15 +1,17 @@
 import sys
 EDIT = True
+import qshot
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-from qshot.qgrid.columns import Column
-import qshot.entities.qgrid as qgrid
+import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
 
 
 import qshot.icons2 as qicons
-class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(object):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
 		SOLAN = 'solan2' in projectname
@@ -18,7 +20,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': True}),
-		    qgrid.StatusColumn(width=20, gridConfig = gridConfig),
+		    qgrid_entities.StatusColumn(width=20, gridConfig = gridConfig),
 
 			('code',          'Name',      'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
@@ -31,7 +33,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 			('title',         '',          'str',  EDIT,   {'wordwrap': True,
 		                                                    'delegate': 'shot'}),
 
-		    qgrid.CurrentStepColumn(width=100, gridConfig=gridConfig),
+		    qgrid_entities.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
 
 ##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
@@ -138,7 +140,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				self.columns.append(entry)
 

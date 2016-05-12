@@ -1,3 +1,7 @@
+# -*- coding: utf-8 -*-
+# 3.0
+
+import qshot
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.sql.model as m
@@ -94,7 +98,8 @@ class TaskFilterBox(QtGui.QFrame):
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
-		from qshot.qgrid.controller import Controller
+		if qshot.QGRID1:
+			from qshot.qgrid.controller import Controller
 		self.grid = Controller(self,
 		                       name = 'asdfasf',
 		                       app_id_REFACTOR_2015 = ['asdas', 'asd'],
@@ -135,9 +140,6 @@ class TaskFilterBox(QtGui.QFrame):
 		current_selection = self.get_selected()
 		if len(current_selection)>2:
 			self.get_selected_text()
-
-		if CONFIG.debug['reload_task_sidebar_queries']:
-			reload(task_sidebar_scratch)
 
 		self.querybuilder = BuildBoxQuery(self.what,
 		                                  parent_sidebar = self.parent(),
@@ -270,6 +272,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 def __boxes():pass
 
+
 class ShowWhatBoxes(QtGui.QFrame):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('taskbox.ShowWhatBoxes')
 
@@ -284,22 +287,21 @@ class ShowWhatBoxes(QtGui.QFrame):
 		self.SET_BOX_HEIGHT = SET_BOX_HEIGHT
 
 		hbox = QtGui.QHBoxLayout()
-		self.label = QtGui.QLabel('Show:')
-		self.label.setMaximumWidth(50)
-		hbox.addWidget(self.label)
+		#self.label = QtGui.QLabel('Show:')
+		#self.label.setMaximumWidth(50)
+		#hbox.addWidget(self.label)
 
 		self.buttonGroup = QtGui.QButtonGroup(self)
-		for (code, label, width) in [
-	        ('show_all', 'All', 40),
-	        ('show_asset', 'Assets', 60),
-	        ('show_shot', 'Shots', 50)]:
+		for (code, label, width) in [('show_all',   'All', 30),
+		                             ('show_asset', 'Assets', 190),
+		                             ('show_shot',  'Shots', 60),
+		                             ('show_other', 'Other', 50)]:
 			rb = QtGui.QRadioButton(label)
-			if label=='All' and CONFIG.IS_DEV:
-				rb.setToolTip('#49848')
+			rb.setMinimumWidth(width)
 			rb.setMaximumWidth(width)
 			setattr(self, code, rb)
 			rb.clicked[bool].connect(lambda *x: self.FILTERS_CHANGED(resize_boxes_after_load=True))
-			rb.clicked.connect(self.set_highlights)
+			rb.clicked.connect(lambda x: self.set_highlights())
 			hbox.addWidget(rb)
 			self.buttonGroup.addButton(rb)
 		self.set_show_type(saved_settings)
@@ -317,8 +319,10 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 
 		layout = QtGui.QVBoxLayout()
+		layout.setSpacing(10)
 		self.setLayout(layout)
 
+		#layout.addWidget(self.label)
 		layout.addLayout(hbox)
 		layout.addWidget(self.show_my_tasks)
 		#layout.addWidget(self.clear_filters_button)
@@ -327,20 +331,20 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 	def set_show_type(self, gui_values, blockSignals=True):
 		self._debug('')
-		self.show_asset.blockSignals(blockSignals)
-		self.show_shot.blockSignals(blockSignals)
-		self.show_all.blockSignals(blockSignals)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(blockSignals)
 
 		if gui_values.get('asset_only'):
 			self.show_asset.setChecked(True)
 		elif gui_values.get('shot_only'):
 			self.show_shot.setChecked(True)
+		elif gui_values.get('other_only'):
+			self.show_shot.setChecked(True)
 		else:
 			self.show_all.setChecked(True)
 
-		self.show_asset.blockSignals(False)
-		self.show_shot.blockSignals(False)
-		self.show_all.blockSignals(False)
+		for x in ('all','asset','shot','other'):
+			getattr(self, 'show_'+x).blockSignals(False)
 
 
 	def set_my_tasks_only(self, gui_values, blockSignals=True):
@@ -559,7 +563,8 @@ class BuildBoxQuery(object):
 		            columns = columns,
 		            group_by = group_by,
 		            dates = self.filters.get('dates'),
-		            text_search = self.filters['text_search'])
+		            text_search = self.filters['text_search'],
+		            query_name = 'q::task.sidebar.BuildBoxQuery')
 		# this included exclude_omitted = False
 		# why would we do that?
 
@@ -625,7 +630,7 @@ class BuildBoxQuery(object):
 			nada += record['count']
 		else:
 			if record['status'] not in config_tasks.STATUSES:
-				print 'MEGA ERROR: Unknown Task status: %s' % record['status']
+				print 'giga ERROR: Unknown Task status: %s' % record['status']
 				return nada, entries
 			status = config_tasks.STATUSES[record['status']]
 
@@ -766,6 +771,7 @@ def get_gui_values(self):
 	          'my_tasks': my_tasks_only,
 	          'work_only': self.boxes['status2'].work_only.isChecked(),
 	          'asset_only': self.show_what.show_asset.isChecked(),
+	          'other_only': self.show_what.show_other.isChecked(),
 	          'shot_only': self.show_what.show_shot.isChecked(),
 	          }
 	if hasattr(self, 'SEARCH_FIELD_UGLY_HACK'):
@@ -791,12 +797,15 @@ def get_filters(self, caller, **gui_values):
 	has_filters = False
 	conditions = {'operator': 'and', 'conditions': []}
 
-	if f[kPROJECTS]:
+	if qshot.LOCATION=='animando':
+		conditions['conditions'].append(['projectname', 'is', 'elias'])
+	elif f[kPROJECTS]:
 		conditions['conditions'].append(['projectname', 'is', f[kPROJECTS]])
 		has_filters = True
 
 	if f['status']:
 		conditions['conditions'].append(['status', 'is', f['status']])
+		has_filters = True
 	elif f['work_only']: # and not status dirty?
 		conditions['conditions'].append(
 		    ['status', 'is_not', NOT_WORK_STATUSES])
@@ -826,8 +835,11 @@ def get_filters(self, caller, **gui_values):
 		conditions['conditions'].append(['link_type', 'is', 'Asset'])
 	elif gui_values['shot_only']:
 		conditions['conditions'].append(['link_type', 'is', 'Shot'])
+	elif gui_values.get('other_only'):
+		conditions['conditions'].append(['link_type', 'is_not', ['Asset', 'Shot', 'Sequence']])
 	else:
-		conditions['conditions'].append(['link_type', 'is', ['Asset', 'Shot']])
+		# 2016-04-19 DO NOT limit by asset/shot - we want arbitrarty tasks as well
+		conditions['conditions'].append(['link_type', 'is_not', ['Sequence']])
 
 	if f['my_tasks']:
 		conditions['conditions'].append(['usernames', 'is', [qshot.LoggedInUser.name]])

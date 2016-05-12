@@ -18,9 +18,9 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Item Loader"""
-from qshot.qt import QtGui,QtCore,Qt
+from qshot.qt import QtGui,QtCore,Qt, NoCrashThread
 
-class LoaderThread(QtCore.QThread):
+class LoaderThread(NoCrashThread):
     def __init__(self, func, parent=None):
         super(LoaderThread, self).__init__(parent)
 

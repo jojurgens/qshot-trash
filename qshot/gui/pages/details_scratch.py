@@ -9,10 +9,7 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 import qshot.sql.model as m
-#import qshot.gui.pages.details_config as cnf
 import qshot.gui.pages.details_widgets as details_widgets
-import qshot.gui.tagEditor as tagEditor
-#from copy import deepcopy
 import pprint
 
 from qshot.loggers import register_logger, get_logname
@@ -31,33 +28,33 @@ class SaveError(BaseException):
 ##	__debug   = qshot.loggers.register_logger(_LOGNAME+'.SplitterHandle').debug
 ##	_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
 
-def resizeButtFucker(self):
-	w,h = self.width(), self.height()-10
+##def resizeButtFucker(self):
+##	w,h = self.width(), self.height()-10
+##
+##
+####	w,h = self.rect().width(), self.rect().height()-10
+####	w,h = self.viewport().width(), self.viewport().height()
+####	w,h = self.viewport().width(), self.viewport().height()
+##
+##	#vis = self.visibleRegion().boundingRect()
+##	#w,h = vis.width(), vis.height()
+##	h2 = int(w / 1.777777)
+##	if h2 > h:
+##		w2 = int(h * 1.777777)
+##		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+##		self.thumbSucker.resize(w2, h)
+##		self.thumbSucker.setMaximumWidth(w2)
+##		self.thumbSucker.setMaximumHeight(h)
+##		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
+##	else:
+##		#print 'FUCK YOUR UGLY FACE',  w, h
+##		self.thumbSucker.resize(w, h2)
+##	self.resized.emit()
 
-
-##	w,h = self.rect().width(), self.rect().height()-10
-##	w,h = self.viewport().width(), self.viewport().height()
-##	w,h = self.viewport().width(), self.viewport().height()
-
-	#vis = self.visibleRegion().boundingRect()
-	#w,h = vis.width(), vis.height()
-	h2 = int(w / 1.777777)
-	if h2 > h:
-		w2 = int(h * 1.777777)
-		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
-		self.thumbSucker.resize(w2, h)
-		self.thumbSucker.setMaximumWidth(w2)
-		self.thumbSucker.setMaximumHeight(h)
-		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
-	else:
-		#print 'FUCK YOUR UGLY FACE',  w, h
-		self.thumbSucker.resize(w, h2)
-	self.resized.emit()
-
-def _delayedResizeEvent(self):
-	if self.webView.isVisible():
-		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
-		self.webView.set_webview(None, True)
+##def _delayedResizeEvent(self):
+##	if self.webView.isVisible():
+##		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
+##		self.webView.set_webview(None, True)
 
 
 def _after_grid_selection_changed(self, view, rows):
@@ -266,7 +263,7 @@ def _tagEditor_setFocus(widget):
 # TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
-	try:
+	if 1:
 		if self.setting_initial_values:
 			return
 		LOG(colname)
@@ -314,25 +311,27 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			_refresh_tags_after_save(self, value)
+			self.APP.tags_updated(colname, self.current_entity, value.split('#'))
+			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
-	except Exception as err:
-		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
-		           'Please note that you should not switch shots until the latest\n'
-		           'asset assignment has been saved. \n'
-		           'If this problem continues, please restart Qshot.'
-		           '\n\nError: %s' % repr(err))
-		QtGui.QMessageBox.critical(self, 'Error', message,
-		                           QtGui.QMessageBox.Ok)
-		del(message)
-		self.reloadPanels(reloadGrid=True)
-
-		# raise --------------------------------
-		# add some extra debug stuff (RollBar etc)
-		_entity = self.current_entity['ID']
-		vaffel = dict((k,v) for k,v in self.__dict__.items()
-					  if isinstance(v, (basestring, int, long, float, bool)))
-		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
+##	except Exception as err:
+##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
+##		           'Please note that you should not switch shots until the latest\n'
+##		           'asset assignment has been saved. \n'
+##		           'If this problem continues, please restart Qshot.'
+##		           '\n\nError: %s' % repr(err))
+##		QtGui.QMessageBox.critical(self, 'Error', message,
+##		                           QtGui.QMessageBox.Ok)
+##		del(message)
+##		self.reloadPanels(reloadGrid=True)
+##
+##		# raise --------------------------------
+##		# add some extra debug stuff (RollBar etc)
+##		_entity = self.current_entity['ID']
+##		vaffel = dict((k,v) for k,v in self.__dict__.items()
+##					  if isinstance(v, (basestring, int, long, float, bool)))
+		del(k,v)
+##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 
 def _restorePreviousSelection(self):
@@ -342,28 +341,31 @@ def _restorePreviousSelection(self):
 
 
 
-def _refresh_tags_after_save(self, value):
-	LOG('')
-	import qshot.api.cache as api_cache
-	project_id = self.config_page['project']['id']
-	tags = api_cache.Tags.get('Shot', project_id)
-	saved_tags = [x for x in value.split('#') if x]
-
-	if any([x not in tags for x in saved_tags]) or not saved_tags:
-		# fetch tags from database
-		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
-
-		# add tags to filterBox combo
-		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
-		combo.blockSignals(True)
-		combo.clear()
-		combo.addItem('')
-		for tag in tags:
-			combo.addItem(tag)
-		combo.blockSignals(False)
-
-		# reset completer
-		self.form._setup_completers(refresh=True, which=['tags'])
+##def _refresh_tags_after_save(self, value):
+##	LOG('')
+##	import qshot.api.cache as api_cache
+##	project_id = self.config_page['project']['id']
+##	tags = api_cache.Tags.get('Shot', project_id)
+##	saved_tags = [x for x in value.split('#') if x]
+##
+##	if any([x not in tags for x in saved_tags]) or not saved_tags:
+##		# fetch tags from database
+##		tags = api_cache.Tags.get('Shot', project_id, refresh=True)
+##
+##		# add tags to filterBox combo
+##		combo = self.DADDY.sidebar.boxes['sm_misc'].f_tagstr
+##		combo.blockSignals(True)
+##		combo.clear()
+##		combo.addItem('')
+##		for tag in tags:
+##			combo.addItem(tag)
+##		combo.blockSignals(False)
+##
+##		# reset completer
+##		try:
+##			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+##		except:
+##			print "FAIL: self.gui.f_tagstr.setCompleter"
 
 
 

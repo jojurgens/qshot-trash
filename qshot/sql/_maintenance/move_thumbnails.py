@@ -7,6 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+import qshot._shameful_hacks as shame
 from qshot import Path
 import qshot.sql.model as m
 
@@ -14,7 +15,6 @@ OLD_DIR = 'S:/pipeline/qshot_storage'
 NEW_THUMBNAILS = 'S:/pipeline/qshot_storage2/thumbnails/%s/%s'
 NEW_THUMBNAIL_SOURCE = 'S:/pipeline/qshot_storage2/thumbnail_source/%s/%s'
 MOVE = False
-TEST_RUN = False
 ERRORS = []
 
 def kongsberg_security_thumbnail_hack_banana():
@@ -34,7 +34,7 @@ def kongsberg_security_thumbnail_hack_banana():
 		source = Path(ass.path)
 		dest = source.replace(OLD_DIR,
 		                      NEW_DIR)
-		return _do_move(dest, source)
+		return _do_move_file(dest, source)
 		ass.path = dest.str
 		move_thumbnail(ass)
 		Assetfile.commit()
@@ -46,59 +46,110 @@ def move_thumbnail(entity, commit=False):
 	if entity._thumbnail == '{}':
 		entity._thumbnail = None
 		return
-	target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg 'S:/pipeline/qshot_storage2/thumbnails/solan2/Version'
-	target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
-	#print '%s\n%s' %
+
+	##target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg 'S:/pipeline/qshot_storage2/thumbnails/solan2/Version'
+	##target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
+	thumbpaths = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+	                                       123456789, 'HAXCK', 'HAXCK')
+	target_dir_thumbnails  = thumbpaths['path'].split('/123456789')[0]
+##	target_dir_sourcefiles = thumbpaths['cache'].split('/123456789')[0]
+##	print '%s\n%s' %
 	thumb = entity.thumbnail
 	del(thumb['thumbnail'], thumb['filmstrip'])
 
 # THUMBNAIL
 	moved = False
-	thumb_source = Path(thumb['thumbnail_path']) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_thumbnail_%i.jpg
+	# old thumbnail path - eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_thumbnail_%i.jpg
+	thumb_source = Path(thumb['thumbnail_path']).replace('//','/')
 	if not thumb_source:
 		return
-	if 'qshot_storage2' not in thumb_source or 'qshot_storage2/thumbnails/Assetfile' in thumb_source:
-		thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name) # eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
-		if '%' in thumb_source:
-			for size in thumb['thumbnail_sizes']:
-				if isinstance(size, (list, tuple)):
-					size = size[0]
-				result = _do_move(thumb_source%size, thumb_dest%size)
-				if result:
-					moved = True
-		else:
-			moved = _do_move(thumb_source, thumb_dest)
 
-		if moved and not TEST_RUN:
-			#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
-			thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
-	else:
-		thumb_source
+	#---------------------------------------------------------------------------
+	# MOVE THUMBNAILS
+	if 'qshot_storage2' not in thumb_source \
+	   or ('elias' in entity.projectname and 'animando' not in thumb_source) \
+	   or 'thumbnails/Asset' in thumb_source \
+	   or 'thumbnails/Assetfile' in thumb_source:
+		if not(entity.entity_type=='Sequence'\
+		       and 'thumbnails/Version' in thumb_source):
+			# new thumbnail path - eg /qshot_storage2/thumbnails/solan2/Version/22298/q002.0_s007.0_thumbnail_%i.jpg
+			thumb_dest = Path(target_dir_thumbnails, entity.id, thumb_source.name)
+			thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+				                                    entity.id, thumb_source, thumb_source.name)
+			thumb_dest2 = thumbpaths2['path'].parent / thumb_source.name
+			assert thumbpaths2['path'].parent == thumbpaths2['path'].parent
+			assert thumb_dest == thumb_dest2
 
-# FILMSTRIP
+			if thumb_source != thumb_dest:
+				# MOVE THUMBNAIL
+				if '%' in thumb_source:
+					for size in thumb['thumbnail_sizes']:
+						if isinstance(size, (list, tuple)):
+							size = size[0]
+						result = _do_move_file(thumb_source%size, thumb_dest%size)
+						if result:
+							moved = True
+				else:
+					print entity,
+					moved = _do_move_file(thumb_source, thumb_dest)
+					if moved:
+						print
+
+				if moved and not DRY_RUN:
+					#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
+					thumb['thumbnail_path']	    = str(thumb_dest).replace('//','/')
+
+	#---------------------------------------------------------------------------
+	# MOVE THUMBNAIL SOURCE
+##	if 'thumbnail_source' in thumb \
+##	   and entity.entity_type != 'Version' \
+##	   and 'qshot_storage2' not in thumb['thumbnail_source'] \
+##	   or (entity.projectname=='elias' and 'animando' not in thumb_source):
+##		thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+##		                                        entity.id, thumb['thumbnail_source'],
+##		                                        "thumb_source.name")
+##		assert Path(thumbpaths2['cache']).name == thumbpaths2['cache'].name
+##
+##		if thumb['thumbnail_source'] != thumbpaths2['cache']:
+##			moved = _do_move_file(thumb['thumbnail_source'], thumbpaths2['cache'])
+##			if moved and not DRY_RUN:
+##				thumb['thumbnail_source'] = thumbpaths2['cache'].str
+##				print thumb_source,' >\n',thumb['thumbnail_source'],'\n',thumbpaths2['cache'],'\n'
+
+	#---------------------------------------------------------------------------
+	# MOVE FILMSTRIP
 	if 'filmstrip_path' in thumb:
-		moved = False
-		strip_source = Path(thumb['filmstrip_path']) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
-		if strip_source and 'qshot_storage2' not in strip_source:
-			strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name) # eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
+		if not(entity.entity_type=='Sequence'\
+		       and 'thumbnails/Version' in thumb_source):
+			moved = False
+			# old filmstrip path - eg /qshot_storage/thumbnails/Version/22298//q002.0_s007.0_filmstrip_%i.jpg
+			strip_source = Path(thumb['filmstrip_path']).replace('//','/')
 
-			if '%' in strip_source:
-				sizes = []
-				if isinstance(thumb['filmstrip_sizes'], basestring):
-					sizes = [int(thumb['filmstrip_sizes'])]
-				elif thumb['filmstrip_sizes']:
-					sizes = thumb['filmstrip_sizes']
-				for size in sizes:
-					result = _do_move(strip_source%size, strip_dest%size)
-					if result:
-						moved = True
-			else:
-				moved = _do_move(strip_source, strip_dest)
+			if strip_source and 'qshot_storage2' not in strip_source\
+			   or ('elias' in entity.projectname and 'animando' not in thumb_source):
+				# new filmstrip path - eg /thumbnails/Version/22298/q002.0_s007.0_filmstrip_%i.jpg
+				strip_dest = Path(target_dir_thumbnails, entity.id, strip_source.name)
+				thumbpaths2 = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
+					                                    entity.id, thumb_source, thumb_source.name)
+				strip_dest2 = thumbpaths2['path'].parent / strip_source.name
+				assert strip_dest == strip_dest2 # print strip_dest+'\n'+strip_dest2
+				if '%' in strip_source:
+					sizes = []
+					if isinstance(thumb['filmstrip_sizes'], basestring):
+						sizes = [int(thumb['filmstrip_sizes'])]
+					elif thumb['filmstrip_sizes']:
+						sizes = thumb['filmstrip_sizes']
+					for size in sizes:
+						result = _do_move_file(strip_source%size, strip_dest%size)
+						if result:
+							moved = True
+				else:
+					moved = _do_move_file(strip_source, strip_dest)
 
-			if moved and not TEST_RUN:
-				#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
-				thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
-				thumb['filmtrip_moved'] = True
+				if moved and not DRY_RUN:
+					#thumb['old_filmstrip_path'] = thumb['filmstrip_path']
+					thumb['filmstrip_path']	    = strip_dest.str.replace('//','/')
+					thumb['filmtrip_moved'] = True
 
 
 ##	# copy source; not on versions, tasks, shots
@@ -107,26 +158,30 @@ def move_thumbnail(entity, commit=False):
 ##		if OLD_DIR in source_path:
 ##			source_new = source_path.replace(OLD_DIR, target_dir_source)
 ##
-##			moved = _do_move(source_path, source_new)
+##			moved = _do_move_file(source_path, source_new)
 ##			if moved:
 ##				thumb['old_thumbnail_source'] = thumb['thumbnail_source']
 ##				thumb['thumbnail_source']	= source_new.str.replace('//','/')
 
 	entity._thumbnail = str(thumb)
-
-	if commit and not TEST_RUN:
+##	print thumb['thumbnail_path']
+##	if 'filmstrip_path' in thumb:
+##		print thumb['filmstrip_path']
+##	print thumb['thumbnail_source']
+	if commit and not DRY_RUN:
 		entity.commit()
 	return moved
 
 
 
-def _do_move(source, dest):
+def _do_move_file(source, dest): # print source,'\n',dest
 	if not Path(source).exists():
 		#print 'Source file does not exist',source
 		return
-	if TEST_RUN:
+	if DRY_RUN:
 		print source,' > ',dest
 	else:
+		##raise Exception('akkar_bob')
 		try:
 			if MOVE:
 				Path(source).rename(dest)
@@ -145,35 +200,49 @@ def _do_move(source, dest):
 
 def move_thumbnails(entity_type, projectname=''):
 	table = m.TABLES[entity_type]
-	if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
-		entities = table.query()#_include_retired()
-		entities = entities.filter(table.projectname==projectname,
-		                           m.or_(table._thumbnail.like('%qshot_storage/%'),
-		                                 table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
-		entities = entities.all()
-	else:
-		entities = table.find(table._thumbnail!=None)
-
+	#if projectname: # find entities where thumbnail dict string does not contain qshot_staorage2
+	if 1:
+		query = table.query().filter(table.retired==0)
+		if projectname:
+			query = query.filter(table.projectname==projectname,
+			                     table.retired==0)
+		if 'elias' not in projectname and entity_type not in ('Project', 'FLESK'):
+			query = query.filter(table.projectname.notlike('ko@ngsberg%'))
+		if 'elias' not in projectname:
+			query = query.filter(m.or_(table._thumbnail.like('%qshot_storage/%'),
+			                           table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
+		entities = query.all()
+##	else:
+##		entities = table.find(table._thumbnail!=None)
+	print 'DO %i ENTITIES' % len(entities)
 	for i, e in enumerate(entities):
 		moved = move_thumbnail(e)
-		if TEST_RUN:
-			continue
-		try:
-			if moved:
-				print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
-##			else:
-##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
-		except:
-			print 'UNICODE ERROR', e.id
-		if i in (500,1000,1500,2000,2500,3000,3500):
-			table.commit()
+		if not DRY_RUN:
+			try:
+				if moved:
+					print 'Move %i/%i: %s' % (i+1, len(entities), e.__repr__())
+	##			else:
+	##				print 'Skip %i/%i: %s' % (i+1, len(entities), e.__repr__())
+			except:
+				print 'UNICODE ERROR', e.id
+			if i in (500,1000,1500,2000,2500,3000,3500):
+				table.commit()
 
-	if not TEST_RUN:
+	if not DRY_RUN:
 		table.commit()
 
+DRY_RUN = False 
 if __name__=='__main__':
-	for x in ['odd','hakkebakke']:
-		move_thumbnails('Asset', x)
-		move_thumbnails('Version', x)
-		move_thumbnails('Sequence', x)
-		move_thumbnails('Assetfile', x)
+	for pname in ['elias_filmkam', 'elias_island']:
+		for etype in ('Asset','Assetfile'):
+			print '-'*150
+			print etype, pname
+			move_thumbnails(etype, pname)
+##	move_thumbnails('User')#, 'big_buck_bunny')
+####	for pname in ['elias', 'odd', 'hakkebakke']:#,'knutsen','solan2']:
+##	for pname in ['odd']:
+##		#for pname in ['elias']:
+##		for etype in ('Version',):#,'Version','Sequence'):#,'Assetfile'):
+##			print '-'*150
+##			print etype, pname
+##			move_thumbnails(etype, pname)

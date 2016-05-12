@@ -32,7 +32,39 @@ class _basebase(object):
 		return self._projectcache
 
 
-	def _fetch_other_side(self, link_type, return_class,
+	def _fetch_one_to_many(self, other_type, filters=None, backref=None):
+		"""
+		# *self* is one, *other* is many
+
+		ShotList.fetch_versions()
+		ShotList.fetch_movies()
+		TakeList.fetch_versions()
+		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		entity_type = self.entity_type.lower()
+		pk = entity_type+'_id'
+		entities = _find(other_type,
+		                 order_by = order_by[other_type],
+		                 **{pk: [s['id'] for s in self]})
+
+		entities_by_parent_id = {}
+		for x in entities:
+			entities_by_parent_id.setdefault(x[pk], [])
+			entities_by_parent_id[x[pk]].append(x)
+			x.set_relationship_attr(entity_type, self._by_id[x[pk]])
+
+		if backref is not False:
+			if filters:
+				raise _qshot.ArgumentError('Cannot use backref when also using filters')
+			for x in self:
+				otherside_entities = entities_by_parent_id.get(x['id'], [])
+				x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
+
+		return entities
+
+
+	def _fetch_other_side(self, link_type, return_class=None,
 	                      relation_column='', connection=None):
 		"""
 		* _ShotMixin.fetch_shots()
@@ -40,6 +72,8 @@ class _basebase(object):
 		   * Sequence.shots
 		   * Version.shots
 		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
 		if isinstance(self, EntityList) and self._raw == []:
 			return return_class(empty=True)
 
@@ -47,8 +81,15 @@ class _basebase(object):
 		this_side_ids = [x.id for x in self] \
 		    if isinstance(self, EntityList) else [self.id]
 
+		# Pass project as well, so that we can use project specific model
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
 		other_side = _find(link_type,
-		                   [[relation_column, 'is', this_side_ids]])
+		                   [[relation_column, 'is', this_side_ids]],
+		                   project = project,
+		                   order_by = order_by.get(link_type, 'code'),
+		                   query_name='q::fetch_other_side')
 		return other_side
 
 
@@ -56,6 +97,7 @@ class _basebase(object):
 	                           relation_column='', connection=None):
 		"""
 		TaskList.fetch_assets()
+		ShotList.fetch_sequences()
 		"""
 		if isinstance(self, EntityList) and self.data == []:
 			return return_class(empty=True)
@@ -66,58 +108,84 @@ class _basebase(object):
 ##		                    ['project_id','is',x['project_id']]])
 		return other_side
 
+	def _get_project(self, only_if_single=True):
+		projects = [x.project for x in self]
+		if only_if_single and len(set(projects)) > 1:
+			return None
+		return projects[0]
+
 
 	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
-		tm = time.time()
+
+		# 2016-02-16 - BIGGY: put underscore first, ie ShotEntity._assets
+		TM = tm = time.time()
+
 		if isinstance(self, EntityList):
 			this_by_id = dict((s.id,s) for s in self)
 		else:
 			this_by_id = {self.id: self}
 		this_ids = this_by_id.keys()
+
 		if not this_ids:
 			return return_class(empty=True)
 
-		tm = time.time()
-		there_backref = self.entity_type.lower()+'s'  # eg 'assets' (Shot.assets)
-		here_backref  = other_type.lower()+'s'        # eg 'shots'  (Asset.shots)
-		# link table
-		jointable     = TABLES_JOIN[(self.entity_type, other_type)] # eg Table('x_Shot_Asset'...)
-		here_id       = self.entity_type+'_id'        # eg 'Asset_id' (x_Shot_Asset.Asset_id)
-		there_id      = other_type+'_id'              # eg 'Shot_id'  (x_Shot_Asset.Shot_id)
+		if 'GET LINKED ENTITIES':
+			tm = time.time()
 
-		filters = [there_backref+'>#>'+self.entity_type+'.id', 'is', this_ids] # join2
-		all_linked_entities = _find(other_type, filters)
-		print '    %s QUERY: %s sec' % (other_type, round(time.time()-tm, 3))
-		takes_by_id = dict((t.id, t) for t in all_linked_entities)##
+			there_backref = self.entity_type.lower()+'s'  # eg '_assets' (ShotEntity._assets)
+			here_backref  = other_type.lower()+'s'        # eg '_shots'  (AssetEntity._shots)
 
-		tm = time.time()
-		ids_str = ','.join(map(str, this_ids))
+			all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
+				                           'is', this_ids] # join2
+			all_linked_entities = _find(other_type, all_linked_entities_filters,
+				                        query_name='q::fetch_many_to_many')
+			print '    _fetch_many_to_many() - QUERY: %s sec' % (round(time.time()-tm, 3))
+			del(there_backref, all_linked_entities_filters)
 
-		relations = _db.execute('SELECT * FROM %s WHERE %s in (%s)' \
-		                        % (jointable, here_id, ids_str))
-		print '    %s RELATIONS: %s sec' % (other_type, round(time.time()-tm, 3))
 
-		tm = time.time()
+		if 'JOIN TABLE QUERY':
+			# todo 2016-02-16: Using raw sql query to get relatives - should use api for that
+			tm = time.time()
+
+			# join-table and columns on it
+			# eg `x_Shot_Asset`, `x_Shot_Asset.Asset_id`, `x_Shot_Asset.Shot_id`
+			rel_jointable     = TABLES_JOIN[(self.entity_type, other_type)]
+			rel_here_id       = self.entity_type+'_id'
+			rel_there_id      = other_type+'_id'
+			querystr = ('SELECT * FROM {rel_jointable} WHERE {rel_here_id} in ({ids})' \
+					    .format(rel_jointable = rel_jointable,
+					            rel_here_id=rel_here_id,
+					            ids = ','.join(map(str, this_ids))))
+			relations = _db.execute(querystr)
+			print '    _fetch_many_to_many() - RELATIONS: %s sec' % (round(time.time()-tm))
+			del(rel_jointable, querystr)
+
 		if isinstance(self, EntityList):
 			for s in self:
 				s.set_relationship_attr(here_backref, []) # breakpoint 2015-12-01
 		else:
 			self.set_relationship_attr(here_backref, [])
 
-		#shot_take_relations = dict((s.id, []) for s in self)
-		TAKES = []
-		y,x,u = 0,0,0
-		for rel in relations:
-			x += 1
-			this_id, other_id = rel[here_id], rel[there_id]
-			if other_id in takes_by_id:
-				TAKES.append(takes_by_id[other_id])
-				here_backref_list = getattr(this_by_id[this_id], here_backref) # eg Asset.shots
-				here_backref_list.append(takes_by_id[other_id])
-		print '    %s THINGS: %s sec' % (other_type, round(time.time()-tm, 3))
+		if 'I HAVE NO IDEA WHAT I DID THIS FOR':
+			# 2016-03-16 - Im sure this can be removed, but keep it for a while just in case
+			TAKES = []
+			y,x,u = 0,0,0
+			linked_by_id = dict((t.id, t) for t in all_linked_entities)
+			for rel in relations:
+				x += 1
+				this_id, other_id = rel[rel_here_id], rel[rel_there_id]
+				if other_id in linked_by_id:
+					TAKES.append(linked_by_id[other_id])
+					here_backref_list = getattr(this_by_id[this_id], '_'+here_backref) # eg Asset.shots
+					here_backref_list.append(linked_by_id[other_id])
 
-		TAKES = sorted(TAKES, key=lambda x: x.code)
-		return TAKES
+			# 2016-03-16:
+			# This method was returning TAKES - ie a list of entities, not EntityList
+			# I have no idea why it was done that way -  of course we should return EntityList
+			if len(TAKES) != len(all_linked_entities):
+				raise _qshot.QueryError("I have no idea what Im doing")
+		print '    _fetch_many_to_many() - %s in %s sec' % (other_type, round(time.time()-TM, 3))
+		return all_linked_entities
 
 class Entity(_basebase):
 
@@ -185,7 +253,7 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
-		   and key not in ('_fuckers','PATH','_inject_debug_data',
+		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
 		                   'thumbnail', 'source_path'):
 			print '__setattr__', key
 		self.__dict__[key] = value
@@ -194,7 +262,7 @@ class Entity(_basebase):
 		if key in meta['schema']:
 			if 'relationship' in meta['schema'][key]\
 			   and key!='project':
-				raise Exception('RELATIONSHIP ATTR')
+				raise Exception('RELATIONSHIP ATTR: %s' % key)
 			else:
 				# /fastgrid
 				self._KoLuMnS[key] = meta['schema'][key]
@@ -215,10 +283,9 @@ class Entity(_basebase):
 		self._KoLuMnS[key] = 'setattr'
 
 	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
-		# fastgrid
-		if use_list and inject_hack_shit:
+		if use_list and inject_hack_shit: # fastgrid
 			raise Exception('use_list and inject_hack_shit')
-		# /fastgrid
+
 		if use_list:
 			if not value:
 				elist = []
@@ -227,7 +294,9 @@ class Entity(_basebase):
 				entitylist_class, entity_class = api.ENTITY_TYPES[value[0]['entity_type']]
 				if not isinstance(value, entitylist_class):
 					for i, ent in enumerate(value):
-						if not isinstance(ent, entity_class):
+						# some kind of import prioblem here that makes isinstance fail
+						##if not isinstance(ent, entity_class):
+						if ent.__class__.__name__ != entity_class.__name__:
 							value[i] = entity_class(ent)
 				elist = value[0].__entitylist_class__()
 				elist._inject_data(value)
@@ -253,8 +322,7 @@ class Entity(_basebase):
 	def __getitem__(self, key):
 		if key in self.__dict__:
 			return self.__dict__[key]
-		else:
-			raise AttributeError(key)
+		return getattr(self, key)
 
 	def __repr__(self):
 		classname = self.__class__.__name__
@@ -338,7 +406,9 @@ class Entity(_basebase):
 			return self['_'+link_column]
 
 		other_side = _find(child_type,
-		                   [[relation_column, 'is', self.id]])
+		                   [[relation_column, 'is', self.id]],
+		                   #project = self._get_project(),
+		                   query_name = 'q::fetch_children')
 
 		if set_attribute:
 			self.set_relationship_attr(link_column, other_side)                 # Take.versions
@@ -867,3 +937,12 @@ class EntityList(_List_BaseClass, _basebase):
 			raise KeyError("More than one entity in list has same value for key '%s'" % key)
 		data = dict((x[key],x) for x in self)
 		return data
+
+	def dang_diddle_diddle(self, key):
+		if not hasattr(self, '_'+key):
+			func = getattr(self, 'fetch_'+key)
+			data = func()
+			if hasattr(self, '_'+key):
+				raise qshot.QueryRefactor('_'+key)
+			setattr(self, '_'+key, func())
+		return getattr(self, '_'+key)

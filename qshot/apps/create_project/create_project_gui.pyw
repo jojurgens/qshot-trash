@@ -4,6 +4,19 @@ import sys, os, time
 import webbrowser
 print sys.executable
 
+
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp,time
+if __name__=='__main__':
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
+
 #import sip
 #sip.setapi('QVariant', 2)
 
@@ -38,11 +51,11 @@ _log(str(QtCore).split("'")[3])
 
 import qshot.qt.window as qtwindow
 from qshot.lib.qpath import Path
-from _dependencies.pathField import PathWidget
 from qshot.lib.dicts import odict
 import qshot.qt.qthelpers  as qth
-import ui.qproject_ui as ui
-import config as settings
+import qshot.apps.create_project.ui.qproject_ui as ui
+from qshot.apps.create_project._dependencies.pathField import PathWidget
+import qshot.apps.create_project.config as settings
 import qshot.apps.create_project.create_project as qproject
 
 _log('import local modules: %s' % (round(time.time()-tm, 3)))
@@ -113,6 +126,7 @@ class qProject_Gui(qtwindow.MainWindow):
 		self.widget = QtGui.QWidget(self)
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		self.gui.options_add_to_db_cb.hide()
 
 ##		self.window.apply = self.apply
 ##		#self.window.mainShitChanged = self.mainShitChanged
@@ -367,7 +381,7 @@ class qProject_Gui(qtwindow.MainWindow):
 		return {
 			#'archive':         self.options_archived_project_cb.checkState(),
 			'create_folders':  self.gui.options_create_folders_cb.checkState(),
-			'add_to_db':       self.gui.options_add_to_db_cb.checkState(),
+			'add_to_db':       False, #self.gui.options_add_to_db_cb.checkState(),
 			'add_to_svn':      self.gui.options_add_to_svn_cb.checkState()
 		}
 
@@ -651,14 +665,14 @@ if __name__=='__main__':
 	"""
 	launch(qProject_Gui,
 	       dark = True,
-	       project_type = '#project_type',
-	       product = '#product',
-	       agency = '#agency',
-	       technique = '#technique',
-	       description = '#description',
-	       project_name = '#test_project_%s' % randint(10000, 99999),
-	       client = '#fuckface',
-	       projectdir = 'x:/knullebolla'
+	       project_type = '',
+	       product = '',
+##	       agency = '#agency',
+##	       technique = '#technique',
+##	       description = '#description',
+##	       project_name = '#test_project_%s' % randint(10000, 99999),
+##	       client = '#fuckface',
+##	       projectdir = 'x:/knullebolla'
 	       )
 ##    )
 ##	import random

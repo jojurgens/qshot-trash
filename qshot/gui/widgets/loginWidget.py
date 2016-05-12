@@ -52,6 +52,7 @@ class LoginMenu(QtGui.QMenu):
 		grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
 		external = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'external']
 		oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external')]
+		animando = [usr for usr in users.users  if usr['location'] and usr['location'].lower() == 'animando']
 		#units    = [usr for usr in users.shooting_units]
 		def make_menu(menu, users):
 			for usr in users:
@@ -64,12 +65,12 @@ class LoginMenu(QtGui.QMenu):
 					self.user = usr
 					self.signal_userSelected.emit(usr)
 		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Oslo')
+		submenu.setTitle('Qvisten Oslo')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, oslo)
 
 		submenu = QtGui.QMenu(self)
-		submenu.setTitle('Grini')
+		submenu.setTitle('Qvisten Grini')
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, grini)
 
@@ -78,6 +79,12 @@ class LoginMenu(QtGui.QMenu):
 		self.addAction(submenu.menuAction())
 		make_menu(submenu, external)
 
+		if 'qshot-dev' in __file__\
+			or qshot.LOCATION=='animando':
+			submenu = QtGui.QMenu(self)
+			submenu.setTitle('animando')
+			self.addAction(submenu.menuAction())
+			make_menu(submenu, animando)
 		submenu = QtGui.QMenu(self)
 		submenu.setTitle('Inactive')
 		self.addAction(submenu.menuAction())

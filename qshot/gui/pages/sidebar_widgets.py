@@ -305,7 +305,7 @@ class DebugWidget(q.QWidget):
 
 
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	widget = DateFilter(None, config={
 ##	                           'code':  'comp_week',
 ##	                           'label': 'Shoot Date',
@@ -314,4 +314,4 @@ class DebugWidget(q.QWidget):
 ##	                           'start':  dt.date(2014,8,1),
 ##	                           'end':    dt.date(2015,7,1)})
 ##	widget.show()
-##	app.exec_()
+##	qapp.exec_()

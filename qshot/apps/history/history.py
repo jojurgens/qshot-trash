@@ -1,0 +1,388 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
+
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.api.db as db
+import qshot.lib.helpers
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
+
+""" EVENTS
+
+SELECT * FROM EventLog WHERE
+	(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
+	  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
+	  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
+	  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR  	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	)
+	AND created_at>'2014-05-13' AND projectname = 'knutsen' ORDER BY created_at DESC
+
+
+"""
+class TaskHistory(QtGui.QWidget):
+	def __init__(self, parent=None, what='Task', projectname=''):
+		super(TaskHistory, self).__init__(parent)
+		self.what = what
+		self.TASK_ID = None
+		self.projectname = projectname
+
+		widget = QtGui.QWidget(self)
+		self._layout = QtGui.QVBoxLayout(widget)
+		self.setLayout(self._layout)
+		#self.setCentralWidget(widget)
+		self.build()
+		self.load()
+
+	def build(self):
+		previous_monday = qshot.lib.helpers.days_in_week(offset=-1)[0]
+
+		self.f_date = QtGui.QDateEdit(self)
+		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
+		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
+		self.f_date.setDate(QtCore.QDate(previous_monday))
+		self.f_date.setCalendarPopup(True)
+		self.f_date.dateChanged.connect(lambda *x: self.load())
+
+		self.f_skip_omni = QtGui.QCheckBox('Skip MsProject')
+		self.f_skip_omni.setChecked(False)
+		self.f_skip_omni.clicked.connect(lambda *x: self.load())
+
+		self.f_text = QtGui.QLineEdit()
+		self.b_search = QtGui.QPushButton('Search')
+		self.b_search.clicked.connect(lambda *x: self.load())
+
+		toolbar = QtGui.QHBoxLayout()
+		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
+		toolbar.addWidget(self.f_date)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.f_skip_omni)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(QtGui.QLabel(' Search Description: '))
+		toolbar.addWidget(self.f_text)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.b_search)
+		self._layout.addLayout(toolbar)
+
+		lay2 = QtGui.QHBoxLayout()
+		lay2.addWidget(QtGui.QLabel('Sql Query:  '))
+		self.f_sql = QtGui.QLineEdit()
+		self.f_sql.setStyleSheet('color:grey')
+		self.sql_button = QtGui.QPushButton('Execute')
+		self.sql_button.clicked.connect(self.execute_query)
+		lay2.addWidget(self.f_sql)
+		lay2.addWidget(self.sql_button)
+
+		self._add_grid()
+		self._layout.addWidget(self.grid.gridView)
+		self._layout.addLayout(lay2)
+
+
+	def _add_grid(self):
+			columns = []
+			column_widths = {'attribute_name': 47,
+				             'created_at': 116,
+				             'time_ago': 75,
+				             'description': 493,
+				             'entity_name': [100,190][self.what=='Task'],
+				             'entity_type': 67,
+				             'event_type': 71,
+				             'id': 50,
+				             'new_value': 100,
+				             'old_value': 100,
+				             'projectname': 56,
+				             'user': 67}
+
+			is_task = self.what=='Task'
+			for code, typ, hid in [
+				#('id', 'int', True),
+				#('code', 'str', True),
+				('user', 'str', False),
+				('created_at', 'str', False),
+				('time_ago', 'str', False),
+				#('event_type', 'str', True),
+				#('entity_type', 'str', True),
+				('entity_name', 'str', False),
+				('attribute_name', 'str', False),
+				('old_value', 'str', is_task),
+				('new_value', 'str', is_task),
+				#('projectname', 'str', True),
+				('description', 'str', False)
+				]:
+				columns.append({
+					'code': code,
+					'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
+					'name': ' '.join([x.capitalize() for x in code.split('_')]),
+					'datatype': typ,
+					'hidden': hid,
+					'width': column_widths.get(code, 50)
+				})
+
+			self.grid = Controller(None,
+			                  lazy = False,
+			                  name = 'qshot_eventlog-'+self.what,
+			                  app_id = ['qshot', 'eventlog-'+self.what],
+			                  columnConfig = columns)
+			#data = data)
+
+	def query(self, **kwargs):
+		return ("""
+SELECT created_at, user, description, entity_name, attribute_name
+FROM eventlog
+WHERE entity_type = 'Task'
+  AND attribute_name IN ('due_date',
+                         'start_date',
+                         'duration',
+                         'status',
+                         'users')
+  AND created_at >= '{date} 00:00:00'
+  AND projectname = '{projectname}'
+ORDER BY id DESC""").format(**kwargs)
+
+
+	def load(self, task_id=None):
+		self.setCursor(Qt.BusyCursor)
+		if task_id:
+			self.TASK_ID = task_id
+		else:
+			task_id = self.TASK_ID
+
+		date = self.f_date.date().toPyDate()
+		text = self.f_text.text().replace('*','%')
+		skip_omni = self.f_skip_omni.isChecked()
+		skip_omni = ['', " AND USER != 'MsProject'"][skip_omni]
+
+		if task_id:
+			task_id = ' AND entity_id=%i' % task_id
+		else:
+			task_id = ''
+
+		#projectname = self.projectname
+		#if self.projectname:
+		#	projectname = " AND projectname = '"+self.projectname+"'"
+
+		if text:
+			text = " AND description LIKE '%"+text+"%'"
+
+		kwargs = locals().copy()
+		kwargs.pop('self')
+		kwargs['projectname'] = self.projectname
+		query = self.query(**kwargs)
+##		    "SELECT * FROM eventlog WHERE entity_type = 'Task'"
+##		    " AND attribute_name IN ('due_date','start_date', 'duration', 'status','users')"
+##		    " AND created_at > '%s'%s%s%s%s"
+##		    " ORDER BY id DESC") % (date, text, projectname, skip_omni, task_id)
+
+		#AND USER NOT IN ('jo','joju') %s
+
+		self.setQueryText(query)
+		self.execute_query(query)
+
+
+	def execute_query(self, query=''):
+		query = query = query or self.f_sql.text()
+		import qshot.lib.helpers as h
+		data = db.execute(query)
+		import datetime as dt
+		for i, d in enumerate(data):
+			d['time_ago'] = h.time_ago(d['created_at'])
+			d['code'] = '%05d %s' % (i, d['created_at'])
+		self.grid.updateView(data)
+		self.setCursor(Qt.ArrowCursor)
+
+		self.setWindowTitle('Showing %i tasks'%len(data))
+
+	def setQueryText(self, querystr):
+		querystr = querystr.replace('\n',' ').replace('\t',' ')
+		while '  ' in querystr:
+			querystr = querystr.replace('  ',' ')
+		self.f_sql.setText(querystr)
+
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+			self.load()
+		super(TaskHistory, self).keyPressEvent(event)
+
+"""
+SELECT Task.code AS "Task.code",  Version.code AS "Version.code",  Shot.code AS "Shot.code",
+EventLog.user, EventLog.description, EventLog.event_type, EventLog.entity_type, EventLog.entity_name, EventLog.created_at
+FROM EventLog
+LEFT OUTER JOIN `Task` ON (EventLog.entity_type = 'Task' AND Task.id = Eventlog.entity_id)
+LEFT OUTER JOIN `Version` ON (EventLog.entity_type = 'Version' AND Version.id = Eventlog.entity_id)
+LEFT OUTER JOIN `Shot` ON (EventLog.entity_type = 'Shot' AND Shot.id = Eventlog.entity_id)
+WHERE
+ /*
+	(	( EventLog.attribute_name = 'retired' AND entity_type != 'Assetfile' )
+	  OR	( EventLog.event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
+	  OR  	( EventLog.entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR 	( EventLog.entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'audio', 'scene') AND old_value IS NOT NULL )
+	  OR 	( EventLog.entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR  	( EventLog.entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	)
+	AND */
+	EventLog.created_at >= '2014-05-15' AND EventLog.projectname = 'knutsen' ORDER BY EventLog.created_at DESC
+"""
+
+class EventLog(TaskHistory):
+	def query(self, **kwargs):
+		kwargs['user'] = "AND USER != 'jo'"
+		if 'AND projectname' in kwargs['projectname']:
+			kwargs['project'] = kwargs['projectname']
+		else:
+			kwargs['project'] = "AND projectname = '%s'" % kwargs['projectname']
+		query = """SELECT * FROM EventLog WHERE
+(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
+  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile','AudioFile') {user}  )
+  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('path_base') {user})
+  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
+  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+  OR 	( entity_type = 'Project' )
+  OR  	( entity_type = 'Version' AND attribute_name = 'newest' {user} )
+	)
+	AND created_at >= '{date}' {project} {text} {skip_omni}
+	ORDER BY created_at DESC""".format(**kwargs)
+		print query
+		return query
+
+class EditorialHistory(TaskHistory):
+	def __init__(self, parent, projectname=''):
+		super(EditorialHistory, self).__init__(parent, 'Editorial', projectname)
+
+	def build(self):
+		self.f_date = QtGui.QDateEdit(self)
+		self.f_date.setMinimumSize(QtCore.QSize(88, 0))
+		self.f_date.setMaximumSize(QtCore.QSize(88, 16777215))
+		self.f_date.setDate(QtCore.QDate(2016, 01, 01))
+		self.f_date.setCalendarPopup(True)
+		self.f_date.dateChanged.connect(lambda *x: self.load())
+		self.f_text = QtGui.QLineEdit()
+		self.b_search = QtGui.QPushButton('Search')
+		self.b_search.clicked.connect(lambda *x: self.load())
+
+		self.f_cut = QtGui.QCheckBox('Cut In/Out')
+		self.f_cut.setChecked(False)
+		self.f_cut.clicked.connect(lambda *x: self.load())
+
+		self.f_edit = QtGui.QCheckBox('Edit In/Out')
+		self.f_edit.setChecked(False)
+		self.f_edit.clicked.connect(lambda *x: self.load())
+
+		self.f_length = QtGui.QCheckBox('Length')
+		self.f_length.setChecked(False)
+		self.f_length.clicked.connect(lambda *x: self.load())
+
+		self.f_audio = QtGui.QCheckBox('Audio')
+		self.f_audio.setChecked(False)
+		self.f_audio.clicked.connect(lambda *x: self.load())
+
+		self.f_text = QtGui.QLineEdit()
+		self.b_search = QtGui.QPushButton('Search')
+		self.b_search.clicked.connect(lambda *x: self.load())
+
+		toolbar = QtGui.QHBoxLayout()
+		toolbar.addWidget(QtGui.QLabel(' Show Events after '))
+		toolbar.addWidget(self.f_date)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.f_length)
+		toolbar.addWidget(self.f_cut)
+		toolbar.addWidget(self.f_edit)
+		toolbar.addWidget(self.f_audio)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(QtGui.QLabel(' Search Description: '))
+		toolbar.addWidget(self.f_text)
+		toolbar.addWidget(QtGui.QLabel('  '))
+		toolbar.addWidget(self.b_search)
+		self._layout.addLayout(toolbar)
+
+		lay2 = QtGui.QHBoxLayout()
+		lay2.addWidget(QtGui.QLabel('Sql Query:  '))
+		self.f_sql = QtGui.QLineEdit()
+		self.f_sql.setStyleSheet('color:grey')
+		self.sql_button = QtGui.QPushButton('Execute')
+		self.sql_button.clicked.connect(self.execute_query)
+		lay2.addWidget(self.f_sql)
+		lay2.addWidget(self.sql_button)
+
+		self._add_grid()
+		self._layout.addWidget(self.grid.gridView)
+		self._layout.addLayout(lay2)
+
+
+	def load(self, task_id=None):
+		self.setCursor(Qt.BusyCursor)
+
+		date = self.f_date.date().toPyDate()
+		text = self.f_text.text().replace('*','%')
+
+		cut   = ['', "'cut_in','cut_out',"][self.f_cut.isChecked()]
+		edit  = ['', "'edit_in','edit_out',"][self.f_edit.isChecked()]
+		audio = ['', "'audio','audio_offset',"][self.f_audio.isChecked()]
+		length= ['', "'cut_duration',"][self.f_audio.isChecked()]
+
+		if not any([cut, edit, audio, length]):
+			self.f_length.setChecked(True)
+			length = "'cut_duration'"
+
+		if text:
+			text = " AND description LIKE '%"+text+"%'"
+		projectname=''
+		if self.projectname:
+			projectname = " AND projectname = '"+self.projectname+"'"
+		if length:
+			lengthhh = ('\nAND NOT (old_value<-1 OR new_value<-1)'
+			            ' AND NOT (old_value>9999 OR new_value>9999) ')
+		else:
+			lengthhh = ''
+		query = (
+		    "SELECT * FROM `eventlog` WHERE entity_type='Shot'"
+		    "\nAND attribute_name IN ({cut}{edit}{audio}{length})"
+		    "\nAND old_value IS NOT NULL"
+		    "\n{text}{projectname}{lengthhh}"
+		    "\nORDER BY id DESC").format(**locals())
+		print query
+		query = query.replace(',)', ')')
+		self.setQueryText(query.replace('\n', ' '))
+		self.execute_query(query)
+
+
+def show_history(what, standalone=False, projectname=''):
+	if standalone:
+		qapp = QtGui.QApplication([])
+
+	window = QtGui.QMainWindow()
+	if what=='Task':
+		gui = TaskHistory(None, projectname=projectname)
+	elif what=='EventLog':
+		gui = EventLog(None, projectname=projectname)
+	else:
+		gui = EditorialHistory(None, projectname=projectname)
+	window.setCentralWidget(gui)
+
+	if standalone:
+		import qshot.qt.darkscheme
+		qshot.qt.darkscheme.applyScheme(gui)
+
+	window.resize(1200, 900)
+	window.show()
+	QtGui.QApplication.processEvents() # ok
+	gui.load()
+
+	if standalone:
+		qapp.exec_()
+	else:
+		return gui
+
+
+
+if __name__=='__main__':
+	show_history('EventLog', True, 'knutsen')
+	Eve

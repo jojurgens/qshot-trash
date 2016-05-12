@@ -44,6 +44,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
+	__debug = register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
 	def __init__(self, parent,
 	             columnSingle = None,
@@ -53,7 +54,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	             underCursor = None,
 	             colors = None,
 	             dark = None,
-	             gradiated = None,
 	             **swallow):
 		if TIMING:
 			tm = time.time()
@@ -72,12 +72,14 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons.gui.transparent.getQPixmap()
 
-		self.setScheme(colors, dark, gradiated)
+		self.setScheme(colors, dark)
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self._CACHED_COLORS['gridLines'].qcolor)
 
 		self.destroyed.connect(self.aboutToBeDestroyed)
+		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
+
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 
 		if TIMING:
@@ -85,12 +87,13 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def aboutToBeDestroyed(self):
 		""" Prevent crashes due to "delete loops" """ # huh?
+		raise Exception('breakpoint')
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
-	def setScheme(self, colors=None, dark=None, gradiated=None):
+	def setScheme(self, colors=None, dark=None):
 		self.dark = 'dark' in qshot._color_scheme()
 		gridColors = qshot_guiconfig.look['colors']['grid']
 
@@ -107,6 +110,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		      'rowLightRefactor': Color2(gridColors['rowLight']),
 		      'rowDarkRefactor':  Color2(gridColors['rowDark']),
 		      'gridLines':        Color2(gridColors['gridLines']),
+		      'textDimmed':       QtGui.QColor(175,175,175),
+		      'veryDimmed':       QtGui.QColor(140,140,140)
 			}
 		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
@@ -169,17 +174,13 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 ##				# Todo: Delegate bug if NEW row; we get TreeItem, probably expected Row
 ##				QtGui.QItemDelegate.paint(self, painter, option, index)
 ##				return
-		if self.gridXConfig['gradiated']:
-			# Draw the gradiant (except of grouping row)
-			self.drawGradient(painter, option, index)
 
 		QtGui.QStyledItemDelegate.paint(self, painter, option, index)
 		self.drawGrid(painter, option, index)
 
+	#---------------------------------------------------------------------------
 
-
-class EditDelegate_mixin(object):
-	__debug = register_logger(_LOGNAME+'EditDelegate_mixin').debug
+	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
@@ -213,8 +214,6 @@ class EditDelegate_mixin(object):
 			# huh:
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
-##		self.eeditor = qgrid_editors.TagEditor(parent, item)
-##		return self.eeditor
 
 		if self.delegateConfig['rowHeight'] > 35:
 			self.eeditor = qgrid_editors.PlainTextEditor(parent,
@@ -232,7 +231,7 @@ class EditDelegate_mixin(object):
 			self.eeditor.setAlignment(
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
-		option.widget.isEditing = True
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:
@@ -260,13 +259,15 @@ class EditDelegate_mixin(object):
 			print 'EditDelegateMixin ERROR: ', err
 	"""
 
+	def _onCloseEditor(self, editor, endEditHint):
+		self.parent().isEditing = False
+
 	def setEditorData(self, editor, index):
 		self.__debug('')
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
 		if self.eeditor._editing:
-##			print 'IS EDITING'
 			return
 
 		if value is None: # original db field is NULL
@@ -303,7 +304,8 @@ class EditDelegate_mixin(object):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-
+class EditDelegate_mixin(object):
+	pass
 
 class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def getData(self, index, cellOnly=False):
@@ -638,8 +640,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 					backgroundColor = self._CACHED_COLORS['rowHover']
 			self.__colorWhere = 8
 
-		# user specified color
 		elif cell['backgroundColor']:
+			# user specified color
 			color = cell['backgroundColor']
 			self.__colorWhere = 4
 
@@ -653,8 +655,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				color = color.alternateRow
 				self.__colorWhere = 6
 
-		# standard
 		else:
+			# default colors
 			if self.delegateConfig['alternatingRowColors']:
 				# alternating light/self.dark rows
 				if index.row()%2==0:
@@ -694,8 +696,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	_groupRow_textOffset_left = 5
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35
-	_groupRow_color = (45,45,45)
-	_groupRow_lineColor = (72,100,178)
+
+	if qshot.SCHEME == 'light':
+		_groupRow_color = (200,200,200)
+		_groupRow_lineColor = (172,200,178)
+	else:
+		_groupRow_color = (45,45,45)
+		_groupRow_lineColor = (72,100,178)
 
 	def paintGroupRow(self, painter, option, index, cell):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,

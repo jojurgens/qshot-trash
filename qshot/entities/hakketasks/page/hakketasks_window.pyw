@@ -13,7 +13,7 @@ from qshot.qt import QtGui,QtCore,Qt
 if __name__=='__main__':
 	import qshot
 	qshot.NO_SPLASHSCREEN = True
-	APP = QtGui.QApplication([])
+	qappl = QtGui.QApplication([])
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
@@ -27,4 +27,4 @@ import qshot.entities.hakketasks.page.hakketasks_page as page
 if __name__=='__main__':
 	gui = page.window()
 	SPLASH.hide()
-	APP.exec_()
+	qappl.exec_()

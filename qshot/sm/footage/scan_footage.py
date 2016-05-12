@@ -33,7 +33,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
-import qshot.gui.thumbnail.thumbnail3 as thumbnail3
+import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
 
 import qshot.loggers as loggers
@@ -271,8 +271,7 @@ def _resolve_things(takedata, vrb, st):
 		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
-
-def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
+def __resolve_things_REFACTOR________3_0_beta(projectname, TAKE, vrb, st):
 	if not isinstance(TAKE, basestring):
 		raise TypeError('take')
 ##	# Get project and shot from database
@@ -308,6 +307,40 @@ def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
 ##	TAKE = api_take.create_if(project, shot, code, commit=False)
 	#takedata = 
 	return project, shot, TAKE#, TAKE.extract()
+
+
+def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
+	# Get project and shot from database
+	if isinstance(takedata, dict) and 'id' in takedata:
+		TAKE = api.resolve('Take', takedata)
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+	elif 'model.Take' in str(type(takedata)):
+		_log1(3, 'Take is already database record', vrb, st)
+		TAKE = takedata
+		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+
+	project = api.resolve('Project',
+	                      takedata.get('projectname',takedata.get('project')))
+	shot = api.resolve('Shot',
+		               takedata.get('shotname',takedata.get('shot')),
+	                   project,
+	                   joinedload=['sequence', 'tasks'])
+	_log1(3, u'Found project: ' + repr(project), vrb, st)
+	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+	if isinstance(takedata, dict):
+		TAKE = api.resolve('Take', takedata.get('take',
+		                                takedata.get('takename',
+		                                    takedata.get('code'))),
+		                   project)
+		code = TAKE.code
+		takedata = TAKE.extract()
+	else:
+		code = api_take.get_code(**takedata)
+		# Get take from database. Create it if it doesn't exist.
+
+		TAKE = api_take.create_if(project, shot, code, commit=False)
+		takedata = TAKE.extract()
+	return project, shot, code, TAKE, takedata
 
 ##def DIRHACK(exposure, takedata):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
@@ -412,7 +445,6 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 		return DATA
 
 
-# improved a lot in 2.3.7
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
                   thumbnail_subprocess=False, five_k=False):
@@ -452,7 +484,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 
 		if refresh_thumbnail or not db_versions[0]._thumbnail:
 			_create_thumbnail(project, TAKE, db_versions,
-				              refresh_thumbnail = True,
+				              refresh = True,
 				              thumbnail_subprocess = True,
 				              start_time = st,
 				              verbosity = vrb,
@@ -460,10 +492,11 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	TAKE.commit()
 	return TAKE
 
-
+NEW_VERSIONS = []
 def _create_version(project, shot, TAKE, exposure_dir,
                     step='shoot', five_k = False, verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
+	# NEW IN 3.0 BETA
 	for x in (project,shot,TAKE):
 		assert isinstance(x, m.Base)
 	assert isinstance(exposure_dir, basestring)
@@ -514,6 +547,7 @@ def _create_version(project, shot, TAKE, exposure_dir,
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
+		NEW_VERSIONS.append(db_versions_new)
 		_log1(1, 'New version: '+repr(db_versions_new), verbosity, start_time)
 	else:
 		_log1(1, 'Updating version: '+repr(db_versions_new), verbosity, start_time)
@@ -551,7 +585,7 @@ def very_cheap_exposure_hack(db_versions):
 		db_versions[0].commit()
 
 
-def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+def _create_thumbnail(project, TAKE, db_versions, refresh,
                       thumbnail_subprocess = True,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
@@ -561,11 +595,12 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
 
-	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
+	if not has_thumbnails or refresh:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		import qshot.thumbnail.thumbnail_25 as thumbnail25
-		thumbnail25.CREATE_THUMB_STRIP_25('Version', db_versions)
+		shitamaboob = thumbnail_party.create_filmstrip(db_versions,
+		                                               rotate=rotate,
+		                                               refresh=refresh)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
@@ -616,4 +651,10 @@ entities/version/scan_folders_command_4.py  hakkebakke comp q007.0_s010.0
 sm/footage/scan_footage.py denoise hakkebakke q007.0_s010.0 x x
 sm/footage/scan_footage.py cleanup hakkebakke q007.0_s010.0 x x
 
+"""
+
+"""
+C:\qvisten_pipeline\qshot\qshot\entities\version\scan_folders_command_4.py  hakkebakke comp q100.0_s006.0
+C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py denoise hakkebakke q100.0_s005.0 x x
+C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py cleanup hakkebakke q100.0_s006.0 x x
 """

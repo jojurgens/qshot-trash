@@ -1,6 +1,7 @@
 import qshot
 import qshot.gui.toolbar3 as tb3
-import qshot.qgrid.gridCombo as gridCombo
+if qshot.QGRID1:
+	import qshot.qgrid.gridCombo as gridCombo
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -24,7 +25,7 @@ class ToolBar(tb3.ToolBar):
 ##		super(ToolBar, self).add_items()
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	feck = ToolBar(None)
 	feck.show()
-	app.exec_()
+	qapp.exec_()

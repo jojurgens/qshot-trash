@@ -1,14 +1,15 @@
 import os, datetime, time
+import qshot
 from qshot.qt import QtCore, QtGui
 import qshot.config as CONFIG
-import qshot.qgrid.columns
-import qshot.qgrid.data
-import qshot.qgrid.delegates
 import qshot.sql.base as base
 import qshot.loggers
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
 
 
-class FilmStripColumn(qshot.qgrid.columns.Column):
+class FilmStripColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'filmstrip',
 	    'code':       'thumbnail',
@@ -23,7 +24,7 @@ ThumbnailColumn = FilmStripColumn
 TIMING = qshot.loggers.TIMING['FilmStripCell']
 
 
-class FilmStripCell(qshot.qgrid.data.Cell):
+class FilmStripCell(qgrid_data.Cell):
 	#_lazySetData = False
 # huh?
 ##	def __init__(self, *args, **kwargs):
@@ -113,8 +114,11 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 			self.value_sort = u'{working}/{name}'.format(**locals())
 		elif 'projectname' in d:
 			self.value_sort = '%s/%s' % (d['projectname'],d['code'])
-		else:
+		elif 'code' in d:
 			self.value_sort = d['code']
+		else:
+			self.value_sort = self.value
+
 		return self.value_sort
 
 	def __get_tooltip_no_dont_do_it(self):

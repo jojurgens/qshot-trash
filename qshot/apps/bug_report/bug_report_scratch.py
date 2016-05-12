@@ -6,7 +6,7 @@ import socket
 import datetime as dt
 import pprint
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 from qshot import Path
 
 if 1:
@@ -110,7 +110,7 @@ if 1:
 		self.send_mail_thread = SendMailThread(self, **mail)
 		self.send_mail_thread.mailSent.connect(
 		    lambda: show_info_popup2(self, 'Sent email'))
-		self.send_mail_thread.run()
+		self.send_mail_thread.startOrRun()
 
 
 	def show_info_popup(self, message, timeout=2000):
@@ -153,7 +153,7 @@ if 1:
 
 
 
-class SendMailThread(QtCore.QThread):
+class SendMailThread(NoCrashThread):
 	sendingMail = QtCore.pyqtSignal()
 	mailSent = QtCore.pyqtSignal()
 

@@ -234,7 +234,7 @@ class PopupMessageWidget2(QtGui.QLabel):
 
 
 if __name__=='__main__':
-    app = QtGui.QApplication([])
+    qapp = QtGui.QApplication([])
 
     viggo = QtGui.QWidget(None)
     viggo.resize(800,666)
@@ -254,4 +254,4 @@ if __name__=='__main__':
     </pre>''')
     gui.updatePosition(QtCore.QPoint(10,10))
     viggo.show()
-    app.exec_()
+    qapp.exec_()

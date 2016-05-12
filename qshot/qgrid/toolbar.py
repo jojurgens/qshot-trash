@@ -18,8 +18,9 @@ class ViewButtonsController(QtCore.QObject):
 	signal_setThumbSize = QtCore.pyqtSignal(int)
 	signal_viewSliderPressed = QtCore.pyqtSignal()
 
-	def __init__(self, parent, viewController):
+	def __init__(self, parent, viewController, has_viewButtons=True):
 		super(ViewButtonsController, self).__init__(parent)
+		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self.menuButton = ViewMenuButton(parent)
 		self.menuRow = self.menuButton._menu.viewButtonRow
@@ -39,6 +40,12 @@ class ViewButtonsController(QtCore.QObject):
 		# ugly hack: Call controller from here, to hook up the signals etc
 		viewController._setupViewButtons(self)
 
+		if not has_viewButtons:
+			self.buttons['setView_grid'].hide()
+			self.buttons['setView_cards'].hide()
+			self.buttons['setviewLayout_box'].hide()
+			self.menuButton.hide()
+
 	def _setupButtons(self, viewController):
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
 			for name, what in [('setView_grid', 'gridView'),
@@ -52,15 +59,17 @@ class ViewButtonsController(QtCore.QObject):
 		                                          self.parent().signal_reload_grid.emit())
 			# column vis menu
 			menu = menus.ColumnsMenu(self.buttonWidget,
-		                                         viewController.COLUMNS)
+			                         self.APP_HACK,
+			                         viewController.COLUMNS)
 			def gagag(X):
 				viewController.gridView.showHideColumn(X)
 			menu.sig_showHideColumn.connect(gagag)
 			butts['setColumnVisibility'].setMenu(menu)
 
 			# groupingMenu
-			menu = menus.GroupingMenu(self.buttonWidget,
-		                                          viewController.COLUMNS, '', viewController.gridView)
+			menu = menus.GroupingMenu(self.buttonWidget, self.APP_HACK,
+			                          viewController.COLUMNS, '',
+			                          viewController.gridView)
 			butts['setGrouping'].setMenu(menu)
 
 			menu.sig_setGrouping.connect(    lambda colName: viewController.setGroupingNEW(colName))

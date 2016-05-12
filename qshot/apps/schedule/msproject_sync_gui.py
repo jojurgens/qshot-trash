@@ -12,13 +12,15 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import __version__
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
-from qshot.qgrid.controller import Controller
 from qshot.gui.history import TaskHistory
 import qshot.apps.schedule.msproject_sync as msproject_sync
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
@@ -321,15 +323,15 @@ class ChangeList(QtGui.QMainWindow):
 def main(parent=None, standalone=True):
 
 	if standalone:
-		app = QtGui.QApplication([])
-		app.dark = True
+		qapp = QtGui.QApplication([])
+		qapp.dark = True
 
 	#omni = OmniDump()
 
 	gui = ChangeList(parent, standalone)
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 

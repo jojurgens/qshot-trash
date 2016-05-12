@@ -46,6 +46,11 @@ class ColumnConfig(object):
 		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
 
+		for col in self.columns:
+			#if col['code'] in self.args.get('alwaysHideColumns', {}) \
+			if col.get('private'):
+				col['hidden'] = True
+
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
 		self.set_colors()
@@ -390,8 +395,12 @@ class ColumnList(DictMixin):
 
 		if columnsVisible:
 			for name in columnsVisible:
-				if hasattr(self, name):
-					getattr(self, name)['hidden'] = False
+				col = getattr(self, name, None)
+				if col:
+					if col['private']:
+						col['hidden'] = True
+					else:
+						getattr(self, name)['hidden'] = False
 
 
 	def setColumnsWidth(self, columnsWidth):

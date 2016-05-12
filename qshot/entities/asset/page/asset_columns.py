@@ -1,20 +1,25 @@
-import time, sys
-_MAYA = False#'maya' in sys.executable
+import time
+
+import qshot
 import qshot.config_tasks as config_tasks
 import qshot.api.requests as requests
-import qshot.qgrid.delegates
-from qshot.api.project import ProjectConfig
-import qshot.qgrid.data
-import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
-import qshot.entities.qgrid as qgrid
-import qshot.gui.tagEditor as tagEditor
+import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.gui.tagEditor2 as tagEditor2
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
 
 EDIT = True
-
+_MAYA = False#'maya' in sys.executable
 
 
 def get_types(parent, option, index, projectname=None):
@@ -63,7 +68,7 @@ def afterTagsChanged(view, value):
 
 
 
-class AssetPathCell(qshot.qgrid.data.Cell):
+class AssetPathCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -95,11 +100,11 @@ class AssetPathCell(qshot.qgrid.data.Cell):
 class AssetPathMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
-		self.__debug('')
+		#self.__debug('')
 		data = self.first.sourcedata
 
 
-class AssetCell(qshot.qgrid.data.Cell):
+class AssetCell(qgrid_data.Cell):
 	# almost identical to titsEditor.Cell
 
 	def set_data(self):
@@ -140,13 +145,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
-		    qgrid.StatusColumn(gridConfig=gridConfig,
-		                       progressBar=False,
-		                       hidden=not HAKKE_ODD),
+		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
+		                                progressBar=False,
+		                                hidden=not HAKKE_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,
-		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		        'html': True,
 		        'wordwrap': True,
 		        'cellDelegateArgs': {
@@ -162,11 +167,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
 			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
 
-		    tagEditor.Column(),
+		    tagEditor2.Column(),
 		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
-##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+##		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 ##		        'cellDelegateArgs': {
 ##		            'listGetter': get_subtypes,
 ##		            'allow_custom': True,
@@ -177,7 +182,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		    }),
 
 		    ('technique', 'Technique', 'str',  True, {
-		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,
+		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
 		        'cellDelegateArgs': {
 		            'listGetter': get_techniques,
 		            'allow_custom': True,
@@ -254,6 +259,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				task_column.hidden = True
 			#if self.projectname in ('solan2_animatic35', ':# and step not in ('anim', 'light'):
 			#	task_column.hidden = True
+			if self.projectname=='elias' and step.code=='fur':
+				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
 	def get_nicename(self, name): # not touched

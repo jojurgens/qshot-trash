@@ -1,15 +1,17 @@
 import time
+import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api.cache as api_cache
-import qshot.qgrid.data
-import qshot.qgrid.columns
-import qshot.qgrid.delegates
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.delegates as qgrid_delegates
 
 
 
@@ -200,7 +202,7 @@ def shotPanel_clear_assets(shotPanel):
 # ------------------------------------------------------------------------------
 # QGRID ENTITIES CELL (uses tagEditor)
 
-class Column(qshot.qgrid.columns.Column):
+class Column(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = {
 		    'datatype': 'tags',
@@ -228,7 +230,7 @@ class Column(qshot.qgrid.columns.Column):
 
 
 
-class Cell(qshot.qgrid.data.Cell):
+class Cell(qgrid_data.Cell):
 	"""Dont't display anything if value is zero or less"""
 	_lazy = False
 
@@ -285,7 +287,7 @@ def afterDelegateSetValue(view, tags):
 		view.topLevelWidget().current_page().sidebar.boxes['tags'].load(currentTags)
 
 
-##class Delegate(qshot.qgrid.delegates.BaseDelegate):
+##class Delegate(qgrid_delegates.BaseDelegate):
 ##	def createEditor(self, parent, option, index):
 ##		import qshot.qgrid.editors
 ##		self.eeditor = qshot.qgrid.editors.TagEditor(parent, index.internalPointer())

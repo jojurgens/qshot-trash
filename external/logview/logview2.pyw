@@ -450,6 +450,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		self.reset()
 
 	def get_record(self, pos):
+		if pos > len(self._records):
+			return None
 		return self._records[pos]
 
 	def clearHighlighting(self, *x): # causes crashing?
@@ -562,6 +564,8 @@ class FilterModel(QtGui.QSortFilterProxyModel):
 	def filterAcceptsRow(self, row, pindex):
 		result = True
 		record = self.sourceModel().get_record(row)
+		if not record:
+			return
 		if record.levelno not in self.wanted:
 			return False
 		elif self.ignore:
@@ -1260,7 +1264,7 @@ def main():
 	# front.
 	if sys.platform.startswith('darwin'):
 		main.raise_()
-	app.exec_()
+	sys.exit(app.exec_())
 
 if __name__ == '__main__':
 ##	try:

@@ -64,15 +64,24 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		editMenu = self.addActions_editShot()
 		editMenu.addSeparator()
+		if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+			makeAction(editMenu, "Move to Purgatory",
+				       self.purge,
+				       qicons2.actions.kill,
+				       tooltip = qhelp.purge_shot,
+		                enabled=qshot.LOCATION!='external')
+
 		makeAction(editMenu, "Delete Shot",
 		           self.retire,
 		           qicons2.actions.kill,
-		           tooltip = qhelp.delete_shot)
+		           tooltip = qhelp.delete_shot,
+		                enabled=qshot.LOCATION!='external')
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
-	                    qicons2.actions.search)	
+	                    qicons2.actions.search,
+		                enabled=qshot.LOCATION!='external')
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
@@ -92,7 +101,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	               lambda: shot_actions.apply_audio(self),
 	               qicons.filetypes.wav.getQIcon(),
 		           tooltip = ("Apply a single audio file to selected shots,\n"
-		                      "and set 'Audio offset' to match 'Edit In'"))
+		                      "and set 'Audio offset' to match 'Edit In'"),
+		           enabled=qshot.LOCATION!='external')
 
 		return editMenu
 
@@ -142,9 +152,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
-		self.signal_show_message.emit('info', 'Searching',
-	                    ('Searching for renders. \n'
-	                     'Refresh the shotlist when the command window closes'))
+##		self.signal_show_message.emit('info', 'Searching',
+##	                    ('Searching for renders. \n'
+##	                     'Refresh the shotlist when the command window closes'))
 
 
 	def setup_path_actions(self):

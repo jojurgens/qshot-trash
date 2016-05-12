@@ -621,7 +621,7 @@ class QreadGui(QtGui.QMainWindow):
 			except Exception as err:
 				print '-'*80
 				print 'ERROR MESSAGE:'
-				from qlib.error_handling import stacktrace
+				from qshot.lib.error_handling import stacktrace
 				stack = stacktrace(err)
 				print '\n'.join(stack)
 				print '-'*80
@@ -918,7 +918,7 @@ class QreadGui(QtGui.QMainWindow):
 
 
 class ProgressBarWin(QtGui.QDialog):
-	def __init__(self, parent=None, app=None, width=200, exit_on_close=None, title='Processing'):
+	def __init__(self, parent=None, qapp=None, width=200, exit_on_close=None, title='Processing'):
 		super(ProgressBarWin, self).__init__(parent)
 
 		self.setWindowTitle(title)
@@ -932,7 +932,7 @@ class ProgressBarWin(QtGui.QDialog):
 		self.pushButton.clicked[bool].connect(self.cancel)
 
 		self.show()
-		#self.app.processEvents()
+		#self.qapp.processEvents()
 
 	def setupUi(self, Dialog):
 
@@ -1015,7 +1015,7 @@ def testOnLoad(self):
 def main():
 	if IS_NUKE:
 		try:
-			app = QtGui.QApplication([])
+			qapp = QtGui.QApplication([])
 		except:
 			pass
 		gui = LoadShotGui()

@@ -1,0 +1,661 @@
+from __future__ import division
+import sys
+import fnmatch
+import datetime as dt
+import qshot
+from qshot import Path
+import _qshot_core 
+from qshot.qt import QtCore, QtGui, Qt, mayaWindow
+import qshot.icons2 as qicons
+import integrator
+import context
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+MAYA = 'maya' in sys.executable
+
+FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
+
+if MAYA:
+	import pymel.all as p
+
+def _tooltip(command, text):
+	if 'qshot-dev' in __file__:
+		return '<b>%s</b><br>%s' % (command, text)
+	return text
+
+
+_ACTIONS = {
+
+    'integrator_launch_file': {'label': 'Launch',
+                               'icon': qicons.qshot.maya_launch_20,
+                               'shortcut': 'Ctrl+L',
+                               'tooltip': _tooltip('integrator_launch_file',
+                                                  'Open file in new Maya')},
+
+    'integrator_create_file': {'label': 'Create',
+                               'icon': qicons.qshot.maya_create,
+                               'shortcut': 'Ctrl+K',
+                               'tooltip': _tooltip('integrator_create_file',
+                                                  'Create file and add to database')},
+
+    'integrator_open_file': {'label': 'Open',
+                             'icon': qicons.qshot.maya3_open,
+                             'shortcut': 'Ctrl+O',
+                             'tooltip': _tooltip('integrator_open_file',
+                                                'Open file')},
+
+    'integrator_import_file': {'label': 'Import',
+                               'icon': qicons.qshot.maya3_import,
+                               'shortcut': 'Ctrl+I',
+                               'tooltip': _tooltip('integrator_import_file',
+                                                  'Import file')},
+
+    'integrator_reference_file': {'label': 'Reference',
+                                  'icon': qicons.qshot.maya3_reference,
+                                  'shortcut': 'Ctrl+R',
+                                  'tooltip': _tooltip('integrator_reference_file',
+                                                     'Create reference')},
+
+    'register_existing_file': {'label': 'Register',
+                               #'menulabel':'Register in database',
+                               'icon': qicons.actions.database_add,
+                               'shortcut': '',
+                               'tooltip': _tooltip('register_existing_file',
+                                                  'Add file to database')},
+
+    'integrator_save_snapshot': {'label': 'Snapshot',
+                                 #'menulabel':'Save Snapshot',
+                                 'icon': qicons.actions.save_blue,
+                                 'shortcut': 'Ctrl+S',
+                                 'tooltip': _tooltip('integrator_save_snapshot',
+                                                    'Save a snapshot of currently open file')},
+
+    'integrator_publish': {'label': 'Publish',
+                           'icon': qicons.qshot.qpublish16,
+                           'shortcut': 'Ctrl+P',
+                           'tooltip': _tooltip('integrator_publish',
+                                              'Publish currently open file')},
+
+    'integrator_save_as': {'label': 'Save to',
+                           #'menulabel':'Save Current As',
+                           'icon': qicons.actions.save_as,
+                           'shortcut': 'Ctrl+Shift+S',
+                           'tooltip': _tooltip('integrator_publish',
+                                              'Save current file as the default workfile for selected task')},
+}
+
+
+##		actions['integrator_reference_file'] = \
+##		    qth.makeAction(self, 'Reference',
+##		                   lambda: emit('integrator_reference_file'),
+##		                   maya_refr,
+##		                   shortcut = 'Ctrl+R',
+##		                   tooltip = _tooltip('integrator_reference_file',
+##		                                     'Create reference'))
+
+
+##		actions['integrator_import_file'] = \
+##		    qth.makeAction(self, 'Import',
+##		                   lambda: emit('integrator_import_file'),
+##		                   maya_impr,
+##		                   shortcut = 'Ctrl+I',
+##		                   tooltip = _tooltip('integrator_create_file',
+##		                                     'mport file'))
+
+                             
+
+class CommandManager(QtCore.QObject):
+	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
+	__log = _loggers.register_logger(_LOGNAME+'.Manager')
+	something_happened = QtCore.Signal(str, dict)
+
+	def __init__(self, widget, APP):
+		super(CommandManager, self).__init__(widget)
+		self.APP = APP
+		self._integrator     = integrator.SceneOperation()
+		self._open_file      = OpenCommand(     widget, self, self.APP, self._integrator)
+		self._create_file    = CreateCommand(   widget, self, self.APP, self._integrator)
+		self._reference_file = ReferenceCommand(widget, self, self.APP, self._integrator)
+		self._save_snapshot  = SnapShotCommand( widget, self, self.APP, self._integrator)
+		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
+		self._register_file  = RegisterCommand( widget, self, self.APP, None)
+		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
+
+		self._commands = {
+			'integrator_open_file':      self._open_file,
+			'integrator_launch_file':    self._launch_file,
+			'integrator_create_file':    self._create_file,
+			'integrator_save_as':        self._save_as,
+			'integrator_save_snapshot':  self._save_snapshot,
+			'register_default_file':     self._register_file,
+			'register_existing_file':    self._register_file,
+			'integrator_reference_file': self._reference_file,
+		}
+
+		self._create_file.shit_created.connect(
+			lambda *x: self.on_shit_created(*x))
+
+	def _execute_command(self, operation, filepath, context):
+		if operation.startswith('register'):
+			result =  self.register_file(filepath, context, operation)
+			command = None
+
+		else:
+			filepath = filepath or context.filepath
+			command = self._commands[operation]
+			result = command.execute(filepath, context)
+
+		# todo: Command should have signal that is connected to
+		# CommandManager.something_happened.emit; dont use result from execute method
+		if result is False:
+			return
+		elif result:
+			self.something_happened.emit(operation, {'filepath':filepath,
+						                             'context':context,
+						                             'command': command})
+		else:
+			raise ValueError('%s excute method returned None' % self._commands[operation])
+
+
+	def integrator_open_file(self, filepath, context):
+		self._execute_command('integrator_open_file', filepath, context)
+
+
+	def integrator_launch_file(self, filepath, context=None):
+		# this command has no context, but we allow passing it, to make life easier
+		if context:
+			print 'Warning: The `integrator_launch_file` command has no context'
+		self._execute_command('integrator_launch_file', filepath, None)
+
+
+	def integrator_create_file(self, filepath, context):
+		self._execute_command('integrator_create_file', filepath, context)
+
+
+	def register_file(self, filepath, context, operation='register_default_file'): # register_default_file register_existing_file
+		filepath = filepath or context.filepath
+		command = self._commands[operation]
+		return command.execute(filepath, context, operation)
+
+
+	def on_shit_created(self, filepath, context): # Called when CreateCommand.shit_created is emitted, after that class has created a file
+		self.something_happened.emit('create_default_file',
+		                             {'filepath':filepath,
+		                              'context':context})
+		self.register_file(filepath, context, 'register_default_file')
+
+
+class Command(QtCore.QObject):
+	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
+	__log = _loggers.register_logger(_LOGNAME+'.Command')
+
+	def __init__(self, widget, manager, APP, integrator):
+		super(Command, self).__init__(widget)
+		self.APP = APP
+		isinstance(self.APP, _qshot_core.Application)
+		self._integrator = integrator
+		self._manager = manager
+		self._name = self.__class__.__name__
+		self.DICT = self.__dict__
+
+		self.__log.debug(self._name)
+
+	def raise_exception(self, err):
+		self.__log.error(repr(err))
+		raise type(err), err, sys.exc_info()[2]
+
+
+
+class OpenCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.OpenCommand')
+
+	def execute(self, path, context, errors='interactive'):
+		self.__log.info('%s %s' % (path, context))
+		if Path(path).exists():
+			self._integrator.execute('integrator_open_file', path, context)
+			return True
+		else:
+			if self.parent():
+				reply = self._offer_to_create_file(path, context)
+				if reply:
+					# just make Manager create the file, ho hey
+					self._manager.integrator_create_file(path, context)
+
+					# okay, now open it
+					self._integrator.execute('integrator_open_file', path, context)
+				else:
+					return False
+			else:
+				raise integrator.IntegratorFileMissingError(path)
+		return True
+##		try:
+##			self._integrator.execute('integrator_open_file', path, context)
+##		except integrator.IntegratorFileMissingError as err:
+##			self.__log.info("ERROR: self._integrator.execute('integrator_open_file', path, context)")
+##			if self.parent()\
+##			   and errors=='interactive'\
+##			   and  (integrator._check_error_message(str(err), 'file_and_folder_missing')\
+##					 or integrator._check_error_message(str(err), 'file_missing')):
+##				# show QMessageBox offering to create the file
+##				reply = self._offer_to_create_file(path, context)
+##				if reply:
+##					# just make Manager create the file, ho hey
+##					self._manager.integrator_create_file(path, context)
+##
+##					# okay, now open it
+##					self._integrator.execute('integrator_open_file', path, context)
+##				else:
+##					return False
+##			else:
+##				# Not in gui mode; just raise the original exception
+##				self.raise_exception(err)
+##		return True
+
+
+	def _offer_to_create_file(self, path, context):
+		self.__log.debug('%s %s' % (path, context))
+		reply = QtGui.QMessageBox.question(self.parent(),
+				                           'File Missing',
+				                           ("File does not exist:\n'%s'"
+				                            "\nDo you want to create it now?") % path.replace('\\','/'),
+				                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+				                           QtGui.QMessageBox.Yes)
+		return reply==QtGui.QMessageBox.Yes
+
+
+	def on_shit_created(self, filepath, context, command):
+		# bump the signal upstairs
+		super(OpenCommand, self).on_shit_created(filepath, context, command)
+		self.execute(path, context, 'strict')
+
+
+class CreateCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.CreateCommand')
+	shit_created = QtCore.Signal(str, object) # filepath, context
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		filepath = Path(filepath)
+		if filepath.exists():
+			self.APP.show_messagebox('info', 'File already exists: %s' % filepath)
+			return False
+		self.result = self._integrator.execute('integrator_create_file', filepath, context)
+		self.shit_created.emit(filepath, context)
+		return self.result
+
+
+class _SnapShot_Register_base(Command):
+	__log = _loggers.register_logger(_LOGNAME+'._SnapShot_Register_base')
+	_screengrabWindowTitle = ''
+
+
+	def logEntry(self, operation, **args):
+		args['operation'] = operation
+		self._manager.something_happened.emit('log', args)
+
+
+	def execute(self, filepath, context, operation=''):
+		self.__log.debug('%s - %s' % (filepath, context))
+		self.filepath = filepath
+		self.context = context
+
+		if operation == 'register_default_file':
+			return self._do_it('', '')
+		else:
+			self._show_thumbnail_dialog()
+
+		# CommandManager expects to get the result back from execute() and will
+		# emit signals depending on the result. But since we're using a dialog
+		# here, we just return False, pretending that nothing happened, then do the
+		# rest of the work in _do_save(), which is called by the dialog's
+		# callback, _do_it()
+		return False
+
+
+	def _show_thumbnail_dialog(self):
+		dlg = SaveSnapShotDialog(self.parent(),
+	                             restrict_16_9=True,
+	                             hideParent=True,
+	                             windowTitle=self._screengrabWindowTitle,
+	                             message='')
+		dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
+		dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
+		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
+		dlg.ok.connect(lambda *x: self._do_it(*x))
+
+		if MAYA:
+			# We need a little bit of time to hide the main gui, so run the remaining
+			# with a QTimer that waits a tenth of a second before doing anything
+			def grab():
+				dlg.grabImage()
+				self._on_end_grab(dlg)
+				self.logEntry('show SaveSnapShotDialog')
+			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
+			self._on_start_grab(dlg)
+			QtCore.QTimer.singleShot(100, lambda: grab())
+		else:
+			pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
+			dlg._gui.screenGrabButton.setImage(pixmap)
+			dlg.pixmap = ''
+			dlg.show()
+			self._on_end_grab(dlg)
+
+
+	def _on_start_grab(self, dialog):
+		dialog.hide()
+		self.parent().hide()
+		self.parent().setWindowOpacity(0)
+		QtGui.QApplication.processEvents()
+
+	def _on_end_grab(self, dialog):
+		self.parent().show()
+		self.parent().setWindowOpacity(100)
+		dialog.show()
+		dialog._gui.commit_message.setFocus()
+
+
+	def validate(self, operation, filepath, context, quiet=False):
+		# make sure the file actually exists
+		if not Path(filepath).exists():
+			self.APP.show_error('File does not exist or is not accessible')
+			return False
+
+		# Find any matching WorkFile record first, just to make sure it
+		# hasnt been registered
+		workfile = qshot.api.resolve('ProjectFile', filepath,
+		                             project=context.project,
+		                             errors='ignore')
+
+		if workfile and operation=='register':
+			if not quiet:
+				self.APP.show_error('File has already been registered')
+			return False
+		elif not workfile and operation=='save_snapshot':
+			if not quiet:
+				self.APP.show_error('Found no matching database record for file.\n'
+				                    'This may be because it hasn\'t been registered.')
+			return FILE_NOT_REGISTERED
+
+		return True
+
+
+class RegisterCommand(_SnapShot_Register_base):
+	__log = _loggers.register_logger(_LOGNAME+'.RegisterCommand')
+	_screengrabWindowTitle = 'Register File'
+
+	def execute(self, filepath, context, operation):
+		self.__log.info('%s - %s' % (filepath, context))
+		self.operation = operation
+		if not self.validate('register', filepath, context):
+			return False
+		return super(RegisterCommand, self).execute(filepath, context, operation)
+
+
+	def _do_it(self, message, thumbnail_path, *x):
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		# todo: context should be passed here, you know
+		# todo: Make snapshot of initial register?
+
+		self.__log.debug('accept SaveSnapShotDialog')
+		self.APP.setBusyCursor()
+
+		import publish_scratch as pub
+		reload(pub)
+		wf_record, pub_record = \
+			pub.register_new_workfile(self.filepath, self.context, self.operation,
+		                              message, thumbnail_path)
+		self.result = {
+			'workfile_record': wf_record,
+			'publish_record': pub_record}
+
+		self.APP.setArrowCursor()
+		self._manager.something_happened.emit(self.operation,
+		                                      {'context': self.context,
+		                                       'filepath': self.filepath})
+
+##	def register(self, message, thumbnail_path):
+##		self.__log.debug('%s - %s' % (message, thumbnail_path))
+##		import publish_scratch
+##		reload(publish_scratch)
+##		pub_record = \
+##			publish_scratch.register_snapshot(self.APP.context.filepath,
+##				                              self.snapshot_file,
+##				                              self.APP.context,
+##				                              message, thumbnail_path)
+##		# do thumbnail here?
+##		self.result = {
+##			'publish_record': pub_record,
+##			'thumbnail': pub_record.thumbnail}
+##		return self.result
+
+
+class SnapShotCommand(_SnapShot_Register_base):
+	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
+	_screengrabWindowTitle = 'Save Snapshot'
+
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		validate = self.validate('save_snapshot', filepath, context, quiet=True)
+		if validate == FILE_NOT_REGISTERED:
+			reply = self.APP.show_question2('File must be added to the database '
+			                               ' before snapshots can be saved.'
+			                               ' Do you want to do that now?')
+			if reply == QtGui.QMessageBox.Yes:	
+				import publish_scratch as pub
+				reload(pub)
+				pub.register_new_workfile(filepath, context, 
+				                          'register_existing_file', '', '')
+			else:
+				return False
+		return super(SnapShotCommand, self).execute(filepath, context)
+
+
+	def _do_it(self, message, thumbnail_path, save_file):
+		self.__log.info('%s - %s' % (message, thumbnail_path))
+		"""
+		Save the file, copy it to the snapshot folder, zip it and delete the copy.
+		Finally, call register() to add a db entry"""
+		# todo: context should be passed here, you know
+
+		# Do a save of the file, then copy it to snapshot folder
+		self.logEntry('accept SaveSnapShotDialog')
+		self.APP.setBusyCursor()
+
+		if save_file and MAYA:
+			p.mel.eval('file -save')
+
+		scene = self.filepath = Path(self.context.filepath)
+		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+		self.snapshot_dir = Path(scene.parent, 'snapshots',
+				                 scene.stem + '__' + self.date)
+		self.snapshot_file = self.snapshot_dir / scene.name
+		self.snapshot_compressed =  self.snapshot_dir + '.7z'
+
+		scene.copy(self.snapshot_file)
+		self.logEntry('copied file', filepath=self.snapshot_file)
+
+		self._compress()
+		self.register(message, thumbnail_path)
+		self.APP.setArrowCursor()
+
+		self._manager.something_happened.emit('integrator_save_snapshot',
+		                                      {'context': self.context,
+		                                       'filepath': self.snapshot_compressed})
+
+
+	def register(self, message, thumbnail_path):
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
+		import publish_scratch
+		reload(publish_scratch)
+		pub_record = \
+			publish_scratch.register_snapshot(self.context.filepath,
+				                              self.snapshot_file,
+				                              self.context,
+				                              message, thumbnail_path)
+		# do thumbnail here?
+		self.result = {
+			'publish_record': pub_record,
+			'thumbnail': pub_record.thumbnail}
+		return self.result
+
+
+	def _compress(self):
+		self.__log.debug('')
+		import os, time
+		tm = time.time()
+		zip_command = r'"C:\Program Files\7-Zip\7z.exe" a -t7z {0}.7z {0}'.format(self.snapshot_dir)
+		#print zip_command
+		os.system(zip_command)
+		if self.snapshot_compressed.exists():
+			self.snapshot_file.remove()
+			try:
+				self.snapshot_dir.rmdir()
+			except:
+				pass
+		print ('Zipped file in %s seconds. Before: %s mb, after %s mb' \
+		       % (round(time.time()-tm, 3), round(self.filepath.size_kb()/1024, 2),
+		          round(self.snapshot_compressed.size_kb()/1024, 2)))
+		self.__log.debug('compressed file: %s' % self.snapshot_file)
+		self.logEntry('compressed file', filepath=self.snapshot_file)
+
+
+class SaveAsCommand(_SnapShot_Register_base):
+	__log = _loggers.register_logger(_LOGNAME+'.SaveAsCommand')
+	_screengrabWindowTitle = 'Save As'
+
+
+	def _do_it(self, message, thumbnail_path, save_file):
+		self.APP.show_info('Not implemented', 'Save As')
+
+class ReferenceCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
+	#shit_created = QtCore.Signal(str, object) # filepath, context
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		self.result = self._integrator.execute('integrator_reference_file', filepath, context)
+		return self.result
+		#self.shit_created.emit(filepath, context)
+
+
+class LaunchFile(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.LaunchFile')
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		# todo: Start with correct environment
+		if Path(r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe').exists():
+			maya = r'G:\ProgramFiles\Autodesk\Maya2016\bin\maya.exe'
+		else:
+			maya = r'C:\Program Files\Autodesk\Maya2016\bin\maya.exe'
+
+		import subprocess
+		subprocess.Popen('%s %s' % (maya, filepath))
+		return ('%s %s' % (maya, filepath))
+
+
+
+import qshot.qt.tank.screen_grab as screen_grab
+
+class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
+	ok = QtCore.Signal(str, str, bool)
+	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
+
+	def __init__(self, parent,
+		         restrict_1_1 = False,
+		         restrict_16_9 = False,
+		         hideParent = False,
+		         message = '',
+	             windowTitle = 'Save Snapshot'):
+		self.__log.debug('')
+		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
+				                                 restrict_16_9, showTextEdit=True)
+		self._hideParent = hideParent
+		self.setWindowTitle(windowTitle)
+		self.setWindowIcon(qicons.actions.save_grey.QIcon)
+
+		self._gui.commit_message.setPlainText(message)
+		self._gui.commit_message.setFocus()
+
+
+	def grabImage(self):
+		self.__log.debug('')
+		if MAYA:
+			import qshot.programs.maya.gui as mayagui
+			self.pixmap = mayagui.grabWindow()
+		else:
+			winId = QtGui.QApplication.instance().desktop().winId()
+			self.pixmap = QtGui.QPixmap.grabWindow(winId)
+		self._gui.screenGrabButton.setImage(self.pixmap)
+
+
+	def accept(self):
+		self.__log.debug('')
+		filepath = ''
+		if self._images:
+			self.grabbedImages.emit(self._images)
+			filepath = str(self._images[-1])
+			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
+			             self._gui.checkBox_saveFile.isChecked())
+		elif self.pixmap:
+			tempfile = Path().tempfile(suffix='.png')
+			self.pixmap.save(tempfile, 'png')
+			filepath = tempfile.str
+			#tempfile.startfile()
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, 
+				         self._gui.checkBox_saveFile.isChecked())
+		else:
+			self.ok.emit(self._gui.commit_message.toPlainText(), '', 
+				         self._gui.checkBox_saveFile.isChecked())
+			
+		QtGui.QDialog.accept(self)
+
+
+	def reject(self):
+		self.__log.debug('')
+		if self._hideParent:
+			self.parent().setWindowOpacity(100)
+		super(SaveSnapShotDialog, self).reject()
+
+"""
+import pymel.all as p
+p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/_dependencies.mel")
+p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnInit.mel")
+p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnSave.mel")
+
+import qshot.apps.published.actions as ac
+reload(ac)
+
+def dialogCallback(files):
+	print files[-1]
+
+ac.showSnapshotDialog(None, "sdksjdkjskdjksdjk", dialogCallback)
+"""
+
+
+def showSnapshotDialog(parent, message='', callback=None):
+	if MAYA and not parent:
+		parent = mayaWindow()
+	dlg = SaveSnapShotDialog(parent, restrict_16_9=True, message=message)
+	dlg.grabImage()
+	dlg.show()
+	if callback:
+		dlg.grabbedImages.connect(lambda x: callback(x))
+
+
+if __name__=='__main__':
+	from qshot.qt.darkscheme import applyScheme
+	qapp = QtGui.QApplication([])
+	dlg = SaveSnapShotDialog(None, restrict_16_9=True)
+	applyScheme(dlg)
+	def onCapture(image):
+		print image
+	dlg._gui.screenGrabButton.grabbedImage.connect(onCapture)
+	dlg.grabImage()
+	#dlg.capture()
+	print dlg.show()
+	qapp.exec_()
+
+

@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -53,7 +54,10 @@ config = {
 DELETES = []
 def prnt(rec):
 	#if rec.__tablename__=='Task':
-	print 'Delete ' + unicode_hack(rec.__repr__())
+	try:
+		print 'Delete ' + unicode_hack(rec.__repr__())
+	except:
+		pass
 	DELETES.append(rec)
 
 def _unlink_parents(rec):
@@ -267,39 +271,41 @@ def retire_shot(rec, commit=True):
 	if commit:
 		rec.commit()
 
-def purge_shot(shot, purgeproject='hakkebakke_purgatory'):
+def purge_shots(shots, purgeproject='hakkebakke_purgatory'):
 	purgeproject = resolve_entity('Project', purgeproject)
+	shots = resolve('Shot', shots, joinedload=['versions','tasks','sequence'])
 	purgeseqs = dict((q.code, q) for q in purgeproject.sequences)
-	shot = resolve_entity('Shot', shot,
-	                      joinedload=['versions','tasks','takes','sequence'])
+	if not isinstance(shots, list):
+		shots = [shots]
+	for shot in shots: # shot = shots[0]
+		if shot.seqname in purgeseqs:
+			purgeseq = purgeseqs[shot.seqname]
+		else:
+			purgeseq = m.Sequence(shot.seqname, project=purgeproject)
+			purgeseq.add_to_session()
 
-	if shot.seqname in purgeseqs:
-		purgeseq = purgeseqs[shot.seqname]
-	else:
-		purgeseq = m.Sequence(shot.seqname, project=purgeproject)
-		purgeseq.add_to_session()
+		shot.sequence = purgeseq
+		shot.project = purgeproject
+		shot.assets = []
 
-	shot.sequence = purgeseq
-	shot.project = purgeproject
-	shot.assets = []
-
-	for x in shot.versions:
-		x.project = purgeproject
-		x.sequence = purgeseq
-	for x in shot.tasks:
-		x.project = purgeproject
-	for x in shot.takes:
-		x.project = purgeproject
-		x.sequence = purgeseq
-	for x in shot.notes:
-		x.project = purgeproject
-	m.Shot.commit()
-
+		for x in shot.versions:
+			x.project = purgeproject
+			x.sequence = purgeseq
+		for x in shot.tasks:
+			x.project = purgeproject
+		for x in shot.takes:
+			x.project = purgeproject
+			x.sequence = purgeseq
+		for x in shot.notes:
+			x.project = purgeproject
+		m.Shot.commit()
 
 ##if __name__=='__main__':
-##	for x in [24510, 24511, 24512, 24513, 24514, 24515, 24516, 24517, 24518, 24519, 24520, 24521]:
+##	for x in [24774, 25528, 25510, 25368, 25536, 25487, 25521, 25488, 25607, 25444, 25445, 25462, 25362, 25181, 25356, 24734, 25167, 25527, 25496, 25157, 25533, 25646, 24729, 25361, 25393, 25531, 25532, 25534, 25958, 25493, 25156, 25355, 25443, 25076, 25513, 25600, 25165, 25582, 25460, 25448, 25063, 25440, 25461, 25465, 25447, 25047, 25081, 25168, 25502, 25446, 25373, 25449, 25441, 25663, 25043, 25580, 25044, 25174]:
 ##		purge_shot(x)
-
+##if __name__=='__main__':
+##	for x in [25922]:
+##		purge_shot(x)
 def retire_task(rec, commit=True):
 	rec = resolve_entity('Task', rec)
 	retire = Retired(entity_type=rec.__tablename__,
@@ -444,36 +450,43 @@ def restore_take(id):
 	take.commit()
 
 
-def retire_message(entity_type, code, wrap_length=79):
+def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	from qshot.lib.helpers import wordwrap
 	if isinstance(code, basestring):
 		code = [code]
 	#s = ['','s'][len(code)>1]
 	#this_these = ['this','these'][len(code)>1]
 	#names = ', '.join(code)
-	message = (
-	    "Are you sure you want to delete the {type}{s} <b>{names}</b>? "
-	    "<br>This can NOT be undone. "
-	    "<br><br>"
-	    "Any {children} linked to {this_these} {type} will be deleted as well."
-	    "<br><br>"
-	    "No files will be deleted on disk; it is only the database entries that are removed.")
+	if operation=='delete':
+		message = (
+			"Are you sure you want to delete the {type}{s} <b>{names}</b>? "
+			"<br>This can NOT be undone. "
+			"<br><br>"
+			"Any {children} linked to {this_these} {type} will be deleted as well."
+			"<br><br>"
+			"No files will be deleted on disk; it is only the database entries that are removed.")
+	else:
+		message = (
+			"Are you sure you want to move the {type}{s} <b>{names}</b>? "
+			"<br><br>"
+			"Any {children} linked to {this_these} {type} will be moved as well.")
+
 	if entity_type == 'Version':
 		message = (
-		    "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "
-		    "<br><br>"
-		    "No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
-		    "Note that if the files remain on disk, this Version may pop up again automatically at a later point."
+			"Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone. "
+			"<br><br>"
+			"No files will be deleted on disk; it is only the database entries that are removed.<br><br>"
+			"Note that if the files remain on disk, this Version may pop up again automatically at a later point."
 		)
 	if entity_type in ('User','Note'):
 		message = "Are you sure you want to retire the {type}{s} <b>{names}</b>? This can NOT be undone."
 		if entity_type == 'Note':
 			entity_type += ("<br><br>Doing this will remove the note for good. "
-			                "This is not the same as closing a note.")
+						    "This is not the same as closing a note.")
 	if entity_type == 'Sequence':
 		message += ("<br><br>Doing this will DELETE ALL SHOTS that are linked to {this_these} "
-		            "sequence{s}, and all tasks, notes and versions that are linked "
-		            "to those shots.")
+				    "sequence{s}, and all tasks, notes and versions that are linked "
+				    "to those shots.")
 
 ## "The {type} will be unlinked from any {parents} it is currently linked to. "
 ##	parents = {'Asset': 'project, sequence and scenes',
@@ -481,15 +494,15 @@ def retire_message(entity_type, code, wrap_length=79):
 ##	           'Take': 'shots',
 ##	           }
 	children ={'Asset': 'tasks and notes',
-	           'Sequence': 'shots, tasks and notes',
-	           'Shot': 'versions, tasks and notes',
-	           'Take': 'versions',}
-	message = message.format(type = entity_type.lower(),
-	                         this_these = ['this','these'][len(code)>1],
-	                         s = ['','s'][len(code)>1],
-	                         names = ', '.join(code),
-	                         code = code,
-	                         children = children.get(entity_type,''))
+		       'Sequence': 'shots, tasks and notes',
+		       'Shot': 'versions, tasks and notes',
+		       'Take': 'versions',}
+	message = unicode(message).format(type = entity_type.lower(),
+	                                  this_these = ['this','these'][len(code)>1],
+	                                  s = ['','s'][len(code)>1],
+	                                  names = ', '.join(code),
+	                                  code = code,
+	                                  children = children.get(entity_type,''))
 	return wordwrap(message, wrap_length)
 
 ##if __name__=='__main__':

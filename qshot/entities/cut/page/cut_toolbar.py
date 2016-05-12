@@ -29,7 +29,7 @@ class ToolBar(ToolBar):
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc
-			reloadButtn = misc.setup_reload_button(self, __file__)
+			reloadButtn = self.APP.build_reload_button()
 			layout.addWidget(reloadButtn)
 ##		self.play_button = q.QPushButton('Play Selected')
 ##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())

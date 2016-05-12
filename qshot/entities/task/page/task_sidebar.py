@@ -27,7 +27,6 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
-import qshot.loggers as loggers
 import qshot.icons2 as qicons
 from qshot import odict
 import qshot.config_tasks as config_tasks
@@ -35,9 +34,10 @@ import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.gui.taskfilters as taskfilters
 import qshot.gui.pages.sidebar as sidebar
-import qshot.entities.task.page.task_sidebar_box as tbox
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+import qshot.entities.task.page.task_sidebar_box as taskbox
 from qshot.entities.task.page import kUSERS, kPROJECTS
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 import os
 MYTASKS_ONLY = True
@@ -84,7 +84,7 @@ class SideBar(sidebar.SideBar):
 			for k, box in self.boxes.items():
 				if k == 'dates':
 					coerce
-				if isinstance(box, tbox.TaskFilterBox):
+				if isinstance(box, taskbox.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
 
 					# Load the box contents. Note that we're passing previously
@@ -108,7 +108,7 @@ class SideBar(sidebar.SideBar):
 			self._debug('using gui values')
 
 			for k, box in self.boxes.items():
-				if isinstance(box, tbox.TaskFilterBox):
+				if isinstance(box, taskbox.TaskFilterBox):
 					self._debug("call load on box '%s'" % k)
 					box.load(gui_values)
 					self._debug("finished load on box '%s'" % k)
@@ -150,25 +150,25 @@ class SideBar(sidebar.SideBar):
 
 	def _addBox(self, code, label, height=None, collapsed=False):
 		if code=='project2':
-			self.boxes[code] = tbox.ProjectBox(self, 'project')
+			self.boxes[code] = taskbox.ProjectBox(self, 'project')
 
 		if code == kUSERS:
-			self.boxes[code] = tbox.UserBox(self, kUSERS, None, height)
+			self.boxes[code] = taskbox.UserBox(self, kUSERS, None, height)
 		elif code == 'notes':
-			self.boxes[code] = tbox.NoteFilters(self)
+			self.boxes[code] = taskbox.NoteFilters(self)
 		elif code=='date':
-			self.boxes[code] = tbox.DateBox(self)
+			self.boxes[code] = taskbox.DateBox(self)
 		elif code=='status2':
-			self.boxes[code] = tbox.StatusBox(self, 'status2')
+			self.boxes[code] = taskbox.StatusBox(self, 'status2')
 		elif code.startswith('step'):
-			self.boxes[code] = tbox.StepBox(self, code)
+			self.boxes[code] = taskbox.StepBox(self, code)
 
 		BOX = self.boxes[code]
 		self.accordions[code] = \
 			self.accordion_widget.addItem(code, label, BOX, collapsed)
 
 		# signals
-		if isinstance(BOX, tbox.TaskFilterBox)\
+		if isinstance(BOX, taskbox.TaskFilterBox)\
 		     or code=='date':
 			BOX.signal_boxfilters2_changed.connect(self.FILTERS_CHANGED)
 			BOX.signal_box_is_dirty.connect(
@@ -223,7 +223,7 @@ class SideBar(sidebar.SideBar):
 
 		saved_settings = self.config_page['config_global']['pages']['Task'].get('filters',{})
 		saved_settings = saved_settings or {}
-		self.show_what = tbox.ShowWhatBoxes(self, self.accordions,
+		self.show_what = taskbox.ShowWhatBoxes(self, self.accordions,
 		                                    self.boxes,
 		                                    self.FILTERS_CHANGED,
 		                                    self._set_box_height,
@@ -297,12 +297,12 @@ class SideBar(sidebar.SideBar):
 		self._info('%s-SideBar.get_filters() - called from: %s' \
 		             % (self.config_page['page_type'], caller))
 
-		filth = tbox.get_filters(self, caller, **gui_values)
+		filth = taskbox.get_filters(self, caller, **gui_values)
 		return filth
 
 	def get_gui_values(self, prnt=False):
 		self._debug2('')
-		return tbox.get_gui_values(self)
+		return taskbox.get_gui_values(self)
 
 
 	def has_filters(self):
@@ -315,12 +315,12 @@ class SideBar(sidebar.SideBar):
 	def _loadFilterBoxes(self, caller, gui_values):
 		"""Update contents of filterboxes after selection has been changed in one
 		of them. This will update all boxes *except* the one that was changed."""
-		# MEGA TODO: Use thread
+		# giga TODO: Use thread
 		tm = time.time()
 		for k in self.boxes.keys():
 			if getattr(self, '_BUILDING', False):
 				return
-			if isinstance(self.boxes[k], tbox.TaskFilterBox)\
+			if isinstance(self.boxes[k], taskbox.TaskFilterBox)\
 			   and not self.accordions[k].isCollapsed()\
 			   and caller != k:
 				self.boxes[k].load(gui_values)
@@ -408,6 +408,23 @@ class SideBar(sidebar.SideBar):
 		if accordion.showClearButton() != state:
 			accordion.setShowClearButton(state)
 			accordion.repaint()
+"""
+class ShowWhatBoxes(QtGui.QFrame):
+		#self.label = QtGui.QLabel('Show:')
+		#self.label.setMaximumWidth(50)
+
+		hbox.addWidget(self.label)
+	        ('show_all', 'All', 40),
+	        ('show_asset', 'Assets', 60),
+	        ('show_shot', 'Shots', 50)]:
+	        ('show_other', 'Other', 50)]:
+			if label=='All' and CONFIG.IS_DEV:
+		layout.setSpacing(10)
+		#layout.addWidget(self.label)
+		self.show_other.blockSignals(blockSignals)
+			self.show_shot.setChecked(True)
+		elif gui_values.get('other_only'):
+"""
 
 
 def _demo(sidebar_class, **kwargs):

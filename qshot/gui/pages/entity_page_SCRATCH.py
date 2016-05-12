@@ -33,7 +33,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
 
-import qshot.qgrid.controller
 
 
 import qshot.gui.menus
@@ -89,10 +88,13 @@ if 1:
 		try:
 			self.set_load_id()
 		except Exception as err:
-			print 'Failed to set load_id', repr(err)
+##			print 'Failed to set load_id', repr(err)
 			self.LOAD_ID = None
 
 		if self.GUI.sub_tabs is not None:
+			if self.page_type=='PublishFile':
+				#print 'HACK: self.loadManager.loadSubtabs(rows)'
+				return
 			self.loadManager.loadSubtabs(rows)
 
 		if rows:
@@ -206,7 +208,32 @@ def addDragonframeTab(page, TAB):
 	addTab()
 
 
+def addScreenplayTab(page, TAB):
+	def addTab(*x):
+		widget = ScreenplayTab(TAB)
+		TAB.addTab(widget,
+			       qicons.filetypes.txt.QIcon, 'Screenplay')
 
+		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
+			lambda view, rows: widget.load(view, rows))
+		return widget
+	addTab()
+
+
+class ScreenplayTab(QtGui.QWidget):
+	def __init__(self, parent, **kwargs):
+		super(ScreenplayTab, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.setLayout(lay)
+		self.textEdit = QtGui.QPlainTextEdit(self)
+		lay.addWidget(self.textEdit)
+
+##		self.textEdit.setStyleSheet('font: 8pt "courier";')
+		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
+
+	def load(self, view, rows):
+		text = [x.sourcedata['screenplay'] for x in rows]
+		self.textEdit.setPlainText('\n\n'.join(text))
 
 class HistoryTab(QtGui.QWidget):
 	def __init__(self, parent, addTabCallback):

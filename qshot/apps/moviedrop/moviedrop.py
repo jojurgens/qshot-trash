@@ -37,7 +37,7 @@ class MovieDrop(QtCore.QObject):
 		Can also be called manually, in order to load specific folders into the
 		gui. For example: ::
 
-		  app = QtGui.QApplication([])
+		  qapp = QtGui.QApplication([])
 		  gui = MovieDrop()
 		  def print_(x):
 			  print x
@@ -45,7 +45,7 @@ class MovieDrop(QtCore.QObject):
 		  gui.show()
 		  gui.handleDrop([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg'])
 		  gui.handleDrop([u'N:/knutsen/footage/q003.0/shots/q003.0_s007.0/output_comp/v001/q003.0_s007.0_comp_v001.2901.jpeg'])
-		  app.exec_()
+		  qapp.exec_()
 
 		"""
 		self.__debug('')
@@ -282,7 +282,7 @@ def get_movie_info(movie):
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	gui = MovieDrop()
 	def prant(x):
 		print 'SNABEL', x
@@ -292,4 +292,4 @@ if __name__=='__main__':
 	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
 	         r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
 	gui.scan([r'N:\knutsen\footage\q002.0\shots\q002.0_s001.0\output_render\main-v003'])
-	app.exec_()
+	qapp.exec_()

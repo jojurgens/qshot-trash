@@ -1,4 +1,8 @@
-import os,sys
+# -*- coding: utf-8-*-
+from __init__ import __version__
+import os,sys,time
+import datetime as dt
+_TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -9,273 +13,370 @@ if __name__=='__main__':
 
 #os.environ['QSHOT_SQLITE'] = 'True'
 
-from qshot.qt import QtGui, QtCore, Qt
+##import database_config as main_config
+##import _qshot_core
+##
+##if __name__=='__main__':
+##	x,y,z, qapp = _qshot_core._init_qt()
+##	del(x,y,z)
+##	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+
 import qshot
+qshot.NO_SPLASHSCREEN = True
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
+
+##from qshot import Path
+##import qshot.sql.model as m
 import qshot.icons2 as qicons
+from qshot.config import default_projects
 import qshot.gui.main_config as main_config
-import qshot.gui.widgets.projectmenu as projectmenu
+import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.stateful as stateful
 import qshot.qt.window
-import qshot.qt.projexui.xtreewidget as xtreewidget
-import projexui.widgets.xtreewidget.xtreewidget as _ide_nav_helper # IDE navigation helper
+import qshot.qt.qtwidgets as qtw
 import qshot.gui.misc
-import qshot.entities.publishevent.page.publishevent_page as publishevent_page
-import qshot.entities.publishfile.page.publishfile_page as publishfile_page
 import qshot.qt.tank.debug as qtdb
 
+import projectfile.projectfile_page as projectfile_page
+##
+
+import sidebar
+import toolbar
+##import publish_scratch
+import published_window_scratch as winscratch
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
+def refresh():
+	##reload(actions)
+	##reload(context)
+	reload(sidebar) # super fail
+	reload(toolbar)
+	reload(winscratch)
+	##reload(publish_scratch)
+
 class PublishedWindow(qshot.qt.window.MainWindow):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow'
+	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
+	_closed = QtCore.Signal()
 
-	def __init__(self, parent, pageConfig, project=None):
-		super(PublishedWindow, self).__init__(parent,
-		                                      _refactor_restoreSettings = True,
-		                                      app_id=self.__id__)
-
-		self.config_global = main_config.Config(self, app_id=self.__id__)
-
-		self.pageConfig = pageConfig
-		project = project or (self.qsettings().value('project') or 'odd')
-		if isinstance(project, basestring):
-			self.project = {'code': project}
-		else:
-			self.project = project
+	def __init__(self, parent, APP, project=None):
+		super(PublishedWindow, self).__init__(parent)
+		self._log.info('')
+		set_windows_app_id('PublishedWindow')
+		self.config_global = main_config.GuiConfig(self, APP=APP)
+		self.APP = APP
+		self._app_id_refactor = APP.__id__
+		self.context = None
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-		self.setWindowTitle('Create Files & Folders')
-		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
+		version = 'beta %s (qshot %s)' % (__version__, qshot.__version__)
+		if self.APP.engine.database_config['mysql_test_database']:
+			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
+		else:
+			self.setWindowTitle('QLoad 2 - beta 1')
 
-		self.widget = QtGui.QWidget(self)
+		self.setWindowIcon(qicons.qshot.load4.QIcon)
+		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
+
+		self.widget = qtw.qWidget(self, 'dentralWidget')
 		self.setCentralWidget(self.widget)
+		self.resize(1000, 600)
+		self.restoreSettings()
 		self.build()
 
-	def closeEvent(self, event):
-		if 'maya' in sys.executable:
-			self.hide()
-			print 'DONT DIE ON ME, ARGENTINA'
-			event.ignore()
-		else:
-			super(PublishedWindow, self).closeEvent(event)
+	def __build(self): pass
+
 
 	def build(self):
-		layout = QtGui.QHBoxLayout(self.widget)
+		"""Build the gui"""
+		self._log.debug('build start')
+		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
 
-		self._buildSidebar() # ads self.projectButton, self.assetList
+		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
+		layout.addWidget(self.sidebar)
 
-		leftLayout = QtGui.QVBoxLayout(None)
-		leftLayout.addWidget(self.projectButton)
-		leftLayout.addWidget(self.assetList)
-		self.assetList.setMinimumWidth(150)
-		layout.addLayout(leftLayout)
+		# FileList (main gui area)
+		self.fileList = projectfile_page.Page(self,
+		                                      app_id = None,
+		                                      project = default_projects['no_project'],
+		                                      projectname = default_projects['no_project']['code'],
+		                                      config_global = None,
+		                                      MEGA = self.APP,
+		                                      gridConfig = {'tiss': 'promp'})
+		self.fileList.build()
 
-		self.fileList = publishfile_page.standalone(self, None)
+		self.fileList.widget.signal_command.connect(lambda *x: self.APP.execute_command(*x))
+
+		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		panel = QtGui.QLabel("""
-<h3>Info about the stuff</h3><br>preproduction/Elias Assets/.../<br>assets/02_movie01/model/props/BAR2
-<br>qpublish_version: 11245<br>maya_version: 2016<br>hostname: knut<br>pyblish_version: 1.2.3
-<br>qshot_version: 3.0<br>user: joju""")
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(panel)
+		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
-		self.publishList = publishevent_page.standalone(self, None)
-		# hacky ugliness 1
-		self.fileList.GUI.page_layout.mainSplitter_rightLayout\
-		    .addWidget(self.publishList.widget)
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
 
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
 
+		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
+		self._buildToolBar()
+
+		if qshot.STANDALONE and qshot.SCHEME!='light':
+			import qshot.qt.darkscheme as dar
+			dar.applyScheme(self)
+		self._log.debug('build done')
+
+
+	def _buildToolBar(self):
+		def toolbarCommand(what):
+			self.APP.execute_command(what, {'entities': self.fileList.selectedEntities(),
+			                                'caller': 'toolbar'})
+		self._toolBar = toolbar.ToolBar(self)
+
+		orientation = QtCore.QSettings(*self._app_id_refactor)\
+		    .value('mainWindow_toolBar_orientation')
+		if not orientation:
+			orientation = 1 # default vertical
+		if orientation==2:
+			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
+			self._toolBar._onOrientationChanged(2)
+		else:
+			self.addToolBar(self._toolBar)
+			self._toolBar._onOrientationChanged(1)
+		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
+
+		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
+			self._debugMenu = toolbar.DebugMenu(self)
+			self._debugMenu.signal_command.connect(
+				lambda *x: self.APP.execute_command(*x))
+			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
 
 	def _buildSidebar(self):
-		self.projectButton = projectmenu.ProjectMenuButton(self)
-		if self.project:
-			self.projectButton.setProject(self.project['code'])
-			self.projectButton.setText(self.project.get('name', self.project['code']))
-		self.projectButton.changed.connect(lambda prj: self.setProject(prj))
+		self._log.debug('_buildSidebar start')
+		bar = sidebar.SideBar(self, self.APP)
+		bar.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
-		self.assetList = xtreewidget.assetList(self.project.get('code'))
-		self.assetList.setMaximumWidth(180)
-		self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(*x))
+		projectname = self.APP.project.get('code')
+		if projectname:
+			bar.assetList.load(self.APP.project.get('code'))
+
+		bar.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(bar.assetList, *x))
+		self._log.debug('_buildSidebar done')
+		return bar
 
 
-	def _onAssetListClicked(self, item, column):
-		self.currentEntity = item.data(0,0)
-		self.loadFileList([self.currentEntity])
-
-	def _onFileListFiltersChanged(self):
-		self.loadFileList([self.currentEntity])
+	def __data_loading(self):pass
 
 	def loadFileList(self, entities):
+		"""Load given list of entities into FileList"""
+		self._log.debug('')
 		page = self.fileList
-		#self.fileList.load(entities[0])
-		import qshot.entities.publishfile.page.publishfile_scratch as scratch
-		reload(scratch)
-
-		filters = page.toolBar.getFilters()
-		files = scratch.load(entities[0], **filters)
-
-		page.GRID._afterLoad(files, emit_selection_changed=True,
-		                                     caller='FileStructure Page.load')
-
-		v = page.GRID.view()
-		v.selectRows(0)
-
-	def _onFileListClicked(self, view, rowdata):
-		page = self.publishList
-		if not rowdata:
-			page.clear()
-			return
-		projectfile = rowdata[0]
-
-		from qshot.sql.model import ProjectFile
-
-		# quickfix with SqlAlchemy
-		projfile_id = projectfile.sourcedata['id']
-		projectfile = ProjectFile.find_one(ProjectFile.id==projfile_id)
-		publishevents = projectfile.assets[0].publish_events
-
-		# infinite recurse on extract() - fuck it
-		publishevents = [x.__dict__.copy() for x in publishevents]
-		for x in publishevents:
-			x['entity_type'] = 'PublishEvent'
-
-		page.GRID._afterLoad(publishevents, emit_selection_changed=True,
-		                     caller='FileStructure Page.load')
-
-	def _onPublishEventSelected(self, view, rowdata):
-		print '_onPublishEventSelected'
+		self.fileList.load(entities[0], self.context)
 
 	def reloadFileLists(self):
+		self._log.debug('')
 		self.projectFilesTab.reloadShit()
+
 
 	def selectedEntities(self):
 		return self.projectFilesTab.content
 
-	def setProject(self, projectname):
-		if not isinstance(projectname, basestring):
-			projectname = projectname['code']
-		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
-		self.settingsWrite()
+
+	def __slots(self): pass
+
+	def keyPressEvent(self, event):
+		if event.key() == Qt.Key_Escape:
+			if self._toolBar.launcher:
+				self._toolBar.launcher.hide()
+		super(PublishedWindow, self).keyPressEvent(event)
+
+	def _onAssetListClicked(self, widget, item, column):
+		"""
+		Called when selection is changed in the sidebar's Asset list. Clears or
+		loads the FileList and subtabs"""
+
+		self._log.debug('')
+		if item:
+			key = item.data(1,Qt.EditRole)
+
+			if not key:
+				self.APP.clear_context()
+				self.fileList.clear()
+				return
+
+			if QtGui.PYSIDE:
+				# Strange bug - tuple is transformed to list
+				key = tuple(key)
+
+			self.currentEntity = widget.lazyAssModelHack[key]
+			self.APP.set_context(self.currentEntity, self.currentEntity.project)
+			self.loadFileList([self.currentEntity])
+		else:
+			self.fileList.clear()
+
+	def _onFileListFiltersChanged(self):
+		self._log.debug('')
+		self.loadFileList([self.currentEntity])
+
+
+	def _onFileListDoubleClick(self, view, index):
+		"""Run the OpenFile command"""
+		self._log.debug('_onFileListDoubleClick')
+		item = index.internalPointer()
+		data = item.sourceData()
+		self.APP.set_context(**data['context_data'])
+		filepath = data['code']
+
+		self.APP.execute_command('integrator_open_file')
+		self.fileList.reloadGrid()
+		self._log.debug('_onFileListDoubleClick done')
+
+
+	def _onFileListClicked(self, view, itemData):
+		reload(winscratch)
+		winscratch._onFileListClicked(self, view, itemData)
+
+
+	def _onPublishEventSelected(self, view, rowdata):
+		self._log.debug('')
+
+
+	def _onContextChanged(self):
+		#self.logEntry('set_context', {'filepath': self.context.filepath,
+		#                              'context': self.context})
+		#print self.context
+		if hasattr(self, 'contextLabel'):
+			self.contextLabel.setText(self.context.info(html=False))
+			self.contextLabel.setToolTip(self.context.info(html=True))
+
+
+	def __settings(self): pass
 
 	def settingsWrite(self):
+		self._log.debug('')
+		if hasattr(self, '_RESTORED_DEFAULTS'):
+			return
 		qsettings = super(PublishedWindow, self).settingsWrite()
-		qsettings.setValue('project', self.project['code'])
+		#qsettings.clear()
+##		qsettings.beginGroup("MainWindow")
+##		qsettings.setValue('geometry', self.saveGeometry())
+##		qsettings.setValue('state', self.saveState(1))
+##		qsettings.setValue("size", self.size())
+##		qsettings.setValue("pos", self.pos())
+##		qsettings.endGroup()
+
 		self.config_global.save_widgets(qsettings)
 		self.config_global.save_grids(qsettings)
-		self.assetList.saveSettings(qsettings)
+		self.sidebar.assetList.saveSettings(qsettings)
+		qsettings.setValue('mainWindow_toolBar_orientation', self._toolBar.orientation())
+		self.APP.saveSettings()
 
-##	def restoreSettings(self):
-##		qsettings = super(PublishedWindow, self).restoreSettings()
-##		if not self.project:
-##			if qsettings.value('project'):
-##				self.setProject(qsettings.value('project'))
-
-
-"""
-layout w splitters
-
-	def build(self):
-		self.widget = QtGui.QWidget(self)
-		self.setCentralWidget(self.widget)
-		layout = QtGui.QHBoxLayout(self.widget)
-
-		self._buildSidebar() # ads self.projectButton, self.assetList
-
-		self.mainFileList = publishfile_page.standalone(self, None)
-		self.childFileList = publishfile_page.standalone(self, None)
-		self.publishList = publishevent_page.standalone(self, None)
-
-		panel = QtGui.QLabel('BOING')
-
-		# LAYOUT ---------------------------------------------------------------
-
-		leftLayout = QtGui.QVBoxLayout(None)
-		leftLayout.addWidget(self.projectButton)
-		leftLayout.addWidget(self.assetList)
-		self.assetList.setMinimumWidth(150)
-		layout.addLayout(leftLayout)
-
-		splitter1 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter1')
-		splitter1.setOrientation(Qt.Horizontal)
-		layout.addWidget(splitter1)
-
-		splitter2 = stateful.StatefulSplitter(self, 'PublishedWindow-splitter2')
-		splitter2.setOrientation(Qt.Vertical)
-		splitter1.addWidget(splitter2)
-		splitter1.addWidget(self.publishList.widget)
-
-		splitter2.addWidget(self.mainFileList.widget)
-		splitter2.addWidget(self.childFileList.widget
-
-		self.mainFileList.GRID.CONTROLLER.\
-		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
-
-		self.mainFileList.toolBar.filters_changed.connect(
-		    lambda *x: self._onFileListFiltersChanged())
-"""
+	def restoreDefaults(self):
+		qsettings = QtCore.QSettings(*self._app_id_refactor)
+		qsettings.clear()
+		self._RESTORED_DEFAULTS = True
+		self.APP.show_info('Restored defaults. Restart for changes to take effect')
 
 
-SINGLETON_WIDGETS = {}
+	def __misc_gui(self): pass
 
-def gui(class_, parent=None, run=True, *args, **kwargs):
-	name = str(class_)
-	if name in SINGLETON_WIDGETS:
-		SINGLETON_WIDGETS[name].show()
-		return SINGLETON_WIDGETS[name]
+	def closeEvent(self, event):
+		"""Hide window if running inside Maya, Nuke or similar. If running
+		standalone, call App.shutdown() to remove refrences to Qt objects, them
+		save prefrences and exit"""
+		self._log.debug('')
+		if 'maya' in sys.executable:
+			self.hide()
+			print 'DONT DIE ON ME, ARGENTINA'
+			event.ignore()
+		else:
+			self.APP.shutdown()
+			super(PublishedWindow, self).closeEvent(event)
 
-	if 'maya' in sys.executable and parent is None:
-		from qshot.qt import mayaWindow
-		parent = mayaWindow()
-	if run:
-		app = QtGui.QApplication([])
+
+	def getTab(self, name):
+		"""Returns the tab widget for given panel.
+		Use ``getPanel()`` to get the actual panel widget."""
+		if name=='notes':
+			return  self.fileList.sidePanel.tabs['NotePanelXYZ']
+		if name=='publishEvents':
+			return  self.fileList.sidePanel.tabs['PublishEvent']
+		elif name == 'explorer':
+			return self.fileList.sub_tabs.tabs['fileBrowser']
+		elif name == 'childFiles':
+			return self.fileList.sub_tabs.tabs['childFiles']
+		elif name == 'log':
+			return self.fileList.sub_tabs.tabs['log']
+		else:
+			raise NotImplementedError(name)
 
 
-	def _trackObjects(window):
-		def getChildren(widgets):
-			if not isinstance(widgets, list):
-				qtdb.monitor_qobject_lifetime(widgets, str(widgets))
-			else:
-				for w in widgets:
-					if isinstance(w, QtGui.QWidget):
-						qtdb.monitor_qobject_lifetime(w, str(w))
-						getChildren(w.children())
-					elif isinstance(w, QtCore.QObject):
-						qtdb.monitor_qobject_lifetime(w, str(w))
+	def getPanel(self, name):
+		"""Returns the pane widget for given name.
+		Use ``getTab()`` to get the parent tab widget."""
+		if name=='notes':
+			return self.getTab('notes').content
+		if name=='publishEvents':
+			return self.getTab('publishEvents').content
+		elif name == 'explorer':
+			return self.getTab('explorer').content
+		elif name == 'childFiles':
+			return self.getTab('childFiles').content
+		elif name == 'log':
+			return self.getTab('log').content
+		else:
+			raise NotImplementedError(name)
 
-		getChildren(window.children())
 
-	@qtdb.dbg_info
-	def launch(class_, *args):
-		window = class_(*args)
-		_trackObjects(window.widget)
+	def panelVisible(self, name):
+		panel = self.getTab(name)
+		if name in ('publishEvents','notes'):
+			return panel.isVisible() and panel.width() > 20 and panel.width() > 20
+		if name in ('explorer','childFiles','log'):
+			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
 
-		if qshot.STANDALONE:
-			import qshot.qt.darkscheme as dar
-			dar.applyScheme(window.widget)
 
-		# preselect gunn
-		index = window.assetList.model().index(0,0).child(1, 0)
-		window.assetList.setCurrentIndex(index)
-		window._onAssetListClicked(window.assetList.currentItem(), 1)
+	def _addWidgetToolTips(self):
+		qth._addWidgetToolTips(self)
 
-		window.show()
-		return window
 
-	window = launch(PublishedWindow, None, None)
-	SINGLETON_WIDGETS[name] = window
-	if run:
-		app.exec_()
-	else:
-		return window
+	def _onSubtabBuilt(self, tabWidget, code, label, lazyWidget, widget):
+		# @8474874 goddamm laziness: Connect signals later
+		if code == 'log' and hasattr(self, '_logEntriesHACK'):
+			for entry in self._logEntriesHACK:
+				self.fileList.sub_tabs.tabs['log'].load(entry)
+			del(self._logEntriesHACK)
+
+
+	def __misc(self): pass
+
+	def logEntry(self, operation, data):
+		data = data or {}
+		data = data.copy()
+		data.update({'operation': operation,
+		             'filepath': data.get('filepath',''),
+		             'time': dt.datetime.now()})
+		logTab = self.getTab('log')
+		if 'LazyWidget' not in str(logTab):
+			logTab.load(data)
+		else:
+			# stupid hack - fill up a list with events, so that they will be
+			# displayed if log panel is built
+			if not hasattr(self, '_logEntriesHACK'):
+				self._logEntriesHACK = []
+			self._logEntriesHACK.append(data)
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
-	window1 = gui(None, True)
-	window2 = gui(None, True)
-	window3 = gui(None, True)
-	sys.exit(app.exec_())
+	import application
+	qapp, _splashscreen = application._show_splashscreen()
+	app = application.PublishApp()
+	app.show()
+	if _splashscreen:
+		_splashscreen.hide()
+		_splashscreen.deleteLater()
+	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
+	app.exec_()

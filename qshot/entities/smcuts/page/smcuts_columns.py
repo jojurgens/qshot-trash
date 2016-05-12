@@ -1,14 +1,16 @@
 import time
+import qshot
 from qshot.qt import QtGui
-from qshot.qgrid.columns import Column
 from qshot.loggers import register_logger
-import qshot.qgrid.data
-import qshot.qgrid.delegates
 import qshot.programs.dragon.cuts as cuts
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
-class CutTextCell(qshot.qgrid.data.Cell):
+class CutTextCell(qgrid_data.Cell):
 	def setCellData(self):
 		tm = time.time()
 		super(CutTextCell, self).setCellData()
@@ -21,7 +23,7 @@ class CutTextCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class CutTextDelegate(qshot.qgrid.delegates.BaseDelegate):
+class CutTextDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data, **kwargs):
 		fontColor, backgroundColor = super(CutTextDelegate, self)\
 		    .getColors(painter, option, index, data, **kwargs)
@@ -121,7 +123,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 
 				self.columns.append(col)
 			else:
-				if not isinstance(entry, Column):
+				if not isinstance(entry, qgrid_columns.Column):
 					raise TypeError(str(entry))
 				if entry.code in columns_width:
 					entry.width = columns_width[entry.code]
@@ -159,6 +161,6 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 ####				}
 ####				if config:
 ####					col.update(config)
-####				self.columns.append(Column(**col))
+####				self.columns.append(qgrid_columns.Column(**col))
 ##
 ##		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
