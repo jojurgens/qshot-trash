@@ -13,13 +13,25 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
+	def createAction(self, name, enabled=True):
+		emit = self.signal_command.emit
+		entity_arg = {'entities': self.selectedEntities()}
+		config = _ACTIONS[name].copy()
+		config.pop('shortcut')
+		return  qth.makeAction(self, 
+                               callback = lambda: emit(name, entity_arg),
+                               enabled = enabled,
+                               **config)
+
 	def add_items(self):
 		conf = self.first.columnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}
 		emit = self.signal_command.emit
 
-		file_exists = Path(data['code']).exists()
+		file_exists = Path(data['full_path']).exists()
+		import qshot.apps.published.published_window_scratch as scratch
+		is_current_file = scratch.is_loaded_in_hostapp(data['full_path'])
 
 		if conf.code=='thumbnail':
 			qth.makeAction(self, 'Update Thumbnail',
@@ -31,52 +43,34 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 
 		if not file_exists:
-			qth.makeAction(self, 'Create File',
-				           lambda: emit('integrator_create_file', entity_arg),
-				           qicons.filetypes.ma,
-			               enabled = self.single)
+			self.createAction('integrator_create_file', self.single)
 		else:
 			if data['id'] is None:
-				qth.makeAction(self, 'Register File',
-					           lambda: emit('register_existing_file', entity_arg),
-				               qicons.actions.database_add,
-				               enabled = self.single)
-			if not MAYA:
-				qth.makeAction(self,  callback=lambda: emit('integrator_launch_file', entity_arg),
-		                   **_ACTIONS['integrator_launch_file'])
+				self.createAction('register_existing_file', self.single)
 
-##				qth.makeAction(self, 'Launch',
-##					           lambda: emit('integrator_launch_file', entity_arg),
-##					           qicons.apps.maya,
-##				               enabled = self.single)
-			else:
-				import pymel.all as pc
-				file_is_open = data['code']==pc.sceneName()
-				qth.makeAction(self,  
-				    callback = lambda: emit('integrator_open_file', entity_arg),
-				    **_ACTIONS['integrator_open_file'])
+			self.createAction('integrator_launch_file')
 
-				qth.makeAction(self, 'Import',
-					           lambda: self.signal_command.emit('maya_import', entity_arg),
-					           qicons.filetypes.ma,
-				               enabled = self.single)
-				qth.makeAction(self, 'Create Reference',
-					           lambda: self.signal_command.emit('maya_reference', entity_arg),
-					           qicons.filetypes.mb,
-				               enabled=not file_is_open)
+			if MAYA:
+				for name, enabled in (['integrator_open_file', True],
+				                      ['integrator_import_file', not is_current_file],
+				                      ['integrator_reference_file', not is_current_file],
+				                      ['','']):
+					if not name:
+						self.addSeparator()
+					else:
+						self.createAction(name, enabled)	
 				self.addSeparator()
 
+				
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
 		               ima.icon('fileopen'),
 		               enabled = self.single)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Save Snapshot',
-	                   lambda: emit('integrator_save_snapshot', entity_arg),
-	                   qicons.actions.save_grey,
-	                   tooltip = 'Nigger banana',
-	                   enabled = self.single and file_exists)
+		self.createAction('integrator_save_snapshot', self.single and file_exists)
+		if MAYA:
+			self.createAction('integrator_save_as', self.single and not is_current_file)
 		self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
@@ -85,6 +79,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qth.makeAction(self, 'Copy File Path',
 	                   lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
 	                   ima.icon('editpaste'))
+
+		if 'qshot-dev' in __file__:
+			self.addSeparator()
+			qth.makeAction(self, 'Set as current file', self._set_current_file)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
@@ -108,3 +106,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def _addSelectionMenu(self):
 		pass
+
+	def _set_current_file(self):
+		"""Hack used while debugging - pretend that selected file is loaded in Maya"""
+		import __main__
+		__main__.CURRENT_FILE = self.first.sourcedata['full_path']
+		self.signal_command.emit('reload', {'what':'filelist'})
+		

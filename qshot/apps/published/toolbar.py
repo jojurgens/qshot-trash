@@ -1,11 +1,13 @@
 # -*- coding: utf-8-*-
-
+import sys
+from qshot import odict
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 import qshot.gui.misc
-from actions import _ACTIONS, tooltit
+from actions import _ACTIONS, _tooltip
+MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
 
 class ToolBar(QtGui.QToolBar):
@@ -32,64 +34,75 @@ class ToolBar(QtGui.QToolBar):
 			maya_impr = qicons.qshot.maya3_import
 			maya_refr = qicons.qshot.maya3_reference
 		#------------------------------------------------
-		actions = self._actions = {}
+		actions = self._actions = odict()
 
 		actions['open_parent'] = \
 		    qth.makeAction(self, 'Folder',
 		                   lambda: emit('open_parent'),
 		                   ima.icon2('fa.folder-open', scale_factor=0.8),
-		                   shortcut = 'Ctrl+1',
+		                   shortcut = 'Altt+F',
 		                   tooltip = 'Open parent folder')
-		self.addSeparator()
+		#self.addSeparator()
 
 
-		actions['integrator_create_file'] = \
-		    qth.makeAction(self, 'Create',
-		                   lambda: emit('integrator_create_file'),
-		                   qicons.qshot.maya_create,
-		                   shortcut = 'Ctrl+K',
-		                   tooltip = tooltit('integrator_create_file',
-		                                     'Create file and add to database'))
+##		actions['integrator_create_file'] = \
+##		    qth.makeAction(self, 'Create',
+##		                   lambda: emit('integrator_create_file'),
+##		                   qicons.qshot.maya_create,
+##		                   shortcut = 'Ctrl+K',
+##		                   tooltip = _tooltip('integrator_create_file',
+##		                                     'Create file and add to database'))
 
-		actions['integrator_launch_file'] = \
-		    qth.makeAction(self,  callback=lambda: emit('integrator_launch_file'), 
-		                   **_ACTIONS['integrator_launch_file'])
+		for x in ('integrator_create_file',
+		          'integrator_launch_file',
+		          'integrator_open_file',
+		          'integrator_import_file',
+		          'integrator_reference_file'):
+			actions[x] = qth.makeAction(self,  callback=lambda: emit(x),  **_ACTIONS[x])
 
-		actions['integrator_open_file'] = \
-		    qth.makeAction(self,  callback=lambda: emit('integrator_open_file'), 
-		                   **_ACTIONS['integrator_open_file'])
+##		actions['integrator_open_file'] = \
+##		    qth.makeAction(self,  callback=lambda: emit('integrator_open_file'), 
+##		                   **_ACTIONS['integrator_open_file'])
+##
+##		actions['integrator_import_file'] = \
+##		    qth.makeAction(self,  callback=lambda: emit('integrator_import_file'), 
+##		                   **_ACTIONS['integrator_import_file'])
 
-		actions['integrator_import_file'] = \
-		    qth.makeAction(self, 'Import',
-		                   lambda: emit('integrator_import_file'),
-		                   maya_impr,
-		                   shortcut = 'Ctrl+I',
-		                   tooltip = tooltit('integrator_create_file',
-		                                     'mport file'))
+##		actions['integrator_import_file'] = \
+##		    qth.makeAction(self, 'Import',
+##		                   lambda: emit('integrator_import_file'),
+##		                   maya_impr,
+##		                   shortcut = 'Ctrl+I',
+##		                   tooltip = _tooltip('integrator_create_file',
+##		                                     'mport file'))
 
-		actions['integrator_reference_file'] = \
-		    qth.makeAction(self, 'Reference',
-		                   lambda: emit('integrator_reference_file'),
-		                   maya_refr,
-		                   shortcut = 'Ctrl+R',
-		                   tooltip = tooltit('integrator_reference_file',
-		                                     'Create reference'))
-		self.addSeparator()
+##		actions['integrator_reference_file'] = \
+##		    qth.makeAction(self, 'Reference',
+##		                   lambda: emit('integrator_reference_file'),
+##		                   maya_refr,
+##		                   shortcut = 'Ctrl+R',
+##		                   tooltip = _tooltip('integrator_reference_file',
+##		                                     'Create reference'))
+		#self.addSeparator()
 
-		actions['register'] = \
-		    qth.makeAction(self, 'Register',
-		                   lambda: emit('register_existing_file'),
-		                   qicons.actions.database_add,
-		                   shortcut = 'Ctrl+D',
-		                   tooltip = tooltit('register_existing_file',
-		                                     'Add file to database'))
+		if not MAYA:
+			actions[x] = qth.makeAction(self,  
+			                            callback=lambda: emit('register_existing_file'),  
+			                            **_ACTIONS['register_existing_file'])
+##			actions['register'] = \
+##			    qth.makeAction(self, 'Register',
+##			                   lambda: emit('register_existing_file'),
+##			                   qicons.actions.database_add,
+##			                   shortcut = 'Ctrl+D',
+##			                   tooltip = _tooltip('register_existing_file',
+##			                                     'Add file to database'))
 
 		actions['integrator_save_snapshot'] = \
 		    qth.makeAction(self, 'Snapshot',
 		                   lambda: emit('integrator_save_snapshot'),
-		                   qicons.actions.save_grey,
+		                   qicons.actions.save_blue,
 		                   shortcut = 'Ctrl+S',
-		                   tooltip = tooltit('integrator_save_snapshot',
+		                   tooltip = _tooltip('integrator_save_snapshot',
 		                                     'Save a snapshot of currently open file'))
 
 		actions['integrator_publish'] = \
@@ -97,16 +110,28 @@ class ToolBar(QtGui.QToolBar):
 		                   lambda: emit('integrator_publish'),
 		                   qicons.qshot.qpublish16,
 		                   shortcut = 'Ctrl+U',
-		                   tooltip = tooltit('integrator_publish',
+		                   tooltip = _tooltip('integrator_publish',
 		                                     'Publish currently open file'))
-		self.addSeparator()
 
-		actions['integrator_create_thumbnail'] = \
+		actions['integrator_save_as'] = \
+		    qth.makeAction(self, 'Save As',
+		                   lambda: emit('integrator_save_as'),
+		                   qicons.actions.save_as,
+		                   shortcut = 'Shift+Ctrl+S',
+		                   tooltip = _tooltip('integrator_save_as',
+		                                     'Save current file as the default workfile for selected task'))
+		#self.addSeparator()
+
+		self._spacer = QtGui.QWidget(self)
+		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred)
+		self.addWidget(self._spacer)
+
+		actions['new_asset'] = \
 		    qth.makeAction(self, 'New Asset',
 		                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
 		                   qicons.actions.new,
 		                   shortcut = 'Ctrl+N',
-		                   tooltip = tooltit('',
+		                   tooltip = _tooltip('',
 		                                     'Create a new Asset in Qshot'))
 
 		actions['integrator_create_thumbnail'] = \
@@ -114,17 +139,15 @@ class ToolBar(QtGui.QToolBar):
 		                   lambda: emit('integrator_create_thumbnail'),
 		                   qicons.film.camera_negative,
 		                   shortcut = 'Ctrl+T',
-		                   tooltip = tooltit('integrator_create_thumbnail',
+		                   tooltip = _tooltip('integrator_create_thumbnail',
 		                                     'Create a screengrab to use as thumbnail'))
+		for ac in actions.values():
+			ac._TEXT = ac.text()
 
-		self._spacer = QtGui.QWidget(self)
-		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred);
-		self.addWidget(self._spacer);
-
-		import qshot.apps.qtray.launcher as launcher
-		self.launcher = None
-		self._qlaunchButton = launcher.qlaunchButton(self)
-		self.addWidget(self._qlaunchButton)
+##		import qshot.apps.qtray.launcher as launcher
+##		self.launcher = None
+##		self._qlaunchButton = launcher.qlaunchButton(self)
+##		self.addWidget(self._qlaunchButton)
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
@@ -167,6 +190,23 @@ class ToolBar(QtGui.QToolBar):
 		self.createEntity = []
 		self.createEntity.append(gui)
 
+	def resizeEvent(self, event):
+		print self.width(), self.sizeHint()
+		for ac in self._actions.values():
+			ac.setText(ac._TEXT)
+		if self.width() < self.sizeHint().width():
+			actions = self._actions.values()
+			actions.reverse()
+			i = 0
+			while self.width() < self.sizeHint().width() and i<len(self._actions):
+				actions[i].setText('')
+				i += 1
+##		if self.width()<791:
+##			self.setStyleSheet('QToolBar{spacing:0px;}')
+##		else:
+##			self.setStyleSheet('')
+			
+		super(ToolBar, self).resizeEvent(event)
 
 
 

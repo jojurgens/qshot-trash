@@ -12,40 +12,95 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
+FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
+
 if MAYA:
 	import pymel.all as p
 
-def tooltit(command, text):
+def _tooltip(command, text):
 	if 'qshot-dev' in __file__:
 		return '<b>%s</b><br>%s' % (command, text)
 	return text
 
-##maya = 3
-##if maya==1:
-##	icon_maya_open = qicons.qshot.maya1_open
-##	icon_maya_impr = qicons.qshot.maya1_import
-##	icon_maya_refr = qicons.qshot.maya1_reference
-##if maya==2:
-##	icon_maya_open = qicons.qshot.maya2_open
-##	icon_maya_impr = qicons.qshot.maya2_import
-##	icon_maya_refr = qicons.qshot.maya2_reference
-##if maya==3:
-##	icon_maya_open = qicons.qshot.maya3_open
-##	icon_maya_impr = qicons.qshot.maya3_import
-##	icon_maya_refr = qicons.qshot.maya3_reference
 
 _ACTIONS = {
+
     'integrator_launch_file': {'label': 'Launch',
                                'icon': qicons.qshot.maya_launch_20,
                                'shortcut': 'Ctrl+L',
-                               'tooltip': tooltit('integrator_launch_file',
+                               'tooltip': _tooltip('integrator_launch_file',
                                                   'Open file in new Maya')},
+
+    'integrator_create_file': {'label': 'Create',
+                               'icon': qicons.qshot.maya_create,
+                               'shortcut': 'Ctrl+K',
+                               'tooltip': _tooltip('integrator_create_file',
+                                                  'Create file and add to database')},
+
     'integrator_open_file': {'label': 'Open',
                              'icon': qicons.qshot.maya3_open,
                              'shortcut': 'Ctrl+O',
-                             'tooltip': tooltit('integrator_open_file',
-                                                'Open file')}
+                             'tooltip': _tooltip('integrator_open_file',
+                                                'Open file')},
+
+    'integrator_import_file': {'label': 'Import',
+                               'icon': qicons.qshot.maya3_import,
+                               'shortcut': 'Ctrl+I',
+                               'tooltip': _tooltip('integrator_import_file',
+                                                  'Import file')},
+
+    'integrator_reference_file': {'label': 'Reference',
+                                  'icon': qicons.qshot.maya3_reference,
+                                  'shortcut': 'Ctrl+R',
+                                  'tooltip': _tooltip('integrator_reference_file',
+                                                     'Create reference')},
+
+    'register_existing_file': {'label': 'Register',
+                               #'menulabel':'Register in database',
+                               'icon': qicons.actions.database_add,
+                               'shortcut': '',
+                               'tooltip': _tooltip('register_existing_file',
+                                                  'Add file to database')},
+
+    'integrator_save_snapshot': {'label': 'Snapshot',
+                                 #'menulabel':'Save Snapshot',
+                                 'icon': qicons.actions.save_blue,
+                                 'shortcut': 'Ctrl+S',
+                                 'tooltip': _tooltip('integrator_save_snapshot',
+                                                    'Save a snapshot of currently open file')},
+
+    'integrator_publish': {'label': 'Publish',
+                           'icon': qicons.qshot.qpublish16,
+                           'shortcut': 'Ctrl+P',
+                           'tooltip': _tooltip('integrator_publish',
+                                              'Publish currently open file')},
+
+    'integrator_save_as': {'label': 'Save As',
+                           #'menulabel':'Save Current As',
+                           'icon': qicons.actions.save_as,
+                           'shortcut': 'Ctrl+Shift+S',
+                           'tooltip': _tooltip('integrator_publish',
+                                              'Save current file as the default workfile for selected task')},
 }
+
+
+##		actions['integrator_reference_file'] = \
+##		    qth.makeAction(self, 'Reference',
+##		                   lambda: emit('integrator_reference_file'),
+##		                   maya_refr,
+##		                   shortcut = 'Ctrl+R',
+##		                   tooltip = _tooltip('integrator_reference_file',
+##		                                     'Create reference'))
+
+
+##		actions['integrator_import_file'] = \
+##		    qth.makeAction(self, 'Import',
+##		                   lambda: emit('integrator_import_file'),
+##		                   maya_impr,
+##		                   shortcut = 'Ctrl+I',
+##		                   tooltip = _tooltip('integrator_create_file',
+##		                                     'mport file'))
+
                              
 
 class CommandManager(QtCore.QObject):

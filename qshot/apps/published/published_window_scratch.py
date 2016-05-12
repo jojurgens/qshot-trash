@@ -34,9 +34,7 @@ if 1:
 		sourceData = itemData[0]['sourcedata']
 		self.APP.set_context(**sourceData['context_data'])
 
-		enable = enabled_actions(sourceData, self.context)
-		for k,v in self._toolBar._actions.items():
-			v.setEnabled(k in enable)
+		_set_actions_enable(self, sourceData)
 
 		if sourceData['id'] is None \
 		   or isinstance(sourceData['id'], basestring):
@@ -83,6 +81,12 @@ if 1:
 			publishPage.GRID._afterLoad(files2, emit_selection_changed=True,
 			                            caller='FileStructure Page.load')
 
+def _set_actions_enable(self, sourceData):
+	enable = enabled_actions(sourceData, self.context)
+	for k,v in self._toolBar._actions.items():
+		v.setEnabled(k in enable)
+		#v.setVisible(k in enable)
+
 ##		if 'maya' in sys.executable:
 ##			tb = self._toolBar
 ##			actions = self._toolBar._actions
@@ -121,7 +125,8 @@ def enabled_actions(entity, context):
 			if MAYA:
 				enabled.extend(['integrator_import_file',
 				                'integrator_reference_file',
-				                'integrator_open_file'])
+				                'integrator_open_file',
+				                'integrator_save_as'])
 			enabled.append('integrator_launch_file')
 	else:
 		enabled.append('integrator_create_file')
