@@ -5,8 +5,8 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
-MAYA = 'maya' in sys.executable
-from qshot.apps.published.actions import _ACTIONS, tooltit
+from qshot.apps.published.actions import _ACTIONS
+MAYA = 'maya' in sys.executable or 'qshot-dev' in __file__
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'

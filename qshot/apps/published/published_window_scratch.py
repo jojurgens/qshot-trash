@@ -2,7 +2,7 @@
 import sys
 from qshot import Path
 import qshot.sql.model as m
-MAYA = 'maya' in sys.executable.lower()
+MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
 if 1:
 	def _onFileListClicked(self, view, itemData):
@@ -127,10 +127,17 @@ def enabled_actions(entity, context):
 		enabled.append('integrator_create_file')
 	return enabled
 
+
+
 def is_loaded_in_hostapp(filepath):
-	if MAYA:
+	import __main__
+	filepath = Path(filepath)
+	if __main__.__dict__.get('CURRENT_FILE'):
+		return filepath.equal(__main__.CURRENT_FILE)
+		
+	if 'maya' in sys.executable.lower():
 		import pymel.all as p
 		currentScene = p.sceneName()
 	else:
-		currentScene = 'S:/pipeline/test_projects/qshot_test_project/asset/char/arild/rig/dev/arild_rig.ma'
-	return Path(filepath).equal(currentScene)
+		currentScene = r"S:\pipeline\test_projects\qshot_test_project\asset\char\bartek\rig\dev\bartek_rig.ma"
+	return filepath.equal(currentScene)

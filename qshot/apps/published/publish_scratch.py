@@ -1,7 +1,8 @@
 import sys
-MAYA = 'maya' in sys.executable
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
+
+MAYA = 'maya' in sys.executable
 
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
