@@ -109,7 +109,7 @@ def _obfuscate_headerButton_contextMenu(self):
 		self._page_switch_menu.exec_(event.globalPos())
 
 	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-	              'Version', 'Assetfile', 'Take'):
+	              'Version', 'Assetfile', 'Take', 'Movie'):
 		button = getattr(self, 'pageLink_'+thing)
 		button.contextMenuEvent = \
 	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
