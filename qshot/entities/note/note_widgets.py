@@ -1,5 +1,6 @@
 import os
 import qshot
+import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
@@ -13,6 +14,32 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class NoteSubjectLineEdit(QtGui.QLineEdit):
+	i = 0
+	def __init__(self, parent):
+		super(NoteSubjectLineEdit, self).__init__(parent)
+		self.textEdited.connect(self.onTextChanged)
+		self.textChanged.connect(self.onTextChanged)
+		self._noteLengthWarning = None
+
+	def onTextChanged(self, text):
+		noteWidget = self.parent().parent().parent().parent().parent().parent()
+		if len(text) > noteWidget.subject_max_length:
+			self.setStyleSheet('color: red')
+			if self._noteLengthWarning \
+			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
+			   and self._noteLengthWarning.isVisible():
+				return
+			else:
+				pop = show_popup_message2(noteWidget, 'subject_length_warning',
+					                     ("%i: Subject line shouldn't be more than %i "
+					                      "characters") % (self.i, noteWidget.subject_max_length),
+					                     timeout = 2000, move_to = self)
+				self.i += 1
+				self._noteLengthWarning = pop
+		else:
+			self._hidePopup()
+			self.setStyleSheet('border: 1px solid grey')
+
 	def focusInEvent(self, event):
 		self.setStyleSheet('border: 1px solid grey')
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
@@ -21,6 +48,12 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
 			self.setStyleSheet('border: 1px solid transparent')
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
+
+	def _hidePopup(self):
+		if self._noteLengthWarning \
+	       and not qshot.qt.isdeleted(self._noteLengthWarning):
+			self._noteLengthWarning.hide()
+			self._noteLengthWarning.deleteLater()
 
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
@@ -577,24 +610,30 @@ def show_popup_message(parent, what, lines, timeout=4000, move_to=None):
 	#LOG('')
 	from qshot.qt.gpl.message import PopupMessageWidget
 	popup = parent.popups[what]
-##	if what=='subject_length':
-##		popup
 	if popup:
 		# todo: reset timer instead of hiding
 		popup.hide()
 		popup.deleteLater()
 
+	parent[popups][what] = show_popup_message2(parent, what, lines, timeout, move_to)
+	return parent.popups[what]
+
+
+def show_popup_message2(parent, what, lines, timeout=4000, move_to=None):
+	#LOG('')
+	from qshot.qt.gpl.message import PopupMessageWidget
 	if isinstance(lines, basestring):
 		lines = [lines]
 
-	parent.popups[what] = PopupMessageWidget(parent)
-	parent.popups[what].showMessage('<br>'.join(lines), timeout=timeout)
+	popup = PopupMessageWidget(parent)
+	popup.showMessage('<br>'.join(lines), timeout=timeout)
 
-	pos_x = (parent.width()/2) - (parent.popups[what].width()/2)
-	pos_y = 40 # parent.height() - (parent.popups[what].width()/2)
+	pos_x = (parent.width()/2) - (popup.width()/2)
+	pos_y = 40 # parent.height() - (popup.width()/2)
 
-	if move_to:
-		parent.popups[what].updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
+	if move_to is not None:
+		popup.updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
 	else:
-		parent.popups[what].updatePosition(QtCore.QPoint(pos_x, pos_y))
-	return parent.popups[what]
+		popup.updatePosition(QtCore.QPoint(pos_x, pos_y))
+
+	return popup
