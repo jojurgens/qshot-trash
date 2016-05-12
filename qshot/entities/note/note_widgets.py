@@ -17,7 +17,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 	i = 0
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
-		self.textEdited.connect(self.onTextChanged)
+		#self.textEdited.connect(self.onTextChanged)
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
 

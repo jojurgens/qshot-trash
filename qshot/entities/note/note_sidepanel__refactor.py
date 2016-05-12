@@ -107,36 +107,22 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		self.setPlaceholderText('Write Note...')
 		self._startedEditing = False
 		self._currentValue = ''
-		self.textEdited.connect(self.onTextEdited)
-		##self.textChanged.connect(self.onTextChanged)
+		self.textChanged.connect(self.onTextEdited)
+
+	def onTextEdited(self, text):
+		self._onStartedEditing(text)
+		self._check_subject_text(text)
+		self.setFocus()
+
 
 	def _onStartedEditing(self, text):
 		if not self._startedEditing:
 			self._startedEditing = True
 			self.startedEditing.emit()
 
-	def onTextEdited(self, text):
-		self._onStartedEditing(text)
-		self._check_subject_text()
-		self.setFocus()
 
-	def _check_subject_text(self):
+	def _check_subject_text(self, text):
 		"""Clean up contents of subject line. Applies color warning when text is too long."""
-		#LOG('')
-		""" autostep
-		firstword, step = get_step_from_text(self)
-
-		stepCombo = self.gui.step_combo
-		if step and stepCombo.currentText().lower() != step['code']:
-			stepCombo.set_value(step['code'], blockSignals=True)
-			originalPalette = stepCombo.palette()
-
-			show_popup_message(self, 'step', 'Auto-set step', timeout=750)
-			self.gui.step_label.setStyleSheet('color:yellow')
-			stepCombo.setStyleSheet('color:yellow')
-			QtCore.QTimer.singleShot(750, lambda: self.gui.step_label.setStyleSheet(''))
-			QtCore.QTimer.singleShot(750, lambda: stepCombo.setStyleSheet(''))
-		"""
 		text = self.text() # stupid: make it QLineEdit
 		if '\n' in text or '\t' in text or text.startswith(' '):
 			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
@@ -155,6 +141,7 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.gui.f_subject.setTextCursor(textCursor)
 			return
 
+	def _checkTextLength(self, text):
 		noteWidget = self.parent().parent().parent().parent().parent()
 		if len(text) > self.subject_max_length:
 			self.setStyleSheet('color: red}')

@@ -44,6 +44,7 @@ def find_note(*args, **kwargs):
 
 class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
+	subject_max_length = 40
 
 	def __init__(self, parent, config_page, daddy, widgets=None, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
@@ -432,6 +433,22 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def setEnabled(self, state):
 		raise Exception('setEnabled')
 
+	def _setStepFromSubject(self, text):
+		stepCombo = self.gui.step_combo
+		firstword, step = notepanel_scratch.get_step_from_text(text, stepCombo.data)
+
+		if step and stepCombo.currentText().lower() != step['code']:
+			stepCombo.set_value(step['code'], blockSignals=True)
+			originalPalette = stepCombo.palette()
+
+# bug #993823: can't position stepCombo popup correctly
+##			#self.pipup = note_widgets.show_popup_message2(
+##			   self, 'step', 'Auto-set step', timeout=750, move_to2=stepCombo)
+			self.gui.step_label.setStyleSheet('color:yellow')
+			stepCombo.setStyleSheet('color:yellow')
+			QtCore.QTimer.singleShot(1000, lambda: self.gui.step_label.setStyleSheet(''))
+			QtCore.QTimer.singleShot(1000, lambda: stepCombo.setStyleSheet(''))
+
 
 	def __load(): pass
 
@@ -646,17 +663,17 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	              type = -1,
 	              status = -1,
 	              step = -1):
-		#if self.isCreating(): huh?
-		#	raise Exception('self.isCreating()')
-		""" 2.6 autostep
+		self.__debug('')
+		gui = self.gui
+		steps = gui.step_combo.data
 
-		firstword, step = get_step_from_text(self)
+		def strip_step_from_subject(subject):
+			# 2.6 autostep
+			firstword, step = notepanel_scratch.get_step_from_text(subject, steps)
 		if step:
 			if subject.lower().startswith(firstword+':'):
 				subject = subject[len(firstword)+1:].strip()
-		"""
-		self.__debug('')
-		gui = self.gui
+			return subject
 
 		import qshot
 		DEBUG = []
@@ -677,21 +694,24 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				note.step = step
 			else:
 				DEBUG.append(3)
-				note.subject = gui.f_subject_edit.text()
-				note.content = gui.f_content_edit.toPlainText()
+				note.subject = subject
+				note.content = content
 			DEBUG.append(4)
 
 		else:
-			creating_new = True
 			subject = self.DADDY.newNoteBox.f_subject.text()
+			subject = strip_step_from_subject(subject)
 			content = self.DADDY.newNoteBox.f_content.toPlainText()
-			DEBUG.append(5)
 
 			if not subject and not content:
 				QtGui.QMessageBox.warning(self, "Nothing to save",
 					                       "Please enter some text", QtGui.QMessageBox.Ok)
 				DEBUG.append(6)
 				return
+
+
+			creating_new = True
+			DEBUG.append(5)
 
 
 			ARGS = {'subject': subject,
