@@ -70,8 +70,9 @@ def do_condition(E, condition):
 			return tag_hack(getattr(E, field), comparison, value)
 
 		# VERSION LIGHT/RENDER HACK 2016-05-12
-		if field=='step' and E.__tablename__=='Version':
+		if field=='step' and E.__tablename__ in ('Version','Movie'):
 			if isinstance(value, (list,tuple)):
+				value = [x.lower() for x in value]
 				if 'light' in value and 'render' not in value:
 					value.append('render')
 				if 'render' in value and 'light' not in value:
