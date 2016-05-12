@@ -68,6 +68,19 @@ def do_condition(E, condition):
 ##			value = list(value)
 		if field == 'tagstr':
 			return tag_hack(getattr(E, field), comparison, value)
+
+		# VERSION LIGHT/RENDER HACK 2016-05-12
+		if field=='step' and E.__tablename__ in ('Version','Movie'):
+			if isinstance(value, (list,tuple)):
+				value = [x.lower() for x in value]
+				if 'light' in value and 'render' not in value:
+					value.append('render')
+				if 'render' in value and 'light' not in value:
+					value.append('light')
+			elif isinstance(value, basestring):
+				if value in ('light','render'):
+					value = ('light','render')
+		        
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
