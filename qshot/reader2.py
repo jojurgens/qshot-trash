@@ -305,7 +305,9 @@ def add_master_version_to_shot(entities, step='date', inject=False, inject_thumb
 	except:
 		pass
 
-	if step not in ('date','status','step'):
+	if step in ('light','render'): # 2016-05-12
+		query = query.filter(m.Version.step.in_(('light','render')))
+	elif step not in ('date','status','step'):
 		query = query.filter(m.Version.step==step)
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
