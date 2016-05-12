@@ -586,7 +586,7 @@ def show_splashscreen(image_path):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (255,55,55),
+	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,

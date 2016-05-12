@@ -1,11 +1,11 @@
-2.6-beta5
-2.6-beta5
-doc:2.5.6
-released:2016-05-06
+2.6
+2.6
+doc:2.6
+released:2016-05-12
 
 ==================================================
 
-# 2.6 - 2016-05-06
+# 2.6 - 2016-05-12
 
 This is the first Animando/Elias Qshot version
 
@@ -66,8 +66,10 @@ This is the first Animando/Elias Qshot version
   - Scan Versions gui: Show cancel button; added qshot.PYTHONW
 
 **QGRID:** 
-  - Dont emit layoutChanged() on mouseMove unless over filmstrip. Fixes annoying disappearing values on bottom row
-  - Removed shitty piece of code that made Gallery INSANELY slow. Still slooooow though
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip. 
+    Fixes annoying disappearing values on bottom row
+  - Removed shitty piece of code that made Gallery INSANELY slow. 
+    Still slooooow though
   - Mega clean Grid._on_data_edited()
 
 **STUFF**
@@ -96,8 +98,8 @@ This is the first Animando/Elias Qshot version
   - Rv FPS use project setting
   - Nuke 10/Assist - launch from Qshot and QLaunch
   - Gallery status_changed column
-
-
+  - Task summary cell: Show days worked on final tasks; red font on overdue tasks
+  - Avoid ugly printing error by create_thumbnail (bad file descriptor)
 
 
 
