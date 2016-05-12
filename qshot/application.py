@@ -26,7 +26,6 @@ class QshotApp(_qshot_core.Application):
 			           'tagListWidget': {}}
 		self.APPS = {'BatchGuiApp':[]}
 
-		self.api = ApiConnector(self)
 		self.reader = DataReader(self)
 
 		# WingIDE helpers
@@ -209,10 +208,6 @@ class QshotApp(_qshot_core.Application):
 			raise qshot.ArgumentError('More than one entity type in list')
 		return typ[0]
 
-	def select(self, *args, **kwargs):
-		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		return self.api.select(*args, **kwargs)
-
 	def validate(self, entity_type, column, value, entity=None):
 		# validate_save entity_type  key
 		#               Asset        code
@@ -228,13 +223,6 @@ class QshotApp(_qshot_core.Application):
 				self.page().reloadGrid()
 				return False
 		return True
-
-	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
-		return self.api.set_value(entity_type, ids, key, value)
-
-	def find(self, *args, **kwargs):
-		return self.api.find(self, *args, **kwargs)
 
 	def load(self, *args, **kwargs):
 		return self.reader.load(*args, **kwargs)
@@ -407,38 +395,10 @@ viewManager() viewManager
 
 
 
-class ApiConnector(object):
-	data_source = 'api'
-	def __init__(self, app):
-		self.app = app
-		self._registry_find = []
-		self._registry_set_value = []
-
-	def select(self, table, columns, where, group_by='', order_by='code'):
-		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		import qshot.api.requests as req
-		return req.select(table, columns, where, group_by, order_by, _secret_arg='3jkedjeie')
-
-	def set_value(self, entity_type, ids, key, value):
-		"""Set value on given column on one or many rows"""
-		self._registry_set_value.append([entity_type, ids, key, value])
-		import qshot.api.requests as req
-		return req.set_value(entity_type, ids, key, value, _secret_arg='3jkedjeie')
-
-	def find(self, *args, **kwargs):
-		import qshot.api.find as find
-		self._registry_find.append(args, kwargs)
-		kwargs['_secret_arg'] = '3jkedjeie'
-		return find.find(*args, **kwargs)
-
-##	def execute_query(self, *args, **kwargs):
-##		import qshot.sql.helpers as sqh
-##		kwargs['_secret_arg'] = '3jkedjeie'
-##		sqh.execute(*args, **kwargs)
-
 class DataReader(QtCore.QObject):
 	def __init__(self, app):
 		self.app = app
+		isinstance(app, QshotApp)
 		self.engine = app.engine
 		self.api = app.api
 

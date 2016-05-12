@@ -75,6 +75,7 @@ class Application(object):
 		self.APP_WIDGETS = {}
 		self.window = None
 
+		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
 
 		self.context = None
@@ -206,6 +207,39 @@ class Application(object):
 	                                    [QMessageBox.No, QMessageBox.No][default_yes])
 		return reply == QMessageBox.Yes
 
+
+	def show_question2(self, text, title='Question',
+	                   informative_text = '',
+	                   detailed_text = '',
+	                   default_button = None,
+	                   buttons = None,
+	                   move_to_cursor = True,
+	                   move_to_widget = False):
+		from qshot.qt import QtGui, QtCore
+		default_button = default_button or QtGui.QMessageBox.Yes
+		buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+
+		msg = QtGui.QMessageBox(self.window)
+		if detailed_text:
+			msg.setDetailedText(detailed_text)
+		if informative_text:
+			msg.setInformativeText(informative_text)
+		if text:
+			msg.setText(text)
+
+		msg.setStandardButtons(buttons)
+		msg.setDefaultButton(default_button)
+		msg.setIcon(QtGui.QMessageBox.Question)
+		sizeHint = msg.sizeHint()
+		msg.resize(sizeHint)
+		if move_to_widget:
+			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
+		if move_to_cursor:
+			cpos = QtGui.QCursor.pos()
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+		x = msg.exec_()
+		return x
+
 	def _show_messagebox(self, level, message, title=''):
 		#self.__log.debug('%s %s' % (level, message))
 		from qshot.qt.QtGui import QMessageBox
@@ -269,9 +303,28 @@ class Application(object):
 
 
 	def __data(): pass
+	# Not quite sure if these belong here, or should be on QshotApp class
+	# QLoadApp needs ``set_value``
 
-##	def validate(self, entity_type, key, value, entity=None):
-##		return True
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def select(self, *args, **kwargs): # deprecate?
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def execute_query(self, *args, **kwargs):
+		"""Execute an Sql query"""
+		return self.api.execute(*args, **kwargs)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(self, *args, **kwargs)
+
+	def validate(self, *args, **kwargs):
+		"""Data validator. Must be implemented in child class"""
+		return True
+
 
 	def __settings(): pass
 
@@ -388,6 +441,36 @@ class Application(object):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_reload_button(self.window)
 
+
+
+class ApiConnector(object):
+	data_source = 'api'
+	def __init__(self, app):
+		self.app = app
+		self._registry_find = []
+		self._registry_set_value = []
+
+	def select(self, table, columns, where, group_by='', order_by='code'):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot.api.requests as req
+		return req.select(table, columns, where, group_by, order_by, _secret_arg='3jkedjeie')
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		self._registry_set_value.append([entity_type, ids, key, value])
+		import qshot.api.requests as req
+		return req.set_value(entity_type, ids, key, value, _secret_arg='3jkedjeie')
+
+	def find(self, *args, **kwargs):
+		import qshot.api.find as find
+		self._registry_find.append(args, kwargs)
+		kwargs['_secret_arg'] = '3jkedjeie'
+		return find.find(*args, **kwargs)
+
+##	def execute_query(self, *args, **kwargs):
+##		import qshot.sql.helpers as sqh
+##		kwargs['_secret_arg'] = '3jkedjeie'
+##		sqh.execute(*args, **kwargs)
 
 
 class Commands(object):
