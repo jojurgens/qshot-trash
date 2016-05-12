@@ -10,6 +10,7 @@ from qshot.gui.splashscreen import SPLASH
 import entity_grid_inject
 import entity_grid_load
 import qshot.api.requests as requests
+import qshot.application
 
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
@@ -33,9 +34,14 @@ class Grid(entity_grid_inject.GridInject,
 	             app_id = None,
 	             parent_widget = None,
 	             classes = None,
-	             gridConfig = None
+	             gridConfig = None,
+	             MEGA = None
 	             ):
 		#del(fiskefett) #debug
+		assert MEGA is not None
+		self.APP = qshot._get_app_from_parent(DADDY)
+		isinstance(self.APP, qshot.application.QshotApp)
+
 		self.DADDY = DADDY
 		self.gridConfig = gridConfig
 		if auto_load:
@@ -233,8 +239,10 @@ class Grid(entity_grid_inject.GridInject,
 				return True
 
 		if instaLoadTasks(): # end 2.3 > 2.4
-			self.__debug('fetch tasks right away; sorting by '+\
-		                  self.model().modelSortConfig['name'].split(':')[-1])
+			msg = ('fetch tasks right away; sorting by '+\
+			       self.model().modelSortConfig['name'].split(':')[-1])
+			self.__debug(msg)
+
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
 				e['tasks'] =  tasks.get(e['id'])
@@ -401,11 +409,8 @@ class Grid(entity_grid_inject.GridInject,
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
-		filters = filters or self._current_filters
-		if filters==qshot.NO_VALUE:
-			filters
-		# _current_filters isnt set on Note page
 
+		filters = filters or self._current_filters
 
 		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
@@ -499,9 +504,12 @@ class Grid(entity_grid_inject.GridInject,
 					id_page2 = id(self.DADDY.ENTITY_LIST2)
 					id_cont2 = id(self.CONTROLLER.DATA.sourceData)
 					if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-							print 'data mismatch after clear'
+						print 'data mismatch after clear'
 				else:
 					self.CONTROLLER.clear()
+					# 2016 this so goddamn buggy. poor coding from 2014
+					# self.DADDY.ENTITY_LIST2 is property method
+					self.ENTITY_LIST2 = self.CONTROLLER.DATA.sourceData
 				return
 
 
@@ -608,57 +616,33 @@ class Grid(entity_grid_inject.GridInject,
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
 	                    MULTI_SAVE=False, highlight=False):
-		import qshot.sql.save
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 1'
-
-		# validate_save entity_type  key
-		#               Asset        code
-		#               Take         status
-		if self.page_type=='Asset' and column.code=='code':
-			message = ('Are you absolutely sure that you want to rename this asset?\n'
-			           'If any work has been done on it, or tasks have already been\n'
-			           'this may cause a lot of problems.\n\n'
-			           'If you\'re currently setting up a new project, or are simply \n'
-			           'adding some thingamaboob that you\'ve just modeled, you\'ll\n'
-			           'probably be fine. Otherwise, talk to Jo first.')
-			reply = QtGui.QMessageBox.question(self.view(),
-		            'Careful, young Skywalker', message,
-		            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-		            QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				self.reload()
+		def _stupid_hack():
+			# Stupid hack for handling cases where the same signal is emitted twice
+			# Not sure if this is still needed
+			if bugfixwhore is not None:
+				bugfixwhore
+			if bugfixwhore and bugfixwhore in self.RECEIVED:
+				# are we still using bugfixwhore?
+				self.__signal('already received, abort')
+				self.RECEIVED.append(bugfixwhore)
+				# breakpoint!
 				return
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 2'
-
-		if bugfixwhore is not None:
-			bugfixwhore
-		if bugfixwhore and bugfixwhore in self.RECEIVED:
-			# are we still using bugfixwhore?
-			self.__signal('already received, abort')
 			self.RECEIVED.append(bugfixwhore)
-			# breakpoint!
+		_stupid_hack()
+		# ----------------------------------------------------------------------
+		if isinstance(column, dict):
+			column_code = column['code'] # save tag from Details bug
+		else:
+			column_code = column.code
+
+		if not self.APP.validate(self.page_type, column_code, rowdata, value):
+			# Just reload whole grid, so updated value is removed.
+			# Of course this should be done in a  better way
+			self.reload()
 			return
-		self.RECEIVED.append(bugfixwhore)
-		if CONFIG.PRINT_SETTING_DATA: # 2.37 KeyError
-			print '$edit: _on_data_edited 3'
 
-		self.__signal('received model.DATA_CHANGED')
-		try:
-			self.DADDY.widget.setCursor(Qt.BusyCursor)
-		except:
-			try:
-				self.DADDY.DADDY.widget.setCursor(Qt.BusyCursor)
-			except:
-				pass
+		self.APP.setBusyCursor(2000)
 
-		if isinstance(column, basestring):
-			column # breakpoint
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
-			print '$edit: _on_data_edited 4'
-
-		# TAKE HACK
 		if isinstance(rowdata, list):
 			print '#bug 38939: rowdata type 1: list' # breakpoint 2015-03-30
 			# wtf, is this SOMETIMES passed as list and sometimes as dict or whaaaat
@@ -673,19 +657,13 @@ class Grid(entity_grid_inject.GridInject,
 					if not changed_status:
 						return
 
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 5'
-
 		if not MULTI_SAVE:
 			rowdata = [rowdata]
 		self.__debug('call requests.set_value)')
-		changed_records = requests.set_value(rowdata[0]['entity_type'],
+		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
 	                                         [d['id'] for d in rowdata],
 	                                         column['code'],
 	                                         value)
-
-		if CONFIG.PRINT_SETTING_DATA:
-			print '$edit: _on_data_edited 6'
 
 		if CONFIG.INJECT:
 			self._after_data_changed(column['code'], value, changed_records,
@@ -693,16 +671,7 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			self.reload('_on_data_edited')
 
-		try:
-			self.DADDY.widget.setCursor(Qt.ArrowCursor)
-		except:
-			self.DADDY.DADDY.setCursor(Qt.ArrowCursor)
-
-		if CONFIG.PRINT_SETTING_DATA:# 2.37 KeyError
-			print '$edit: _on_data_edited 8'
-
-
-	# moved all inject methods from here
+		self.APP.setArrowCursor()
 
 
 

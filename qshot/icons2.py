@@ -81,6 +81,7 @@ class _Icons(_sdict):
 ICONS = Icon(_ROOT)
 
 filetypes         = _Icons(ICONS + 'fileicons/ext/')
+fileicons         = _Icons(ICONS + 'fileicons/')
 filetypes.folder  = ICONS + 'fileicons/folder.gif'
 filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
 filetypes.tree    = ICONS + 'fileicons/tree.png'

@@ -13,6 +13,7 @@ Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.gui.splashscreen import SPLASH
 SPLASH.showMessage('Loading entity_page ', True)
 import qshot
+import qshot.application
 SPLASH.showMessage('Loaded qshot', True)
 import qshot.config_tasks
 SPLASH.showMessage('Loaded config_tasks', True)
@@ -43,13 +44,6 @@ import qshot.qt.widgets.stateful
 SPLASH.showMessage('Loaded toolbar', True)
 
 LABELS = False
-if qshot.__version__.startswith('2'):
-	from qshot import Path
-	compatibilityshit = Path(qshot.ROOT, 'gui/widgets/__init__.pyc')
-	if compatibilityshit.exists():
-		[p.delete() for p in compatibilityshit.parent.files('*.pyc')]
-		compatibilityshit.parent.rmdir()
-		raise Exception('An error occurred. Please restart')
 from qshot.gui.widgets import RotatedLabel
 
 SPLASH.showMessage('Loaded qshot.gui.widgets')
@@ -161,6 +155,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def __init__(self, parent,
 	             project = None,
+	             MEGA = None,
 	             projectname = '',
 	             app_id = None,
 	             beta = None,
@@ -175,6 +170,23 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		tm = ttm()
 		self.__log.critical('%s.__init__()' % self.__class__.__name__)
 		self.DICT = self.__dict__
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		# 2016 APP refactor
+		if MEGA:
+			self.APP = MEGA
+		else:
+			self.APP = qshot._get_app_from_parent(parent)
+
+		if app_id and app_id != self.APP.__id__:
+			raise qshot.ArgumentError('app_id')
+		if config_global and config_global is not self.APP.global_config:
+			raise qshot.ArgumentError('config_global')
+		app_id = self.APP.__id__
+		config_global = self.APP.global_config
+		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 		self._PAGE_IDS[len(self._PAGE_IDS)] = self
 		self._PAGE_ID = len(self._PAGE_IDS)
 		self._parentPage = parentPage
@@ -382,19 +394,19 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'CONTROLLER'):
 			# todo 2.0: move to subpage
 			for view in self.CONTROLLER.views.views():
-				self.__log.debug(self.SIGNALS.connect(
-				    view, 'showingContextMenu', self, '_on_show_contextmenu'))
+				self.SIGNALS.connect(
+				    view, 'showingContextMenu', self, '_on_show_contextmenu')
 
 				#for view in self.CONTROLLER.views.views():
 				if hasattr(view, 'showingTaskMenu'):
-					self.__log.debug(self.SIGNALS.connect(
-					    view, 'showingTaskMenu', self, '_on_show_taskmenu'))
+					self.SIGNALS.connect(
+					    view, 'showingTaskMenu', self, '_on_show_taskmenu')
 
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed'))
+			self.SIGNALS.connect(
+			    self.CONTROLLER.VIEW.header(), 'sectionResized', self, '_on_view_changed')
 
-			self.__log.debug(self.SIGNALS.connect(
-			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed'))
+			self.SIGNALS.connect(
+			    self.CONTROLLER.VIEW.header(), 'sectionCountChanged', self, '_on_view_changed')
 
 			def emit_data_loaded(x):
 				self.__log.debug('EntityPage emit data_loaded')
@@ -443,7 +455,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if hasattr(self.sidebar, 'fill_seqlist'):
 			# used by Shot, Version, Task, Take etc
-			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist) # breakpoint 2015-09-11
+			self.widget.signal_got_sequence_list.connect(self.sidebar.fill_seqlist)
 
 		self.views().gridView.receivedDropShit.connect(self._on_received_drop)
 		self.views().boxView.receivedDropShit.connect(self._on_received_drop)
@@ -528,7 +540,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def __data():pass
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         maintain_selection=True, caller='EntityPage'):
+	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
 
@@ -540,28 +552,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		               clear=clear,
 		               force=force,
 		               inject=inject,
-		               caller=caller)
+		               caller=caller, **kwargs)
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
 		self.GRID.reload(*args, **kwargs)
 
 	def _onDataLoaded(self, sourceData):
-		# TODO: DONT RECEIVE SOURCEDATA?
-		if CONFIG.TASK_TOTAL and self.config_page['page_type']=='Task':
-			sourceData = self.CONTROLLER.sourceData()
-			bottomBar = self.CONTROLLER.viewManager.bottomBar
-			bottomLabel = self.CONTROLLER.viewManager.bottomLabel
-			if sourceData.count == sourceData.total_count:
-				bottomBar.hide()
-			elif sourceData.limit:
-				bottomLabel.setText(('Showing %i of %i items - '
-				                     '<a href="bah" style="color:lightBlue"> Load All</a>') \
-				                    % (sourceData.count,sourceData.total_count))
-				bottomBar.show()
-			else:
-				bottomBar.hide()
-
 		if self.hasMainTabs():
 			try:
 				self.tab_details._load_shot_grid
@@ -627,12 +624,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                                            title=True, caller='Shotpage.get_sequences')
 
 		message = 'Fetched %i sequences from db in %s seconds' % (len(self.sequences), round(ttm()-tm, 4))
-		self.__log.critical(message)
+		self.__log.info(message)
 		print message
 
 		if emit:
-			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" \
-			              % len(self.sequences))
+			self.__log.debug("SIGNAL: Page.get_sequences > emit got_sequences([%s])" % len(self.sequences))
 			self.widget.signal_got_sequence_list.emit(self.sequences)
 
 		return self.sequences
@@ -733,7 +729,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 
 	def new_rows(self, ids):
-		self.__log.debug('maintain selection: %s'%ids) # breakpoint 2015-09-11
+		# breakpoint 2015-09-11
+		self.__log.debug('maintain selection: %s'%ids)
 
 		indexes = []
 		view = self.view()
@@ -838,10 +835,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.__log.debug('no filters - clear grid')
 			self.clear()
 			return
-		try:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
-		except:
-			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		try:
+		filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
+##		except:
+##			filters = self.sidebar.get_filters('EntityPage._on_sidebar_filters_changed')
 		if not filters or self.empty_filters(filters):
 			if self.config_page['auto_load']:
 				# clean up this: supposed to show ALL assets etc on load
@@ -882,8 +879,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(menu, 'show_error'):
 			menu.show_error.connect(lambda t, m: self.show_error(m, t))
 
-		if hasattr(menu, 'signal_refresh_thumbnails'):
-			menu.signal_refresh_thumbnails.connect(self.cmd_refresh_thumbnails)
 		if hasattr(menu, 'signal_thumbnail_command'):
 			menu.signal_thumbnail_command.connect(self.cmd_thumbnail_command)
 
@@ -967,11 +962,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			sourcedata = cell.sourcedata
 		id = sourcedata['id']
 
-		print '_on_received_drop', id, dropped
-		import qshot.gui.thumbnail
-		print 'reload qshot.gui.thumbnail'
-		reload(qshot.gui.thumbnail)
-
 		if dropped[0].startswith('qshot_drag'):
 			dropped[0] = eval(dropped[0].split('|')[-1])
 			dropped[0] = dropped[0][0]['path']
@@ -996,9 +986,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
-				reload(qshot.gui.thumbnail.thumbnail)
 				try:
-					qshot.gui.thumbnail.thumbnail.SAVE_MOVIE(self.page_type, id, dropped[0])
+					qshot.thumbnail_butthurt.SAVE_MOVIE(self.page_type, id, dropped[0])
 				except Exception as err:
 					self.show_error(err.message)
 					return
@@ -1020,18 +1009,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			w,h, fit = 320, 180, '16:9'
 
 
-		import qshot._shameful_hacks as shame
-		# qshot.gui.thumbnail.save_thumbnail
-		shame.thumbnail_route_saves_hackbang('EntityPage__on_received_drop',
-		                                     projectname = self.projectname,
-		                                     entity_type = self.page_type,
-		                                     entity_id = id,
-		                                     source = dropped[0],
-		                                     fit = fit,
-		                                     error_callback = lambda *x: self.show_error(*x),
-		                                     target_width = w,
-		                                     target_height = h,
-		                                     secret_argument = '2398238')
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_from_drop(projectname = self.projectname,
+		                                 entity_type = self.page_type,
+		                                 entity_id = id,
+		                                 source = dropped[0],
+		                                 fit = fit,
+		                                 error_callback = lambda *x: self.show_error(*x),
+		                                 target_width = w,
+		                                 target_height = h)
 		self.reloadGrid(caller='_on_received_drop')
 
 	def _on_hotkey_pressed(self, hotkey):
@@ -1238,8 +1224,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 
@@ -1254,15 +1239,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _on_hotkey_pressed(self, hotkey):
 		# this method exists above as well
-		if hotkey in ('Ctrl+C', 'Ctrl+V') and self.GRID.view().isEditing:
-			return
-		if hotkey == 'Ctrl+C':
-			self.widget.signal_command.emit('copyLink',
+##		if hotkey in ('Ctrl+C', 'Ctrl+V') and not self.GRID.view().isEditing:
+##			return
+		if hotkey == 'Ctrl+C' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('copy_link',
 			                                {'page': self,
 			                                 'time_called': time.time(),
 			                                 'secretArgument':2309309})
-		if hotkey == 'Ctrl+V':
-			self.widget.signal_command.emit('pasteLink',
+		if hotkey == 'Ctrl+V' and not self.GRID.view().isEditing:
+			self.widget.signal_command.emit('paste_link',
 			                                 {'secretArgument':2309309})
 
 		if not hasattr(self, 'sidebar'):
@@ -1283,6 +1268,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		elif hotkey=='Ctrl+Backspace':
 			self.hide_rows(selected=False)
+
+	def _command_delegator2(self, operation):
+		args = {'entities': self.selectedEntities(),
+		        'page': self,
+		        'command2': True,
+		        'project': self.project}
+		self.widget.signal_command.emit(operation, args)
 
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
@@ -1388,142 +1380,63 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			# Signals emitted from subtabs arent sent up to MainWindow.
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
-			if self.isSubTab() \
-			   and what in ('copyLink','popupMessage', 'show_info_popup'):
-				mainWindow = self.config_global['mainwindow_instance']
-				mainWindow._command_delegator(what, args)
+			if self.isSubTab():
+				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take'):
+					mainWindow = self.config_global['mainwindow_instance']
+					mainWindow._command_delegator(what, args)
+				else:
+					raise qshot.FUCK_THIS_SHIT("Cannot pass signal '%s' up to mainWindow" % what)
 			else:
 				self.widget.signal_command.emit(what, args)
 
-##		elif what == 'open_dir_calledFromVersionMenu_2015-11-25':
-##			self.cmd_open_dir()
+	def cmd_thumbnail_command(self, operation):
+		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % operation)
+		entities = self.selectedEntities()
+		self.APP.thumbnail_command(operation, entities)
+		self.reloadGrid(caller='cmd_thumbnail_command>%s'%operation)
 
 
-	def cmd_refresh_thumbnails(self, fit=None):
-		self.__log.debug('')
-		entities = self.get_selected_entities()
-##		if CONFIG.THUMBNAIL_CLEANUP:
-		import qshot.api.thumbnail2 as api_thumbnail2
-		print 'RELOAD api_thumbnail2'
-		reload(api_thumbnail2)
-		api_thumbnail2.refresh_thumbnails_command(self.page_type, entities, fit)
-		self.reloadGrid('cmd_refresh_thumbnails')
+	def cmd_open_dir(self, paths='', use_view_under_mouse=False):
+		self.__log.debug(u"EntityPage.cmd_open_dir(paths=%s)" % paths)
+		if paths:
+			raise qshot.ArgumentError('Okay, paths ARE being passed to cmd_open_dir')
 
-
-	def cmd_thumbnail_command(self, what):
-		self.__log.debug(u"EntityPage.cmd_thumbnail_command(what='%s')" % what)
-		if what in ('clear', 'clear_thumbnail'):
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_thumbnails(self, entities)
-
-		if what=='clear_filmstrip':
-			entities = self.get_selected_entities()
-			import qshot.gui.thumbnail.thumbnail_scratch as thumbnail_scratch
-			print 'RELOAD thumbnail_scratch'
-			reload(thumbnail_scratch)
-			thumbnail_scratch.clear_filmstrip(self, entities)
-
-		elif what=='refresh':
-			self.cmd_refresh_thumbnails()
-
-
-	def cmd_open_dir(self, paths=''):
-		self.__log.debug(u"EntityPage.cmd_open_dir(paths='%s')" % paths)
-		if paths and isinstance(paths, basestring):
-			paths = paths,
-
-		if not paths or paths==('',):
-			if CONFIG.use_view_under_mouse:
-				view = self.CONTROLLER.viewUnderMouse()
-			else:
-				view = self.views().currentView
-			rows = view.getSelected()
-
-			if not rows:
-				QtGui.QMessageBox.warning(self.widget,
-				                          'Angry man says:', 'Nothing selected.',
-				                          QtGui.QMessageBox.Ok)
-				return
-
-		if len(rows) > 10:
-			reply = QtGui.QMessageBox.question(self.widget,
-			                                   "That's a lot",
-			                                   'Are you sure you want to open %i folders?' % len(rows),
-			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                   QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.No:
-				return
-
-		if self.page_type in ('Shot', 'Version'):
-			if self.page_type == 'Shot' \
-			   and self.project['technique'] == 'Stop Motion':
-				import qshot.entities.take.page.take_actions as take_actions
-				take_actions.open_shot_folder(self.widget, self.get_selected_entities())
-				return
-			missing = []
-			def callback(missing, entity_type, entity, projectpaths, path, result):
-				if not result:
-					missing.append(path)
-
-			import qshot.commands as cmd
-			for r in rows:
-				cmd.open_dir(self.page_type, r.sourcedata,
-				             callback = lambda *x: callback(missing, *x))
-			if missing:
-				if len(missing)==1:
-					self.show_error('Could not find folder\n' + missing[0])
-				else:
-					self.show_error('Could not find folders\n' + '\n'.join(missing))
-			return
-
-
-		if self.page_type == 'Sequence':
-			paths = []
-			for r in rows:
-				paths.append('%s/footage/%s' % (r.sourcedata['project']['path_root'],
-				                                r.sourcedata['code']))
-
-		elif self.page_type == 'Take':
-			import qshot.programs.dragon.paths as dragon_paths
-			paths = []
-			for r in rows:
-				takedata = r.sourcedata
-				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				paths.append(takedir)
-
+		if use_view_under_mouse:
+			rows = self.CONTROLLER.viewUnderMouse().getSelected()
+			raise Exception('not Implemented')
 		else:
-			paths = [r.sourcedata['path_root'] for r in rows]
-			paths = [p for p in paths if p]
+			rows = self.views().currentView.getSelected()
 
-		if not paths:
-			QtGui.QMessageBox.critical(self.widget,
-			                           'Can\'t do that!',
-			                           'The root folder has not been set for any of the selected items',
-			                           QtGui.QMessageBox.Ok)
+		if not rows:
+			self.APP.show_warning('Nothing selected.')
 			return
 
-		missing = []
-		for path in paths:
-			if os.path.exists(path):
-				if path.startswith('//'):
-					path = path.replace('/','\\')
-				os.startfile(path)
-			else:
-				missing.append(path)
+		if len(rows) > 10 and not self.APP.show_question(
+			    'Are you sure you want to open %i folders?' % len(rows),
+			    'Lots of folders'):
+			return
 
-		if missing:
-			QtGui.QMessageBox.critical(self.widget, u'Error',
-			                           ('Could not find\n.%s') % '\n'.join(missing),
-			                           QtGui.QMessageBox.Ok)
+		entities = [x.sourcedata for x in rows]
+		self.APP.open_dir(entities)
+
 
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
-			ids = [r.id for r in records]
-			self.reloadGrid(filters=qshot.NO_VALUE, force_load=ids, select_rows=ids)
+			new_ids = [r.id for r in records]
+			# Just reloading won't work in some cases, so make a new filter whereby we
+			# load all currently loaded rows, plus the entity that was just created
+			load_ids = [x['id'] for x in self.ENTITY_LIST2]
+			load_ids.extend(new_ids)
+
+			self.load(filters = {'conditions': {
+			                       'conditions': [['id', 'is', load_ids]],
+			                       'operator': 'and'},
+			                     'operator': 'and'},
+			          caller = 'cmd_create',
+			          select_rows = new_ids,
+			          emit_selection_changed = True)
+
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
 		gui.after_save.connect(after_save)

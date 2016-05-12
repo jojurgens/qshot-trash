@@ -1,7 +1,8 @@
 # This module is located outside the main qQshot filder, so that we can import it fast as fuck
 import os, sys, time
-import database_config
 import UserDict
+import inspect
+import database_config
 
 
 # Set the default Qt version. This will be switched automatically to PySide
@@ -111,7 +112,7 @@ class Application(object):
 				spec = inspect.getargspec(func)
 				if len(spec.args) > 2:
 					func(**args)
-				elif spec.args == 2:
+				elif len(spec.args) == 2:
 					func(args)
 			else:
 				func()
@@ -129,7 +130,7 @@ class Application(object):
 					self._show_messagebox('warn', unicode(err))
 				except Exception as err:
 					self.show_traceback(err)
-				self.raise_exception(err)
+					self.raise_exception(err)
 
 
 	def raise_exception(self, err):
@@ -186,6 +187,38 @@ class Application(object):
 	                                    QMessageBox.Yes | QMessageBox.No,
 	                                    [QMessageBox.No, QMessageBox.No][default_yes])
 		return reply == QMessageBox.Yes
+
+	def show_question2(self, text, title='Question',
+	                   informative_text = '',
+	                   detailed_text = '',
+	                   default_button = None,
+	                   buttons = None,
+	                   move_to_cursor = True,
+	                   move_to_widget = False):
+		from qshot.qt import QtGui, QtCore
+		default_button = default_button or QtGui.QMessageBox.Yes
+		buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+
+		msg = QtGui.QMessageBox(self.window)
+		if detailed_text:
+			msg.setDetailedText(detailed_text)
+		if informative_text:
+			msg.setInformativeText(informative_text)
+		if text:
+			msg.setText(text)
+
+		msg.setStandardButtons(buttons)
+		msg.setDefaultButton(default_button)
+		msg.setIcon(QtGui.QMessageBox.Question)
+		sizeHint = msg.sizeHint()
+		msg.resize(sizeHint)
+		if move_to_widget:
+			msg.move(moveTo.mapToGlobal(move_to_widget.pos()))
+		if move_to_cursor:
+			cpos = QtGui.QCursor.pos()
+			msg.move(QtCore.QPoint(cpos.x() - sizeHint.width()/2, cpos.y()))
+		x = msg.exec_()
+		return x
 
 	def _show_messagebox(self, level, message, title=''):
 		#self.__log.debug('%s %s' % (level, message))
@@ -553,7 +586,7 @@ def show_splashscreen(image_path):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (222,222,222),
+	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
@@ -585,9 +618,8 @@ def show_splashscreen(image_path):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + 5,  75, 15,
-						     Qt.AlignRight | Qt.AlignTop,
-						     detailed_version)
+			painter.drawText(x + w - 80, y + h -15,  75, 15,
+			                 Qt.AlignRight | Qt.AlignBottom, version)
 			y += 17
 
 			import database_config
@@ -595,10 +627,9 @@ def show_splashscreen(image_path):
 				painter.drawText(x + w - 80, y,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             'test db')
-				y += 17
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
+	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
 	SPLASH = Splash(pixmap)
 	SPLASH.show()
 

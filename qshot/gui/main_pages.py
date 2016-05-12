@@ -87,19 +87,23 @@ class PageManager(QtGui.QWidget):
 		signal_view_selection_changed_VIEW       = QtCore.pyqtSignal(object)
 		signal_after_view_selection_changed_VIEW = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent,
-	             config_global=None,
-	             app_id=None,
-	             HACK=False):
+	def __init__(self, parent, APP):
 		super(PageManager, self).__init__(parent)
 		self.__debug('')
 
-		self._app_id = app_id
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = APP
+		if qshot.MEGA:
+			self._app_id = APP.app_id
+			self.config_global = APP.global_config
+		else:
+			assert not APP
+			self._app_id = parent.parent()._app_id
+			self.config_global = parent.parent().config_global
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.DICT = self.__dict__
 		self.history = []
 		self.history_current = -1
-
-		self.config_global = config_global
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
 		self.emptyWidget = QtGui.QWidget(self)
@@ -112,9 +116,6 @@ class PageManager(QtGui.QWidget):
 		self.gui = self
 		self.centralwidget = self
 		self.widget = self
-
-		if HACK:
-			self.add_page('pelle2', 'Shot') # decr
 
 	# linkbar
 	def add_page(self, project, etype, build=True, select_initial_entity=None):

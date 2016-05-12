@@ -11,21 +11,20 @@ import qshot
 import qshot.qgrid.methods
 import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-from qshot.gui.pages.filterbox_old import FilterBoxOLD
+import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-NAG = qshot.loggers.annoying_logging['SideBar']
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+NAG = loggers.annoying_logging['SideBar']
 
 # page
 class SideBar(stateful.StatefulScrollArea):
 	page_type = None
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').info \
-	    if NAG else lambda *x: x
+	__debug = loggers.register_logger(_LOGNAME+'.SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.__debug('')
@@ -164,7 +163,7 @@ class SideBar(stateful.StatefulScrollArea):
 		for code, box in self.boxes.items():
 			if hasattr(box, 'has_filters'):
 				state = box.has_filters()
-				if state:
+				if state and code in self.accordions: # georg's goddamn bug
 					self.accordions[code].setShowClearButton(state, repaint=True)
 
 
@@ -233,7 +232,7 @@ class SideBar(stateful.StatefulScrollArea):
 		self.__debug2('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
 			self.__debug(str(box))
-			if isinstance(box, FilterBoxOLD):
+			if isinstance(box, task_sidebar_box.TaskFilterBox):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
@@ -422,7 +421,7 @@ class FilterBox(Box):
 	#sig_filterbox_clear_selection = QtCore.pyqtSignal()
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 
-	__debug = qshot.loggers.register_logger(_LOGNAME+'.FilterBox').debug
+	__debug = loggers.register_logger(_LOGNAME+'.FilterBox').debug
 
 	def __init__(self, parent=None,
 	             what = '',
@@ -780,8 +779,8 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			widget.setLayout(self.sidebar.mainLayout)
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
-			import qshot.gui.misc
-			button = qshot.gui.misc.setup_reload_button()
+			import qshot.lib.debug
+			button = qshot.lib.debug.build_reload_button()
 			self.sidebar.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':

@@ -152,9 +152,10 @@ class EntityPage_Gui(object):
 			pg.sidebar_widget.hide()
 			pg.kakkakak.setContentsMargins(5, 0, 0, 0)
 
-		if (config['has_details']) \
-		   or config.get('has_notes') \
-		   or config.get('has_movie'):
+		if not hasattr(self, 'HACKSHIT_EntityTab')\
+		   and (config['has_details'] \
+		        or config.get('has_notes') \
+		        or config.get('has_movie')):
 			layout, TAB = self._hacky_sidebar_right_tabs(pg)
 			self.sidebar_right_tabwidget = TAB
 		else:
@@ -184,7 +185,7 @@ class EntityPage_Gui(object):
 
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
-		if config['has_movie']:
+		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):
 			import qshot.entities.movie.page.movie_widgets as movie_widgets
 			self.movie_view = movie_widgets.MoviePanel()
 			TAB.addTab(self.movie_view,
@@ -305,7 +306,8 @@ class EntityPage_Gui(object):
 			               'config_page': self.config_page,
 			               'config_global': self.config_global}
 			sub_tabs = entity_tabs.EntityTabWidget(self.widget, SUBTAB_ARGS,
-			                                       HACK_SHIT_daddy_Page=self)
+			                                       HACK_SHIT_daddy_Page=self,
+			                                       MEGA = self.APP)
 			self.page_layout._splitter_center__bottom_layout.setMargin(0)
 			parent_layout.addWidget(sub_tabs)
 			sub_tabs.debugLabelHack = QtGui.QLabel('fuckshit')
@@ -351,9 +353,7 @@ class EntityPage_Gui(object):
 		# oh my GOD HOW HACKY. At least pass the search field to the sidebar
 		if self.page_type=='Task':
 			def doodah(text):
-				import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
-				task_sidebar_scratch.on_searchfield_textChanged(
-			        sidebar, sidebar.SEARCH_FIELD_UGLY_HACK, text)
+				sidebar.on_searchfield_textChanged(text)
 			sidebar.SEARCH_FIELD_UGLY_HACK.textChanged.connect(doodah)
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
@@ -370,7 +370,6 @@ class EntityPage_Gui(object):
 			        lambda *x: sidebar.FILTERS_CHANGED(*x))
 		else:
 			def thatThingWasDone_diddleDiddle():
-				print 'DINGBAT DILDO--------------------------------------------'
 				# this is bound to be buggy
 				filters = sidebar.get_filters()
 				filters.pop('uid', None)
@@ -403,7 +402,8 @@ class EntityPage_Gui(object):
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.page_type,
 			                                self.projectname, self,
-			                                junior = _JUNIOR_SOLAN_HACK)
+			                                junior = _JUNIOR_SOLAN_HACK,
+			                                MEGA = self.APP)
 
 			if hasattr(tab_details.gui, 'gridCombo'):
 				import qshot.qgrid.gridCombo
@@ -492,6 +492,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_open_dir.connect(lambda *x: self.cmd_open_dir(*x))
 		toolbar.signal_create.connect(  lambda *x: self.cmd_create(*x))
 		toolbar.signal_command.connect( lambda *x: self._command_delegator(*x))
+		toolbar.signal_command2.connect( lambda x: self._command_delegator2(x))
 		if qshot.USERNAME=='jo':
 			try:
 				toolbar.setToolTip('<pre>page: %s\ngrid: %s\nview: %s</pre>'
@@ -515,7 +516,8 @@ class EntityPage_Gui(object):
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
 
-		args = dict(DADDY = self,
+		args = dict(DADDY          = self,
+		            MEGA           = self.APP,
 		            page_type      = self.config_page['page_type'],
 		            projectname    = self.config_page['projectname'],
 		            name           = self.config_page['name'],
@@ -662,8 +664,7 @@ class EntityPage_Gui(object):
 		if hasattr(self, 'step'):
 			prefix = self.projectname+'/step'
 			settings.setValue(prefix, self.step)
-			self.__log.debug("    %s: '%s'" \
-			             % (prefix , settings.value(prefix, '')))
+			self.__log.debug("    %s: '%s'" % (prefix , settings.value(prefix, '')))
 		else:
 			self.__log.debug("%sPage has no steps" % self.page_type)
 

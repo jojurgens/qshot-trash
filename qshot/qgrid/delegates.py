@@ -30,8 +30,8 @@ import editors
 class HtmlDelegate(BaseDelegate):
 	'''Handles drawing html *and* word wrapped plain text'''
 	_minimumWrapHeight = 30
-##	def __init__(self, *args, **kwargs):
-##		super(HtmlDelegate, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(HtmlDelegate, self).__init__(*args, **kwargs)
 
 	def paintText(self, painter, option, index, fontColor, data, text):
 		rect = option.rect
@@ -177,6 +177,8 @@ class SpinBoxDelegate(BaseDelegate):
 
 		if self.noButtons:
 			self.editor.setButtonSymbols(QtGui.QAbstractSpinBox.NoButtons)
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.editor
 
 	def setEditorData(self, spinBox, index):
@@ -215,6 +217,8 @@ class DateDelegate(BaseDelegate):
 		raise Exception('camelot_editors')
 		self.eeditor = camelot_editors.DateEditor(parent)
 		self.eeditor.editingFinished.connect(self.commitAndCloseEditor) # camelot specific. do we need this?
+
+		self.parent().isEditing = True # must be included in all createEditor methods
 		return self.eeditor
 
 	def setModelData(self, editor, model, index):
@@ -572,12 +576,14 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 		self.paintBackground(painter, option, index, drawTopGridLine=True,
 		                     alternatingRowColors=False, hover=True)
+		self._paintFilmStrip(painter, option, index)
 
-		if imageColumns:
-			if img and img not in self.pixmaps:
-				pixmap = QtGui.QPixmap(img)
-				self.pixmaps[img] = [pixmap, pixmap.width()]
-
+###		if 1:
+##			THIS shitty piece of code made Gallery INSANELY slow
+##			if img and img not in self.pixmaps:
+##				pixmap = QtGui.QPixmap(img)
+##				self.pixmaps[img] = [pixmap, pixmap.width()]
+##
 ##			if self.FISKEFEST:
 ##				html = self._get_html__infoBox(img, item, doc)
 ##			else:
@@ -591,9 +597,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 ##			else:
 ##				sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
 ##				if sourcedata:
-			if 1:
-				self._paintFilmStrip(painter, option, index)
-
+###			if 1:
 ##				if self.isUnderCursor(index):
 ##					if 'jsj' in __file__:
 ##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
@@ -978,6 +982,7 @@ class ProgressBarDelegate(BaseDelegate):
 # ------------------------------------------------------------------------------
 
 class CompleterDelegate(BaseDelegate):
+	"""This is deprecated, I think"""
 	def __init__(self, parent,
 	             allow_custom = True,
 	             listGetter = None,
@@ -1021,7 +1026,9 @@ class CompleterDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.widget
 
 
 	def onItemSelected(self, text):
@@ -1124,7 +1131,9 @@ class ComboDelegate(BaseDelegate):
 		# Once the user clicks on a different cell, the view will know that
 		# it should close the current editor
 		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-		return None
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return combo
 
 
 ##	def onItemSelected(self, text):

@@ -3,7 +3,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.toolbar3 as tb3
 from qshot.loggers import register_logger, get_logname
-from qshot.gui.widgetss.searchField import SearchField
+from qshot.gui.widgets.searchField import SearchField
 _LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
@@ -36,6 +36,7 @@ class ToolBar(tb3.ToolBar):
 		self.location_all = QtGui.QRadioButton('All')
 		self.location_oslo = QtGui.QRadioButton('Oslo')
 		self.location_grini = QtGui.QRadioButton('Grini')
+		self.location_animando = QtGui.QRadioButton('Animando')
 		self.location_all.setChecked(True)
 		l = QtGui.QLabel('    Location:  ')
 		l.setStyleSheet('color: rgb(200,200,200)')
@@ -43,6 +44,7 @@ class ToolBar(tb3.ToolBar):
 		self.mainLayout.addWidget(self.location_all)
 		self.mainLayout.addWidget(self.location_oslo)
 		self.mainLayout.addWidget(self.location_grini)
+		self.mainLayout.addWidget(self.location_animando)
 
 		spacerItem1 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		qth.createSpacer(self.mainLayout, 1, 1, True)

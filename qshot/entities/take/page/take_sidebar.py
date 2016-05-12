@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
 
-import qshot.loggers
-_LOGNAME = qshot.loggers.get_logname(__file__)
-
 import qshot.sql.helpers as sqh
 import qshot.api.requests as requests
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.config_tasks as cnf_tasks
 import qshot.gui.pages.sidebar as sidebar
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
 
 getdata = requests._take_sidebar__get_stuff
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
 
-	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
+	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 
 
 	def add_items(self, seqlist_height=120):

@@ -33,7 +33,6 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_show_message = QtCore.pyqtSignal(str, str, str)
 
-	signal_refresh_thumbnails = QtCore.pyqtSignal(str)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 	signal_set_dirty = QtCore.pyqtSignal(dict)
 
@@ -41,26 +40,19 @@ class ViewContextMenu(QtGui.QMenu):
 	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
-	def __init__(self, parent, mouseClickPosition=None, *args, **kwargs):
+	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
 		tm = time.time()
 		self.__debug('menu init start')
-		self._mouseClickPosition = parent.mapToGlobal(mouseClickPosition)
-		self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
-		super(ViewContextMenu, self).__init__(parent)
-		self.hovered.connect(self.showActionToolTip)
-
-		# make disabled actions less dark
-		palette = QtGui.QPalette()
-		try:
-			bg = self.palette().background().color()
-			brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
-			brush.setStyle(Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-			self.setPalette(palette)
-		except Exception as err:
-			print 'pyside error',393931, err
-
 		self.DICT = self.__dict__
+		self.APP = MEGA
+
+		self._mouseClickPosition = QtGui.QCursor.pos()
+		#self._mouseClickGlobalPosition = parent.mapToGlobal(mouseClickPosition)
+		super(ViewContextMenu, self).__init__(parent)
+
+		self.hovered.connect(self.showActionToolTip)
+		# Remove darkened background on disabled menu items
+		dontDarkenDisabled(self)
 
 		self.selected = parent.getSelected()
 		self.single = len(self.selected)==1
@@ -140,7 +132,9 @@ class ViewContextMenu(QtGui.QMenu):
 				                lambda *x: self.show_multi_edit_gui('tags'),
 				                icon=qicons.actions.pencil_outline)
 		else:
-			self.makeAction(conf.nicename, enabled=False)
+			# Add menuItem with column title
+			if conf.code!='thumbnail':
+				self.makeAction(conf.nicename, enabled=False)
 		self.addSeparator()
 
 
@@ -301,10 +295,12 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def show_multi_edit_gui(self, dataType=''):
 		self.__debug('')
+		import qshot.gui.tagEditor2 as tagEditor2
 		if dataType=='tags':
-			import qshot.gui.tagEditor
 			#reload(qshot.gui.tagEditor)
-			qshot.gui.tagEditor.showDialog(self)
+			tagEditor2.showTagDialog(self, self.selectedEntities(),
+			                         self.first.columnConfig.code,
+			                         'show_multi_edit_gui')
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
@@ -393,7 +389,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def _addThumbnailMenu(self, refresh=True):
 		self.__debug('')
-		self.thumbnailMenu = ThumbnailMenu(self)
+		self.thumbnailMenu = ThumbnailMenu(self, self._mouseClickPosition)
 		self.thumbnailMenu.setTitle('Thumbnails')
 
 		#subMenu = CONFIG2.thumbnails_always_submenu\
@@ -497,13 +493,26 @@ class ViewContextMenu(QtGui.QMenu):
 			                            action.parent(),
 			                            action.parent().actionGeometry(action))
 
+def dontDarkenDisabled(self):
+	"""Remove darkened background on disabled menu items"""
+	palette = QtGui.QPalette()
+	try:
+		bg = self.palette().background().color()
+		brush = QtGui.QBrush(QtGui.QColor(bg.red(),bg.green(),bg.blue()))
+		brush.setStyle(Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		self.setPalette(palette)
+	except Exception as err:
+		print 'pyside error',393931, err
+
 
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
-	def __init__(self, parent):
+	def __init__(self, parent, mouseClickPosition):
 		super(ThumbnailMenu, self).__init__(parent)
 		DADDY = parent
 		subMenu = self
+		self._mouseClickPosition = mouseClickPosition
 		self._actions = {}
 
 		# this was extracted from main menu class, so still using some
@@ -532,7 +541,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 			self._actions['refresh_thumbnail'] = \
 			    makeAction(self, 'Refresh Thumbnail',
-			           lambda x: DADDY.signal_refresh_thumbnails.emit(None),
+			           lambda x: DADDY.signal_thumbnail_command.emit('refresh'),
 			           qicons.gui.thumbnail_refresh,
 			           enabled=True)
 
@@ -555,7 +564,17 @@ class ThumbnailMenu(QtGui.QMenu):
 			           enabled=True)
 
 		makeAction(self, 'Open Thumbnail Folder',
-		           self.open_thumbnail_parent,
+		           lambda: self.open_thumbnail_parent('thumbnail'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Source Folder',
+		           lambda: self.open_thumbnail_parent('origin'),
+		           qicons.folder_open,
+		           enabled=True)
+
+		makeAction(self, 'Open Thumbnail Cache Folder',
+		           lambda: self.open_thumbnail_parent('source'),
 		           qicons.folder_open,
 		           enabled=True)
 
@@ -563,17 +582,17 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.addSeparator()
 		if self.entity_type not in ('Shot','Sequence','Version','Take','Movie'):
 			makeAction(self, 'Thumbnail: Fit All',
-			           lambda x: DADDY.signal_refresh_thumbnails.emit('longest'),
+			           lambda x: DADDY.signal_thumbnail_command.emit('longest'),
 			           qicons.gui.thumbnail_fit_square,
 			           enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Width',
-				            lambda x: DADDY.signal_refresh_thumbnails.emit('width'),
+				            lambda x: DADDY.signal_thumbnail_command.emit('width'),
 				            qicons.gui.thumbnail_fit_width,
 				            enabled=1)
 
 			makeAction(self, 'Thumbnail: Fit Height',
-				            lambda x: DADDY.signal_refresh_thumbnails.emit('height'),
+				            lambda x: DADDY.signal_thumbnail_command.emit('height'),
 				            qicons.gui.thumbnail_fit_height,
 				            enabled=1)
 			self.addSeparator()
@@ -605,20 +624,18 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		#pth = self.first.sourcedata['thumbnail']
 		if thumbnail:
-			pth = thumbnail.get('thumbnail_path')
+			if what == 'origin':
+				pth = thumbnail.get('thumbnail_origin')
+			elif what == 'source':
+				pth = thumbnail.get('thumbnail_source')
+			else:
+				pth = thumbnail.get('thumbnail_path')
+
 			if pth:
 				pth = os.path.dirname(pth)
-			if not pth:
-				# this is sent all the way up to mainWindow, which took forever, and it
-				# completely pointless, since grid already has a similar method
+			if not pth or not os.path.exists(pth):
 				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'This entity has no thumbnail',
-				                           'timeout': 1000,
-				                           'point': self._mouseClickPosition})
-
-			elif not os.path.exists(pth):
-				DADDY.signal_command.emit('popupMessage',
-				                          {'message': 'Could not find thumbnail folder',
+				                          {'message': 'Could not find folder',
 				                           'timeout': 1000,
 				                           'point': self._mouseClickPosition})
 			else:
@@ -793,6 +810,13 @@ class CopyMenu(QtGui.QMenu):
 
 	def copyNames(self, comma_separated=False):
 		codes = [x['code'] for x in self.getData()]
+		try:
+			# get rid of u'unicode indicators'
+			codes = map(str, codes)
+		except:
+			# guess this has unicode - so keep it as is
+			pass
+			
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:
@@ -996,14 +1020,14 @@ class ExportMenuController(QtCore.QObject):
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
 			'export_selected_mov': {
-			    'label':    "Batch Export Selected to Quicktime",
+			    'label':    "Export Selected to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot.LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
-			    'label':    "Batch Export All to Quicktime",
+			    'label':    "Export All to Quicktime",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot.LOCATION not in ('external','animando'),
@@ -1014,7 +1038,7 @@ class ExportMenuController(QtCore.QObject):
 			    'callback': lambda: self.signal_command.emit('export_entitylist_webpage', {}),
 			    'icon':     qicons.filetypes.webpage,
 			    'tooltip':  ('Save a web page containing a basic list of all visible %s, \n'
-			                 'including thumbnails and an area where thos who prefer \n'
+			                 'including thumbnails and an area where those who prefer \n'
 			                 'analogue can write comments.') % entity_plural},
 
 			'export_entity_gallery_webpage': {

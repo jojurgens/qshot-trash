@@ -744,7 +744,19 @@ def set_master(versions, step, take=None, commit=False):
 		Version.commit()
 
 
-
+if __name__=='__main__':
+	from qshot.sql.model import Version
+	versions = Version.find(Version.step=='render',
+	                        Version.projectname=='odd')
+	versions_by_shot = dict((v.shot_id, []) for v in versions)
+	for v in versions:
+		versions_by_shot[v.shot_id].append(v)
+##		Version.shot_id==25734,
+##	                        #in_([25734, 25735, 25729, 25731, 25763, 25730]),
+##	                        Version.step=='render')
+	for shot_id, shotversions in versions_by_shot.items():
+		set_master(shotversions, 'render', commit=False)
+	versions[0].commit()
 
 ##if __name__=='__main__':
 ##	purged_versions = Version.find(Version.projectname=='knutsen',

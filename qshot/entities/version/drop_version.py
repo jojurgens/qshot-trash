@@ -49,21 +49,22 @@ def drop_version(shot, dropped):
 			                  shot = shot)
 			yield db_versions_new + db_versions_updated
 
-			import qshot.gui.thumbnail.filmstrip as filmstrip
-			import subprocess
-			command_args = dict(projectname=project.code,
-			                    refresh=False,
-			                    versions=[v.id for v in db_versions_new],
-			                    print_=True)
-			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
-			print command
-			#yield db_versions_new + db_versions_updated
-			process = subprocess.Popen(command, shell=True,
-			                           stdin=subprocess.PIPE,
-			                           stdout=subprocess.PIPE,
-			                           stderr=subprocess.STDOUT,
-			                           creationflags=0x08000000)
-			#print process.communicate()
+			# Thumbnail temp disabled
+##			import qshot.gui.thumbnail.filmstrip as filmstrip
+##			import subprocess
+##			command_args = dict(projectname=project.code,
+##			                    refresh=False,
+##			                    versions=[v.id for v in db_versions_new],
+##			                    print_=True)
+##			command = '%s "%s"' % (filmstrip.__file__, str(command_args))
+##			print command
+##			#yield db_versions_new + db_versions_updated
+##			process = subprocess.Popen(command, shell=True,
+##			                           stdin=subprocess.PIPE,
+##			                           stdout=subprocess.PIPE,
+##			                           stderr=subprocess.STDOUT,
+##			                           creationflags=0x08000000)
+##			#print process.communicate()
 		else:
 			yield None
 

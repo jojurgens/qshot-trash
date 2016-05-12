@@ -13,15 +13,14 @@ import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.config as CONFIG
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-Note, Reply = m.Note, m.Reply
-
 import qshot.qt.qthelpers as qth
 from qshot.entities.note.page.note_cell import _ICONS
 import qshot.config_tasks as config_tasks
 import qshot._shameful_hacks as shame
-
+import qshot.thumbnail_party as thumbnail_party
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_widgets_scratch as widget_scratch
+Note, Reply = m.Note, m.Reply
 
 
 from qshot.loggers import get_logname, register_logger
@@ -77,9 +76,7 @@ def DATA_save_dropped_attachment(self, path):
 			if Path(path).same(attach[0]['thumbnail_origin']):
 				print 'Image already added:',path
 
-	thumb = shame.thumbnail_route_saves_hackbang('note_dropped_attachment',
-	                                             note, self, path)
-
+	thumb = thumbnail_party.create_note_thumbnail(note, path)
 	attachment.append([thumb])
 	note.attachment = str(attachment)
 	note.commit()
@@ -377,9 +374,10 @@ def get_step_from_text(self):
 		firstword2 = 'cleanup'
 	if firstword=='edit':
 		firstword2 = 'editorial'
-
-	if firstword2 in [x['code'] for x in self.gui.step_combo.data]:
-		return firstword, [x for x in self.gui.step_combo.data\
+	steps = self.gui.step_combo.data
+	
+	if steps and firstword2 in [x['code'] for x in steps]:
+		return firstword, [x for x in steps \
 		                   if x['code']==firstword2][0]
 	return '', None
 
@@ -995,8 +993,6 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 	scribbleWindow.scribbleArea.saveImage(path, 'png')
 
 
-##	import qshot.gui.thumbnail.thumbnail as thumbnail
-##	reloax(thumbnail)
 ##	thumb = thumbnail.save_thumbnail(self, 'Note', note_id, path,
 ##	                                 fit='none', fancy_return=True)
 ##	thumbfile, sourcename = Path(thumb['thumbnail']), Path(thumb['source']).stem
@@ -1006,8 +1002,7 @@ def NOTEEDIT_save_annotated_image(self, scribbleWindow, which):
 ##	new_name = h.str_safe(new_name)
 ##	thumbfile_new_name = thumbfile.parent / new_name
 
-	thumb = shame.thumbnail_route_saves_hackbang('note_annotated_attachment',
-	                                             note, self, path)
+	thumb = thumbnail_party.create_note_thumbnail(note, path)
 
 	thumb['annotated'] = True
 ##	    'annotated':       True,

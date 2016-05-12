@@ -184,7 +184,7 @@ if 1:
 
 		# temp inline hack - show overlay icon
 		if rowSourceData and rowSourceData['entity_type']=='Assetfile' and VIEW_TYPE=='boxView':
-			_paintGalleryIcons(self, cell, painter, w, x, y, borderX1, borderY)
+			_paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY)
 
 			if showQuicktimeIcon:
 				_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
@@ -205,7 +205,7 @@ if 1:
 
 		if index:
 			if VIEW_TYPE=='boxView' and rowSourceData['entity_type'] == 'Shot'\
-			   and QCONFIG.NEW_STYLE_STATUSES:
+			   and QCONFIG.status.NEW_STYLE_STATUSES:
 				if qshot.scratch.RELOAD_STATUS_PAINT:
 					reload(qshot.scratch)
 				qshot.scratch.draw_progress_bar(painter, item.get('status'), x, y, w, -1, RECT)
@@ -303,12 +303,7 @@ if 1:
 
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
 		frameWidth = 320
-		filmstrip_path = filmstrip['path']
-		if HOSTNAME == 'qlap01':
-			filmstrip_path = filmstrip_path.replace('S:/pipeline/qshot_storage',
-		                                            'C:/qvisten_pipeline/qshot_storage')
-
-		pixmap = QtGui.QPixmap(filmstrip_path % frameWidth)
+		pixmap = QtGui.QPixmap(filmstrip['path'] % frameWidth)
 
 		'''Figure out scale and offset amount in order to show the correct
 		filmstrip frame. Note that we *first* crop the image, *then* scale it'''
@@ -370,15 +365,6 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-		if HOSTNAME == 'stasjon70 NO WAY COCKSUCKER':
-			import qshot.scratch
-			#reload(qshot.scratch)
-			thumbnail_path = qshot.scratch.local_thumbnails(thumbnail, thumbOrigWidth)
-			#thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-			#                                        'D:/sync/S/pipeline/qshot_storage')
-		if HOSTNAME == 'qlap01':
-			thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage',
-		                                            'C:/qvisten_pipeline/qshot_storage')
 
 		if TIMING:
 			TIMING['get_thumbnail_size'] += time.time() - tm
@@ -403,24 +389,24 @@ if 1:
 			TIMING['get_thumbnail_size'] += time.time() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
-	def _paintGalleryIcons(self, data, painter, w, x, y, borderX1, borderY):
+	def _paintGalleryIcons(self, index, cell, painter, w, x, y, borderX1, borderY):
 		cardView = self.parent().CONTROLLER.viewManager.currentViewType=='cardView'
-
-		status = data._rowSourceData['status']
-		format = data._rowSourceData['format']
+		data = cell._rowSourceData
+		status = data['status']
+		format = data['format']
 		if status:
-			leftPos = [x+w-16, x + borderX1][cardView]
+			statusIconPos = [x+w-16, x + borderX1][cardView]
 
 			pixmap = STATUSES[status].icon.getQPixmap()
-			iconRect = QtCore.QRect(leftPos,
+			iconRect = QtCore.QRect(statusIconPos,
 		                            y + 5,
 		                            pixmap.width(),
 		                            pixmap.height())
 			painter.drawPixmap(iconRect, pixmap)
 
+		leftPos = x + borderX1
 		if format=='movie':
 			# paint assetFile movie icon
-			leftPos = x + borderX1
 			if cardView and status:
 				leftPos += 16
 			pixmap2 = qicons.filetypes.mov.getQPixmap()
@@ -429,8 +415,10 @@ if 1:
 		                             16,
 		                             16)
 			painter.drawPixmap(iconRect2, pixmap2)
+			leftPos += 16
 
 		elif format=='imseq':
+			leftPos += borderX1
 			# paint assetFile movie icon
 			leftPos = x + borderX1
 			if cardView and status:
@@ -441,6 +429,38 @@ if 1:
 		                             14,
 		                             14)
 			painter.drawPixmap(iconRect2, pixmap2)
+			leftPos += 16
+
+		if self.isUnderCursor(index):
+			text = 'File saved %s\nAdded by %s, %s' % (data['file_modified'].strftime('%Y-%m-%d'),
+			                                           data['created_by_str'],
+			                                           data['created_at'].strftime('%Y-%m-%d'),)
+			if data['type']:
+				text = '%s\n%s' % (data['type'].capitalize(),  text)
+			if data['status_changed']:
+				text += '\nStatus changed: %s' % (data['status_changed'].strftime('%Y-%m-%d'))
+			
+			lineCount = len(text.split('\n'))
+			lineLength = max(text.split('\n'), key=len)
+				
+			fontMetrics = QtGui.QFontMetrics(painter.font())
+			lineLength = 0
+			for x in text.split('\n'):
+				length = fontMetrics.width(x)
+				if length > lineLength:
+					lineLength = length
+
+			textRect = QtCore.QRect(leftPos, y, 
+			                        lineLength + 12,
+			                        fontMetrics.height() * lineCount + 12)
+
+			painter.fillRect(textRect, QtGui.QColor(0, 0, 0, 80))	
+
+			fontColor = QtGui.QColor('white')
+			painter.setPen(fontColor.toRgb())
+			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
+		                     Qt.AlignLeft|Qt.AlignTop, text)
+	
 
 
 

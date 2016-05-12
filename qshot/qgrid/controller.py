@@ -88,6 +88,8 @@ class Controller(QtCore.QObject):
 		         classes = None,
 		         name='',
 		         app_id = None,
+
+	             MEGA = None,
 		         data = None,
 		         columnConfig = None,
 
@@ -146,6 +148,18 @@ class Controller(QtCore.QObject):
 
 		"""
 		self.__debug('')
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA:
+			if MEGA:
+				self.APP = MEGA
+			else:
+				self.APP = qshot._get_app_from_parent(parent)
+			if not self.APP:
+				print 'No App instance'
+		else:
+			assert not MEGA
+			self.APP = 0.0
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		super(Controller, self).__init__(parent)
 		del(fiskeFett)
 
@@ -536,6 +550,7 @@ class Controller(QtCore.QObject):
 	def clear(self):
 		self.__debug('')
 		self.DATA.ROWS = []
+		self.DATA.sourceData = []
 		self.MODEL.clear()
 
 
@@ -722,6 +737,11 @@ class Controller(QtCore.QObject):
 		# set defaults if first load
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
 		settings['columnsVisible']  = settings.get('columnsVisible', [])
+
+##		if self._name=='HACK SHIT-Task/HACK SHIT'\
+##		   and 'code' not in settings['columnsVisible']:
+##			settings
+
 		if self._name=='elias-Shot/elias'\
 		   and 'location' not in settings['columnsVisible']:
 			# goodamn elias hack

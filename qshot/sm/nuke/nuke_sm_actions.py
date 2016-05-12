@@ -231,6 +231,3 @@ def buildMenu(parent, shot, subMenu=False):
 	nukeMenu._nukeActions = NukeActions(nukeMenu, 'Shot')
 	nukeMenu._nukeActions.refresh(shot)
 	nukeMenu._nukeActions.build()
-
-##	makeActionShit(nukeMenu, 'sm_search_for_comp_versions', parent)
-##	makeActionShit(nukeMenu, 'submit_pushin_crop', parent)

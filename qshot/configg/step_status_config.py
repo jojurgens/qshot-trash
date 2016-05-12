@@ -48,6 +48,7 @@ _ = sdict
 import qshot.configg.step_status_config_ODD as conf_odd
 import qshot.configg.step_status_config_knerten4 as conf_k4
 import qshot.configg.step_status_config_elias as conf_elias
+import qshot.configg.step_status_config_olsenbanden_2016 as conf_olsen
 
 CLEAN = 'cleanup'
 VFX = 'vfx'
@@ -126,8 +127,7 @@ CONFIG = _(
                      'Shoot Done', 'Denoised',  'omt', 'hld'],
              Version = ['ip', 'rev', 'rej', 'apr', 'fin', 'omt',
                         'test', 'purge', 'purged', 'moved'],
-             Asset = ['design', 'model', 'layout_ready',
-                      'anim_ready', 'render_ready', 'omt', 'hld','fin'],
+             Asset = ['design', 'model', 'look', 'rig', 'ip', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
              Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
@@ -161,7 +161,7 @@ CONFIG = _(
                             'layout', 'block',
                             'bgsketch', 'projection',
                             'anim',
-
+                            'stbrd_1','edit_1',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
 
                             'focus', 'sim',
@@ -260,9 +260,10 @@ CONFIG = _(
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
 
-        odd = conf_odd.ODD_PIPELINE_STEPS,
+        odd      = conf_odd.ODD_PIPELINE_STEPS,
         knerten4 = conf_k4.K4_PIPELINE_STEPS,
-        elias = conf_elias.ELIAS_PIPELINE_STEPS,
+        elias    = conf_elias.ELIAS_PIPELINE_STEPS,
+        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS, 
 
         stratos_melky = _(
             steps = _(
@@ -369,6 +370,8 @@ STATUS_CODES_NAMES = [
     ('urg',  'Urgent'),
     ('shoot_done', 'Shoot Done'),
     ('resized', 'Resized'),
+    ('stbrd_1', 'Stboard 1'),
+    ('edit_1', 'Edit 1'),
     ('denoised', 'Denoised'),
 
     ('audio_xsheet_error','Audio/Xsheet Error'),
@@ -465,13 +468,18 @@ def get_step_icon(step):
 	    'pedri_build':   qicons2.qshot.pedri,
 	    'qvisten_build': qicons2.qvisten.qvisten_white,
 
+	    'stbrd_1':       qicons2.qshot.storyboard,
+	    'stbrd_2':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+	    'stbrd_3':       qicons2.qshot.storyboard,
+
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):
 		icons[x] = qicons2.qshot.design
 	for x in ('bglayout','bgsketch','bgcolor'):
 		icons[x] = qicons2.qshot.texture
 	for x in ('animatic','animatic1','animatic2','animatic3',
-	          'editorial','edit','offline'):
+	          'editorial','edit','offline','edit_1','edit_2','edit_3'):
 		icons[x] = qicons2.qshot.cut
 
 	if not step:

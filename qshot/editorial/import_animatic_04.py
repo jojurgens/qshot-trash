@@ -14,6 +14,7 @@ from qshot import Path
 import datetime as dt
 from random import randint
 import pprint
+import qshot.thumbnail_party
 from qshot.lib.edl.EDL import EditList
 from qshot.sql.helpers import execute
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
@@ -39,14 +40,14 @@ def _pickle_shots(seqname, **data):
 		picklefile_cutlist.write(data.pop('cutlist'), pickle=True)
 		pickle_cutlist = picklefile_cutlist.read(pickle=True)
 	except Exception as err1:
-		print 'picklefuck', repr(err1), picklefile_cutlist
+		print 'pickle error', repr(err1), picklefile_cutlist
 
 	try:
 		picklefile_data = Path(f.format('data'))
 		picklefile_data.write(data, pickle=True)
 		pickle_data = picklefile_data.read(pickle=True)
 	except Exception as err2:
-		print 'picklefuck', repr(err2), picklefile_cutlist
+		print 'pickle error', repr(err2), picklefile_cutlist
 
 	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
 	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
@@ -223,11 +224,11 @@ class ImportSequence(object):
 	def do_imseq_thumbnails(self):
 		#if USE_MOVIE:
 		#	raise Exception('using movie, bitch')
-		import qshot.gui.thumbnail.filmstrip as filmstrip
+		import qshot.thumbnail_party as filmstrip
 		for s in self.all_shots:
 			for v in s.versions:
 				if not v._thumbnail:
-					filmstrip.Version__create_thumbnail_and_filmstrip(v)
+					qshot.thumbnail_party.create_filmstrip(v)
 
 
 def create_shot(SELF, project, sequence, cut, audio_path):
@@ -438,5 +439,5 @@ if __name__=='__main__':
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 	changes = []
-	NEW_SHIT = [('q009.7', 3),]
+	NEW_SHIT = [('q013.0', 3),]
 	result = batch_import('hakkebakke', NEW_SHIT)

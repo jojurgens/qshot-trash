@@ -22,62 +22,129 @@ import qshot.icons2 as qicons2
 ##				k = k.split('>')[1]
 ##				cell.inject(version[k])
 
+##import qshot.qt.projexui.xmultitagedit as xmultitagedit
+##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
 
 
-def copyLink(widget, entities, **kwargs):
-	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
-	if 'time_called' in kwargs:
-		' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
-	tm = time.time()
-	if not entities:
-		entities = widget.currentPage().get_selected_entities()
-	entity_type = set([x['entity_type'] for x in entities])
-	if len(entity_type) > 1:
-		QtGui.QMessageBox.warning(widget, 'Warning',
-		                          'Can only copy one entity type at a time',
-		                          QtGui.QMessageBox.Ok)
-	entity_type = entity_type.pop()
 
-	projectname = set([x.get('projectname') for x in entities])
-	ids = map(str, [x['id'] for x in entities])
-	codes = [x['code'] for x in entities]
-	len_codes = len(','.join(codes))
 
-	links = ','.join(codes)
-	link_attr = 'code'
-	if len(links) > 60 \
-	   or entity_type not in ('Sequence','Shot','Take','Asset'):
-		links = ','.join(ids)
-		link_attr = 'id'
+if 1:
+	def tageditorCraete(self, index, parent, option):
+		self.model = self.parent().model()
+		self.index = index
+		item = index.internalPointer()
+		data = item._sourceData_
 
-	# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
-	#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
-	url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+		# Parent the editor to the view, not the editor widget, so that it can
+		# be bigger than the cell
+		view = parent.parent().parent()
+		self.eeditor = self._editorClass(parent)
+		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
-	clipboard = QtGui.QApplication.clipboard()
-	clipboard.setText(url)
-	print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+		self.eeditor._uglyTabHack = False
+		self.eeditor._autoResizeToContents = True
+		self.eeditor._showSelectionBorder = True
+##		self.eeditor.setFocusPolicy(Qt.StrongFocus)
+		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		                               entity_type=data['entity_type'],
+		                               project_id=data['project_id'])
+		self.eeditor.setCompleter()
+		self.eeditor.setFocus()
+###		#get, cell_coordinates relative to viewport, move widget
+##		r = option.rect#.getCoords()
+##		#self.eeditor.setGeometry(self.rect())
+##		#self.eeditor.move(r.x(),r.y())
+##		#self.eeditor._resizeToContents = True
 
-	urlText = url
-	if len(url)>80:
-		urlText = url[:80]+'...'
-	message = ('<b>Copied URL for %i selected %s '
-	           'to memory:</b><br>%s') \
-	          % (len(entities), entity_type.lower()+'s', urlText)
-	widget.show_info_popup(message, 3000)
+		palette = self.eeditor.palette()
+		palette.setBrush(QtGui.QPalette.Light,
+		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
+		self.eeditor.setPalette(palette)
 
-def pasteLink(widget):
-	text = QtGui.QApplication.clipboard().text()
-	if text.startswith('qshot://'):
-		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
-		QtGui.QApplication.processEvents()
 
-		projectname, entity_type, values = \
-			text.strip().replace('qshot://','').split('/')
-		widget.setPage(entity_type, projectname,
-			           after_switch_args={'setUrl': text})
-	else:
-		widget.show_info_popup(('No Qshot URL in paste'), 2000)
+##		self.eeditor.resize(r.width()+100,
+##	                        r.height()+100)
+##		self.eeditor.setMinimumWidth(150)
+##		self.eeditor.setMinimumHeight(60)
+##		self.eeditor.setStyleSheet('border:solid 1px blue')
+
+
+##		#vrect = view.visualRect(index)
+##		vrect = QtCore.QRect(111,111,111,111)
+####		vpoint = QtCore.QPoint(vrect.x(), vrect.y())
+####		vpoint = view.mapToGlobal(vpoint)
+##		#self.eeditor.move(vpoint)
+##		#self.eeditor.move(300, 100)
+##		self.eeditor.setGeometry(vrect)
+		self.eeditor.show()
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.eeditor
+
+##		# tags completer
+##		import qshot.api.cache as api_cache
+##		tags = self.cachedData(item._sourceData_)
+
+##		editItem = self.eeditor.createItem()
+##		if editItem:
+##			self.eeditor.setCurrentItem(editItem)
+##			self.eeditor.editItem(editItem)
+
+##def copyLink(widget, entities, **kwargs):
+##	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
+##	if 'time_called' in kwargs:
+##		' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
+##	tm = time.time()
+##	if not entities:
+##		entities = widget.currentPage().get_selected_entities()
+##	entity_type = set([x['entity_type'] for x in entities])
+##	if len(entity_type) > 1:
+##		QtGui.QMessageBox.warning(widget, 'Warning',
+##		                          'Can only copy one entity type at a time',
+##		                          QtGui.QMessageBox.Ok)
+##	entity_type = entity_type.pop()
+##
+##	projectname = set([x.get('projectname') for x in entities])
+##	ids = map(str, [x['id'] for x in entities])
+##	codes = [x['code'] for x in entities]
+##	len_codes = len(','.join(codes))
+##
+##	links = ','.join(codes)
+##	link_attr = 'code'
+##	if len(links) > 60 \
+##	   or entity_type not in ('Sequence','Shot','Take','Asset'):
+##		links = ','.join(ids)
+##		link_attr = 'id'
+##
+##	# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
+##	#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
+##	url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
+##
+##	clipboard = QtGui.QApplication.clipboard()
+##	clipboard.setText(url)
+##	print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
+##
+##	urlText = url
+##	if len(url)>80:
+##		urlText = url[:80]+'...'
+##	message = ('<b>Copied URL for %i selected %s '
+##	           'to memory:</b><br>%s') \
+##	          % (len(entities), entity_type.lower()+'s', urlText)
+##	widget.show_info_popup(message, 3000)
+##
+##def pasteLink(widget):
+##	text = QtGui.QApplication.clipboard().text()
+##	if text.startswith('qshot://'):
+##		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+##		QtGui.QApplication.processEvents()
+##
+##		projectname, entity_type, values = \
+##			text.strip().replace('qshot://','').split('/')
+##		widget.setPage(entity_type, projectname,
+##			           after_switch_args={'setUrl': text})
+##	else:
+##		widget.show_info_popup(('No Qshot URL in paste'), 2000)
 
 
 
@@ -211,8 +278,8 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		source = source % thumbOrigWidth
 	if not source:
 		return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
-	dest = Path(source.replace('S:/pipeline/qshot_storage',
-		                       'C:/qvisten_pipeline/qshot_storage'))
+	dest = Path(source.replace('S:/pipeline/qshot_storageX',
+		                       'C:/qvisten_pipeline/qshot_storageX'))
 	return dest
 	if not dest.exists() or dest.older(source):
 		try:
@@ -229,8 +296,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 
 def rotate_shots(shots):
 	import qshot.api._base as api
-	import qshot.api.thumbnail2 as api_thumbnail2
-	reload(api_thumbnail2)
+	import qshot.thumbnail_party as thumbnail_party
 	shots = api.resolve('Shot', shots, joinedload=['versions','takes'])
 
 	versions = []
@@ -253,7 +319,7 @@ def rotate_shots(shots):
 					except:
 						pass
 
-	api_thumbnail2.refresh_thumbnails_command('Version', versions, rotate=rotate)
+	thumbnail_party.refresh_thumbnails('Version', versions, rotate=rotate)
 	shots[0].commit()
 
 
@@ -622,7 +688,7 @@ def find_takes(fancyfilters, text_search='', joinedload=None):
 
 
 import qshot.qgrid.config as QGRID_CONFIG2
-import qshot.config_tasks
+import qshot.config_tasks as config_tasks
 COLORS = QGRID_CONFIG2.colors
 
 def StatusCell_set_data(self):
@@ -635,17 +701,18 @@ def StatusCell_set_data(self):
 	projectname = self._rowSourceData['projectname']
 	# oh cockfuck
 	#self._columnConfig.code == 'sm_crop'
-	project_statuses = qshot.config_tasks.get_statuses(
-	    entity_type, projectname, 'StatusCell.set_data')
+
+	project_statuses = config_tasks.get_statuses(entity_type, 
+	                                             projectname, 'StatusCell.set_data')
 	if not project_statuses:
-		project_statuses = qshot.config_tasks.get_statuses(
-			self._columnConfig.code, projectname, 'StatusCell.set_data')
+		project_statuses = config_tasks.get_statuses(self._columnConfig.code, 
+		                                             projectname, 'StatusCell.set_data')
 
 	# 2.3.9: quick ugly hack for solan custom status columns
 	status = [st for st in project_statuses if st.code==status_code]
 	if not status:
-		project_statuses = qshot.config_tasks.get_statuses(
-		    self._columnConfig.code, projectname, 'StatusCell.set_data')
+		project_statuses = config_tasks.get_statuses(self._columnConfig.code, 
+		                                             projectname, 'StatusCell.set_data')
 		status = [st for st in project_statuses if st.code==status_code]
 
 	if not status:
@@ -678,7 +745,7 @@ def StatusDelegate__paint(self, painter, option, index, data):
 	DRAW_CENTERED = True
 
 	# todo; Statuses on  Solan1 takes
-	if QCONFIG.NEW_STYLE_STATUSES\
+	if QCONFIG.status.NEW_STYLE_STATUSES\
 	   and data.value \
 	   and self.columnSingle.progressBar\
 	   and not isinstance(data.value, basestring)\

@@ -3,10 +3,11 @@
 # FAEN
 __all__ = [ 'execute' , 'format_query' , 'print_query' , 'setup_many_to_many' , 'setup_one_to_many' , 'whore' ]
 
-import time
+import time, sys
 from qshot.sql import whore
 
 SESSION_COUNT = 0
+
 
 def execute(query_str, as_dict=True, scoped_session=False,
             print_query=False, print_timing=False, session=None,
@@ -27,13 +28,27 @@ def execute(query_str, as_dict=True, scoped_session=False,
 		#print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	else:
 		session = SESSION
-		if precommit:
-			# ALWAYS commit before any transaction (unless you're certain you don't
-			# want to). Otherwise, SqlAlchemy won't know about changes made in the
-			# database to already loaded records
-			SESSION.commit()
+		#if precommit:
+		# ALWAYS commit before any transaction (unless you're certain you don't
+		# want to). Otherwise, SqlAlchemy won't know about changes made in the
+		# database to already loaded records
+		try:
+			session.commit()
+		except Exception as err:
+			print repr(err)
+			if scoped_session:
+				raise type(err), err, sys.exc_info()[2]	
+			else:
+				session = replace_sessions('sqh.execute')
 
 	result = session.execute(query_str)
+##	except Exception as err:
+##		print repr(err)
+##		if not scoped_session:
+##			session = reconnect_session(#)
+##			result = session.execute(query_str)
+##		else:
+##			raise type(err), err, sys.exc_info()[2]
 
 	query_start = query_str.lower().strip().split(' ')[0]
 
@@ -67,7 +82,25 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-
+def replace_sessions(caller=''):
+	tm = time.time()
+	import session
+	from base import Base
+	import events
+	#assert Base._SESSION[0] is session.SESSION
+	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
+	print session.SESSION, session.EVENTLOG_SESSION
+	
+	session.SESSION.close_all()
+	reload(session)
+	if Base._SESSION:
+		Base._SESSION[0] = session.SESSION
+	else:
+		Base._SESSION = [session.SESSION]
+	events.EventLog._SESSION = session.EVENTLOG_SESSION
+	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3), 
+		                                    session.SESSION, session.EVENTLOG_SESSION)
+	return session.SESSION
 
 # Many to Many: Project/Tag
 def setup_many_to_many(First, Second,

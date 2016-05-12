@@ -7,7 +7,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
-import qshot.gui.thumbnail as thumbnail
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
 import qshot.entities.project.page.project_details_scratch as scratch
@@ -64,7 +63,7 @@ class Details(QtGui.QWidget):
 		self.multi_selected = False # sb
 		self.setting_initial_values = True
 
-		if 1 or self.SIDEBAR:
+		if self.SIDEBAR:
 			self.single_save_widgets = [] # hacky
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
@@ -234,20 +233,22 @@ class Details(QtGui.QWidget):
 			source = self.current_entity['path_thumbnail_source']
 			target = self.current_entity['path_thumbnail'].split('|')[0]
 			if RELOAD: reload(scratch)
-			thumbnail.convert_thumbnail(self, source, target % 320, fit=what)
+			raise qshot.FUCK_THIS_SHIT("thumbnail.convert_thumbnail(self, source, target % 320, fit=what)")
 			self.thumbnail.setImage(target % 320)
 
 		def locate_source():
-			img = self.current_entity['path_thumbnail_source']
+			img = self.current_entity['thumbnail']['thumbnail_source']
+			if not Path(img).exists():
+				img = self.current_entity['thumbnail']['thumbnail_path']				
 			try:
-				Path(img).parent.startfile()
+				Path(img).selectfile()
 			except Exception as err:
 				QtGui.QMessageBox.information(self, 'Error', repr(err),
 				                              QtGui.QMessageBox.Ok)
 
 		def clear_thumbnail():
 			data = self.current_entity
-			thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)
+			raise qshot.FUCK_THIS_SHIT("thumbnail.save_thumbnail(self, self.page_type, self.current_entity['id'], None)")
 			self._set_thumbnail(self.initial_values)
 
 		qth.makeAction(self.thumbnail_menu, 'View image...', view_image)
@@ -278,17 +279,17 @@ class Details(QtGui.QWidget):
 		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
-			QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+			QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Cannot add thumbnails to a new project until it has been saved.'),
 	                               QtGui.QMessageBox.Ok)
 			return
 
-		QtGui.QMessageBox.critical(self.gui.tabWidget, u'Error',
+		QtGui.QMessageBox.critical(self, u'Error',
 		                           ('Drag and drop thumnbnails into the main grid.'),
 	                               QtGui.QMessageBox.Ok)
 		return
 
-		thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)
+		raise qshot.FUCK_THIS_SHIT("thumb = thumbnail.save_thumbnail(self, self.page_type, data['id'], path, fit=self._thumbnail_format)")
 		if not thumb:
 			return
 

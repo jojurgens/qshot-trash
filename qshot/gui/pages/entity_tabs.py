@@ -189,13 +189,22 @@ class EntityTabWidget(TearOffableTabWidget):
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
 	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
-	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None):
+	def __init__(self, parent, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
+	             MEGA=None):
 		self.__debug('')
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
 		#self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if qshot.MEGA and not MEGA:
+			raise RuntimeError('MEGA')
+		if MEGA and not qshot.MEGA:
+			raise RuntimeError('MEGA')
+		self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 		super(EntityTabWidget, self).__init__(parent,
 		                    _WIDGETNAMEX=self.config_page['name'] + '/SubTabs')
@@ -358,13 +367,13 @@ class EntityTabWidget(TearOffableTabWidget):
 			ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Tasks')
 
 		# Sequence > SmCuts
-		if page_type == 'Sequence' and self._stopMotion\
-		   or self.config_page['projectname'] == 'odd':
-				# todo 2015-03-06 make sure tecchnique is included in project dict
-				import qshot.entities.smcuts.page.smcuts_tab as tab
-				self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
-				ADD_TAB(self.tabs['SmCuts'],
-				        qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
+		if page_type == 'Sequence' and self._stopMotion:
+			## or self.config_page['projectname'] == 'odd': what the...?
+			# todo 2015-03-06 make sure tecchnique is included in project dict
+			import qshot.entities.smcuts.page.smcuts_tab as tab
+			self.tabs['SmCuts'] = tab.SmCutsTab(self, self.config_page)
+			ADD_TAB(self.tabs['SmCuts'],
+		            qicons2.apps.dragon_scenefolder_16.getQIcon(), 'DragonFrame')
 
 		if page_type == 'Asset'\
 		   and qshot.BETA_26['projectfiles']:
@@ -421,8 +430,9 @@ class EntityTabWidget(TearOffableTabWidget):
 
 
 	def load(self, data, projectname='', seqname='', what='', LOAD_ID='', caller=''):
-		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
-				     % (len(data), projectname, seqname, what))
+		msg = ('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
+		       % (len(data), projectname, seqname, what))
+		self.__debug(msg)
 		self._last_load_data = {'data':data, 'projectname':projectname,
 				                'seqname':seqname, 'what':what}
 
@@ -713,7 +723,20 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		         initialView = 'boxView',
 		         sortBy = '',
 		         grouping_NEW_CONFIG = '',
+	             MEGA = None,
 		         toolbar_module = None):
+		# DEBUG 2016-02-20: all the derrived classes only pass parent, page_type,
+		# parent_page_config and page_type is already set as _widget_namex
+		# 2016-03-04 - ALSO pass APP
+
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		if not MEGA:
+			# fuckit, deal w later
+			self.APP = qshot._get_app_from_parent(parent)
+		else:
+			self.APP = MEGA
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
 		tm = time.time()
 		super(EntityTab, self).__init__(parent)
 		self.__debug('')

@@ -97,6 +97,10 @@ class _TaskSummaryMenu_base(object):
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
 
+		# Add menuItem with column title
+		self.makeAction(step.capitalize(), enabled=False)
+		self.addSeparator()
+
 		# solan comp shit
 		try:
 			if step in ('comp','cleanup') \
@@ -311,23 +315,27 @@ class _TaskSummaryMenu_base(object):
 
 
 #class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.qgrid.menus.ViewContextMenu):
-class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
+class TaskSummaryMenu(_TaskSummaryMenu_base,
+                      qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(list, str, str, object)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(list, str, dict)
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
 
-	def __init__(self, parent, position_DEPRECATED, selected, columnConfig,
-	             show_task_history=True):
+	def __init__(self, parent, MEGA, **kwargs):
 		QtGui.QMenu.__init__(self, parent)
 		self.__debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
-		self.selected = selected
-		self.single = len(selected)==1
-		self.first = selected and selected[0] or {}
-		self.first = selected and selected[0] or {}
-		self.columnConfig = columnConfig
+
+		self.selected = parent.getSelected()
+		self.single = len(self.selected)==1
+		self.first = self.selected and self.selected[0] or {}
+		self.something_selected = len(self.selected)>0
+		self.columnConfig = self.first.columnConfig
+
+		# Remove darkened background on disabled menu items
+		qshot.gui.menus.dontDarkenDisabled(self)
 
 		if self.first:
 			self.data = self.first.sourcedata
@@ -348,7 +356,8 @@ class TaskSummaryMenu(_TaskSummaryMenu_base, qshot.gui.menus.ViewContextMenu):
 		self.setup_menu()
 		self.addSeparator()
 
-		if show_task_history:
+		show_task_history = True
+		if kwargs.get('show_task_history') is not False:
 			try:
 				if self.first.sourcedata['entity_type']=='Task':
 					self.makeAction('Show History',
@@ -381,7 +390,8 @@ class TaskStatusMenu(TaskSummaryMenu):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskStatusMenu').debug
 	def setup_menu(self):
 		self.__debug('')
-		#self.add_header_icon()
+		self.makeAction('Status', enabled=False)
+		self.addSeparator()
 		self._add_statuses()
 
 class TaskUserMenu(TaskSummaryMenu):
@@ -389,6 +399,8 @@ class TaskUserMenu(TaskSummaryMenu):
 	def setup_menu(self):
 		self.__debug('')
 		#self.add_header_icon()
+		self.makeAction('User', enabled=False)
+		self.addSeparator()
 		self._add_users()
 
 

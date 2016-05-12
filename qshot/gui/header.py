@@ -3,6 +3,7 @@ __main__ = ['Header','NoteCount', 'StatusBarContents']
 import time,os
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
+import qshot.qt.qtwidgets as qtw
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.ui.qshot_header_ui as qshot_ui
@@ -10,10 +11,13 @@ import qshot.gui.misc as misc
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot._shameful_hacks as shame
+import qshot.gui.widgets.loginWidget as loginWidget
+import qshot.gui.widgets.projectmenu as projectmenu
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
+import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__#os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -25,9 +29,13 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 ##	signal_set_page = QtCore.pyqtSignal(str)
 	# gonna move ui stuff here
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		self.APP = MEGA
+		#isinstance(self.APP, _qshot_core.Application)
+		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._note_count = None,None
 		self._active = True
@@ -111,7 +119,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setup_header_contextmenus()
 
 	def _setup_header_contextmenus(self):
-		class ProjectMenuHackbang(misc.ProjectButtonMenu):
+		class ProjectMenuHackbang(projectmenu.ProjectMenu):
 			signal_select_shit = QtCore.pyqtSignal(dict, str)
 			def _on_project_selected(self, project, icon):
 				name = project['name'].replace('&','&&')
@@ -200,9 +208,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _setup_login_button(self):
-		self.loginMenu = misc.LoginMenu(self.centralwidget)
+		self.loginMenu = loginWidget.LoginMenu(self.centralwidget)
 		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_user_selected.connect(self._on_user_selected)
+		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
 		self._on_user_selected(self.loginMenu.user, True)
 
@@ -252,23 +260,34 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                    lambda *x: self._parent.settingsWrite())
 
 		if SHOW_RELOADBUTT:
-			reloadButtn = misc.setup_reload_button()
+			reloadButtn = self.APP.build_reload_button()
 			buttonLayout.addWidget(reloadButtn)
 
 		if extra_header_shit:
-			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\icons\wingIDE.png").QIcon,
-			                    'WingIDE debug',  misc.wingDebug)
+			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
+			                    'WingIDE debug',
+			                    lambda: self.APP.execute_command('wing_debug'))
 
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu))
+			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
+
+			def dbErrorCommand():
+				from qshot.sql.model import Shot
+				shot = Shot(code=[1,2,3])
+				shot.add_to_session()
+				shot.commit(auto_reconnect=False)
+
+			reconnect = button(qicons.actions.link_break.QIcon, 
+				               'Reconnect to Database', dbErrorCommand)
+			buttonLayout.addWidget(reconnect)
 
 
 		if SHOW_RESTARTBUTT:
-			restartButtn = misc.setup_restart_button(self._parent)
+			restartButtn = setup_restart_button(self.parent(), self.APP)
 			buttonLayout.addWidget(restartButtn)
 
 		if CONFIG.SHOW_DUPE_BUTTON:
-			newButtn = misc.setup_new_qshot_button(self.parent())
+			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			buttonLayout.addWidget(newButtn)
 
 
@@ -349,8 +368,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _add_projectMenu(self):
-		self.projectMenu = misc.ProjectButtonMenu(self.centralwidget,
-	                                              self._parent, self.projectButton)
+		self.projectMenu = projectmenu.ProjectMenu(self.centralwidget,
+		                                           self._parent, self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		self.projectButton.setStyleSheet('''
 		                        QPushButton {
@@ -365,7 +384,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolButton.setIcon(qicons.actions.config_dark.getQIcon())
 		self.toolButton.setMaximumSize(QtCore.QSize(80, 16777215))
 
-		self.toolMenu = misc.ConfigMenu(self._parent, self._parent._app_id)
+		self.toolMenu = misc.ConfigMenu(self._parent, MEGA=self.APP)
 		self.toolButton.setMenu(self.toolMenu)
 		self.toolMenu.signal_command.connect(self.signal_command)
 		self.toolMenu.signal_restore_defaults.connect(self._parent.restore_settings)
@@ -518,6 +537,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.logoButton.setIcon(qicons.qvisten.elias.getQIcon())
 		elif 'knerten' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.knerten.getQIcon())
+		elif 'olsenbanden' in project['code'].lower():
+			self.logoButton.setIcon(qicons.qvisten.olsenbanden.getQIcon())
 		elif 'knutsen' in project['code'].lower():
 			self.logoButton.setIcon(qicons.qvisten.knutsen.getQIcon())
 		elif 'solan' in project['code'].lower():
@@ -759,3 +780,52 @@ class StatusBarContents(object):
 ##		except Exception as err:
 ##			self.memory_thingy.setText(str(err))
 """
+
+
+
+
+def setup_restart_button(parent, APP):
+	clicked = lambda *x: APP.restart(exit=True, pyw='qshot-dev' not in __file__)
+	button = qtw.PushButton(parent,
+	                        flat=True,
+	                        fixedSize=(30, 16),
+	                        objectName = parent.objectName()+'/restart_button',
+	                        icon = qicons.actions.undo_grey_16.getQIcon(),
+	                        tip = 'Restart',
+	                        clicked = clicked,
+	                        APP = APP)
+	return button
+
+def setup_new_qshot_button(parent, APP):
+	button = qtw.PushButton(parent, flat = True,
+	                        fixedSize = (30, 16),
+	                        objectName = parent.objectName()+'/new_qshot_button',
+	                        icon = qicons.actions.duplicate_window.getQIcon(),
+	                        tip = 'Start new Qshot',
+	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
+	                        APP = APP)
+	return button
+
+def setup_fullscreen_button(window):
+	def command(*x):
+		if not window.FULLSCREEN:
+			window.showFullScreen()
+			button.setToolTip('Show in FullScreen')
+			button.setStatusTip('Show in FullScreen')
+			button.setIcon(qicons.actions.fullscreen_exit.getQIcon())
+			window.FULLSCREEN = True
+		else:
+			window.showNormal()
+			button.setToolTip('Return from FullScreen')
+			button.setStatusTip('Return from FullScreen')
+			button.setIcon(qicons.actions.fullscreen.getQIcon())
+			window.FULLSCREEN = False
+
+	button = qtw.PushButton(parent, flat = True,
+	                        fixedSize = (30, 16),
+	                        objectName = window.objectName()+'/fullscreen_button',
+	                        icon = qicons.actions.fullscreen.getQIcon(),
+	                        tip = 'Show in FullScreen',
+	                        clicked = lambda *x: APP.restart(exit=False, pyw=True),
+	                        APP = window.APP)
+	return button

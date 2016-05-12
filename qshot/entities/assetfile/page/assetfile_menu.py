@@ -5,6 +5,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.write as write
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
+import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
 
 from qshot.loggers import get_logname, register_logger
@@ -51,7 +52,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                enabled = filetype=='image')
 		if any([s.sourcedata['format'] == 'imseq' for s in self.selected]):
 			self.makeAction("Export Quicktime",
-			                lambda x: export_quicktime(self),
+			                lambda x: assetfile_actions.export_quicktime(self, self.selected),
 			                icon = qicons.apps.quicktime)
 
 		self._addThumbnailMenu()
@@ -65,10 +66,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 		self.makeAction('View', lambda x: view(self))
-		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self))
-		self.makeAction("Open Original File", lambda x: open_sourcefile(self))
+		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
+		                icon=qicons.filetypes.folder)
+		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
+		                icon=qicons.fileicons.image)
 
-		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self))
+		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
+		                icon=qicons.filetypes.folder)
 
 		self.addSeparator()
 
@@ -91,11 +95,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		#self.__debug('')
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
-
-def export_quicktime(self):
-	import qshot.gui.thumbnail.thumbnail as thumb
-	reload(thumb)
-	thumb.ASSETFILE_export_quicktime(self, self.selected)
 
 def add_to_project_gallery(self):
 	qshot.write.set_value(self.selected, 'show_in_project_gallery', True)
@@ -154,20 +153,13 @@ def open_sourcefile(self, parentdir=False):
 				if parentdir and path.parent.exists():
 					open_folders.append(path.parent)
 					totally_missing_opening_parent.append(path)
+				elif parentdir and not path.parent.exists():
+					open_folders.append(path.parent)
+					missing_warning.append(path.parent)
 				else:
-					path = Path(row.sourcedata['path']) # fail on R:/
 					missing_warning.append(path)
+					path = Path(row.sourcedata['path']) # fail on R:/
 					open_files.append(path)
-
-	for f in open_files:
-		if f=='.':
-			continue
-		if parentdir:
-			f.selectfile()
-		else:
-			f.startfile()
-	for f in open_folders:
-		f.startfile()
 
 	missing_message = ''
 	if totally_missing:
@@ -180,9 +172,20 @@ def open_sourcefile(self, parentdir=False):
 
 	if missing_warning:
 		missing_message += ', '.join(missing_warning)
+		missing_message += '\ncould not be found - opening Qshot\'s cached version'
 
 	if missing_message:
 		self.show_error.emit('Missing files', missing_message)
+
+	for f in open_files:
+		if f=='.':
+			continue
+		if parentdir:
+			f.selectfile()
+		else:
+			f.startfile()
+	for f in open_folders:
+		f.startfile()
 
 
 

@@ -70,7 +70,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 	due         = sq.Column(sq.Date,          default='')
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
-	fps         = sq.Column(sq.Integer,       default='')
+	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
 	start_date  = sq.Column(sq.Date,          default='')
 	due_date    = sq.Column(sq.Date,          default='')
@@ -123,7 +123,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return data
 
 	@sq.orm.validates('path_tape')
-	def _validate_lastname(self, key, value):
+	def _validate_path_tape(self, key, value):
 		if value and '/' in value:
 			value = value.split('/')[-1]
 		if value and '\\' in value:
@@ -148,6 +148,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	login         = sq.Column(sq.String(256), nullable=True)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
+	assign_tasks  = sq.Column(sq.Boolean, default=1)
 	email         = sq.Column(sq.String(64), nullable=True)
 	email_private = sq.Column(sq.String(64), nullable=True)
 	shotgun_status= _DEFERRED(sq.Column(sq.String(16), nullable=True))
@@ -221,17 +222,17 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 
-	path_root      = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc = 'The path to the main asset folder') # defer
-	path_ref       = sq.Column(sq.Unicode(256), nullable=True,
-		                       doc =('The path to the main Maya scene that is '
-		                             'referenced into animation scenes')) # defer
-	url            = sq.Column(sq.String(256), nullable=True,
-		                       doc=('Link to web page.')) # defer
-	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-	_path_meta     = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
-	animatable     = sq.Column(sq.String(256), default=False)
-	track_shots    = sq.Column(sq.Boolean, default=True)
+	path_root   = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc = 'The path to the main asset folder') # defer
+	path_ref    = sq.Column(sq.Unicode(256), nullable=True,
+		                    doc =('The path to the main Maya scene that is '
+		                          'referenced into animation scenes')) # defer
+	url         = sq.Column(sq.String(256), nullable=True,
+		                    doc=('Link to web page.')) # defer
+	_thumbnail  = sq.Column(sq.VARCHAR(2048))
+	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
+	animatable  = sq.Column(sq.String(256), default=False)
+	track_shots = sq.Column(sq.Boolean, default=True)
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):
@@ -373,6 +374,7 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_origin    = sq.Column(sq.Unicode(256), nullable=True)
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
+	status_changed = sq.Column(sq.DateTime, nullable=True)
 	file_size      = sq.Column(sq.Integer, nullable=True)
 	file_size_pretty = sq.Column(sq.Unicode(256), nullable=True)
 	comment        = sq.Column(sq.VARCHAR(6666))
@@ -388,6 +390,14 @@ class Assetfile(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if data.get('asset'):
 			data['asset'] = self.asset.extract(extract_thumbnails)
 		return data
+
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		if (value or self.status)\
+		   and value != self.status:
+			self.status_changed = dt.datetime.now()
+		return value
 
 # ==============================================================================
 
@@ -531,9 +541,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
 	seqname     = sq.Column(sq.String(64), nullable=True)
-	scenename   = sq.Column(sq.String(256), nullable=True)
+	scenename   = sq.Column(sq.String(256),nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
-	_color      = sq.Column(sq.String(16), nullable=True)
+	_color      = _DEFERRED(sq.Column(sq.String(16), nullable=True))
 
 	title       = sq.Column(sq.String(256), nullable=True)
 	description = sq.Column(sq.Unicode(2000), nullable=True)
@@ -562,8 +572,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	path_root  = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
-	_thumbnail = sq.Column(sq.VARCHAR(1500))
+	path_root    = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
+	_thumbnail   = sq.Column(sq.VARCHAR(1500))
 
 	# SELECT sm_prop_anim, sm_prop_special, sm_puppet, sm_puppet_count FROM Shot WHERE projectname='hakkebakke'
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
@@ -601,9 +611,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)
 	comp_week          = sq.Column(sq.Integer)
-	audio_created      = sq.Column(sq.Date)
-	xsheet_created     = sq.Column(sq.Date)
-	xsheet_audio_offset= sq.Column(sq.Integer)
+	audio_created      = _DEFERRED(sq.Column(sq.Date))
+	xsheet_created     = _DEFERRED(sq.Column(sq.Date))
+	xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
 
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
@@ -1116,10 +1126,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	def __init__(self, *args, **kwargs):
 		super(Task, self).__init__(*args, **kwargs)
 
-	step        = sq.Column(sq.String(32), nullable=False)
-	status      = sq.Column(sq.String(10), nullable=False) # need to count empty, so not nul
+
+	code = sq.Column(sq.Unicode(2048))
+
+	step        = sq.Column(sq.String(32), default='')
+	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
+	status_changed = sq.Column(sq.DateTime, nullable=True)
 	# todo: is this really unicode
-	usernames   = sq.Column(sq.Unicode(128), nullable=False)
+	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
@@ -1127,7 +1141,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
-	link_type   = sq.Column(sq.String(32))
+	link_type   = sq.Column(sq.String(32), default='')
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
@@ -1156,6 +1170,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif value:
 			self.link_type = entity_type
 		return value
+
 	@sq.orm.validates('duration', 'bid_days', 'worked')
 	def _validate_worked(self, key, value):
 		if isinstance(value, basestring) and ',' in value:
@@ -1168,13 +1183,29 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			return value.replace(',','.')
 		return value
 
+	@sq.orm.validates('step')
+	def _validate_step(self, key, value):
+		if value:
+			value = value.lower()
+		return value
+
 	def get_linked(self, link_type=''):
+		if link_type == 'stupid_tasknote_hack':
+			return None
 		if link_type:
 			print 'Task.get_linked got link_type'
 		link_type = link_type = link_type or self.link_type
 		if link_type in ('asset','sequence'):
 			print 'DEBUG: Task.link_type is lowercase'
 		return getattr(self, link_type.lower())
+
+
+	@sq.orm.validates('status')
+	def _validate_status(self, key, value):
+		if (value or self.status)\
+		   and value != self.status:
+			self.status_changed = dt.datetime.now()
+		return value
 
 
 # ==============================================================================

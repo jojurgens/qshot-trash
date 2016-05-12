@@ -311,13 +311,11 @@ def f2t(frames, fps=FPS):
 
 	try:
 		timecode = ''
-		Hours = (frames/3600/fps)
-		minutes = (frames - Hours * 3600 * fps) / 60 / fps
-		seconds = (frames - (Hours * 3600 * fps) - (minutes * 60 * fps)) / fps
-		frames = frames - (Hours * 3600 * fps) - (minutes * 60 * fps) - (seconds * fps)
-
-		timecode = str(Hours).zfill(2) + ':' + str(minutes).zfill(2) + ':' + str(seconds).zfill(2) + ':' + str(frames).zfill(2)
-
+		hours   = frames / 3600 / fps
+		minutes = (frames -  hours  * 3600 * fps) / 60 / fps
+		seconds = (frames - (hours  * 3600 * fps) - (minutes * 60 * fps)) / fps
+		frames  =  frames - (hours  * 3600 * fps) - (minutes * 60 * fps) - (seconds * fps)
+		timecode = '{0:02d}:{1:02d}:{2:02d}:{3:02d}'.format(hours, minutes, seconds, frames)
 	except:
 		print 'ERROR: Bad frame number format? %s <- This should be integer.' % frames
 

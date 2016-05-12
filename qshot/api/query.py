@@ -11,6 +11,7 @@ __debug = register_logger(_LOGNAME).debug
 __critical = register_logger(_LOGNAME).critical
 
 from sqlalchemy import or_ as OR, and_ as AND, not_ as NOT
+from sqlalchemy.orm import undefer
 
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
@@ -170,8 +171,10 @@ class QuerySet(object):
 			raise TypeError('fancyfilters')
 
 		CLS = self.table = m.TABLES[entity_type]
+		defer, undefer = self._defer_hack(entity_type, project)
 
-		self.query = CLS.query(*columns, joinedload=joinedload, lazyload=lazyload)
+		self.query = CLS.query(*columns, defer=defer, undefer=undefer,
+		                       joinedload=joinedload, lazyload=lazyload)
 
 		if expressions:
 			self.add_expressions(*expressions)
@@ -203,7 +206,7 @@ class QuerySet(object):
 		if joins:
 			self.add_joins(joins)
 
-		if text_search:
+		if text_search and text_search.strip():
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
@@ -256,23 +259,18 @@ class QuerySet(object):
 
 		# //////////////////////////////////////////////////////////////////////
 
-		if group_by:
+		if group_by: # this hould be in Base.query()
 			if not isinstance(group_by, (list, tuple)):
 				group_by = [group_by]
 			self.group_by(*group_by)
 
-		if order_by:
+		if order_by: # this should be in Base.query()
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
 		else:
 			self.order_by(CLS.code)
-
-		if PRINT or print_query:
-			print ('-'*80) + '# 03ldkd'
-			print __file__.replace('.pyc','.py') + ' # e30e4j'
-			sqh.print_query(self.query)
-			print '-'*80
+		self
 
 	def FANCY_NEW_QUERY(self, conditions):
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -428,6 +426,22 @@ class QuerySet(object):
 			self.query = self.query.filter(attr.in_(value))
 		#q = Take.query(Take, Shot).join(Take.shots).filter(Shot.id.in_([19011]))
 
+
+	def _defer_hack(self, entity_type, project):
+		# UNDEFER HACK 2016-03-14
+		# simply add deferred columns here as needed. This wil be made config'able
+		defer, undefer = [], []
+		if not project:
+			print "API WARNING: project not specified"
+		else:
+			projectname = ''
+			if isinstance(project, basestring):
+				projectname = project
+			else:
+				projectname = project['code']
+			if projectname == 'solan2':
+				undefer = 'cut_data'
+		return defer, undefer
 
 	def print_(self, separator='', print_=True):
 		formatted = sqh.format_query(self.query)

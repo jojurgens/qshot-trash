@@ -23,7 +23,7 @@ def create(
         status         = '',
         closed         = False,
         type           = '',
-        step            = '',
+        step           = '',
         project        = None,
         assets         = None,
         shots          = None,
@@ -92,8 +92,9 @@ def create(
 			raise NotImplementedError(
 			    'Notes can be linked to one %s only for the time being'%name)
 
-	if not assets and not shots:
-		# try to figure ot shot or asset based on what the task is linked to
+	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
+	   and not assets and not shots:
+		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
 			linked = tasks[0].get_linked()
 			if linked and linked.entity_type=='Shot':
@@ -116,22 +117,25 @@ def create(
 ##		linked = NOTE.shots = shots
 ##		NOTE.linked_entity_type = 'Shot'
 
-
 	NOTE = m.Note(code=code)
 
-	if not ticket:
+	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
+		NOTE.link_code = tasks[0]['code']
+		NOTE.tasks = tasks
+	elif not ticket:
 		if assets:
 			linked = NOTE.assets = assets
-			NOTE.linked_entity_type = 'Asset'
-			NOTE.link_code = ','.join([x.code for x in assets])
+			#NOTE.linked_entity_type = 'Asset'
+			#NOTE.link_code = ','.join([x.code for x in assets])
 		elif shots:
 			linked = NOTE.shots = shots
-			NOTE.linked_entity_type = 'Shot'
+			#NOTE.linked_entity_type = 'Shot'
 		else:
 			raise ValueError(u'Note must be linked to an asset or a shot')
 
-	if not ticket:
+	#if not ticket:
 		NOTE.link_code = ','.join([x.code for x in linked])
+		NOTE.linked_entity_type = linked[0]['entity_type']
 
 		# SET PROJECT
 		if not project:
@@ -264,14 +268,15 @@ def modify_attachments(note, attachment, delete=False, remove_annotations=False,
 
 def _save_note_thumbnail(note, path): # bitch2
 	# called by bug_report_scratch > api_note.attach_image
-	import qshot.gui.thumbnail.thumbnail as thumbnail
-	if not note.id:
-		import uuid
-		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
-	thumb = thumbnail.save_thumbnail(None, 'Note', note['projectname'],
-	                                 note['id'], path,
-	                                 fit='none', fancy_return=True,
-	                                 save_to_database = False)
+	import qshot.thumbnail_party as thumbnail
+##	if not note.id:
+##		import uuid
+##		note.id = str(uuid.uuid1())#'%s-%s' % (datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), uuid.uuid1())[
+##	thumb = thumbnail.create_note_thumbnail(None, 'Note', note['projectname'],
+##	                                 note['id'], path,
+##	                                 fit='none', fancy_return=True,
+##	                                 save_to_database = False)
+	thumb = thumbnail.create_note_thumbnail(note, path)
 
 	# copy sourcefile
 	# todo: handle cases where sourcefiles have same stem

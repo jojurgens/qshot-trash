@@ -21,6 +21,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
+
+import qshot.config as CONFIG
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.lineEdit as qLineEdit
 import qshot.qt.qtwidgets as qtwidgets
@@ -35,7 +37,6 @@ import qshot.entities.shot.page.shot_sidebar_scratch as scratch
 import qshot.gui.pages.filterwidgets as filterwidgets
 
 import qshot.loggers as loggers
-import qshot.config as CONFIG
 _LOGNAME = loggers.get_logname(__file__)
 import qshot._shameful_hacks as shame
 
@@ -44,7 +45,8 @@ class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 
 	__debug = loggers.register_logger(_LOGNAME+'SideBar').debug
-	__debug2 = loggers.register_logger(_LOGNAME+'SideBar').debug
+	__debug2 = (loggers.register_logger(_LOGNAME+'.SideBar').info \
+	            if loggers.annoying_logging['SideBar'] else lambda *x: x)
 	__critical = loggers.register_logger(_LOGNAME+'SideBar').critical
 	__signal = loggers.register_logger(_LOGNAME+'SideBar.signals').warn
 
@@ -173,7 +175,9 @@ class SideBar(sidebar.SideBar):
 
 	def has_filters(self):
 		self.__debug2('')
-		return any([box.has_filters() for box in self.boxes.values()])
+		box_has_filters = any([box.has_filters() for box in self.boxes.values()])
+		filters = self.get_filters()
+		return box_has_filters or filters.get('text_search','').strip() != ''
 
 
 	def get_filters(self, caller='?'):
@@ -635,6 +639,9 @@ class Box_SmShotData(Box_FilterRows):
 		row.label.setMinimumWidth(50)
 		row.label.setMaximumWidth(50)
 
+		APP = qshot._get_app_from_parent(self.parent())
+		APP.register_widget('Shot', project_id,
+		                    'tagCombo', row.widget)
 
 	@qshot.catch_errors
 	def save_settings(self):

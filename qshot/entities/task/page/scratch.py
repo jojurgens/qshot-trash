@@ -255,11 +255,12 @@ if 1:
 		if (PAINT_DATES or entity_type=='Asset')\
 		   and task.get('step') == 'block' \
 		   and task['projectname']=='knutsen'\
-		   and status not in ('wtg','omt','fin',''):
+		   and status not in ('wtg','omt',''):
 			if r.width() > 30 and show_time_range or not task_display_options['show_time_range']:
 				_paint_dates(self, painter, option, index, r,
 							 task.get('step'), duration, status, due, data)
-		elif PAINT_DAYS_REMAINING:
+		elif PAINT_DAYS_REMAINING\
+		   and status not in ('wtg','omt',''):
 			_paint_days_remaining(self, painter, option, task, r)
 
 		#painter.restore()
@@ -300,19 +301,30 @@ if 1:
 
 
 def _paint_days_remaining(self, painter, option, task, r):
-	if task['remaining'] is not None:
+	fontColor = QtGui.QColor(150,150,150)
+	if task['status'] == 'fin':
+		if task['worked']:
+			value = str(task['worked'])
+			what = 'worked'
+			if task['bid_days']:
+				what += ' of %s' % round(task['bid_days'],1)
+		else:
+			return
+	elif task['remaining'] is not None:
 		value = '{0:.1f}'.format(task['remaining'])
 		what = 'left'
+		if task['remaining'] < 0:
+			fontColor = QtGui.QColor(250,70,70)
 	elif task['bid_days']:
 		#value = '{0:.1f} - {0}'.format(task['bid_days'])
 		value = '{0:.1f}'.format(task['bid_days'])
 		what = 'assigned'
 	else:
 		return
+
 	if value.endswith('.0'):
 		value = value[:-2]
 
-	fontColor = QtGui.QColor(150,150,150)
 	painter.setPen(fontColor.toRgb())
 
 	painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,

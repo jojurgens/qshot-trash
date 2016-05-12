@@ -234,8 +234,9 @@ class ProjectPaths(object):
 		del(args['self'], args['discard'])
 		tm = time.time()
 		if LOGGING:
-			self.__debug2('%s, %s, %s, %s, %s, %s' \
-				          % (round(self._time_get, 5), what, seqname, shotname, step, version))
+			msg = ('%s, %s, %s, %s, %s, %s' \
+			       % (round(self._time_get, 5), what, seqname, shotname, step, version))
+			self.__debug2(msg)
 
 		for k in ('seqname', 'shotname', 'assetname', 'step', 'version', 'local'):
 			if args[k] in ('',None):

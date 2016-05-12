@@ -9,7 +9,7 @@ import qshot.entities.version.column as version_columns
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
-import qshot.gui.tagEditor as tagEditor
+import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2

@@ -167,7 +167,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_7.setContentsMargins(5, 4, 3, -1)
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		self.logoButton = FilmStripButton(self.widget)
+		self.logoButton = QtGui.QPushButton(self.widget)
 		self.logoButton.setMinimumSize(QtCore.QSize(41, 41))
 		self.logoButton.setMaximumSize(QtCore.QSize(41, 41))
 		self.logoButton.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -819,7 +819,6 @@ class Ui_MainWindow(object):
 		self.l_nukex.setText(_translate("MainWindow", "QubeLocker", None))
 		self.l_qwiki.setText(_translate("MainWindow", "Qwiki", None))
 
-from qshot.qt.widgets.filmstrip import FilmStripButton
 
 if __name__ == "__main__":
 	import sys

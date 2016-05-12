@@ -1,3 +1,4 @@
+QSHOT_3 = False
 import os as _os
 import sys as _sys
 
@@ -27,7 +28,7 @@ COMMAND_HISTORY = []
 # 10.4.1
 if _socket.gethostbyname(HOSTNAME).split('.')[1] == '2':
 	LOCATION = 'grini'
-elif _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
+elif HOSTNAME=='desktop-jbst71s' or _socket.gethostbyname(HOSTNAME).split('.')[1] == '10':
 	LOCATION = 'animando'
 else:
 	LOCATION = 'oslo'
@@ -43,33 +44,38 @@ opd = _os.path.dirname
 # enable beta features
 BETA_26 = {
     'note_email':    False,
-    'projectfiles':  USERNAME in ('jo','joju'),#,'raymond','frode'),
+    'projectfiles':  USERNAME in ('Xjo','Xjoju'),#,'raymond','frode'),
     'sql_published': False, #USERNAME in ('jo','joju','raymond','frode'),
-    'copy_paste':    'qshot-dev' in __file__,
-    'copy_paste_hotkeys': False
+    'copy_paste':    USERNAME in ('Xjo','joju'),
+    'copy_paste_hotkeys': USERNAME in ('Xjo','joju'),
 }
 
 # ==============================================================================
 
 def __QSHOT_VERSION(): pass
 
-_version = opd(opd(__file__)) + '/version.txt'
-try:
-	_FILE = open(_version, 'r')
-	_text = _FILE.read().split('\n')
-	_FILE.close()
-	__version__	 = _text[0]
-	__detailed_version__  = _text[1]
-	__version_number__  = _text[2].split(':')[-1]
-	__doc_version__  = _text[2].split(':')[-1]
-	__release_date__  = _text[3].split(':')[-1]
-except:
-	__version__ = '2.3.9'
-	__detailed_version__  = '2.3.9'
-	__doc_version__ = '2.3.9'
-	__api_version__  = 23800
-	__release_date__ = '?'
-del(_version)
+def _get_version_info():
+	opd = _os.path.dirname
+	_version = opd(opd(__file__)) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__version_number__  = _text[2].split(':')[-1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '2.3.9'
+		__detailed_version__  = '2.3.9'
+		__doc_version__ = '2.3.9'
+		#__api_version__  = 23800
+		__release_date__ = '?'
+	return (__version__, __detailed_version__, __version_number__, 
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__, __version_number__, 
+ __doc_version__, __release_date__) = _get_version_info()
 
 __packagename__ = 'Qshot'
 __previous_version__ = '2.3'
@@ -132,6 +138,8 @@ class QueryError(Exception):
 	pass
 class FindOneError(Exception):
 	pass
+class FUCK_THIS_SHIT(Exception):
+	pass
 
 def swallow(func):
 	def wrapper(*args, **kw):
@@ -183,10 +191,27 @@ def attach_rollbar(swallow_stdout=True):
 		_sys.excepthook = excepthook
 	return rollbar
 
+def get_rollbar():
+	global ROLLBAR
+	if ROLLBAR:
+		import rollbar
+		return rollbar
+	else:
+		environment = get_environment()
+		version = __detailed_version__
 
+		if ROOT_EXTERNAL not in _sys.path:
+			_sys.path.append(ROOT_EXTERNAL)
+		import rollbar
+		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+		ROLLBAR = True
+	return rollbar
+
+_DIE_ON_ALL  = USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = USERNAME in ('jo','joju')
 def catch_errors(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if _DIE_ON_ALL:
 			res = func(*args, **kw)
 		else:
 			try:
@@ -199,7 +224,7 @@ def catch_errors(func):
 
 def swallow(func):
 	def wrapper(*args, **kw):
-		if 'qshot-dev' in __file__:
+		if _DIE_ON_ALL2:
 			res = func(*args, **kw)
 		try:
 			res = func(*args, **kw)
@@ -463,11 +488,20 @@ USER_SIGNATURES = {
 }
 
 class LoggedInUser(object):
-	_USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+	if HOSTNAME == 'production6':
+		_USERNAME = 'olve'
+	elif HOSTNAME=='adnoctum':
+		_USERNAME = 'eva'
+	else:
+		_USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
+
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
+		
+	if _USERNAME=='williamashurst':
+		_USERNAME = 'will'		
 
-	if _USERNAME.lower()=='qvisteninstall':
+	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 
 	if '.' in _USERNAME:
@@ -484,7 +518,7 @@ class LoggedInUser(object):
 			from qshot.sql.model import User
 			users = User.find(User.shortname==cls._USERNAME)
 			if len(users)==1:
-				cls._USER = users[0]
+				cls._USER = sdict(users[0].extract())
 			else:
 				cls._USER = None
 				raise Exception("No user named '%s' exists" % cls._USERNAME)
@@ -627,6 +661,58 @@ def copy_data(entity):
 	except:
 		return entity.copy()
 
+def _entity_dict(entity):
+	if isinstance(entity, dict):
+		return entity
+	return entity.copy_data()
+
+class _Compatibility(object):
+	@classmethod
+	def copy_data(cls, entity):
+		return copy_data(entity)
+
+	@classmethod
+	def entity_dict(cls, entity):
+		return _entity_dict(entity)
+compatibility = _Compatibility()
+
+
+def storage(what=''):
+	what = what or ''
+	if 'elias' in what or LOCATION == 'animando':
+		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg' in what:
+		storage = 'R:/kongsberg/qshot_storage'
+	else:
+		storage = 'S:/pipeline/qshot_storage2'
+
+	if what in ('placeholders', 'project_banners', 'filetypes'):
+		return Path(storage + '/misc/' + what)
+	return Path(storage)
+
+
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+# APP/ENGINE/BUNDLE
+MEGA = True
+
+def _get_app_from_parent(parent):
+	if not MEGA:
+		return False
+	upstairs = parent
+	i = 0
+	while 1:
+		if hasattr(upstairs, 'APP'):
+			APP = upstairs.APP
+			if not APP:
+				raise RuntimeError('APP')
+			return APP
+		if not upstairs:
+			return None
+		upstairs = upstairs.parent()
+		i += 1
+		if i==100:
+			raise RuntimeError('APP')
+#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 if __name__=='__main__':
 	print get_environment()['text']
 ##	import qshot

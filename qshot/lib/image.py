@@ -57,10 +57,10 @@ from qshot import Path
 
 """
 
-OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `S:/pipeline/qshot_storage/thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
+OSError: identify.exe: Ignoring incorrect cHRM white(.31269,.32899) r(.63999,.33)g(.21,.71)b(.14999,.05999) when sRGB is also present `thumbnails/Assetfile/4615/thumbnail_320 ... (truncated)
 "C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_conform.png"
 """
-u'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/identify.exe "S:/pipeline/qshot_storage/thumbnails/Assetfile/4617/thumbnail_320.png"'
+u'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/identify.exe "thumbnails/Assetfile/4617/thumbnail_320.png"'
 
 def identify(img, errors='strict'):
 	'''http://www.imagemagick.org/script/identify.php'''
@@ -187,7 +187,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=True, ove
 	at least on Linux.
 
 	'''
-	# todo: How to handle overwrite/existing file_
+	# todo: How to handle overwrite/existing file?
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])

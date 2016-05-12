@@ -1,5 +1,6 @@
 import os, sys, socket
 _hostname = socket.gethostname().lower()
+_username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 if os.getenv('QSHOT_SQLITE', False):
 	# Use SqLite instead of MySql. This is only used by unit tests
@@ -18,20 +19,28 @@ else:
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
 
-	if not os.getenv('QSHOT_TEST_DATABASE', None):
-		TEST_DB = False
+	if not TEST_DB:
+		# =================================================
+		# Change TEST_DB here to manually override env vars
+		# =================================================
 
-		if TEST_DB:
-			# Super safeguards against using test database on any other machine than Stasjon70
-			if os.getenv('USER', os.getenv('USERNAME'))!='jo'\
-			   or _hostname != 'stasjon70':
-				TEST_DB = False
-			elif '/qshot/' in __file__.replace('\\','/')\
-			    or '/qshot_stable/' in __file__.replace('\\','/'):
-				TEST_DB = False
+		# CAREFUL!!!
+		if (_username=='jo' and _hostname == 'stasjon70') \
+			   or ('qshot-test_db' in __file__ \
+		           and _username in ('carl', 'georg')\
+		           and _hostname in ('stasjon42','stasjon85')):
+			if 1:
+				if 1:
+					if 1:
+						if 1:
+							TEST_DB = False
 
+		if '/qshot/' in __file__.replace('\\','/')\
+		   or '/qshot_stable/' in __file__.replace('\\','/'):
+			TEST_DB = False
+		# =================================================
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'qsdD': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
@@ -39,7 +48,7 @@ else:
 		mysql_test_database = True
 
 	# Qman, when acessed over the web (outside Qvisten's network)
-	elif os.getenv('USERDOMAIN', '').lower() != 'qvisten'\
+	elif os.getenv('USERDOMAIN', '').lower() not in ('qvisten', 'animando')\
 		 or _hostname=='qlap01'\
 		 or os.getenv('USER', os.getenv('USERNAME'))=='TISSEFANTEN': # external users
 		mysql_hostname = '80.241.87.189'
@@ -67,7 +76,10 @@ else:
 
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
-	print 'mysql_hostname:',mysql_hostname
+	print 'mysql_hostname: %s:%s - user: %s' % (mysql_hostname, mysql_port, mysql_user)
+	#print 'mysql_user:',mysql_user
+	#print 'mysql_password:',mysql_password
+	#print 'mysql_port:',mysql_port
 
 
 
@@ -94,6 +106,20 @@ def force_debug_db():
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
                  '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % globals()
 	print 'USING TEST DATABASE', mysql_url
+
+def get_config():
+	return {
+	    'DATABASE':      DATABASE,
+	    'IN_MEMORY':     IN_MEMORY,
+	    'SQLITE_PATH':   SQLITE_PATH,
+	    'TEST_DB':       TEST_DB,
+	    'db_name':       db_name,
+	    'mysql_hostname':mysql_hostname,
+	    'mysql_password':mysql_password,
+	    'mysql_port':    mysql_port,
+	    'mysql_url':     mysql_url,
+	    'mysql_user':    mysql_user,
+	    'mysql_test_database':mysql_test_database}
 
 # avoid annoying decrepation warning from MySqlDb in Python 2.6
 import warnings as _war

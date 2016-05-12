@@ -134,6 +134,7 @@ class CutDataCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_display = ''
 
+
 # too much magic to figure out
 ##class PlayInOutCell(qshot.qgrid.data.Cell):
 ##	def set_data(self):

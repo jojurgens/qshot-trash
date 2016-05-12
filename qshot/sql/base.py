@@ -293,6 +293,10 @@ class Base(object):
 	"""
 
 	# ---------------------------------------------
+
+	# ---------------------------------------------
+	def __session(): pass
+
 	#@ classproperty
 	def _get_session(cls):
 		if not cls._SESSION:
@@ -308,11 +312,15 @@ class Base(object):
 
 	_get_session = classmethod(_get_session)
 
-	class _ClassProperty(property):
+	@classmethod
+	def _replace_sessions(cls, caller=''):
+		return sqh.replace_sessions('Base._replace_sessions')
+
+	class _Session(property):
 		def __get__(self, cls, owner):
 			return self.fget.__get__(None, owner)()
 
-	session = _ClassProperty(_get_session,None)
+	session = _Session(_get_session,None)
 
 	@classmethod
 	def scoped_session(cls):
@@ -320,41 +328,23 @@ class Base(object):
 		session = qshot.sql.session(scoped=True)
 		return session
 
-	# ---------------------------------------------
-	def __session(): pass
-
 	@classmethod
-	def commit(cls):
+	def commit(cls, auto_reconnect=True, quiet=False):
 		'''Shortcut to ``session.commit``.'''
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
-		import qshot.config
-		if qshot.config.SESSION_ERROR_CALLBACK and EXCEPTION_CALLBACK:
-			try:
-				cls.session.commit()
-			except Exception as err:
-				EXCEPTION_CALLBACK('commit', err)
-##					cls._SESSION[0].rollback() # probably does no good
-##					cls._SESSION[0].expire_all() # probably does no good
-##					cls._SESSION[0].FUCKER = 'old'
-##
-##					SESSIONS = {'bound': id(cls._SESSION[0]),
-##					            'old': id(qshot.sql.session.SESSION)}
-##
-##
-##
-##					import qshot.sql.session
-##					qshot.sql.session.replace_session()
-##					cls._SESSION[0] = qshot.sql.session.SESSION
-##
-##					SESSIONS.update({'bound2': id(cls._SESSION[0]),
-##					                 'bound2b': id(cls.session),
-##					                 'new': id(qshot.sql.session.SESSION)})
-##					SESSIONS
-##				else:
-##					raise err
-		else:
+
+		try:
 			cls.session.commit()
+		except Exception as err:
+			import qshot.config
+			if not quiet \
+			   and qshot.config.SESSION_ERROR_CALLBACK \
+			   and EXCEPTION_CALLBACK:
+				EXCEPTION_CALLBACK('commit', err)
+			if auto_reconnect:
+				cls._replace_sessions('commit')
+		# no point actually committing, since it's a new session
 
 
 	def add_to_session(self):
@@ -382,70 +372,107 @@ class Base(object):
 	_query_include_retired = query_include_retired
 
 
-
+	def _session_is_active(self):
+		try:
+			self._SESSION[0].is_active()
+			return True
+		except:
+			return False
+		
 	@classmethod
 	def query(cls, *args, **kwargs):
-		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
-		#if cls._SESSION and kwargs.get('precommit') is not False:
-		if cls._SESSION \
-		   and kwargs.get('precommit') is not False \
-		   and not kwargs.get('scoped'):
-			"""
-			Use session.commit() before fetching data where you must be certain
-			that you have the latest version of each record.
+		"""
+		    :param bool precommit:
+		    :param bool scoped:
+		    :param list/str defer:
+		    :param list/str undefer:
+		    :param bool retired:
+		    :param list/str joinedload:
+		    :param list/str lazyload:
+		    :param list/str order_by:
 
-			This is currently the default, but should be changed to optional.
-			"""
-			tm = time.time()
-			cls.commit()
-
-			if time.time()-tm > 1:
-				print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
-
+		"""
 		# assert that user isnt passing filters to query - eg Table.query(Table.id==1)
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
 
-		if kwargs.get('scoped'):
-			session = cls.scoped_session()
-		else:
-			session = cls.session
+		if cls._SESSION and not cls._SESSION[0].is_active:
+			cls._replace_sessions('query')
+ 
+		if cls._SESSION \
+		   and not kwargs.get('scoped'):
+			if kwargs.get('precommit') is not False:
+				"""
+				Use session.commit() before fetching data where you must be certain
+				that you have the latest version of each record.
+	
+				This is currently the default, but should be changed to optional.
+				"""
+				tm = time.time()
+				cls.commit(quiet=True)
+	
+				if time.time()-tm > 1:
+					print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
+			else:
+				# Ensure that connection hasn't timed out - this isn't covered 	
+				# by session.is_active
+				try:
+					cls._SESSION[0].execute('SHOW PROCESSLIST')
+				except:
+					# Create new session. No point committing, since it's - you know - new
+					cls._replace_sessions('query')
+
+		# use existing session or create scoped one
+		session = cls.scoped_session() if kwargs.get('scoped') else cls.session
+
+		# convert string args to list
+		for k in ('defer', 'undefer', 'joinedload', 'lazyload', 'order_by'):
+			if k in kwargs:
+				v = kwargs[k]
+				if v == -1:
+					raise qshot.ArgumentError(k)
+				elif 'InstrumentedAttribute' in str(type(v)):
+					kwargs[k] = [v]
+				elif v in (qshot.NO_VALUE, '', None):
+					kwargs.pop(k)
+				elif not isinstance(kwargs.get(k), (list,tuple)):
+					kwargs[k] = [v]
 
 		# create the query
-##		try:
 		if args: # passing columns or whatever
 			query = session.query(*args)
 		else:
 			query = session.query(cls)
-##		except Exception as err:
-##			ERROR(err)
-##			return
 
-		if not kwargs.get('retired') is True:
+		if not kwargs.get('retired'):
 			query = query.filter(sq.or_(cls.retired != True, cls.retired == None))
 
-		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
-			if wrong in kwargs:
-				raise ArgumentError("Unknown argument: '%s'. Maybe you meant '%s'?" % (wrong, right))
-
 		if kwargs.get('order_by'):
-			if isinstance(kwargs['order_by'], basestring):
-				query = query.order_by(kwargs['order_by'])
-			else:
-				query = query.order_by(*kwargs['order_by'])
+			query = query.order_by(*kwargs['order_by'])
+
+		for wrong, right in (('joined_load','joinedload'), ('lazy_load','lazyload')):
+			# can never remember how to write joinedload, lazyload, so just allow both
+			if wrong in kwargs:
+				if right in kwargs:
+					raise ArgumentError("Both versions of argument in use: '%s' and '%s'" % (wrong, right))
+				else:
+					kwargs[right] = kwargs.pop(wrong)
+
+
+
+		for what, function in (('defer', sq.orm.defer),
+							   ('undefer', sq.orm.undefer)):
+			if kwargs.get(what):
+				for value in kwargs[what]:
+					query = query.options(function(value))
 
 		for what, function in (('joinedload', sq.orm.joinedload),
 							   ('lazyload', sq.orm.lazyload)):
 			if kwargs.get(what):
 				load_options = kwargs[what]
-				if isinstance(load_options, basestring):
-					load_options = [load_options]
-
-				if load_options==-1: # no_value break
-					print 'no_value break'
-				elif load_options != qshot.NO_VALUE:
-					for name in load_options:
-						query = query.options(function(name))
+				for name in load_options:
+					# hm, do we have to add one at a time?
+					query = query.options(function(name))
 
 
 ##		if 'qshot-dev' in __file__:

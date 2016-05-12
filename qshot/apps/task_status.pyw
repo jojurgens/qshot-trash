@@ -513,7 +513,7 @@ class StatusWidget(QtGui.QWidget):
 
 
 	def _build_ignore_combo(self, ignore_asset_types=False):
-		import qshot.gui.widgetss.statusCombo as combo
+		import qshot.gui.widgets.statusCombo as combo
 
 		fc_layout = QtGui.QHBoxLayout(self)
 		if ignore_asset_types:
@@ -821,7 +821,8 @@ def main(parent=None, show=False):
 	window = StatusWindow(parent,
 	                      defaultWidth=600,
 	                      defaultHeight=800)
-	tabs = [['Asset', 'odd', 'Odd Assets'],
+	tabs = [['Asset', 'elias', 'Elias Assets'],
+	        ['Asset', 'odd', 'Odd Assets'],
 	        ['Shot',  'odd', 'Odd Shots'],
 	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]
 
