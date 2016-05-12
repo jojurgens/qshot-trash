@@ -12,7 +12,7 @@ released:2016-05-12
 * light/render hack on Movie too
 * reader: Light/render hack for loading shotlist versions
 * api.query: Version light/render hack; always filter for both
-
+* movie.py broke on Carl's machine if Rollbar enabled
 
 
 
