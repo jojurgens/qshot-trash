@@ -24,6 +24,12 @@ from qshot._shameful_hacks import thumbnail_path_2015
 from qshot.loggers import get_logname, register_logger
 LOG = register_logger(get_logname(__file__))
 
+def PRINT(x):
+	try:
+		print x
+	except:
+		pass # suddenly getting 'Bad File Descriptor' exceptions
+
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
 	             refresh = False,
@@ -44,7 +50,7 @@ class CreateThumbnailFilmstrip(object):
 		del(self.__dict__['self'])
 
 		if (create_thumbnail, create_filmstrip)==(False, False) and not refresh:
-			print 'Warning: create_thumbnail and create_filmstrip are both False'
+			PRINT('Warning: create_thumbnail and create_filmstrip are both False')
 			return
 
 		# get database record (if passed entity isn't one already)
@@ -77,7 +83,7 @@ class CreateThumbnailFilmstrip(object):
 
 			self.length = self.length or ent.length
 			if not self.length:
-				print 'Version %s has no self.length' % ent
+				PRINT('Version %s has no self.length' % ent)
 				return
 
 			# if self.rotate is None, use same value as has previosly been set on the Version (if any)
@@ -390,7 +396,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 		if Path(f.split('[')[0]).exists():
 			existing_frames.append(f)
 	if len(existing_frames) < 2:
-		print "NO FRAMES FOR FILMSTRIP", Path(frames[0])
+		PRINT("NO FRAMES FOR FILMSTRIP: %s" % Path(frames[0]))
 		return
 
 	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
@@ -424,7 +430,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0):
 	if not Path(path_filmstrip).exists():
 		Path
 	LOG.debug(result)
-	print('Created filmstrip in %s sec' % round(time.time()-tm, 3))
+	PRINT('Created filmstrip in %s sec' % round(time.time()-tm, 3))
 	LOG.debug('Filmstrip: %s %s' % (Path(path_filmstrip).exists(), path_filmstrip))
 	LOG.debug('.'*100)
 	return path_filmstrip
@@ -466,9 +472,10 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 		communicate = process.communicate()
 		result.append([outfile, command, round(time.time()-tm, 3)])
 		if not whole_shitbang:
-			print '    Frame %i (%i/%i) - %s sec (%s)' % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem)
+			PRINT('    Frame %i (%i/%i) - %s sec (%s)' 
+			      % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem))
 
-	print '    Exctracted movie frames: %s sec', round(time.time()-TM, 3)
+	PRINT('    Exctracted movie frames: %s sec', round(time.time()-TM, 3))
 	return result
 
 

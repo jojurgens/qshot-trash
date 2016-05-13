@@ -10,7 +10,6 @@ you should simply dom the following
 # Run Refresh Take Data
 
 Anyway, if a take has been created under the wrong shot or through Dragon:
-
 # Create the take you want to import the footage into
 # Right click it in Qshot and select Import Take
 # In the window that opens, load the take.xml file from the take your importing from

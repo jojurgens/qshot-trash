@@ -42,11 +42,12 @@ def qshot_main():
 		tm = time.time()
 		_MAIN = qshot.gui.main.QshotGuiApp()
 		_MAIN.show()
+
 		print 'Load Qshot', round(time.time()-tm, 3)
 		print 'Total:', round(time.time()-TM, 3)
+
+		# Hide, don't delete it, a few scripts will continue calling it, so just keep it hidden
 		splashcreen.hide()
-		# no dont delete it, a few loading scripts will continue calling it, so just keep it hidden
-		##splashcreen.deleteLater()
 	else:
 		_MAIN.show()
 	return _MAIN
