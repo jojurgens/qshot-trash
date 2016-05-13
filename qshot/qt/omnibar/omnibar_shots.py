@@ -196,7 +196,7 @@ class DataLoader(loader.LoaderThread):
 
 def main(standalone=True):
 	if standalone:
-		app = QtGui.QApplication(sys.argv)
+		qapp = QtGui.QApplication(sys.argv)
 
 	loader = DataLoader()
 	omnibar = ShotOmnibar(None, loader)
@@ -209,13 +209,13 @@ def main(standalone=True):
 	omnibar.show()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return omnibar
 
 
 if __name__=='__main__':
-	app = QtGui.QApplication([])
+	qapp = QtGui.QApplication([])
 	mainWidget = QtGui.QWidget()
 	layout = QtGui.QVBoxLayout(mainWidget)
 
@@ -225,4 +225,4 @@ if __name__=='__main__':
 	layout.addWidget(omnibar1)
 	mainWidget.show()
 
-	app.exec_()
+	qapp.exec_()
