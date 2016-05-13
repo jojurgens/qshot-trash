@@ -2,10 +2,14 @@
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.note_widgets as note_widgets
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
+import qshot.entities.note._base_classes as base
 
 
 class NewNoteBox(QtGui.QFrame):
 	_defaultHeight = 40
+	subjectEdited = QtCore.Signal(unicode)
+
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
 		super(NewNoteBox, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -23,6 +27,7 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_content = note_widgets.AutoSizeTextEdit(self)
 ##		self.f_content.hide()
 		self.f_subject.textEdited.connect(self.startedEditing)
+		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
 		self.f_subject.setObjectName('f_subject')
 		self.f_content.setObjectName('f_content')
 		lay.addWidget(self.f_subject)
@@ -30,20 +35,9 @@ class NewNoteBox(QtGui.QFrame):
 
 		self.setContentsMargins(0,0,10,10)
 		lay.setContentsMargins(0,0,0,0)
-##		self.setMinimumHeight(20)
-##		self.setMaximumHeight(20)
-		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
-		#                   QtGui.QSizePolicy.Minimum)
+##		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
+##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
-
-	def setCreateMode(self, onOff):
-		if onOff:
-			retu2rn
-			self.f_subject.setText('')
-			self.f_subject.setPlaceholderText('Write Note...')
-			self.f_subject.setEnabled(True)
-		else:
-			self.reset()
 
 	def reset(self, enableTotle=None):
 		if self._disableReset:
@@ -100,13 +94,8 @@ class NewNoteBox(QtGui.QFrame):
 
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
-	subject_max_length = 40
-
 	def __init__(self, parent):
 		super(NewNoteLineEdit, self).__init__(parent)
-		self.setPlaceholderText('Write Note...')
-		self._startedEditing = False
-		self._currentValue = ''
 		self.textChanged.connect(self.onTextEdited)
 
 	def onTextEdited(self, text):
@@ -199,16 +188,29 @@ class BottomWidget(QtGui.QWidget):
 
 
 import qshot.entities.note.ui.reply_ui as reply_ui
-class ReplyWidget(QtGui.QGroupBox):
+class ReplyWidget(QtGui.QWidget):
 
 	def __init__(self, parent, _DEBUG, _DEBUG_COLORS):
 		super(ReplyWidget, self).__init__(parent)
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
-		replybox.gui.setupUi(replybox)
-		self.setStyleSheet('background-color:darkgreen;border: 1px solid red')
-		#self.gui._row6_replies.children()[0].addWidget(replybox)
+		replybox.gui.setupUi(self)
+##		self.setStyleSheet('background-color:darkgreen;border: 1px solid red')
+		#self.gui._row7_writeReply.children()[0].addWidget(replybox)
 		#self.reply_boxes.append(replybox)
+
+##		Form = self # fuck you
+##		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
+##		sizePolicy.setHorizontalStretch(0)
+##		sizePolicy.setVerticalStretch(0)
+##		sizePolicy.setHeightForWidth(Form.sizePolicy().hasHeightForWidth())
+##		Form.setSizePolicy(sizePolicy)
+
+		#self.verticalLayout = QtGui.QVBoxLayout(Form)
+		#self.verticalLayout.setSpacing(0)
+		#self.verticalLayout.setSizeConstraint(QtGui.QLayout.SetMinimumSize)
+		#self.verticalLayout.setMargin(0)
+
 
 		replybox.gui.label.hide()
 		replybox.gui.label_2.hide()

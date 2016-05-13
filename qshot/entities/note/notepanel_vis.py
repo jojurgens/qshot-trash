@@ -10,7 +10,6 @@ if 1:
 		#self.__debug('')
 		panel, gui = self.parent().parent(), self.gui
 
-
 		# validate state and set combo
 		if isinstance(state, bool):
 			raise TypeError('state')
@@ -24,11 +23,11 @@ if 1:
 		self.DADDY.newNoteBox.setVisible(state!='no_entity')
 
 		# no entity loaded, or entity has no notes
-		if state in ('no_notes', 'no_entity'): #  '_row4_noteTextWidgets',
+		if state in ('no_notes', 'no_entity'):
 			for k in ('_row1_authorDateStatus', '_row2_typeRadioButtonRow',
 			          '_row3_saveCancel_newNote', '_row4_noteTextWidgets',
 			          '_row4b_saveCancel_editNote', '_row1b_saveCancel_createNote',
-			          '_row5_toolsEditClose','_row6_replies',):
+			          '_row5_toolsEditClose','_row7_writeReply',):
 				getattr(self.gui, k).hide()
 
 		# scroll bar visibility
@@ -38,7 +37,6 @@ if 1:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
 		if state not in ('no_notes', 'no_entity'):
-			#if state=='create_note':
 			# stuff ony visible while writing new note
 			for k in ('_row2_typeRadioButtonRow',
 				      '_row1b_saveCancel_createNote', '_row3_saveCancel_newNote'):
@@ -47,7 +45,7 @@ if 1:
 			# show read stuff unless creating new note _row4_noteTextWidgets
 			for k in ('_row1_authorDateStatus', '_row4_noteTextWidgets',
 		              '_row4_noteTextWidgets', '_row5_toolsEditClose',
-		              '_row6_replies',):
+		              '_row7_writeReply',):
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
@@ -59,7 +57,7 @@ if 1:
 		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset()
 
-		gui._row6_replies.setVisible(state in ('read_note','add_reply'))
+		gui._row7_writeReply.setVisible(state in ('read_note','add_reply'))
 		gui._row5_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		#gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
 		gui._row4b_saveCancel_editNote.setVisible('edit_note' in state)
@@ -69,7 +67,8 @@ if 1:
 		for k in ('to_label','to_combo','button_reopen_note','button_reply_add',
 		          'button_add_note','button_revert'):
 			gui.__dict__[k].hide()
-		# hide debug lineEits
+
+		# hide ugly debug lineEdits
 		for k,v in gui.__dict__.items():
 			if k.startswith('xx_') and isinstance(v, QtGui.QLineEdit):
 				v.hide()

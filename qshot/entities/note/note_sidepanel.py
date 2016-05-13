@@ -76,7 +76,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			gui._row4b_saveCancel_editNote.setStyleSheet('background-color: yellow;')
 			gui._row5_toolsEditClose.setStyleSheet('background-color: rgb(170, 85, 127);')
 			#gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
-			gui._row6_replies.setStyleSheet('background-color: rgb(98, 123, 156);')
+			gui._row7_writeReply.setStyleSheet('background-color: rgb(98, 123, 156);')
 			gui._replySaveCancel_buttonRow.setStyleSheet('background-color:yellow')
 
 			#CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)

@@ -6,6 +6,7 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 from qshot.entities.note.page.note_cell import _ICONS2
+import qshot.entities.note.notepanel_scratch as notepanel_scratch
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -615,25 +616,32 @@ def show_popup_message(parent, what, lines, timeout=4000, move_to=None):
 		popup.hide()
 		popup.deleteLater()
 
-	parent[popups][what] = show_popup_message2(parent, what, lines, timeout, move_to)
+	parent.popups[what] = show_popup_message2(parent, what, lines, timeout, move_to)
 	return parent.popups[what]
 
 
-def show_popup_message2(parent, what, lines, timeout=4000, move_to=None):
+def show_popup_message2(parent, what, lines, timeout=4000, move_to=None):#, move_to2=None):
 	#LOG('')
 	from qshot.qt.gpl.message import PopupMessageWidget
 	if isinstance(lines, basestring):
 		lines = [lines]
 
 	popup = PopupMessageWidget(parent)
-	popup.showMessage('<br>'.join(lines), timeout=timeout)
 
 	pos_x = (parent.width()/2) - (popup.width()/2)
 	pos_y = 40 # parent.height() - (popup.width()/2)
 
 	if move_to is not None:
 		popup.updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
+# bug #993823: can't position stepCombo popup correctly
+##	elif move_to2 is not None:
+##		pos1 = move_to2.mapToGlobal(move_to2.pos())
+##		pos2 = pos1#parent.mapFromGlobal(pos1)
+##		popup.updatePosition(QtCore.QPoint(pos2.x(),
+##		                                   pos2.y() + move_to2.height()+10))
+##		popup.showMessage('@%s<br>%s' % (pos1,pos2), timeout=timeout)
 	else:
 		popup.updatePosition(QtCore.QPoint(pos_x, pos_y))
 
+	popup.showMessage('<br>'.join(lines), timeout=timeout)
 	return popup

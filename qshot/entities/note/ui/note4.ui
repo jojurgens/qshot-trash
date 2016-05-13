@@ -28,6 +28,9 @@
       </property>
       <item>
        <widget class="_NoteScrollArea" name="_scrollArea">
+        <property name="focusPolicy">
+         <enum>Qt::NoFocus</enum>
+        </property>
         <property name="frameShape">
          <enum>QFrame::NoFrame</enum>
         </property>
@@ -70,6 +73,9 @@
               <height>18</height>
              </size>
             </property>
+            <property name="focusPolicy">
+             <enum>Qt::NoFocus</enum>
+            </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
             </property>
@@ -110,6 +116,9 @@
               </item>
               <item>
                <widget class="QLineEdit" name="xx_lineEdit_3">
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
                 <property name="text">
                  <string>_row2_typeRadioButtonRow</string>
                 </property>
@@ -217,6 +226,9 @@
              </property>
              <item>
               <widget class="QLineEdit" name="xx_lineEdit_2">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string>_row1b_saveCancel_createNote</string>
                </property>
@@ -387,6 +399,9 @@
              </property>
              <item>
               <widget class="QLineEdit" name="xx_lineEdit_1">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string>_row1_authorDateStatus</string>
                </property>
@@ -621,8 +636,11 @@ border: 1px solid rgb(50,50,50);</string>
                    <bold>true</bold>
                   </font>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::StrongFocus</enum>
+                 </property>
                  <property name="styleSheet">
-                  <string notr="true">border: 1px solid transparent;font-color:white</string>
+                  <string notr="true">border: 1px solid transparent</string>
                  </property>
                  <property name="frame">
                   <bool>false</bool>
@@ -655,6 +673,9 @@ border: 1px solid rgb(50,50,50);</string>
                    <pointsize>9</pointsize>
                   </font>
                  </property>
+                 <property name="focusPolicy">
+                  <enum>Qt::StrongFocus</enum>
+                 </property>
                  <property name="styleSheet">
                   <string notr="true">border: 1px solid transparent</string>
                  </property>
@@ -669,6 +690,9 @@ border: 1px solid rgb(50,50,50);</string>
                  </property>
                  <property name="horizontalScrollBarPolicy">
                   <enum>Qt::ScrollBarAlwaysOff</enum>
+                 </property>
+                 <property name="tabChangesFocus">
+                  <bool>true</bool>
                  </property>
                 </widget>
                </item>
@@ -688,7 +712,7 @@ border: 1px solid rgb(50,50,50);</string>
                    <number>0</number>
                   </property>
                   <item>
-                   <widget class="QLabel" name="noteAttachmentsWidget_placeholder_2">
+                   <widget class="QLabel" name="noteAttachmentsWidget_placeholder">
                     <property name="styleSheet">
                      <string notr="true">border: 1px solid transparent;background-color:yellow</string>
                     </property>
@@ -736,6 +760,9 @@ border: 1px solid rgb(50,50,50);</string>
                </property>
                <item>
                 <widget class="QLineEdit" name="xx_lineEdit_4">
+                 <property name="focusPolicy">
+                  <enum>Qt::NoFocus</enum>
+                 </property>
                  <property name="text">
                   <string>_row4b_saveCancel_editNote</string>
                  </property>
@@ -925,6 +952,9 @@ border: 1px solid rgb(50,50,50);</string>
              </property>
              <item>
               <widget class="QLineEdit" name="xx_lineEdit_5">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
                <property name="text">
                 <string>_row5_toolsEditClose</string>
                </property>
@@ -1111,7 +1141,23 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="_row6_replies" native="true">
+           <widget class="QWidget" name="_row6_replyBoxes" native="true">
+            <layout class="QVBoxLayout" name="verticalLayout">
+             <item>
+              <widget class="QLabel" name="replyBoxes_placeholder">
+               <property name="styleSheet">
+                <string notr="true">border: 1px solid transparent;background-color:yellow</string>
+               </property>
+               <property name="text">
+                <string>replyBoxes</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="_NoteWidget" name="_row7_writeReply" native="true">
             <layout class="QVBoxLayout" name="_verticalLayout_6">
              <property name="leftMargin">
               <number>0</number>
@@ -1165,6 +1211,9 @@ border: 1px solid rgb(50,50,50);</string>
                     <pointsize>9</pointsize>
                    </font>
                   </property>
+                  <property name="focusPolicy">
+                   <enum>Qt::StrongFocus</enum>
+                  </property>
                   <property name="styleSheet">
                    <string notr="true">border: 1px solid transparent</string>
                   </property>
@@ -1180,6 +1229,9 @@ border: 1px solid rgb(50,50,50);</string>
                   <property name="horizontalScrollBarPolicy">
                    <enum>Qt::ScrollBarAlwaysOff</enum>
                   </property>
+                  <property name="tabChangesFocus">
+                   <bool>true</bool>
+                  </property>
                  </widget>
                 </item>
                </layout>
@@ -1193,6 +1245,9 @@ border: 1px solid rgb(50,50,50);</string>
                 </property>
                 <item>
                  <widget class="QLineEdit" name="xx_lineEdit_6">
+                  <property name="focusPolicy">
+                   <enum>Qt::NoFocus</enum>
+                  </property>
                   <property name="text">
                    <string>_row6_replies</string>
                   </property>
@@ -1604,6 +1659,9 @@ border: 1px solid rgb(50,50,50);</string>
        <height>22</height>
       </size>
      </property>
+     <property name="focusPolicy">
+      <enum>Qt::NoFocus</enum>
+     </property>
      <property name="frameShape">
       <enum>QFrame::NoFrame</enum>
      </property>
@@ -1636,6 +1694,9 @@ border: 1px solid rgb(50,50,50);</string>
            <width>84</width>
            <height>16777215</height>
           </size>
+         </property>
+         <property name="focusPolicy">
+          <enum>Qt::NoFocus</enum>
          </property>
          <property name="currentIndex">
           <number>2</number>
@@ -1830,6 +1891,13 @@ border: 1px solid rgb(50,50,50);</string>
    <header>qshot.entities.note.note_widgets</header>
   </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>_scrollArea</tabstop>
+  <tabstop>_widget3_bottom</tabstop>
+  <tabstop>f_subject_edit</tabstop>
+  <tabstop>f_content_edit</tabstop>
+  <tabstop>add_reply_textedit</tabstop>
+ </tabstops>
  <resources>
   <include location="../../../ui/icons/qrc.qrc"/>
  </resources>

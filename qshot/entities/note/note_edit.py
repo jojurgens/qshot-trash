@@ -24,6 +24,7 @@ import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
 import qshot.thumbnail_party as thumbnail_party
+import qshot.entities.note._base_classes as _base_classes
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -42,7 +43,7 @@ def find_note(*args, **kwargs):
 	return m.Note.find_one(*args, **kwargs)
 
 
-class NoteEditArea(notepanel_scratch._NoteEditArea_base):
+class NoteEditArea(_base_classes._NoteEditArea_base):
 	__debug = register_logger(_LOGNAME+'.NoteEditArea').debug
 	subject_max_length = 40
 
@@ -76,7 +77,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.gui.setupUi(self)
 
 		self.picture_boxes = []
-		gui.noteAttachmentsWidget_placeholder_2.hide()
+		gui.noteAttachmentsWidget_placeholder.hide()
+		gui.replyBoxes_placeholder.hide()
+
 		for i in range(5):
 			self._addAttachmentButton(i+1)
 
@@ -187,12 +190,11 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			self._copied_note = {
 				'subject': self.gui.f_subject_edit.text(),
 				'content': self.gui.f_content_edit.toPlainText(),
-				'type': 'todo',
+				'type':   'todo',
 				'author': qshot.LoggedInUser.name.capitalize(),
-				'step': self.gui.step_combo.get_value(),
-				'attachments': self._note_values['attachment']
-			}
-			#qth.getValue(self.gui.step_combo)
+				'step':   self.gui.step_combo.get_value(),
+				'attachments': self._note_values['attachment']}
+
 			if self.gui.type_sticky.isChecked():
 				self._copied_note['type'] = 'sticky'
 			elif self.gui.type_info.isChecked():
@@ -573,7 +575,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
-				self.gui._row6_replies.children()[0].addWidget(box)
+				lay = self.gui._row6_replyBoxes.layout()
+				lay.addWidget(box)
 				self.reply_boxes.append(box)
 
 		for box in self.reply_boxes:
@@ -670,9 +673,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		def strip_step_from_subject(subject):
 			# 2.6 autostep
 			firstword, step = notepanel_scratch.get_step_from_text(subject, steps)
-		if step:
-			if subject.lower().startswith(firstword+':'):
-				subject = subject[len(firstword)+1:].strip()
+			if step:
+				if subject.lower().startswith(firstword+':'):
+					subject = subject[len(firstword)+1:].strip()
 			return subject
 
 		import qshot
@@ -694,8 +697,8 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 				note.step = step
 			else:
 				DEBUG.append(3)
-				note.subject = subject
-				note.content = content
+				note.subject = self.gui.f_subject_edit.text()
+				note.content = self.gui.f_content_edit.toPlainText()
 			DEBUG.append(4)
 
 		else:
@@ -888,6 +891,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 			note.replies.append(reply)
 			reply.commit()
 			return reply.id
+
 		reply_id = do_save(self._note_values['id'], reply_text)
 
 		self.signal_request_reload.emit(current_node_id)
@@ -896,7 +900,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		self.signal_reply_saved.emit(self._note_values['id'],
 		                             reply_id, 'NOTEEDIT_save_reply')
 
-		scroll = self.verticalScrollBar()
+		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
 
 		self.send_reply_mail(reply_text, reply_id)
@@ -915,9 +919,9 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 		note_author_mail = 'jojurgens@gmail.com'
 
 		SUBJECT = '%s repli2ed to note on %s %s - %s' % (qshot.LoggedInUser.name.capitalize(),
-	                                               self._note_values['linked_entity_type'],
-	                                               self._note_values['link_code'],
-	                                               self._note_values['subject'])
+		                                                 self._note_values['linked_entity_type'],
+		                                                 self._note_values['link_code'],
+		                                                 self._note_values['subject'])
 
 		data = self._note_values.copy()
 		data.update({
@@ -1095,28 +1099,7 @@ class NoteEditArea(notepanel_scratch._NoteEditArea_base):
 	def __misc(): pass
 
 	def is_writing_reply(self):
-		return self.gui.frame_add_reply.isVisible()
+		return self.gui.add_reply_textedit.isVisible()
 
 
 	def __shit():pass
-
-def get_step_from_text(self):
-	subject = self.box.gui.f_subject.toPlainText()
-
-	steps = self.gui.step_combo.data
-	if not steps\
-	   or (' ' not in subject and ':' not in subject):
-		return '', None
-
-	if ' ' not in subject and ':' not in subject:
-		return '', None
-	firstword = firstword2 = subject.strip().split(' ')[0].split(':')[0].lower()
-	if firstword=='clean':
-		firstword2 = 'cleanup'
-	if firstword=='edit':
-		firstword2 = 'editorial'
-
-	if firstword2 in [x['code'] for x in self.gui.step_combo.data]:
-		return firstword, [x for x in self.gui.step_combo.data\
-		                   if x['code']==firstword2][0]
-	return '', None

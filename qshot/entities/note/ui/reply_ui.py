@@ -12,6 +12,11 @@ class Ui_Form(object):
 		Form.setObjectName(_fromUtf8("Form"))
 
 		Form.resize(399, 50)
+		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
+		sizePolicy.setHorizontalStretch(0)
+		sizePolicy.setVerticalStretch(0)
+		sizePolicy.setHeightForWidth(Form.sizePolicy().hasHeightForWidth())
+		Form.setSizePolicy(sizePolicy)
 		self.verticalLayout = QtGui.QVBoxLayout(Form)
 		self.verticalLayout.setSpacing(0)
 		self.verticalLayout.setMargin(0)
@@ -85,23 +90,24 @@ class Ui_Form(object):
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(9)
 		self.f_content.setFont(font)
+		self.f_content.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.f_content.setFrameShape(QtGui.QFrame.NoFrame)
 		self.f_content.setFrameShadow(QtGui.QFrame.Plain)
 		self.f_content.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.f_content.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.f_content.setReadOnly(True)
 		self.f_content.setObjectName(_fromUtf8("f_content"))
 
 		self.horizontalLayout_7.addWidget(self.f_content)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_7)
 		self.verticalLayout.addLayout(self.verticalLayout_2)
-		spacerItem2 = QtGui.QSpacerItem(20, 76, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout.addItem(spacerItem2)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
+		self.f_author.setToolTip(_translate("Form", "shit in your head", None))
 		self.f_author.setText(_translate("Form", "{author}", None))
 		self.label.setText(_translate("Form", "Note id: ", None))
 		self.label_2.setText(_translate("Form", "   Reply id: ", None))

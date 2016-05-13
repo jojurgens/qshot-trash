@@ -3,10 +3,6 @@
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 
-class _NoteEditArea_base(QtGui.QWidget): # less errors when reloading live code
-	signal_request_reload = QtCore.Signal(int)
-	signal_reply_saved = QtCore.Signal(int, int, str)
-
 
 def set_step(self, note, step):
 	import qshot.api.note as note_api
