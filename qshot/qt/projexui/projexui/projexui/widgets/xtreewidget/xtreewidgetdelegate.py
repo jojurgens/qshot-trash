@@ -384,21 +384,24 @@ class XTreeWidgetDelegate(QtGui.QItemDelegate):
             checkRect = QtCore.QRect()
         
         # determine hovering options
-		 # jj hack
-        if tree._hoverHack \
-           or (tree.hoverMode() != xtreewidget.XTreeWidget.HoverMode.NoHover and \
-               item.flags() & XTreeWidgetItem.ItemIsHoverable):
-            
-            # hover particular columns
-            if tree.hoverMode() == xtreewidget.XTreeWidget.HoverMode.HoverItems and \
-               item == tree.hoveredItem() and \
-               column == tree.hoveredColumn():
-                hovered = True
-            
-            # hover particular items
-            elif tree.hoverMode() == xtreewidget.XTreeWidget.HoverMode.HoverRows and \
-                 id(item) == id(tree.hoveredItem()):
-                hovered = True
+        # jj hack
+        try:
+            if tree._hoverHack \
+               or (tree.hoverMode() != xtreewidget.XTreeWidget.HoverMode.NoHover and \
+                   item.flags() & XTreeWidgetItem.ItemIsHoverable):
+
+                # hover particular columns
+                if tree.hoverMode() == xtreewidget.XTreeWidget.HoverMode.HoverItems and \
+                   item == tree.hoveredItem() and \
+                   column == tree.hoveredColumn():
+                    hovered = True
+
+                # hover particular items
+                elif tree.hoverMode() == xtreewidget.XTreeWidget.HoverMode.HoverRows and \
+                     id(item) == id(tree.hoveredItem()):
+                    hovered = True
+        except:
+            pass
         
         # setup the decoration information
         if item.isExpanded() and is_xtreeitem and item.expandedIcon(column):
