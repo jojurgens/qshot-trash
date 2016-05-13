@@ -8,7 +8,7 @@ import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
 import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor2 as tagEditor2
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
 

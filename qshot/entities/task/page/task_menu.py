@@ -173,16 +173,53 @@ class _TaskSummaryMenu_base(object):
 ##	                       set_breakdown_date,
 ##	                       qicons.view.calendar)
 
-
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
 
-	def _build_solan_breakdown_date(self):
-		1
 
 	def _build_datewidget(self):
-		import qshot.entities.task.page.scratch as scratch
-		reload(scratch)
-		scratch._build_datewidget(self)
+		def on_set_date(x):
+			self.close()
+			self.emit_signal(None, None, x)
+		submenu = QtGui.QMenu(self)
+		submenu.setTitle("Dates")
+		submenu.setIcon(qicons.view.calendar.getQIcon())
+		self.addMenu(submenu)
+	
+		if self.data['entity_type']=='Task':
+			self.form = Ui_Form(submenu, **self.data)
+		else:
+			if len(self.selected)==1:
+				if not self.data.get('tasks'):
+					return
+				step = self.columnConfig.step
+				_DATA = self.data.get('ID')
+				tasks = [t for t in self.data['tasks']
+					     if t['step']==step and 'tasks' in self.data]
+				if tasks:
+					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
+					data = dict((str(k),v) for k, v in tasks[0].items())
+					self.form = Ui_Form(submenu, **data)
+				else:
+					self.form = Ui_Form(submenu)
+					submenu.setDisabled(True)
+			else:
+				self.form = Ui_Form(submenu)
+			# todo: assert that tasks exist, dim if not
+	
+		if self.first.sourcedata['projectname'] == 'solan2':
+			self.form.startDateLabel.hide()
+			self.form.f_start_date.hide()
+			self.form.deadlineLabel.setText('Shoot Date')
+			self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
+	
+	
+		self.form.signal_set_task_multiple_values.connect(on_set_date)
+		#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
+	
+		wac=QtGui.QWidgetAction(submenu)
+		wac.setDefaultWidget(self.form)
+		submenu.addAction(wac)
+		self.parent_menu.addSeparator()
 
 ##		def on_set_date(x):
 ##			self.close()
@@ -655,4 +692,4 @@ class Ui_Form__SOLAN_BREAKDOWN(Ui_Form):
 		self.f_start_date.hide()
 		self.deadlineLabel.hide()
 		self.f_start_date.hide()
-		self.f_due_date.setEnabled(True)
+		self.f_due_date.setEnabled(True) 
