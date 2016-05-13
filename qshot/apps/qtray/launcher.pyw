@@ -488,7 +488,7 @@ class QLaunch(_base):
 		self.resize(272,365)
 		self.move(1,2000)
 		super(QLaunch, self).show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		w,h = self.width(), self.height()
 		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
 		print 'widthh/height    ', w,h

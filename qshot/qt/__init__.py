@@ -177,6 +177,18 @@ def setPasteBuffer(command, force=False):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
+def isdeleted(widget):
+	if QtCore.PYSIDE:
+		try:
+			import PySide.shiboken as shiboken
+		except ImportError:
+			# Probably running inside Maya
+			import shiboken
+		return shiboken.isValid(widget)
+	else:
+		import sip
+		return sip.isdeleted(widget)
+isValid = isdeleted
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:

@@ -89,10 +89,10 @@ def connect(verbosity=3, start_time=None):
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
 	import win32com.client
 	import pythoncom
-	app = win32com.client.Dispatch('MSProject.Application')
-	project = app.ActiveProject
+	application = win32com.client.Dispatch('MSProject.Application')
+	project = application.ActiveProject
 	_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
-	return app, project
+	return application, project
 
 
 class MsTask(object):

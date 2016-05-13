@@ -22,7 +22,7 @@ import qshot.apps.qtray.launcher as launcher
 class Menu(object):
 	def loadGui(self):
 		import qtools
-		self.gui = qtools.qTools.launch(None, self.app, childProcess=True)
+		self.gui = qtools.qTools.launch(None, self.qapp, childProcess=True)
 
 	def doAddShit(self, menu, contents, newGroup=True):
 		for thing in contents:
@@ -154,11 +154,11 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
-	def __init__(self, parent=None,app=None):
+	def __init__(self, parent=None,qapp=None):
 		QtGui.QSystemTrayIcon.__init__(self, parent)
 		self.gui = None
 		self.launcher = None
-		self.app = app
+		self.qapp = qapp
 		self.menus = {}
 		self.actions = {}
 		self.setToolTip(__file__)
@@ -259,7 +259,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.hide()
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
-		self.app.exit()
+		self.qapp.exit()
 
 
 	def restart(self):
@@ -293,10 +293,10 @@ class VersionCheckThread(QtCore.QThread):
 			time.sleep(600)
 
 def main():
-	app = QtGui.QApplication(sys.argv)
-	cd=TrayIcon(app=app)
+	qapp = QtGui.QApplication(sys.argv)
+	cd=TrayIcon(qapp=qapp)
 	cd.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 
 if __name__=='__main__':

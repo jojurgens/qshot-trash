@@ -105,6 +105,8 @@ class PopupMessageWidget(QtGui.QLabel):
             self.linkClicked.emit(link)
 
     def updatePosition(self, point=None, underMouse=False):
+        if not isinstance(underMouse, bool):
+            raise TypeError('bool')
         if underMouse:
             point = self.parent().mapFromGlobal(QtGui.QCursor.pos())
             x,y = point.x() + 10, point.y() + 10

@@ -6,7 +6,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
-import qshot.qgrid.menus
 import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 
