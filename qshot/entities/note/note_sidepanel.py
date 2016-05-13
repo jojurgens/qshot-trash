@@ -103,8 +103,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.box.check_for_unsaved_changes()
 		self._setHeaderTitle(link_type, linked_entity)
 
-		self.linked_entity = linked_entity
-		self.box.linked_entity = linked_entity
+		self.setEntity(linked_entity)
 
 		if not self.linked_entity:
 			self.box.set_create_note_mode('no_entity')
@@ -145,6 +144,13 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_notes')
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
+
+	def setEntity(self, linked_entity):
+		self.linked_entity = linked_entity
+		self.box.linked_entity = linked_entity
+		self.edit_area._refresh_step_combo(linked_entity)
+		self.edit_area.gui.label_5.setText(linked_entity['entity_type'])
+		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 	def _setHeaderTitle(self, link_type, linked_entity):
 		label = self.headerWidget.titleLabel
@@ -338,6 +344,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.widgets['edit_area'] = self.edit_area
 
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
+		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName('NewNoteBox')
 		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity')
