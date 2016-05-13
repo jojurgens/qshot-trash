@@ -93,6 +93,7 @@ def do_condition(E, condition):
 		if field == 'tagstr':
 			return tag_hack(getattr(E, field), comparison, value)
 		if field == 'playlist_id':
+			field = 'id' # hack
 		field = getattr(E, field)
 
 		if field=='step' and E.__tablename__ in ('Version','Movie'):
@@ -115,8 +116,8 @@ def do_condition(E, condition):
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
-		if str(field.property.columns[0].type) == 'DATETIME':
-			return date(field, comparison, value)
+			if str(field.property.columns[0].type) == 'DATETIME':
+				return date(field, comparison, value)
 
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]

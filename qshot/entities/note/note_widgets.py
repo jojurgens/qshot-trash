@@ -455,7 +455,7 @@ class CreateNoteDialog(QtGui.QDialog):
 		self.shot = shot
 		self.task = task
 
-	def accept(self):	
+	def accept(self):
 		if qshot.USERNAME.lower() == 'unit':
 			user = None
 		else:
@@ -505,9 +505,4 @@ if __name__=='__main__':
 ##	lay.addWidget(thumbButtton)
 
 	widget.show()
-
-<<<<<<< HEAD
 	qapp.exec_()
-=======
-	app.exec_()
->>>>>>> 2_3_3
