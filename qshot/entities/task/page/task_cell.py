@@ -235,7 +235,7 @@ class TaskDateCell2(qshot.qgrid.data.Cell):
 
 		self._cellTime = time.time()-tm
 
-
+# 2.6 move to summary
 def pretty_date(date, date_format='%B %d'):
 	if not date:
 		return '', None

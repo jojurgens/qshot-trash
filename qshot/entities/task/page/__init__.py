@@ -6,6 +6,10 @@
 ##INCLUDE_BUNNY="big_buck_XXXXbunny"
 ##ROW_HEIGHT = 17
 
+<<<<<<< HEAD
+=======
+#3.0 compat
+>>>>>>> 2_3_3
 kPROJECTS = 'project'
 kUSERS = 'users'
 HIDE_STEPS = ['breakdown', 'editorial', 'shoot', 'xsheet']
