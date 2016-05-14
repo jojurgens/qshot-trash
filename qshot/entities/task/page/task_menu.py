@@ -154,21 +154,6 @@ class _TaskSummaryMenu_base(object):
 			asset_menus.taskmenu_asset_commands(self, parent_menu)
 			self.addSeparator()
 
-##		if data['entity_type'] == 'Shot'\
-##		   and self.first.columnConfig.step == 'shoot':
-##
-##			import qshot.entities.shot.page.shot_actions as shot_actions
-##			qth.makeAction(self, 'Approve Shoot',
-##			               lambda *x: shot_actions.approve_shoot(self),
-##			               qicons.shotgun.apr,
-##			               enabled=len(self.selected)==1)
-##
-##			qth.makeAction(self, 'Finish Shoot',
-##			               lambda *x: shot_actions.finish__shoot(self),
-##			               qicons.qshot.sg_task,
-##			               enabled=len(self.selected)==1)
-##			return
-
 
 		if DATE:
 			self._build_datewidget()
@@ -193,16 +178,6 @@ class _TaskSummaryMenu_base(object):
 			               lambda x: self.emit_signal('artist', []))
 		self.addSeparator()
 
-##		if step=='breakdown':
-##			def set_breakdown_date(*x):
-##				import qshot.entities.task.page.scratch as scratch
-##				reload(scratch)
-##				scratch.set_breakdown_date(self.selected)
-##			qth.makeAction(self,
-##	                       'Set breakdown date to today',
-##	                       set_breakdown_date,
-##	                       qicons.view.calendar)
-
 
 		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
 
@@ -217,17 +192,8 @@ class _TaskSummaryMenu_base(object):
 		self.addMenu(submenu)
 
 		if self.data['entity_type']=='Task':
-			self.form = task_menu.Ui_Form(submenu, **self.data)
-		elif self.columnConfig.step=='breakdown':
-
-			try:
-				kwargs = dict((str(k), v) for k,v in self.data.items())
-				self.form = task_menu.Ui_Form__SOLAN_BREAKDOWN(submenu, **kwargs)
-			except:
-				print 'Failed to build breakdown date widget'
+			self.form = _TaskMenu_DateUi(submenu, **self.data)
 		else:
-			#start_date, due_date = None, None
-
 			if len(self.selected)==1:
 				step = self.columnConfig.step
 				try:
@@ -239,12 +205,12 @@ class _TaskSummaryMenu_base(object):
 				if tasks:
 					#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
 					data = dict((str(k),v) for k, v in tasks[0].items())
-					self.form = Ui_Form(submenu, **data)
+					self.form = _TaskMenu_DateUi(submenu, **data)
 				else:
-					self.form = Ui_Form(submenu)
+					self.form = _TaskMenu_DateUi(submenu)
 					submenu.setDisabled(True)
 			else:
-				self.form = task_menu.Ui_Form(submenu)
+				self.form = _TaskMenu_DateUi(submenu)
 			# todo: assert that tasks exist, dim if not
 
 		if self.first.sourcedata['projectname'] == 'solan2':
@@ -341,9 +307,6 @@ class _TaskSummaryMenu_base(object):
 
 	def _add_users(self, show_clear=True):
 		import qshot.entities.user.find as user_find
-##		users = find.get_step_users(self.link_type, self.projectname, self.step)
-##
-##		task_users = find.get_step_users(self.link_type, self.projectname, self.step)
 		import qshot.api.task as api_task
 		task_users = api_task.get_users_per_step(self.link_type, self.projectname, self.step)
 
@@ -389,7 +352,6 @@ class _TaskSummaryMenu_base(object):
 			qth.makeAction(self, 'm-9718')
 
 
-#class TaskSummaryMenu(_TaskSummaryMenu_base, qgrid_menus.ViewContextMenu):
 class TaskSummaryMenu(_TaskSummaryMenu_base,
                       qshot.gui.menus.ViewContextMenu):
 	signal_set_task_value = QtCore.pyqtSignal(dict)
@@ -490,7 +452,7 @@ class TaskDateMenu(TaskSummaryMenu):
 		kwargs = {}
 		for k,v in self.data.items():
 			kwargs[str(k)] = v
-		self.form = Ui_Form(self, **kwargs)
+		self.form = _TaskMenu_DateUi(self, **kwargs)
 		self.form.signal_set_task_multiple_values.connect(on_set_date)
 
 		wac=QtGui.QWidgetAction(self)
@@ -504,12 +466,12 @@ utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
 
-class Ui_Form(QtGui.QWidget):
+class _TaskMenu_DateUi(QtGui.QWidget):
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	def __init__(self, parent, progress=None, duration=None, worked=None,
 	             start_date=None, due_date=None, **swallow):
-		super(Ui_Form, self).__init__(parent)
+		super(_TaskMenu_DateUi, self).__init__(parent)
 		self.changed = {}
 		self.build(self)
 
@@ -580,7 +542,7 @@ class Ui_Form(QtGui.QWidget):
 
 ##	def hideEvent(self, event):
 ##		print 'HIDE MENU WIDGET'
-##		super(Ui_Form, self).hideEvent(event)
+##		super(_TaskMenu_DateUi, self).hideEvent(event)
 
 	def build(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
@@ -717,16 +679,3 @@ class Ui_Form(QtGui.QWidget):
 		self.f_start_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
 		self.deadlineLabel.setText(QtGui.QApplication.translate("Form", "Deadline:", None, QtGui.QApplication.UnicodeUTF8))
 		self.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
-
-
-class Ui_Form__SOLAN_BREAKDOWN(Ui_Form):
-	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
-
-	def __init__(self, parent, *args, **kwargs):
-		super(Ui_Form__SOLAN_BREAKDOWN, self).__init__(parent, *args, **kwargs)
-
-		self.startDateLabel.hide()
-		self.f_start_date.hide()
-		self.deadlineLabel.hide()
-		self.f_start_date.hide()
-		self.f_due_date.setEnabled(True)
