@@ -12,10 +12,27 @@ LOADLOG2 = lambda *x: x
 _timelog = lambda *x: x
 _startup = lambda *x: x
 
-
 TIMING_BUILD = []
 TIMING_QUERY = []
 TIMING_LOAD = []
+TIMING_DELEGATES = {
+    'task_summary': {
+        'paint_total': 0,
+        'paint_days_remaining': 0,
+        'paint_dates': 0,
+        'paint-1a':0,
+        'paint-1b':0,
+        'paint-1c':0,
+        'paint-2 paintBackground':0,
+        'paint-3':0,
+        'paint-4':0,
+        'paint-5':0,
+        'paint-6':0,
+        'paint-7':0,
+        'paint-8 grid':0,
+        'paint-9 notesIcon':0,
+    }
+}
 
 INCLUDE = []
 EXCLUDE = []

@@ -180,30 +180,7 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-def pretty_date(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
 
-	return date_display, icon
 
 class TaskDateCell2(qshot.qgrid.data.Cell):
 	_lazy = True

@@ -1,10 +1,11 @@
 import qshot.gui.datatypes.status
+import qshot.qgrid.delegates
 
 class _base_TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
-
 	def __init__(self, *args, **kwargs):
 		super(_base_TaskSummaryCell, self).__init__(*args, **kwargs)
 		tasks = self._rowSourceData.get('tasks')
+		self._cellTime = 0
 		if not tasks:
 			return
 
@@ -18,3 +19,9 @@ class _base_TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			task = tasks_by_step.get(step)
 			self.value = task
 			self.set_data(task)
+
+
+
+class _base_TaskSummaryDelegate(qshot.qgrid.delegates.BaseDelegate):
+	def _super_paintEmptyCell(self, *args):
+		super(_base_TaskSummaryDelegate, self).paintEmptyCell(*args)
