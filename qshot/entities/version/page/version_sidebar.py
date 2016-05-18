@@ -1,4 +1,5 @@
 from qshot.qt import Qg, Qc, Qt
+import qshot
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.pages.sidebar as sidebar
@@ -8,6 +9,8 @@ import qshot.entities.project.page.project_sidebar as project_sidebar
 import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
+
+NEW_BOXES = qshot.USERNAME in ('jo','joju','alvarao','raymond','carl')
 
 
 class SideBar(shot_sidebar.SideBar):
@@ -96,14 +99,14 @@ class SideBar(shot_sidebar.SideBar):
 
 		# ----------------------------------------------------------------------
 		# render date
-		if 'qshot-dev' in __file__:
+		if NEW_BOXES:
 			self.boxes['dates'] = task_sidebar_box.DateBox2(self)
 			accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------
 
 		# filetype
-		if 'qshot-dev' in __file__:
+		if NEW_BOXES:
 			filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
 			                  ' AND retired = 0 GROUP BY _filetypes')\
 			                   % self.config_page['project']['id'])
@@ -130,7 +133,7 @@ class SideBar(shot_sidebar.SideBar):
 			self.accordions['status'].setCollapsed(True)
 		if not self.boxes['tasks'].has_filters():
 			self.accordions['tasks'].setCollapsed(True)
-		if 'qshot-dev' in __file__:
+		if NEW_BOXES:
 			self.accordions['dates'].setCollapsed(True)
 			self.accordions['filetypes'].setCollapsed(True)
 
@@ -162,12 +165,11 @@ class SideBar(shot_sidebar.SideBar):
 			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
 				filters['status'] = 'NOT PURGED'
 
-		if 'qshot-dev' in __file__:
+		if NEW_BOXES:
 			dates = self.boxes['dates'].get_filters()
 			if dates:
 				filters['conditions'] = dates
 
-		if 'qshot-dev' in __file__:
 			filetypes = self.boxes['filetypes'].get_filters()
 			if filetypes:
 				if 'conditions' in filters:
