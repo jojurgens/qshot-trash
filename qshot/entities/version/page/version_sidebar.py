@@ -53,6 +53,7 @@ class SideBar(shot_sidebar.SideBar):
 			query = ("SELECT layer FROM Version WHERE project_id='%i' "
 				     "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 				     "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
+
 			all_layers = sqh.execute(query)
 			layer_count = 0
 
@@ -100,6 +101,18 @@ class SideBar(shot_sidebar.SideBar):
 			accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
 
 		# ----------------------------------------------------------------------
+
+		# filetype
+		if 'qshot-dev' in __file__:
+			filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
+			                  ' AND retired = 0 GROUP BY _filetypes')\
+			                   % self.config_page['project']['id'])
+			filetypes = sqh.execute(filetypes_query)
+			filetypes = sorted([x['_filetypes'] for x in filetypes])
+			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes)
+			accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
+
+		# ----------------------------------------------------------------------
 		# tasks
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
 		                                entity_type = self.page_type,
@@ -110,6 +123,18 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
 
+	def _after_build(self):
+		super(SideBar, self)._after_build()
+
+		if not self.boxes['status'].has_filters():
+			self.accordions['status'].setCollapsed(True)
+		if not self.boxes['tasks'].has_filters():
+			self.accordions['tasks'].setCollapsed(True)
+		if 'qshot-dev' in __file__:
+			self.accordions['dates'].setCollapsed(True)
+			self.accordions['filetypes'].setCollapsed(True)
+
+
 	def get_filters(self, caller='?'):
 		filters = super(SideBar, self).get_filters(caller)
 		if filters.get('custom_search_filter', None):
@@ -118,11 +143,6 @@ class SideBar(shot_sidebar.SideBar):
 		steps = self.boxes['step'].listWidget.selectedItems()
 		# needs to be lowercased; shown capitalized in gui
 		filters['step'] = [x.text().lower() for x in steps]
-
-		if 'qshot-dev' in __file__:
-			dates = self.boxes['dates'].get_filters()
-			if dates:
-				filters['conditions'] = dates
 
 		if 'layer' in self.boxes:
 			filters['layer'] = [x.text() \
@@ -142,6 +162,18 @@ class SideBar(shot_sidebar.SideBar):
 			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
 				filters['status'] = 'NOT PURGED'
 
+		if 'qshot-dev' in __file__:
+			dates = self.boxes['dates'].get_filters()
+			if dates:
+				filters['conditions'] = dates
+
+		if 'qshot-dev' in __file__:
+			filetypes = self.boxes['filetypes'].get_filters()
+			if filetypes:
+				if 'conditions' in filters:
+					filters['conditions']['conditions'].append(filetypes)
+				else:
+					filters['conditions'] = filetypes
 		return filters
 
 
@@ -162,6 +194,30 @@ class StatusBox(sidebar.FilterBox):
 		settings = self.get_saved_settings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
+
+
+class FileTypeBox(sidebar.FilterBox):
+	def get_filters(self):
+		values = [x.text() for x in self.listWidget.selectedItems()]
+		return {'conditions': [['_filetypes', 'is', values]],
+		        'operator': 'any'}
+
+##	def build(self):
+##		super(FileTypeBox, self).build()
+##		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
+##		self.mainLayout.addWidget(self.hidePurgedCheckbox)
+##		self.hidePurgedCheckbox.clicked.connect(
+##		    lambda *x: self.signal_box_changed_2015.emit())
+##
+##	def save_settings(self):
+##		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
+##		super(FileTypeBox, self).save_settings(settings)
+##
+##	def apply_settings(self):
+##		super(FileTypeBox, self).apply_settings()
+##		settings = self.get_saved_settings()
+##		if 'hide_purged' in settings:
+##			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
 
 
 if __name__ == '__main__':
