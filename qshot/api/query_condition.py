@@ -189,6 +189,15 @@ def do_condition(E, condition):
 				if not value.endswith('%'):
 					value += '%'
 				clause = ~field.like(value)
+
+			elif comparison in ('smaller_or_equal', '<='):
+				clause = field.__le__(value)
+			elif comparison in ('smaller','<'):
+				clause = field.__lt__(value)
+			elif comparison in ('larger_or_equal', '>='):
+				clause = field.__ge__(value)
+			elif comparison in ('larger', '>'):
+				clause = field.__gt__(value)
 			else:
 				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
