@@ -5,6 +5,7 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
+import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
@@ -93,6 +94,12 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
 		# ----------------------------------------------------------------------
+		# render date
+		if 'qshot-dev' in __file__:
+			self.boxes['dates'] = task_sidebar_box.DateBox2(self)
+			accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
+
+		# ----------------------------------------------------------------------
 		# tasks
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
 		                                entity_type = self.page_type,
@@ -111,6 +118,11 @@ class SideBar(shot_sidebar.SideBar):
 		steps = self.boxes['step'].listWidget.selectedItems()
 		# needs to be lowercased; shown capitalized in gui
 		filters['step'] = [x.text().lower() for x in steps]
+
+		if 'qshot-dev' in __file__:
+			dates = self.boxes['dates'].get_filters()
+			if dates:
+				filters['conditions'] = dates
 
 		if 'layer' in self.boxes:
 			filters['layer'] = [x.text() \
