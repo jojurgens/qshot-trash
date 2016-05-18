@@ -27,31 +27,21 @@ if 1:
 		if date_from==date_until:
 			before_after = 'On'
 
-		def date_clause(field, operator, date):
-			if operator=='is':
-				clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00'],
-					       [field, 'smaller_or_equal', str(date)+' 23:59:99']]
-			elif operator=='larger_or_equal':
-				clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
-			else:
-				clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
-			return [{'conditions': clauses, 'operator': 'all'}]
-
 		if started and finished:
-			clauses = date_clause('oldest', clause_operators[before_after], date_from)
-			clauses.extend(date_clause('newest', clause_operators[before_after], date_from))
+			clauses = _date_clause('oldest', clause_operators[before_after], date_from, date_until)
+			clauses.extend(_date_clause('newest', clause_operators[before_after], date_from, date_until))
 		else:
 ##			field = 'oldest' if started else 'newest'
 			#if before_after=='On':
-			clauses = date_clause('oldest' if started else 'newest',
-			                      clause_operators[before_after], date_from)
+			clauses = _date_clause('oldest' if started else 'newest',
+			                      clause_operators[before_after], date_from, date_until)
 			#else:
-			#	clauses = date_clause('oldest', clause_operators[before_after], date_from)
+			#	clauses = _date_clause('oldest', clause_operators[before_after], date_from)
 ##		elif finished:
 ##			if before_after=='On':
-##				clauses = date_clause('newest', 'larger_or_equal', date_from)
+##				clauses = _date_clause('newest', 'larger_or_equal', date_from)
 ##			else:
-##				clauses = date_clause('newest', clause_operators[before_after], date_from)
+##				clauses = _date_clause('newest', clause_operators[before_after], date_from)
 
 		conditions = {'conditions': clauses,
 		              'operator': 'any'}
@@ -63,11 +53,11 @@ if 1:
 				pass
 			else:
 				if started and finished:
-					clauses2= date_clause('oldest', 'smaller_or_equal', date_until)
-					clauses2.extend(date_clause('newest', 'smaller_or_equal', date_until))
+					clauses2= _date_clause('oldest', 'smaller_or_equal', date_until)
+					clauses2.extend(_date_clause('newest', 'smaller_or_equal', date_until))
 				else:
 ##					field = 'oldest' if started else 'newest'
-					clauses2 = date_clause('oldest' if started else 'newest',
+					clauses2 = _date_clause('oldest' if started else 'newest',
 					                      'smaller_or_equal', date_until)
 ##					clauses2 = [['oldest', 'smaller_or_equal', date_until],
 ##						        ['newest',  'smaller_or_equal', date_until]]
@@ -82,3 +72,14 @@ if 1:
 					           'operator': 'all'}
 
 		return conditions
+
+def _date_clause(field, operator, date, date_until=None):
+	if operator=='is':
+		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+		if not date_until:
+			clauses.append([field, 'smaller_or_equal', str(date)+' 23:59:99'])
+	elif operator=='larger_or_equal':
+		clauses = [[field, 'larger_or_equal',  str(date)+' 00:00:00']]
+	else:
+		clauses = [[field, 'smaller_or_equal', str(date)+' 23:59:99']]
+	return [{'conditions': clauses, 'operator': 'all'}]
