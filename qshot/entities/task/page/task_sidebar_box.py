@@ -11,6 +11,7 @@ import qshot.icons2 as qicons
 from qshot.qt.widgets.separator import Separator
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
+import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
 import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 
 import qshot.api as api
@@ -441,6 +442,9 @@ class DateBox(QtGui.QWidget):
 
 	def __init__(self, parent):
 		super(DateBox, self).__init__(parent)
+		self.build()
+
+	def build(self):
 		self.gui = sidebar_task_date_ui.Ui_Form()
 		self.gui.setupUi(self)
 
@@ -450,19 +454,19 @@ class DateBox(QtGui.QWidget):
 		self.gui.verticalLayout_2.insertWidget(1, Separator())
 		self.gui.verticalLayout_2.insertWidget(3, Separator())
 
-		SIGNAL = self.signal_boxfilters2_changed
+		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, QtGui.QRadioButton):
-				v.toggled.connect(lambda x: SIGNAL.emit())
+				v.toggled.connect(self._emit_signal)
 		self.gui.comboBox.currentIndexChanged.connect(self._emit_signal)
 		self.gui.calendarWidget.selectionChanged.connect(self._emit_signal)
 		self.gui.enable_filters.clicked[bool].connect(self._emit_signal)
-
 		self.gui.selectToday.clicked[bool].connect(self.select_today)
 
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_boxfilters2_changed.emit()
+		self.signal_box_changed_2015.emit()
 
 
 	def get_filters(self, caller='?'):
@@ -501,6 +505,7 @@ class DateBox(QtGui.QWidget):
 
 
 	def hasFilters(self):
+		# return self.gui.enable_filters.isChecked()
 		return len(self.get_filters()) > 0
 
 	def select_today(self):
@@ -514,6 +519,69 @@ class DateBox(QtGui.QWidget):
 		self.gui.enable_filters.setChecked(False)
 		self.gui.enable_filters.blockSignals(False)
 		self._emit_signal()
+
+
+
+
+class DateBox2(DateBox):
+	signal_box_changed_2015 = QtCore.pyqtSignal()
+
+	def build(self):
+		self.gui = sidebar_version_date_ui.Ui_Form()
+		self.gui.setupUi(self)
+		layout = QtGui.QHBoxLayout(self)
+		self.setLayout(layout)
+
+		self.gui.w_from_date.setDate(QtCore.QDate.currentDate())
+		self.gui.w_until_date.setDate(QtCore.QDate.currentDate())
+
+		#SIGNAL = self.signal_boxfilters2_changed
+		for k, v in self.gui.__dict__.items():
+			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
+				v.toggled.connect(self._emit_signal)
+			if isinstance(v, (QtGui.QDateEdit)):
+				v.dateChanged.connect(self._emit_signal)
+		self.gui.w_before_after.currentIndexChanged.connect(self._emit_signal)
+
+	def _emit_signal(self, *x):
+		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
+		self.signal_box_changed_2015.emit()
+
+
+	def get_filters(self, caller='?'):
+		import task_sidebar_scratch
+		reload(task_sidebar_scratch)
+		return task_sidebar_scratch.get_filters(self)
+##
+##
+##		combo_value = qth.getValue(self.gui.comboBox)
+##		if combo_value=='':
+##			qth.setValue(self.gui.comboBox, 'On Selected Date') # hack
+##			return
+##
+##		on    = combo_value=='On Selected Date'
+##		before= combo_value=='Before Selected Date'
+##		after = combo_value=='After Selected Date'
+##		custom = ''
+##		if combo_value not in ('On Selected Date','Before Selected Date','After Selected Date'):
+##			custom = combo_value
+##
+##		date   = qth.getValue(self.gui.calendarWidget)
+##		self.gui.calendarWidget.selectedDate().toPyDate()
+##
+##		values = {}
+##		if start or end or ip:
+##			values['what'] = 'start' if start else ('end' if end else 'ip')
+##			if on or before or after:
+##				values['when'] = 'on' if on else ('before' if before else 'after')
+##
+##			if custom:
+##				values['custom'] = custom
+##			else:
+##				values['date'] = date
+		return values
+
+
 
 
 # ******************************************************************************

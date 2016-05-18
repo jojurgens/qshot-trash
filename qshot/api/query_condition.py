@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot
+import datetime as dt
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
@@ -116,7 +117,8 @@ def do_condition(E, condition):
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
-			if str(field.property.columns[0].type) == 'DATETIME':
+		if str(field.property.columns[0].type) == 'DATETIME':
+			if E.__tablename__ != 'Version':
 				return date(field, comparison, value)
 
 		if isinstance(value, (list,tuple)) and len(value) == 1:
@@ -173,6 +175,9 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if isinstance(value, (dt.date, dt.datetime)):
+				# oh my god what a hack - format_query may fail on datetime objects
+				value = str(value)
 			if comparison=='is':
 				clause = field==value
 
@@ -207,6 +212,14 @@ def do_condition(E, condition):
 ####				if not value.endswith('%'):
 ####					value += '%'
 ##				clause = ~field.like(value)
+			elif comparison in ('smaller_or_equal', '<='):
+				clause = field.__le__(value)
+			elif comparison in ('smaller','<'):
+				clause = field.__lt__(value)
+			elif comparison in ('larger_or_equal', '>='):
+				clause = field.__ge__(value)
+			elif comparison in ('larger', '>'):
+				clause = field.__gt__(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -319,6 +332,7 @@ def any_or_none(field, comparison, value):
 
 
 def date(field, comparison, value):
+	"""Old hack used on SOME queries, but NOT on Version."""
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
 	a = ' 00:00:00'

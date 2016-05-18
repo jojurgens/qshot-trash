@@ -8,7 +8,11 @@ import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
 import qshot.entities.project.page.project_sidebar as project_sidebar
+import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.config_tasks as cnf_tasks
+
+NEW_BOXES = True
+
 
 
 
@@ -96,6 +100,24 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
 		# ----------------------------------------------------------------------
+		# render date
+		if NEW_BOXES:
+			self.boxes['dates'] = task_sidebar_box.DateBox2(self)
+			accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
+
+		# ----------------------------------------------------------------------
+
+		# filetype
+		if NEW_BOXES:
+			filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
+			                  ' AND retired = 0 GROUP BY _filetypes')\
+			                   % self.config_page['project']['id'])
+			filetypes = sqh.execute(filetypes_query)
+			filetypes = sorted([x['_filetypes'] for x in filetypes])
+			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes)
+			accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
+
+		# ----------------------------------------------------------------------
 		# tasks
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
 		                                entity_type = self.page_type,
@@ -104,6 +126,18 @@ class SideBar(shot_sidebar.SideBar):
 		                                objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
+
+
+	def _after_build(self):
+		super(SideBar, self)._after_build()
+
+		if not self.boxes['status'].has_filters():
+			self.accordions['status'].setCollapsed(True)
+		if not self.boxes['tasks'].has_filters():
+			self.accordions['tasks'].setCollapsed(True)
+		if NEW_BOXES:
+			self.accordions['dates'].setCollapsed(True)
+			self.accordions['filetypes'].setCollapsed(True)
 
 
 ##	def getSidebarFilters(self, caller='?'):
@@ -137,6 +171,19 @@ class SideBar(shot_sidebar.SideBar):
 ##			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
 ##				filters['status'] = 'NOT PURGED'
 ##
+"""
+		if NEW_BOXES:
+			dates = self.boxes['dates'].get_filters()
+			if dates:
+				filters['conditions'] = dates
+
+			filetypes = self.boxes['filetypes'].get_filters()
+			if filetypes:
+				if 'conditions' in filters:
+					filters['conditions']['conditions'].append(filetypes)
+				else:
+					filters['conditions'] = filetypes
+"""
 ##		return filters
 
 
@@ -167,6 +214,13 @@ class StatusBox(sidebar.FilterBox):
 		settings = self.boxSettings()
 		if 'hide_purged' in settings:
 			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
+
+
+class FileTypeBox(sidebar.FilterBox):
+	def get_filters(self):
+		values = [x.text() for x in self.listWidget.selectedItems()]
+		return {'conditions': [['_filetypes', 'is', values]],
+		        'operator': 'any'}
 
 
 if __name__ == '__main__':
