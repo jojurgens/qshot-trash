@@ -2,7 +2,7 @@
 __all__ = [ 'AND' , 'BooleanClauseList' , 'FilterError' , 'NOT' , 'OR' , 'any_or_none' ,
 		 'date' , 'do_condition' , 'execute' , 'm2m_query_hack' , 'relational_clause' ,
 		 'shotdata_get_filters' , 'tag_hack' ]
-		 
+import datetime as dt
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot.sql.model import NOT, OR, AND, OR
 import qshot.sql.model as m
@@ -152,6 +152,10 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if isinstance(value, (dt.date, dt.datetime)):
+				# oh my god what a hack - format_query may fail on datetime objects
+				value = str(value)
+
 			if comparison == 'is not':
 				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
