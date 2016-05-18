@@ -144,7 +144,7 @@ if 1:
 
 		# OTHERS
 		else:
-			if entity_type not in ('Asset','Movie','Computer'):
+			if entity_type not in ('Asset','Movie','Computer','User'):
 				raise Exception('yeah okay') # just checkin'
 			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
 				filters.pop(k, None)

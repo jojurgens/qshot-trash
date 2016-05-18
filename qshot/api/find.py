@@ -94,7 +94,7 @@ def find(entity_type,
 
 	if project in (qshot.NO_VALUE, 0, -1, ''):
 		raise qshot.ArgumentError('project')
-	elif project:
+	elif project and project!='HACK SHIT':
 		# Add the project argument to filters or conditions. Note that if neither is
 		# passed, this will create a condition with the project filter added. It
 		# may also fire off a databasse query, if user is passing project name and
@@ -221,7 +221,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	project doesn't exist in ProjectCache"""
 	if project == 'HACK SHIT':
 		# dirty gui hack, just pretend like everything is okay
-		return conditions, fancyfilters
+		return conditions, fancyfilters, project
 	projectcache = api_cache.ProjectCache()
 	project = projectcache.get(project)
 	if not project:
@@ -243,7 +243,7 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 				if ff[2] != project['id']:
 					raise FilterError('passing different project_id values in project argument and fancyfilters argument')
 				else:
-					return conditions, fancyfilters
+					return conditions, fancyfilters, project
 		fancyfilters.append(['project_id', 'is', project['id']])
 	else:
 		conditions = project_condition
@@ -321,10 +321,11 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
+		# This shouldnt happen here		
 		import query_condition
 		date_query = query_condition.DateQuery(q, ARGS['dates'])
-		date_query.print_()
-		q = date_query._api_query
+		date_query.print_query()
+		q = date_query.query
 
 	queryset.query = q
 	return queryset

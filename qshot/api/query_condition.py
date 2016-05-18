@@ -732,15 +732,15 @@ def shotdata_get_filters(self, caller):
 
 		searchText = self.textSearch.text()
 		if searchText:
-			name = qth.getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
 				entries.append([code, 'is', '$NULL']) # i3ww-a21
-			elif textSearch['value']=='*':
+			elif searchText=='*':
 				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
 			else:
-				entries.append([code, 'contains', textSearch['value']])
+				entries.append([code, 'contains', searchText])
 
 		if qth.getComboValue(self.f_tagstr):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])

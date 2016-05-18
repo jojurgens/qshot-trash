@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 # 3.0
-
+import datetime as dt
 import qshot
-import qshot
-from qshot.qt import QtGui, QtCore, Qt
-import qshot.sql.model as m
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.icons2 as qicons
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.sql.model as m
 from qshot.qt.widgets.separator import Separator
 from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
@@ -226,7 +226,8 @@ class TaskFilterBox(QtGui.QFrame):
 		for index in indexes:
 			item = index.internalPointer()
 			id = item.getRowCellValue('id')
-			assert isinstance(id, (long, int))
+			if not isinstance(id, (long, int)):
+				id # brekpoint 2016-05-18
 			if isinstance(id, basestring) and 'SORTHACK' in id:
 				id = id.split('-')[-1]
 			if id in ids:
@@ -466,7 +467,6 @@ class DateBox(QtGui.QWidget):
 	def _emit_signal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
 		self.signal_boxfilters2_changed.emit()
-		self.signal_box_changed_2015.emit()
 
 
 	def get_filters(self, caller='?'):

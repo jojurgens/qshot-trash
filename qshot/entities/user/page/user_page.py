@@ -52,6 +52,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		self.page.GRID.LOADER._afterLoad(query)
 
+
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
 	_loadManagerClass = LoadManager
