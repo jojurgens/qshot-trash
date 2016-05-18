@@ -17,6 +17,7 @@ import qshot.config as QCONFIG
 import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
+import task_summary
 COLORS = QGRID_CONFIG2.colors
 
 import qshot.loggers
@@ -171,7 +172,7 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
-		self.value_display, icon = pretty_date(self.value)
+		self.value_display, icon = task_summary.pretty_date(self.value)
 		self.value_grouping = self.value_display.split('\n')[0]
 		if icon:
 			self.pixmap = icon.getQPixmap()

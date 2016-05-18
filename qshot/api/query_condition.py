@@ -136,13 +136,15 @@ def do_condition(E, condition):
 				elif comparison =='is_not':
 					clause = NOT(field==values[0])
 				else:
-					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = NOT(field.in_(values))
+				else:
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -196,7 +198,8 @@ def any_or_none(field, comparison, value):
 		elif comparison=='is_not':
 			return m.AND(field==None, field=='')
 		else:
-			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%comparison)
+
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
 			return m.AND(field != '',  field != None) #1

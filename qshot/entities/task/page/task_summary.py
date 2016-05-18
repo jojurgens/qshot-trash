@@ -8,20 +8,19 @@ from qshot.qt import QtGui, Qt, QtCore
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 import qshot.qgrid.config as QGRID_CONFIG2
-COLORS = QGRID_CONFIG2.colors
 import qshot.config_tasks as config_tasks
-import qshot.entities.task.page.task_cell as task_cell
+import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
-
-import qshot.qgrid.delegates
 import qshot.gui.datatypes
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page._base_classes as _base_classes
+import qshot.qgrid.delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
 
+COLORS = QGRID_CONFIG2.colors
 DURATION_STR = True
 DONT_CREATE_IF_NO_TASK = False
 THIS_WEEK = timedate.get_days_in_week()
