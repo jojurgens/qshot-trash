@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>220</width>
-    <height>158</height>
+    <height>130</height>
    </rect>
   </property>
   <property name="maximumSize">
@@ -194,52 +194,6 @@
            </widget>
           </item>
          </layout>
-        </item>
-       </layout>
-      </item>
-      <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_3">
-        <item>
-         <widget class="QComboBox" name="w_shortcuts">
-          <property name="enabled">
-           <bool>false</bool>
-          </property>
-          <item>
-           <property name="text">
-            <string/>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>This Week</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Previous Week</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>This Month</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>Previous Month</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>More than a month ago</string>
-           </property>
-          </item>
-          <item>
-           <property name="text">
-            <string>This Year</string>
-           </property>
-          </item>
-         </widget>
         </item>
        </layout>
       </item>

@@ -11,7 +11,7 @@ class Ui_Form(object):
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
 
-		Form.resize(220, 158)
+		Form.resize(220, 130)
 		Form.setMaximumSize(QtCore.QSize(220, 16777215))
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
@@ -99,23 +99,6 @@ class Ui_Form(object):
 		self.verticalLayout_3.addWidget(self.w_until_date)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_3)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_4)
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
-
-		self.w_shortcuts = QtGui.QComboBox(self.widget)
-		self.w_shortcuts.setEnabled(False)
-		self.w_shortcuts.setObjectName(_fromUtf8("w_shortcuts"))
-
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.setItemText(0, _fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.w_shortcuts.addItem(_fromUtf8(""))
-		self.horizontalLayout_3.addWidget(self.w_shortcuts)
-		self.verticalLayout_4.addLayout(self.horizontalLayout_3)
 		self.verticalLayout_2.addWidget(self.widget)
 
 		self.retranslateUi(Form)
@@ -135,12 +118,6 @@ class Ui_Form(object):
 		self.w_before_after.setItemText(1, _translate("Form", "On", None))
 		self.w_before_after.setItemText(2, _translate("Form", "On/After", None))
 		self.w_until.setText(_translate("Form", "Until", None))
-		self.w_shortcuts.setItemText(1, _translate("Form", "This Week", None))
-		self.w_shortcuts.setItemText(2, _translate("Form", "Previous Week", None))
-		self.w_shortcuts.setItemText(3, _translate("Form", "This Month", None))
-		self.w_shortcuts.setItemText(4, _translate("Form", "Previous Month", None))
-		self.w_shortcuts.setItemText(5, _translate("Form", "More than a month ago", None))
-		self.w_shortcuts.setItemText(6, _translate("Form", "This Year", None))
 
 
 if __name__ == "__main__":

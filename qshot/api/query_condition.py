@@ -80,7 +80,7 @@ def do_condition(E, condition):
 			elif isinstance(value, basestring):
 				if value in ('light','render'):
 					value = ('light','render')
-		        
+
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -92,7 +92,9 @@ def do_condition(E, condition):
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
-			return date(field, comparison, value)
+			# Old hack used on SOME queries, but NOT on Version
+			if E.__tablename__ != 'Version':
+				return date(field, comparison, value)
 ##			date = date_predicate(field, comparison, value)
 ##			def date_predicate(field, comparison, value)
 ##			# temp Assetfile: only search by full date
@@ -235,6 +237,7 @@ def any_or_none(field, comparison, value):
 
 
 def date(field, comparison, value):
+	"""Old hack used on SOME queries, but NOT on Version."""
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
 	a = ' 00:00:00'
