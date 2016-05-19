@@ -134,13 +134,14 @@ class Config(DictMixin):
 			settings.pop('initial_page', None)
 
 
-		
 
 
 
 
-			
-		settings.pop('initial_page', None)
+
+
+		if qshot.LOCATION!='oslo':
+			settings.pop('initial_page', None)
 
 
 

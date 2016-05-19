@@ -19,7 +19,7 @@ import os
 import logging
 
 def find(what):
-    print 'BAH', what
+    pass
 ### define globals
 ##from projexui import qt
 ##from projexui.xresourcemanager import XResourceManager

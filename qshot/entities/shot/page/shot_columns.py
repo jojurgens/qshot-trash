@@ -7,6 +7,7 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor2 as tagEditor
@@ -545,13 +546,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-			                                          step.capitalize(),
-			                                          editable = False,
-			                                          width = width,
-			                                          columnGroup = 'Tasks',
-			                                          step = step,
-			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_summary.TaskSummaryColumn('task:'+step,
+			                                             step.capitalize(),
+			                                             editable = False,
+			                                             width = width,
+			                                             columnGroup = 'Tasks',
+			                                             step = step,
+			                                             headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):

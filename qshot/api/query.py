@@ -544,11 +544,14 @@ class QuerySet(object):
 
 class DateQuery(QuerySet):
 	def __init__(self, query, args):
+		"""
+		{'date': datetime.date(2016, 4, 14), 'what': 'end', 'when': 'on'}
+		{'date': datetime.date(2016, 4, 14), 'what': 'ip', 'when': 'after'}
+		{'custom': u'Previous Week', 'what': 'ip'}
+		"""
 		self.args = args
 		self.query = query
-##		self.add_dates()
-##
-##	def add_dates(self):
+
 		date, what, when, custom = (self.args.get('date'), self.args.get('what'),
 		                            self.args.get('when'), self.args.get('custom'))
 

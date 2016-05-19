@@ -67,7 +67,7 @@ def launch(thing, parent=None, app=None, plastique=False, dark=False, show=True,
 	There are several ways of launching a gui. To load any gui - whether it be an
 	instance of QMainWindow or any QWidget, you can call launch directly
 	with the gui class as the first argument, followed by any arguments that
-	willl be passed to the gui's constructor (__init__) method.
+	will be passed to the gui's constructor (__init__) method.
 
 	So, instead of the traditional
 

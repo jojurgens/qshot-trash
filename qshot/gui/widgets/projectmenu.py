@@ -26,7 +26,7 @@ class ProjectMenu(QtGui.QMenu):
                     'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
                     'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
-	def __init__(self, parent, owner, button):
+	def __init__(self, parent, owner, button=None):
 		super(ProjectMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
@@ -135,20 +135,22 @@ class ProjectMenu(QtGui.QMenu):
 		return icon
 
 	def _on_project_selected(self, project, icon):
-		name = project['name'].replace('&','&&')
-		self.button.setText(name+'  ')
-		if icon:
-			self.button.setIcon(icon.getQIcon())
+		if self.button:
+			name = project['name'].replace('&','&&')
+			self.button.setText(name+'  ')
+			if icon:
+				self.button.setIcon(icon.getQIcon())
 		self.project_menu_changed.emit(project)
 
 	def set_project(self, project,  blockSignals=True):
-		name = project['name']
-		name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+		if self.button:
+			name = project['name']
+			name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
-		self.button.setText(name+' ')
-		icon = self._get_icon(project)
-		if icon:
-			self.button.setIcon(icon.getQIcon())
+			self.button.setText(name+' ')
+			icon = self._get_icon(project)
+			if icon:
+				self.button.setIcon(icon.getQIcon())
 
 
 	def _build_omnibar(self):
@@ -218,11 +220,12 @@ class ProjectMenuButton(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(ProjectMenuButton, self).__init__(parent)
 		self.menu = ProjectMenu(self, self)
-		self.menu.changed.connect(self.changed)
-		self.menu.changed.connect(self.changed)
+		self.setMenu(self.menu)
+		self.menu.project_menu_changed.connect(self.changed)
+		self.menu.project_menu_changed.connect(self.changed)
 
 	def setProject(self, project):
-		return self.menu.setProject(project)
+		return self.menu.set_project(project)
 
 	def project(self):
 		return self.menu.project()
@@ -254,7 +257,7 @@ def _demo():
 	button.changed.connect(callback)
 
 	# Use button.project() to find out what is currently selected.
-	project = button.project()
+	#project = button.project()
 
 	mainWidget.show()
 	qapp.exec_()

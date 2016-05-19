@@ -1,11 +1,25 @@
 2.6
-2.6
+2.6.0c
 doc:2.6
 released:2016-05-12
 
 ==================================================
 
-# 2.6 - 2016-05-12
+# 2.6 - 2016-05-19
+
+* Version sidebar: 
+  - Date and filetype search (beta users only)
+  - Fixed Versions filter by Task. 
+* Fixed Qtake ui import custom widget errors
+* API query: smaller_or_equal, smaller, larger, larger_or_equal operators
+* API query: HACK!!! Cast datetime objects to string (sqh.format_query() may fail on datetime)
+* 2.3 TASK SUMMARY refactor clean compat
+* Compatibility and cleanup on TaskSummary, OmniBar, ProjexUi
+* Added gui/entity_list - backport of AssetTocWidget.
+* BugFix: movie.py broke on Carl's machine if Rollbar enabled
+* BugFix: delegates.ComboDelegate doesn't have 'eeditor' attribute
+* BUG: entity_type='status' being passed to get_steps3
+
 
 2.6.0b - 2016-05-12
 * Show project switchMenu on Movie pageLink button
@@ -14,9 +28,7 @@ released:2016-05-12
 * api.query: Version light/render hack; always filter for both
 * movie.py broke on Carl's machine if Rollbar enabled
 
-
-
-
+# 2.6.0
 
 This is the first Animando/Elias Qshot version
 

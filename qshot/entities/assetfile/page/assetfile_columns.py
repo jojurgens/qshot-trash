@@ -4,7 +4,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 from qshot.qgrid.columns import Column
 import qshot.qgrid.data
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 
 IS_DEV = False
