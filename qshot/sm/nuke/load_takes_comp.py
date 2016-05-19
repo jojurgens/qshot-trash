@@ -226,11 +226,10 @@ def set_write_paths(comp, takes, shotname):
 	if not paths:
 		return None
 
-
 	if comp:
 		# set shot/output_comp paths
 		output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'
-		qWrite_master[0]['file'].setValue(output+'dpx')
+		qWrite_master[0]['file'].setValue(output+'exr')
 		qWrite_jpeg[0]['file'].setValue(output+'jpeg')
 	else:
 		# set shot/plate paths (for cleanup renders)

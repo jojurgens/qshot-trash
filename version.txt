@@ -1,8 +1,10 @@
-3.0-beta10
-3.0-beta10
+3.0-beta11
+3.0-beta11
 doc:3.0
 released:2025-xx-xx
 
+3.0-beta10
+First QLoad release to Raymond, Arnfinn, Randi
 
 3.0 alpha 7 - 2016-05-04
 GIGANTIC update - QLoad and shit

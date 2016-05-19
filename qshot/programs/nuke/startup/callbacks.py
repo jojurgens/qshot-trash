@@ -66,13 +66,17 @@ def onScriptLoad():
 
 		elif NUKE_EXECUTE_ON_STARTUP=='solan2_pushcrop_cleanup':
 			# dont remember how this works
-			load_pushcrop_cleanup(ARGS)
+			load_pushcrop_cleanup(ARGS) # else raise exc UNKNOWN COMMAND
+
+##		elif NUKE_EXECUTE_ON_STARTUP=='solan2_pushcrop_cleanup':
+##			# dont remember how this works
+##			load_pushcrop_cleanup(ARGS) # else raise exc UNKNOWN COMMAND
 	else:
-		try:
-			load_template_shit()
-		except Exception as err:
-			print 'Qshot template load failed'
-			print repr(err)
+		#try:
+		load_template_shit()
+		#except Exception as err:
+		#	print 'Qshot template load failed'
+		#	print repr(err)
 
 def load_pushcrop(args):
 	LOG('load_pushcrop()')
@@ -94,6 +98,12 @@ def load_template_shit():
 		template = nuke.allNodes('qshot_template.gizmo') or nuke.allNodes('qshot_template')
 	if template:
 		if template[0]['q_footage_loaded'].value():
+			qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
+			if qWrite_master[0]['file'].value().lower().endswith('.dpx'):
+				import qshot.projects.hakkebakke.rerender_exr as rerender_exr
+				reload(rerender_exr)
+				rerender_exr.main()
+
 			print 'Qshot template: Footage already loaded'
 		else:
 			import qshot.sm.nuke.load_takes_comp as load
