@@ -71,12 +71,11 @@ class QshotApp(_qshot_core.Application):
 
 	def import_take(self, args):
 		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window, 
+		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window,
 		                                                    args['target_take'])
 		gui.resize(1000,700)
 		gui.show()
-		
-				
+
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
@@ -90,6 +89,13 @@ class QshotApp(_qshot_core.Application):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
+
+
+	def resubmit_comp_render(self, entities): # FIXME 7663 crappy signal_command
+		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
+		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		reload(resubmit)
+		resubmit.resubmit_comp_render(entities, self)
 
 
 	#---------------------------------------------------------------------------

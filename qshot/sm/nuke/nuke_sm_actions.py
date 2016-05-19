@@ -82,6 +82,13 @@ class NukeActions(QtCore.QObject):
 	                        ((9,False, False), (9,True,False), (9,False,True),
 		                     (10,False, False), (10,True,False), (10,False,True)))
 
+		# FIXME 7663 crappy signal_command
+		qth.makeAction(self.menu, "Resubmit Comp Render",
+	                   lambda *x: self.menu.signal_command.emit(
+		                             'resubmit_comp_render',
+		                             {'entities': self.menu.selectedEntities()}),
+	                   icon = qicons.apps.qube)
+
 	def commands(self):
 		menu = self.menu
 		menu.addSeparator()

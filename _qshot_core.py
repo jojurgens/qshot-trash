@@ -113,7 +113,10 @@ class Application(object):
 				if len(spec.args) > 2:
 					func(**args)
 				elif len(spec.args) == 2:
+					func(args)  # FIXME 7663 crappy signal_command
+				else:
 					func(args)
+
 			else:
 				func()
 
