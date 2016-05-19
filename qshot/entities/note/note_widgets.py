@@ -337,20 +337,25 @@ class ThumbnailButton(QtGui.QPushButton):
 			self.onClicked(event)
 
 	def _deleteAttachment(self):
-		reply = QtGui.QMessageBox.question(self.parent().parent(),
-	                        'Delete',
-	                        'Are you sure you want to remove the image from this note?',
-	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                        QtGui.QMessageBox.Yes)
+		app = qshot._get_app_from_parent(self)
+		reply = app.show_question2('Are you sure you want to this attachment?',
+		                           'Delete attachment',
+		                           move_to_cursor=True)
+
+##		reply = QtGui.QMessageBox.question(self,
+##	                        'Delete',
+##	                        'Are you sure you want to this attachment?',
+##	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                        QtGui.QMessageBox.Yes)
+##		reply
 		if reply == QtGui.QMessageBox.Yes:
 			self.signal_delete_attachment.emit(self.THUMBNAIL)
 
 	def _removeAnnotation(self):
-		reply = QtGui.QMessageBox.question(self.parent().parent(),
-	                        'Restore original',
-	                        'Are you sure you want to remove all annotations?',
-	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-	                        QtGui.QMessageBox.Yes)
+		app = qshot._get_app_from_parent(self)
+		reply = app.show_question2('Are you sure you want to remove all annotations?',
+		                           'Restore original',
+		                           move_to_cursor=True)
 		if reply == QtGui.QMessageBox.Yes:
 			self.signal_revert_annotations.emit(self.THUMBNAIL)
 
@@ -450,7 +455,7 @@ class CreateNoteDialog(QtGui.QDialog):
 		self.shot = shot
 		self.task = task
 
-	def accept(self):	
+	def accept(self):
 		if qshot.USERNAME.lower() == 'unit':
 			user = None
 		else:
@@ -500,5 +505,4 @@ if __name__=='__main__':
 ##	lay.addWidget(thumbButtton)
 
 	widget.show()
-
 	qapp.exec_()

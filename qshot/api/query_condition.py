@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import qshot
+import datetime as dt
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot import ArgumentError, QueryError, FilterError
 import qshot.sql.model as m
@@ -96,6 +97,18 @@ def do_condition(E, condition):
 			field = 'id' # hack
 		field = getattr(E, field)
 
+		if field=='step' and E.__tablename__ in ('Version','Movie'):
+			if isinstance(value, (list,tuple)):
+				value = [x.lower() for x in value]
+				if 'light' in value and 'render' not in value:
+					value.append('render')
+				if 'render' in value and 'light' not in value:
+					value.append('light')
+			elif isinstance(value, basestring):
+				if value in ('light','render'):
+					value = ('light','render')
+
+
 		any_or_none_predicate = any_or_none(field, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
@@ -105,7 +118,8 @@ def do_condition(E, condition):
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
-			return date(field, comparison, value)
+			if E.__tablename__ != 'Version':
+				return date(field, comparison, value)
 
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]
@@ -161,6 +175,9 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if isinstance(value, (dt.date, dt.datetime)):
+				# oh my god what a hack - format_query may fail on datetime objects
+				value = str(value)
 			if comparison=='is':
 				clause = field==value
 
@@ -195,6 +212,14 @@ def do_condition(E, condition):
 ####				if not value.endswith('%'):
 ####					value += '%'
 ##				clause = ~field.like(value)
+			elif comparison in ('smaller_or_equal', '<='):
+				clause = field.__le__(value)
+			elif comparison in ('smaller','<'):
+				clause = field.__lt__(value)
+			elif comparison in ('larger_or_equal', '>='):
+				clause = field.__ge__(value)
+			elif comparison in ('larger', '>'):
+				clause = field.__gt__(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
@@ -307,6 +332,7 @@ def any_or_none(field, comparison, value):
 
 
 def date(field, comparison, value):
+	"""Old hack used on SOME queries, but NOT on Version."""
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
 	a = ' 00:00:00'
@@ -706,15 +732,15 @@ def shotdata_get_filters(self, caller):
 
 		searchText = self.textSearch.text()
 		if searchText:
-			name = qth.getValue(self.textSearchCombo)
+			name = qth.getValue(self.textSearchColumns)
 			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
 
 			if searchText=='/':
 				entries.append([code, 'is', '$NULL']) # i3ww-a21
-			elif textSearch['value']=='*':
+			elif searchText=='*':
 				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
 			else:
-				entries.append([code, 'contains', textSearch['value']])
+				entries.append([code, 'contains', searchText])
 
 		if qth.getComboValue(self.f_tagstr):
 			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])

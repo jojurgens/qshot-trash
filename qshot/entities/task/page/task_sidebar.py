@@ -330,7 +330,7 @@ class SideBar(sidebar.SideBar):
 	def clearFilters(self, *x):
 		self._debug('')
 		for name, box in self.boxes.items():
-			box.clear_selection(blockSignals=True)
+			box.clearSelection(blockSignals=True)
 		self.SEARCH_FIELD_UGLY_HACK.blockSignals(True)
 		self.SEARCH_FIELD_UGLY_HACK.setText('')
 		self._on_searchField_textChanged('', set_clear_filters_button=False)

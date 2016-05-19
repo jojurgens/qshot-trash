@@ -1213,7 +1213,7 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
+			menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by

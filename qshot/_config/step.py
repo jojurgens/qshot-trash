@@ -165,6 +165,11 @@ class Steps3(_Steps):
 			return self.get_NEW_steps(entity_type, projectcode, playable)
 		if entity_type=='Ticket':
 			return []
+		if entity_type=='status':
+			return [] # breakpoint 2016-05-16
+		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status'): # dbconfig
+			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
+			return []
 		if projectcode:
 			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)
 

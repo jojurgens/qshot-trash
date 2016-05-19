@@ -52,6 +52,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 
 		self.page.GRID.LOADER._afterLoad(query)
 
+
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
 	_loadManagerClass = LoadManager
@@ -81,7 +82,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: load(caller='toolBar.flt_long_gone', load_secret='asd2d4'))
 
-		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
+		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
+		           self.toolBar.location_oslo,self.toolBar.location_animando):
 			rb.clicked.connect(
 		    lambda x: load(caller='toolBar.location', load_secret='asd2d5'))
 
@@ -103,6 +105,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			filters['location'] = 'oslo'
 		elif self.toolBar.location_grini.isChecked():
 			filters['location'] = 'grini'
+		elif self.toolBar.location_animando.isChecked():
+			filters['location'] = 'animando'
 		return filters
 
 	def _on_selection_changed(self, rows):

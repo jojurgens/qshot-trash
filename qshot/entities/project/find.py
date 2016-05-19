@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.hooks
 from qshot.sql import whore
 import qshot.sql.model as m
 from qshot.sql.model import _or, _not, _and

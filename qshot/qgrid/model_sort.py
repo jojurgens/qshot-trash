@@ -462,7 +462,8 @@ if 1:
 							if cut_dur:
 								frames += cut_dur
 					if frames:
-						frames_seconds = ' - %i f/%s sec'\
+						# dearest alvaro
+						frames_seconds = ' - %i fr/%s sec'\
 							% (frames, int(frames / 24))
 				except:
 					pass

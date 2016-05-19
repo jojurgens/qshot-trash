@@ -63,7 +63,7 @@ class Details(QtGui.QWidget):
 		self.multi_selected = False # sb
 		self.setting_initial_values = True
 
-		if 1 or self.SIDEBAR:
+		if self.SIDEBAR:
 			self.single_save_widgets = [] # hacky
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
@@ -237,9 +237,11 @@ class Details(QtGui.QWidget):
 			self.thumbnail.setImage(target % 320)
 
 		def locate_source():
-			img = self.current_entity['path_thumbnail_source']
+			img = self.current_entity['thumbnail']['thumbnail_source']
+			if not Path(img).exists():
+				img = self.current_entity['thumbnail']['thumbnail_path']				
 			try:
-				Path(img).parent.startfile()
+				Path(img).selectfile()
 			except Exception as err:
 				QtGui.QMessageBox.information(self, 'Error', repr(err),
 				                              QtGui.QMessageBox.Ok)

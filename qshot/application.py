@@ -285,7 +285,7 @@ viewManager() viewManager
 			_qshot._update_session_info('result','restart')
 		except:
 			pass
-		pyfile = _qshot.ROOT + "/MAIN.pyw"
+		pyfile = _qshot.ROOT_PACKAGE + "/qshot_main.pyw"
 		if not pyw:
 			pyfile = _qshot.ROOT + "/gui/main.py"
 		os.startfile(pyfile)

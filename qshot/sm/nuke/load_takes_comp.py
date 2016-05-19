@@ -226,7 +226,6 @@ def set_write_paths(comp, takes, shotname):
 	if not paths:
 		return None
 
-
 	if comp:
 		# set shot/output_comp paths
 		output = (paths['output_comp']%1)+'/'+shotname+'_comp_v001.####.'

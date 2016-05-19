@@ -339,10 +339,6 @@ class CurrentContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__debug = qshot.loggers.register_logger('CurrentContextMenu').debug
 
-	def __init__(self, parent, position, selected, columnConfig):
-		self.__debug('')
-		super(CurrentContextMenu, self).__init__(parent, position)
-
 	def add_items_first(self):
 		pass
 	def add_items_last(self):

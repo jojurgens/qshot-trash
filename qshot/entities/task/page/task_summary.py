@@ -29,6 +29,14 @@ TASK_DISPLAY = {
         'show_unassigned_omit': False,
         'show_time_range': True}
 
+
+import qshot.configg.gui
+colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+PAINT_DATES = False
+PAINT_DAYS_REMAINING = True
+PAINT_EMPTY = True
+
+
 ##import qshot.icons2 as qicons
 ##
 ##def set_date(self):
@@ -61,8 +69,6 @@ def is_this_week(date):
 		return (date >= dt.datetime.combine(THIS_WEEK[0], dt.datetime.min.time())\
 		       and date <= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()))
 """
-hege says ALWAYS SHOW
-
 Always show task dates (hege request)
 def show_dates(status, start_date, due_date):
 	'''Returns True task is in progress OR given start and/or due dates are
@@ -91,13 +97,6 @@ def show_dates(status, start_date, due_date):
 		if (start_date, due_date) == (None, None):
 			return 0
 		return 1
-
-if 1:
-	import qshot.configg.gui
-	colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-	PAINT_DATES = False
-	PAINT_DAYS_REMAINING = True
-	PAINT_EMPTY = False
 
 
 import qshot.gui.datatypes.status
@@ -163,8 +162,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		else:
 			return
 
-		if task['projectname'] in ('solan2','hakkebakke') \
-		   and task['status'] == 'wtg':
+		if task['status'] == 'wtg': # dbconfig
 			self.pixmap = None
 		elif task['status']:
 			status_icon = self.getStatusIcon(task['status'])
@@ -190,8 +188,6 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		#if 'tooltip' in self.__dict__ and self.tooltip:
 		#	return self.tooltip
 		return self.set_tooltip(self.value)
-
-	#def _setFontColor(self, painter, *args):
 
 
 	def get_sort_value(self, what, default=''):
@@ -233,8 +229,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			self._colors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
 
 	def createEditor(self, parent, option, index):
-		self.__debug('')
-		return
+		pass
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
@@ -337,7 +332,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					painter.setFont(font)
 					bold = True
 					painter.setPen(self._colors['fontQColor'])
-
 
 			TIMING['paint-5'] += time.time()-tm1
 			tm1 = time.time()
@@ -475,23 +469,37 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					break
 
 			if not has_data:
-				painter.setPen(QtGui.QColor(122,122,1).toRgb())
-				painter.drawText(r.x() + 5,
-			                     r.y() + 2,
-			                     r.width() - 30,
-			                     r.height() - 2,
-			                     Qt.AlignLeft | Qt.AlignTop,
-			                     str(cell['value']['id']))
+##				painter.setPen(QtGui.QColor('darkgreen').toRgb())
+##				painter.drawText(r.x() + 5,
+##			                     r.y() + 2,
+##			                     r.width() - 30,
+##			                     r.height() - 2,
+##			                     Qt.AlignLeft | Qt.AlignTop,
+##			                     str(cell['value']['id']))
 				return True
 
 
 	def _paint_days_remaining(self, painter, option, task, r):
 		tm = time.time()
-		if task['remaining'] is not None:
-			value = str(task['remaining'])
+		fontColor = QtGui.QColor(150,150,150)
+		if task['status'] == 'fin':
+			if 'worked' not in task:
+				value,what = '666', 'fuck'
+			elif task['worked']:
+				value = str(task['worked'])
+				what = 'worked'
+				if task['bid_days']:
+					what += ' of %s' % round(task['bid_days'],1)
+			else:
+				return
+		elif task['remaining'] is not None:
+			value = '{0:.1f}'.format(task['remaining'])
 			what = 'left'
+			if task['remaining'] < 0:
+				fontColor = QtGui.QColor(250,70,70)
 		elif task['bid_days']:
-			value = str(task['bid_days'])
+			#value = '{0:.1f} - {0}'.format(task['bid_days'])
+			value = '{0:.1f}'.format(task['bid_days'])
 			what = 'assigned'
 		else:
 			return
@@ -582,10 +590,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					date_color = DUE_BEFORE[scheme]
 				elif is_this_week(due):
 					date_color = DUE_NOW[scheme]
-		elif due:
-			date_color
 
-		if not date_color or step=='breakdown':
+		if not date_color:
 			if status in ('',None,'wtg'):
 				date_color = (100,100,100)
 			else:
@@ -611,106 +617,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		TIMING['paint_dates'] += time.time()-tm
 		#sourcedata = data.sourceData
 
-##	if data.value['link_type'] == 'Sequence':
-##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
-##			             Qt.AlignLeft | Qt.AlignTop, data.value['_metadata'])
+	##	if data.value['link_type'] == 'Sequence':
+	##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
+	##			             Qt.AlignLeft | Qt.AlignTop, data.value['_metadata'])
 
 
-##def paintTooltip(self, option, index, task):
-##	try:
-##		r = option.widget.rect
-##		pos = option.widget.mapToGlobal(QtCore.QPoint(r.x(), r.y()))
-##		QtGui.QToolTip.showText(pos, task, self.parent())
-##	except Exception as err:
-##		prinxt err
-
-##def set_breakdown_date(rows):
-##	import datetime.datetime as dt
-##	self.signal_set_task_multiple_values.emit(values)
-
-
-
-def _build_datewidget(self):
-	import qshot.entities.task.page.task_menu as task_menu # avoid circular
-
-	def on_set_date(x):
-		self.close()
-		self.emit_signal(None, None, x)
-	submenu = QtGui.QMenu(self)
-	submenu.setTitle("Dates")
-	submenu.setIcon(qicons.view.calendar.getQIcon())
-	self.addMenu(submenu)
-
-	if self.data['entity_type']=='Task':
-		self.form = task_menu.Ui_Form(submenu, **self.data)
-	elif self.columnConfig.step=='breakdown':
-
-		try:
-			kwargs = dict((str(k), v) for k,v in self.data.items())
-			self.form = task_menu.Ui_Form__SOLAN_BREAKDOWN(submenu, **kwargs)
-		except:
-			print 'Failed to build breakdown date widget'
-	else:
-		#start_date, due_date = None, None
-
-		if len(self.selected)==1:
-			step = self.columnConfig.step
-			try:
-				tasks = [t for t in self.data['tasks'] if t['step']==step]
-			except:
-				print 'fastgrid entity not dict error'
-				tasks = [t for t in self.data._tasks if t['step']==step]
-
-			if tasks:
-				#	start_date, due_date = tasks[0]['start_date'], tasks[0]['due_date'],
-				data = dict((str(k),v) for k, v in tasks[0].items())
-				self.form = task_menu.Ui_Form(submenu, **data)
-			else:
-				self.form = task_menu.Ui_Form(submenu)
-				submenu.setDisabled(True)
-		else:
-			self.form = task_menu.Ui_Form(submenu)
-		# todo: assert that tasks exist, dim if not
-
-	if self.first.sourcedata['projectname'] == 'solan2':
-		self.form.startDateLabel.hide()
-		self.form.f_start_date.hide()
-		self.form.deadlineLabel.setText('Shoot Date')
-		self.form.f_due_date.setDisplayFormat(QtGui.QApplication.translate("Form", "MMM d, yyyy", None, QtGui.QApplication.UnicodeUTF8))
-
-	self.form.signal_set_task_multiple_values.connect(on_set_date)
-	#self.form.signal_set_task_multiple_values.connect(lambda x: self.close())
-
-	wac=QtGui.QWidgetAction(submenu)
-	wac.setDefaultWidget(self.form)
-	submenu.addAction(wac)
-	self.parent_menu.addSeparator()
-
-
-def pretty_date(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-
-	return date_display, icon
 
 
 
@@ -739,4 +650,43 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self.update(stepdata)
 		self.update(kwargs)
 		self.width = [60,30][step.substep]
+
+##def paintTooltip(self, option, index, task):
+##	try:
+##		r = option.widget.rect
+##		pos = option.widget.mapToGlobal(QtCore.QPoint(r.x(), r.y()))
+##		QtGui.QToolTip.showText(pos, task, self.parent())
+##	except Exception as err:
+##		prinxt err
+
+##def set_breakdown_date(rows):
+##	import datetime.datetime as dt
+##	self.signal_set_task_multiple_values.emit(values)
+
+
+
+def pretty_date(date, date_format='%B %d'):
+	if not date:
+		return '', None
+	# TASK DATETIME SCHEMA
+	try:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.date.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.date.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+	except:
+		date_display = '%s\n%s' %\
+			    (date.strftime(date_format), timedate.pretty_day(date))
+		if date == dt.datetime.today():
+			icon = qicons.icons.calendar12
+		elif date < dt.datetime.today():
+			icon = qicons.arrow.thin_left_8
+		elif date:
+			icon = qicons.arrow.thin_right_8
+
+	return date_display, icon
 

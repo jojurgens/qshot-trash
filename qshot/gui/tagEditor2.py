@@ -50,7 +50,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
 	__debug = register_logger(_LOGNAME + '.Editor2').debug
 
-	def __init__(self, parent, APP):## , column=None):#, completer_class, entity_type=None, project_id=None):
+	def __init__(self, parent, APP=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')

@@ -132,6 +132,8 @@ class GridInject(object):
 	def inject_task(self, saved_tasks, step, key, value):
 		"""Updates task cells after saving""" # todo: Merge w inset_column
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
+		if any([isinstance(t, dict) for t in saved_tasks]):	
+			raise Exception('Shoulda gotten TaskEntity')
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
 			if key=='artist':

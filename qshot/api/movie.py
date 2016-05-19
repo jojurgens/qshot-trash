@@ -167,7 +167,7 @@ def scan_movies(projectname, master_only=None):
 	ORPHANS = []
 	y = 1
 	for seq in seqs:
-		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS)
+		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS) # separate _scan_moviedir merge down to 2.6
 	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
 
 	# --------------------------------------------------------------------------
@@ -181,6 +181,7 @@ def scan_movies(projectname, master_only=None):
 	db_shots = Shot.find(Shot.id.in_(shot_ids), joinedload=['versions','movies'])
 	db_shots = dict((s.id, s) for s in db_shots)
 	tm = time.time()
+	previous_commit = 0
 	for i, (shot, step, mov, is_master) in enumerate(MOVIES):
 		shot = db_shots[shot.id]
 		movie = create_or_update(shot, step, mov, is_master, commit=False)
@@ -188,8 +189,9 @@ def scan_movies(projectname, master_only=None):
 			RECORDS_new.append(movie)
 		else:
 			RECORDS_update.append(movie)
-##		if i % 100 == 0:
-##			Shot.commit()
+		if i % 100 == 0:
+			Shot.commit()
+			previous_commit = len(RECORDS_new)
 
 	print 'Updated shit in %s sec' % round(time.time()-tm, 3)
 	tm = time.time()
@@ -432,7 +434,10 @@ if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
 	#if 'qshot-dev' not in __file__:
-	#qshot.attach_rollbar()
+	
+	# huh, movie.py broke on Carl's machine if Rollbar enabled
+	## qshot.attach_rollbar()
+
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
 		if 'solan' in projectname or 'solan' in projectname:
