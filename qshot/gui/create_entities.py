@@ -636,7 +636,7 @@ class CreateSequence(CreateEntity):
 			return
 
 		entities = []
-		kwargs.pop('project')
+		kwargs.pop('project',None)
 		for c in codes:
 			entities.append(
 			    api_seq.create(project = self.project,

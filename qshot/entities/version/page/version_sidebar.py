@@ -219,8 +219,11 @@ class StatusBox(sidebar.FilterBox):
 class FileTypeBox(sidebar.FilterBox):
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
-		return {'conditions': [['_filetypes', 'is', values]],
-		        'operator': 'any'}
+		if values:
+			return {'conditions': [['_filetypes', 'is', values]],
+			        'operator': 'any'}
+		else:
+			return {}
 
 
 if __name__ == '__main__':
