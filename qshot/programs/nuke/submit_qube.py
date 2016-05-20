@@ -105,38 +105,6 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
                                 e.g. -remap "X:/path,B:/,Y:/,Z:/foo"
                                 The path X:/path/file.nk will be mapped to B:/file.nk
                                 The path Y:/bar/something.nk0
-
-
-**qRead/Qube submit updates:**
-
-- Numerous bug fixes. More helpful warnings from qRead when something is wrong.
-
-- Refuses to render if Proxy Mode is on.
-
-- Refuses to render if read or write nodes contain local paths. Disable the
-  nodes in question or fix the path.
-
-- Refuses to render if any write nodes are missing the output path. Disable the
-  nodes in question or fix the path.
-
-- Automatically detects Sapphire and NeatVideo nodes and sets Qube group
-  accordingly. (This ignores disabled nodes, so if you just want to render
-  something and not have to wait forever for the Sapphire license to become
-  available, just disable any Sapphire nodes in Nuke.)
-
-- NeatVideo license errors will now cause Qube jobs to fail rather than render
-  with watermark.
-
-  If you still get watermarks, tell me which job in Qube had errors.
-  Qube parses the output text looking for errors, but needs to be told *what*
-  text should be recognized as errors (for example "'OFXcom.absoft.neatvideo_v2':
-  unknown command")
-
-- Automatically detects if you're using the correct Nuke version - Nuke 6.3v8
-  for Pelle; Nuke 7 for everything else. It then asks you if you want to use
-  the correct version. If you click Cancel, the job will be submitted to
-  whichever version you're currently running. If you click Ok, the correct
-  version is used - so no need to restart to submit a job correctly.
 """
 
 '''
@@ -244,8 +212,13 @@ def submit_from_nuke(nukefile = '',
 	#nuke_exe   = qnuke.main.get_nuke_version()
 	if 'nuke8' in sys.executable.lower():
 		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-	else:
+	elif 'nuke9' in sys.executable.lower():
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	elif 'nuke10' in sys.executable.lower():
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+	else:
+		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 
 	name       = get_jobname(name, nukefile)
 ##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
