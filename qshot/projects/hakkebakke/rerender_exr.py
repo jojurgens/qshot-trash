@@ -42,6 +42,7 @@ def main(force=False):
 			for i in (10,9,8,7,6,5,4,3,2,1):
 				new_output = output.replace('v%03d' % i,  'v%03d' % (i+1))
 			print '\nQSHOT: Change version on %s\nQSHOT: from %s\nQSHOT: to   %s' % (wr.name(), output, new_output)
+			Path(new_outpu).parent.mkdir()
 			wr['file'].setValue(new_output)
 
 
