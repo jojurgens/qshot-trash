@@ -34,14 +34,14 @@ def main(force=False):
 		new_output = output.replace('.dpx', '.exr')
 		qWrite_master['file'].setValue(new_output)
 		qWrite_master['file_type'].setValue('exr')
-		print "[qshot] Replaced dpx with exr on writeNode '%s'" % qWrite_master.name()
+		print "QSHOT: Replaced dpx with exr on writeNode '%s'" % qWrite_master.name()
 
 		#if os.getenv('NUKE_NEW_VERSION') in ('1','True') or force:
 		for wr in [qWrite_master, qWrite_jpeg]:
 			output = wr['file'].value()
 			for i in (10,9,8,7,6,5,4,3,2,1):
 				new_output = output.replace('v%03d' % i,  'v%03d' % (i+1))
-			print '\n[qshot] Change version on %s\n[qshot] from %s\n[qshot] to   %s' % (wr.name(), output, new_output)
+			print '\nQSHOT: Change version on %s\nQSHOT: from %s\nQSHOT: to   %s' % (wr.name(), output, new_output)
 			wr['file'].setValue(new_output)
 
 
