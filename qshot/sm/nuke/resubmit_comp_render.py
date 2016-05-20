@@ -1,7 +1,7 @@
 from qshot.sql.model import Version
 from qshot import Path
 import qshot.programs.dragon.paths as take_paths
-import qshot.programs.nuke.submit_qube_3_0 as sub
+import qshot.programs.nuke.submit_qube_2 as sub
 SHOW_MESSAGE = 1
 
 def resubmit_comp_render(entities, batch, new_version, app):

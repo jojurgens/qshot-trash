@@ -182,13 +182,13 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-	def __message_boxes(): pass
+	def __user_interaction(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
 		reply = QMessageBox.question(self.window, title, question,
 	                                    QMessageBox.Yes | QMessageBox.No,
-	                                    [QMessageBox.No, QMessageBox.No][default_yes])
+	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
 		return reply == QMessageBox.Yes
 
 	def show_question2(self, text, title='Question',
