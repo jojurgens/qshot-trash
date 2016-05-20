@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 """ ::
 
 Options available when launching from the main Nuke executable:
@@ -152,28 +153,27 @@ import qconfig
 import qrender.config as qrender_config1
 import qrender.config2 as qrender_config2
 from qshot import Path
-##from qshot.programs.nuke.main import get_nuke_version
-##import qshot.programs.nuke as qnuke
-##import qshot.programs.nuke.hacks as nuke_hacks
 import qrender.submit.shared as shared
 import qshot._shameful_hacks as shame
 import qshot.projectpaths.resolve_path as resolve_path
 
 
-### Add our version of Qube's api.
-### The default Qube install only includes the api for one version of Python.
-### This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
-##if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
-##	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+# Add our version of Qube's api.
+# The default Qube install only includes the api for one version of Python.
+# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
 try:
 	import apps.qube as qb
 except:
 	sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts')
 	import apps.qube as qb
+
 #import qshot.loggers as loggers
-#debug = loggers.register_logger('apps.nuke.menus.qube_menu').debug
-def debug(x):
-	print ': '+x
+#dprint = loggers.register_logger('apps.nuke.menus.qube_menu').dprint
+def dprint(x):
+	try:
+		print ': '+x
+	except:
+		pass
 
 #-------------------------------------------------------------------------------
 
@@ -194,27 +194,24 @@ def submit_from_nuke(nukefile = '',
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
-	debug('submitNuke_render (%s)' % __file__)
-	debug(str(locals()))
-	print __file__
-	print ('submitNuke_render(**%s)' % locals())
+	dprint('submitNuke_render (%s)' % __file__)
+	dprint(str(locals()))
+	dprint(__file__)
+	dprint('submitNuke_render(**%s)' % locals())
 
 	if not assert_proxy_off():
 		return
-##	if neatvideo is None:
-##		neatvideo = has_neatvideo()
-##	if sapphire is None:
-##		sapphire = has_sapphire()
+##	if neatvideo is None: neatvideo = has_neatvideo()
+##	if sapphire is None: sapphire = has_sapphire()
 
 	if not nukefile:
 		if IS_NUKE:
 			nukefile = str(nuke.root().name())
-			debug('nukefile not set; using file name')
+			dprint('nukefile not set; using file name')
 		else:
 			raise ValueError("Argument 'nukefile' not specified")
 
-##	if has_local_paths():
-##		return
+##	if has_local_paths(): return
 
 
 	nuke_exe   = get_nuke_executable()
@@ -251,25 +248,16 @@ def submit_from_nuke(nukefile = '',
 	env = env or {}
 	default_env = {'NUKE_PATH': NUKE_PATH,
 	               'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-	               #'stupid_var': os.getenv('STUPID_VAR'),
-	               'goddamnit_1_qconfig': foundry_license,
-	               'goddamnit_2_raw': r"\\QLICENSE\license\foundry_client.lic",
-	               'jobtype': jobtype,
-	               'show_submit_gui': show_submit_gui,
-	               'qshot_version': qshot.__detailed_version__,
-	               'submitted_from': __file__.replace('.pyc','.py'),
-	               'qrender_version': '%s (%s)' % (qrender.__version__, qrender.__file__.replace('.pyc','.py'))}
-	#'QSHOT_RESUBMIT_EXR': ['0','1'][qshot_resubmit]}
-	default_env.update(get_meta(submitted_from))
-##	import pprint
-##	pprint.pprint(env)
+	               'q_jobtype':         jobtype,
+	               'q_show_submit_gui': show_submit_gui,
+	               'q_submitted_from':  __file__.replace('.pyc','.py')}
+##	'QSHOT_RESUBMIT_EXR': ['0','1'][qshot_resubmit]}
+	default_env.update(get_meta())
 
 	for k, v in default_env.items():
 		if k not in env:
 			env[k] = v
 
-##	#"%(writeNodes_str)s -X "
-	# "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe" -t -x -m 1 -- QB_CONVERT_PATH(G:/hakkebakke/footage/q022.0/shots/q022.0_s012.0/comp/q022.0_s012.0_comp_v003_alv.nk)  QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP
 	logfile = nukefile.replace('.nk','.log')
 	pyscript = 's:/pipeline/qscripts/deploy/qshot_2_6_0/qshot/programs/nuke/called_on_render_start.py'
 	cmdline = [r'"{nuke_exe}" ',
@@ -279,7 +267,7 @@ def submit_from_nuke(nukefile = '',
 	           '--script "{pyscript}"', # runs the specified python script on startup
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
 	cmdline = '  '.join(cmdline).format(**locals())
-	#'--X "{writeNodes_str}"',# only execute these nodes (comma-separated list)
+##	'--X "{writeNodes_str}"',# only execute these nodes (comma-separated list)
 
 	qube_args = {
 		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
@@ -287,12 +275,10 @@ def submit_from_nuke(nukefile = '',
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
-##	    'regex_highlights': '\n'.join(['SKROT_TRYNE',
-##	                                  r'^Nuke \d+\.\d+.*',
-##	                                  r'^Nuke thread count: \d+',
-##	                                  r'^Licence expires on.*',
-##	                                  r'^[qshot]*',
-##	                                  r'^[nuke*']),
+	    ##'agenda_postflights': r'S:\pipeline\qscripts\qube_callbacks.py agenda_postflights',
+	    ##'agenda_preflights':  r'S:\pipeline\qscripts\qube_callbacks.py agenda_preflights',
+	    ##'postflights':        r'S:\pipeline\qscripts\qube_callbacks.py postflights',
+	    ##'preflights':         r'S:\pipeline\qscripts\qube_callbacks.py preflights',
 		'package' : {
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
@@ -302,10 +288,10 @@ def submit_from_nuke(nukefile = '',
 		    'rangeExecution': 'chunks:10',
 		    'range':          framerange_str,
 		    'executeNodes':    writeNodes_str, # whats this?
-		    #'frameCount': 	  (framerange[1]-framerange[0]+1),
-		    #'regex_errors': qrender_config2.get_regex_errors('nuke'),
-		    #'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
-		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
+		    ##'frameCount': 	  (framerange[1]-framerange[0]+1),
+		    ##'regex_errors': qrender_config2.get_regex_errors('nuke'),
+		    ##'regex_highlights': qrender_config2.get_regex_highlights('nuke'),
+		    ##'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 	        'regex_maxLines': 100,
 	        'regex_highlights': '\n'.join([r'^Nuke \d+\.\d+.*',
 	                                       r'^Nuke thread count: \d+',
@@ -346,11 +332,11 @@ def submit_from_nuke(nukefile = '',
 		elif not isinstance(v, str):
 			raise TypeError('env.%s unsupported type: %s' % (k, type(v)))
 
-	print 'Nuke submit:'
-	print pprint.pformat(qube_args)
-	print '-'*80
-	print 'Command:\n',cmdline
-	print '-'*80
+	dprint('Nuke submit:')
+	dprint(pprint.pformat(qube_args))
+	dprint('-'*80)
+	dprint('Command:\n'+cmdline)
+	dprint('-' * 80)
 
 	if not UNITTEST and not qshot_resubmit:
 		writepaths = [n['file'].value() for n in writenodes]
@@ -365,7 +351,7 @@ def submit_from_nuke(nukefile = '',
 
 	elif show_submit_gui:
 		nuke.scriptSave()
-		print 'Saved',nukefile
+		dprint('Saved ' + nukefile)
 		launchgui(submitDict=qube_args)
 		jobs = None
 
@@ -374,7 +360,7 @@ def submit_from_nuke(nukefile = '',
 
 	else:
 		nuke.scriptSave()
-		print 'Saved',nukefile
+		dprint('Saved ' + nukefile)
 		# Add our version of Qube's api.
 		# The default Qube install only includes the api for one version of Python.
 		# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
@@ -388,7 +374,7 @@ def submit_from_nuke(nukefile = '',
 		return jobs
 
 
-def get_nuke_executable():
+def get_nuke_executable(): # engine
 	if 'nuke8' in sys.executable.lower():
 		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
 	elif 'nuke9' in sys.executable.lower():
@@ -396,7 +382,7 @@ def get_nuke_executable():
 	elif 'nuke10' in sys.executable.lower():
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 	else:
-		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+		dprint('[qshot] Not sure which Nuke version to use. Trying with Nuke 10')
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 	return nuke_exe
 
@@ -537,7 +523,7 @@ def get_framerange(start=None, end=None, UNITTEST=False):
 	raise Exception('get_framerange')
 
 
-def get_meta(submitted_from):
+def get_meta():
 	import socket
 	if IS_NUKE:
 		writenodes = nuke.allNodes('Write')
@@ -548,14 +534,13 @@ def get_meta(submitted_from):
 
 
 	meta = {
-		'submitted_from': submitted_from,
-	    'submit_script': __file__.replace('.pyc','.py'),
-		'hostname': socket.gethostname(),
-	    'qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
-		'output': write_path,
-	    'qshot_version': qshot.__detailed_version__,
-	    'qrender_version': '%s (%s)' % (qrender.__version__, qrender.__file__.replace('.pyc','.py')),
-	    'qrender_script': qrender.__file__.replace('.pyc','.py'),
+	    'q_submit_script': __file__.replace('.pyc','.py'),
+		'q_hostname': socket.gethostname(),
+	    'q_qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
+		'q_output': write_path,
+	    'q_qshot_version': qshot.__detailed_version__,
+	    'q_qrender_version': '%s (%s)' % (qrender.__version__, qrender.__file__.replace('.pyc','.py')),
+	    'q_qrender_script': qrender.__file__.replace('.pyc','.py'),
 	}
 	return meta
 
@@ -565,11 +550,11 @@ def get_meta(submitted_from):
 
 def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 	'''launch the QubeGUI with the specified parameters'''
-	debug('')
+	dprint('')
 
 	# Construct command for the specific platforms
 	def build_command(qubeguiPath, cmdDict):
-		debug('build_command: '+str(locals()))
+		dprint('build_command: '+str(locals()))
 
 		if sys.platform[:3] == 'win':
 			if cmdDict.get('qubeguiPath', '') == '':
