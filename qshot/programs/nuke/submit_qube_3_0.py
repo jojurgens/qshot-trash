@@ -144,12 +144,14 @@ def submit_from_nuke(nukefile = '',
 ##	if has_local_paths():
 ##		return
 
-	#nuke_exe   = qnuke.main.get_nuke_version()
 	if 'nuke8' in sys.executable.lower():
 		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-	elif 'nuke9':
+	elif 'nuke9' in sys.executable.lower():
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	elif 'nuke10' in sys.executable.lower():
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 	else:
+		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 
 	name       = get_jobname(name, nukefile)
@@ -274,7 +276,6 @@ def submit_from_nuke(nukefile = '',
 			print 'mkdir', Path(w).parent.mkdir()
 
 	if qshot_resubmit:
-		print 'Go ding dang'
 		import qb
 		qube_args['agenda'] = qb.genchunks(10, framerange_str)
 		jobs = qb.submit(qube_args)
