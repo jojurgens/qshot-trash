@@ -2,9 +2,9 @@ from qshot.sql.model import Version
 from qshot import Path
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.nuke.submit_qube_3_0 as sub
+SHOW_MESSAGE = 1
 
-def resubmit_comp_render(entities, app):
-	entities = entities['entities'] # FIXME 7663 crappy signal_command
+def resubmit_comp_render(entities, batch, new_version, app):
 	ids = [e['id'] for e in entities]
 	versions = Version.find(Version.shot_id.in_(ids),
 	                            Version.step=='comp',
@@ -31,6 +31,7 @@ def resubmit_comp_render(entities, app):
 
 		fucker = compfiles[-1]
 
+		fucketi = None
 		if not compfiles:
 			app.show_warning('skjskjdksjkdj')
 
@@ -38,14 +39,31 @@ def resubmit_comp_render(entities, app):
 			message = ('Found %i comps:<br><br>%s<br><br>Submitting <b>%s</b><br><br>Happy?' \
 			           % (len(compfiles), '<br>'.join([x.name for x in compfiles]),
 			              fucker.name))
-			if app.show_question(message, 'Submit the Shit'):
-				do_submit(fucker, shot, version, app)
+			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
+				fucketi = do_submit(fucker, shot, version, app)
 		else:
 			message = ('Submitting <b>%s</b><br><br>Happy?' \
 			           % fucker.name)
-			if app.show_question(message, 'Submit the Shit'):
-				do_submit(fucker, shot, version, app)
+			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
+				fucketi = do_submit(fucker, shot, version, app, new_version)
+
+		if fucketi:
+			ids = [x['id'] for x in fucketi]
+			app.show_info('Submitted %i job%s: %s' % (len(ids), ['','s'][len(ids)>1],
+			                                          ', '.join(map(str, ids))))
 
 
-def do_submit(nukefile, shot, version, app):
+def do_submit(nukefile, shot, version, app, new_version):
 	nukefile
+	name = version.source_in
+	source_in = version.source_in
+	source_out = version.source_out
+
+	reload(sub)
+	fucketi = sub.submit_from_nuke(nukefile,
+	                               start = source_in,
+	                               end = source_out,
+	                               qshot_resubmit = True,
+	                               env = {'NUKE_NEW_VERSION': str(new_version)},
+	                               submitted_from = 'qshot resubmit_comp_render')
+	return fucketi
