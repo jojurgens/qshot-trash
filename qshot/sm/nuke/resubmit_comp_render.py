@@ -30,20 +30,21 @@ def resubmit_comp_render(entities, batch, new_version, app):
 		compfiles = Path(paths['comp_dir']).files('*_comp_v*.nk')
 
 		fucker = compfiles[-1]
+		comfile_date = fucker.modified().str
 
 		fucketi = None
 		if not compfiles:
 			app.show_warning('skjskjdksjkdj')
 
 		elif len(compfiles) > 1:
-			message = ('Found %i comps:<br><br>%s<br><br>Submitting <b>%s</b><br><br>Happy?' \
+			message = ('Found %i comps:<br><br>%s<br><br>Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
 			           % (len(compfiles), '<br>'.join([x.name for x in compfiles]),
-			              fucker.name))
+			              fucker.name, fucker.modified().str))
 			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
-				fucketi = do_submit(fucker, shot, version, app)
+				fucketi = do_submit(fucker, shot, version, app, new_version)
 		else:
-			message = ('Submitting <b>%s</b><br><br>Happy?' \
-			           % fucker.name)
+			message = ('Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
+			           % (fucker.name, fucker.modified().str))
 			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
 				fucketi = do_submit(fucker, shot, version, app, new_version)
 
