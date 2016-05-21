@@ -14,7 +14,7 @@ SKIP_QSHOT_CRAP = True
 FASTFUCK = False
 
 
-class Store(object):
+class RowStore(object):
 	def __init__(self, items, displayData, rootItem, columns):
 		"""
 		:param items: I think this is supposed to be used when initing child
@@ -25,7 +25,7 @@ class Store(object):
 		"""
 		self.displayData = displayData
 		self.items = []
-		self.rootItem = rootItem
+		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
 
@@ -34,6 +34,10 @@ class Store(object):
 		else:
 			raise Exception('hey, this has happened')
 			self.items = items
+		try:
+			self.items_by_id = dict((x._sourceData_['id'], x) for x in self.items)
+		except:
+			self.items_by_id = 'ERROR'
 
 
 	def createItems(self):
@@ -62,14 +66,6 @@ class Store(object):
 
 	def sort(self, parent, numcol, direction, is_summary_column=False):
 		items = parent.childItems # recurse here
-##		sortedItems = {}
-##
-##		sortedList = self.__sortySort(items, numcol, direction, is_summary_column)
-##
-##		# Overwrite the parent's existing childItems with the sorted list
-##		parent.childItems = sortedList
-##
-##	def __sortySort(self, items, numcol, direction, is_summary_column):
 		sortedItems = {}
 		column = self.columns.get(numcol)
 
@@ -84,9 +80,6 @@ class Store(object):
 					value = row[numcol].get_sort_value('assignees', '')
 			else:
 				cell = row.rowGetCell(numcol, eager=True)
-##				if hasattr(cell, 'sortValue'):
-##					value = cell.sortValue()
-##				else:
 				value = cell.get('value_sort', cell.value)
 				#print value, row[numcol]['value'], row[numcol]['value_display']
 
@@ -187,7 +180,7 @@ class SimpleStore(object):
 			self.load()
 
 	def load(self):
-		self.mainStore = Store(None, self.DATA, self.rootItem, self.COLUMNS)
+		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS)
 
 		for i, item in enumerate(self.mainStore.items):
 			# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
@@ -208,7 +201,7 @@ class GroupingStore(object):
 		:param modelGroupBy2: For example ``[{'column': u'status', 'sort': 'asc'}]``
 		:param columns: ``columns.ColumnList``
 		"""
-		self.items = []
+		#self.items = []
 		self.DATA = displayData
 		self.rootItem = rootItem
 		self.modelGroupBy2 = modelGroupBy2
@@ -221,16 +214,19 @@ class GroupingStore(object):
 
 
 	def load(self):
-		self.mainStore = Store(None, self.DATA, self.rootItem, self.COLUMNS)
+		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS)
 
 		if not self.modelGroupBy2:
 			self.setupNoGrouping()
 		else:
 			self.setupGrouping()
+		self
 
 
 	def sort(self, *args, **kwargs):
 		if not self.mainStore:
+			return
+		if self.modelGroupBy2:
 			return
 		self.mainStore.sort(*args, **kwargs)
 		return True
@@ -336,6 +332,7 @@ class GroupingStore(object):
 				c.groupLevel = groupItem.groupLevel + 1
 				c.setParent(groupItem)
 
+
 	def _getGroupValue(self, GROUP_COLNAME, row):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > _getGroupValue"""
 		if 'task:' in GROUP_COLNAME:
@@ -343,7 +340,6 @@ class GroupingStore(object):
 			groupValue = row[colName][attr]
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 2.12
-
 		else:
 			# OTHER GROUPING
 			colConfig = self.COLUMNS[GROUP_COLNAME]

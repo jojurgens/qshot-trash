@@ -408,10 +408,12 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		return True
 
-
+	what_flag_returned  = None # debug
 	def flags(self, index):
 		if not index.isValid():
+			self.__class__.what_flag_returned = 0
 			return 0
+		self.__class__.what_flag_returned = 1
 		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 		         Qt.ItemIsSelectable | Qt.ToolTip
 
@@ -648,10 +650,10 @@ class TreeModel(TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-			import store # avoid circular
-			reload(store)
-			self.store = store.GroupingStore(self.DATA, self.rootItem,
-			                                 self.modelGroupBy2, self.COLUMNS)
+		import store # avoid circular
+		reload(store)
+		self.store = store.GroupingStore(self.DATA, self.rootItem,
+	                                     self.modelGroupBy2, self.COLUMNS)
 
 		if self.modelSortConfig:
 			self.sort(numcol=self.modelSortConfig['num'],
@@ -731,18 +733,7 @@ class TreeModel(TreeModelCore):
 
 		# does nothing:
 		if not _initial_sort:
-			self.DATA_SORTED.emit(numcol, order, '')#('',key)[isinstance(key,basestring)])
-##-		self.DATA_EDITED.emit()
-##-		self.modelSortBy = (numcol, order, key)
-
-
-##	def _doSort(self, parent, numcol, direction, is_summary_column=False):
-##		try:
-##			import model_sort # avoid circular
-##			if qsconfig.debug['reload_model_sort']: reload(model_sort)
-##			model_sort._doSort(self, parent, numcol, direction, is_summary_column)
-##		except Exception as err:
-##			print 'SORT FAIL', repr(err)
+			self.DATA_SORTED.emit(numcol, order, '')
 
 
 	def getIndexes(self, colNum=DEFAULT_COLNUM):
@@ -783,24 +774,23 @@ def _demo(standalone=False):
 	from controller import Controller
 	ty,co,sta,nm,ar,ste,et = 'type', 'code', 'status', 'name', 'artist', 'step', 'entity_type'
 	DATA = [
-	    {ty: 'Set',  co: 'Kitchen',       ar: 'Bobby', sta: 'Final'   , ste: 'design'},
-	    {ty: 'Set',  co: 'Bedroom',       ar: 'Billy', sta: 'Final'   , ste: 'fitte'},
-	    {ty: 'Set',  co: 'Office',        ar: 'Billy', sta: 'Final'   , ste: 'fitte'},
-	    {ty: 'Set',  co: 'PoliceStation', ar: 'Billy', sta: 'Final'   , ste: 'fitte'},
-	    {ty: 'Set',  co: 'Street',        ar: 'Bobby', sta: 'InProgress'   , ste: 'model'},
-	    {ty: 'Set',  co: 'FireStation',   ar: 'Bobby', sta: 'InProgress'   , ste: 'model'},
-	    {ty: 'Set',  co: 'City',          ar: 'Billy', sta: 'Final'   , ste: 'rig'},
-	    {ty: 'Set',  co: 'House',         ar: 'Billy', sta: 'Approved', ste: ''},
-	    {ty: 'Set',  co: 'CarPark',       ar: 'Bobby', sta: 'Approved', ste: ''},
-
-	    {ty: 'Char', co: 'Bunny', ar: 'Bobby', sta: 'Approved', ste: ''},
-	    {ty: 'Char', co: 'Dog',   ar: 'Bobby', sta: 'Approved', ste: ''},
-	    {ty: 'Char', co: 'Horse', ar: 'Billy', sta: 'Approved', ste: ''},
-	    {ty: 'Char', co: 'Flamingo', ar: 'Billy', sta: 'Approved', ste: ''},
-	    {ty: 'Char', co: 'Crow', ar: 'Billy', sta: 'Approved', ste: ''},
-	    {ty: 'Char', co: 'Cat',   ar: 'Billy', sta: 'Final'   , ste: ''},
-	    {ty: 'Char', co: 'Owl',   ar: 'Billy', sta: 'Final'   , ste: ''},
-	    {ty: 'Char', co: 'Bird',  ar: 'Billy', sta: 'Final'   , ste: ''}
+	    {ty: 'Set',  co: 'Kitchen',       ar: 'Bobby',  sta: 'Final',      ste: 'Design'},
+	    {ty: 'set',  co: 'bedroom',       ar: 'billy',  sta: 'final',      ste: 'fitte'},
+	    {ty: 'Set',  co: 'Office',        ar: 'Billy',  sta: 'Final',      ste: 'Fitte'},
+	    {ty: 'Set',  co: 'PoliceStation', ar: 'Billy',  sta: 'Final',      ste: 'Fitte'},
+	    {ty: 'Set',  co: 'Street',        ar: 'Bobby',  sta: 'InProgress', ste: 'Model'},
+	    {ty: 'Set',  co: 'FireStation',   ar: 'Bobby',  sta: 'InProgress', ste: 'Model'},
+	    {ty: 'set',  co: 'city',          ar: 'billy',  sta: 'Final',      ste: 'Rig'},
+	    {ty: 'Set',  co: 'House',         ar: 'Billy',  sta: 'approved',   ste: ''},
+	    {ty: 'Set',  co: 'CarPark',       ar: 'Bobby',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Bunny',         ar: 'Bobby',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Dog',           ar: 'Bobby',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Horse',         ar: 'Billy',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Flamingo',      ar: 'Billy',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Crow',          ar: 'Billy',  sta: 'Approved',   ste: ''},
+	    {ty: 'Char', co: 'Cat',           ar: 'Billy',  sta: 'Final'   ,   ste: ''},
+	    {ty: 'Char', co: 'Owl',           ar: 'Billy',  sta: 'Final'   ,   ste: ''},
+	    {ty: 'Char', co: 'Bird',          ar: 'Billy',  sta: 'Final'   ,   ste: ''}
 	]
 	for i, row in enumerate(DATA):
 		#row['SORT_FIELD'] = i

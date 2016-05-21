@@ -1085,8 +1085,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def sizeHint(self, option, index):
 		if not index.isValid():
 			# New bug - seen this happening with the hacky first column while grouping
-			print 'sizeHint: invalid index',index.row(),index.column(), time.time()
-			return
+			print 'sizeHint: invalid index (maybe hackColumn)',index.row(),index.column(), time.time()
+			return QtCore.QSize(-666, -666)
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return QtCore.QSize(self.totalWidth-4, 4)
