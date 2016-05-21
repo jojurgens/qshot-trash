@@ -1,9 +1,14 @@
 import time
+import qshot
 from qshot.qt import QtGui
-from qshot.loggers import register_logger, get_logname
-import qshot.qgrid.delegates as qgrid_delegates
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.filestructure.page.filestructure_cell as fstruct_cell
+if qshot.QGRID1:
+	import qshot.qgrid.delegates as qgrid_delegates
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.columns as qgrid_columns
+from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 
 

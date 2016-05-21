@@ -6,6 +6,10 @@ if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.config as QGRID_CONFIG2
 	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.config as QGRID_CONFIG2
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 class ProjectTypeCell(qgrid_data.Cell):
 	#_pixmaps = {}

@@ -33,11 +33,18 @@ import qshot.apps.moviedrop.output_paths as output_paths
 import qshot.qt.widgets.progressbar as progressbar
 
 if qshot.QGRID1:
+	import qshot.qgrid.controller as qgrid_controller
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.delegates as qgrid_delegates
 	import qshot.qgrid.view as qgrid_view
 	import qshot.qgrid.model as qgrid_model
-	import qshot.qgrid.controller
+else:
+	import qshot.qgrid2.controller as qgrid_controller
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.view as qgrid_view
+	import qshot.qgrid2.model as qgrid_model
+	import qshot.qgrid2.controller
 
 RELOAD = False
 
@@ -715,7 +722,7 @@ class ExportMovieWindow(MainWindow):
 				'model': Model,
 				'data': DisplayData},
 			columnConfig = COLUMNS)
-		controller = qshot.qgrid.controller.Controller(**args)
+		controller = qgrid_controller.Controller(**args)
 		controller.views.setAcceptDrops(True)
 
 		controller.signal_modelDataEdited.connect(self._on_data_changed)

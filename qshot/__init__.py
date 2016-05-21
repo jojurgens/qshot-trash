@@ -1,6 +1,6 @@
 
 QSHOT_3 = True
-QGRID1 = True
+QGRID1 = False
 QGRID2 = not QGRID1
 LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True

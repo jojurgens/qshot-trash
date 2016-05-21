@@ -10,7 +10,10 @@ import qshot.reader_new as read3
 import qshot.lib.helpers as h
 import entity_grid_load
 import qshot.api as api
-import qshot.qgrid.data as qgrid_data
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.data as qgrid_data
 
 import qshot.loggers as loggers
 PRTIME= loggers.print_timing

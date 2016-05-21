@@ -8,6 +8,8 @@ import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 
 import qshot.icons2 as qicons

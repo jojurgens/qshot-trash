@@ -16,7 +16,9 @@ import qshot.config as CONFIG
 import qshot.gui.taskfilters as taskfilters
 #import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 if qshot.QGRID1:
-	import qshot.qgrid.methods
+	import qshot.qgrid.methods as qgrid_methods
+else:
+	import qshot.qgrid2.methods as qgrid_methods
 
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
@@ -645,7 +647,7 @@ class ListWidget(QtGui.QListWidget):
 				#prinxt rownum, index, index.data()
 				indexes.append(index)
 
-		qshot.qgrid.methods.selectRows(self, indexes, blockSignals=True)
+		qgrid_methods.selectRows(self, indexes, blockSignals=True)
 		if emitSignals:
 			self.signal_selectionChanged.emit(self.what)
 

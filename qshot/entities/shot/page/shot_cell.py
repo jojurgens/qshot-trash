@@ -6,7 +6,11 @@ from qshot.qt.color import Color2
 if qshot.QGRID1:
 	import qshot.qgrid.delegates as qgrid_delegates
 	import qshot.qgrid.delegates_base as delegates_base
-	import qshot.qgrid.editors
+	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.delegates_base as delegates_base
+	import qshot.qgrid2.data as qgrid_data
 
 class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 	"""Solan a9 e32 f21"""
@@ -105,7 +109,7 @@ class ShortNameDelegate(qgrid_delegates.BaseDelegate):
 
 
 
-class CutDataCell(qshot.qgrid.data.Cell):
+class CutDataCell(qgrid_data.Cell):
 	def set_data(self):
 		from qshot.lib.edl.timecode import f2t
 		if self.value:

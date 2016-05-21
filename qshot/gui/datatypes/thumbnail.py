@@ -7,6 +7,9 @@ import qshot.loggers
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
 
 
 class FilmStripColumn(qgrid_columns.Column):

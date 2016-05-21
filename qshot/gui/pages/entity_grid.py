@@ -12,6 +12,8 @@ import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
 if qshot.QGRID1:
 	import qshot.qgrid.controller as qgrid_controller
+else:
+	import qshot.qgrid2.controller as qgrid_controller
 
 class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug

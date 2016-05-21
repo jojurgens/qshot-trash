@@ -21,6 +21,8 @@ from qshot.gui.history import TaskHistory
 import qshot.apps.schedule.msproject_sync as msproject_sync
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
+else:
+	from qshot.qgrid2.controller import Controller
 
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 

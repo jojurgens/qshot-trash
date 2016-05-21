@@ -7,6 +7,8 @@ import qshot.entities.project.page.project_cell as project_cell
 _LOGNAME = 'qshot.entities.project.page.project_page'
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate

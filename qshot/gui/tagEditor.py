@@ -4,16 +4,20 @@ import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
+import qshot.gui.tagEditor_scratch as scratch
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(_LOGNAME).debug
 COMPLETER_DEFAULT_MINIMUMWIDTH = 100
-import qshot.gui.tagEditor_scratch as scratch
 
 class DictionaryCompleter(qg.QCompleter, scratch.DictionaryCompleter):
 	def __init__(self, data, parent, minimumWidth=None, **swallow):

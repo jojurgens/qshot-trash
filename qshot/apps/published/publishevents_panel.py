@@ -12,6 +12,8 @@ import qshot.gui.pages.entity_page
 
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.data as qgrid_data
 
 
 class IconCell(qgrid_data.Cell):
@@ -41,7 +43,7 @@ class IconCell(qgrid_data.Cell):
 				self.value_display = '%s - Public' % num
 			else:
 				self.value_display = '%s - Release' % num
-			img = qicons.qshot.qpublish16	
+			img = qicons.qshot.qpublish16
 		elif data['snapshot']:
 			self.value_display = '%s - Snapshot' % num
 			img = qicons.actions.save_grey

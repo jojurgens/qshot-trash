@@ -10,6 +10,8 @@ from qshot import Path
 import qshot.gui.menus
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
+else:
+	import qshot.qgrid2.menus as qgrid_menus
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)

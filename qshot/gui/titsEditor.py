@@ -5,20 +5,17 @@ import qshot.sql.model as m
 import qshot.api.db as db
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-TAG_SEPARATOR = '#'
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.configg.gui import COLORS
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates as qgrid_delegates
 
-
-
-##if x == 1:
-##    return True
-##if perhaps x == 2:
-##    return Possible
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
 	reply = qg.QMessageBox.question(parent,

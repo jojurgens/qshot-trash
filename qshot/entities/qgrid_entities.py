@@ -10,6 +10,11 @@ if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates as qgrid_delegates
 	import qshot.qgrid.config as QGRID_CONFIG2
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.config as QGRID_CONFIG2
 
 # merge w project.ProjectDelegate
 # deprecate identical class in task_cell

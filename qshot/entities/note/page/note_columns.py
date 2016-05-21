@@ -12,6 +12,8 @@ import qshot.icons2 as qicons2
 import qshot.entities.note.page.note_cell as note_cell
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 class EntityColumn(qgrid_columns.Column): # same'ish as TaskCodeColumn
 	_defaults = {

@@ -1,18 +1,24 @@
 # -*- coding: utf-8 -*-
 # 3.0
 import datetime as dt
+
 import qshot
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
-import qshot.icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt
+import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
 import qshot.qt.qthelpers as qth
 import qshot.sql.model as m
-from qshot.qt.widgets.separator import Separator
-from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
 import qshot.ui.sidebar_task_date_ui as sidebar_task_date_ui
 import qshot.ui.sidebar_version_date_ui as sidebar_version_date_ui
-import qshot.entities.task.page.task_sidebar_scratch as task_sidebar_scratch
+from qshot.entities.task.page import kUSERS, kPROJECTS, HIDE_STEPS, NOT_WORK_STATUSES
+from qshot.qt.widgets.separator import Separator
+
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
+else:
+	from qshot.qgrid2.controller import Controller
 
 import qshot.api as api
 PROJECTCACHE = api.cache.ProjectCache()
@@ -99,8 +105,6 @@ class TaskFilterBox(QtGui.QFrame):
 		#self.mainLayout.setSpacing(0)
 		self.mainLayout.setContentsMargins(5,10,5,10) # ltrb
 
-		if qshot.QGRID1:
-			from qshot.qgrid.controller import Controller
 		self.grid = Controller(self,
 		                       name = 'asdfasf',
 		                       app_id_REFACTOR_2015 = ['asdas', 'asd'],
