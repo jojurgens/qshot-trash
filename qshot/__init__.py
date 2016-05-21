@@ -66,7 +66,6 @@ def _get_version_info():
 		_FILE.close()
 		__version__	 = _text[0]
 		__detailed_version__  = _text[1]
-		__version_number__  = _text[2].split(':')[-1]
 		__doc_version__  = _text[2].split(':')[-1]
 		__release_date__  = _text[3].split(':')[-1]
 	except:
@@ -75,9 +74,9 @@ def _get_version_info():
 		__doc_version__ = '2.3.9'
 		#__api_version__  = 23800
 		__release_date__ = '?'
-	return (__version__, __detailed_version__, __version_number__,
+	return (__version__, __detailed_version__,
 	        __doc_version__, __release_date__)
-(__version__, __detailed_version__, __version_number__,
+(__version__, __detailed_version__,
  __doc_version__, __release_date__) = _get_version_info()
 
 __author__ = 'Jo Jurgens'

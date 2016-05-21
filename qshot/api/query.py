@@ -491,7 +491,10 @@ class QuerySet(object):
 	                              'q::fetch_many_to_many',
 	                              'q::fetch_children',
 	                              'q::fetch_other_side',
-	                              'q::TakeList._fetch_one_to_many_2'):
+	                              'q::TakeList._fetch_one_to_many_2',
+	                              'q::reader2.load_takes',
+	                              'q::reader2.load_takes>versions',
+		                          ):
 			if 'qshot-dev' in __file__:
 				raise qshot.QueryRefactor('project is None')
 			else:

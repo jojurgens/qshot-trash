@@ -167,7 +167,7 @@ class Steps3(_Steps):
 			return []
 		if entity_type=='status':
 			return [] # breakpoint 2016-05-16
-		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status'): # dbconfig
+		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status', 'Playlist'): # dbconfig
 			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
 		if projectcode:

@@ -548,11 +548,11 @@ class DateBox2(DateBox):
 		self.signal_box_changed_2015.emit()
 
 
-	def get_filters(self, caller='?'):
+	def getCondition(self, caller='?'):
 		import task_sidebar_scratch
 		reload(task_sidebar_scratch)
 		return task_sidebar_scratch.get_filters(self)
-##
+
 ##
 ##		combo_value = qth.getValue(self.gui.comboBox)
 ##		if combo_value=='':
