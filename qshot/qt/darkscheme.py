@@ -1,6 +1,6 @@
 
 import os, sys, time
-
+import qshot
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
@@ -77,6 +77,8 @@ class DarkScheme(object):
 		By default the generated palette is also applied to the whole application
 		To override supply the apply=False argument
 		"""
+		if qshot.QT_VERSION=='PyQt5':
+			return
 		LOG.debug('generateScheme start')
 		# self.__debug('')
 		if 'maya' in sys.executable.lower():

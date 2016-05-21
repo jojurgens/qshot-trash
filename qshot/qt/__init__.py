@@ -3,9 +3,6 @@ Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running inside
 Maya, in which case PySide will be preferred.
 
-PyQt5 can also be used, if it is installed. You may need to set the environment variable
-``QT_QPA_PLATFORM_PLUGIN_PATH`` to the path to *...PyQt5/plugins/platforms*.
-
    >>> from qshot.qt import QtGui
    >>> QtGui.PYSIDE
    False
@@ -24,7 +21,16 @@ You can change the default, as long as you do it *before* importing Qt: ::
    >>> QtGui.__file_original__
    'C:\\Python27\\lib\\site-packages\\PySide\\QtGui.pyd'
 
-When importing PyQt, Qshot automatically sets ``sip.api`` to version 2.
+When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
+
+PyQt5 can also be used, if it is installed, thouigh this is unsupported.
+
+If you get an error with PyQt5 saying 'This appplication failed to start because
+it could not find or load the Qt platform plugin "windows"*, it may help to set
+the environment variable to
+``QT_QPA_PLATFORM_PLUGIN_PATH`` to
+*C:\Python27-64\Lib\site-packages\PyQt5\plugins\platforms* (or wherever PyQt5 is located)
+
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::
@@ -71,13 +77,12 @@ if qshot.QT_VERSION.lower() == 'pyqt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
 
 if qshot.QT_VERSION.lower() == 'pyqt4':
-	if qshot.EXECUTABLE=='python26-32':
-		if r'C:\Python26\Lib\site-packages\PyQt4' not in sys.path\
-		   and os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
-		   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-			sys.path.insert(0, r'C:\Python26\Lib\site-packages')
+	##if qshot.EXECUTABLE=='python26-32':
+	##	if r'C:\Python26\Lib\site-packages\PyQt4' not in sys.path\
+	##	   and os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
+	##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
+	##		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
 
-##if qshot.QT_VERSION.lower() != 'pyside':
 	try:
 		import sip
 		sip.setapi(u'QDate', 2)
@@ -93,6 +98,7 @@ if qshot.QT_VERSION.lower() == 'pyqt4':
 
 import QtGui
 import QtCore
+
 Qt = QtCore.Qt
 Qg = QtGui
 Qc = QtCore
@@ -109,13 +115,27 @@ if QtCore.PYSIDE:
 	               __file_original__)
 else:
 	PYSIDE = False
-	import PyQt4 as PyQt_or_PySide
+	if QT_VERSION=='PyQt5':
+		import PyQt5 as PyQt_or_PySide
+		QtGui.QItemSelectionModel = QtCore.QItemSelectionModel
+	else:
+		import PyQt4 as PyQt_or_PySide
+
 	__file_original__ = PyQt_or_PySide.__file__
-	__version__ = ('PyQt4',
+	__version__ = (QT_VERSION,
 	               QtCore.PYQT_VERSION_STR,
 	               QtCore.QT_VERSION_STR,
 	               __file_original__)
 del(PyQt_or_PySide)
+
+def _import_qtest():
+	if QT_VERSION=='PySide':
+		from PySide.QtTest import QTest
+	elif QT_VERSION=='PyQt5':
+		from PyQt5.QtTest import QTest
+	else:
+		from PyQt4.QtTest import QTest
+	return QTest
 
 """Init Statuses
 

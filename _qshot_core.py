@@ -657,6 +657,8 @@ def _init_qt():
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
+	elif QT_VERSION=='PyQt5':
+		from PyQt5 import QtCore, QtGui
 	else:
 		from PySide import QtCore, QtGui
 	Qt = QtCore.Qt

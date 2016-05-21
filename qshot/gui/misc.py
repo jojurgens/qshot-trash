@@ -1094,10 +1094,7 @@ def _STEUP_SHACKALACKA(self, typ):
 
 def runPageTest(window):
 	import main_config
-	if qshot.QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	else:
-		from PyQt4.QtTest import QTest
+	QTest = qshot.qt._import_qtest()
 
 	def setPage(typ):
 		page = window.setPage(typ)
