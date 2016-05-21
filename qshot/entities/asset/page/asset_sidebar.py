@@ -148,12 +148,10 @@ class SideBar(sidebar.SideBar):
 			if subtype:
 				conditions['conditions'].append(['subtype', 'is', subtype])
 
-		try:
-			linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-			if linked_tasks:
-				linked = {'Task': linked_tasks}
-		except:
-			print 'Asset linked tasks fail'
+		linked_tasks = self.boxes['taskfilters'].content\
+		                        .getCondition('assetfile.SideBar.get_filters')
+		if linked_tasks:
+			linked = {'Task': linked_tasks}
 
 		if conditions:
 			filters['conditions'] = conditions

@@ -78,6 +78,10 @@ def find(entity_type,
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
 	# filter arguments accordingly.
+	if isinstance(magic, dict)  and not linked:
+		# BugFix hack: this happens with Asset sidebar, not Shot
+		linked = magic.pop('linked',None)
+
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
@@ -321,7 +325,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		# This shouldnt happen here		
+		# This shouldnt happen here
 		import query_condition
 		date_query = query_condition.DateQuery(q, ARGS['dates'])
 		date_query.print_query()
