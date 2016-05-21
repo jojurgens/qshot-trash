@@ -1,0 +1,2 @@
+c:\python26\python.exe -m cProfile -o "S:\pipeline\qScripts\qScripts_jj\qscripts\packages\qshot\qcut_1_3_1\qshot\qgrid\demos\cProfile.txt" "S:\pipeline\qScripts\qScripts_jj\qscripts\packages\qshot\qcut_1_3_1\qshot\qgrid\demos\demo.pyw"
+"C:\Python26\Scripts\runsnake.exe" "S:\pipeline\qScripts\qScripts_jj\qscripts\packages\qshot\qcut_1_3_1\qshot\qgrid\demos\cProfile.txt"
