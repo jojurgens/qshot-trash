@@ -44,6 +44,7 @@ def find(entity_type,
          conditions = None,
          text_search = '',
          linked = None,
+         custom_filters = None,
 
          columns    = None,
          group_by   = None,
@@ -78,11 +79,17 @@ def find(entity_type,
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
 	# filter arguments accordingly.
-	if isinstance(magic, dict)  and not linked:
+	if isinstance(magic, dict):
+		if linked and 'linked' in magic:
+			raise qshot.FilterError('linked')
 		# BugFix hack: this happens with Asset sidebar, not Shot
-		linked = magic.pop('linked',None)
+		linked         = linked or magic.pop('linked', None)
 
-	custom_filters = magic.pop('custom_filters', None)
+		if custom_filters and 'custom_filters' in magic:
+			raise qshot.FilterError('custom_filters')
+		custom_filters = custom_filters or magic.pop('custom_filters',None)
+
+	#custom_filters = magic.pop('custom_filters', None)
 
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
