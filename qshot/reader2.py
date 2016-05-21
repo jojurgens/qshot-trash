@@ -146,7 +146,7 @@ if 1:
 		else:
 			if entity_type not in ('Asset','Movie','Computer','User'):
 				raise Exception('yeah okay') # just checkin'
-			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+			for k in ['custom_search_filter', ]:
 				filters.pop(k, None)
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')

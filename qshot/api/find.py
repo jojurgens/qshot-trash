@@ -82,6 +82,8 @@ def find(entity_type,
 		# BugFix hack: this happens with Asset sidebar, not Shot
 		linked = magic.pop('linked',None)
 
+	custom_filters = magic.pop('custom_filters', None)
+
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
@@ -127,7 +129,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
 	          'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
-	          'project', 'joinedload', 'expressions', 'linked',
+	          'project', 'joinedload', 'expressions', 'linked', 'custom_filters',
 	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
