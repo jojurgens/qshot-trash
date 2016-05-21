@@ -26,7 +26,6 @@ SIGNALS = True
 OLD_GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
-MODEL_STORE = True
 if qshot.PYSIDE_CRASH:
 	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
@@ -624,9 +623,6 @@ class TreeModel(TreeModelCore):
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
-		# self rows deprecated 9383983 NO ITS NOT
-		if not MODEL_STORE:
-			self.rows = {}
 		self.rootItem.childItems = []
 
 		if emitLayoutChanged and SIGNALS:
@@ -637,11 +633,8 @@ class TreeModel(TreeModelCore):
 		caller += 'Mod.setGrouping > '
 		# clear all existing data from model before grouping (stupid)
 		self.clear(emitLayoutChanged=False)
-		if not MODEL_STORE:
-			self.rows = {}
 
 		self.modelGroupBy2 = grouping
-		# Create row(TreeItems)
 		self.setupModelData()
 # DONT SORT
 ##- 		sort = self.modelSortConfig
@@ -655,18 +648,10 @@ class TreeModel(TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-		if MODEL_STORE:
 			import store # avoid circular
 			reload(store)
-			#self.store = store.SimpleStore(self.DATA, self.rootItem, self.COLUMNS)
 			self.store = store.GroupingStore(self.DATA, self.rootItem,
 			                                 self.modelGroupBy2, self.COLUMNS)
-
-		else:
-			import model_sort # avoid circular
-			if qsconfig.debug['reload_model_sort']: reload(model_sort)
-
-			model_sort.setupModelData(self, caller)
 
 		if self.modelSortConfig:
 			self.sort(numcol=self.modelSortConfig['num'],
