@@ -254,7 +254,7 @@ class Entity(_basebase):
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
-		                   'thumbnail', 'source_path'):
+		                   'thumbnail', '_thumbnail', 'source_path'):
 			print '__setattr__', key
 		self.__dict__[key] = value
 

@@ -15,7 +15,7 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-def __scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	_NEW_BALOOBA = True
 	if _NEW_BALOOBA:
 		project = rows[0]['sourcedata']['project']['ID']

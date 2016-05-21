@@ -93,10 +93,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def load_siblings(self, *x):
 		shot_ids =  [s.sourcedata['shot_id'] for s in self.selected]
 		sidebar = self.parent_page().daddy.sidebar
-		sidebar.custom_search_checkbox.setVisible(True)
-		sidebar.custom_search.setVisible(False)
-		sidebar.custom_search.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
-		sidebar.custom_search_checkbox.setChecked(True)
+		sidebar.customSearch.checkbox.setVisible(True)
+		sidebar.customSearch.setVisible(False)
+		sidebar.customSearch.setText('shot_id:%s' % ','.join(map(str,shot_ids)))
+		sidebar.customSearch_checkbox.setChecked(True)
 		sidebar.accordion_widget.setEnabled(False)
 		sidebar._emit_filters_changed()
 

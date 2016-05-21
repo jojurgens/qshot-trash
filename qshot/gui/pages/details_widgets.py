@@ -490,16 +490,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 			current_entity__shotgroup_id = form.DADDY.current_entity['shotgroup_id']
 			if current_entity__shotgroup_id:
 				sidebar = form.DADDY.DADDY.sidebar
-				try:
-					sidebar.customSearch.checkBox.setVisible(True)
-					sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-					sidebar.customSearch.checkBox.setChecked(True)
-					sidebar.accordion_widget.setEnabled(False)
-				except:
-					# 2.5/3.0 difference
-					sidebar.custom_search_checkbox.setVisible(True)
-					sidebar.custom_search.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
-					sidebar.custom_search_checkbox.setChecked(True)
+				sidebar.customSearch.checkBox.setVisible(True)
+				sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
+				sidebar.customSearch.checkBox.setChecked(True) # does this emit anything?
+				sidebar.accordion_widget.setEnabled(False)
 				sidebar._emit_filters_changed()
 			else:
 				#form.show_message(['Selected shot dfoes not belong to any groups'])

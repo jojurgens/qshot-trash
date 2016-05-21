@@ -1,8 +1,13 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-import os
+import os, sys
 from PyQt4 import QtCore, QtGui, uic
-from qshot.lib.qpath import Path
+try:
+	from qshot.lib.qpath import Path
+except:
+	opd = os.path.dirname
+	sys.path.insert(0, opd(opd(opd(__file__))))
+	from qshot.lib.qpath import Path
 
 ##PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
 ##if not os.path.exists(PYUIC):
@@ -31,7 +36,6 @@ def build(uidir):
 
 
 def doIt(ui, py):
-
 	parentdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))).replace('\\','/')
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
@@ -79,7 +83,7 @@ class ''' + script[1]
 				b = b.split('../../icons/')[1]
 				line = '{a}("{icondir}{b}'.format(**locals())
 
-			#if any([x in line for x in ('/qshot/project/project_type/', '/qshot/project/technique/', 
+			#if any([x in line for x in ('/qshot/project/project_type/', '/qshot/project/technique/',
 			#                            '/qshot/project/status/', 'qshot/icons/shotgun')]):
 			if '"../../../../../../qshot' in line:
 				line = line.replace('../../../../../../', 'C:/qvisten_pipeline/')

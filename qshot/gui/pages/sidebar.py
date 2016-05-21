@@ -152,14 +152,14 @@ class SideBar(stateful.StatefulScrollArea):
 
 		if hasattr(self, 'customSearch')\
 		   and self.customSearch.checkBox.isChecked():
-			if self.customSearch.text().strip().startswith('qshot://'):
+			if self.customSearch.text().startswith('qshot://'):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
 				    'text_search': self.custom_search.text().strip()})
 				return filters
 			else:
-				key, value = self.custom_search.text().split(':')
+				key, value = self.customSearch.text().split(':')
 				filters.update({
 					'custom_search_filter': True,
 					'conditions': {'operator': 'all',
@@ -705,6 +705,9 @@ class CustomSearchWidget(QtGui.QWidget):
 	def setActive(self, state, blockSignals=True):
 		qth.setValue(self.checkBox, state, blockSignals)
 		self.show()
+
+	def isChecked(self):
+		return self.checkBox.isChecked()
 
 	def clearCustomSearch(self, *x):
 		"""Disable custom_search checkBox and re-enabole accordion"""
