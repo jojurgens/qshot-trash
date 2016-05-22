@@ -75,6 +75,8 @@ if sys.version.startswith('2.6') and qshot.QT_VERSION=='PySide':
 
 if qshot.QT_VERSION.lower() == 'pyqt5':
 	sys.path.insert(0, r'C:\qvisten_pipeline\pyblish-suite\python-qt5')
+	import tank.tank_pyside2_patcher as _patch
+	_patch.main()
 
 if qshot.QT_VERSION.lower() == 'pyqt4':
 	##if qshot.EXECUTABLE=='python26-32':

@@ -77,8 +77,6 @@ class DarkScheme(object):
 		By default the generated palette is also applied to the whole application
 		To override supply the apply=False argument
 		"""
-		if qshot.QT_VERSION=='PyQt5':
-			return
 		LOG.debug('generateScheme start')
 		# self.__debug('')
 		if 'maya' in sys.executable.lower():
@@ -323,6 +321,9 @@ def applyScheme(gui, dark=True, style=look['style'],
 	if 'maya' in sys.executable.lower():
 		LOG.debug('applyScheme - abort: this is Maya')
 		return
+	import qshot
+	if style=='Plastique' and qshot.QT_VERSION=='PyQt5':
+		style = 'Fusion'
 	#register_logger(_LOGNAME+'.applyScheme').debug(
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	TM = tm = time.time()
@@ -348,7 +349,7 @@ def applyScheme(gui, dark=True, style=look['style'],
 
 		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
-		import qshot
+
 		if applyNewStyleSheet_yesReally\
 		   and qshot.SCHEME!='light':
 			tm = time.time()

@@ -259,8 +259,6 @@ DARKSTYLE = True
 
 def default_stylesheet(darkstyle=DARKSTYLE):
 	import qshot
-	if qshot.QT_VERSION == 'PyQt5':
-		return ''
 	import sys
 	import dark_stylesheet as css
 	import qshot.ui.icons_gui.gui_qrc
@@ -283,8 +281,8 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
 		                                           css.QSPLITTER)
-		if not qshot.QT_VERSION == 'PyQt5':
-			stylesheet += css.DARK_COMBO
+#		if not qshot.QT_VERSION == 'PyQt5':
+		stylesheet += css.DARK_COMBO
 
 		c_base = look.colors.base
 		base            = css_color(c_base)
@@ -295,8 +293,8 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
 		                       .replace('[WINDOW]', window)\
 				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
-				               .replace('{QHEADER_COLOR]', 'pink')\
-				               .replace('{QHEADER_TEXTCOLOR]', 'pink')\
+				               .replace('[QHEADER_COLOR]', 'pink')\
+				               .replace('[QHEADER_TEXTCOLOR]', 'pink')\
 		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
 		return stylesheet
 	else:

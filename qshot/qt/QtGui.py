@@ -11,8 +11,6 @@ if QT_VERSION.lower() == 'pyside':
 else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtGui import *
-		from PyQt5.QtWidgets import *
-		from PyQt5.QtCore import QSortFilterProxyModel
 		import PyQt5.QtGui as PyQt_or_PySide
 		qt5 = True
 
