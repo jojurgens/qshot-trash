@@ -1022,7 +1022,7 @@ class PageLoader(object):
 
 class QshotGuiApp(qshot.application.QshotApp):
 	def build_gui(self):
-		self.window = QshotWindow(None, self)
+		self.window = QshotWindow(None, self, **self.gui_args)
 
 def main():
 	app = QshotGuiApp()

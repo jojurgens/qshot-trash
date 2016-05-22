@@ -1,3 +1,5 @@
+import os
+import qshot
 default_projects = {
     'no_project': {'code': 'HACK SHIT',
                    'id': -1,
@@ -101,3 +103,8 @@ default_projects = {
 }
 
 default_projects['default'] = default_projects['hakkebakke']
+if os.getenv('QSHOT_SQLITE'):
+	default_projects['default'] = default_projects['big_buck_bunny']
+if qshot.LOCATION=='animando':
+	default_projects['default'] = default_projects['elias']
+

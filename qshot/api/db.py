@@ -391,6 +391,7 @@ def execute(statement,
 		if SQLITE:
 			from qshot.sql.session import SESSION
 			resultproxy = SESSION.execute(x)
+			#print str(SESSION).split(' ')[-1][:-1], x
 			timing['execute'] = time.time() - tm
 			return resultproxy
 		else:

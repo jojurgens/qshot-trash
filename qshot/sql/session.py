@@ -356,7 +356,8 @@ def init(database  = database_config.DATABASE,
 
 def _init_events(): # huh?
 	import qshot.config
-	if qshot.config.SESSION_EVENTS:
+	if qshot.config.SESSION_EVENTS\
+	   and not os.getenv('QSHOT_SQLITE'):
 		from distutils.version import LooseVersion
 		if LooseVersion(sqlalchemy.__version__) >= LooseVersion('0.9.7'):
 			from sqlalchemy import event
@@ -444,4 +445,7 @@ else:
 
 	# The eventlog session. This is in a separate session so that main session
 	# commits are faster. Probably completely pointless.
-	EVENTLOG_SESSION = init(event_logging=False)
+	if os.getenv('QSHOT_SQLITE'):
+		EVENTLOG_SESSION = None
+	else:
+		EVENTLOG_SESSION = init(event_logging=False)
