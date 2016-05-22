@@ -410,6 +410,7 @@ class VersionEntity(Entity):
 
 	@property
 	def shot(self):
+		print 'VersionEntity.shot()'
 		return self._get_parent('Shot')
 
 	@property

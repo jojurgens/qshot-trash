@@ -1238,7 +1238,6 @@ class LinkedTasksTab(EntityTab):
 				self.content.clear()
 
 			elif data['link_type'] == 'Asset':
-				#ids = set([e['asset_id'] for e in data])
 				result = api.find('Task', Task.asset_id==data['asset_id'])
 				result2 = api.find('Task', ['asset_id','is',ids])
 				print 'LinkedTasksTab.load() - extra debug query 1'
@@ -1288,14 +1287,14 @@ class LinkedTasksTab(EntityTab):
 				assert result == result2
 
 		elif page_type=='Movie':
-			shot_ids = set([x['shot_id'] for x in data])
+			shot_ids = list(set([x['shot_id'] for x in data]))
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
 			result2 = api.find('Task', ['shot_id','is',shot_ids])
 			print 'LinkedTasksTab.load() - extra debug query 8'
 			assert result == result2
 
 		elif page_type=='Version':
-			shot_ids = set([x['shot_id'] for x in data])
+			shot_ids = list(set([x['shot_id'] for x in data]))
 			result = api.find('Task', Task.shot_id.in_(shot_ids))
 			result2 = api.find('Task', ['shot_id','is',shot_ids])
 			print 'LinkedTasksTab.load() - extra debug query 9'

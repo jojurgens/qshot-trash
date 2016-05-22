@@ -113,7 +113,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('code',                    '',                 'str',      False,  {'hidden': not K4,
 		                                                                         'html': True,
 		                                                                         'cellClass': version_cell.TakeCodeCell,
-		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 		    ('main',                    'Main Take',        'bool',     True,   {'cellDelegateClass':  VersionMasterDelegate,
 		                                                                         'width': 22,

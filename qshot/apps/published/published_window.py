@@ -120,7 +120,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda *x: self._onFileListFiltersChanged())
 
-		self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
+		#self.notePanel    = self.fileList.sidePanel.tabs['NotePanelXYZ']
 		self._buildToolBar()
 
 		if qshot.STANDALONE and qshot.SCHEME!='light':
