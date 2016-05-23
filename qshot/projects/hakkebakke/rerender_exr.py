@@ -15,6 +15,9 @@ and
 """
 
 def main(force=False):
+	if os.getenv('Q_HAKKEBAKKE_EXR_FIX') in ('0','False'):
+		print 'Q_HAKKEBAKKE_EXR_FIX: Dont do it', __file__
+		return
 	qWrite_master = [n for n in nuke.allNodes() if 'qWrite_master' in n.name()]
 	qWrite_jpeg   = [n for n in nuke.allNodes() if 'qWrite_jpeg' in n.name()]
 
@@ -36,6 +39,11 @@ def main(force=False):
 		qWrite_master['file_type'].setValue('exr')
 		print "QSHOT: Replaced dpx with exr on writeNode '%s'" % qWrite_master.name()
 
+		
+		if os.getenv('Q_CREATE_NEW_VERSION') in ('0','False'):
+			print 'Q_CREATE_NEW_VERSION: Dont do it', __file__
+			return
+			
 		#if os.getenv('NUKE_NEW_VERSION') in ('1','True') or force:
 		for wr in [qWrite_master, qWrite_jpeg]:
 			output = wr['file'].value()
