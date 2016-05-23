@@ -67,7 +67,7 @@ class ViewButtonsController(QtCore.QObject):
 			butts['setColumnVisibility'].setMenu(menu)
 
 			# groupingMenu
-			menu = qgrid_menus.GroupingMenu(self.buttonWidget, 
+			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
 										    self.APP_HACK,
 			                         	    viewController.COLUMNS, '',
 			                          	    viewController.gridView)
@@ -413,3 +413,74 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
+
+
+def _advancedGroupingButtons(toolbar):
+	def tryToGetMultiGroupingToWork(button, level, code):
+		button.setText('%s: %s' % (level+1, code))
+		toolbar.view_controller.setMultiGrouping(level, code)
+	#columns = config_columns.ColumnConfig()
+	toolbar.groupingButtons = []
+	for i in range(3):
+		groupButt = QtGui.QPushButton('Group %i' % (i+1))
+		menu = qgrid_menus.GroupingMenu(toolbar, toolbar.APP, toolbar.view_controller.COLUMNS,
+                                        view = toolbar.view_controller.viewManager.gridView)
+		menu.sig_setGrouping.connect(
+            lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+		groupButt.setMenu(menu)
+		toolbar.addWidget(groupButt)
+		toolbar.groupingButtons.append(groupButt)
+
+	import qshot.qt.qtwidgets as qtwidgets
+	def clearPriority():
+		toolbar.view_controller.setGroupingNEW('turnOffMotherFucker')
+		for i,w in enumerate(toolbar.groupingButtons):
+			w.setText('Group %i' % (i+1))
+
+	removeGrouping = \
+            qtwidgets.FlatHoverButt2(toolbar, text='x',
+                                     parentLayout = toolbar,
+                                     fixedSize = (20,20),
+                                     clicked=clearPriority)
+	toolbar.add_spacer(1,1,True)
+
+
+"""
+
+
+class MultiGroupingButtons(QtGui.QWidget):
+	def __init__(self, parent):
+		super(MultiGroupingButtons, self).__init__(parent)
+		lay = QtGui.QHBoxLayout(self)
+		self.setLayout(lay)
+
+		def tryToGetMultiGroupingToWork(button, level, code):
+			button.setText('%s: %s' % (level+1, code))
+			self.view_controller.setMultiGrouping(level, code)
+		#columns = config_columns.ColumnConfig()
+		self.groupingButtons = []
+		for i in range(3):
+			groupButt = QtGui.QPushButton('Group %i' % (i+1), self)
+			menu = qgrid_menus.GroupingMenu(parent,
+			                                parent.APP,
+			                                parent.view_controller.COLUMNS,
+		                                    view = parent.view_controller.viewManager.gridView)
+			menu.sig_setGrouping.connect(
+		        lambda col, b=groupButt, level=i: tryToGetMultiGroupingToWork(b, level, col))
+			groupButt.setMenu(menu)
+			lay.addWidget(groupButt)
+			self.groupingButtons.append(groupButt)
+
+		import qshot.qt.qtwidgets as qtwidgets
+		def clearPriority():
+			self.view_controller.setGroupingNEW('turnOffMotherFucker')
+			for i,w in enumerate(self.groupingButtons):
+				w.setText('Group %i' % (i+1))
+
+		removeGrouping = \
+	        qtwidgets.FlatHoverButt2(self, text='x',
+	                                 parentLayout = self,
+	                                 fixedSize = (20,20),
+	                                 clicked=clearPriority)
+		self.add_spacer(1,1,True)
+"""
