@@ -132,8 +132,6 @@ class UniqueNameError(Exception):
 	pass
 class UserError(Exception):
 	pass
-class ShotgunError(Exception):
-	pass
 class QueryError(Exception):
 	pass
 class FindOneError(Exception):

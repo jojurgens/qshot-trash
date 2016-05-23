@@ -494,10 +494,10 @@ class QuerySet(object):
 	                              'q::reader2.load_takes',
 	                              'q::reader2.load_takes>versions',
 		                          ):
-			if 'qshot-dev' in __file__:
-				raise qshot.QueryRefactor('project is None')
-			else:
-				print 'Warning: Project not specified in query'
+			#if 'qshot-dev' in __file__:
+			#	raise qshot.QueryRefactor('project is None')
+			#else:
+			print 'Warning: Project not specified in query'
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
