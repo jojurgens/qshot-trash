@@ -237,6 +237,8 @@ class CreateTask(CreateEntity):
 
 		self.gui.f_due_date.setDate(QtCore.QDate(dt.datetime.now()))
 		self.gui.f_code.setFocus()
+		self.gui.f_artist.setup()
+		self.gui.f_artist.setStyleSheet ("text-align: left");
 
 	def resizeEvent(self, event):
 		super(CreateTask, self).resizeEvent(event)
