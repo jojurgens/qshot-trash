@@ -455,6 +455,8 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	category            = sq.Column(sq.String(32),  default='')  #lc
 	device_type         = sq.Column(sq.String(72),   default='')  #lc
 	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
+	comments            = sq.Column(sq.Unicode(2048), default=u'')  #lc
+	site                = sq.Column(sq.VARCHAR(128), default='')  #lc
 	location            = sq.Column(sq.VARCHAR(128), default='')  #lc
 	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
 	raw_model           = sq.Column(sq.String(128),  default='')  #lc
@@ -466,6 +468,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	number_of_processors= sq.Column(sq.Integer,      default=0)
 	spiceworks_id       = sq.Column(sq.Integer,      default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
+	qshot               = sq.Column(sq.String(24),  default='')  #lc
+	qshot_beta          = sq.Column(sq.String(24),  default='')  #lc
+	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
 
 # ==============================================================================
 

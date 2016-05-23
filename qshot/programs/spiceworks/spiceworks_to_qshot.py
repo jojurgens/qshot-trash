@@ -15,8 +15,9 @@ def main():
 			db_cmp.add_to_session()
 		else:
 			db_cmp = db_computers[code]
+		# 'location',
 		for k in ('name', 'primary_owner_name', 'ip_address', 'last_boot_up_time',
-	              'location', 'manufacturer', 'processor_type', 'raw_model',
+	              'manufacturer', 'processor_type', 'raw_model',
 		          'human_readable_memory', 'device_type'):
 			old, new = getattr(db_cmp, k), spice_cmp[k]
 			if old != new\
@@ -27,13 +28,13 @@ def main():
 		db_cmp.spiceworks_id = spice_cmp.id
 		if code in PRODUCTION_MACHINES:
 			db_cmp.production = True
-		db_cmp.comment = COMMENTS.get(code, u'')
+		#db_cmp.comment = COMMENTS.get(code, u'')
 
 	Computer.commit()
 
-COMMENTS = {
-    'stasjon68': 'Qbrick (meting room)'
-}
+##COMMENTS = {
+##    'stasjon68': 'Qbrick (meting room)'
+##}
 
 PRODUCTION_MACHINES = [u'qlap02', u'stasjon10', u'qfile01', u'rb01', u'rb02', u'rb03', u'rb04', u'rb05', u'rb06', u'rb07',
     u'rb08', u'rb09', u'rb10', u'rb11', u'rb12', u'rb13', u'rb14', u'rb15', u'rb16', u'rb17', u'rb18', u'rb19', u'rb20',

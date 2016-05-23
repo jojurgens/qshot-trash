@@ -1,8 +1,11 @@
 import time
 TM_TOTAL = TM_IMPORT = time.time()
+import _qshot_core
+import qshot
+qshot.QGRID1 = False
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.config import default_projects
-
+import qshot.lib.spyder.icon_manager as ima
 
 
 if __name__=='__main__':
@@ -59,18 +62,20 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 class Window(QtGui.QMainWindow):
-	def __init__(self):
+	def __init__(self, app):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
-		self._app_id = ('Qshot Machines', '3.0')
-		self.config_global = main_config.Config(self, standalone=True)
-		self.config_global.app_id_REFACTOR_2015 = self._app_id
+		self.APP = app
+		self.config_global = main_config.GuiConfig(self, APP=app,
+		                                           standalone=True)
+		#self.config_global.app_id_REFACTOR_2015 = self.APP.__id__
+
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
-		self.setWindowTitle('Machines')
+		self.setWindowTitle('QPuters')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)
-		self.setWindowIcon(qicons.actions.config_dark.QIcon)
+		self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(66, 66, 66)))
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 				                                              'sm_schedule_board':[]}
 
@@ -82,9 +87,9 @@ class Window(QtGui.QMainWindow):
 		tm = TM = time.time()
 		no_project = default_projects['no_project']
 		self.page = Page(None,
+		                 MEGA = self.APP,
 		                 project = no_project,
 		                 projectname = no_project['code'],
-				         app_id = self._app_id,
 				         config_global = self.config_global,
 				         config_page = {'hideSidePanelFuckYouVeryMuch': True,
 		                                'project': no_project,
@@ -113,33 +118,42 @@ class Window(QtGui.QMainWindow):
 		qsettings.setValue('Window_state', self.saveState())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self._app_id)
+		qsettings = QtCore.QSettings(*self.APP.__id__)
 		if not qsettings.allKeys():
 			self.resize(1500, 800)
 		if qsettings.value('Window_geo'):
 			self.restoreGeometry(qsettings.value('Window_geo'))
 			self.restoreState(qsettings.value('Window_state'), 1)
 
-def window():
-	tm_build = time.time()
-	#
-	tm_build = time.time()
-	gui = Window()
-	#gui.show()
-	QtGui.QApplication.processEvents() # ok
-	#tm_build = round(time.time()-TM_TOTAL, 3)
+##def window():
+##	tm_build = time.time()
+##	#
+##	tm_build = time.time()
+##	gui = Window(self)
+##	#gui.show()
+##	QtGui.QApplication.processEvents() # ok
+##	#tm_build = round(time.time()-TM_TOTAL, 3)
+##
+##	tm_load = time.time()
+##	gui.page.loadManager.load()
+##	gui.show()
+##
+##	print '-'*80
+##	print 'Imports    ', TM_IMPORT
+##	print 'Built in   ', tm_build
+##	print 'Load in    ', round(time.time()-tm_load, 3)
+##	print 'Total      ', round(time.time()-TM_TOTAL, 3)
+##	return gui
 
-	tm_load = time.time()
-	gui.page.loadManager.load()
-	gui.show()
+class QMachinesApp(_qshot_core.Application):
+	__id__ = ('qScripts','QMachines')
 
-	print '-'*80
-	print 'Imports    ', TM_IMPORT
-	print 'Built in   ', tm_build
-	print 'Load in    ', round(time.time()-tm_load, 3)
-	print 'Total      ', round(time.time()-TM_TOTAL, 3)
-	return gui
+	name = 'QMachines'
+
+	def build_gui(self):
+		self.window = Window(self)
+		self.window.page.loadManager.load()
 
 if __name__=='__main__':
-	gui = window()
-	qapp.exec_()
+	app = QMachinesApp()
+	app.exec_()
