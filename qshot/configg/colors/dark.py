@@ -293,8 +293,8 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
 		                       .replace('[WINDOW]', window)\
 				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
-				               .replace('[QHEADER_COLOR]', 'pink')\
-				               .replace('[QHEADER_TEXTCOLOR]', 'pink')\
+				               .replace('[QHEADER_COLOR]', 'rgb(80,80,80)')\
+				               .replace('[QHEADER_TEXTCOLOR]', 'rgb(220,220,220)')\
 		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
 		return stylesheet
 	else:
