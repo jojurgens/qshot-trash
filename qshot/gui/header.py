@@ -2,6 +2,7 @@ import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.gui.misc as misc
 import qshot.config as CONFIG
@@ -57,6 +58,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self.headerButtons = _HeaderButtons(self)
 
+		self._setup_login_button()
 		self._setup_buttons_stylesheet()
 		#self._setupHeaderButtons()
 		#self._setupHeaderButtonsMenu()
@@ -105,12 +107,88 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 
+	def __set_note_count(self, all_notes=None, new_notes=None):
+		import qshot.entities.note.page.note_page_scratch as scratch
+		if all_notes:
+			ARGS = all_notes[:], new_notes[:]
+
+		if all_notes is None:
+			all_notes, new_notes = scratch.get_user_note_count()
+
+		count_all, count_new = len(all_notes), len(new_notes)
+
+		if self._note_count != (None, None) \
+		   and count_new > self._note_count[1]:
+			self._parent.show_info_popup('You have received a new note', 6000)
+			current_page = self._parent.current_page()
+			if current_page.page_type == 'Note':
+				current_page.load()
+
+		self._note_count = count_all, count_new
+
+		self.noteCountLabel.hide()
+
+		if count_new:
+			self.noteCountLabel.setText('%i' % count_new)
+			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
+			                                     background: red;
+			                                     border: 1px solid rgb(88,88,88,222);
+			                                     color: white;
+			                                     font-weight: bold;
+			                                     font-size: 11px;
+			                                     margin-left: 4px;
+			                                     margin-bottom: 9px;
+			                                     padding: 2px""")
+			self.noteCountLabel.show()
+
+		elif all_notes:
+			count_notes = [n for n in all_notes if n['type'] == 'todo']
+			if count_notes:
+				self.noteCountLabel.setText('%i'%len(count_notes))
+				self.noteCountLabel.setStyleSheet("""border-radius: 5px;
+			                                     background: grey;
+			                                     border: 1px solid rgb(88,88,88,222);
+			                                     color: white;
+			                                     font-size: 10px;
+			                                     margin-left: 4px;
+			                                     margin-bottom: 9px;
+			                                     padding: 2px""")
+				self.noteCountLabel.show()
+
 	def copyPasteUrlCommand(self, what):
 		self._parent.currentPage()._command_delegator(what, {})
 
 	def _showTakesLink(self, state):
 		self.pageLink_Take.setVisible(state)
 		self.pageLinkSep_Take.setVisible(state)
+
+
+	def _setup_login_button(self):
+		self.loginMenu = loginWidget.LoginMenu(self.centralwidget)
+		self.login_button.setMenu(self.loginMenu)
+		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
+		self.login_button.setMenu(self.loginMenu)
+		self._on_user_selected(self.loginMenu.user, True)
+
+
+	def _on_user_selected(self, user, blockSignals=False):
+		if user:
+			qshot.LoggedInUser.set_user(user)
+			self.login_button.setStyleSheet('''
+			QPushButton{
+				   color:rgb(50,50,50);
+				   background-color: transparent;}
+			QPushButton:hover{color:orange;}''')
+			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
+
+			# ask daddy to change page that depends on which user is selected
+			# TODO: Use signal
+			if not blockSignals:
+				if self._parent.current_page().page_type in ('Note', 'Task'):
+					self._parent.current_page().load()
+
+		#self.set_note_count()
+
 
 
 	def _setup_chrome(self):
