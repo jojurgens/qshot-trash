@@ -1,7 +1,13 @@
-3.0-beta11
-3.0-beta11
+3.0-beta12
+3.0-beta12
 doc:3.0-beta11
 released:2025-xx-xx
+
+3.0-beta12 - 2016-05-23
+Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
+
+3.0-beta11 - 2016-05-19
+NUKE EXR replace fix for Hakkebakke
 
 3.0-beta10
 First QLoad release to Raymond, Arnfinn, Randi
