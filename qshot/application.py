@@ -91,14 +91,14 @@ class QshotApp(_qshot_core.Application):
 		bat.startfile()
 
 
-	def resubmit_comp_render(self, entities, batch, new_version): # FIXME 7663 crappy signal_command
+	def resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
 		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
-		if not batch or not new_version:
-			self.show_warning('Not implemented')
+		if not batch:
+			self.show_warning('Gui render on farm not implemented')
 			return
 		import qshot.sm.nuke.resubmit_comp_render as resubmit
 		reload(resubmit)
-		resubmit.resubmit_comp_render(entities, batch, new_version, self)
+		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 
 
 	#---------------------------------------------------------------------------

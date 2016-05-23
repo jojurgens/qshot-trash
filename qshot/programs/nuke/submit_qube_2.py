@@ -177,20 +177,21 @@ def dprint(x):
 
 #-------------------------------------------------------------------------------
 
-def submit_from_nuke(nukefile = '',
-                     name = '',
-                     start = None,
-                     end = None,
-                     executeNodes = '',
-                     selected_only  =  False,
-                     sapphire = None,
-                     neatvideo = None,
-                     submitted_from = '',
-                     show_submit_gui = IS_NUKE,
-                     show_result_dialog = False,
-                     qshot_resubmit = False,
-                     env = None,
-                     UNITTEST = False):
+def submit_nuke(nukefile = '',
+                name = '',
+                start = None,
+                end = None,
+                executeNodes = '',
+                selected_only  =  False,
+                sapphire = None,
+                neatvideo = None,
+                submitted_from = '',
+                show_submit_gui = IS_NUKE,
+                show_result_dialog = False,
+                qshot_resubmit = False,
+                create_new_version = False,
+                env = None,
+                UNITTEST = False):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
@@ -217,7 +218,7 @@ def submit_from_nuke(nukefile = '',
 	nuke_exe   = get_nuke_executable()
 	name       = get_jobname(name, nukefile)
 	if qshot_resubmit:
-		name += ' exr resubmit'
+		name += ' qshot resubmit'
 
 ##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
 	jobtype    = 'nuke'
@@ -248,9 +249,10 @@ def submit_from_nuke(nukefile = '',
 	env = env or {}
 	default_env = {'NUKE_PATH': NUKE_PATH,
 	               'FOUNDRY_LICENSE': "\\\\QLICENSE\\license\\foundry_client.lic",
-	               'q_jobtype':         jobtype,
-	               'q_show_submit_gui': show_submit_gui,
-	               'q_submitted_from':  __file__.replace('.pyc','.py')}
+	               'Q_JOBTYPE':         jobtype,
+	               #'Q_SHOW_SUBMIT_GUI': show_submit_gui,
+	               'Q_CREATE_NEW_VERSION': create_new_version,
+	               'Q_SUBMITTED_FROM':  __file__.replace('.pyc','.py')}
 ##	'QSHOT_RESUBMIT_EXR': ['0','1'][qshot_resubmit]}
 	default_env.update(get_meta())
 
@@ -275,6 +277,7 @@ def submit_from_nuke(nukefile = '',
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
+		'hosts':     'stasjon70',
 	    ##'agenda_postflights': r'S:\pipeline\qscripts\qube_callbacks.py agenda_postflights',
 	    ##'agenda_preflights':  r'S:\pipeline\qscripts\qube_callbacks.py agenda_preflights',
 	    ##'postflights':        r'S:\pipeline\qscripts\qube_callbacks.py postflights',
@@ -531,17 +534,15 @@ def get_meta():
 	else:
 		write_path = 'unknown'
 
-
-
 	meta = {
-	    'q_submit_script': __file__.replace('.pyc','.py'),
-		'q_hostname': socket.gethostname(),
-	    'q_qshot_version': getattr(qshot, '__detailed_version__', qshot.__version__),
-		'q_output': write_path,
-	    'q_qshot_version': qshot.__detailed_version__,
-	    'q_qrender_version': '%s (%s)' % (qrender.__version__, qrender.__file__.replace('.pyc','.py')),
-	    'q_qrender_script': qrender.__file__.replace('.pyc','.py'),
+	    'Q_SUBMIT_SCRIPT':   __file__.replace('.pyc','.py'),
+		'Q_HOSTNAME':        socket.gethostname(),
+		'Q_OUTPUT':          write_path,
+	    'Q_QSHOT_VERSION':   qshot.__detailed_version__,
+	    'Q_QRENDER_VERSION': '%s (%s)' % (qrender.__version__, qrender.__file__.replace('.pyc','.py')),
+	    'Q_QRENDER_SCRIPT':  qrender.__file__.replace('.pyc','.py'),
 	}
+
 	return meta
 
 
