@@ -2,6 +2,7 @@ import qshot
 from qshot import Path
 BETA = qshot.__version__.startswith('2.4')
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
+DEFAULT_FPS = 24
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
@@ -285,7 +286,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	# final fixes - these may belong in different places
 	for cut in playback_shots:
-		_set_fps(cut, OPTIONS)
+		cut['fps'] = _set_fps(cut, OPTIONS)
 		if cut['audio']:
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
@@ -293,13 +294,16 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 
 def _set_fps(cut, rv_options):
-	if 'fps' not in cut:
+	if 'fps' in cut:
+		fps = cut['fps']
+	else:
 		try:
-			cut['fps'] = cut['_entity']['project']['fps']
+			fps = cut['_entity']['project']['fps']
 		except:
-			cut['fps'] = self.rv_options['outfps']
-	if cut['fps'] == 0:	
-		cut['fps'] = self.rv_options['outfps']		
+			fps = rv_options.get('outfps', DEFAULT_FPS)
+	if not fps:
+		fps = rv_options.get('outfps', DEFAULT_FPS)
+	return fps
 
 
 def _set_handles(shot, version, options,

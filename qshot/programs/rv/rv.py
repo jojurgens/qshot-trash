@@ -18,6 +18,7 @@ import qshot.loggers
 IN_OUT_REFACTOR = True
 if IN_OUT_REFACTOR:
 	import qshot.programs.rv.qshot_playlist as qshot_playlist
+get_playlist_from_shotlist = qshot_playlist.get_playlist_from_shotlist # backw comp
 
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 
@@ -104,7 +105,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'rotate': v['rotate'],
 		    'audio_offset_frames': audio_offset,
 		    'hello-2sd2': '23-dmk'}
-		
+
 		qshot_playlist._set_fps(entry, RV_DEFAULTS)
 		if v['step'] == 'shoot':
 			entry = _hq_take_hack(None, entry)
