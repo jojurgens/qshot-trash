@@ -509,6 +509,9 @@ class LoggedInUser(object):
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
+	if ' ' in _USERNAME:
+		_USERNAME = _USERNAME.split(' ')[0]
+
 	_USER = None
 
 	def _get_username(cls):
