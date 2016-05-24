@@ -239,20 +239,20 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-
-	def _buildSidePanel(self):
-		self.__log.debug('')
-		panel = self.page_layout.mainSplitter_rightWidget
-		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
-		                                   'projectname': self.config_page['projectname'],
-		                                   'page_type':   self.config_page['page_type'],
-		                                   'app_id':      self.config_global['app_id'],
-		                                   'config_global': self.config_global},
-		                                  HACK_SHIT_daddy_Page = self.page,
-		                                  tabPosition = QtGui.QTabWidget.East)
-		panel._uglyHack_injectSplitter(self.page_layout,
-		                               self.config_page['name']+'/sidePanel/splitter_center')
-		return tabWidget
+# what the fuck happened here?
+##	def _buildSidePanel(self):
+##		self.__log.debug('')
+##		panel = self.page_layout.mainSplitter_rightWidget
+##		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
+##		                                   'projectname': self.config_page['projectname'],
+##		                                   'page_type':   self.config_page['page_type'],
+##		                                   'app_id':      self.config_global['app_id'],
+##		                                   'config_global': self.config_global},
+##		                                  HACK_SHIT_daddy_Page = self.page,
+##		                                  tabPosition = QtGui.QTabWidget.East)
+##		panel._uglyHack_injectSplitter(self.page_layout,
+##		                               self.config_page['name']+'/sidePanel/splitter_center')
+##		return tabWidget
 
 	"""
 	2.5:
@@ -260,6 +260,35 @@ class EntityPage_Gui(object):
 		   and self.page_type=='Shot':
 			SCRATCH.addScreenplayTab(self, TAB)
 	"""
+
+
+	def _buildSidePanel(self):
+		self.__log.debug('')
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.sidePanel = entity_tabs.SidebarRight(self.widget,
+		                                          {'config_page':self.config_page,
+		                                           'projectname': self.config_page['projectname'],
+		                                           'page_type': self.config_page['page_type'],
+		                                           'app_id': self.config_global['app_id'],
+		                                           'config_global': self.config_global},
+		                                          HACK_SHIT_daddy_Page = self,
+		                                          MEGA = self.APP)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
+		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+
+		import qshot.qt.widgets.stateful as stateful
+		self.page_layout.mainSplitter_right_horSplitter = \
+		    stateful.StatefulSplitter(self.page_layout,
+		                              self.config_page['name']+'/splitter_center',
+		                              initialSize = (None, 100),
+		                              stretchFactor = [(0,1),(1,0)])
+
+		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
+		rightSplitter.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
+		return self.sidePanel
+
+
 	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()

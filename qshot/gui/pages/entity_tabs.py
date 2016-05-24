@@ -875,7 +875,7 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-##			#self.TABS.append(['AnalSverd', self._addWhateverTab])
+			self.TABS.append(['AnalSverd', self._addWhateverTab])
 			if self.parentPageType=='PublishFile':
 				# I know - how to actually add tabs is pretty confusing and done in several ways
 				self.TABS.append(['PublishEvent', self._addPublishEventTab])
