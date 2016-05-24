@@ -271,6 +271,52 @@ def _resolve_things(takedata, vrb, st):
 	return project, shot, code, TAKE, takedata
 
 
+def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
+	if not isinstance(TAKE, basestring):
+		raise TypeError('take')
+##	# Get project and shot from database
+##	if isinstance(takedata, dict) and 'id' in takedata:
+##		TAKE = api.resolve('Take', takedata)
+##		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+##	elif 'model.Take' in str(type(takedata)):
+##		_log1(3, 'Take is already database record', vrb, st)
+##		TAKE = takedata
+##		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
+
+	TAKE = api.resolve('Take', TAKE, project=projectname)
+	#takedata = TAKE.__dict__ # bah
+	project = TAKE.project
+	shot = TAKE.shots[0]
+
+##	shot = 	api.resolve('Shot',
+##		               takedata.get('shotname',takedata.get('shot')),
+##	                   project,
+##	                   joinedload=['sequence', 'tasks'])
+	_log1(3, u'Found project: ' + repr(project), vrb, st)
+	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
+##	if isinstance(takedata, dict):
+##		TAKE = api.resolve('Take', takedata.get('take',
+##		                                takedata.get('takename',
+##		                                    takedata.get('code'))),
+##		                   project)
+##		code = TAKE.code
+##		takedata = TAKE.extract()
+##	else:
+	#code = api_take.get_code(**takedata)
+	#code = api_take.get_code(shot.code, TAKE.layer, TAKE.takenum)
+##	TAKE = api_take.create_if(project, shot, code, commit=False)
+	#takedata =
+	return project, shot, TAKE#, TAKE.extract()
+
+##def DIRHACK(exposure, takedata):
+##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
+##	if 'x1' in takedata.lower():
+##		print 'x1 error 3939'
+
+
+
+# messed this up in a merge - not sure what
+"""
 def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 	# Get project and shot from database
 	if isinstance(takedata, dict) and 'id' in takedata:
@@ -308,7 +354,7 @@ def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
 ##	if 'x1' in takedata.lower():
 ##		print 'x1 error 3939'
-
+"""
 
 def __qshot_30_set_take_status(TAKE, DATA, shot):
 	"""Auto set status if it hasn't been set already"""
@@ -416,7 +462,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	del(verbosity, start_time)
 
 	# CREATE TAKE if needed
-	project, shot, TAKE = _resolve_things_REFACTOR(take, projectname, vrb, st)
+	project, shot, TAKE = _resolve_things_REFACTOR(projectname, take, vrb, st)
 	del(take)
 
 	paths = take_paths.get_paths(**TAKE.__dict__)
