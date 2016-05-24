@@ -133,22 +133,6 @@ class Config(DictMixin):
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
 
-
-
-
-
-
-
-
-		if qshot.LOCATION!='oslo':
-			settings.pop('initial_page', None)
-
-
-
-
-
-
-
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 

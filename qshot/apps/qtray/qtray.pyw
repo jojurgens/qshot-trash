@@ -1,4 +1,4 @@
-__version__ = '2.6'
+__version__ = '2.6.0d'
 
 import os, sys, time
 print sys.executable
@@ -82,6 +82,10 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
+		ac = self.menuItem(self.menu, 'Qtray ' + __version__, None)
+		ac.setDisabled(True)
+		self.menu.addSeparator()
+
 		if 'qshot-dev' in __file__:
 			self.doAddShit(self.menu, contents)
 		else:
@@ -194,7 +198,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		#    lambda: self.showMessage('Restart', 'QTray has been updated.\nPlease click this message click the green Qvisten icon and select Restart',
 		#                             icon, 1000))
 		self._versionCheckThread.start()
-		
+
 	def _whenUpdated(self):
 		try:
 			self.setIcon(self.getIcon(die=True).getQIcon())
@@ -202,7 +206,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			QtGui.QApplication.processEvents()
 		except:
 			pass
-		self.showMessage('Restarting QTray', 
+		self.showMessage('Restarting QTray',
 		                 'QTray has been updated and will now restart')
 		time.sleep(5)
 		self.restart()
@@ -282,7 +286,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 class VersionCheckThread(QtCore.QThread):
 	showUpdateWarning = QtCore.Signal()
-	
+
 	def run(self):
 		while 1:
 			with open(__file__) as f:
