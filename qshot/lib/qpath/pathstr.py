@@ -59,7 +59,6 @@ def splitnum(path, numstring='', join=False):
 	if numstring:
 		padding = len(num)
 		if numstring=='%':
-			# %04d
 			num = '%0'+'%sd'%padding
 		elif len(numstring)==2 and numstring[1].isdigit():
 			# Specific number of hashes
@@ -96,8 +95,7 @@ def size_pretty(path, size=None):
 		else:
 			return round(size/float(lim/2**10),2).__str__()+' '+suf
 
-
-nonum    = splitnum('/sgs/sh/ls')
-numlast = splitnum('/sgs/sh/asds123')
-numfirst  = splitnum('123/sgs/sh/sd')
-123
+if __name__=='__main__':
+	nonum    = splitnum('/sgs/sh/ls')
+	numlast = splitnum('/sgs/sh/asds123')
+	numfirst  = splitnum('123/sgs/sh/sd')
