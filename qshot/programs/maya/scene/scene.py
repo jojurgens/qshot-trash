@@ -1,6 +1,8 @@
 import time, sys
 from qshot import Path
-from qshot.lib.dicts import sdict
+from qshot import sdict
+import read_ascii
+mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
 	import pymel.all as p
@@ -179,7 +181,6 @@ class MayaScene(Path):
 		else:
 			return x
 
-
 	def getNodes(self, read=None):
 		'''Returns all nodes in scene.
 
@@ -193,29 +194,29 @@ class MayaScene(Path):
 		5 seconds for a 100 mb file)!'''
 		if self.isOpen() and not self._isRead(read): # hmmmm
 			return m.ls()
-		return readNodes(self)
+		return read_ascii.readNodes(self)
 
 	def getReferences(self):
 		'''Returns all references in scene by reading Maya Ascii as text.
 		Can be run from outside Maya.'''
-		return readReferences(self)
+		return read_ascii.readReferences(self)
 
 	def getRange(self):
-		return readRange(self)
+		return read_ascii.readRange(self)
 
 	def getCameras(self):
 		'''Returns cameras in scene by reading Maya Ascii file as text.
 		Can be run from outside Maya.'''
-		return readCameras(self)
+		return read_ascii.readCameras(self)
 
 	def getFileInfo(self):
 		return FileInfoRead(self)
 
-	def getShots(self):
-		return readShots(self)
+	def __getShots(self):
+		return read_ascii.readShots(self)
 
 	def getRequires(self):
-		return readRequires(self)
+		return read_ascii.readRequires(self)
 
 ##	def getCameras(self):
 ##		'''Returns cameras in scene by reading Maya Ascii file as text.
@@ -433,180 +434,6 @@ class FileInfo(object):
 		return shot['id']
 
 
-@mayaFileErrors
-def readCameras(path):
-	cameras = []
-	i = 0
-	for line in open(path):
-		if line.startswith('createNode camera'):
-			# createNode camera -n "s00Shape4" -p "s004";
-
-			l = line.strip().replace('"','')[:-1].split(' ')
-			cameras.append((l[-1], l[-3]))
-			if i==1000:
-				return cameras
-	return cameras
-
-@mayaFileErrors
-def readRange(path):
-	for line in open(path):
-		if '-type "string" "playbackOptions -min' in line:
-			#line = '	setAttr ".b" -type "string" "playbackOptions -min 222 -max 333 -ast 111 -aet 444 ";'
-			plb = line.strip().split('"')[-2].split(' ')
-			return sdict(min=int(plb[2]), max=int(plb[4]), ast=int(plb[6]), aet=int(plb[8]))
-	return sdict(min=None, max=None, ast=None, aet=None)
-
-@mayaFileErrors
-def readReferences(path):
-	refs = {}
-	for line in open(path):
-		if line.startswith('requires'):
-			break
-		line = line.replace('"','').replace(';', '')
-		if line.startswith('file'):
-			f = line.split()
-			if '-rdi' in line:
-				refs[f[4]] = {
-			        'depth': f[2],
-			        'namespace': f[4],
-			        'referenceNode': f[-2],
-			        'path': MayaScene(f[-1])
-			    }
-
-				refs[f[4]]['loaded'] = '-dr' in line
-	return refs
-
-@mayaFileErrors
-def readNodes(path):
-	nodes = []
-	for line in open(path):
-		if line.startswith('createNode'):
-			l = line.strip().replace('"','')[:-1].split(' ')
-			if len(l)==4:
-				nodes.append((l[1], l[3], 'WORLD'))
-			elif len(l)==5:
-				nodes.append((l[1], l[4], None))
-			elif len(l)==6:
-				nodes.append((l[1], l[3], l[5]))
-			elif len(l)==7:
-				nodes.append((l[1], l[4], l[6]))
-			else:
-				pass
-	return nodes
-
-@mayaFileErrors
-def readRequires(path):
-	things = []
-	requiresLine = False
-	for line in open(path):
-		if 'requires maya ' in line:
-			continue
-		line = line.strip()
-		if line.startswith('requires'):
-			requiresLine = True
-		if requiresLine:
-			linex = line.replace('requires ','').replace(';','')
-			words = [w.strip().replace('"','')\
-			         for w in linex.split('-nodeType ') if w.strip()]
-			things.extend(words)
-		if requiresLine and line.endswith(';'):
-			requiresLine = False
-	return things
-
-_attrs_shot = (('startFrame', 'sf', 'float'),
-              ('endFrame',           'ef',   'float'),
-              ('sequenceStartFrame', 'ssf',  'float'),
-              ('scale',              's',    'float'),
-              ('preHold',            'prh',  'float'),
-              ('postHold',           'psh',  'float'),
-              ('sequenceEndFrame',   'se',   'float'),
-              ('clip',               'clp',  'string'),
-              ('clipScale',          'cs',   'float'),
-              ('clipPreHold',        'cprh', 'float'),
-              ('clipPostHold',       'cpsh', 'float'),
-              ('clipZeroOffset',     'czo',  'float'),
-              ('clipDuration',       'cdr',  'float'),
-              ('clipValid',          'cv',   'bool'),
-              ('favorite',           'fav',  'bool'),
-              ('cameras',            'cam',  'string'),
-              ('currentCamera',      'ccm',  'string'),
-              ('track',              'tk',   'int'),
-              ('trackState',         'ts',   'int'),
-              ('shotName',           'sn',   'string'),
-              ('members',            'mbr',  'string'),
-              ('wResolution',        'wres', 'int'),
-              ('hResolution',        'hres', 'int'))
-
-import fnmatch
-
-@mayaFileErrors
-def readShots(path):
-	shots = []
-	reading_shot = False
-	shots = {}
-	shot = {}
-	sequencer = ''
-	for line in open(path):
-		line = line.strip()
-		if line.startswith('createNode sequencer'):
-			sequencer = line.split('"')[-2]
-		if line.startswith('createNode shot'):
-			reading_shot = True
-			name = line.split('"')[-2]
-			shot = {'_shotNode': name}
-		elif line.startswith('createNode'):
-			reading_shot = False
-			if shot:
-				shots[shot['_shotNode']] = shot
-			shot = None
-		elif reading_shot and 'setAttr' in line:
-			#assert 'setAttr' in line
-			attr = line.split('setAttr ')[1].split('"')[1][1:]
-			value = line.split(' ')[-1].split(';')[0].replace('"','')
-			for longname, shortname, datatype in _attrs_shot:
-				if attr in (longname, shortname):
-					if datatype=='float':
-						shot[longname] = float(value)
-					elif datatype=='int':
-						shot[longname] = int(value)
-					elif datatype=='bool':
-						shot[longname] = [False, True][value=='true']
-					else:
-						shot[longname] = value
-					attr = None
-			if attr:
-				shot[attr] = value
-
-		if line.startswith('connectAttr'):
-			# camera
-			if fnmatch.fnmatch(line, '*.msg"*.ccm"*'):
-				camera = line.split('"')[1].split('.')[0]
-				shotNode = line.split('"')[-2].split('.')[0]
-				# parsing error: q004.0_anim_coastal_road.ma - q004_0_s006_0:q004_0_s006_0
-				#shots.setdefault(shotNode, {})
-				if shotNode in shots:
-					shots[shotNode]['currentCamera'] = camera
-			# imagePlane
-			if fnmatch.fnmatch(line, '*.msg"*.clp"*'):
-				incoming = line.split('"')[1].split('.')[0]
-				shotNode = line.split('"')[-2].split('.')[0]
-				#shots.setdefault(shotNode, {})
-				if shotNode in shots:
-					shots[shotNode]['clip'] = incoming
-			# sequencer
-			if fnmatch.fnmatch(line, '*.msg"*.shts"*'):
-				shotNode = line.split('"')[1].split('.')[0]
-				sequencer = line.split('"')[-2].split('.')[0]
-				#shots.setdefault(shotNode, {})
-				if shotNode in shots:
-					shots[shotNode]['_sequencer'] = sequencer
-
-
-	return sorted(shots.values(), key=lambda x: x['startFrame'])
-
-
-
-
 def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 	"""Save command that behaves just like standard save in Maya gui. Checks if
 	scene needs saving, then asks user if he wants to save. Does Svn Save/commit
@@ -684,9 +511,9 @@ def openFile(path):
 
 if __name__=='__main__':
 	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")
-	req = readRequires(mf)
-	shots = readShots(mf)
-	print '\n'.join(shots)
+	requires = mf.getRequires()
+##	shots = mf.getShots()
+##	print '\n'.join(shots)
 	tm = time.time()
 	info = mf.all(nodes=False)
 	tm = round(time.time()-tm, 4)
