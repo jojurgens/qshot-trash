@@ -727,13 +727,11 @@ def PRINT(text, flush=False):
 		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
 		# to happen every now and then when starting a pyw file with os.startfile
 		return
-	if prnt:
-		try:
-			if prnt:
-				print(text)
-		except UnicodeEncodeError:
-			# do something better here
-			print 'unicode print error'
+	try:
+		print(text)
+	except UnicodeEncodeError:
+		# TODO: do something better here
+		print 'unicode print error'
 	if flush:
 		try:
 			_sys.stdout.flush()

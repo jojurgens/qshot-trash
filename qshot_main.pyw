@@ -40,7 +40,7 @@ def qshot_main():
 		print 'Import Qshot Loader', round(time.time()-tm, 3)
 
 		tm = time.time()
-		_MAIN = qshot.gui.main.QshotWindow()
+		_MAIN = qshot.gui.main.QshotWindow(errorlogger='rollbar')
 		import qshot.qt.darkscheme as darkscheme
 		darkscheme.applyScheme(_MAIN)
 		_MAIN.show()

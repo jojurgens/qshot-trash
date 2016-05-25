@@ -1,9 +1,15 @@
 2.6.1
-2.6.1-beta2
+2.6.1-beta3
 doc:2.6
 released:2016-05-12
 
 ==================================================
+
+# 2.6.0e - 2016-05-25
+* Goddamn fps fix
+* Engine attach Rollbar
+* qshot.PRINT() bugfix
+
 # 2.6.0d - 2016-05-24
 
 * sys.stdout.flush bugfix

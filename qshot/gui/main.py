@@ -102,11 +102,12 @@ class QshotWindow(qtwindow.MainWindow):
 	             error_log = '',
 	             clear_settings = False,
 	             load_entity = None,
+	             errorlogger = '',
 	             **kwargs):
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		if qshot.MEGA:
 			if not APP:
-				APP = qshot.application.QshotApp()
+				APP = qshot.application.QshotApp(errorlogger=errorlogger)
 			self.APP = APP
 			self.APP.window = self
 		else:
