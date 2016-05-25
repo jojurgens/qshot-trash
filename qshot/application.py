@@ -16,10 +16,10 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', ):
+	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
 		self.app_id = self.__id__
 		self.id = self.__id__
-		super(QshotApp, self).__init__(app, widget, projectname)
+		super(QshotApp, self).__init__(app, widget, projectname, errorlogger)
 
 		self.THINGS = {'BatchGuiApp':[],
 			           'tagCombo': {},

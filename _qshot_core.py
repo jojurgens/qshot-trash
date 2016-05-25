@@ -16,9 +16,15 @@ if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 MAYA = 'maya' in sys.executable.lower()
 
 class Engine(object):
-	def __init__(self):
+	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
 		self._applications = []
+		
+		if errorlogger=='rollbar':
+			import qshot
+			self.errorlogger = qshot.attach_rollbar()
+		else:
+			self.errorlogger
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -43,7 +49,7 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname=''):
+	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 		if app:
@@ -51,7 +57,7 @@ class Application(object):
 			self.engine = app.engine
 		else:
 			self._parent_app = None
-			self.engine = Engine()
+			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
 		if MAYA and not widget:
