@@ -1,6 +1,7 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
-           'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES']
+           'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
+           'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL']
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
