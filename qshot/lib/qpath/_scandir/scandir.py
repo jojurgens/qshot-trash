@@ -27,11 +27,11 @@ import os
 import sys
 
 try:
-    import qshot.lib.qpath._scandir._py27_win32._scandir as _scandir
+    import _py27_win32._scandir as _scandir
 except ImportError as err:
     print err
     try:
-        import qshot.lib.qpath._scandir._py27_win64._scandir as _scandir
+        import _py27_win64._scandir as _scandir
     except ImportError as err:
         print err
         _scandir = None
@@ -40,8 +40,6 @@ try:
     import ctypes
 except ImportError:
     ctypes = None
-_scandir = None
-ctypes = None
 
 if _scandir is None:
     print '_scandir is None'
