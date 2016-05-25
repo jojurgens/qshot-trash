@@ -48,7 +48,7 @@ for seq in seqs.records:
 
 """
 import time
-from qshot import Path
+from qshot import Path, PRINT
 import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 import qshot.sql.events
@@ -352,10 +352,8 @@ def task_set_thumbnail_shot(projectname='', commit=True, events=False,
 					task._thumbnail = shot._thumbnail
 					changed.append(task)
 			else:
-				try:
-					print 'NO THUMBNAIL', task.__repr__()
-				except:
-					print 'NO THUMBNAIL', 'unicode error'
+				PRINT(u'NO THUMBNAIL on %s' % task.__repr__(),
+				      error_text='NO THUMBNAIL on task %s' % task.id),
 
 	if commit:
 		_commit()
@@ -500,10 +498,8 @@ def note_set_links(commit=True, events=False, active_projects=True):
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n)
 		else:
-			try:
-				print 'Not linked to task',n
-			except:
-				print 'Not linked to task',n.id
+			PRINT('Not linked to task %s %s %s %s' % (n.link_code, n.step, n.projectname, n),
+			      error_text='Not linked to task %s' % n.id)
 
 	for n in no_project:
 		#prinxt n.subject, n.shots, n.assets, n.tasks
