@@ -721,7 +721,7 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, flush=False):
+def PRINT(text, flush=False, *fuckbunny):
 	if 'pythonw' in _sys.executable:
 		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
 		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
