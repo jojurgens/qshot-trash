@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -9,12 +11,59 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot.api.shot as api_shot
+from qshot.sql.helpers import print_query
 from qshot.config_tasks import STATUSES, WAITING, WORKING, FINAL, NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity
 
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
+
+
+def fix_retired_tasks(entities):
+	fuckdirty = False
+	for x in entities:
+		#tasks.extend(s.tasks)
+		for t in x.tasks:
+			if t.retired:
+				if t._metadata:
+					metadata = eval(t._metadata)
+				else:
+					metadata = {}
+				metadata.update({'retire_error': {'link_type': t.link_type,
+				                                  'project':   t.project_id,
+				                                  'asset':     t.asset_id,
+				                                  'sequence':  t.sequence_id,
+				                                  'shot':      t.shot_id,
+				                                  'notes':     [x.id for x in t.notes]}})
+				print t
+				print metadata
+				print
+				t.project = None
+				t.shot = None
+				t.asset = None
+				t.sequence = None
+				if t.notes:
+					t.notes = []
+					print 'task has notes:', [x.id for x in t.notes]
+				fuckdirty = True
+	return fuckdirty
+
+
+
+
+##	ttasks = {}
+##	for t in tasks:
+##		if t.code in ttasks:
+##			print(u'Duplicate code: '+t.code)
+##		ttasks[t.code] = t
+##	ttasks = {}
+##	for t in tasks:
+##		key = (t.shot_id, t.asset_id, t.step)
+##		if key in ttasks:
+##			print(u'Duplicate code: %s' % key)
+##		ttasks[key] = t
+
 def find_tasks(projectname, seqname=None):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
@@ -27,6 +76,17 @@ def find_tasks(projectname, seqname=None):
 
 	seqs = query_seq.all()
 	shots = query_shot.all()
+
+	if fix_retired_tasks(seqs):
+		Sequence.commit()
+		seqs = query_seq.all()
+
+	if fix_retired_tasks(shots):
+		Shot.commit()
+		shots = query_shot.all()
+		fistfuck_diddle_diddle = fix_retired_tasks(shots)
+		if fistfuck_diddle_diddle:
+			raise Exception('fistfuck_diddle_diddle')
 
 	TASKS = {}
 	for q in seqs:
@@ -61,8 +121,11 @@ def do_the_shit(TASKS, commit=False):
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	for q in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[q]
+		if not seqtasks_all:
+			print 'No tasks on sequence', q
+			continue
 		wish = False
-# 2015-11-27 
+# 2015-11-27
 ##		comp_statuses = []
 ##		if 	seqtasks_all.get('comp'):
 ##			for status, whatev in seqtasks_all['comp'].get('status'):
@@ -393,6 +456,7 @@ def run(projectname, seqname=None):
 if __name__=='__main__':
 	import sys
 	run(sys.argv[1])
+	#run('odd')
 
 
 
