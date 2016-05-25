@@ -58,7 +58,7 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 			continue
 		value = getattr(entity, code)
 		if value not in (None, ''):
-			print '    ',code.ljust(20), value
+			#print '    ',code.ljust(20), value
 			setattr(new_entity, code, value)
 
 	message = 'Duplicate of %s/%s (%s)' % (entity.projectname, entity.code, entity.id)
@@ -111,7 +111,7 @@ def duplicate_version(entity, new_shot, suffix='', commit=True):
                           sequence = new_shot.sequence,
                           shot = new_shot)
 	columns = entity.columns(relationships=False)
-	print '-' * 80
+	#print '-' * 80
 	print new_entity
 
 	for code in sorted(columns.keys()):
@@ -120,11 +120,12 @@ def duplicate_version(entity, new_shot, suffix='', commit=True):
 			continue
 		value = getattr(entity, code)
 		if value not in (None, ''):
-			print '    ',code.ljust(20), value
+			#print '    ',code.ljust(20), value
 			setattr(new_entity, code, value)
 
 	if entity.projectname=='solan':
 		new_entity.path_root = 'R:/feature/solan1'
+		new_entity.path_base = 'R:/feature/solan1/' + entity.path_base
 		if entity.audio:
 			new_entity.audio = 'R:/feature/solan1/' + entity.audio
 
@@ -140,9 +141,9 @@ def duplicate_version(entity, new_shot, suffix='', commit=True):
 
 if __name__=='__main__':
 	PROJECT = m.Project.find_one(m.Project.code=='solan1_textless2')
-	old_shots = m.Shot.find(m.Shot.tagstr.like('%imgText%'),
-	                    m.Shot.projectname=='solan',
-		                joinedload=['sequence','versions'])
+	old_shots = m.Shot.find(m.Shot.tagstr.like('%q_imgText%'),
+	                        m.Shot.projectname=='solan',
+	                        joinedload=['sequence','versions'])
 	new_seqs  = dict((x.code,x) for x in PROJECT.sequences)
 	new_shots = dict((x.code,x) for x in PROJECT.shots)
 	old_seqs = sorted(set([x.sequence for x in old_shots]))
