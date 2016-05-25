@@ -29,31 +29,45 @@ def test():
     walked = []
     IMSEQS, VERSIONS = [],[]
     #import qshot.entities.version.scan_folders5 as scan
+
     import qshot.lib.qpath.imseq2 as qpath_imseq
-    for rootdir, subdirs, files in walk(r'N:\knutsen\footage\q005.0\shots', win32=WIN32):
-        #filelist = flatten(rootdir, subdirs, files)
-        walked.append((rootdir, subdirs, files))
+    times = []
+    for i in [1]:
+        tm = time.time()
+        for rootdir, subdirs, files in walk(r'N:\Odd\footage\q009.0\shots', win32=WIN32):
+            #filelist = flatten(rootdir, subdirs, files)
+            #print len(files),'-',rootdir
+            walked.append((rootdir, subdirs, files))
+        print 'walked:',round(time.time()-tm, 3)
+        times.append(time.time()-tm)
+    print 'Average', sum(times) / len(times)
+    """
+    walked: 5.245
+    Average 5.24499988556
+    stat: 41.102
+    """
+
     files = flatten(walked, WIN32)
     tm = time.time()
     for f in files:
         os.stat(f)
     print 'stat:', round(time.time()-tm, 3)
-        #print wentry
-    imseqs = qpath_imseq.extract_sequences(walked,
-                                           minimum_length=6,
-                                           get_size = False,
-                                           get_date = False,
-                                           exclude_filetypes=None)
-####        if imseqs:
-####            version = scan.extract_filesystem_version(imseqs)
-####            if version:
-####                VERSIONS.append(version)
-##
-##    print 'NEW WALK', round(time.time()-tm, 3)
-##    files = flatten(wlak2)
-####    print len(wlak1), len(files)
-####    wentry
-##    files
+##        #print wentry
+####    imseqs = qpath_imseq.extract_sequences(walked,
+####                                           minimum_length=6,
+####                                           get_size = False,
+####                                           get_date = False,
+####                                           exclude_filetypes=None)
+######        if imseqs:
+######            version = scan.extract_filesystem_version(imseqs)
+######            if version:
+######                VERSIONS.append(version)
+####
+####    print 'NEW WALK', round(time.time()-tm, 3)
+####    files = flatten(wlak2)
+######    print len(wlak1), len(files)
+######    wentry
+####    files
 
 if __name__=='__main__':
     test()

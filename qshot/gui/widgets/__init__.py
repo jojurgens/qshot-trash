@@ -108,7 +108,6 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		if not self.data:
 			return
 		if self.first_empty and idx == 0:
-			self.changed.emit('')
 			self.signal_combo_changed.emit('')
 			self.setToolTip('')
 			self.setStatusTip('')
@@ -116,7 +115,6 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 		elif self.first_empty:
 			idx -= 1
 
-		self.changed.emit(self.data[idx])
 		self.signal_combo_changed.emit(self.data[idx])
 
 		self.setToolTip(self.data[idx]['name'])

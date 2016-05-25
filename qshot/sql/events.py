@@ -15,13 +15,13 @@ Events are installed in three places:
   * new/old value: str value not in quotes
   * screw old/new value fields - we need datatypes
   * use pickle for meta (faster than eval, less searchable)
-  
-  Maybe use formatted string for text: less space; allows html formatting. 
+
+  Maybe use formatted string for text: less space; allows html formatting.
   ::
-  
+
     ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
 	{username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
-	
+
   * Actually, then we don't need description at all
   * Nah, less work to search, and readable directly in database.
   * Deal with it later when we have a million database records.
@@ -29,14 +29,15 @@ Events are installed in three places:
 """
 
 """
-SELECT * FROM eventlog WHERE description LIKE "%'created_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'path_thumbnail'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_by_str'%";
-SELECT * FROM eventlog WHERE description LIKE "%'updated_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'created_at'%";
-SELECT * FROM eventlog WHERE description LIKE "%'retired' ON %s '%s' FROM NONE TO 0%";
-SELECT * FROM eventlog WHERE description LIKE "%'comment' on Task 'solan/%";
-SELECT * FROM eventlog WHERE description LIKE "%on Media%";
+
+SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
+FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
+
+
+DELETE FROM eventlog WHERE attribute_name='_thumbnail';
+DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
+DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
+
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
