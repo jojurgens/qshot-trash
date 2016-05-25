@@ -24,7 +24,7 @@ class Engine(object):
 			import qshot
 			self.errorlogger = qshot.attach_rollbar()
 		else:
-			self.errorlogger
+			self.errorlogger = None
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
