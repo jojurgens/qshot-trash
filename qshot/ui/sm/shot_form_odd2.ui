@@ -3783,7 +3783,7 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>MovieAgeWarning</class>
    <extends>QLabel</extends>
-   <header>qshot.gui.pages.details_widgets</header>
+   <header>qshot.gui.pages.details_moviepanel</header>
   </customwidget>
  </customwidgets>
  <tabstops>

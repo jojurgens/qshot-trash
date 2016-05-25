@@ -297,7 +297,18 @@ class Ui_Form(object):
 
 		self.movieWarning = MovieAgeWarning(self.mainFrame_right)
 		self.movieWarning.setMinimumSize(QtCore.QSize(170, 0))
-		self.movieWarning.setStyleSheet(_fromUtf8("color:yellow"))
+		palette = QtGui.QPalette()
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(255, 255, 0))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
+		brush = QtGui.QBrush(QtGui.QColor(120, 120, 120))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
+		self.movieWarning.setPalette(palette)
+		self.movieWarning.setStyleSheet(_fromUtf8(""))
 		self.movieWarning.setText(_fromUtf8(""))
 		self.movieWarning.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing)
 		self.movieWarning.setObjectName(_fromUtf8("movieWarning"))
@@ -478,7 +489,7 @@ class Ui_Form(object):
 		self.horizontalLayout_21.setContentsMargins(-1, 0, -1, -1)
 		self.horizontalLayout_21.setObjectName(_fromUtf8("horizontalLayout_21"))
 
-		self.f_tagstr = TagWidget(self.box_notes)
+		self.f_tagstr = TagEditor(self.box_notes)
 		self.f_tagstr.setMinimumSize(QtCore.QSize(0, 59))
 		self.f_tagstr.setMaximumSize(QtCore.QSize(16777215, 87))
 		font = QtGui.QFont()
@@ -624,7 +635,7 @@ class Ui_Form(object):
 		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_27.addItem(spacerItem6)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_27)
-		self.f_sm_puppet = TagWidget(self.box_sets_props)
+		self.f_sm_puppet = TagEditor(self.box_sets_props)
 		self.f_sm_puppet.setMinimumSize(QtCore.QSize(0, 0))
 		self.f_sm_puppet.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
@@ -657,7 +668,7 @@ class Ui_Form(object):
 		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_25.addItem(spacerItem7)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_25)
-		self.f_sm_prop_anim = TagWidget(self.box_sets_props)
+		self.f_sm_prop_anim = TagEditor(self.box_sets_props)
 		self.f_sm_prop_anim.setMinimumSize(QtCore.QSize(0, 71))
 		self.f_sm_prop_anim.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		font = QtGui.QFont()
@@ -1226,7 +1237,7 @@ class Ui_Form(object):
 		self.rb_dialogueYes.setStyleSheet(_fromUtf8("font-size: 8pt"))
 		self.rb_dialogueYes.setObjectName(_fromUtf8("rb_dialogueYes"))
 
-		self.f_assets_set = TagWidget(self.guiTrash)
+		self.f_assets_set = TagEditor(self.guiTrash)
 		self.f_assets_set.setGeometry(QtCore.QRect(130, 50, 139, 40))
 		self.f_assets_set.setMinimumSize(QtCore.QSize(110, 40))
 		self.f_assets_set.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -1710,10 +1721,11 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.qt.widgets.filmstrip import FilmStripButton
-from qshot.qgrid.gridCombo import GridSelectCombo
-from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, TagWidget, LineEdit
+from qshot.gui.tagEditor2 import TagEditor
+from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, LineEdit
 from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, MovieAgeWarning, WebView
+from qshot.qgrid.gridCombo import GridSelectCombo
+from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 
