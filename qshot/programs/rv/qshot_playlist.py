@@ -297,7 +297,7 @@ def _set_fps(cut, rv_options):
 		try:
 			cut['fps'] = cut['_entity']['project']['fps']
 		except:
-			cut['fps'] = self.rv_options['outfps']
+			cut['fps'] = rv_options.get('outfps', 25)
 	if cut['fps'] == 0:	
 		cut['fps'] = 24
 
