@@ -15,9 +15,9 @@ more details on its inclusion into Python 3.5
 scandir is released under the new BSD 3-clause license. See
 LICENSE.txt for the full license text.
 """
-
 from __future__ import division
 
+WIN32 = True
 from errno import ENOENT
 from os import listdir, lstat, stat, strerror
 from os.path import join, islink
@@ -27,17 +27,26 @@ import os
 import sys
 
 try:
-    import py27_win32._scandir as _scandir
-except ImportError:
+    import qshot.lib.qpath._scandir._py27_win32._scandir as _scandir
+except ImportError as err:
+    print err
     try:
-        import py27_win64._scandir as _scandir
-    except ImportError:
+        import qshot.lib.qpath._scandir._py27_win64._scandir as _scandir
+    except ImportError as err:
+        print err
         _scandir = None
 
 try:
     import ctypes
 except ImportError:
     ctypes = None
+_scandir = None
+ctypes = None
+
+if _scandir is None:
+    print '_scandir is None'
+if ctypes is None:
+    print 'ctypes is None'
 
 if _scandir is None and ctypes is None:
     import warnings
@@ -581,7 +590,7 @@ else:
     scandir = scandir_generic
 
 
-def _walk(top, topdown=True, onerror=None, followlinks=False):
+def _walk(top, topdown=True, onerror=None, followlinks=False, win32=WIN32):
     """Like Python 3.5's implementation of os.walk() -- faster than
     the pre-Python 3.5 version as it uses scandir() internally.
     """
@@ -623,7 +632,10 @@ def _walk(top, topdown=True, onerror=None, followlinks=False):
         if is_dir:
             dirs.append(entry.name)
         else:
-            nondirs.append(entry.name)
+            if win32:
+                nondirs.append(entry)
+            else:
+                nondirs.append(entry.name)
 
         if not topdown and is_dir:
             # Bottom-up: recurse into sub-directory, but exclude symlinks to
@@ -641,7 +653,7 @@ def _walk(top, topdown=True, onerror=None, followlinks=False):
                 walk_into = not is_symlink
 
             if walk_into:
-                for entry in walk(entry.path, topdown, onerror, followlinks):
+                for entry in walk(entry.path, topdown, onerror, followlinks, win32):
                     yield entry
 
     # Yield before recursion if going top down
@@ -656,7 +668,7 @@ def _walk(top, topdown=True, onerror=None, followlinks=False):
             # the caller can replace the directory entry during the "yield"
             # above.
             if followlinks or not islink(new_path):
-                for entry in walk(new_path, topdown, onerror, followlinks):
+                for entry in walk(new_path, topdown, onerror, followlinks, win32):
                     yield entry
     else:
         # Yield after recursion if going bottom up
@@ -670,7 +682,7 @@ else:
     # https://github.com/benhoyt/scandir/issues/54
     file_system_encoding = sys.getfilesystemencoding()
 
-    def walk(top, topdown=True, onerror=None, followlinks=False):
+    def walk(top, topdown=True, onerror=None, followlinks=False, win32=WIN32):
         if isinstance(top, bytes):
             top = top.decode(file_system_encoding)
-        return _walk(top, topdown, onerror, followlinks)
+        return _walk(top, topdown, onerror, followlinks, win32)

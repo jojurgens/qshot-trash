@@ -298,8 +298,8 @@ def _set_fps(cut, rv_options):
 			cut['fps'] = cut['_entity']['project']['fps']
 		except:
 			cut['fps'] = rv_options.get('outfps', 24)
-	if cut['fps'] == 0:	
-		cut['fps'] = 24
+	if cut['fps'] == 0:
+		cut['fps'] = 25
 
 
 def _set_handles(shot, version, options,
