@@ -1710,7 +1710,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.qt.widgets.filmstrip import FilmStripButton
+from qshot.thumbnail.widgets import FilmStripButton
 from qshot.qgrid.gridCombo import GridSelectCombo
 from qshot.gui.pages.details_widgets import CompletionTextEdit, ComboBox, TagWidget, LineEdit
 from qshot.gui.pages.details_moviepanel import _AutoResizeScrollArera, MovieAgeWarning, WebView
