@@ -299,7 +299,7 @@ def _set_fps(cut, rv_options):
 		except:
 			cut['fps'] = self.rv_options['outfps']
 	if cut['fps'] == 0:	
-		cut['fps'] = self.rv_options['outfps']		
+		cut['fps'] = 24
 
 
 def _set_handles(shot, version, options,
