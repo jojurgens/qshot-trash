@@ -681,6 +681,7 @@ else:
     file_system_encoding = sys.getfilesystemencoding()
 
     def walk(top, topdown=True, onerror=None, followlinks=False, win32=WIN32):
+        top = unicode(top)
         if isinstance(top, bytes):
             top = top.decode(file_system_encoding)
         return _walk(top, topdown, onerror, followlinks, win32)

@@ -162,6 +162,8 @@ using it instead of creating a tree."""
             print('Creating tree at {0}: depth={1}, num_dirs={2}, num_files={3}'.format(
                 tree_dir, DEPTH, NUM_DIRS, NUM_FILES))
             create_tree(tree_dir)
+    print 'Benchmark', tree_dir
+    tree_dir = unicode(tree_dir)
 
     if options.scandir == 'generic':
         scandir.scandir = scandir.scandir_generic
