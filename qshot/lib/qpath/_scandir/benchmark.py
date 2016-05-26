@@ -5,6 +5,7 @@ import os
 import stat
 import sys
 import timeit
+import time
 print sys.executable
 
 import warnings
@@ -64,18 +65,21 @@ def create_tree(path, depth=DEPTH):
 
 def get_tree_size(path):
     """Return total size of all files in directory tree at path."""
-    size = 0
+    size, count = 0, 0
     try:
         for entry in scandir.scandir(path):
             if entry.is_symlink():
                 pass
             elif entry.is_dir():
-                size += get_tree_size(os.path.join(path, entry.name))
+                treesize, treecount = get_tree_size(os.path.join(path, entry.name))
+                size += treesize
+                count += treecount
             else:
                 size += entry.stat().st_size
+                count += 1
     except OSError:
         pass
-    return size
+    return size, count
 
 
 def benchmark(path, get_size=False):
@@ -83,17 +87,21 @@ def benchmark(path, get_size=False):
 
     if get_size:
         def do_os_walk():
-            size = 0
+            size, count = 0, 0
+            tm = time.time()
             for root, dirs, files in os.walk(path):
                 for filename in files:
                     fullname = os.path.join(root, filename)
                     st = os.lstat(fullname)
                     if not stat.S_ISLNK(st.st_mode):
                         size += st.st_size
-            sizes['os_walk'] = size
+                        count += 1
+            sizes['os_walk'] = (size, count, time.time()-tm)
 
         def do_scandir_walk():
-            sizes['scandir_walk'] = get_tree_size(path)
+            tm = time.time()
+            size, count = get_tree_size(path)
+            sizes['scandir_walk'] = (size, count, time.time()-tm)
 
     else:
         def do_os_walk():
@@ -113,19 +121,21 @@ def benchmark(path, get_size=False):
     scandir_walk_time = 1000000
     N = 3
     for i in range(N):
-        print('Benchmarking walks on {0}, repeat {1}/{2}...'.format(
-            path, i + 1, N))
         os_walk_time = min(os_walk_time, timeit.timeit(do_os_walk, number=1))
+
+        print('Benchmarking walks on {0}, repeat {1}/{2} - {3} files - {4:.3f}/{5:.3f} seconds)...'.format(
+            path, i + 1, N, sizes['scandir_walk'][1], sizes['os_walk'][2],sizes['scandir_walk'][2]))
+
         scandir_walk_time = min(scandir_walk_time,
                                 timeit.timeit(do_scandir_walk, number=1))
 
     if get_size:
-        if sizes['os_walk'] == sizes['scandir_walk']:
+        if sizes['os_walk'][0] == sizes['scandir_walk'][0]:
             equality = 'equal'
         else:
             equality = 'NOT EQUAL!'
-        print('os.walk size {0}, scandir.walk size {1} -- {2}'.format(
-            sizes['os_walk'], sizes['scandir_walk'], equality))
+##        print('os.walk size {0}, scandir.walk size {1} -- {2}'.format(
+##            sizes['os_walk'], sizes['scandir_walk'][0], equality))
 
     print('os.walk took {0:.3f}s, scandir.walk took {1:.3f}s -- {2:.1f}x as fast'.format(
           os_walk_time, scandir_walk_time, os_walk_time / scandir_walk_time))
@@ -216,3 +226,10 @@ using it instead of creating a tree."""
 # py27 : os.walk took 7.739s, scandir.walk took 0.307s -- 25.2x as fast
 #        os.walk took 7.348s, scandir.walk took 0.300s -- 24.5x as fast
 #        os.walk took 7.934s, scandir.walk took 0.306s -- 25.9x as fast
+
+
+
+##"""
+# N:\Odd\footage\q009.0\shots\ -
+##4629 files
+## - on network: 6.323s
