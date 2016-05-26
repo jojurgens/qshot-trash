@@ -10,7 +10,7 @@ import qshot.entities.task.page.task_sidebar_box as task_sidebar_box
 import qshot.sql.helpers as sqh
 import qshot.config_tasks as cnf_tasks
 
-NEW_BOXES = qshot.USERNAME in ('jo','joju','alvarao','raymond','carl')
+NEW_BOXES = True
 
 
 class SideBar(shot_sidebar.SideBar):

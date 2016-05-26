@@ -60,15 +60,15 @@ class SideBar(sidebar.SideBar):
 
 		APP = qshot._get_app_from_parent(self.parent())
 		APP.register_widget('Asset', self.config_page['project']['id'],
-		                    'tagListWidget', self.boxes['tags'].listWidget)
+				            'tagListWidget', self.boxes['tags'].listWidget)
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
 				                                        self._WIDGETNAMEX+'/box/asset_subtype',
 				                                        subtypes, 140)
-			#Box_FilterColumn(self, 'Asset', self._projectname,
-			#                 column='subtype', objectName=self.objectName())
+		#Box_FilterColumn(self, 'Asset', self._projectname,
+		#                 column='subtype', objectName=self.objectName())
 
 		self.boxes['taskfilters'] = \
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
@@ -219,7 +219,7 @@ class Box_FilterColumn(sidebar.Box):
 
 	def getdata(self, asset_types=None):
 		return requests._asset_sidebar__get_values_n_count_1(
-		                           self._projectname, self._column, asset_types)
+			self._projectname, self._column, asset_types)
 
 	def build(self):
 		super(Box_FilterColumn, self).build()
