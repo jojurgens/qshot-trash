@@ -191,4 +191,28 @@ using it instead of creating a tree."""
     else:
         print('Comparing against builtin version of os.walk()')
 
-    benchmark(tree_dir, get_size=options.size)
+    benchmark(tree_dir, get_size=True)
+
+# N:\Odd\footage\q009.0\shots\q009.0_s002.0
+# nosize: os.walk took 36.769s, scandir.walk took 4.083s -- 9.0x as fast
+#   size: os.walk took 64.526s, scandir.walk took 4.150s -- 15.5x as fast
+#         os.walk took 60.480s, scandir.walk took 3.951s -- 15.3x as fast
+
+# server: NOT EVEN FUNNY
+
+
+# N:\Odd\footage\q009.0\shots\q009.0_s002.0 (no size)
+# py26 : os.walk took 3.201s, scandir.walk took 0.294s -- 10.9x as fast
+#        os.walk took 4.495s, scandir.walk took 0.296s -- 15.2x as fast
+#        os.walk took 3.199s, scandir.walk took 0.286s -- 11.2x as fast
+
+# py27 : os.walk took 6.699s, scandir.walk took 0.310s -- 21.6x as fast
+#        os.walk took 4.392s, scandir.walk took 0.248s -- 17.7x as fast
+#        os.walk took 3.250s, scandir.walk took 0.185s -- 17.6x as fast
+
+# N:\Odd\footage\q009.0\shots\q009.0_s002.0 (size)
+# py26 : os.walk took 5.343s, scandir.walk took 0.312s -- 17.1x as fast
+#        os.walk took 5.964s, scandir.walk took 0.343s -- 17.4x as fast
+# py27 : os.walk took 7.739s, scandir.walk took 0.307s -- 25.2x as fast
+#        os.walk took 7.348s, scandir.walk took 0.300s -- 24.5x as fast
+#        os.walk took 7.934s, scandir.walk took 0.306s -- 25.9x as fast

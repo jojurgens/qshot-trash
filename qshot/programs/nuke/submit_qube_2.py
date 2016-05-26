@@ -137,7 +137,7 @@ if IS_NUKE and not NUKE_PATH:
 		         'or\n'
 		         'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2\n')
 	raise OSError('NUKE_PATH not set')
-elif 'qscripts' not in NUKE_PATH:
+elif not NUKE_PATH or 'qscripts' not in NUKE_PATH:
 	# hakke only fix haha
 	NUKE_PATH = 'S:/pipeline/qscripts/qScripts_current/qscripts/apps/nuke2'
 
