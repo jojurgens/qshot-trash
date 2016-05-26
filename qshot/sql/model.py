@@ -1101,13 +1101,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	code = sq.Column(sq.Unicode(2048))
 
 	step        = sq.Column(sq.String(32), default='')
-	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
-	status_changed = sq.Column(sq.DateTime, nullable=True)
+	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
+	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))

@@ -100,21 +100,22 @@ class NukeActions(QtCore.QObject):
 			resubmit_menu.setTitle('Resubmit Comp Renders')
 			self.menu.addMenu(resubmit_menu)
 			# FIXME 7663 crappy signal_command
-			for new_version, batch in ([True, True], [True, False], ('',''),
+			for create_new_version, batch in ([True, True], [True, False], ('',''),
 			                           [False, True], [False, False]):
-				if new_version=='':
+				if create_new_version=='':
 					resubmit_menu.addSeparator()
 				else:
-					label = '%s (%s)' % (['reuse version', 'new version'][new_version],
+					label = '%s (%s)' % (['reuse version', 'new version'][create_new_version],
 					                     ['gui','batch'][batch])
 					args = {'entities': self.menu.selectedEntities(),
 					        'batch': batch,
-					        'new_version': new_version}
+					        'create_new_version': create_new_version}
 					callback =  lambda x, args=args: \
 					    self.menu.signal_command.emit('resubmit_comp_render', args)
 
 					qth.makeAction(resubmit_menu, "Resubmit Comp Render - " + label,
-					               callback, icon = qicons.apps.qube)
+					               callback, icon = qicons.apps.qube,
+					               enabled = batch)
 
 	def commands(self):
 		menu = self.menu

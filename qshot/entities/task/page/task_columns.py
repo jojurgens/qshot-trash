@@ -62,6 +62,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		                            'due_date': 74,
 		                            'hack': 0,
 		                            'id': 38,
+		                            'priority': 29,
 		                            'link': 116,
 		                            'note_count': 20,
 		                            'projectname': 48,
@@ -109,6 +110,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('status_changed',   '',   'str',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
+		    ('priority',   '',                'int',     True  , {}),
 		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
 
 		    ('duration',   'Estimated Days',   'float',      True,

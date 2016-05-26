@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 
 QSHOT_3 = True
 QGRID1 = True
@@ -425,6 +426,9 @@ USER_SIGNATURES = {
 	'martin':  'mask'
 }
 
+# 2.6 merge
+#	if ' ' in _USERNAME:
+#		_USERNAME = _USERNAME.split(' ')[0]
 
 import qshot.loggers as _loggers
 class Command(object):
@@ -606,6 +610,34 @@ def _get_app_from_parent(parent):
 		if i==100:
 			raise RuntimeError('APP')
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+
+
+def PRINT(text, error_text='', flush=False):
+	if isinstance(error_text, bool):
+		print TypeError('qshot.PRINT error_text is bool')
+		flush = error_text
+		error_text = ''
+	if 'pythonw' in _sys.executable:
+		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
+		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
+		# to happen every now and then when starting a pyw file with os.startfile
+		return
+	try:
+		print(text)
+	except UnicodeEncodeError:
+		# TODO: do something better here
+		if error_text:
+			print error_text
+		else:
+			print 'unicode print error'
+	if flush:
+		try:
+			_sys.stdout.flush()
+		except Exception as err:
+			print('Print error: ' + repr(err))
+
+
 
 if __name__=='__main__':
 	print get_environment()['text']

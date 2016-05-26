@@ -2,7 +2,7 @@ import qshot
 from qshot import Path
 BETA = qshot.__version__.startswith('2.4')
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
-DEFAULT_FPS = 24
+DEFAULT_FPS = 24 # dbconfig
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,

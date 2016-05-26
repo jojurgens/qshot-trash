@@ -1,3 +1,4 @@
+raise Exception('merge mess')
 import time
 import datetime as dt
 import qshot.api
@@ -482,6 +483,7 @@ def run(projectname, *args, **kwargs):
 if __name__=='__main__':
 	import sys
 	run(sys.argv[1])
+	#run('odd')
 
 
 

@@ -1,10 +1,11 @@
-3.0-beta12
-3.0-beta12
+3.0-beta13
+3.0-beta13
 doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta12 - 2016-05-23
 Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
+Released to everyone (by accident)
 
 3.0-beta11 - 2016-05-19
 NUKE EXR replace fix for Hakkebakke
@@ -39,6 +40,20 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
 ==================================================
+
+# 2.6.0e - 2016-05-25
+* Goddamn fps fix
+* Engine attach Rollbar
+* qshot.PRINT() bugfix
+
+# 2.6.0d - 2016-05-24
+
+* sys.stdout.flush bugfix
+* qshot.PRINT function
+* launcher unc path replacement bugfix
+* Version FileTypeBox.get_filters() return {} when nothing selected, not empty condition
+* Add Shapes step, remove Fur step on Elias
+
 
 # 2.6 - 2016-05-19
 

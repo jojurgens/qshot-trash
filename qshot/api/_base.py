@@ -428,6 +428,8 @@ def resolve_user(pattern, records=None, errors='strict'):
 		return pattern
 	if isinstance(pattern, (int, long)):
 		return m.User.find_one(m.User.id==pattern)
+	if isinstance(pattern, dict):
+		return m.User.find_one(m.User.id==pattern['id'])
 
 	if records:
 		records_by_name = dict((r.name, r) for r in records)

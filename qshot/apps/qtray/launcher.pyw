@@ -63,14 +63,14 @@ NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalA
 PROGRAMS  = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
                       'Nuke 9 (no scripts/plugins)',
-                      '-', 
+                      '-',
                       'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
                       'Nuke 10 (no scripts/plugins)',
                       '-',
                       'Nuke Studio',
-                      '-', 
+                      '-',
                       'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
-                      '-', 
+                      '-',
                       'Nuke 10/Qshot 3 beta', 'NukeX 10/Qshot 3 beta', 'Nuke 10 Assist/Qshot 3 beta'],
     'nuke_default': 'Nuke 9',
     'nuke': {
@@ -330,7 +330,7 @@ class QLaunch(_base):
 
 		self.menu_maya.addSeparator()
 		action = qth.makeAction(self.menu_maya, 'Maya Launcher...',
-		                        lambda: self.startfileandclose(self.menu_maya, 
+		                        lambda: self.startfileandclose(self.menu_maya,
 		                                                       r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw"),
 		                        qicons.launcher.launch)
 
@@ -404,7 +404,7 @@ class QLaunch(_base):
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('maya', version)
 			try:
-				mayas = dict((name, [qicons.logos.maya, path]) 
+				mayas = dict((name, [qicons.logos.maya, path])
 				             for name,path in _get_maya_versions())
 				puke = mayas[version]
 				self.gui.b_maya.setIcon(mayas[version][0].getQIcon())
@@ -453,7 +453,7 @@ class QLaunch(_base):
 
 	def _launch_maya(self, *x):
 		version = self.versions['maya']
-		mayas = dict((name, path) 
+		mayas = dict((name, path)
 		             for name,path in _get_maya_versions())
 		print mayas[version]
 		startfile(mayas[version])
@@ -551,7 +551,7 @@ def startfile(path, widget=None, write_bat=False):
 		# Qvisten UNC hack
 		path = path.lower().replace('/','\\')\
 		    .replace('n:',r'\\qfile01\feature')\
-		    .replace('p:',r'\\\\qfile01\commercial')\
+		    .replace('p:',r'\\qfile01\commercial')\
 		    .replace('r:',r'\\qarchive01\archive')\
 		    .replace('s:',r'\\qfile01\pipeline')
 	if write_bat:

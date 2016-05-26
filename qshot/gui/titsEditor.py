@@ -255,16 +255,17 @@ class Cell(qgrid_data.Cell):
 
 	def get_tooltip(self):
 		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))
-		text = ['<table>']
+		text = [u'<table>']
 		text = []
 		for ass in assets:
-			typ = '<td nowrap style="color:rgb(77,77,77)">{type}</td>'
-			code = '<td nowrap><b>{code}</b></td></tr>'
+			# todo: none-ascii html chars
+			typ = u'<td nowrap style="color:rgb(77,77,77)">{type}</td>'
+			code = u'<td nowrap><b>{code}</b></td></tr>'
 			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
-			text.append('<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
+			text.append(u'<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
 
 		#text.append('</table>')
-		return '<br>'.join(text)
+		return u'<br>'.join(text)
 
 
 def afterDelegateSetValue(view, tags):
