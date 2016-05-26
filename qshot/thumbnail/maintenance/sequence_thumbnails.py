@@ -1,0 +1,63 @@
+# ------------------------------------------------------------------------------
+# set sys.path
+import os,sys,imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+startup.startup()
+del(imp, startup)
+# ------------------------------------------------------------------------------
+
+from qshot import Path
+import datetime
+from qshot.api.find import fancyfind
+import qshot.reader2 as read
+import qshot.thumbnail_party as thumbnail_party
+import qshot._shameful_hacks as shame
+
+def go_baby(projectname):
+	seqs = fancyfind('Sequence', project=projectname,
+		             joinedload=['shots'])
+	for seq in seqs.records:
+		if not seq._thumbnail:
+			continue
+		seq_thumbnail = seq.thumbnail
+
+		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13]
+		read.add_master_version_to_shot(seq.shots, 'date',
+			                            inject=True, inject_thumbnail=False)
+		shot_thumbnails = []
+		for s in seq.shots:
+			if s.version_latest:
+				if s.version_latest['_thumbnail']:
+					shot_thumbnails.append(eval(s.version_latest['_thumbnail']))
+			if s.code == seqthumb_sourceshot:
+				seq_thumbnail = eval(s.version_latest['_thumbnail'])
+			if len(shot_thumbnails)<3:
+				continue
+
+		thumbpath = shame.thumbnail_path_2015('Sequence', seq.projectname, seq.id)
+		#filmstrip_path = (thumbdir+'/'+thumbfile.format('jpg')).replace('//','/')
+		filmstrip_path  = Path(thumbpath['path']).parent / seq.code+'_filmstrip_%i.jpg'
+		#filmstrip_path = '%s/%s_filmstrip_%s.jpg' % (filmstrip_path, seq.code, '%i')
+		filmstrip_path.parent.mkdir()
+
+		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
+
+		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
+		strip = thumbnail_party.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
+
+		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
+		seq_thumbnail['filmstrip_gapsize'] = None
+		seq_thumbnail['filmstrip_path'] = filmstrip_path
+		seq_thumbnail.pop('filmstrip', None)
+		seq_thumbnail.pop('thumbnail', None)
+		seq._thumbnail = str(seq_thumbnail)
+
+		seq.commit()
+
+if __name__=='__main__':
+	go_baby('odd')
+	go_baby('hakkebakke')
+	print 'Done'
