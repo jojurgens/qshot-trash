@@ -2,6 +2,7 @@ from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 import qshot.icons2 as qicons
 import config as CONFIG
+import qshot.gui.widgets.projectmenu as projectmenu
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -9,16 +10,15 @@ _LOGNAME = get_logname(__file__)
 
 ##class SettingsPanelMixin(object):
 ##	_log = register_logger(_LOGNAME+'SettingsPanelMixin')
-
+PROJECTBUTTON = False
 
 class ToolbarTop(object):
 	_log = register_logger(_LOGNAME+'ToolbarTop')
 
-	def __init__(self, parent, main, projectname, sequences, seqName):
+	def __init__(self, parent, main, projectname):
+		self._log.debug('')
 		self.parent = parent
 		self.projectname = projectname
-		self.sequences = sequences[:]
-		self.seqName = seqName
 		self.main = main
 
 		toolBar = self.toolBar = qg.QToolBar(parent)
@@ -27,6 +27,14 @@ class ToolbarTop(object):
 		self.toolBar.setMovable(False)
 		self.toolBar.setFloatable(False)
 		self.toolBar.setMaximumHeight(33)
+
+		if PROJECTBUTTON:
+			self.projectButton = projectmenu.ProjectMenuButton(toolBar)
+		else:
+			self.projectButton = QtGui.QPushButton('Select Project')
+			self.projectButton.setDisabled(True)
+		self.projectButton.setMinimumWidth(150)
+		toolBar.addWidget(self.projectButton)
 
 		self.makeIconButton(self.parent, toolBar,
 				            'Load XML  ', qicons.filetypes.xml,
@@ -92,15 +100,10 @@ class ToolbarTop(object):
 		self.seqCombo.setMinimumContentsLength(8)
 		self.seqCombo.setMaxVisibleItems(50)
 
-		for q in self.sequences:
-			self.seqCombo.addItem(q)
-
 		#self.seqCombo.setStyleSheet('QComboBox QAbstractItemView::item {font: 6pt "MS Shell Dlg 2";;')
 
 		comboView = qg.QListView()
 		self.seqCombo.setView(qg.QListView())
-
-		self.setSequenceComboValue(self.seqName)
 
 		butt_prev = qg.QPushButton(self.toolBar)
 		butt_next = qg.QPushButton(self.toolBar)
@@ -119,15 +122,27 @@ class ToolbarTop(object):
 		butt_next.clicked.connect(self.selectNextSeq)
 		self.seqCombo.currentIndexChanged.connect(self.onSelectSequence)
 
+	def fillSequenceCombo(self, selectSeq, sequences):
+		self._log.info('')
+		self.sequences = sequences[:]
+		self.seqName = selectSeq
+		self.seqCombo.clear()
+		for q in sequences:
+			self.seqCombo.addItem(q)
+		self.setSequenceComboValue(selectSeq)
+
 	def selectPrevSeq(self, *x):
+		self._log.debug('')
 		currIdx = self.seqCombo.currentIndex()
 		self.seqCombo.setCurrentIndex(currIdx-1)
 
 	def selectNextSeq(self, *x):
+		self._log.debug('')
 		currIdx = self.seqCombo.currentIndex()
 		self.seqCombo.setCurrentIndex(currIdx+1)
 
 	def setSequenceComboValue(self, seqName):
+		self._log.debug('')
 		currentSeqIndex = 0
 		for i, q in enumerate(self.sequences):
 			if q==seqName:
@@ -153,6 +168,7 @@ class ToolbarTop(object):
 		return button
 
 	def onSelectProject(self, x):
+		self._log.debug('')
 		#if i==0: # TEMP HACK
 		self.projectname = str(self.projectCombo.currentText())
 		seqs = self.main.projectShit.getSequences(self.projectname)
@@ -163,6 +179,7 @@ class ToolbarTop(object):
 
 	def onSelectSequence(self, x): # signal
 		'''Fired by ``self.seqCombo.currentIndexChanged``'''
+		self._log.debug('')
 		if x == 0:
 			self.main.clear()
 		else:

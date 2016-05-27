@@ -149,7 +149,7 @@ class CutListController(object):
 			self.updateView()
 			self.gui.xmlPath_lineEdit.setText(filename)
 			self.setWindowTitle(len(self.CUTLIST.shots), filename)
-			self.gui.toolBarTop.setSequenceComboValue(self.getSeqName())
+			self.toolbar.setSequenceComboValue(self.getSeqName())
 			self.getSeqName()
 
 		self._executeProtected(_doLoad, filename)
@@ -449,8 +449,6 @@ class CutListGui(treeview.TreeGui, CutListController):
 		self.projectname = projectname
 		self.xmlFile = xmlFile
 		self.errors = errors
-
-		#self._cutlist_class = cutlist_class
 		self.progressBar = None
 
 		self.data = self.initialLoad(cutList, xmlFile)
@@ -530,9 +528,9 @@ class CutListGui(treeview.TreeGui, CutListController):
 		seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
 		sequences = self.projectShit.getSequences(self.projectname)#) # controller
 
-		self.gui.toolBarTop = cutlist_gui_stuff.ToolbarTop(
-			self.window, self, self.projectname, sequences, seqName)
-
+		self.toolbar = cutlist_gui_stuff.ToolbarTop(
+			self.window, self, self.projectname)
+		self.toolbar.fillSequenceCombo(seqName, sequences)
 
 	def showError(self, err):
 		self._log.debug(repr(err))
@@ -559,7 +557,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 			self.progressBar.hide()
 
 		try: # building toolBar fails when switching project, loading demo data
-			self.gui.toolBarTop.toolBarButtons['collectThumbs'].setEnabled(True)
+			self.toolbar.toolBarButtons['collectThumbs'].setEnabled(True)
 		except:
 			pass
 
