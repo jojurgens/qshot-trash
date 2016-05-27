@@ -1,7 +1,7 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
-		   'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL']
+		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
 # ------------------------------------------------------------------------------
 # set sys.path
 import time,os,sys,imp

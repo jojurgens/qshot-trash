@@ -208,6 +208,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _emit_filters_changed(self, *x):
 		self._debug('')
 		self.sidebar_filters_changed.emit()
+		self.refreshClearButtons()
 
 	def __settings(): pass
 	# june merge conflict
@@ -221,7 +222,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	#@qshot.catch_errors
-	def set_accordion_clearButton(self):
+	def refreshClearButtons(self):
 		self._debug2('')
 		for code, box in self.boxes.items():
 			try:
@@ -231,7 +232,7 @@ class SideBar(stateful.StatefulScrollArea):
 				else:
 					print 'no hasFilters(): %s:' % box
 			except:
-				print 'set_accordion_clearButton error'
+				print 'refreshClearButtons error'
 	"""
 
 	@qshot.catch_errors

@@ -60,15 +60,87 @@ def HAHAHHAHAHAHAH(self, projectfile, publishevents):
 
 
 if 1:
+	def CompleterDelegate_createEditor(self, parent, option, index):
+
+##		widget = QtGui.QComboBox(parent)
+##		self._editorShowing = True
+##		widget.show()
+##		coords = option.rect.getCoords()
+##		widget.move(coords[0],coords[1])
+##		#return widget
+##		li = []
+##		li.append("Zero")
+##		li.append("One")
+##		li.append("Two")
+##		li.append("Three")
+##		li.append("Four")
+##		li.append("Five")
+##		widget.addItems(li)
+##		return widget
+
+
+		import qshot.qt.widgets.completer as cmpl
+
+		self.model = self.parent().model()
+		self.index = index
+
+		import qshot.qt.qthelpers as qth
+
+		# oh god, this sucks so bad
+		PARENT_TO_WINDOW = 0
+		if PARENT_TO_WINDOW:
+			window = parent.parent().APP_HACK.window
+			self.widget = cmpl.CompleterWidget(window,
+				                               option, index,
+				                               nodes=self.listGetter(parent, option, index),
+				                               default_value=index.data(),
+			                                   auto_resize=True)
+
+			#get, cell_coordinates relative to viewport, move widget
+			coords = option.rect.getCoords()
+			point = parent.mapToGlobal(QtCore.QPoint(coords[0], coords[1]))
+			self.widget.move(window.mapFromGlobal(point))
+		else:
+			self.widget = cmpl.CompleterWidget(parent, option, index,
+				                               nodes=self.listGetter(parent, option, index),
+				                               default_value=index.data(),
+			                                   auto_resize=True)
+
+			#get, cell_coordinates relative to viewport, move widget
+			coords = option.rect.getCoords()
+			self.widget.move(coords[0],coords[1])
+
+##			def LKLKLKLK(text):
+##				self.widget.move(coords[0],coords[1])
+##			self.widget.input.textChanged.connect(LKLKLKLK)
+
+		self.widget.show()
+		#self.widget.raise_()
+
+		self.widget.itemSelected.connect(self.onItemSelected)
+		self.widget.unknownEntered.connect(self.onUnknownEntered)
+
+		# This tells the delegate's paint method to not draw anything while the
+		# editor is showing
+		self._editorShowing = True
+
+		# Once the user clicks on a different cell, the view will know that
+		# it should close the current editor
+		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
+
+		self.parent().isEditing = True # must be included in all createEditor methods
+		return self.widget
+
+
 	def tageditorCraete(self, index, parent, option):
 		self.model = self.parent().model()
 		self.index = index
 		item = index.internalPointer()
 		data = item._sourceData_
 
-		# Parent the editor to the view, not the editor widget, so that it can
-		# be bigger than the cell
-		view = parent.parent().parent()
+##		# Parent the editor to the view, not the editor widget, so that it can
+##		# be bigger than the cell
+##		view = parent.parent().parent()
 		self.eeditor = self._editorClass(parent)
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)

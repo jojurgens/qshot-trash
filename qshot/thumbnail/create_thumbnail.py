@@ -12,7 +12,7 @@ if __name__=='__main__':
 
 import qshot
 import qshot.sql.model as m
-from qshot.lib.qpath import Path
+from qshot import Path, PRINT
 import qshot.lib.image as image
 import qshot._shameful_hacks as shame
 import qshot.api as api
@@ -22,15 +22,6 @@ IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), T
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 _LOG = _logger.debug
-
-def PRINT(x):
-	try:
-		print x
-	except:
-		pass # suddenly getting 'Bad File Descriptor' exceptions
-
-#api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
-#api.thumbnail.create(Shot('q001.0_s001.0'))
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
@@ -200,7 +191,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# why do we need to copy source to qshot storage here?
 		# Should be able to do as long as we have the entity__id, right?
 		# well, we'll need the projectname as well
-		source_copy = copy_source_image(projectname, entity_type, 
+		source_copy = copy_source_image(projectname, entity_type,
 		                                entity_id, source, thumbpaths)
 		thumbnail_data['thumbnail_source'] = str(source_copy).replace('//','/')
 
