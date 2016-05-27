@@ -33,6 +33,10 @@ class ToolBar(tb3.ToolBar):
 		self.flt_long_gone.setText('Include Long Gone')
 		self.mainLayout.addWidget(self.flt_long_gone)
 
+		self.flt_assign_tasks = QtGui.QCheckBox(self)
+		self.flt_assign_tasks.setText('Task Users')
+		self.mainLayout.addWidget(self.flt_assign_tasks)
+
 		self.location_all = QtGui.QRadioButton('All')
 		self.location_oslo = QtGui.QRadioButton('Oslo')
 		self.location_grini = QtGui.QRadioButton('Grini')

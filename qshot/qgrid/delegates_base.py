@@ -289,7 +289,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if value is None: # original db field is NULL
 			value = ''
 
-		editor.setValue(value)
+		try:
+			editor.setValue(value)
+		except:
+			editor.input.setText(value)
 
 ##		cursor = self._editor.textCursor()
 ##		cursor.setPosition(0)

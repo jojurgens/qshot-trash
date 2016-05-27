@@ -226,6 +226,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.sidebar_filters_changed.emit()
+		self.set_accordion_clearButton()
 
 
 	def _set_box_height(self, caller=None):
@@ -236,12 +237,14 @@ class SideBar(stateful.StatefulScrollArea):
 				box.set_height()
 		self.__debug('_set_box_height end')
 
+
 	@qshot.swallow
 	def set_accordion_clearButton(self):
 		for code, box in self.boxes.items():
 			if hasattr(box, 'has_filters') and code in self.accordions:
 				state = box.has_filters() # use dirty
 				self.accordions[code].setShowClearButton(state, repaint=True)
+
 
 	@qshot.swallow
 	def apply_sidebar_settings(self):

@@ -997,39 +997,9 @@ class CompleterDelegate(BaseDelegate):
 		self.customEnteredHack = []
 
 	def createEditor(self, parent, option, index):
-		import qshot.qt.widgets.completer as cmpl
-
-		self.model = self.parent().model()
-		self.index = index
-
-		import qshot.qt.qthelpers as qth
-		#daddy = qth.findTopParent(self)
-
-		self.widget = cmpl.CompleterWidget(self.parent(), option, index,
-		                                   nodes=self.listGetter(parent, option, index),
-		                                   default_value=index.data())
-
-		#get, cell_coordinates relative to viewport, move widget
-		coords = option.rect.getCoords()
-		self.widget.move(coords[0],coords[1]+25)
-
-		self.widget.show()
-		self.widget.raise_()
-
-		self.widget.itemSelected.connect(self.onItemSelected)
-		self.widget.unknownEntered.connect(self.onUnknownEntered)
-
-		# This tells the delegate's paint method to not draw anything while the
-		# editor is showing
-		self._editorShowing = True
-
-		# Once the user clicks on a different cell, the view will know that
-		# it should close the current editor
-		self.parent().DELEGATE_WITH_EDITOR = [index.row(), index.column(), self]
-
-		self.parent().isEditing = True # must be included in all createEditor methods
-		return self.widget
-
+		import qshot.scratch
+		reload(qshot.scratch)
+		qshot.scratch.CompleterDelegate_createEditor(self, parent, option, index)
 
 	def onItemSelected(self, text):
 		self._editorShowing = False

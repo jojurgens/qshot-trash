@@ -1436,6 +1436,10 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			          caller = 'cmd_create',
 			          select_rows = new_ids,
 			          emit_selection_changed = True)
+			if self.page_type == 'Asset':
+				# stupid hack
+				import qshot.entities.asset.page.asset_columns as asscol
+				asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)

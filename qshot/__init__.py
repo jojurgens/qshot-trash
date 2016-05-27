@@ -721,7 +721,11 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, flush=False, *fuckbunny):
+def PRINT(text, error_text='', flush=False):
+	if isinstance(error_text, bool):
+		print TypeError('qshot.PRINT error_text is bool')
+		flush = error_text
+		error_text = ''
 	if 'pythonw' in _sys.executable:
 		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
 		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
@@ -730,8 +734,11 @@ def PRINT(text, flush=False, *fuckbunny):
 	try:
 		print(text)
 	except UnicodeEncodeError:
-		# do something better here
-		print 'unicode print error'
+		# TODO: do something better here
+		if error_text:
+			print error_text
+		else:
+			print 'unicode print error'
 	if flush:
 		try:
 			_sys.stdout.flush()

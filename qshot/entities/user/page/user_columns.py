@@ -35,7 +35,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			#('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    {}),
-		    ('assign_tasks',  '',             'bool',  True,    {'hidden':True}),
+		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('location',      '',             'str',  True,    {}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]

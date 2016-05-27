@@ -28,6 +28,7 @@ import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
+import qshot.sql.events
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
@@ -60,6 +61,8 @@ def scan_takedir(takedata,
                  thumbnail_subprocess = True,
                  housekeeping = False,
                  resolve_refactor = False):
+	no_events = qshot.sql.events.NO_EVENTS2
+	qshot.sql.events.NO_EVENTS2 = True
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -118,6 +121,7 @@ def scan_takedir(takedata,
 
 	if TAKE.length_real and not files_fullres:
 		# Probably local shooting folder offline - skip
+		qshot.sql.events.NO_EVENTS2 = no_events
 		return
 
 	#used when housekeeping
@@ -201,6 +205,7 @@ def scan_takedir(takedata,
 ##		db.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
 ##	except:
 ##		pass
+	qshot.sql.events.NO_EVENTS2 = no_events
 	return TAKE
 
 def _resolve_things(takedata, vrb, st):
