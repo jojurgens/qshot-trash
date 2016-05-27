@@ -226,6 +226,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _emit_filters_changed(self, *x):
 		self.__debug('')
 		self.sidebar_filters_changed.emit()
+		self.set_accordion_clearButton()
 
 
 	def _set_box_height(self, caller=None):

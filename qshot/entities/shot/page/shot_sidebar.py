@@ -150,12 +150,6 @@ class SideBar(sidebar.SideBar):
 						                                        self.boxes['quickfilters'].clear_selection(blockSignals=True,
 						                                                                                   clearDateFilters=False))
 
-	def _emit_filters_changed(self, *x, **xx):
-		self.__debug('')
-		self.set_accordion_clearButton()
-		self.sidebar_filters_changed.emit()
-
-
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
 		scratch.quickFilters_change_task_status(self, status, blockSignals)
