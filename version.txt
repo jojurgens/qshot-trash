@@ -10,6 +10,7 @@ released:2016-05-12
 * Engine attach Rollbar
 * qshot.PRINT() bugfix
 
+
 # 2.6.0d - 2016-05-24
 * sys.stdout.flush bugfix
 * qshot.PRINT function
