@@ -1,6 +1,5 @@
 import os, sys
-__version__ = '2.1'
-__status__ = 'beta'
+__version__ = '3.0'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 

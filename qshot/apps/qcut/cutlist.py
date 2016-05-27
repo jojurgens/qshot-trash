@@ -23,6 +23,7 @@ import finalcut.fcp_read as fcp_read
 import config as CONFIG
 import __init__ as _init
 import projectpaths.projectpaths as projectpaths
+import util
 UserError = CONFIG.UserError
 
 def log(text):
@@ -128,12 +129,11 @@ class CutList(object):
 		self.overrides = self.get_overrides()
 
 	def apply_final_maya_cleanup_2014(self):
-		import qshot.apps.qcut.wip as wip
-		wip.fixCameras()
-		wip.lockShit()
-		wip.setCameraSettings()
+		util.fixCameras()
+		util.lockShit()
+		util.setCameraSettings()
 		seqname = self.seqname or self[0]['name'].split('_')[0]
-		wip.saveScene(self.projectname, seqname)
+		util.saveScene(self.projectname, seqname)
 
 	def init_data(self, data_file, **kwargs):
 		tm = time.time()
@@ -475,9 +475,7 @@ class CutList(object):
 
 
 	def set_audio_offset(self):
-		import wip
-		reload(wip)
-		wip.fuckYeah(self.shots)
+		util.fuckYeah(self.shots)
 
 
 
