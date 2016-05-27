@@ -26,7 +26,7 @@ rvio_defaults = sdict(
 )
 
 class PlayList(sdict):
-	self._log = register_logger(_LOGNAME+'Rv')
+	self._log = register_logger(_LOGNAME+'.Rv')
 
 	def __init__(self,
 	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]

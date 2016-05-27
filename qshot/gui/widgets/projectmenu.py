@@ -211,8 +211,9 @@ class ProjectMenuButton(QtGui.QPushButton):
 	useGetValue = True
 	def __init__(self, parent):
 		super(ProjectMenuButton, self).__init__(parent)
+		self.setText('Select Project')
+
 		self.menu = ProjectMenu(self, self)
-		self.menu.changed.connect(self.changed)
 		self.menu.changed.connect(self.changed)
 
 	def setProject(self, project):

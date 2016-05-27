@@ -29,7 +29,7 @@ NAME = '%s %s' % (_init.__name__, qshot.__version__)
 MAYA = 'maya' in sys.executable
 
 class ProjectShit(object):
-	_log = register_logger(_LOGNAME+'ProjectShit')
+	_log = register_logger(_LOGNAME+'.ProjectShit')
 
 	def __init__(self, projectname):
 		self.projectname = projectname
@@ -46,7 +46,7 @@ class ProjectShit(object):
 
 
 class CutListController(object):
-	_log = register_logger(_LOGNAME+'CutListController')
+	_log = register_logger(_LOGNAME+'.CutListController')
 
 	def __init__(self, *args, **kwargs):
 		self._log.debug('CutListController.__init__ %s, %s' % (str(args), str(kwargs)))
@@ -424,7 +424,7 @@ class CutListController(object):
 
 class CutListGui(treeview.TreeGui, CutListController):
 	'''Gui for displaying parsed FinalCut Xml'''
-	_log = register_logger(_LOGNAME+'CutListGui')
+	_log = register_logger(_LOGNAME+'.CutListGui')
 	_log.debug2 = lambda x: x
 
 	_app_id = ('qScripts','qCut 2.0')

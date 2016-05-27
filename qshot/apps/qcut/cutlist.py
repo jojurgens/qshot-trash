@@ -25,6 +25,8 @@ import __init__ as _init
 import projectpaths.projectpaths as projectpaths
 import util
 UserError = CONFIG.UserError
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 def log(text):
 	pass
@@ -47,9 +49,11 @@ ZERO = 0
 
 
 class CutList(object):
+	_log = register_logger(_LOGNAME+'.CutList')
+	_log.debug2 = lambda x: x
 	__version__ = '1.1.1'
 	def __init__(self,
-	             data_file = _init.xml_fcp,
+	             data_file = '',
 	             data = None,
 	             projectname = '',
 	             fps = 25,
@@ -64,7 +68,7 @@ class CutList(object):
 	             fcp_reader_class = fcp_read.Importer,
 	             empty = False,
 	             **kwargs):
-
+		self._log.info(str(data_file))
 		if not projectname:
 			raise ValueError('missing projectname')
 
@@ -114,6 +118,7 @@ class CutList(object):
 			return projectpaths.Paths
 
 	def apply_overrides(self):#, offset_global_apply, offset_global_value):
+		self._log.debug('')
 		args = self.args
 		print 'CutList.apply_overrides', str(args)
 
@@ -129,6 +134,7 @@ class CutList(object):
 		self.overrides = self.get_overrides()
 
 	def apply_final_maya_cleanup_2014(self):
+		self._log.debug('')
 		util.fixCameras()
 		util.lockShit()
 		util.setCameraSettings()
@@ -136,6 +142,7 @@ class CutList(object):
 		util.saveScene(self.projectname, seqname)
 
 	def init_data(self, data_file, **kwargs):
+		self._log.debug('')
 		tm = time.time()
 		data_file = Path(data_file)
 
@@ -185,6 +192,7 @@ class CutList(object):
 			return self.args.get(name, publish.PublishThumbnails)
 
 	def xml_read(self, data_file):
+		self._log.debug('')
 		overrides = self.get_overrides()
 		IMPORTER = self._get_class('Importer')
 		reader = IMPORTER(maya=self.args['maya'],
@@ -195,15 +203,19 @@ class CutList(object):
 		return reader
 
 	def xml_write(self):
+		self._log.debug('')
 		pass
 
 	def get_cache_dir(self):
+		self._log.debug('')
 		return Path(Path(self.args['data_file']).parent, 'cache')
 
 	def get_thumb_dir(self):
+		self._log.debug('')
 		return Path(Path(self.args['data_file']).parent, 'thumbnails/128')
 
 	def _getShots(self, shotdata):
+		self._log.debug2('')
 		# todo: filterfunc
 		shots = []
 		for s in shotdata:
@@ -213,11 +225,13 @@ class CutList(object):
 
 	@property
 	def seq_info(self):
+		self._log.debug('')
 		return self.xml_reader.seq_info
 
 	def get_seqname(self, from_edit=False, from_filename=True):
 		'''Get sequence name (from seq name in edit, xml/edl name, or whatever's
 		passed to the constructor.'''
+		self._log.debug2('')
 		if self.args['seqname']:
 			return self.seqname
 		return Path(self.args['data_file']).stem # QVISTEN
@@ -231,11 +245,13 @@ class CutList(object):
 				return 'UNKNOWN'
 
 	def set_seqname(self, name):
+		self._log.debug('')
 		self.seqname = name
 		if hasattr(self, 'shots_renamed'):
 			self.rename_shots()
 
 	def create_shots(self, **kwargs):
+		self._log.debug('')
 		args = self.args.copy()
 		args.update(kwargs)
 		del(self.xml_reader, self.shots)
@@ -243,11 +259,13 @@ class CutList(object):
 		              overrides=self.overrides, **kwargs)
 
 	def publish(self, shots=None, test=False, logger=None, shots_disabled=False):
+		self._log.debug('')
 		raise Exception('Not implemented')
 
 
 	def find_on(self, framenumber):
 		'''Find all shots on given frame.'''
+		self._log.debug('')
 		return self.find(framenumber, framenumber+1, outside=True)
 
 
@@ -259,12 +277,15 @@ class CutList(object):
 		 * If ``outside`` is True, also returns shots where either start or end
 		   of shot is within given range.
 		 '''
+		self._log.debug('')
 		return find_shot_in_edit(edit_in=edit_in, edit_out=edit_out, outside=outside)
 
 	def is_empty(self):
+		self._log.debug2('')
 		return len(self.shots)==1 and all(v is None for v in self.shots[0].values())
 
 	def get_editdir_paths(self, seqname, shotname, cut_in):
+		self._log.debug2('')
 		projectpaths
 		if not self.edit_paths:
 			tm = time.time()
@@ -295,6 +316,7 @@ class CutList(object):
 		return a
 
 	def get_overrides(self):
+		self._log.debug2('')
 		#return big_buck_overrides.TEST_OVERRIDES
 		if self.args['overrides']:
 			# second run - refactor some sunny day
@@ -326,6 +348,7 @@ class CutList(object):
 		|          |                                        |           |
 		|----------|----------------------------------------|-----------|
 		'''
+		self._log.debug2('')
 		def is_imseq(pth):
 			# Check if already using image sequence in Premiere.
 			# (Not in FinalCut. For obvious reasons. How pathetic)
@@ -362,6 +385,7 @@ class CutList(object):
 		self.overrides = self.get_overrides()
 
 	def sort_shots(self, shotlist):
+		self._log.debug2('')
 		try:
 			return sorted(shotlist, key=lambda dct: dct['startTime'])
 		except:
@@ -370,6 +394,7 @@ class CutList(object):
 	def rename_shots(self, seqname=''): # 2013 herman conf> seq in name
 		# get seq name (from seq name in edit, xml/edl name, or whatever's passed in)
 		seqName = seqname or self.get_seqname()
+		self._log.debug('')
 		num = 1
 		for i,s in enumerate(self.shots):
 			s['name'] = seqName + '_' + 's%03d.0' % (i+1)
@@ -380,6 +405,7 @@ class CutList(object):
 
 
 	def set_startframe_local(self):
+		self._log.debug2('')
 		SHOTS = self.shots
 		offset_shot = OFFSET_SHOT
 

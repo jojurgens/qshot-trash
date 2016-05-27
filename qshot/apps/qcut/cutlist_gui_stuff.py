@@ -9,11 +9,11 @@ _LOGNAME = get_logname(__file__)
 
 
 ##class SettingsPanelMixin(object):
-##	_log = register_logger(_LOGNAME+'SettingsPanelMixin')
+##	_log = register_logger(_LOGNAME+'.SettingsPanelMixin')
 PROJECTBUTTON = False
 
 class ToolbarTop(object):
-	_log = register_logger(_LOGNAME+'ToolbarTop')
+	_log = register_logger(_LOGNAME+'.ToolbarTop')
 
 	def __init__(self, parent, main, projectname):
 		self._log.debug('')

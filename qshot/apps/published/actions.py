@@ -4,7 +4,7 @@ import fnmatch
 import datetime as dt
 import qshot
 from qshot import Path
-import _qshot_core 
+import _qshot_core
 from qshot.qt import QtCore, QtGui, Qt, mayaWindow
 import qshot.icons2 as qicons
 import integrator
@@ -80,7 +80,7 @@ _ACTIONS = {
                            #'menulabel':'Save Current As',
                            'icon': qicons.actions.save_as,
                            'shortcut': 'Ctrl+Shift+S',
-                           'tooltip': _tooltip('integrator_publish',
+                           'tooltip': _tooltip('integrator_save_as',
                                               'Save current file as the default workfile for selected task')},
 }
 
@@ -102,7 +102,7 @@ _ACTIONS = {
 ##		                   tooltip = _tooltip('integrator_create_file',
 ##		                                     'mport file'))
 
-                             
+
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
@@ -442,10 +442,10 @@ class SnapShotCommand(_SnapShot_Register_base):
 			reply = self.APP.show_question2('File must be added to the database '
 			                               ' before snapshots can be saved.'
 			                               ' Do you want to do that now?')
-			if reply == QtGui.QMessageBox.Yes:	
+			if reply == QtGui.QMessageBox.Yes:
 				import publish_scratch as pub
 				reload(pub)
-				pub.register_new_workfile(filepath, context, 
+				pub.register_new_workfile(filepath, context,
 				                          'register_existing_file', '', '')
 			else:
 				return False
@@ -604,12 +604,12 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, 
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath,
 				         self._gui.checkBox_saveFile.isChecked())
 		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '', 
+			self.ok.emit(self._gui.commit_message.toPlainText(), '',
 				         self._gui.checkBox_saveFile.isChecked())
-			
+
 		QtGui.QDialog.accept(self)
 
 

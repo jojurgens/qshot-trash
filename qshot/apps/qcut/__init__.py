@@ -12,9 +12,9 @@ _d = os.path.dirname
 sourcefiles = _d(_d(_d(__file__))).replace('\\','/') +\
     '/sourcefiles/big_buck_bunny/'
 
-xml_prmr = sourcefiles + 'singleSequence_prmr.pcl'
-#xml_prmr = r"S:\pipeline\qscripts\qScripts_jj\qscripts\packages\qcut\sourcefiles\projects\multiple_tracks.xml"
-xml_fcp = sourcefiles + 'singleSequence_fcp_v5.xml'
+##xml_prmr = sourcefiles + 'singleSequence_prmr.pcl'
+###xml_prmr = r"S:\pipeline\qscripts\qScripts_jj\qscripts\packages\qcut\sourcefiles\projects\multiple_tracks.xml"
+##xml_fcp = sourcefiles + 'singleSequence_fcp_v5.xml'
 
 
 def qcut(projectname=''):

@@ -184,6 +184,7 @@ _qtaargs = {
     'no_match':                [('fa.circle',), {'color': 'gray'}],
 
     # qshot
+    #'folder_open':             [('fa.folder-open',), {}],
     'folder':                  [('fa.folder',), {}],
     'database':                [('fa.database',), {}],
     'desktop':                 [('fa.desktop',), {}]
@@ -260,6 +261,10 @@ def icon2(name, **kwargs):
 ##        if 1:#not _resource['loaded']:
 ##            qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json', directory=_resource['directory'])
 ##            _resource['loaded'] = True
+    if name not in _qtaargs:
+        return qta.icon(name, **kwargs)
+##        import qshot.icons2 as qicons
+##        return qicons.balls.yellow.QIcon
     args, kwargs2 = _qtaargs[name]
     kwargs2.update(kwargs)
     return qta.icon(*args, **kwargs2)
