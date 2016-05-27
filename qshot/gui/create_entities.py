@@ -171,7 +171,6 @@ class CreateEntity(qtwindow.MainWindow):
 		#self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
-		                           QtGui.QMessageBox.Ok,
 		                           QtGui.QMessageBox.Ok)
 
 
@@ -310,7 +309,7 @@ class CreateUsers(CreateEntity):
 		try:
 			create = api_user.create(firstname, lastname, **kwargs)
 		except api_user.UniqueNameError as err:
-			self.show_error('Duplicate name error', err)
+			self.show_error('Duplicate name error', unicode(err))
 			return False
 		except Exception as err:
 			self.show_error('Database error', repr(err))

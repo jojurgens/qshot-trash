@@ -2,7 +2,6 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
@@ -12,6 +11,7 @@ import entity_grid_load
 import qshot.api.requests as requests
 import qshot.application
 
+from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 
