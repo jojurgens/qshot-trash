@@ -25,12 +25,17 @@ class Engine(object):
 	def __init__(self, errorlogger=''):
 		self.database_config = database_config.get_config()
 		self._applications = []
-		
+
 		if errorlogger=='rollbar':
 			import qshot
-			self.errorlogger = qshot.attach_rollbar()
+			self.errorlogger = qshot.attach_rollbar(swallow_stdout=False)
 		else:
 			self.errorlogger = None
+
+		# if running from a pyw file, disable stdout, as this can sometimes cause
+		# 'Bad File Descriptor' errors
+		if 'pythonw' in sys.executable:
+			self._swallow_stdout()
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -44,7 +49,7 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.show_logwindow()
 		#except UserWarning:
-			
+
 	def wing_debug(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.wing()
@@ -52,6 +57,17 @@ class Engine(object):
 	def reload_scripts(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
+
+	def _swallow_stdout(self):
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+		self._original_sys_stdout = sys.stdout
+		sys.stdout = SwallowStdOut()
 
 
 class Application(object):
@@ -673,7 +689,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(image_path):
+def show_splashscreen(filename):
 	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -692,7 +708,7 @@ def show_splashscreen(image_path):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, image_path=''):
+		def __init__(self, parent, filename=''):
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 
@@ -724,7 +740,14 @@ def show_splashscreen(image_path):
 					             'test db')
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
+
+	splashdir = os.path.dirname(__file__) + '\\splashscreens\\'
+	if os.path.exists(splashdir+filename):
+		splash_pix = QtGui.QPixmap(splashdir+filename)
+	else:
+		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+
+	pixmap = QtGui.QPixmap(splash_pix)
 	SPLASH = Splash(pixmap)
 	SPLASH.show()
 
