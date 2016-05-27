@@ -52,7 +52,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 
 	def _on_sidebar_filters_changed(self):
-		self.__debug('')
+		self.__debug('') # breakpoint 2016-05-27
 		# Set self._is_loading to True, to avoid multiple loads. Use a timer to
 		# reset this, in case something goes wrong.
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
