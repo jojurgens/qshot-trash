@@ -26,7 +26,7 @@ _LOGNAME = get_logname(__file__)
 
 
 NAME = '%s %s' % (_init.__name__, qshot.__version__)
-
+MAYA = 'maya' in sys.executable
 
 class ProjectShit(object):
 	_log = register_logger(_LOGNAME+'ProjectShit')
@@ -440,7 +440,8 @@ class CutListGui(treeview.TreeGui, CutListController):
 		         columnHide=None,
 		         cutlist_class=cutlist.CutList,
 		         readOnly=False, **kwargs):
-		self._log.debug('CLEAR_LOGVIEW!')
+		if not MAYA:
+			self._log.debug('CLEAR_LOGVIEW!')
 		self._log.info("'%s', '%s'" % (projectname, xmlFile))
 
 
@@ -543,7 +544,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 				                err.__class__.__name__,
 				                message,
 				                qg.QMessageBox.Ok)
-		self.gui.enableGui()
+		self.enableGui()
 
 
 
@@ -768,8 +769,8 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 	def showCutsAsText(self):
 		self._log.debug2('')
-		self.gui.assertShots()
-		data = self.gui.getEnabledShots()
+		self.assertShots()
+		data = self.getEnabledShots()
 		for i, shot in enumerate(data):
 			data[i] = shot.copy()
 			if data[i]['extra']:
@@ -777,11 +778,11 @@ class CutListGui(treeview.TreeGui, CutListController):
 					data[i]['extra'] = eval(data[i]['extra'])
 			#else:
 			#	data[i]['extra'] = 'missing'
-		return self.gui.textWindow('Cuts', data)
+		return self.textWindow('Cuts', data)
 
 
 def main(projectname='olsenbanden_2016', demo=0, fps=24, **kwargs):
-	CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
+	return CutListGui.launch(projectname=projectname, dark='maya' not in sys.executable)
 
 
 if __name__=='__main__':
