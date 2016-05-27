@@ -112,7 +112,7 @@ class SideBar(shot_sidebar.SideBar):
 			filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
 			                  ' AND retired = 0 GROUP BY _filetypes')\
 			                   % self.config_page['project']['id'])
-			filetypes = sqh.execute(filetypes_query)
+			filetypes = db.execute(filetypes_query)
 			filetypes = sorted([x['_filetypes'] for x in filetypes])
 			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes)
 			accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
@@ -219,8 +219,11 @@ class StatusBox(sidebar.FilterBox):
 class FileTypeBox(sidebar.FilterBox):
 	def get_filters(self):
 		values = [x.text() for x in self.listWidget.selectedItems()]
-		return {'conditions': [['_filetypes', 'is', values]],
-		        'operator': 'any'}
+		if values:
+			return {'conditions': [['_filetypes', 'is', values]],
+			        'operator': 'any'}
+		else:
+			return {}
 
 
 if __name__ == '__main__':

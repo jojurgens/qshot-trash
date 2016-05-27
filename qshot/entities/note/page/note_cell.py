@@ -9,6 +9,8 @@ import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.data as qgrid_data
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'

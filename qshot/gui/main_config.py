@@ -1,4 +1,4 @@
-import time, sys
+import os, time, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
@@ -149,14 +149,15 @@ class GuiConfig(object):
 			# Show docs on startup if they have been updated since last session
 			settings.pop('initial_page', None)
 
+		if os.getenv('QSHOT_SQLITE'):
+			settings.pop('initial_page', None)
+
+
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 
-		# stupid backwards compatibility fix
-		prj  = settings.get('initial_project', 'hakkebakke')
-		prj = prj or 'hakkebakke'
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
@@ -165,6 +166,9 @@ class GuiConfig(object):
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
 
+		prj  = settings.get('initial_project', 'hakkebakke') # stupid backwards compatibility fix
+		prj = prj or 'hakkebakke'
+
 		if isinstance(prj, dict):
 			prj = prj['code']
 		try:
@@ -172,6 +176,10 @@ class GuiConfig(object):
 		except qshot.FindOneError:
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
+
+		if os.getenv('QSHOT_SQLITE'):
+			settings.pop('initial_project', None)
+			settings.pop('initial_page', None)
 
 		self.savedQsettings = settings
 
@@ -384,7 +392,10 @@ class GuiConfig(object):
 		self.__debug('')
 
 		def getGrids(topWidget):
-			import qshot.qgrid.view as qgrid_view
+			if qshot.QGRID1:
+				import qshot.qgrid.view as qgrid_view
+			else:
+				import qshot.qgrid2.view as qgrid_view
 			grids = []
 			def recurse_children(widget):
 				if isinstance(widget, qgrid_view.TreeView):

@@ -37,6 +37,7 @@ class QuerySet(object):
 	             expressions = None,
 	             include_ids = None,
 	             text_search = None,
+	             custom_filters = None,
 	             project = None,
 
 	             columns = None,
@@ -64,14 +65,6 @@ class QuerySet(object):
 			print "qshot.QueryRefactor('query_name')"
 		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
 			raise_debug_error('conditions/fancyfilters')
-
-		if kwargs.get('with_thumbnail'): # Assetlib hack
-			raise qshot.QueryRefactor(
-			    'self.query = self.query.filter(m.Asset._thumbnail != None)')
-
-		if kwargs.get('with_path'): # Assetlib hack
-			raise qshot.QueryRefactor(
-			    'self.query = self.query.filter(m.Asset.path_root != None)')
 
 		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
 
@@ -147,6 +140,12 @@ class QuerySet(object):
 		                       precommit = precommit)
 		# ----------------------------------------------------------------------
 		# ADD STUFF TO QUERY
+
+		if custom_filters: # this shoulda be done with conditions
+			if custom_filters.get('with_thumbnail'):
+				self.query = self.query.filter(CLS._thumbnail != None)
+			if custom_filters.get('with_path'): # Assetlib hack
+				self.query = self.query.filter(CLS.path_root != None)
 
 		if expressions:
 ##			if qshot.QueryError\
@@ -491,11 +490,14 @@ class QuerySet(object):
 	                              'q::fetch_many_to_many',
 	                              'q::fetch_children',
 	                              'q::fetch_other_side',
-	                              'q::TakeList._fetch_one_to_many_2'):
-			if 'qshot-dev' in __file__:
-				raise qshot.QueryRefactor('project is None')
-			else:
-				print 'Warning: Project not specified in query'
+	                              'q::TakeList._fetch_one_to_many_2',
+	                              'q::reader2.load_takes',
+	                              'q::reader2.load_takes>versions',
+		                          ):
+			#if 'qshot-dev' in __file__:
+			#	raise qshot.QueryRefactor('project is None')
+			#else:
+			print 'Warning: Project not specified in query'
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,

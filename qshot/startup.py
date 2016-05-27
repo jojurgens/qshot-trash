@@ -276,10 +276,13 @@ def get_environment(sys_path=True):
 	            session_id            = _SESSION['id'],
 	            mysql_host            = database_config.mysql_hostname,
 	            connection_id         = SESSION._CONNECTION_ID,
-	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
 	            rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
+	if EVENTLOG_SESSION:
+		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
+	else:
+		data['eventlog_connection_id'] = None
 
 	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'

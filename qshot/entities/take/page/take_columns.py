@@ -3,6 +3,7 @@ EDIT = True
 _MAYA = False#'maya' in sys.executable
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
@@ -15,8 +16,10 @@ import qshot.entities.task.page.task_cell as task_cell
 if qshot.QGRID1:
 	import qshot.qgrid.delegates as qgrid_delegates
 	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.columns as qgrid_columns
 
-from qshot.qt.color import Color2
 class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 	def getColors(self, painter, option, index, data=None, alternatingRowColors=-1, hover=-1):
 		item, cell = c2ell or index.internalPointer().itemData[index.column()]
@@ -110,7 +113,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('code',                    '',                 'str',      False,  {'hidden': not K4,
 		                                                                         'html': True,
 		                                                                         'cellClass': version_cell.TakeCodeCell,
-		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 		    ('main',                    'Main Take',        'bool',     True,   {'cellDelegateClass':  VersionMasterDelegate,
 		                                                                         'width': 22,

@@ -13,9 +13,11 @@ if os.getenv('QSHOT_SQLITE', False) in ('True','1'):
 	DATABASE = 'sqlite'
 	SQLITE_PATH = os.getenv('QSHOT_SQLITE_URL', None)
 	IN_MEMORY = not SQLITE_PATH
-	mysql_test_database = True
-	mysql_hostname = 'sqlite'
-
+	TEST_DB = True
+	db_name = 'sqlite'
+	mysql_url = 'sqlite:///:memory:'
+	mysql_hostname, mysql_user, mysql_password, = '','',''
+	mysql_test_database, mysql_port = True, -1
 else:
 	DATABASE = 'MySql'
 	SQLITE_PATH = ''

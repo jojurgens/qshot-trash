@@ -1,34 +1,110 @@
-"""
-qRead/Qube submit updates:
+""" ::
 
-- Numerous bug fixes. More helpful warnings from qRead when something is wrong.
+Options available when launching from the main Nuke executable:
+---------------------------------------------------------------
 
-- Refuses to render if Proxy Mode is on.
+Usage: ./Nuke <switches>
 
-- Refuses to render if read or write nodes contain local paths. Disable the
-  nodes in question or fix the path.
 
-- Refuses to render if any write nodes are missing the output path. Disable the
-  nodes in question or fix the path.
+  --version             show the application version
 
-- Automatically detects Sapphire and NeatVideo nodes and sets Qube group
-  accordingly. (This ignores disabled nodes, so if you just want to render
-  something and not have to wait forever for the Sapphire license to become
-  available, just disable any Sapphire nodes in Nuke.)
+  -h [ --help ]         show help message
+  --hiero               run Hiero
+  --player              run in HieroPlayer mode
+  --usehierolicense     run Nuke using a hiero license
+  --nukex               run as NukeX instead of standard Nuke
+  --studio              run as NukeStudio instead of standard Nuke
+  --nukeassist          run in Nuke Assist mode
+  --nc                  run in non-commercial mode (see user guide). Used to be
+                        ple
+  -q [ --quiet ]        prevents the splash screen and project dialog appearing
+                        on startup
+  --safe                prevents loading of custom python plugins and export
+                        presets on startup. Stops any scripts or plugins in
+                        ~/.nuke, $NUKE_PATH being executed as well as stopping
+                        any Ofx plugins being loaded (including FurnaceCore)
 
-- NeatVideo license errors will now cause Qube jobs to fail rather than render
-  with watermark.
+Options available when launching in NukeStudio mode:
+----------------------------------------------------
 
-  If you still get watermarks, tell me which job in Qube had errors.
-  Qube parses the output text looking for errors, but needs to be told *what*
-  text should be recognized as errors (for example "'OFXcom.absoft.neatvideo_v2':
-  unknown command")
+Usage: ./Nuke --studio <switches> [project] [--script file [argv]]:
 
-- Automatically detects if you're using the correct Nuke version - Nuke 6.3v8
-  for Pelle; Nuke 7 for everything else. It then asks you if you want to use
-  the correct version. If you click Cancel, the job will be submitted to
-  whichever version you're currently running. If you click Ok, the correct
-  version is used - so no need to restart to submit a job correctly.
+  --script arg          runs the specified python script on startup
+  --log-file file       file for application log
+  --log-level lvl       one of "error, warning, message, verbose"
+  --workspace arg       starts the application with the specified workspace.
+                        Can be one of Finishing, Conforming, Compositing,
+                        Editing, Reviewing, Timeline, or any other custom
+                        workspace
+
+All arguments and options after the --script option are passed to the script.
+e.g. $ Nuke --studio myproject.hrox --script myscript.py foo bar
+
+The following options also have environment variable alternatives:
+  --log-file                   FOUNDRY_LOG_FILE
+  --log-level                  FOUNDRY_LOG_LEVEL
+
+Options available when launching in Nuke (or NukeX) mode:
+---------------------------------------------------------
+
+Usage: ./Nuke (--nukex) <switches> <script> <argv>
+
+<script>:
+  name of a .nk script to create, edit, or execute
+  "-" means stdin
+
+<argv>:
+  [argv n] expressions to provide changing arguments to the script.
+
+<switches>:
+
+  -a                      formats default to anamorphic
+  -b                      start in background (fork)
+  -c size                 limit cache memory usage. Size is in bytes, or append k, M, G or T
+  --cont                  attempt to render subsequent frames in the range after an error;
+                           if not specified, the application will stop on the first error.
+  -d                      set X display name
+  -f                      render at full size (turns off proxy; use -p to force render at proxy)
+  -F range                Frame numbers to execute the script at.
+                           A range can be one of:
+                           'A'        single frame number A
+                           'A-B'      all frames from A through B
+                           'A-BxC'    every C'th frame from A to last one less or equal to B
+  --gpu ARG               enables GPU usage when in terminal mode with an optional gpu index argument, defaults to 0 if none given. Will override preferences when in interactive mode
+  --gpulist               print the selectable gpus and their index
+  -h                      print this help and exit
+  -i                      with -x or -t use interactive, not render, license
+  -l                      apply linear transfer to the file read in
+  -m n                    set threads to n
+  -n                      don't run postagestamps; don't open windows
+  -p                      turn on proxy mode (use -f to force full size)
+  -P                      measure performance metrics and show in DAG
+  --Pf filename           set filename to write performance profile to after render. This will turn on measurement of performance metrics
+  --pause                 initial viewers in script specified on command line should be paused
+  --priority p            run the application with a different priority, choose from:
+                             high (only available to super user on Linux/OS X)
+                             medium
+                             low
+  -s n                    sets the minimum stack size for each thread in bytes; this defaults
+                           to 16777216 (16MB) the smallest allowed value is 1048576 (1MB)
+  --sro                   force the application to obey the render order of Write nodes such that Reads can use
+                           files created by earlier Write nodes
+  -t                      terminal only (no gui); if <script> is a .py file it will be executed
+  --tg                    terminal mode,  but instantiates a QApplication instead of a QCoreApplication so PySide/PyQt Widgets can be created. Needs an X session
+  -V level                Print more stuff, choose level from:
+                             0 (not verbose)
+                             1 (output nuke script load and save)
+                             2 (output loading plugins, python, tcl, nuke scripts, progress and buffer report)
+  -v                      nukev (rest of command line is image files to view)
+  --view v                only execute these views (comma-separated list: e.g. 'left,right')
+  --version               print version information and exit
+  -x                      execute the script (rather than edit it)
+  -X nodes                only execute these nodes (comma-separated list)
+  --remap r               For terminal mode, sets path remappings from a comma separated list. The remappings will be read as pairs,
+                           where the first path in each pair will map to the second path in each pair
+                                e.g. -remap "X:/path,B:/,Y:/,Z:/foo"
+                                The path X:/path/file.nk will be mapped to B:/file.nk
+                                The path Y:/bar/something.nk0
 """
 
 '''
@@ -136,8 +212,13 @@ def submit_from_nuke(nukefile = '',
 	#nuke_exe   = qnuke.main.get_nuke_version()
 	if 'nuke8' in sys.executable.lower():
 		nuke_exe = 'S:/pipeline/programfiles/applications/Nuke8Current/Nuke8.0.exe'
-	else:
+	elif 'nuke9' in sys.executable.lower():
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe"
+	elif 'nuke10' in sys.executable.lower():
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
+	else:
+		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 
 	name       = get_jobname(name, nukefile)
 ##	jobtype    = qrender_config2.get_jobtype('nuke', sapphire=sapphire, neatvideo=neatvideo)
@@ -179,9 +260,16 @@ def submit_from_nuke(nukefile = '',
 
 
 ##	#"%(writeNodes_str)s -X "
-##	cmd = (r'"{nuke_exe}" -t -x {writenodes}'
-##	       '-- "{nukefile}"  '
-##	       'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP').format(**locals())
+	# "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe" -t -x -m 1 -- QB_CONVERT_PATH(G:/hakkebakke/footage/q022.0/shots/q022.0_s012.0/comp/q022.0_s012.0_comp_v003_alv.nk)  QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP
+	logfile = nukefile.replace('.nk','.log')
+	cmdline = [r'"{nuke_exe}" ',
+	           '-t ',             # terminal only (no gui); if <script> is a .py file it will be executed
+	           '-x "{nukefile}"', # execute the script (rather than edit it)
+	           '--X "{nukefile}"',
+	           '--Pf "{logfile}"', # set filename to write performance profile to after render. This will turn on measurement of performance metrics
+	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
+	cmdline = '  '.join(cmdline).format(**locals())
+	#'-x {writeNodes_str}', #  execute the script (rather than edit it)
 
 	qube_args = {
 		'cpus':      qrender_config2.get_setting('nuke', 'cpus'), # todo: config license count
@@ -193,7 +281,7 @@ def submit_from_nuke(nukefile = '',
 		#'hosts':     'stasjon70',
 		'package' : {
 		    'executable':     nuke_exe,
-		    #'cmdline':        cmd,
+		    'cmdline':        cmdline,
 		    'simpleCmdType':  'Nuke (cmdline)',
 		    'script':         nukefile,
 		    'rangeChunkSize': 10,
@@ -242,6 +330,8 @@ def submit_from_nuke(nukefile = '',
 	#if UNITTEST:
 	print 'Nuke submit:'
 	print pprint.pformat(qube_args)
+	print '-'*80
+	print 'Command:\n',cmdline
 	print '-'*80
 
 	if not UNITTEST:
@@ -461,9 +551,9 @@ def launchgui(qubeguiPath='', submitDict=None, movieDict=None, guiargs=''):
 
 	cmd = build_command(qubeguiPath, cmdDict)
 
-	print '-'*80
-	print cmd
-	print '-'*80
+##	print '-'*80
+##	print cmd
+##	print '-'*80
 
 
 	result = os.system(cmd)

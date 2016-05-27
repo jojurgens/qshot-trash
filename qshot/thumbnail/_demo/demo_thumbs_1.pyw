@@ -4,13 +4,17 @@ from random import randint
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.qgrid.controller import Controller
 import qshot.gui.datatypes.thumbnail
 if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.data as qgrid_data
 	from qshot.qgrid.delegates_base import BaseDelegate
-
+else:
+	from qshot.qgrid2.controller import Controller
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
+	from qshot.qgrid2.delegates_base import BaseDelegate
 
 IMAGEWIDTH = 240
 FRAMES = 20

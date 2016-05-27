@@ -593,6 +593,26 @@ QHeaderView::up-arrow {
 
 from qshot.qt import QtGui
 
+# pyqt5 ugly qsplitter
+##QSPLITTER = """
+##    QSplitter::handle {
+##        border: 1px dashed #3A3939;
+##        background-color: [base];
+##    }
+##
+##    QSplitter::handle:hover {
+##        background-color: [window];
+##        border: 1px solid #3A3939;
+##    }
+##
+##    /*QSplitter::handle:horizontal {
+##        width: 1px;
+##    }
+##
+##    QSplitter::handle:vertical {
+##        height: 1px;*/
+##    }"""
+QSPLITTER = ''
 
 class ScrollBar(QtGui.QScrollBar):
 	def sliderChange(self, *x):

@@ -1,14 +1,16 @@
-3.0-beta-11
-3.0-beta-11
-doc:3.0
+3.0-beta12
+3.0-beta12
+doc:3.0-beta11
 released:2025-xx-xx
+
+3.0-beta12 - 2016-05-23
+Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
+
+3.0-beta11 - 2016-05-19
+NUKE EXR replace fix for Hakkebakke
 
 3.0-beta10
 First QLoad release to Raymond, Arnfinn, Randi
-
-3.0 alpha 7 - 2016-05-12
-Merged from 3.0 branch - QLoad very first release
-
 
 3.0 alpha 7 - 2016-05-04
 GIGANTIC update - QLoad and shit
@@ -38,7 +40,21 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 ==================================================
 
-# 2.6 - 2016-05-12
+# 2.6 - 2016-05-19
+
+* Version sidebar: 
+  - Date and filetype search (beta users only)
+  - Fixed Versions filter by Task. 
+* Fixed Qtake ui import custom widget errors
+* API query: smaller_or_equal, smaller, larger, larger_or_equal operators
+* API query: HACK!!! Cast datetime objects to string (sqh.format_query() may fail on datetime)
+* 2.3 TASK SUMMARY refactor clean compat
+* Compatibility and cleanup on TaskSummary, OmniBar, ProjexUi
+* Added gui/entity_list - backport of AssetTocWidget.
+* BugFix: movie.py broke on Carl's machine if Rollbar enabled
+* BugFix: delegates.ComboDelegate doesn't have 'eeditor' attribute
+* BUG: entity_type='status' being passed to get_steps3
+
 
 2.6.0b - 2016-05-12
 * Show project switchMenu on Movie pageLink button
@@ -47,9 +63,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 * api.query: Version light/render hack; always filter for both
 * movie.py broke on Carl's machine if Rollbar enabled
 
-
-
-
+# 2.6.0
 
 This is the first Animando/Elias Qshot version
 
@@ -151,6 +165,7 @@ This is the first Animando/Elias Qshot version
 --------------------------------------------------------------------------------
 
 # 2.5.6d 2016-05-09
+* Olsenbanden fps quickfix
 * Hakke exr writeNode - not dpx
 * Added Nuke Assist & Nuke 10
 * Swsedish fix denoise regex_outputPaths

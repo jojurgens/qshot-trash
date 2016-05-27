@@ -3,7 +3,7 @@
 # FAEN
 __all__ = [ 'execute' , 'format_query' , 'print_query' , 'setup_many_to_many' , 'setup_one_to_many' , 'whore' ]
 
-import time, sys
+import time, sys, os
 import qshot
 from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
@@ -93,6 +93,8 @@ def execute(query_str, as_dict=True, scoped_session=False,
 	return result
 
 def replace_sessions(caller=''):
+	if os.getenv('QSHOT_SQLITE'):
+		return
 	tm = time.time()
 	import session
 	from base import Base
@@ -111,6 +113,8 @@ def replace_sessions(caller=''):
 	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 		                                    session.SESSION, session.EVENTLOG_SESSION)
 	return session.SESSION
+
+
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
                        secondary_table_name='',

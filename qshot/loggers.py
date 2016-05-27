@@ -17,7 +17,9 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = qshot.LOG_TO_FILE or os.getenv('USERNAME') in ('jo','joju')
+	LOGGING = qshot.LOG_TO_FILE # or os.getenv('USERNAME') in ('jo','joju')
+if qshot.QT_VERSION=='PyQt5':
+	LOGGING = False # Getting weird QApplication AttributeEror
 
 # The following probably doesnt work:
 # If ALWAYS_CREATE_LOGGERS is True, we always create the loggers, so that we

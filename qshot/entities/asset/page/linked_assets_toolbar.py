@@ -1,19 +1,16 @@
 import qshot
-import qshot.gui.toolbar3 as tb3
-if qshot.QGRID1:
-	import qshot.qgrid.gridCombo as gridCombo
-
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
+import qshot.config as CONFIG
 from qshot.lib.qpath import Path
+import qshot.gui.toolbar3 as tb3
 #from qshot.gui.toolbar import *
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.widgets as qwidgets
 from qshot.qt.widgets.misc import RotatedLabel
-import qshot.config as CONFIG
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 class ToolBar(tb3.ToolBar):
 	page_type = 'Asset'

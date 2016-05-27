@@ -126,7 +126,10 @@ class Application(object):
 				if len(spec.args) > 2:
 					func(**args)
 				elif len(spec.args) == 2:
+					func(args)  # FIXME 7663 crappy signal_command
+				else:
 					func(args)
+
 			else:
 				func()
 
@@ -198,13 +201,13 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-	def __message_boxes(): pass
+	def __user_interaction(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
 		reply = QMessageBox.question(self.window, title, question,
 	                                    QMessageBox.Yes | QMessageBox.No,
-	                                    [QMessageBox.No, QMessageBox.No][default_yes])
+	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
 		return reply == QMessageBox.Yes
 
 
@@ -654,6 +657,8 @@ def _init_qt():
 			# Let's just asume this has already been done; it will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
+	elif QT_VERSION=='PyQt5':
+		from PyQt5 import QtCore, QtGui
 	else:
 		from PySide import QtCore, QtGui
 	Qt = QtCore.Qt

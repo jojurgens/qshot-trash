@@ -15,7 +15,7 @@ _LOGNAME = get_logname(__file__)
 _LOG = register_logger(_LOGNAME).debug
 
 
-def __scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
+def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	_NEW_BALOOBA = True
 	if _NEW_BALOOBA:
 		project = rows[0]['sourcedata']['project']['ID']
@@ -1094,10 +1094,7 @@ def _STEUP_SHACKALACKA(self, typ):
 
 def runPageTest(window):
 	import main_config
-	if qshot.QT_VERSION=='PySide':
-		from PySide.QtTest import QTest
-	else:
-		from PyQt4.QtTest import QTest
+	QTest = qshot.qt._import_qtest()
 
 	def setPage(typ):
 		page = window.setPage(typ)

@@ -9,6 +9,8 @@ from qshot.config_tasks import STATUSES, STEPS3
 import qshot.reader2 as read
 if qshot.QGRID1:
 	import qshot.qgrid.delegates_scratch as delegates_scratch
+else:
+	import qshot.qgrid2.delegates_scratch as delegates_scratch
 
 def task_summary(task, webpage=False):
 	if '_metadata' not in task:

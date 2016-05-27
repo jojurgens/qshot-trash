@@ -9,6 +9,7 @@ import qshot.gui.tagEditor2 as tagEditor2
 import qshot.entities.task.page.task_summary as task_summary
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
+
 if qshot.QGRID1:
 	import qshot.qgrid.delegates as qgrid_delegates
 	import qshot.qgrid.data as qgrid_data

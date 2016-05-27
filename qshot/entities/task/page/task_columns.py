@@ -1,7 +1,6 @@
 import sys
 edit = True
 import qshot.config_tasks as config_tasks
-import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
@@ -11,6 +10,10 @@ import qshot.gui.datatypes.thumbnail
 from qshot.entities.version.page.version_cell import VersionColumn, VersionErrorsColumn, VersionCountColumn
 import qshot.configg.gui as QCONFIG2
 import qshot.icons2 as qicons
+if qshot.QGRID1:
+	import qshot.qgrid.columns as qgrid_columns
+else:
+	import qshot.qgrid2.columns as qgrid_columns
 
 TIP = """<hr><b>Default Days:</b>
 The default estimate of how long each step on each sequence
@@ -141,7 +144,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
 			#('comment',       '',          'str',        edit , {'wordwrap': True})
-		]		
+		]
 		# self.columns_by_name['created_at']['hidden'] = False # 2.6
 		return columnConfig
 

@@ -3,7 +3,9 @@ __all__ = ['FilmStrip', 'FilmStripButton', 'FilmStripLabel']
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 if qshot.QGRID1:
-	import qshot.qgrid.delegates_filmstrip
+	import qshot.qgrid.delegates_filmstrip as qgrid_delegates_filmstrip
+else:
+	import qshot.qgrid2.delegates_filmstrip as qgrid_delegates_filmstrip
 
 imageWidth = 240
 frames = 20
@@ -34,7 +36,7 @@ class FilmStrip(object):
 		painter = QtGui.QPainter()
 		self._option.rect.rect = self.rect()
 		painter.begin(self)
-		qshot.qgrid.delegates_filmstrip._paintFilmStrip(
+		qgrid_delegates_filmstrip._paintFilmStrip(
 		                               self, painter, self._option, None,
 		                               self.rect(),
 		                               'Shot',

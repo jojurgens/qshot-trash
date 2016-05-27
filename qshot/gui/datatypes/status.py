@@ -1,7 +1,7 @@
 import time
 import qshot
 from qshot.qt import QtGui, QtCore
-
+import qshot.icons2 as qicons
 import qshot.loggers
 from qshot.gui.menus import ViewContextMenu
 import qshot.config_tasks
@@ -9,9 +9,10 @@ if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.delegates_base as qgrid_delegates_base
-
-import qshot.icons2 as qicons
-__icons = qicons.Shotgun().status
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates_base as qgrid_delegates_base
 
 
 class StatusColumn(qgrid_columns.Column):

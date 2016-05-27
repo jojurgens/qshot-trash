@@ -14,6 +14,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot import Path
 
+
 _splashscreen = None
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
@@ -29,6 +30,12 @@ if __name__=='__main__':
 GROUPING = True
 SHOW_TEXT = False
 
+
+if qshot.QGRID1:
+	from qshot.qgrid.controller import Controller
+else:
+	from qshot.qgrid.controller import Controller
+
 import MySQLdb
 import MySQLdb.cursors
 
@@ -41,9 +48,6 @@ from qshot.lib.edl.timecode import time_pretty
 import qshot.config as CONFIG
 from qshot.qt.window import MainWindow
 import qshot.entities.task.page.task_columns as task_columns
-if qshot.QGRID1:
-	from qshot.qgrid.controller import Controller
-
 
 
 def execute_query(querystring):

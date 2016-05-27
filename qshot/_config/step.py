@@ -10,7 +10,7 @@ while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
-
+import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -167,7 +167,8 @@ class Steps3(_Steps):
 			return []
 		if entity_type=='status':
 			return [] # breakpoint 2016-05-16
-		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status'): # dbconfig
+		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
+		                       'Playlist'): # dbconfig
 			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
 		if projectcode:

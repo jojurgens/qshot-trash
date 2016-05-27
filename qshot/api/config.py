@@ -53,6 +53,16 @@ class Config(object):
 		else:
 			projectname = projectname_or_code
 
+		if os.getenv('QSHOT_SQLITE'):
+			if code == 'project_statuses':
+				return 'Pitch,Active,On Hold,Done,Cleanup,Ready to Archive,Archive,Test'.split(',')
+			if code == 'project_types':
+				return ('Commercial,Design,Feature Film,Illustration,Misc,Music Video,'
+				        'Short Film,Promotion,Reversioning,Stills,Tv Series,Web/App').split(',')
+			if code == 'project_techniques':
+				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
+
+
 		if not projectname \
 		   and code not in self.config \
 		   and code in self.projects['default']:

@@ -12,8 +12,6 @@ print_calls = {
     'api.query/args': False,
     'sql.find.find_shots - query': False
 }
-##sql_echo = False
-##sql_echo_updates = False
 note_space = True
 
 default_page_config = {
@@ -50,7 +48,7 @@ if 'qshot-dev' in __file__:
 	pages['has_retire'].append('Sequence')
 
 projects = {
-    'has_takes': ['solan', 'solan2', 'solan3', 'knerten4', 
+    'has_takes': ['solan', 'solan2', 'solan3', 'knerten4',
                   'hakkebakke_pilot', 'hakkebakke']
 }
 
@@ -86,7 +84,6 @@ permissions = sdict(
 
 # a lot of misc whatever
 thumbnails_always_submenu = True
-
 
 if qshot.EXECUTABLE == 'rv':
 	SCHEME = 'darker'

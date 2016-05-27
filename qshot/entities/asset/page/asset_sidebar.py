@@ -79,10 +79,8 @@ class SideBar(sidebar.SideBar):
 ##			    lambda: self.sidebar_filters_changed.emit())
 
 
-##		self.boxes['asset_type'].changed.connect(pung)
-
-		self.f_with_thumbnails = QtGui.QCheckBox('Only Assets with Thumbnails')
-		self.f_with_paths = QtGui.QCheckBox('Only Assets with Path')
+		self.f_with_thumbnails = QtGui.QCheckBox('With Thumbnails')
+		self.f_with_paths = QtGui.QCheckBox('With Path')
 		layout = self.accordion_widget.widget().layout()
 		for i, cb in enumerate([self.f_with_thumbnails, self.f_with_paths]):
 			layout.insertWidget(i+3, cb)
@@ -148,24 +146,21 @@ class SideBar(sidebar.SideBar):
 			if subtype:
 				conditions['conditions'].append(['subtype', 'is', subtype])
 
-		try:
-			linked_tasks = self.boxes['taskfilters'].content.get_filters('assetfile.SideBar.get_filters')
-			if linked_tasks:
-				linked = {'Task': linked_tasks}
-		except:
-			print 'Asset linked tasks fail'
+		linked_tasks = self.boxes['taskfilters'].content\
+		                        .getCondition('assetfile.SideBar.get_filters')
+		if linked_tasks:
+			linked = {'Task': linked_tasks}
 
 		if conditions:
 			filters['conditions'] = conditions
 		if linked:
 			filters['linked'] = linked
-		#if text_search:
-		#	filters['text_search'] = text_search
 
-		filters.update({
-			'with_thumbnail': self.f_with_thumbnails.isChecked(),
-			'with_path': self.f_with_paths.isChecked()}) # HACK HACK HACK
-
+		with_thumbnail = self.f_with_thumbnails.isChecked()
+		with_path = self.f_with_paths.isChecked()
+		if with_path or with_thumbnail:
+			filters['custom_filters'] = {'with_thumbnail': with_thumbnail,
+			                             'with_path': with_path}
 
 		return filters
 

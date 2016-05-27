@@ -1,7 +1,8 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
 import socket
+import qshot
+from qshot import sdict
 NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
-from qshot.lib.dicts import sdict
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
 LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)
@@ -124,10 +125,8 @@ look = sdict(**{
     'style': 'Plastique',
     'stylesheets': {
         'header': '''
-            background-color: qlineargradient(spread:pad,x1:0,y1:0,x2:0,y2:1,
-                                              stop:0 rgba({a},{a},{a},255),
-                                              stop:1 rgba({b},{b},{b},255));
-                                              border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
+            background-color: rgb(240,240,240);
+            border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
         'header_subBar': 'background-color: rgb(43,43,43);',# 185
 
@@ -151,17 +150,6 @@ look = sdict(**{
             QPushButton:checked{color: rgb(230,230,230);
                         padding-bottom: 1px;
                         font-weight: bold}''',
-
-##        #'header':'background-color: rgb(62,62,62);',
-##        'header_subBar':'background-color: rgb(40,40,40);',
-##        'header_buttons':'''
-##                QPushButton{color: rgb(166,166,166);
-##                            background-color: transparent;
-##                            border-color: transparent;}
-##                QPushButton:hover{color: orange}
-##                QPushButton:checked{color: rgb(255,255,255);
-##                                    font-weight: bold}''',
-##        'subheader_buttons':'',
 
         'header_menu': """
                 QMenu {
@@ -270,6 +258,7 @@ def ding_dong_diddle(data):
 DARKSTYLE = True
 
 def default_stylesheet(darkstyle=DARKSTYLE):
+	import qshot
 	import sys
 	import dark_stylesheet as css
 	import qshot.ui.icons_gui.gui_qrc
@@ -290,9 +279,10 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                                           css.DARK_SCROLLBAR+\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
-		                                           css.QHEADER)
-		if not qshot.QT_VERSION == 'PyQt5':
-			stylesheet += css.DARK_COMBO
+		                                           css.QHEADER +\
+		                                           css.QSPLITTER)
+#		if not qshot.QT_VERSION == 'PyQt5':
+		stylesheet += css.DARK_COMBO
 
 		c_base = look.colors.base
 		base            = css_color(c_base)
@@ -303,8 +293,8 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
 		                       .replace('[WINDOW]', window)\
 				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
-				               .replace('{QHEADER_COLOR]', 'pink')\
-				               .replace('{QHEADER_TEXTCOLOR]', 'pink')\
+				               .replace('[QHEADER_COLOR]', 'rgb(80,80,80)')\
+				               .replace('[QHEADER_TEXTCOLOR]', 'rgb(220,220,220)')\
 		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
 		return stylesheet
 	else:

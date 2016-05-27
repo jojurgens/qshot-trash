@@ -16,9 +16,10 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', ):
+	def __init__(self, app=None, widget=None, projectname='', **gui_args):
 		self.app_id = self.__id__
 		self.id = self.__id__
+		self.gui_args = gui_args
 		super(QshotApp, self).__init__(app, widget, projectname)
 
 		self.THINGS = {'BatchGuiApp':[],
@@ -85,12 +86,11 @@ class QshotApp(_qshot_core.Application):
 
 	def import_take(self, args):
 		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window, 
+		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window,
 		                                                    args['target_take'])
 		gui.resize(1000,700)
 		gui.show()
-		
-				
+
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
@@ -104,6 +104,16 @@ class QshotApp(_qshot_core.Application):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
+
+
+	def resubmit_comp_render(self, entities, batch, new_version): # FIXME 7663 crappy signal_command
+		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
+		if not batch or not new_version:
+			self.show_warning('Not implemented')
+			return
+		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		reload(resubmit)
+		resubmit.resubmit_comp_render(entities, batch, new_version, self)
 
 
 	#---------------------------------------------------------------------------

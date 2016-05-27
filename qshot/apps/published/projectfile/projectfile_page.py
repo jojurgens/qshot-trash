@@ -25,7 +25,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_toolbar': True,
 	        'has_sidebar': False,
 	        'has_right_sidebar': True,
-	        'has_notes': True,
+	        'has_notes': False,
 	        'has_subtabs': True,
 	        'gridConfig': {
 	            'thumbnailRatio': 1.77777777,

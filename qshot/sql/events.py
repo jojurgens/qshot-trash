@@ -63,7 +63,7 @@ import qshot
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
 
-NO_EVENTS2 = False
+NO_EVENTS2 = os.getenv('QSHOT_SQLITE') is not None
 PRINT_EVENTS = False
 COUNT_NOTES = False
 RAW = False

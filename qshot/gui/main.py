@@ -98,11 +98,12 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
-		check_db = misc.test_database_connection(self)
-		if not check_db:
-			SPLASH.hide()
-			self.DATABASE_ERROR = True
-			return
+		if qshot.QT_VERSION != 'PyQt5':
+			check_db = misc.test_database_connection(self)
+			if not check_db:
+				SPLASH.hide()
+				self.DATABASE_ERROR = True
+				return
 
 		tm = time.time()
 		self.APP = APP
@@ -1022,7 +1023,7 @@ class PageLoader(object):
 
 class QshotGuiApp(qshot.application.QshotApp):
 	def build_gui(self):
-		self.window = QshotWindow(None, self)
+		self.window = QshotWindow(None, self, **self.gui_args)
 
 def main():
 	app = QshotGuiApp()

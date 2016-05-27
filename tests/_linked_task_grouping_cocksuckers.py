@@ -1,4 +1,4 @@
-import qshot.api.find as api_find
+import qshot.api as api
 import datetime as dt
 
 
@@ -22,18 +22,18 @@ def fucking_shotQuery():
 
 	import time
 	tm = time.time()
-	shots = api_find.find('Shot',
-	                      linked=LINKED,
-	                      goddamn_linked_task_cocksucker=True,
-	                      joinedload=['tasks'])#'takes',
+	shots = api.find('Shot',
+	                 linked=LINKED,
+	                 goddamn_linked_task_cocksucker=True)
+##	                 joinedload=['tasks'])#'takes',
 
-	shots['query'].print_query()
-	print 'TIME / COUNT', round(time.time()-tm, 3), '/', len(shots['records'])
+	shots.print_query()
+	print 'TIME / COUNT', round(time.time()-tm, 3), '/', len(shots)
 	changes = [] # shots['codes'] =
 	#def has_shoot_task(s):
 	#	return any((t.step=='shoot' for t in s.tasks])
-	fuckers = sorted( [s for s in shots['records']
-	                            if not any([t.step=='shoot' for t in s.tasks]) ])
+	fuckers = sorted( [s for s in shots
+	                   if not any([t.step=='shoot' for t in s.tasks]) ])
 	overdue = sorted( [s for s in shots['records']
 	                   if s.sched_date and s.sched_date < today
 	                   and s.sched_unit is not None

@@ -7,6 +7,10 @@ if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 

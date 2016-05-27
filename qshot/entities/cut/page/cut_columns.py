@@ -13,6 +13,11 @@ if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.cell as qgrid_cell
 	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.cell as qgrid_cell
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 import socket
 SOLAN = 'qshot-dev' in __file__ or socket.gethostbyname(socket.gethostname()).split('.')[1] == '2'

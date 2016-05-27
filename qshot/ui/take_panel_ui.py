@@ -857,7 +857,7 @@ class Ui_ScrollArea(object):
 		self.f_shot_id.setPlaceholderText(QtGui.QApplication.translate("ScrollArea", "shot id", None, QtGui.QApplication.UnicodeUTF8))
 
 from qshot.gui.widgets.statusWidgets import StatusCombo
-from qshot.qt.widgets.filmstrip import FilmStripButton
+from qshot.thumbnail.widgets import FilmStripButton
 from qshot.gui.pages.details_widgets import ComboBox, CompletionTextEdit
 
 if __name__ == "__main__":

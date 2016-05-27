@@ -44,6 +44,7 @@ def find(entity_type,
          conditions = None,
          text_search = '',
          linked = None,
+         custom_filters = None,
 
          columns    = None,
          group_by   = None,
@@ -78,6 +79,18 @@ def find(entity_type,
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
 	# filter arguments accordingly.
+	if isinstance(magic, dict):
+		if linked and 'linked' in magic:
+			raise qshot.FilterError('linked')
+		# BugFix hack: this happens with Asset sidebar, not Shot
+		linked         = linked or magic.pop('linked', None)
+
+		if custom_filters and 'custom_filters' in magic:
+			raise qshot.FilterError('custom_filters')
+		custom_filters = custom_filters or magic.pop('custom_filters',None)
+
+	#custom_filters = magic.pop('custom_filters', None)
+
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
@@ -123,7 +136,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
 	          'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
-	          'project', 'joinedload', 'expressions', 'linked',
+	          'project', 'joinedload', 'expressions', 'linked', 'custom_filters',
 	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -321,7 +334,7 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 ##	import qshot.sql.helpers as _sqh;_sqh.print_query(q)
 	if entity_type == 'Task' and ARGS.get('dates'):
 		# TASK SPECIFIC, though not really - refactor to work w other date columns
-		# This shouldnt happen here		
+		# This shouldnt happen here
 		import query_condition
 		date_query = query_condition.DateQuery(q, ARGS['dates'])
 		date_query.print_query()

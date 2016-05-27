@@ -3,6 +3,7 @@ import time
 import pprint
 import datetime as dt
 
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.lib.timedate as timedate
@@ -12,12 +13,18 @@ import qshot.gui.datatypes.status
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_menu as task_menu
 import task_summary
+if qshot.QGRID1:
+	import qshot.qgrid.data as qgrid_data
+	import qshot.qgrid.delegates as qgrid_delegates
+else:
+	import qshot.qgrid2.data as qgrid_data
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 
 
-class StatusCell(qshot.qgrid.data.Cell):
+class StatusCell(qgrid_data.Cell):
 	_setDataForSorting = False
 
 	_listOfShit = dict((st.code, st) \
@@ -45,7 +52,7 @@ class StatusCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class StepCell3(qshot.qgrid.data.Cell):
+class StepCell3(qgrid_data.Cell):
 	"""Uses get_steps3, not 1. Makes for happier sorting and grouping"""
 	_setDataForSorting = False
 	_steps = qshot.config_tasks.get_steps_all()
@@ -114,7 +121,7 @@ class StepCell3(qshot.qgrid.data.Cell):
 			self._pixmaps[str(icon)] = icon.getQPixmap()
 		return self._pixmaps[str(icon)]
 
-##class MainStep(qshot.qgrid.data.Cell):
+##class MainStep(qgrid_data.Cell):
 ##
 ##	def setCellData(self):
 ##		if self._rowSourceData['projectname']=='hakkebakke':
@@ -199,7 +206,7 @@ class TaskLinkSeqAssTypeCell(TaskCodeCell):
 		self._cellTime = time.time()-tm
 
 
-class TaskDateCell(qshot.qgrid.data.Cell):
+class TaskDateCell(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -213,7 +220,7 @@ class TaskDateCell(qshot.qgrid.data.Cell):
 		self._cellTime = time.time()-tm
 
 
-class TaskDateCell2(qshot.qgrid.data.Cell):
+class TaskDateCell2(qgrid_data.Cell):
 
 	def setCellData(self):
 		tm = time.time()
@@ -357,7 +364,7 @@ class TaskCodeDelegate(qgrid_entities.IconTextDelegate):
 				painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
 				                   option.rect.y()+3,  note_icon)
 
-class TaskNoteCountCell(qshot.qgrid.data.Cell):
+class TaskNoteCountCell(qgrid_data.Cell):
 	def set_data(self):
 		tm = time.time()
 		data = self._rowSourceData.get(self._columnConfig.code)
@@ -368,7 +375,7 @@ class TaskNoteCountCell(qshot.qgrid.data.Cell):
 		else:
 			self.value_sort = 999999999
 
-class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
+class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		super(TaskNoteCountDelegate, self).paint(painter, option, index)
 		item, cell = self.getData(index)

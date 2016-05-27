@@ -146,7 +146,7 @@ if 1:
 		else:
 			if entity_type not in ('Asset','Movie','Computer','User'):
 				raise Exception('yeah okay') # just checkin'
-			for k in ['custom_search_filter', 'with_path', 'with_thumbnail']:
+			for k in ['custom_search_filter', ]:
 				filters.pop(k, None)
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
@@ -545,7 +545,8 @@ def load_takes(self, projectname, filters, step, load_id):
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 
 	result_takes = api.find('Take', filters,
-	                        load_id=load_id, caller='load_takes')
+	                        load_id=load_id, caller='load_takes',
+	                        query_name='q::reader2.load_takes')
 
 	for take in result_takes.data:
 		take['_thumbnail'] = 'deferred'
@@ -576,6 +577,7 @@ def load_takes(self, projectname, filters, step, load_id):
 	                           fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes.data]],
 	                                           ['step', 'is', ['shoot','denoise']]],
 	                           load_id = load_id,
+	                           query_name = 'q::reader2.load_takes>versions',
 	                           columns = ['Version.id', 'Version.code', 'Version.projectname', 'Version.project_id',
 	                                      'Version._filetypes', 'Version.path_root',
 	                                      'Version.step', 'Version.status', 'Version.newest', 'Version.take_id',
