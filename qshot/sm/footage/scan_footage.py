@@ -28,7 +28,6 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
-import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -271,7 +270,8 @@ def _resolve_things(takedata, vrb, st):
 		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
-def __resolve_things_REFACTOR________3_0_beta(projectname, TAKE, vrb, st):
+
+def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
 	if not isinstance(TAKE, basestring):
 		raise TypeError('take')
 ##	# Get project and shot from database
@@ -305,10 +305,18 @@ def __resolve_things_REFACTOR________3_0_beta(projectname, TAKE, vrb, st):
 	#code = api_take.get_code(**takedata)
 	#code = api_take.get_code(shot.code, TAKE.layer, TAKE.takenum)
 ##	TAKE = api_take.create_if(project, shot, code, commit=False)
-	#takedata = 
+	#takedata =
 	return project, shot, TAKE#, TAKE.extract()
 
+##def DIRHACK(exposure, takedata):
+##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
+##	if 'x1' in takedata.lower():
+##		print 'x1 error 3939'
 
+
+
+# messed this up in a merge - not sure what
+"""
 def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 	# Get project and shot from database
 	if isinstance(takedata, dict) and 'id' in takedata:
@@ -346,7 +354,7 @@ def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 ##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
 ##	if 'x1' in takedata.lower():
 ##		print 'x1 error 3939'
-
+"""
 
 def __qshot_30_set_take_status(TAKE, DATA, shot):
 	"""Auto set status if it hasn't been set already"""
@@ -453,7 +461,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# CREATE TAKE if needed - NO!
+	# CREATE TAKE if needed
 	project, shot, TAKE = _resolve_things_REFACTOR(projectname, take, vrb, st)
 	del(take)
 
@@ -466,14 +474,9 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	for versiondir in platedir.dirs('*v0*'):
 		step = 'denoise' if 'v001' in versiondir else 'cleanup'
 
-		db_versions = _create_version(project = project, 
-		                              shot = shot, 
-		                              TAKE = TAKE, 
-			                          exposure_dir = versiondir,
-			                          step = step, 
-		                              five_k = five_k,
-		                              verbosity = vrb, 
-		                              start_time = st)
+		db_versions = _create_version(project, shot, TAKE, TAKE,
+			                          versiondir,
+			                          step, vrb, st)
 
 		if not db_versions:
 			return TAKE
@@ -485,7 +488,7 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 		if refresh_thumbnail or not db_versions[0]._thumbnail:
 			_create_thumbnail(project, TAKE, db_versions,
 				              refresh = True,
-				              thumbnail_subprocess = True,
+				              thumbnail_subprocess = True, # mah
 				              start_time = st,
 				              verbosity = vrb,
 				              rotate = 0) # never rotate denoise thumbnail
@@ -493,17 +496,10 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 	return TAKE
 
 NEW_VERSIONS = []
-def _create_version(project, shot, TAKE, exposure_dir,
-                    step='shoot', five_k = False, verbosity=3, start_time=0):
+def _create_version(project, shot, TAKE, takedata, exposure_dir,
+                    step='shoot', five_k = False,
+                    verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	# NEW IN 3.0 BETA
-	for x in (project,shot,TAKE):
-		assert isinstance(x, m.Base)
-	assert isinstance(exposure_dir, basestring)
-	assert isinstance(step, basestring)
-	assert isinstance(five_k, bool)
-	assert isinstance(verbosity, int)
-	assert isinstance(start_time, (float,int))
 
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = step,
@@ -633,7 +629,7 @@ if __name__=='__main__':
 		for t in takes:
 			scan_takedir(t)
 
-	elif what in ('plate', 'denoise', 'cleanup'):
+	elif what in ('plate', 'denoise','cleanup'):
 		for t in takes:
 			scan_platedir(t, projectname,
 			              refresh_thumbnail = None,
