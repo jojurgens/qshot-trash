@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 3.0-beta13
 3.0-beta13
 doc:3.0-beta11
@@ -38,8 +39,43 @@ Released to Morten, Yaprak
 3.0 alpha 2 - 2015-11-25
 Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
+=======
+2.6.1
+2.6.1
+doc:2.6
+released:2016-05-27
+>>>>>>> 2_3_3
 
 ==================================================
+2.6.1 - 2016-05-27
+
+* Nuke submit
+  - Hakkebakke resubmit comp renders
+  - Hakkebakke dpx/exr fixes, resubmit
+  - Submit qube, which Nuke version - added Nuke 10 to submit
+* Implementing scandir. Insanely faster than os.walk 
+* User page: Add 'assign_tasks' filter
+* User/login menu refactor and improvements:
+   - Show local users on top
+   - Separate task and none-task users
+   - Use in Create Task dialog
+* CreateAsset dialog - fill Type menu with types used on project
+* Refresh Asset Type list after creating assets w new types (horrible hack)
+* Improved(?) asset type completer - better, but gets hidden in bottom of view
+* Fixed accordion highlights on Asset page (also Project page)
+* sm.scan_scene - no events
+* api.duplicate (solan1 textless)
+* api resolve user takes dict
+* Cleanup/refactor login menu - 
+* Taking out the trash:
+  - qshot.gui.widgets
+  - removed a bunch of stupid classes/commented out code
+  - SequenceComboLayout, old ProjectMenu
+  - Deleted old files in qshot/work folder
+  - Moved thumbnail maintenance scripts
+  - Removed Box_FilterColumn (think this is the old one w checkboxes)
+
+--------------------------------------------------------------------------------
 
 # 2.6.0e - 2016-05-25
 * Goddamn fps fix
@@ -49,7 +85,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 # 2.6.0d - 2016-05-24
 
 * sys.stdout.flush bugfix
-* qshot.PRINT function
+* qshot.PRINT() - use for... eh... printing? Fixes Bad File Descriptor error
 * launcher unc path replacement bugfix
 * Version FileTypeBox.get_filters() return {} when nothing selected, not empty condition
 * Add Shapes step, remove Fur step on Elias

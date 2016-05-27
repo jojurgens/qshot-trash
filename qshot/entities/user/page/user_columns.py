@@ -32,7 +32,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    None),
 		    ('intern',     '',                'bool',  True,    None),
-			('assign_tasks',  '',             'bool',  True,    {'hidden':True}),
+			('assign_tasks',  '',             'bool',  True,    {}),
 		    #('superuser',     '',             'bool',  True,    {'hidden':True}),
 		    #('poweruser',     '',             'bool',  True,    {'hidden':True}),
 		    ('location',      '',             'str',  True,     None),
