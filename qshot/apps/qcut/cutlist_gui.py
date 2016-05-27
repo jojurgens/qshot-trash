@@ -486,23 +486,17 @@ class CutListController(cutlist_gui_stuff.SettingsPanelMixin):
 		return True
 
 
-##	def getDisabledShots(self):
-
-
-
-
-
-class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
+class CutListGui(treeview.TreeGui, CutListController):
 	'''Gui for displaying parsed FinalCut Xml'''
 	_log = register_logger(_LOGNAME+'CutListGui')
 	_log.debug2 = lambda x: x
 
 	_app_id = ('qScripts','qCut 2.0')
-	name = NAME
+	#name = NAME
 	_columnOrder  = CONFIG.columns
 	_columnHide = CONFIG.columns_hide
-	__module_path__ = 'qcut.cutlist_gui'
-	windowIcon = CONFIG.icons2 + '/multimedia-icon.png'
+	#__module_path__ = 'qcut.cutlist_gui'
+	#windowIcon = CONFIG.icons2 + '/multimedia-icon.png'
 
 	def __init__(self, parent=None,
 		         projectname='',
@@ -522,7 +516,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		self.xmlFile = xmlFile
 		self.errors = errors
 
-		self._cutlist_class = cutlist_class
+		#self._cutlist_class = cutlist_class
 		self.progressBar = None
 
 		self.data = self.initialLoad(cutList, xmlFile)
@@ -557,7 +551,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		isinstance(self.COLUMNS, treeview.Columns)
 		# treeview.TreeViewWindowBase.__init__(self, winArgs)
 
-		#self.setupUi(se)
+		#self.gui.setupUi(se)
 		self.setWindowTitle(len(self.CUTLIST), self.xmlFile) # slot
 
 		action = qg.QAction(self.window)
@@ -567,31 +561,33 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 	def setupUi(self, parent):
 		self._log.debug2('')
-		super(CutListGui, self).setupUi(parent)
+		#super(CutListGui, self).setupUi(parent)
+		self.gui = qcut_ui.Ui_MainWindow()
+		self.gui.setupUi(parent)
 
 		# set annoying boxes
 		self.setDefaults()
 
 		# init gui elements that exist in separate classes
-		self.setupRvBox()
+		self.gui.setupRvBox()
 
 		if self.xmlFile:
-			self.xmlPath_lineEdit.setText(self.xmlFile)
+			self.gui.xmlPath_lineEdit.setText(self.xmlFile)
 		num_rows = self.data and len(self.data) or 0
 
 		# gotta call update when inside maya for some reason; initial gui wont show
 		#if 'maya' in sys.executable:
 		self.updateView()
 
-		self.__makeAccordions()
+		self.gui.__makeAccordions()
 
 	def show(self, *x):
 		self._log.debug2('')
 		# oh but what the fuck
-		self.options__offset_global_value.setProperty("value", 1001)
-		self.options__offset_value.setProperty("value", 1001)
-		self.options__offset_minimum_value.setProperty("value", 100)
-		self.options__offset_minimum_value.setProperty("value", 100)
+		self.gui.options__offset_global_value.setProperty("value", 1001)
+		self.gui.options__offset_value.setProperty("value", 1001)
+		self.gui.options__offset_minimum_value.setProperty("value", 100)
+		self.gui.options__offset_minimum_value.setProperty("value", 100)
 		super(CutListGui, self).show(*x)
 
 	def setupRvBox(self):
@@ -610,7 +606,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
 		sequences = self.projectShit.getSequences(self.projectname)#) # controller
 
-		self.toolBarTop = cutlist_gui_stuff.ToolbarTop(
+		self.gui.toolBarTop = cutlist_gui_stuff.ToolbarTop(
 			self.window, self, self.projectname, sequences, seqName)
 
 
@@ -624,7 +620,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 				                err.__class__.__name__,
 				                message,
 				                qg.QMessageBox.Ok)
-		self.enableGui()
+		self.gui.enableGui()
 
 
 	def enableGui(self):
@@ -632,13 +628,13 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		if not hasattr(self, 'window'):
 			return # gui not built yet
 		self.window.setDisabled(False)
-		self.setCursor(self.window, False)
+		self.gui.setCursor(self.window, False)
 
 		if self.progressBar:
 			self.progressBar.hide()
 
 		try: # building toolBar fails when switching project, loading demo data
-			self.toolBarTop.toolBarButtons['collectThumbs'].setEnabled(True)
+			self.gui.toolBarTop.toolBarButtons['collectThumbs'].setEnabled(True)
 		except:
 			pass
 
@@ -648,13 +644,13 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 	def __makeAccordions(self):
 		self._log.debug2('')
 		from qtlib.accordion.accordionwidget import AccordionWidget
-		self.accordions = {}
+		self.gui.accordions = {}
 		for groupBox in ('sequenceName', 'commands', 'frameOffset',
 				         'tracks', 'mayaOptions'):
 			box = getattr(self, 'groupBox_'+groupBox)
 			boxWidth = box.width()
 			boxHeight = box.height()
-			accordion = AccordionWidget(self.centralwidget)
+			accordion = AccordionWidget(self.gui.centralwidget)
 			accordion.addItem(groupBox, box)
 			#accordion.setMinimumWidth(200)
 			accordion.setMinimumWidth(boxWidth)
@@ -663,8 +659,8 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 			accordion.setMaximumHeight(boxHeight+20)
 			accordion.setVerticalScrollBarPolicy(qc.Qt.ScrollBarAlwaysOff)
 			accordion.setHorizontalScrollBarPolicy(qc.Qt.ScrollBarAlwaysOff)
-			self.verticalLayout_9.addWidget(accordion)
-			self.accordions[groupBox] = accordion
+			self.gui.verticalLayout_9.addWidget(accordion)
+			self.gui.accordions[groupBox] = accordion
 
 			box.setFlat(True)
 			box.setTitle('')
@@ -685,7 +681,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 	def updateView(self, data=None, groupBy=None, sortBy=None, caller=None): # ontroller?
 ##		print 'updateView', caller
 		self._log.debug('')
-		data = self._getData_(data)
+		data = self.gui._getData_(data)
 		self.VIEW.updateView
 		super(CutListGui, self).updateView(
 			data, groupBy=groupBy, sortBy=sortBy,
@@ -708,11 +704,11 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 		self._log.debug2('')
 		cutlist_gui_stuff.SettingsPanelMixin.initSlots(self)
 
-		self.action_Publish.triggered.connect(self.cmd_publish)
-		self.action_Collect_Thumbnails.triggered.connect(self.cmd_collectThumbs)
+		self.gui.action_Publish.triggered.connect(self.cmd_publish)
+		self.gui.action_Collect_Thumbnails.triggered.connect(self.cmd_collectThumbs)
 
-		self.action_Export_All_Shots.triggered.connect(lambda x:self.cmd_convert(False))
-		self.action_Export_Selected_Shots.triggered.connect(lambda x:self.cmd_convert(True))
+		self.gui.action_Export_All_Shots.triggered.connect(lambda x:self.cmd_convert(False))
+		self.gui.action_Export_Selected_Shots.triggered.connect(lambda x:self.cmd_convert(True))
 
 
 	def onRowClicked(self, index):
@@ -735,24 +731,24 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 	def initBottomBar(self):
 		return
-##		toolBar = self.window.bottomBar = self.toolBar = qg.QToolBar(self.window)
+##		toolBar = self.window.bottomBar = self.gui.toolBar = qg.QToolBar(self.window)
 		self.window.addToolBar(qc.Qt.BottomToolBarArea, toolBar)
-		self.toolBar.setMaximumHeight(30)
-		self.toolBar.setMovable(False)
-		self.toolBar.setFloatable(False)
+		self.gui.toolBar.setMaximumHeight(30)
+		self.gui.toolBar.setMovable(False)
+		self.gui.toolBar.setFloatable(False)
 
 		checkBox_auto = qg.QCheckBox()
 		checkBox_auto.setText('Auto Set Range')
-		self.toolBar.addWidget(checkBox_auto)
+		self.gui.toolBar.addWidget(checkBox_auto)
 
 		button = qg.QPushButton()
 		button.setText(' Set Range to All ')
-		self.toolBar.addWidget(button)
+		self.gui.toolBar.addWidget(button)
 
 
 	def showAll(self):
 		self._log.debug2('')
-		self.VIEW.updateView(self._data, groupBy=None, sortBy='cut_order')
+		self.VIEW.updateView(self.gui._data, groupBy=None, sortBy='cut_order')
 		self.showAllAction.setDisabled(True)
 
 
@@ -762,7 +758,7 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 				                        fps = self.CUTLIST.fps,
 				                        thumbdir = self.CUTLIST.get_thumb_dir(),
 				                        **kwargs)
-		self.gridLayout.addWidget(self.VIEW, 0, 0, 1, 1)
+		self.gui.gridLayout.addWidget(self.VIEW, 0, 0, 1, 1)
 		return self.VIEW
 
 
@@ -786,8 +782,8 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 
 	def showCutsAsText(self):
 		self._log.debug2('')
-		self.assertShots()
-		data = self.getEnabledShots()
+		self.gui.assertShots()
+		data = self.gui.getEnabledShots()
 		for i, shot in enumerate(data):
 			data[i] = shot.copy()
 			if data[i]['extra']:
@@ -795,7 +791,14 @@ class CutListGui(treeview.TreeGui, qcut_ui.Ui_MainWindow, CutListController):
 					data[i]['extra'] = eval(data[i]['extra'])
 			#else:
 			#	data[i]['extra'] = 'missing'
-		return self.textWindow('Cuts', data)
+		return self.gui.textWindow('Cuts', data)
+
+
+
+
+
+
+
 
 
 class RvBox(object):

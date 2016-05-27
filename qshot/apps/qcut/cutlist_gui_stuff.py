@@ -11,10 +11,10 @@ class SettingsPanelMixin(object):
 	_log = register_logger(_LOGNAME+'SettingsPanelMixin')
 
 	def initSlots(self):
-		self.button_rename_shots.clicked.connect(self.cmd_rename_shots)
-		self.button_set_image_sequence.clicked.connect(self.cmd_set_image_sequence)
-		self.button_set_audio_offset.clicked.connect(self.cmd_set_audio_offset)
-		self.action_showCutsAsText.triggered.connect(self.showCutsAsText)
+		self.gui.button_rename_shots.clicked.connect(self.cmd_rename_shots)
+		self.gui.button_set_image_sequence.clicked.connect(self.cmd_set_image_sequence)
+		self.gui.button_set_audio_offset.clicked.connect(self.cmd_set_audio_offset)
+		self.gui.action_showCutsAsText.triggered.connect(self.showCutsAsText)
 ##		self.global_startframe_checkBox.clicked.connect(self.updateView)
 
 		for what in ('disable_local_shit',
@@ -23,7 +23,7 @@ class SettingsPanelMixin(object):
 				     'offset_minimum_apply', 'offset_minimum_value',
 				     'offset_start_on_hundred', 'offset_start_on_hundred_plus_one',
 				     'imageplanes_create', 'imseq_use_editdir', 'imseq_use_shotdir'):
-			widget = getattr(self, 'options__'+what, None)
+			widget = getattr(self.gui, 'options__'+what, None)
 			if widget:
 				if isinstance(widget, (qg.QCheckBox, qg.QRadioButton)):
 					widget.clicked.connect(

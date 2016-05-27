@@ -217,7 +217,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 
 
 	def addView(self, data, groupBy, dataFormat='', **kwargs):
-		self.VIEW = self.class_view(parent=self.centralwidget,
+		self.VIEW = self.class_view(parent=self.gui.centralwidget,
 		                            data=data,
 				                    class_model = self.class_model,
 				                    class_displaydata = self.class_displaydata,
@@ -225,7 +225,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 				                    groupBy=groupBy,
 		                            #fps = self.fps,
 		                            **kwargs)
-		self.gridLayout.addWidget(self.VIEW)
+		self.gui.gridLayout.addWidget(self.VIEW)
 
 		self.MODEL = self.VIEW.MODEL
 		self.COLUMNS = self.MODEL.COLUMNS
@@ -260,7 +260,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 
 	def initSlots_after(self):
 		if not QtGui.PYSIDE:
-			self.exitAction.triggered.connect(QtGui.qApp.quit)
+			self.gui.exitAction.triggered.connect(QtGui.qApp.quit)
 
 		#self.VIEW.selectionModel().selectionChanged.connect(self.updateActions)
 		#self.MODEL.layoutChanged.connect(self.layoutChanged)
