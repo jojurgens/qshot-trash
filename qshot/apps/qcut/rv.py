@@ -13,6 +13,9 @@ from qshot import Path
 from qshot.lib.dicts import sdict
 import qconfig.environment as qenv
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+
 
 rvio_defaults = sdict(
     rv32 = qenv.get_rv(local_first=True, rvio=False, version=32),
@@ -23,6 +26,7 @@ rvio_defaults = sdict(
 )
 
 class PlayList(sdict):
+	self._log = register_logger(_LOGNAME+'Rv')
 
 	def __init__(self,
 	             INPUT = '',  # [source, in-put, audio, audio_offset, flags]

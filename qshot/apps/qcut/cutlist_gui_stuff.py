@@ -3,8 +3,12 @@ from qshot.qt import QtGui as qg
 import qshot.icons2 as qicons
 import config as CONFIG
 
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
+
 
 class SettingsPanelMixin(object):
+	_log = register_logger(_LOGNAME+'SettingsPanelMixin')
 
 	def initSlots(self):
 		self.button_rename_shots.clicked.connect(self.cmd_rename_shots)
@@ -79,6 +83,8 @@ class SettingsPanelMixin(object):
 
 
 class ToolbarTop(object):
+	_log = register_logger(_LOGNAME+'ToolbarTop')
+
 	def __init__(self, parent, main, projectname, sequences, seqName):
 		self.parent = parent
 		self.projectname = projectname
