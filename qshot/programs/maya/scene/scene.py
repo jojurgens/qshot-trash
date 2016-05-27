@@ -1,3 +1,6 @@
+__all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo',
+           'FileInfoRead', 'savePrompt', 'get_svn_revision', 'openFile']
+
 import time, sys
 from qshot import Path
 from qshot import sdict
