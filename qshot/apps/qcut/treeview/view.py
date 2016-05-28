@@ -115,7 +115,6 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 		         ):
 		super(TreeView, self).__init__(parent)
 
-
 ##		if THUMBNAILS:
 ##			self.delegates_thumbnail = grid_delegate.ImageDelegate(self)
 ##			self.delegates_html = grid_delegate.ImageDelegate(self)

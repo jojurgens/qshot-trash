@@ -621,7 +621,8 @@ class EntityPage_Gui(object):
 			toolbar = tb3.ToolBar(self.widget,
 			                      page = self.page,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.CONTROLLER,
+			                      MEGA = self.APP)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):

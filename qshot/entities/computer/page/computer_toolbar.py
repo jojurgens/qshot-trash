@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
+	import qshot.qgrid.toolbar as qgrid_toolbar
 else:
 	import qshot.qgrid2.menus as qgrid_menus
 	import qshot.qgrid2.toolbar as qgrid_toolbar
@@ -34,6 +35,7 @@ class ToolBar(ToolBar):
 			reloadButtn = QtGui.QPushButton("misc.setup_reload_button(self, __file__)")
 			layout.addWidget(reloadButtn)
 
-		qgrid_toolbar._advancedGroupingButtons(self)
+		if not qshot.QGRID1:
+			qgrid_toolbar._advancedGroupingButtons(self)
 
 		self.add_spacer(1,1,True)

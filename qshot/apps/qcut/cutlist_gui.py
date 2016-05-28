@@ -466,9 +466,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 				       addRemoveRows = False,
 				       width = 1000,
 				       height=600,
-
-				       # pass custom data class
-				       class_displaydata = self._get_class('DisplayData')
+				       class_displaydata = displaydata.DisplayData
 				       )
 
 		# Call init on controller explicitely. Note: This sets projectShit, at least for now

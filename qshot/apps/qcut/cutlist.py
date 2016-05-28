@@ -286,34 +286,25 @@ class CutList(object):
 
 	def get_editdir_paths(self, seqname, shotname, cut_in):
 		self._log.debug2('')
-		projectpaths
 		if not self.edit_paths:
-			tm = time.time()
-			#print 'Import EditPaths in %s seconds' % round(time.time()-tm, 4)
-			tm = time.time()
+			get_edit_paths = projectpaths.Paths().get_edit_paths
+			self.edit_paths = get_edit_paths(#placeholder_strings = True,
+			                                 projectname = self.projectname,
+			                                 project_type = 'feature',
+			                                 projectdir = 'N:/' + self.projectname, # duck me
+			                                 seq_based = True,
+			                                 cut_in = '#',
+			                                 seqname = 'SEQ_NAME',
+			                                 shotname = 'SHOT_NAME',
+			                                 step = 'animatic',
+			                                 imseq_separator = '_')
 
-			CLASS = self._get_class('ProjectPaths')
+		ppaths = self.edit_paths.replace([('SEQ_NAME',seqname),
+		                                  ('SHOT_NAME', seqname),
+		                                  ('#', str(cut_in).zfill(self.padding))],
+		                                  return_dict = True)
 
-			self.edit_paths = CLASS().get_edit_paths(
-			    #placeholder_strings = True,
-			    projectname = self.projectname,
-			    project_type = 'feature',
-			    projectdir = 'N:/' + self.projectname, # duck me
-			    seq_based = True,
-			    cut_in = '#',
-			    seqname = 'SEQ_NAME',
-			    shotname = 'SHOT_NAME',
-			    step = 'animatic',
-			    imseq_separator = '_',
-			)
-			log('   Got edit paths in %s seconds' % round(time.time()-tm, 4))
-
-		a = self.edit_paths.replace([('SEQ_NAME',seqname),
-		                            ('SHOT_NAME', seqname),
-		                            ('#', str(cut_in).zfill(self.padding))],
-		                            return_dict = True)
-
-		return a
+		return ppaths
 
 	def get_overrides(self):
 		self._log.debug2('')
