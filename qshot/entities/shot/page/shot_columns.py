@@ -25,441 +25,355 @@ else:
 DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
 
 import qshot.icons2 as qicons
-#from qshot.sql.model import Shot
 WORDWRAP = True
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
+	_insert_tasks_after_column = 'audio_offset'
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def getColumnsData(self):
+		projectname, gridConfig = self.projectname, self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 
 		self._columns_config = [
-			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
-			FilmStripColumn(gridConfig=gridConfig, width=128),
+#		    ('cut_duration',      'Frames',     'int',     True,    {'align': 'right',
+		    ('hack',              '.',          'str',     False,   {'width':15, 'hidden':True, 'private':True}),
+		    FilmStripColumn(gridConfig=gridConfig, width=128),
 
-			('id',            'Database Id',   'int',       False,   {'hidden': True,
+		    ('id',                'Database Id','int',      False,  {'hidden': True,
 		                                                             'texColor': 'red',
 		                                                             'columnGroup': 'Main'}),
 
 
-			('projectname',    'Project',   'str',     False,   {'hidden': True,
-		                                                         'columnGroup': 'Main',
-		                                                         'private': 'qshot-dev' not in __file__}),
-			('seqname',        'Sequence',  'str',     SM,      {'hidden': True,
-		                                                         'columnGroup': 'Main'}),
-			('sequence_id',    '',          'int',     DEV,     {'hidden': True,
-		                                                         'private': not DEV,
-		                                                         'columnGroup': 'Main'}),
-			('project_id',     '',          'int',     DEV,     {'hidden': True,
-		                                                         'private':  not DEV,
-		                                                         'columnGroup': 'Main'}),
-		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True}),
-			('scenename',      'Scene',     'str',     True,    {'hidden': not _MAYA,
-		                                                         'wordwrap': WORDWRAP,
-		                                                         'private': SM,
-		                                                         'columnGroup': 'Main'}),
+		    ('projectname',       'Project',    'str',      False,  {'hidden': True,
+		                                                             'columnGroup': 'Main',
+		                                                             'private': 'qshot-dev' not in __file__}),
+		    ('seqname',           'Sequence',   'str',      SM,     {'hidden': True,
+		                                                             'columnGroup': 'Main'}),
+		    ('sequence_id',       '',           'int',      DEV,    {'hidden': True,
+		                                                             'private': not DEV,
+		                                                             'columnGroup': 'Main'}),
+		    ('project_id',        '',           'int',      DEV,    {'hidden': True,
+		                                                             'private':  not DEV,
+		                                                             'columnGroup': 'Main'}),
+		    ('shotgroup_id',      '',           'id',       False,  {'hidden': True}),
+		    ('scenename',         'Scene',      'str',      True,   {'hidden': not _MAYA,
+		                                                             'wordwrap': WORDWRAP,
+		                                                             'private': SM,
+		                                                             'columnGroup': 'Main'}),
 
 
-			('code',          'Name',      'str',      True,  {'wordwrap': False,
-		                                                       #'cellDelegateClass': qgrid_entities.EntityCodeDelegate,
-		                                                       'multiEdit': False,
-		                                                       'font': {'bold': True},
-		                                                       'columnGroup': 'Main'}),
-
-			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
-		                                                       'hidden': True,
-		                                                       'multiEdit': False,
-		                                                       'private': not SM,
-		                                                       'columnGroup': 'Main'}),
-##			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
-##		                                                      'hidden': True,
-##		                                                      'private': 'qshot-dev' not in __file__,
-##		                                                      'columnGroup': 'Main'}),
-
-			('title',          '',         'str',      True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
-		                                                         'wordwrap': WORDWRAP,
-		                                                         'multiEdit': True,
-		                                                         'columnGroup': 'Main'}),
+		    ('code',              'Name',       'str',     True,  	{'wordwrap': False,
+		                                                          	'multiEdit': False,
+		                                                          	'font': {'bold': True},
+		                                                          	'columnGroup': 'Main'}),
+		    ('title',             '',           'str',     True,    {'hidden': not SM and projectname not in ('kongsberg_uae','odd','elias','dbconfig'),
+		                                                             'wordwrap': WORDWRAP,
+		                                                             'multiEdit': True,
+		                                                             'columnGroup': 'Main'}),
 
 		    qgrid_entities.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    tagEditor.Column(code='assets',
 		                     nicename='Assets',
 		                     cellClass = tagEditor.AssetListCell),
-			('location',       'Location',       'str',      not SM,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
-		                                                                'textColor': Color2(look.colors.asset.set2) if SM else None,
-		                                                                'multiEdit': not SM}),
 
-		    ('cut_duration',  'Frames',    'int',      True,   {'align': 'right',
-		                                                         'columnGroup': 'Editorial'}),
-			('seconds',       'Seconds',   'str',      False,   {'hidden': True,
-		                                                         'align': 'right',
-		                                                         'cellClass': qgrid_entities.SecondsCell,
-		                                                         'columnGroup': 'Editorial'}),
-			('cut_in',        'Cut In',    'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-			('cut_out',       'Cut Out',   'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
+		    ('location',          'Location',   'str',     not SM,  {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+		                                                             'textColor': Color2(look.colors.asset.set2) if SM else None,
+		                                                             'multiEdit': not SM}),
 
-			('edit_in',       'Edit In',   'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-			('edit_out',      'Edit Out',  'int',      True   , {'hidden': not _MAYA,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('play_in',       'Play In',   'int',      True,    {'align': 'right',
-		                                                         'cellClass': qgrid_entities.HideZeroCell,
-##		                                                         'cellClass': shot_cell.PlayInOutCell,
-##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
-		                                                         'columnGroup': 'Editorial',
-		                                                         'private': not SM}),
-		    ('play_out',      'Play Out',  'int',      True,    {'align': 'right',
-		                                                         'cellClass': qgrid_entities.HideZeroCell,
-##		                                                         'cellClass': shot_cell.PlayInOutCell,
-##		                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
-		                                                         'columnGroup': 'Editorial',
-		                                                         'private': not SM}),
-##			('cut_order',     '',           'int',     True   , {'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
-			('cut_data',       '',          'str',     True,    {'hidden': True,
-		                                                         'html': True,
-		                                                         'wordwrap': True,
-		                                                         'cellClass': shot_cell.CutDataCell,
-		                                                         'clumnGroup': 'Editorial'}),
-		    ('rotate',        '',              'int',  True,    {'hidden': True,
-		                                                         'private': not SM,
-		                                                         'cellClass': qgrid_entities.HideZeroCell,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('splitscreen',   '',              'str',  True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                         'columnGroup': 'Editorial'}),
-##			('fps',           '',          'int',      False,   {'align': 'right',
-##		                                                         'hidden': True,
-##		                                                         'columnGroup': 'Editorial'}),
-		    ('audio',         '',         'str',       True,    {'wordwrap': 1,
-		                                                         'hidden':True,
-		                                                         'showTooltip': True,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('audio_offset',  '',         'int',       True,    {'hidden':True,
-		                                                         'columnGroup': 'Editorial'}),
-##		    ('xsheet_audio_offset','',    'int',       True,    {'hidden':True,
-##		                                                         'columnGroup': 'Editorial'}),
-##
-##		    ('xsheet_created', '',        'datetime',  True,    {'wordwrap': False,
-##		                                                         #'cellClass':task_cell.TaskDateCell2,
-##		                                                         'tooltip': ('Goddamn cocksucker'),
-##		                                                         'hidden': True,
-##		                                                         'private': not SM,
-##		                                                         'columnGroup': 'Editorial',
-##		                                                         'width':80}),
-##		    ('audio_created',  '',        'datetime', True,     {'wordwrap': False,
-##		                                                         #'cellClass':task_cell.TaskDateCell2,
-##		                                                         'tooltip': ('Goddamn cocksucker'),
-##		                                                         'hidden': True,
-##		                                                         'private': not SM,
-##		                                                         'columnGroup': 'Editorial',
-##		                                                         'width':80}),
+		    ('cut_duration',      'Frames',     'int',     True,    {'align': 'right',
+		                                                            'columnGroup': 'Editorial'}),
+		    ('seconds',           'Seconds',    'str',     False,   {'hidden': True,
+		                                                             'align': 'right',
+		                                                             'cellClass': qgrid_entities.SecondsCell,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('cut_in',            'Cut In',     'int',     True,    {'hidden': not _MAYA,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('cut_out',           'Cut Out',    'int',     True,    {'hidden': not _MAYA,
+		                                                             'columnGroup': 'Editorial'}),
 
-			('screenplay',      '',         'str',     edit,    {'private': projectname != 'elias',
-		                                                         'width':250,
-		                                                         'lineBreaks': True,
-		                                                         'showTooltip': True}),
+		    ('edit_in',           'Edit In',    'int',     True,    {'hidden': not _MAYA,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('edit_out',          'Edit Out',   'int',     True,    {'hidden': not _MAYA,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('play_in',           'Play In',    'int',     True,    {'align': 'right',
+		                                                              'cellClass': qgrid_entities.HideZeroCell,
+		                                                              'columnGroup': 'Editorial',
+		                                                              'private': not SM}),
+##		                                                              'cellClass': shot_cell.PlayInOutCell,
+##		                                                              'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		    ('play_out',          'Play Out',   'int',     True,    {'align': 'right',
+		                                                             'cellClass': qgrid_entities.HideZeroCell,
+		                                                             'columnGroup': 'Editorial',
+		                                                             'private': not SM}),
+##		                                                             'cellClass': shot_cell.PlayInOutCell,
+##		                                                             'cellDelegateClass': shot_cell.PlayInOutDelegate,,
+##			('cut_order',         '',           'int',     True,    {'hidden': True,
+##		                                                             'columnGroup': 'Editorial'}),
+		    ('cut_data',          '',           'str',     True,    {'hidden': True,
+		                                                             'html': True,
+		                                                             'wordwrap': True,
+		                                                             'cellClass': shot_cell.CutDataCell,
+		                                                             'clumnGroup': 'Editorial'}),
+		    ('rotate',            '',           'int',     True,    {'hidden': True,
+		                                                             'private': not SM,
+		                                                             'cellClass': qgrid_entities.HideZeroCell,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('splitscreen',       '',           'str',     True,    {'hidden': True,
+		                                                             'private': not SOLAN2,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('audio',             '',           'str',     True,    {'wordwrap': 1,
+		                                                             'hidden':True,
+		                                                             'showTooltip': True,
+		                                                             'columnGroup': 'Editorial'}),
+		    ('audio_offset',      '',           'int',     True,    {'hidden':True,
+		                                                             'columnGroup': 'Editorial'}),
 
-		    ('description',    '',         'str',      edit   , {'hidden': projectname not in ('bug_buck_bunny','sintel',
-		                                                                                       'knerten_02','dmt','elias','dbconfig'),
-		                                                         'lineBreaks': True,
-		                                                         'width':50,
-		                                                         'showTooltip': True}),
-##		    ('int_ext',        'Int Ext',  'str',      True,    {'hidden': True}),
-			('time_of_day',    'Time of Day','str',    True   , {'hidden': not SM and projectname not in ('elias','dbconfig'),
-		                                                         'wordwrap':  False,
-		                                                         'multiEdit': True}),
+		    ('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
+		                                                             'width':250,
+		                                                             'lineBreaks': True,
+		                                                             'showTooltip': True}),
+
+		    ('description',       '',           'str',     edit,    {'hidden': projectname not in ('bug_buck_bunny','sintel',
+		                                                                                           'knerten_02','dmt','elias','dbconfig'),
+		                                                             'lineBreaks': True,
+		                                                             'width':50,
+		                                                             'showTooltip': True}),
+		    ('time_of_day',       'Time of Day','str',     True,    {'hidden': not SM and projectname not in ('elias','dbconfig'),
+		                                                             'wordwrap':  False,
+		                                                             'multiEdit': True}),
 		    version_columns.VersionColumn('version_latest',
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
 
-##		    # project specific: solan2
-##		    qgrid_entities.StatusColumn(code='sm_crop',
-##		                       nicename='Offline',
-##		                       gridConfig=gridConfig,
-##		                       columnGroup='Offline',
-##		                       hidden = not SOLAN2,
-##		                       progressBar=False),
-
-		    ('lut',           '',              'str',   True,   {'hidden':  not SM,
-		                                                         'private': not SM,
-		                                                         'columnGroup': 'Vfx'}),
-##		    ('sm_anim2',     'Anim 2',         'bool',  True,   {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-##		    ('sm_take_count','Take Count',     'int',   True,   {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-##		    ('sm_exposures',  'Exposures',     'int',  True,    {'hidden':  True,
-##		                                                         'private': not SOLAN2,
-##		                                                         'columnGroup': 'Offline'}),
-
-
-			#('Version>movie_path',  'Movie',   'bool', False, {'hidden': True,
-		    #                                                   'columnGroup': 'Ver data'}),
-
-
-		    #('ignore',  '',  'bool',  True,    {'hidden':True,
-		    #                                   'columnGroup': 'Editorial'}),
-##		    version_columns.VersionErrorsColumn('version_errors',  'Render Errors', hidden=True, gridConfig=gridConfig),
+		    ('lut',               '',           'str',     True,   {'hidden':  not SM,
+		                                                            'private': not SM,
+		                                                            'columnGroup': 'Vfx'}),
 		]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
 			xversion_columns = [
-			    ('Version>name',           'Ver Name',              'int',    False,    {}),
-			    #('Version>source_in',      'Ver In',              'int',    False,    {}),
-			    #('Version>source_out',     'Ver Out',             'int',    False,    {}),
+			    ('Version>name',           'Ver Name',           'int',    False,    {}),
+##			    ('Version>source_in',      'Ver In',             'int',    False,    {}),
+##			    ('Version>source_out',     'Ver Out',            'int',    False,    {}),
 			    ('Version>step',           'Ver Step',           'str',    False,    {}),
 			    ('Version>length',         'Ver Length',         'int',    False,    {}),
 
-			    ('Version>oldest',         'Ver Oldest Frame',     'datetime', False, {}),
-			    ('Version>newest',         'Ver Newest Frame',     'datetime', False, {}),
-			    ('Version>age',            'Ver Age',              'str',      False, {}),
-			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
-			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {}),
-			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
-			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
-			    #('Version>path_base',      'Ver Path',             'str',      False, {'wordwrap': True,
-			    #                                                                       'showTooltip': True}),
-			    ('Version>movie_path',     'Ver Movie',            'str',     False, {'wordwrap': True,
-			                                                                          'hidden': False})
-			    ]
+			    ('Version>oldest',         'Ver Oldest Frame',   'datetime', False, {}),
+			    ('Version>newest',         'Ver Newest Frame',   'datetime', False, {}),
+			    ('Version>age',            'Ver Age',            'str',      False, {}),
+##			    ('Version>size',           'Ver Size',           'int',      False, {'cellClass': version_cell2.VersionSizeCell}),
+##			    ('Version>audio_offset',   'Ver Audio Offset',   'int',      False, {}),
+##			    ('Version>audio',          'Ver Audio',          'str',      False, {'wordwrap': True}),
+##			    ('Version>path_root',      'Ver Path Root',      'str',      False, {'wordwrap': True}),
+##			    ('Version>path_base',      'Ver Path',           'str',      False, {'wordwrap': True,
+##			                                                                         'showTooltip': True}),
+			    ('Version>movie_path',     'Ver Movie',          'str',     False, {'wordwrap': True,
+			                                                                        'hidden': False})
+			]
 			for col in xversion_columns:
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
 			self._columns_config.extend(xversion_columns)
 
+		# project overrides
 		if SM:
-			self.add_sm_columns(SM, SOLAN2)
+			self.__add_sm_columns(SM, SOLAN2)
 		elif projectname == 'odd':
-			self.add_odd_columns(SM, SOLAN2)
+			self.__add_odd_columns(SM, SOLAN2)
 
-		self.args = {
-	                'gridConfig': gridConfig or {},
-	                'no_grouping': ['id','project_id', 'sequence_id',
-		                            #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                            'shortname', 'version_latest',
-		                            'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
-		                             'sm_rig', 'sm_vfx',
-		                            ],
+		return self._columns_config
 
-	                'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
-		                                     'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
-		                                     'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
-		                                     'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
-		                                     'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
-		                                     'cut_out': 50, 'audio': 125, 'rotate': 50},
 
-	            'columns_hide': {},
-		        'tooltips': {
-		                    'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
-		                }
-	            }
-		self.insert_task_columns(insert_after='audio_offset')
-		self.do_that_thing()
-		self.setToolTip()
-
+	def _addExtraStuff(self):
+		SM = 'solan' in self.projectname or 'hakkebakke' in self.projectname
 		if SM:# and 'jj' in __file__:
+			columns_by_name  = self.columns_by_name
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
-	            'sm_mattepaint':   det.AssetContextMenu ,
-	            'location':        det.AssetContextMenu ,
-	            'time_of_day':     det.AssetContextMenu ,
+			    'sm_mattepaint':   det.AssetContextMenu ,
+			    'location':        det.AssetContextMenu ,
+			    'time_of_day':     det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
-	            #'sm_prop_anim':    det.AssetContextMenu,
-	            #'sm_prop_special': det.AssetContextMenu
-	        }
+			    #'sm_prop_anim':    det.AssetContextMenu,
+			    #'sm_prop_special': det.AssetContextMenu
+			}
 
-			for code, col in self.columns_by_name.items():
-				if not self.columns_by_name[code].get('cellContextMenu')\
+			for code, col in columns_by_name.items():
+				if not columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
-					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-			self.columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
-			self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
+					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+			columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
+			columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
-			if gridConfig.get('thisIsGoddamnFormGrid'):
+			if self.gridConfig.get('thisIsGoddamnFormGrid'):
 				from qshot.gui.pages.details_config import GRID_VISIBLE_COLUMNS
 				for c in self.columns:
 					c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
 
-		elif 'knutsen' in projectname:
+		elif 'knutsen' in self.projectname:
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
-	        }
+			}
 
-			for code, col in self.columns_by_name.items():
-				if not self.columns_by_name[code].get('cellContextMenu')\
+			for code, col in columns_by_name.items():
+				if not columns_by_name[code].get('cellContextMenu')\
 				   and contextmenus.get(code):
-					self.columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
-	def add_odd_columns(self, SM, SOLAN):
-		for code in (
-		    #'sm_puppet',
-		    #'sm_puppet_count',
-		    'sm_anim',
-		    'sm_set',
-		    #'sm_prop_anim',
-		    'sm_rig',
-		    'sm_camera',
-		    'sm_moco',
-		    'sm_passes',
-		    'sm_mattepaint',
-		    'sm_vfx',
-		    'vfx_chromakey',
-		    'vfx_mattepainting',
-		    'vfx_backdrop',
-		    'vfx_setextension',
-		    'vfx_rigremoval',
-		    'vfx_tracking',
-		    'vfx_cg',
-		    'vfx_roto',
-		    'vfx_prep',
-		    'vfx_deflicker',
-		    'vfx_5k',
-		    'vfx_comp'):
-				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				name = {
-				    'sm_rig': '2d Animation',
-				    'sm_set': 'Set Comments',
-				    'sm_passes': 'Extra Layers'}.get(code, name)
-
-				datatype = ['str','bool'][code.startswith('vfx_')]
-				if code=='sm_puppet_count':
-					datatype = 'int'
-
-				hidden = code not in ('sm_puppet','sm_puppet_count',)
-				self._columns_config.append([code, name, datatype, True,
-			                                 {'hidden': hidden,
-			                                  'wordwrap': code in ('sm_puppet',),
-			                                  'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
-			                                  'lineBreaks': code.startswith('sm_'),
-			                                  'width': 50}])
+					columns_by_name[code]['cellContextMenu'] = contextmenus[code]
 
 
-	def add_sm_columns(self, SM, SOLAN2): #
-		for code in (
-		    #'sm_puppet',
-		    #'sm_puppet_count',
-		    'sm_anim',
-		    'sm_set',
-		    #'sm_prop_anim',
-		    'sm_rig',
-		    'sm_camera',
-		    'sm_moco',
-		    'sm_passes',
-		    'sm_mattepaint',
-		    'sm_vfx',
-		    'vfx_chromakey',
-		    'vfx_mattepainting',
-		    'vfx_backdrop',
-		    'vfx_setextension',
-		    'vfx_rigremoval',
-		    'vfx_tracking',
-		    'vfx_cg',
-		    'vfx_roto',
-		    'vfx_prep',
-		    'vfx_deflicker',
-		    'vfx_5k',
-		    'vfx_comp'):
-				name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-				name = {
-				    'sm_set': 'Set Comments',
-				    'sm_passes': 'Extra Layers'}.get(code, name)
+	def __add_odd_columns(self, SM, SOLAN):
+		for code in (#'sm_puppet',
+		             #'sm_puppet_count',
+		             'sm_anim',
+		             'sm_set',
+		             #'sm_prop_anim',
+		             'sm_rig',
+		             'sm_camera',
+		             'sm_moco',
+		             'sm_passes',
+		             'sm_mattepaint',
+		             'sm_vfx',
+		             'vfx_chromakey',
+		             'vfx_mattepainting',
+		             'vfx_backdrop',
+		             'vfx_setextension',
+		             'vfx_rigremoval',
+		             'vfx_tracking',
+		             'vfx_cg',
+		             'vfx_roto',
+		             'vfx_prep',
+		             'vfx_deflicker',
+		             'vfx_5k',
+		             'vfx_comp'):
+			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+			name = {
+			    'sm_rig': '2d Animation',
+			    'sm_set': 'Set Comments',
+			    'sm_passes': 'Extra Layers'}.get(code, name)
 
-				datatype = ['str','bool'][code.startswith('vfx_')]
-				if code=='sm_puppet_count':
-					datatype = 'int'
+			datatype = ['str','bool'][code.startswith('vfx_')]
+			if code=='sm_puppet_count':
+				datatype = 'int'
 
-				cellClass = [None, ListOfThings][code in
-			                    ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
-				hidden = code not in ('sm_puppet','sm_puppet_count',)
-				self._columns_config.append([code, name, datatype, True,
-			                                 {'private': not SM,
-			                                  'hidden': hidden,
-			                                  'wordwrap': code in ('sm_puppet',),
-			                                  'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
-			                                  #'cellContextMenu': contextmenus.get(code),
-			                                  'lineBreaks': code.startswith('sm_'),
-			                                  'showTooltip': code.startswith('sm_'),
-			                                  'cellClass': cellClass,
-			                                  'width': 50}])
+			hidden = code not in ('sm_puppet','sm_puppet_count',)
+			self._columns_config.append([code, name, datatype, True,
+			                             {'hidden': hidden,
+			                              'wordwrap': code in ('sm_puppet',),
+			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
+			                              'lineBreaks': code.startswith('sm_'),
+			                              'width': 50}])
+
+
+	def __add_sm_columns(self, SM, SOLAN2):
+		"""Add shot columns that are only used on stop motion projects"""
+		for code in (#'sm_puppet',
+		             #'sm_puppet_count',
+		             'sm_anim',
+		             'sm_set',
+		             #'sm_prop_anim',
+		             'sm_rig',
+		             'sm_camera',
+		             'sm_moco',
+		             'sm_passes',
+		             'sm_mattepaint',
+		             'sm_vfx',
+		             'vfx_chromakey',
+		             'vfx_mattepainting',
+		             'vfx_backdrop',
+		             'vfx_setextension',
+		             'vfx_rigremoval',
+		             'vfx_tracking',
+		             'vfx_cg',
+		             'vfx_roto',
+		             'vfx_prep',
+		             'vfx_deflicker',
+		             'vfx_5k',
+		             'vfx_comp'):
+			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+			name = {
+			    'sm_set': 'Set Comments',
+			    'sm_passes': 'Extra Layers'}.get(code, name)
+
+			datatype = ['str','bool'][code.startswith('vfx_')]
+			if code=='sm_puppet_count':
+				datatype = 'int'
+
+			cellClass = [None, ListOfThings][code in
+			                                 ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
+			hidden = code not in ('sm_puppet','sm_puppet_count',)
+			self._columns_config.append([code, name, datatype, True,
+			                             {'private': not SM,
+			                              'hidden': hidden,
+			                              'wordwrap': code in ('sm_puppet',),
+			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
+			                              #'cellContextMenu': contextmenus.get(code),
+			                              'lineBreaks': code.startswith('sm_'),
+			                              'showTooltip': code.startswith('sm_'),
+			                              'cellClass': cellClass,
+			                              'width': 50}])
 		SCHEDULE_COLS = [
-
-			('dialogue',       'Dialogue Norwegian',
-		                                   'str',      True,    {'hidden': not SM,
-		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                         #'html': True,
-		                                                         #'htmlPrepend': '<font-color=red>',
-		                                                         #'htmlAppend': '<font-color=red>',
-		                                                         'wordwrap': True}),
-
-			('dialogue_english','Dialogue English',
-		                                   'str',      True,    {'hidden': not SM,
-		                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                         'wordwrap': True}),
-##		    ('has_dialogue',  'Dialogue',              'bool',  True,   {'hidden': True,
-##		                                                                 'private': not SM,
-##		                                                                 'columnGroup': 'Editorial'}),
-
-		    ('sched_unit',      'Unit',     'int',      True,    {'hidden': not SM,
-		                                                          'private': not SM,
-		                                                          'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
-		                                                                      'by Hugo in the TinyBoard Schedule editor'),
-		                                                          'columnGroup': 'Schedule'}),
-		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
-		                                                              'cellClass':task_cell.TaskDateCell2,
-		                                                              'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                          'This is set by Hugo in the Schedule editor. '
-		                                                                          "This may be different from the <i>Shoot Started</i>, "
-		                                                                          'which is set automatically when the first frame is taken'),
-		                                                              'hidden': not SM,
-		                                                              'private': not SM,
-		                                                              'columnGroup': 'Schedule',
-		                                                              'width':80}),
-		    ('shoot_week',      'Week Shoot',     'int',      True, {'hidden': True,
-		                                                             'private': not SM,
-		                                                             'tooltip': ('The week that the shoot was finished. This is used to '
-		                                                                         'figure out the weekly output, so it is very important '
-		                                                                         'that this value is correct. The week number is set '
-		                                                                         'automatically when the first frame is taken, so when a '
-		                                                                         'shoot continues over the weekend, it may be necessary to '
-		                                                                         'edit it manually.'),
-		                                                             'cellClass': qgrid_entities.HideZeroCell,
-		                                                             'columnGroup': 'Schedule'}),
+		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
+		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+		                                                                         'wordwrap': True}),
+		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
+		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+		                                                                         'wordwrap': True}),
+		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not SM,
+		                                                                         'private': not SM,
+		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
+		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
+		                                                                         'columnGroup': 'Schedule'}),
+		    ('sched_date',      'Sceduled Start',       'datetime', True,       {'wordwrap': False,
+		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
+		                                                                                     'This is set by Hugo in the Schedule editor. '
+		                                                                                     "This may be different from the <i>Shoot Started</i>, "
+		                                                                                     'which is set automatically when the first frame is taken'),
+		                                                                         'hidden': not SM,
+		                                                                         'private': not SM,
+		                                                                         'columnGroup': 'Schedule',
+		                                                                         'width':80}),
+		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
+		                                                                         'private': not SM,
+		                                                                         'tooltip': ('The week that the shoot was finished. This is used to '
+		                                                                                     'figure out the weekly output, so it is very important '
+		                                                                                     'that this value is correct. The week number is set '
+		                                                                                     'automatically when the first frame is taken, so when a '
+		                                                                                     'shoot continues over the weekend, it may be necessary to '
+		                                                                                     'edit it manually.'),
+		                                                                         'cellClass': qgrid_entities.HideZeroCell,
+		                                                                         'columnGroup': 'Schedule'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
 ##		                                                            'cellClass': qgrid_entities.HideZeroCell,
 ##		                                                            'columnGroup': 'Schedule'}),
-		    ('shoot_started',   '',              'datetime', True, {'wordwrap': True,
-		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                        'which is set by Hugo'),
-		                                                            'cellClass':task_cell.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SM,
-		                                                            'columnGroup': 'Schedule',
-		                                                            'width':80}),
+		    ('shoot_started',   '',                     'datetime', True,       {'wordwrap': True,
+		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
+		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
+		                                                                                     'which is set by Hugo'),
+		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'columnGroup': 'Schedule',
+		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
 ##		                                                    'cellClass':task_cell.TaskDateCell2,
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
-		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
-		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                            'cellClass':task_cell.TaskDateCell2,
-		                                                            'hidden': True, 'private': not SM,
-		                                                            'columnGroup': 'Schedule',
-		                                                            'width':80}),
-		    ('sched_anim',  'Animator',     'str',      True,    {'hidden': True,
-		                                                          'private': not SM,
-		                                                          'columnGroup': 'Schedule'}),
+		    ('shoot_finished',  '',                     'datetime', True,       {'wordwrap': True,
+		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
+		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'hidden': True, 'private': not SM,
+		                                                                         'columnGroup': 'Schedule',
+		                                                                         'width':80}),
+		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
+		                                                                         'private': not SM,
+		                                                                         'columnGroup': 'Schedule'}),
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
 
@@ -469,22 +383,44 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##			('sched_dop',       'Dop',       'str',    True,    {'hidden': not SM, 'private': not SM,
 ##		                                                        'columnGroup': 'Schedule'}),
 
+##		    VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
+##		    version_columns.VersionCountColumn('version_count', 'Count'),
 
-
-		    #VersionInfoColumn('image_sequence_info', 'Ver Info', hidden=True),
-		    #version_columns.VersionCountColumn('version_count', 'Count'),
-
-			('sm_notes',    'Breakdown Notes','str',   True,    {'private': not SM,
-		                                                         'hidden': True,
-		                                                         'showTooltip': True,
-		                                                         'wordwrap': True,
-		                                                         'lineBreaks': True})]
+		    ('sm_notes',    'Breakdown Notes',          'str',      True,    {'private': not SM,
+		                                                                   'hidden': True,
+		                                                                   'showTooltip': True,
+		                                                                   'wordwrap': True,
+		                                                                   'lineBreaks': True})]
 		start_at = 0
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
 				start_at = i+1
 		for i, col in enumerate(SCHEDULE_COLS):
 			self._columns_config.insert(start_at+i, col)
+
+
+	def getSettingsData(self):
+		settings = {
+		    'no_grouping': ['id','project_id', 'sequence_id',
+		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
+		                    'shortname', 'version_latest',
+		                    'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
+		                    'sm_rig', 'sm_vfx',
+		                    ],
+
+		    'defaultColumnWidths':  {'edit_in': 42, 'code': 88, 'task:cleanup': 27, 'cut_duration': 47, 'sm_prop_anim': 50, 'sched_anim': 50, 'task:convert': 25, 'updated_at': 10, 'version_latest': 206, 'edit_out': 50, 'shoot_started': 80,
+		                             'task:vfx': 27, 'sm_moco': 50, 'sm_notes': 190, 'id': 51, 'task:comp': 27, 'audio_offset': 27, 'vfx_comp': 50, 'seqname': 50, 'sm_anm_source': 27, 'title': 87, 'projectname': 50, 'sm_anim': 50, 'updated_by_str': 66, 'sm_puppet_count': 27,
+		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
+		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'old_name': 85, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
+		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
+		                             'cut_out': 50, 'audio': 125, 'rotate': 50},
+
+		    'columns_hide': {},
+		    'tooltips': {
+		        'priority': 'Change severity:  0=same, 1=dialogue, 2=actions, 3=sets or larger',
+		    }
+		}
+		return settings
 
 
 	def insert_task_columns(self, insert_after): # move to super
@@ -502,48 +438,47 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				width = 25
 
 			task_column = task_summary.TaskSummaryColumn(step)
-			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
-			#	task_column.hidden = True
-			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):
-				task_column.hidden = True
-			#if self.projectname in ('STOPMOTION_animatic35', ':# and step not in ('anim', 'light'):
-			#	task_column.hidden = True
-			self._columns_config.insert(i, task_column)
 
+			if self.projectname=='hakkebakke' \
+			   and step not in ('shoot','editorial','comp','cleanup'):
+				# todo: dbconfig for which task steps to show/hide by default:
+				task_column.hidden = True
+			self._columns_config.insert(i, task_column)
 
 	def set_colors(self):
 		return
-		# background colors
+
+	def __setColors_notWorking_fixThis(self):
 		named = self.columns_by_name
 		for cn in 'cut_in cut_out audio audio_offset audio_in audio_out'.split(' '):
 			if cn in named:
 				named[cn]['backgroundColor'] =  (
-					[(228, 228, 240), (36,42,51)],
-					# dark row > windows theme / maya theme
-					[(222, 222, 240), (31,37,44)])
+				    [(228, 228, 240), (36,42,51)],
+				    # dark row > windows theme / maya theme
+				    [(222, 222, 240), (31,37,44)])
 
 		if 'edit_in' in named:
 			for cn in ('edit_in', 'edit_out'):
 				named[cn]['backgroundColor'] = (
-					[(242, 227, 225), (36,50,38)],
-					[(237, 219, 216), (33,45,32)])
+				    [(242, 227, 225), (36,50,38)],
+				    [(237, 219, 216), (33,45,32)])
 
 		for cn in ('cut_duration', 'seconds'):
 			named[cn]['backgroundColor'] = (
-				[(228,242,225), (50,36,48)],
-				[(219,237,216), (44,32,45)])
+			    [(228,242,225), (50,36,48)],
+			    [(219,237,216), (44,32,45)])
 
 		colors = {
-			'layout': (84, 123, 100),
-			'block':  (76, 106, 73),
-			'anim':   (62, 98, 59),
-			'light':  (110, 80, 107),
-			'cleanup':(110, 80, 107),
-			'clean':(110, 80, 107),
-			'render': (110, 80, 107),
-			'vfx':    (53, 67, 95),
-			'fx':     (53, 67, 95),
-			'comp':   (81, 75, 107)
+		    'layout': (84, 123, 100),
+		    'block':  (76, 106, 73),
+		    'anim':   (62, 98, 59),
+		    'light':  (110, 80, 107),
+		    'cleanup':(110, 80, 107),
+		    'clean':(110, 80, 107),
+		    'render': (110, 80, 107),
+		    'vfx':    (53, 67, 95),
+		    'fx':     (53, 67, 95),
+		    'comp':   (81, 75, 107)
 		}
 
 		for c in self.columns:
@@ -555,6 +490,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		# ------------------------------------------------------------------------------
 
 	def setToolTip(self):
+		columns = self.columns_by_name
 		TIPS = {
 		    'version_latest': ('The most recent playblast/render of the shot, depending on what '
 		                       'is set in the Playback Step menu. This decides which version is loaded in Rv.'
@@ -574,7 +510,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
 
 		    'cut_out':  ('The out point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
-		                'this is the same as the frame numbers in the Maya timeline.'),
+		                 'this is the same as the frame numbers in the Maya timeline.'),
 
 		    'edit_in':  ('The in point of the shot, relative to the whole sequence. '
 		                 'On 3d productions that use the Camera Sequencer in Maya, '
@@ -582,16 +518,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                 'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
 
 		    'edit_out':  ('The out point of the shot, relative to the whole sequence. '
-		                 'On 3d productions that use the Camera Sequencer in Maya, '
-		                 'this is the same as the frame numbers in the Sequencer timeline.')}
+		                  'On 3d productions that use the Camera Sequencer in Maya, '
+		                  'this is the same as the frame numbers in the Sequencer timeline.')}
 
-		for code, coldata in self.columns_by_name.items():
+		for code, coldata in columns.items():
 			if code in TIPS.keys():
-				self.columns_by_name[code]['tooltip'] = TIPS[code]
+				columns[code]['tooltip'] = TIPS[code]
 
 		if 'solan' in self.projectname:
 			from qshot.gui.pages.details_config import CONFIG as sm
-			for code, coldata in self.columns_by_name.items():
+			for code, coldata in columns.items():
 				tip = ''
 				entry = sm.get(code, sm.get('f_'+code))
 				if isinstance(entry, dict):
@@ -599,49 +535,49 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				elif isinstance(entry, basestring):
 					tip = entry
 				if tip:
-					self.columns_by_name[code]['tooltip'] = tip
+					columns[code]['tooltip'] = tip
 
 
 
-	def set_tooltip(self):
-		_tip = '''\
-	    The in/out point of the shot in the Maya timeline.
-
-	    The Maya frame numbers will (normally) correspond with
-	    the frame numbering when rendering.
-
-	    source_in | <-------------------------------------------------------------------------------> | source_out
-	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
-	              |      <-------edit_in --------------------------------------  edit_out----->|
-	                           |--------------|------------------------------------------------|-------------|
-	                           |--------------|------------------------------------------------|-------------|
-	    '''
-
-		if 'cut_in' in self.columns_by_name:
-			_tip = '''\
-The in/out point of the shot in the Maya timeline. These are usually
-different than the frame numbers in the final edit (Premiere/FinalCut)
-and Maya's Camera Sequencer. They are usually the same as the frame
-numbers that are used when rendering.'''
-			self.columns_by_name['cut_in']['tooltip'] = _tip
-			self.columns_by_name['cut_out']['tooltip'] = _tip
-
-		if 'edit_in' in self.columns_by_name:
-			_tip = '''\
-The shot's in/out in the sequence. These numbers
-are used in the Maya Camera Sequencer.'''
-			self.columns_by_name['edit_in']['tooltip'] = _tip
-			self.columns_by_name['edit_out']['tooltip'] = _tip
-
-		if 'scenename' in self.columns_by_name:
-			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
-
-
-		if 'solan' in self.projectname:
-			import qshot.gui.pages.details_config as cnf
-			for code, col in self.columns_by_name.items():
-				if 'f_'+code in cnf.CONFIG:
-					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
+##	def set_tooltip(self):
+##		_tip = '''\
+##	    The in/out point of the shot in the Maya timeline.
+##
+##	    The Maya frame numbers will (normally) correspond with
+##	    the frame numbering when rendering.
+##
+##	    source_in | <-------------------------------------------------------------------------------> | source_out
+##	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
+##	              |      <-------edit_in --------------------------------------  edit_out----->|
+##	                           |--------------|------------------------------------------------|-------------|
+##	                           |--------------|------------------------------------------------|-------------|
+##	    '''
+##
+##		if 'cut_in' in self.columns_by_name:
+##			_tip = '''\
+##The in/out point of the shot in the Maya timeline. These are usually
+##different than the frame numbers in the final edit (Premiere/FinalCut)
+##and Maya's Camera Sequencer. They are usually the same as the frame
+##numbers that are used when rendering.'''
+##			self.columns_by_name['cut_in']['tooltip'] = _tip
+##			self.columns_by_name['cut_out']['tooltip'] = _tip
+##
+##		if 'edit_in' in self.columns_by_name:
+##			_tip = '''\
+##The shot's in/out in the sequence. These numbers
+##are used in the Maya Camera Sequencer.'''
+##			self.columns_by_name['edit_in']['tooltip'] = _tip
+##			self.columns_by_name['edit_out']['tooltip'] = _tip
+##
+##		if 'scenename' in self.columns_by_name:
+##			self.columns_by_name['scenename']['tooltip'] = 'The Maya scene file that contains this shot'
+##
+##
+##		if 'solan' in self.projectname:
+##			import qshot.gui.pages.details_config as cnf
+##			for code, col in self.columns_by_name.items():
+##				if 'f_'+code in cnf.CONFIG:
+##					col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
 
 
 

@@ -37,61 +37,16 @@ sequence. This is calculated by subtracting the number of <i>Worked</i>
 days from the <i>Default</i> Days.
 """
 
-class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate as delegate
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
-		self.gridConfig = gridConfig or {}
-		self.whateverArgs = swallow
-
-		self.args =  self.getArgs()
-		self._columns_config = self.getColumns()
-		self.do_that_thing()
-
-	def getArgs(self):
-		args = {
-		    'gridConfig': self.gridConfig,
-		    'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
-		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
-		    'defaultColumnWidths': {' ': 0,
-		                            'SORT_FIELD': 0,
-		                            'bid_days': 31,
-		                            'code': 163,
-		                            'created_at': 65,
-		                            'created_by_str': 52,
-		                            'due_date': 74,
-		                            'hack': 0,
-		                            'id': 38,
-		                            'priority': 29,
-		                            'link': 116,
-		                            'note_count': 20,
-		                            'projectname': 48,
-		                            'remaining': 49,
-		                            'seq_asstype': 61,
-		                            'sg': 71,
-		                            'start_date': 111,
-		                            'status': 27,
-		                            'step': 74,
-		                            'thumbnail': 39,
-		                            'updated_at': 64,
-		                            'updated_by_str': 75,
-		                            'usernames': 65,
-		                            'worked': 36},
-		'columns_hide': {}
-		}
-		return args
-
-	def getColumns(self):
+	def getColumnsData(self):
 		gridConfig = self.gridConfig
-		defaultWidths = self.args['defaultColumnWidths']
 		isSubTab = self.gridConfig['config_page']['is_subtab']
-##		show_extra_columns = (projectname == 'hakkebakke' and isSubTab)
 
 		columnConfig = [
 			('hack',          '.',         'str',      False,  {'hidden':True, 'private':True}),
 		    ('SORT_FIELD',   '',          'int',      False,   {'hidden':True, 'private':True}),
-			TaskThumbnailColumn(width=defaultWidths['thumbnail'],
-		                        gridConfig=gridConfig),
+			TaskThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False,   {'hidden': True}),
 		    ('projectname',   'Project',   'str',      False  , {'hidden': isSubTab, 'private': isSubTab}),
 
@@ -143,12 +98,38 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
-
-			#('sg',            'Shotgun Id',  'int',        False, {'hidden': not IS_DEV}),
-			#('comment',       '',          'str',        edit , {'wordwrap': True})
 		]
-		# self.columns_by_name['created_at']['hidden'] = False # 2.6
 		return columnConfig
+
+	def getSettingsData(self, *x):
+		settings = {
+		    'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
+		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
+		    'defaultColumnWidths': {' ': 0,
+		                            'SORT_FIELD': 0,
+		                            'bid_days': 31,
+		                            'code': 163,
+		                            'created_at': 65,
+		                            'created_by_str': 52,
+		                            'due_date': 74,
+		                            'hack': 0,
+		                            'id': 38,
+		                            'priority': 29,
+		                            'link': 116,
+		                            'note_count': 20,
+		                            'projectname': 48,
+		                            'remaining': 49,
+		                            'seq_asstype': 61,
+		                            'sg': 71,
+		                            'start_date': 111,
+		                            'status': 27,
+		                            'step': 74,
+		                            'thumbnail': 39,
+		                            'updated_at': 64,
+		                            'updated_by_str': 75,
+		                            'usernames': 65,
+		                            'worked': 36}}
+		return settings
 
 
 

@@ -1,21 +1,19 @@
 import qshot
+qshot.QGRID1 = 1
 if qshot.QGRID1:
 	import qshot.qgrid.columns as qgrid_columns
 else:
 	import qshot.qgrid2.columns as qgrid_columns
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-
-		#defaultWidths = self.args['defaultColumnWidths']
-		#isSubTab = self.gridConfig['config_page']['is_subtab']
+	def getColumnsData(self):
 		('name','device_type','owner',
 		 'ip_address','last_boot_up_time','location','manufacturer',
 		 'number_of_processors','processor_type','raw_model',
 		 'human_readable_memory',)
 		EDIT = True
-		self._columns_config = [
+		columns = [
 			('hack',                   '.',             'str',      False,  {'hidden':True, 'private':True}),
 			('id',                    'Qshot id',             'int',      False,  {'hidden':True}),
 			('spiceworks_id',         'SpiceWorks id',             'int',      False,  {'hidden':True}),
@@ -47,9 +45,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('raw_model',              '',               'str',     EDIT,   {}),
 			('human_readable_memory',  'RAM',            'int',     EDIT,   {}),
 		]
-		self.args = {
-			'gridConfig': gridConfig or {},
-			'no_grouping':  [],
+		return columns
+
+	def getSettingsData(self):
+		args = {
 			'defaultColumnWidths': {' ': 0,
 		                            'category': 105,
 		                            'code': 90,
@@ -76,7 +75,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                            'spiceworks_id': 50,
 		                            'updated_at': 143,
 		                            'updated_by_str': 33}}
-		return self.do_that_thing()
+		return args
 
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
