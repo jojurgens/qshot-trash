@@ -1189,36 +1189,6 @@ class LinkedTasksTab(EntityTab):
 		self.__debug(self._WIDGETNAMEX)
 		from qshot.sql.model import Task, _or
 
-##		ids = [e['id'] for e in data]
-##		page_type = self.parent_page_config['page_type']
-##		if not ids:
-##			self.content.clear()
-##			return
-##		if page_type=='Assetfile':
-##			data = data[0]
-##			if data['link_type'] in ('Project','Sequence'):
-##				self.content.clear()
-##			elif data['link_type'] == 'Asset':
-##				#ids = set([e['asset_id'] for e in data])
-##				records = Task.find(Task.asset_id==data['asset_id'])
-##			elif data['link_type'] == 'Shot':
-##				records = Task.find(Task.shot_id==data['shot_id'])
-##		elif page_type=='Asset':
-##			records = Task.find(Task.asset_id.in_(ids))
-##		elif page_type=='Shot':
-##			records = Task.find(Task.shot_id.in_(ids))
-##		elif page_type=='Task':
-##			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
-##			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
-##
-##			if asset_ids and shot_ids:
-##				records = Task.find(_or(Task.asset_id.in_(asset_ids),
-##								         Task.shot_id.in_(shot_ids)))
-##			elif asset_ids:
-##				records = Task.find(Task.asset_id.in_(asset_ids))
-##			elif shot_ids:
-##				records = Task.find(Task.shot_id.in_(shot_ids))
-
 		ids = [e['id'] for e in data]
 		page_type = self.parent_page_config['page_type']
 		if not ids:
@@ -1231,67 +1201,39 @@ class LinkedTasksTab(EntityTab):
 				self.content.clear()
 
 			elif data['link_type'] == 'Asset':
-				result = api.find('Task', Task.asset_id==data['asset_id'])
-				result2 = api.find('Task', ['asset_id','is',ids])
-				print 'LinkedTasksTab.load() - extra debug query 1'
-				assert result == result2
+				result = api.find('Task', ['asset_id','is',ids])
 
 			elif data['link_type'] == 'Shot':
-				result = api.find('Task', Task.shot_id==data['shot_id'])
-				result2 = api.find('Task', ['shot_id','is',ids])
-				print 'LinkedTasksTab.load() - extra debug query 2'
-				assert result == result2
+				result = api.find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Asset':
-			result = api.find('Task', Task.asset_id.in_(ids))
-			result2 = api.find('Task', ['asset_id','is',ids])
-			print 'LinkedTasksTab.load() - extra debug query 3'
-			assert result == result2
+			result = api.find('Task', ['asset_id','is',ids])
 
 		elif page_type=='Shot':
-			result = api.find('Task', Task.shot_id.in_(ids))
-			result2 = api.find('Task', ['shot_id','is',ids])
-			print 'LinkedTasksTab.load() - extra debug query 4'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api.find('Task', _or(Task.asset_id.in_(asset_ids),
-								              Task.shot_id.in_(shot_ids)))
-				result2 = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				result = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
 				                                            ['asset_id','is',asset_ids]],
 								            'operator': 'or'})
-				print 'LinkedTasksTab.load() - extra debug query 5'
-				assert result == result2
 
 			elif asset_ids:
-				result = api.find('Task', Task.asset_id.in_(asset_ids))
-				result2 = api.find('Task', ['asset_id','is',asset_ids])
-				print 'LinkedTasksTab.load() - extra debug query 6'
-				assert result == result2
+				result = api.find('Task', ['asset_id','is',asset_ids])
 
 			elif shot_ids:
-				result = api.find('Task', Task.shot_id.in_(shot_ids))
-				result2 = api.find('Task', ['shot_id','is',shot_ids])
-				print 'LinkedTasksTab.load() - extra debug query 7'
-				assert result == result2
+				result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', Task.shot_id.in_(shot_ids))
-			result2 = api.find('Task', ['shot_id','is',shot_ids])
-			print 'LinkedTasksTab.load() - extra debug query 8'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', Task.shot_id.in_(shot_ids))
-			result2 = api.find('Task', ['shot_id','is',shot_ids])
-			print 'LinkedTasksTab.load() - extra debug query 9'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
@@ -1301,12 +1243,6 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		result.sort_by(['link','step'], in_place=True)
-
-##		import qshot.config_tasks as config_tasks
-##		#extract = [e.extract() for e in result]
-##		extract = config_tasks.sort_tasks_by_step(result.raw)
-##		for i, e in enumerate(extract):
-##			e['SORT_FIELD'] = i
 
 # todo:
 ##		if CONFIG.TASK_TOTAL:
