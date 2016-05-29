@@ -77,7 +77,6 @@ class ToolBar(QtGui.QToolBar):
 		self.project = project
 		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
-		self.subtabLabel = None
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		self.saved_settings = qsettings.value('widgets///'+self._WIDGET_NAME, {})
@@ -110,7 +109,6 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_items_first(self):
-		#self._addDebugLabel()
 		self._addTitleLabel()
 		if self.config_page['name'] == 'MovieDrop':
 			return
@@ -137,16 +135,6 @@ class ToolBar(QtGui.QToolBar):
 				lab = QtGui.QLabel(pagetype)
 				lab.setStyleSheet('font-weight:bold')
 				self.mainLayout.addWidget(lab)
-
-	@qshot.catch_errors
-	def _addDebugLabel(self): # not in use
-		return
-		if self.config_page.get('is_subtab'):
-			self.subtabLabel = QtGui.QLabel('subtab: '+self.page_type)
-			self.mainLayout.addWidget(self.subtabLabel)
-			#if not 'qshot-dev' not in __file__:
-			#	self.subtabLabel.hide()
-			self.subtabLabel.hide()
 
 	def add_items(self):
 		pass

@@ -17,7 +17,6 @@ class ToolBar(shot_toolbar.ToolBar):
 
 		import qshot.gui.widgets as widgets
 		import qshot.icons2 as qicons
-		self._addDebugLabel()
 
 		butt = FlatHoverButt(self,
 		                     icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16

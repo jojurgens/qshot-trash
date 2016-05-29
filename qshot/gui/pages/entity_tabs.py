@@ -1505,6 +1505,7 @@ class ProjectUsersTab(_base):
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
 		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
+		self._setDebugLabelText(entities)
 
 	def clear(self):
 		self.content.GRID.clear()
