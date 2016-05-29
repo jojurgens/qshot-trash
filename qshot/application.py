@@ -530,3 +530,59 @@ class DataReader(QtCore.QObject):
 ##						e[k] = v.replace('\\','/')
 ##		return result
 
+
+
+
+import qshot.application
+
+class EntityWindow(QtGui.QMainWindow):
+	def __init__(self, parent, pageClass):
+		super(EntityWindow, self).__init__(parent)
+		self._tm = time.time()
+		class App(QshotApp):
+			__id__ = ('qScripts','AssetWindow')
+			name = 'AssetWindow'
+		self.APP = App()
+
+		from qshot.gui.main_config import GuiConfig
+		self.config_global = GuiConfig(self, APP=self.APP)
+		self.config_global.mainwindow_instance = self
+
+		self.page = pageClass(self,
+		                      MEGA = self.APP,
+		                      project = {'code': 'hakkebakke', 'id':958,
+		                                 'config': {}, 'technique': 'Stop Motion'},
+		                      projectname = 'hakkebakke',
+		                      config_global = self.config_global)
+		self.setCentralWidget(self.page.widget)
+		self.resize(1200, 900)
+		self.page.build()
+
+	def showEvent(self, event):
+		super(EntityWindow, self).showEvent(event)
+		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		self.page.loadManager.load()
+
+	@classmethod
+	def launch(cls, pageClass):
+		import qshot.qt.launch
+		import qshot.startup
+		#qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass)
+
+	@classmethod
+	def asset(cls):
+		import qshot.entities.asset.page.asset_page as page
+		cls.launch(page.Page)
+
+	@classmethod
+	def shot(cls):
+		import qshot.entities.shot.page.shot_page as page
+		cls.launch(page.Page)
+
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	EntityWindow.asset()
+	EntityWindow.shot()
+	print 'BUILD WINDOW', round(time.time()-tm, 3)
