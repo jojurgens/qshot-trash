@@ -101,16 +101,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                              'cellClass': qgrid_entities.HideZeroCell,
 		                                                              'columnGroup': 'Editorial',
 		                                                              'private': not SM}),
-##		                                                              'cellClass': shot_cell.PlayInOutCell,
-##		                                                              'cellDelegateClass': shot_cell.PlayInOutDelegate,
+		    ##                                                         'cellClass': shot_cell.PlayInOutCell,
+		    ##                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,
 		    ('play_out',          'Play Out',   'int',     True,    {'align': 'right',
 		                                                             'cellClass': qgrid_entities.HideZeroCell,
 		                                                             'columnGroup': 'Editorial',
 		                                                             'private': not SM}),
-##		                                                             'cellClass': shot_cell.PlayInOutCell,
-##		                                                             'cellDelegateClass': shot_cell.PlayInOutDelegate,,
-##			('cut_order',         '',           'int',     True,    {'hidden': True,
-##		                                                             'columnGroup': 'Editorial'}),
+		    ##                                                         'cellClass': shot_cell.PlayInOutCell,
+		    ##                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,,
+			##('cut_order',         '',           'int',     True,    {'hidden': True,
+		    ##                                                         'columnGroup': 'Editorial'}),
 		    ('cut_data',          '',           'str',     True,    {'hidden': True,
 		                                                             'html': True,
 		                                                             'wordwrap': True,
@@ -226,11 +226,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 	def __add_odd_columns(self, SM, SOLAN):
-		for code in (#'sm_puppet',
-		             #'sm_puppet_count',
-		             'sm_anim',
+		for code in ('sm_anim',
 		             'sm_set',
-		             #'sm_prop_anim',
 		             'sm_rig',
 		             'sm_camera',
 		             'sm_moco',
@@ -269,12 +266,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 
 	def __add_sm_columns(self, SM, SOLAN2):
-		"""Add shot columns that are only used on stop motion projects"""
-		for code in (#'sm_puppet',
-		             #'sm_puppet_count',
-		             'sm_anim',
+		"""Add columns that are only used on stop motion projects"""
+		for code in ('sm_anim',
 		             'sm_set',
-		             #'sm_prop_anim',
 		             'sm_rig',
 		             'sm_camera',
 		             'sm_moco',
@@ -315,7 +309,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                              'showTooltip': code.startswith('sm_'),
 			                              'cellClass': cellClass,
 			                              'width': 50}])
-		SCHEDULE_COLS = [
+		schedule_cols = [
 		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
@@ -395,7 +389,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		for i, col in enumerate(self._columns_config):
 			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
 				start_at = i+1
-		for i, col in enumerate(SCHEDULE_COLS):
+		for i, col in enumerate(schedule_cols):
 			self._columns_config.insert(start_at+i, col)
 
 
