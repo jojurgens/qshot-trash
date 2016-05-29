@@ -468,19 +468,6 @@ class EntityPage_Gui(object):
 		return sidebar
 
 
-	def _build_sidebar_details_form(self):
-		"""Only used to build the Project page details panel at the moment"""
-		# Todo: Make this page and project dependent
-		tm = ttm()
-		self.__log.debug('')
-		module = self._get_module(self.projectname, 'details_form')
-		if not module:
-			return None
-		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(ttm()-tm, 2)
-		return details
-
-
 	def _build_details_tab(self):
 		self.__log.debug('')
 

@@ -51,9 +51,6 @@ LOAD_FIRST = True
 LOAD_LAST = False
 SPACE = 0
 
-
-
-
 if CONFIG.SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 	class __LazyWidgetBase(_TabWidget):
@@ -131,7 +128,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			raise RuntimeError('MEGA')
 		self.APP = MEGA
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		#qshot._get_app_from_parent(pa
 
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
@@ -140,7 +136,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-			self.setFrameStyle(QtGui.QFrame.NoFrame)
+			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -179,15 +175,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
-				#daddy.setMinimumWidth(200)
 				QtGui.QApplication.processEvents()
-				#daddy.setMinimumWidth(0)
 		elif self.height() < 40:
 			self.__debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
 			QtGui.QApplication.processEvents()
-			#daddy.setMinimumHeight(0)
 
 	def _getTabConfig(self):
 		return self._TabConfig_class(self)
@@ -202,14 +195,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 
 	def _buidLazyTabs(self):
-		for code, config in self._tabConfig.TABS:
-			if isinstance(config, dict):
-				class_ = config['class']
-				args = config.get('args',{})
-				self.addLazyTab(config['class'], config['code'], config['name'],
-								config['icon'], **args)
+		for code, function_or_config in self._tabConfig.TABS:
+			if isinstance(function_or_config, dict):
+				class_ = function_or_config['class']
+				args = function_or_config.get('args',{})
+				self.addLazyTab(function_or_config['class'],
+				                function_or_config['code'], function_or_config['name'],
+								function_or_config['icon'], **args)
 			else:
-				config()
+				function_or_config()
 
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
@@ -856,12 +850,8 @@ class SidebarRight(EntityTabWidget):
 			config = self.config_page = self.daddy.config_page
 			self.TABS = []
 
-##			if config['has_details']:
-##				#self.sidePanel.addDetailsTab(self.details)
-##				self.details = self._build_sidebar_details_form()
-##				self.sidePanel.tabWidget.addTab(self.details,
-##					                            qicons.gui.form.getQIcon(),
-##					                            self.config_page['page_type'] + ' Details')
+			if config['page_type'] == 'Project':
+				self.TABS.append(['Project Details', self._addProjectDetailsTab])
 
 			if config.get('has_notes'):
 				self.TABS.append(['Note', self._addNoteTab])
@@ -887,11 +877,14 @@ class SidebarRight(EntityTabWidget):
 				                  qicons.actions.save_grey.getQIcon())
 
 
+		def _addProjectDetailsTab(self):
+			import qshot.entities.project.page.project_details as project_details
+			self.daddy.addLazyTab(project_details.DetailsForm,
+				                  'Fuxk UO', 'Fitte',
+				                  qicons.actions.edit_document.getQIcon())
+
 	def _getTabConfig(self):
 		return self.SidebarRight_TabConfig(self)
-
-##	def load(self):
-##		self
 
 
 class QTakeTab(EntityTab):

@@ -9,7 +9,8 @@ import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
-import qshot.entities.project.page.project_details_scratch as scratch
+import project_details_scratch as scratch
+import ui.project_details_ui
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -20,7 +21,7 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': False
 }
 
-class Details(QtGui.QWidget):
+class DetailsForm(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
@@ -37,10 +38,10 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, ui=None, sidebar=True, standalone=False):
+	def __init__(self, parent, config_page=None, sidebar=True, standalone=False, **swallow):
 		self.__debug('')
 		self.DICT = self.__dict__
-		super(Details, self).__init__(parent)
+		super(DetailsForm, self).__init__(parent)
 		self.SIDEBAR = sidebar
 		self._standalone = standalone
 
@@ -53,10 +54,10 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		if ui:
-			self.gui = self.setupGui(ui)
-			if hasattr(self.gui, 'groupBox_dates'):
-				self.gui.groupBox_dates.hide()
+
+		self.gui = self.setupGui()
+		if hasattr(self.gui, 'groupBox_dates'):
+			self.gui.groupBox_dates.hide()
 
 		self.dirty = False
 		self.initial_values = {}
@@ -186,14 +187,14 @@ class Details(QtGui.QWidget):
 		            if name.startswith('f_') or name.startswith('rb_'))
 
 
-	def setupGui(self, ui):
-		self.__debug('Details.setupGui')
+	def setupGui(self):
+		self.__debug('DetailsForm.setupGui')
 		try:
-			gui = ui.Ui_Form()
+			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(self)
 		except:
 			widget = QtGui.QWidget(self)
-			gui = ui.Ui_Form()
+			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(widget)
 			#gui.ScrollArea = ScrollArea
 		return gui
@@ -239,7 +240,7 @@ class Details(QtGui.QWidget):
 		def locate_source():
 			img = self.current_entity['thumbnail']['thumbnail_source']
 			if not Path(img).exists():
-				img = self.current_entity['thumbnail']['thumbnail_path']				
+				img = self.current_entity['thumbnail']['thumbnail_path']
 			try:
 				Path(img).selectfile()
 			except Exception as err:
@@ -422,7 +423,7 @@ class Details(QtGui.QWidget):
 		self.setting_initial_values = False
 
 	def resizeEvent(self, event):
-		super(Details, self).resizeEvent(event)
+		super(DetailsForm, self).resizeEvent(event)
 		self._resized.emit()
 
 	def _delayed_resizeEvent(self):
@@ -433,12 +434,12 @@ class Details(QtGui.QWidget):
 				self.gui.thumbSucker23.fitHeight()
 
 ##	def mousePressEvent(self, event):
-##		super(Details, self).mousePressEvent(event)
+##		super(DetailsForm, self).mousePressEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		self._sizeBeforeMousePress = self.width(),self.height()
 ##
 ##	def mouseReleaseEvent(self, event):
-##		super(Details, self).mouseReleaseEvent(event)
+##		super(DetailsForm, self).mouseReleaseEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		if hasattr(self.gui,'title_label') \
 ##		   and self._sizeBeforeMousePress != (self.width(),self.height()):
