@@ -1,9 +1,15 @@
 2.6.1
-2.6.1
+2.6.1b
 doc:2.6
 released:2016-05-27
 
 ==================================================
+
+2.6.1b - 2016-05-30
+* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
+* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Bugfixes
+
 2.6.1 - 2016-05-27
 
 * Nuke submit

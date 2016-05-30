@@ -68,10 +68,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': audio_offset_hack,
 			    'hello-2sd2': '234122mk'
 			})
-		try:
-			playback_shots[-1]['fps'] = take['project']['fps']
-		except:
-			fps = self.rv_options['outfps']
+			_set_fps(playback_shots[-1], OPTIONS) ## [t['fps'] for t in playback_shots]
 
 		if OPTIONS:
 			OPTIONS.pop('playback_format', None)
