@@ -715,13 +715,13 @@ def show_splashscreen(filename):
 		def showMessage(self, message, really_show=False):
 			if really_show:
 				super(Splash, self).showMessage(message, X['messageAlign'],
-				                                QtGui.QColor(*X['messageColor']))
+				                                QtGui.QColor(222,222,222))
 
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
+			pen = QtGui.QPen(QtGui.QColor(222,222,222))
 			painter.setPen(pen)
 			font = QtGui.QFont()#'Arial')
 			font.setPixelSize(X['fontSize'])
@@ -729,15 +729,57 @@ def show_splashscreen(filename):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + h -15,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, version)
-			y += 17
+
+
+
+
+
+
+			TEXT_TOP = False
+			# paint qshot version
+			if TEXT_TOP:
+				painter.drawText(x + w - 80, y + 5,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             qshot.__detailed_version__)
+				y += 17
+			else:
+				painter.drawText(x + w - 80, y + h -15,  75, 15,
+					             Qt.AlignRight | Qt.AlignBottom, __detailed_version__)
+				y -= 30
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  75, 15,
-					             Qt.AlignRight | Qt.AlignTop,
-					             'test db')
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             'test db')
+					y += 17
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             'test db')
+					y -= 17
+
+			path = __file__.replace('\\','/')
+			dev = ''
+			if 'qshot/qshot/' in path:
+				pass
+			else:
+				from qshot import Path
+				if not os.path.dirname(__file__).endswith('qshot'):
+					dev = os.path.dirname(__file__).split('-')[-1].split('_')[-1]
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             dev)
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             dev)
+
+
+
+
 			painter.end()
 
 
