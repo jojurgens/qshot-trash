@@ -6,6 +6,8 @@ import database_config
 import UserDict
 
 
+
+# ------------------------------------------------------------------------------
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
@@ -17,11 +19,44 @@ if sys.executable.lower().endswith('rv.exe'): # os.name!
 
 elif any([x in sys.executable.lower() for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+# ------------------------------------------------------------------------------
 
 MAYA = 'maya' in sys.executable.lower()
 
+# ------------------------------------------------------------------------------
+
+def _get_version_info():
+	opd = os.path.dirname
+	_version = opd(__file__) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '3.0-beta13'
+		__detailed_version__  = '3.0-FUCK'
+		__doc_version__ = '3.0'
+		__release_date__ = '?'
+	return (__version__, __detailed_version__,
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__,
+ __doc_version__, __release_date__) = _get_version_info()
+
+__author__ = 'Jo Jurgens'
+__email__ = 'jo@qvisten.no'
+__packagename__ = 'Qshot'
+__previous_version__ = '3.0'
+__version_string__ = '%s' % __version__
+
+
 
 class Engine(object):
+	__version__ = __detailed_version__
+
 	def __init__(self, errorlogger=''):
 		self.database_config = database_config.get_config()
 		self._applications = []
@@ -71,6 +106,7 @@ class Engine(object):
 
 
 class Application(object):
+	__version__ = __detailed_version__
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 

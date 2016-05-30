@@ -57,34 +57,9 @@ BETA_26 = {
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
+from _qshot_core import (__version__, __detailed_version__, __version_string__,
+                         __doc_version__, __release_date__, __previous_version__)
 
-def _get_version_info():
-	opd = _os.path.dirname
-	_version = opd(opd(__file__)) + '/version.txt'
-	try:
-		_FILE = open(_version, 'r')
-		_text = _FILE.read().split('\n')
-		_FILE.close()
-		__version__	 = _text[0]
-		__detailed_version__  = _text[1]
-		__doc_version__  = _text[2].split(':')[-1]
-		__release_date__  = _text[3].split(':')[-1]
-	except:
-		__version__ = '2.3.9'
-		__detailed_version__  = '2.3.9'
-		__doc_version__ = '2.3.9'
-		#__api_version__  = 23800
-		__release_date__ = '?'
-	return (__version__, __detailed_version__,
-	        __doc_version__, __release_date__)
-(__version__, __detailed_version__,
- __doc_version__, __release_date__) = _get_version_info()
-
-__author__ = 'Jo Jurgens'
-__email__ = 'jo@qvisten.no'
-__packagename__ = 'Qshot'
-__previous_version__ = '3.0'
-__version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
