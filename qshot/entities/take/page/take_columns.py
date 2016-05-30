@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.entities.version.page.version_cell as version_cell
@@ -162,8 +163,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4}),
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
-		    ('finished',                '',                 'datetime', DEV,    {'cellClass':task_cell.TaskDateCell2, 'private': K4}),
-		    ('started',                 '',                 'datetime', DEV,    {'cellClass':task_cell.TaskDateCell2, 'private': K4}),
+		    ('finished',                '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
+		    ('started',                 '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
 
 		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 ##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),

@@ -969,6 +969,9 @@ class EntityPage(object):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		if not dropped:
+			print 'EntityPage received drop, but it was empty'
+			return
 		print 'EntityPage received drop:',dropped
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):

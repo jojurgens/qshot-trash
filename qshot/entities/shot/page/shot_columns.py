@@ -10,6 +10,7 @@ import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -322,7 +323,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
 		                                                                         'columnGroup': 'Schedule'}),
 		    ('sched_date',      'Sceduled Start',       'datetime', True,       {'wordwrap': False,
-		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'cellClass': prdate.TaskDateCell2,
 		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
 		                                                                                     'This is set by Hugo in the Schedule editor. '
 		                                                                                     "This may be different from the <i>Shoot Started</i>, "
@@ -350,7 +351,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
 		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                                     'which is set by Hugo'),
-		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'cellClass': prdate.TaskDateCell2,
 		                                                                         'hidden': True, 'private': not SM,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
@@ -361,7 +362,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		                                                    'width':80}),
 		    ('shoot_finished',  '',                     'datetime', True,       {'wordwrap': True,
 		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                                         'cellClass':task_cell.TaskDateCell2,
+		                                                                         'cellClass': prdate.TaskDateCell2,
 		                                                                         'hidden': True, 'private': not SM,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),

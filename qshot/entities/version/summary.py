@@ -112,21 +112,20 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 		return ''
 	#size = size and size or os_path_getsize(path)
 	suffixes = [("bytes",2**10), ("kb",2**20), ("mb",2**30), ("gb",2**40), ("tb",2**50)]
-	rounds_ = {'kb': round_kb, 'mb': round_mb, 'gb': round_gb}
+	rounds_ = {'bytes': 0, 'kb': round_kb, 'mb': round_mb, 'gb': round_gb}
 	for suf, lim in suffixes:
 		if size > lim:
 			continue
 		else:
-			calculated_size = size/float(lim/2**10)
+			calculated_size = size / float(lim/2**10)
 			round_ = rounds_[suf]
 			if rounds_[suf]==0:
 				return int(calculated_size).__str__()+' '+suf
-			return round(calculated_size,round_).__str__()+' '+suf
+			return round(calculated_size, round_).__str__()+' '+suf
 
 
 def get_summary_frames(v):
 	# used by shotlist Version summmary cell
-	#if v['size']:
 	size = size_pretty('', v['size'])
 
 	summary_frames = [

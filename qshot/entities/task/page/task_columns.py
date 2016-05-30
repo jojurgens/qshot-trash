@@ -2,6 +2,7 @@ import sys
 edit = True
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities
+import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
@@ -85,7 +86,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('start_date',    '',          'str',        False,
 		            {'wordwrap': True,
-		             'cellClass':task_cell.TaskDateCell,
+		             'cellClass': prdate.TaskDateCell,
 		             'hidden': True,
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
@@ -94,7 +95,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('due_date',      'Deadline',          'entitylist', False,
 		            {'wordwrap': True,
-		             'cellClass':task_cell.TaskDateCell,
+		             'cellClass': prdate.TaskDateCell,
 		             'cellDelegateClass': qgrid_entities.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),

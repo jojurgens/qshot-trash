@@ -17,6 +17,8 @@ else:
 	import qshot.qgrid2.columns as qgrid_columns
 	import qshot.qgrid2.delegates as qgrid_delegates
 
+import qshot.entities.prettydate as prdate
+
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
 TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
@@ -533,7 +535,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	##			##			if '.' in duration:
 	##			##				duration = str(round(duration,
 
-		datestr, icon = pretty_date(due, '%b %d')
+		datestr, icon = prdate.task_summary_pretty_date(due, '%b %d')
 		if due:
 			date, date_pretty = datestr.split('\n')
 		else:
@@ -667,30 +669,4 @@ class TaskSummaryColumn(qgrid_columns.Column):
 ##	import datetime.datetime as dt
 ##	self.signal_set_task_multiple_values.emit(values)
 
-
-
-def pretty_date(date, date_format='%B %d'):
-	if not date:
-		return '', None
-	# TASK DATETIME SCHEMA
-	try:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.date.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.date.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-	except:
-		date_display = '%s\n%s' %\
-			    (date.strftime(date_format), timedate.pretty_day(date))
-		if date == dt.datetime.today():
-			icon = qicons.icons.calendar12
-		elif date < dt.datetime.today():
-			icon = qicons.arrow.thin_left_8
-		elif date:
-			icon = qicons.arrow.thin_right_8
-
-	return date_display, icon
 

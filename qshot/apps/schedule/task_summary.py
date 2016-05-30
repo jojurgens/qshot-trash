@@ -4,7 +4,7 @@ import datetime as dt
 import qshot
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
-import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.prettydate as prdate
 from qshot.config_tasks import STATUSES, STEPS3
 import qshot.reader2 as read
 if qshot.QGRID1:
@@ -30,14 +30,14 @@ def task_summary(task, webpage=False):
 	data = task.copy()
 
 	if data['start_date']:
-		datestr, icon = task_cell.pretty_date(data['start_date'], '%b %d')
+		datestr, icon = prdate.task_cell_pretty_date1(data['start_date'], '%b %d')
 		datestr = datestr.replace('\n', '<br>')
 		data['start_date_pretty'] = datestr
 	else:
 		data['start_date_pretty'] = ''
 
 	if data['due_date']:
-		datestr, icon = task_cell.pretty_date(data['due_date'], '%b %d')
+		datestr, icon = prdate.task_cell_pretty_date1(data['due_date'], '%b %d')
 		datestr = datestr.replace('\n', '<br>')
 		data['due_date_pretty'] = datestr
 	else:

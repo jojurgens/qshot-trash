@@ -40,6 +40,12 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
 ==================================================
+
+2.6.1b - 2016-05-30
+* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
+* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Bugfixes
+
 2.6.1 - 2016-05-27
 
 * Nuke submit
@@ -74,6 +80,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 * Goddamn fps fix
 * Engine attach Rollbar
 * qshot.PRINT() bugfix
+
 
 # 2.6.0d - 2016-05-24
 
