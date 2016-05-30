@@ -4,6 +4,7 @@ import qshot.qgrid.data
 import qshot.lib.timedate as timedate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.entities.qgrid as qgrid
+import qshot.entities.prettydate as prdate
 
 class FileSizeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
@@ -17,52 +18,6 @@ class FileSizeCell(qshot.qgrid.data.Cell):
 		return self.value_display
 	setGridDatax = set_data
 
-class DateCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
-
-	def set_data(self):
-		tm = time.time()
-		self.value = self._rowSourceData['file_date']
-		self.value_sort = str(self.value)
-		if self.value:
-			self.value_display = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_grouping = self.value_display.split(' ')[0]
-		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
-
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
-
-class DateFriendlyCell(qshot.qgrid.data.Cell): # based on TaskDateCell
-	_lazy = True
-
-	def set_data(self):
-		tm = time.time()
-		self.value = self._rowSourceData['file_date']
-		if self.value:
-			self.value_sort = str(self.value)
-		else:
-			self.value_sort = 'zzzzzz'
-
-		if self.value:
-			pretty_day = timedate.pretty_day(self.value)
-			datestr = self.value.strftime('%Y-%m-%d %H.%M.%S')
-			self.value_display = pretty_day + '\n' + datestr
-
-			self.value_grouping = '%s (%s)' % (self.value.strftime('%B %m, %Y'),
-				                               pretty_day)
-		else:
-			self.value_display = ''
-			self.value_grouping = 'No date'
-
-		self._time = time.time()-tm
-		return self.value_display
-	setGridDatax = set_data
-
 #('%B %m, %Y - %H.%M.%S')
 
 class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
@@ -71,38 +26,44 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		self.projectname = projectname
 
 		self._columns_config = [
-			('hack',          '.',         'str',      False,   {'width':15, 'hidden':True, 'private':True}),
+			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			FilmStripColumn(gridConfig=gridConfig, draggable=True, width=128),
-			('id',            'id',        'id',       False,   {'hidden': True}),
+			('id',            'id',                'id',       False,   {'hidden': True}),
 		    qgrid.StatusColumn(gridConfig=gridConfig,
 		                       progressBar=False),
-		    ('step',           '',          'str',     False,   {}),
+		    ('step',           '',                 'str',      False,   {}),
 
-			('code',          'Name',      'str',      False,   {'wordwrap': True,
-		                                                         'draggable': False}),
+			('code',          'Name',              'str',      False,   {'wordwrap': True,
+		                                                                 'draggable': False}),
 
-			('projectname',    'Project',   'str',     False,   {'hidden': True}),
-		    ('seqname',        'Sequence',  'str',     False,   {}),
-		    ('shotname',       'Shot',      'str',     False,   {}),
-		    ('link_type',      '',          'str',     False,   {}),
-		    ('width',          '',           'int',    False,   {'hidden': True}),
-		    ('height',         '',           'int',    False,   {'hidden': True}),
-		    ('ratio',          'Aspect Ratio','str',    False,   {'hidden': True}),
-		    ('khz',            'Audio Sampling','str',    False,   {'hidden': True, 'align': 'right'}),
-		    ('size_pretty',    'Size',      'str',     False,   {'cellClass': FileSizeCell,'align':'right'}),
-		    ('size_bytes',     'Size Bytes','int',     False,   {'hidden': True}),
-		    ('date_friendly',  'File Date',      'str',     False,   {'cellClass': DateFriendlyCell}),
-		    ('date_exact',     'Exact File Date','str',     False,   {'hidden': True, 'cellClass': DateCell}),
-		    ('age',            '',           '',       False,   {'hidden': True, 'private': 'qshot-dev' not in __file__}),
+			('projectname',    'Project',          'str',      False,   {'hidden': True}),
+		    ('seqname',        'Sequence',         'str',      False,   {}),
+		    ('shotname',       'Shot',             'str',      False,   {}),
+		    ('link_type',      '',                 'str',      False,   {}),
+		    ('width',          '',                 'int',      False,   {'hidden': True}),
+		    ('height',         '',                 'int',      False,   {'hidden': True}),
+		    ('ratio',          'Aspect Ratio',     'str',      False,   {'hidden': True}),
+		    ('khz',            'Audio Sampling',   'str',      False,   {'hidden': True,
+		                                                                 'align': 'right'}),
+		    ('size_pretty',    'Size',             'str',      False,   {'cellClass': FileSizeCell,
+		                                                                 'align':'right'}),
+		    ('size_bytes',     'Size Bytes',       'int',      False,   {'hidden': True}),
+		    ('date_friendly',  'File Date',        'str',      False,   {'cellClass': prdate.MovieDateFriendlyCell}),
+		    ('date_exact',     'Exact File Date',  'str',      False,   {'hidden': True,
+		                                                                 'cellClass': prdate.MovieDateCell}),
+		    ('age',            '',                 '',         False,   {'hidden': True,
+		                                                                 'private': 'qshot-dev' not in __file__}),
 
-		    ('created_by_str', 'Registered by',   'str',      False, {'hidden': True,  'auditing':True}),
-			('created_at',     'Registered Date', 'date',     False, {'hidden': False, 'auditing':True, 'cellClass': DateFriendlyCell}),
-			('updated_by_str', 'Data Updated by', 'str',      False, {'hidden': True,  'auditing':True}),
-			('updated_at',     'Data Updated on', 'date',     False, {'hidden': False, 'auditing':True, 'cellClass': DateFriendlyCell}),
+		    ('created_by_str', 'Registered by',    'str',      False,   {'hidden': True,  'auditing':True}),
+			('created_at',     'Registered Date',  'date',     False,   {'hidden': False, 'auditing':True,
+		                                                                 'cellClass': prdate.MovieDateFriendlyCell}),
+			('updated_by_str', 'Data Updated by',  'str',      False,   {'hidden': True,  'auditing':True}),
+			('updated_at',     'Data Updated on',  'date',     False,   {'hidden': False, 'auditing':True,
+		                                                                 'cellClass': prdate.MovieDateFriendlyCell}),
 
-			#('file_exists',        '',          'bool',     False,   {'hidden': False}),
-		    ('path_root',      'Root Folder',   'str',      False, {'hidden': True}),
-		    ('path_base',      'Path',          'str',      False, {})
+			#('file_exists',        '',            'bool',     False,   {'hidden': False}),
+		    ('path_root',      'Root Folder',      'str',      False,   {'hidden': True}),
+		    ('path_base',      'Path',             'str',      False,   {})
 		]
 
 

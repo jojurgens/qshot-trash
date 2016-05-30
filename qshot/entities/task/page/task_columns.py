@@ -4,6 +4,7 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns as qgrid_columns
 import qshot.entities.qgrid
 import qshot.qgrid.data
+import qshot.entities.prettydate as prdate
 import qshot.entities.task.page.task_cell as task_cell #import task_cell.TaskCodeColumn, task_cell.TaskStatusColumn, task_cell.TaskStepColumn, task_cell.TaskUserColumn
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.task.page.task_menu as task_menu
@@ -115,7 +116,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 			('start_date',    '',          'str',        False,
 		            {'wordwrap': True,
-		             'cellClass':task_cell.TaskDateCell,
+		             'cellClass': prdate.TaskDateCell,
 		             'hidden': True,
 		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
@@ -124,7 +125,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 
 			('due_date',      'Deadline',          'entitylist', False,
 		            {'wordwrap': True,
-		             'cellClass':task_cell.TaskDateCell,
+		             'cellClass': prdate.TaskDateCell,
 		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,
 		             'cellContextMenu': task_menu.TaskDateMenu,
 		             'showMenuOnDoubleClick': True}),
