@@ -405,20 +405,20 @@ class DetailsForm(QtGui.QWidget):
 			self._sig_hide_info_popup.emit()
 
 
-	def set_values(self, rows, check_for_unsaved_changes=True):
+	def load(self, rows, check_for_unsaved_changes=True):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')
 		self.INITIAL_VALUES_LALALA = rows
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
-		self.set_dirty(False, 'set_values')
+		self.set_dirty(False, 'load')
 		self._sig_hide_info_popup.emit()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)
 
 		self._set_thumbnail(rows)
-		scratch.set_values(self, rows, blockSignals=True)
+		scratch.load(self, rows, blockSignals=True)
 
 		self.setting_initial_values = False
 

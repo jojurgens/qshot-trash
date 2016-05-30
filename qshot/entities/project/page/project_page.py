@@ -5,9 +5,7 @@ import qshot.gui.pages.entity_page
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_cell as project_cell
 import qshot.entities.project.page.project_menu as project_menu
-import qshot.lib.qpath.pathstr as pathstr
-from qshot.config import default_projects
-#import qshot.entities.project.page.project_toolbar as project_toolbar
+import qshot.entities.project.page.project_details  as project_details
 
 from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
@@ -119,10 +117,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		if not self.details:
-			print '\nFUCKFAIL: ProjectPage.details'
+			# bah, crappy code - can do better:
+			details = self.sidePanel.tabs['Fuxk UO']
+			if isinstance(details, project_details.Details):
+				self.details = details
+			else:
 			return
 		if rows:
-			self.details.set_values([x.sourcedata for x in rows])
+			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
 		else:
 			self.details.clear()
