@@ -476,9 +476,9 @@ class EntityPage(object):
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
-		    self.GRID.INJECT_NEW_PROJECT_LALALA)
+		    lambda *x: self.GRID.INJECT_NEW_PROJECT_LALALA(*x))
 		self.widget._sig_recv_detailpage_updated.connect(
-		    self.GRID.INJECT_PROJECT_CHANGES_LALALA)
+		    lambda *x: self.GRID.INJECT_PROJECT_CHANGES_LALALA(*x))
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(

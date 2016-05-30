@@ -21,7 +21,7 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': False
 }
 
-class DetailsForm(QtGui.QWidget):
+class Details(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
@@ -41,7 +41,7 @@ class DetailsForm(QtGui.QWidget):
 	def __init__(self, parent, config_page=None, sidebar=True, standalone=False, **swallow):
 		self.__debug('')
 		self.DICT = self.__dict__
-		super(DetailsForm, self).__init__(parent)
+		super(Details, self).__init__(parent)
 		self.SIDEBAR = sidebar
 		self._standalone = standalone
 
@@ -188,7 +188,7 @@ class DetailsForm(QtGui.QWidget):
 
 
 	def setupGui(self):
-		self.__debug('DetailsForm.setupGui')
+		self.__debug('Details.setupGui')
 		try:
 			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(self)
@@ -422,10 +422,13 @@ class DetailsForm(QtGui.QWidget):
 
 		self.setting_initial_values = False
 
+
+	# deprecate
 	def resizeEvent(self, event):
-		super(DetailsForm, self).resizeEvent(event)
+		super(Details, self).resizeEvent(event)
 		self._resized.emit()
 
+	# deprecate
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
@@ -434,12 +437,12 @@ class DetailsForm(QtGui.QWidget):
 				self.gui.thumbSucker23.fitHeight()
 
 ##	def mousePressEvent(self, event):
-##		super(DetailsForm, self).mousePressEvent(event)
+##		super(Details, self).mousePressEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		self._sizeBeforeMousePress = self.width(),self.height()
 ##
 ##	def mouseReleaseEvent(self, event):
-##		super(DetailsForm, self).mouseReleaseEvent(event)
+##		super(Details, self).mouseReleaseEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		if hasattr(self.gui,'title_label') \
 ##		   and self._sizeBeforeMousePress != (self.width(),self.height()):
@@ -481,6 +484,8 @@ class DetailsForm(QtGui.QWidget):
 			else:
 				name = rows[0].get('code', rows[0].get('name', 'lalala'))
 				self.gui.title_label.setText(self.code)
+
+
 
 
 

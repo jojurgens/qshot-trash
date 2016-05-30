@@ -2,9 +2,11 @@ import os, time
 from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
-import qshot.entities.project.page.project_columns as project_columns
-import qshot.entities.project.page.project_cell as project_cell
-import qshot.entities.project.page.project_menu as project_menu
+import qshot.lib.qpath.pathstr as pathstr
+from qshot.config import default_projects
+import qshot.entities.project.page.project_columns  as project_columns
+import qshot.entities.project.page.project_cell     as project_cell
+import qshot.entities.project.page.project_menu     as project_menu
 import qshot.entities.project.page.project_details  as project_details
 
 from qshot.loggers import register_logger
@@ -122,7 +124,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if isinstance(details, project_details.Details):
 				self.details = details
 			else:
-			return
+				return
 		if rows:
 			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)

@@ -77,9 +77,14 @@ class LazyWidget(__LazyWidgetBase):
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 
+	def isVisibleEnough(self):
+		if not self.isVisible():
+			return False
+		return not (self.width() < 40 or self.height() < 40)
+
 	def resizeEvent(self, event):
 		super(LazyWidget, self).resizeEvent(event)
-		if self.isVisible() \
+		if self.isVisibleEnough() \
 		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 
@@ -191,7 +196,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
 		              u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
 		              u'solan2_animatic35', u'test_project', 'hakkebakke',
-	                  'hakkebakke_purgatory','elias']
+	                  'hakkebakke_purgatory','elias'] # dbconfig
 
 
 	def _buidLazyTabs(self):
@@ -211,8 +216,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		def build_method():
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
-			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
 			return self.tabs[tabname]
+
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		def ghgh(*x):
 			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
@@ -284,6 +289,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.__debug('no data; abort entity_tabs.load')
 ##			self.debugLabelHack.setText('')
 			return
+
 ##		visible_tab = self.getv()
 
 ##		try:
@@ -879,7 +885,7 @@ class SidebarRight(EntityTabWidget):
 
 		def _addProjectDetailsTab(self):
 			import qshot.entities.project.page.project_details as project_details
-			self.daddy.addLazyTab(project_details.DetailsForm,
+			self.daddy.addLazyTab(project_details.Details,
 				                  'Fuxk UO', 'Fitte',
 				                  qicons.actions.edit_document.getQIcon())
 
@@ -1016,10 +1022,10 @@ class LinkedShotsTab(EntityTab):
 		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
 
 
-	def load(self, data):
+	def load(self, entities):
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
-			'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
+			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
 			'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
 
@@ -1132,8 +1138,8 @@ WHERE `Asset`.retired = 0
 			self.content.clear()
 			return
 		filters = {'conditions': {
-			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
-			'operator': 'and'}}
+		             'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
+		             'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
@@ -1171,6 +1177,7 @@ class LinkedVersionsTab(EntityTab):
 		parentPageSelected = self.HACKSHIT_EntityTabWidget_Page.page.selectedEntities()
 		if parentPageSelected:
 			self.load(parentPageSelected)
+
 
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
@@ -1329,26 +1336,20 @@ class LinkedTakesTab(EntityTab):
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
-	def load(self, data):
-		try:
-			# some kind of bug here, not always reproducible
-			# seems after take is created, we may be passed the first row in shotlist,
-			# not the actual one
-			passed_id = data[0]['id']
-			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
-			if parentPageSelection[0]['id'] != data[0]['id']:
-				data = parentPageSelection
-				print 'Take tab AFTER CREATED mismatch'
-		except:
-			pass
+	def load(self, entities):
+		# some kind of bug here, not always reproducible
+		# seems after take is created, we may be passed the first row in shotlist,
+		# not the actual one
+		passed_id = entities[0]['id']
+		parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+		if parentPageSelection[0]['id'] != entities[0]['id']:
+			entities = parentPageSelection
+			raise Exception('Take tab AFTER CREATED mismatch')
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in data]],
+		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
 				        #['project_id','is', self.parent_page_config['project']['id']],
 				        ['status','is_not', 'planned']]
-##		if hasattr(self.content.toolBar, 'subtabLabel'):
-##			self.content.toolBar.subtabLabel.setText(
-##				','.join([x['code'] for x in data])[:100])
 		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):

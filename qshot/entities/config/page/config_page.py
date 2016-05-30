@@ -76,7 +76,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if what == 'duplicate_entry':
 			import qshot.api.config as config_api
 			new = db.duplicate(args['firstSelected'])
-			self.GRID.insertRows([new.extract()])
+			self.GRID.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])

@@ -173,16 +173,10 @@ class ColumnConfig2(ColumnConfig):
 		self.projectname = projectname
 		self.gridConfig = gridConfig
 
-##		if hasattr(self, '__settings'):
-##			args = ColumnArgs(gridConfig=self.gridConfig, **args)
-##			self.args = self._settings = args
-##		else:
-##			self.args = self._settings = {}
-
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
 		if self._insert_tasks_after_column:
-			# qshot specific; maybe this shouldnt be here
+			# qshot specific; maybe this shouldn't be here
 			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()
 		self.addExtraStuff()
@@ -201,61 +195,6 @@ class ColumnConfig2(ColumnConfig):
 		settings['gridConfig'] = self.gridConfig
 		return ColumnArgs(**settings)
 
-
-
-	"""
-		def __init__(self,
-	             code=None,
-	             nicename=qshot.NO_VALUE,
-	             datatype=qshot.NO_VALUE,
-	             editable=qshot.NO_VALUE,
-	             gridConfig=None,
-	             **kwargs):
-		args = dict((k,v) for k,v in locals().items() \
-		            if v not in (None,-1,'',qshot.NO_VALUE) \
-		            and k in ('code', 'nicename', 'datatype',
-		                      'editable', 'gridConfig'))
-		#kwargs.update(args)
-		self.gridConfig = gridConfig
-		self.columnType = self.__class__.__name__
-		if self.columnType == 'TaskCodeColumn':
-			self
-
-
-		self.__dict__ = self._global_defaults.copy()
-		if 'name' in self._defaults and 'code' not in self._defaults:# goddamn stupidity
-			self._defaults['code'] = self._defaults['name']
-		elif 'name' in self._defaults and 'code' in self._defaults:
-			assert self._defaults['code'] == self._defaults['name']
-
-		self.__dict__.update(self._defaults.copy())
-
-		# Some defaults may override passed values when we just do dict update,
-		# so make sure they're set correctly
-		if code not in (None,-1,'',qshot.NO_VALUE):
-			self.code = code
-		self.name = self.code # goddamn stupidity
-
-		if nicename not in (None,-1,'',qshot.NO_VALUE):
-			self.nicename = nicename
-		elif not self.nicename:
-			self.nicename = self._get_nicename(self.code)
-
-		if datatype not in (None,-1,'',qshot.NO_VALUE):
-			self.datatype = datatype
-		if editable not in (None,-1,'',qshot.NO_VALUE):
-			self.editable = editable
-		if not hasattr(self, 'code'):
-			if not self.name:
-				raise qshot.ArgumentError('code/name missing in column definition')
-			self.code = self.name
-
-		self._CODE = code
-		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), because passed callables
-			# aren't included for some reason
-			setattr(self, k, v)
-	"""
 
 
 class Column(DictMixin):
