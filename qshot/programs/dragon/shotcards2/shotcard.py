@@ -243,7 +243,10 @@ def write(shots, outpath='', demo=False):
 	cards = []
 
 	shotdata = extract_shotdata(shots)
+
 	for i, s in enumerate(shotdata):
+		# For shots that have layers, add one duplicate per layer for each shot,
+		# so that we can print separate cards for every layer
 		if s['extra_layers'] and isinstance(s['extra_layers'], list):
 			s = s.copy()
 			s['extra_layers'].insert(0, 'anim')
