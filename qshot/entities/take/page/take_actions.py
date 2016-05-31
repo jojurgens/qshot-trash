@@ -273,10 +273,12 @@ def check_conform(parent, takes):
 	not_conformed = []
 
 	for take in takes:
-		if take_commands.needs_conform(take):
-			conformed.append(take['code'])
-		else:
+		if take['length_real'] != take['length_xsheet']:
 			not_conformed.append(take['code'])
+		elif take_commands.needs_conform(take):
+			not_conformed.append(take['code'])
+		else:
+			conformed.append(take['code'])
 
 	message = ''
 	if not_conformed:
