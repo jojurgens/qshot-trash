@@ -65,7 +65,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 		self.makeAction('Refresh Take Data',
-				        lambda: self.scan_scene(False),
+				        lambda: self.scan_scene(refresh_thumbnail='maybe'),
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 

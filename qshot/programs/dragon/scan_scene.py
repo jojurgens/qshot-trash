@@ -53,7 +53,7 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata,
-                 refresh_thumbnail = False,
+                 refresh_thumbnail = None,
                  commit = True,
                  start_time = 0,
                  verbosity = 3,
@@ -175,37 +175,64 @@ def scan_takedir(takedata,
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
-	if len(files_fullres):
+	if files_fullres:
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
-		print '#1 db versions', db_versions
-		print '#2 db refresh_thumbnail', refresh_thumbnail
+		#print '#1 db versions', db_versions
+		#print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
 			print 'NEW VERSIONS', db_versions
 		if db_versions:
-			try:
-				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
-					refresh_thumbnail = True
-				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
-					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
-						# Update thumbnail if over a second of frames hav been shot since last time
-						print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
-						refresh_thumbnail = True
-			except Exception as err:
-				print 'ERROR maybe refresh thumbnails', err
+			if 'qshot-dev' in __file__:
+				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
+				                       db_versions, thumbnail_subprocess, st, vrb)
+			else:
+				try:
+					_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
+					                       db_versions, thumbnail_subprocess, st, vrb)
+				except Exception as err:
+					print 'ERROR maybe refresh thumbnails', err
 			#print '#4 refresh_thumbnail', refresh_thumbnail
-			if refresh_thumbnail is True:
-				"""
-				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-									  start_time=0, verbosity=3, rotate=False,
-									  thumbnail_subprocess = True):
-				"""
-				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-					              start_time=st, verbosity=vrb, rotate=shot.rotate,
-				                  thumbnail_subprocess=thumbnail_subprocess)
+			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
 	qshot.sql.events.NO_EVENTS2 = no_events
 	return TAKE
+
+
+def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
+                           thumbnail_subprocess, st, vrb):
+	if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
+		refresh_thumbnail = True
+	elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
+		len_thumb, len_version = (db_versions[0].thumbnail['source_out'],
+		                          db_versions[0].length)
+
+		if len_thumb < len_version - 24:
+			# Update thumbnail if at least 24 frames have been shot since last time thumb was created
+			print ('_create_shot_thumbnail #1: thumb source: %i;  version length: %i' \
+			       % (len_thumb, len_version))
+			refresh_thumbnail = True
+		elif TAKE.status.lower() in ('shoot done', 'denoised') \
+		     and len_thumb < len_version:
+			print ('_create_shot_thumbnail #2: shoot done/denoised -  '
+			       'thumb source: %i; version length: %i') % (len_thumb, len_version)
+			# take has finished and we want to have all frames in filmstrip
+			refresh_thumbnail = True
+
+	if refresh_thumbnail is not True:
+		try:
+			# for some reason the filmstrip tends to NOT be generated - should
+			# investigate on which machines this happens - oh YEAH, because take
+			# is too short the first time the sucker runs
+			filmstrip = Path(db_versions[0].thumbnail['filmstrip_path'])
+			refresh_thumbnail = len_version > 1 and not filmstrip.exists()
+		except:
+			pass
+
+	if refresh_thumbnail is True:
+		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+		                  start_time=st, verbosity=vrb, rotate=shot.rotate,
+		                  thumbnail_subprocess=thumbnail_subprocess)
 
 
 def set_take_main(take):
