@@ -1085,17 +1085,22 @@ class Take(_b.EntityBase, DeclarativeBase,
 	def _validate_main(self, key, value):
 		if hasattr(self, 'NO_VALIDATION'):
 			return value
-		parent_shot = self.shots[0]
-		for take in parent_shot.takes:
-			if take is not self:
-				take.NO_VALIDATION = True
-				take.main = False
-				del(take.NO_VALIDATION)
-				for version in take.versions:
-					version.master = False
-			else:
-				for version in self.versions:
-					version.master = True
+		if value:
+			# When setting this take no main, set all others to not main,
+			# including each take's versions
+			parent_shot = self.shots[0]
+			for take in parent_shot.takes:
+				if take is not self:
+					take.NO_VALIDATION = True
+					take.main = False
+					del(take.NO_VALIDATION)
+					for version in take.versions:
+						version.master = False
+
+		# set all master on this take's versions to same value
+		for version in self.versions:
+			version.master = value
+
 		return value
 
 	'''

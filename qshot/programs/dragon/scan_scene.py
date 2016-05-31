@@ -22,6 +22,7 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
+import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
@@ -79,6 +80,7 @@ def scan_takedir(takedata,
 			project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 
 	if not TAKE.id:
+		# take is being created so set machine name. Should happen elsewhere?
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
@@ -161,10 +163,14 @@ def scan_takedir(takedata,
 ##	_log_dict(2, DATA, vrb)
 
 	# Update take record
+	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
 	api_take.update(TAKE, commit=False, **DATA)
 
 	# commit to database
 ##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
+
+	# cheap fix for setting main take 2016-05-31
+	set_take_main(TAKE)
 	TAKE.commit()
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
@@ -183,7 +189,7 @@ def scan_takedir(takedata,
 					refresh_thumbnail = True
 				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
 					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
-						# update thumbnail if over a second of frames hav been shot since last time
+						# Update thumbnail if over a second of frames hav been shot since last time
 						print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
 						refresh_thumbnail = True
 			except Exception as err:
@@ -198,15 +204,32 @@ def scan_takedir(takedata,
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
-
-##	try:
-##		import qshot.sql.helpers as sqh
-##		db.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
-##		db.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
-##	except:
-##		pass
 	qshot.sql.events.NO_EVENTS2 = no_events
 	return TAKE
+
+
+def set_take_main(take):
+	# could also do this:
+	"""
+	@sq.orm.validates('layer')
+	def _validate_layer(self, key, value):
+		# Set Take.main to True on anim1 takes automatically
+		if value=='anim1' and not self.main:
+			self.main = True
+		return value
+	"""
+	if not isinstance(take, m.Take):
+		raise TypeError("'take' must be an SqlAlchemy instance")
+	if not any([t.main for t in take.shots[0].takes]):
+		# no existing take is main, so set this one to main if it's anim1 layer
+		take.main = take.layer == 'anim1'
+##	elif take.main is None:
+##		if any([t.main for t in take.shots[0].takes]):
+##			# another take is already set to main
+##			take.main = False
+##		else:
+##			take.main = take.layer == 'anim1'
+	return take.main
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
