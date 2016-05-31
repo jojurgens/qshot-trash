@@ -65,12 +65,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 		self.makeAction('Refresh Take Data',
-				        lambda: self.scan_scene(refresh_thumbnail='maybe'),
+				        lambda: self.scan_scene(),
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
-		self.makeAction('Refresh Take/Thumbnail',
-				        lambda: self.scan_scene(True),
+		self.makeAction('Force Refresh Take Data',
+				        lambda: self.scan_scene(force=True),
 				        icon = qicons2.actions.search,
 		                tooltip = qshot.help.take_refresh_take_data)
 
@@ -228,18 +228,22 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	# moved in 3.0
-	def scan_scene(self, refresh_thumbnail):
+	def scan_scene(self, force=False):
 		import qshot.programs.dragon.scan_scene as scan
 		errors = []
+		results = []
 		for t in self.selected:
-			try:
-				scan.scan_takedir(t.sourcedata,
-					              refresh_thumbnail=refresh_thumbnail)
+			if 1:
+				result = scan.scan_takedir(t.sourcedata,
+				                           return_refactor = True,
+				                           force = force,
+				                           refresh_thumbnail=['maybe',True][force])
+				results.append(result)
 				self.signal__reload_data.emit()
-			except Exception as err:
-				errors.append((t.sourcedata['code'], unicode(err)))
-			except BaseException as err:
-				errors.append((t.sourcedata['code'], unicode(err)))
+##			except Exception as err:
+##				errors.append((t.sourcedata['code'], unicode(err)))
+##			except BaseException as err:
+##				errors.append((t.sourcedata['code'], unicode(err)))
 
 		if errors:
 			error_text = '\n\n'.join(['<b>%s</b><br>%s' % (x[0], repr(x[1]))
@@ -247,24 +251,77 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			QtGui.QMessageBox.critical(self.parent(),
 			                              'Scan Takes Error',
 			                              'Errors occurred:<br><br>'+error_text,
-							  QtGui.QMessageBox.Ok)
+			                              QtGui.QMessageBox.Ok)
 
 
-		if len(self.selected)>len(errors):
-			message = 'Refreshed %i takes' % (len(self.selected)-len(errors))
-			QtGui.QMessageBox.information(self.parent(),'Scan Takes', message,
+		if results:
+			result_dict = {'updated':[], 'missing_folder': [],
+			               'no_files_found': [], 'filecount_unchanged':[]}
+			for x in results:
+				result_dict[x['result']].append(x)
+
+			messages = []
+			def makemessage(text, takes):
+				count = len(takes)
+				s = '' if count == 1 else 's'
+				text = (text % count).replace('SSS', s)
+				return text
+
+			if result_dict['updated']:
+				messages.append(
+				    makemessage('Refreshed %i takeSSS',  result_dict['updated']))
+
+			if result_dict['missing_folder']:
+				messages.append(
+				    makemessage('Could not find take folder for %i takeSSS',
+				                result_dict['missing_folder']))
+
+			if result_dict['no_files_found']:
+				messages.append(
+				    makemessage('Found %i empty take folderSSS',
+				                result_dict['no_files_found']))
+
+			if result_dict['filecount_unchanged']:
+				messages.append(
+				    makemessage(("File count on %i takeSSS hasn't changed, "
+				                 "so skipped updating. Use 'Force Refresh Take' "
+				                 "to override this"),
+				                result_dict['filecount_unchanged']))
+
+
+##			if result_dict['missing_folder']:
+##				message_changed = ('Could not find folder for %i takeSSS'
+##				                   % (len(result_dict['updated'])))
+##			if result_dict['no_files_found']:
+##				message_changed = ('Found %i empty take folders'
+##				                   % (len(result_dict['updated'])))
+##
+##			not_found = [x for x in results if x.get('reason') == 'no_files_found']
+##			unchanged = [x for x in results if x.get('reason') == 'filecount_unchanged']
+##			changed   = [x for x in results if
+##			             x.get('reason') not in ('no_files_found', 'filecount_unchanged')]
+##			message_changed, message_unchanged, message_unchanged = '', '', ''
+##			if result_dict.get('updated'):
+##				message_changed = 'Refreshed %i takes' % (len(changed))
+##			if unchanged:
+##				message_unchanged = \
+##				    ("File count on %i takes hasn't changed, so skipped updating.\n"
+##				     "Use 'Force Refresh Take' to refresh these takes anyway") % len(unchanged)
+
+			message = '\n\n'.join(messages).strip()
+			QtGui.QMessageBox.information(self.parent(), 'Scan Takes', message,
 			                              QtGui.QMessageBox.Ok)
 
 		if errors:
 			raise type(err), err, sys.exc_info()[2]
 
 
-	def refresh_thumbnails(self, *x):
-		import qshot.programs.dragon.scan_scene as scan
-		reload(scan)
-		for t in self.selected:
-			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
-			self.signal__reload_data.emit()
+##	def refresh_thumbnails(self, *x):
+##		import qshot.programs.dragon.scan_scene as scan
+##		reload(scan)
+##		for t in self.selected:
+##			scan.scan_takedir(t.sourcedata, refresh_thumbnail=True)
+##			self.signal__reload_data.emit()
 
 	def check_conform(self):
 		take_actions.check_conform(self.parent(), self.selectedEntities())

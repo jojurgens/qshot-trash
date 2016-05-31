@@ -61,7 +61,9 @@ def scan_takedir(takedata,
                  database_records = None,
                  thumbnail_subprocess = True,
                  housekeeping = False,
-                 resolve_refactor = False):
+                 resolve_refactor = False,
+                 return_refactor = False,
+                 force = False):
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 	vrb, st = verbosity, start_time
@@ -74,10 +76,13 @@ def scan_takedir(takedata,
 		                       database_records['take'])
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
-		if resolve_refactor:
-			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
-		else:
-			project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		#if resolve_refactor:
+		#	project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
+	#else:
+		tm = time.time()
+		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		print 'scan_takedir - %s' % TAKE.code
+		print '    scan_takedir: resolve', round(time.time()-tm, 3)
 
 	if not TAKE.id:
 		# take is being created so set machine name. Should happen elsewhere?
@@ -89,20 +94,26 @@ def scan_takedir(takedata,
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	DATA = dict(code = code,
-	            name = code,
-	            shots = [shot],
+	DATA = dict(code     = code,
+	            name     = code,
+	            shots    = [shot],
 	            shotname = shot.code,
 	            sequence = shot.sequence,
-	            layer = takedata['layer'],
-	            takenum = takedata['takenum'],
-	            rotate = shot.rotate,
-	            created = True, # deprecate
+	            layer    = takedata['layer'],
+	            takenum  = takedata['takenum'],
+	            rotate   = shot.rotate,
+	            created  = True, # deprecate
 	            #exposure_num = takedata['exposure_num']
 	            )
 
+
 	# read various camera related data from the take.xml file
+	tm = time.time()
+	# add info from take.xml to DATA (refactor s it just returns data)
 	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
+	length_xsheet = DATA.get('length_xsheet')
+	length_take_before_scan = TAKE.length_real
+	print '    scan_takedir: read xml',round(time.time()-tm, 3)
 	#api_take.update(TAKE, commit=False, **DATA)
 
 	# TEMP X1 - refactor
@@ -110,21 +121,34 @@ def scan_takedir(takedata,
 	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
+	#---------------------------------------------------------------------------
 	# Get files on disk. This gives us the *real* number of frames on disk, not
 	# the number inside Dragon with virtual, held and hidden frames
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
+	tm = time.time()
 	if exposure_dir.exists():
-		files_fullres = exposure_dir.files('*.jpg')
+		files_fullres = exposure_dir.listdir('*.jpg')
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
+			files_fullres = exposure_dir.listdir('*.'+dconfig.RAW_EXT)
+		print ('    scan_takedir: check folder - %s sec; %i jpg frames'
+	           % (round(time.time()-tm, 3), len(files_fullres)))
+	else:
+		qshot.sql.events.NO_EVENTS2 = no_events
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'missing_folder'}
+		return None
 
 	if TAKE.length_real and not files_fullres:
-		# Probably local shooting folder offline - skip
+		# Maybe take has beeen moved to serer, but Take.moved is still False
 		qshot.sql.events.NO_EVENTS2 = no_events
-		return
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'no_files_found'}
+		return None
 
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
@@ -133,6 +157,17 @@ def scan_takedir(takedata,
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+
+	if not force \
+	   and TAKE.length_real == len(files_fullres) \
+	   and TAKE.length_xsheet == length_xsheet:
+		# do nothing more
+		print 'Take unchanged'
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'filecount_unchanged'}
+		return TAKE
+	# --------------------------------------------------------------------------
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -159,6 +194,7 @@ def scan_takedir(takedata,
 			shot.shoot_week = weeks.CURRENT_WEEK
 	except:
 		shot
+	# --------------------------------------------------------------------------
 
 ##	_log_dict(2, DATA, vrb)
 
@@ -175,7 +211,7 @@ def scan_takedir(takedata,
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
-	if files_fullres:
+	if length_take_before_scan != len(files_fullres):
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
@@ -195,8 +231,13 @@ def scan_takedir(takedata,
 					print 'ERROR maybe refresh thumbnails', err
 			#print '#4 refresh_thumbnail', refresh_thumbnail
 			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
+
 	qshot.sql.events.NO_EVENTS2 = no_events
-	return TAKE
+	if return_refactor:
+		return {'take': TAKE,
+		        'result': 'updated'}
+	else:
+		return TAKE
 
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
@@ -224,7 +265,7 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
 			# for some reason the filmstrip tends to NOT be generated - should
 			# investigate on which machines this happens - oh YEAH, because take
 			# is too short the first time the sucker runs
-			filmstrip = Path(db_versions[0].thumbnail['filmstrip_path'])
+			filmstrip = Path(db_versions[0].thumbnail['filmstrip_path'] % 320)
 			refresh_thumbnail = len_version > 1 and not filmstrip.exists()
 		except:
 			pass
@@ -382,11 +423,19 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		if CONFIG.reload_dragon:
 			reload(xml_read)
 
+##		tm = time.time()
 		paths = take_paths.get_paths(**takedata)
+##		print '  -- read xml>get_paths',round(time.time()-tm, 3)
+
 		xml_path = paths['xml']
+##		tm = time.time()
 		if not xml_path.exists():
+##			print '  -- read xml_path.exists NOT',round(time.time()-tm, 3)
 			return None
+##		tm = time.time()
 		xmldata = xml_read.read(xml_path)
+##		print '  -- read xml',round(time.time()-tm, 3)
+		tm = time.time()
 		cam = xmldata['camera']
 
 ##		DATA.update({'iso':      cam['ISO'],
@@ -431,6 +480,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			DATA.update(CUTS)
 		except Exception as err:
 			print err
+##		print '  -- parse xml',round(time.time()-tm, 3)
 		return CUTS
 	"""
 	AttributeError("'int' object has no attribute 'lower'",)
