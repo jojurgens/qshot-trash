@@ -402,7 +402,8 @@ def after_commit(session):
 	for event in pending_events['create']:
 		entity = event.ENTITY
 		#code = entity.code or '(no code)'
-		event.description = event.description.replace('ENTITY_NAME', entity.code)
+		if entity.code:
+			event.description = event.description.replace('ENTITY_NAME', entity.code)
 		event.entity_id   = entity.id
 		event.entity_name = entity.code
 		if hasattr(entity, 'projectname'):

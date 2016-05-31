@@ -303,7 +303,7 @@ class Details(QtGui.QWidget):
 		if not self.gui.f_id.text():
 			QtGui.QMessageBox.critical(self,
 			        'No can\'t do',
-			        "Nothing selected, or current %s hasn\'t been saved yet" % self.page_type.lower(),
+			        "Nothing selected, or current project hasn\'t been saved yet",
 			        QtGui.QMessageBox.Yes)
 			return
 		self.gui.button_duplicate.setDisabled(True)
@@ -315,6 +315,7 @@ class Details(QtGui.QWidget):
 		elif self.page_type=='Asset':
 			1
 		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
+		self.gui.f_name.setText(self.gui.f_name.text()+' (copy)')
 		self.initial_values = {}
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
