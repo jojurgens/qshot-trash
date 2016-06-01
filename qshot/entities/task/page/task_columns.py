@@ -97,6 +97,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',   '',                'int',     True  , {}),
+		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
 		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
 
 		    ('duration',   'Estimated Days',   'float',      True,

@@ -294,6 +294,7 @@ def update(tasks,
            worked     = NULL,
            start_date = NULL,
            due_date   = NULL,
+           custom_task= False,
            user_records = None,
            allow_no_artist = False,
            commit = True):
@@ -359,6 +360,7 @@ def update(tasks,
 		#set_value(task, 'duration_str', duration_str)
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)
+		set_value(task, 'custom_task', custom_task)
 
 		# may 19
 		def set_date(task, key, value):
