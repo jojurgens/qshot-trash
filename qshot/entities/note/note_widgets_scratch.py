@@ -125,6 +125,7 @@ def TEXTEDIT_on_textedit_sizechange(textedit):
 def STEP_MENU_refresh(self, note):
 	#seriously? Recreating whole menu every time
 ##	entity_ = note['step']
+
 	if not note['linked_entity_type']:
 		steps = [] #config_tasks.get_steps_all().values()
 	else:
@@ -135,6 +136,7 @@ def STEP_MENU_refresh(self, note):
 
 		steps = config_tasks.get_steps3(note['linked_entity_type'],
 			                            projectname)
+
 	current_step = [st for st in steps if st.code == note['step']]
 	if current_step:
 		current_step = current_step[0]

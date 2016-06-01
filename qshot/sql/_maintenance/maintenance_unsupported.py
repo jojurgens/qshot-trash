@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+from qshot import PRINT
 import qshot.sql.model as m
 from qshot.entities.version.version import get_latest_version
 import qshot.sql.model as m
@@ -86,23 +88,6 @@ def version_cleanup_master(projectnames=None):
 			y += 1
 	m.Version.commit()
 	qshot.sql.events.NO_EVENTS = False
-
-
-
-
-if __name__=='__main__':
-	shot_set_thumbnail(['rulletrappen'])
-
-
-
-##def version_pelle_errors():
-##	import qshot.sql.model as m
-##	versions = m.Version.find(m.Version.projectname=='pelle2')
-##	for v in versions:
-##		errors = v.errors
-##		errors_new = []
-##		for e in errors:
-##			v
 
 
 def note_cleanup():
@@ -253,9 +238,33 @@ def knutsen_descr2note():
 	qshot.sql.events.NO_EVENTS = False
 
 
+def task_cleanup_code(projectname):
+	tasks = m.Task.find(m.Task.projectname==projectname,
+	                    m.Task.custom_task==False,
+	                    joinedload=['asset','sequence','shot'])
+	for t in tasks:
+		if t.asset:
+			code = '%s_%s' % (t.asset.code, t.step)
+			if t.code != code:
+				PRINT(t.code.ljust(60,'.') + code)
+			if t.link_type!='Asset':
+				PRINT(u'link_type %s' % t)
+	for t in tasks:
+		if t.asset:
+			code = '%s_%s' % (t.asset.code, t.step)
+			t.code = code
+	m.Task.commit()
+
+
+def task_cleanup_retired(projectname):
+	tasks = m.Task.find(m.Task.projectname==projectname,
+	                    joinedload=['asset','sequence','shot'])
+	for t in tasks:
+		if not any([t.asset, t.shot, t.sequence, t.custom_task]):
+			qshot.PRINT(t)
 
 if __name__=='__main__':
-	task_set_thumbnail_shot()
+	task_cleanup_code('elias')
 	#task_set_thumbnail_asset()
 
 	#knutsen_asset_descr2note()
