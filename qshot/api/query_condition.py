@@ -48,7 +48,7 @@ def do_condition(E, condition):
 		else:
 			# More than one, combine into one expression with and/or
 			if condition['operator'] == 'all':
-				condition['operator'] = 'and' # breakpoint 2015-09-12 -- yes it is in use by Task/shoot box; Take.sidebar
+				condition['operator'] = 'and' # breakpoint 2015-09-12 -- yes it is in use by Task/shoot box; Take.sidebar; Version.da date filters
 			if condition['operator'] == 'any':
 				condition['operator'] = 'or' # breakpoint 2015-09-12
 			if condition['operator'] not in ('and','or'):

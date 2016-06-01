@@ -1,13 +1,26 @@
 2.6.1
-2.6.1b
+2.6.1c
 doc:2.6
-released:2016-05-27
+released:2016-06-01
 
 ==================================================
 
+2.6.1c - 2016-06-01
+* Scan take cleaning, making nice, better gui messages
+* HOTFIX: repaired take_actions.check_conform() 
+* Major cleanup/bugfix creating thumbnails on takes
+  (scan_takedir > _create_shot_thumbnail())
+* Auto set Take.main; fix validator
+* Fixed the Open in DragonFrame right click command in the shot page
+  so that it works with takes that only exist on Smunits, not the server
+
 2.6.1b - 2016-05-30
-* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
-* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Fixed ShotCards weekly overview print: 
+  - Fixed זרו error
+  - join extra_layers to string
+* Refactor/cleanup: 
+  - Moved date cells
+  - pretty_date functions to ONE module: qshot.entities.prettydate
 * Bugfixes
 
 2.6.1 - 2016-05-27

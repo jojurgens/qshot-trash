@@ -482,10 +482,10 @@ class ViewContextMenu(QtGui.QMenu):
 			metrics = QtGui.QFontMetrics(tipFont)
 			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
 			if availableSpace < textWidth:
-				print 'Not enough space for tooltip:', availableSpace, textWidth
+				#print 'Not enough space for tooltip:', availableSpace, textWidth
 				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
 			else:
-				print 'Got space:', availableSpace
+				#print 'Got space:', availableSpace
 				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 
 			if tip != action.text() and tip+'...' != action.text():
@@ -816,7 +816,7 @@ class CopyMenu(QtGui.QMenu):
 		except:
 			# guess this has unicode - so keep it as is
 			pass
-			
+
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:

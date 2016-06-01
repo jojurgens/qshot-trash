@@ -112,12 +112,25 @@ FISK FJERT KUK
 <!-- end top links-->
 </p>
 <h1>Qshot 2.6.1</h1>
-<p><strong>May 27<br>
+<p><strong>2.6.1c - May 27</strong><br>
+  Several Hakkebakke improvements:<strong> <br>
 </strong></p>
 <ul>
-  <li>Added filters to the Version page for searching by render date and file types.</li>
-  <li>Added resubmit comp renders command to the shotlist (Hakkebakke only for now)</li>
-  <li>BugFixes</li>
+  <ul>
+    <li>Auto-set anim1 takes to <em>Main</em>.</li>
+    <li>Improved the <em>Refresh Take Data</em> command.</li>
+    <li>Improved creating thumbnails of takes when <em>Refresh Take Data</em> is run</li>
+    <li>Fixed the <em>Open in DragonFrame</em> right click command in the shot page, so that it works with takes that only exist on Smunits, not the server</li>
+  </ul>
+</ul>
+<p><strong>2.6.1b - May 27<br>
+</strong></p>
+<ul>
+  <ul>
+    <li>Added filters to the Version page for searching by render date and file types.</li>
+    <li>Added resubmit comp renders command to the shotlist (Hakkebakke only for now)</li>
+    <li>BugFixes</li>
+  </ul>
 </ul>
 
 <div id="showmenu2" width=999>
@@ -126,6 +139,26 @@ FISK FJERT KUK
 <div class="menu2" style="display: none;">
 
 <pre style="background-color:rgb(51,51,51); font-size:11px" >
+2.6.1c - 2016-06-01
+* Scan take cleaning, making nice, better gui messages
+* HOTFIX: repaired take_actions.check_conform() 
+* Major cleanup/bugfix creating thumbnails on takes
+  (scan_takedir > _create_shot_thumbnail())
+* Auto set Take.main; fix validator
+* Fixed the Open in DragonFrame right click command in the shot page
+  so that it works with takes that only exist on Smunits, not the server
+
+2.6.1b - 2016-05-30
+* Fixed ShotCards weekly overview print: 
+  - Fixed æøå error
+  - join extra_layers to string
+* Refactor/cleanup: 
+  - Moved date cells
+  - pretty_date functions to ONE module: qshot.entities.prettydate
+* Bugfixes
+
+2.6.1 - 2016-05-27
+
 * Nuke submit
   - Hakkebakke resubmit comp renders
   - Hakkebakke dpx/exr fixes, resubmit
@@ -151,6 +184,7 @@ FISK FJERT KUK
   - Deleted old files in qshot/work folder
   - Moved thumbnail maintenance scripts
   - Removed Box_FilterColumn (think this is the old one w checkboxes)
+  
   
 </pre>
 </div>
@@ -317,9 +351,8 @@ This is the first Animando/Elias Qshot version
 </pre>
 
 </div>
+<br><br>
 
-
-<p>&nbsp;</p>
 <h1>Qshot 2.5.6</h1>
 <p><strong>April 13</strong></p>
 <ul>

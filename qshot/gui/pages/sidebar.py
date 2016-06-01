@@ -317,8 +317,7 @@ class Box(QtGui.QFrame):
 		if '_WIDGETNAMEX' in kwargs:
 			kwargs # breakpoint 2015-02-27
 			if kwargs['_WIDGETNAMEX'] != objectName:
-				print "kwargs['_WIDGETNAMEX'] != objectName", kwargs['_WIDGETNAMEX'], objectName
-				objectName # breakpoint
+				print "kwargs['_WIDGETNAMEX'] != objectName", kwargs['_WIDGETNAMEX'], objectName # breakpoint
 
 		self.DICT = self.__dict__
 		self.setObjectName(objectName)

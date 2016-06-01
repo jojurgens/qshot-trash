@@ -338,7 +338,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('') # breakpoint
+		self.__debug('')
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
@@ -407,7 +407,7 @@ class SeqListWidget(QtGui.QListWidget):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
-		qth.makeAction(menu, "Refresh Statuses", 
+		qth.makeAction(menu, "Refresh Statuses",
 		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
 

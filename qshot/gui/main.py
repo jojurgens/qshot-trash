@@ -1,13 +1,12 @@
 # -*- coding: utf-
-# 2.5
+# 2.6
 __all__ = ['main','QshotWindow']
-# BUGS: check_comnform()
-# BUGSØ Take open dir Entity, WHAT?
 
 import os, sys, time
 TOTAL_TIME = time.time()
-print sys.executable
-print __file__ + '\n'
+print(sys.executable)
+print(__file__ + '\n')
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -69,26 +68,23 @@ _LOGNAME = get_logname(__file__)
 
 
 class QshotWindow(qtwindow.MainWindow):
-	#_app_id = ('qScripts','qShot_%s%s' \
-	#           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-
 	windowIcon = qicons.film.clapper_blue
 
 	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
-	__signal = register_logger(_LOGNAME+'.QshotWindow.signals').warn
-	__error = register_logger(_LOGNAME+'.QshotWindow').error
 
 	# Signals that are connected to and fired from children - ONLY used by the
 	# Project page. Will be deprecated
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 
+	# emitted by self.set_project; not used anywhere:
+	signal_project_changed              = QtCore.pyqtSignal(dict)
+
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
-	signal_view_doubleclicked  = QtCore.pyqtSignal(object, object)
-	signal_project_changed     = QtCore.pyqtSignal(dict) # emitted by self.set_project; not used anywhere
-	signal_data_loaded         = QtCore.pyqtSignal(list)
-	signal_window_shown        = QtCore.pyqtSignal()
+	signal_view_doubleclicked           = QtCore.pyqtSignal(object, object)
+	signal_data_loaded                  = QtCore.pyqtSignal(list)
+	signal_window_shown                 = QtCore.pyqtSignal()
 
 	def __init__(self,
 	             parent=None,
@@ -117,7 +113,8 @@ class QshotWindow(qtwindow.MainWindow):
 		self.__debug('START')
 		qshot.qt.set_windows_app_id('Qshot')
 
-		# parts_of_gui_hidden - used by self._hideThings(); keeps track of whether gui elements have been temporarily hidden
+		# parts_of_gui_hidden - used by self._hideThings();
+		# keeps track of whether gui elements have been temporarily hidden
 		self.parts_of_gui_hidden = False
 
 		self.DICT = self.__dict__
@@ -138,6 +135,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 		# Stores child windows that have been opened.
 		# Todo 2015-05-13: How to store page and project specific things
+		# Todo 2016-06-01: Yeah I'm gonna deprecate this
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],

@@ -432,7 +432,8 @@ class QuerySet(object):
 		# simply add deferred columns here as needed. This wil be made config'able
 		defer, undefer = [], []
 		if not project:
-			print "API WARNING: project not specified"
+			#print "API WARNING: project not specified"
+			pass
 		else:
 			projectname = ''
 			if isinstance(project, basestring):

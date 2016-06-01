@@ -127,7 +127,6 @@ class PageManager(QtGui.QWidget):
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
-			#if etype=='Project':
 			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
 		else:
 			if etype=='emptyWidget':
@@ -379,7 +378,7 @@ class PageManager(QtGui.QWidget):
 		self.stackedLayout.currentWidget().show()
 
 		if processEvents is not False:
-			QtGui.QApplication.processEvents() # so that page becoms visible as fast as possible, or maybe not
+			QtGui.QApplication.processEvents() # so that page becomes visible as fast as possible, or maybe not
 
 		after_switch_args = after_switch_args or {}
 		page._after_page_selected('unused_argument', **after_switch_args)

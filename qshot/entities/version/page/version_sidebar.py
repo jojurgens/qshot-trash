@@ -112,16 +112,17 @@ class SideBar(shot_sidebar.SideBar):
 			                   % self.config_page['project']['id'])
 			filetypes = sqh.execute(filetypes_query)
 			filetypes = sorted([x['_filetypes'] for x in filetypes])
-			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes)
+			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes,
+			                                      objectName = self._WIDGETNAMEX+'/box/filetypes',)
 			accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
 
 		# ----------------------------------------------------------------------
 		# tasks
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
-		                                entity_type = self.page_type,
-		                                projectname = self._projectname,
-		                                config_page = self.config_page,
-		                                objectName = self.objectName()+'/TaskFilters')
+		                                         entity_type = self.page_type,
+		                                         projectname = self._projectname,
+		                                         config_page = self.config_page,
+		                                         objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
 		self.accordions['tasks'].setTitle('Shot Tasks')
 
