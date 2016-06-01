@@ -25,7 +25,6 @@ import qshot
 import qshot.programs.dragon.paths as take_paths
 from qshot import Path
 
-USERNAME = os.getenv('USERNAME',os.getenv('USER'))
 UUID     = str(uuid.uuid1())
 CHUNKS  = 1
 BLACK_FRAME = Path(r"\\smfile01\feature\solan2\black_hole\black_frame-dont_move.cr2")
@@ -49,7 +48,7 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		cmd = str((r'"%(nuke_exe)s" -t -x '
 	           '-- "%(nukefile)s"  '
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP') % locals())
-		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, USERNAME))
+		jobname = str('hakke: denoise %s_x%s (nuke, %s)' % (take['code'],exposure, qshot.USERNAME))
 
 		chunks = 1
 		if len(framerange)==1:
@@ -124,7 +123,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 	print 'rvio command:\n%s\n' % rvio_command
 	Path(movie_path).parent.mkdir()
 
-	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, USERNAME))
+	jobname = str('hakke: denoise %s_x%s (rvio, %s)' % (take_name, exposure, qshot.USERNAME))
 
 	args = {
 	    'name':           jobname,
@@ -163,7 +162,7 @@ def submit_qshot(projectname, take_name, step='denoise',
 
 	cmdline = (r"c:\qvisten_pipeline\qshot_64\qshot\sm\footage\scan_footage.py "
 	           'denoise {projectname} x {take_name} {uuid}/{parent_jobs}').format(**locals())
-	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, USERNAME))
+	jobname = str('hakke: denoise %s_x%s (qshot, %s)' % (take_name, exposure, qshot.USERNAME))
 
 	args = {
 	    'name':      jobname,
@@ -408,7 +407,7 @@ import qshot
 import qshot.programs.dragon.paths as take_paths
 from qshot import Path
 
-USERNAME = os.getenv('USERNAME',os.getenv('USER'))
+qshot.USERNAME = os.getenv('USER',os.getenv('qshot.USERNAME'))
 UUID = str(uuid.uuid1())
 CHUNKS = 10
 GUI DENOISE

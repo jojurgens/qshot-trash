@@ -13,7 +13,7 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit

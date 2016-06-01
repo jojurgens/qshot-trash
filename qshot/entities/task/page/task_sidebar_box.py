@@ -649,7 +649,7 @@ class BuildBoxQuery(object):
 		result = self._cleanup_results(self.records)
 
 		import os, pprint
-		if os.getenv('USERNAME') in ('jo','joju'):
+		if qshot.USERNAME in ('jo','joju'):
 			import pprint
 			import qshot.sql.helpers as sqh
 			tip = ('<pre>%s\n\n%s</pre>' \

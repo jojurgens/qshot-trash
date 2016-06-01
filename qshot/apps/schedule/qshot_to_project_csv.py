@@ -1,3 +1,4 @@
+import qshot
 from qshot import sdict
 from qshot.sql.model import Task, User
 from qshot.config_tasks import Steps3
@@ -293,8 +294,7 @@ class TaskList(object):
 		from qshot import Path
 		import socket, os
 		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_%s_%s.csv'\
-		            % (os.getenv('USER', os.getenv('USERNAME')),
-		               socket.gethostname().lower()))
+		            % (qshot.USERNAME, socket.gethostname().lower()))
 		path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))
 		print path

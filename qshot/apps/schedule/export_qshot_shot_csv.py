@@ -335,8 +335,7 @@ def write(lines):
 	from qshot import Path
 	import socket
 	csv = Path(r'S:\pipeline\resources\msproject\csv\qshot_shot.csv')
-##	            % (os.getenv('USER', os.getenv('USERNAME')),
-##	               socket.gethostname().lower()))
+##	            % USERNAME, socket.gethostname().lower()))
 	csv.append_date(now=True)
 	csv.write('\n'.join(lines))
 	csv.parent.startfile()

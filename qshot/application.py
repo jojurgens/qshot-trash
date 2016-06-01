@@ -100,7 +100,7 @@ class QshotApp(_qshot_core.Application):
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
-		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+		if _qshot.USERNAME in ('jo','joju'):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()

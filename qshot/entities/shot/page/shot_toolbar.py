@@ -102,7 +102,7 @@ class ToolBar(tb3.ToolBar,
 				               lambda *x: parent.signal_create.emit(),
 				               qicons.actions.new.getQIcon())
 
-##				#if os.getenv('USERNAME') in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
+##				#if qshot.USERNAME in ('jo','joju', 'carl','hugo','martin.a','angel'): # user permissions
 ##				qth.makeAction(self, 'Move Shots',
 ##			                   lambda *x: parent.signal_command.emit('move_shots', {}),
 ##			                   qicons.view.stack_123.getQIcon())
@@ -259,7 +259,7 @@ class EntityButtonMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Create Shots',
 	                   lambda *x: parent.signal_create.emit(),
 	                   qicons.actions.new.getQIcon())
-		#if os.getenv('USERNAME') in ('jo','joju'):
+		#if qshot.USERNAME in ('jo','joju'):
 		#	qth.makeAction(self, 'Rename Shots',
 		#			       lambda *x: parent.signal_command.emit('rename_shots', {}),
 		#			       qicons.view.stack_123.getQIcon())

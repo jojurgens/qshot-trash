@@ -31,7 +31,6 @@ COPY_SOLAN_DATA_BUTTON = False
 
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
-USERNAME = os.getenv('USERNAME',os.getenv('USER')).lower()
 
 class Details(QtGui.QWidget):
 	page_type = None

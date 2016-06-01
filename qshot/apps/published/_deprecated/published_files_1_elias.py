@@ -53,7 +53,7 @@ data = {
     'comments': '',
     'audit': {'maya_version': '2016',
               'hostname':         socket.gethostname(),
-              'user':             os.getenv('USERNAME', os.getenv('USER')),
+              'user':             os.getenv('USER',os.getenv('USERNAME')),
               'pyblish_version':  PYBLISH_VERSION,
               'qpublish_version': '666',
               'qshot_version':    qshot.__detailed_version__},
@@ -80,7 +80,7 @@ for ass in elias_assets:
 	fk_files = []
 	audit = {'maya_version':    '2016', # ha ha hardcoded
 	         'hostname':         socket.gethostname(),
-	         'user':             os.getenv('USERNAME', os.getenv('USER')),
+	         'user':             os.getenv('USER',os.getenv('USERNAME')),
 	         'pyblish_version':  PYBLISH_VERSION,
 	         'qpublish_version': QPUBLISH_VERSION,
 	         'qshot_version':    qshot.__detailed_version__}

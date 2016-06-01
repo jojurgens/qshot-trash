@@ -1,8 +1,8 @@
 import os
+from qshot import Path, USERNAME
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
-from qshot import Path
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons2
@@ -83,7 +83,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			bat.write(command)
 			bat.startfile()
 
-		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+		if USERNAME in ('jo','joju'):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(command)
 
@@ -104,7 +104,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##			bat.write(command)
 ##			bat.startfile()
 ##
-##			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##			if USERNAME in ('jo','joju'):
 ##				clipboard = QtGui.QApplication.clipboard()
 ##				clipboard.setText(command)
 ##

@@ -145,7 +145,7 @@ class Client(object):
 		self.client = pysvn.Client()
 
 		if not username:
-			username = os.getenv('USERNAME', os.getenv('USER'))
+			username = os.getenv('USER',os.getenv('USERNAME'))
 
 		self.init_loginData()
 

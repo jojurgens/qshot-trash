@@ -413,8 +413,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def paintEmptyCell(self, painter, option, index, cell, r):
 		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)
 		if PAINT_EMPTY and \
-	       (CONFIG.IS_DEV or os.getenv('USER', os.getenv('USERNAME'))
-	        in ('jo','joju','georg')):
+	       (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
 			painter.setPen(self._colors['sillyGeorg'])
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,

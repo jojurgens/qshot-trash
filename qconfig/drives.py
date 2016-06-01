@@ -6,7 +6,7 @@ import qscripts_config as qsconfig
 
 drive_s = r'//qarchive01/pipeline/'
 drive_s = 'S:/'
-sysdrive = os.environ['SYSTEMDRIVE'] + '/'
+sysdrive = os.environ.get('SYSTEMDRIVE') + '/'
 SERVER = 'qFiLe01'
 
 def path_hack():

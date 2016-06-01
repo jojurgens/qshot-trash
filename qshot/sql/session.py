@@ -391,7 +391,7 @@ def _save_session_info():
 	data = [('code', 'qshot'),
 	            ('version', qshot.__detailed_version__),
 	            ('hostname', _SESSION['hostname']),
-	            ('username', os.getenv('USERNAME', os.getenv('USER'))),
+	            ('username', qshot.USERNAME),
 	            ('started', str(_SESSION['started'])),
 	            ('connection_id', sess.SESSION._CONNECTION_ID),
 	            ('connection_opened', str(sess.SESSION._OPENED)),

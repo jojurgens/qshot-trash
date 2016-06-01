@@ -21,7 +21,7 @@ else:
     QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
     QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)
 """
-
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 # import sgtk
@@ -403,7 +403,7 @@ class ScreenGrabButton(QtGui.QPushButton):
         tempdir =  tempfile.gettempdir()
         filepath = '%s/screengrab__%s_%s_%s.png' \
             % (tempfile.gettempdir(),
-               os.getenv('USER',os.getenv('USERNAME')),
+               qshot.USERNAME,
                socket.gethostname(),
                datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'))
 

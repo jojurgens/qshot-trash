@@ -23,7 +23,7 @@ else:
 	import qshot.qgrid2.data as qgrid_data
 	import qshot.qgrid2.columns as qgrid_columns
 
-DEV = os.getenv('USERNAME', os.getenv('USER')).lower() in ('carl','hugo','jo','joju')
+DEV = qshot.USERNAME.lower() in ('carl','hugo','jo','joju')
 
 import qshot.icons2 as qicons
 WORDWRAP = True

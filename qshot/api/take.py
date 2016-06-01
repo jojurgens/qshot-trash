@@ -28,7 +28,6 @@ def create_if(project, shot, code, commit=True, data=None):
 		take.commit()
 
 		username = qshot.LoggedInUser.name
-		#username = os.getenv('USER', os.getenv('USERNAME'))
 		if not username:
 			activity.created_by_str = hostname
 			username = hostname

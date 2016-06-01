@@ -69,7 +69,8 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 		print command
 		print bat
 		bat.startfile()
-	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+
+	if qshot.USERNAME in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 

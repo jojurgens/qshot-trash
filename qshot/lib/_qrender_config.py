@@ -157,7 +157,7 @@ regex_outputPaths = {
 # the drive containing the scripts folder
 drive_s = r'//qfile01/pipeline/'
 drive_s = 'S:/'
-sysdrive = os.environ['SYSTEMDRIVE'] + '/'
+sysdrive = os.environ.get('SYSTEMDRIVE') + '/'
 
 def path_hack():
 

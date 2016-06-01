@@ -287,7 +287,7 @@ def send_mail(subject='', message='', recipients=None,
 
 	mail = {
 	    'recipient': 'jo@qvisten.no',
-	    'author': os.getenv('USERNAME', os.getenv('USER')),
+	    'author': os.getenv('USER',os.getenv('USERNAME')),
 	    'subject': subject,
 	    'text': '<span style="font-size:12px"><pre>'+body+'</pre></span>'
 	}
