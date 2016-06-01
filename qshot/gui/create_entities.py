@@ -426,30 +426,27 @@ class CreateAsset(CreateEntity):
 					if reply==QtGui.QMessageBox.No:
 						return
 					code = h.str_safe(code, scandinavian=True)
-		if 1:
-			shit = asspath.AssetPath(projectdir = self.project.path_root,
-			                         code  =code,
-			                         asset_type = values['type'] or '[ASSET_TYPE]')
-			#projectname=self.project.code,
-			#project_type=self.project.project_type,
-			#project_client = self.project.client or 'xxx',
 
+		try:
+			path_root = asspath.AssetPath(projectdir = self.project.path_root,
+			                              code = code,
+			                              projectname = self.project['code'],
+			                              project_type = self.project['project_type'],
+			                              asset_type = values['type'] or '[ASSET_TYPE]')
 			if self.something_dropped not in ('dir','file'):
-				self.gui.f_path_root.setText(shit)
+				self.gui.f_path_root.setText(path_root)
 
 			if self.something_dropped != 'file':
-				try:
-					self.gui.f_path_ref.setText(shit.published.name)
-				except Exception as err:
-					if qshot.USERNAME=='jo':
-						self.gui.f_path_ref.setText(repr(err))
-					else:
-						self.gui.f_path_ref.setText('ERROR')
+				self.gui.f_path_ref.setText(path_root.published.name)
 
-##		except Exception as err:
-##			if not self.something_dropped:
-##				self.gui.f_path_root.setText(repr(err))
-##				self.gui.f_path_ref.setText('')
+		except Exception as err:
+			if not self.something_dropped:
+				if qshot.USERNAME in ('jo','joju'):
+					self.gui.f_path_root.setText(repr(err))
+					self.gui.f_path_ref.setText(repr(err))
+				else:
+					self.gui.f_path_root.setText('ERROR')
+					self.gui.f_path_ref.setText('ERROR')
 
 
 	def _create_entities(self, **kwargs):
