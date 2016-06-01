@@ -372,10 +372,10 @@ class DisplayData(QtCore.QObject):
 						                                  self.CELL_COUNT,
 						                                  round(self.ROW_TIME,3))
 
-	@property
-	def data(self):
-		print 'DEPRECTAED: DisplayData.data'
-		return self.rows
+##	@property
+##	def data(self):
+##		print 'DEPRECTAED: DisplayData.data'
+##		return self.rows
 
 	def clear(self):
 		self.rows = []
@@ -388,7 +388,20 @@ class DisplayData(QtCore.QObject):
 		else:
 			return len(self.sourceData._raw) # query iter
 
-	def highlightRows(self, rows):
+	def insertRows(self, entries):
+		new_rows = []
+		for entry in entries:
+			new_rows.append(self.insertRow(entry))
+		return new_rows
+
+	def insertRow(self, entry):
+		self.sourceData.append(entry)
+		row = self.setRowData(len(self.sourceData), entry)
+		self.rows.append(row)
+		return row
+
+
+	def highlightRows(self, rows, milliseconds=1500):
 		#return
 		self.__debug('')
 		def setHighlight(onOff):
@@ -397,7 +410,7 @@ class DisplayData(QtCore.QObject):
 				# project creating passes lord knows what
 				# note passes indexes
 				if isinstance(row, QtCore.QModelIndex) and row.isValid():
-					item = row.internalPointer()
+					raise Exception("item = row.internalPointer()")
 					if item: # CRASHED here when doing row.internalPointer().itemData!!!
 						if not getattr(item, 'itemData', None):
 							print item, 'has no itemData'
@@ -412,13 +425,14 @@ class DisplayData(QtCore.QObject):
 				else:
 					# project creating passes lord knows what
 					# note passes indexes
-					for item in row.values():
-						if isinstance(item, Cell):
+					for k in row._KoLuMnS.keys():
+						cell = row.rowGetCell(k, eager=True)
+						if isinstance(cell, Cell):
 							if onOff:
 								highlighted = True
-								item.foregroundColor = Color2((191,110,41))
+								cell.foregroundColor = Color2((191,110,41))
 							else:
-								item.foregroundColor = None
+								cell.foregroundColor = None
 			return highlighted
 		#try:
 		highlighted = setHighlight(True)
@@ -431,31 +445,31 @@ class DisplayData(QtCore.QObject):
 				self.emitLayoutChanged.emit() # sho
 				#if callable(callback):
 				#	callback()
-			QtCore.QTimer.singleShot(1500, restore_color)
+			QtCore.QTimer.singleShot(milliseconds, restore_color)
 
 
-	def append(self, row):#, highlight=True, highlight_callback=None, highlight_settings=None):
-		self.__debug('')
-		for cn in self.columnNames: # add any missing keys
-			if cn not in row:
-				row[cn] = None
-
-		#self._data_orig.append(row)
-		rowdata = self.setRowData(len(self.rows), row)
-##		if highlight:
-##			for cn in self.columnNames:
-##				if isinstance(rowdata[cn], Cell):
-##					rowdata[cn].highlight(highlight)
-		self.rows.append(rowdata)
-		return rowdata
+##	def append(self, row):#, highlight=True, highlight_callback=None, highlight_settings=None):
+##		self.__debug('')
+####		for cn in self.columnNames: # add any missing keys NONONONONO THIS CHANGES ENTITY
+####			if cn not in row:
+####				row[cn] = None
+##
+##		#self._data_orig.append(row)
+##		rowdata = self.setRowData(len(self.rows), row)
+####		if highlight:
+####			for cn in self.columnNames:
+####				if isinstance(rowdata[cn], Cell):
+####					rowdata[cn].highlight(highlight)
+##		self.rows.append(rowdata)
+##		return rowdata
 
 	ROW_TIME = 0
 	CELL_COUNT = 0
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-		SPEEDY_GONZALES = (qshotConfig.FASTGRID
-		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
+##		SPEEDY_GONZALES = (qshotConfig.FASTGRID
+##		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
 
 		row = rowdata#.copy()
 ####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
@@ -472,7 +486,7 @@ class DisplayData(QtCore.QObject):
 			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-			if SPEEDY_GONZALES:
+			if 1: ##SPEEDY_GONZALES:
 # fastgrid----------------------------------------------------------------------
 				row.__dict__[cn] = PLACEHOLDER
 				row._lazyColumns[cn] = {'class': cellClass,
@@ -487,12 +501,12 @@ class DisplayData(QtCore.QObject):
 								        'sourceData':  self.sourceData,
 								        'controller': self.controller}
 				row.LAZY.append(row._lazyColumns[cn])
-			else:
-				row[cn] = cellClass(i, cn, rowdata, columnConfig,
-				                    gridConfig = self.gridConfig,
-				                    requestRefreshCallback = self.requestRefreshCallback,
-				                    sourceData = self.sourceData,
-				                    controller = self.controller)
+##			else:
+##				row[cn] = cellClass(i, cn, rowdata, columnConfig,
+##				                    gridConfig = self.gridConfig,
+##				                    requestRefreshCallback = self.requestRefreshCallback,
+##				                    sourceData = self.sourceData,
+##				                    controller = self.controller)
 
 			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
 			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1

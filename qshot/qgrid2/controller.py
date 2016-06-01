@@ -497,7 +497,9 @@ class Controller(QtCore.QObject):
 
 	def __load(): pass
 
-	def load(self, data=None, emit_layout_changed=True, inject=False, caller='', **DEPRECATE_KWARGS):
+	def load(self, data=None, emit_layout_changed=True,
+	         inject=False, caller='', highlight=None, selectRows=False,
+	         **DEPRECATE_KWARGS):
 		#self.__debug("data, groupBy='%s', sortBy='%s', sort=%s, **%s" % (groupBy, sortBy, sort, kwargs))
 		self.__debug('')
 		caller += 'Cntr.load > '
@@ -506,73 +508,83 @@ class Controller(QtCore.QObject):
 
 		#data = self._setupData(data, inject=inject, **DEPRECATE_KWARGS)
 
-		if inject:
-			raise Exception('Controller.inject')
-		if inject:
-			raise Exception('emit_layout_changed')
-##			new_rows = []
-##			for i, row in enumerate(data):
-##				new_rows.append(self.DATA.append(row))
-##			assert len(data)==len(new_rows)
-##			for i, d in enumerate(data):
-##				assert d['id']==int(new_rows[i]['id']['value'])
-##			self.DATA.highlightRows(new_rows)
+##		if inject:
+##			raise Exception('emit_layout_changed')
+####			new_rows = []
+####			for i, row in enumerate(data):
+####				new_rows.append(self.DATA.append(row))
+####			assert len(data)==len(new_rows)
+####			for i, d in enumerate(data):
+####				assert d['id']==int(new_rows[i]['id']['value'])
+####			self.DATA.highlightRows(new_rows)
 
-		if DATA_THREAD:
-			def onShitDone(data):
-				self.DATA = data
-			self.thread = DataLoader(self)
-			self.thread.push(self.COLUMNS, self._classes['Data'],
-		                     data, self.gridConfig)
-			self.thread.data_inited.connect(onShitDone)
-			self.thread.start()
+		if inject:
+			new_rows = self.DATA.insertRows(data)
+			self.onDisplayDataBuilt(self.DATA)
+			if selectRows:
+				self.viewManager.selectRowsById([x['id'] for x in data])
+			if highlight:
+				self.DATA.highlightRows(new_rows, highlight)
 		else:
-			data_class = self._classes['Data']
-			data = data_class(data,
-			                  columns = self.COLUMNS,
-			                  gridConfig = self.gridConfig,
-			                  requestRefreshCallback = self.onCellRequestRefresh,
-			                  controller = None)
-			self.onDisplayDataBuilt(data)
+			if DATA_THREAD:
+				def onShitDone(data):
+					self.DATA = data
+				self.thread = DataLoader(self)
+				self.thread.push(self.COLUMNS, self._classes['Data'],
+					             data, self.gridConfig)
+				self.thread.data_inited.connect(onShitDone)
+				self.thread.start()
+			else:
+				data_class = self._classes['Data']
+				DATA = data_class(data,
+					              columns = self.COLUMNS,
+					              gridConfig = self.gridConfig,
+					              requestRefreshCallback = self.onCellRequestRefresh,
+					              controller = None)
+				self.onDisplayDataBuilt(DATA)
+				if highlight:
+					print 'Controller.load() - not implemented: highlight'
+				if selectRows:
+					self.viewManager.selectRowsById(selectRows)
 
 ##		if data is not self.DATA.sourceData:
 ##			print 'WARNING 9856: Controller data mismatch'
 
 	# deprecated ---------------------------------------------------------------
-	if 0:
-		if 0:
-			def __setupData(self, data, inject=False):
-				self.__debug2014__ID_DATA__setupData = id(data)
-				self.__debug('')
-				if inject:
-					new_rows = []
-					for i, row in enumerate(data):
-						new_rows.append(self.DATA.append(row))
-					assert len(data)==len(new_rows)
-					for i, d in enumerate(data):
-						assert d['id']==int(new_rows[i]['id']['value'])
-					self.DATA.highlightRows(new_rows)
-				else:
-					data_class = self._classes['Data']
-
-					self.DATA = data_class(data,
-						                   columns = self.COLUMNS,
-						                   gridConfig = self.gridConfig,
-						                   requestRefreshCallback = self.onCellRequestRefresh,
-						                   controller = self)
-				return self.DATA
-
-			def __refreshModel(self, caller=''):
-				caller += 'Cntr.refreshModel > '
-				model = self._setupModel(caller=caller)
-				self.MODEL = model
-
-##		if _guiConfig.fancy_tooltip:
-##			import _dependencies.areatips as areatips
-##			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-##			self.MODEL.VIEW = self.gridView
-
-				return model
+##	if 0:
+##		if 0:
+##			def __setupData(self, data, inject=False):
+##				self.__debug2014__ID_DATA__setupData = id(data)
+##				self.__debug('')
+##				if inject:
+##					new_rows = []
+##					for i, row in enumerate(data):
+##						new_rows.append(self.DATA.append(row))
+##					assert len(data)==len(new_rows)
+##					for i, d in enumerate(data):
+##						assert d['id']==int(new_rows[i]['id']['value'])
+##					self.DATA.highlightRows(new_rows)
+##				else:
+##					data_class = self._classes['Data']
+##
+##					self.DATA = data_class(data,
+##						                   columns = self.COLUMNS,
+##						                   gridConfig = self.gridConfig,
+##						                   requestRefreshCallback = self.onCellRequestRefresh,
+##						                   controller = self)
+##				return self.DATA
+##
+##			def __refreshModel(self, caller=''):
+##				caller += 'Cntr.refreshModel > '
+##				model = self._setupModel(caller=caller)
+##				self.MODEL = model
+##
+####		if _guiConfig.fancy_tooltip:
+####			import _dependencies.areatips as areatips
+####			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
+####			self.MODEL.VIEW = self.gridView
+##
+##				return model
 	# /deprecated --------------------------------------------------------------
 
 
@@ -630,8 +642,8 @@ class Controller(QtCore.QObject):
 				#self.VIEW._emit_AFTER_selectionChanged()
 			self._initialLoadDone = True
 
-		if inject:
-			self._afterInsertRows(data)
+##		if inject:
+##			self._afterInsertRows(data)
 
 	updateView = load
 
