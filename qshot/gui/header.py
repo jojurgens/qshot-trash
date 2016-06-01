@@ -9,6 +9,7 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
+import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
@@ -261,8 +262,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		bugButton.setStyleSheet('color:rgb(100,100,100)')
 ##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 ##		lay.addWidget(bugButton)
-		import qshot.apps.qtray.launcher
-		qshot.apps.qtray.launcher.qlaunchButton(self.widget)
+		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
 
 		self.fullScreenButton = setup_fullscreen_button(self._parent)
 		lay.addWidget(self.fullScreenButton)
