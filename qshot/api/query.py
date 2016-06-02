@@ -440,7 +440,7 @@ class QuerySet(object):
 				projectname = project
 			else:
 				projectname = project['code']
-			if projectname == 'solan2':
+			if entity_type=='Shot' and projectname == 'solan2':
 				undefer = 'cut_data'
 		return defer, undefer
 
