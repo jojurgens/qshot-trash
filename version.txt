@@ -1,9 +1,15 @@
 2.6.1
-2.6.1c
+2.6.1d
 doc:2.6
 released:2016-06-01
 
 ==================================================
+
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
 
 2.6.1c - 2016-06-01
 * Scan take cleaning, making nice, better gui messages
