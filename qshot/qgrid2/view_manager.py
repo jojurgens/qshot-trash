@@ -25,7 +25,7 @@ class ViewManager(object):
 ##	semnd arbitrary signals from view contect menus to any parent gui widget.'''
 
 	def __init__(self,
-	             parent = None,
+	             parent,
 	             classes=None,
 	             controller = None,
 	             model = None,
@@ -38,6 +38,7 @@ class ViewManager(object):
 	             objectName = '',
 	             **kwargs):
 		self.__debug('')
+		assert parent is not None
 		if kwargs:
 			self.__debug('ViewManager kwargs:' + unicode(kwargs))
 		self._parent = parent
@@ -383,12 +384,12 @@ class ViewManager(object):
 				indexes.append(index)
 				items.append(item)
 
-		# OFF FOR NOW
-		if highlight:
-			for it in items:
-				for cell in it.itemData:
-					cell.highlightCell(self.model(), color=highlightColor,
-					                   duration=highlight, blockSignals=True)
+##		# OFF FOR NOW
+##		if highlight:
+##			for it in items:
+##				for cell in it.itemData:
+##					cell.highlightCell(self.model(), color=highlightColor,
+##					                   duration=highlight, blockSignals=True)
 
 		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=blockSignals)

@@ -13,9 +13,8 @@ MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 class ToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
 	def __init__(self, parent):
+		assert parent is not None
 		super(ToolBar, self).__init__(parent)
-		#self.setOrientation(Qt.Horizontal)
-##		self.setMouseTracking(True)
 		self._addActions()
 
 	def _addActions(self):
@@ -49,7 +48,7 @@ class ToolBar(QtGui.QToolBar):
 		           'integrator_open_file',
 		           'integrator_import_file',
 		           'integrator_reference_file'):
-			actions[op] = qth.makeAction2(self,
+			actions[op] = qth.makeAction(self,
 			                            callback = lambda x, op=op: emit(op),
 			                            **_ACTIONS[op])
 
@@ -75,13 +74,13 @@ class ToolBar(QtGui.QToolBar):
 		                   tooltip = _tooltip('integrator_publish',
 		                                     'Publish currently open file'))
 
-		actions['integrator_save_as'] = \
-		    qth.makeAction(self, 'Save As',
-		                   lambda: emit('integrator_save_as'),
-		                   qicons.actions.save_as,
-		                   shortcut = 'Shift+Ctrl+S',
-		                   tooltip = _tooltip('integrator_save_as',
-		                                     'Save current file as the default workfile for selected task'))
+##		actions['integrator_save_as'] = \
+##		    qth.makeAction(self, 'Save As',
+##		                   lambda: emit('integrator_save_as'),
+##		                   qicons.actions.save_as,
+##		                   shortcut = 'Shift+Ctrl+S',
+##		                   tooltip = _tooltip('integrator_save_as',
+##		                                     'Save current file as the default workfile for selected task'))
 		#self.addSeparator()
 
 		self._spacer = QtGui.QWidget(self)

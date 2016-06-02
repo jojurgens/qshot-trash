@@ -1,4 +1,4 @@
-__version__ = 'beta 1'
+__version__ = 'beta 1b'
 
 # to run in Maya:
 '''
