@@ -1,8 +1,7 @@
 # -*- coding: utf-8-*-
 import time
-from qshot.qt import QtCore,QtGui,Qt
-Qc,Qg = QtCore, QtGui
 import qshot
+from qshot.qt import QtCore,QtGui,Qt
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.entities.qgrid_entities as qgrid_entities
@@ -198,10 +197,10 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.save()
 
 		if rowdata['closed']:
-			painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+			painter.setPen(QtGui.QPen(QtGui.QColor(grey,grey,grey)))
 
 		# SUBJECT
-		font = Qg.QFont()
+		font = QtGui.QFont()
 		font.setWeight(75)
 		font.setBold(True)
 		painter.setFont(font)
@@ -226,7 +225,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.save()
 
 		# AUTHOR
-		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+		painter.setPen(QtGui.QPen(QtGui.QColor(grey,grey,grey)))
 		painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
 		if not rowdata['closed']:
 			painter.restore()
@@ -239,8 +238,8 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
-		#	return Qc.QSize(1, 18)
-		return Qc.QSize(1, 38)
+		#	return QtCore.QSize(1, 18)
+		return QtCore.QSize(1, 38)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if QtGui.qt5:
@@ -248,16 +247,16 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
+		painter.setPen(QtGui.QColor(self.gridColor,self.gridColor,self.gridColor))
 
 		# draw the lines
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		#lines.append(Qc.QLine(x, y, x, b))
-		lines.append(Qc.QLine(x, b, r, b))
-		#lines.append(Qc.QLine(x, y, r, y))
-		#lines.append(Qc.QLine(r, y, r, b))
+		#lines.append(QtCore.QLine(x, y, x, b))
+		lines.append(QtCore.QLine(x, b, r, b))
+		#lines.append(QtCore.QLine(x, y, r, y))
+		#lines.append(QtCore.QLine(r, y, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()

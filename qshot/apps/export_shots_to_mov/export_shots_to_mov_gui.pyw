@@ -8,14 +8,14 @@ startup.startup()
 del(imp, startup)
 
 import qshot
-from qshot.qt import Qc, Qt, Qg
+from qshot.qt import QtCore, Qt, QtGui
 import qshot.config_tasks as config_tasks
 import qshot.qt.process_dialog as process_dialog
 import qshot.qt.widgets.pathWidget as pathWidget
 from qshot.qt.widgets.separator import Separator
 
 
-class Window(Qg.QDialog):
+class Window(QtGui.QDialog):
 	_windowTitle = 'Export Quicktime'
 	_label = 'Exporting %i Shots'
 	def __init__(self, parent,
@@ -46,12 +46,12 @@ class Window(Qg.QDialog):
 
 	def build(self):
 		settings = self.settings()
-		self.verticalLayout = Qg.QHBoxLayout(self)
+		self.verticalLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
-		self.buttonBox = Qg.QDialogButtonBox(self)
+		self.buttonBox = QtGui.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(Qt.Horizontal)
-		self.buttonBox.setStandardButtons(Qg.QDialogButtonBox.Ok) # Qg.QDialogButtonBox.Cancel|
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Ok) # QtGui.QDialogButtonBox.Cancel|
 
 		self.verticalLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
@@ -65,13 +65,13 @@ class Window(Qg.QDialog):
 		self.outputSettings = _OutputSettingsWidget(self, self.project)
 		self.processWidget.verticalLayout.addWidget(self.outputSettings)
 
-		title = Qg.QLabel(self._label % len(self.shots))
+		title = QtGui.QLabel(self._label % len(self.shots))
 		if title:
 			title.setStyleSheet('font-size:12px;font-weight:bold')
 			self.processWidget.verticalLayout.insertWidget(0, title)
 
 
-		self.info = Qg.QLabel('You can close this window. The process will continue running in the background')
+		self.info = QtGui.QLabel('You can close this window. The process will continue running in the background')
 		if self.info:
 			self.processWidget.verticalLayout.addWidget(self.info)
 			self.info.hide()
@@ -79,14 +79,14 @@ class Window(Qg.QDialog):
 		self.processWidget.finished.connect(self.onProcessFinished)
 		#self.setLayout(lay)
 
-		self.controlPanel = Qg.QWidget()
+		self.controlPanel = QtGui.QWidget()
 		if self.controlPanel:
 			self.controlPanel.setFixedWidth(145)
 			self.verticalLayout.addWidget(self.controlPanel)
-			lay2 = Qg.QVBoxLayout()
+			lay2 = QtGui.QVBoxLayout()
 			self.controlPanel.setLayout(lay2)
 
-			x = Qg.QLabel('')
+			x = QtGui.QLabel('')
 			if x:
 				x.setStyleSheet('font-size:12px;font-weight:bold')
 				lay2.addWidget(x)
@@ -97,16 +97,16 @@ class Window(Qg.QDialog):
 					self._addExportWhatCheckBoxes(lay2)
 
 
-					lay2.addItem(Qg.QSpacerItem(1, 20, Qg.QSizePolicy.Fixed,
-						                           Qg.QSizePolicy.Fixed))
+					lay2.addItem(QtGui.QSpacerItem(1, 20, QtGui.QSizePolicy.Fixed,
+						                           QtGui.QSizePolicy.Fixed))
 
-			##		self.button = Qg.QPushButton('Submit')
+			##		self.button = QtGui.QPushButton('Submit')
 			##		self.button.setStyleSheet(process_dialog.ProcessWidget._buttonStyleSheet)
 			##		self.button.clicked.connect(self.go)
 					lay2.addWidget(self.buttonBox)
-					lay2.addItem(Qg.QSpacerItem(1, 1,
-						                        Qg.QSizePolicy.Fixed,
-						                        Qg.QSizePolicy.Expanding))
+					lay2.addItem(QtGui.QSpacerItem(1, 1,
+						                        QtGui.QSizePolicy.Fixed,
+						                        QtGui.QSizePolicy.Expanding))
 
 		self.addAction
 
@@ -115,7 +115,7 @@ class Window(Qg.QDialog):
 	                                 ('update', 'Update outdated', True),
 	                                 ('overwrite', 'Overwrite unchanged', False)]:
 ##			                             ('latest', 'Latest Version Only', True)]:
-			cb = Qg.QCheckBox(label)
+			cb = QtGui.QCheckBox(label)
 			cb.setChecked(default)
 ##				if code=='latest': # bah
 ##					cb.setDisabled(True)
@@ -126,7 +126,7 @@ class Window(Qg.QDialog):
 	def _addStepCheckBoxes(self, lay2):
 			for step in self.steps:
 				step = step['code']
-				cb = Qg.QCheckBox(step.capitalize())
+				cb = QtGui.QCheckBox(step.capitalize())
 				if step=='shoot':
 					cb.setDisabled(True)
 				else:
@@ -162,12 +162,12 @@ class Window(Qg.QDialog):
 	def accept(self):
 		commands = self.buildCommand()
 		if self.outputSettings.path().lower().startswith('c:'):
-			reply = Qg.QMessageBox.question(self, 'Warning',
+			reply = QtGui.QMessageBox.question(self, 'Warning',
 			            ('Your output folder appears to be on your local C drive. '
 			             'This will probably not work, as the movie conversion will '
 			             'be run on the renderfarm.\nAre you sure you want to continue?'),
-			            Qg.QMessageBox.Yes | Qg.QMessageBox.No,
-			            Qg.QMessageBox.No)
+			            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			            QtGui.QMessageBox.No)
 
 		self.processWidget.setCommands(commands)
 		self.processWidget.run()
@@ -183,12 +183,12 @@ class Window(Qg.QDialog):
 		super(Window, self).closeEvent(event)
 
 	def settings(self):
-		return Qc.QSettings(*self._app_id)\
+		return QtCore.QSettings(*self._app_id)\
 		       .value('export_shots_to_mov-'+self.project['code'], {})
 
 	def saveSettings(self):
 		values = dict((k, cb.isChecked()) for k,cb in self.checkBoxes.items())
-		Qc.QSettings(*self._app_id)\
+		QtCore.QSettings(*self._app_id)\
 		    .setValue('export_shots_to_mov-'+self.project['code'], values)
 
 	def applySettings(self, settings=None):
@@ -199,27 +199,27 @@ class Window(Qg.QDialog):
 					self.checkBoxes[k].setChecked(v)
 
 
-class _OutputSettingsWidget(Qg.QGroupBox):
+class _OutputSettingsWidget(QtGui.QGroupBox):
 	def __init__(self, parent, project):
 		super(_OutputSettingsWidget, self).__init__(parent)
 		self.project = project
-		vbox = Qg.QVBoxLayout()
+		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
-		hbox = Qg.QHBoxLayout()
+		hbox = QtGui.QHBoxLayout()
 		vbox.addLayout(hbox)
 
-		lab = Qg.QLabel("Output Folder:")
+		lab = QtGui.QLabel("Output Folder:")
 		lab.setStyleSheet('color:rgb(188,188,188)')
-		self.outputEditorial = Qg.QRadioButton('Editorial (default)', self)
+		self.outputEditorial = QtGui.QRadioButton('Editorial (default)', self)
 		self.outputEditorial.setChecked(True)
-		self.outputDailies   = Qg.QRadioButton('Dailies', self)
-		self.outputCustom    = Qg.QRadioButton('Custom', self)
+		self.outputDailies   = QtGui.QRadioButton('Dailies', self)
+		self.outputCustom    = QtGui.QRadioButton('Custom', self)
 		hbox.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
 			hbox.addWidget(x)
 			x.clicked.connect(self._onChecked)
-		hbox.addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
-	                                Qg.QSizePolicy.Minimum))
+		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+	                                QtGui.QSizePolicy.Minimum))
 		self.customPath = pathWidget.PathWidget(self)
 		self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
@@ -254,27 +254,27 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		return ''
 
 
-class _OutputSettingsWidget(Qg.QGroupBox):
+class _OutputSettingsWidget(QtGui.QGroupBox):
 	def __init__(self, parent, project):
 		super(_OutputSettingsWidget, self).__init__(parent)
 		self.project = project
-		vbox = Qg.QVBoxLayout()
+		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
-		hbox = Qg.QHBoxLayout()
+		hbox = QtGui.QHBoxLayout()
 		vbox.addLayout(hbox)
 
-		lab = Qg.QLabel("Output Folder:")
+		lab = QtGui.QLabel("Output Folder:")
 		lab.setStyleSheet('color:rgb(188,188,188)')
-		self.outputEditorial = Qg.QRadioButton('Editorial (default)', self)
+		self.outputEditorial = QtGui.QRadioButton('Editorial (default)', self)
 		self.outputEditorial.setChecked(True)
-		self.outputDailies   = Qg.QRadioButton('Dailies', self)
-		self.outputCustom    = Qg.QRadioButton('Custom', self)
+		self.outputDailies   = QtGui.QRadioButton('Dailies', self)
+		self.outputCustom    = QtGui.QRadioButton('Custom', self)
 		hbox.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
 			hbox.addWidget(x)
 			x.clicked.connect(self._onChecked)
-		hbox.addItem(Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
-	                                Qg.QSizePolicy.Minimum))
+		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+	                                QtGui.QSizePolicy.Minimum))
 		self.customPath = pathWidget.PathWidget(self)
 		vbox.addWidget(self.customPath)
 		self._onChecked()
@@ -309,10 +309,10 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 
 
 if __name__ == "__main__":
-	qapp = Qg.QApplication([])
-	mainWidget = Qg.QWidget()
-	layout = Qg.QVBoxLayout(mainWidget)
-	widget = Qg.QPushButton('booger')
+	qapp = QtGui.QApplication([])
+	mainWidget = QtGui.QWidget()
+	layout = QtGui.QVBoxLayout(mainWidget)
+	widget = QtGui.QPushButton('booger')
 	layout.addWidget(widget)
 
 	Form = Window(mainWidget,

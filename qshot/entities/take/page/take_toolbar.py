@@ -1,4 +1,4 @@
-from qshot.qt import Qg, Qc
+from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -34,7 +34,7 @@ class ToolBar(shot_toolbar.ToolBar):
 ##		menu = MenuShitBang(self)
 ##		butt.setMenu(menu)
 ##		butt.setMaximumWidth(35)
-##		butt.setIconSize(Qc.QSize(20,16))
+##		butt.setIconSize(QtCore.QSize(20,16))
 
 		self._add_open_dir_button()
 
@@ -53,7 +53,7 @@ class ToolBar(shot_toolbar.ToolBar):
 ##		self.signal_command.emit('quick_create_take', {'text': text})
 ##		qth.setValue(self.quick_add_take_lineEdit, '', True)
 
-##class MenuShitBang(Qg.QMenu):
+##class MenuShitBang(QtGui.QMenu):
 ##	def __init__(self, parent):
 ##		super(MenuShitBang, self).__init__(parent)
 ##		import qshot.icons2 as qicons2

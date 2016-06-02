@@ -1,4 +1,4 @@
-from qshot.qt import Qc,Qg,Qt
+from qshot.qt import QtCore,QtGui,Qt
 import qshot.api as api
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as chedule_weeks
 import qshot.config_tasks as cnf_tasks
@@ -7,7 +7,7 @@ reload(cnf_tasks)
 import datetime as dt
 TODAY = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
 
-class MoveShotsWidget(Qg.QDialog):
+class MoveShotsWidget(QtGui.QDialog):
 	def __init__(self, parent=None, shots=None):
 		super(MoveShotsWidget, self).__init__(parent)
 		#----------------------------------------------------------------------
@@ -15,13 +15,13 @@ class MoveShotsWidget(Qg.QDialog):
 
 		message = 'Do you want to move the following\n shot%s to today?\n' % ['','s'][len(shots)>1]
 
-		layout = Qg.QVBoxLayout(self)
-		layout.addWidget(Qg.QLabel("Select shots to move to today"))
+		layout = QtGui.QVBoxLayout(self)
+		layout.addWidget(QtGui.QLabel("Select shots to move to today"))
 
 		self.listWidget = self._addMoveShots_ListWidget(shots)
 		layout.addWidget(self.listWidget)
 
-		button = Qg.QPushButton('Do It!')
+		button = QtGui.QPushButton('Do It!')
 		button.clicked.connect(self.goBaby)
 		layout.addWidget(button)
 		self.resize(300, 400)
@@ -46,11 +46,11 @@ class MoveShotsWidget(Qg.QDialog):
 		return MoveShots_ListWidget(self, shots)
 
 
-class MoveShots_ListWidget(Qg.QTreeWidget):
+class MoveShots_ListWidget(QtGui.QTreeWidget):
 	def __init__(self, parent, shots):
 		super(MoveShots_ListWidget, self).__init__(parent)
 		self.setColumnCount(4)
-		self.setSelectionMode(Qg.QAbstractItemView.ExtendedSelection)
+		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setIndentation(10)
 		self.setAlternatingRowColors(True)
 
@@ -75,7 +75,7 @@ class MoveShots_ListWidget(Qg.QTreeWidget):
 			    .get(d.strftime('%Y-%m-%d'), {})\
 			    .get('week_schedule', '')
 
-			item = Qg.QTreeWidgetItem(self)
+			item = QtGui.QTreeWidgetItem(self)
 			item.setText(1, str(week))
 			item.setText(2, d.strftime('%a, %b %d'))
 			item.setText(3, '%02d' % s.sched_unit)
@@ -86,7 +86,7 @@ class MoveShots_ListWidget(Qg.QTreeWidget):
 				item.setIcon(0, cnf_tasks.STATUSES.get(task[0].status).icon.QIcon)
 				for i in range(0,5):
 					color = cnf_tasks.get_status_color(task[0].status)
-					item.setForeground(i, Qg.QBrush(Qg.QColor(*color)))
+					item.setForeground(i, QtGui.QBrush(QtGui.QColor(*color)))
 			item.SHOT = s
 
 

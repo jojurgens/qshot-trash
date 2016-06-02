@@ -13,7 +13,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-from qshot.qt import Qg,Qc,Qt
+from qshot.qt import QtGui,Qc,Qt
 from qshot.qt import QtGui,QtCore
 import qshot.qt.qthelpers as qth
 from qshot.qt.QtGui import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSpacerItem,QColor
@@ -72,7 +72,7 @@ THUMBNAIL = {
     'height': 72
 }
 
-class ScheduleBoard(Qg.QMainWindow):
+class ScheduleBoard(QtGui.QMainWindow):
 	shown = Qc.Signal()
 	signal_loadShot = Qc.Signal(list)    # @2qr2-2
 	signal_shotUpdated = Qc.Signal(dict) # @2qr2-2
@@ -114,7 +114,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		self.gui.centralwidget.layout().insertWidget(0, self.commentBox)
 
 		sep = Separator()
-		#sep.setFrameShadow(Qg.QFrame.Plain)
+		#sep.setFrameShadow(QtGui.QFrame.Plain)
 		self.gui.verticalLayout.insertWidget(1, sep)
 
 		layout = self.gui.shitWidget.layout()
@@ -167,22 +167,22 @@ class ScheduleBoard(Qg.QMainWindow):
 		chedule_weeks
 
 	def _buildToolbar(self):
-		self.gui.weekCombo = Qg.QComboBox()
+		self.gui.weekCombo = QtGui.QComboBox()
 		for week in chedule_weeks.WEEKS:
 			self.gui.weekCombo.addItem('Week %i'%week)
 		self.gui.weekCombo.currentIndexChanged[str].connect(self.setWeek)
 
-		self.gui.chromeButton = Qg.QPushButton('Week Summary')
+		self.gui.chromeButton = QtGui.QPushButton('Week Summary')
 		import qshot.icons2 as qicons2
 		self.gui.chromeButton.setIcon(qicons2.apps.chrome.getQIcon())
 		self.gui.chromeButton.clicked.connect(self.showWeekOverview)
 
-		self.gui.chromeShotCards = Qg.QPushButton('Week ShotCards')
+		self.gui.chromeShotCards = QtGui.QPushButton('Week ShotCards')
 		import qshot.icons2 as qicons2
 		self.gui.chromeShotCards.setIcon(qicons2.apps.chrome.getQIcon())
 		self.gui.chromeShotCards.clicked.connect(self.showWeekShotCards)
 
-		self.gui.moveShotsButton = Qg.QPushButton(' Move Shots ')
+		self.gui.moveShotsButton = QtGui.QPushButton(' Move Shots ')
 		self.gui.moveShotsButton.setIcon(qicons.arrow.thin_right_12.QIcon)
 		self.gui.moveShotsButton.hide()
 		def move_shots(slef):
@@ -191,11 +191,11 @@ class ScheduleBoard(Qg.QMainWindow):
 			scra.move_shots(slef)
 		self.gui.moveShotsButton.clicked.connect(lambda *x: move_shots(self))
 
-		self.gui.showThumbnails = Qg.QCheckBox('Show Thumbnails')
+		self.gui.showThumbnails = QtGui.QCheckBox('Show Thumbnails')
 		self.gui.showThumbnails.setChecked(True)
 		self.gui.showThumbnails.clicked.connect(self.toggleThumbnails)
 
-		self.gui.fuckFast = Qg.QCheckBox('Faster Load beta')
+		self.gui.fuckFast = QtGui.QCheckBox('Faster Load beta')
 		self.gui.fuckFast.setChecked(True)
 		self.gui.fuckFast.clicked.connect(self.reload)
 		self.gui.fuckFast.hide()
@@ -204,7 +204,7 @@ class ScheduleBoard(Qg.QMainWindow):
 			import qshot.apps.sm_schedule.weekly_output.weekly_output_gui as gui
 			os.startfile(gui.__file__.replace('.pyc','.pyw'))
 
-		self.gui.weeklyButton = Qg.QPushButton(' Weekly Output ')
+		self.gui.weeklyButton = QtGui.QPushButton(' Weekly Output ')
 		self.gui.weeklyButton.hide()
 		self.gui.weeklyButton.setIcon(qicons2.view.bar_chart_grey.QIcon)
 		self.gui.weeklyButton.clicked.connect(show_weekly_output)
@@ -214,7 +214,7 @@ class ScheduleBoard(Qg.QMainWindow):
 				  self.gui.moveShotsButton, self.gui.showThumbnails, self.gui.fuckFast,
 				  self.gui.weeklyButton, self.gui.moveShotsButton]:
 			layout.addWidget(b)
-			layout.addWidget(Qg.QLabel('  '))
+			layout.addWidget(QtGui.QLabel('  '))
 
 
 	def setWeek(self, week):
@@ -258,7 +258,7 @@ class ScheduleBoard(Qg.QMainWindow):
 		#print 'addShot', day, unit, shot
 		from qshot.sql.model import Shot
 		self.setCursor(Qt.BusyCursor)
-		Qg.QApplication.processEvents()
+		QtGui.QApplication.processEvents()
 		shot = Shot.find_one(Shot.id==shot_id)
 		date = chedule_weeks.days_by_week[self.currentWeek][day_name]
 		shot.sched_date = date['date']
@@ -336,6 +336,7 @@ class ScheduleBoard(Qg.QMainWindow):
 
 class UnitColumn(QWidget):
 	def __init__(self, parent, html, config):
+		assert parent is not None
 		super(UnitColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -355,12 +356,13 @@ class UnitColumn(QWidget):
 			layout.addWidget(self.labels[unit])
 			layout.addWidget(Separator())
 		self.html.append('</div>')
-		layout.addItem(QSpacerItem(1, 1, Qg.QSizePolicy.Fixed,
-		                           Qg.QSizePolicy.Expanding))
+		layout.addItem(QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,
+		                           QtGui.QSizePolicy.Expanding))
 
 
 class UnitLabel(QWidget):
 	def __init__(self, parent, unit, html, config):
+		assert parent is not None
 		super(UnitLabel, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.config = config
@@ -373,15 +375,15 @@ class UnitLabel(QWidget):
 		self.label = QLabel(self)
 		self.label.setText('Unit %i' % unit)
 
-		font = Qg.QFont()
+		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setWeight(75)
 		font.setBold(True)
 		self.label.setFont(font)
 
 		layout.addWidget(self.label)
-		spacerItem = Qg.QSpacerItem(1, 1, Qg.QSizePolicy.Expanding,
-		                            Qg.QSizePolicy.Expanding)
+		spacerItem = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                            QtGui.QSizePolicy.Expanding)
 		layout.addItem(spacerItem)
 		html.append("""
 <div id="unit_label" '
@@ -425,20 +427,21 @@ class UnitLabel(QWidget):
 
 """
 
-class DayLabelRow(Qg.QFrame):
+class DayLabelRow(QtGui.QFrame):
 	def __init__(self, parent, config):
+		assert parent is not None
 		super(DayLabelRow, self).__init__(parent)
-		layot = Qg.QHBoxLayout()
+		layot = QtGui.QHBoxLayout()
 		self.config = config
 		_setMargins(self)
 		_setMargins(layot)
 		self.setLayout(layot)
 		self.setMaximumHeight(30)
-		layot.addItem(Qg.QSpacerItem(50, 1, Qg.QSizePolicy.Fixed))
+		layot.addItem(QtGui.QSpacerItem(50, 1, QtGui.QSizePolicy.Fixed))
 
 		for day in chedule_weeks.WEEKDAYS:
 			label = QLabel('  '+day)
-			font = Qg.QFont()
+			font = QtGui.QFont()
 			font.setBold(True)
 			label.setFont(font)
 			label.setMinimumHeight(DAY_LABEL_HEIGHT)
@@ -447,15 +450,16 @@ class DayLabelRow(Qg.QFrame):
 			label.setMaximumWidth(self.config['shotBoxWidth'])
 			layot.addWidget(label)
 
-class DayColumn(Qg.QWidget):
+class DayColumn(QtGui.QWidget):
 	def __init__(self, parent, day, html, config):
+		assert parent is not None
 		super(DayColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
 		self.config = config
 
-##		self.setFrameShape(Qg.QFrame.HLine)
-##		self.setFrameShadow(Qg.QFrame.Sunken)
+##		self.setFrameShape(QtGui.QFrame.HLine)
+##		self.setFrameShadow(QtGui.QFrame.Sunken)
 
 		self.day = day
 		layout = QVBoxLayout(self)
@@ -465,7 +469,7 @@ class DayColumn(Qg.QWidget):
 		#self.setMaximumWidth(100)
 ##		label = QLabel('  '+day)
 ##
-##		font = Qg.QFont()
+##		font = QtGui.QFont()
 ##		font.setBold(True)
 ##		label.setFont(font)
 ##		label.setMinimumHeight(DAY_LABEL_HEIGHT)
@@ -494,6 +498,7 @@ COLORS = look['colors']['accordion']
 
 class UnitHorizontalRow(object):
 	def __init__(self, parent, label, config):
+		assert parent is not None
 		self.parent = parent
 		self.label = label
 		self.config = config
@@ -509,11 +514,12 @@ class UnitHorizontalRow(object):
 		return max([len(x.shots) for x in self.days])
 
 
-class UnitBox(Qg.QFrame):
+class UnitBox(QtGui.QFrame):
 	dragEntered = Qc.Signal()
 	signal_add_shot = Qc.Signal(str, int, int)
 
 	def __init__(self, parent, day, unit, html, config):
+		assert parent is not None
 		super(UnitBox, self).__init__(parent)
 		#self.setStyleSheet('background-color:blue')
 		self.DICT = self.__dict__
@@ -583,7 +589,7 @@ class UnitBox(Qg.QFrame):
 			self.dragEntered.emit()
 			self.setStyleSheet('background-color: rgb(76,76,76)')
 			self.repaint()
-			Qg.QApplication.processEvents()
+			QtGui.QApplication.processEvents()
 		else:
 			event.ignore()
 
@@ -596,10 +602,10 @@ class UnitBox(Qg.QFrame):
 
 ##	def paintEvent(self, event):
 ##		super(UnitBox, self).paintEvent(event)
-##		painter = Qg.QPainter()
+##		painter = QtGui.QPainter()
 ##		painter.begin( self )
 ##		RECT = self.rect()
-##		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
+##		pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
 ##		painter.setPen(pen)
 ##		painter.drawText(RECT.x(), RECT.y(), RECT.width(), 20, Qt.AlignCenter | Qt.AlignTop,
 ##		                 '%s - %s' % (self.unit, self.day))
@@ -612,6 +618,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 	signal_load_shot = Qc.Signal(str, int, dict)
 
 	def __init__(self, parent, day, unit, html, config):
+		assert parent is not None
 		super(ShotBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -687,17 +694,17 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 		self.signal_move_shot.emit(direction, self.parent().shots, self._shot)
 
 	def isDraggable(self, event):
-		if not Qg.QApplication.mouseButtons() == Qt.LeftButton:
+		if not QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 			return False
 		if not self._shot:
 			return False
 		if event.button() == Qt.MiddleButton:
 			return True
-		return self.thumbnailRect(upperEnd=False).contains(self.mapFromGlobal(Qg.QCursor.pos()))
+		return self.thumbnailRect(upperEnd=False).contains(self.mapFromGlobal(QtGui.QCursor.pos()))
 
 
 	def mousePressEvent(self, event):
-		if Qg.QApplication.mouseButtons() == Qt.RightButton:
+		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
 			return super(ShotBox, self).mousePressEvent(event)
 
 		if not self._shot:
@@ -706,11 +713,11 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 			super(ShotBox, self).mousePressEvent(event)
 			return
 
-		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+		if self.playRect().contains(self.mapFromGlobal(QtGui.QCursor.pos())):
 			self.repaint()
 			self.play()
 
-		elif self.labelRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+		elif self.labelRect().contains(self.mapFromGlobal(QtGui.QCursor.pos())):
 			#self.signal_load_shot.emit(self._shot)
 			hahahaha_what_a_lazy_bastard = \
 			    self.parent().parent().parent().parent().parent().parent().parent().parent()
@@ -718,7 +725,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 		elif self.isDraggable(event):
 			r = self.rect()
-			pixmap = Qg.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
+			pixmap = QtGui.QPixmap.grabWidget(self, Qc.QRect(r.x()+5,r.y(),r.width(),r.height()))
 
 			# create the mimedata
 			mimeData = Qc.QMimeData()
@@ -727,7 +734,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 			mimeData.setData('shot_id', str(self._shot['id']))
 
 			# create the drag
-			drag = Qg.QDrag(self)
+			drag = QtGui.QDrag(self)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 			drag.setHotSpot(event.pos())
@@ -738,13 +745,13 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 		super(ShotBox, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
-		if self.playRect().contains(self.mapFromGlobal(Qg.QCursor.pos())):
+		if self.playRect().contains(self.mapFromGlobal(QtGui.QCursor.pos())):
 			self.repaint()
 		return super(ShotBox, self).mouseReleaseEvent(event)
 
 
 	def mouseMoveEvent(self, event):
-		localCursor = self.mapFromGlobal(Qg.QCursor.pos())
+		localCursor = self.mapFromGlobal(QtGui.QCursor.pos())
 		if self._shot:
 			if self.labelRect().contains(localCursor):
 				self.setCursor(Qt.PointingHandCursor)
@@ -763,7 +770,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 			return
 		self.CALLED += 1
 
-		painter = Qg.QPainter()
+		painter = QtGui.QPainter()
 		painter.begin( self )
 
 		RECT = self.rect()
@@ -781,7 +788,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 				img = thumbnail['thumbnail_path']
 				if '%' in img:
 					img = img % 128
-				pixmap = Qg.QPixmap(img)
+				pixmap = QtGui.QPixmap(img)
 				painter.drawPixmap(x + self.config['shotBoxSpacing'],
 				                   y + self.config['shotBoxSpacing'],
 				                   pixmap)
@@ -798,7 +805,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 					          (painter.device().height() / 2) - (self._play_icon.height()/2) - 10)
 
 			if self._hover:
-				if Qg.QApplication.mouseButtons() == Qt.LeftButton:
+				if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon)
 				else:
 					painter.drawPixmap( QtCore.QPoint(0, 0), self._play_icon_inactive)
@@ -824,7 +831,7 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 
 	def _paintBorder(self, painter, x, y, w):
-		pen = Qg.QPen(QColor(Qg.QColor(40,40,40)),1)
+		pen = QtGui.QPen(QColor(QtGui.QColor(40,40,40)),1)
 		painter.setPen(pen)
 		yb = y+self.config['shotBoxHeight'] - 4
 		r = w-1
@@ -854,10 +861,10 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 						icon_y = y + cnf['thumbnailHeight'] + cnf['shotBoxSpacing'] * 2
 					painter.drawPixmap(x + cnf['shotBoxSpacing'], icon_y, pixmap)
 
-		pen = Qg.QPen(Qg.QColor(*COLORS['textColor'])) # Qg.QPalette.Shadow
+		pen = QtGui.QPen(QtGui.QColor(*COLORS['textColor'])) # QtGui.QPalette.Shadow
 		painter.setPen(pen)
 
-		font = Qg.QFont()
+		font = QtGui.QFont()
 		font.setBold(True)
 		painter.setFont(font)
 		#if cnf['showThumbnails']:
@@ -866,9 +873,9 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 		                 Qt.AlignLeft | Qt.AlignTop, self.title() )
 
 		# draw seconds
-		font = Qg.QFont()
+		font = QtGui.QFont()
 		painter.setFont(font)
-		pen = Qg.QPen(Qg.QColor(150,150,150)) # Qg.QPalette.Shadow
+		pen = QtGui.QPen(QtGui.QColor(150,150,150)) # QtGui.QPalette.Shadow
 		painter.setPen(pen)
 		#if cnf['showThumbnails']:
 		painter.drawText(rect.x()+rect.width()-35,
@@ -902,8 +909,9 @@ class ShotBox(plb.ShotgunPlaybackLabel):
 
 
 
-class ShotMenu1(Qg.QMenu):
+class ShotMenu1(QtGui.QMenu):
 	def __init__(self, parent):
+		assert parent is not None
 		super(ShotMenu1, self).__init__(parent)
 		#box = self.parent()
 		#action = qth.makeAction(self, u"Add shot",
@@ -925,8 +933,9 @@ class ShotMenu1(Qg.QMenu):
 ##			qth.makeAction(self, u"Remove Day",
 ##			               qicons.arrow.thin_left_12)
 
-class ShotMenu2(Qg.QMenu):
+class ShotMenu2(QtGui.QMenu):
 	def __init__(self, parent):
+		assert parent is not None
 		super(ShotMenu2, self).__init__(parent)
 		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
 
@@ -936,20 +945,21 @@ class ShotMenu2(Qg.QMenu):
 ##	message = 'Do you want to move the following shot%s to today?\n' % ['','s'][len(overdue)>1]
 ##	message += '\n'.join(overdue_names)
 
-##	question = Qg.QMessageBox.question(widget, 'Move Shots', message,
-##	                                      Qg.QMessageBox.Yes | Qg.QMessageBox.No,
-##	                                      Qg.QMessageBox.Yes )
-##	if question==Qg.QMessageBox.Yes:
+##	question = QtGui.QMessageBox.question(widget, 'Move Shots', message,
+##	                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+##	                                      QtGui.QMessageBox.Yes )
+##	if question==QtGui.QMessageBox.Yes:
 ##		print 'YEAH'
 ##
 
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-class CommentBox(Qg.QWidget):
+class CommentBox(QtGui.QWidget):
 	def __init__(self, parent):
+		assert parent is not None
 		super(CommentBox, self).__init__(parent)
 		self.week = None
-		lay1 = Qg.QHBoxLayout(self)
-		#lay2 = Qg.QHBoxLayout()
+		lay1 = QtGui.QHBoxLayout(self)
+		#lay2 = QtGui.QHBoxLayout()
 		lay1.setContentsMargins(0,0,0,0)
 		#lay2.setContentsMargins(0,0,0,0)
 
@@ -958,8 +968,8 @@ class CommentBox(Qg.QWidget):
 		self.textEdit.setTabChangesFocus(True)
 		self.textEdit.textChanged.connect(self.onTextChanged)
 
-		self.saveButton = Qg.QPushButton('Save')
-		self.cancelButton = Qg.QPushButton('Cancel')
+		self.saveButton = QtGui.QPushButton('Save')
+		self.cancelButton = QtGui.QPushButton('Cancel')
 		self.saveButton.setStyleSheet('QPushButton {\n	padding: 4px;\n	font-weight: bold;\n    background: #4479BA;\n    color:  white;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }')
 		self.cancelButton.setStyleSheet('QPushButton {\n	padding: 4px;\n	font-weight: bold;\n    background: rgb(100,100,100);\n    color: #FFF;\n    border: solid 1px #20538D;\n    border-radius: 4px;\n }\nQPushButton::hover {\n    background: orange;\n	color: black;\n }\nQPushButton::checked {\n    background: red;\n	color: white;\n }\nQPushButton::disabled {\n    background:  rgb(85,85,85);\n	color:  rgb(125,125,125);\n }')
 		self.saveButton.hide()
@@ -969,8 +979,8 @@ class CommentBox(Qg.QWidget):
 
 		lay1.addWidget(self.textEdit)
 		#lay1.addLayout(lay2)
-		#lay2.addItem(Qg.QSpacerItem(1, 2, Qg.QSizePolicy.Expanding,
-		#                           Qg.QSizePolicy.Minimum))
+		#lay2.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
+		#                           QtGui.QSizePolicy.Minimum))
 		lay1.addWidget(self.saveButton)
 		lay1.addWidget(self.cancelButton)
 
@@ -1019,7 +1029,7 @@ def main(parent=None, standalone=False, showImmediately=False,
 	#shot = chedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	if standalone:
-		qapp = Qg.QApplication([])
+		qapp = QtGui.QApplication([])
 
 	widget = ScheduleBoard(parent)
 	widget.setWindowTitle('Schedule Board')

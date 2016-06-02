@@ -1,7 +1,7 @@
 """
 http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
 """
-from qshot.qt import Qg, Qc, Qt, QtGui, QtCore
+from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
@@ -15,7 +15,7 @@ _LOGNAME = get_logname(__file__)
 
 STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
 'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
-Qg.QKeySequence("Ctrl+E").toString(Qg.QKeySequence.NativeText)))
+QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
 
 STARTTEXT = ''
 MINIMUM_LENGTH = 2
@@ -26,7 +26,7 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 TagWidget = tagEditor2.Editor2
 
 ##class CheckBox(object):
-##	valueChanged = Qc.pyqtSignal(object, unicode)
+##	valueChanged = QtCore.pyqtSignal(object, unicode)
 ##
 ##	def __init__(self, parent):
 ##		super(CheckBox, self).__init__(parent)
@@ -45,9 +45,9 @@ TagWidget = tagEditor2.Editor2
 
 
 
-class LineEdit(Qg.QLineEdit):
-	valueChanged = Qc.pyqtSignal(object, unicode)
-	looseFocus = Qc.pyqtSignal(object, unicode)
+class LineEdit(QtGui.QLineEdit):
+	valueChanged = QtCore.pyqtSignal(object, unicode)
+	looseFocus = QtCore.pyqtSignal(object, unicode)
 	__debug = register_logger(_LOGNAME+'.LineEdit').debug
 	__debug2 = lambda *x: x
 
@@ -105,13 +105,13 @@ class LineEdit(Qg.QLineEdit):
 			super(LineEdit, self).keyPressEvent(event)
 
 
-class ComboBox(Qg.QComboBox):
+class ComboBox(QtGui.QComboBox):
 	"""
 	ComboBo that emits the same signal - ``valueChanged`` - when the
 	selection is changed (``currentIndexChanged``) AND when it is edited
 	manually (``lineEdit().editingFinished``). ::
 
-	  app = Qg.QApplication([])
+	  app = QtGui.QApplication([])
 	  widget = ComboBox()
 	  widget.fill([
 		  {'code': 'a', 'name': 'A'},
@@ -121,7 +121,7 @@ class ComboBox(Qg.QComboBox):
 	  app.exec_()
 	"""
 	# todo: emit data; in case we need custom stuff, not just string value
-	valueChanged = Qc.pyqtSignal(object, unicode)
+	valueChanged = QtCore.pyqtSignal(object, unicode)
 
 	__debug = register_logger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
@@ -133,7 +133,7 @@ class ComboBox(Qg.QComboBox):
 	             valueKey='code'):
 		super(ComboBox, self).__init__(parent)
 		self.__debug2('init')
-		self.setLineEdit(Qg.QLineEdit(self))
+		self.setLineEdit(QtGui.QLineEdit(self))
 		#self.setLineEdit( Clearable
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
 		#self.lineEdit().textChanged.connect(self.onTextChanged)
@@ -212,11 +212,11 @@ class ComboBox(Qg.QComboBox):
 		self.blockSignals(False)
 
 
-class CompletionTextEdit(Qg.QTextEdit):
-	valueChanged = Qc.pyqtSignal(object, unicode)
-	looseFocus = Qc.pyqtSignal(object, unicode)
-	focusPrevious = Qc.pyqtSignal()
-	focusNext = Qc.pyqtSignal()
+class CompletionTextEdit(QtGui.QTextEdit):
+	valueChanged = QtCore.pyqtSignal(object, unicode)
+	looseFocus = QtCore.pyqtSignal(object, unicode)
+	focusPrevious = QtCore.pyqtSignal()
+	focusNext = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.CompletionTextEdit').debug
 	__debug2 = lambda *x: x
 
@@ -224,7 +224,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		super(CompletionTextEdit, self).__init__(parent)
 		self.__debug2('init')
 		#self.setCompleter(DictionaryCompleter())
-		#self.moveCursor(Qg.QTextCursor.End)
+		#self.moveCursor(QtGui.QTextCursor.End)
 		self.completer = None
 		self._defaultValue = ''
 		self._highlightDirty = highlightDirty
@@ -297,8 +297,8 @@ class CompletionTextEdit(Qg.QTextEdit):
 			#self.disconnect(self.completer, 0, self, 0)
 
 		completer.setWidget(self)
-		completer.setCompletionMode(Qg.QCompleter.PopupCompletion)
-		completer.setCaseSensitivity(Qc.Qt.CaseInsensitive)
+		completer.setCompletionMode(QtGui.QCompleter.PopupCompletion)
+		completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
 		self.completer = completer
 		self.completer.activated.connect(self.insertCompletion)
 
@@ -307,17 +307,17 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.__debug(completion)
 		tc = self.textCursor()
 		extra = (len(completion) - len(self.completer.completionPrefix()))
-		tc.movePosition(Qg.QTextCursor.Left)
-		tc.movePosition(Qg.QTextCursor.EndOfWord)
+		tc.movePosition(QtGui.QTextCursor.Left)
+		tc.movePosition(QtGui.QTextCursor.EndOfWord)
 ##		for i in (1,2,3,4,5,6,7):
-##			tc.movePosition(Qg.QTextCursor.StartOfWord)
+##			tc.movePosition(QtGui.QTextCursor.StartOfWord)
 ##			tc.deleteChar()
 		tc.insertText(completion[len(self.completer.completionPrefix()):])#.right(extra)
 		self.setTextCursor(tc)
 
 	def textUnderCursor(self):
 		tc = self.textCursor()
-		tc.select(Qg.QTextCursor.WordUnderCursor)
+		tc.select(QtGui.QTextCursor.WordUnderCursor)
 		text = tc.selectedText()
 		self.__debug(text)
 		return text
@@ -326,7 +326,7 @@ class CompletionTextEdit(Qg.QTextEdit):
 		self.__debug2('')
 		if self.completer:
 			self.completer.setWidget(self);
-		Qg.QTextEdit.focusInEvent(self, event)
+		QtGui.QTextEdit.focusInEvent(self, event)
 
 	def keyPressEvent(self, event):
 		self.__debug2('')
@@ -343,42 +343,42 @@ class CompletionTextEdit(Qg.QTextEdit):
 
 		completionKeyPressed = False
 ##		print ('keyPressEvent',
-##		       ' tab:', event.key() == Qc.Qt.Key_Tab,
+##		       ' tab:', event.key() == QtCore.Qt.Key_Tab,
 ##		       ' popup:', self.completer.popup().isVisible())
 
 		if self.completer is not None and self.completer.popup().isVisible():
 			if event.key() in (
-			    Qc.Qt.Key_Enter,
-			    Qc.Qt.Key_Return,
-			    Qc.Qt.Key_Escape,
-			    Qc.Qt.Key_Tab,
-			    Qc.Qt.Key_Backtab):
+			    QtCore.Qt.Key_Enter,
+			    QtCore.Qt.Key_Return,
+			    QtCore.Qt.Key_Escape,
+			    QtCore.Qt.Key_Tab,
+			    QtCore.Qt.Key_Backtab):
 				event.ignore()
 				return
 
-		if event.key() == Qc.Qt.Key_Tab:
+		if event.key() == QtCore.Qt.Key_Tab:
 			self.focusNext.emit()
 			return
-		elif event.key() == Qc.Qt.Key_Backtab:
+		elif event.key() == QtCore.Qt.Key_Backtab:
 			self.focusPrevious.emit()
 			return
 
 		## has ctrl-E been pressed??
-		isShortcut = (event.modifiers() == Qc.Qt.ControlModifier and
-		              event.key() == Qc.Qt.Key_E)
+		isShortcut = (event.modifiers() == QtCore.Qt.ControlModifier and
+		              event.key() == QtCore.Qt.Key_E)
 		if (not self.completer or not isShortcut):
-			Qg.QTextEdit.keyPressEvent(self, event)
+			QtGui.QTextEdit.keyPressEvent(self, event)
 
 		## ctrl or shift key on it's own??
-		ctrlOrShift = event.modifiers() in (Qc.Qt.ControlModifier ,
-		                                    Qc.Qt.ShiftModifier)
+		ctrlOrShift = event.modifiers() in (QtCore.Qt.ControlModifier ,
+		                                    QtCore.Qt.ShiftModifier)
 		if ctrlOrShift and not event.text():
 			# ctrl or shift key on it's own
 			return
 
-		eow = Qc.QString("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
+		eow = QtCore.QString("~!@#$%^&*()_+{}|:\"<>?,./;'[]\\-=") #end of word
 
-		hasModifier = ((event.modifiers() != Qc.Qt.NoModifier) and
+		hasModifier = ((event.modifiers() != QtCore.Qt.NoModifier) and
 		               not ctrlOrShift)
 
 		completionPrefix = self.textUnderCursor()
@@ -671,7 +671,7 @@ class SmAssetCompleter(tagEditor2.Completer):
 # the rest is noise:
 '''
 
-##class DragDataBitch(Qg.QPushButton):
+##class DragDataBitch(QtGui.QPushButton):
 ##	def __init__(self, parent, DADDY_PANEL):
 ##		super(DragDataBitch, self).__init__(parent)
 ##		self.DADDY_PANEL = DADDY_PANEL
@@ -680,26 +680,26 @@ class SmAssetCompleter(tagEditor2.Completer):
 ##		background: #4479BA; color:  white; border: solid 1px #20538D; border-radius: 4px;}
 ##		QPushButton::hover {background: orange; color: black;}""")##
 ##	def mouseMoveEvent(self, e):
-##		if e.buttons() != Qc.Qt.LeftButton:
+##		if e.buttons() != QtCore.Qt.LeftButton:
 ##			return
-##		mimeData = Qc.QMimeData()
+##		mimeData = QtCore.QMimeData()
 ##		mimeData.setText('Drag to the button, you butthole')
 ##		ent = self.DADDY_PANEL.current_entity
 ##		mimeData.setData('entity', str(ent['id']))
-##		pixmap = Qg.QPixmap.grabWidget(self)
-##		painter = Qg.QPainter(pixmap)
+##		pixmap = QtGui.QPixmap.grabWidget(self)
+##		painter = QtGui.QPainter(pixmap)
 ##		painter.setCompositionMode(painter.CompositionMode_DestinationIn)
-##		painter.fillRect(pixmap.rect(), Qg.QColor(0, 0, 0, 127))
+##		painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
 ##		painter.end()
 ##
-##		drag = Qg.QDrag(self)
+##		drag = QtGui.QDrag(self)
 ##		drag.setMimeData(mimeData)
 ##		drag.setPixmap(pixmap)
 ##		drag.setHotSpot(e.pos())
-##		if drag.exec_(Qc.Qt.CopyAction | Qc.Qt.MoveAction) == Qc.Qt.MoveAction:
+##		if drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction) == QtCore.Qt.MoveAction:
 ##			pass
-##class DroppableButt(Qg.QPushButton):
-##	receivedDrop = Qc.pyqtSignal(str)
+##class DroppableButt(QtGui.QPushButton):
+##	receivedDrop = QtCore.pyqtSignal(str)
 ##	def __init__(self, parent, DADDY_FORM):
 ##		super(DroppableButt, self).__init__(parent)
 ##		self.setAcceptDrops(True)
@@ -798,7 +798,7 @@ class SmAssetCompleter(tagEditor2.Completer):
 
 def __setup_shot_completer(widget):
 
-	class DictionaryCompleter(Qg.QCompleter):
+	class DictionaryCompleter(QtGui.QCompleter):
 		def __init__(self, words, parent):
 	##        words = []
 	##        try:
@@ -808,13 +808,13 @@ def __setup_shot_completer(widget):
 	##            f.close()
 	##        except IOError:
 	##            print "dictionary not in anticipated location"
-			Qg.QCompleter.__init__(words, parent)
+			QtGui.QCompleter.__init__(words, parent)
 			self.setCaseSensitivity(Qt.CaseInsensitive)
 
 
 	from qshot.sql.helpers import execute
-	class LoaderThread(Qc.QThread):
-		found_shit = Qc.pyqtSignal(list)
+	class LoaderThread(QtCore.QThread):
+		found_shit = QtCore.pyqtSignal(list)
 
 		def run(self):
 			from qshot.sql.helpers import execute
@@ -831,7 +831,7 @@ def __setup_shot_completer(widget):
 	thread.start()
 
 if __name__ == "__main__":
-	app = Qg.QApplication([])
+	app = QtGui.QApplication([])
 	te = CompletionTextEdit()
 	__setup_shot_completer(te)
 	te.setToolTip('Enter tags, separated by spaces.\n'
