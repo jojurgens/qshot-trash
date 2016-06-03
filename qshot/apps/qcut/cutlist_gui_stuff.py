@@ -286,16 +286,20 @@ class SeqCombo(QtGui.QComboBox):
 		assert parent is not None
 		super(SeqCombo, self).__init__(parent)
 		self.currentIndexChanged.connect(self._onChanged)
+		self.view().setMinimumWidth(100)
+
 
 	def fill(self, sequences):
 		sequences2 = [[x.stem,x] if x else ['',''] for x in sequences]
 		model = self.model()
 		self.blockSignals(True)
+		self.clear()
 		for i, (code, path) in enumerate(sequences2):
 			item = QtGui.QStandardItem(code)
 			model.appendRow(item)
 			self.setItemData(i,path)
 		self.blockSignals(False)
+
 
 	def _onChanged(self, index):
 		self.changed.emit(self.currentText(), self.itemData(index))
