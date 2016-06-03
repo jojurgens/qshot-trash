@@ -524,11 +524,15 @@ class CutListGui(treeview.TreeGui, CutListController):
 	def setupToolbar(self):
 		self._log.debug2('')
 		seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
-		sequences = self.projectShit.getSequences(self.projectname)#) # controller
+		sequences = self.projectShit.getSequences(self.PROJECT['code'])#) # controller
 
-		self.toolbar = cutlist_gui_stuff.ToolbarTop(
-			self.window, self, self.projectname)
-		self.toolbar.fillSequenceCombo(seqName, sequences)
+		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, self, self.PROJECT['code'])
+		toolbar.setProject.connect(lambda x: self.setProject(x))
+		toolbar.fillSequenceCombo(seqName, sequences)
+		self.window.addToolBar(toolbar)
+
+	def setProject(self, project):
+		self.PROJECT = project
 
 	def showError(self, err):
 		self._log.debug(repr(err))

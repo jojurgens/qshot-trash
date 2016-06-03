@@ -153,7 +153,7 @@ class FilterWidget(q.QWidget):
 		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
 		lay.addWidget(self.reel_combo)
 
-		self.searchLine = ClearableLineEdit()
+		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('Search...')
 		self.searchLine.setMaximumWidth(180)
