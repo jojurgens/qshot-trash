@@ -79,7 +79,7 @@ class XTreeWidget(QtGui.QTreeWidget):
     TraverseMode = enum('DepthFirst', 'BreadthFirst')
 
     def __init__(self, parent, delegateClass=None):
-		assert parent is not None
+        assert parent is not None
         super(XTreeWidget, self).__init__(parent)
 
         if delegateClass is None:
