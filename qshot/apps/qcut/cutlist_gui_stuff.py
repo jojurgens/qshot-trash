@@ -1,5 +1,4 @@
-from qshot.qt import QtCore as qc
-from qshot.qt import QtGui as qg
+from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 import config as CONFIG
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -12,98 +11,100 @@ _LOGNAME = get_logname(__file__)
 ##	_log = register_logger(_LOGNAME+'.SettingsPanelMixin')
 PROJECTBUTTON = True
 
-class ToolbarTop(object):
+class ToolbarTop(QtGui.QToolBar):
 	_log = register_logger(_LOGNAME+'.ToolbarTop')
+	setProject = QtCore.Signal(object)
+	signal_command = QtCore.Signal(str)
 
-	def __init__(self, parent, main, projectname):
+	def __init__(self, parent, owner):
+		super(ToolbarTop, self).__init__(parent)
+		self.toolBar = self
 		self._log.debug('')
-		self.parent = parent
-		self.projectname = projectname
-		self.main = main
+		self.PROJECT = None
+		self.owner = owner
 
-		toolBar = self.toolBar = qg.QToolBar(parent)
-		parent.addToolBar(qc.Qt.TopToolBarArea, toolBar)
-
-		self.toolBar.setMovable(False)
-		self.toolBar.setFloatable(False)
-		self.toolBar.setMaximumHeight(33)
+		self.setMovable(False)
+		self.setFloatable(False)
+		self.setMaximumHeight(33)
 
 		self.projectButton = projectmenu.ProjectMenuButton(self)
 		self.projectButton.changed.connect(lambda *x: self.setProject.emit(*x))
 		self.projectButton.setMinimumWidth(150)
 		self.addWidget(self.projectButton)
 
-		self.makeIconButton(self.parent, toolBar,
-				            'Load XML  ', qicons.filetypes.xml,
-				            self.main.loadXml)
+		if 'qshot-dev' in __file__:
+			import qshot.lib.debug
+			import qshot.qt.qtwidgets as qtw
+			self.reloadButton = qshot.lib.debug.build_reload_button(self)
+			self.addWidget(self.reloadButton)
+
+			self.wingButton = qshot.lib.debug.build_wing_button(self)
+			self.addWidget(self.wingButton)
+
+		self.makeIconButton(self, 'Load XML  ', qicons.filetypes.xml,
+				            self.owner.loadXml)
 
 		self.selectSequenceCombo()
 
-		label = qg.QLabel(toolBar)
+		label = QtGui.QLabel(self)
 		label.setText('     ')
-		self.toolBar.addWidget(label)
+		self.addWidget(label)
 
-		self.toolBar.addSeparator()
-
-		enable = True
-		self.happyButtons(enable, toolBar)
+		self.addSeparator()
 
 
-	def happyButtons(self, enable, toolBar):
+		self.happyButtons(enable=True)
+
+
+	def happyButtons(self, enable):
 		import cutlist_gui # avoid circular - we dont actually need this
-		isinstance(self.main, cutlist_gui.CutListController) # wingIde stoopid
+		isinstance(self.owner, cutlist_gui.CutListController) # wingIde stoopid
 		makeButt = self.makeIconButton
 		self.toolBarButtons = {
-			'playAll': makeButt(self.parent, toolBar,
-		                        'Play\nAll',
-		                        qicons.ICONS+'/icons/film/play_darkTheme.png',
-		                        lambda x: self.main.cmd_play(False)),
+			'playAll': makeButt(self, 'Play\nAll',
+				                qicons.ICONS+'/icons/film/play_darkTheme.png',
+				                lambda x: self.owner.cmd_play(False)),
 
-			'playSelected': makeButt(self.parent, toolBar,
-		                             'Play\nSelected',
-		                             qicons.ICONS+'/icons/film/play_smallArrow_darktheme.png',
-		                             lambda x: self.main.cmd_play(True)),
+			'playSelected': makeButt(self, 'Play\nSelected',
+				                     qicons.ICONS+'/icons/film/play_smallArrow_darktheme.png',
+				                     lambda x: self.owner.cmd_play(True)),
 
-			'playOffset': makeButt(self.parent, toolBar,
-		                           'Play with\nOffset',
-		                           qicons.ICONS+'/icons/film/play_darkTheme.png',
-		                           lambda x: self.main.cmd_play(True, True)),
+			'playOffset': makeButt(self, 'Play with\nOffset',
+				                   qicons.ICONS+'/icons/film/play_darkTheme.png',
+				                   lambda x: self.owner.cmd_play(True, True)),
 
-		    'separator0': self.toolBar.addSeparator(),
+			'separator0': self.addSeparator(),
 
-		    'mayaCreate': makeButt(self.parent, toolBar,
-		                           'Create\nCameras  ',
-		                           CONFIG.icons3+'/logos/Maya_2010_App_Icon_48.png',
-		                           self.main.cmd_createShots),
+			'mayaCreate': makeButt(self, 'Create\nCameras  ',
+				                   CONFIG.icons3+'/logos/Maya_2010_App_Icon_48.png',
+				                   self.owner.cmd_createShots),
 
-		    'separator1': self.toolBar.addSeparator(),
-			'renameShots': makeButt(self.parent, toolBar,
-				               'Rename\nShots  ',
-		                       CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
-				               self.main.cmd_rename_shots, iconHeight=32),
+			'separator1': self.addSeparator(),
+			'renameShots': makeButt(self, 'Rename\nShots  ',
+				                    CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
+				                    self.owner.cmd_rename_shots, iconHeight=32),
 
-##			'publish': makeButt(self.parent, toolBar,
-##				               'Publish  ',
+##			'publish': makeButt(self, 'Publish  ',
 ##				               CONFIG.icons3+'/icons/publish.png',
-##				               self.main.cmd_publish, iconHeight=32),
+##				               self.owner.cmd_publish, iconHeight=32),
 		}
 
 	def selectSequenceCombo(self):
-		self.selectSequence_label = qg.QLabel(self.toolBar)
+		self.selectSequence_label = QtGui.QLabel(self.toolBar)
 		self.selectSequence_label.setText('  Sequence: ')
 		self.toolBar.addWidget(self.selectSequence_label)
 
-		self.seqCombo = qg.QComboBox(self.toolBar)
+		self.seqCombo = SeqCombo(self.toolBar)
 		self.seqCombo.setMinimumContentsLength(8)
 		self.seqCombo.setMaxVisibleItems(50)
 
 		#self.seqCombo.setStyleSheet('QComboBox QAbstractItemView::item {font: 6pt "MS Shell Dlg 2";;')
 
-		comboView = qg.QListView()
-		self.seqCombo.setView(qg.QListView())
+		comboView = QtGui.QListView()
+		self.seqCombo.setView(QtGui.QListView())
 
-		butt_prev = qg.QPushButton(self.toolBar)
-		butt_next = qg.QPushButton(self.toolBar)
+		butt_prev = QtGui.QPushButton(self.toolBar)
+		butt_next = QtGui.QPushButton(self.toolBar)
 		butt_prev.setText('<')
 		butt_next.setText('>')
 		butt_prev.setMaximumHeight(20)
@@ -117,16 +118,22 @@ class ToolbarTop(object):
 
 		butt_prev.clicked.connect(self.selectPrevSeq)
 		butt_next.clicked.connect(self.selectNextSeq)
-		self.seqCombo.currentIndexChanged.connect(self.onSelectSequence)
+		self.seqCombo.changed.connect(self.onSelectSequence)
 
-	def fillSequenceCombo(self, selectSeq, sequences):
-		self._log.info('')
-		self.sequences = sequences[:]
-		self.seqName = selectSeq
-		self.seqCombo.clear()
-		for q in sequences:
-			self.seqCombo.addItem(q)
-		self.setSequenceComboValue(selectSeq)
+##	def fillSequenceCombo(self, sequences, selectSequence=''):
+##		self._log.info('')
+##		sequences2 = [[x.stem,x] if x else ['',''] for x in sequences]
+##		self.sequences = sequences2
+##		#self.seqName = selectSequence
+##		self.seqCombo.blockSignals(True)
+##		self.seqCombo.clear()
+##		for (code,path) in sequences2:
+##			#item = QtGui.QStandardItem(code)
+##			#item.PATH = path
+##			self.seqCombo.addItem(code, str(path))
+##		self.seqCombo.blockSignals(False)
+##		if selectSequence:
+##			self.setSequenceComboValue(selectSeq)
 
 	def selectPrevSeq(self, *x):
 		self._log.debug('')
@@ -141,7 +148,7 @@ class ToolbarTop(object):
 	def setSequenceComboValue(self, seqName):
 		self._log.debug('')
 		currentSeqIndex = 0
-		for i, q in enumerate(self.sequences):
+		for i, (code,path) in enumerate(self.sequences):
 			if q==seqName:
 				currentSeqIndex = i
 
@@ -150,44 +157,47 @@ class ToolbarTop(object):
 		self.seqCombo.blockSignals(False)
 
 
-	def makeIconButton(self, parent, layout, text, iconPath, slot=None,
+	def makeIconButton(self, parent, text, iconPath, slot=None,
 		               flat=True, iconWidth=16, iconHeight=16, enabled=True):
-		button = qg.QPushButton(parent)
+		button = QtGui.QPushButton(self)
 		button.setText(text)
-		button.setIcon(qg.QIcon(iconPath))
-		button.setIconSize(qc.QSize(iconWidth, iconHeight))
+		button.setIcon(QtGui.QIcon(iconPath))
+		button.setIconSize(QtCore.QSize(iconWidth, iconHeight))
 		button.setFlat(flat)
-		layout.addWidget(button)
+		self.addWidget(button)
 		if slot:
 			button.clicked[bool].connect(slot)
 		if not enabled:
 			button.setDisabled(True)
 		return button
 
-	def onSelectProject(self, x):
-		self._log.debug('')
-		#if i==0: # TEMP HACK
-		self.projectname = str(self.projectCombo.currentText())
-		seqs = self.main.projectShit.getSequences(self.projectname)
-		xml = 'n:/%s/edit/xml/%s.xml' % (self.projectname, seqs[x+1])
+##	def onSelectProject(self, x):
+##		self._log.debug('')
+##		#if i==0: # TEMP HACK
+##		self.PROJECT['code'] = str(self.projectCombo.currentText())
+##		seqs = self.owner.projectShit.getSequences(self.PROJECT['code'])
+##		xml = 'n:/%s/edit/xml/%s.xml' % (self.PROJECT['code'], seqs[x+1])
+##
+##		self.owner.clear()
 
-		self.main.clear()
 
-
-	def onSelectSequence(self, x): # signal
+	def onSelectSequence(self, code, path): # signal
 		'''Fired by ``self.seqCombo.currentIndexChanged``'''
 		self._log.debug('')
-		if x == 0:
-			self.main.clear()
+		if not code:
+			self.owner.clear()
 		else:
-			#xml = 'n:/%s/edit/xml/%s.xml' % (self.projectname, self.sequences[x])
-			import cutlist_gui
-			xml_dir = CONFIG.xml_dir % self.projectname
-			xml = '%s/%s.xml' % (xml_dir, self.sequences[x])
-			self.main.loadXml(xml) # signal
+			self.owner.loadXml(path)
+##			import qshot.projectpaths.projectpaths as prp
+##			prp.ProjectPaths(self.PROJECT['code'], self.sequences[x])
+##			#xml = 'n:/%s/edit/xml/%s.xml' % (self.PROJECT['code'], self.sequences[x])
+##			import cutlist_gui
+##			xml_dir = CONFIG.xml_dir % self.PROJECT['code']
+##			xml = '%s/%s.xml' % (xml_dir, self.sequences[x])
+##			self.owner.loadXml(xml) # signal
 
 	def filterMenuButton(self, parent, toolBar):
-		filterLabel = qg.QLabel(parent)
+		filterLabel = QtGui.QLabel(parent)
 		filterLabel.setText('   Filters:   ')
 		self.toolBar.addWidget(filterLabel)
 
@@ -201,20 +211,20 @@ class ToolbarTop(object):
 				menu.newWidget(menuWidget)
 				return menuWidget
 
-			w1 = addItem('Show All', icon, self.main.showAll)
-			addItem('Duplicate Shot Names', icon, self.main.filterDuplicateNames)
-			addItem('Unique Shot Names', icon, self.main.filterUniqueNames)
+			w1 = addItem('Show All', icon, self.owner.showAll)
+			addItem('Duplicate Shot Names', icon, self.owner.filterDuplicateNames)
+			addItem('Unique Shot Names', icon, self.owner.filterUniqueNames)
 			menu.selectWidget(w1)
 			menu.setDisabled(True)
 			self.widgetMenu = menu
 
 		makeWidgetMenu()
 
-QtGui = qg
+QtGui = QtGui
 class ProgressBarWin(QtGui.QDialog):
 	def __init__(self, parent=None, app=None):
 		super(ProgressBarWin, self).__init__(parent)
-		self.app = qg.QApplication.instance()
+		self.app = QtGui.QApplication.instance()
 
 		self.text = QtGui.QLabel('Starting')
 
@@ -241,7 +251,7 @@ class ProgressBarWin(QtGui.QDialog):
 class ProgressDialog(object):
 	def __init__(self, parent=None, app=None):
 		#super(ProgressBarWin, self).__init__(parent)
-		self.app = qg.QApplication.instance()
+		self.app = QtGui.QApplication.instance()
 
 		progress = QtGui.QProgressDialog("Processing", "Cancel", 0, 100, parent)
 		progress.setWindowModality(QtCore.Qt.WindowModal)
@@ -267,3 +277,25 @@ class ProgressDialog(object):
 		self.pbar.setLabelText(text)
 		print progress, text
 		self.app.processEvents()
+
+
+class SeqCombo(QtGui.QComboBox):
+	changed = QtCore.Signal(str, str)
+
+	def __init__(self, parent):
+		assert parent is not None
+		super(SeqCombo, self).__init__(parent)
+		self.currentIndexChanged.connect(self._onChanged)
+
+	def fill(self, sequences):
+		sequences2 = [[x.stem,x] if x else ['',''] for x in sequences]
+		model = self.model()
+		self.blockSignals(True)
+		for i, (code, path) in enumerate(sequences2):
+			item = QtGui.QStandardItem(code)
+			model.appendRow(item)
+			self.setItemData(i,path)
+		self.blockSignals(False)
+
+	def _onChanged(self, index):
+		self.changed.emit(self.currentText(), self.itemData(index))
