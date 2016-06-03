@@ -142,7 +142,8 @@ class StatusMenuButton(QtGui.QLabel):
 class EntityComboNEW(QtGui.QComboBox):
 	signal_combo_changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):
+	def __init__(self, parent, data=None, display_key='name', first_empty=True):
+		assert parent is not None
 		QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
 
@@ -234,8 +235,9 @@ class EntityComboNEW(QtGui.QComboBox):
 
 
 class StatusCombo(EntityComboNEW):
-	def __init__(self, parent=None, data=None, display_key='name',
+	def __init__(self, parent, data=None, display_key='name',
 	            first_empty=True):
+		assert parent is not None
 		super(StatusCombo, self).__init__(parent, display_key=display_key,
 		                                  first_empty=first_empty)
 		self.statuses = []

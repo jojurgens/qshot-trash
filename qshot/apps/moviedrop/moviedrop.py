@@ -13,7 +13,8 @@ class MovieDrop(QtCore.QObject):
 	snabel = QtCore.Signal(str)
 	__debug = loggers.register_logger('mov.moviedrop.MovieDrop').debug
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(MovieDrop, self).__init__(parent)
 		self.__debug('')
 		self.gui = ExportMovieWindow(parent)

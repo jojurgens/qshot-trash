@@ -368,7 +368,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		style = QtGui.QApplication.style() if options.widget is None else options.widget.style()
 
-		doc = QtGui.QTextDocument()
+		doc = QtGui.QTextDocument(self)
 		doc.setDocumentMargin(1)
 		doc.setHtml(options.text)
 		if options.widget is not None:
@@ -722,7 +722,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			darkRect = QtCore.QRect(x, y+10, w, h-10)
 			painter.fillRect(darkRect, QtGui.QColor(*self._groupRow_color))
 
-			self._doc = QtGui.QTextDocument() # resuse?
+			self._doc = QtGui.QTextDocument(self) # resuse?
 			self._doc.setTextWidth(w)
 
 			self._doc.setDefaultFont(option.font)

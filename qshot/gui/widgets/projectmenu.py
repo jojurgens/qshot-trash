@@ -24,7 +24,7 @@ class ProjectMenu(QtGui.QMenu):
 	    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
 	    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
-	def __init__(self, parent=None, button=None):
+	def __init__(self, parent, button=None):
 		super(ProjectMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__

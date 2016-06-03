@@ -115,7 +115,8 @@ class QreadGui(QtGui.QMainWindow):
 	__warn     = qshot.loggers.register_logger('LoadShotGui').warn
 	__critical = qshot.loggers.register_logger('LoadShotGui').critical
 
-	def __init__(self, parent=None, show=True, onLoad=None):
+	def __init__(self, parent, show=True, onLoad=None):
+		assert parent is not None
 		self.__debug('CLEAR_LOGVIEW!')
 		self.DICT = self.__dict__
 		if not parent and IS_NUKE:
@@ -918,7 +919,8 @@ class QreadGui(QtGui.QMainWindow):
 
 
 class ProgressBarWin(QtGui.QDialog):
-	def __init__(self, parent=None, qapp=None, width=200, exit_on_close=None, title='Processing'):
+	def __init__(self, parent, qapp=None, width=200, exit_on_close=None, title='Processing'):
+		assert parent is not None
 		super(ProgressBarWin, self).__init__(parent)
 
 		self.setWindowTitle(title)

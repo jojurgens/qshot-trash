@@ -186,7 +186,7 @@ class ViewManager(object):
 		self.mainLayout.addLayout(self.verticalLayout)
 
 		# bottom limit warning label
-		self.bottomBar = QtGui.QWidget()
+		self.bottomBar = QtGui.QWidget(self)
 		self.bottomBar.setMaximumHeight(25)
 
 		l = QtGui.QHBoxLayout(self.bottomBar)

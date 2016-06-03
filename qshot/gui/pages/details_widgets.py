@@ -126,11 +126,12 @@ class ComboBox(QtGui.QComboBox):
 	__debug = register_logger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             updateListWithEdit=True,
 	             firstEmpty=False,
 	             displayKey='name',
 	             valueKey='code'):
+		assert parent is not None
 		super(ComboBox, self).__init__(parent)
 		self.__debug2('init')
 		self.setLineEdit(QtGui.QLineEdit(self))
@@ -220,7 +221,8 @@ class CompletionTextEdit(QtGui.QTextEdit):
 	__debug = register_logger(_LOGNAME+'.CompletionTextEdit').debug
 	__debug2 = lambda *x: x
 
-	def __init__(self, parent=None, highlightDirty=True):
+	def __init__(self, parent, highlightDirty=True):
+		assert parent is not None
 		super(CompletionTextEdit, self).__init__(parent)
 		self.__debug2('init')
 		#self.setCompleter(DictionaryCompleter())

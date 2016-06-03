@@ -155,7 +155,8 @@ class EntityCombo(QtGui.QComboBox): # used in 2.6
 
 class EntityCombo2(EntityCombo): # used in 2.6
 
-	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):  # used in 2.6
+	def __init__(self, parent, data=None, display_key='name', first_empty=True):  # used in 2.6
+		assert parent is not None
 		QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
 
@@ -169,7 +170,7 @@ class EntityCombo2(EntityCombo): # used in 2.6
 
 
 class ArtistCombo(EntityCombo2): # used in 2.6
-	def __init__(self, parent=None, data=None, display_key='shortname', first_empty=True):
+	def __init__(self, parent, data=None, display_key='shortname', first_empty=True):
 		super(ArtistCombo, self).__init__(parent, data, display_key, first_empty)
 
 
@@ -310,7 +311,8 @@ class DropThumbnail(QtGui.QPushButton): # used in 2.6
 	signal_receivedDrop = QtCore.pyqtSignal(list)
 	__debug = loggers.register_logger(_LOGNAME+'.DropThumbnail').debug
 
-	def __init__(self, parent=None, setImageOnDrop=True):
+	def __init__(self, parent, setImageOnDrop=True):
+		assert parent is not None
 		super(DropThumbnail, self).__init__(parent)
 		self.__debug('')
 		self.id = -666

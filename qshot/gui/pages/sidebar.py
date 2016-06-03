@@ -314,8 +314,9 @@ class SideBar(stateful.StatefulScrollArea):
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None, entity_type='', projectname='', what='',
+	def __init__(self, parent, entity_type='', projectname='', what='',
 	             config_page=None, objectName='', **kwargs):
+		assert parent is not None
 		super(Box, self).__init__(parent)
 		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
 		if 'objectname' in kwargs:
@@ -419,7 +420,7 @@ class FilterBox(Box):
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             what = '',
 	             name = '', # deprecate
 	             values = None,
@@ -428,7 +429,7 @@ class FilterBox(Box):
 	             objectName = '',
 	             setHeightFromItemCount = False,
 	             **swallow):
-		#self._debug('')
+		assert parent is not None
 		if name and not objectName:
 			print 'FilterBox: Got name, not objectName argument'
 			objectName = name
@@ -827,7 +828,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(270, 900)
 

@@ -292,8 +292,9 @@ class CommandWrapper(qshot.Command):
 	_extra_report_data = []
 	_report = False
 
-	def __init__(self, parent=None, lazy=None,
+	def __init__(self, parent, lazy=None,
 	             function=None, callback=None, **kwargs):
+		assert parent is not None
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self._parent = parent
 		self._args = kwargs

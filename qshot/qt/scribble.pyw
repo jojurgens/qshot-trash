@@ -76,7 +76,8 @@ class ScribbleArea(QtGui.QWidget):
 	"""
 	  this scales the image but it's not good, too many refreshes really mess it up!!!
 	"""
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(ScribbleArea, self).__init__(parent)
 
 		self.setAttribute(QtCore.Qt.WA_StaticContents)
@@ -352,7 +353,8 @@ class ToolBar(QtGui.QWidget):
 class ScribbleWindow(QtGui.QMainWindow):
 	signal_saveFile = QtCore.Signal()
 
-	def __init__(self, parent=None, image=None, doSaveFile=True):
+	def __init__(self, parent, image=None, doSaveFile=True):
+		assert parent is not None
 		super(ScribbleWindow, self).__init__(parent)
 		import qshot.qt
 		qshot.qt.set_windows_app_id('Qshot')

@@ -171,7 +171,7 @@ class HtmlDelegate(BaseDelegate):
 		if hasattr(self, 'textDocument_class'):
 			self._doc = self.textDocument_class()
 		else:
-			self._doc = QtGui.QTextDocument() # QTextDocument WrapAtWordBoundaryOrAnywhere
+			self._doc = QtGui.QTextDocument(self) # QTextDocument WrapAtWordBoundaryOrAnywhere
 ##			QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
 ##			self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
 
@@ -1228,7 +1228,7 @@ class ProgressBarDelegate(BaseDelegate):
 		painter.restore()
 
 		# minimalist Windows 8 style progressbar
-		bar = QtGui.QProgressBar();
+		bar = QtGui.QProgressBar(self);
 
 		bar.resize(option.rect.size());
 		bar.setMinimum(0);

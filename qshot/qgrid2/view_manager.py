@@ -187,7 +187,7 @@ class ViewManager(object):
 		self.mainLayout.addLayout(self.verticalLayout)
 
 		# bottom limit warning label
-		self.bottomBar = QtGui.QWidget()
+		self.bottomBar = QtGui.QWidget(self._parent)
 		self.bottomBar.setMaximumHeight(25)
 
 		l = QtGui.QHBoxLayout(self.bottomBar)
@@ -626,6 +626,6 @@ class ViewManager(object):
 ###import ui.view_sideBar_ui
 ##
 ##class SideBar(QtGui.QFrame):
-##	def __init__(self, parent=None):
+##	def __init__(self, parent):
 ##		super(SideBar, self).__init__(parent)
 ##		ui.view_sideBar_ui.Ui_Frame().setupUi(self)

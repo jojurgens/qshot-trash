@@ -8,14 +8,14 @@ import qshot.qt
 if qshot.qt.QT_VERSION=='PySide':
     from PySide.QtNetwork import *
 else:
-    from PyQt4.QtNetwork import * 
+    from PyQt4.QtNetwork import *
 
 PORT = 9999
 SIZEOF_UINT32 = 4
 
 class ServerDlg(QDialog):
 
-    def __init__(self, parent=None):
+    def __init__(self, parent):
         super(ServerDlg, self).__init__(parent)
         self.setWindowFlags(Qt.WindowStaysOnTopHint)
         self.setWindowTitle("Server")
@@ -27,7 +27,7 @@ class ServerDlg(QDialog):
         layout.addWidget(self.textBrowser)
         self.setLayout(layout)
         self.setupServer()
-        
+
     def setupServer(self):
         self.tcpServer = QTcpServer(self)
         self.tcpServer.listen(QHostAddress("0.0.0.0"), PORT)
@@ -41,7 +41,7 @@ class ServerDlg(QDialog):
         socketDescriptor = clientConnection.socketDescriptor()
         clientConnection.nextBlockSize = 0
         self.connections[socketDescriptor] = [None, clientConnection]
-        
+
         #clientConnection.stateChanged.connect(onStateChanged)
         clientConnection.readyRead.connect(self.receiveMessage)
         clientConnection.disconnected.connect(
@@ -71,9 +71,9 @@ class ServerDlg(QDialog):
                 textFromClient = stream.readQString()
                 senderSocketId = s.socketDescriptor()
                 #print 'got textFromClient', textFromClient
-                if textFromClient.startswith('::'): 
+                if textFromClient.startswith('::'):
                     self.handleCommand(textFromClient, senderSocketId, s)
-                else:                                    
+                else:
                     s.nextBlockSize = 0
                     self.sendMessage(textFromClient, senderSocketId)
                 s.nextBlockSize = 0
@@ -93,13 +93,13 @@ class ServerDlg(QDialog):
 
         elif command == 'connections':
             text = ['# Result:']
-            text.extend(['  %s: %s'%(x,y) 
+            text.extend(['  %s: %s'%(x,y)
                          for x,y in self.connectedHosts.items()])
-            s.nextBlockSize = 0                        
-            self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)    
+            s.nextBlockSize = 0
+            self.sendMessage('\n'.join(text), senderSocketId, senderSocketId)
 
         else:
-            self.textBrowser.append('%s: %s' % (s.socketDescriptor(), textFromClient[3:]))                    
+            self.textBrowser.append('%s: %s' % (s.socketDescriptor(), textFromClient[3:]))
 
     def sendMessage(self, text, senderSocketId, recipient=None):
         if senderSocketId in self.connections:
@@ -129,7 +129,7 @@ class ServerDlg(QDialog):
 ##        for uuid, sock in self.connectedHosts.items():
 ##            if sock == socketDescriptor:
 ##                del(self.connectedHosts[uuid])
-        
+
 
     def socketError(self):
         pass

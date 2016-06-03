@@ -1168,7 +1168,7 @@ class AngryBobby(QtGui.QDialog):
 			self.gui.plainTextEdit.setPlainText('')
 
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 		         title = 'Error',
 		         message = "I'm Angry Now",
 		         more_text = '',
@@ -1178,6 +1178,7 @@ class AngryBobby(QtGui.QDialog):
 		         showCancel = True,
 	             showDialog = True
 		         ):
+		assert parent is not None
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''

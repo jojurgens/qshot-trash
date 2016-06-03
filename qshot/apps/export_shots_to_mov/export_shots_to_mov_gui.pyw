@@ -93,7 +93,7 @@ class Window(QtGui.QDialog):
 
 				if lay2:
 					self._addStepCheckBoxes(lay2)
-					lay2.addWidget(Separator())
+					lay2.addWidget(Separator(self))
 					self._addExportWhatCheckBoxes(lay2)
 
 
@@ -119,7 +119,7 @@ class Window(QtGui.QDialog):
 			cb.setChecked(default)
 ##				if code=='latest': # bah
 ##					cb.setDisabled(True)
-##					lay2.addWidget(Separator())
+##					lay2.addWidget(Separator(self))
 			layout.addWidget(cb)
 			self.checkBoxes[code] = cb
 

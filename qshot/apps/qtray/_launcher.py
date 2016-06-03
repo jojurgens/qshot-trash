@@ -203,7 +203,7 @@ else:
 		pass
 
 class QLaunch(_base):
-	def __init__(self, parent=None, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
+	def __init__(self, parent, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
@@ -506,7 +506,7 @@ class QLaunch(_base):
 		self.omnibar.somethingSelected.connect(self._on_shot_selected)
 		#omnibar_widget.setupCompletion(loader1)
 		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
-		self.gui.widget_2.layout().insertWidget(2, Separator())
+		self.gui.widget_2.layout().insertWidget(2, Separator(self))
 ##		else:
 ##			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
 ##				getattr(self, x).hide()

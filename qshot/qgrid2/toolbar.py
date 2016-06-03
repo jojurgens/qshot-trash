@@ -126,10 +126,10 @@ class ViewButtonRow(QtGui.QFrame):
 			self.firstLayout = QtGui.QHBoxLayout(self)
 			self.setLayout(self.firstLayout)
 
-			self.shitWidget = QtGui.QWidget()
+			self.shitWidget = QtGui.QWidget(self)
 			self.firstLayout.addWidget(self.shitWidget)
 
-			self.mainLayout = QtGui.QHBoxLayout()
+			self.mainLayout = QtGui.QHBoxLayout(self.shitWidget)
 			self.shitWidget.setLayout(self.mainLayout)
 
 			self.setContentsMargins(0,0,0,0) # ltrb

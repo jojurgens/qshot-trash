@@ -4,7 +4,8 @@ import datetime
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(MoviePanel, self).__init__(parent)
 
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -17,7 +18,8 @@ class MoviePanel(QtGui.QWidget):
 
 
 class CutInfo(QtWebKit.QWebView):
-	def __init__(self, parent=None, config_page=None):
+	def __init__(self, parent, config_page=None):
+		assert parent is not None
 		super(CutInfo, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0,0)

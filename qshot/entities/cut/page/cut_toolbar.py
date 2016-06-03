@@ -64,7 +64,7 @@ class ToolBar(ToolBar):
 
 	def showHelp(self, *x):
 		class Dialog(q.QDialog):
-			def __init__(self, parent=None):
+			def __init__(self, parent):
 				q.QDialog.__init__(self, parent)
 
 				self.layout = q.QHBoxLayout(self)

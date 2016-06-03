@@ -145,7 +145,7 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'thumbnail_placeholder'):
 			self.gui.thumbnail_placeholder.hide()
-		self.thumbnail = Thumbnail(None, self.page_type)
+		self.thumbnail = Thumbnail(self, self.page_type)
 		self.thumbnail.received_drop.connect(
 	        self._on_received_thumbnail)
 		#self.thumbnail.setMaximumSize(290, 166)
@@ -493,7 +493,8 @@ class Details(QtGui.QWidget):
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
 	__debug = register_logger(_LOGNAME).debug
-	def __init__(self, parent=None, entity_type=''):
+	def __init__(self, parent, entity_type=''):
+		assert parent is not None
 		super(Thumbnail, self).__init__(parent)
 		self.__debug('')
 		self.entity_type = entity_type

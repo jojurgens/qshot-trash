@@ -1,6 +1,6 @@
 import time, os, sys
 import qshot
-from qshot.qt import Qc, Qg, Qt
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid_entities as qgrid_entities

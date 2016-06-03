@@ -2,7 +2,7 @@
 from qshot.qt import QtGui, QtCore, Qt,QtWebKit
 
 class WeeklyOutputWidget(QtGui.QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(WeeklyOutputWidget, self).__init__(parent)
 		layout = QtGui.QVBoxLayout(self)
 
@@ -29,7 +29,7 @@ class WeeklyOutputWidget(QtGui.QWidget):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	widget = WeeklyOutputWidget()
+	widget = WeeklyOutputWidget(None)
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.resize(950,400)

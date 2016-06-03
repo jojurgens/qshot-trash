@@ -1163,7 +1163,7 @@ class ExportMovieWindow(MainWindow):
 ##		#Recreational vehicle or RV is, in North America, the usual term for a motor vehicle or trailer equipped with living space and amenities found in a home.
 ##		##		def showSplash():
 ##			class Dialog(QtGui.QDialog):
-##				def __init__(self, parent=None):
+##				def __init__(self, parent):
 ##					QtGui.QDialog.__init__(self, parent)
 ##
 ##					self.layout = QtGui.QVBoxLayout(self)

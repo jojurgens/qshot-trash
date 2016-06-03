@@ -4,7 +4,7 @@ from qshot.qt.window import MainWindow
 import qshot.projects.rulletrappen.rvio_seq_export_ui as ui
 
 class ExportGui(QtGui.QMainWindow):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ExportGui, self).__init__(parent)
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
@@ -22,6 +22,6 @@ class ExportGui(QtGui.QMainWindow):
 if __name__=='__main__':
 	import sys
 	qapp = QtGui.QApplication([])
-	MainWindow = ExportGui()
+	MainWindow = ExportGui(None)
 	MainWindow.show()
 	sys.exit(qapp.exec_())

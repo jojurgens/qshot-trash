@@ -295,7 +295,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		# Text search combo
 		self._buildTextSearchWidget()
-		self.mainLayout.addWidget(Separator())
+		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
 		super(Box_SmShotData, self).build()

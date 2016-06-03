@@ -257,7 +257,8 @@ def demo(sidebar_class):
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
+			assert parent is not None
 			super(Demo, self).__init__(parent)
 			self.resize(250, 900)
 

@@ -5,10 +5,11 @@ class TearoffWidget(QtGui.QWidget):
 	signal_window_torn_off = QtCore.pyqtSignal()
 	signal_restore_panel = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             name = '',
 	             iconMargin_x=10,
 	             iconMargin_y=10):
+		assert parent is not None
 		super(TearoffWidget, self).__init__(parent)
 		self._window = None
 		self._name = name

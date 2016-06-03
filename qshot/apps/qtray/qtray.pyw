@@ -158,7 +158,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
-	def __init__(self, parent=None,qapp=None):
+	def __init__(self, parent,qapp=None):
 		QtGui.QSystemTrayIcon.__init__(self, parent)
 		self.gui = None
 		self.launcher = None
@@ -298,7 +298,7 @@ class VersionCheckThread(QtCore.QThread):
 
 def main():
 	qapp = QtGui.QApplication(sys.argv)
-	cd=TrayIcon(qapp=qapp)
+	cd=TrayIcon(parent=None, qapp=qapp)
 	cd.show()
 	sys.exit(qapp.exec_())
 

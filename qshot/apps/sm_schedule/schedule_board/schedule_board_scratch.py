@@ -8,7 +8,7 @@ import datetime as dt
 TODAY = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
 
 class MoveShotsWidget(QtGui.QDialog):
-	def __init__(self, parent=None, shots=None):
+	def __init__(self, parent, shots=None):
 		super(MoveShotsWidget, self).__init__(parent)
 		#----------------------------------------------------------------------
 		#----------------------------------------------------------------------

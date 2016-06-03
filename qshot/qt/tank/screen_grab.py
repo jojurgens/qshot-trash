@@ -44,6 +44,7 @@ class ScreenGrabber(QtGui.QDialog):
         """
         Constructor
         """
+        assert parent is not None
         CRASH('ScreenGrabber 1')
         super(ScreenGrabber, self).__init__(parent)
         self._restrict_1_1 = restrict_1_1

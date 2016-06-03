@@ -138,7 +138,7 @@ class Window(QtGui.QDialog):
 
 	def _addControlPanelBoxes(self, lay2):
 		self._addStepCheckBoxes(lay2)
-		lay2.addWidget(Separator())
+		lay2.addWidget(Separator(self))
 		if self.WHAT=='export_movie_dialog':
 			self._addExportWhatCheckBoxes(lay2)
 
@@ -151,7 +151,7 @@ class Window(QtGui.QDialog):
 			cb.setChecked(default)
 ##				if code=='latest': # bah
 ##					cb.setDisabled(True)
-##					lay2.addWidget(Separator())
+##					lay2.addWidget(Separator(self))
 			layout.addWidget(cb)
 			self.checkBoxes[code] = cb
 

@@ -8,7 +8,7 @@ from PyQt4 import QtGui,QtCore
 Qt = QtCore.Qt
 
 class ResizableWidget(QtGui.QFrame):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ResizableWidget, self).__init__(parent)
 		self.setMouseTracking(True)
 		self.setMinimumHeight(50)

@@ -2,7 +2,7 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 from qshot import Path
 
 class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent=None, config_page=None):
+	def __init__(self, parent, config_page=None):
 		super(MoviePanel, self).__init__(parent)
 
 		mainLayout = QtGui.QVBoxLayout(self)
@@ -15,7 +15,8 @@ class MoviePanel(QtGui.QWidget):
 
 
 class MovieView(QtWebKit.QWebView):
-	def __init__(self, parent=None, config_page=None):
+	def __init__(self, parent, config_page=None):
+		assert parent is not None
 		super(MovieView, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0,0)

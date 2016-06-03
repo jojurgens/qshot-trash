@@ -413,7 +413,8 @@ class Command(object):
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=None, **kwargs):
+	def __init__(self, parent, lazy=None, **kwargs):
+		assert parent is not None
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent

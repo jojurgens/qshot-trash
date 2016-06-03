@@ -25,10 +25,11 @@ class ThumbnailWidget(QtGui.QWidget):
 
 	thumbnail_changed = QtCore.Signal()
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		"""
 		Construction
 		"""
+		assert parent is not None
 		QtGui.QWidget.__init__(self, parent)
 		set_windows_app_id('ThumbnailWidget')
 

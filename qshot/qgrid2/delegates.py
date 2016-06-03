@@ -18,6 +18,7 @@ import time
 tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -169,7 +170,7 @@ class HtmlDelegate(BaseDelegate):
 		if hasattr(self, 'textDocument_class'):
 			self._doc = self.textDocument_class()
 		else:
-			self._doc = QtGui.QTextDocument() # QTextDocument WrapAtWordBoundaryOrAnywhere
+			self._doc = QtGui.QTextDocument(self) # QTextDocument WrapAtWordBoundaryOrAnywhere
 ##			QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
 ##			self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
 
@@ -826,7 +827,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		    </td></tr>
 		</table>'''
 
-	def __init__(self, parent=None, delegateConfig=None, imageWidth=200, imageHeight=None,
+	def __init__(self, parent, delegateConfig=None, imageWidth=200, imageHeight=None,
 	             thumbnailRatio = None, **kwargs):
 		super(HtmlBoxDelegate, self).__init__(parent,  **kwargs)
 		#BaseDelegate.__init__(self, parent,  **kwargs)
@@ -1247,7 +1248,7 @@ class ProgressBarDelegate(BaseDelegate):
 		painter.restore()
 
 		# minimalist Windows 8 style progressbar
-		bar = QtGui.QProgressBar();
+		bar = QtGui.QProgressBar(self);
 
 		bar.resize(option.rect.size());
 		bar.setMinimum(0);

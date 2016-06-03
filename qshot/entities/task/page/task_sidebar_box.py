@@ -456,8 +456,8 @@ class DateBox(QtGui.QWidget):
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 
-		self.gui.verticalLayout_2.insertWidget(1, Separator())
-		self.gui.verticalLayout_2.insertWidget(3, Separator())
+		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
+		self.gui.verticalLayout_2.insertWidget(3, Separator(self))
 
 		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():

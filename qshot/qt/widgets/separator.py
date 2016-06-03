@@ -2,8 +2,8 @@ from qshot.qt import QtCore, QtGui
 import qshot.configg.gui
 
 class Separator(QtGui.QFrame):
-	def __init__(self, parent=None, dark=None,
-	             active = 60):
+	def __init__(self, parent, dark=None, active = 60):
+		assert parent is not None
 		super(Separator, self).__init__(parent)
 
 		if dark is None:

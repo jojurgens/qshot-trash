@@ -46,7 +46,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 
 		painter.save()
 
-		doc = QtGui.QTextDocument()
+		doc = QtGui.QTextDocument(self)
 		doc.setDefaultStyleSheet(constants.STYLE)
 		srcindex = index.model().mapToSource(index)
 		editortext = self._editor.text().split(',')[-1]

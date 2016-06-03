@@ -77,7 +77,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 	signal_loadShot = Qc.Signal(list)    # @2qr2-2
 	signal_shotUpdated = Qc.Signal(dict) # @2qr2-2
 
-	def __init__(self, parent=None, setFixedWidth=True):
+	def __init__(self, parent, setFixedWidth=True):
 		super(ScheduleBoard, self).__init__(parent)
 		self.thumbnails = False
 		self._shown = False
@@ -113,7 +113,7 @@ class ScheduleBoard(QtGui.QMainWindow):
 		self.commentBox = CommentBox(self)
 		self.gui.centralwidget.layout().insertWidget(0, self.commentBox)
 
-		sep = Separator()
+		sep = Separator(self)
 		#sep.setFrameShadow(QtGui.QFrame.Plain)
 		self.gui.verticalLayout.insertWidget(1, sep)
 
@@ -354,7 +354,7 @@ class UnitColumn(QWidget):
 			self.html.append([])
 			self.labels[unit] = UnitLabel(self, unit, self.html[-1], self.config)
 			layout.addWidget(self.labels[unit])
-			layout.addWidget(Separator())
+			layout.addWidget(Separator(self))
 		self.html.append('</div>')
 		layout.addItem(QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,
 		                           QtGui.QSizePolicy.Expanding))
@@ -483,7 +483,7 @@ class DayColumn(QtGui.QWidget):
 			self.html.append([])
 			box = UnitBox(self, day, unit, self.html[-1], self.config)
 			layout.addWidget(box)
-			layout.addWidget(Separator())
+			layout.addWidget(Separator(self))
 			self.units[unit] = box
 		self.html.append('</div>')
 

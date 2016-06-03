@@ -142,7 +142,8 @@ _LOGNAME = get_logname(__file__)
 class DirView(QTreeView):
     __debug = register_logger(_LOGNAME+'.DirView').debug
     """Base file/directory tree view"""
-    def __init__(self, parent=None):
+    def __init__(self, parent):
+        assert parent is not None
         self.__debug('')
         super(DirView, self).__init__(parent)
         self.name_filters = None
@@ -1152,7 +1153,8 @@ class ProxyModel(QSortFilterProxyModel):
 
 class FilteredDirView(DirView):
     """Filtered file/directory tree view"""
-    def __init__(self, parent=None):
+    def __init__(self, parent):
+        assert parent is not None
         super(FilteredDirView, self).__init__(parent)
         self.proxymodel = None
         self.setup_proxy_model()
@@ -1209,7 +1211,8 @@ class ExplorerTreeWidget(DirView):
     set_previous_enabled = Signal(bool)
     set_next_enabled = Signal(bool)
 
-    def __init__(self, parent=None, show_cd_only=None):
+    def __init__(self, parent, show_cd_only=None):
+        assert parent is not None
         super(ExplorerTreeWidget, self).__init__(parent)
 
         self.history = []
@@ -1385,10 +1388,11 @@ class _ExplorerWidget(QWidget):
     sig_new_file = Signal(str)
     redirect_stdio = Signal(bool)
     # jj: added rootdir; argument; default name_filters and valid_types to None
-    def __init__(self, parent=None, rootdir=os.path.dirname(__file__), name_filters=None,
+    def __init__(self, parent, rootdir=os.path.dirname(__file__), name_filters=None,
                  valid_types=None, show_all=False,
                  show_cd_only=None, show_toolbar=True, show_icontext=True, JJ_HACK=False):
         QWidget.__init__(self, parent)
+        assert parent is not None
 
         #name_filters=['*.py', '*.pyw']
         #valid_types=('.py', '.pyw')
@@ -1511,7 +1515,8 @@ class _FileExplorerTest(QWidget):
             lambda: self.explorer.listwidget.refresh('..'))
 
 class ProjectExplorerTest(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent):
+        assert parent is not None
         QWidget.__init__(self, parent)
         vlayout = QVBoxLayout()
         self.setLayout(vlayout)

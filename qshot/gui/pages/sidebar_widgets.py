@@ -141,7 +141,8 @@ class PlainTextEdit(QtGui.QPlainTextEdit):
 	'''LineEdit with key events'''
 	# todo: fix unicode - scandinavian chars etc
 	plainTextEdit_changed = QtCore.pyqtSignal(unicode)
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(PlainTextEdit, self).__init__(parent)
 		self.setTabChangesFocus(True)
 		CONFIG._set_tooltip(self, '7862 - PlainTextEdit')

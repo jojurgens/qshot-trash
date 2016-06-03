@@ -281,7 +281,7 @@ class ReceiveDropButton(QtGui.QPushButton):
 
 
 class DemoWindow(QtGui.QMainWindow):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(DemoWindow, self).__init__(parent)
 
 		self.centralwidget = QtGui.QWidget(self)

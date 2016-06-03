@@ -429,7 +429,8 @@ class ThumbnailButton(QtGui.QPushButton):
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(EllideLabel, self).__init__(parent)
 		self.TEXT = ''
 

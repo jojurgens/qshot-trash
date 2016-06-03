@@ -157,7 +157,8 @@ class WaitDelegate(QItemDelegate):
 class WaitLineEdit(QLineEdit):
 	icon = 'clock.png'
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(WaitLineEdit, self).__init__(parent)
 
 		self.clearButton = QToolButton(self)

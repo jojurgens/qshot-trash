@@ -111,7 +111,7 @@ def demo():
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(270, 1000)
 
@@ -131,7 +131,7 @@ def demo():
 			gui.button_save.clicked[bool].connect(on_save)
 
 
-	Demo.launch(dark=True)
+	Demo.launch(parent=None, dark=True)
 
 
 if __name__=='__main__':

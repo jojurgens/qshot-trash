@@ -740,7 +740,7 @@ class StatusWindow(MainWindow):
 	signal_loadShot = QtCore.Signal(list)   # @2qr2-2
 	signal_shotUpdated = QtCore.Signal(dict)# @2qr2-2
 
-	def __init__(self, parent=None, defaultWidth=None, defaultHeight=None):
+	def __init__(self, parent, defaultWidth=None, defaultHeight=None):
 		self._app_id = qshot.__id__[0], qshot.__id__[1]+'-StatusWindow'
 		super(StatusWindow, self).__init__(parent, app_id=self._app_id)
 		self.DICT = self.__dict__

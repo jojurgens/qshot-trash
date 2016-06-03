@@ -56,7 +56,8 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 
 class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(AudioFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
 		self.setModel(model)

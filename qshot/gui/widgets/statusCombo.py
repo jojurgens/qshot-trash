@@ -270,7 +270,7 @@ def demo():
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 
 		def setupUi(self, parent):

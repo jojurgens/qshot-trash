@@ -23,7 +23,7 @@ import qshot.schedule.merge_csv as merge_csv
 TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jj' in __file__]
 
 class ChangeList(QtGui.QMainWindow):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ChangeList, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setWindowTitle(u'OmniDump 1.1 - © Vandelay Industries 1963')

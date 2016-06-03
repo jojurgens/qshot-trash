@@ -745,6 +745,7 @@ def show_splashscreen(filename):
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
 		def __init__(self, parent, filename=''):
+			assert parent is not None
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 

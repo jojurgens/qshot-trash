@@ -337,10 +337,10 @@ def pretty_number(n):
 class ProjectWindow(QtGui.QMainWindow):
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		self._tm = time.time()
 		super(ProjectWindow, self).__init__(parent)
-		from qshot.gui.main_config import Config
+		from qshot.gui.main_config import GuiConfig
 		self.config_global = Config(self)
 		self.config_global.mainwindow_instance = self
 
@@ -358,16 +358,16 @@ class ProjectWindow(QtGui.QMainWindow):
 		self.page.loadManager.megaLoad(load_secret='sdaoisdoao')
 
 	@classmethod
-	def launch(cls):
+	def launch(cls, *args, **kwargs):
 		import qshot.qt.launch
 		import qshot.startup
 		#qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls, dark=True)
+		qshot.qt.launch.launch(cls, dark=True, *args, **kwargs)
 
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	ProjectWindow.launch()
+	ProjectWindow.launch(parent=None)
 ##	from qshot.gui.main_config import Config
 ##	#qapp = QtGui.QApplication([])
 ##	class ProjectWindow(QtGui.QMainWindow):

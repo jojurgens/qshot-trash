@@ -221,14 +221,14 @@ def demo():
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 
 		def setupUi(self, parent):
 			page = Page()
 			self.setCentralWidget(page.widget)
 
-	Demo.launch(dark=True)
+	Demo.launch(parent=None, dark=True)
 
 
 if __name__ == '__main__':

@@ -120,8 +120,9 @@ class Dialog(qg.QDialog):
 	"""Dialog for editing tags (usually on multiple selected grid rows),
 	with Add, remove and Replace radioButtons"""
 	valueChanged = qc.Signal(str, list)
-	def __init__(self, parent=None, entity_type=None, project_id=None,
+	def __init__(self, parent, entity_type=None, project_id=None,
 	             dataClass=None, setDefaultCompleter=True, **kwargs):
+		assert parent is not None
 		super(Dialog, self).__init__(parent)
 ##		self._entity_type = entity_type
 ##		self._project_id = project_id

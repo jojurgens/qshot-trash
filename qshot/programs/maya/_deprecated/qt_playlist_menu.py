@@ -37,7 +37,8 @@ import qshot.icons2 as qicons
 class MayaCommandsMenu(QtGui.QMenu):
 	changed = QtCore.pyqtSignal(str)
 
-	def __init__(self, parent=None, app_id=None, all_items=True):
+	def __init__(self, parent, app_id=None, all_items=True):
+		assert parent is not None
 		QtGui.QMenu.__init__(self, parent)
 		self._app_id = app_id
 		self.parent = parent
@@ -290,7 +291,7 @@ def make_action(parent, label, callback=None, icon='', tooltip='', enabled=True,
 
 class MayaScenesMenu(QtGui.QMenu):
 
-	def __init__(self, parent=None, app_id=None):
+	def __init__(self, parent, app_id=None):
 		QtGui.QMenu.__init__(self, parent)
 		self._app_id = app_id
 		self.parent = parent

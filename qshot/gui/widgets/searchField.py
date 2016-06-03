@@ -3,7 +3,8 @@ import qshot.qt.widgets.lineEdit
 
 
 class SearchField(qshot.qt.widgets.lineEdit.ClearableLineEdit):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(SearchField, self).__init__(parent)
 		self.setHighlight(False) # sets the stylesheet
 

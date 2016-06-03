@@ -19,7 +19,7 @@ HOSTNAME = socket.gethostname()
 
 class Client(QDialog):
 
-    def __init__(self, parent=None, parentType='gui'):
+    def __init__(self, parent, parentType='gui'):
         super(Client, self).__init__(parent)
         self.uuid = '%s-%i/%s@%s' % (parentType,id(self),USERNAME,HOSTNAME)
         self.setEnabled(False)
