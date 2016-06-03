@@ -18,6 +18,7 @@ import cutlist as cutlist
 import __init__ as _init
 import config as CONFIG
 import cutlist_gui_stuff
+import application
 
 UserError = cutlist.UserError
 
@@ -474,6 +475,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 		# Call parent class TreeGui which then q_mainWindow constructor
 		super(CutListGui, self).__init__(**winArgs)
+		self.APP = application.QcutApp(self)
 
 ##		isinstance(self.CUTLIST, cutlist.CutList)
 ##		isinstance(self.MODEL, treeview.TreeModel)
