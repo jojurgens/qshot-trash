@@ -328,52 +328,52 @@ class CutList(object):
 
 
 
-	def set_image_sequence(self, key, do_it, use_editdir=True, use_shotdir=False):
-		'''Attempts to figure out which image sequence to use, based on EditPaths
-		settings. If edit project already uses image sequences, we'll just use that.
-
-		cut_in------------------------><--------------------------cut_out
-		head_in---> <-------source_in    source_out--------> <---tail_out
-		            <-------edit_in      edit_out----------> <---tail_out
-		|----------|----------------------------------------|-----------|
-		|          |                                        |           |
-		|----------|----------------------------------------|-----------|
-		'''
-		self._log.debug2('')
-		def is_imseq(pth):
-			# Check if already using image sequence in Premiere.
-			# (Not in FinalCut. For obvious reasons. How pathetic)
-			ext = Path(pth).ext[1:].lower()
-			return ext in ('jpg', 'png')
-
-		if not do_it and key=='clip':
-			# I think we're restoring to original here. How is this called?
-			for s in self.shots:
-				s['clip'] = s['clip_orig']
-		else:
-			seqName = self.get_seqname()
-
-			for s in self.shots:
-				clip = Path(s['clip'])
-				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
-
-				if self.projectname=='solan2':
-					seqname = s['name'].split('_')[0]
-					shotname = s['name']
-					num = s['edit_in']
-					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
-					imseq = imseq.format(**locals())
-				else:
-					imseq = edit_paths['image_sequence']
-
-				s[key] = imseq
-				s['image_sequence'] = imseq
-				s['clip'] = imseq
-				s['clip_orig'] = imseq
-				s['thumbnail'] = imseq
-
-
-		self.overrides = self.get_overrides()
+##	def set_image_sequence(self, key, do_it, use_editdir=True, use_shotdir=False):
+##		'''Attempts to figure out which image sequence to use, based on EditPaths
+##		settings. If edit project already uses image sequences, we'll just use that.
+##
+##		cut_in------------------------><--------------------------cut_out
+##		head_in---> <-------source_in    source_out--------> <---tail_out
+##		            <-------edit_in      edit_out----------> <---tail_out
+##		|----------|----------------------------------------|-----------|
+##		|          |                                        |           |
+##		|----------|----------------------------------------|-----------|
+##		'''
+##		self._log.debug2('')
+##		def is_imseq(pth):
+##			# Check if already using image sequence in Premiere.
+##			# (Not in FinalCut. For obvious reasons. How pathetic)
+##			ext = Path(pth).ext[1:].lower()
+##			return ext in ('jpg', 'png')
+##
+##		if not do_it and key=='clip':
+##			# I think we're restoring to original here. How is this called?
+##			for s in self.shots:
+##				s['clip'] = s['clip_orig']
+##		else:
+##			seqName = self.get_seqname()
+##
+##			for s in self.shots:
+##				clip = Path(s['clip'])
+##				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
+##
+##				if self.PROJECT['code']=='solan2':
+##					seqname = s['name'].split('_')[0]
+##					shotname = s['name']
+##					num = s['edit_in']
+##					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
+##					imseq = imseq.format(**locals())
+##				else:
+##					imseq = edit_paths['image_sequence']
+##
+##				s[key] = imseq
+##				s['image_sequence'] = imseq
+##				s['clip'] = imseq
+##				s['clip_orig'] = imseq
+##				s['thumbnail'] = imseq
+##
+##
+##		self.overrides = self.get_overrides()
 
 	def sort_shots(self, shotlist):
 		self._log.debug2('')
