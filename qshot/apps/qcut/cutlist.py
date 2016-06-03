@@ -122,14 +122,14 @@ class CutList(object):
 		args = self.args
 		print 'CutList.apply_overrides', str(args)
 
-		if not self.projectname=='solan':
+		if not self.PROJECT['code']=='solan':
 			self.set_startframe_local()#**self.args)
 			self.rename_shots() # hmmm
 
-		# if solan and blah blah blah
-		# auto override banana galore
-		self.set_image_sequence('imseq', args['imageplanes_create'],
-		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
+##		# if solan and blah blah blah
+##		# auto override banana galore
+##		self.set_image_sequence('imseq', args['imageplanes_create'],
+##		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
 
 		self.overrides = self.get_overrides()
 
@@ -197,7 +197,7 @@ class CutList(object):
 		IMPORTER = self._get_class('Importer')
 		reader = IMPORTER(maya=self.args['maya'],
 ##		                  #seq_index=self.args['seq_index'],
-		                  imageplanes_create = self.args['imageplanes_create'],
+		                  imageplanes_create = False,
 		                  overrides = overrides)
 		reader.doIt(data_file)
 		return reader

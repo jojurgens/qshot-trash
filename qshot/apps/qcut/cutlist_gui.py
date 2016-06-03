@@ -87,7 +87,6 @@ class CutListController(object):
 		self.CUTLIST = self.getCutList(xmlFile)
 		data = self._getData_()
 		self.enableGui()
-
 		return data
 
 
@@ -99,7 +98,7 @@ class CutListController(object):
 			options.update(kwargs)
 
 		overrides = None
-		if hasattr(self, 'CUTLIST') and pass_overrides:
+		if self.CUTLIST and pass_overrides:
 			# second run
 			overrides = self.CUTLIST.get_overrides()
 
@@ -153,7 +152,7 @@ class CutListController(object):
 			self.updateView()
 			self.gui.xmlPath_lineEdit.setText(filename)
 			self.setWindowTitle(len(self.CUTLIST.shots), filename)
-			self.toolbar.setSequenceComboValue(self.getSeqName())
+			#self.toolbar.setSequenceComboValue(self.getSeqName())
 			self.getSeqName()
 
 		self._executeProtected(_doLoad, filename)
@@ -233,7 +232,7 @@ class CutListController(object):
 		shots = self.get_rv_shotdata(selectedOnly, audioOffset)
 
 		# TEMP HACK 2013
-		audio = r'N:\%s\editorial\sequences\SEQ\audio\SEQ_v001.wav' % self.projectname
+		audio = r'N:\%s\editorial\sequences\SEQ\audio\SEQ_v001.wav' % self.PROJECT
 		audio = audio.replace('SEQ', seqname)
 
 		for s in shots:
@@ -432,12 +431,12 @@ class CutListGui(treeview.TreeGui, CutListController):
 	_log.debug2 = lambda x: x
 
 	_app_id = ('qScripts','qCut 2.0')
-	_columnOrder  = CONFIG.columns
-	_columnHide = CONFIG.columns_hide
+##	_columnOrder  = CONFIG.columns
+##	_columnHide = CONFIG.columns_hide
 
-	def __init__(self, parent=None,
-		         projectname='',
-		         xmlFile='',
+	def __init__(self, parent,
+		         project='',
+		         xmlFile=r"P:\olsenbanden_2016\editorial\publish\xml\q004.0_tog_v001.xml",
 		         cutList=None,
 		         errors='strict',
 		         columnOrder=None,
@@ -510,7 +509,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 			self.gui.xmlPath_lineEdit.setText(self.xmlFile)
 		num_rows = self.data and len(self.data) or 0
 
-		# gotta call update when inside maya for some reason; initial gui wont show
+		# gotta call update when inside maya for some reason; initial gui won't show
 		#if 'maya' in sys.executable:
 		self.updateView()
 
@@ -529,16 +528,26 @@ class CutListGui(treeview.TreeGui, CutListController):
 
 	def setupToolbar(self):
 		self._log.debug2('')
-		seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
-		sequences = self.projectShit.getSequences(self.PROJECT['code'])#) # controller
+		#seqName = self.CUTLIST and self.CUTLIST.get_seqname() or ''
+		#if self.PROJECT:
+		#	sequences = self.projectShit.getSequences(self.PROJECT['code'])#) # controller
 
-		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, self, self.PROJECT['code'])
+		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, owner=self)
 		toolbar.setProject.connect(lambda x: self.setProject(x))
-		toolbar.fillSequenceCombo(seqName, sequences)
+		#toolbar.fillSequenceCombo(seqName, sequences)
 		self.window.addToolBar(toolbar)
+		self.toolbar = toolbar
+
+
+	def populateSequenceCombo(self):
+		sequences = self.APP.get_xmls(name_only=True)
+		self.toolbar.seqCombo.fill(sequences)
 
 	def setProject(self, project):
 		self.PROJECT = project
+		self.APP.PROJECT = project
+		self.toolbar.PROJECT = project
+		self.populateSequenceCombo()
 
 	def showError(self, err):
 		self._log.debug(repr(err))
@@ -674,7 +683,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		for b in boxes:
 			box = getattr(self, b)
 			box.blockSignals(True)
-			box.setChecked(self.projectname in ('pelle2', 'knutsen'))
+			box.setChecked(self.PROJECT['code'] in ('pelle2', 'knutsen'))
 			box.blockSignals(False)
 
 
@@ -689,15 +698,15 @@ class CutListGui(treeview.TreeGui, CutListController):
 			thumbdir = self.CUTLIST.get_thumb_dir())
 
 
-	def getColumnOrder(self, columnOrder=None):
-		self._log.debug2('')
-##		print 'columnOrder',columnOrder
-		CONFIG.columns = columnOrder or self._columnOrder[:]
-		if not self.CUTLIST:
-			return CONFIG.columns
-		all_keys = sorted(self.CUTLIST.shots[0].keys())
-		CONFIG.columns.extend([k for k in all_keys if k not in CONFIG.columns])
-		return CONFIG.columns
+##	def getColumnOrder(self, columnOrder=None):
+##		self._log.debug2('')
+####		print 'columnOrder',columnOrder
+##		CONFIG.columns = columnOrder or self._columnOrder[:]
+##		if not self.CUTLIST:
+##			return CONFIG.columns
+##		all_keys = sorted(self.CUTLIST.shots[0].keys())
+##		CONFIG.columns.extend([k for k in all_keys if k not in CONFIG.columns])
+##		return CONFIG.columns
 
 
 ##	def initSlots(self):
@@ -751,8 +760,8 @@ class CutListGui(treeview.TreeGui, CutListController):
 	def addView(self, data, groupBy, dataFormat='',  **kwargs):
 		self._log.debug2('')
 		super(CutListGui, self).addView(data, groupBy, dataFormat,
-				                        fps = self.CUTLIST.fps,
-				                        thumbdir = self.CUTLIST.get_thumb_dir(),
+				                        fps = 25,
+				                        thumbdir = None, #self.CUTLIST.get_thumb_dir(),
 				                        **kwargs)
 		self.gui.gridLayout.addWidget(self.VIEW, 0, 0, 1, 1)
 		return self.VIEW
