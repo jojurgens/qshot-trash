@@ -55,7 +55,7 @@ class CutList(object):
 	def __init__(self,
 	             data_file = '',
 	             data = None,
-	             projectname = '',
+	             project = '',
 	             fps = 25,
 	             padding = 4,
 
@@ -69,20 +69,20 @@ class CutList(object):
 	             empty = False,
 	             **kwargs):
 		self._log.info(str(data_file))
-		if not projectname:
-			raise ValueError('missing projectname')
+		self.PROJECT = project
+##		if not projectname:
+##			raise ValueError('missing projectname')
 
 		self.args = locals().copy()
 		self.args.update(kwargs)
 		kwargs = locals().copy()
-		del(self.args['self'], self.args['kwargs'])
+		del(self.args['self'], self.args['kwargs'], self.args['project'])
 		self.__dict__.update(self.args)
 
 		print "\nCutList('%s')" % data_file
 
 		self.edit_paths = None
 		self.overrides = {}
-		self.projectname = projectname
 
 		self.classes = {
 		    'fcp_reader_class': fcp_reader_class
@@ -139,7 +139,7 @@ class CutList(object):
 		util.lockShit()
 		util.setCameraSettings()
 		seqname = self.seqname or self[0]['name'].split('_')[0]
-		util.saveScene(self.projectname, seqname)
+		util.saveScene(self.PROJECT['code'], seqname)
 
 	def init_data(self, data_file, **kwargs):
 		self._log.debug('')
@@ -289,9 +289,9 @@ class CutList(object):
 		if not self.edit_paths:
 			get_edit_paths = projectpaths.Paths().get_edit_paths
 			self.edit_paths = get_edit_paths(#placeholder_strings = True,
-			                                 projectname = self.projectname,
+			                                 projectname = self.PROJECT['code'],
 			                                 project_type = 'feature',
-			                                 projectdir = 'N:/' + self.projectname, # duck me
+			                                 projectdir = 'N:/' + self.PROJECT['code'], # duck me
 			                                 seq_based = True,
 			                                 cut_in = '#',
 			                                 seqname = 'SEQ_NAME',

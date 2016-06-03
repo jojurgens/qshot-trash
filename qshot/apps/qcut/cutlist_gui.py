@@ -32,10 +32,13 @@ MAYA = 'maya' in sys.executable
 class ProjectShit(object):
 	_log = register_logger(_LOGNAME+'.ProjectShit')
 
-	def __init__(self, projectname):
-		self.projectname = projectname
+	def __init__(self, project):
+		#assert not isinstance(project, basestring)
+		self.PROJECT = project
 
-	def getSequences(self, projectname):
+	def getSequences(self, project):
+		self.PROJECT = project
+
 		self.sequences = []
 		xml_dir = Path(CONFIG.xml_dir % projectname)
 		if not xml_dir.exists():
@@ -104,7 +107,7 @@ class CutListController(object):
 		if not xmlFile:
 			empty = True
 		return cutlist.CutList(xmlFile, maya=maya, overrides=overrides,
-				               projectname=self.projectname, empty=empty,
+				               project=self.PROJECT, empty=empty,
 		                       **options)
 
 
@@ -443,25 +446,26 @@ class CutListGui(treeview.TreeGui, CutListController):
 		         readOnly=False, **kwargs):
 		if not MAYA:
 			self._log.debug('CLEAR_LOGVIEW!')
-		self._log.info("'%s', '%s'" % (projectname, xmlFile))
+		#self._log.info("'%s', '%s'" % (projectname, xmlFile))
 
 
 		self.readOnly = readOnly
-		self.projectname = projectname
+		self.CUTLIST = None
+		self.PROJECT = project or {'code': 'olsenbanden_2016'}
 		self.xmlFile = xmlFile
 		self.errors = errors
 		self.progressBar = None
 
 		self.data = self.initialLoad(cutList, xmlFile)
 
-		columnOrder = self.getColumnOrder(columnOrder)
-		columnHide = columnHide or self._columnHide # blahrrgh, need to translate this as well
+##		columnOrder = self.getColumnOrder(columnOrder)
+##		columnHide = columnHide or self._columnHide # blahrrgh, need to translate this as well
 
 		# args that will be passed to TreeView gui base
 		winArgs = dict(parent = parent,
 				       data = self.data,
-				       columnOrder = columnOrder,
-				       columnHide = columnHide,
+				       columnOrder = CONFIG.columns,
+				       columnHide = CONFIG.columns_hide,
 				       columnWidths = CONFIG.column_widths,
 				       editable = False,
 				       addRemoveRows = False,

@@ -10,7 +10,7 @@ _LOGNAME = get_logname(__file__)
 
 ##class SettingsPanelMixin(object):
 ##	_log = register_logger(_LOGNAME+'.SettingsPanelMixin')
-PROJECTBUTTON = False
+PROJECTBUTTON = True
 
 class ToolbarTop(object):
 	_log = register_logger(_LOGNAME+'.ToolbarTop')
@@ -28,13 +28,10 @@ class ToolbarTop(object):
 		self.toolBar.setFloatable(False)
 		self.toolBar.setMaximumHeight(33)
 
-		if PROJECTBUTTON:
-			self.projectButton = projectmenu.ProjectMenuButton(toolBar)
-		else:
-			self.projectButton = QtGui.QPushButton('Select Project')
-			self.projectButton.setDisabled(True)
+		self.projectButton = projectmenu.ProjectMenuButton(self)
+		self.projectButton.changed.connect(lambda *x: self.setProject.emit(*x))
 		self.projectButton.setMinimumWidth(150)
-		toolBar.addWidget(self.projectButton)
+		self.addWidget(self.projectButton)
 
 		self.makeIconButton(self.parent, toolBar,
 				            'Load XML  ', qicons.filetypes.xml,
