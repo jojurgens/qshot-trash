@@ -97,6 +97,8 @@ tpl['online']         = Entry('self.projectdir/online', 'project')
 tpl['preproduction']  = Entry('self.projectdir/preproduction', 'project')
 tpl['promotion']      = Entry('self.projectdir/promotion_presentation', 'project')
 tpl['publish']        = Entry('self.editorial/publish', 'project')
+tpl['xml_dir']        = Entry('self.editorial/publish/xml', 'project') # 2016-06-03
+tpl['xml']            = Entry('self.xml_dir/SEQ.xml', 'project') # 2016-06-03
 tpl['transfer']       = Entry('self.projectdir/transfer', 'project')
 
 # -----------------------------------------------------------------------------
@@ -253,7 +255,9 @@ class Template(object):
 
 if __name__=='__main__':
 	piss = ['class ProjectPaths_Properties_mixin(object):']
-	for k in [k for k in TEMPLATE.keys() if not k.startswith('_')]:
+	for k in [k for k in TEMPLATE.keys()
+	          if not k.startswith('_')
+	          and k not in ('projectdir','editorial')]:
 		piss.append('''
 	@property
 	def %s(self):
