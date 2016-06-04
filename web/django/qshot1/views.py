@@ -4,20 +4,31 @@ from django.http import HttpResponse
 #from django.template import RequestContext, loader
 from django.shortcuts import render
 import models as m
+try:
+    import qshot
+except:
+    import sys
+    sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+    import qshot
 
 def goddamn_json(obj):
     if isinstance(obj, datetime.datetime):
         return str(obj)
 
 def index(request):
-    return render(request, 'qshot1/index.html', {'links': [
-        {'url': 'http://127.0.0.1:8000/qshot/projects',        'name': 'Project List', },
-        {'url': 'http://127.0.0.1:8000/qshot/project/pelle2',  'name': 'Hakkebakke', },
-        {'url': 'http://127.0.0.1:8000/qshot/project/knutsen', 'name': 'Knutsen',    },
-        {'url': 'http://127.0.0.1:8000/qshot/project/solan',   'name': 'Solan',      },
-        {'url': 'http://127.0.0.1:8000/qshot/project/solan2',  'name': 'Solan 2',    },
-        {'url': 'http://127.0.0.1:8000/qshot/project/pelle2',  'name': 'Pelle 2',    },
-        {'url': 'http://127.0.0.1:8000/qshot/project/big_buck_bunny', 'name': 'Big Buck Bunny'}
+    # wing()
+    projects = _get_projects()
+    return render(request, 'qshot1/index.html',
+                  {'fitteskryt': 'project/',
+                   'links': [
+                      {'code': 'hakkebakke',     'name': 'Hakkebakke',     'thumbnail':'hakkebakke.jpg'},
+                      {'code': 'elias',          'name': 'Elias',          'thumbnail': 'elias.jpg'},
+                      {'code': 'odd',            'name': 'Odd',            'thumbnail': 'odd.jpg'},
+                      {'code': 'knutsen',        'name': 'Knutsen',        'thumbnail': 'bbb.jpg'},
+                      {'code': 'solan',          'name': 'Solan 1',        'thumbnail': 'solan1.jpg'},
+                      {'code': 'solan2',         'name': 'Solan 2',        'thumbnail': 'solan2.jpg'},
+                      {'code': 'pelle2',         'name': 'Pelle 2',        'thumbnail': 'bbb.jpg'},
+                      {'code': 'big_buck_bunny', 'name': 'Big Buck Bunny', 'thumbnail': 'bbb.jpg'},
     ]})
 
 def projectlist(request):
@@ -28,6 +39,17 @@ def projectlist(request):
         'projects': projects,
     }
     return render(request, 'qshot1/projects.html', context)
+
+def userlist(request):
+    wing()
+    entities = m.User.objects.filter()
+    context = {
+        'entity_type': 'User',
+        'entities': entities,
+    }
+    for x in entities:
+        x.thumbnail = _get_thumbnail(x)
+    return render(request, 'qshot1/users.html', context)
 
 def fetch_projects(request):
     projects = _get_projects()
@@ -53,9 +75,9 @@ def project(request, code):
     }
     return render(request, 'qshot1/project.html', context)
 
-def _get_projects():
+def _get_projects(active_only=False):
     projects = []
-    for prj in m.Project.objects.filter():
+    for prj in m.Project.objects.filter(status='Active'):
         if prj.code in ('',None,'test','xx','my_happy_project','z delete') \
            or 'unittest' in prj.code\
            or prj.retired:
@@ -106,11 +128,28 @@ def seqs(request, projectname):
                'list_values': list_values}
     return render(request, 'qshot1/entitylist.html', context)
 
+
 def seq(request, code):
     return HttpResponse("seq %s %s" % (code, kaka))
 
-def shots(request, code):
-    return HttpResponse("seq %s / shots %s" % (code, kaka))
+
+def shots(request, projectname, seqname=''):
+    wing()
+    seqname = {
+        'hakkebakke': 'q001.0',
+        'knutsen': 'q002.0',
+    }
+    entities = m.Shot.objects.filter(projectname=projectname,
+                                     retired=0,
+                                     seqname=seqname.get(projectname, 'q001.0'))
+    #data = extract(entities)
+    context = {
+        'request': str(request),
+        'entities': entities
+    }
+    for x in entities:
+        x.thumbnail = _get_thumbnail(x)
+    return render(request, 'qshot1/shots.html', context)
 
 def shot(request, code):
     return HttpResponse("shot %s" % (code, kaka))
@@ -119,9 +158,11 @@ def shot(request, code):
 ##    return [(field.name, field.value_to_string(obj)) for field in obj._meta.fields]
 
 def _get_thumbnail(entity):
-    import wingdbstub
+    #import wingdbstub
     from qshot import Path
     thm = ''
+    if not entity._thumbnail:
+        return ''
     if 1:
         thumbdata = eval(entity._thumbnail)
         thm = Path(thumbdata['thumbnail_path'])
@@ -130,13 +171,47 @@ def _get_thumbnail(entity):
             if not Path(thm).exists():
                 thm = Path(thumbdata['thumbnail_path']  % 300)
 
-        target = Path(r'C:/qvisten_pipeline/qshot-dev/web/django2/qshot1/static/thumbnails/'
-                      '%s/Project/%s' % (entity.code, thm.name))
+        etype = entity.__class__.__name__
+        if etype=='Project':
+            projectname = entity.code
+        if etype=='User':
+            projectname = 'xxx'
+        else:
+            projectname = entity.projectname
+        site_dir = 'C:/qvisten_pipeline/qshot-dev/web/django/qshot1/static/'
+        thumb_url = ('thumbnails/{projectname}/{enttype}/{id}/{name}'\
+                     .format(enttype = entity.__class__.__name__,
+                             projectname = projectname,
+                             id = entity.id,
+                             name = thm.name))
 
+        target = Path(site_dir, thumb_url)
         if not target.exists() and thm.exists():
             thm.copy(target)
 
-        return '/static/thumbnails/%s/Project/%s' % (entity.code, thm.name)
+        #return '{% static "{{ thumb_url }}" }'
+        return thumb_url
 ##    except Exception as err:
 ##        return repr(err)+'/static/thumbnails/%s/Project/%s' + str(entity.code) + str(thm)
     return 'fuckno'
+
+def extract(query, columns=None):
+    #records = [x for x in query]
+    data = []
+    for x in query:
+        data.append([(field.name, x[field.name])
+                      for field in x._meta.fields
+                      if field.name != '_thumbnail'])
+    return data
+
+
+def wing():
+    import os, sys
+    if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
+        sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
+    else:
+        sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
+    import wingdbstub
+
+    Ensure = wingdbstub.Ensure
+    Ensure()

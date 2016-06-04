@@ -1,0 +1,26 @@
+{% load staticfiles %}
+{% include "qshot1/header.html" %}
+
+<table class="table table-bordered table-striped table-hover">
+    <!--<tr>
+        <th scope="col" class="sortable"><b>Name</td>
+        <th scope="col" class="sortable"><b>Project Type</td>
+        <th scope="col" class="sortable"><b>Technique</td>
+        <th scope="col" class="sortable"><b>Status</td>
+        <th scope="col" class="sortable"><b>Code</td>
+        <th scope="col" class="sortable"><b>Id</td>
+    </tr>-->
+    {% for x in entities %}
+        <tr>
+            <td width=220> <img  class="img-responsive" src="{% static x.thumbnail%}" width=200 height=113></td>
+            <td> <b>{{x.code}}</b><br> 
+                 {{x.title}} <br> 
+                 <font color=grey>
+                 {{x.cut_duration}} frames 
+                 </font>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+SHOTS.html
+</body>

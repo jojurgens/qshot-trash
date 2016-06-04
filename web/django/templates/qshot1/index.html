@@ -1,38 +1,65 @@
 {% load staticfiles %}
 {% include "qshot1/header.html" %}
-
-QSHOT HAHAHA
-
+<!--
 <table>
     {% for link in links%}
         <tr>
-            <td><a href="{{ link.url }}">{{ link.name }}</td><td> {{ link.url }} </td>
+            <td><b>{{ link.name }}</b>
+            <td><a href="{{ fitteskryt }}{{ link.code }}">Project</td>
+            <td>&nbsp|&nbsp</td>
+            <td><a href="{{ fitteskryt }}{{ link.code }}/shots">Shots</td>
+            <td> {{ link.url }} </td>
         </tr>
     {% endfor %}
 </table>
+-->
+
+<table class="table table-bordered table-striped table-hover">
+    <!--<tr>
+        <th scope="col" class="sortable"><b>Name</td>
+        <th scope="col" class="sortable"><b>Project Type</td>
+        <th scope="col" class="sortable"><b>Technique</td>
+        <th scope="col" class="sortable"><b>Status</td>
+        <th scope="col" class="sortable"><b>Code</td>
+        <th scope="col" class="sortable"><b>Id</td>
+    </tr>-->
+    {% for x in links %}
+    
+        <tr>
+            <td width=220> <img  class="img-responsive" src="{% static x.thumbnail %}" width=200 height=113></td>
+            <td> <b>{{x.name}}</b><br> 
+                 <a href="{{ fitteskryt }}{{ x.code }}">Project Details<br>
+                 <a href="{{ fitteskryt }}{{ x.code }}/shots">Shots<br>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+SHOTS.html
+</body>
+
 
 {% load staticfiles %}
 
 <!--
 <table>
     <tr>
-        <td valign=top width=300>
+        <td valign=top width=300>XXX
             <img src="/static/{{thumbnail}}">
 
-            <table>
+            <table id=nazidritten>
                 {% for k, v in values.items %}
                     <tr>
-                        <td><b>{{ k }}</td><td> {{ v }} </td>
+                        <td><b>aa-a-aa-{{ k }}</td><td> --a-aa-a-a-a-{{ v }} </td>
                     </tr>
                 {% endfor %}
             </table>
         </td>
-        <td valign=top>
+        <td valign=top>YYY
             <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/seqs"   class="trigger"> project/{{ x.code }}/seqs</a><br>
             <a href="http://127.0.0.1:8000/qshot/project/{{ x.code }}/assets" class="trigger"> project/{{ x.code }}/assets</a><br>
             <div id="target" style="overflow:scroll; height:600px; width:400px"></div>
         </td>
-        <td valign=top>
+        <td valign=top>ZZZ
             <a href="http://127.0.0.1:8000/qshot/project/knutsen">Knutsen</a><br>
             <a href="http://127.0.0.1:8000/qshot/project/solan">Solan</a><br>
             <a href="http://127.0.0.1:8000/qshot/project/solan2">Solan 2</a><br>

@@ -6,6 +6,7 @@ REG = '[a-zA-Z0-9_.-]+'
 urlpatterns = [
     url(r'^$', views.index, name='index'),
     url(r'^projects', views.projectlist, name='projects'),
+    url(r'^people', views.userlist, name='people'),
     url(r'^fetchprojects', views.fetch_projects, name='projects'),
 
     # project/bunny
@@ -15,7 +16,8 @@ urlpatterns = [
     url(r'^project/(?P<projectname>%s)/assets'%(REG), views.assets, name='assets'),
 
     # project/bunny/seqs
-    url(r'^project/(?P<projectname>%s)/seqs/$'%REG, views.seqs, name='seqs'),
+	url(r'^project/(?P<projectname>%s)/seqs/$'%REG, views.seqs, name='seqs'),
+	url(r'^project/(?P<projectname>%s)/shots/$'%REG, views.shots, name='shots'),
 
     # project/bunny/seq/q001.0
     url(r'^project/(?P<projectname>%s)/seq/(?P<code>%s)'%(REG,REG), views.seq, name='seq'),
