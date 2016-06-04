@@ -119,4 +119,4 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		x_s5 = find_s5.extract()
 
 if __name__=='__main__':
-	run_test(test_Api_ShotGroup)
+	run_test(test_Sql_ShotGroup)

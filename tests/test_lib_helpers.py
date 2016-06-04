@@ -18,10 +18,10 @@ class test_Helpers(unittest.TestCase):
 		assert h.str_safe(u'Elkjøp', scandinavian=False).lower() == 'elkjop'
 		assert h.str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
 
-	def test_numsort(self):
+	def test_natural_sort(self):
 		data = 'a01 a002 a3 a0004a a05 a05.5 a06a a7a'.split(' ')
-		assert h.numsort(data) == ['a01', 'a002', 'a3', 'a0004a', 'a05',
-		                           'a05.5', 'a06a', 'a7a']
+		assert h.natural_sort(data) == ['a01', 'a002', 'a3', 'a0004a', 'a05',
+		                                'a05.5', 'a06a', 'a7a']
 
 	def test_group_ranges(self):
 		assert h.group_ranges([1,2,3,6,7,8,11]) == [[1, 2, 3], [6, 7, 8], [11]]

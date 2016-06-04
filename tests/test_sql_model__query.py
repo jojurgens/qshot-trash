@@ -37,7 +37,6 @@ class test_Model_Query(unittest.TestCase):
 		assert '`Shot`.cut_data' in querystr
 		assert '`Shot`._color' in querystr
 
-
 		querystr = sqh.format_query(m.Shot.query(undefer=m.Shot.cut_data))
 		assert '`Shot`.cut_data' in querystr
 

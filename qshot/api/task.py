@@ -47,7 +47,7 @@ def create(entity,
 		if not isinstance(entity, (m.DeclarativeBase, dict)):
 			raise TypeError('yeah, i know. improve this')
 
-		entity = base.resolve_entity(entity['entity_type'], entity)
+		entity = base.resolve_one(entity['entity_type'], entity)
 
 		if entity.entity_type not in ('Asset', 'Shot'):
 			raise base.IntegrityError('Tasks can only be linked to shots or assets (for now)')
@@ -58,7 +58,7 @@ def create(entity,
 
 	if not pipeline_task:
 		if project:
-			project = base.resolve_entity('Project', project)
+			project = base.resolve_one('Project', project)
 		else:
 			project = None
 	else:

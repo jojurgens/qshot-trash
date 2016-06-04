@@ -588,7 +588,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
-	cut_data     = sq.Column(sq.PickleType)
+	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = sq.Column(sq.Integer, default=0)
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
@@ -1155,7 +1155,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	@property
 	def entity(self):
-		if link_type == 'stupid_tasknote_hack':
+		if self.link_type == 'stupid_tasknote_hack':
 			return None
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
 			if getattr(self, k.lower()+'_id'):

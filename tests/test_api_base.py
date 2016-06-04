@@ -11,7 +11,7 @@ from qshot.lib.helpers import assert_raises, run_test
 
 class test_Api_Base(unittest.TestCase):
 
-	def test_resolve_entity(self):
+	def test_resolve_one_entity(self):
 		pr1 =  m.Project('big_buck_bunny')
 		pr2 =  m.Project('some_movie')
 		rabbit = m.Asset('rabbit', project=pr1)
@@ -20,15 +20,15 @@ class test_Api_Base(unittest.TestCase):
 		pr2.add_to_session()
 		#pr1.commit()
 
-		prj1 = base.resolve_entity('Project', 'big_buck_bunny')
-		prj2 = base.resolve_entity('Project', pr1.id)
-		prj3 = base.resolve_entity('Project', pr1)
+		prj1 = base.resolve_one('Project', 'big_buck_bunny')
+		prj2 = base.resolve_one('Project', pr1.id)
+		prj3 = base.resolve_one('Project', pr1)
 
 		assert prj1 is prj2 is prj2
 
-		assert_raises(base.FindNothing, base.resolve_entity, 'Asset', 'rabbitXXX')
-		assert_raises(base.FindOneError, base.resolve_entity, 'Asset', 'rabbit')
-		base.resolve_entity('Asset', 'rabbit', 'big_buck_bunny')
+		assert_raises(base.FindNothing, base.resolve_one, 'Asset', 'rabbitXXX')
+		assert_raises(base.FindOneError, base.resolve_one, 'Asset', 'rabbit')
+		base.resolve_one('Asset', 'rabbit', 'big_buck_bunny')
 
 
 	def test_resolve_user(self):
@@ -38,9 +38,9 @@ class test_Api_Base(unittest.TestCase):
 		usr.add_to_session()
 
 		# note: Stupid SqLite is case sensitive, unlike MySql
-		usr1 = base.resolve_entity('User', 'Jo')
-		usr2 = base.resolve_entity('User', 'Jo Jurgens')
-		usr3 = base.resolve_entity('User', 'jo@qvisten.no')
+		usr1 = base.resolve_one('User', 'Jo')
+		usr2 = base.resolve_one('User', 'Jo Jurgens')
+		usr3 = base.resolve_one('User', 'jo@qvisten.no')
 		assert usr1 is usr2 is usr3
 
 

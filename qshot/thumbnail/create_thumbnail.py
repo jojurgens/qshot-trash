@@ -57,6 +57,11 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: Fix æøå issues
 	"""
 	if save_to_database:
+		if entity:
+			entity = api.resolve_one(entity_type, entity)
+		else:
+			entity = api.resolve_one(entity_type, entity_id)
+
 		# Get entity database record. Note that if save_to_database is False,
 		# given entity must include projectname, or user must pass it explicitely.
 		if entity_type and entity_type != entity['entity_type']:
@@ -66,15 +71,12 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		entity_type = entity['entity_type']
 		entity_id = entity['id']
 
-		if entity:
-			entity = api.resolve_one_entity(entity_type, entity)
+		if projectname in ('HACK SHIT', '', None):
+			projectname = None
 		else:
-			entity = api.resolve_one_entity(entity_type, entity_id)
-
-		if projectname and entity['projectname']!=projectname:
-			raise qshot.ArgumentError('projectname')
-
-		projectname = entity['projectname']
+			if entity['projectname'] != projectname:
+				raise qshot.ArgumentError('projectname')
+			projectname = entity.get('projectname')
 
 
 ##	if entity:
@@ -90,7 +92,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 ##				# Probably got hash dict without projectname.
 ##				# Just get it from db and be done with it - if we're going to save to db anyway
 ##				if save_to_database:
-##					entity = api.resolve_one_entity(entity_type, entity)
+##					entity = api.resolve_one(entity_type, entity)
 ##					projectname = entity.projectname
 ##				else:
 ##					raise qshot.ArgumentError('Missing projectname')
@@ -99,7 +101,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 	if not source: # clear thumbnail
 		raise qshot.ArgumentError('Missing source path')
-
 
 	source = Path(source)
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
