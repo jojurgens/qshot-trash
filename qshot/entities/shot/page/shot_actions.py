@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -50,6 +51,7 @@ class open_takefolder(qshot.Command):
 
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths
+
 
 class export_html_shotlist(qshot.Command):
 	def main(self):
@@ -129,8 +131,7 @@ def apply_audio(menu):
 				QtGui.QMessageBox.critical(menu.parent(), 'Error',
 				                              '%s could not be found' % path,
 				                              QtGui.QMessageBox.Ok)
-			import qshot.api.shot as api_shot
-			api_shot.apply_audio(menu.selectedEntities(), path)
+			api.shot.apply_audio(menu.selectedEntities(), path)
 			self.close()
 
 	dialog = Dialog(menu.parent())

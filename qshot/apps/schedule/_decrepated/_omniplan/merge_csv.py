@@ -306,7 +306,7 @@ class OmniToQshot(OmniDump):
 
 	def save(self):
 		tm = time.time()
-		import qshot.api.task as api
+		import qshot.api as api
 		print 'GO_BABY_GO'
 		taskchanges = odict()
 		TASKS = []
@@ -331,7 +331,7 @@ class OmniToQshot(OmniDump):
 				changeset[key] = value
 			TASKS.append((entry['qshot_task'], changeset))
 		for task, changes in TASKS:
-			api.update(task, commit=False, **changes)
+			api.task.update(task, commit=False, **changes)
 
 		Task.commit()
 		return 'Updated %i values on %i tasks' \

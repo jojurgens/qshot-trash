@@ -14,6 +14,7 @@ from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
+import qshot.api as api
 import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
@@ -667,8 +668,7 @@ class EntityPage(object):
 		"""Usually called from taskmenu"""
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
-		import qshot.api.task as api_task
-		tasks = api_task.create_or_update(args['step'],
+		tasks = api.task.create_or_update(args['step'],
 		                                  args['entities'], **args['values'])
 		tasks = [t.extract() for t in tasks]
 
@@ -684,9 +684,7 @@ class EntityPage(object):
 
 		for k, v in values.items():
 			values[str(k)] = v
-
-		import qshot.api.task as api_task
-		api_task.create_or_update(column, step, entities, **values)
+		api.task.create_or_update(column, step, entities, **values)
 
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)

@@ -344,7 +344,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
         GROUP BY User.id
         ORDER BY User.name
 
-...and return a dict looking something like this:
+	...and return a dict looking something like this:
 
         # result:
         ['active': 1,

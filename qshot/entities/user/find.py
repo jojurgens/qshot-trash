@@ -44,6 +44,7 @@ class CachedQueries(object):
 
 def get_step_users(entity_type='', projectname='', step='', count=False,
                    thumbnail=False, print_timing=False):
+	# TODO: custom_task
 	_debug('%s, %s, %s' % (entity_type, projectname, step))
 	tt = '\t\t'
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]

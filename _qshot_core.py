@@ -507,26 +507,29 @@ class Application(object):
 class ApiConnector(object):
 	data_source = 'api'
 	def __init__(self, app):
+		import qshot.api
 		self.app = app
 		self._registry_find = []
 		self._registry_set_value = []
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
-		import qshot.api.requests as req
-		return req.select(table, columns, where, group_by, order_by, _secret_arg='3jkedjeie')
+		import qshot.api as api
+		return api.requests.select(table, columns, where,
+		                                group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_value(self, entity_type, ids, key, value):
 		"""Set value on given column on one or many rows"""
 		self._registry_set_value.append([entity_type, ids, key, value])
-		import qshot.api.requests as req
-		return req.set_value(entity_type, ids, key, value, _secret_arg='3jkedjeie')
+		import qshot.api as api
+		return api.requests.set_value(entity_type, ids, key, value,
+		                                   _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
-		import qshot.api.find as find
 		self._registry_find.append(args, kwargs)
 		kwargs['_secret_arg'] = '3jkedjeie'
-		return find.find(*args, **kwargs)
+		import qshot.api as api
+		return api.find(*args, **kwargs)
 
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh

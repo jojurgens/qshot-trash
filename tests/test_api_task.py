@@ -4,11 +4,10 @@ import os
 os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest, time
+import qshot.api as api
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.api._base as api_base
-import qshot.api as api
-import qshot.api.task as api_task
 import qshot.api.retire as retire
 from qshot.lib.helpers import assert_raises, run_test
 
@@ -47,25 +46,25 @@ def setup_assets(project):
 
 def setup_tasks(project, users, seqs, shots, assets):
 	tasks = {
-		    's1_anim':   api_task.create(shots['s1'], step='anim',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
-		    's1_light':  api_task.create(shots['s1'], step='light', status='ip',   artist=users['billy'], start_date='2014-05-29', due_date='2014-06-01', commit=False),
-		    's1_comp':   api_task.create(shots['s1'], step='comp',  status='wtg',  artist=users['bobby'], start_date='2014-06-02', due_date='2014-06-05', commit=False),
+		    's1_anim':   api.task.create(shots['s1'], step='anim',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+		    's1_light':  api.task.create(shots['s1'], step='light', status='ip',   artist=users['billy'], start_date='2014-05-29', due_date='2014-06-01', commit=False),
+		    's1_comp':   api.task.create(shots['s1'], step='comp',  status='wtg',  artist=users['bobby'], start_date='2014-06-02', due_date='2014-06-05', commit=False),
 
-		    's2_anim':   api_task.create(shots['s2'], step='anim',  status='fin',  artist=users['frank'], start_date='2014-05-11', due_date='2014-05-16', commit=False),
-		    's2_light':  api_task.create(shots['s2'], step='light', status='ip',   artist=users['billy'], start_date='2014-05-18', due_date='2014-05-20', commit=False),
-		    's2_comp':   api_task.create(shots['s2'], step='comp',  status='wtg',  artist=users['benny'], start_date='2014-05-22', due_date='2014-05-27', commit=False),
+		    's2_anim':   api.task.create(shots['s2'], step='anim',  status='fin',  artist=users['frank'], start_date='2014-05-11', due_date='2014-05-16', commit=False),
+		    's2_light':  api.task.create(shots['s2'], step='light', status='ip',   artist=users['billy'], start_date='2014-05-18', due_date='2014-05-20', commit=False),
+		    's2_comp':   api.task.create(shots['s2'], step='comp',  status='wtg',  artist=users['benny'], start_date='2014-05-22', due_date='2014-05-27', commit=False),
 
-		    's3_anim':   api_task.create(shots['s3'], step='anim',  status='fin',  artist=users['ollie'], start_date='2014-05-11', due_date='2014-05-16', commit=False),
-		    's3_light':  api_task.create(shots['s3'], step='light', status='fin',  artist=users['bobby'], start_date='2014-05-18', due_date='2014-05-20', commit=False),
-		    's3_comp':   api_task.create(shots['s3'], step='comp',  status='ip',   artist=users['bobby'], start_date='2014-05-22', due_date='2014-05-27', commit=False),
+		    's3_anim':   api.task.create(shots['s3'], step='anim',  status='fin',  artist=users['ollie'], start_date='2014-05-11', due_date='2014-05-16', commit=False),
+		    's3_light':  api.task.create(shots['s3'], step='light', status='fin',  artist=users['bobby'], start_date='2014-05-18', due_date='2014-05-20', commit=False),
+		    's3_comp':   api.task.create(shots['s3'], step='comp',  status='ip',   artist=users['bobby'], start_date='2014-05-22', due_date='2014-05-27', commit=False),
 
-	        'ass1_design': api_task.create(assets['ass1'], step='design',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
-	        'ass1_model':  api_task.create(assets['ass1'], step='model',   status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
-	        'ass1_rig':    api_task.create(assets['ass1'], step='rig',     status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass1_design': api.task.create(assets['ass1'], step='design',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass1_model':  api.task.create(assets['ass1'], step='model',   status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass1_rig':    api.task.create(assets['ass1'], step='rig',     status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
 
-	        'ass2_design': api_task.create(assets['ass2'], step='design',  status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
-	        'ass2_model':  api_task.create(assets['ass2'], step='model',   status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
-	        'ass2_rig':    api_task.create(assets['ass2'], step='rig',     status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass2_design': api.task.create(assets['ass2'], step='design',  status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass2_model':  api.task.create(assets['ass2'], step='model',   status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
+	        'ass2_rig':    api.task.create(assets['ass2'], step='rig',     status='rej',  artist=users['ollie'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
 
 		}
 	[x.add_to_session() for x in tasks.values()]
@@ -91,17 +90,17 @@ def setup_data(self):
 	print 'setup database', round(time.time()-tm, 3)
 
 """
-##		    'ass1_design':  api_task.create(assets['ass1'], step='design',  status='fin', start_date='2014-05-08', due_date='2014-05-11', artist=users['john'], commit=False),
-##		    'ass1_model':   api_task.create(assets['ass1'], step='model',   status='fin', start_date='2014-05-12', due_date='2014-05-18', artist=users['john'], commit=False),
-##		    'ass1_texture': api_task.create(assets['ass1'], step='texture', status='ip',  start_date='2014-05-19', due_date='2014-05-22', artist=users['bobby'], commit=False),
-##		    'ass1_shading': api_task.create(assets['ass1'], step='shading', status='ip',  start_date='2014-05-20', due_date='2014-05-22', artist=users['bobby'], commit=False),
-##		    'ass1_rig':     api_task.create(assets['ass1'], step='rig',     status='ip',  start_date='2014-05-21', due_date='2014-05-29', artist=users['marc'], commit=False),
+##		    'ass1_design':  api.task.create(assets['ass1'], step='design',  status='fin', start_date='2014-05-08', due_date='2014-05-11', artist=users['john'], commit=False),
+##		    'ass1_model':   api.task.create(assets['ass1'], step='model',   status='fin', start_date='2014-05-12', due_date='2014-05-18', artist=users['john'], commit=False),
+##		    'ass1_texture': api.task.create(assets['ass1'], step='texture', status='ip',  start_date='2014-05-19', due_date='2014-05-22', artist=users['bobby'], commit=False),
+##		    'ass1_shading': api.task.create(assets['ass1'], step='shading', status='ip',  start_date='2014-05-20', due_date='2014-05-22', artist=users['bobby'], commit=False),
+##		    'ass1_rig':     api.task.create(assets['ass1'], step='rig',     status='ip',  start_date='2014-05-21', due_date='2014-05-29', artist=users['marc'], commit=False),
 ##
-##		    'ass2_design':  api_task.create(assets['ass2'], step='design',  status='fin', start_date='2014-05-12', due_date='2014-05-13', artist=users['frank'], commit=False),
-##		    'ass1_model':   api_task.create(assets['ass2'], step='model',   status='fin', start_date='2014-05-12', due_date='2014-05-21', artist=users['frank'], commit=False),
-##		    'ass1_texture': api_task.create(assets['ass2'], step='texture', status='ip',  start_date='2014-05-26', due_date='2014-05-30', artist=users['ollie'], commit=False),
-##		    'ass1_shading': api_task.create(assets['ass2'], step='shading', status='ip',  start_date='2014-05-29', due_date='2014-06-03', artist=users['bobby'], commit=False),
-##		    'ass1_rig':     api_task.create(assets['ass2'], step='rig',     status='ip',  start_date='2014-05-28', due_date='2014-06-07', artist=users['marc'], commit=False),
+##		    'ass2_design':  api.task.create(assets['ass2'], step='design',  status='fin', start_date='2014-05-12', due_date='2014-05-13', artist=users['frank'], commit=False),
+##		    'ass1_model':   api.task.create(assets['ass2'], step='model',   status='fin', start_date='2014-05-12', due_date='2014-05-21', artist=users['frank'], commit=False),
+##		    'ass1_texture': api.task.create(assets['ass2'], step='texture', status='ip',  start_date='2014-05-26', due_date='2014-05-30', artist=users['ollie'], commit=False),
+##		    'ass1_shading': api.task.create(assets['ass2'], step='shading', status='ip',  start_date='2014-05-29', due_date='2014-06-03', artist=users['bobby'], commit=False),
+##		    'ass1_rig':     api.task.create(assets['ass2'], step='rig',     status='ip',  start_date='2014-05-28', due_date='2014-06-07', artist=users['marc'], commit=False),
 """
 RAW_QUERIES = True
 class test_Api_Task(unittest.TestCase):
@@ -176,7 +175,7 @@ class test_Api_Task(unittest.TestCase):
 				assert t.link_type=='Asset'
 			else:
 				raise AssertionError('sskdjskjdksjdk')
-		task = api_task.create(self.assets['ass1'], step='DingDong', commit=True)
+		task = api.task.create(self.assets['ass1'], step='DingDong', commit=True)
 		assert task.id is not None
 		assert task.link_type == 'Asset'
 

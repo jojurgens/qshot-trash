@@ -65,8 +65,8 @@ import sys
 sys.path.append(r'C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_2')
 sys.path.append(r'S:\pipeline\external\python\site-packages')
 sys.path.append(r'S:\pipeline\external\python\site-packages-py26-64')
-import qshot.api.shot as api_shot
-shots = api_shot.find(project='rulletrappen', master_versions='render')
+import qshot.api as api
+shots = api_ shot.find(project='rulletrappen', master_versions='render')
 
 import hiero.core as hc
 name = 'rulletrappen'

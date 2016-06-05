@@ -49,7 +49,6 @@ FLUSH()
 #from qshot.api.find import find
 import qshot.api as api
 import qshot.api.movie as api_movie
-import qshot.api.db as api_db
 import qshot.sql.model as m
 
 import qshot.apps.export_movie.output_paths as outpaths

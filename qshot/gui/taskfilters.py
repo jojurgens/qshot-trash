@@ -28,8 +28,8 @@ class UsersPerStepThread(NoCrashThread):
 		self.projectname = projectname
 
 	def run(self):
-		import qshot.api.task as api_task
-		shit = api_task.get_user_task_count_by_step(self.entity_type,
+		import qshot.api as api
+		shit = api.task.get_user_task_count_by_step(self.entity_type,
 		                                            self.projectname,
 		                                            scoped_session=True)
 		self.gotit.emit(shit)
@@ -81,8 +81,8 @@ class TaskFilters(QtGui.QWidget):
 
 ##	else:
 ##		def _get_things_from_db(self):
-##			import qshot.api.task as api_task
-##			shit = api_task.get_user_task_count_by_step(self.entity_type,
+##			import qshot.api as api
+##			shit = api.task.get_user_task_count_by_step(self.entity_type,
 ##				                                        self.projectname)
 ##			return shit
 

@@ -71,11 +71,10 @@ for seq in seqs.records:
 import time
 import datetime
 from qshot import Path
+import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.events
-import qshot.api._base as api
-import qshot.api as api
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
 SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
@@ -774,8 +773,6 @@ def solan_puppet_count():
 
 
 def set_solan_animator_dop(print_=False): # test/refactor api on this!
-	import qshot.api
-	import qshot.api.db as api_db
 	qshot.api.RETURN_TYPE = 2
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
@@ -852,8 +849,8 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	if not UPDATES_SHOT and not UPDATES_TASK:
 		print 'No changes'
 		return
-	result_shots = api_db.batch_update('Shot', UPDATES_SHOT)
-	result_tasks = api_db.batch_update('Task', UPDATES_TASK)
+	result_shots = db.batch_update('Shot', UPDATES_SHOT)
+	result_tasks = db.batch_update('Task', UPDATES_TASK)
 	import pprint
 	print 'SHOTS:'+pprint.pformat(result_shots)
 	print 'TASKS:'+pprint.pformat(result_tasks)
@@ -861,7 +858,7 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 
 def set_solan_shoot_week(print_=False): # test/refactor api on this!
 	import qshot.api
-	import qshot.api.db as api_db
+	import qshot.api.db as db
 	qshot.api.RETURN_TYPE = 2
 	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
 
@@ -909,7 +906,7 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 	activity = 'Set shoot week on {len_records} shots'
 
 	if UPDATES:
-		result = api_db.batch_update('Shot', UPDATES)
+		result = db.batch_update('Shot', UPDATES)
 
 # q019.0_s003.0
 # q2 s16 TAKES NOT SHOWING

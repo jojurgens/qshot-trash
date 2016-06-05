@@ -8,9 +8,7 @@ import qshot
 import qshot.sql.model_sqlite as m
 import qshot.sql.base as base
 import qshot.sql.events as events
-import qshot.api._base as api_base
-import qshot.api.note as api_note
-import qshot.api.task as api_task
+import qshot.api as api
 from qshot.lib.helpers import assert_raises, run_test
 
 
@@ -21,15 +19,15 @@ class test_Api_Note(unittest.TestCase):
 
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		task = api_task.create(ass, 'anim', commit=False)
+		task = api.task.create(ass, 'anim', commit=False)
 
-		note1 = api_note.create(subject='N1',
+		note1 = api.note.create(subject='N1',
 		                        assets=ass,
 		                        commit=False)
 
 		# raises "Neither asset or shot passed, and task hasnt been committed, so
 		# I'm just gonna give up here"
-		err = assert_raises(qshot.UserError, api_note.create, 'x', tasks=task)
+		err = assert_raises(qshot.UserError, api.note.create, 'x', tasks=task)
 		assert 'Neither asset or shot passed' in str(err)
 
 		# Okay, then commit the project
@@ -41,7 +39,7 @@ class test_Api_Note(unittest.TestCase):
 		assert ass.notes == [note1]
 
 		# try again
-		note2 = api_note.create('N2', tasks=task)
+		note2 = api.note.create('N2', tasks=task)
 
 		assert note2.assets == [ass], 'note2.assets == [ass]'
 		assert note2.linked_entity_type == 'Asset', "note2.linked_entity_type == 'Asset'"
@@ -60,19 +58,19 @@ class test_Api_Note(unittest.TestCase):
 		shot1 = m.Shot('s1', project=project)
 		shot2 = m.Shot('s2', project=project)
 
-		#api_note.create('x', 'y', shots=[shot1, shot2])
+		#api.note.create('x', 'y', shots=[shot1, shot2])
 		err = assert_raises(NotImplementedError,
-		              api_note.create, 'x', 'y', shots=[shot1, shot2])
+		              api.note.create, 'x', 'y', shots=[shot1, shot2])
 		assert 'Notes can be linked to one shot only' in str(err)
 
 	def test_missing_arguments(self):
 		p = m.Project('p')
 		s = m.Shot('s1', project=p)
-		#api_note.create('x')
+		#api.note.create('x')
 
-		assert_raises(ValueError, api_note.create,
+		assert_raises(ValueError, api.note.create,
 		              error_message='Subject and content fields are empty')
-		assert_raises(ValueError,  api_note.create, 'x',
+		assert_raises(ValueError,  api.note.create, 'x',
 		              error_message='Note must be linked to an asset or a shot')
 
 	def test_1add_note_to_entitity_without_project(self):
@@ -82,23 +80,23 @@ class test_Api_Note(unittest.TestCase):
 		shot2 = m.Shot('s2')
 
 		# linked shot has no project - should raise error
-		#api_note.create('x', shots=[shot1])
-		err = assert_raises(qshot.UserError, api_note.create, 'x', shots=[shot1])
+		#api.note.create('x', shots=[shot1])
+		err = assert_raises(qshot.UserError, api.note.create, 'x', shots=[shot1])
 		assert 'does not belong to a project' in err.message
 
 		# Should work if shot has no project, BUT we're passing project
-		api_note.create('x', project=project, shots=[shot1])
+		api.note.create('x', project=project, shots=[shot1])
 
 """
 	def test_attach_image(self):
 		project = m.Project('prj')
 		ass = m.Asset('ass', project=project)
-		note = api_note.create(subject='laidi dai',
+		note = api.note.create(subject='laidi dai',
 		                        assets=ass,
 		                        commit=False)
 		from qshot.qt import QtGui
 		qapp = QtGui.QApplication([])
-		api_note.attach_image(note, r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg")
+		api.note.attach_image(note, r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_2.2x.jpg")
 
 ##	def test_only_one_sticky(self):
 ##		print 'test_only_one_sticky not implemented'
@@ -108,7 +106,7 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##
-##		note1 = api_note.create(subject='note1', type='sticky',
+##		note1 = api.note.create(subject='note1', type='sticky',
 ##		                        assets=ass, commit=False)
 ##		note1.commit()
 ##		try:
@@ -122,10 +120,10 @@ class test_Api_Note(unittest.TestCase):
 ##		              usernames='bolla boing',
 ##		              asset=ass, project=project)
 ##		assert any([n.type=='sticky' for n in ass.notes])
-##		note_1 = api_note.create(subject='note1', type='sticky',
+##		note_1 = api.note.create(subject='note1', type='sticky',
 ##		                         assets=ass, tasks=task2, commit=False)
 ##
-##		note_2 = api_note.create(subject='note2', type='sticky',
+##		note_2 = api.note.create(subject='note2', type='sticky',
 ##		                         assets=ass, tasks=task2, commit=False)
 ##
 ##		note2

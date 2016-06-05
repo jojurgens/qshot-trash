@@ -1,9 +1,8 @@
 import time
 
 import qshot
+import qshot.api as api
 import qshot.config_tasks as config_tasks
-import qshot.api.requests as requests
-import qshot.api.asset as api_asset
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.entities.task.page.task_summary as task_summary
@@ -32,7 +31,7 @@ def get_types(parent, option, index, projectname=None):
 	return get_types_query(projectname)
 
 def get_types_query(projectname): # mov this to AssetCache
-	types = requests.select('Asset', 'type',
+	types = api.requests.select('Asset', 'type',
 	                        'type!="" AND projectname="%s" AND retired=0' % projectname,
 	                        'type', 'type')
 	types = [x['type'].capitalize() for x in types]
@@ -42,17 +41,17 @@ def get_types_query(projectname): # mov this to AssetCache
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
-	return api_asset.AssetCache().get_subtypes()
+	return api.asset.AssetCache().get_subtypes()
 
 def get_techniques(parent, option, index):
-	return api_asset.AssetCache().get_techniques()
+	return api.asset.AssetCache().get_techniques()
 
 def invalidate_assetType_cache(view, value):
 	types = get_types(None,None,None, view.topLevelWidget().current_page().projectname)
 	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(types)
-	cc = api_asset.AssetCache()
+	cc = api.asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
-		api_asset.AssetCache()._subtypes = None
+		api.asset.AssetCache()._subtypes = None
 
 def refresh_sidebar_after_adding_new_asset_type(page):
 	types = get_types_query(page.projectname)
@@ -61,19 +60,19 @@ def refresh_sidebar_after_adding_new_asset_type(page):
 def invalidate_assetType_cache(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(
 	    get_types(None,None,None,view.topLevelWidget().current_page().projectname))
-	cc = api_asset.AssetCache()
+	cc = api.asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
-		api_asset.AssetCache()._subtypes = None
+		api.asset.AssetCache()._subtypes = None
 
 def invalidate_asset_subtypes_cache(value):
-	cc = api_asset.AssetCache()
+	cc = api.asset.AssetCache()
 	if cc._subtypes and value not in cc._subtypes:
-		api_asset.AssetCache()._subtypes = None
+		api.asset.AssetCache()._subtypes = None
 
 def invalidate_asset_techniques_cache(value):
-	cc = api_asset.AssetCache()
+	cc = api.asset.AssetCache()
 	if cc._techniques and value not in cc._techniques:
-		api_asset.AssetCache()._techniques = None
+		api.asset.AssetCache()._techniques = None
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['tags'].load()
@@ -191,7 +190,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 ##		            'whatsThisThing': 'Asset SubType',
 ##		            'listWidth': 200
 ##		        },
-##		        'hidden': projectname not in api_asset.AssetCache().get_projects_with_subtypes()
+##		        'hidden': projectname not in api.asset.AssetCache().get_projects_with_subtypes()
 ##		    }),
 
 		    ('technique', 'Technique', 'str',  True, {

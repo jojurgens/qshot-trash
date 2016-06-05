@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import os,sys,time
+import datetime as dt
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -8,13 +9,12 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-import datetime as dt
 import qshot
+import qshot.api as api
 from qshot.qt import QtCore, QtGui
 from qshot.qt.QtCore import Qt
 import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
-import qshot
 import qshot.loggers as logger
 import qshot.qt.window as qtwindow
 import qshot.icons2 as qicons
@@ -23,7 +23,6 @@ import qshot.ui.create.create_task_ui  as create_task_ui
 import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
-from qshot.api._base import resolve
 
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -52,7 +51,7 @@ class CreateEntity(qtwindow.MainWindow):
 		return qtwindow.MainWindow.__new__(cls)
 
 	def __init__(self, parent, project=None, standalone=False):
-		self.project = resolve('Project', project) if project else None
+		self.project = api.resolve('Project', project) if project else None
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
 		self.popup = None
@@ -259,7 +258,6 @@ class CreateTask(CreateEntity):
 
 
 	def save(self):
-		import qshot.api.task as api_task
 		values = self.get_values()
 		note = values.pop('note')
 		if not values['code']:
@@ -267,7 +265,7 @@ class CreateTask(CreateEntity):
 			                          'Task Name is empty',
 			                          QtGui.QMessageBox.Ok)
 			return
-		new_task = api_task.create(entity          = None,
+		new_task = api.task.create(entity          = None,
 		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
@@ -275,8 +273,7 @@ class CreateTask(CreateEntity):
 		                           link_type       = 'stupid_tasknote_hack',
 		                           **values)
 		if note:
-			import qshot.api.note as api_note
-			note = api_note.create(subject = new_task.code,
+			note = api.note.create(subject = new_task.code,
 			                       content = note,
 			                       tasks   = [new_task],
 			                       author  = qshot.LoggedInUser.user['shortname'],
@@ -296,8 +293,7 @@ class CreateConfig(CreateEntity):
 	import qshot.ui.create.create_config_ui as ui_file
 
 	def _create_entities(self, **kwargs):
-		import qshot.api.config as api_config
-		conf = api_config.Config().add(**kwargs)
+		conf = api.config.Config().add(**kwargs)
 		return [conf]
 
 
@@ -307,10 +303,9 @@ class CreateUsers(CreateEntity):
 	#import qshot.api.config as _api_config
 
 	def _create_entities(self, firstname, lastname, **kwargs):
-		import qshot.api.user as api_user
 		try:
-			create = api_user.create(firstname, lastname, **kwargs)
-		except api_user.UniqueNameError as err:
+			create = api.user.create(firstname, lastname, **kwargs)
+		except api.user.UniqueNameError as err:
 			self.show_error('Duplicate name error', unicode(err))
 			return False
 		except Exception as err:
@@ -375,9 +370,8 @@ class CreateAsset(CreateEntity):
 
 
 	def _fillTypeMenu(self):
-		import qshot.api.requests as requests
-		getdata = requests._asset_sidebar__get_stuff
-		types = requests._asset_sidebar__get_stuff('type', self.project['code'])
+		getdata = api.requests._asset_sidebar__get_stuff
+		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
 		types = [x['value'].capitalize() for x in types]
 		self.gui.f_type.clear()
 		for default in ('Char','Prop','Set','Setdress','Vehicle'): # dbconfig
@@ -453,10 +447,8 @@ class CreateAsset(CreateEntity):
 		if not kwargs['type']:
 			self.show_error('Error', 'Type not set')
 			return
-		import qshot.api._base as api_base
-		import qshot.api.asset as api_asset
 
-		#self.project = api_base.resolve_entity('Project', self.project)
+		#self.project = api.resolve_entity('Project', self.project)
 
 		subassets = kwargs.pop('subassets', None)
 		code = kwargs.pop('code')
@@ -478,7 +470,7 @@ class CreateAsset(CreateEntity):
 		entities = []
 		for c in codes:
 			entities.append(
-			    api_asset.create(code=c, **kwargs))
+			    api.asset.create(code=c, **kwargs))
 ##			                     #project=self.project,
 ##			                     #thumbnail_path = kwargs.pop('thumbnail'),
 ##			                     **kwargs))
@@ -620,9 +612,6 @@ class CreateSequence(CreateEntity):
 		self.gui.label_title.setText('Sequence')
 
 	def _create_entities(self, **kwargs):
-		import qshot.api._base as api_base
-		import qshot.api.sequence as api_seq
-
 		code = kwargs.pop('code')
 		codes = [x.strip() for x in code.split(',')]
 
@@ -657,10 +646,10 @@ class CreateSequence(CreateEntity):
 		kwargs.pop('project',None)
 		for c in codes:
 			entities.append(
-			    api_seq.create(project = self.project,
-			                   code = c,
-			                   assert_unique = False,
-			                   commit = False, **kwargs))
+			    api.sequence.create(project = self.project,
+			                        code = c,
+			                        assert_unique = False,
+			                        commit = False, **kwargs))
 
 		m.commit()
 		return entities
@@ -672,8 +661,8 @@ class CreateShots(CreateEntity):
 	def __init__(self, parent, project, sequence):
 		super(CreateShots, self).__init__(parent, project)
 
-		self.sequence = resolve('Sequence', sequence, self.project,
-		                        joinedload=['shots'])
+		self.sequence = api.resolve('Sequence', sequence, self.project,
+		                            joinedload=['shots'])
 		self.shots = self.sequence.shots
 		self.shots_by_name = dict((s.code,s) for s in self.sequence.shots)
 		self._fill_shot_combo()
@@ -714,8 +703,7 @@ class CreateShots(CreateEntity):
 		setText('\n'.join(new_names))
 
 	def get_next_shotnumber(self, insert_after=None):
-		import qshot.api.shot as api_shot
-		return api_shot.get_next_shotnumber(self.shots)
+		return api.shot.get_next_shotnumber(self.shots)
 
 	def shotname(self, num):
 		return '%s_s%03d.0' % (self.sequence.code, num)

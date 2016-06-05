@@ -2,9 +2,9 @@
 
 import unittest
 import datetime
+from qshot.api import find
 import qshot.sql.model_sqlite as m
 import qshot.api.find as find
-import qshot.api.task as api_task
 from qshot.lib.helpers import assert_raises, run_test
 
 

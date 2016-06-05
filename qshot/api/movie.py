@@ -12,7 +12,7 @@ __all__ = ['create_or_update','set_movie_info','find_outdated_movies']
 import datetime as dt
 NOW = dt.datetime.now()
 import qshot
-import qshot
+import db
 from qshot import Path
 from qshot.sql.model import Shot, Movie, Sequence, Version, or_
 import _all as api
@@ -23,18 +23,18 @@ from qshot.programs.dragon.paths import get_paths
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
 	if not moviefile:
 		raise ValueError('not step or not moviefile')
-
+	import qshot.api as api # avoid circular
 	entity = api.resolve(entity['entity_type'], entity, precommit=False) # SLOW SLOW SLOW
 	moviefile = Path(moviefile).fslash
 	movie = None
 	result = ''
 
 	# Match by step and path to movies that have already been registered
-	# on this shot. If we find a match, we'll just update file size and date; 
+	# on this shot. If we find a match, we'll just update file size and date;
 	# otherwise, we create a new record
 	for mov in entity.movies:
 		if mov.step==step and mov.path_base==moviefile:
-			movie = mov 
+			movie = mov
 			break
 
 	if not movie:
@@ -172,8 +172,8 @@ def scan_movies(projectname, master_only=None):
 
 	# --------------------------------------------------------------------------
 	# got all new movies, now update or create database records
-	
-	# resolve shots *should do all of this with api; not sqlalchemy 
+
+	# resolve shots *should do all of this with api; not sqlalchemy
 	shot_ids = [x[0].id for x in MOVIES]
 
 	# FUCK ME ON RESOLVE - does query for every goddamn id in list
@@ -288,7 +288,6 @@ def find_outdated_movies(projectname, step):
 _DECLARATIVE = True
 def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	"""Hack to set version on movie and movie_path on version"""
-	import db as api_db
 	movie_step = step
 ##	SOLAN_HACK = step in ('denoise','cleanup')
 ##	if SOLAN_HACK: # special solan2 hackety
@@ -378,10 +377,10 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	def activity(changes=None, result=None, **kwargs):
 		changes
 
-	updates_movie_result   = api_db.batch_update('Movie', updates_movie,
+	updates_movie_result   = db.batch_update('Movie', updates_movie,
 	                                             declarative=_DECLARATIVE,
 	                                             callback=activity, events=False)
-	updates_version_result = api_db.batch_update('Version', updates_version,
+	updates_version_result = db.batch_update('Version', updates_version,
 	                                             declarative=_DECLARATIVE,
 	                                             callback=activity, events=False)
 
@@ -434,7 +433,7 @@ if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
 	#if 'qshot-dev' not in __file__:
-	
+
 	# huh, movie.py broke on Carl's machine if Rollbar enabled
 	## qshot.attach_rollbar()
 
