@@ -246,8 +246,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 ##		self.f_select_shot_placeholder.hide()
 
 		self.loader2 = omshots.DataLoader(projectname=projectname)
-		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2,
-		                                    autoClose=False, showSearchButton=True)
+		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2, autoClose=False)
+		#, showSearchButton=True)
 		self.horizontalLayout_5.addWidget(self.f_select_shot)
 
 		self.combo_group.currentIndexChanged.connect(

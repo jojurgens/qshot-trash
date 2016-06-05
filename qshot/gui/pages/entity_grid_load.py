@@ -374,8 +374,8 @@ class GridLoader(object):
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
 		                                  limit = limit,
 		                                  caller = caller,
-		                                  reader_call_balooba=reader_call_balooba,
-		                                  loadObject=None)
+		                                  reader_call_balooba = reader_call_balooba,
+		                                  loadObject = None)
 
 
 	"""Dont make new load_id when just reloading""" # ???

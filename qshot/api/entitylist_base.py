@@ -784,35 +784,35 @@ class EntityList(_List_BaseClass, _basebase):
 	def __queryset_methods(): pass
 
 ##	@_cleanup_
-##	def group_by(self, *columns):
-##		self._queryset.group_by(*columns)
-##	@_cleanup_
-##	def order_by(self, *columns):
-##		self._queryset.order_by(*columns)
-##	@_cleanup_
-##	def	add_expressions(self, *expressions):
-##		self._queryset.add_expressions(*expressions)
-##	@_cleanup_
-##	def add_text_search(self, entity_type, text):
-##		self._queryset.add_expressions(entity_type, text)
-##	@_cleanup_
-##	def add_project(self, project):
-##		self._queryset.add_project(project)
-##	@_cleanup_
-##	def include_ids(self, ids):
-##		self._queryset.include_ids(ids)
-##	@_cleanup_
-##	def add_linked(self, linked, goddamn_linked_task_cocksucker):
-##		self._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
-##	@_cleanup_
-##	def add_joins(self, joins):
-##		self._queryset.add_joins(add_joins)
-##	@_cleanup_
-##	def add_filter(self, *args):
-##		self._queryset.filter(*args)
-##	@_cleanup_
-##	def join(self, attrs, filters=None):
-##		self._queryset.join(*args)
+##	def gr oup_by(self, *columns):
+##		se lf._queryset.group_by(*columns)
+##	@_clea nup_
+##	def or der_by(self, *columns):
+##		se lf._queryset.order_by(*columns)
+##	@_clea nup_
+##	def	ad d_expressions(self, *expressions):
+##		se lf._queryset.add_expressions(*expressions)
+##	@_clea nup_
+##	def ad d_text_search(self, entity_type, text):
+##		se lf._queryset.add_expressions(entity_type, text)
+##	@_clea nup_
+##	def ad d_project(self, project):
+##		se lf._queryset.add_project(project)
+##	@_clea nup_
+##	def in clude_ids(self, ids):
+##		se lf._queryset.include_ids(ids)
+##	@_clea nup_
+##	def ad d_linked(self, linked, goddamn_linked_task_cocksucker):
+##		se lf._queryset.add_linked(linked, goddamn_linked_task_cocksucker)
+##	@_clea nup_
+##	def ad d_joins(self, joins):
+##		se lf._queryset.add_joins(add_joins)
+##	@_clea nup_
+##	def ad d_filter(self, *args):
+##		se lf._queryset.filter(*args)
+##	@_clea nup_
+##	def jo in(self, attrs, filters=None):
+##		se lf._queryset.join(*args)
 
 	def sort_by(self, keys=None, data=None, in_place=True): # raw only
 		data = data or self._raw

@@ -516,7 +516,7 @@ class ApiConnector(object):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""
 		import qshot.api as api
 		return api.requests.select(table, columns, where,
-		                                group_by, order_by, _secret_arg='3jkedjeie')
+		                           group_by, order_by, _secret_arg='3jkedjeie')
 
 	def set_value(self, entity_type, ids, key, value):
 		"""Set value on given column on one or many rows"""

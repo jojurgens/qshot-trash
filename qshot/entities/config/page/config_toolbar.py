@@ -28,7 +28,7 @@ class ToolBar(ToolBar):
 
 		lay.addWidget(QtGui.QLabel('   Search: '))
 
-		self.searchLine = ClearableLineEdit()
+		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('')
 		self.searchLine.setMaximumWidth(220)

@@ -162,7 +162,7 @@ class Omnibar(QtGui.QLineEdit):
 		## -- Start threads
 		if self._label:
 			self._movie.start()
-		self._loader.start()
+		self._loader.start(secretArgument=939202)
 
 	def _setupCompleter(self, loader):
 		self._loader = loader

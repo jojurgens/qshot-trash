@@ -75,7 +75,8 @@ class TaskDateCell2(qshot.qgrid.data.Cell): # used by Shot.sched_date
 		self.value = self._rowSourceData.get(self._columnConfig.code)
 		self.value_sort = str(self.value)
 		if self.value:
-			self.value_display = '%s\n%s' % (self.value.strftime('%b %d'), pretty_date2(self.value))
+			self.value_display = '%s\n%s' % (self.value.strftime('%b %d'),
+			                                 task_cell_pretty_date2(self.value))
 			self.value_grouping = str(self.value.date())
 
 ##			if self.value.date() == dt.datetime.today().date():
