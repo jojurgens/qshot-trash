@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.api as api
 from qshot.qt import QtCore
 import qshot.gui.pages.entity_page
 import qshot.sql.helpers as sqh
@@ -21,8 +22,7 @@ class LoadManager(qshot.gui.pages.entity_page.LoadManager):
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         caller='', LOAD_ID=None, MEGALOAD=None, SECRET_ARGUMENT='', **swallow):
 		self._loadlog2("User>LoadManager.load() - caller: %s" % caller)
-		import qshot.api as api
-		query = api.find('User', query_name='user.LoadManager.load')
+		query = api.find('User', query_name='q::user.LoadManager.load')
 		assert query._raw is None
 		# todo 2015-07-05: make sure this is lazy executed
 

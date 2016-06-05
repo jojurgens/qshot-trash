@@ -154,7 +154,7 @@ class SideBar(sidebar.SideBar):
 		if conditions:
 			filters['conditions'] = conditions
 		if linked:
-			filters['linked'] = linked
+			filters['qq_linked'] = linked
 
 		with_thumbnail = self.f_with_thumbnails.isChecked()
 		with_path = self.f_with_paths.isChecked()

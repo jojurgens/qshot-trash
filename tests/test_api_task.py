@@ -2,6 +2,7 @@
 
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest, time
 import qshot.api as api
@@ -224,27 +225,27 @@ class test_Api_Shots_filtered_by_tasks(test_Api_Task):
 		# single status - filter by anim=fin
 		filters = self.make_filters([[['step', 'is', 'anim'],
 		                              ['status', 'is', ['fin']]]])
-		result = self.find('Shot', linked=filters)
+		result = self.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2', 's3']
 
 		user_filter = ['task_assignees', 'is',  [{'id': 0, 'shortname': 'frank'}]]
 		filters['Task']['conditions'][0]['conditions'].append(user_filter)
 
-		result2 = self.find('Shot', linked=filters)
+		result2 = self.find('Shot', qq_linked=filters)
 		assert [x.code for x in result2] == ['s2']
 
 	def test_multi_status_filters(self):
 		# multi status - filter by comp=wtg or rdy
 		filters = self.make_filters([[['step', 'is', 'comp'],
 		                              ['status', 'is', ['wtg','rdy']]]])
-		result = self.find('Shot', linked=filters)
+		result = self.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
 
 
 	def test_multi_tasks__all(self):
 		filters = self.make_filters([[['step', 'is', 'anim'], ['status', 'is', ['fin']]],
 		                             [['step', 'is', 'comp'], ['status', 'is', ['wtg']]]])
-		result = self.find('Shot', linked=filters)
+		result = self.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2']
 
 
@@ -252,10 +253,10 @@ class test_Api_Shots_filtered_by_tasks(test_Api_Task):
 		filters = \
 		    self.make_filters([[['step', 'is', 'light'], ['status', 'is', ['wtg']]],
 		                       [['step', 'is', 'comp'],  ['status', 'is', ['wtg']]]])
-		assert	self.find('Shot', linked=filters) == []
+		assert	self.find('Shot', qq_linked=filters) == []
 
 		filters['Task']['operator'] = 'any'
-		result = self.find('Shot', linked=filters)
+		result = self.find('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
 
 """

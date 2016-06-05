@@ -15,6 +15,7 @@ _CRITICAL = qshot.loggers.register_logger(_LOGNAME).critical
 def find(filters, extract=True, return_query=False, count_links=True, caller='', query_name=''):
 	_CRITICAL(unicode(filters))
 	initial_args = locals().copy()
+	query_name = query_name + ' > api.project.find'
 	if return_query:
 		raise Exception('return_query')
 
@@ -23,6 +24,7 @@ def find(filters, extract=True, return_query=False, count_links=True, caller='',
 	expressions = []
 
 	if filters:
+		# TODO: refaactor this to not use expressions
 		if filters.get('conditions'):
 			ids = map(int, filters['conditions']['conditions'][0][2])
 			expressions.append(m.Project.id.in_(ids))

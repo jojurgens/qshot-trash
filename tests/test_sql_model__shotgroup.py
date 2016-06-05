@@ -3,6 +3,7 @@
 import unittest
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 SQLITE = 1
 if SQLITE:

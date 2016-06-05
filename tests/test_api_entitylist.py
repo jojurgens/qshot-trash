@@ -1,5 +1,7 @@
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot.api
 qshot.api.RETURN_TYPE = 2
 

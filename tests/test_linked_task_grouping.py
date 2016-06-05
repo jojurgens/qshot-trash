@@ -1,3 +1,6 @@
+import os
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot.api as api
 import datetime as dt
 
