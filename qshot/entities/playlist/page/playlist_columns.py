@@ -12,12 +12,11 @@ if qshot.QGRID1:
 else:
 	import qshot.qgrid2.columns as qgrid_columns
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def getColumnsData(self):
 		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
-		self._columns_config = [
+		columns = [
 		    FilmStripColumn(gridConfig=gridConfig, width=128),
 		    ('id',            'id',         'id',          False, {'hidden': True}),
 		    ('name',          '',           'str',         True, {'wordwrap': True}),
@@ -43,12 +42,3 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    version_cell.VersionColumn('version',  'Version',
 		                               gridConfig=gridConfig, hidden=False)
 		    ]
-
-		self.args = {
-		    'gridConfig': gridConfig or {},
-		    'no_grouping': [],
-		    'defaultColumnWidths': {},
-		    'columns_hide': {},
-		    'tooltips': {}
-		}
-		self.do_that_thing()

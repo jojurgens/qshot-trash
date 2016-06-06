@@ -139,11 +139,6 @@ class SideBar(sidebar.SideBar):
 			box.signal_box_changed_2015.connect(self._emit_filters_changed)
 
 
-	def _emit_filters_changed(self):
-		self._debug('emit sidebar_filters_changed')
-		self.sidebar_filters_changed.emit()
-
-
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):

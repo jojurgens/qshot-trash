@@ -429,13 +429,13 @@ class ShowWhatBoxes(QtGui.QFrame):
 
 def _demo(sidebar_class, **kwargs):
 	from qshot.qt.window import MainWindow
-	import qshot.gui.main
-	settings = qshot.gui.main.Config(None)
+	import qshot.gui.main_config
+	settings = qshot.gui.main_config.GuiConfig(None)
 	from qshot.gui.widgets.searchField import SearchField
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(260, 900)
 
@@ -486,7 +486,7 @@ def _demo(sidebar_class, **kwargs):
 			    }
 			self.sidebar.set_saved_filters(bookmarks[1])
 
-	Demo.launch(dark=True)
+	Demo.launch(None, dark=True)
 
 if __name__ == '__main__':
 	_demo(SideBar)

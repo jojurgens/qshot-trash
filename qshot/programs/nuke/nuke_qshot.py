@@ -15,7 +15,8 @@ import qshot.gui.main
 
 
 class NukeQshot(qshot.gui.main.QshotWindow):
-    def __init__(self, parent=None):
+    def __init__(self, parent):
+		assert parent is not None
         super(NukeQshot, self).__init__()
         self.show()
         self.centralWidget().setContentsMargins(0,0,0,0)
@@ -33,7 +34,8 @@ class NukeQshot(qshot.gui.main.QshotWindow):
 
 
 class NukeQshotWidget(QtGui.QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent):
+		assert parent is not None
         super(NukeQshotWidget, self).__init__()
         self.QSHOT = qshot.gui.main.QshotWindow()
 

@@ -51,9 +51,6 @@ LOAD_FIRST = True
 LOAD_LAST = False
 SPACE = 0
 
-
-
-
 if CONFIG.SPLITTABWIDGET:
 	from qshot.qt.widgets.splitTabWidget import SplitTabWidget, _TabWidget
 	class __LazyWidgetBase(_TabWidget):
@@ -80,9 +77,14 @@ class LazyWidget(__LazyWidgetBase):
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 
+	def isVisibleEnough(self):
+		if not self.isVisible():
+			return False
+		return not (self.width() < 40 or self.height() < 40)
+
 	def resizeEvent(self, event):
 		super(LazyWidget, self).resizeEvent(event)
-		if self.isVisible() \
+		if self.isVisibleEnough() \
 		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()
 
@@ -131,7 +133,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			raise RuntimeError('MEGA')
 		self.APP = MEGA
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		#qshot._get_app_from_parent(pa
 
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 
@@ -140,7 +141,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		if not CONFIG.SPLITTABWIDGET:
 			self.tabBar().setObjectName('EntityTabs-tabBar')
-			self.setFrameStyle(QtGui.QFrame.NoFrame)
+			self.setDocumentMode(True) ##self.setFrameStyle(QtGui.QFrame.NoFrame)
 
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in SUBTAB_ARGS
@@ -179,15 +180,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				self.__debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
-				#daddy.setMinimumWidth(200)
 				QtGui.QApplication.processEvents()
-				#daddy.setMinimumWidth(0)
 		elif self.height() < 40:
 			self.__debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])
 			QtGui.QApplication.processEvents()
-			#daddy.setMinimumHeight(0)
 
 	def _getTabConfig(self):
 		return self._TabConfig_class(self)
@@ -198,18 +196,19 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	has_asset_shot = [u'big_buck_bunny', u'dmt', u'knerten_02', u'knutsen',
 		              u'pombar_2010_watermonster', u'solan', u'solan2', 'odd',
 		              u'solan2_animatic35', u'test_project', 'hakkebakke',
-	                  'hakkebakke_purgatory','elias']
+	                  'hakkebakke_purgatory','elias'] # dbconfig
 
 
 	def _buidLazyTabs(self):
-		for code, config in self._tabConfig.TABS:
-			if isinstance(config, dict):
-				class_ = config['class']
-				args = config.get('args',{})
-				self.addLazyTab(config['class'], config['code'], config['name'],
-								config['icon'], **args)
+		for code, function_or_config in self._tabConfig.TABS:
+			if isinstance(function_or_config, dict):
+				class_ = function_or_config['class']
+				args = function_or_config.get('args',{})
+				self.addLazyTab(function_or_config['class'],
+				                function_or_config['code'], function_or_config['name'],
+								function_or_config['icon'], **args)
 			else:
-				config()
+				function_or_config()
 
 
 	def addLazyTab(self, class_, tabname, label, icon, **kwargs):
@@ -217,8 +216,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		def build_method():
 			self.tabs[tabname] = class_(self, config_page=self.config_page, **kwargs)
 			self.tabs[tabname].fuckName = tabname
-			#self.lazyTabs[tabname].tabBar().DADDY_HACK = self
 			return self.tabs[tabname]
+
 		lazyWidget = LazyWidget(self, build_method, (tabname, label))
 		def ghgh(*x):
 			self.signal_subTabs_lazyWidgetBuilt.emit(*x)
@@ -290,6 +289,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.__debug('no data; abort entity_tabs.load')
 ##			self.debugLabelHack.setText('')
 			return
+
 ##		visible_tab = self.getv()
 
 ##		try:
@@ -856,12 +856,8 @@ class SidebarRight(EntityTabWidget):
 			config = self.config_page = self.daddy.config_page
 			self.TABS = []
 
-##			if config['has_details']:
-##				#self.sidePanel.addDetailsTab(self.details)
-##				self.details = self._build_sidebar_details_form()
-##				self.sidePanel.tabWidget.addTab(self.details,
-##					                            qicons.gui.form.getQIcon(),
-##					                            self.config_page['page_type'] + ' Details')
+			if config['page_type'] == 'Project':
+				self.TABS.append(['Project Details', self._addProjectDetailsTab])
 
 			if config.get('has_notes'):
 				self.TABS.append(['Note', self._addNoteTab])
@@ -875,7 +871,7 @@ class SidebarRight(EntityTabWidget):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
 ##					SCRATCH.addDragonframeTab(self, self.TABS)
 
-##			#self.TABS.append(['AnalSverd', self._addWhateverTab])
+			self.TABS.append(['AnalSverd', self._addWhateverTab])
 			if self.parentPageType=='PublishFile':
 				# I know - how to actually add tabs is pretty confusing and done in several ways
 				self.TABS.append(['PublishEvent', self._addPublishEventTab])
@@ -887,11 +883,14 @@ class SidebarRight(EntityTabWidget):
 				                  qicons.actions.save_grey.getQIcon())
 
 
+		def _addProjectDetailsTab(self):
+			import qshot.entities.project.page.project_details as project_details
+			self.daddy.addLazyTab(project_details.Details,
+				                  'Fuxk UO', 'Fitte',
+				                  qicons.actions.edit_document.getQIcon())
+
 	def _getTabConfig(self):
 		return self.SidebarRight_TabConfig(self)
-
-##	def load(self):
-##		self
 
 
 class QTakeTab(EntityTab):
@@ -1023,10 +1022,10 @@ class LinkedShotsTab(EntityTab):
 		super(LinkedShotsTab, self).__init__(parent, 'Shot', config_page)
 
 
-	def load(self, data):
+	def load(self, entities):
 		# VERSION TAB REFACTOR THIS, MAN!
 		filters = {'conditions': {
-			'conditions': [['sequence_id', 'is', [d['id'] for d in data]]],
+			'conditions': [['sequence_id', 'is', [d['id'] for d in entities]]],
 			'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='LinkedShotsTab')
 
@@ -1139,8 +1138,8 @@ WHERE `Asset`.retired = 0
 			self.content.clear()
 			return
 		filters = {'conditions': {
-			'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
-			'operator': 'and'}}
+		             'conditions': [['id', 'is', [d['shot_id'] for d in SHITTY_HACK_result]]],
+		             'operator': 'and'}}
 		self.content.loadManager.load(filters, clear=False, caller='ShotList_on_AssPage')
 
 
@@ -1179,6 +1178,7 @@ class LinkedVersionsTab(EntityTab):
 		if parentPageSelected:
 			self.load(parentPageSelected)
 
+
 SHOW_SUBPANEL = False
 class LinkedTasksTab(EntityTab):
 	_widget_namex = 'Task'
@@ -1196,36 +1196,6 @@ class LinkedTasksTab(EntityTab):
 		self.__debug(self._WIDGETNAMEX)
 		from qshot.sql.model import Task, _or
 
-##		ids = [e['id'] for e in data]
-##		page_type = self.parent_page_config['page_type']
-##		if not ids:
-##			self.content.clear()
-##			return
-##		if page_type=='Assetfile':
-##			data = data[0]
-##			if data['link_type'] in ('Project','Sequence'):
-##				self.content.clear()
-##			elif data['link_type'] == 'Asset':
-##				#ids = set([e['asset_id'] for e in data])
-##				records = Task.find(Task.asset_id==data['asset_id'])
-##			elif data['link_type'] == 'Shot':
-##				records = Task.find(Task.shot_id==data['shot_id'])
-##		elif page_type=='Asset':
-##			records = Task.find(Task.asset_id.in_(ids))
-##		elif page_type=='Shot':
-##			records = Task.find(Task.shot_id.in_(ids))
-##		elif page_type=='Task':
-##			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
-##			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
-##
-##			if asset_ids and shot_ids:
-##				records = Task.find(_or(Task.asset_id.in_(asset_ids),
-##								         Task.shot_id.in_(shot_ids)))
-##			elif asset_ids:
-##				records = Task.find(Task.asset_id.in_(asset_ids))
-##			elif shot_ids:
-##				records = Task.find(Task.shot_id.in_(shot_ids))
-
 		ids = [e['id'] for e in data]
 		page_type = self.parent_page_config['page_type']
 		if not ids:
@@ -1238,67 +1208,39 @@ class LinkedTasksTab(EntityTab):
 				self.content.clear()
 
 			elif data['link_type'] == 'Asset':
-				result = api.find('Task', Task.asset_id==data['asset_id'])
-				result2 = api.find('Task', ['asset_id','is',ids])
-				print 'LinkedTasksTab.load() - extra debug query 1'
-				assert result == result2
+				result = api.find('Task', ['asset_id','is',ids])
 
 			elif data['link_type'] == 'Shot':
-				result = api.find('Task', Task.shot_id==data['shot_id'])
-				result2 = api.find('Task', ['shot_id','is',ids])
-				print 'LinkedTasksTab.load() - extra debug query 2'
-				assert result == result2
+				result = api.find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Asset':
-			result = api.find('Task', Task.asset_id.in_(ids))
-			result2 = api.find('Task', ['asset_id','is',ids])
-			print 'LinkedTasksTab.load() - extra debug query 3'
-			assert result == result2
+			result = api.find('Task', ['asset_id','is',ids])
 
 		elif page_type=='Shot':
-			result = api.find('Task', Task.shot_id.in_(ids))
-			result2 = api.find('Task', ['shot_id','is',ids])
-			print 'LinkedTasksTab.load() - extra debug query 4'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',ids])
 
 		elif page_type=='Task':
 			asset_ids = [e['asset_id'] for e in data if e['asset_id']]
 			shot_ids = [e['shot_id'] for e in data if e['shot_id']]
 
 			if asset_ids and shot_ids:
-				result = api.find('Task', _or(Task.asset_id.in_(asset_ids),
-								              Task.shot_id.in_(shot_ids)))
-				result2 = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
+				result = api.find('Task', {'conditions':  [['shot_id','is',shot_ids],
 				                                            ['asset_id','is',asset_ids]],
 								            'operator': 'or'})
-				print 'LinkedTasksTab.load() - extra debug query 5'
-				assert result == result2
 
 			elif asset_ids:
-				result = api.find('Task', Task.asset_id.in_(asset_ids))
-				result2 = api.find('Task', ['asset_id','is',asset_ids])
-				print 'LinkedTasksTab.load() - extra debug query 6'
-				assert result == result2
+				result = api.find('Task', ['asset_id','is',asset_ids])
 
 			elif shot_ids:
-				result = api.find('Task', Task.shot_id.in_(shot_ids))
-				result2 = api.find('Task', ['shot_id','is',shot_ids])
-				print 'LinkedTasksTab.load() - extra debug query 7'
-				assert result == result2
+				result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Movie':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', Task.shot_id.in_(shot_ids))
-			result2 = api.find('Task', ['shot_id','is',shot_ids])
-			print 'LinkedTasksTab.load() - extra debug query 8'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Version':
 			shot_ids = list(set([x['shot_id'] for x in data]))
-			result = api.find('Task', Task.shot_id.in_(shot_ids))
-			result2 = api.find('Task', ['shot_id','is',shot_ids])
-			print 'LinkedTasksTab.load() - extra debug query 9'
-			assert result == result2
+			result = api.find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Take':
 			print 'Take page tasks disabled'
@@ -1308,12 +1250,6 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		result.sort_by(['link','step'], in_place=True)
-
-##		import qshot.config_tasks as config_tasks
-##		#extract = [e.extract() for e in result]
-##		extract = config_tasks.sort_tasks_by_step(result.raw)
-##		for i, e in enumerate(extract):
-##			e['SORT_FIELD'] = i
 
 # todo:
 ##		if CONFIG.TASK_TOTAL:
@@ -1400,26 +1336,20 @@ class LinkedTakesTab(EntityTab):
 				                             initialView='gridView',
 				                             toolbar_module = None)
 
-	def load(self, data):
-		try:
-			# some kind of bug here, not always reproducible
-			# seems after take is created, we may be passed the first row in shotlist,
-			# not the actual one
-			passed_id = data[0]['id']
-			parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
-			if parentPageSelection[0]['id'] != data[0]['id']:
-				data = parentPageSelection
-				print 'Take tab AFTER CREATED mismatch'
-		except:
-			pass
+	def load(self, entities):
+		# some kind of bug here, not always reproducible
+		# seems after take is created, we may be passed the first row in shotlist,
+		# not the actual one
+		passed_id = entities[0]['id']
+		parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+		if parentPageSelection[0]['id'] != entities[0]['id']:
+			entities = parentPageSelection
+			raise Exception('Take tab AFTER CREATED mismatch')
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
-		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in data]],
+		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
 				        #['project_id','is', self.parent_page_config['project']['id']],
 				        ['status','is_not', 'planned']]
-##		if hasattr(self.content.toolBar, 'subtabLabel'):
-##			self.content.toolBar.subtabLabel.setText(
-##				','.join([x['code'] for x in data])[:100])
 		self.content.GRID.LOADER.load(fancyfilters)
 
 	def reload(self):
@@ -1576,6 +1506,7 @@ class ProjectUsersTab(_base):
 		linked_entities = [e.extract() \
 				           for e in sorted(linked_entities, key=lambda x: x.firstname)]
 		self.content.GRID._afterLoad(linked_entities, caller='ProjectUsersTab.load')
+		self._setDebugLabelText(entities)
 
 	def clear(self):
 		self.content.GRID.clear()

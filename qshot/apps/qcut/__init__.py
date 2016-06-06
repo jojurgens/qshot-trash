@@ -1,6 +1,5 @@
 import os, sys
-__version__ = '2.1'
-__status__ = 'beta'
+__version__ = '3.0'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 
@@ -13,9 +12,9 @@ _d = os.path.dirname
 sourcefiles = _d(_d(_d(__file__))).replace('\\','/') +\
     '/sourcefiles/big_buck_bunny/'
 
-xml_prmr = sourcefiles + 'singleSequence_prmr.pcl'
-#xml_prmr = r"S:\pipeline\qscripts\qScripts_jj\qscripts\packages\qcut\sourcefiles\projects\multiple_tracks.xml"
-xml_fcp = sourcefiles + 'singleSequence_fcp_v5.xml'
+##xml_prmr = sourcefiles + 'singleSequence_prmr.pcl'
+###xml_prmr = r"S:\pipeline\qscripts\qScripts_jj\qscripts\packages\qcut\sourcefiles\projects\multiple_tracks.xml"
+##xml_fcp = sourcefiles + 'singleSequence_fcp_v5.xml'
 
 
 def qcut(projectname=''):
@@ -24,4 +23,4 @@ def qcut(projectname=''):
 	if sys.path[0] != here:
 		sys.path.insert(0, here)
 	import cutlist_gui
-	cutlist_gui.main(projectname=projectname)
+	return cutlist_gui.main(projectname=projectname)

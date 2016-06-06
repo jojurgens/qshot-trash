@@ -32,7 +32,7 @@ import qshot.qt.darkscheme as scheme
 import qshot.entities.config.page.config_menu as config_menu
 
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
-TM_QUERY = 0
+TM_QUERY  = 0
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Config'
@@ -54,7 +54,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._sidePanelLalaalal = self.GUI._buildSidePanel()
 
 	def editPanel(self):
-		return None
 		return self._sidePanelLalaalal.tabs['Edit']
 
 	def filterData(self, filters):
@@ -77,7 +76,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if what == 'duplicate_entry':
 			import qshot.api.config as config_api
 			new = db.duplicate(args['firstSelected'])
-			self.GRID.insertRows([new.extract()])
+			self.GRID.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('Config', args['selected'])

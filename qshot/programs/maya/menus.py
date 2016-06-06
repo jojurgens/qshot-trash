@@ -1,4 +1,5 @@
 import os
+import qshot
 from qshot.qt import QtCore, QtGui
 try:
 	import pymel.all as p
@@ -64,7 +65,7 @@ class qPlayerMenu(object): # junior = 1
 		# ----------------------------------------------------------------------
 
 		p.radioMenuItemCollection()
-		if os.getenv('USERNAME') in ('jo', 'joju'):
+		if qshot.USERNAME in ('jo', 'joju'):
 			def doDiddleDiddle(wat):
 				import qshot.programs.maya.shotPlaylistPanel as shotPlaylistPanel
 				reload(shotPlaylistPanel)

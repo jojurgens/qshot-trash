@@ -13,7 +13,7 @@ import sys
 import tempfile
 import subprocess
 import datetime, socket
-
+import qshot
 from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id, NoCrashThread
 from qshot.qt.tank.ui.thumbnail_widget import Ui_ThumbnailWidget
 import qshot.icons2 as qicons
@@ -25,10 +25,11 @@ class ThumbnailWidget(QtGui.QWidget):
 
 	thumbnail_changed = QtCore.Signal()
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		"""
 		Construction
 		"""
+		assert parent is not None
 		QtGui.QWidget.__init__(self, parent)
 		set_windows_app_id('ThumbnailWidget')
 
@@ -289,7 +290,7 @@ class ThumbnailWidget(QtGui.QWidget):
 			# tempfile.NamedTemporaryFile with delete=False.  Instead, we
 			# use tempfile.mkstemp which does practically the same thing!
 			path_tpl = tempfile.gettempdir() + '\\screengrab_%s_%s' \
-			    % (os.getenv('USERNAME', os.getenv('USERNAME')).lower(),
+			    % (qshot.USERNAME.lower(),
 			       datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'))
 
 			for i in range(100):

@@ -523,7 +523,8 @@ class TaskFilterRow(QtGui.QWidget):
 class _MatchOptions(QtGui.QWidget):
 	signal_matchOptionsChanged = QtCore.Signal()
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(_MatchOptions, self).__init__(parent)
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 

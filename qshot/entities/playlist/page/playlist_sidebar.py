@@ -48,11 +48,6 @@ class SideBar(sidebar.SideBar):
 			return []
 		return filters
 
-	def _emit_filters_changed(self, *x, **xx):
-		self._debug('')
-		#self.set_accordion_clearButton()
-		self.sidebar_filters_changed.emit()
-
 
 class PlayListBox(sidebar.FilterBox):
 	pass

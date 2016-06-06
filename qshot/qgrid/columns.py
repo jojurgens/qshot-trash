@@ -1,32 +1,67 @@
+from qshot import sdict
 from _import_modules import *
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 import qshot.loggers
 
+"""
+``ColumnConfig`` and ``ColumnConfig2`` contains a list of columns to display
+in the grid. This is a bit messy, as we're in the middle of a refactor here.
+Sorry.
+
+**args**
+
+``self args`` can contain overrides to the column config, so that we can
+specify various settings in a list, rather than having to write everything
+out iin detail. These include:
+
+  * gridConfig
+  * no_grouping
+  * defaultColumnWidths
+  * hideColumns2016 (columns_hide)
+  * tooltips
+
+``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
+"""
+
+class ColumnArgs(sdict):
+	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
+	this, rather than just a dict, so tha we can track the contents better"""
+	def __init__(self, **kwargs):
+		for key, typ in [('columns_hide',list),
+		                 ('defaultColumnWidths', list),
+		                 ('no_grouping', list),
+		                 ('tooltips', dict)]:
+			if key not in kwargs:
+				if typ==list:
+					kwargs[key] = []
+				else:
+					kwargs[key] = {}
+		super(ColumnArgs, self).__init__(kwargs)
+
+class GridConfig(sdict):
+	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
+	this, rather than just a dict, so tha we can track the contents better"""
+	pass
+
 class ColumnConfig(object):
-	"""
-	Helper class to build a list of columns to display in the grid.
-	"""
 	def do_that_thing(self, auditing=True):
 		self.columns = []
-		defaultWidths = self.args['defaultColumnWidths']
+		defaultWidths = self.args.get('defaultColumnWidths')
 ##		widthOverrides = self.args['gridConfig'].get('columnOverrides', {}).get('width', {})
 		widthOverrides = None
 		for entry in self._columns_config:
 			if isinstance(entry, (list,tuple)):
 				code, name, datatype, editable, config = entry
 				config = config or {}
-				col = self._create_column_entry(code, name, datatype, defaultWidths,
-								                editable, widthOverrides, **config)
+				entry = self._create_column_entry(code, name, datatype, defaultWidths,
+				                                  editable, widthOverrides, **config)
 				if config:
-					col.update(config)
+					entry.update(config)
 
-				if col['width'] == 0 and col['code'] not in ('hack',' ') and not col['private']:
+				if entry['width'] == 0 and entry['code'] not in ('hack',' ') and not entry['private']:
 ##					print "ERROR: '%s' column width is 0" % col['code']
-					col['width'] = 50
-
-				self.applyOverrides(col)
-				self.columns.append(col)
+					entry['width'] = 50
 			else:
 				code  = entry.code
 				if not isinstance(entry, Column):
@@ -40,8 +75,8 @@ class ColumnConfig(object):
 ##					print 'ERROR: %s width is 0' % entry.code
 					entry.width = 50
 
-				self.applyOverrides(entry)
-				self.columns.append(entry)
+			self.applyOverrides(entry)
+			self.columns.append(entry)
 
 		if auditing and 'created_by_str' not in [c['code'] for c in self.columns]:
 			self._add_auditing_columns(None, defaultWidths, widthOverrides)
@@ -61,16 +96,16 @@ class ColumnConfig(object):
 	                          widthOverrides=None):#, insertAfter=None):
 		colummn_names = [c['code'] for c in self.columns]
 		for code, name, datatype in [
-	        ('created_by_str',    'Created by',  'userlist'),
-	        ('created_at',        'Created on',  'date'),
-	        ('updated_by_str',    'Updated by',  'userlist'),
-	        ('updated_at',        'Updated on',  'date')]:
+		    ('created_by_str',    'Created by',  'userlist'),
+		    ('created_at',        'Created on',  'date'),
+		    ('updated_by_str',    'Updated by',  'userlist'),
+		    ('updated_at',        'Updated on',  'date')]:
 			if code not in colummn_names:
 				entry = self._create_column_entry(code, name, datatype, defaultWidths,
-					                              False, widthOverrides,
-					                              hidden=True,
-					                              auditing=True,
-					                              columnGroup='Auditing')
+				                                  False, widthOverrides,
+				                                  hidden=True,
+				                                  auditing=True,
+				                                  columnGroup='Auditing')
 			self.columns.append(entry)
 
 
@@ -91,6 +126,11 @@ class ColumnConfig(object):
 		    'width':    defaultWidths.get(code, 50)
 		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 		}
+		if code in self.args.get('hideColumns2016', []):
+			if 'hidden' in kwargs:
+				raise qshot.ArgumentError('hidden specified in both self.args and column config')
+			col['hidden'] = True
+
 		col.update(kwargs)
 		h.dict_update(col, {'private': False, 'hidden': False})
 		return col
@@ -123,62 +163,38 @@ class ColumnConfig(object):
 
 	def set_tooltip(self):
 		pass
+	setToolTip = set_tooltip
 
 
+class ColumnConfig2(ColumnConfig):
+	_insert_tasks_after_column = None
 
-"""
-		def __init__(self,
-	             code=None,
-	             nicename=qshot.NO_VALUE,
-	             datatype=qshot.NO_VALUE,
-	             editable=qshot.NO_VALUE,
-	             gridConfig=None,
-	             **kwargs):
-		args = dict((k,v) for k,v in locals().items() \
-		            if v not in (None,-1,'',qshot.NO_VALUE) \
-		            and k in ('code', 'nicename', 'datatype',
-		                      'editable', 'gridConfig'))
-		#kwargs.update(args)
+	def __init__(self, projectname='', gridConfig=None, **swallow):
+		self.projectname = projectname
 		self.gridConfig = gridConfig
-		self.columnType = self.__class__.__name__
-		if self.columnType == 'TaskCodeColumn':
-			self
 
+		self.settings = self.args = self._setColumnArgs()
+		self._columns_config = self.getColumnsData()
+		if self._insert_tasks_after_column:
+			# qshot specific; maybe this shouldn't be here
+			self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+		self.do_that_thing()
+		self.addExtraStuff()
+		self.setToolTip()
 
-		self.__dict__ = self._global_defaults.copy()
-		if 'name' in self._defaults and 'code' not in self._defaults:# goddamn stupidity
-			self._defaults['code'] = self._defaults['name']
-		elif 'name' in self._defaults and 'code' in self._defaults:
-			assert self._defaults['code'] == self._defaults['name']
+	def addExtraStuff(self):
+		pass
 
-		self.__dict__.update(self._defaults.copy())
+	def getSettingsData(self):
+		return {}
 
-		# Some defaults may override passed values when we just do dict update,
-		# so make sure they're set correctly
-		if code not in (None,-1,'',qshot.NO_VALUE):
-			self.code = code
-		self.name = self.code # goddamn stupidity
+	def _setColumnArgs(self):
+		settings = self.getSettingsData()
+		if 'gridConfig' in settings:
+			raise Exception("'gridConfig' in settings")
+		settings['gridConfig'] = self.gridConfig
+		return ColumnArgs(**settings)
 
-		if nicename not in (None,-1,'',qshot.NO_VALUE):
-			self.nicename = nicename
-		elif not self.nicename:
-			self.nicename = self._get_nicename(self.code)
-
-		if datatype not in (None,-1,'',qshot.NO_VALUE):
-			self.datatype = datatype
-		if editable not in (None,-1,'',qshot.NO_VALUE):
-			self.editable = editable
-		if not hasattr(self, 'code'):
-			if not self.name:
-				raise qshot.ArgumentError('code/name missing in column definition')
-			self.code = self.name
-
-		self._CODE = code
-		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), because passed callables
-			# aren't included for some reason
-			setattr(self, k, v)
-"""
 
 
 class Column(DictMixin):
@@ -221,7 +237,7 @@ class Column(DictMixin):
 
 	More things only used in a few places (silly names to make them easier to find)
 	* columnIsDraggable
-    """
+	"""
 	_IS_COLUMN_CLASS = True
 	_global_defaults = {
 	    'code': '',
@@ -263,9 +279,6 @@ class Column(DictMixin):
 
 	    'font': {}
 	}
-	"""
-	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
-	"""
 	_defaults = {}
 	def __init__(self,
 	             code = None,
@@ -275,8 +288,8 @@ class Column(DictMixin):
 	             gridConfig = None,
 	             **kwargs):
 		args =  dict((k,v) for k,v in locals().items() \
-		            if v and k in ('code', 'nicename', 'datatype',
-		                           'editable', 'gridConfig'))
+		             if v and k in ('code', 'nicename', 'datatype',
+		                            'editable', 'gridConfig'))
 		kwargs.update(args)
 		self.gridConfig = gridConfig
 
@@ -342,7 +355,7 @@ class ColumnList(DictMixin):
 
 			if c.get('tooltip'):
 				c['tooltip'] = '<b>%s</b><br>%s' \
-			        % (c['nicename'], c['tooltip'].replace('\n','<br>'))
+				    % (c['nicename'], c['tooltip'].replace('\n','<br>'))
 			else:
 				c['tooltip'] = '<b>%s</b>' % c['nicename']
 
@@ -529,7 +542,7 @@ class ColumnList(DictMixin):
 			if default:
 				return default
 			raise TypeError('Expected column number (int) or name (string), got %s'\
-						    % str(type(x)).split("'")[1].split("'")[0])
+			                % str(type(x)).split("'")[1].split("'")[0])
 
 		if num > len(self._columns_) and default != -1:
 			return default

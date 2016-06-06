@@ -31,7 +31,7 @@ class ToolBar(ToolBar):
 ##			return cmd
 ##		bat = Path().tempfile(suffix='.bat').write(cmd)
 ##		print bat
-##		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##		if qshot.USERNAME in ('jo','joju'):
 ##			clipboard = QtGui.QApplication.clipboard()
 ##			clipboard.setText(cmd)
 ##		bat.startfile()
@@ -44,7 +44,7 @@ class ToolBar(ToolBar):
 ##		bat = Path().tempfile(suffix='.bat').write(cmd)
 ##		print cmd
 ##		print bat
-##		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##		if qshot.USERNAME in ('jo','joju'):
 ##			clipboard = QtGui.QApplication.clipboard()
 ##			clipboard.setText(cmd)
 ##		bat.startfile()

@@ -288,7 +288,10 @@ class GuiConfig(object):
 ##				except Exception as err:
 ##					print 'Failed to save initial_project setting:', repr(err)
 			elif 'Entity' in str(v):
-				raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
+				if k=='initial_project':
+					qsettings.setValue(k, v['id'])
+				else:
+					raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
 ##				print 'setValue:',k,v
 				qsettings.setValue(k, v)

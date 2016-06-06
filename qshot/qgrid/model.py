@@ -1100,7 +1100,7 @@ if __name__=='__main__':
 	#m.ModelTest(grid.model())
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 
-	widget = QtGui.QWidget()
+	widget = QtGui.QWidget(None)
 	lay = QtGui.QVBoxLayout(widget)
 	lay.addWidget(grid.gridView)
 

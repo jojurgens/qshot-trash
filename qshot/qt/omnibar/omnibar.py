@@ -46,7 +46,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 
 		painter.save()
 
-		doc = QtGui.QTextDocument()
+		doc = QtGui.QTextDocument(self)
 		doc.setDefaultStyleSheet(constants.STYLE)
 		srcindex = index.model().mapToSource(index)
 		editortext = self._editor.text()
@@ -116,8 +116,9 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_completerClass = OmniCompleter
 	_delegateClass = OmnibarDelegate
 
-	def __init__(self, parent=None, loader=None,
+	def __init__(self, parent, loader=None,
 	             showSpinner=True, autoClose=False):
+		assert parent is not None
 		super(Omnibar, self).__init__(parent)
 
 		self._autoClose = autoClose

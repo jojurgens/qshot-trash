@@ -6,7 +6,8 @@ class DropThumbnail(QtGui.QPushButton):
 	signal_receivedDrop = QtCore.pyqtSignal(list)
 	__debug = log.register_logger(_LOGNAME).debug
 
-	def __init__(self, parent=None, setImageOnDrop=True):
+	def __init__(self, parent, setImageOnDrop=True):
+		assert parent is not None
 		super(DropThumbnail, self).__init__(parent)
 		self.__debug('')
 		self.id = -666

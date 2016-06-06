@@ -239,20 +239,20 @@ class EntityPage_Gui(object):
 				# build the right side panel that will contain notes, project details, etc
 				self.sidePanel = self._buildSidePanel()
 
-
-	def _buildSidePanel(self):
-		self.__log.debug('')
-		panel = self.page_layout.mainSplitter_rightWidget
-		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
-		                                   'projectname': self.config_page['projectname'],
-		                                   'page_type':   self.config_page['page_type'],
-		                                   'app_id':      self.config_global['app_id'],
-		                                   'config_global': self.config_global},
-		                                  HACK_SHIT_daddy_Page = self.page,
-		                                  tabPosition = QtGui.QTabWidget.East)
-		panel._uglyHack_injectSplitter(self.page_layout,
-		                               self.config_page['name']+'/sidePanel/splitter_center')
-		return tabWidget
+# what the fuck happened here?
+##	def _buildSidePanel(self):
+##		self.__log.debug('')
+##		panel = self.page_layout.mainSplitter_rightWidget
+##		tabWidget = panel.insertTabWidget({'config_page': self.config_page,
+##		                                   'projectname': self.config_page['projectname'],
+##		                                   'page_type':   self.config_page['page_type'],
+##		                                   'app_id':      self.config_global['app_id'],
+##		                                   'config_global': self.config_global},
+##		                                  HACK_SHIT_daddy_Page = self.page,
+##		                                  tabPosition = QtGui.QTabWidget.East)
+##		panel._uglyHack_injectSplitter(self.page_layout,
+##		                               self.config_page['name']+'/sidePanel/splitter_center')
+##		return tabWidget
 
 	"""
 	2.5:
@@ -260,6 +260,35 @@ class EntityPage_Gui(object):
 		   and self.page_type=='Shot':
 			SCRATCH.addScreenplayTab(self, TAB)
 	"""
+
+
+	def _buildSidePanel(self):
+		self.__log.debug('')
+		import qshot.gui.pages.entity_tabs as entity_tabs
+		self.sidePanel = entity_tabs.SidebarRight(self.widget,
+		                                          {'config_page':self.config_page,
+		                                           'projectname': self.config_page['projectname'],
+		                                           'page_type': self.config_page['page_type'],
+		                                           'app_id': self.config_global['app_id'],
+		                                           'config_global': self.config_global},
+		                                          HACK_SHIT_daddy_Page = self,
+		                                          MEGA = self.APP)
+		self.sidePanel.setTabPosition(QtGui.QTabWidget.East)
+		self.page_layout.mainSplitter_rightLayout.setContentsMargins(5,0,0,0) # ltrb
+
+		import qshot.qt.widgets.stateful as stateful
+		self.page_layout.mainSplitter_right_horSplitter = \
+		    stateful.StatefulSplitter(self.page_layout,
+		                              self.config_page['name']+'/splitter_center',
+		                              initialSize = (None, 100),
+		                              stretchFactor = [(0,1),(1,0)])
+
+		rightSplitter = self.page_layout.mainSplitter_right_horSplitter
+		rightSplitter.addWidget(self.sidePanel)
+		self.page_layout.mainSplitter_rightLayout.addWidget(rightSplitter)
+		return self.sidePanel
+
+
 	@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()
@@ -439,19 +468,6 @@ class EntityPage_Gui(object):
 		return sidebar
 
 
-	def _build_sidebar_details_form(self):
-		"""Only used to build the Project page details panel at the moment"""
-		# Todo: Make this page and project dependent
-		tm = ttm()
-		self.__log.debug('')
-		module = self._get_module(self.projectname, 'details_form')
-		if not module:
-			return None
-		details = module.DetailsForm(self.widget, self.projectname)
-		print '_build_details_tab', round(ttm()-tm, 2)
-		return details
-
-
 	def _build_details_tab(self):
 		self.__log.debug('')
 
@@ -592,7 +608,8 @@ class EntityPage_Gui(object):
 			toolbar = tb3.ToolBar(self.widget,
 			                      page = self.page,
 			                      config_page = self.config_page,
-			                      view_controller=self.CONTROLLER)# todo: self.classes
+			                      view_controller=self.CONTROLLER,
+			                      MEGA = self.APP)# todo: self.classes
 
 		# set the view buttons state (grid, thumbs, cards)
 		if hasattr(toolbar, 'view_buttons'):

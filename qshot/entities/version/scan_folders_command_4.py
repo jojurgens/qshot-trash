@@ -108,7 +108,7 @@ def scan_versions_command(entities, steps=None, projectname='', execute=True, de
 ##			bat = Path().tempfile(suffix='.bat').write(command)
 ##			print command
 ##			bat.startfile()
-##			if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+##			if qshot.USERNAME in ('jo','joju'):
 ##				clipboard = QtGui.QApplication.clipboard()
 ##				clipboard.setText(command)
 ##		return command

@@ -78,7 +78,8 @@ class XTreeWidget(QtGui.QTreeWidget):
     HoverMode = enum('NoHover', 'HoverRows', 'HoverItems')
     TraverseMode = enum('DepthFirst', 'BreadthFirst')
 
-    def __init__(self, parent=None, delegateClass=None):
+    def __init__(self, parent, delegateClass=None):
+        assert parent is not None
         super(XTreeWidget, self).__init__(parent)
 
         if delegateClass is None:

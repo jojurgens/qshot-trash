@@ -464,8 +464,8 @@ class GridLoader(object):
 		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog(message)
 		parent = self.parent
-		if inject:
-			raise Exception('inject')
+##		if inject:
+##			raise Exception('inject')
 		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
 		entitylist = extract_entitylist(entitylist)
 
@@ -514,9 +514,9 @@ class GridLoader(object):
 
 		h = parent.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')
-		parent.CONTROLLER.updateView(entitylist,
-		                             emit_layout_changed = True,
-		                             inject = inject)
+		parent.CONTROLLER.load(entitylist,
+		                       emit_layout_changed = True,
+		                       inject = inject)
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 		if self.entityList is not parent.CONTROLLER.sourceData():

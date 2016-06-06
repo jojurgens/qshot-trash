@@ -31,7 +31,8 @@ class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
 	_app_id = ('qScripts','MailWindow_%s' % qshot.__version__)
 	signal_saved_report = QtCore.pyqtSignal(int)
 
-	def __init__(self, parent=None, qshot_instance=None):
+	def __init__(self, parent, qshot_instance=None):
+		assert parent is not None
 		super(MainWindow, self).__init__(parent)
 		set_windows_app_id('BugReport')
 		self.DICT = self.__dict__

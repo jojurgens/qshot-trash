@@ -97,7 +97,7 @@ class Ui_Dialog(object):
 
 		# goddamn _pyside_hack
 		self.buttonBox.accepted.connect(lambda: Dialog.accept())
-		self.buttonBox.rejected.connect(lambda: Dialog.accept())
+		self.buttonBox.rejected.connect(lambda: Dialog.reject())
 
 ##		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("accepted()")), Dialog.accept)
 ##		QtCore.QObject.connect(self.buttonBox, QtCore.SIGNAL(_fromUtf8("rejected()")), Dialog.reject)

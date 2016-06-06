@@ -282,7 +282,7 @@ class TagEditPanel(QtGui.QWidget):
 def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=True):
 	rightSideBarLayout = page.sidebar_right_tabwidget.parent().layout()
 	if separator:
-		rightSideBarLayout.addWidget(sep.Separator())
+		rightSideBarLayout.addWidget(sep.Separator(self))
 	rightSideBarLayout.addWidget(widget)
 	return rightSideBarLayout
 
@@ -291,7 +291,7 @@ def injectWidget_notePanel(page, widget, separator=True):
 		return
 	layout = page.notePanel().layout()
 	if separator:
-		layout.addWidget(sep.Separator())
+		layout.addWidget(sep.Separator(self))
 	layout.addWidget(widget)
 	return layout
 

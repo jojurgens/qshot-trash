@@ -284,7 +284,8 @@ def copy_source_image_th25(*args, **kwargs):
 
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
-	def __init__(self, parent=None, entity_type=''):
+	def __init__(self, parent, entity_type=''):
+		assert parent is not None
 		super(Thumbnail, self).__init__(parent)
 		self.entity_type = entity_type
 		self.id = -666

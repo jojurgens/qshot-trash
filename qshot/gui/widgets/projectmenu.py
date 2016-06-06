@@ -24,7 +24,7 @@ class ProjectMenu(QtGui.QMenu):
 	    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
 	    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
-	def __init__(self, parent=None, button=None):
+	def __init__(self, parent, button=None):
 		super(ProjectMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
@@ -211,8 +211,9 @@ class ProjectMenuButton(QtGui.QPushButton):
 	useGetValue = True
 	def __init__(self, parent):
 		super(ProjectMenuButton, self).__init__(parent)
+		self.setText('Select Project')
+
 		self.menu = ProjectMenu(self, self)
-		self.menu.changed.connect(self.changed)
 		self.menu.changed.connect(self.changed)
 
 	def setProject(self, project):

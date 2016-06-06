@@ -2,6 +2,7 @@
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+_translate = tr
 utf8 = unicode
 utf = unicode
 _fromUtf8 = unicode
@@ -18,6 +19,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.formLayout = QtGui.QFormLayout()
+		self.formLayout.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout.setObjectName(_fromUtf8("formLayout"))
 
 		self.label_firstname = QtGui.QLabel(self.centralwidget)
@@ -56,7 +58,7 @@ class Ui_MainWindow(object):
 		self.label_location.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_location.setObjectName(_fromUtf8("label_location"))
 
-		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.label_location)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.label_location)
 		self.field_location = QtGui.QComboBox(self.centralwidget)
 		self.field_location.setObjectName(_fromUtf8("field_location"))
 
@@ -65,47 +67,56 @@ class Ui_MainWindow(object):
 		self.field_location.addItem(_fromUtf8(""))
 		self.field_location.addItem(_fromUtf8(""))
 		self.field_location.addItem(_fromUtf8(""))
-		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_location)
+		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.field_location)
 		self.label_email = QtGui.QLabel(self.centralwidget)
 		self.label_email.setMinimumSize(QtCore.QSize(62, 0))
 		self.label_email.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_email.setObjectName(_fromUtf8("label_email"))
 
-		self.formLayout.setWidget(4, QtGui.QFormLayout.LabelRole, self.label_email)
+		self.formLayout.setWidget(5, QtGui.QFormLayout.LabelRole, self.label_email)
 		self.field_email = QtGui.QLineEdit(self.centralwidget)
 		self.field_email.setObjectName(_fromUtf8("field_email"))
 
-		self.formLayout.setWidget(4, QtGui.QFormLayout.FieldRole, self.field_email)
+		self.formLayout.setWidget(5, QtGui.QFormLayout.FieldRole, self.field_email)
 		self.field_email_private = QtGui.QLabel(self.centralwidget)
 		self.field_email_private.setMinimumSize(QtCore.QSize(62, 0))
 		self.field_email_private.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.field_email_private.setObjectName(_fromUtf8("field_email_private"))
 
-		self.formLayout.setWidget(5, QtGui.QFormLayout.LabelRole, self.field_email_private)
+		self.formLayout.setWidget(6, QtGui.QFormLayout.LabelRole, self.field_email_private)
 		self.label_email_private = QtGui.QLineEdit(self.centralwidget)
 		self.label_email_private.setObjectName(_fromUtf8("label_email_private"))
 
-		self.formLayout.setWidget(5, QtGui.QFormLayout.FieldRole, self.label_email_private)
+		self.formLayout.setWidget(6, QtGui.QFormLayout.FieldRole, self.label_email_private)
 		self.label_phone = QtGui.QLabel(self.centralwidget)
 		self.label_phone.setMinimumSize(QtCore.QSize(62, 0))
 		self.label_phone.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_phone.setObjectName(_fromUtf8("label_phone"))
 
-		self.formLayout.setWidget(6, QtGui.QFormLayout.LabelRole, self.label_phone)
+		self.formLayout.setWidget(7, QtGui.QFormLayout.LabelRole, self.label_phone)
 		self.field_phone = QtGui.QLineEdit(self.centralwidget)
 		self.field_phone.setObjectName(_fromUtf8("field_phone"))
 
-		self.formLayout.setWidget(6, QtGui.QFormLayout.FieldRole, self.field_phone)
+		self.formLayout.setWidget(7, QtGui.QFormLayout.FieldRole, self.field_phone)
 		self.label_info = QtGui.QLabel(self.centralwidget)
 		self.label_info.setMinimumSize(QtCore.QSize(62, 0))
 		self.label_info.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_info.setObjectName(_fromUtf8("label_info"))
 
-		self.formLayout.setWidget(7, QtGui.QFormLayout.LabelRole, self.label_info)
+		self.formLayout.setWidget(8, QtGui.QFormLayout.LabelRole, self.label_info)
 		self.field_info = QtGui.QLineEdit(self.centralwidget)
 		self.field_info.setObjectName(_fromUtf8("field_info"))
 
-		self.formLayout.setWidget(7, QtGui.QFormLayout.FieldRole, self.field_info)
+		self.formLayout.setWidget(8, QtGui.QFormLayout.FieldRole, self.field_info)
+		self.label_assign_tasks = QtGui.QLabel(self.centralwidget)
+		self.label_assign_tasks.setObjectName(_fromUtf8("label_assign_tasks"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.label_assign_tasks)
+		self.field_assign_tasks = QtGui.QCheckBox(self.centralwidget)
+		self.field_assign_tasks.setChecked(True)
+		self.field_assign_tasks.setObjectName(_fromUtf8("field_assign_tasks"))
+
+		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.field_assign_tasks)
 		self.verticalLayout.addLayout(self.formLayout)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
@@ -187,25 +198,26 @@ class Ui_MainWindow(object):
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.retranslateUi(MainWindow)
-		self.field_location.setCurrentIndex(1)
+		self.field_location.setCurrentIndex(0)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
-		MainWindow.setWindowTitle(QtGui.QApplication.translate("MainWindow", "MainWindow", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_firstname.setText(QtGui.QApplication.translate("MainWindow", "First Name", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_lastname.setText(QtGui.QApplication.translate("MainWindow", "Last Name", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_working.setText(QtGui.QApplication.translate("MainWindow", "Working", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_location.setText(QtGui.QApplication.translate("MainWindow", "Location", None, QtGui.QApplication.UnicodeUTF8))
-		self.field_location.setItemText(1, QtGui.QApplication.translate("MainWindow", "Oslo", None, QtGui.QApplication.UnicodeUTF8))
-		self.field_location.setItemText(2, QtGui.QApplication.translate("MainWindow", "Grini", None, QtGui.QApplication.UnicodeUTF8))
-		self.field_location.setItemText(3, QtGui.QApplication.translate("MainWindow", "External", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_email.setText(QtGui.QApplication.translate("MainWindow", "Email", None, QtGui.QApplication.UnicodeUTF8))
-		self.field_email_private.setText(QtGui.QApplication.translate("MainWindow", "Private Email", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_phone.setText(QtGui.QApplication.translate("MainWindow", "Phone", None, QtGui.QApplication.UnicodeUTF8))
-		self.label_info.setText(QtGui.QApplication.translate("MainWindow", "Info", None, QtGui.QApplication.UnicodeUTF8))
-		self.clearButton.setText(QtGui.QApplication.translate("MainWindow", "Clear", None, QtGui.QApplication.UnicodeUTF8))
-		self.cancelButton.setText(QtGui.QApplication.translate("MainWindow", "Cancel", None, QtGui.QApplication.UnicodeUTF8))
-		self.saveButton.setText(QtGui.QApplication.translate("MainWindow", "Save", None, QtGui.QApplication.UnicodeUTF8))
+		MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow", None))
+		self.label_firstname.setText(_translate("MainWindow", "First Name", None))
+		self.label_lastname.setText(_translate("MainWindow", "Last Name", None))
+		self.label_working.setText(_translate("MainWindow", "Working", None))
+		self.label_location.setText(_translate("MainWindow", "Location", None))
+		self.field_location.setItemText(1, _translate("MainWindow", "Oslo", None))
+		self.field_location.setItemText(2, _translate("MainWindow", "Grini", None))
+		self.field_location.setItemText(3, _translate("MainWindow", "External", None))
+		self.label_email.setText(_translate("MainWindow", "Email", None))
+		self.field_email_private.setText(_translate("MainWindow", "Private Email", None))
+		self.label_phone.setText(_translate("MainWindow", "Phone", None))
+		self.label_info.setText(_translate("MainWindow", "Info", None))
+		self.label_assign_tasks.setText(_translate("MainWindow", "Assign Tasks", None))
+		self.clearButton.setText(_translate("MainWindow", "Clear", None))
+		self.cancelButton.setText(_translate("MainWindow", "Cancel", None))
+		self.saveButton.setText(_translate("MainWindow", "Save", None))
 
 
 if __name__ == "__main__":

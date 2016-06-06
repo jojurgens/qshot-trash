@@ -4,22 +4,21 @@
 """
 Qpath is an object-oriented front end to the file/directory functions
 scattered throughout several Python library modules. It's based on Jason
-Orendorff's *path.py* and *UniPath* by Mike Orr. Aditionally, parts of the
-documentation you're currently reading has been borrowed from *UniPath*.
+Orendorff's *path.py* and *UniPath* by Mike Orr.
 
-Qpath takes an even more 'Everything AND the kitchen sink' approach than
+Qpath take a more 'Everything AND the kitchen sink' approach - even more than
 Orendorff and Orr, and has stronger support for Windows. It retains the
 naming conventions used by the os.path module, but changes the behaviour of
 several standard os.path functions, so that they behave in a more logical way
 on Windows. Qpath also implements a number of functions that rely on Windows
 APIs, mostly taken from Tim Webber's thing.
 
-The API has been streamlined to focus on what the application developer wants
+The API has been streamlined to focus on what the user wants
 to do rather than on the lowest-level operations; e.g., ``.mkdir()`` succeeds
 silently if the directory already exists, and ``.rmtree()`` doesn't barf if the
 target is a file or doesn't exist.  This allows the developer to write simple
 calls that "just work" rather than entire if-stanzas to handle low-level
-details s/he doesn't care about.  This makes applications more self-documenting
+details he or she doesn't care about.  This makes applications more self-documenting
 and less cluttered.
 """
 
@@ -35,19 +34,17 @@ try:
 except:
 	import pathstr as _pathstr
 
-import socket as _socket
 FILELIST = list
 
 _base = os.path.supports_unicode_filenames and unicode or str
 _getcwd = os.getcwd
 _os = os
 os_path = os.path
-
 _isfile = os.path.isfile
 _isdir = os.path.isdir
 _split = os.path.split
 _splitext = os.path.splitext
-NT = os.name == 'nt'
+_NT = os.name == 'nt'
 
 DEFAULT_ENCODING = 'utf-8'
 _textmode = 'r'
@@ -62,23 +59,12 @@ if hasattr(file, 'newlines'):
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
                    'jp2', 'jpx', ]
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # should only be formats supported by ffmpeg
+FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 
 class PathWalkWarning(Warning):
 	pass
 
-# same class twice cant be obfuscated
-##if os.name=='nt':
-##	class PathMissing(WindowsError):
-##		def __init__(self, path, locals_=None, **kwargs):
-##			self.message = "The system cannot find the file specified: '%s'" % unicode(path)
-##			self.locals = locals_ and locals_.copy() or None
-##			self.__dict__.update(kwargs)
-##			#raise WindowsError(path)
-##		def __str__(self):
-##			return repr(self.message)
-##else:
 class PathMissing(OSError):
 	def __init__(self, path, locals_=None, **kwargs):
 		self.message = "The system cannot find the file specified: '%s'" % unicode(path)
@@ -99,8 +85,9 @@ def _handleException(exc, mode, warningObject):
 
 
 class PathStr(_base):
-	"""	Base class for constructing paths as unicode or string objects. Uses
-	``unicode`` for Windows; ``str`` for Posix.
+	"""
+	Base class for constructing paths as unicode or string objects. Uses
+	``unicode`` for Windows; ``str`` for Posix. (HUH?)
 
 	Incorporates code from ``AbstractPath`` by Mike Orr, ``path`` by Jason
 	Orendorff and ``path`` by Jurgen Uerner.
@@ -111,9 +98,9 @@ class PathStr(_base):
 	Any method that requires accessing the file system is kept outside this class
 	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
 
-	On Windows, the default behaviour is to use forward slashes, except when passed
-	string contains backslashes, or is a unc path (eg ``\\server\myFolder`).
-
+	On Windows, unless ``Path.backslash`` is ``True`` the default behaviour is
+	to use forward slashes - except when passed strings where the *first* slash
+	is a backslash, or when passed a unc path (eg ``\\server\myFolder`).
 	"""
 	BACKSLASH = False
 
@@ -245,11 +232,6 @@ class PathStr(_base):
 		join = self._join(_base(self), *args)
 		return self.__class__(join)
 
-##	@classmethod
-##	def cwd(class_):
-##		""" Return the current working directory as a path object. """
-##		return class_(os.getcwd())
-
 
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
@@ -273,15 +255,11 @@ class PathStr(_base):
 			return resultStr
 		return self.__class__(resultStr)
 
-# nah
-##	def __getitem___(self, i):
-##		return self.__class__(unicode(self[i]))
-##	__getslice___ = __getitem___
 
 	def __radd__(self, other):
 		return other + unicode(self)
 
-	#
+
 	def __div__(self, rel): # orendorff
 		""" The / operator joins paths. ::
 
@@ -479,7 +457,7 @@ class PathStr(_base):
 	# splitting paths
 	def ___splitting_paths(self): pass
 
-	def splitall(self, stripFirstSlash=NT): # AbstractPath
+	def splitall(self, stripFirstSlash=(os.name=='nt')): # AbstractPath
 		r""" Return a list of the path components in this path.
 
 		The first item in the list will be a path. Its value will be either
@@ -511,7 +489,7 @@ class PathStr(_base):
 		parts.reverse()
 
 		# handle unc
-		if NT and (parts[0]=='//' or parts[0]=='\\\\'):
+		if (os.name=='nt') and (parts[0]=='//' or parts[0]=='\\\\'):
 			parts2 = [parts[0]+parts[1]]
 			parts2 += parts[2:]
 			parts = parts2
@@ -1922,15 +1900,6 @@ class Stat(object):
 		size = os_path.getsize(self)
 		return round(size/float((2**20)/(2**10)),2)
 
-
-##	def size(self):
-##		size = os_path.getsize(self)
-##		def get_size(siz, lim):
-##			round(siz/float(lim/2**10),2)
-##		return {
-##		    'bytes': size,
-##		    'kb': get_size
-
 	def size(self, kb=True, mb=False, gb=False):
 		print 'warning: size() deprecated' # breakpoint 2015-09-02
 		return _pathstr.size(self, kb, mb, gb)
@@ -2474,7 +2443,7 @@ class WalkList(object):
 			for pat in pattern:
 				matched.extend(fnmatch.filter(names, pat))
 			#try:
-			names = sorted(_list_unique(matched), key=lambda x: x.lower())
+			names = sorted(set(matched), key=lambda x: x.lower())
 
 		if not names:
 			return []
@@ -2713,13 +2682,6 @@ class WalkList(object):
 						# FIRE CALLBACK here, then yield
 						yield child
 
-	'''
-	def fnmatch(self, *args):
-		import fnmatch
-		if isinstance(name, self):
-			name = repr(name)
-		return fnmatch.fnmatch(name, pattern)
-	'''
 
 	def walkdirs(self, **kwargs):
 		""" D.walkdirs() -> iterator over subdirs, recursively.
@@ -2731,7 +2693,6 @@ class WalkList(object):
 
 		return self.walk(files=False, **kwargs)
 
-	# kitchen sink
 	def emptydirs(self):
 		"""
 		Recursively yield names of *empty* directories.
@@ -2832,8 +2793,7 @@ class WalkList(object):
 							yield f
 
 
-class Path(orendorff_path,
-           FileOperations, ReadWrite, WalkList, Stat):
+class Path(orendorff_path, FileOperations, ReadWrite, WalkList, Stat):
 	#__doc__ = qpath_lib._doc.DOC
 	ISDIR = None
 	ISFILE = None
@@ -2843,43 +2803,6 @@ class Path(orendorff_path,
 
 	PathMissing = PathMissing
 	'''Missing path exception'''
-
-##	# mixins
-##	# These are simply methods that have been moved to separate modules, because
-##	# the main class got so gigantic that it was a pain to navigate the code.
-##	mkdir       = FileOperations.mkdir
-##	makedirs    = FileOperations.mkdir
-##	mkfile      = FileOperations.mkfile
-##	remove      = FileOperations.remove
-##	rmtree      = FileOperations.rmtree
-##	delete      = FileOperations.delete
-##	copy        = FileOperations.copy
-##	# removedirs()
-##	# rename
-##	# path.shitfuck.copy
-####	path.shitfuck.removedirs()
-####	path.shitfuck.rename()
-####	path.shitfuck.renames()
-####	path.shitfuck.rmdir()
-##
-##	write       = ReadWrite.write
-##	open        = ReadWrite.open
-##	_bytes      = ReadWrite._bytes
-##	write_bytes = ReadWrite.write_bytes
-##	text        = ReadWrite.text
-##	#read        = ReadWrite.read
-##	lines       = ReadWrite.lines
-##	write_text  = ReadWrite.write_text
-##	write_lines = ReadWrite.write_lines
-##
-##	dirs        = WalkList.dirs
-##	files       = WalkList.files
-##	listdir     = WalkList.listdir
-##	walk        = WalkList.walk
-##	walkdirs    = WalkList.walkdirs
-##	emptydirs   = WalkList.emptydirs
-##	walkfiles   = WalkList.walkfiles
-##	walkfiles2  = WalkList.walkfiles2 # TODO: clean this up!
 
 
 	def __getattr__(self, key):
@@ -2903,11 +2826,6 @@ class Path(orendorff_path,
 			return self.__class__.__name__
 
 		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
-
-
-##	def add(self, *children):
-##		'''Adds given list as children of self. This has the same effect as calling
-##		Path(current, child1, child2)`` or current / child / child
 
 	@classmethod
 	def chdir(self, pth=''):#hmmmm
@@ -3011,41 +2929,6 @@ class Path(orendorff_path,
 		a.close()
 		return self
 
-
-##	def shortcut(self, target, arguments = "", startIn = "", icon = ("",0), description = ""):
-##		'''Create a Windows shortcut. Requires PyWin32.
-##
-##		:param path:
-##		    As what file should the shortcut be created?
-##		:param target:
-##		    What command should the desktop use?
-##		:arguments:
-##		    What arguments should be supplied to the command?
-##		:startIn:
-##		    What folder should the command start in?
-##		:icon:
-##		    (filename, index) What icon should be used for the shortcut?
-##		:description:
-##		    What description should the shortcut be given?
-##		::
-##
-##		 CreateShortcut (
-##		   Path=os.path.join (desktop (), "PythonI.lnk"),
-##		   Target=r"c:\python\python.exe",
-##		   Icon=(r"c:\python\python.exe", 0),
-##		   Description="Python Interpreter"
-##		 )
-##		'''
-##		import qLib.winshell
-##		winshell.CreateShortcut(self, target, arguments, startIn, icon, description)
-
-
-
-##	def match(self, *args, **kwargs):
-##		'''Alias to |Path.fnmatch|'''
-##		return self.fnmatch(*args, **kwargs)
-
-
 	#@classmethod # cannot use w contextmanager
 	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
 		'''Creates a temporary file using ``tempfile.NamedTemporaryFile``.
@@ -3074,6 +2957,7 @@ class Path(orendorff_path,
 		return tmp_path
 
 	def temp(self, **kwargs):
+		"""Deprecated. The ``temp()`` method has been renamed to tempfile."""
 		print 'Warning: The temp method has been renamed to tempfile'
 		self.tempfile(**kwargs)
 
@@ -3116,34 +3000,8 @@ class Path(orendorff_path,
 	def _raise_hell(self):
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
-##
-##	def windows_copy(self, target_path, allow_undo=True, no_confirm=False,
-##		             rename_on_collision=True, silent=False, hWnd=None):
-##		"""Copy a file or folder using Windows' API. This will show the standard
-##		copy dialog. Copying in this way allows the possibility of undo,
-##		auto-renaming, and showing the "flying file" animation during the copy.
-##
-##		The default options allow for undo, don't automatically clobber on a name
-##		clash, automatically rename on collision and display the animation.
-##		Running this with ``no_confirm=False, rename_on_collision=False`` will replace
-##		the existing files silently.
-##
-##		This method requires Win32 to be installed, and is only available on Windows.
-##		"""
-##		copy_file(r"C:\qvisten_pipeline\mongodb", r"D:\mongodb", allow_undo=True,
-##			      no_confirm=True,
-##			      rename_on_collision=False, silent=False, hWnd=None)
 
-##	def windows_move(self, target):
-##		pass
-##	def windows_rename(self, target):
-##		pass
-##	def windows_delete(self, target):
-##		pass
-
-##	def robocopy(self):
-##		"""Copy ``self`` using Windows' RoboCopy program."""
-##		pass
+	def __synlinks(self): pass
 
 	def hard_link_to(self, other):
 		"""Create `other` as a hard link to this file."""
@@ -3161,29 +3019,6 @@ class Path(orendorff_path,
 		)
 		return self
 
-
-def _list_unique(data, preserve_order=False, idfun=None):
-	'''Remove duplicate entries from list.
-
-	http://www.peterbe.com/plog/uniqifiers-benchmark'''
-
-	if not preserve_order:
-		unique = {}
-		for d in data :
-			unique[d] = 1
-		return unique.keys()
-
-	if idfun is None:
-		def idfun(x): return x
-
-	seen = {}
-	result = []
-	for item in data:
-		marker = idfun(item)
-		if marker in seen: continue
-		seen[marker] = 1
-		result.append(item)
-	return result
 
 class TimeFloat(float):
 	'''
@@ -3225,9 +3060,6 @@ class TimeFloat(float):
 
 	def __str__(self):
 		return self.str
-
-	#def __add__(self, more):
-	#	return self.__class__(self.datetime + more)
 
 	@property
 	def float(self):

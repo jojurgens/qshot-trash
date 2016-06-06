@@ -13,7 +13,8 @@ class GridSelectCombo(QtGui.QWidget):
 
 	signal_changed = QtCore.pyqtSignal(object)
 
-	def __init__(self, parent=None, lazy=False):
+	def __init__(self, parent, lazy=False):
+		assert parent is not None
 		self.__debug('')
 		super(GridSelectCombo, self).__init__(parent)
 		#self = parent
@@ -293,14 +294,14 @@ if __name__=='__main__':
 		                      {'code': 'a4', 'id': 3}])
 
 
-	#widget = QtGui.QWidget()
+	#widget = QtGui.QWidget(None)
 	#layout = QtGui.QHBoxLayout(widget)
 	combo = GridSelectCombo()
 	combo.build()
 	#combo.fill('2-filla', '0-knutsen 1-ludvigsen 2-filla 3-roret 4-kuken'.split(' '))
 	connectComboToGrid(grid, combo)
 
-	widget = QtGui.QWidget()
+	widget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(widget)
 	layout.addWidget(combo)
 	layout.addWidget(grid.VIEW)

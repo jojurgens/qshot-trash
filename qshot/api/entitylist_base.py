@@ -245,7 +245,7 @@ class Entity(_basebase):
 
 	def __setattr__(self, key, value):
 		"""Monitor what attrs are set on object very strictly. This has no real
-		purpose - it's just to track which attrs are set untul the api design
+		purpose - it's just to track which attrs are set until the api design
 		has been settled"""
 		if key == '__dict__':
 			self.__dict__ = value
@@ -503,9 +503,12 @@ class _List_BaseClass(object):
 	def sort(self, *args, **kwds): self.data.sort(*args, **kwds)
 
 	def extend(self, other):
-		if isinstance(other, UserList):
+		# todo: use self._type_check; match with append
+		if isinstance(other, UserList.UserList):
 			other = other.data
-		if not other.entity_type == self.entity_type:
+		if any([not isinstance(x, Entity) for x in other]):
+			raise TypeError('Can only add instances of Entity to EntityList')
+		if any([x.entity_type != self.entity_type for x in other]):
 			raise TypeError('Cannot add entities of type %s to an EntityList of type %s')
 		self.data.extend(other)
 

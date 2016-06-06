@@ -409,6 +409,8 @@ class SeqListWidget(QtGui.QListWidget):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
+		qth.makeAction(menu, "Refresh Statuses", 
+		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
 
 	def wheelEvent(self, event):
@@ -423,6 +425,15 @@ class SeqListWidget(QtGui.QListWidget):
 			self._debug2('')
 			return
 		super(SeqListWidget, self).wheelEvent(event)
+
+	def refreshSeqStatuses(self):
+		#from qshot import Path
+		#bat = Path().tempfile(suffix='_qshot.bat')
+		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \
+		           % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
+		import os
+		os.system(command)
+		self.reload()
 
 
 

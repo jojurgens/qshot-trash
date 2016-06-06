@@ -30,7 +30,7 @@ import os, time, sys
 import datetime
 import datetime as dt
 
-PUBLISH_TABLE = True # os.getenv('USERNAME') in ('jo','joju')
+PUBLISH_TABLE = True
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -455,6 +455,8 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	category            = sq.Column(sq.String(32),  default='')  #lc
 	device_type         = sq.Column(sq.String(72),   default='')  #lc
 	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
+	comments            = sq.Column(sq.Unicode(2048), default=u'')  #lc
+	site                = sq.Column(sq.VARCHAR(128), default='')  #lc
 	location            = sq.Column(sq.VARCHAR(128), default='')  #lc
 	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
 	raw_model           = sq.Column(sq.String(128),  default='')  #lc
@@ -466,6 +468,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	number_of_processors= sq.Column(sq.Integer,      default=0)
 	spiceworks_id       = sq.Column(sq.Integer,      default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
+	qshot               = sq.Column(sq.String(24),  default='')  #lc
+	qshot_beta          = sq.Column(sq.String(24),  default='')  #lc
+	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
 
 # ==============================================================================
 
@@ -1096,13 +1101,14 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	code = sq.Column(sq.Unicode(2048))
 
 	step        = sq.Column(sq.String(32), default='')
-	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
-	status_changed = sq.Column(sq.DateTime, nullable=True)
+	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
+	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))

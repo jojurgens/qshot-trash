@@ -2,6 +2,7 @@
 
 import time
 import qshot
+import qshot.api.entitylist as entitylist
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
@@ -11,6 +12,12 @@ class GridInject(object):
 	__debug = register_logger(get_logname(__file__)+'.GridInject').debug
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
+		"""
+		[({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'code', u'CODE'),
+		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'agency', u'AGENCY'),
+		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'client', u'PRODUCT'),
+		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'name', u'NAME')]
+		"""
 		self.__debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
 		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
@@ -26,44 +33,61 @@ class GridInject(object):
 				cell.inject(value, self.model())
 
 
-	def INJECT_NEW_PROJECT_LALALA(self, new):
-		self.__debug('INJECT_NEW_PROJECT_LALALA; %i rows' % len(new))
-		if not isinstance(new, (list,tuple)):
-			raise TypeError('39238: Expected list')
-		self._afterLoad(new, inject=True,
-		                     caller='Grid.INJECT_NEW_PROJECT_LALALA')
-		self._emit_layoutChanged()
+##	def __INJECT_NEW_PROJECT_LALALA(self, new):
+##		"""Egts all row data"""
+##		self.__debug('__INJCT_NEW_PROJECT_LALALA; %i rows' % len(new))
+##		if not isinstance(new, (list,tuple)):
+##			raise TypeError('39238: Expected list')
+##		self._afterLoad(new, inject=True,
+##		                     caller='Grid.__INJCT_NEW_PROJECT_LALALA')
+##		self._emit_layoutChanged()
+##
+##		rows = self.view().getRows()
+##		new_rows = []
+##
+##		for row_index in rows:
+##			item = row_index.internalPointer()
+##			#print "   item.get('id')['value']", item.get('id')['value'], item
+##			if isinstance(item.get('id')['value'], basestring):
+##				print 'Warning: id is string'
+##			if int(item.get('id')['value']) == int(new[0]['id']):
+##				new_rows.append(row_index)
+##		try:
+##			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
+##		except Exception as err:
+##			print err
+##		self.view2().selectRows(new_rows)
 
-		rows = self.view().getRows()
-		new_rows = []
 
-		for row_index in rows:
-			item = row_index.internalPointer()
-			#print "   item.get('id')['value']", item.get('id')['value'], item
-			if isinstance(item.get('id')['value'], basestring):
-				print 'Warning: id is string'
-			if int(item.get('id')['value']) == int(new[0]['id']):
-				new_rows.append(row_index)
-		try:
-			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
-		except Exception as err:
-			print err
-		self.view2().selectRows(new_rows)
-
-
-	def insertRows(self, rows):
+	def insertGridRows(self, rows, scrollTo=True, highlight=None, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
+		# Only used by ConfigPage, ProjectPage at this point
 		self.__debug('')
 
-		import copy
-		rows = copy.deepcopy(rows)
+		#import copy
+		#rows = copy.deepcopy(rows) # seriously? NO, NIGGAH
 
 		if not isinstance(rows, (list,tuple)):
 			raise TypeError('39238: Expected list')
-		self._afterLoad(rows, inject=True,
-		                     caller='Grid.insertRows')
+
+		if not all([type(x) is type(rows[0]) for x in rows]):
+			raise TypeError('Elements of rows have different types')
+
+		if any([isinstance(x, dict) for x in rows]):
+			# hmmm... not sure at all here we should cast to Entity, bit do it here for now
+			rows = [entitylist.dict_to_entity(x['entity_type'], x)
+			        for x in rows]
+
+		self._afterLoad(rows, inject=True, caller='Grid.insertGridRows',
+		                emit_selection_changed=True, highlight=highlight,
+		                selectRows=selectRows, scrollTo=scrollTo)
 		self._emit_layoutChanged()
+
+##		if scrollTo:
+##			# todo: try to do this on first AND last row
+##			# todo: Have a Controller.ensureVisible() method
+##			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
 
 ##		new_row_ids = [x['id'] for x in rows]
 ##		new_row_indexes = []
@@ -84,7 +108,12 @@ class GridInject(object):
 
 
 	def inject2(self, changed, load_id=None):
-		'''load_progressively inject thumbnail - ONLY INJECTS THUMBNAIL'''
+		"""load_progressively inject thumbnail - ONLY INJECTS THUMBNAIL
+
+		[[25776, 'thumbnail', u"{'filmstrip_sizes': '320',  ..."],
+		 [25905, 'thumbnail', u"{'filmstrip_sizes': '320', ..."],
+
+		"""
 		self.__debug('inject2; %i rows' % len(changed))
 		if changed and changed[0][1] not in ('thumbnail',):
 			changed # breakpoint
@@ -132,7 +161,7 @@ class GridInject(object):
 	def inject_task(self, saved_tasks, step, key, value):
 		"""Updates task cells after saving""" # todo: Merge w inset_column
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
-		if any([isinstance(t, dict) for t in saved_tasks]):	
+		if any([isinstance(t, dict) for t in saved_tasks]):
 			raise Exception('Shoulda gotten TaskEntity')
 		hakke_date_hack = [] # hakke_date_hack #w181
 		if self.page_type=='Task':
@@ -232,9 +261,6 @@ class GridInject(object):
 ##			self.show_info_popup(text, closable=True)
 
 	def _inject_versiondata(self, row, version):
-		#import qshot.scratch
-		#reload(qshot.scratch)
-		#qshot.scratch._inject_versiondata(self, row, version)
 		self.__debug('_inject_versiondata')
 		try:
 			if version:
@@ -256,8 +282,8 @@ class GridInject(object):
 
 
 	def inject_column(self, key, data, load_id=None, highlight=False):
-		'''Applies updated data on specific columns, for example task and version
-		columns in shotlist.
+		'''Applies updated data on cells in one specific column, for example
+		task or version columns in shotlist.
 
 		Used all the time by:
 
@@ -268,10 +294,22 @@ class GridInject(object):
 		  * ScheduleBoard
 
 		``key`` is code of column to be updated. ``data`` is dict ordered by entity id,
-		with values to inject. For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
+		with values to inject.
+		For example: ``key = 'shot_count';  data = {5087: 4, 5089: 0, 5106: 10}``
+
+		key = 'version_latest'
+		data = {25773L: <VersionEntity q001.0_s001.0_comp_v002 (odd/46021)>,
+                25774L: <VersionEntity q001.0_s002.0_comp_v002 (odd/46024)>,
+				25776L: <VersionEntity q001.0_s004.0_comp_v003 (odd/46279)>,
+				25905L: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
+				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
 		'''
 		self.__debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest','tasks', 'assets', 'shot_count', 'location'):
+		if key not in ('version_latest',
+		               'tasks',
+		               'assets',
+		               'shot_count',
+		               'location'):
 			key # breakpoint
 
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
@@ -322,7 +360,6 @@ class GridInject(object):
 				else:
 					ent[key]= data.get(ID)
 
-
 			if CONFIG.VIEW_GROUPING and key=='version_latest' \
 			   and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
@@ -360,63 +397,63 @@ class GridInject(object):
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 
-	def inject_column_BETA_BITCH(self, key, data, load_id=None):
-		'''Applies updated data on specific columns, for example task and version
-		columns in shotlist.
-
-		Used all the time by:
-
-		  * Shot.version_latest
-		  * Task.version_latest
-		  tasks
-		'''
-		if key not in ('version_latest','tasks'):
-			key # breakpoint
-		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		#id = entities_by_id.keys()[0]
-		#assert entities_by_id[id]
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
-		for e in self.ENTITY_LIST2:
-			e[key] = data.get(e['id'], [])
-			row = rows_by_id[e['id']]
-			cell = rows_by_id[e['id']].get(key)
-
-			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
-			if not row.values()[0] or isinstance(row.values()[0], basestring):
-				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
-				print 'Asset 2.4 fuck'
-			if row_values[0]._rowSourceData is not e:
-				print 'data mismatch 3930'
-
-			if load_id and load_id != self.LOAD_ID:
-				print 'load_id mismatch 3930'
-
-			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
-				# grouping trouble #4934
-				version = data.get(e['id'], [])
-				cell.inject(version)
-				if CONFIG.VERSIONS_IN_SHOTLIST:
-					self._inject_versiondata(row, version)
-			elif e['entity_type'] == 'Take':
-				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(e['id'], []))
-			else:
-				__current_value = row.rowGet(key)
-				value = data.get(e['id'], [])
-				row[key] = value
-
-			if key=='tasks':
-				# inject the task values into each task cell. The display_value
-				# will only be set when requested by a delegate, but we need to
-				# set the value, in order for the sorting and grouping to work
-				for task in row['tasks']:
-					taskcell = row.rowGet('task:'+task['step'])
-					if taskcell:
-						taskcell.setCellData(task)
-
-		self._emit_layoutChanged()
-		if data == []:
-			data = {}
-			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
-		self.CONTROLLER.signal_injectedColumn.emit(key, data)
+##	def inject_column_BETA_BITCH(self, key, data, load_id=None):
+##		'''Applies updated data on specific columns, for example task and version
+##		columns in shotlist.
+##
+##		Used all the time by:
+##
+##		  * Shot.version_latest
+##		  * Task.version_latest
+##		  tasks
+##		'''
+##		if key not in ('version_latest','tasks'):
+##			key # breakpoint
+##		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
+##		#id = entities_by_id.keys()[0]
+##		#assert entities_by_id[id]
+##		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+##		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
+##		for e in self.ENTITY_LIST2:
+##			e[key] = data.get(e['id'], [])
+##			row = rows_by_id[e['id']]
+##			cell = rows_by_id[e['id']].get(key)
+##
+##			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
+##			if not row.values()[0] or isinstance(row.values()[0], basestring):
+##				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
+##				print 'Asset 2.4 fuck'
+##			if row_values[0]._rowSourceData is not e:
+##				print 'data mismatch 3930'
+##
+##			if load_id and load_id != self.LOAD_ID:
+##				print 'load_id mismatch 3930'
+##
+##			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
+##				# grouping trouble #4934
+##				version = data.get(e['id'], [])
+##				cell.inject(version)
+##				if CONFIG.VERSIONS_IN_SHOTLIST:
+##					self._inject_versiondata(row, version)
+##			elif e['entity_type'] == 'Take':
+##				# THIS IS BROKEN - or is it?
+##				cell.inject_take_shitbang(data.get(e['id'], []))
+##			else:
+##				__current_value = row.rowGet(key)
+##				value = data.get(e['id'], [])
+##				row[key] = value
+##
+##			if key=='tasks':
+##				# inject the task values into each task cell. The display_value
+##				# will only be set when requested by a delegate, but we need to
+##				# set the value, in order for the sorting and grouping to work
+##				for task in row['tasks']:
+##					taskcell = row.rowGet('task:'+task['step'])
+##					if taskcell:
+##						taskcell.setCellData(task)
+##
+##		self._emit_layoutChanged()
+##		if data == []:
+##			data = {}
+##			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
+##		self.CONTROLLER.signal_injectedColumn.emit(key, data)

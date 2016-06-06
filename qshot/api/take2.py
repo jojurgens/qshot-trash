@@ -47,7 +47,6 @@ def create(project, shot, code, layer, takenum, local_shoot, **kwargs):
 ##		take.commit()
 
 	username = qshot.LoggedInUser.name
-	#username = os.getenv('USER', os.getenv('USERNAME'))
 	if not username:
 		activity.created_by_str = hostname
 		username = hostname

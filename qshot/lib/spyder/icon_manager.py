@@ -184,8 +184,10 @@ _qtaargs = {
     'no_match':                [('fa.circle',), {'color': 'gray'}],
 
     # qshot
+    #'folder_open':             [('fa.folder-open',), {}],
     'folder':                  [('fa.folder',), {}],
     'database':                [('fa.database',), {}],
+    'desktop':                 [('fa.desktop',), {}]
 }
 
 
@@ -254,7 +256,18 @@ def icon2(name, **kwargs):
     """
     if any([k not in ('color', 'color_disabled', 'opacity', 'scale_factor') for k in kwargs]):
         raise qshot.ArgumentError('Unknown argument to icon_manager.icon2')
-    return qta.icon(name, **kwargs)
+##    theme = 'spyder 3'
+##    if theme == 'spyder 3':
+##        if 1:#not _resource['loaded']:
+##            qta.load_font('spyder', 'spyder.ttf', 'spyder-charmap.json', directory=_resource['directory'])
+##            _resource['loaded'] = True
+    if name not in _qtaargs:
+        return qta.icon(name, **kwargs)
+##        import qshot.icons2 as qicons
+##        return qicons.balls.yellow.QIcon
+    args, kwargs2 = _qtaargs[name]
+    kwargs2.update(kwargs)
+    return qta.icon(*args, **kwargs2)
 ##    elif theme == 'spyder 2':
 ##        icon = get_icon(name + '.png', resample=resample)
 ##        return icon if icon is not None else QIcon()

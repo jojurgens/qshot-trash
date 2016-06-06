@@ -40,7 +40,8 @@ class ClearableLineEdit(QtGui.QLineEdit):
 	textEditedUndelayed = QtCore.pyqtSignal(unicode)
 	#textEditedDelayed = QtCore.pyqtSignal(unicode)
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(ClearableLineEdit, self).__init__(parent)
 		self.defaultText = ''
 		self._setupClearButton()

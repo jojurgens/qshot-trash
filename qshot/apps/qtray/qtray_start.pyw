@@ -7,7 +7,7 @@ if not os.path.exists(PYTHON):
 	PYTHON = r"C:\Python27\pythonw.exe"
 
 def run():
-	if os.getenv('USERNAME')=='jXo':#os.path.exists(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\qtray.pyw"):
+	if os.getenv('USER', os.getenv('USERNAME'))=='jXo':#os.path.exists(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\qtray.pyw"):
 		subprocess.Popen('%s %s' % (PYTHON, r"C:\qvisten_pipeline\qshot-dev\qshot\apps\qtray\qtray.pyw"))
 	elif os.path.exists(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\qtray.pyw"):
 		subprocess.Popen('%s %s' % (PYTHON, r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\qtray.pyw"))

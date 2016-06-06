@@ -267,7 +267,8 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 
 
 class CustomQCompleter2(QtGui.QCompleter):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(CustomQCompleter2, self).__init__(parent)
 		#self.local_completion_prefix = ""
 		#self.source_model = None

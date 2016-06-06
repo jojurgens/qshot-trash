@@ -261,10 +261,11 @@ class Dialog(QtGui.QMainWindow):
 	clickedOk = QtCore.pyqtSignal()
 	clickedCancel = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None, title='', text='', font='', fontSize=9,
+	def __init__(self, parent, title='', text='', font='', fontSize=9,
 	             okButtonText='OK', cancelButtonText='Cancel',
 	             buttons=True, show=True, width=300, height=200, app_id=None,
 	             horizontalLayout = True, wait=None):
+		assert parent is not None
 		QtGui.QDialog.__init__(self, parent)
 		print 'windows.Dialog is deprecated' # breakpoint 2015-09-02
 		self._app_id = app_id
@@ -363,7 +364,7 @@ class WaitButton(QtGui.QPushButton):
 class MessageDialog(QtGui.QDialog):
 	buttonClicked = QtCore.Signal(str)
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             title = 'Error',
 	             message ="I'm Angry Now",
 	             text = 'asdsadasdasd',
@@ -378,7 +379,7 @@ class MessageDialog(QtGui.QDialog):
 	             exitOnClose = False,
 	             showDetails= False
 	             ):
-
+		assert parent is not None
 		super(MessageDialog, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''

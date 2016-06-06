@@ -51,7 +51,7 @@ from PyQt5.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel,
 
 class VideoPlayer(QWidget):
 
-    def __init__(self, parent=None):
+    def __init__(self, parent):
         super(VideoPlayer, self).__init__(parent)
 
         self.mediaPlayer = QMediaPlayer(None, QMediaPlayer.VideoSurface)
@@ -136,7 +136,7 @@ if __name__ == '__main__':
 
     qapp = QApplication(sys.argv)
 
-    player = VideoPlayer()
+    player = VideoPlayer(None)
     player.resize(320, 240)
     player.show()
 

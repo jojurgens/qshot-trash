@@ -1,19 +1,24 @@
 from __future__ import division
 import sys
 import fnmatch
+import weakref
 import datetime as dt
 import qshot
 from qshot import Path
-import _qshot_core 
+import _qshot_core
 from qshot.qt import QtCore, QtGui, Qt, mayaWindow
 import qshot.icons2 as qicons
 import integrator
 import context
 import qshot.loggers as _loggers
+import publish_scratch as pub
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
+
+def CRASH(x):
+	pass # print x
 
 if MAYA:
 	import pymel.all as p
@@ -80,7 +85,7 @@ _ACTIONS = {
                            #'menulabel':'Save Current As',
                            'icon': qicons.actions.save_as,
                            'shortcut': 'Ctrl+Shift+S',
-                           'tooltip': _tooltip('integrator_publish',
+                           'tooltip': _tooltip('integrator_save_as',
                                               'Save current file as the default workfile for selected task')},
 }
 
@@ -102,7 +107,7 @@ _ACTIONS = {
 ##		                   tooltip = _tooltip('integrator_create_file',
 ##		                                     'mport file'))
 
-                             
+
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
@@ -185,11 +190,15 @@ class CommandManager(QtCore.QObject):
 		self.register_file(filepath, context, 'register_default_file')
 
 
+
 class Command(QtCore.QObject):
-	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
+	"""Not actually an action, but uses Qt signals, so it has to be a
+	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
 	def __init__(self, widget, manager, APP, integrator):
+		self.__log.debug('')
+		if not widget: raise Exception('no parent')
 		super(Command, self).__init__(widget)
 		self.APP = APP
 		isinstance(self.APP, _qshot_core.Application)
@@ -265,6 +274,7 @@ class OpenCommand(Command):
 
 	def on_shit_created(self, filepath, context, command):
 		# bump the signal upstairs
+		self.__log.debug('%s %s %s' % (path, context, command))
 		super(OpenCommand, self).on_shit_created(filepath, context, command)
 		self.execute(path, context, 'strict')
 
@@ -287,6 +297,9 @@ class CreateCommand(Command):
 class _SnapShot_Register_base(Command):
 	__log = _loggers.register_logger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
+##	def __init__(self, *args, **kwargs):
+##		super(_SnapShot_Register_base, self).__init__(*args, **kwargs)
+##		self.APP
 
 
 	def logEntry(self, operation, **args):
@@ -295,7 +308,7 @@ class _SnapShot_Register_base(Command):
 
 
 	def execute(self, filepath, context, operation=''):
-		self.__log.debug('%s - %s' % (filepath, context))
+		self.__log.info('op=%s %s %s' % (operation, filepath, context))
 		self.filepath = filepath
 		self.context = context
 
@@ -313,23 +326,30 @@ class _SnapShot_Register_base(Command):
 
 
 	def _show_thumbnail_dialog(self):
-		dlg = SaveSnapShotDialog(self.parent(),
-	                             restrict_16_9=True,
-	                             hideParent=True,
-	                             windowTitle=self._screengrabWindowTitle,
-	                             message='')
-		dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
-		dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
-		#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
-		dlg.ok.connect(lambda *x: self._do_it(*x))
+		self.__log.debug('')
+		if not self.APP.THINGS['screenGrabDialog']:
+			dlg = SaveSnapShotDialog(self.parent(),
+				                     restrict_16_9=True,
+				                     hideParent=True,
+				                     windowTitle=self._screengrabWindowTitle,
+				                     message='')
+			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
+			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
+			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
+			dlg.ok.connect(lambda *x: self._do_it(*x))
+			self.APP.THINGS['screenGrabDialog'].append(weakref.proxy(dlg))
+		else:
+			dlg = self.APP.THINGS['screenGrabDialog'][-1]
 
 		if MAYA:
 			# We need a little bit of time to hide the main gui, so run the remaining
 			# with a QTimer that waits a tenth of a second before doing anything
 			def grab():
+				CRASH('dlg.grabImage')
 				dlg.grabImage()
 				self._on_end_grab(dlg)
 				self.logEntry('show SaveSnapShotDialog')
+				CRASH('dlg.grabImage done')
 			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
 			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
 			self._on_start_grab(dlg)
@@ -343,19 +363,28 @@ class _SnapShot_Register_base(Command):
 
 
 	def _on_start_grab(self, dialog):
+		self.__log.debug('')
+		CRASH('_on_start_grab 1')
 		dialog.hide()
+		CRASH('_on_start_grab 2')
 		self.parent().hide()
 		self.parent().setWindowOpacity(0)
+		CRASH('_on_start_grab 4')
 		QtGui.QApplication.processEvents()
+		CRASH('_on_start_grab 5')
 
 	def _on_end_grab(self, dialog):
+		self.__log.debug('')
+		CRASH('_on_end_grab 1')
 		self.parent().show()
 		self.parent().setWindowOpacity(100)
 		dialog.show()
 		dialog._gui.commit_message.setFocus()
+		CRASH('_on_end_grab 5')
 
 
 	def validate(self, operation, filepath, context, quiet=False):
+		self.__log.debug('%s, %s, %s' % (operation, filepath, context))
 		# make sure the file actually exists
 		if not Path(filepath).exists():
 			self.APP.show_error('File does not exist or is not accessible')
@@ -385,7 +414,7 @@ class RegisterCommand(_SnapShot_Register_base):
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation):
-		self.__log.info('%s - %s' % (filepath, context))
+		self.__log.info('%s %s %s' % (operation, path, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
@@ -400,8 +429,9 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.__log.debug('accept SaveSnapShotDialog')
 		self.APP.setBusyCursor()
 
-		import publish_scratch as pub
+		CRASH('reload %s'%pub)
 		reload(pub)
+
 		wf_record, pub_record = \
 			pub.register_new_workfile(self.filepath, self.context, self.operation,
 		                              message, thumbnail_path)
@@ -442,10 +472,11 @@ class SnapShotCommand(_SnapShot_Register_base):
 			reply = self.APP.show_question2('File must be added to the database '
 			                               ' before snapshots can be saved.'
 			                               ' Do you want to do that now?')
-			if reply == QtGui.QMessageBox.Yes:	
-				import publish_scratch as pub
+			if reply == QtGui.QMessageBox.Yes:
+				CRASH('reload %s'%pub)
 				reload(pub)
-				pub.register_new_workfile(filepath, context, 
+
+				pub.register_new_workfile(filepath, context,
 				                          'register_existing_file', '', '')
 			else:
 				return False
@@ -453,7 +484,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 	def _do_it(self, message, thumbnail_path, save_file):
-		self.__log.info('%s - %s' % (message, thumbnail_path))
+		self.__log.debug('%s - %s' % (message, thumbnail_path))
 		"""
 		Save the file, copy it to the snapshot folder, zip it and delete the copy.
 		Finally, call register() to add a db entry"""
@@ -487,13 +518,14 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
-		import publish_scratch
-		reload(publish_scratch)
+		CRASH('reload %s'%pub)
+		reload(pub)
+
 		pub_record = \
-			publish_scratch.register_snapshot(self.context.filepath,
-				                              self.snapshot_file,
-				                              self.context,
-				                              message, thumbnail_path)
+			pub.register_snapshot(self.context.filepath,
+		                          self.snapshot_file,
+		                          self.context,
+		                          message, thumbnail_path)
 		# do thumbnail here?
 		self.result = {
 			'publish_record': pub_record,
@@ -570,24 +602,36 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		         message = '',
 	             windowTitle = 'Save Snapshot'):
 		self.__log.debug('')
+		CRASH('SaveSnapShotDialog 1')
 		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
 				                                 restrict_16_9, showTextEdit=True)
+		CRASH('SaveSnapShotDialog 4')
 		self._hideParent = hideParent
-		self.setWindowTitle(windowTitle)
+		self.setWindowTitle(windowTitle + ' [%s]' \
+		                    % hex(id(self)).upper().replace('X', 'x'))
 		self.setWindowIcon(qicons.actions.save_grey.QIcon)
+		CRASH('SaveSnapShotDialog 5')
 
 		self._gui.commit_message.setPlainText(message)
+		CRASH('SaveSnapShotDialog 6')
 		self._gui.commit_message.setFocus()
+		CRASH('SaveSnapShotDialog 7')
 
 
 	def grabImage(self):
 		self.__log.debug('')
+		CRASH('SaveSnapShotDialog.grabImage 1')
 		if MAYA:
 			import qshot.programs.maya.gui as mayagui
+			CRASH('SaveSnapShotDialog.grabImage 1')
 			self.pixmap = mayagui.grabWindow()
+			CRASH('SaveSnapShotDialog.grabImage 2')
 		else:
+			CRASH('SaveSnapShotDialog.grabImage 3')
 			winId = QtGui.QApplication.instance().desktop().winId()
+			CRASH('SaveSnapShotDialog.grabImage 4')
 			self.pixmap = QtGui.QPixmap.grabWindow(winId)
+			CRASH('SaveSnapShotDialog.grabImage 5')
 		self._gui.screenGrabButton.setImage(self.pixmap)
 
 
@@ -595,21 +639,25 @@ class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
 		self.__log.debug('')
 		filepath = ''
 		if self._images:
+			CRASH('SaveSnapShotDialog.accept 1')
 			self.grabbedImages.emit(self._images)
+			CRASH('SaveSnapShotDialog.accept 2')
 			filepath = str(self._images[-1])
+			CRASH('SaveSnapShotDialog.accept 3')
 			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
 			             self._gui.checkBox_saveFile.isChecked())
+			CRASH('SaveSnapShotDialog.accept 4')
 		elif self.pixmap:
 			tempfile = Path().tempfile(suffix='.png')
 			self.pixmap.save(tempfile, 'png')
 			filepath = tempfile.str
 			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath, 
+			self.ok.emit(self._gui.commit_message.toPlainText(), filepath,
 				         self._gui.checkBox_saveFile.isChecked())
 		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '', 
+			self.ok.emit(self._gui.commit_message.toPlainText(), '',
 				         self._gui.checkBox_saveFile.isChecked())
-			
+
 		QtGui.QDialog.accept(self)
 
 
@@ -657,5 +705,3 @@ if __name__=='__main__':
 	#dlg.capture()
 	print dlg.show()
 	qapp.exec_()
-
-

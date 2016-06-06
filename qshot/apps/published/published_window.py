@@ -70,11 +70,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.page_type = 'Asset'
 		self.currentEntity = None
-		version = 'beta %s (qshot %s)' % (__version__, qshot.__version__)
+		version = '%s (qshot %s)' % (__version__, qshot.__version__)
 		if self.APP.engine.database_config['mysql_test_database']:
 			self.setWindowTitle('QLoad 2 - TEST DATABASE - ' + version)
 		else:
-			self.setWindowTitle('QLoad 2 - beta 1')
+			self.setWindowTitle('QLoad 2 - ' + version)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
@@ -84,6 +84,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(1000, 600)
 		self.restoreSettings()
 		self.build()
+
 
 	def __build(self): pass
 
@@ -192,6 +193,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if self._toolBar.launcher:
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
+
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -371,6 +373,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 if __name__=='__main__':
+
 	import application
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()

@@ -17,7 +17,7 @@ class FrameToolAction:
 
   class FrameToolDialog(QDialog):
 
-    def __init__(self, parent=None):
+    def __init__(self, parent):
       super(FrameToolAction.FrameToolDialog, self).__init__(parent)
       self.setWindowTitle("Shot Tool")
       layout = QGridLayout()

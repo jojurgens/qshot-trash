@@ -90,6 +90,7 @@ class LogTab(EntityTab):
 		import qshot.qt.qthelpers as qth
 		class Menu(QtGui.QMenu):
 			def __init__(self, parent, MEGA):
+				assert parent is not None
 				super(Menu, self).__init__(parent)
 				self.APP = MEGA
 				qth.makeAction(self, 'Clear', self.clearLog)
@@ -101,6 +102,7 @@ class LogTab(EntityTab):
 		from qshot.qgrid.controller import Controller
 		class Tab(QtGui.QWidget):
 			def __init__(self, parent):
+				assert parent is not None
 				super(Tab, self).__init__(parent)
 				self._lay = QtGui.QHBoxLayout(self)
 				self.setLayout(self._lay)
@@ -143,4 +145,4 @@ class LogTab(EntityTab):
 	def load(self, data):
 		if qshot.QGRID1:
 			import qshot.qgrid.scratch as scratch
-		scratch.injectRow(self.content.grid, data)
+			scratch.injectRow(self.content.grid, data)

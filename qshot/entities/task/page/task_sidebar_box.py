@@ -456,8 +456,8 @@ class DateBox(QtGui.QWidget):
 		layout = QtGui.QHBoxLayout(self)
 		self.setLayout(layout)
 
-		self.gui.verticalLayout_2.insertWidget(1, Separator())
-		self.gui.verticalLayout_2.insertWidget(3, Separator())
+		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
+		self.gui.verticalLayout_2.insertWidget(3, Separator(self))
 
 		#SIGNAL = self.signal_boxfilters2_changed
 		for k, v in self.gui.__dict__.items():
@@ -649,7 +649,7 @@ class BuildBoxQuery(object):
 		result = self._cleanup_results(self.records)
 
 		import os, pprint
-		if os.getenv('USERNAME') in ('jo','joju'):
+		if qshot.USERNAME in ('jo','joju'):
 			import pprint
 			import qshot.sql.helpers as sqh
 			tip = ('<pre>%s\n\n%s</pre>' \

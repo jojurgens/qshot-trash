@@ -9,8 +9,8 @@ from qshot.config import FEATURE, COMMERCIAL
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
 except Exception as err:
-	class _MayaScene(object):
-		GODDAMN_IMPORT_ERROR = err
+	class _MayaScene(Path):
+		MAYASCENE_IMPORT_ERROR = err
 
 _TEST = False
 

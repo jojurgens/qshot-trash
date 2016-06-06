@@ -25,7 +25,7 @@ class ViewManager(object):
 ##	semnd arbitrary signals from view contect menus to any parent gui widget.'''
 
 	def __init__(self,
-	             parent = None,
+	             parent,
 	             classes=None,
 	             controller = None,
 	             model = None,
@@ -38,6 +38,7 @@ class ViewManager(object):
 	             objectName = '',
 	             **kwargs):
 		self.__debug('')
+		assert parent is not None
 		if kwargs:
 			self.__debug('ViewManager kwargs:' + unicode(kwargs))
 		self._parent = parent
@@ -186,7 +187,7 @@ class ViewManager(object):
 		self.mainLayout.addLayout(self.verticalLayout)
 
 		# bottom limit warning label
-		self.bottomBar = QtGui.QWidget()
+		self.bottomBar = QtGui.QWidget(self._parent)
 		self.bottomBar.setMaximumHeight(25)
 
 		l = QtGui.QHBoxLayout(self.bottomBar)
@@ -383,12 +384,12 @@ class ViewManager(object):
 				indexes.append(index)
 				items.append(item)
 
-		# OFF FOR NOW
-		if highlight:
-			for it in items:
-				for cell in it.itemData:
-					cell.highlightCell(self.model(), color=highlightColor,
-					                   duration=highlight, blockSignals=True)
+##		# OFF FOR NOW
+##		if highlight:
+##			for it in items:
+##				for cell in it.itemData:
+##					cell.highlightCell(self.model(), color=highlightColor,
+##					                   duration=highlight, blockSignals=True)
 
 		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=blockSignals)
@@ -625,6 +626,6 @@ class ViewManager(object):
 ###import ui.view_sideBar_ui
 ##
 ##class SideBar(QtGui.QFrame):
-##	def __init__(self, parent=None):
+##	def __init__(self, parent):
 ##		super(SideBar, self).__init__(parent)
 ##		ui.view_sideBar_ui.Ui_Frame().setupUi(self)

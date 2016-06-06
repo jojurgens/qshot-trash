@@ -9,7 +9,8 @@ import qshot.sql.model as m
 import qshot.qt.delayedSignalProxy
 
 import qshot.gui.datatypes.thumbnail as thumbnail2
-import qshot.entities.project.page.project_details_scratch as scratch
+import project_details_scratch as scratch
+import ui.project_details_ui
 
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
@@ -37,7 +38,7 @@ class Details(QtGui.QWidget):
 	_resized  = QtCore.pyqtSignal()
 
 
-	def __init__(self, parent, ui=None, sidebar=True, standalone=False):
+	def __init__(self, parent, config_page=None, sidebar=True, standalone=False, **swallow):
 		self.__debug('')
 		self.DICT = self.__dict__
 		super(Details, self).__init__(parent)
@@ -53,10 +54,10 @@ class Details(QtGui.QWidget):
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
 
-		if ui:
-			self.gui = self.setupGui(ui)
-			if hasattr(self.gui, 'groupBox_dates'):
-				self.gui.groupBox_dates.hide()
+
+		self.gui = self.setupGui()
+		if hasattr(self.gui, 'groupBox_dates'):
+			self.gui.groupBox_dates.hide()
 
 		self.dirty = False
 		self.initial_values = {}
@@ -144,7 +145,7 @@ class Details(QtGui.QWidget):
 
 		if hasattr(self.gui, 'thumbnail_placeholder'):
 			self.gui.thumbnail_placeholder.hide()
-		self.thumbnail = Thumbnail(None, self.page_type)
+		self.thumbnail = Thumbnail(self, self.page_type)
 		self.thumbnail.received_drop.connect(
 	        self._on_received_thumbnail)
 		#self.thumbnail.setMaximumSize(290, 166)
@@ -186,14 +187,14 @@ class Details(QtGui.QWidget):
 		            if name.startswith('f_') or name.startswith('rb_'))
 
 
-	def setupGui(self, ui):
+	def setupGui(self):
 		self.__debug('Details.setupGui')
 		try:
-			gui = ui.Ui_Form()
+			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(self)
 		except:
 			widget = QtGui.QWidget(self)
-			gui = ui.Ui_Form()
+			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(widget)
 			#gui.ScrollArea = ScrollArea
 		return gui
@@ -239,7 +240,7 @@ class Details(QtGui.QWidget):
 		def locate_source():
 			img = self.current_entity['thumbnail']['thumbnail_source']
 			if not Path(img).exists():
-				img = self.current_entity['thumbnail']['thumbnail_path']				
+				img = self.current_entity['thumbnail']['thumbnail_path']
 			try:
 				Path(img).selectfile()
 			except Exception as err:
@@ -302,7 +303,7 @@ class Details(QtGui.QWidget):
 		if not self.gui.f_id.text():
 			QtGui.QMessageBox.critical(self,
 			        'No can\'t do',
-			        "Nothing selected, or current %s hasn\'t been saved yet" % self.page_type.lower(),
+			        "Nothing selected, or current project hasn\'t been saved yet",
 			        QtGui.QMessageBox.Yes)
 			return
 		self.gui.button_duplicate.setDisabled(True)
@@ -314,6 +315,7 @@ class Details(QtGui.QWidget):
 		elif self.page_type=='Asset':
 			1
 		self.gui.f_code.setText(self.gui.f_code.text()+' (copy)')
+		self.gui.f_name.setText(self.gui.f_name.text()+' (copy)')
 		self.initial_values = {}
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
@@ -404,27 +406,30 @@ class Details(QtGui.QWidget):
 			self._sig_hide_info_popup.emit()
 
 
-	def set_values(self, rows, check_for_unsaved_changes=True):
+	def load(self, rows, check_for_unsaved_changes=True):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')
 		self.INITIAL_VALUES_LALALA = rows
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
-		self.set_dirty(False, 'set_values')
+		self.set_dirty(False, 'load')
 		self._sig_hide_info_popup.emit()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)
 
 		self._set_thumbnail(rows)
-		scratch.set_values(self, rows, blockSignals=True)
+		scratch.load(self, rows, blockSignals=True)
 
 		self.setting_initial_values = False
 
+
+	# deprecate
 	def resizeEvent(self, event):
 		super(Details, self).resizeEvent(event)
 		self._resized.emit()
 
+	# deprecate
 	def _delayed_resizeEvent(self):
 		if hasattr(self.gui, 'webView'):
 			if self.gui.webView.isVisible():
@@ -483,10 +488,13 @@ class Details(QtGui.QWidget):
 
 
 
+
+
 class Thumbnail(QtGui.QPushButton):
 	received_drop  = QtCore.pyqtSignal(unicode)
 	__debug = register_logger(_LOGNAME).debug
-	def __init__(self, parent=None, entity_type=''):
+	def __init__(self, parent, entity_type=''):
+		assert parent is not None
 		super(Thumbnail, self).__init__(parent)
 		self.__debug('')
 		self.entity_type = entity_type

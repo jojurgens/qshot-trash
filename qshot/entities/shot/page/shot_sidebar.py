@@ -163,11 +163,6 @@ class SideBar(sidebar.SideBar):
 						                                                                                   clearDateFilters=False))
 
 
-	def _emit_filters_changed(self, *x, **xx):
-		self._info('')
-		self.refreshClearButtons()
-		self.sidebar_filters_changed.emit()
-
 
 	def _change_task_status2(self, steps_statuses,
 	                         blockSignals=False): # @2qr21
@@ -300,7 +295,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		# Text search combo
 		self._buildTextSearchWidget()
-		self.mainLayout.addWidget(Separator())
+		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
 		super(Box_SmShotData, self).build()

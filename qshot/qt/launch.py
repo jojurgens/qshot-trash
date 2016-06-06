@@ -1,11 +1,8 @@
 import os, sys
 import qshot
-from qshot.qt import QtCore as Qc, mayaWindow
-from qshot.qt import QtGui as Qg
-from qshot.qt.QtCore import Qt
+from qshot.qt import QtGui, Qt, QtCore, mayaWindow
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-from qshot.qt import QtCore, QtGui
 import qshot.configg.gui as config_gui
 
 MOVE_WINDOW = False
@@ -22,11 +19,11 @@ def qApplication(qapp=None):
 	"""
 	Return QApplication instance. Creates it if it doesn't already exist
 	"""
-	instance = Qg.QApplication.instance()
+	instance = QtGui.QApplication.instance()
 	if instance and qapp and instance is not qapp:
 		raise Exception('instance is not qapp')
 	if not instance:
-		return Qg.QApplication(sys.argv)
+		return QtGui.QApplication(sys.argv)
 	return instance
 
 
@@ -58,7 +55,7 @@ def _showWidget(widget=None, parent=None):
 ##	else:
 ##		import sip
 ##		mainWindow = apiUI.MQtUtil.mainWindow()
-##		return sip.wrapinstance(long(mainWindow), Qc.QObject)
+##		return sip.wrapinstance(long(mainWindow), QtCore.QObject)
 
 
 def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True,
@@ -97,7 +94,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
     Launch automatically figures out if you're running inside Maya, so that any
     gui launched inside Maya is parented properly to the main Maya window.
 	"""
-	if isinstance(thing, Qg.QWidget):
+	if isinstance(thing, QtGui.QWidget):
 		widget = thing
 		class_ = None
 	else:
@@ -154,7 +151,8 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 
 
 if __name__=='__main__':
-	from qtlib.demos import demo_gui
+	#from qtlib.demos import
+
 
 	class Demo2(QtGui.QMainWindow):
 		def __init__(self, parent):
@@ -166,16 +164,16 @@ if __name__=='__main__':
 			self.widget = QtGui.QWidget()
 
 			# MainWindow is not a QMainWindow subclass in itself. The actual
-			# Qt window is simply an attribyte on the MainWindow instance
+			# Qt window is simply an attribute on the MainWindow instance
 			self.setCentralWidget(self.widget)
 
 			# All layouts and widgets, except the main widget and toolbars,
 			# are accessible through the gui attribute. This keeps the MainWindow
 			# instance nice and clean, woth only custom attributes
-			self.gui = demo_gui.Ui_Form()
+			#self.gui = demo_gui.Ui_Form()
 
 			# Execute the Qt ui file
-			self.gui.setupUi(self.widget)
+			#self.gui.setupUi(self.widget)
 
 	launch(Demo2, dark=True, sysexit=False)
 	launch(Demo2, sysexit=True)

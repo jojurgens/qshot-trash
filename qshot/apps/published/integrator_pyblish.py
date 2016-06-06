@@ -11,6 +11,7 @@
 ##import qshot.api
 ###import qshot.projectpaths.work.published_files_3 as qspub
 ###reload(qspub)
+import qshot
 import qshot.api as api
 from qshot import Path
 from qshot.apps.published.context import Context
@@ -26,7 +27,7 @@ import qshot.projectpaths.resolve_path as respath
 ##    'qscripts_version':  qscripts.__version__,
 ##    'qscripts_path':     qscripts.__path__,
 ##    'hostname':          socket.gethostname(),
-##    'user':              os.getenv('USER', os.getenv('USERNAME')),
+##    'user':              qshot.USERNAME,
 ##    'maya':              p.about(installedVersion=1).replace('Autodesk Maya ',''),
 ##
 ##}
@@ -48,17 +49,17 @@ def _process(self, context, instance):
 	assetname = respath.resolve_path('Asset', p.sceneName())
 	published_file = instance.data['publish_files']['official_model']
 	entity = api.resolve('Asset', assetname, project)
-	
+
 	# cheap step hack
 	step = Path(workfile).up(2).name
 
 	entity_context = Context(entity, entity.project, step=step)
 
-	
+
 
 
 	# cheap hack to figure out step
-	
+
 
 	# Published files, thumbnail etc are passed from Pyblish
 	# eg: {'cache_info': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/bag/.config/pub_model.py',
@@ -67,7 +68,7 @@ def _process(self, context, instance):
 	#	    'screen_grab': u'S:/pipeline/test_projects/qshot_test_project/asset/prop/bag/output/model\\bag_model_v008.jpg'}
 	publish_data = instance.data.get('publish_files').copy()
 
-	
+
 	"""
 
 	for k in ('screen_grab', 'screen_grab'):

@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import time
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
@@ -238,33 +240,34 @@ class Cell(qgrid_data.Cell):
 			text = x.get('shortname') or x['code']
 			asstype = x['type'].lower()
 			if asstype == 'char':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+				text = u'<font color=%s>%s</font>' % (COLORS.asset.char, text)
 ##			elif 'morten' in asstype:
 ##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
 ##			elif 'bakery' in asstype:
 ##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
 			elif asstype.startswith('prop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+				text = u'<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
 			elif asstype=='set':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+				text = u'<font color=%s>%s</font>' % (COLORS.asset.set2, text)
 			else:
-				text = '<font color=lightgrey>%s</font>' % text
+				text = u'<font color=lightgrey>%s</font>' % text
 			names.append(text)
 		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
 		self.value_display = ', '.join(names)
 
 	def get_tooltip(self):
 		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))
-		text = ['<table>']
+		text = [u'<table>']
 		text = []
 		for ass in assets:
-			typ = '<td nowrap style="color:rgb(77,77,77)">{type}</td>'
-			code = '<td nowrap><b>{code}</b></td></tr>'
+			# todo: none-ascii html chars
+			typ = u'<td nowrap style="color:rgb(77,77,77)">{type}</td>'
+			code = u'<td nowrap><b>{code}</b></td></tr>'
 			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
-			text.append('<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
+			text.append(u'<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
 
 		#text.append('</table>')
-		return '<br>'.join(text)
+		return u'<br>'.join(text)
 
 
 def afterDelegateSetValue(view, tags):

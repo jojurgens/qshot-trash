@@ -6,6 +6,8 @@ import database_config
 import UserDict
 
 
+
+# ------------------------------------------------------------------------------
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
@@ -17,14 +19,58 @@ if sys.executable.lower().endswith('rv.exe'): # os.name!
 
 elif any([x in sys.executable.lower() for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
+# ------------------------------------------------------------------------------
 
 MAYA = 'maya' in sys.executable.lower()
 
+# ------------------------------------------------------------------------------
+
+def _get_version_info():
+	opd = os.path.dirname
+	_version = opd(__file__) + '/version.txt'
+	try:
+		_FILE = open(_version, 'r')
+		_text = _FILE.read().split('\n')
+		_FILE.close()
+		__version__	 = _text[0]
+		__detailed_version__  = _text[1]
+		__doc_version__  = _text[2].split(':')[-1]
+		__release_date__  = _text[3].split(':')[-1]
+	except:
+		__version__ = '3.0-beta13'
+		__detailed_version__  = '3.0-FUCK'
+		__doc_version__ = '3.0'
+		__release_date__ = '?'
+	return (__version__, __detailed_version__,
+	        __doc_version__, __release_date__)
+(__version__, __detailed_version__,
+ __doc_version__, __release_date__) = _get_version_info()
+
+__author__ = 'Jo Jurgens'
+__email__ = 'jo@qvisten.no'
+__packagename__ = 'Qshot'
+__previous_version__ = '3.0'
+__version_string__ = '%s' % __version__
+
+
 
 class Engine(object):
-	def __init__(self):
+	__version__ = __detailed_version__
+
+	def __init__(self, errorlogger=''):
 		self.database_config = database_config.get_config()
 		self._applications = []
+
+		if errorlogger=='rollbar':
+			import qshot
+			self.errorlogger = qshot.attach_rollbar(swallow_stdout=False)
+		else:
+			self.errorlogger = None
+
+		# if running from a pyw file, disable stdout, as this can sometimes cause
+		# 'Bad File Descriptor' errors
+		if 'pythonw' in sys.executable:
+			self._swallow_stdout()
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -38,7 +84,7 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.show_logwindow()
 		#except UserWarning:
-			
+
 	def wing_debug(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.wing()
@@ -47,12 +93,24 @@ class Engine(object):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
 
+	def _swallow_stdout(self):
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+		self._original_sys_stdout = sys.stdout
+		sys.stdout = SwallowStdOut()
+
 
 class Application(object):
+	__version__ = __detailed_version__
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname='', engine=None):
+	def __init__(self, app=None, widget=None, projectname='', engine=None, errorlogger=''):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 		if app:
@@ -60,7 +118,7 @@ class Application(object):
 			self.engine = engine or app.engine
 		else:
 			self._parent_app = None
-			self.engine = engine or Engine()
+			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
 		if MAYA and not widget:
@@ -667,7 +725,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(image_path):
+def show_splashscreen(filename):
 	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -686,20 +744,21 @@ def show_splashscreen(image_path):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, image_path=''):
+		def __init__(self, parent, filename=''):
+			assert parent is not None
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 
 		def showMessage(self, message, really_show=False):
 			if really_show:
 				super(Splash, self).showMessage(message, X['messageAlign'],
-				                                QtGui.QColor(*X['messageColor']))
+				                                QtGui.QColor(222,222,222))
 
 		def paintEvent(self, event):
 			super(Splash, self).paintEvent(event)
 			painter = QtGui.QPainter(self)
 			painter.setRenderHint(painter.Antialiasing)
-			pen = QtGui.QPen(QtGui.QColor(*X['versionColor']))
+			pen = QtGui.QPen(QtGui.QColor(222,222,222))
 			painter.setPen(pen)
 			font = QtGui.QFont()#'Arial')
 			font.setPixelSize(X['fontSize'])
@@ -707,18 +766,67 @@ def show_splashscreen(image_path):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + h -15,  75, 15,
-			                 Qt.AlignRight | Qt.AlignBottom, version)
-			y += 17
+
+
+
+
+
+
+			TEXT_TOP = False
+			# paint qshot version
+			if TEXT_TOP:
+				painter.drawText(x + w - 80, y + 5,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             qshot.__detailed_version__)
+				y += 17
+			else:
+				painter.drawText(x + w - 80, y + h -15,  75, 15,
+					             Qt.AlignRight | Qt.AlignBottom, __detailed_version__)
+				y -= 30
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  75, 15,
-					             Qt.AlignRight | Qt.AlignTop,
-					             'test db')
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             'test db')
+					y += 17
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             'test db')
+					y -= 17
+
+			path = __file__.replace('\\','/')
+			dev = ''
+			if 'qshot/qshot/' in path:
+				pass
+			else:
+				from qshot import Path
+				if not os.path.dirname(__file__).endswith('qshot'):
+					dev = os.path.dirname(__file__).split('-')[-1].split('_')[-1]
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             dev)
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             dev)
+
+
+
+
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
+
+	splashdir = os.path.dirname(__file__) + '\\splashscreens\\'
+	if os.path.exists(splashdir+filename):
+		splash_pix = QtGui.QPixmap(splashdir+filename)
+	else:
+		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+
+	pixmap = QtGui.QPixmap(splash_pix)
 	SPLASH = Splash(pixmap)
 	SPLASH.show()
 

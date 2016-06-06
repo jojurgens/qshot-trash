@@ -1,5 +1,5 @@
 import qshot
-from qshot.qt import Qg, Qc, Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers as loggers
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -198,7 +198,7 @@ class StatusBox(sidebar.FilterBox):
 
 	def build(self):
 		super(StatusBox, self).build()
-		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
+		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
 		self.mainLayout.addWidget(self.hidePurgedCheckbox)
 		self.hidePurgedCheckbox.clicked.connect(
 		    lambda *x: self.signal_box_changed_2015.emit())

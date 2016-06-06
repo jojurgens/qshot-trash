@@ -17,7 +17,7 @@ LOG = register_logger(_LOGNAME).debug
 def is_spinBox(widget):
 	return isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))
 
-def set_values(self, rows, blockSignals=False):
+def load(self, rows, blockSignals=False):
 	LOG('set values on %i rows'%len(rows))
 	if not rows:
 		clear(self)
@@ -42,7 +42,7 @@ def set_values(self, rows, blockSignals=False):
 
 	set_multi_enable_state(self)
 
-	#def set_values(gui, data):
+	#def load(gui, data):
 	fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
                   if name.startswith('f_'))
 

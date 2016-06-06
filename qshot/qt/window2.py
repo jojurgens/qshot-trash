@@ -190,7 +190,8 @@ class MainWindow(QtGui.QMainWindow):
 ##		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
 class PrettyUnicorn(QtGui.QDialog):
-	def __init__(self, parent=None, title='Error', message="I'm Angry Now"):
+	def __init__(self, parent, title='Error', message="I'm Angry Now"):
+		assert parent is not None
 		super(AngryBobby, self).__init__(parent)
 		from qshot.ui.angry_error_ui import Ui_Form
 		self.gui = Ui_Form()

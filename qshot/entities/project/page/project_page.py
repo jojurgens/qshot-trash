@@ -2,12 +2,12 @@ import os, time
 from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page
-import qshot.entities.project.page.project_columns as project_columns
-import qshot.entities.project.page.project_cell as project_cell
-import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.config import default_projects
-#import qshot.entities.project.page.project_toolbar as project_toolbar
+import qshot.entities.project.page.project_columns  as project_columns
+import qshot.entities.project.page.project_cell     as project_cell
+import qshot.entities.project.page.project_menu     as project_menu
+import qshot.entities.project.page.project_details  as project_details
 
 from qshot.loggers import register_logger
 _LOGNAME = 'qshot.entities.project.page.project_page'
@@ -119,10 +119,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		if not self.details:
-			print '\nFUCKFAIL: ProjectPage.details'
-			return
+			# bah, crappy code - can do better:
+			details = self.sidePanel.tabs['Fuxk UO']
+			if isinstance(details, project_details.Details):
+				self.details = details
+			else:
+				return
 		if rows:
-			self.details.set_values([x.sourcedata for x in rows])
+			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
 		else:
 			self.details.clear()
@@ -333,10 +337,10 @@ def pretty_number(n):
 class ProjectWindow(QtGui.QMainWindow):
 	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		self._tm = time.time()
 		super(ProjectWindow, self).__init__(parent)
-		from qshot.gui.main_config import Config
+		from qshot.gui.main_config import GuiConfig
 		self.config_global = Config(self)
 		self.config_global.mainwindow_instance = self
 
@@ -354,16 +358,16 @@ class ProjectWindow(QtGui.QMainWindow):
 		self.page.loadManager.megaLoad(load_secret='sdaoisdoao')
 
 	@classmethod
-	def launch(cls):
+	def launch(cls, *args, **kwargs):
 		import qshot.qt.launch
 		import qshot.startup
 		#qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls, dark=True)
+		qshot.qt.launch.launch(cls, dark=True, *args, **kwargs)
 
 if __name__=='__main__':
 	import time
 	tm = time.time()
-	ProjectWindow.launch()
+	ProjectWindow.launch(parent=None)
 ##	from qshot.gui.main_config import Config
 ##	#qapp = QtGui.QApplication([])
 ##	class ProjectWindow(QtGui.QMainWindow):

@@ -1,6 +1,7 @@
+# -*- coding: utf-8-*-
 
 QSHOT_3 = True
-QGRID1 = True
+QGRID1 = False
 QGRID2 = not QGRID1
 LOADER2 = ['Sequence','Version']
 QGRID_ENTITY = True
@@ -56,34 +57,9 @@ BETA_26 = {
     'copy_paste':    'qshot-dev' in __file__,
     'copy_paste_hotkeys': False
 }
+from _qshot_core import (__version__, __detailed_version__, __version_string__,
+                         __doc_version__, __release_date__, __previous_version__)
 
-def _get_version_info():
-	opd = _os.path.dirname
-	_version = opd(opd(__file__)) + '/version.txt'
-	try:
-		_FILE = open(_version, 'r')
-		_text = _FILE.read().split('\n')
-		_FILE.close()
-		__version__	 = _text[0]
-		__detailed_version__  = _text[1]
-		__doc_version__  = _text[2].split(':')[-1]
-		__release_date__  = _text[3].split(':')[-1]
-	except:
-		__version__ = '2.3.9'
-		__detailed_version__  = '2.3.9'
-		__doc_version__ = '2.3.9'
-		#__api_version__  = 23800
-		__release_date__ = '?'
-	return (__version__, __detailed_version__,
-	        __doc_version__, __release_date__)
-(__version__, __detailed_version__,
- __doc_version__, __release_date__) = _get_version_info()
-
-__author__ = 'Jo Jurgens'
-__email__ = 'jo@qvisten.no'
-__packagename__ = 'Qshot'
-__previous_version__ = '3.0'
-__version_string__ = '%s' % __version__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared
 __id__ = ['qshot', '3.0']
@@ -425,6 +401,9 @@ USER_SIGNATURES = {
 	'martin':  'mask'
 }
 
+# 2.6 merge
+#	if ' ' in _USERNAME:
+#		_USERNAME = _USERNAME.split(' ')[0]
 
 import qshot.loggers as _loggers
 class Command(object):
@@ -434,7 +413,8 @@ class Command(object):
 	_extra_report_data = ['entity_info', 'takefolder']
 	_report = False
 
-	def __init__(self, parent=None, lazy=None, **kwargs):
+	def __init__(self, parent, lazy=None, **kwargs):
+		assert parent is not None
 		# todo 2015-09-02 - equivalent action in take_menu; merge it
 		self.__log.debug(u'%s %s' % (parent, kwargs))
 		self.parent = parent
@@ -606,6 +586,34 @@ def _get_app_from_parent(parent):
 		if i==100:
 			raise RuntimeError('APP')
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+
+
+def PRINT(text, error_text='', flush=False):
+	if isinstance(error_text, bool):
+		print TypeError('qshot.PRINT error_text is bool')
+		flush = error_text
+		error_text = ''
+	if 'pythonw' in _sys.executable:
+		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
+		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
+		# to happen every now and then when starting a pyw file with os.startfile
+		return
+	try:
+		print(text)
+	except UnicodeEncodeError:
+		# TODO: do something better here
+		if error_text:
+			print error_text
+		else:
+			print 'unicode print error'
+	if flush:
+		try:
+			_sys.stdout.flush()
+		except Exception as err:
+			print('Print error: ' + repr(err))
+
+
 
 if __name__=='__main__':
 	print get_environment()['text']

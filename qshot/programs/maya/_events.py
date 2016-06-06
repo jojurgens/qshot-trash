@@ -19,7 +19,8 @@ class EventLogWindow(QtGui.QMainWindow):
 	kill = QtCore.pyqtSignal()
 	_default_app_id = ('qscripts', 'LogWindow')
 
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(EventLogWindow, self).__init__(parent)
 		self.setupUi(self)
 

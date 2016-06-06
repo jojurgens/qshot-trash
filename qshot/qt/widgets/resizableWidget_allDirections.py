@@ -9,7 +9,7 @@ Qt = QtCore.Qt
 
 
 class ResizableFrame(QtGui.QFrame):
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             movable = True,
 	             realResize = True,
 	             left = True,

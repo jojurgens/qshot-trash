@@ -813,7 +813,7 @@ def _demo(standalone=False):
 	grid.load(DATA)
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 
-	dialog = QtGui.QDialog()
+	dialog = QtGui.QDialog(None)
 	l = QtGui.QVBoxLayout(dialog)
 	dialog.setLayout(l)
 
@@ -841,7 +841,7 @@ def _demo(standalone=False):
 
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 
-	widget = QtGui.QWidget()
+	widget = QtGui.QWidget(None)
 	lay = QtGui.QVBoxLayout(widget)
 	lay.addWidget(grid.gridView)
 

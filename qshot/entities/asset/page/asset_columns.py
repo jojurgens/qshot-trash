@@ -31,14 +31,14 @@ def get_types(parent, option, index, projectname=None):
 	# fastgrid//
 	return get_types_query(projectname)
 
-def get_types_query(projectname):
+def get_types_query(projectname): # mov this to AssetCache
 	types = requests.select('Asset', 'type',
-	                        'type!="" AND projectname="%s"' % projectname,
+	                        'type!="" AND projectname="%s" AND retired=0' % projectname,
 	                        'type', 'type')
 	types = [x['type'].capitalize() for x in types]
-	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
-		if x not in types:
-			types.append(x)
+	#for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
+	#	if x not in types:
+	#		types.append(x)
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
@@ -46,6 +46,17 @@ def get_subtypes(parent, option, index):
 
 def get_techniques(parent, option, index):
 	return api_asset.AssetCache().get_techniques()
+
+def invalidate_assetType_cache(view, value):
+	types = get_types(None,None,None, view.topLevelWidget().current_page().projectname)
+	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(types)
+	cc = api_asset.AssetCache()
+	if cc._subtypes and value not in cc._subtypes:
+		api_asset.AssetCache()._subtypes = None
+
+def refresh_sidebar_after_adding_new_asset_type(page):
+	types = get_types_query(page.projectname)
+	page.sidebar.boxes['assetType2'].load(types)
 
 def invalidate_assetType_cache(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(
@@ -128,13 +139,15 @@ class AssetCell(qgrid_data.Cell):
 
 		self.value_display = text
 
-class ColumnConfig(qgrid_columns.ColumnConfig):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
+	_insert_tasks_after_column = 'path_root'
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def getColumnsData(self):
+		projectname, gridConfig = self.projectname, self.gridConfig
 		HAKKE = projectname=='hakkebakke'
 		HAKKE_ODD = projectname in ('hakkebakke','odd')
-		self._columns_config = [
+
+		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',       False, {'hidden': True}),
@@ -145,7 +158,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                        'wordwrap': True}),
 			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
 		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
 		                                progressBar=False,
 		                                hidden=not HAKKE_ODD),
@@ -193,11 +205,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        },
 		        'hidden': True
 		    }),
-			# todo: make config for description column
-			#('description',       '',        'str',        True , {'wordwrap': True, 'hidden': True}),
-##			('sequences',     '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
-##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
-##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': True}),
 
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -213,31 +220,30 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		]
+		return columns
 
-		self.args = {
-		    'gridConfig': gridConfig or {},
-		    'no_grouping':  ['code', 'thumbnail','id','hack','path_ref'],
-		    'defaultColumnWidths': {'code': 126,
-		                            'description': 196,
-		                            'hack': 0,
-		                            'id': 30,
-		                            'path_ref': 184,
-		                            'path_root': 165,
-		                            'scenes': 70,
-		                            'scenes': 50,
-		                            'sequences': 56,
-		                            'shots': 50,
-		                            'subtype': 50,
-		                            'tag_str': 72,
-		                            'url': 72,
-		                            'technique': 50,
-		                            'thumbnail': 49,
-		                            'type': 50},
-		    'columns_hide': {},
-		    'tooltips': self._tooltips()
-		}
-		self.insert_task_columns('path_root')
-		self.do_that_thing()
+	def getSettingsData(self):
+		settings = {
+			'no_grouping':  ['code', 'thumbnail','id','hack','path_ref'],
+			'defaultColumnWidths': {'code': 126,
+			                        'description': 196,
+			                        'hack': 0,
+			                        'id': 30,
+			                        'path_ref': 184,
+			                        'path_root': 165,
+			                        'scenes': 70,
+			                        'scenes': 50,
+			                        'sequences': 56,
+			                        'shots': 50,
+			                        'subtype': 50,
+			                        'tag_str': 72,
+			                        'url': 72,
+			                        'technique': 50,
+			                        'thumbnail': 49,
+			                        'type': 50},
+			'columns_hide': {},
+			'tooltips': self._tooltips()}
+		return settings
 
 	def insert_task_columns(self, insert_after): # move to super- same as shotcols
 		steps = config_tasks.get_steps('Asset', self.projectname)
@@ -264,33 +270,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-	def get_nicename(self, name): # not touched
-		return ' '.join([x.capitalize() for x in name.split('_')])
-
 
 	def _tooltips(self):
 		tips = {
 		    'path_root': ("""The Asset's root folder. <br><br>If the path is shown in
-		            grey, that means the asset folder couldn't be found on disk, and the path
-		            shown is simply the default one. <br><br>
+		                     grey, that means the asset folder couldn't be found on disk, and the path
+		                     shown is simply the default one. <br><br>
 
-		            If the path is red, that means the folder is supposed to exist, but is
-		            missing. <br><br>
+		                     If the path is red, that means the folder is supposed to exist, but is
+		                     missing. <br><br>
 
-		            To refresh the list of which folders that exist, shake your fist in the
-		            air"""),
+		                     To refresh the list of which folders that exist, shake your fist in the
+		                     air"""),
 
-		    'path_ref': ("""The main Asset file that is used for referencing
-		            into animation scenes.
+		    'path_ref': ("""The main Asset file that is used for referencing into animation scenes.
 
-		            <br><br>If the path is shown in grey, that means the file couldn't be
-		            found on disk, and the path shown is simply the default one. <br><br>
+		                     <br><br>If the path is shown in grey, that means the file couldn't be
+		                     found on disk, and the path shown is simply the default one. <br><br>
 
-		            If the path is red, that means the file is supposed to exist, but is
-		            missing. <br><br>
+		                     If the path is red, that means the file is supposed to exist, but is
+		                     missing. <br><br>
 
-		            To refresh the list of which files that exist, shake your fist in the
-		            air""")}
+		                     To refresh the list of which files that exist, shake your fist in the
+		                     air""")}
 
 		for k, v in tips.items():
 			v = v.replace('\n',' ').replace('\t', ' ')

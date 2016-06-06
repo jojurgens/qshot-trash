@@ -86,7 +86,8 @@ class EntityCombo(QtGui.QComboBox):
 
 class EntityCombo2(EntityCombo):
 
-	def __init__(self, parent=None, data=None, display_key='name', first_empty=True):
+	def __init__(self, parent, data=None, display_key='name', first_empty=True):
+		assert parent is not None
 		QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
 
@@ -102,7 +103,7 @@ class EntityCombo2(EntityCombo):
 
 
 class ArtistCombo(EntityCombo2):
-	def __init__(self, parent=None, data=None, display_key='shortname', first_empty=True):
+	def __init__(self, parent, data=None, display_key='shortname', first_empty=True):
 		super(ArtistCombo, self).__init__(parent, data, display_key, first_empty)
 
 class SequenceComboLayout(QtGui.QFrame):

@@ -27,7 +27,7 @@ else:
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
 class ChangeList(QtGui.QMainWindow):
-	def __init__(self, parent=None, standalone=True, lazy=True):
+	def __init__(self, parent, standalone=True, lazy=True):
 		super(ChangeList, self).__init__(parent)
 		set_windows_app_id('MsProjectSync')
 

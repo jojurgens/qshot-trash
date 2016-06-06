@@ -23,22 +23,6 @@ except:
 
 MAYA_DEBUG = True # execute Maya functionality. Nothing will actually happen; this is just for debugging
 
-##import _dependencies.refresh_modules as rfr
-##def refresh():
-##	rfr.refresh(fcp, iex, clipClass)
-
-
-##	def __init__(self):
-##		self.calls = []
-##		self.shots = {}
-##		self.sounds = {}
-##	def shotTrack(self, *args, **kwargs):
-##		self.calls.append(('shotTrack', args, kwargs))
-##		return cmds.shotTrack(*args, **kwargs)
-##
-##	def setAttr(self, name, value, **kwargs):
-##		self.calls.append((name, value, kwargs))
-
 class Clip(object):
 	def __init__(self, start, end, clip_info, translator, overrides, isVideo, in_adjustment):
 		self._clip_info = clip_info

@@ -1,6 +1,6 @@
-import os,sys,time
+import os,sys,time, socket
 print sys.executable
-sys.path.insert(0, r'C:\qvisten_pipeline\qshot_beta')
+import qshot
 import qshot.qt
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
@@ -9,17 +9,17 @@ if qshot.qt.QT_VERSION=='PySide':
 else:
     from PyQt4.QtNetwork import *
 
-SERVER = 'stasjon70'
+SERVER = socket.gethostname()
 PORTS = (9998, 9999)
 PORT = 9999
 SIZEOF_UINT32 = 4
-USERNAME = '%s-%i' % (os.getenv('USERNAME'), time.time())
+USERNAME = '%s-%i' % (qshot.USERNAME, time.time())
 import socket
 HOSTNAME = socket.gethostname()
 
 class Client(QDialog):
 
-    def __init__(self, parent=None, parentType='gui'):
+    def __init__(self, parent, parentType='gui'):
         super(Client, self).__init__(parent)
         self.uuid = '%s-%i/%s@%s' % (parentType,id(self),USERNAME,HOSTNAME)
         self.setEnabled(False)

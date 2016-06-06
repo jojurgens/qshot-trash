@@ -3,7 +3,7 @@
 The ``secret`` argument is just a hack that helps us quickly search for
 occurrences of a method call, and to make sure we don't have calls coming from
 places we don't know ahbout"""
-
+import datetime as dt
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
@@ -105,12 +105,14 @@ class RowStore(object):
 						raise Exception('SORT VALUE IS DICT IS DICT')
 					except:
 						value = 'faen i helvete'
-##			elif isinstance(value, (dt.date, dt.datetime)):
-##				pass
-##				#value = str(value)  # nononono
+			elif isinstance(value, (dt.date, dt.datetime)):
+				# Just convert date and datetime to str - which is a pretty ugly hack,
+				# but otherwise we just get problems if mixing date and datetime,
+				# or if some of the values are None
+				value = str(value)
 			elif value is None:
 				pass
-			elif not isinstance(value, (type(None), int,long,float)):
+			elif not isinstance(value, (type(None), int, long, float)):
 				#value = unicode(value)
 				raise TypeError('Cannot sort row of type %s' \
 				                % str(type(value)).split("'")[1])

@@ -163,9 +163,12 @@ class SceneOperation(object):
 		namespace = Path(filepath.stem)
 		# todo: If loading_context is animation, only use asset name for namespace
 		print "pymel.core.createReference('%s', namespace='%s')" % (filepath, namespace)
+
 		if MAYA:
 			import pymel.core as pc
-			pc.createReference(filepath, namespace=namespace)
+			pc.createReference(str(filepath), namespace=str(namespace))
+			return True
+		return False
 
 	def integrator_save_file(self, filepath, context):
 		if NUKE:

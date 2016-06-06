@@ -39,6 +39,10 @@ class PublishApp(_qshot_core.Application):
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
+	def __init__(self, *args, **kwargs):
+		super(PublishApp, self).__init__(*args, **kwargs)
+		self.THINGS.update({'screenGrabDialog': []})
+
 	def build_gui(self):
 		self._log.debug('')
 		self.window = published_window.PublishedWindow(self._parent_widget, self)
@@ -88,10 +92,11 @@ class PublishApp(_qshot_core.Application):
 		                 'integrator_create_file', 'register_existing_file'):
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 
+		print 'reload',publish_scratch
 		reload(publish_scratch)
 		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
 
-		
+
 	def show_qpublish(self):
 		import qpublish.qpublish as qp
 		reload (qp)
@@ -101,8 +106,7 @@ class PublishApp(_qshot_core.Application):
 		self.THINGS.setdefault('qpublish', [])
 		self.THINGS['qpublish'].append(weakref.proxy(widget))
 		return widget
-		
-	
+
 
 	def __slots(self): pass
 
@@ -161,7 +165,7 @@ class PublishApp(_qshot_core.Application):
 	def reload(self, **args):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGrid(highlight=1000)
-			
+
 	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
 		self._log.debug('')
 		self.setBusyCursor()

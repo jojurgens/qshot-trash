@@ -1,18 +1,11 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-"""BUGS:
-resolve_takedata_from_path Fails when more than 10 takes
-folder takename: q121.0_s349.0_anim2-t2
-    db takename: q121.0_s349.0_anim2_t2
+# BUGS:
+##resolve_takedata_from_path Fails when more than 10 takes
+##folder takename: q121.0_s349.0_anim2-t2
+##    db takename: q121.0_s349.0_anim2_t2
 
-http://en.wikipedia.org/wiki/Kernel_panic
-http://en.wikipedia.org/wiki/Sleeping_barber_problem
-http://en.wikipedia.org/wiki/Cigarette_smokers_problem
-http://en.wikipedia.org/wiki/Dining_philosophers_problem
-http://en.wikipedia.org/wiki/Lock_convoy
-http://en.wikipedia.org/wiki/Thundering_herd_problem
-"""
 
 VERSION = '1.1.2'
 # ------------------------------------------------------------------------------
@@ -287,10 +280,9 @@ class CreateTakeGui(window2.MainWindow):
 
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
-		if CONFIG.CREATE_TAKE_REFACTOR:
-			import qshot.sm.take.create_take as create
-		else:
-			import qshot.programs.dragon.create_take as create
+		# refactor
+		##import qshot.sm.take.create_take as create
+		import qshot.programs.dragon.create_take as create
 
 		paths = self.get_paths()
 
@@ -1176,7 +1168,7 @@ class AngryBobby(QtGui.QDialog):
 			self.gui.plainTextEdit.setPlainText('')
 
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 		         title = 'Error',
 		         message = "I'm Angry Now",
 		         more_text = '',
@@ -1186,6 +1178,7 @@ class AngryBobby(QtGui.QDialog):
 		         showCancel = True,
 	             showDialog = True
 		         ):
+		assert parent is not None
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''

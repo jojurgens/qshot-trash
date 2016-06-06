@@ -31,7 +31,8 @@ SELECT * FROM EventLog WHERE
 
 """
 class TaskHistory(QtGui.QWidget):
-	def __init__(self, parent=None, what='Task', projectname=''):
+	def __init__(self, parent, what='Task', projectname=''):
+		assert parent is not None
 		super(TaskHistory, self).__init__(parent)
 		self.what = what
 		self.TASK_ID = None

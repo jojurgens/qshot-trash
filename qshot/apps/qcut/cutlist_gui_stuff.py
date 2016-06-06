@@ -2,88 +2,23 @@ from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
 import qshot.icons2 as qicons
 import config as CONFIG
+import qshot.gui.widgets.projectmenu as projectmenu
+
+from qshot.loggers import register_logger, get_logname
+_LOGNAME = get_logname(__file__)
 
 
-class SettingsPanelMixin(object):
-
-	def initSlots(self):
-		self.button_rename_shots.clicked.connect(self.cmd_rename_shots)
-		self.button_set_image_sequence.clicked.connect(self.cmd_set_image_sequence)
-		self.button_set_audio_offset.clicked.connect(self.cmd_set_audio_offset)
-		self.action_showCutsAsText.triggered.connect(self.showCutsAsText)
-##		self.global_startframe_checkBox.clicked.connect(self.updateView)
-
-		for what in ('disable_local_shit',
-				     'offset_global_apply', 'offset_global_value',
-				     'offset_apply', 'offset_value',
-				     'offset_minimum_apply', 'offset_minimum_value',
-				     'offset_start_on_hundred', 'offset_start_on_hundred_plus_one',
-				     'imageplanes_create', 'imseq_use_editdir', 'imseq_use_shotdir'):
-			widget = getattr(self, 'options__'+what, None)
-			if widget:
-				if isinstance(widget, (qg.QCheckBox, qg.QRadioButton)):
-					widget.clicked.connect(
-						lambda value, name=what: self.updateData(name, value))
-				else:
-					widget.valueChanged.connect(
-						lambda value, name=what: self.updateData(name, value))
-
-			#self.sequenceName_lineEdit.editingFinished.connect(self.cmd_setSeqName)
-
-
-	def getOptions(self):
-		if not hasattr(self, 'options__offset_global_apply'):
-			# Initial data load; gui doesnt exist yet
-			return {}
-		options = {
-			'offset_global_apply':              self.options__offset_global_apply.isChecked(),
-			'offset_global_value':              self.options__offset_global_value.value(),
-
-			'offset_apply':                     self.options__offset_apply.isChecked(),
-			'offset_value':                     self.options__offset_value.value(),
-
-			'offset_minimum_apply':             self.options__offset_minimum_apply.isChecked(),
-			'offset_minimum_value':             self.options__offset_minimum_value.value(),
-
-			'offset_start_on_hundred':          self.options__offset_start_on_hundred.isChecked(),
-			'offset_start_on_hundred_plus_one': self.options__offset_start_on_hundred_plus_one.isChecked(),
-
-			'imageplanes_create':               self.options__imageplanes_create.isChecked(),
-			'imseq_use_editdir':                True,#self.options__imseq_use_editdir.isChecked(),
-			'imseq_use_shotdir':                False,#self.options__imseq_use_shotdir.isChecked(),
-
-			'seqname_from_edit':                False,#self.options__seqname_from_edit.isChecked(),
-			'seqname_from_filename':            True,#self.options__seqname_from_filename.isChecked()
-		}
-		return options
-
-
-
-
-	def getSeqName(self):
-		if not self.CUTLIST:
-			return ''
-		# listener here
-		settings = self.getOptions()
-##		seqName = self.CUTLIST.get_seqname(settings['seqname_from_edit'],
-##		                                         settings['seqname_from_filename'])
-		seqName = self.CUTLIST.get_seqname(False, True)
-
-		# wtf: also SETTING HERE! Move to view
-		#self.sequenceName_lineEdit.setText(seqName)
-
-		if hasattr(self.CUTLIST, 'shots_renamed'):
-			self.cmd_rename_shots() # slot
-
-		return seqName
-
+##class SettingsPanelMixin(object):
+##	_log = register_logger(_LOGNAME+'.SettingsPanelMixin')
+PROJECTBUTTON = False
 
 class ToolbarTop(object):
-	def __init__(self, parent, main, projectname, sequences, seqName):
+	_log = register_logger(_LOGNAME+'.ToolbarTop')
+
+	def __init__(self, parent, main, projectname):
+		self._log.debug('')
 		self.parent = parent
 		self.projectname = projectname
-		self.sequences = sequences[:]
-		self.seqName = seqName
 		self.main = main
 
 		toolBar = self.toolBar = qg.QToolBar(parent)
@@ -92,6 +27,14 @@ class ToolbarTop(object):
 		self.toolBar.setMovable(False)
 		self.toolBar.setFloatable(False)
 		self.toolBar.setMaximumHeight(33)
+
+		if PROJECTBUTTON:
+			self.projectButton = projectmenu.ProjectMenuButton(toolBar)
+		else:
+			self.projectButton = QtGui.QPushButton('Select Project')
+			self.projectButton.setDisabled(True)
+		self.projectButton.setMinimumWidth(150)
+		toolBar.addWidget(self.projectButton)
 
 		self.makeIconButton(self.parent, toolBar,
 				            'Load XML  ', qicons.filetypes.xml,
@@ -125,23 +68,10 @@ class ToolbarTop(object):
 		                             lambda x: self.main.cmd_play(True)),
 
 			'playOffset': makeButt(self.parent, toolBar,
-		                        'Play with\nOffset',
-		                        qicons.ICONS+'/icons/film/play_darkTheme.png',
-		                        lambda x: self.main.cmd_play(True, True)),
+		                           'Play with\nOffset',
+		                           qicons.ICONS+'/icons/film/play_darkTheme.png',
+		                           lambda x: self.main.cmd_play(True, True)),
 
-##			'playGaps': makeButt(self.parent, toolBar,
-##		                             'Play with\nHead/Tail', CONFIG.icons3+'/icons/film/Play-smallArrow_darkTheme.png',
-##		                             lambda x: self.main.cmd_play(True, True)),
-
-##			'exportAll': makeButt(self.parent, toolBar,
-##		                          'Export\nShots',
-##		                          "S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources/fileicons/quicktime_app_16.png",
-##		                          lambda x: self.main.cmd_convert(False)),
-##
-##			'exportSelected': makeButt(self.parent, toolBar,
-##		                          'Export\nSelected',
-##		                          "S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources/fileicons/quicktime_app_16.png",
-##		                          lambda x: self.main.cmd_convert(True)),
 		    'separator0': self.toolBar.addSeparator(),
 
 		    'mayaCreate': makeButt(self.parent, toolBar,
@@ -150,62 +80,16 @@ class ToolbarTop(object):
 		                           self.main.cmd_createShots),
 
 		    'separator1': self.toolBar.addSeparator(),
-##			    'reload': makeButt(self.parent, toolBar,
-##			                            'Refresh', CONFIG.icons3+'/icons/gtk_refresh.png',
-##			                            self.reload),
 			'renameShots': makeButt(self.parent, toolBar,
 				               'Rename\nShots  ',
 		                       CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
 				               self.main.cmd_rename_shots, iconHeight=32),
 
-			'publish': makeButt(self.parent, toolBar,
-				               'Publish  ',
-				               CONFIG.icons3+'/icons/publish.png',
-				               self.main.cmd_publish, iconHeight=32),
-
-##		    'collectThumbs': makeButt(self.parent, toolBar,
-##		                              'Collect\nthumbnails  ', CONFIG.icons+'/ice.png',
-##		                              self.collectThumbs),#self.main.createShots),
-
-##			    #'separator2': self.toolBar.addSeparator(),
-##			    'saveXml': makeButt(self.parent, toolBar,
-##			                            'Save XML', CONFIG.icons3+'/icons/film/FCPX_Icon.png',
-##			                            enabled=enable),
-##			    'saveCsv': makeButt(self.parent, toolBar,
-##			                            'Save CSV  ', CONFIG.icons3+'/fileicons/excel_csv__postcodeaddresslist.png',
-##			                            enabled=enable)
+##			'publish': makeButt(self.parent, toolBar,
+##				               'Publish  ',
+##				               CONFIG.icons3+'/icons/publish.png',
+##				               self.main.cmd_publish, iconHeight=32),
 		}
-
-	def collectThumbs(self):
-		self.toolBarButtons['collectThumbs'].setDisabled(True)
-		qg.QApplication.instance().processEvents()
-		self.main.cmd_collectThumbs()
-		self.toolBarButtons['collectThumbs'].setEnabled(True)
-
-##	def selectProjectCombo(self):
-##
-####		hora = qg.QVBoxLayout(self.toolBar)
-####		#self.toolBar.addWidget(hora)
-####
-####		self.selectProject_label = qg.QLabel(self.toolBar)
-####		self.selectProject_label.setText(' Project: ')
-####		hora.addWidget(self.selectProject_label)
-##
-##		self.selectProject_label = qg.QLabel(self.toolBar)
-##		self.selectProject_label.setText(' Project: ')
-##		self.toolBar.addWidget(self.selectProject_label)
-##
-##		self.projectCombo = qg.QComboBox(self.toolBar)
-##		#self.projectCombo.setDisabled(True)
-##		for prj in ['solan', 'pelle2']:
-##			self.projectCombo.addItem(prj)
-##		if self.projectname=='pelle2':
-##			self.projectCombo.setCurrentIndex(1)
-##
-##		self.toolBar.addWidget(self.projectCombo)
-##
-##		self.projectCombo.setDisabled(True)
-##		self.projectCombo.currentIndexChanged.connect(self.onSelectProject)
 
 	def selectSequenceCombo(self):
 		self.selectSequence_label = qg.QLabel(self.toolBar)
@@ -216,15 +100,10 @@ class ToolbarTop(object):
 		self.seqCombo.setMinimumContentsLength(8)
 		self.seqCombo.setMaxVisibleItems(50)
 
-		for q in self.sequences:
-			self.seqCombo.addItem(q)
-
 		#self.seqCombo.setStyleSheet('QComboBox QAbstractItemView::item {font: 6pt "MS Shell Dlg 2";;')
 
 		comboView = qg.QListView()
 		self.seqCombo.setView(qg.QListView())
-
-		self.setSequenceComboValue(self.seqName)
 
 		butt_prev = qg.QPushButton(self.toolBar)
 		butt_next = qg.QPushButton(self.toolBar)
@@ -243,15 +122,27 @@ class ToolbarTop(object):
 		butt_next.clicked.connect(self.selectNextSeq)
 		self.seqCombo.currentIndexChanged.connect(self.onSelectSequence)
 
+	def fillSequenceCombo(self, selectSeq, sequences):
+		self._log.info('')
+		self.sequences = sequences[:]
+		self.seqName = selectSeq
+		self.seqCombo.clear()
+		for q in sequences:
+			self.seqCombo.addItem(q)
+		self.setSequenceComboValue(selectSeq)
+
 	def selectPrevSeq(self, *x):
+		self._log.debug('')
 		currIdx = self.seqCombo.currentIndex()
 		self.seqCombo.setCurrentIndex(currIdx-1)
 
 	def selectNextSeq(self, *x):
+		self._log.debug('')
 		currIdx = self.seqCombo.currentIndex()
 		self.seqCombo.setCurrentIndex(currIdx+1)
 
 	def setSequenceComboValue(self, seqName):
+		self._log.debug('')
 		currentSeqIndex = 0
 		for i, q in enumerate(self.sequences):
 			if q==seqName:
@@ -277,6 +168,7 @@ class ToolbarTop(object):
 		return button
 
 	def onSelectProject(self, x):
+		self._log.debug('')
 		#if i==0: # TEMP HACK
 		self.projectname = str(self.projectCombo.currentText())
 		seqs = self.main.projectShit.getSequences(self.projectname)
@@ -287,6 +179,7 @@ class ToolbarTop(object):
 
 	def onSelectSequence(self, x): # signal
 		'''Fired by ``self.seqCombo.currentIndexChanged``'''
+		self._log.debug('')
 		if x == 0:
 			self.main.clear()
 		else:

@@ -28,7 +28,7 @@ class Page(EntityPage):
 		# yeah baby, why aint build called (through after page selected)
 		self.project = Project.find_one(Project.code==self.projectname)
 		self.project = self.project.extract()
-		self._filebrowser_startdir = ''			
+		self._filebrowser_startdir = ''
 		if Path('S:/').exists():
 			self._filebrowser_startdir = 'S:/'
 		self.build()
@@ -186,7 +186,7 @@ class Page(EntityPage):
 
 	def _set_projectdata(self):
 		values = qshot.copy_data(self.project)
-		self.detailsTabHack.set_values([values])
+		self.detailsTabHack.load([values])
 
 		self.gui.label.setText(u'''
 <table>
@@ -221,14 +221,14 @@ def demo():
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 
 		def setupUi(self, parent):
 			page = Page()
 			self.setCentralWidget(page.widget)
 
-	Demo.launch(dark=True)
+	Demo.launch(parent=None, dark=True)
 
 
 if __name__ == '__main__':

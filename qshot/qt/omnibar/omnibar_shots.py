@@ -42,7 +42,7 @@ class EntityDelegate(omnibar.OmnibarDelegate):
 
 		painter.save()
 
-		doc = QtGui.QTextDocument()
+		doc = QtGui.QTextDocument(self)
 		doc.setDefaultStyleSheet(constants.STYLE)
 
 		srcindex = index.model().mapToSource(index)
@@ -216,7 +216,7 @@ def main(standalone=True):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	mainWidget = QtGui.QWidget()
+	mainWidget = QtGui.QWidget(None)
 	layout = QtGui.QVBoxLayout(mainWidget)
 
 	loader = DataLoader(projectname='hakkebakke')

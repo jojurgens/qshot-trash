@@ -500,7 +500,7 @@ if __name__=='__main__':
 
 		class Demo(MainWindow):
 			_app_id = ('x', 'y')
-			def __init__(self, parent=None):
+			def __init__(self, parent):
 				super(Demo, self).__init__(parent)
 				self.resize(250, 900)
 
@@ -509,7 +509,7 @@ if __name__=='__main__':
 				                    classes={'subtabs': SubTabs}, widget_name='WidgetName')
 				self.setCentralWidget(widget)
 
-		Demo.launch(dark=True)
+		Demo.launch(parent=None, dark=True)
 
 
 	demo()

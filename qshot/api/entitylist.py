@@ -717,6 +717,14 @@ ENTITY_TYPES = {
     'Take':     [TakeList,     TakeEntity]
 }
 
+def dict_to_entity(entity_type, data):
+	if not isinstance(data, dict):
+		raise TypeError("Which part of the word 'dict' are you striggling with?")
+	klass = ENTITY_TYPES[entity_type][1]
+	entity = klass(data)
+	return entity
+
+
 for _x, (_elist, _ent) in ENTITY_TYPES.items():
 	_elist.__entity_class__   = _ent
 	_ent.__entitylist_class__ = _elist

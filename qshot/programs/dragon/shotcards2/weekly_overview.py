@@ -1,4 +1,6 @@
-TEMPLATE = """
+# -*- coding: utf-8-*-
+
+TEMPLATE = u"""
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
@@ -137,14 +139,14 @@ TEMPLATE = """
 import sys, time
 #from qshot import Path
 import shotcard
+reload(shotcard)
 import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as schedhakke
 
 tm = time.time()
 html_head, html_card = TEMPLATE.split('<!-- card start-->')
 html_card = html_card.split('<!-- card end-->')[0]
 
-
-header = """
+header = u"""
 <div style="border: 1px solid black;
             width:710px;
             margin:10px;
@@ -163,6 +165,7 @@ def get_shots_by_unit(week):
                 shots_by_unit.setdefault(unit, {})
                 shots_by_unit[unit][date] = [s.extract() for s in shots]
     return shots_by_unit
+
 
 def main(week, startfile=True):
     tm = time.time()
@@ -188,16 +191,19 @@ def main(week, startfile=True):
         for date in sorted(shots_by_unit[unit]):
             shots = shots_by_unit[unit][date]
             if shots:
-                pages[-1]['html'].append('<br><div style="margin-left:12px; color: #0000ff"><b>%s</b></div>' % date.strftime('%A'))
+                pages[-1]['html'].append((u'<br><div style="margin-left:12px; '
+                                         'color: #0000ff"><b>%s</b></div>') % date.strftime('%A'))
                 for shot in shots:
+                    print '----',shot.get('extra_layers')
                     add_page(pages, unit, week)
-                    card_data = shotcard.do_shot(shot)
+                    card_data = get_shotcard_html_data(shot)
                     pages[-1]['shots'].append(shot)
                     pages[-1]['html'].append(html_card.format(**card_data))
     HTML = []
     for page in pages:
         HTML.extend(page['html'])
-        HTML.append('<hr style="page-break-after:always; background-color: solid transparent">')
+        HTML.append((u'<hr style="page-break-after:always; '
+                     'background-color: solid transparent">'))
 
     from qshot import Path
     HTML = html_head + '\n'.join(HTML)
@@ -207,6 +213,13 @@ def main(week, startfile=True):
         f.startfile()
     return f
 
+def get_shotcard_html_data(shotdata):
+    card_data = shotcard.do_shot(shotdata)
+    if card_data.get('extra_layers'):
+	card_data['extra_layers'] = ' * '.join(card_data['extra_layers'])
+    else:
+	card_data['extra_layers'] = ''
+    return card_data
 
 if __name__=='__main__':
     main(sys.argv[1])

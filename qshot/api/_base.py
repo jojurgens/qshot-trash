@@ -19,8 +19,9 @@ __all__ = ['check_unique_code',
 
 RETURN_TYPE = 2
 
-DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status', 'Project.path_root',
-                           'Project.name', 'Project.project_type', 'Project.technique')
+DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
+                           'Project.path_root', 'Project.name', 'Project.project_type',
+                           'Project.technique', 'Project.fps')
 
 class Keywords:
 	is_ = 'is'
@@ -427,6 +428,8 @@ def resolve_user(pattern, records=None, errors='strict'):
 		return pattern
 	if isinstance(pattern, (int, long)):
 		return m.User.find_one(m.User.id==pattern)
+	if isinstance(pattern, dict):
+		return m.User.find_one(m.User.id==pattern['id'])
 
 	if records:
 		records_by_name = dict((r.name, r) for r in records)

@@ -474,7 +474,8 @@ class ConformToolbar(toolbar.EntityToolBar):
 
 	def showHelp(self, *x):
 		class Dialog(QtGui.QDialog):
-			def __init__(self, parent=None):
+			def __init__(self, parent):
+				assert parent is not None
 				QtGui.QDialog.__init__(self, parent)
 
 				self.layout = QtGui.QHBoxLayout(self)

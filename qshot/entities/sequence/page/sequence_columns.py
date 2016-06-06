@@ -13,12 +13,14 @@ else:
 
 
 import qshot.icons2 as qicons
-class ColumnConfig(object):
+class ColumnConfig(qgrid_columns.ColumnConfig2):
+	_insert_tasks_after_column = 'location'
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
+	def getColumnsData(self):
+		projectname, gridConfig = self.projectname, self.gridConfig
 		SOLAN = 'solan2' in projectname
 		KNUTSEN = projectname == 'knutsen'
-		_columns_config = [
+		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
 			('id',            '',          'id',   False,   {'hidden': True}),
@@ -36,19 +38,6 @@ class ColumnConfig(object):
 		                                                    'delegate': 'shot'}),
 
 		    qgrid_entities.CurrentStepColumn(width=100, gridConfig=gridConfig),
-
-
-##		    ('animatic_2',     'Anmtc 2',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-##
-##		    ('animatic_3',     'Anmtc 3',  'str',      True   , {'wordwrap': True,
-##		                                                         'lineBreaks': True,
-##		                                                         'showTooltip': True,
-##				                                                 'hidden': not SOLAN}),
-
-	    	#('description',    '',         'str',      EDIT,  {'showTooltip': True}),
 
 			('cut_duration',   'Frames',    'int',  False, {}),
 			('seconds',        '',          'int',  False, {}),
@@ -73,11 +62,40 @@ class ColumnConfig(object):
 ##			('path_root',      '',          'str',  True,  {'wordwrap': True,
 ##		                                                    'hidden': False}),
 		]
-		steps = config_tasks.get_steps('Sequence', projectname)
+		return columns
+
+	def getSettingsData(self):
+		settings = {
+		    'defaultColumnWidths': {' ': 0,
+		                            'asset_count': 50,
+		                            'char_names': 228,
+		                            'code': 68,
+		                            'cut_duration': 48,
+		                            'description': 222,
+		                            'hack': 0,
+		                            'id': 31,
+		                            'location': 123,
+		                            'movie_date': 71,
+		                            'old_name': 50,
+		                            'seconds': 36,
+		                            'shot_count': 49,
+		                            'status': 80,
+		                            'task:cleanup': 27,
+		                            'task:comp': 27,
+		                            'task:shoot': 27,
+		                            'task:vfx': 27,
+		                            'thumbnail': 50,
+		                            'time_of_day': 75,
+		                            'title': 173}
+		    }
+		return settings
+
+	def insert_task_columns(self, insert_after): # move to super- same as shotcols
+		steps = config_tasks.get_steps('Sequence', self.projectname)
 		#i = len(_columns_config)
 		# insert after, INDCEX
 		# find index of column after which we'll insert the task columns
-		i = [i for i,x in enumerate(_columns_config) \
+		i = [i for i,x in enumerate(self._columns_config) \
 		    if isinstance(x, (list, tuple)) and x[0]=='location'][0]
 
 		for y, step in enumerate(steps):
@@ -87,11 +105,11 @@ class ColumnConfig(object):
 			task_column = task_summary.TaskSummaryColumn(step,
 			                                            hidden = step in ['Setup', 'Editorial', 'Render', 'Vfx', 'Comp'],
 			                                            #headerIcon = headerIcon.QPixmap,
-			                                            width = [66,30][SOLAN],
-			                                             editable = False)
-			_columns_config.insert(i+y, task_column)
+			                                            width = 66,
+			                                            editable = False)
+			self._columns_config.insert(i+y, task_column)
 
-
+	def fistfuck(self):
 		tooltips = {}
 		no_grouping = ['code', 'thumbnail','id','hack','path_ref','path_thumbnail','path_thumbnail_source',]
 		columns_width = {' ': 0,

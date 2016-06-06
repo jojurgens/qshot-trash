@@ -1,12 +1,25 @@
 import qshot.sql.model as m
 import qshot.sql.events as events
 events.NO_EVENTS = True
-from qshot.gui.thumbnail import get_dimensions
+from qshot.gui.thumbnail.thumbnail import get_dimensions, copy_source_image
 import datetime as dt
 from qshot import Path
 from qshot.qt import QtGui
 app = QtGui.QApplication([])
 from pprint import pformat
+
+entities   = m.Asset.find(m.Asset._thumbnail != None)
+entity_type = 'Asset'
+COPY = True
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS = True
+import datetime
+
+MISSING_SOURCE = []
+
+CLEANUP_SOURCE_PATH = False
+CLEANUP_EMPTY_SOURCEFOLDERS = False
+
 
 # Shot
 {'created_at': dt.datetime(2013, 10, 23, 12, 29, 51, 838000),
@@ -26,34 +39,122 @@ from pprint import pformat
  'time_convert': 9.8960000000000008,
  'version_id': 16995L}
 
-##seqs = m.Sequence.find(m.Sequence.path_thumbnail!=None)
-##shots = m.Shot.find(m.Shot.projectname.in_(['solan','big_buck_bunny','pelle1','pelle2']))
-##shots = dict((s.id, s) for s in shots)
-##for seq in seqs:
-##	shot_id = seq.path_thumbnail.split('Shot/')[1].split('/')[0]
-##	seq._thumbnail = shots[int(shot_id)]._thumbnail
-##m.Sequence.commit()
+def cleanup_thumbnail_source_path(table):
+	entities   = table.find(table._thumbnail != None)
+	changed = False
+	STUPID = []
+	ORIGIN = [[], []]
+	PATH = [[], []]
+	for ent in entities:
+		thumbnail = eval(ent._thumbnail)
+		for k, v in thumbnail.items():
+			if isinstance(v, Path):
+				changed = True
+				STUPID.append((k,v,thumbnail))
+				thumbnail[k] = v.str
+			if isinstance(v, datetime.datetime):
+				changed = True
+				STUPID.append((k,v,thumbnail))
+				thumbnail[k] = str(v).split('.')[-1]
+
+		if 'thumbnail_source_origin' in thumbnail:
+			changed = True
+			ORIGIN[0].append(thumbnail)
+			thumbnail['thumbnail_origin'] = thumbnail.pop('thumbnail_source_origin')
+		else:
+			ORIGIN[1].append(thumbnail)
+
+		if 'thumbnail_source_path' in thumbnail:
+			changed = True
+			PATH[0].append(thumbnail)
+			thumbnail['thumbnail_source'] = thumbnail.pop('thumbnail_source_path')
+		else:
+			PATH[1].append(thumbnail)
+		ent._thumbnail = str(thumbnail)
+	if changed:
+		table.commit()
+
+if CLEANUP_SOURCE_PATH:
+	cleanup_thumbnail_source_path(m.Asset)
+	cleanup_thumbnail_source_path(m.Project)
+	cleanup_thumbnail_source_path(m.Shot)
+	cleanup_thumbnail_source_path(m.Version)
+	cleanup_thumbnail_source_path(m.Task)
+	cleanup_thumbnail_source_path(m.User)
+
+##ASS= m.Asset.find(m.Asset.projectname=='rulletrappen', m.Asset._thumbnail!=None)
+##SHT= m.Shot.find(m.Shot.projectname=='rulletrappen', m.Shot._thumbnail!=None)
+##TSK= m.Task.find(m.Task.projectname=='rulletrappen', m.Task._thumbnail!=None)
+##VER= m.Version.find(m.Version.projectname=='rulletrappen', m.Version._thumbnail!=None)
+##
+##ASS= ASS[0].thumbnail
+##SHT= SHT[0].thumbnail
+##TSK= TSK[0].thumbnail
+##VER= VER[0].thumbnail
+
+def cleanup_empty_sourcefolder(table):
+	entities   = table.find(table._thumbnail != None)
+	changed = False
+	for ent in entities:
+		#thumbnail = ent.thumbnail
+		thumbnail = eval(ent._thumbnail)
+		if thumbnail.get('thumbnail_source'):
+			source = Path(thumbnail['thumbnail_source'])
+			if source.lower().startswith('r:'):
+				continue
+			if 'qshot_storage' not in thumbnail['thumbnail_source']:
+				if source.exists():
+					copy_to = copy_source_image(ent.__tablename__, ent.id, source)
+					thumbnail['thumbnail_source'] = copy_to.str
+					thumbnail['thumbnail_origin'] = source.str
+					ent._thumbnail = str(thumbnail)
+					changed = True
+					print copy_to
+	if changed:
+		table.commit()
+
+if CLEANUP_EMPTY_SOURCEFOLDERS:
+	cleanup_empty_sourcefolder(m.User)
+	cleanup_empty_sourcefolder(m.Asset)
+	cleanup_empty_sourcefolder(m.Project)
+	cleanup_empty_sourcefolder(m.Shot)
+	cleanup_empty_sourcefolder(m.Version)
+	cleanup_empty_sourcefolder(m.Task)
+
+assets = m.Asset.find(m.Asset.projectname=='rulletrappen',
+                      m.Asset._thumbnail!=None)
+for asset in assets:
+	thumbnail = eval(assets._thumbnail)
+
+##			continue
+##		origin = thumbnail.get('thumbnail_origin')
+##		if origin:
+##			prinxt table, origin
+##
+##	origin
 
 
-entities   = m.Assetfile.find(m.Assetfile._thumbnail != None)
-entity_type = 'Assetfile'
+
+
+
 COPY = True
 
 for ent in entities:
 	thumb, source = ent.path_thumbnail, Path(ent.path_thumbnail_source)
-	thumb, sizes = thumb.split('|')
-	#sizes = sorted(map(int, sizes.split(','))
-	#sizes = [300]
-	thumbfile = Path(thumb%320)
-	if not thumbfile.exists():
-		thumbfile = Path(thumb%300)
-	if not thumbfile.exists():
-		thumbfile = Path(thumb%150)
-	thumb_size = get_dimensions(thumbfile)
-	#prinxt ent.thumbnail['thumbnail_sizes'], thumb_size, ent.thumbnail['thumbnail_sizes'] == [thumb_size]
-	if Path(thumb%thumb_size[0]).name != thumbfile.name:
-		thumbfile = thumbfile.rename(thumb%thumb_size[0])
-		print thumbfile.name, (thumb%thumb_size[0])
+
+##	thumb, sizes = thumb.split('|')
+##	#sizes = sorted(map(int, sizes.split(','))
+##	#sizes = [300]
+##	thumbfile = Path(thumb%320)
+##	if not thumbfile.exists():
+##		thumbfile = Path(thumb%300)
+##	if not thumbfile.exists():
+##		thumbfile = Path(thumb%150)
+##	thumb_size = get_dimensions(thumbfile)
+##	#prinxt ent.thumbnail['thumbnail_sizes'], thumb_size, ent.thumbnail['thumbnail_sizes'] == [thumb_size]
+##	if Path(thumb%thumb_size[0]).name != thumbfile.name:
+##		thumbfile = thumbfile.rename(thumb%thumb_size[0])
+##		prinxt thumbfile.name, (thumb%thumb_size[0])
 
 ##	source_backup = Path(r'S:\pipeline\qshot_storage\thumbnail_source', entity_type, ent.id, source.name)
 ##	source_exists = source!= '.' and source.exists()

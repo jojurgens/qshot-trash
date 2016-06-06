@@ -380,7 +380,7 @@ class CompleterWidget(QtGui.QWidget):
 
 		# List of stuff, and associated model
 		self.things_model = NodeModel(nodes, weights = {})
-		self.things = QtGui.QListView()
+		self.things = QtGui.QListView(self)
 		self.things.setModel(self.things_model)
 
 		# Add input and items to layout

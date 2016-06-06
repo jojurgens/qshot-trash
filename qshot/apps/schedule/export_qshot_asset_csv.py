@@ -7,7 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-from qshot import sdict, odict
+from qshot import sdict, odict, USERNAME
 from qshot.sql.model import Task, User, Asset
 from qshot.config_tasks import Steps3
 import qshot.config_tasks as cnft
@@ -315,8 +315,7 @@ class TaskList(object):
 		from qshot import Path
 		import socket, os
 ##		path = Path(r'S:\pipeline\resources\msproject\csv\qshot_asset_%s_%s.csv'\
-##		            % (os.getenv('USER', os.getenv('USERNAME')),
-##		               socket.gethostname().lower()))
+##		            % (USERNAME, socket.gethostname().lower()))
 		path = Path(r'S:\pipeline\resources\msproject\csv\odd_qshot_asset.csv')
 		#path = path.append_date(now=True)
 		path.write('\n'.join(self.TEXT))

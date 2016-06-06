@@ -16,11 +16,11 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', **gui_args):
+	def __init__(self, app=None, widget=None, projectname='', errorlogger='', **gui_args):
 		self.app_id = self.__id__
 		self.id = self.__id__
 		self.gui_args = gui_args
-		super(QshotApp, self).__init__(app, widget, projectname)
+		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
 
 		self.THINGS = {'BatchGuiApp':[],
 			           'tagCombo': {},
@@ -100,20 +100,20 @@ class QshotApp(_qshot_core.Application):
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print bat
-		if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+		if _qshot.USERNAME in ('jo','joju'):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
 
 
-	def resubmit_comp_render(self, entities, batch, new_version): # FIXME 7663 crappy signal_command
+	def resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
 		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
-		if not batch or not new_version:
-			self.show_warning('Not implemented')
+		if not batch:
+			self.show_warning('Gui render on farm not implemented')
 			return
 		import qshot.sm.nuke.resubmit_comp_render as resubmit
 		reload(resubmit)
-		resubmit.resubmit_comp_render(entities, batch, new_version, self)
+		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 
 
 	#---------------------------------------------------------------------------
@@ -530,3 +530,59 @@ class DataReader(QtCore.QObject):
 ##						e[k] = v.replace('\\','/')
 ##		return result
 
+
+
+
+import qshot.application
+
+class EntityWindow(QtGui.QMainWindow):
+	def __init__(self, parent, pageClass):
+		super(EntityWindow, self).__init__(parent)
+		self._tm = time.time()
+		class App(QshotApp):
+			__id__ = ('qScripts','AssetWindow')
+			name = 'AssetWindow'
+		self.APP = App()
+
+		from qshot.gui.main_config import GuiConfig
+		self.config_global = GuiConfig(self, APP=self.APP)
+		self.config_global.mainwindow_instance = self
+
+		self.page = pageClass(self,
+		                      MEGA = self.APP,
+		                      project = {'code': 'hakkebakke', 'id':958,
+		                                 'config': {}, 'technique': 'Stop Motion'},
+		                      projectname = 'hakkebakke',
+		                      config_global = self.config_global)
+		self.setCentralWidget(self.page.widget)
+		self.resize(1200, 900)
+		self.page.build()
+
+	def showEvent(self, event):
+		super(EntityWindow, self).showEvent(event)
+		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
+		self.page.loadManager.load()
+
+	@classmethod
+	def launch(cls, pageClass):
+		import qshot.qt.launch
+		import qshot.startup
+		#qshot.startup._save_session_info()
+		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass)
+
+	@classmethod
+	def asset(cls):
+		import qshot.entities.asset.page.asset_page as page
+		cls.launch(page.Page)
+
+	@classmethod
+	def shot(cls):
+		import qshot.entities.shot.page.shot_page as page
+		cls.launch(page.Page)
+
+if __name__=='__main__':
+	import time
+	tm = time.time()
+	EntityWindow.asset()
+	EntityWindow.shot()
+	print 'BUILD WINDOW', round(time.time()-tm, 3)

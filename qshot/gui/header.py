@@ -9,10 +9,11 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.configg.gui as config_gui
 import qshot.qt.qtwidgets as qtw
+import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ or os.getenv('USERNAME') in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
 SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
 SHOW_RELOADBUTT = extra_header_shit
 SHOW_RESTARTBUTT = extra_header_shit
@@ -164,7 +165,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _setup_login_button(self):
-		self.loginMenu = loginWidget.LoginMenu(self.centralwidget)
+		selectUser = qshot.LoggedInUser.name.lower()
+		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)
 		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
 		self.login_button.setMenu(self.loginMenu)
@@ -234,7 +236,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				shot.add_to_session()
 				shot.commit(auto_reconnect=False)
 
-			reconnect = button(qicons.actions.link_break.QIcon, 
+			reconnect = button(qicons.actions.link_break.QIcon,
 				               'Reconnect to Database', dbErrorCommand)
 			lay.addWidget(reconnect)
 
@@ -260,8 +262,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 ##		bugButton.setStyleSheet('color:rgb(100,100,100)')
 ##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
 ##		lay.addWidget(bugButton)
-		import qshot.apps.qtray.launcher
-		qshot.apps.qtray.launcher.qlaunchButton(self.widget)
+		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
 
 		self.fullScreenButton = setup_fullscreen_button(self._parent)
 		lay.addWidget(self.fullScreenButton)

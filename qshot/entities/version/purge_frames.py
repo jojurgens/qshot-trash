@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 
 import os, sys, time, socket
-from qshot import Path, __version__
+from qshot import Path, __version__, USERNAME
 from qshot.api._base import resolve
 import qshot.sql.model as m
 
@@ -101,8 +101,8 @@ def purge_version(action, version):
 		return
 	#print 'RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?'))
 
-	username = os.getenv('USERNAME')
-	hostname = socket.gethostname()
+##	username = USERNAME
+##	hostname = socket.gethostname()
 	tm = round(time.time()-tm, 3)
 	result_text = RESULT_CODES.get(go, '?')
 

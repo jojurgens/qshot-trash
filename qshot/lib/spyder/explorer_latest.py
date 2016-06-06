@@ -91,7 +91,7 @@ def has_subdirectories(path, include, exclude, show_all):
 
 class DirView(QTreeView):
 	"""Base file/directory tree view"""
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(DirView, self).__init__(parent)
 		self.name_filters = None
 		self.parent_widget = parent
@@ -817,7 +817,7 @@ class ProxyModel(QSortFilterProxyModel):
 
 class FilteredDirView(DirView):
 	"""Filtered file/directory tree view"""
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(FilteredDirView, self).__init__(parent)
 		self.proxymodel = None
 		self.setup_proxy_model()
@@ -870,7 +870,7 @@ class ExplorerTreeWidget(DirView):
 	set_previous_enabled = Signal(bool)
 	set_next_enabled = Signal(bool)
 
-	def __init__(self, parent=None, show_cd_only=None):
+	def __init__(self, parent, show_cd_only=None):
 		DirView.__init__(self, parent)
 
 		self.history = []
@@ -1006,7 +1006,7 @@ class ExplorerWidget(QWidget):
 	sig_new_file = Signal(str)
 	redirect_stdio = Signal(bool)
 
-	def __init__(self, parent=None, name_filters=['*.py', '*.pyw'],
+	def __init__(self, parent, name_filters=['*.py', '*.pyw'],
 		         show_all=False, show_cd_only=None, show_icontext=True):
 		QWidget.__init__(self, parent)
 
@@ -1112,7 +1112,7 @@ class FileExplorerTest(QWidget):
 			lambda: self.explorer.listwidget.refresh('..'))
 
 class ProjectExplorerTest(QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		QWidget.__init__(self, parent)
 		vlayout = QVBoxLayout()
 		self.setLayout(vlayout)

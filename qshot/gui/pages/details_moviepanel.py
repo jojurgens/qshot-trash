@@ -1,7 +1,7 @@
 from __future__ import division
 import sys
 import qshot
-from qshot.qt import QtCore, QtGui, Qg, Qc, Qt
+from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt import QtWebKit
 import qshot.qt.qthelpers as qth
 import qshot.qt.delayedSignalProxy
@@ -62,12 +62,12 @@ class WebView(QtWebKit.QWebView):
 		super(WebView, self).__init__(parent)
 		self.__debug('')
 		self.DICT = self.__dict__
-		self.setUrl(Qc.QUrl(''))
+		self.setUrl(QtCore.QUrl(''))
 		self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Vertical, Qc.Qt.ScrollBarAlwaysOff)
-		self.page().mainFrame().setScrollBarPolicy(Qc.Qt.Horizontal, Qc.Qt.ScrollBarAlwaysOff)
+		self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
+		self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 ##		if not SHITBANG_SPLITTER:
-##			self.setMinimumSize(Qc.QSize(615, 400))
+##			self.setMinimumSize(QtCore.QSize(615, 400))
 		self._currentMovie = ''
 
 
@@ -198,10 +198,10 @@ class WebView(QtWebKit.QWebView):
 			self._currentMovie = ''
 			movie_path = r"S:/pipeline/resources/universalCountingLeader/universalCountingLeader_1280x720-h264.mov"
 			change_movie = True
-		
-		if hasattr(self.PANEL.gui, 'movieWarning'):	
+
+		if hasattr(self.PANEL.gui, 'movieWarning'):
 			self.PANEL.gui.movieWarning.setText('')
-			
+
 		if not self.PANEL.CONFIG['has_webview']:
 			self.__debug('Panel does not have a WebView; abort')
 		else:
@@ -237,7 +237,7 @@ class WebView(QtWebKit.QWebView):
 ##		if not mov.exists():
 ##			self.PANEL.gui.movieWarning.setText('')
 ##			return
-##			
+##
 ##		version = rows[0]['version_latest']
 ##		v_date = version['newest']
 ##		m_date = mov.modified().datetime
@@ -246,7 +246,7 @@ class WebView(QtWebKit.QWebView):
 ##			self.PANEL.gui.movieWarning.setStyleSheet('color:yellow')
 ##			self.PANEL.gui.movieWarning.setText('Render: %s\nMovie: %s\nMovie is %s older' \
 ##			                             % (v_date.strftime('%Y-%m-%d %H.%M.%S'),
-##			                                m_date.strftime('%Y-%m-%d %H.%M.%S'), 
+##			                                m_date.strftime('%Y-%m-%d %H.%M.%S'),
 ##			                                diff))
 ##		else:
 ##			self.PANEL.gui.movieWarning.setStyleSheet('color:lightgrey')
@@ -373,7 +373,7 @@ class MovieAgeWarning(QtGui.QLabel):
 			self.setText('')
 			self.setToolTip('')
 			return
-			
+
 		version = entity['version_latest']
 		v_date = version['newest']
 		m_date = mov.modified().datetime
@@ -385,12 +385,12 @@ class MovieAgeWarning(QtGui.QLabel):
 			                 'Movie created: %s<br>'
 			                 'Movie is %s older</font>') \
 			                % (v_date.strftime('%Y-%m-%d %H.%M.%S'),
-			                   m_date.strftime('%Y-%m-%d %H.%M.%S'), 
+			                   m_date.strftime('%Y-%m-%d %H.%M.%S'),
 			                   diff))
 			self.setText('Movie is %s older than render' % diff)
 		else:
 			self.setText('')
-		
+
 
 ##if __name__=='__main__':
 ##	qapp = QtGui.QApplication([])

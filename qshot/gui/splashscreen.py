@@ -110,20 +110,30 @@ else:
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
 
+			TEXT_TOP = False
 			# paint qshot version
-			#painter.drawText(x + w - 80, y + h -15,  75, 15,
-		#                 Qt.AlignRight | Qt.AlignTop, qshot.__detailed_version__)
-			painter.drawText(x + w - 80, y + 5,  75, 15,
-						     Qt.AlignRight | Qt.AlignTop,
-						     qshot.__version__.replace('_',' '))
-			y += 17
+			if TEXT_TOP:
+				painter.drawText(x + w - 80, y + 5,  75, 15,
+					             Qt.AlignRight | Qt.AlignTop,
+					             qshot.__detailed_version__)
+				y += 17
+			else:
+				painter.drawText(x + w - 80, y + h -15,  75, 15,
+					             Qt.AlignRight | Qt.AlignBottom, qshot.__detailed_version__)
+				y -= 30
 
 			import database_config
 			if database_config.mysql_test_database:
-				painter.drawText(x + w - 80, y,  75, 15,
-					             Qt.AlignRight | Qt.AlignTop,
-					             'test db')
-				y += 17
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             'test db')
+					y += 17
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             'test db')
+					y -= 17
 
 			path = __file__.replace('\\','/')
 			dev = ''
@@ -132,9 +142,14 @@ else:
 			else:
 				from qshot import Path
 				dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
-				painter.drawText(x + w - 80, y,  75, 15,
-					             Qt.AlignRight | Qt.AlignTop,
-					             dev)
+				if TEXT_TOP:
+					painter.drawText(x + w - 80, y,  75, 15,
+						             Qt.AlignRight | Qt.AlignTop,
+						             dev)
+				else:
+					painter.drawText(x + w - 80, y+h,  75, 15,
+						             Qt.AlignRight | Qt.AlignBottom,
+						             dev)
 
 
 			if X.get('drawLogo') is not False:
@@ -143,7 +158,7 @@ else:
 				font.setBold(True)
 				painter.setFont(font)
 				painter.drawText(x + X['titleOffsetX'], y + X['titleOffsetY'],  222, 222,
-					             Qt.AlignLeft | Qt.AlignTop, 'Qshot')
+					             Qt.AlignLeft | Qt.AlignBottom, 'Qshot')
 			painter.end()
 
 
@@ -165,7 +180,7 @@ else:
 			pass
 
 	if not _splash_pix:
-		f = 'qshot_2.6.0.jpg'
+		f = 'qshot_3.0.jpg'
 		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)

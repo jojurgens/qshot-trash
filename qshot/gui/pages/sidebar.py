@@ -208,6 +208,7 @@ class SideBar(stateful.StatefulScrollArea):
 	def _emit_filters_changed(self, *x):
 		self._debug('')
 		self.sidebar_filters_changed.emit()
+		self.refreshClearButtons()
 
 	def __settings(): pass
 	# june merge conflict
@@ -221,7 +222,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	#@qshot.catch_errors
-	def set_accordion_clearButton(self):
+	def refreshClearButtons(self):
 		self._debug2('')
 		for code, box in self.boxes.items():
 			try:
@@ -231,7 +232,7 @@ class SideBar(stateful.StatefulScrollArea):
 				else:
 					print 'no hasFilters(): %s:' % box
 			except:
-				print 'set_accordion_clearButton error'
+				print 'refreshClearButtons error'
 	"""
 
 	@qshot.catch_errors
@@ -313,8 +314,9 @@ class SideBar(stateful.StatefulScrollArea):
 class Box(QtGui.QFrame):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 
-	def __init__(self, parent=None, entity_type='', projectname='', what='',
+	def __init__(self, parent, entity_type='', projectname='', what='',
 	             config_page=None, objectName='', **kwargs):
+		assert parent is not None
 		super(Box, self).__init__(parent)
 		self._debug("INIT Box <%s> '%s'" % (self.__class__.__name__, what))
 		if 'objectname' in kwargs:
@@ -418,7 +420,7 @@ class FilterBox(Box):
 	signal_boxfilters_changed = QtCore.pyqtSignal()
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
 
-	def __init__(self, parent=None,
+	def __init__(self, parent,
 	             what = '',
 	             name = '', # deprecate
 	             values = None,
@@ -427,7 +429,7 @@ class FilterBox(Box):
 	             objectName = '',
 	             setHeightFromItemCount = False,
 	             **swallow):
-		#self._debug('')
+		assert parent is not None
 		if name and not objectName:
 			print 'FilterBox: Got name, not objectName argument'
 			objectName = name
@@ -826,7 +828,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 
 	class Demo(MainWindow):
 		_app_id = ('x', 'y')
-		def __init__(self, parent=None):
+		def __init__(self, parent):
 			super(Demo, self).__init__(parent)
 			self.resize(270, 900)
 

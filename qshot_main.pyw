@@ -40,7 +40,7 @@ def qshot_main():
 		print 'Import Qshot Loader', round(time.time()-tm, 3)
 
 		tm = time.time()
-		_MAIN = qshot.gui.main.QshotGuiApp()
+		_MAIN = qshot.gui.main.QshotGuiApp(errorlogger='rollbar')
 		_MAIN.show()
 
 		print 'Load Qshot', round(time.time()-tm, 3)

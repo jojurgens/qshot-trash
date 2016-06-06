@@ -8,7 +8,7 @@ import qconfig.sites.qvisten.main as main
 maya_version = '2011'
 '''Default Maya version. This should be project specific.'''
 
-maya_root      = os.environ['SYSTEMDRIVE'] + '/Program Files/Autodesk/Maya%s'
+maya_root      = os.environ.get('SYSTEMDRIVE') + '/Program Files/Autodesk/Maya%s'
 maya_exe       = maya_root +'/bin/maya.exe'
 mayabatch_exe  = maya_root +'/bin/mayabatch.exe'
 mayarender_exe = maya_root +'/bin/mayabatch.exe'

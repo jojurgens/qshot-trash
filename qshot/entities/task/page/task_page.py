@@ -7,9 +7,6 @@ import qshot.config as CONFIG
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
-##USERNAME = os.getenv('USERNAME', os.getenv('USER'))
-##if USERNAME == 'joju':
-##	USERNAME = 'jo'
 
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):

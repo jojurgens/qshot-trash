@@ -1,10 +1,11 @@
-3.0-beta12
-3.0-beta12
+3.0-beta13
+3.0-beta13
 doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta12 - 2016-05-23
 Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
+Released to everyone (by accident)
 
 3.0-beta11 - 2016-05-19
 NUKE EXR replace fix for Hakkebakke
@@ -39,6 +40,56 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
 ==================================================
+
+2.6.1b - 2016-05-30
+* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
+* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Bugfixes
+
+2.6.1 - 2016-05-27
+
+* Nuke submit
+  - Hakkebakke resubmit comp renders
+  - Hakkebakke dpx/exr fixes, resubmit
+  - Submit qube, which Nuke version - added Nuke 10 to submit
+* Implementing scandir. Insanely faster than os.walk 
+* User page: Add 'assign_tasks' filter
+* User/login menu refactor and improvements:
+   - Show local users on top
+   - Separate task and none-task users
+   - Use in Create Task dialog
+* CreateAsset dialog - fill Type menu with types used on project
+* Refresh Asset Type list after creating assets w new types (horrible hack)
+* Improved(?) asset type completer - better, but gets hidden in bottom of view
+* Fixed accordion highlights on Asset page (also Project page)
+* sm.scan_scene - no events
+* api.duplicate (solan1 textless)
+* api resolve user takes dict
+* Cleanup/refactor login menu - 
+* Taking out the trash:
+  - qshot.gui.widgets
+  - removed a bunch of stupid classes/commented out code
+  - SequenceComboLayout, old ProjectMenu
+  - Deleted old files in qshot/work folder
+  - Moved thumbnail maintenance scripts
+  - Removed Box_FilterColumn (think this is the old one w checkboxes)
+
+--------------------------------------------------------------------------------
+
+# 2.6.0e - 2016-05-25
+* Goddamn fps fix
+* Engine attach Rollbar
+* qshot.PRINT() bugfix
+
+
+# 2.6.0d - 2016-05-24
+
+* sys.stdout.flush bugfix
+* qshot.PRINT() - use for... eh... printing? Fixes Bad File Descriptor error
+* launcher unc path replacement bugfix
+* Version FileTypeBox.get_filters() return {} when nothing selected, not empty condition
+* Add Shapes step, remove Fur step on Elias
+
 
 # 2.6 - 2016-05-19
 

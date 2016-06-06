@@ -5,10 +5,15 @@ import qshot.sql.helpers as sqh
 import qshot.gui.pages.entity_grid
 import qshot.api as api
 
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+LOAD_LOGGING = False
 
 class Grid(qshot.gui.pages.entity_grid.Grid):
+	__debug = register_logger(_LOGNAME+'.Grid').debug
 
 	def GET_FUCKSHIT(self, filters, load_id=None, limit='NOT IMPLEMENTED'):
+		self.__debug('')
 		find = api.find('User')
 
 		if filters.get('conditions'):
@@ -26,8 +31,12 @@ class Grid(qshot.gui.pages.entity_grid.Grid):
 					clauses.append(m.User.name.like('%{0}%'.format(text)))
 				find.add_filter(m._or(*clauses))
 
+			if filters.get('assign_tasks'):
+				query = query.filter(m.User.assign_tasks==True)
+
 			if filters.get('active'):
 				find.add_filter(m.User.active==True)
+
 			if filters.get('location'):
 				find.add_filter(m.User.location==filters['location'])
 			if not filters.get('long_gone'):

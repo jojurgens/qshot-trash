@@ -81,6 +81,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_active_only.clicked[bool].connect(
 		    lambda x: load(caller='toolBar.flt_active_only', load_secret='asd2d3'))
 
+		self.toolBar.flt_assign_tasks.clicked[bool].connect(
+		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
+
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: load(caller='toolBar.flt_long_gone', load_secret='asd2d4'))
 
@@ -102,6 +105,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),
+		    'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
 		    'long_gone': self.toolBar.flt_long_gone.isChecked()}
 		if self.toolBar.location_oslo.isChecked():
 			filters['location'] = 'oslo'

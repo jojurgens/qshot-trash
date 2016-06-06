@@ -65,7 +65,8 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 
 class XsheetFileView(QtGui.QTreeView):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(XsheetFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
 		self.setModel(model)
@@ -80,7 +81,8 @@ class XsheetFileView(QtGui.QTreeView):
 
 
 class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parent=None):
+	def __init__(self, parenr):
+		assert parent is not None
 		super(AudioFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
 		self.setModel(model)

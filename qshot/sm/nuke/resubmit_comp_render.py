@@ -4,7 +4,7 @@ import qshot.programs.dragon.paths as take_paths
 import qshot.programs.nuke.submit_qube_2 as sub
 SHOW_MESSAGE = 1
 
-def resubmit_comp_render(entities, batch, new_version, app):
+def resubmit_comp_render(entities, batch, create_new_version, app):
 	ids = [e['id'] for e in entities]
 	versions = Version.find(Version.shot_id.in_(ids),
 	                            Version.step=='comp',
@@ -41,12 +41,12 @@ def resubmit_comp_render(entities, batch, new_version, app):
 			           % (len(compfiles), '<br>'.join([x.name for x in compfiles]),
 			              fucker.name, fucker.modified().str))
 			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
-				fucketi = do_submit(fucker, shot, version, app, new_version)
+				fucketi = do_submit(fucker, shot, version, app, create_new_version)
 		else:
 			message = ('Submitting <b>%s</b><br>Last saved %s<br><br>Happy?' \
 			           % (fucker.name, fucker.modified().str))
 			if not SHOW_MESSAGE or app.show_question(message, 'Submit the Shit'):
-				fucketi = do_submit(fucker, shot, version, app, new_version)
+				fucketi = do_submit(fucker, shot, version, app, create_new_version)
 
 		if fucketi:
 			ids = [x['id'] for x in fucketi]
@@ -54,17 +54,16 @@ def resubmit_comp_render(entities, batch, new_version, app):
 			                                          ', '.join(map(str, ids))))
 
 
-def do_submit(nukefile, shot, version, app, new_version):
+def do_submit(nukefile, shot, version, app, create_new_version):
 	nukefile
 	name = version.source_in
 	source_in = version.source_in
 	source_out = version.source_out
 
 	reload(sub)
-	fucketi = sub.submit_from_nuke(nukefile,
+	fucketi = sub.submit_nuke(nukefile,
 	                               start = source_in,
 	                               end = source_out,
 	                               qshot_resubmit = True,
-	                               env = {'NUKE_NEW_VERSION': str(new_version)},
 	                               submitted_from = 'qshot resubmit_comp_render')
 	return fucketi

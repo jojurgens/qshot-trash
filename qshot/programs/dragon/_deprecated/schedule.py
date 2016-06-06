@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 import os,sys,time
-import datetime as dtimport os,sys
+import datetime as dt
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -66,7 +66,7 @@ def _setMargins(*things):
 
 
 class ScheduleBoard(QWidget):
-	def __init__(self, parent=None):
+	def __init__(self, parent):
 		super(ScheduleBoard, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = ['']
@@ -104,7 +104,7 @@ class ScheduleBoard(QWidget):
 		                                  QtGui.QSizePolicy.Minimum))
 		if layout1 is not None:
 			layout1.addLayout(toolbar)
-			layout1.addWidget(Separator())
+			layout1.addWidget(Separator(self))
 			layout2 = QHBoxLayout()
 			if layout2  is not None:
 				layout1.addLayout(layout2)
@@ -116,7 +116,7 @@ class ScheduleBoard(QWidget):
 		for day in schedule_weeks.WEEKDAYS:
 			dayColumn = DayColumn(self, day, self.html)
 			layout2.addWidget(dayColumn)
-			layout2.addWidget(Separator())
+			layout2.addWidget(Separator(self))
 			self.days[day] = dayColumn
 
 		def dragEntered():
@@ -207,7 +207,8 @@ class ScheduleBoard(QWidget):
 
 
 class UnitColumn(QWidget):
-	def __init__(self, parent=None, html=None):
+	def __init__(self, parent, html=None):
+		assert parent is not None
 		super(UnitColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -222,12 +223,13 @@ class UnitColumn(QWidget):
 			self.html.append([])
 			sak = UnitLabel(self, unit, self.html[-1])
 			layout.addWidget(sak)
-			layout.addWidget(Separator())
+			layout.addWidget(Separator(self))
 		self.html.append('</div>')
 
 
 class UnitLabel(QWidget):
 	def __init__(self, parent, unit, html):
+		assert parent is not None
 		super(UnitLabel, self).__init__(parent)
 		self.DICT = self.__dict__
 
@@ -269,6 +271,7 @@ class UnitLabel(QWidget):
 
 class DayColumn(QWidget):
 	def __init__(self, parent, day, html):
+		assert parent is not None
 		super(DayColumn, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -295,7 +298,7 @@ class DayColumn(QWidget):
 			self.html.append([])
 			box = UnitBox(self, day, unit, self.html[-1])
 			layout.addWidget(box)
-			layout.addWidget(Separator())
+			layout.addWidget(Separator(self))
 			self.units[unit] = box
 		self.html.append('</div>')
 
@@ -313,6 +316,7 @@ class UnitBox(QtGui.QFrame):
 	signal_add_shot = QtCore.Signal(str, int, int)
 
 	def __init__(self, parent, day, unit, html):
+		assert parent is not None
 		super(UnitBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.setAcceptDrops(True)
@@ -393,6 +397,7 @@ class ShotBox(QWidget):
 	signal_remove_shot = QtCore.Signal(str, int, object)
 
 	def __init__(self, parent, day, unit, html):
+		assert parent is not None
 		super(ShotBox, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.html = html
@@ -560,6 +565,7 @@ class ShotBox(QWidget):
 
 class ShotMenu1(QtGui.QMenu):
 	def __init__(self, parent):
+		assert parent is not None
 		super(ShotMenu1, self).__init__(parent)
 		#box = self.parent()
 		action = qth.makeAction(self, u"Add shot",
@@ -569,6 +575,7 @@ class ShotMenu1(QtGui.QMenu):
 
 class ShotMenu2(QtGui.QMenu):
 	def __init__(self, parent):
+		assert parent is not None
 		super(ShotMenu2, self).__init__(parent)
 		action = qth.makeAction(self, u"Add shot", lambda *x: self.parent()._emit_add_shot())
 
@@ -618,7 +625,7 @@ def main():
 	#shot = schedule_weeks.get_shots_by_week()
 	import qshot.icons2 as qicons2
 	qapp = QtGui.QApplication([])
-	widget = ScheduleBoard()
+	widget = ScheduleBoard(None)
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)
 	widget.setWeek('Week %i' % schedule_weeks.CURRENT_WEEK)

@@ -16,6 +16,7 @@ def WITH(x):
 
 class SideBar(QtGui.QWidget):
 	def __init__(self, parent, MEGA):
+		assert parent is not None
 		super(SideBar, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
 		self.APP = MEGA
@@ -128,6 +129,7 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 
 class QCustomDelegate (QtGui.QItemDelegate):
 	def __init__(self, parent):
+		assert parent is not None
 		super(QCustomDelegate, self).__init__(parent)
 		self.status_icons = dict((x.code, x.icon.QPixmap)
 		                         for x in cnf_status.get_statuses('Asset',''))

@@ -51,6 +51,13 @@ length_real
 */
 SELECT entity_type, COUNT(attribute_name), attribute_name FROM EventLog GROUP BY entity_type, attribute_name ORDER BY entity_type, COUNT(attribute_name) DESC
 
+SELECT entity_type, COUNT(entity_type), attribute_name, COUNT(attribute_name)
+FROM eventlog GROUP BY entity_type,attribute_name ORDER BY entity_type,attribute_name
+
+DELETE FROM eventlog WHERE attribute_name='_thumbnail';
+DELETE FROM eventlog WHERE  USER = 'qshot(refresh_takes) 9257';
+DELETE FROM eventlog WHERE old_value IS NULL AND new_value = "''"
+
 """
 
 # SELECT USER, entity_type, projectname, entity_name FROM eventlog WHERE created_at > '2013-12-01' GROUP BY entity_id, USER, entity_type, projectname, entity_name
@@ -395,7 +402,8 @@ def after_commit(session):
 	for event in pending_events['create']:
 		entity = event.ENTITY
 		#code = entity.code or '(no code)'
-		event.description = event.description.replace('ENTITY_NAME', entity.code)
+		if entity.code:
+			event.description = event.description.replace('ENTITY_NAME', entity.code)
 		event.entity_id   = entity.id
 		event.entity_name = entity.code
 		if hasattr(entity, 'projectname'):

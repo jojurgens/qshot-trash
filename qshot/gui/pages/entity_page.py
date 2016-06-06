@@ -116,7 +116,8 @@ class LoadManager(object):
 		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
-	         caller='', LOAD_ID=None, MEGALOAD=None, load_secret='', **swallow):
+	         caller='', LOAD_ID=None, MEGALOAD=None, load_secret='',
+	         select_rows=None, **swallow):
 		self._loadlog2("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'EntityPage.load > '
 		if LOAD_ID:
@@ -149,6 +150,7 @@ class LoadManager(object):
 		                           caller=caller,
 		                           MEGALOAD = MEGALOAD,
 		                           load_secret = load_secret,
+		                           select_rows=select_rows,
 		                           limit = self.pageConfig.loadRowLimit)
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		self._loadlog(self.__class__.__name__+".load() done")
@@ -476,9 +478,11 @@ class EntityPage(object):
 			self.CONTROLLER.signal_doubleClick.connect(self.on_double_clicked)
 
 		self.widget._sig_recv_detailpage_save_new.connect(
-		    self.GRID.INJECT_NEW_PROJECT_LALALA)
+		    lambda entities: self.GRID.insertGridRows(entities,
+		                                              scrollTo=True,
+		                                              highlight=2000))
 		self.widget._sig_recv_detailpage_updated.connect(
-		    self.GRID.INJECT_PROJECT_CHANGES_LALALA)
+		    lambda *x: self.GRID.INJECT_PROJECT_CHANGES_LALALA(*x))
 
 		if self.sidebar:
 			self.sidebar.sidebar_filters_changed.connect(
@@ -969,6 +973,9 @@ class EntityPage(object):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		if not dropped:
+			print 'EntityPage received drop, but it was empty'
+			return
 		print 'EntityPage received drop:',dropped
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
@@ -1374,7 +1381,7 @@ class EntityPage(object):
 			self.reloadPanel('Task')
 		else:
 			"""2.6
-			
+
 			# suckbug:
 			# Signals emitted from subtabs arent sent up to MainWindow.
 			# Not sure if we won't get double calls in places, if we just fix it,
@@ -1441,23 +1448,24 @@ class EntityPage(object):
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
-			ids = [r['id'] for r in records]
-			self.reloadGrid(caller='cmd_create', filters=qshot.NO_VALUE,
-			                force_load=ids, select_rows=ids)
-		def after_save_26_REFACTOR(records):
 			new_ids = [r.id for r in records]
 			# Just reloading won't work in some cases, so make a new filter whereby we
 			# load all currently loaded rows, plus the entity that was just created
 			load_ids = [x['id'] for x in self.ENTITY_LIST2]
 			load_ids.extend(new_ids)
 
-			self.load(filters = {'conditions': {
-			                       'conditions': [['id', 'is', load_ids]],
-			                       'operator': 'and'},
-			                     'operator': 'and'},
-			          caller = 'cmd_create',
-			          select_rows = new_ids,
-			          emit_selection_changed = True)
+			self.loadGrid(filters = {'conditions': {'conditions': [['id', 'is', load_ids]],
+			                                    'operator': 'and'},
+			                         'operator': 'and'},
+			              caller = 'cmd_create',
+			              load_secret = 'asdkjaskdjakjd',
+			              select_rows = new_ids,
+			              emit_selection_changed = True)
+
+			if self.page_type == 'Asset':
+				# stupid hack
+				import qshot.entities.asset.page.asset_columns as asscol
+				asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 
 		import qshot.gui.create_entities as cr

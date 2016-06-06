@@ -76,10 +76,9 @@ grids = {
 ##    }
 }
 
-_USR = os.getenv('USER', os.getenv('USERNAME'))
 permissions = sdict(
     edit = sdict(**{
-        'Task.code': _USR in ('jo','joju','sylvia','georg','hege')
+        'Task.code': qshot.USERNAME in ('jo','joju','sylvia','georg','hege')
     }))
 
 # a lot of misc whatever

@@ -69,7 +69,8 @@ def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 		print command
 		print bat
 		bat.startfile()
-	if os.getenv('USERNAME',os.getenv('USER')) in ('jo','joju'):
+
+	if qshot.USERNAME in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 
@@ -777,7 +778,8 @@ def show_about_qshot(parent):
 
 
 class Message(QtGui.QDialog):
-	def __init__(self, parent=None, title='Message', message=""):
+	def __init__(self, parent, title='Message', message=""):
+		assert parent is not None
 		super(Message, self).__init__(parent)
 		unicorn = qicons.qvisten.rails_unicorn
 		from qshot.ui.the_unicorn_says_ui import Ui_Form
