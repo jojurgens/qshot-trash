@@ -136,6 +136,14 @@ class PlaybackMixin(object):
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
+		if self.page_type=='Task':
+			#if all([x['link_type'] in ('Sequence','Asset') or
+			slected = [x for x in slected if x['shot_id']]
+			if not slected:
+				QtGui.QMessageBox.warning(self.widget, 'Rv Playback',
+				                          'No shot tasks selected',
+				                          QtGui.QMessageBox.Ok)
+				return
 
 		# solan quicktime playback
 		if self.projectname == 'solan2'\
