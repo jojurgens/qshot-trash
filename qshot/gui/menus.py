@@ -396,6 +396,8 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
+		self.thumbnailMenu.signal_set_dirty.connect(
+		    lambda x: self.signal_set_dirty.emit(x))
 
 
 
@@ -508,6 +510,8 @@ def dontDarkenDisabled(self):
 
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
+	signal_set_dirty = QtCore.Signal(object)
+
 	def __init__(self, parent, mouseClickPosition):
 		super(ThumbnailMenu, self).__init__(parent)
 		DADDY = parent
