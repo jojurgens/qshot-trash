@@ -636,8 +636,8 @@ class Grid(entity_grid_inject.GridInject,
 			column_code = column['code']
 			
 		# ASSET VALIDATE HACK
-		if self.page_type=='Asset' and column['code'] == 'code':
-			if value == rowdata[column['code']]:
+		if self.page_type=='Asset' and column_code == 'code':
+			if value == rowdata[column_code]:
 				# This method is called when user leaves the asset name column,
 				# even without changing it. Avoid showing annoying rename warning
 				# when user hasn't actually done anything
@@ -749,3 +749,13 @@ class Grid(entity_grid_inject.GridInject,
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
 		return self.popup
+
+	def _debug_info(self):
+		errlog = {'ERRLOG:current_filters': self._current_filters,
+		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
+		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
+		                              for x in self.view2().getSelected()\
+		                              if not x.treeItemx.isGroupingRow],
+		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
+		          'ERRLOG:view': self.view2()}
+		return errlog
