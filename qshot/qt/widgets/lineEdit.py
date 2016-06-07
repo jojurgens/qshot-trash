@@ -341,7 +341,7 @@ if __name__=='__main__':
 
 
 
-	clearable = ClearableLineEdit()
+	clearable = ClearableLineEdit(widget)
 	clearable.setDelay(0.2)
 
 	l1 = QtGui.QLabel()

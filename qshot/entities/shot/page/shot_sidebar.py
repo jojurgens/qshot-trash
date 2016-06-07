@@ -310,7 +310,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self._add_label_widget_pair('Search Text', self.textSearchColumns)
 
 		# text search ClearableLineEdit
-		self.textSearch = qLineEdit.ClearableLineEdit()
+		self.textSearch = qLineEdit.ClearableLineEdit(self)
 		self.textSearch.setPlaceholderText('Text search')
 		self.textSearch.setDelay(0.3)
 		self.textSearch.textEditedDelayed.connect(lambda *x: self.onChanged())
