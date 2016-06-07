@@ -633,22 +633,23 @@ class Grid(entity_grid_inject.GridInject,
 		if isinstance(column, dict):
 			column_code = column['code'] # save tag from Details bug
 		else:
-			column_code = column.code
-
-		if value == rowdata[column.code]:
-			if self.page_type=='Asset' and column.code == 'code':
+			column_code = column['code']
+			
+		# ASSET VALIDATE HACK
+		if self.page_type=='Asset' and column['code'] == 'code':
+			if value == rowdata[column['code']]:
 				# This method is called when user leaves the asset name column,
 				# even without changing it. Avoid showing annoying rename warning
 				# when user hasn't actually done anything
 				return
-			else:
-				raise RuntimeError('nothing has changed: %s=%s' % (column.code, value))
+##			else:
+##				raise RuntimeError('nothing has changed: %s=%s' % (column['code'], value))
 
-		if not self.APP.validate(self.page_type, column_code, rowdata, value):
-			# Just reload whole grid, so updated value is removed.
-			# Of course this should be done in a  better way
-			self.reload()
-			return
+			if not self.APP.validate(self.page_type, column_code, rowdata, value):
+				# Just reload whole grid, so updated value is removed.
+				# Of course this should be done in a better way
+				self.reload()
+				return
 
 		self.APP.setBusyCursor(2000)
 
