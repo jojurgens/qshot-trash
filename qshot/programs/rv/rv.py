@@ -928,6 +928,9 @@ class Rv(object):
 	def get_command(self, output, head=0, tail=0, tempname=False, **kwargs):
 		"""Build an RVIO command."""
 		rv_options = self.rv_options.copy()
+		for k,v in self.rv_options.items():
+			if k not in kwargs:
+				kwargs[k] = v
 		rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname,
 		                                  head=head, tail=tail, **rv_options)

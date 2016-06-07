@@ -1,9 +1,10 @@
-3.0-beta13
-3.0-beta13
+3.0-beta13b
+3.0-beta13b
 doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta13 - 2016-06-07
+* Olsenbanden rvio 25 fps hack
 * Lots of QCut fixes - works in Maya; almost works w Olsen
 * Fix Shotgun garbage collection crash
 * Doing Georg's Tripletex redesign

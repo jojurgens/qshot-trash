@@ -301,7 +301,7 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	session = rv.Rv(playlist,
 	                rvpush_operation = 'set',
 	                rvpush_tag = str(int(time.time())),
-	                outfps = 24,
+	                #outfps = 24,
 	                force_size_hack = force_size_hack,
 	                **options)
 ##		session.play()
@@ -313,7 +313,10 @@ def _get_rvio_command_AND_check_date(entity, output_dir,
 	if version['projectname'] == 'solan2' and version['step'] == 'comp':
 		outpath = outpath.parent / entity['code'] + '_comp.mov'
 
-	cmd = session.get_command(outpath, max_width=1280, max_height=720)
+
+	# goddamn fps hack
+	fps = 25 if ('olsenbanden' in outpath or 'kongsberg' in outpath) else 24
+	cmd = session.get_command(outpath, max_width=1280, max_height=720, outfps=fps)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],
