@@ -614,6 +614,9 @@ class GridLoader(object):
 
 	def inject2(self, *x, **xx):
 		raise Exception('self.parent.inject2;')
+		
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
 
 def extract_entitylist(entitylist):
 	if qshot.QGRID_ENTITY: # fastgrid

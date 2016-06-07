@@ -106,6 +106,7 @@ def update(tasks,
            start_date = NULL,
            due_date   = NULL,
 
+           custom_task= False,
            duration_str = NULL,
            user_records = None,
            commit = True,
@@ -158,7 +159,7 @@ def update(tasks,
 			status = status['code']
 
 		values.update({'status': status, 'duration': duration, 'bid_days': bid_days,
-		               'worked': worked,'progress': progress})
+		               'worked': worked,'progress': progress,'custom_task': custom_task})
 		for k, v in values.items():
 			set_value(task, k, v)
 

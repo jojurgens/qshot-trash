@@ -1488,6 +1488,17 @@ class EntityPage(object):
 				elif lazy:
 					return panel
 
+	def _debug_info(self, detailed=True):
+		errlog = {'ERRLOG: pageType':    self.pageType,
+		          'ERRLOG: projectname': self.projectname,
+		          'ERRLOG: is_subtab':   self.isSubTab()}
+		if detailed:
+			errlog.update({'ERRLOG:current_filters': self.GRID._current_filters,
+			               'ERRLOG:entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               'ERRLOG:selected': [x['id'] for x in self.selectedEntities()]})
+		return errlog
+
+
 
 from qshot.lib.dicts import sdict
 class PageConfig(sdict):

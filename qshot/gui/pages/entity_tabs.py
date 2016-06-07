@@ -649,6 +649,9 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		else:
 			return self
 
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
+
 
 class TabConfig(object):
 	def __init__(self, daddy):

@@ -18,7 +18,7 @@ Anyway, if a take has been created under the wrong shot or through Dragon:
 
 So, if you created
 G:\hakkebakke\studio_testing\animation_tests\Todor\Todor_ClausTest1.dgn\Todor_ClausTest1_Take_01
-through Dragon, and want it to become q001.0_s001.0_anim1_t1: 
+through Dragon, and want it to become q001.0_s001.0_anim1_t1:
 
 # Create q001.0_s001.0_anim1_t1 in Qshot
 # Right click, select Import Take
@@ -46,11 +46,11 @@ class ImportTakeProgressWidget(ProcessWidget):
 		self._target_take = target_take
 		self.commands = None
 		super(ImportTakeProgressWidget, self).__init__(parent)
-	
+
 	def build(self, showStartButton=False):
 		super(ImportTakeProgressWidget, self).build(False)
 		from qshot.qt.widgets import pathWidget2, separator
-		
+
 		self._path = pathWidget2.PathWidget(self, fileMode='ExistingFile')
 		lab1 = QtGui.QLabel('1. Select the take.xml file for the take you want to import into this one. '
 		                    '(Click the folder button, or just drag and drop the take.xml file into the text field')
@@ -62,16 +62,16 @@ class ImportTakeProgressWidget(ProcessWidget):
 		lab3 = QtGui.QLabel('3. If everything looks correct, go ahead.')
 		self.runButton = QtGui.QPushButton('Do It!')
 		self.runButton.clicked.connect(lambda: self.run(False))
-		
+
 		i = 0
 		self.verticalLayout.insertWidget(i, self._path); i += 1
 		self.verticalLayout.insertWidget(i, lab1); i += 1
 		self.verticalLayout.insertWidget(i, separator.Separator(self)); i += 1
-		
+
 		self.verticalLayout.insertWidget(i, lab2); i += 1
 		self.verticalLayout.insertWidget(i, butt2); i += 1
 		self.verticalLayout.insertWidget(i, separator.Separator(self)); i += 1
-		
+
 		self.verticalLayout.insertWidget(i, lab3); i += 1
 		self.verticalLayout.insertWidget(i, self.runButton); i += 1
 
@@ -79,21 +79,21 @@ class ImportTakeProgressWidget(ProcessWidget):
 	def run(self, dry_run):
 		sourcepath = self._path.text()
 		if not sourcepath:
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom', 
+			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
 			                          'No take.xml selected',
 			                          QtGui.QMessageBox.Ok)
 			return
 		if not Path(sourcepath).exists():
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom', 
+			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
 			                          'Source take.xml does not exist',
 			                          QtGui.QMessageBox.Ok)
 			return
 		if not sourcepath.endswith('xml'):
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom', 
+			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
 			                          'Please select a take.xml file',
 			                          QtGui.QMessageBox.Ok)
 			return
-		#command = 
+		#command =
 		if not self._running:
 			self._running = True
 			self.output.setPlainText('')
@@ -107,12 +107,12 @@ class ImportTakeProgressWidget(ProcessWidget):
 		#self.progressBar.setValue(num-1)
 		#self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
 		#if isinstance(command, basestring):
-		#	command = [command]	
+		#	command = [command]
 		args = self._target_take.copy()
 		args['sourcedir'] = Path(sourcepath).parent
 ##		args['dry_run'] = str(dry_run)
-		command = [r'c:\qvisten_pipeline\qshot-dev\qshot\sm\footage\import_take.py',
-		            args['projectname'], args['seqname'], args['shotname'], args['layer'], 
+		command = [qshot.ROOT + r'\sm\footage\import_take.py',
+		            args['projectname'], args['seqname'], args['shotname'], args['layer'],
 		            str(args['takenum']), args['sourcedir'], str(dry_run)]
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
@@ -124,7 +124,7 @@ class ImportTakeProgressWidget(ProcessWidget):
 		self.finished.emit()
 		self._running = False
 		self.runButton.setEnabled(True)
-	
+
 if __name__ == '__main__':
 	commands = [[__file__, x] for x in list('abcdefg')]
 	from qshot.qt.darkscheme import applyScheme

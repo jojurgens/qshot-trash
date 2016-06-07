@@ -1213,7 +1213,8 @@ class ViewBase(DragDropMixin):
 
 		elif first.columnConfig.cellContextMenu and not controlKeyDown:
 			# Clicked column has a custom contextmenu. This is set in the column config
-			menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
+			menu_class = first.columnConfig
+			menu = menu_class.cellContextMenu(self, self.APP_HACK)
 
 		elif self._classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1291,6 +1292,12 @@ class ViewBase(DragDropMixin):
 ##	def hide_info_popup(self):
 ##		if self._popupMessage:
 ##			self._popupMessage.hide()
+
+	def _debug_info(self, detailed=True):
+		errlog = {
+		    'ERRLOG:entities': [x.get('ID') for x in self.CONTROLLER.sourceData()],
+		    'ERRLOG:selected': [x.get('ID') for x in self.CONTROLLER.selectedData()],
+		    'ERRLOG:grouping': self.CONTROLLER.grouping()}
 
 _CUSTOM_HEADER = False
 _DOUBLE_HEADER = False

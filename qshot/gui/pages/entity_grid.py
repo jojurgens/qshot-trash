@@ -233,3 +233,13 @@ class Grid(entity_grid_inject.GridInject):
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
 		return self.popup
+
+	def _debug_info(self):
+		errlog = {'ERRLOG:current_filters': self._current_filters,
+		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
+		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
+		                              for x in self.view2().getSelected()\
+		                              if not x.treeItemx.isGroupingRow],
+		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
+		          'ERRLOG:view': self.view2()}
+		return errlog

@@ -17,8 +17,8 @@ __all__ = ['main','QshotWindow']
 
 import os, sys, time
 TOTAL_TIME = time.time()
-print sys.executable
-print __file__ + '\n'
+print(sys.executable)
+print(__file__ + '\n')
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -63,9 +63,6 @@ _loggers.timing('Startup', 'Main Imports', _tm)
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
-	#_app_id = ('qScripts','qShot_%s%s' \
-	#           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-
 	windowIcon = qicons.film.clapper_blue
 
 	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
@@ -76,10 +73,12 @@ class QshotWindow(qtwindow.MainWindow):
 	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 	signal_project_changed   = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
 
+	# emitted by self.set_project; not used anywhere:
+	signal_project_changed              = QtCore.pyqtSignal(object)
+
 	signal_view_selection_changed       = QtCore.pyqtSignal(object, object, list)
 	signal_after_view_selection_changed = QtCore.pyqtSignal(object, object, list)
 	signal_view_doubleclicked           = QtCore.pyqtSignal(object, object)
-	signal_data_loaded                  = QtCore.pyqtSignal(object) # fastgrid - signal_data_loaded emits object
 
 	bump_to_parent = QtCore.Signal(str, object)
 
@@ -129,7 +128,10 @@ class QshotWindow(qtwindow.MainWindow):
 		self.BUILDING_WINDOW = True
 		self.pasteBuffer = {}
 
-		# Stores child windows that have been opened. This will be moved to App or something like that
+		# DEPRECATED
+		# Stores child windows that have been opened.
+		# Todo 2015-05-13: How to store page and project specific things
+		# Todo 2016-06-01: Yeah I'm gonna deprecate this
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH = []
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[],
 		                                                      'TaskStatus': [],
@@ -203,7 +205,7 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def _setup_page_signals(self):
 		self._log.debug('')
-		self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
+		#self.pages.signal_data_loaded.connect(lambda *x:self.signal_data_loaded.emit(*x))
 
 		if CONFIG.EMIT_INDEXES:
 			self.pages.signal_view_selection_changed_INDEXES.connect(
@@ -818,6 +820,9 @@ class QshotWindow(qtwindow.MainWindow):
 			misc.show_database_error(self, self.APP, what, err)
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
+
+	def _debug_info(self):
+		return self.page()._debug_info()
 
 
 

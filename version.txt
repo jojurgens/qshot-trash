@@ -1,7 +1,19 @@
-3.0-beta13
-3.0-beta13
+3.0-beta14
+3.0-beta14
 doc:3.0-beta11
 released:2025-xx-xx
+
+
+
+3.0-beta13 - 2016-06-07
+* Olsenbanden rvio 25 fps hack
+* Lots of QCut fixes - works in Maya; almost works w Olsen
+* Fix Shotgun garbage collection crash
+* Doing Georg's Tripletex redesign
+* Basic Linux suppport
+* Doing ScanDir
+* Fixed Shotgun garbage collection bug that was crashing Maya
+* Cleanup programs/maya/scene.py; extracted read functions to read_ascii.py
 
 3.0-beta12 - 2016-05-23
 Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
@@ -41,9 +53,28 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 ==================================================
 
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
+
+2.6.1c - 2016-06-01
+* Scan take cleaning, making nice, better gui messages
+* HOTFIX: repaired take_actions.check_conform() 
+* Major cleanup/bugfix creating thumbnails on takes
+  (scan_takedir > _create_shot_thumbnail())
+* Auto set Take.main; fix validator
+* Fixed the Open in DragonFrame right click command in the shot page
+  so that it works with takes that only exist on Smunits, not the server
+
 2.6.1b - 2016-05-30
-* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
-* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Fixed ShotCards weekly overview print: 
+  - Fixed זרו error
+  - join extra_layers to string
+* Refactor/cleanup: 
+  - Moved date cells
+  - pretty_date functions to ONE module: qshot.entities.prettydate
 * Bugfixes
 
 2.6.1 - 2016-05-27

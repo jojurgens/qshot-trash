@@ -2365,9 +2365,11 @@ class WalkList(object):
 			raise PathMissing(self, locals())
 
 		filelist = self.listdir(pattern, types, fast)
-
 		if guess:
 			return [p for p in filelist if len(_splitext(p)[1])>2]
+
+		if len(filelist) >200 and pattern and '.' in pattern:
+			print "Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern
 
 		return [p for p in filelist if _isfile(p)]
 

@@ -603,10 +603,14 @@ def PRINT(text, error_text='', flush=False):
 		print(text)
 	except UnicodeEncodeError:
 		# TODO: do something better here
-		if error_text:
-			print error_text
-		else:
-			print 'unicode print error'
+		try:
+			print text.__repr__()
+		except:
+			if error_text:
+				print error_text
+			else:
+				print 'unicode print error'
+
 	if flush:
 		try:
 			_sys.stdout.flush()

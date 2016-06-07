@@ -173,6 +173,13 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
+		# Very hacky way of extracting debug info from window/pages
+		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):
+			try:
+				ERRLOG_window = self.window._debug_info()
+			except Exception as err:
+				ERRLOG_error = err
+
 		if operation=='subTabs_lazyWidgetBuilt':
 			print '3939329 subTabs_lazyWidgetBuilt'
 			return

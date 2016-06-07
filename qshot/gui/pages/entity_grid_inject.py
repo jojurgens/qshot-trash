@@ -397,6 +397,10 @@ class GridInject(object):
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
 
 
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
+
+
 ##	def inject_column_BETA_BITCH(self, key, data, load_id=None):
 ##		'''Applies updated data on specific columns, for example task and version
 ##		columns in shotlist.
@@ -452,8 +456,6 @@ class GridInject(object):
 ##					if taskcell:
 ##						taskcell.setCellData(task)
 ##
-##		self._emit_layoutChanged()
-##		if data == []:
 ##			data = {}
 ##			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
 ##		self.CONTROLLER.signal_injectedColumn.emit(key, data)

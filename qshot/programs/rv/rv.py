@@ -50,6 +50,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		shots = dict((s['id'], s) for s in shots)
 
 	versions = []
+	step = None
 	for t in tasks:
 		if t.get('link_type', t.get('linked_entity_type'))=='Asset':
 			continue
@@ -79,7 +80,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 				print 'No matching version found for task', t['id']
 	if not versions:
 		if error_callback:
-			error_callback('Could not find any versions for pipeline step %s' % (step.capitalize()))
+			error_callback('Could not find any versions for pipeline step %s' % (str(step).capitalize()))
 		return False
 
 	playlist = []

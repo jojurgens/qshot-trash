@@ -269,6 +269,7 @@ class CreateTask(CreateEntity):
 		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
+		                           custom_task     = True,
 		                           allow_no_artist = True,
 		                           link_type       = 'stupid_tasknote_hack',
 		                           **values)
@@ -277,7 +278,8 @@ class CreateTask(CreateEntity):
 			                       content = note,
 			                       tasks   = [new_task],
 			                       author  = qshot.LoggedInUser.user['shortname'],
-			                       type    = 'sticky')
+			                       type    = 'sticky',
+			                       step    = values['step'])
 			self.show_info_popup('Task and Note saved')
 		self.show_info_popup('Task saved')
 		self.gui.f_code.setPlainText('')

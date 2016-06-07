@@ -145,7 +145,7 @@ class SideBar(sidebar.SideBar):
 	def _setupBoxSignals(self):
 		for code, box in self.boxes.items():
 			if code!='quickfilters':
-##				print '>>>>>>>>',code,box
+##				print '>>>',code,box
 				box.signal_box_changed_2015.connect(
 					lambda *x: self._emit_filters_changed(*x))
 			"""

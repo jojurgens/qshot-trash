@@ -53,27 +53,32 @@ class open_takefolder(qshot.Command):
 		return paths
 
 
+
 class export_html_shotlist(qshot.Command):
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
 
 
-def launch_dragonframe(menu):
-	# equivalent action in take_menu
-	def get_paths():
-		take = menu.first.sourcedata
-		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
-		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['scene_dir'].replace('//','/')
-	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%path,
-		                          QtGui.QMessageBox.Ok)
-	else:
-		import subprocess
-		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+#def launch_dragonframe(menu):
+
+class launch_dragonframe(open_takefolder):
+##	# equivalent action in take_menu
+##	def get_paths():
+##		take = menu.first.sourcedata
+##		import qshot.programs.dragon.paths as dragpaths
+##		reload(dragpaths)
+##		return dragpaths.get_paths(**menu.first.sourcedata)
+
+	def main(self):
+		path = self.get_paths()['scene_dir'].replace('//','/')
+		if not path.exists():
+			QtGui.QMessageBox.warning(menu, 'Error',
+				                      'Cannot find %s'%path,
+				                      QtGui.QMessageBox.Ok)
+		else:
+			import subprocess
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
 
 def launch_xsheet(menu, kill=False, texteditor=False):

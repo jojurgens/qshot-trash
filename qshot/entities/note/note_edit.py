@@ -486,3 +486,14 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def setEnabled(self, state):
 		self.setDisabled(not state)
+
+	def _debug_info(self, detailed=True):
+		#note = self._note_values.copy()
+		#del(note['project'], note['thumbnail'])
+		errlog = {'ERRLOG:current_note':    self._note_values['ID'],
+		          #'ERRLOG:current_note_id': self._note_values['id'],
+		          'ERRLOG:noteBox_subject': self.gui.f_subject.toPlainText(),
+		          'ERRLOG:noteBox_content': self.gui.f_content.toPlainText()}
+		if detailed:
+			errlog.update(self.DADDY._debug_info(detailed=False))
+		return errlog

@@ -272,7 +272,6 @@ class ViewMenu(BaseMenu):
 ##		if what == 'show_time_range':
 ##			task_cell.SHOW_TIME_RANGE = not task_cell.SHOW_TIME_RANGE
 ##		self.VIEW.model().layoutChanged.emit()
-##>>>>>>> 2_3_3
 
 	#if 'qshot-dev' in __file__:
 	def showEvent(self, event):

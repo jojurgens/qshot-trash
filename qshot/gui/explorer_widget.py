@@ -148,10 +148,9 @@ class ExplorerWidget(QtGui.QWidget):
 
 	def _debug_info(self):
 		exploreTab = self.parent()
-		info = {"INFO": self._shitfuck_args['kwargs']}
-		info['INFO'].update({
-		    'self.what': self.what,
-		    'exploreTab': exploreTab._WIDGETNAMEX})
+		info = {"ERRLOG: ": self._shitfuck_args['kwargs']}
+		info['ERRLOG: '].update({'self.what': self.what,
+		                         'exploreTab': exploreTab._WIDGETNAMEX})
 		return info
 
 
