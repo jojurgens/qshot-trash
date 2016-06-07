@@ -3,6 +3,16 @@
 doc:3.0-beta11
 released:2025-xx-xx
 
+3.0-beta13 - 2016-06-07
+* Lots of QCut fixes - works in Maya; almost works w Olsen
+* Fix Shotgun garbage collection crash
+* Doing Georg's Tripletex redesign
+* Basic Linux suppport
+* Doing ScanDir
+* Fixed Shotgun garbage collection bug that was crashing Maya
+* Cleanup programs/maya/scene.py; extracted read functions to read_ascii.py
+
+
 3.0-beta12 - 2016-05-23
 Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
 Released to everyone (by accident)
