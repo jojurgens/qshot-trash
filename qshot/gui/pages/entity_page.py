@@ -128,6 +128,9 @@ class LoadManager(object):
 	def loadMoviePanel(self, sourcedata):
 		self.page.movie_view.load(sourcedata)# 2.37 load refactor
 
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
+
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -251,9 +254,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 ##		print 'INIT PAGE', self.page_type, round(ttm()-tm, 3)
-
-	def _debug_info(self):
-		self
 
 
 	def sourceDataX(self, grid=None):
@@ -1455,8 +1455,15 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.__log.debug('')
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
-	def _debug_info(self):
-		self
+	def _debug_info(self, detailed=True):
+		errlog = {'ERRLOG: pageType':    self.page_type,
+		          'ERRLOG: projectname': self.projectname,
+		          'ERRLOG: is_subtab':   self.isSubTab()}
+		if detailed:
+			errlog.update({'ERRLOG:current_filters': self.GRID._current_filters,
+			               'ERRLOG:entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               'ERRLOG:selected': [x['id'] for x in self.selectedEntities()]})
+		return errlog
 
 
 from qshot.qt.widgets.tearoffWidget import TearoffWidget

@@ -588,13 +588,13 @@ QPushButton::menu-indicator {
 			self.DADDY.widget.signal_command.emit(what, args)
 
 	def _debug_info(self):
-		data = {'dirty': self.dirty,
-		        'projectname': self.projectname,
-		        'setting_initial_values': self.setting_initial_values}
+		data = {'ERRLOG: dirty': self.dirty,
+		        'ERRLOG: projectname': self.projectname,
+		        'ERRLOG: setting_initial_values': self.setting_initial_values}
 		#if self.current_entity:
-		data['current_entity'] = (self.current_entity['ID']
-		                          if self.current_entity else None)
-		return {'DEBUG': data}
+		data['ERRLOG: current_entity'] = (self.current_entity['ID']
+		                                  if self.current_entity else None)
+		return data
 
 
 DetailsTab = Details

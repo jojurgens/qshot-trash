@@ -271,3 +271,6 @@ class GridInject(object):
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
+
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}

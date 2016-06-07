@@ -1276,10 +1276,11 @@ class ErrorIgnoringJSONEncoder(json.JSONEncoder):
 def extract_more_debug_data(data):			
     for key, value in data.items():
         if hasattr(value, '_debug_info'):
-            try:
-                data.update(value._debug_info())
-            except:
-                pass
+            #try:
+            data.update(value._debug_info())
+            #except:
+            #    pass
+            
 ##        else:
 ##            if value and isinstance(value, list)\
 ##               and isinstance(value[0], dict)\

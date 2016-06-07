@@ -961,6 +961,9 @@ class QshotWindow(qtwindow.MainWindow):
 		import qshot.sql.base as b
 		b.EXCEPTION_CALLBACK = exception_callback_hack
 
+	def _debug_info(self):
+		return self.page()._debug_info()
+
 
 ##	def eventFilter(self, e):
 ##		if (e.type() == QtCore.QEvent.KeyPress):
