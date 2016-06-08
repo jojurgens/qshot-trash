@@ -11,16 +11,14 @@ import re
 csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
 
 # tripletex column names. These may change at any point without warning!
-NAME = 'Aktivitet Navn'
-USER = 'Ansatt'
-DATE = 'Dato'
-HOURS = 'Timer'
-COMMENT = 'Kommentar'
+NAME = 'aktivitet navn'
+USER = 'ansatt'
+DATE = 'dato'
+HOURS = 'timer'
+COMMENT = 'kommentar'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY = 7.5
 #-------------------------------------------------------------------------------
-
-
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -137,9 +135,10 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 		rows = [row for row in reader]
 	del(f, reader, row)
 
-	headers = rows[0]
+	headers = [x.lower() for x in rows[0]]
 
 	def do_the_nigger(rows):
+		"""Extracts those rows that contain tasks we want to import"""
 		data, ignore_rows = [], []
 		for row in rows:
 			row = dict(zip(headers, row))
@@ -160,6 +159,7 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 					ignore_rows.append(row)
 		return data, ignore_rows
 	data, ignore_rows = do_the_nigger(rows[1:])
+	del(rows)
 
 	if task_format==2:
 		def extract_task_codes_from_comment(data):
@@ -170,20 +170,38 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 
 			# Seriously, Georg, you're making this hard...
 
-			for row in data:
-				words = re.sub(' +',' ',row[COMMENT].replace(',',' '))
+			for entry in data:
+				words = re.sub(' +',' ',entry[COMMENT].replace(',',' '))
 				words = [x.strip() for x in words.split(' ') if x]
-				row['_entities'] = [x for x in words if x in task_linked_entities]
-				row['_tasks'] = []
-				for ent in row['_entities']:
+				entry['_entities'] = [x for x in words
+				                      if x in task_linked_entities]
+				entry['_entities_unresolved'] = [x for x in words
+				                                 if x  in task_linked_entities]
+				entry['_tasks'] = []
+				for ent in entry['_entities']:
 					# Do task lookup using naming {entity}_{logentry._step}
-					task_code = ent + '_' + row['_step']
+					task_code = ent + '_' + entry['_step']
 					if task_code in tasks.keys():
-						row['_tasks'].append(tasks[task_code])
+						entry['_tasks'].append(tasks[task_code])
+			# Now that we have all the tasks, decide average hours to add to each
+			# task by dividing by the on the number of assets mentioned in the
+			# entry's comment.
+			for entry in data:
+				if entry['_entities']:
+					# divide by len(entities) or len(_entities_unresolved) as well?
+					hours = float(entry[HOURS].replace(',','.'))
+					entry['_hours'] =  hours / len(entry['_entities'])
 
-			for row in data:
-				print "'%s' - '%s' - %s" % (row[NAME], row[COMMENT],
-				                            [x['code'] for x in row['_tasks']])
+			for entry in data:
+				text = ("\n'%s' - '%s'"
+				        "\n       tasks: %s"
+				        "\n    entities: %s") \
+					      % (entry[NAME], entry[COMMENT],
+					         [x['code'] for x in entry['_tasks']],
+					         entry['_entities'])
+				if entry['_entities_unresolved']:
+					text += "\n  unresolved: %s" % entry['_entities_unresolved']
+				print text
 			orphans = [x for x in data if not x['_tasks']] # fixthis: some words may not match
 			data = [x for x in data if x['_tasks']]
 			return data, orphans
