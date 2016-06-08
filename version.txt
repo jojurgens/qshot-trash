@@ -1,9 +1,18 @@
 2.6.1
-2.6.1d
+2.6.1e
 doc:2.6
 released:2016-06-01
 
 ==================================================
+
+
+2.6.1e - 2016-06-08
+* Rename asset validator had a really BIG bug
+* add _debug_info() to lots of classes (RollBar)
+* Fixed ThumbnailMenu.signal_set_dirty
+* Dont try to do Rv playback on asset tasks; fix No step warning
+* DJV play movie
+
 
 2.6.1d - 2016-06-02
 * Undefer Shot.cut_data only on Solan2 shots
