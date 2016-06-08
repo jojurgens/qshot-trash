@@ -686,6 +686,8 @@ def storage(what=''):
 	what = what or ''
 	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg_protector' in what:
+		storage = 'P:/kongsberg_protector/.config'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'
 	else:
