@@ -238,10 +238,24 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 			                      unresolved = unresolved,
 			                      total    = entry[HOURS],
 			                      per_ent  = entry['_hours'])
+
+				text = "{name} - {user}, {date} - {entities}"\
+			              .format(name     = entry[NAME],
+			                      user     = entry['ansatt'],
+			                      date     = entry['dato'],
+			                      comment  = entry[COMMENT],
+			                      tasks    = [x['code'] for x in entry['_tasks']],
+			                      entities = entry['_entities'],
+			                      unresolved = unresolved,
+			                      total    = entry[HOURS],
+			                      per_ent  = entry['_hours'])
 				print text
 
 			#orphans = [x for x in data if not x['_tasks']] # fixthis: some words may not match
 			#data = [x for x in data if x['_tasks']]
+			print '-' * 80
+			print 'RESOLVED:   %i' % len(resolved)
+			print 'UNRESOLVED: %i' % len(orphans)
 			return resolved, orphans
 		data, orphans = extract_task_codes_from_comment(data)
 
