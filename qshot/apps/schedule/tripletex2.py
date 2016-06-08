@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 from __future__ import division
 
 import os,sys
@@ -142,6 +144,7 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 		data, ignore_rows = [], []
 		for row in rows:
 			row = dict(zip(headers, row))
+			row[HOURS] = row[HOURS].replace(',','.')
 			key = row[NAME].lower()
 			if task_format==1:
 				# only include rows where the activity name is {task_step}_{sequence}
@@ -161,9 +164,11 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 	data, ignore_rows = do_the_nigger(rows[1:])
 	del(rows)
 
+
 	if task_format==2:
 		def extract_task_codes_from_comment(data):
 			task_entries = []
+			resolved, orphans = [], []
 			# Extract entity names from timelog comment, then find matching tasks.
 			# If tasks do exist, add all of them to the log entry, so that we can divide
 			# the hours logged in this entry equally between the matching tasks.
@@ -171,12 +176,25 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 			# Seriously, Georg, you're making this hard...
 
 			for entry in data:
-				words = re.sub(' +',' ',entry[COMMENT].replace(',',' '))
+				if entry[NAME] != 'ASSET: 02 Model' or not entry[COMMENT]:
+					orphans.append(entry)
+				#else:
+				#	resolved.append(entry)
+
+				words = re.sub(' +',' ',entry[COMMENT].lower().replace(',',' '))
 				words = [x.strip() for x in words.split(' ') if x]
 				entry['_entities'] = [x for x in words
 				                      if x in task_linked_entities]
-				entry['_entities_unresolved'] = [x for x in words
-				                                 if x  in task_linked_entities]
+##				entry['_entities_unresolved'] = [x for x in words
+##				                                 if x not in task_linked_entities]
+				entry['_entities_unresolved'] = []
+				for x in words:
+					if x not in task_linked_entities:
+						if x.endswith('_model'):
+							entry['_entities'].append(x[:-len('_model')])
+						else:
+							entry['_entities_unresolved'].append(x)
+
 				entry['_tasks'] = []
 				for ent in entry['_entities']:
 					# Do task lookup using naming {entity}_{logentry._step}
@@ -189,22 +207,42 @@ def read_tripletex_csv(path, steps=None, task_format=1):
 			for entry in data:
 				if entry['_entities']:
 					# divide by len(entities) or len(_entities_unresolved) as well?
-					hours = float(entry[HOURS].replace(',','.'))
-					entry['_hours'] =  hours / len(entry['_entities'])
+					entry['_hours'] =  float(entry[HOURS]) / len(entry['_entities'])
+				else:
+					entry['_hours']  = 'N/A'
 
 			for entry in data:
-				text = ("\n'%s' - '%s'"
-				        "\n       tasks: %s"
-				        "\n    entities: %s") \
-					      % (entry[NAME], entry[COMMENT],
-					         [x['code'] for x in entry['_tasks']],
-					         entry['_entities'])
+				if not entry['_tasks']:
+					orphans.append(entry)
+					continue
+				else:
+					resolved.append(entry)
+
 				if entry['_entities_unresolved']:
-					text += "\n  unresolved: %s" % entry['_entities_unresolved']
+					unresolved = "\n  UNRESOLVED: %s" % entry['_entities_unresolved']
+				else:
+					unresolved = ''
+
+				text = ("\n'{name}' - {user}, {date}"
+			            "\n     comment: '{comment}'"
+			            "\n       tasks: {tasks}"
+			            "\n    entities: {entities}"
+			            "{unresolved}"
+			            "\ntotal hours/hours per entity: {total}/{per_ent}") \
+			              .format(name     = entry[NAME],
+			                      user     = entry['ansatt'],
+			                      date     = entry['dato'],
+			                      comment  = entry[COMMENT],
+			                      tasks    = [x['code'] for x in entry['_tasks']],
+			                      entities = entry['_entities'],
+			                      unresolved = unresolved,
+			                      total    = entry[HOURS],
+			                      per_ent  = entry['_hours'])
 				print text
-			orphans = [x for x in data if not x['_tasks']] # fixthis: some words may not match
-			data = [x for x in data if x['_tasks']]
-			return data, orphans
+
+			#orphans = [x for x in data if not x['_tasks']] # fixthis: some words may not match
+			#data = [x for x in data if x['_tasks']]
+			return resolved, orphans
 		data, orphans = extract_task_codes_from_comment(data)
 
 	entities = {}
@@ -416,7 +454,7 @@ if __name__=='__main__':
 	sched_dir = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 	#seqs = read_tripletex_csv(sched_dir + '/tripletex_odd_shots.csv', ['anim'])
 	#apply_tripletex_data_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
-	assets = read_tripletex_csv(sched_dir + '/tripletex_elias_randi.csv', task_format=2)
+	assets = read_tripletex_csv(sched_dir + '/tripletex_elias.csv', task_format=2)
 
 
 ##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
