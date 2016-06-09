@@ -13,13 +13,16 @@ import re
 csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
 
 # tripletex column names. These may change at any point without warning!
-NAME = 'aktivitet navn'
-USER = 'ansatt'
-DATE = 'dato'
-HOURS = 'timer'
-COMMENT = 'kommentar'
+NAME          = 'aktivitet navn'
+USER          = 'ansatt'
+DATE          = 'dato'
+HOURS         = 'timer'
+COMMENT       = 'kommentar'
+EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
-HOURS_DAY = 7.5
+HOURS_DAY     = 7.5
+#CSV_DIR = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule'
+CSV_DIR = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 #-------------------------------------------------------------------------------
 
 if __name__=='__main__':
@@ -49,33 +52,38 @@ if __name__=='__main__':
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
-def get_tasks(entity_type, projectname): # bad mofo hack
-	import qshot.sql.helpers as sqh
-	tasks = sqh.execute(("SELECT id,code,step FROM Task"
-	                     " WHERE projectname='%s'"
-	                     " AND link_type='%s'"
-	                     " AND retired=0"
-	                     " ORDER BY code")
-	                    % (projectname, entity_type))
-	task_linked_entities = []
-	for t in tasks:
-		task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
-	task_linked_entities = sorted(set(task_linked_entities))
-	steps = list(set([x['step'] for x in tasks]))
-	tasks = dict((x['code'],x) for x in tasks)
-	return tasks, steps, task_linked_entities
-
-
-def _get_row_step_etype(row, steps):
-	# eg 'ASSET: 02 Model'
-	words = row[NAME].lower().split(' ')
-	etype = words[0].replace(':','').capitalize()
-	step = words[-1]
-	if step in steps\
-	   and etype in ('Asset','Sequence','Shot'):
-		return etype, step
-	return '', ''
-
+##def update_employee_id(csvpath):
+##	with open(csvpath, 'rt') as f:
+##		reader = csv.reader(f, dialect='Tripletex')
+##		rows = [row for row in reader]
+##		headers = [x.lower() for x in rows.pop(0)]
+##		for i, row in enumerate(rows):
+##			rows[i] = dict(zip(headers, row))
+##	import qshot.sql.model as m
+##	userlist = m.User.find()#m.User.employee_id==None)
+##	users = {}
+##	dupes = []
+##	for x in userlist:
+##		if x.firstname in users  or x.firstname in dupes:
+##			print 'DUPE', x.firstname
+##			#del(users[x.firstname])
+##			dupes.append(x.firstname)
+##		else:
+##			users[x.firstname] = x
+##
+##	employees = sorted(set([(x[USER].split(' ')[0], x['ansattnummer']) for x in rows]))
+##	employees
+##	for name, id in employees:
+##		if name in users and name not in dupes:
+##			print  '   ', name, id, users[name]
+##			users[name].employee_id = int(id)
+##		else:
+##			print 'orphan:', name
+##	m.User.commit()
+##
+##if __name__=='__main__':
+##	update_employee_id(CSV_DIR+'/tripletex_odd_shots.csv')
+##	#update_employee_id(CSV_DIR+'/tripletex_knutsen_all.csv')
 
 class TripletexReader(object):
 	"""
@@ -124,41 +132,115 @@ class TripletexReader(object):
 	If ``task_format`` is ``2``, we look in the description column for entries that
 	match existing tasks.
 	"""
-	def __init__(self, path, steps=None, task_format=1, lazy=False):
+	def __init__(self, projectname, path, steps=None, task_format=1, lazy=False):
 		#self.rows = None
-		#self.resolved = []
-		#self.unresolved = []
-		self.orphans = []
-		self.path = path
-		self._steps = steps
+		#self.logentries_resolved = []
+		#self.logentries_unresolved = []
+		#self.orphans = []
+		self.csv_path = path
+		self.projectname = projectname
+		self._import_steps = steps
 		self._steps_in_csv = None
 		self._task_format = task_format
 		self._headers = None
 		if not lazy:
 			self.read()
 
-	def read(self):
-		if self._task_format==1:
-			if steps is None:
-				steps = DEFAULT_STEPS
-			elif isinstance(steps, basestring):
-				steps = steps.split(',')
-		else:
-			self.tasks, self._steps_in_csv, self._task_linked_entities = \
-			    get_tasks('Asset', projectname='elias')
 
-		with open(self.path, 'rt') as f:
+	def read(self):
+		self._users = self._get_users()
+		self._tasks_all, self._steps_in_csv, self._task_linked_entities = \
+		    self._get_tasks('Asset', projectname=self.projectname)
+
+		with open(self.csv_path, 'rt') as f:
+			reader = csv.reader(f, dialect='Tripletex')
+			self._raw_rows = [row for row in reader]
+		del(reader, f)
+
+		headers = [x.lower() for x in self._raw_rows[0]]
+		self._rows = [dict(zip(headers, [x for x in row]))
+		              for row in self._raw_rows[1:]]
+##		del(x, row, headers)
+
+		(self.logentries_resolved,
+		 self.logentries_unresolved,
+		 self.logentries_ignored,
+		 self.taskdata) = [], [], [], []
+
+		for row in self._rows:
+			logentry = TimeLogEntry(self._import_steps, self._tasks_all,
+			                        self._task_linked_entities,
+			                        self._users, row)
+			del(row)
+			if not logentry._step:
+				self.logentries_ignored.append(logentry)
+			elif not logentry._tasks:
+				self.logentries_unresolved.append(logentry)
+			else:
+				self.logentries_resolved.append(logentry)
+
+				# split timelog entry into separate task entries
+				logentry._task_entries = []
+				for task in logentry._tasks:
+					entry_copy = logentry.__dict__.copy()
+					for x in ('_entities', '_entities_unresolved',
+						      '_tasks', '_task_entries'):
+						del(entry_copy[x])
+
+					entry_copy['_entity_count'] = len(logentry['_entities'])
+					entry_copy['_task'] = task
+					entry_copy['_timelog_entry'] = logentry
+					taskentry = TaskEntry(entry_copy)
+					self.taskdata.append(taskentry)
+					logentry._task_entries.append(taskentry)
+					del(x, taskentry, entry_copy, task)
+				del(logentry)
+
+		#self.taskdata = data
+		self.print_()
+		self
+
+	def nigger_read(self):
+		self._users = self._get_users()
+		self._tasks_all, self._steps_in_csv, self._task_linked_entities = \
+			    self._get_tasks('Asset', projectname=self.projectname)
+
+		with open(self.csv_path, 'rt') as f:
 			reader = csv.reader(f, dialect='Tripletex')
 			self._raw_rows = [row for row in reader]
 		self._headers = [x.lower() for x in self._raw_rows[0]]
 
+		data, self.logentries_ignored = self._do_the_nigger()
 
-		data, self.ignore_rows = self._do_the_nigger()
-		self.resolved, self.unresolved = self._parse_comments(data[:])
-		#self.resolved = map(TimeLogEntry, resolved)
+		self.logentries_resolved, self.logentries_unresolved = [], []
+		for entry in data:
+			if entry._tasks:
+				self.logentries_resolved.append(entry)
+			else:
+				self.logentries_unresolved.append(entry)
+
+		#self._parse_comments(data[:])
+		#self.logentries_resolved = map(TimeLogEntry, resolved)
 		self.print_()
 
 		# split timelog entries into separate task entries
+		data = []
+		for entry in self.logentries_resolved:
+			entry._task_entries = []
+			for task in entry._tasks:
+				entry_copy = entry.__dict__.copy()
+				for k in ('_entities', '_entities_unresolved',
+				          '_tasks', '_task_entries'):
+					del(entry_copy[k])
+
+				entry_copy['_entity_count'] = len(entry['_entities'])
+				entry_copy['_task'] = task
+				entry_copy['_timelog_entry'] = entry
+				data.append(TaskEntry(entry_copy))
+				entry._task_entries.append(data[-1])
+
+		self.taskdata = data
+		self
 
 
 	def  _do_the_nigger(self):
@@ -166,75 +248,76 @@ class TripletexReader(object):
 		data, ignore_rows = [], []
 		for row in self._raw_rows[1:]:
 			row = dict(zip(self._headers, row))
-			row[HOURS] = row[HOURS].replace(',','.')
-			key = row[NAME].lower()
-			if self._task_format==1:
-				# only include rows where the activity name is {task_step}_{sequence}
-				if any([key.startswith(x+'_q') for x in steps]):
-					data.append(row)
-				else:
-					ignore_rows.append(row)
+			logentry = TimeLogEntry(self._import_steps, self._tasks_all,
+			                        self._task_linked_entities,
+			                        self._users, row)
+
+			#row[HOURS] = row[HOURS].replace(',','.')
+##			key = row[NAME].lower()
+##			if self._task_format==1:
+##				# only include rows where the activity name is {task_step}_{sequence}
+##				if any([key.startswith(x+'_q') for x in steps]):
+##					data.append(row)
+##				else:
+##					ignore_rows.append(row)
+##			else:
+##				etype, step = self._get_row_step_etype(row, self._import_steps)
+			if logentry._step:
+				#row['_entity_type'] = etype
+				#row['_step'] = step
+				data.append(logentry)
 			else:
-				etype, step = _get_row_step_etype(row, self._steps)
-				if step:
-					row['_entity_type'] = etype
-					row['_step'] = step
-					data.append(row)
-				else:
-					ignore_rows.append(row)
+				ignore_rows.append(logentry)
 		return data, ignore_rows
 
 
-	def _parse_comments(self, data):
-		"""Extract entity names from timelog comment, then find matching tasks."""
-		task_entries = []
-		resolved, orphans = [], []
-
-		for i, entry in enumerate(data):
-			entry = TimeLogEntry(entry)
-			entry.parse_comment(self.tasks, self._task_linked_entities)
-			entry.set_hours()
-			data[i] = entry
-##			if entry[NAME] != 'ASSET: 02 Model' or not entry[COMMENT]:
-##				continue
-##
-##			words = re.sub(' +',' ',entry[COMMENT].lower().replace(',',' '))
-##			words = [x.strip() for x in words.split(' ') if x]
-##			entry['_entities'] = [x for x in words
-##		                          if x in self._task_linked_entities]
-##			##entry['_entities_unresolved'] = [x for x in words
-##			##                                 if x not in self._task_linked_entities]
-##			entry['_entities_unresolved'] = []
-##			for x in words:
-##				if x not in self._task_linked_entities:
-##					if x.endswith('_model'):
-##						entry['_entities'].append(x[:-len('_model')])
-##					else:
-##						entry['_entities_unresolved'].append(x)
-##
-##			entry['_tasks'] = []
-##			for ent in entry['_entities']:
-##				# Do task lookup using naming {entity}_{logentry._step}
-##				task_code = ent + '_' + entry['_step']
-##				if task_code in self.tasks.keys():
-##					entry['_tasks'].append(self.tasks[task_code])
-
-		for entry in data:
-			if not entry._tasks:
-				orphans.append(entry)
-			else:
-				resolved.append(entry)
-
-		return resolved, orphans
+##	def _parse_comments(self, data):
+##		"""Extract entity names from timelog comment, then find matching tasks."""
+##		task_entries = []
+##		resolved, orphans = [], []
+##		for entry in data:
+##			if not entry._tasks:
+##				orphans.append(entry)
+##			else:
+##				resolved.append(entry)
+##		return resolved, orphans
 
 
 	def print_(self):
-		for entry in self.resolved:
+		for entry in self.logentries_resolved:
 			entry.print_()
 		print '-' * 80
-		print 'RESOLVED:   %i' % len(self.resolved)
-		print 'UNRESOLVED: %i' % len(self.unresolved)
-		print 'IGNORED:    %i' % len(self.ignore_rows)
+		print 'RESOLVED:   %i' % len(self.logentries_resolved)
+		print 'UNRESOLVED: %i' % len(self.logentries_unresolved)
+		print 'IGNORED:    %i' % len(self.logentries_ignored)
+
+
+	def _get_tasks(self, entity_type, projectname): # bad mofo hack
+		import qshot.api.db as db
+		tasks = db.execute(("SELECT id,code,step FROM Task"
+		                    " WHERE projectname='%s'"
+		                    " AND link_type='%s'"
+		                    " AND retired=0"
+		                    " ORDER BY code")
+	                        % (projectname, entity_type))
+		task_linked_entities = []
+		for t in tasks:
+			task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
+		task_linked_entities = sorted(set(task_linked_entities))
+		steps = list(set([x['step'] for x in tasks]))
+		tasks = dict((x['code'],x) for x in tasks)
+		return tasks, steps, task_linked_entities
+
+
+	def _get_users(self):
+		import qshot.sql.helpers as sqh
+		users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
+	                         " WHERE employee_id IS NOT NULL"
+	                         " AND retired=0"
+	                         " ORDER BY code"))
+		users = dict((x['employee_id'], x) for x in users)
+		return users
+
 ##		entities = {}
 ##		for row in data:
 ##			# Read each Tripletex row and extract data from it.
@@ -300,9 +383,19 @@ class TripletexReader(object):
 
 
 class TimeLogEntry(sdict):
-	#def __init__(self, data):
-	#	super(TimeLogEntry, self).__init__(data)
-	#	self._set_hours()
+	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data):
+		super(TimeLogEntry, self).__init__(data)
+
+		for k,v in self.items():
+			if v and all([x.isdigit() for x in v]):
+				self[k] = int(v)
+		self[HOURS] = float(self[HOURS].replace(',','.'))
+
+		self._parse_comment(tasks_all, task_linked_entities)
+		self._set_row_step_etype(import_steps)
+		self._set_hours()
+		self._set_user(users)
+		#etype, step = self._get_row_step_etype(self, self._import_steps)
 
 	def __repr__(self):
 		return "<TimeLogEntry({step}:{entities} - {user}, {date}) at {address}>"\
@@ -312,7 +405,8 @@ class TimeLogEntry(sdict):
 	                      entities = ','.join(entry['_entities']),
 		                  address = hex(id(self)).upper().replace('X', 'x'))
 
-	def parse_comment(self, all_tasks, task_linked_entities):
+
+	def _parse_comment(self, all_tasks, task_linked_entities):
 		entry = self
 		self._step = self[NAME].split(' ')[-1].lower()
 		if not self[COMMENT]:
@@ -339,16 +433,32 @@ class TimeLogEntry(sdict):
 				if task_code in all_tasks.keys():
 					entry['_tasks'].append(all_tasks[task_code])
 
-	def set_hours(self):
+
+	def _set_row_step_etype(self, steps):
+		# eg 'ASSET: 02 Model'
+		words = self[NAME].lower().split(' ')
+		etype = words[0].replace(':','').capitalize()
+		step = words[-1]
+		if step in steps\
+		   and etype in ('Asset','Sequence','Shot'):
+			self._entity_type, self._step =  etype, step
+		else:
+			self._entity_type, self._step = '', ''
+
+	def _set_hours(self):
 		"""
-		Now that we have all the tasks, decide average hours to add to each
-		task by dividing by the on the number of assets mentioned in the
-		entry's comment."""
+		Decide average hours to add to set on this task by dividing the timelog
+		entry's hours by the on the number of assets mentioned in the entry's
+		comment."""
 		if self._entities:
 			# divide by len(entities) or len(_entities_unresolved) as well?
 			self._hours =  float(self[HOURS]) / len(self['_entities'])
 		else:
 			self._hours  = None
+
+	def _set_user(self, users):
+		self._user = users.get(self[EMPLOYEE_ID])
+
 
 	def print_(self):
 		entry = self
@@ -380,7 +490,8 @@ class TimeLogEntry(sdict):
 	                      entities = ','.join(entry['_entities']))
 		print text.format(data)
 
-
+class TaskEntry(sdict):
+	pass
 
 def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps,
                                   csv_path='', task_format=1):
@@ -523,11 +634,10 @@ def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps,
 
 if __name__=='__main__':
 	import time
-	sched_dir = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule'
-	sched_dir = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 	#seqs = read_tripletex_csv(sched_dir + '/tripletex_odd_shots.csv', ['anim'])
 	#apply_tripletex_data_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
-	reader = TripletexReader(sched_dir + '/tripletex_elias.csv',
+	reader = TripletexReader('elias',
+	                         CSV_DIR + '/tripletex_elias_randi.csv',
 	                         steps=['model','rig'],
 	                         task_format=2)
 	reader

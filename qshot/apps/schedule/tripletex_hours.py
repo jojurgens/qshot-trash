@@ -295,8 +295,9 @@ if __name__=='__main__':
 ##		print t, t.remaining
 ##
 ##	t.commit()
-
-	seqs = read_tripletex_csv("S:/Schedule/tripletex_odd_shots.csv", ['anim'])
+	csvpath = "S:/Schedule/tripletex_odd_shots.csv"
+	csvpath = r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\_testfiles\tripletex_odd_shots.csv"
+	seqs = read_tripletex_csv(csvpath, ['anim'])
 	apply_tripletex_data_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
 	print '\nDone'
 	time.sleep(1)
