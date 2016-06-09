@@ -15,6 +15,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import time
+import qshot
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local

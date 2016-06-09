@@ -1,9 +1,16 @@
 2.6.1
-2.6.1e
+2.6.1f
 doc:2.6
-released:2016-06-01
+released:2016-05-27
 
 ==================================================
+
+
+2.6.1f - 2016-06-09
+* Elias tasks statuses; hakke textless
+* Old RollBar hack came back to bite me in the ass
+* Open thumbnail command works on Take page
+* kongsberg thumbnails
 
 
 2.6.1e - 2016-06-08
