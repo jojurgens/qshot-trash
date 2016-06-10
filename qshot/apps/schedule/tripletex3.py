@@ -160,7 +160,7 @@ class TripletexReader(object):
 		headers = [x.lower() for x in self._raw_rows[0]]
 		self._rows = [dict(zip(headers, [x for x in row]))
 		              for row in self._raw_rows[1:]]
-##		del(x, row, headers)
+		del(x, row, headers)
 
 		(self.logentries_resolved,
 		 self.logentries_unresolved,
@@ -189,99 +189,14 @@ class TripletexReader(object):
 
 					entry_copy['_entity_count'] = len(logentry['_entities'])
 					entry_copy['_task'] = task
+					entry_copy['_task_id'] = task['id']
 					entry_copy['_timelog_entry'] = logentry
-					taskentry = TaskEntry(entry_copy)
-					self.taskdata.append(taskentry)
-					logentry._task_entries.append(taskentry)
-					del(x, taskentry, entry_copy, task)
+					ttimelog = TaskTimeLog(entry_copy)
+					self.taskdata.append(ttimelog)
+					logentry._task_entries.append(ttimelog)
+					del(x, ttimelog, entry_copy, task)
 				del(logentry)
-
-		#self.taskdata = data
-		self.print_()
-		self
-
-	def nigger_read(self):
-		self._users = self._get_users()
-		self._tasks_all, self._steps_in_csv, self._task_linked_entities = \
-			    self._get_tasks('Asset', projectname=self.projectname)
-
-		with open(self.csv_path, 'rt') as f:
-			reader = csv.reader(f, dialect='Tripletex')
-			self._raw_rows = [row for row in reader]
-		self._headers = [x.lower() for x in self._raw_rows[0]]
-
-		data, self.logentries_ignored = self._do_the_nigger()
-
-		self.logentries_resolved, self.logentries_unresolved = [], []
-		for entry in data:
-			if entry._tasks:
-				self.logentries_resolved.append(entry)
-			else:
-				self.logentries_unresolved.append(entry)
-
-		#self._parse_comments(data[:])
-		#self.logentries_resolved = map(TimeLogEntry, resolved)
-		self.print_()
-
-		# split timelog entries into separate task entries
-		data = []
-		for entry in self.logentries_resolved:
-			entry._task_entries = []
-			for task in entry._tasks:
-				entry_copy = entry.__dict__.copy()
-				for k in ('_entities', '_entities_unresolved',
-				          '_tasks', '_task_entries'):
-					del(entry_copy[k])
-
-				entry_copy['_entity_count'] = len(entry['_entities'])
-				entry_copy['_task'] = task
-				entry_copy['_timelog_entry'] = entry
-				data.append(TaskEntry(entry_copy))
-				entry._task_entries.append(data[-1])
-
-		self.taskdata = data
-		self
-
-
-	def  _do_the_nigger(self):
-		"""Extracts those rows that contain tasks we want to import"""
-		data, ignore_rows = [], []
-		for row in self._raw_rows[1:]:
-			row = dict(zip(self._headers, row))
-			logentry = TimeLogEntry(self._import_steps, self._tasks_all,
-			                        self._task_linked_entities,
-			                        self._users, row)
-
-			#row[HOURS] = row[HOURS].replace(',','.')
-##			key = row[NAME].lower()
-##			if self._task_format==1:
-##				# only include rows where the activity name is {task_step}_{sequence}
-##				if any([key.startswith(x+'_q') for x in steps]):
-##					data.append(row)
-##				else:
-##					ignore_rows.append(row)
-##			else:
-##				etype, step = self._get_row_step_etype(row, self._import_steps)
-			if logentry._step:
-				#row['_entity_type'] = etype
-				#row['_step'] = step
-				data.append(logentry)
-			else:
-				ignore_rows.append(logentry)
-		return data, ignore_rows
-
-
-##	def _parse_comments(self, data):
-##		"""Extract entity names from timelog comment, then find matching tasks."""
-##		task_entries = []
-##		resolved, orphans = [], []
-##		for entry in data:
-##			if not entry._tasks:
-##				orphans.append(entry)
-##			else:
-##				resolved.append(entry)
-##		return resolved, orphans
-
+		self.summary()
 
 	def print_(self):
 		for entry in self.logentries_resolved:
@@ -318,68 +233,60 @@ class TripletexReader(object):
 		users = dict((x['employee_id'], x) for x in users)
 		return users
 
-##		entities = {}
-##		for row in data:
-##			# Read each Tripletex row and extract data from it.
-##
-##			# Figure out the Qshot task and step from the name of the task in
-##			# Tripletex. For sequences, this is written as 'anim_q001', 'comp_q002' etc
-##			if self._task_format==1:
-##				step = row[NAME].split('_')[0].lower()
-##				code = row[NAME].split('_')[1]
-##				if _SEQUENCE and code != _SEQUENCE:
-##					continue
-##			else:
-##				pass
-##
-##			# Get the first name of each user
-##			full_name  = row['full_name'] = row[USER]
-##			username = full_name.split(' ')[0]
-##
-##			# Each sequence has an entry that contains each Tripletex logged day for
-##			# each task, and adds up the total hours worked - combined and per user
-##			entities.setdefault(code, {'total_hours':0})
-##			entities[code].setdefault(step, {'total_hours':0, 'days':[],
-##		                                'text': [], 'users':{}, 'summary':[]})
-##			entities[code][step]['users'].setdefault(username,
-##		                                        {'days': [], 'total_hours': 0, 'text':[]})
-##			step_entry = entities[code][step]
-##
-##			row[HOURS] = row[HOURS].replace(',','.')
-##			hours = float(row[HOURS])
-##
-##			row_data = {'activity': row[NAME],
-##		                'user':     row[USER],
-##		                'date':     row[DATE],
-##		                'hours':    row[HOURS],
-##		                'text':     ('{0} - {1}: {2} hours'\
-##		                             .format(row[DATE], full_name, round(hours,1)))}
-##
-##			step_entry['users'][username]['days'].append(row_data)
-##			step_entry['days'].append(row_data)
-##			step_entry['text'].append(row_data['text'])
-##			step_entry['users'][username]['total_hours'] += hours
-##	##		step_entry['users'][username]['text'].append(row_data['text'])
-##			step_entry['total_hours'] += hours
-##
-##		for code, data in entities.items():
-##			for step, step_entry in data.items():
-##				if step == 'total_hours':
-##					continue
-##				for user,user_data in step_entry['users'].items():
-##					summary = {
-##				        'user':        user,
-##				        'actual_days': len(user_data['days']),
-##				        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
-##				        'start':       user_data['days'][0]['date'],
-##				        'end':         user_data['days'][-1]['date']
-##				    }
-##					step_entry['summary'].append(summary)
-##					user
-##				step_entry['days']    = sorted(step_entry['days'], key=lambda x: x['date'])
-##				step_entry['summary'] = sorted(step_entry['summary'], key=lambda x: x['start'])
-##
-##		return entities
+	def summary(self):
+		#entities = {}
+		task_summaries = {}
+		for timelog in self.logentries_resolved:
+			for tsk in timelog._task_entries:
+				summary = {'summary': {'total_hours':0, 'days':[],
+				                       'text': [], 'users':{}, 'summary':[]},
+				           'timelog_entries': []}
+				task_summaries.setdefault(tsk._task_id, summary)
+				task_summaries[tsk._task_id]['timelog_entries'].append(tsk)
+		del(timelog, summary, tsk)
+
+		for task_id, x in task_summaries.items():
+			summary = x['summary']
+			timelog_entries = x['timelog_entries']
+			#if len(timelog_entries)==1:
+			#	continue
+			for timelog in x['timelog_entries']:
+				username = timelog._user['shortname']
+				summary['users'].setdefault(username,
+				                            {'days': [], 'total_hours': 0, 'text':[]})
+
+				row_data = {'step': timelog._step,
+				            'user': username,
+				            'date': timelog.dato,
+				            'hours': timelog._hours,
+				            'text':     ('{0} - {1}: {2} hours'\
+				                         .format(timelog.dato, username, round(timelog._hours,1)))}
+				row_data['uuid'] = id(row_data)
+
+				summary['users'][username]['days'].append(row_data)
+				summary['days'].append(row_data)
+				summary['text'].append(row_data['text'])
+				summary['users'][username]['total_hours'] += timelog._hours
+				summary['total_hours'] += timelog._hours
+
+		for code, data in entities.items():
+			for step, step_entry in data.items():
+				if step == 'total_hours':
+					continue
+				for user,user_data in step_entry['users'].items():
+					summary = {
+					    'user':        user,
+					    'actual_days': len(user_data['days']),
+					    'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
+					    'start':       user_data['days'][0]['date'],
+					    'end':         user_data['days'][-1]['date']
+					}
+					step_entry['summary'].append(summary)
+					user
+				step_entry['days']    = sorted(step_entry['days'], key=lambda x: x['date'])
+				step_entry['summary'] = sorted(step_entry['summary'], key=lambda x: x['start'])
+
+		return entities
 
 
 class TimeLogEntry(sdict):
@@ -395,7 +302,7 @@ class TimeLogEntry(sdict):
 		self._set_row_step_etype(import_steps)
 		self._set_hours()
 		self._set_user(users)
-		#etype, step = self._get_row_step_etype(self, self._import_steps)
+
 
 	def __repr__(self):
 		return "<TimeLogEntry({step}:{entities} - {user}, {date}) at {address}>"\
@@ -457,6 +364,8 @@ class TimeLogEntry(sdict):
 			self._hours  = None
 
 	def _set_user(self, users):
+		"""All Qvisten employees have an id number that is used in Tripletex,
+		and is added to the user record in Qshot as well."""
 		self._user = users.get(self[EMPLOYEE_ID])
 
 
@@ -490,7 +399,7 @@ class TimeLogEntry(sdict):
 	                      entities = ','.join(entry['_entities']))
 		print text.format(data)
 
-class TaskEntry(sdict):
+class TaskTimeLog(sdict):
 	pass
 
 def apply_tripletex_data_to_tasks(projectname, tripletex_data, steps,
