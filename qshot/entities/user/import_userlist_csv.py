@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+# disgusting Excel export from Tripletex:
 CSV = u"""003 Carl Franklin Corneil ;E-post;
 ;carl@qvisten.no;
 ;Adresse;
@@ -536,7 +536,9 @@ CSV = u"""003 Carl Franklin Corneil ;E-post;
 ;;
 119 Oscar Rodriguez Cid ;E-post;
 ;rodoscar1@gmail.com;
-;Hjem;
+;Adresse;
+;xxx;
+;Mobil;
 ;+34Ê960Ê041Ê492;
 ;;
 ;;
@@ -608,11 +610,12 @@ CSV = u"""003 Carl Franklin Corneil ;E-post;
 ;barbara_siemaszko@gazeta.pl;
 ;Adresse;
 ;Niemofewskiepo 213, 91-849 Lodz, Poland;
-816 Kevin Stick ;E-post;
+816 Kevin Stick  ;E-post;
 ;kevin@qvisten.no;
+;Adresse;
+;x;
 ;Mobil;
 ;98604954;
-;;
 ;;
 ;;
 500 Torgrim Sommerfeldt ;E-post;
@@ -727,8 +730,10 @@ CSV = u"""003 Carl Franklin Corneil ;E-post;
 ;toradam1989@gmail.com;
 548 Simon Zahn ;E-post;
 ;simonzah2212@gmail.com;
-550 Filip Agnihotri ;Adresse;
-;Oslo;
+550 Filip Agnihotri ;E-post;
+;x@x.x;
+;Adresse;
+;x;
 ;Mobil;
 ;95862711;
 551 Jacob Schøyen Andersen ;Adresse;
@@ -752,8 +757,7 @@ CSV = u"""003 Carl Franklin Corneil ;E-post;
 ;mikolaj@qvisten.no;
 ;Adresse;
 ;Marikloppa 62 B, 1458 Fjellstrand, Norge;
-518 Mehmet
-zdemir ;E-post;
+518 Mehmet Özdemir ;E-post;
 ;contact@mehmetozdemir.se;
 ;Adresse;
 ;0165 Oslo;
@@ -841,13 +845,60 @@ for i, entry in enumerate(entries): # entry = entries[1]
 		continue
 	splat = entry[0].strip().split(';')[0].split(' ')
 	user = {
+	    #'id': '%i-%i' % (i, int(splat[0])),
 	    'id': int(splat[0]),
-	    'name': (' '.join(splat[1:])).strip()}
-	if len(entry)>1:
+	    'name': (' '.join(splat[1:])).strip(),
+	    'email':'', 'address':'', 'phone':''}
+	if entry[0].endswith(';Adresse;'):
+		user['address'] = entry[1].replace(';', '').strip()
+	elif len(entry)>1:
 		user['email'] = entry[1].replace(';', '').strip()
+
 	if len(entry)>2:
 		user['address'] = entry[3].replace(';', '').strip()
-	print i, user
 
+	if user['email'] and '@' not in user['email']:
+		'@'
+	elif '@' in user['address']:
+		'@'
+	if '@qvisten' in user['email']:
+		user['email'] = ''
+
+	# acytually, just splitting by keys is probably better:
+	entrytext = ''.join(entry).replace(';;',';')
+	if 'Mobil' in entrytext:
+		user['phone'] = entrytext.split('Mobil;')[-1].split(';')[0].strip()
+	#print i, user
+	users.append(user)
+
+headers = ["id", "name", "email", "phone", "address"]
+tabledata = [[row[k] for k in headers]
+             for row in users]
+from qshot.lib.prettytable import PrettyTable
+table = PrettyTable(headers)
+for h in headers:
+	table.align[h] = 'l'
+for row in users:
+	table.add_row([row[k] for k in headers])
+print table
+
+##from qshot.sql.model import User
+##dbusers = User.find()
+##dbusers = dict((x.name.split(' ')[0], x) for x in dbusers)
+##csvusers = dict((x['name'].split(' ')[0], x) for x in users)
+##
+##for piss, punk in csvusers.items():
+##	dbusr = dbusers.get(piss)
+##	if dbusr and not dbusr.employee_id:
+##		try:
+##			print punk['id'], punk['name'], '-', dbusr.code
+##		except:
+##			print punk['id']
+##		if raw_input('') == 'x':
+##			print 'SKIP'
+##		else:
+##			dbusr.employee_id = punk['id']
+##User.commit()
+##csvusers
 
 
