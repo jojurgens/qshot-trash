@@ -14,6 +14,7 @@ def log(level, message):
 		linenum = str(f_code.co_firstlineno).rjust(2)
 		print ('%s %s: %s' % (__file__, linenum, message))
 
+import qshot
 import qshot.loggers as _loggers
 _logname = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_logname)
@@ -90,7 +91,7 @@ def load_pushcrop_cleanup(args):
 	reload(load_footage)
 	load_footage.load_footage()
 
-
+@qshot.catch_errors
 def load_template_shit():
 	# Look for a backdrop node called qshot_template, which is what tells us that we should run autoload on current scene (SM only)
 	template = [n for n in nuke.allNodes('BackdropNode') if n.name()=='qshot_template']
