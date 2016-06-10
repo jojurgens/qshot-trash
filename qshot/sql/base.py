@@ -378,7 +378,7 @@ class Base(object):
 			return True
 		except:
 			return False
-		
+
 	@classmethod
 	def query(cls, *args, **kwargs):
 		"""
@@ -398,23 +398,23 @@ class Base(object):
 
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			cls._replace_sessions('query')
- 
+
 		if cls._SESSION \
 		   and not kwargs.get('scoped'):
 			if kwargs.get('precommit') is not False:
 				"""
 				Use session.commit() before fetching data where you must be certain
 				that you have the latest version of each record.
-	
+
 				This is currently the default, but should be changed to optional.
 				"""
 				tm = time.time()
 				cls.commit(quiet=True)
-	
+
 				if time.time()-tm > 1:
 					print 'SESSION COMMIT TAKING TOO LONG', round(time.time()-tm, 4)
 			else:
-				# Ensure that connection hasn't timed out - this isn't covered 	
+				# Ensure that connection hasn't timed out - this isn't covered
 				# by session.is_active
 				try:
 					cls._SESSION[0].execute('SHOW PROCESSLIST')
@@ -703,7 +703,7 @@ class EntityBase(Base):
 
 	def __repr__(self):
 		return u"%s(code='%s', id=%s)"\
-				   % (self.__class__.__name__, self.code, self.id)
+	           % (self.__class__.__name__, self.code, self.id)
 
 	__str__ = __repr__
 

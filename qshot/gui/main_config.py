@@ -20,7 +20,6 @@ class Config(DictMixin):
 	    'initial_project': CONFIG.default_project,
 	    'fontSize': None,
 	    'panelFontSize': {},
-	    #'fast_load': True,
 	    'widgets': {},
         'main_window': {
             'geometry': None,
@@ -100,10 +99,6 @@ class Config(DictMixin):
 
 		self.playback['audio_offset'] = 0
 
-##		'''temp hack: force update of gridDefaults, since they've just changed
-##		Todo: Merge new settings into saved settings'''
-##		#self.gridDefaults = self._defaults['gridDefaults']
-
 	def get_saved_settings(self):
 		self.__debug('')
 		tm = time.time()
@@ -132,6 +127,7 @@ class Config(DictMixin):
 		if settings.get('doc_version') != qshot.__doc_version__:
 			# show docs if they have been updated since last time qshot ran on this machine
 			settings.pop('initial_page', None)
+
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
 

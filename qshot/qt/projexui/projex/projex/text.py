@@ -33,7 +33,7 @@ CONSTANT_EVALS = {
     'null': None
 }
 
-COMMON_TERMS = {
+COMMON_TERMS = set([
     'a', 'about', 'all', 'and', 'are', 'as', 'at',
     'be', 'but', 'by'
                  'can', 'cannot', 'could', "couldn't",
@@ -50,7 +50,7 @@ COMMON_TERMS = {
     'than', 'that', 'the', 'then', 'there', 'they', 'this', 'to',
     'was', 'way', 'we', 'were', 'what', 'when', 'which', 'who', 'will', 'with', 'would', 'wouldn', "won't",
     'you'
-}
+])
 
 DEFAULT_ENCODING = 'utf-8'
 SUPPORTED_ENCODINGS = list(sorted(set(aliases.values())))
@@ -99,13 +99,13 @@ else:
 def __camelHump(text):
     """
     Converts the inputted text to camel humps by joining all
-    capital letters toegether (The Quick, Brown, 
+    capital letters toegether (The Quick, Brown,
     Fox.Tail -> TheQuickBrownFoxTail)
-    
+
     :param:      text        <str>       text to be changed
-    
+
     :return:     <str>
-    
+
     :usage:      |import projex.text
                 |print projex.text.camelHump('The,Quick, Brown, Fox.Tail')
     """
@@ -118,12 +118,12 @@ def __camelHump(text):
 
 def __capitalize(text):
     """
-    Capitalizes the word using the normal string capitalization 
-    method, however if the word contains only capital letters and 
+    Capitalizes the word using the normal string capitalization
+    method, however if the word contains only capital letters and
     numbers, then it will not be affected.
-    
+
     :param      text                    |   <str>
-    
+
     :return     <str>
     """
     text = nativestring(text)
@@ -135,9 +135,9 @@ def __capitalize(text):
 def __capitalizeWords(text):
     """
     Capitalizes all the words in the text.
-    
+
     :param      text    | <str>
-    
+
     :return     <str>
     """
     return ' '.join([capitalize(word) for word in words(text)])
@@ -147,7 +147,7 @@ def __classname(text):
     """
     Converts the inputted text to the standard classname format (camel humped
     with a capital letter to start.
-    
+
     :return     <str>
     """
     if not text:
@@ -161,13 +161,13 @@ def __dashed(text):
     """
     Splits all the words from the inputted text into being
     separated by dashes
-    
+
     :sa         [[#joinWords]]
-    
+
     :param      text        <str>
-    
+
     :return     <str>
-    
+
     :usage      |import projex.text
                 |print projex.text.dash('TheQuick, Brown, Fox')
     """
@@ -177,10 +177,10 @@ def __dashed(text):
 def __encoded(text, encoding=DEFAULT_ENCODING):
     """
     Encodes the inputted unicode/string variable with the given encoding type.
-    
+
     :param      text | <variant>
                 encoding | <str>
-    
+
     :return     <str>
     """
     # already a string item
@@ -227,10 +227,10 @@ def __decoded(text, encoding=DEFAULT_ENCODING):
     Attempts to decode the inputted unicode/string variable using the
     given encoding type.  If no encoding is provided, then it will attempt
     to use one of the ones available from the default list.
-    
+
     :param      text     | <variant>
                 encoding | <str> || None
-    
+
     :return     <unicode>
     """
     # unicode has already been decoded
@@ -266,9 +266,9 @@ def __findkeys(text):
     """
     Looks up the format keys from the inputted text file to know before
     formatting what keys are going to be required from a dictionary.
-    
+
     :param      text | <str>
-    
+
     :return     [<str>, ..]
     """
     return map(lambda x: x[1], re.findall('(^|[^%])%\((\w+)\)\w',
@@ -278,7 +278,7 @@ def __findkeys(text):
 def __isstring(item):
     """
     Returns whether or not the inputted item should be considered a string.
-    
+
     :return     <bool>
     """
     return type(item).__name__ in STRING_TYPES
@@ -287,12 +287,12 @@ def __isstring(item):
 def nativestring(val, encodings=None):
     """
     Converts the inputted value to a native python string-type format.
-    
+
     :param      val         | <variant>
                 encodings   | (<str>, ..) || None
-    
+
     :sa         decoded
-    
+
     :return     <unicode> || <str>
     """
     # if it is already a native python string, don't do anything
@@ -315,14 +315,14 @@ def __joinWords(text, separator=''):
     """
     Collects all the words from a text and joins them together
     with the inputted separator.
-    
+
     :sa         [[#words]]
-    
+
     :param      text        <str>
     :param      separator   <str>
-    
+
     :return     <str>
-    
+
     :usage      |import projex
                 |print projex.joinWords('This::is.a testTest','-')
     """
@@ -356,11 +356,11 @@ def __pluralize(word, count=None, format=u'{word}'):
     best if you use the inflect module, as it will just pass along the
     request to inflect.plural  If you do not have that module, then a simpler
     and less impressive pluralization technique will be used.
-    
+
     :sa         https://pypi.python.org/pypi/inflect
-    
+
     :param      word | <str>
-    
+
     :return     <str>
     """
     if count == 1:
@@ -397,16 +397,16 @@ def __pluralize(word, count=None, format=u'{word}'):
 def __pretty(text):
     """
     Converts the inputted text to "pretty" text by turning camel
-    humps and underscores/dashes to capitalized words. 
-    (TheQuickBrownFox -> The Quick Brown Fox, 
+    humps and underscores/dashes to capitalized words.
+    (TheQuickBrownFox -> The Quick Brown Fox,
     the_quick_fox -> The Quick Fox)
-    
+
     :sa         [[#words]]
-    
+
     :param      text        <str>
-    
+
     :return     <str>
-    
+
     :usage      |import projex.text
                 |print projex.text.pretty('TheQuickBrownFox')
                 |print projex.text.pretty('the_quick_brown_fox')
@@ -417,26 +417,26 @@ def __pretty(text):
 def __render(text, options, processed=None):
     """
     Replaces the templates within the inputted text with the given
-    options.  Templates are defined as text within matching 
-    braces, and can include additional formatting options.  
-    Any key that is not found in the options will be replaced 
+    options.  Templates are defined as text within matching
+    braces, and can include additional formatting options.
+    Any key that is not found in the options will be replaced
     as it was found in the inputted text.
-    
+
     :param      text        <str>
     :param      options     <dict> { <str> key: <variant> value, .. }
     :param      processed   <list> [ <str> key, .. ]        used internally
-    
+
     :return     <str> formatted text
-    
+
     :usage      |import projex.text
                 |options = { 'key': 10, 'name': 'eric' }
                 |template = '[name::lower]_[key]_[date::%m-%d-%y].txt'
                 |projex.text.render( template, options )
-    
+
     :built-ins  date    will render the current datetime
-    
+
     :options    The following are a list of formatting options text:
-                
+
                 lower         | converts the value to lowercase
                 upper         | converts the value to uppercase
                 camelHump     | converts the value to camel-humped text
@@ -613,10 +613,10 @@ def __safe_eval(value):
 def __sectioned(text, sections=1):
     """
     Splits the inputted text up into sections.
-    
+
     :param      text | <str>
                 sections | <int>
-        
+
     :return     <str>
     """
     text = nativestring(text)
@@ -630,13 +630,13 @@ def __singularize(word):
     """
     Converts the inputted word to the single form of it.  This method works
     best if you use the inflect module, as it will just pass along the
-    request to inflect.singular_noun.  If you do not have that module, then a 
+    request to inflect.singular_noun.  If you do not have that module, then a
     simpler and less impressive singularization technique will be used.
-    
+
     :sa         https://pypi.python.org/pypi/inflect
-    
+
     :param      word        <str>
-    
+
     :return     <str>
     """
     word = toUtf8(word)
@@ -661,12 +661,12 @@ def __singularize(word):
 def __stemmed(text):
     """
     Returns a list of simplified and stemmed down terms for the inputted text.
-    
+
     This will remove common terms and words from the search and return only
     the important root terms.  This is useful in searching algorithms.
-    
+
     :param      text | <str>
-    
+
     :return     [<str>, ..]
     """
     terms = re.split('\s*', toAscii(text))
@@ -694,9 +694,9 @@ def __stripHtml(html, joiner=''):
     Strips out the HTML tags from the inputted text, returning the basic
     text.  This algorightm was found on
     [http://stackoverflow.com/questions/753052/strip-html-from-strings-in-python StackOverflow].
-    
+
     :param      html | <str>
-    
+
     :return     <str>
     """
     stripper = HTMLStripper()
@@ -721,11 +721,11 @@ def __truncate(text, length=50, ellipsis='...'):
 def __toAscii(text):
     """
     Safely converts the inputted text to standard ASCII characters.
-    
+
     :param      text  | <unicode>
-    
+
     :sa         encoded
-    
+
     :return     <str>
     """
     return bytes_type(encoded(text, 'ascii'))
@@ -734,9 +734,9 @@ def __toAscii(text):
 def __toBytes(text, encoding=DEFAULT_ENCODING):
     """
     Converts the inputted text to base string bytes array.
-    
+
     :param      text | <variant>
-    
+
     :return     <str> || <bytes> (python3)
     """
     if not text:
@@ -751,9 +751,9 @@ def __toBytes(text, encoding=DEFAULT_ENCODING):
 def __toUnicode(data, encoding=DEFAULT_ENCODING):
     """
     Converts the inputted data to unicode format.
-    
+
     :param      data | <str> || <unicode> || <iterable>
-    
+
     :return     <unicode> || <iterable>
     """
     if isinstance(data, unicode_type):
@@ -780,11 +780,11 @@ def __toUnicode(data, encoding=DEFAULT_ENCODING):
 def __toUtf8(text):
     """
     Safely converts the inputted text to UTF-8 format.
-    
+
     :param      text | <unicode>
-    
+
     :sa         encoded
-    
+
     :return     <unicode>
     """
     return encoded(text, 'utf-8')
@@ -794,13 +794,13 @@ def __underscore(text, lower=True):
     """
     Splits all the words from the inputted text into being
     separated by underscores
-    
+
     :sa         [[#joinWords]]
-    
+
     :param      text        <str>
-    
+
     :return     <str>
-    
+
     :usage      |import projex.text
                 |print projex.text.underscore('TheQuick, Brown, Fox')
     """
@@ -813,7 +813,7 @@ def __underscore(text, lower=True):
 def __xmlindent(elem, level=0, spacer='  '):
     """
     Indents the inputted XML element based on the given indent level.
-    
+
     :param      elem    | <xml.etree.Element>
     """
     i = "\n" + level * spacer
@@ -834,7 +834,7 @@ def __xmlindent(elem, level=0, spacer='  '):
 def __wordcount(text):
     """
     Returns the number of words in the inputted text block.
-    
+
     :return     <int>
     """
     return len(re.findall('\w+', nativestring(text)))
@@ -843,13 +843,13 @@ def __wordcount(text):
 def __words(text):
     """
     Extracts a list of words from the inputted text, parsing
-    out non-alphanumeric characters and splitting camel 
+    out non-alphanumeric characters and splitting camel
     humps to build the list of words
-    
+
     :param      text            <str>
-    
+
     :return     <str>
-    
+
     :usage      |import projex.text
                 |print projex.text.words('TheQuick, TheBrown Fox.Tail')
     """

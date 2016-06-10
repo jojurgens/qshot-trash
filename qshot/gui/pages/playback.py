@@ -136,6 +136,14 @@ class PlaybackMixin(object):
 	def cmd_play(self, slectedOnly=False, step='', I_MEAN_CONVERT=False):
 		self._debug('PLAY')
 		slected = self.get_selected_entities()
+		if self.page_type=='Task':
+			#if all([x['link_type'] in ('Sequence','Asset') or
+			slected = [x for x in slected if x['shot_id']]
+			if not slected:
+				QtGui.QMessageBox.warning(self.widget, 'Rv Playback',
+				                          'No shot tasks selected',
+				                          QtGui.QMessageBox.Ok)
+				return
 
 		# solan quicktime playback
 		if self.projectname == 'solan2'\
@@ -731,10 +739,15 @@ def do_rv(entity_type, entities, playback_settings, error_callback):
 	play_with = select_rv_djv(entity_type, playlist, playback_settings)
 	if play_with == 'djv':
 		import subprocess
-		imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
-		subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+		if Path(playlist[0]['source']).ext == '.mov':
+			#imseq = playlist[0]['source']
+			import os
+			os.startfile(playlist[0]['source'])
+		else:
+			imseq = playlist[0]['source'] % playlist[0]['cut_in']
+			subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
 		# damnit, why havent we stored padding on version
-		#imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
+		# imseq = Path(playlist[0]['source'] % playlist[0]['cut_in'])
 		return
 
 	rrvv = rv.Rv(playlist,

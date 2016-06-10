@@ -1,11 +1,119 @@
 2.6-note3
 2.6-note3
-doc:2.5.6
-released:2016-05-06
+doc:2.6
+released:2016-05-27
 
 ==================================================
 
-# 2.6 - 2016-05-06
+
+2.6.1f - 2016-06-09
+* Elias tasks statuses; hakke textless
+* Old RollBar hack came back to bite me in the ass
+* Open thumbnail command works on Take page
+* kongsberg thumbnails
+
+
+2.6.1e - 2016-06-08
+* Rename asset validator had a really BIG bug
+* add _debug_info() to lots of classes (RollBar)
+* Fixed ThumbnailMenu.signal_set_dirty
+* Dont try to do Rv playback on asset tasks; fix No step warning
+* DJV play movie
+
+
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
+
+2.6.1c - 2016-06-01
+* Scan take cleaning, making nice, better gui messages
+* HOTFIX: repaired take_actions.check_conform() 
+* Major cleanup/bugfix creating thumbnails on takes
+  (scan_takedir > _create_shot_thumbnail())
+* Auto set Take.main; fix validator
+* Fixed the Open in DragonFrame right click command in the shot page
+  so that it works with takes that only exist on Smunits, not the server
+
+2.6.1b - 2016-05-30
+* Fixed ShotCards weekly overview print: 
+  - Fixed זרו error
+  - join extra_layers to string
+* Refactor/cleanup: 
+  - Moved date cells
+  - pretty_date functions to ONE module: qshot.entities.prettydate
+* Bugfixes
+
+2.6.1 - 2016-05-27
+
+* Nuke submit
+  - Hakkebakke resubmit comp renders
+  - Hakkebakke dpx/exr fixes, resubmit
+  - Submit qube, which Nuke version - added Nuke 10 to submit
+* Implementing scandir. Insanely faster than os.walk 
+* User page: Add 'assign_tasks' filter
+* User/login menu refactor and improvements:
+   - Show local users on top
+   - Separate task and none-task users
+   - Use in Create Task dialog
+* CreateAsset dialog - fill Type menu with types used on project
+* Refresh Asset Type list after creating assets w new types (horrible hack)
+* Improved(?) asset type completer - better, but gets hidden in bottom of view
+* Fixed accordion highlights on Asset page (also Project page)
+* sm.scan_scene - no events
+* api.duplicate (solan1 textless)
+* api resolve user takes dict
+* Cleanup/refactor login menu - 
+* Taking out the trash:
+  - qshot.gui.widgets
+  - removed a bunch of stupid classes/commented out code
+  - SequenceComboLayout, old ProjectMenu
+  - Deleted old files in qshot/work folder
+  - Moved thumbnail maintenance scripts
+  - Removed Box_FilterColumn (think this is the old one w checkboxes)
+
+--------------------------------------------------------------------------------
+
+# 2.6.0e - 2016-05-25
+* Goddamn fps fix
+* Engine attach Rollbar
+* qshot.PRINT() bugfix
+
+
+# 2.6.0d - 2016-05-24
+
+* sys.stdout.flush bugfix
+* qshot.PRINT() - use for... eh... printing? Fixes Bad File Descriptor error
+* launcher unc path replacement bugfix
+* Version FileTypeBox.get_filters() return {} when nothing selected, not empty condition
+* Add Shapes step, remove Fur step on Elias
+
+
+# 2.6 - 2016-05-19
+
+* Version sidebar: 
+  - Date and filetype search (beta users only)
+  - Fixed Versions filter by Task. 
+* Fixed Qtake ui import custom widget errors
+* API query: smaller_or_equal, smaller, larger, larger_or_equal operators
+* API query: HACK!!! Cast datetime objects to string (sqh.format_query() may fail on datetime)
+* 2.3 TASK SUMMARY refactor clean compat
+* Compatibility and cleanup on TaskSummary, OmniBar, ProjexUi
+* Added gui/entity_list - backport of AssetTocWidget.
+* BugFix: movie.py broke on Carl's machine if Rollbar enabled
+* BugFix: delegates.ComboDelegate doesn't have 'eeditor' attribute
+* BUG: entity_type='status' being passed to get_steps3
+
+
+2.6.0b - 2016-05-12
+* Show project switchMenu on Movie pageLink button
+* light/render hack on Movie too
+* reader: Light/render hack for loading shotlist versions
+* api.query: Version light/render hack; always filter for both
+* movie.py broke on Carl's machine if Rollbar enabled
+
+# 2.6.0
 
 This is the first Animando/Elias Qshot version
 
@@ -66,8 +174,10 @@ This is the first Animando/Elias Qshot version
   - Scan Versions gui: Show cancel button; added qshot.PYTHONW
 
 **QGRID:** 
-  - Dont emit layoutChanged() on mouseMove unless over filmstrip. Fixes annoying disappearing values on bottom row
-  - Removed shitty piece of code that made Gallery INSANELY slow. Still slooooow though
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip. 
+    Fixes annoying disappearing values on bottom row
+  - Removed shitty piece of code that made Gallery INSANELY slow. 
+    Still slooooow though
   - Mega clean Grid._on_data_edited()
 
 **STUFF**
@@ -96,8 +206,8 @@ This is the first Animando/Elias Qshot version
   - Rv FPS use project setting
   - Nuke 10/Assist - launch from Qshot and QLaunch
   - Gallery status_changed column
-
-
+  - Task summary cell: Show days worked on final tasks; red font on overdue tasks
+  - Avoid ugly printing error by create_thumbnail (bad file descriptor)
 
 
 
@@ -105,6 +215,7 @@ This is the first Animando/Elias Qshot version
 --------------------------------------------------------------------------------
 
 # 2.5.6d 2016-05-09
+* Olsenbanden fps quickfix
 * Hakke exr writeNode - not dpx
 * Added Nuke Assist & Nuke 10
 * Swsedish fix denoise regex_outputPaths

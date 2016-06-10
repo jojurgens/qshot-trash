@@ -43,6 +43,9 @@ class LoadManager(object):
 		self.page._after_grid_selection_changed_DATA(None, rows,
 	                                       thisSuckerIsCalledByDetailsTab=True)
 
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
+
 
 
 

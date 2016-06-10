@@ -3684,7 +3684,7 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
-   <header>qshot.qt.widgets.filmstrip</header>
+   <header>qshot.thumbnail.widgets</header>
   </customwidget>
   <customwidget>
    <class>ComboBox</class>

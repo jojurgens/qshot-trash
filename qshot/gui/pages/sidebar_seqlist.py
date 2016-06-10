@@ -338,7 +338,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def select_items(self, seqnames, blockSignals=True):
-		self.__debug('') # breakpoint
+		self.__debug('')
 		if blockSignals:
 			self.blockSignals(True)
 		if isinstance(seqnames[0], dict):
@@ -407,6 +407,8 @@ class SeqListWidget(QtGui.QListWidget):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
+		qth.makeAction(menu, "Refresh Statuses",
+		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
 
 	def wheelEvent(self, event):
@@ -420,6 +422,15 @@ class SeqListWidget(QtGui.QListWidget):
 		if value >= maximum and event.delta()==-120:
 			return
 		super(SeqListWidget, self).wheelEvent(event)
+
+	def refreshSeqStatuses(self):
+		#from qshot import Path
+		#bat = Path().tempfile(suffix='_qshot.bat')
+		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \
+		           % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
+		import os
+		os.system(command)
+		self.reload()
 
 
 

@@ -16,9 +16,15 @@ if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 MAYA = 'maya' in sys.executable.lower()
 
 class Engine(object):
-	def __init__(self):
+	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
 		self._applications = []
+		
+		if errorlogger=='rollbar':
+			import qshot
+			self.errorlogger = qshot.attach_rollbar()
+		else:
+			self.errorlogger = None
 
 	def execute_command(self, operation, args, app):
 		if hasattr(self, operation):
@@ -43,7 +49,7 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname=''):
+	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 		if app:
@@ -51,7 +57,7 @@ class Application(object):
 			self.engine = app.engine
 		else:
 			self._parent_app = None
-			self.engine = Engine()
+			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
 		if MAYA and not widget:
@@ -106,6 +112,13 @@ class Application(object):
 
 
 	def execute_command(self, operation, args=None):
+		# Very hacky way of extracting debug info from window/pages
+		if hasattr(self, 'window') and hasattr(self.window, '_debug_info'):
+			try:
+				ERRLOG_window = self.window._debug_info()
+			except Exception as err:
+				ERRLOG_error = err
+
 		if hasattr(self, operation):
 			func = getattr(self, operation)
 			if args:
@@ -113,7 +126,10 @@ class Application(object):
 				if len(spec.args) > 2:
 					func(**args)
 				elif len(spec.args) == 2:
+					func(args)  # FIXME 7663 crappy signal_command
+				else:
 					func(args)
+
 			else:
 				func()
 
@@ -179,13 +195,13 @@ class Application(object):
 		else:
 			qapp.exec_()
 
-	def __message_boxes(): pass
+	def __user_interaction(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
 		from qshot.qt.QtGui import QMessageBox
 		reply = QMessageBox.question(self.window, title, question,
 	                                    QMessageBox.Yes | QMessageBox.No,
-	                                    [QMessageBox.No, QMessageBox.No][default_yes])
+	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
 		return reply == QMessageBox.Yes
 
 	def show_question2(self, text, title='Question',
@@ -586,7 +602,7 @@ def show_splashscreen(image_path):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (222,222,222),
+	X = {'versionColor': (66,66,66),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
@@ -618,9 +634,8 @@ def show_splashscreen(image_path):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + 5,  75, 15,
-						     Qt.AlignRight | Qt.AlignTop,
-						     detailed_version)
+			painter.drawText(x + w - 80, y + h -15,  75, 15,
+			                 Qt.AlignRight | Qt.AlignBottom, version)
 			y += 17
 
 			import database_config
@@ -628,10 +643,9 @@ def show_splashscreen(image_path):
 				painter.drawText(x + w - 80, y,  75, 15,
 					             Qt.AlignRight | Qt.AlignTop,
 					             'test db')
-				y += 17
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0.jpg")
+	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
 	SPLASH = Splash(pixmap)
 	SPLASH.show()
 

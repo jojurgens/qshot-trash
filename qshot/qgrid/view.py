@@ -1153,7 +1153,8 @@ class ViewBase(DragDropMixin):
 				errmess = repr(err)
 				selected_ID = selected[0]['sourcedata']['ID']
 				selected_data = selected[0]['sourcedata']['ID']
-				menu = first.columnConfig.cellContextMenu(self, self.APP_HACK)
+				menu_class = first.columnConfig.cellContextMenu
+				menu = menu_class(self, self.APP_HACK)
 
 		elif self.classes.get('GridContextMenuX'):
 			# Entity type has custom menu class. Note that this is overridden by
@@ -1171,9 +1172,11 @@ class ViewBase(DragDropMixin):
 				else:
 					import qshot.gui.menus as module
 				reload(module)
-				menu = module.ViewContextMenu(self, position)
+				menu_class = module.ViewContextMenu
+				menu = menu_class(self, position)
 			else:
-				menu = self.classes['GridContextMenuX'](self, self.APP_HACK)
+				menu_class = self.classes['GridContextMenuX']
+				menu = menu_class(self, self.APP_HACK)
 
 		self.emit_signal(self.showingContextMenu, menu)
 
@@ -1251,6 +1254,13 @@ class ViewBase(DragDropMixin):
 	def hide_info_popup(self):
 		if self._popupMessage:
 			self._popupMessage.hide()
+
+	def _debug_info(self, detailed=True):
+		errlog = {
+		    'ERRLOG:entities': [x.get('ID') for x in self.CONTROLLER.sourceData()],
+		    'ERRLOG:selected': [x.get('ID') for x in self.CONTROLLER.selectedData()],
+		    'ERRLOG:grouping': self.CONTROLLER.grouping()}
+
 
 
 class TreeViewHeader(QtGui.QHeaderView):

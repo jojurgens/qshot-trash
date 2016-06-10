@@ -432,14 +432,15 @@ class QuerySet(object):
 		# simply add deferred columns here as needed. This wil be made config'able
 		defer, undefer = [], []
 		if not project:
-			print "API WARNING: project not specified"
+			#print "API WARNING: project not specified"
+			pass
 		else:
 			projectname = ''
 			if isinstance(project, basestring):
 				projectname = project
 			else:
 				projectname = project['code']
-			if projectname == 'solan2':
+			if entity_type=='Shot' and projectname == 'solan2':
 				undefer = 'cut_data'
 		return defer, undefer
 
@@ -544,11 +545,14 @@ class QuerySet(object):
 
 class DateQuery(QuerySet):
 	def __init__(self, query, args):
+		"""
+		{'date': datetime.date(2016, 4, 14), 'what': 'end', 'when': 'on'}
+		{'date': datetime.date(2016, 4, 14), 'what': 'ip', 'when': 'after'}
+		{'custom': u'Previous Week', 'what': 'ip'}
+		"""
 		self.args = args
 		self.query = query
-##		self.add_dates()
-##
-##	def add_dates(self):
+
 		date, what, when, custom = (self.args.get('date'), self.args.get('what'),
 		                            self.args.get('when'), self.args.get('custom'))
 

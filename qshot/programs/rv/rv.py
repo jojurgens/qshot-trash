@@ -49,6 +49,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		shots = dict((s['id'], s) for s in shots)
 
 	versions = []
+	step = None
 	for t in tasks:
 		if t.get('link_type', t.get('linked_entity_type'))=='Asset':
 			continue
@@ -78,7 +79,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 				print 'No matching version found for task', t['id']
 	if not versions:
 		if error_callback:
-			error_callback('Could not find any versions for pipeline step %s' % (step.capitalize()))
+			error_callback('Could not find any versions for pipeline step %s' % (str(step).capitalize()))
 		return False
 
 	playlist = []
@@ -104,7 +105,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'rotate': v['rotate'],
 		    'audio_offset_frames': audio_offset,
 		    'hello-2sd2': '23-dmk'}
-		
+
 		qshot_playlist._set_fps(entry, RV_DEFAULTS)
 		if v['step'] == 'shoot':
 			entry = _hq_take_hack(None, entry)
@@ -166,7 +167,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
 	if IN_OUT_REFACTOR:
 		reload(qshot_playlist)
-		return qshot_playlist.get_playlist_from_shotlist(**locals())	
+		return qshot_playlist.get_playlist_from_shotlist(**locals())
 	# REMOVED March 17 2016:
 
 if BETA:

@@ -1,4 +1,4 @@
-__version__ = '2.6'
+__version__ = '2.6.0d'
 
 import os, sys, time
 print sys.executable
@@ -22,7 +22,7 @@ import qshot.apps.qtray.launcher as launcher
 class Menu(object):
 	def loadGui(self):
 		import qtools
-		self.gui = qtools.qTools.launch(None, self.app, childProcess=True)
+		self.gui = qtools.qTools.launch(None, self.qapp, childProcess=True)
 
 	def doAddShit(self, menu, contents, newGroup=True):
 		for thing in contents:
@@ -82,6 +82,10 @@ class Menu(object):
 
 
 	def createMenuItems(self, contents):
+		ac = self.menuItem(self.menu, 'Qtray ' + __version__, None)
+		ac.setDisabled(True)
+		self.menu.addSeparator()
+
 		if 'qshot-dev' in __file__:
 			self.doAddShit(self.menu, contents)
 		else:
@@ -154,11 +158,11 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
-	def __init__(self, parent=None,app=None):
+	def __init__(self, parent=None,qapp=None):
 		QtGui.QSystemTrayIcon.__init__(self, parent)
 		self.gui = None
 		self.launcher = None
-		self.app = app
+		self.qapp = qapp
 		self.menus = {}
 		self.actions = {}
 		self.setToolTip(__file__)
@@ -194,7 +198,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		#    lambda: self.showMessage('Restart', 'QTray has been updated.\nPlease click this message click the green Qvisten icon and select Restart',
 		#                             icon, 1000))
 		self._versionCheckThread.start()
-		
+
 	def _whenUpdated(self):
 		try:
 			self.setIcon(self.getIcon(die=True).getQIcon())
@@ -202,7 +206,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			QtGui.QApplication.processEvents()
 		except:
 			pass
-		self.showMessage('Restarting QTray', 
+		self.showMessage('Restarting QTray',
 		                 'QTray has been updated and will now restart')
 		time.sleep(5)
 		self.restart()
@@ -259,7 +263,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.hide()
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
-		self.app.exit()
+		self.qapp.exit()
 
 
 	def restart(self):
@@ -282,7 +286,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 class VersionCheckThread(QtCore.QThread):
 	showUpdateWarning = QtCore.Signal()
-	
+
 	def run(self):
 		while 1:
 			with open(__file__) as f:
@@ -293,10 +297,10 @@ class VersionCheckThread(QtCore.QThread):
 			time.sleep(600)
 
 def main():
-	app = QtGui.QApplication(sys.argv)
-	cd=TrayIcon(app=app)
+	qapp = QtGui.QApplication(sys.argv)
+	cd=TrayIcon(qapp=qapp)
 	cd.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 
 if __name__=='__main__':

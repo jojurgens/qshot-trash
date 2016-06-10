@@ -409,7 +409,7 @@ class SvnTab(QtGui.QWidget):
 def mayaInfoWidget(path=''):
 	standalone = False
 	if not QtGui.QApplication.instance():
-		app = QtGui.QApplication([])
+		qapp = QtGui.QApplication([])
 		standalone = True
 	widget = FileInfoWidget(None, None)
 	if path:
@@ -419,7 +419,7 @@ def mayaInfoWidget(path=''):
 		ds.applyScheme(widget)
 		widget.resize(400,500)
 		widget.show()
-		sys.exit(app.exec_())
+		sys.exit(qapp.exec_())
 	return widget
 
 if __name__=='__main__':

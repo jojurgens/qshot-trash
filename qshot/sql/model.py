@@ -1085,17 +1085,22 @@ class Take(_b.EntityBase, DeclarativeBase,
 	def _validate_main(self, key, value):
 		if hasattr(self, 'NO_VALIDATION'):
 			return value
-		parent_shot = self.shots[0]
-		for take in parent_shot.takes:
-			if take is not self:
-				take.NO_VALIDATION = True
-				take.main = False
-				del(take.NO_VALIDATION)
-				for version in take.versions:
-					version.master = False
-			else:
-				for version in self.versions:
-					version.master = True
+		if value:
+			# When setting this take no main, set all others to not main,
+			# including each take's versions
+			parent_shot = self.shots[0]
+			for take in parent_shot.takes:
+				if take is not self:
+					take.NO_VALIDATION = True
+					take.main = False
+					del(take.NO_VALIDATION)
+					for version in take.versions:
+						version.master = False
+
+		# set all master on this take's versions to same value
+		for version in self.versions:
+			version.master = value
+
 		return value
 
 	'''
@@ -1130,18 +1135,20 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	code = sq.Column(sq.Unicode(2048))
 
 	step        = sq.Column(sq.String(32), default='')
-	status      = sq.Column(sq.String(10), default='') # need to count empty, so not nul
-	status_changed = sq.Column(sq.DateTime, nullable=True)
+	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
+	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
 	# todo: is this really unicode
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
 	duration    = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
 	link_type   = sq.Column(sq.String(32), default='')
+	custom_task = sq.Column(sq.Boolean, default=0)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})

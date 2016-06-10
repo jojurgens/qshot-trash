@@ -171,7 +171,6 @@ class CreateEntity(qtwindow.MainWindow):
 		#self.__debug('')
 		QtGui.QMessageBox.critical(self.gui.centralwidget,
 		                           title,  message,
-		                           QtGui.QMessageBox.Ok,
 		                           QtGui.QMessageBox.Ok)
 
 
@@ -237,6 +236,8 @@ class CreateTask(CreateEntity):
 
 		self.gui.f_due_date.setDate(QtCore.QDate(dt.datetime.now()))
 		self.gui.f_code.setFocus()
+		self.gui.f_artist.setup()
+		self.gui.f_artist.setStyleSheet ("text-align: left");
 
 	def resizeEvent(self, event):
 		super(CreateTask, self).resizeEvent(event)
@@ -268,6 +269,7 @@ class CreateTask(CreateEntity):
 		                           #step            = '',
 		                           status          = 'rdy',
 		                           pipeline_task   = False,
+		                           custom_task     = True,
 		                           allow_no_artist = True,
 		                           link_type       = 'stupid_tasknote_hack',
 		                           **values)
@@ -277,7 +279,8 @@ class CreateTask(CreateEntity):
 			                       content = note,
 			                       tasks   = [new_task],
 			                       author  = qshot.LoggedInUser.user['shortname'],
-			                       type    = 'sticky')
+			                       type    = 'sticky',
+			                       step    = values['step'])
 			self.show_info_popup('Task and Note saved')
 		self.show_info_popup('Task saved')
 		self.gui.f_code.setPlainText('')
@@ -308,11 +311,14 @@ class CreateUsers(CreateEntity):
 		try:
 			create = api_user.create(firstname, lastname, **kwargs)
 		except api_user.UniqueNameError as err:
-			self.show_error('Duplicate name error', err)
+			self.show_error('Duplicate name error', unicode(err))
 			return False
 		except Exception as err:
 			self.show_error('Database error', repr(err))
 		return [create]
+
+
+
 
 """
 THUMBNAIL
@@ -364,7 +370,21 @@ class CreateAsset(CreateEntity):
 		if hasattr(self.gui, 'f_thumbnail'):
 			self.gui.f_thumbnail.setImageOnDrop = False
 			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)
+		self._fillTypeMenu()
 
+
+	def _fillTypeMenu(self):
+		import qshot.api.requests as requests
+		getdata = requests._asset_sidebar__get_stuff
+		types = requests._asset_sidebar__get_stuff('type', self.project['code'])
+		types = [x['value'].capitalize() for x in types]
+		self.gui.f_type.clear()
+		for default in ('Char','Prop','Set','Setdress','Vehicle'): # dbconfig
+			if default.lower() not in [x.lower() for x in types]:
+				types.append(default)
+		types.sort()
+		for typ in types:
+			self.gui.f_type.addItem(typ)
 
 	def initSlots(self):
 		super(CreateAsset, self).initSlots()
@@ -401,23 +421,29 @@ class CreateAsset(CreateEntity):
 					                                                               t2='</b></font>'),
 						            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 						            QtGui.QMessageBox.Yes)
-	
+
 					if reply==QtGui.QMessageBox.No:
 						return
 					code = h.str_safe(code, scandinavian=True)
 		if 1:
 			shit = asspath.AssetPath(projectdir = self.project.path_root,
 			                         code  =code,
-			                         asset_type = values['type'] or '[ASSET_TYPE]')			
+			                         asset_type = values['type'] or '[ASSET_TYPE]')
 			#projectname=self.project.code,
 			#project_type=self.project.project_type,
 			#project_client = self.project.client or 'xxx',
-			    
+
 			if self.something_dropped not in ('dir','file'):
 				self.gui.f_path_root.setText(shit)
 
 			if self.something_dropped != 'file':
-				self.gui.f_path_ref.setText(shit.published.name)
+				try:
+					self.gui.f_path_ref.setText(shit.published.name)
+				except Exception as err:
+					if qshot.USERNAME=='jo':
+						self.gui.f_path_ref.setText(repr(err))
+					else:
+						self.gui.f_path_ref.setText('ERROR')
 
 ##		except Exception as err:
 ##			if not self.something_dropped:
@@ -630,6 +656,7 @@ class CreateSequence(CreateEntity):
 			return
 
 		entities = []
+		kwargs.pop('project',None)
 		for c in codes:
 			entities.append(
 			    api_seq.create(project=self.project,
@@ -784,7 +811,8 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 
 
 if __name__=='__main__':
-	CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
+	CreateAsset.launch(dark=True, project='kongsberg_ics', standalone=True, sysexit=False)
+	#CreateTask.launch(dark=True, project='elias', standalone=True, sysexit=False)
 ####	CreateShots.launch(dark=True, project='knutsen', sequence='q001.0', sysexit=False)
 ####	CreateUsers.launch(dark=True, sysexit=False)
 ####	CreateSequence.launch(dark=True, project='knutsen', sysexit=False)

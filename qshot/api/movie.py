@@ -182,6 +182,7 @@ def _batch_update_knutsen(projectname):
 	print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
 	tm = time.time()
 
+	previous_commit = 0
 	for i, (shot, step, mov) in enumerate(MOVIES):
 		if '_v00' in mov:
 			continue
@@ -190,8 +191,9 @@ def _batch_update_knutsen(projectname):
 			RECORDS_new.append(movie)
 		else:
 			RECORDS_update.append(movie)
-		if i % 100 == 0:
+		if i % 100 == 0 and len(RECORDS_new) > previous_commit:
 			Shot.commit()
+			previous_commit = len(RECORDS_new)
 	Shot.commit()
 
 	print 'Updated shit in %s sec' % round(time.time()-tm, 3)
@@ -260,7 +262,10 @@ if __name__=='__main__':
 	#if 'qshot-dev' in __file__:
 	#	find_outdated_movies('solan2', 'comp')
 	#if 'qshot-dev' not in __file__:
-	qshot.attach_rollbar()
+	
+	# huh, movie.py broke on Carl's machine if Rollbar enabled
+	## qshot.attach_rollbar()
+
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
 		if 'solan' in projectname or 'solan' in projectname:

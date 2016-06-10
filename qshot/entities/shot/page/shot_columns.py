@@ -7,8 +7,10 @@ import qshot.config_tasks as config_tasks
 import qshot.qgrid.columns
 import qshot.entities.version.column as version_columns
 import qshot.entities.task.page.task_cell as task_cell
+import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.shot.page.shot_cell as shot_cell
 import qshot.entities.qgrid as qgrid
+import qshot.entities.prettydate as prdate
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.titsEditor as titsEditor
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
@@ -69,7 +71,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('shortname',     'Short Name', 'str',      True, {'cellDelegateClass': shot_cell.ShortNameDelegate,
 		                                                       'hidden': True,
 		                                                       'multiEdit': False,
-		                                                       'private': not SM,
+		                                                       'private': not SOLAN2,
 		                                                       'columnGroup': 'Main'}),
 ##			('_color',        'Color', 'str',      True,     {'cellDelegateClass': shot_cell.ShortNameDelegate,
 ##		                                                      'hidden': True,
@@ -146,10 +148,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##			('cut_order',     '',           'int',     True   , {'hidden': True,
 ##		                                                         'columnGroup': 'Editorial'}),
 			('cut_data',       '',          'str',     True,    {'hidden': True,
+		                                                         'private': not SOLAN2,
 		                                                         'html': True,
 		                                                         'wordwrap': True,
 		                                                         'cellClass': shot_cell.CutDataCell,
-		                                                         'clumnGroup': 'Editorial'}),
+		                                                         'columnGroup': 'Editorial'}),
 		    ('rotate',        '',              'int',  True,    {'hidden': True,
 		                                                         'private': not SM,
 		                                                         'cellClass': qgrid.HideZeroCell,
@@ -170,14 +173,14 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                                                         'columnGroup': 'Editorial'}),
 ##
 ##		    ('xsheet_created', '',        'datetime',  True,    {'wordwrap': False,
-##		                                                         #'cellClass':task_cell.TaskDateCell2,
+##		                                                         #'cellClass':prdate.TaskDateCell2,
 ##		                                                         'tooltip': ('Goddamn cocksucker'),
 ##		                                                         'hidden': True,
 ##		                                                         'private': not SM,
 ##		                                                         'columnGroup': 'Editorial',
 ##		                                                         'width':80}),
 ##		    ('audio_created',  '',        'datetime', True,     {'wordwrap': False,
-##		                                                         #'cellClass':task_cell.TaskDateCell2,
+##		                                                         #'cellClass':prdate.TaskDateCell2,
 ##		                                                         'tooltip': ('Goddamn cocksucker'),
 ##		                                                         'hidden': True,
 ##		                                                         'private': not SM,
@@ -458,7 +461,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                      'by Hugo in the TinyBoard Schedule editor'),
 		                                                          'columnGroup': 'Schedule'}),
 		    ('sched_date',    'Sceduled Start', 'datetime', True,    {'wordwrap': False,
-		                                                              'cellClass':task_cell.TaskDateCell2,
+		                                                              'cellClass':prdate.TaskDateCell2,
 		                                                              'tooltip': ('The date that the shot is supposed to start shooting. '
 		                                                                          'This is set by Hugo in the Schedule editor. '
 		                                                                          "This may be different from the <i>Shoot Started</i>, "
@@ -486,18 +489,18 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                            'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
 		                                                                        'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
 		                                                                        'which is set by Hugo'),
-		                                                            'cellClass':task_cell.TaskDateCell2,
+		                                                            'cellClass':prdate.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SM,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
-##		                                                    'cellClass':task_cell.TaskDateCell2,
+##		                                                    'cellClass':prdate.TaskDateCell2,
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
 		    ('shoot_finished',  '',              'datetime', True, {'wordwrap': True,
 		                                                            'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
-		                                                            'cellClass':task_cell.TaskDateCell2,
+		                                                            'cellClass':prdate.TaskDateCell2,
 		                                                            'hidden': True, 'private': not SM,
 		                                                            'columnGroup': 'Schedule',
 		                                                            'width':80}),
@@ -545,13 +548,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
-			task_column = task_cell.TaskSummaryColumn('task:'+step,
-			                                          step.capitalize(),
-			                                          editable = False,
-			                                          width = width,
-			                                          columnGroup = 'Tasks',
-			                                          step = step,
-			                                          headerIcon = config_tasks.get_step_icon(step).getQPixmap())
+			task_column = task_summary.TaskSummaryColumn('task:'+step,
+			                                             step.capitalize(),
+			                                             editable = False,
+			                                             width = width,
+			                                             columnGroup = 'Tasks',
+			                                             step = step,
+			                                             headerIcon = config_tasks.get_step_icon(step).getQPixmap())
 			#if self.projectname=='knutsen' and step not in ('layout','block','anim', 'light'):
 			#	task_column.hidden = True
 			if self.projectname=='hakkebakke' and step not in ('shoot','editorial','comp','cleanup'):

@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 QSHOT_3 = False
 import os as _os
 import sys as _sys
@@ -72,9 +74,9 @@ def _get_version_info():
 		__doc_version__ = '2.3.9'
 		#__api_version__  = 23800
 		__release_date__ = '?'
-	return (__version__, __detailed_version__, __version_number__, 
+	return (__version__, __detailed_version__, __version_number__,
 	        __doc_version__, __release_date__)
-(__version__, __detailed_version__, __version_number__, 
+(__version__, __detailed_version__, __version_number__,
  __doc_version__, __release_date__) = _get_version_info()
 
 __packagename__ = 'Qshot'
@@ -497,15 +499,18 @@ class LoggedInUser(object):
 
 	if _USERNAME=='joju':
 		_USERNAME = 'jo'
-		
+
 	if _USERNAME=='williamashurst':
-		_USERNAME = 'will'		
+		_USERNAME = 'will'
 
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
+
+	if ' ' in _USERNAME:
+		_USERNAME = _USERNAME.split(' ')[0]
 
 	_USER = None
 
@@ -681,6 +686,8 @@ def storage(what=''):
 	what = what or ''
 	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg_protector' in what:
+		storage = 'P:/kongsberg_protector/.config'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'
 	else:
@@ -713,6 +720,39 @@ def _get_app_from_parent(parent):
 		if i==100:
 			raise RuntimeError('APP')
 #-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+
+
+def PRINT(text, error_text='', flush=False):
+	if isinstance(error_text, bool):
+		print TypeError('qshot.PRINT error_text is bool')
+		flush = error_text
+		error_text = ''
+	if 'pythonw' in _sys.executable:
+		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
+		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
+		# to happen every now and then when starting a pyw file with os.startfile
+		return
+	try:
+		print(text)
+	except UnicodeEncodeError:
+		# TODO: do something better here
+		try:
+			print text.__repr__()
+		except:
+			if error_text:
+				print error_text
+			else:
+				print 'unicode print error'
+
+	if flush:
+		try:
+			_sys.stdout.flush()
+		except Exception as err:
+			print('Print error: ' + repr(err))
+
+
+
 if __name__=='__main__':
 	print get_environment()['text']
 ##	import qshot

@@ -21,10 +21,10 @@ def _get_maya_versions():
 	try:
 		import imp
 		x = imp.load_module('qtray_maya_versions',
-			                *imp.find_module('qtray_maya_versions',
-			                                [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
+		                    *imp.find_module('qtray_maya_versions',
+		                                     [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
 		MAYA_VERSIONS = x.MAYA_VERSIONS
-	
+
 	except:
 		MAYA_VERSIONS = [
 		    ['Maya 2016',      r"S:\pipeline\programfiles\maya2016_current.bat"],
@@ -63,91 +63,90 @@ OMNIBAR = False
 NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 
 PROGRAMS  = {
-		    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
-                              'Nuke 9 (no scripts/plugins)',
-                              '-', 
-                              'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
-                              'Nuke 10 (no scripts/plugins)',
-                              '-',
-                              'Nuke Studio',
-                              '-', 
-                              'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
-                              '-', 
-                              'Nuke 10/Qshot 3 beta', 'NukeX 10/Qshot 3 beta', 'Nuke 10 Assist/Qshot 3 beta'],
-		    'nuke_default': 'Nuke 9',
-            'nuke': {
+    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
+                      'Nuke 9 (no scripts/plugins)',
+                      '-',
+                      'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
+                      'Nuke 10 (no scripts/plugins)',
+                      '-',
+                      'Nuke Studio',
+                      '-',
+                      'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
+                      '-',
+                      'Nuke 10/Qshot 3 beta', 'NukeX 10/Qshot 3 beta', 'Nuke 10 Assist/Qshot 3 beta'],
+    'nuke_default': 'Nuke 9',
+    'nuke': {
+        'Nuke 9':  {
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke9'},
 
-		        'Nuke 9':  {
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke9'},
+        'NukeX 9': {
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke9 --nukex'},
 
-		        'NukeX 9': {
-                        'icon': qicons.logos.nukeX9,
-                        'execute': NUKE_BAT + ' nuke9 --nukex'},
+        'NukeX 9 Assist': {
+            'buttonLabel': 'N9 Assist',
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke9 --nukeassist'},
 
-		        'NukeX 9 Assist': {
-                    'buttonLabel': 'N9 Assist',
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke9 --nukeassist'},
+        'Nuke 9 (no scripts/plugins)': {
+            'buttonLabel': 'N Default',
+            'icon': qicons.logos.nuke9grey,
+            'execute': NUKE_BAT + ' nuke9 --safe -V'},
 
-		        'Nuke 9 (no scripts/plugins)': {
-                    'buttonLabel': 'N Default',
-                    'icon': qicons.logos.nuke9grey,
-                    'execute': NUKE_BAT + ' nuke9 --safe -V'},
+        'Nuke 10':  {
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke10'},
 
-		        'Nuke 10':  {
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke10'},
+        'NukeX 10': {
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke10 --nukex'},
 
-		        'NukeX 10': {
-                        'icon': qicons.logos.nukeX9,
-                        'execute': NUKE_BAT + ' nuke10 --nukex'},
+        'NukeX 10 Assist': {
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke10 --nukeassist'},
 
-		        'NukeX 10 Assist': {
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke10 --nukeassist'},
-
-		        'Nuke 10 (no scripts/plugins)': {
-                    'buttonLabel': 'N Default',
-                    'icon': qicons.logos.nuke9grey,
-                    'execute': NUKE_BAT + ' nuke10 --safe -V'},
-
-
-		        'Nuke Studio': {
-                    'buttonLabel': 'N Studio',
-                    'icon': qicons.logos.nukeStudio,
-                    'execute': NUKE_BAT + ' nuke10 --studio'},
-
-                'Nuke 9/Qshot 3 beta': {
-                    'buttonLabel': 'N9-beta',
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke9beta'},
-
-		        'NukeX 9/Qshot 3 beta': {
-                    'buttonLabel': 'N9X-beta',
-                    'icon': qicons.logos.nukeX9,
-                    'execute': NUKE_BAT + ' nuke9beta --nukex'},
-
-		        'Nuke 9 Assist/Qshot 3 beta': {
-                    'buttonLabel': 'N9-a bta',
-                    'icon': qicons.logos.nukeX9,
-                    'execute': NUKE_BAT + ' nuke9beta --nukeassist'},
+        'Nuke 10 (no scripts/plugins)': {
+            'buttonLabel': 'N Default',
+            'icon': qicons.logos.nuke9grey,
+            'execute': NUKE_BAT + ' nuke10 --safe -V'},
 
 
-                'Nuke 10/Qshot 3 beta': {
-                    'buttonLabel': 'N10-beta',
-                    'icon': qicons.logos.nuke9,
-                    'execute': NUKE_BAT + ' nuke10beta'},
+        'Nuke Studio': {
+            'buttonLabel': 'N Studio',
+            'icon': qicons.logos.nukeStudio,
+            'execute': NUKE_BAT + ' nuke10 --studio'},
 
-		        'NukeX 10/Qshot 3 beta': {
-                    'buttonLabel': 'N10X-beta',
-                    'icon': qicons.logos.nukeX9,
-                    'execute': NUKE_BAT + ' nuke10beta --nukex'},
+        'Nuke 9/Qshot 3 beta': {
+            'buttonLabel': 'N9-beta',
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke9beta'},
 
-		        'Nuke 10 Assist/Qshot 3 beta': {
-                    'buttonLabel': 'N10 asst',
-                    'icon': qicons.logos.nukeX9,
-                    'execute': NUKE_BAT + ' nuke10beta --nukeassist'},
+        'NukeX 9/Qshot 3 beta': {
+            'buttonLabel': 'N9X-beta',
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke9beta --nukex'},
+
+        'Nuke 9 Assist/Qshot 3 beta': {
+            'buttonLabel': 'N9-a bta',
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke9beta --nukeassist'},
+
+
+        'Nuke 10/Qshot 3 beta': {
+            'buttonLabel': 'N10-beta',
+            'icon': qicons.logos.nuke9,
+            'execute': NUKE_BAT + ' nuke10beta'},
+
+        'NukeX 10/Qshot 3 beta': {
+            'buttonLabel': 'N10X-beta',
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke10beta --nukex'},
+
+        'Nuke 10 Assist/Qshot 3 beta': {
+            'buttonLabel': 'N10 asst',
+            'icon': qicons.logos.nukeX9,
+            'execute': NUKE_BAT + ' nuke10beta --nukeassist'},
 
 
 ##                'Nuke 10/Qshot 3 beta': {
@@ -159,36 +158,36 @@ PROGRAMS  = {
 ##                    'buttonLabel': 'N9X-beta',
 ##                    'icon': qicons.logos.nukeX9,
 ##                    'execute': NUKE_BAT + ' nuke10beta --nukex'},
-		        },
+},
 
 
-		    'qshot': {
-		        'Qshot':        [qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot\qshot\MAIN.pyw"'],
-		        'Qshot Debug':[qicons.launcher.qshot,
-                               r'"C:\qvisten_pipeline\qshot\qshot\gui\main.py log"'],
-		        'Qshot 3 Alpha':[qicons.launcher.qshot,
-		                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
-		        'Qshot Dev':    [qicons.launcher.qshot,
-                                 r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
-		        'Qshot 2.5.6':  [qicons.launcher.qshot,
-                                "S:\pipeline\qscripts\deploy\qshot_2_5_6\qshot\MAIN.pyw"],
-		        },
+    'qshot': {
+        'Qshot':        [qicons.launcher.qshot,
+                        r'"%s\qshot_main.pyw"' % qshot.ROOT_PACKAGE],
+        'Qshot Debug':  [qicons.launcher.qshot,
+                         r'"%s\gui\main.py log"' % qshot.ROOT],
+        'Qshot 3 Alpha':[qicons.launcher.qshot,
+                         r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
+        'Qshot Dev':    [qicons.launcher.qshot,
+                         r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
+        'Qshot 2.5.6':  [qicons.launcher.qshot,
+                         "S:\pipeline\qscripts\deploy\qshot_2_5_6\qshot\MAIN.pyw"],
+        },
 
-		    #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
+    #'maya': dict((name, [qicons.logos.maya, path]) for name,path in MAYA_VERSIONS),
 
-		    'qube': {
-		        'WranglerView': [qicons.logos.qube,
-		                          'sldslklskd'],
-		        'ArtistView': [qicons.logos.qube_artistview,
-		                          'sldslklskd'],
-            },
+    'qube': {
+        'WranglerView': [qicons.logos.qube,
+                         'sldslklskd'],
+        'ArtistView': [qicons.logos.qube_artistview,
+                       'sldslklskd'],
+        },
 
-		    'web': {
-		        'qWiki': [qicons.logos.wiki,
-                          'http://qwiki/index.php?title=Main_Page'],
-		        'Install': [qicons.actions.install, 'http://install'],
-            }
+    'web': {
+        'qWiki': [qicons.logos.wiki,
+                  'http://qwiki/index.php?title=Main_Page'],
+        'Install': [qicons.actions.install, 'http://install'],
+    }
 }
 
 POPUPWIDGET = True
@@ -295,12 +294,15 @@ class QLaunch(_base):
 		self.menu_qshot = QtGui.QMenu(self)
 		qshot_versions = ['Qshot', '-', 'Qshot Debug',
 		                  'Qshot 2.5.6',]
+
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
-	       and qshot.USERNAME in ('jo','joju'):
+		   and qshot.USERNAME in ('jo','joju'):
 			qshot_versions.insert(2, 'Qshot 3 Alpha')
+
 		if Path('c:/qvisten_pipeline/qshot-dev').exists()\
-	       and qshot.USERNAME in ('jo','joju'):
+		   and qshot.USERNAME in ('jo','joju'):
 			qshot_versions.insert(3, 'Qshot Dev')
+
 		for i, version in enumerate(qshot_versions):
 			if version=='-':
 				self.menu_qshot.addSeparator()
@@ -309,12 +311,12 @@ class QLaunch(_base):
 				continue
 			icon, path = self.config['qshot'][version]
 			if i == 0:
-				action = qth.makeAction(self.menu_qshot, 'Qshot '+qshot.__version__)
+				action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
 			else:
 				label = version.replace(' (old)', '')
 				action = qth.makeAction(self.menu_qshot, label)
 			action.triggered[bool].connect(lambda x, v=version: \
-		                               self.set_app_version('qshot', v, True))
+			                               self.set_app_version('qshot', v, True))
 		self.set_app_version('qshot', self.versions['qshot'])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
@@ -330,7 +332,7 @@ class QLaunch(_base):
 
 		self.menu_maya.addSeparator()
 		action = qth.makeAction(self.menu_maya, 'Maya Launcher...',
-	                            lambda: self.startfileandclose(self.menu_maya, 
+		                        lambda: self.startfileandclose(self.menu_maya,
 		                                                       r"S:\pipeline\qscripts\qscripts_current\qscripts\apps\maya\startup\set_maya_env.pyw"),
 		                        qicons.launcher.launch)
 
@@ -354,13 +356,13 @@ class QLaunch(_base):
 				label = version
 				action = qth.makeAction(self.menu_nuke, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
-					                           self.set_app_version('nuke', v, True))
+				                               self.set_app_version('nuke', v, True))
 			else:
 				action = qth.makeAction(self.menu_nuke,
 				                        cnf.get('menuLabel', version),
 				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
-		                                   self.set_app_version('nuke', v, True))
+			                               self.set_app_version('nuke', v, True))
 
 		self.set_app_version('nuke', self.versions['nuke'])
 		self.gui.l_nuke.setMenu(self.menu_nuke)
@@ -371,7 +373,7 @@ class QLaunch(_base):
 			icon, path = self.config['qube'][version]
 			action = qth.makeAction(self.menu_qube, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
-		                                   self.set_app_version('qube', v, True))
+			                               self.set_app_version('qube', v, True))
 		self.set_app_version('qube', self.versions['qube'])
 		self.gui.l_qube.setMenu(self.menu_qube)
 
@@ -404,8 +406,8 @@ class QLaunch(_base):
 			settings = QtCore.QSettings('qscripts', 'qtray')
 			settings.setValue('maya', version)
 			try:
-				mayas = dict((name, [qicons.logos.maya, path]) 
-						     for name,path in _get_maya_versions())
+				mayas = dict((name, [qicons.logos.maya, path])
+				             for name,path in _get_maya_versions())
 				puke = mayas[version]
 				self.gui.b_maya.setIcon(mayas[version][0].getQIcon())
 			except:
@@ -435,7 +437,7 @@ class QLaunch(_base):
 
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
-		            'moviedrop', 'create_project', 'qsubmit','qsend',):
+			            'moviedrop', 'create_project', 'qsubmit','qsend',):
 				print "self.launch_something(%s))" % what
 				self.launch_something(what)
 			else:
@@ -453,7 +455,7 @@ class QLaunch(_base):
 
 	def _launch_maya(self, *x):
 		version = self.versions['maya']
-		mayas = dict((name, path) 
+		mayas = dict((name, path)
 		             for name,path in _get_maya_versions())
 		print mayas[version]
 		startfile(mayas[version])
@@ -486,7 +488,7 @@ class QLaunch(_base):
 		self.resize(272,365)
 		self.move(1,2000)
 		super(QLaunch, self).show()
-		QtGui.QApplication.processEvents()
+		QtGui.QApplication.processEvents() # ok
 		w,h = self.width(), self.height()
 		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
 		print 'widthh/height    ', w,h
@@ -550,10 +552,10 @@ def startfile(path, widget=None, write_bat=False):
 	if ':' in path:
 		# Qvisten UNC hack
 		path = path.lower().replace('/','\\')\
-		                   .replace('n:',r'\\qfile01\feature')\
-		                   .replace('p:',r'\\\\qfile01\commercial')\
-		                   .replace('r:',r'\\qarchive01\archive')\
-		                   .replace('s:',r'\\qfile01\pipeline')
+		    .replace('n:',r'\\qfile01\feature')\
+		    .replace('p:',r'\\qfile01\commercial')\
+		    .replace('r:',r'\\qarchive01\archive')\
+		    .replace('s:',r'\\qfile01\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)
@@ -562,7 +564,7 @@ def startfile(path, widget=None, write_bat=False):
 		if widget:
 			QtGui.QMessageBox.critical(widget, 'Missing',
 			                           'Can\'t find '+path,
-				                       QtGui.QMessageBox.Ok)
+			                           QtGui.QMessageBox.Ok)
 		else:
 			raise OSError('Can\'t find '+path)
 	else:
@@ -637,16 +639,16 @@ class ToolsMenu(QtGui.QMenu):
 
 	def _qshot_restore(self, *x):
 		self._restore_reply = QtGui.QMessageBox.question(self,
-			                                'Restore Setting',
-			                                ('This will restore all of Qshot\'s default settings setttings. \n'
-			                                 'You should only use this if Qshot crashes during startup.\n'
-			                                 'Do you want to continue?'),
-			                                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		                                                 'Restore Setting',
+		                                                 ('This will restore all of Qshot\'s default settings setttings. \n'
+		                                                  'You should only use this if Qshot crashes during startup.\n'
+		                                                  'Do you want to continue?'),
+		                                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 		if self._restore_reply==QtGui.QMessageBox.Yes:
 			import qshot.gui.main
 			import subprocess
 			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
-		                     % qshot.gui.main.__file__.replace('.pyc','.py'))
+			                 % qshot.gui.main.__file__.replace('.pyc','.py'))
 
 
 class MayaMenu(QtGui.QMenu):

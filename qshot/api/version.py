@@ -98,7 +98,9 @@ def find(conditions = None,
 ##		q = q.filter(*binary_expressions)
 
 	queryset.query = q
-	#queryset.print_()
+	print 'VERSION QUERY'
+	queryset.print_()
+	print '-'*80
 
 	if ARGS['extract']:
 		return [t.extract() for t in queryset.all()]

@@ -6,6 +6,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.qgrid as qgrid
+import qshot.entities.prettydate as prdate
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.entities.version.column import VersionErrorsColumn, EntityCell, VersionMasterDelegate
 import qshot.gui.tagEditor as tagEditor
@@ -55,7 +56,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		K4 = projectname == 'knerten4'
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
-		colnames = {'length':  'Length' if K4 else 'Files on Disk',
+		colnames = {'length':  'Length' if K4 else 'Xsheet Length',
 		            'comment': 'Take Comments' if K4 else 'Comments',
 		            'descr':   'Take Comments' if K4 else 'Description',
 		            'comment': 'Shot Comments' if K4 else 'Comments',
@@ -154,8 +155,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4}),
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
-		    ('finished',                '',                 'datetime', DEV,    {'cellClass':task_cell.TaskDateCell2, 'private': K4}),
-		    ('started',                 '',                 'datetime', DEV,    {'cellClass':task_cell.TaskDateCell2, 'private': K4}),
+		    ('finished',                '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
+		    ('started',                 '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
 
 		    version_column.VersionColumn('version_latest',
 		                                 'Latest Version',

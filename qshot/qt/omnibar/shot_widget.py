@@ -1,16 +1,16 @@
 from qshot.qt import QtGui, Qt, QtCore
-import qshot.qgrid.controller
 from qshot.gui.datatypes.thumbnail import FilmStripColumn
 import qshot.ui.shotcollection_ui as ui
 import qshot.qt.omnibar.omnibar_shots as omshots
-import qshot.qgrid.delegates
 import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 from qshot.loggers import register_logger, get_logname
 import qshot.config as CONFIG
 _LOGNAME = get_logname(__file__)
+import qshot.qgrid.controller as qgrid_controller
+import qshot.qgrid.delegates as qgrid_delegates
 
-class ShotShitDelegate(qshot.qgrid.delegates.HtmlDelegate):
+class ShotShitDelegate(qgrid_delegates.HtmlDelegate):
 	def paintText(self, painter, option, index, fontColor, data, text):
 		self.columnSingle['html'] = True
 		if 'qshot-dev' in __file__:
@@ -63,11 +63,11 @@ class ShotGroupDialogController(object):
 
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',# % (shot.projectname, shot.code),
-		                       name = '[Empty Group]',
-		                       project_id = shot['project_id'],
-		                       projectname = shot['projectname'],
-		                       #shots=[shot]
-		                       )
+		                 name = '[Empty Group]',
+		                 project_id = shot['project_id'],
+		                 projectname = shot['projectname'],
+		                 #shots=[shot]
+		                 )
 		coll.add_to_session()
 		coll.commit()
 		self._fillCombo(coll.extract())
@@ -126,9 +126,9 @@ class ShotGroupDialogController(object):
 			api_sgroup.add_entity(self.currentGroup, shot)
 		else:
 			QtGui.QMessageBox.information(self.widget,
-			            'Error',
-			            'No collection selected. Please select one or create a new one',
-			            QtGui.QMessageBox.Ok)
+			                              'Error',
+			                              'No collection selected. Please select one or create a new one',
+			                              QtGui.QMessageBox.Ok)
 			return
 
 		self.widget.signal_collection_name_changed.emit(collection['name'])
@@ -242,23 +242,23 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.loader2 = omshots.DataLoader(projectname=projectname)
 		self.f_select_shot = omshots.ShotOmnibar(self, self.loader2,
-		                                    autoClose=False, showSearchButton=True)
+		                                         autoClose=False)#, showSearchButton=True)
 		self.horizontalLayout_5.addWidget(self.f_select_shot)
 
 		self.combo_group.currentIndexChanged.connect(
 		    self.signal_collection_selected)
 
 		self.button_create.clicked[bool].connect(
-			lambda x: self.signal_createCollection.emit())
+		    lambda x: self.signal_createCollection.emit())
 
 		self.button_find_group.clicked[bool].connect(
-			lambda x: self.signal_find_group_w_entity.emit(None))
+		    lambda x: self.signal_find_group_w_entity.emit(None))
 
 		self.button_add_current_shot.clicked[bool].connect(
-			lambda x: self._signal_add_current_entity.emit())
+		    lambda x: self._signal_add_current_entity.emit())
 
 		self.button_remove_shot.clicked[bool].connect(
-			lambda x: self.signal_remove_entity.emit())
+		    lambda x: self.signal_remove_entity.emit())
 
 ##		self.f_search.somethingSelected.connect(
 ##		    self.signal_find_group_w_entity)
@@ -307,12 +307,12 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 		        'cellDelegateClass': ShotShitDelegate
 		    }]
 
-		self.grid = qshot.qgrid.controller.Controller(self,
-		                                              lazy = False,
-		                                              name = 'ShotGroupDialog',
-		                                              app_id = self._app_id,
-		                                              thumbnailRatio = 1.77777,
-		                                              columnConfig = columns)
+		self.grid = qgrid_controller.Controller(self,
+		                                        lazy = False,
+		                                        name = 'ShotGroupDialog',
+		                                        app_id = self._app_id,
+		                                        thumbnailRatio = 1.77777,
+		                                        columnConfig = columns)
 
 	def showEvent(self, event):
 		self.__debug('showEvent > emit signal_gui_show')
@@ -330,8 +330,8 @@ class ShotGroupDialog(QtGui.QDialog, ui.Ui_Dialog):
 def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=None):
 	##         preSelectCollection=None, preSelectShot=''):
 	if standalone:
-		app = QtGui.QApplication([])
-		app.dark = True
+		qapp = QtGui.QApplication([])
+		qapp.dark = True
 
 	gui = ShotGroupDialog(parent,
 	                      projectname=projectname,
@@ -346,7 +346,7 @@ def main(parent=None, standalone=False, projectname='', detailsFormCheapHack=Non
 	QtGui.QApplication.processEvents()
 
 	if standalone:
-		app.exec_()
+		qapp.exec_()
 	else:
 		return gui
 
@@ -370,9 +370,9 @@ if __name__=='__main__':
 ##
 ##
 ##if __name__=='__main__':
-##	app = QtGui.QApplication([])
+##	qapp = QtGui.QApplication([])
 ##	widget = QtGui.QLineEdit()
 ##	loadThread = CollectionLoaderThread(widget, {'id': 18335, 'shotgroup_id':3}))
 ##
 ##	widget.show()
-##	app.exec_()
+##	qapp.exec_()

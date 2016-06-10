@@ -15,7 +15,7 @@ def ShortNameDelegate__getColors(data):
 	    'fuchsia': [(201, 137, 255), (172,32,207)]
 	    }
 
-	color = data._rowSourceData['_color']
+	color = data._rowSourceData.get('_color')
 	if not color:
 		return QtGui.QColor(220,220,220)
 	rgb = COLORS[color][SCHEME=='light']

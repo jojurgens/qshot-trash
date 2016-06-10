@@ -58,7 +58,7 @@ class NukeActions(QtCore.QObject):
 		nukeMenu.setIcon(icon.QIcon)
 		self.menu.addMenu(nukeMenu)
 
-		# Nuke Version, NukeX, Nuke Assist -  (9,False,True)
+		# Nuke Version,	 NukeX, Nuke Assist -  (9,False,True)
 		self._makePathAction(nukeMenu, 'comp', icon,
 	                        self.comp_files,
 	                        ((9,False, False), (9,True,False), (9,False,True),
@@ -81,6 +81,28 @@ class NukeActions(QtCore.QObject):
 	                        self.cleanup_files,
 	                        ((9,False, False), (9,True,False), (9,False,True),
 		                     (10,False, False), (10,True,False), (10,False,True)))
+
+		resubmit_menu = QtGui.QMenu(self.menu)
+		if resubmit_menu:
+			resubmit_menu.setTitle('Resubmit Comp Renders')
+			self.menu.addMenu(resubmit_menu)
+			# FIXME 7663 crappy signal_command
+			for create_new_version, batch in ([True, True], [True, False], ('',''),
+			                           [False, True], [False, False]):
+				if create_new_version=='':
+					resubmit_menu.addSeparator()
+				else:
+					label = '%s (%s)' % (['reuse version', 'new version'][create_new_version],
+					                     ['gui','batch'][batch])
+					args = {'entities': self.menu.selectedEntities(),
+					        'batch': batch,
+					        'create_new_version': create_new_version}
+					callback =  lambda x, args=args: \
+					    self.menu.signal_command.emit('resubmit_comp_render', args)
+
+					qth.makeAction(resubmit_menu, "Resubmit Comp Render - " + label,
+					               callback, icon = qicons.apps.qube,
+					               enabled = batch)
 
 	def commands(self):
 		menu = self.menu

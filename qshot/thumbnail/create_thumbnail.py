@@ -11,9 +11,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
+from qshot import Path, PRINT
 import qshot.api._base as api
 import qshot.sql.model as m
-from qshot.lib.qpath import Path
 import qshot.lib.image as image
 import qshot._shameful_hacks as shame
 
@@ -24,16 +24,12 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 _LOG = _logger.debug
 
-
-#api.thumbnail.create('Shot', 'solan2', 'q001.0_s001.0', 'c:/wkkw')
-#api.thumbnail.create(Shot('q001.0_s001.0'))
-
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	assert entity_type in ('Shot','Version','Take','Asset','Version','Apifile')
 	import qshot.sql.helpers as sqh
 	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
                  % (entity_type, code, projectname))
-	print querystr
+	PRINT(querystr)
 	result = sqh.execute(querystr)
 	if not result:
 		raise qshot.FindOneError('Found no matching entities')
@@ -94,7 +90,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			source_width, source_height = __get_dimensions(source)
 	else:
 		if fit!= 'square':
-			print 'Dont know width/height'
+			PRINT('Dont know width/height')
 		source_width, source_height = 0, 0
 
 	# GODDAMN REFACTOR right here
@@ -104,7 +100,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		if entity_type == 'ProjectFile':
 			fit = '16:9'
 		else:
-			print qshot.ArgumentError('fit')
+			PRINT(qshot.ArgumentError('fit'))
 
 
 	if format: # 'bah.{0}'.format('jpg')
@@ -218,7 +214,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 
 
 	import pprint
-	print pprint.pformat(thumbnail_data)
+	PRINT(pprint.pformat(thumbnail_data))
 	return thumbnail_data
 
 def _extract_movie_frame(source):
@@ -240,7 +236,7 @@ def __convert_image(source, target, fit='16:9',
                     fill=None, crop=False, rotate=0,
                     errors='strict'):
 	_LOG('%s, %s, %s' % (source, target, fit)) # format_string
-	print '__convert_image(**%s)' % locals()
+	PRINT('__convert_image(**%s)' % locals())
 
 	if Path(target).exists():
 		Path(target).remove()
@@ -433,9 +429,9 @@ def copy_source_image(projectname, entity_type, entity_id, source):
 		try:
 			source.copy(source_backup)
 		except:
-			print 'FAIL', ent, source
+			PRINT('FAIL %s %s' % (ent, source))
 	elif not source_exists:
-		print 'MISSING', source
+		PRINT('MISSING %s' % source)
 
 	return source_backup
 
@@ -537,7 +533,7 @@ def _fix_none_ascii_names(source, error_callback):
 			error_callback(message)
 			return False
 		else:
-			print message
+			PRINT(message)
 			raise err
 	return True
 

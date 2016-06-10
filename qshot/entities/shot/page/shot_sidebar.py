@@ -150,12 +150,6 @@ class SideBar(sidebar.SideBar):
 						                                        self.boxes['quickfilters'].clear_selection(blockSignals=True,
 						                                                                                   clearDateFilters=False))
 
-	def _emit_filters_changed(self, *x, **xx):
-		self.__debug('')
-		self.set_accordion_clearButton()
-		self.sidebar_filters_changed.emit()
-
-
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
 		scratch.quickFilters_change_task_status(self, status, blockSignals)
@@ -456,7 +450,7 @@ class Box_FilterRows(sidebar_box2.Box):
 class Box_Knutsen(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_Knutsen').debug
 
-	def __init__(self, parent, *args, **kwargs):		
+	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Knutsen'
 		super(Box_Knutsen, self).__init__(parent, *args, **kwargs)
 
@@ -480,7 +474,7 @@ class Box_Knutsen(Box_FilterRows):
 class Box_SolanOffline(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SolanOffline').debug
 
-	def __init__(self, parent, *args, **kwargs):		
+	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SolanOffline'
 		super(Box_SolanOffline, self).__init__(parent, *args, **kwargs)
 
@@ -509,7 +503,7 @@ class Box_SmShoot(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShoot').debug
 	#_settings_name = 'solan_shoot'
 
-	def __init__(self, parent, *args, **kwargs):		
+	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShoot'
 		super(Box_SmShoot, self).__init__(parent, *args, **kwargs)
 
@@ -544,7 +538,7 @@ class Box_SmShoot(Box_FilterRows):
 class Box_SmShotData(Box_FilterRows):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmShotData').debug
 
-	def __init__(self, parent, *args, **kwargs):		
+	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmShotData'
 		self._project_id = parent.config_page['project']['id']
 		self._projectname = parent.config_page['projectname']
@@ -578,7 +572,7 @@ class Box_SmShotData(Box_FilterRows):
 		"""Config for what combos to show in box"""
 		if self._projectname=='elias':
 			entries =  [
-				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]			
+				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
 		else:
 			entries =  [
 				['location',       'Set',         ['is','is_not'],             self.dconfig.SETS2],
@@ -688,7 +682,7 @@ class Box_SmShotData(Box_FilterRows):
 class Box_SmVfx(sidebar_box2.Box):
 	__debug = loggers.register_logger(_LOGNAME+'.Box_SmVfx').debug
 
-	def __init__(self, parent, *args, **kwargs):		
+	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_SmVfx'
 		super(Box_SmVfx, self).__init__(parent, *args, **kwargs)
 

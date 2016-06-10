@@ -22,7 +22,7 @@
 import os
 import sys
 import time
-
+"""
 try:
 	import sip
 	sip.setapi('QString', 2)
@@ -32,9 +32,11 @@ try:
 except ImportError:
 	from PySide import QtGui, QtCore
 	IS_PYQT = False
+"""
 
 from omnibar import Omnibar
 from loader import LoaderThread, QtGui, QtCore
+from qshot.qt import QtGui, QtCore
 import constants
 
 class DataLoader(LoaderThread):
@@ -71,8 +73,8 @@ class DataLoader(LoaderThread):
 
 def main():
 	loader = DataLoader()
-	app = QtGui.QApplication(sys.argv)
-	omnibar = Omnibar(loader)
+	qapp = QtGui.QApplication(sys.argv)
+	omnibar = Omnibar(None, loader)
 
 	omnibar.setMaximumSize(QtCore.QSize(300,20))
 	omnibar.setMinimumSize(QtCore.QSize(300,20))
@@ -80,7 +82,7 @@ def main():
 	omnibar._view.setMaximumHeight(600)
 	omnibar.show()
 
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 
 if __name__ == '__main__':

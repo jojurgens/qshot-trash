@@ -100,7 +100,7 @@ class CheckBoxCombo(QComboBox):
 	__debug = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug
 	__debug2 = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').debug \
 		    if NAG else lambda *x: x
-	__critical = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').critical
+	__info = qshot.loggers.register_logger('qt.widgets.CheckBoxCombo').info
 
 	def __init__(self,  parent=None, items=None, separator=' ', expandOnDoubleClick=True,
 	             completion=False, completarooni=False):
@@ -262,7 +262,7 @@ class CheckBoxCombo(QComboBox):
 		# move this to StausCOmbo childclass
 		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
 		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
-		self.__critical('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
+		self.__info('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
 		#print('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
 
 		rowNum = index.row()

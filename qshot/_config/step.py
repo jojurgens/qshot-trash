@@ -1,6 +1,7 @@
 __all__ = ['Step', 'Steps', 'Steps2', 'Steps3', 'STEPS', 'STEPS2', 'STEPS3',
            'get_artists', 'get_steps', 'get_steps2', 'get_steps3', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
+import qshot
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -143,6 +144,11 @@ class Steps3(Steps):
 		if isinstance(projectcode, bool):
 			raise TypeError('projectcode')
 		if entity_type=='Ticket':
+			return []
+		if entity_type=='status':
+			return [] # breakpoint 2016-05-16
+		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status'): # dbconfig
+			print qshot.ArgumentError('entity type %s does not have pipeline steps' % entity_type)
 			return []
 		if projectcode:
 			steps = CONFIG.tasks.get(projectcode, {}).get('steps',{}).get(entity_type)

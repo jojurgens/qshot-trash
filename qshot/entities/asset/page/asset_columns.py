@@ -8,7 +8,7 @@ import qshot.qgrid.columns as qgrid_columns
 import qshot.api.asset as api_asset
 import qshot.entities.qgrid as qgrid
 import qshot.gui.tagEditor2 as tagEditor2
-from qshot.entities.task.page.task_cell import TaskSummaryColumn
+from qshot.entities.task.page.task_summary import TaskSummaryColumn
 from qshot.gui.datatypes.thumbnail import ThumbnailColumn
 from qshot.configg.gui import COLORS
 
@@ -21,14 +21,14 @@ def get_types(parent, option, index, projectname=None):
 	projectname = projectname or index.internalPointer()._sourceData_['projectname']
 	return get_types_query(projectname)
 
-def get_types_query(projectname):
+def get_types_query(projectname): # mov this to AssetCache
 	types = requests.select('Asset', 'type',
-	                        'type!="" AND projectname="%s"' % projectname,
+	                        'type!="" AND projectname="%s" AND retired=0' % projectname,
 	                        'type', 'type')
 	types = [x['type'].capitalize() for x in types]
-	for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
-		if x not in types:
-			types.append(x)
+	#for x in  ['Char', 'Prop', 'Set', 'Setdress', 'Vehicle']:
+	#	if x not in types:
+	#		types.append(x)
 	return sorted(set(types))
 
 def get_subtypes(parent, option, index):
@@ -36,6 +36,17 @@ def get_subtypes(parent, option, index):
 
 def get_techniques(parent, option, index):
 	return api_asset.AssetCache().get_techniques()
+
+def invalidate_assetType_cache(view, value):
+	types = get_types(None,None,None, view.topLevelWidget().current_page().projectname)
+	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(types)
+	cc = api_asset.AssetCache()
+	if cc._subtypes and value not in cc._subtypes:
+		api_asset.AssetCache()._subtypes = None
+
+def refresh_sidebar_after_adding_new_asset_type(page):
+	types = get_types_query(page.projectname)
+	page.sidebar.boxes['assetType2'].load(types)
 
 def invalidate_assetType_cache(view, value):
 	view.topLevelWidget().current_page().sidebar.boxes['assetType2'].load(

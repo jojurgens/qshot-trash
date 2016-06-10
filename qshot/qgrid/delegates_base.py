@@ -277,14 +277,22 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		value = index.model().data(index, QtCore.Qt.EditRole)
 		if not value and not self.editable:
 			value = index.model().data(index, QtCore.Qt.DisplayRole)
-		if self.eeditor._editing:
-##			print 'IS EDITING'
-			return
+
+		# delegates.ComboDelegate doesn't have eeditor attribute (?)
+		if hasattr(self, 'eeditor'):
+			if not hasattr(self.eeditor, '_editing'):
+				print '%s missing attribute _editing' % self.eeditor
+			elif getattr(self.eeditor, '_editing', False):
+	##			print 'IS EDITING'
+				return
 
 		if value is None: # original db field is NULL
 			value = ''
 
-		editor.setValue(value)
+		try:
+			editor.setValue(value)
+		except:
+			editor.input.setText(value)
 
 ##		cursor = self._editor.textCursor()
 ##		cursor.setPosition(0)

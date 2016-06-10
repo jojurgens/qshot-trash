@@ -24,7 +24,9 @@ class TaskFilters(QtGui.QWidget):
 		self.DICT = self.__dict__
 		self.__debug('')
 		self.setObjectName(objectName)
-		self
+
+		if entity_type=='Version':
+			entity_type = 'Shot'
 
 		self.projectname = projectname
 		self.entity_type = entity_type

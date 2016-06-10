@@ -22,12 +22,14 @@ from qshot.config import FEATURE, COMMERCIAL
 from qshot import Path
 import qshot.api.take as api_take
 import qshot.api._base as api
+import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 import qshot.thumbnail_party as thumbnail_party
 from qshot.programs.dragon.helpers import _log, _log_dict
+import qshot.sql.events
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
@@ -51,7 +53,7 @@ def find_takes(shots):
 
 
 def scan_takedir(takedata,
-                 refresh_thumbnail = False,
+                 refresh_thumbnail = None,
                  commit = True,
                  start_time = 0,
                  verbosity = 3,
@@ -59,7 +61,11 @@ def scan_takedir(takedata,
                  database_records = None,
                  thumbnail_subprocess = True,
                  housekeeping = False,
-                 resolve_refactor = False):
+                 resolve_refactor = False,
+                 return_refactor = False,
+                 force = False):
+	no_events = qshot.sql.events.NO_EVENTS2
+	qshot.sql.events.NO_EVENTS2 = True
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
@@ -70,12 +76,16 @@ def scan_takedir(takedata,
 		                       database_records['take'])
 		code, takedata = TAKE.code, TAKE.extract()
 	else:
-		if resolve_refactor:
-			project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
-		else:
-			project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		#if resolve_refactor:
+		#	project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
+	#else:
+		tm = time.time()
+		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
+		print 'scan_takedir - %s' % TAKE.code
+		print '    scan_takedir: resolve', round(time.time()-tm, 3)
 
 	if not TAKE.id:
+		# take is being created so set machine name. Should happen elsewhere?
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
@@ -84,20 +94,26 @@ def scan_takedir(takedata,
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	DATA = dict(code = code,
-	            name = code,
-	            shots = [shot],
+	DATA = dict(code     = code,
+	            name     = code,
+	            shots    = [shot],
 	            shotname = shot.code,
 	            sequence = shot.sequence,
-	            layer = takedata['layer'],
-	            takenum = takedata['takenum'],
-	            rotate = shot.rotate,
-	            created = True, # deprecate
+	            layer    = takedata['layer'],
+	            takenum  = takedata['takenum'],
+	            rotate   = shot.rotate,
+	            created  = True, # deprecate
 	            #exposure_num = takedata['exposure_num']
 	            )
 
+
 	# read various camera related data from the take.xml file
+	tm = time.time()
+	# add info from take.xml to DATA (refactor s it just returns data)
 	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
+	length_xsheet = DATA.get('length_xsheet')
+	length_take_before_scan = TAKE.length_real
+	print '    scan_takedir: read xml',round(time.time()-tm, 3)
 	#api_take.update(TAKE, commit=False, **DATA)
 
 	# TEMP X1 - refactor
@@ -105,20 +121,34 @@ def scan_takedir(takedata,
 	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
+	#---------------------------------------------------------------------------
 	# Get files on disk. This gives us the *real* number of frames on disk, not
 	# the number inside Dragon with virtual, held and hidden frames
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
+	tm = time.time()
 	if exposure_dir.exists():
-		files_fullres = exposure_dir.files('*.jpg')
+		files_fullres = exposure_dir.listdir('*.jpg')
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres = exposure_dir.files('*.'+dconfig.RAW_EXT)
+			files_fullres = exposure_dir.listdir('*.'+dconfig.RAW_EXT)
+		print ('    scan_takedir: check folder - %s sec; %i jpg frames'
+	           % (round(time.time()-tm, 3), len(files_fullres)))
+	else:
+		qshot.sql.events.NO_EVENTS2 = no_events
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'missing_folder'}
+		return None
 
 	if TAKE.length_real and not files_fullres:
-		# Probably local shooting folder offline - skip
-		return
+		# Maybe take has beeen moved to serer, but Take.moved is still False
+		qshot.sql.events.NO_EVENTS2 = no_events
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'no_files_found'}
+		return None
 
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
@@ -127,6 +157,17 @@ def scan_takedir(takedata,
 		print 'XML read error', TAKE
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+
+	if not force \
+	   and TAKE.length_real == len(files_fullres) \
+	   and TAKE.length_xsheet == length_xsheet:
+		# do nothing more
+		print 'Take unchanged'
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'filecount_unchanged'}
+		return TAKE
+	# --------------------------------------------------------------------------
 
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
@@ -153,55 +194,110 @@ def scan_takedir(takedata,
 			shot.shoot_week = weeks.CURRENT_WEEK
 	except:
 		shot
+	# --------------------------------------------------------------------------
 
 ##	_log_dict(2, DATA, vrb)
 
 	# Update take record
+	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
 	api_take.update(TAKE, commit=False, **DATA)
 
 	# commit to database
 ##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
+
+	# cheap fix for setting main take 2016-05-31
+	set_take_main(TAKE)
 	TAKE.commit()
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
-	if len(files_fullres):
+	if length_take_before_scan != len(files_fullres):
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
-		print '#1 db versions', db_versions
-		print '#2 db refresh_thumbnail', refresh_thumbnail
+		#print '#1 db versions', db_versions
+		#print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
 			print 'NEW VERSIONS', db_versions
 		if db_versions:
-			try:
-				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
-					refresh_thumbnail = True
-				elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
-					if db_versions[0].thumbnail['source_out'] < db_versions[0].length - 24:
-						# update thumbnail if over a second of frames hav been shot since last time
-						print '#3 old thumb/current version', db_versions[0].thumbnail['source_out'],  db_versions[0].length
-						refresh_thumbnail = True
-			except Exception as err:
-				print 'ERROR maybe refresh thumbnails', err
+			if 'qshot-dev' in __file__:
+				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
+				                       db_versions, thumbnail_subprocess, st, vrb)
+			else:
+				try:
+					_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
+					                       db_versions, thumbnail_subprocess, st, vrb)
+				except Exception as err:
+					print 'ERROR maybe refresh thumbnails', err
 			#print '#4 refresh_thumbnail', refresh_thumbnail
-			if refresh_thumbnail is True:
-				"""
-				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-									  start_time=0, verbosity=3, rotate=False,
-									  thumbnail_subprocess = True):
-				"""
-				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-					              start_time=st, verbosity=vrb, rotate=shot.rotate,
-				                  thumbnail_subprocess=thumbnail_subprocess)
+			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
 
-##	try:
-##		import qshot.sql.helpers as sqh
-##		db.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='solan2' AND step='shoot'")
-##		db.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='solan2' AND step='shoot';")
-##	except:
-##		pass
-	return TAKE
+	qshot.sql.events.NO_EVENTS2 = no_events
+	if return_refactor:
+		return {'take': TAKE,
+		        'result': 'updated'}
+	else:
+		return TAKE
+
+
+def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
+                           thumbnail_subprocess, st, vrb):
+	if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
+		refresh_thumbnail = True
+	elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
+		len_thumb, len_version = (db_versions[0].thumbnail['source_out'],
+		                          db_versions[0].length)
+
+		if len_thumb < len_version - 24:
+			# Update thumbnail if at least 24 frames have been shot since last time thumb was created
+			print ('_create_shot_thumbnail #1: thumb source: %i;  version length: %i' \
+			       % (len_thumb, len_version))
+			refresh_thumbnail = True
+		elif TAKE.status.lower() in ('shoot done', 'denoised') \
+		     and len_thumb < len_version:
+			print ('_create_shot_thumbnail #2: shoot done/denoised -  '
+			       'thumb source: %i; version length: %i') % (len_thumb, len_version)
+			# take has finished and we want to have all frames in filmstrip
+			refresh_thumbnail = True
+
+	if refresh_thumbnail is not True:
+		try:
+			# for some reason the filmstrip tends to NOT be generated - should
+			# investigate on which machines this happens - oh YEAH, because take
+			# is too short the first time the sucker runs
+			filmstrip = Path(db_versions[0].thumbnail['filmstrip_path'] % 320)
+			refresh_thumbnail = len_version > 1 and not filmstrip.exists()
+		except:
+			pass
+
+	if refresh_thumbnail is True:
+		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
+		                  start_time=st, verbosity=vrb, rotate=shot.rotate,
+		                  thumbnail_subprocess=thumbnail_subprocess)
+
+
+def set_take_main(take):
+	# could also do this:
+	"""
+	@sq.orm.validates('layer')
+	def _validate_layer(self, key, value):
+		# Set Take.main to True on anim1 takes automatically
+		if value=='anim1' and not self.main:
+			self.main = True
+		return value
+	"""
+	if not isinstance(take, m.Take):
+		raise TypeError("'take' must be an SqlAlchemy instance")
+	if not any([t.main for t in take.shots[0].takes]):
+		# no existing take is main, so set this one to main if it's anim1 layer
+		take.main = take.layer == 'anim1'
+##	elif take.main is None:
+##		if any([t.main for t in take.shots[0].takes]):
+##			# another take is already set to main
+##			take.main = False
+##		else:
+##			take.main = take.layer == 'anim1'
+	return take.main
 
 def _resolve_things(takedata, vrb, st):
 	# Get project and shot from database
@@ -327,11 +423,19 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 		if CONFIG.reload_dragon:
 			reload(xml_read)
 
+##		tm = time.time()
 		paths = take_paths.get_paths(**takedata)
+##		print '  -- read xml>get_paths',round(time.time()-tm, 3)
+
 		xml_path = paths['xml']
+##		tm = time.time()
 		if not xml_path.exists():
+##			print '  -- read xml_path.exists NOT',round(time.time()-tm, 3)
 			return None
+##		tm = time.time()
 		xmldata = xml_read.read(xml_path)
+##		print '  -- read xml',round(time.time()-tm, 3)
+		tm = time.time()
 		cam = xmldata['camera']
 
 ##		DATA.update({'iso':      cam['ISO'],
@@ -376,6 +480,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 			DATA.update(CUTS)
 		except Exception as err:
 			print err
+##		print '  -- parse xml',round(time.time()-tm, 3)
 		return CUTS
 	"""
 	AttributeError("'int' object has no attribute 'lower'",)

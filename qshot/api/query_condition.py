@@ -2,7 +2,7 @@
 __all__ = [ 'AND' , 'BooleanClauseList' , 'FilterError' , 'NOT' , 'OR' , 'any_or_none' ,
 		 'date' , 'do_condition' , 'execute' , 'm2m_query_hack' , 'relational_clause' ,
 		 'shotdata_get_filters' , 'tag_hack' ]
-		 
+import datetime as dt
 from sqlalchemy.sql.expression import BooleanClauseList
 from qshot.sql.model import NOT, OR, AND, OR
 import qshot.sql.model as m
@@ -48,7 +48,7 @@ def do_condition(E, condition):
 		else:
 			# More than one, combine into one expression with and/or
 			if condition['operator'] == 'all':
-				condition['operator'] = 'and' # breakpoint 2015-09-12 -- yes it is in use by Task/shoot box; Take.sidebar
+				condition['operator'] = 'and' # breakpoint 2015-09-12 -- yes it is in use by Task/shoot box; Take.sidebar; Version.da date filters
 			if condition['operator'] == 'any':
 				condition['operator'] = 'or' # breakpoint 2015-09-12
 			if condition['operator'] not in ('and','or'):
@@ -68,6 +68,19 @@ def do_condition(E, condition):
 ##			value = list(value)
 		if field == 'tagstr':
 			return tag_hack(getattr(E, field), comparison, value)
+
+		# VERSION LIGHT/RENDER HACK 2016-05-12
+		if field=='step' and E.__tablename__ in ('Version','Movie'):
+			if isinstance(value, (list,tuple)):
+				value = [x.lower() for x in value]
+				if 'light' in value and 'render' not in value:
+					value.append('render')
+				if 'render' in value and 'light' not in value:
+					value.append('light')
+			elif isinstance(value, basestring):
+				if value in ('light','render'):
+					value = ('light','render')
+
 		field = getattr(E, field)
 
 		any_or_none_predicate = any_or_none(field, comparison, value)
@@ -79,7 +92,9 @@ def do_condition(E, condition):
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
 		if str(field.property.columns[0].type) == 'DATETIME':
-			return date(field, comparison, value)
+			# Old hack used on SOME queries, but NOT on Version
+			if E.__tablename__ != 'Version':
+				return date(field, comparison, value)
 ##			date = date_predicate(field, comparison, value)
 ##			def date_predicate(field, comparison, value)
 ##			# temp Assetfile: only search by full date
@@ -123,13 +138,15 @@ def do_condition(E, condition):
 				elif comparison =='is_not':
 					clause = NOT(field==values[0])
 				else:
-					raise Exception("Unsupported comparison operator: '%s'"%comparison)
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
 					clause = field.in_(values)
 				elif comparison == 'is_not':
 					clause = NOT(field.in_(values))
+				else:
+					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
@@ -137,6 +154,10 @@ def do_condition(E, condition):
 			clause = field==value['code'] # haha
 
 		else:
+			if isinstance(value, (dt.date, dt.datetime)):
+				# oh my god what a hack - format_query may fail on datetime objects
+				value = str(value)
+
 			if comparison == 'is not':
 				print "WARNING: Search operator is 'is_not', not 'is not'"
 				comparison = 'is_not'
@@ -170,6 +191,15 @@ def do_condition(E, condition):
 				if not value.endswith('%'):
 					value += '%'
 				clause = ~field.like(value)
+
+			elif comparison in ('smaller_or_equal', '<='):
+				clause = field.__le__(value)
+			elif comparison in ('smaller','<'):
+				clause = field.__lt__(value)
+			elif comparison in ('larger_or_equal', '>='):
+				clause = field.__ge__(value)
+			elif comparison in ('larger', '>'):
+				clause = field.__gt__(value)
 			else:
 				raise Exception("Unsupported comparison operator: '%s'"%comparison)
 
@@ -183,7 +213,8 @@ def any_or_none(field, comparison, value):
 		elif comparison=='is_not':
 			return m.AND(field==None, field=='')
 		else:
-			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%operator)
+			raise FilterError("Unsupported operator '%s' for filtering by NULL value"%comparison)
+
 	if value in ('- Any', ['- Any']):
 		if comparison in ('is','contains'):
 			return m.AND(field != '',  field != None) #1
@@ -206,6 +237,7 @@ def any_or_none(field, comparison, value):
 
 
 def date(field, comparison, value):
+	"""Old hack used on SOME queries, but NOT on Version."""
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
 	a = ' 00:00:00'

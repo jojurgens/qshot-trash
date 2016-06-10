@@ -35,12 +35,15 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.toolBar.flt_active_only.clicked[bool].connect(
 		    lambda x: self.load(caller='toolBar.flt_active_only'))
 
+		self.toolBar.flt_assign_tasks.clicked[bool].connect(
+		    lambda x: self.load(caller='toolBar.flt_assign_tasks'))
+
 		self.toolBar.flt_long_gone.clicked[bool].connect(
 		    lambda x: self.load(caller='toolBar.flt_long_gone'))
 
-		for rb in (self.toolBar.location_all,self.toolBar.location_grini,self.toolBar.location_oslo):
-			rb.clicked.connect(
-		    lambda x: self.load(caller='toolBar.location'))
+		for rb in (self.toolBar.location_all,self.toolBar.location_grini,
+		           self.toolBar.location_oslo,self.toolBar.location_animando):
+			rb.clicked.connect(lambda x: self.load(caller='toolBar.location'))
 
 
 
@@ -48,11 +51,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		filters = {
 		    'search_text': self.toolBar.flt_search_text.text(),
 		    'active': self.toolBar.flt_active_only.isChecked(),
+		    'assign_tasks': self.toolBar.flt_assign_tasks.isChecked(),
 		    'long_gone': self.toolBar.flt_long_gone.isChecked()}
 		if self.toolBar.location_oslo.isChecked():
 			filters['location'] = 'oslo'
 		elif self.toolBar.location_grini.isChecked():
 			filters['location'] = 'grini'
+		elif self.toolBar.location_animando.isChecked():
+			filters['location'] = 'animando'
 		return filters
 
 	def _on_selection_changed(self, rows):

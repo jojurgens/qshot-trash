@@ -10,6 +10,7 @@ import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 import qshot.loggers
+import qshot.sql.events
 
 import qconfig as qenv
 _ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')

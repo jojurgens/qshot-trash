@@ -16,11 +16,18 @@ show_column_history = 'Show database log for selected row/column'
 take_refresh_take_data = """
 Count files on disk and get the number of frames
 currently in the Xsheet. Also generates thumbnail
-the first time it is run on a take.
+the first time it is run on a take - and then each
+time at least 24 frames have been shot since the
+last time the thumbnail was updated.
+
+If the number of files on disk hasn't changed, Qshot
+will assume that the take hasn't changed, and cancel
+the update for that take. Use <i>Force Refresh Take Data</i>
+to update the take info and the thumbnail no matter what
 
 The update process is run automatically every
 5 minutes, so you only need to do this if Qshot
- isn't updating the info."""[1:]
+isn't updating the info."""[1:]
 
 #--------------------------------------------------
 take_submit_denoise = """
@@ -38,8 +45,11 @@ if 'qshot-dev' in __file__:
 
 #--------------------------------------------------
 take_check_conform = """
-Compares the number of frames in the Xsheet to the
-number of files on disk. If the number is the same,
+<b>This tool has been fixed an should work properly now!</b> (2016-05-31)<br>
+
+Compares the number of frames in the xsheet to the
+number of files on disk. If the number is the same -
+and the frames are in the correct order in the xsheet -
 Qshot considers it as conformed - whether or not
 conform has actually been run inside Dragonframe."""[1:]
 

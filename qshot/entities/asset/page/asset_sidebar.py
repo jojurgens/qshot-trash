@@ -41,11 +41,6 @@ class SideBar(sidebar.SideBar):
 	def add_items(self):
 		self.__debug('')
 		self.boxes = {}
-		self.accordion_items = {}
-
-##		self.boxes['asset_type'] = \
-##		    Box_FilterColumn(self, 'Asset', self._projectname,
-##		                     column='type', objectName=self.objectName())
 
 		assetTypes = getdata('type', self._projectname)
 		assetTypes = [a['value'] for a in assetTypes if a['value']]
@@ -60,21 +55,19 @@ class SideBar(sidebar.SideBar):
 
 		APP = qshot._get_app_from_parent(self.parent())
 		APP.register_widget('Asset', self.config_page['project']['id'],
-		                    'tagListWidget', self.boxes['tags'].listWidget)
+				            'tagListWidget', self.boxes['tags'].listWidget)
 
 		subtypes = getdata('subtype', self._projectname)
 		subtypes = [a['value'] for a in subtypes if a['value']]
 		self.boxes['asset_subtype'] = sidebar.FilterBox(self, 'assetType2',
 				                                        self._WIDGETNAMEX+'/box/asset_subtype',
 				                                        subtypes, 140)
-			#Box_FilterColumn(self, 'Asset', self._projectname,
-			#                 column='subtype', objectName=self.objectName())
 
 		self.boxes['taskfilters'] = \
 			sidebar.Box_TaskFilters(self, 'Asset', self._projectname,
 				                    objectName=self.objectName())
 
-		acc = self.accordion_items
+		acc = self.accordions
 		box = self.boxes
 		ADD = self.accordion_widget.addItem
 
@@ -118,13 +111,14 @@ class SideBar(sidebar.SideBar):
 
 	def _setupBoxSignals(self):
 		super(SideBar, self)._setupBoxSignals()
+		self.boxes['assetType2'].signal_box_changed_2015.connect(self.reloadSubtypes)
 
-		def loadSubtypes(*x):
-			selected_types = self.boxes['assetType2'].listWidget.selectedItems()
-			selected_types = [x.text() for x in selected_types]
-			self.boxes['asset_subtype'].load(selected_types)
-			self.sidebar_filters_changed.emit()
-		self.boxes['assetType2'].signal_box_changed_2015.connect(loadSubtypes)
+
+	def reloadSubtypes(self):
+		selected_types = self.boxes['assetType2'].listWidget.selectedItems()
+		selected_types = [x.text() for x in selected_types]
+		self.boxes['asset_subtype'].load(selected_types)
+		self.sidebar_filters_changed.emit()
 
 ##		for code, box in self.boxes.items():
 ##			box.signal_box_changed_2015.connect(
@@ -134,8 +128,9 @@ class SideBar(sidebar.SideBar):
 
 
 
-	def _on_sidebar_filters_changed(self):
+	def __on_sidebar_filters_changed(self): # DEPRECATE?
 		self.__signal('')
+		self.set_accordion_clearButton()
 		if not self.sidebar.has_filters():
 			self.views().clear()
 			self.set_sequence('', update_combo=True, update_sidebar=False)
@@ -198,82 +193,81 @@ class SideBar(sidebar.SideBar):
 		return self.get_filters('has_filters') != {}
 
 
-#class Box_FilterColumn(sidebar.Box):
-
-class Box_FilterColumn(sidebar.Box):
-
-	def __init__(self, parent, entity_type, projectname, column, objectName=''):
-		self._column = column
-		self.DATA = self.__dict__
-		self.content = self
-		self.checkboxes = {}
-		self.all_shit = []
-
-		super(Box_FilterColumn, self).__init__(parent, entity_type, projectname,
-				                               objectName=objectName)
-##		self._NAME = objectName
-##		self.setObjectName(objectName)
-
-	def refresh(self, asset_types):
-		self
-
-	def getdata(self, asset_types=None):
-		return requests._asset_sidebar__get_values_n_count_1(
-		                           self._projectname, self._column, asset_types)
-
-	def build(self):
-		super(Box_FilterColumn, self).build()
-		self.load()
-
-	def load(self, asset_types=None):
-		#if not CONFIG.debug['load_asset_sidebar']:
-		#	return
-		for lay, cb, spacer, label in self.all_shit:
-			lay.removeWidget(cb)
-			lay.removeWidget(label)
-			lay.removeItem(spacer)
-			cb.deleteLater()
-			label.deleteLater()
-
-		self.checkboxes = {}
-		self.all_shit = []
-
-		shit = self.getdata(asset_types)
-		self.assets = shit
-		for entry in shit:
-			# hmmm this bug suddenly appeared:
-			# QLayout: Attempting to add QLayout "" to SideBar "", which already has a layout
-			lay = QtGui.QHBoxLayout() # self
-			cb = QtGui.QCheckBox(self)
-			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-			label = QtGui.QLabel(self)
-			self.all_shit.append((lay, cb, spacer, label))
-
-			cb.setText(entry['value'] or '')
-			cb.clicked[bool].connect(lambda *x: self.onChanged(*x))
-
-			self.checkboxes[entry['value']] = cb
-
-			label.setText(str(entry['count']))
-			label.setAlignment(Qt.AlignRight)
-			label.setStyleSheet('color: rgb(120,120,12)')
-
-			lay.addWidget(cb)
-			lay.addItem(spacer)
-			lay.addWidget(label)
-
-			self.mainLayout.addLayout(lay)
-
-
-	def get_values(self):
-		checked = []
-		for key, checkbox in self.checkboxes.items():
-			if checkbox.isChecked():
-				checked.append(key)
-		return checked
-
-	def has_filters(self):
-		return self.get_values() != []
+# think this is the old one w checkboxes:
+##class Box_FilterColumn(sidebar.Box):
+##
+##	def __init__(self, parent, entity_type, projectname, column, objectName=''):
+##		self._column = column
+##		self.DATA = self.__dict__
+##		self.content = self
+##		self.checkboxes = {}
+##		self.all_shit = []
+##
+##		super(Box_FilterColumn, self).__init__(parent, entity_type, projectname,
+##				                               objectName=objectName)
+####		self._NAME = objectName
+####		self.setObjectName(objectName)
+##
+##	def refresh(self, asset_types):
+##		self
+##
+##	def getdata(self, asset_types=None):
+##		return requests._asset_sidebar__get_values_n_count_1(
+##			self._projectname, self._column, asset_types)
+##
+##	def build(self):
+##		super(Box_FilterColumn, self).build()
+##		self.load()
+##
+##	def load(self, asset_types=None):
+##		#if not CONFIG.debug['load_asset_sidebar']:
+##		#	return
+##		for lay, cb, spacer, label in self.all_shit:
+##			lay.removeWidget(cb)
+##			lay.removeWidget(label)
+##			lay.removeItem(spacer)
+##			cb.deleteLater()
+##			label.deleteLater()
+##
+##		self.checkboxes = {}
+##		self.all_shit = []
+##
+##		shit = self.getdata(asset_types)
+##		self.assets = shit
+##		for entry in shit:
+##			# hmmm this bug suddenly appeared:
+##			# QLayout: Attempting to add QLayout "" to SideBar "", which already has a layout
+##			lay = QtGui.QHBoxLayout() # self
+##			cb = QtGui.QCheckBox(self)
+##			spacer = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+##			label = QtGui.QLabel(self)
+##			self.all_shit.append((lay, cb, spacer, label))
+##
+##			cb.setText(entry['value'] or '')
+##			cb.clicked[bool].connect(lambda *x: self.onChanged(*x))
+##
+##			self.checkboxes[entry['value']] = cb
+##
+##			label.setText(str(entry['count']))
+##			label.setAlignment(Qt.AlignRight)
+##			label.setStyleSheet('color: rgb(120,120,12)')
+##
+##			lay.addWidget(cb)
+##			lay.addItem(spacer)
+##			lay.addWidget(label)
+##
+##			self.mainLayout.addLayout(lay)
+##
+##
+##	def get_values(self):
+##		checked = []
+##		for key, checkbox in self.checkboxes.items():
+##			if checkbox.isChecked():
+##				checked.append(key)
+##		return checked
+##
+##	def has_filters(self):
+##		return self.get_values() != []
 
 
 ##

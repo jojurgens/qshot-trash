@@ -417,7 +417,7 @@ if 1:
 			VATT = 'editorial_dir'
 		if VATT == 'cleanup':
 			VATT = 'plate_root'
-		path = paths[VATT]
+		path = paths.get(VATT)
 		if VATT == 'output_comp':
 			path  = Path(path).parent
 

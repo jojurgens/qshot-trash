@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.hooks
 from qshot.sql import whore
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh

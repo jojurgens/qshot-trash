@@ -16,10 +16,10 @@ class QshotApp(_qshot_core.Application):
 	    'use_view_under_mouse': False
 	}
 
-	def __init__(self, app=None, widget=None, projectname='', ):
+	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
 		self.app_id = self.__id__
 		self.id = self.__id__
-		super(QshotApp, self).__init__(app, widget, projectname)
+		super(QshotApp, self).__init__(app, widget, projectname, errorlogger)
 
 		self.THINGS = {'BatchGuiApp':[],
 			           'tagCombo': {},
@@ -71,12 +71,11 @@ class QshotApp(_qshot_core.Application):
 
 	def import_take(self, args):
 		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window, 
+		gui = self.THINGS['import_take'] = ImportTakeDialog(self.window,
 		                                                    args['target_take'])
 		gui.resize(1000,700)
 		gui.show()
-		
-				
+
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
 		entities = entities or self.selectedEntities(page)
@@ -90,6 +89,16 @@ class QshotApp(_qshot_core.Application):
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()
+
+
+	def resubmit_comp_render(self, entities, batch, create_new_version): # FIXME 7663 crappy signal_command
+		#entities = kwargs['entities']#.get('entities', self.selectedEntities(page))
+		if not batch:
+			self.show_warning('Gui render on farm not implemented')
+			return
+		import qshot.sm.nuke.resubmit_comp_render as resubmit
+		reload(resubmit)
+		resubmit.resubmit_comp_render(entities, batch, create_new_version, self)
 
 
 	#---------------------------------------------------------------------------
@@ -279,7 +288,7 @@ viewManager() viewManager
 			_qshot._update_session_info('result','restart')
 		except:
 			pass
-		pyfile = _qshot.ROOT + "/MAIN.pyw"
+		pyfile = _qshot.ROOT_PACKAGE + "/qshot_main.pyw"
 		if not pyw:
 			pyfile = _qshot.ROOT + "/gui/main.py"
 		os.startfile(pyfile)

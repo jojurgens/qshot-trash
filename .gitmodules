@@ -1,6 +1,0 @@
-[submodule "C:/qvisten_pipeline/qshot-dev/qshot/programs/shotgun/shotgun_api3"]
-	path = C:/qvisten_pipeline/qshot-dev/qshot/programs/shotgun/shotgun_api3
-	url = https://github.com/shotgunsoftware/python-api.git
-[submodule "web/django2"]
-	path = web/django2
-	url = https://flipthefrog@bitbucket.org/flipthefrog/qshite-django.git

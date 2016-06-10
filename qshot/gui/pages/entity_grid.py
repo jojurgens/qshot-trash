@@ -2,7 +2,6 @@ import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
 import qshot.reader2 as read
 import qshot.qgrid.controller
@@ -12,6 +11,7 @@ import entity_grid_load
 import qshot.api.requests as requests
 import qshot.application
 
+from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOAD_LOGGING = False
 
@@ -633,13 +633,23 @@ class Grid(entity_grid_inject.GridInject,
 		if isinstance(column, dict):
 			column_code = column['code'] # save tag from Details bug
 		else:
-			column_code = column.code
+			column_code = column['code']
+			
+		# ASSET VALIDATE HACK
+		if self.page_type=='Asset' and column_code == 'code':
+			if value == rowdata[column_code]:
+				# This method is called when user leaves the asset name column,
+				# even without changing it. Avoid showing annoying rename warning
+				# when user hasn't actually done anything
+				return
+##			else:
+##				raise RuntimeError('nothing has changed: %s=%s' % (column['code'], value))
 
-		if not self.APP.validate(self.page_type, column_code, rowdata, value):
-			# Just reload whole grid, so updated value is removed.
-			# Of course this should be done in a  better way
-			self.reload()
-			return
+			if not self.APP.validate(self.page_type, column_code, rowdata, value):
+				# Just reload whole grid, so updated value is removed.
+				# Of course this should be done in a better way
+				self.reload()
+				return
 
 		self.APP.setBusyCursor(2000)
 
@@ -739,3 +749,13 @@ class Grid(entity_grid_inject.GridInject,
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
 		return self.popup
+
+	def _debug_info(self):
+		errlog = {'ERRLOG:current_filters': self._current_filters,
+		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
+		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
+		                              for x in self.view2().getSelected()\
+		                              if not x.treeItemx.isGroupingRow],
+		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
+		          'ERRLOG:view': self.view2()}
+		return errlog

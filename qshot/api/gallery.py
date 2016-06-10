@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 __all__ = ['find', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
 
 # fail rb16 rb25
@@ -13,6 +15,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import time
+import qshot
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
@@ -167,11 +170,12 @@ def create(entity, dropped,
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
 			args['%s_id' % link_type] = entity['%s_id' % link_type]
-			args['type'] = entity['step']			
+			args['type'] = entity['step']
 			args['link_type']    = entity['link_type']
-			
+
 			# linkname will be wrong - need query, but fix that later
 			link_name    = entity['code']
+
 		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
@@ -180,17 +184,17 @@ def create(entity, dropped,
 ##		#elif entity['entity_type']=='Project':
 ##		#	args['project_id'] = entity['id']
 
-		no_fucking_unicode = {} # raymond bug fix
+		check_unicode_keywords = {} # raymond bug fix
 		for k,v in args.items():
 			if isinstance(k, unicode):
 				print 'AssetFile drop: keywords must be strings:',k
-			no_fucking_unicode[str(k)] = v
+			check_unicode_keywords[str(k)] = v
 
 		if verbosity == 3:
-			for k, v in no_fucking_unicode.items():
+			for k, v in check_unicode_keywords.items():
 				_log(3, '{0:>16} - {1}'.format(k,v), 3)
 
-		record = AF(**no_fucking_unicode)
+		record = AF(**check_unicode_keywords)
 		_log(3, 'Created database record %s'%record, verbosity, start_time)
 		AF.session.add(record)
 		records.append(record)
@@ -236,7 +240,7 @@ def create(entity, dropped,
 			if thumb:
 				_log(2, 'Set thumbnail', verbosity, start_time)
 				if verbosity == 3:
-					for k, v in no_fucking_unicode.items():
+					for k, v in check_unicode_keywords.items():
 						_log(3, '{0:>16} - {1}'.format(k,v), 3)
 
 				record._thumbnail = str(thumb)
@@ -255,7 +259,7 @@ def create(entity, dropped,
 	elif existing_files:
 		message = ('File already added', 'Files already added')[len(existing_files)>1]
 	else:
-		message = 'Whatev'
+		message = (u"Something didn't work. Maybe the file is corrupt, or the path contains Æ Ø Å")
 
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
@@ -396,7 +400,7 @@ def extract_video_thumbnail(f):
 	                                     imageFileName = f.stem + '.jpg',
 	                                     overwrite=True)
 	if not movie_image.exists()\
-	   or movie_image.size()==0:
+	   or movie_image.size_kb()==0:
 		movie_image = Path(qshot.storage('filetypes') + '/movie.png')
 	return movie_image
 

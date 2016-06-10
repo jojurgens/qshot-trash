@@ -79,11 +79,11 @@ class ViewContextMenu(QtGui.QMenu):
 		data = {}
 		try:
 			f = self.first.sourcedata
-			data['first selected entity'] = (f.get('projectname'), f.get('code'),
-			                                 f.get('id'), f.get('entity_type'))
+			data['ERRLOG: first selected entity'] = (f.get('projectname'), f.get('code'),
+			                                        f.get('id'), f.get('entity_type'))
 			window = self.parent().topLevelWidget()
 			page = window.current_page()
-			data['page'] = page
+			data['ERRLOG: page'] = page
 		except:
 			pass
 		return data
@@ -396,6 +396,8 @@ class ViewContextMenu(QtGui.QMenu):
 		#    and not QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
 
 		self.addMenu(self.thumbnailMenu)
+		self.thumbnailMenu.signal_set_dirty.connect(
+		    lambda x: self.signal_set_dirty.emit(x))
 
 
 
@@ -482,10 +484,10 @@ class ViewContextMenu(QtGui.QMenu):
 			metrics = QtGui.QFontMetrics(tipFont)
 			textWidth = sorted([metrics.width(x) for x in tip.split('\n')])[-1]
 			if availableSpace < textWidth:
-				print 'Not enough space for tooltip:', availableSpace, textWidth
+				#print 'Not enough space for tooltip:', availableSpace, textWidth
 				pos = QtCore.QPoint(actionGeo.x() - textWidth - 10, actionGeo.y() - 20)
 			else:
-				print 'Got space:', availableSpace
+				#print 'Got space:', availableSpace
 				pos = QtCore.QPoint(actionGeo.x()+self.rect().width(), actionGeo.y() - 20)
 
 			if tip != action.text() and tip+'...' != action.text():
@@ -508,6 +510,8 @@ def dontDarkenDisabled(self):
 
 class ThumbnailMenu(QtGui.QMenu):
 	__debug = register_logger(_LOGNAME+'.ThumbnailMenu').debug
+	signal_set_dirty = QtCore.Signal(object)
+
 	def __init__(self, parent, mouseClickPosition):
 		super(ThumbnailMenu, self).__init__(parent)
 		DADDY = parent
@@ -614,12 +618,22 @@ class ThumbnailMenu(QtGui.QMenu):
 ##			           qicons.gui.thumbnail_refresh, enabled=True)
 
 	def open_thumbnail_parent(self, what):
-		thumbnail = self.first.sourcedata['thumbnail']
+		import datetime # *may* need it for thummbnail eval
+		data = self.first.sourcedata
+		if 'thumbnail' in data:
+			thumbnail = data['thumbnail']
+		else:
+			if 'thumbnail' in data['version_latest']:
+				thumbnail = data['version_latest']['thumbnail']
+			else:
+				import datetime
+				thumbnail = data['version_latest']['thumbnail'] \
+				    = eval(data['version_latest']['_thumbnail'])
+
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
 			print 'thumbnail still deferred'
-			import datetime # *may* need it for thummbnail eval
 			thumbnail = eval(self.first.sourcedata['_thumbnail'])
 
 		#pth = self.first.sourcedata['thumbnail']
@@ -816,7 +830,7 @@ class CopyMenu(QtGui.QMenu):
 		except:
 			# guess this has unicode - so keep it as is
 			pass
-			
+
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:

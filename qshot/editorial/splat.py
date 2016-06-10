@@ -45,7 +45,10 @@ def split_shot(project, shot,
 	                edit_in = second_shot_startframe)
 	print new_shot
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
-		print '    ',k.ljust(20), getattr(new_shot, k)
+		try:
+			print '    ',k.ljust(20), getattr(new_shot, k)
+		except:
+			pass
 
 	for code in sorted(shot_columns.keys()):
 		column = shot_columns[code]

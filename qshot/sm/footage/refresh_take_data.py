@@ -93,4 +93,8 @@ if __name__=='__main__':
 	projectname = sys.argv[1]
 	in_progress = sys.argv[2] in ('1','True')
 	refresh_takes(projectname, in_progress)
-	print 'Done', round(time.time()-tm, 3)
+	TM = int(time.time()-tm)
+	if TM < 120:
+		print 'Finished in %s seconds' % TM
+	else:
+		print 'Finished in %s minutes' % round(TM / 60, 1)

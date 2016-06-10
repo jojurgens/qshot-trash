@@ -1,12 +1,11 @@
+# -*- coding: utf-8-*-
+
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 SAVED_NEW = []
 import os, sys, time
 import datetime as dt
 import socket
-
-print __file__
-print sys.argv[1:]
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -23,6 +22,7 @@ if 'maya' not in sys.executable:
 # ------------------------------------------------------------------------------
 
 NEW_FUCKSHITTERS = []
+import qshot
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version
@@ -34,15 +34,8 @@ import qshot.thumbnail
 
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
-PRINT = True
-def LOG(text, prnt=PRINT):
-	if prnt:
-		try:
-			if prnt:
-				print text
-		except UnicodeEncodeError:
-			print 'unicode waffles'
-	sys.stdout.flush()
+
+PRINT = qshot.PRINT # lambda *x: x
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
@@ -50,6 +43,8 @@ FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
 EMPTY_DIRS = []
 TOO_SHORT = []
 
+PRINT(__file__    , flush=False)
+PRINT(sys.argv[1:], flush=True)
 
 def CODE(projectname, step, shotname, path):
 	path = unicode(path.replace('\\','/'))
@@ -309,16 +304,16 @@ def	find_versions_on_disk(step,
 	fileversions = []
 
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		LOG('\nscanning %i of %i subdirs: %s' \
-		    % (i+1, len(render_subdirs), subdir), prnt=prnt)
+		PRINT('\nscanning %i of %i subdirs: %s' \
+		    % (i+1, len(render_subdirs), subdir), flush=True)
 		if not subdir.exists():
-			print('Missing folder: %s' % subdir)
+			PRINT('Missing folder: %s' % subdir, flush=True)
 			continue
 		files = subdir.files()
 
 		if not files:
 			# Add to list of too short imseqs. This isnt't returned; deal with it yourself
-			print('empty: '+subdir)
+			PRINT('empty: '+subdir, flush=True)
 			EMPTY_DIRS.append(subdir)
 			continue
 
@@ -330,7 +325,7 @@ def	find_versions_on_disk(step,
 		                                       exclude_filetypes=exclude_filetypes)
 
 		if not imseqs:
-			#LOG('no imseqs found (%i files)'  % len(files))
+			#PRINT('no imseqs found (%i files)'  % len(files)flush=)
 			continue
 		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
@@ -340,7 +335,7 @@ def	find_versions_on_disk(step,
 			           % (len(files),
 			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
-			LOG(message)
+			PRINT(message)
 
 ##		check_errors = [v for v in fileversions \
 ##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
@@ -517,10 +512,9 @@ def save_versions(projectdir,
 	# print '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
 
-	try:
-		LOG('save_versions(**'+unicode(locals())+')')
-	except:
-		LOG('save_versions(**UNICODE ERROR)')
+	PRINT(u'save_versions(**'+unicode(locals())+')',
+          error_text='save_versions(**UNICODE ERROR)',
+          flush=True)
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -531,7 +525,7 @@ def save_versions(projectdir,
 		db_version_dict = {}
 		for v in db_versions:
 			if not v.path_base:
-				LOG('VERSION ERROR %s' % v)
+				PRINT('VERSION ERROR %s' % v, flush=True)
 			else:
 				db_version_dict[v.path_base.lower()] = v
 		#dict((v.path_base.lower(), v) for v in db_versions)
@@ -637,11 +631,9 @@ def save_versions(projectdir,
 						UPDATES.append((key,value))
 
 		if UPDATES and db_version.id:
-			sys.stdout.flush()
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
-			print '[SCAN_VERSIONS] Updated %s' % db_version
-			print '[SCAN_VERSIONS]     ', ', '.join(keys_values)
-			sys.stdout.flush()
+			PRINT('[SCAN_VERSIONS] Updated %s' % db_version, flush=False)
+			PRINT('[SCAN_VERSIONS]     %s' % ', '.join(keys_values), flush=True)
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -653,9 +645,7 @@ def save_versions(projectdir,
 	SAVED_NEW.extend(db_versions_new)
 
 	if db_versions_new:
-		sys.stdout.flush()
-		print '\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new])
-		sys.stdout.flush()
+		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
 
 	return db_versions_new, db_versions_updated
 
@@ -686,7 +676,7 @@ def set_master(versions, step, take=None, commit=False):
 
 		if any([v.master is True for v in extra_layers]):
 			for v in extra_layers:
-				print('set_master: Version is master, but is not master layer: %s' % v)
+				PRINT('set_master: Version is master, but is not master layer: %s' % v, flush=True)
 				v.master = False
 
 ##		real_versions = [v for v in main_versions
@@ -699,13 +689,13 @@ def set_master(versions, step, take=None, commit=False):
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			if main_versions:
-				print('set_master: All master layer versions are urge/omit; use last one: %s' % v)
+				PRINT('set_master: All master layer versions are urge/omit; use last one: %s' % v, flush=True)
 				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True
 				if commit:
 					Version.commit()
 			else:
-				print('set_master: Found no master versions on shot %s' % versions[0].shot_id)
+				PRINT('set_master: Found no master versions on shot %s' % versions[0].shot_id, flush=True)
 
 			return
 
@@ -713,17 +703,17 @@ def set_master(versions, step, take=None, commit=False):
 			if v.layer == 'main':
 				if v.status in ('purge','purged','omt','missing'):
 					if v.master:
-						print('set_master: Unset master on version with status %s: %s)' % (v.status,v))
+						PRINT('set_master: Unset master on version with status %s: %s)' % (v.status,v), flush=True)
 				else:
 					if found_master:
 						if v.master is True:
-							print('set_master: Unset old master on %s; new master is %s' % (v, current_master))
+							PRINT('set_master: Unset old master on %s; new master is %s' % (v, current_master), flush=True)
 							v.master = False
 					else:
 						# first decent version
 						# todo: check length
 						if v.master in (False, None):
-							print('set_master: Set MASTER: %s' % v)
+							PRINT('set_master: Set MASTER: %s' % v, flush=True)
 							v.master = True
 						found_master = True
 						current_master = v
@@ -735,7 +725,7 @@ def set_master(versions, step, take=None, commit=False):
 			try:
 				versions[0].master = take.main
 			except:
-				print 'Failed to set version.master to Take.main (%s)' % take.main
+				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
 			#if 'anim1' in versions[0].code or step=='comp':
 			#	versions[0].master = True
 		else:
@@ -893,7 +883,7 @@ def scan_shot(project,
 
 
 	if not versions_on_disk:
-		print 'No versions on', shot
+		PRINT('No versions on %s' % shot, flush=True)
 		return []
 
 	if len(versions_on_disk)>1:
@@ -920,9 +910,9 @@ def scan_shot(project,
 	    save_versions(project.path_root, versions_on_disk, db_versions,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
 	for v in db_versions_new + db_versions_updated:
-		print v, '%s, %s files' % (v.newest, v.length)
-	print 'Updated Qshot versions on %s %s in %s seconds' \
-	      % (shot.code, step, round(time.time()-tm,1))
+		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
+	PRINT('Updated Qshot versions on %s %s in %s seconds' \
+	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
@@ -949,7 +939,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 if __name__=='__main__':
 	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
-	print 'scan_shot start'
+	PRINT('scan_shot start', flush=True)
 	scan_shot(*sys.argv[1:])
 	#  C:/python26/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
 	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0

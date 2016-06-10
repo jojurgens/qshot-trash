@@ -522,3 +522,6 @@ class GridLoader(object):
 			return time.time(), time_load, message
 		else:
 			return time.time(), 0, message
+
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
