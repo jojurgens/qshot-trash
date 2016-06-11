@@ -2,7 +2,6 @@
 
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.entities.note.note_widgets as note_widgets
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
 import qshot.entities.note._base_classes as base
 
 

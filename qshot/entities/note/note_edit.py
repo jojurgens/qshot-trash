@@ -13,13 +13,14 @@ import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note.note_widgets as note_widgets
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
+import qshot.entities.note.note_scratch as note_scratch
 import qshot.entities.note.page.note_cell as note_cell
 import qshot.entities.user.find as user_find
 import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets.dialogs as qt_dialogs
 import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
@@ -297,7 +298,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _onEditingStuff(self):
-		self._log.debug(state)
+		self._log.debug('')
 		#self._set_dirty()
 		subject = self.gui.f_subject_edit.text()
 		content = self.gui.f_content_edit.toPlainText()
@@ -320,7 +321,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		Model, Texture, Rig etc for assets; Anim, Light, Comp etc for shots.
 		Entity steps are project dependent, so the combo will show different steps
 		for a shot from a 3d movie amd a stop motion movie."""
-		self._log.debug2(state)
+		self._log.debug2('')
 		if self.config_page['page_type'] == 'Ticket':
 			return
 		import qshot.config_tasks as config_tasks
@@ -448,7 +449,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _setStepFromSubject(self, text):
 		self._log.info('')
 		stepCombo = self.gui.step_combo
-		firstword, step = notepanel_scratch.get_step_from_text(text, stepCombo.data)
+		firstword, step = note_scratch.get_step_from_text(text, stepCombo.data)
 
 		if step and stepCombo.currentText().lower() != step['code']:
 			stepCombo.set_value(step['code'], blockSignals=True)
@@ -647,10 +648,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		menu = entity_widgets.EntityMenu(self.gui.step_button)
 		menu.add_items(steps, 'name', True, current_step)
 		self.gui.step_button.setMenu(menu)
-		notepanel_scratch._set_step_button_icon(self, steps, current_step)
+		note_scratch._set_step_button_icon(self, steps, current_step)
 
-		menu.signal_entitymenu_changed.connect(lambda step: notepanel_scratch.set_step(self, note, step))
-		menu.signal_entitymenu_changed.connect(lambda step: notepanel_scratch._set_step_button_icon(self, steps, step))
+		menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
+		menu.signal_entitymenu_changed.connect(lambda step: note_scratch._set_step_button_icon(self, steps, step))
 
 
 	def __create(): pass
@@ -687,7 +688,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		def strip_step_from_subject(subject):
 			# 2.6 autostep
-			firstword, step = notepanel_scratch.get_step_from_text(subject, steps)
+			firstword, step = note_scratch.get_step_from_text(subject, steps)
 			if step:
 				if subject.lower().startswith(firstword+':'):
 					subject = subject[len(firstword)+1:].strip()
@@ -1015,7 +1016,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			return
 
 		note_id = self._note_values['id']
-		if not notepanel_scratch.filepath_unicode_check(self, path):
+		if not qt_dialogs.filepath_unicode_check(self, path):
 			return
 
 		self.setCursor(Qt.BusyCursor)

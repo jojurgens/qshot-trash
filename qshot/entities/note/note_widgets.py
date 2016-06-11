@@ -6,7 +6,6 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 from qshot.entities.note.page.note_cell import _ICONS2
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True

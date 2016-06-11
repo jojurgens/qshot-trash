@@ -19,7 +19,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
 		slected = self.selectedEntities()
-		import qshot.entities.note.notepanel_scratch as notepanel_scratch
 
 		import qshot.gui.widgets as entity_widgets
 		self.stepMenu = entity_widgets.EntityMenu(self)

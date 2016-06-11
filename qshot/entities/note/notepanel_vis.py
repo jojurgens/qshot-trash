@@ -1,8 +1,6 @@
 import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
-import qshot.entities.note.notepanel_scratch as notepanel_scratch
-reload(notepanel_scratch)
 
 if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
