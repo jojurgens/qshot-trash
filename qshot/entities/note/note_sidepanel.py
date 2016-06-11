@@ -43,7 +43,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
 	def __init__(self, parent, config_page, DEMO=False):
-		self.__critical('')
+		self._log.info('')
 		super(NoteWidget, self).__init__(parent)
 		self.setObjectName('NoteWidget')
 		self.APP = qshot._get_app_from_parent(parent)
@@ -89,13 +89,14 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		ONLY called by entity_page.LoadManager.loadNotes()
 		"""
-		# Check visibility state of panel. It may have been auto hidden because nothing
-		# was selected in main grid. If so, we want to show it again and load notes.
-		# On the other hand, it may be hidden because user has minimized dock or
-		# selected another tab, in which case we won't do anything
-		self.__debug('LOAD %s/%s' % (link_type, linked_entity))
+		self._log.info('LOAD %s/%s' % (link_type, linked_entity))
 
-		if not 'rv/bin' in sys.executable.replace('\\','/').lower()\
+		# Check visibility state of panel. If it's been hidden because
+		# nothing was selected in main grid, we want to show it again and
+		# load notes.
+		# On the other hand, it may be hidden because user has minimized panel
+		# or selected another tab, in which case we won't do anything.
+		if 'rv/bin' not in sys.executable.replace('\\','/').lower()\
 		   and (not self.isVisible() and self.state!='hidden'\
 				or self.width()==0):
 			LOG('note sidepanel hidden; cancel load')
@@ -171,9 +172,11 @@ class NoteWidget(note_widgets._NoteWidget):
 			                                      linked_entity['code']))
 
 
+	def __actions(self): pass
+
 	def add_note(self):
 		"""Set gui mode to CreateNew (hide some and show other widgets)"""
-		self.__debug('')
+		self._log.debug('')
 		if not self.isVisible() or self.width() < 40 and not self.linked_entity:
 			QtGui.QMessageBox.warning(self, "This is a stupid bug",
 						               'Note panel not visible',
@@ -197,7 +200,6 @@ class NoteWidget(note_widgets._NoteWidget):
 						               QtGui.QMessageBox.Ok)
 			return
 
-
 		self.headerWidget.titleLabel.setText(
 			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
 				                          self.linked_entity['code']))
@@ -211,7 +213,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def closeNote(self): # 2.5/3.0 sync 2015-09-03
-		#LOG('')
+		self._log.debug('')
 		note_id = self.box._note_values['id'] # rollbar readable
 		note = Note.find_one(Note.id==note_id)
 		note.closed = True
@@ -235,7 +237,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
-		LOG('')
+		self._log.debug('')
 		note = Note.find_one(Note.id==self.box._note_values['id'])
 		note.closed = False
 		note.commit()
@@ -252,6 +254,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		NoteWidget.toggleShowClosedNotes()
 		noteEditArea.signal_request_reload signal
 		"""
+		self._log.debug('')
 		# This reloads entire NoteGrid, which might be overkill - close_note(),
 		# for example already does a db request for the note that is being saved.
 		# but reloading everything helps us know for sure that everything is
@@ -310,7 +313,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def clearNotes(self, caller=''):
-		LOG(caller)
+		self._log.debug('')
 		self.GRID.ENTITY_LIST2 = None
 		self.GRID.view2().clear()
 		self.headerWidget.titleLabel.setText(' ')
@@ -319,7 +322,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __build(): pass
 
 	def build(self): # gui
-		self.__debug('')
+		self._log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		self.GRID = self._build_grid()
 
@@ -368,13 +371,13 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.setStretchFactor(1,100)
 
 	def _build_header(self): # gui
-		self.__debug('')
+		self._log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		self.mainLayout.addWidget(self.headerWidget)
 
 
 	def _build_grid(self): # gui
-		self.__debug('')
+		self._log.debug('')
 		args = dict(DADDY          = self,
 				    MEGA           = self.APP,
 				    parent_widget  = self,
@@ -409,6 +412,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_open_close_buttons(self): # gui
+		self._log.debug2('')
 		self.openCloseButtons = OpenCloseButtons(self)
 		self.openCloseButtons.build()
 		self.widgets.update({
@@ -418,7 +422,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _build_editbox(self): # gui
-		self.__debug('')
+		self._log.debug2('')
 		noteEditArea = note_edit.NoteEditArea(self, self.config_page,
 				                              self, self.widgets)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
@@ -428,6 +432,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _on_hotkey_pressed(self, hotkey):
 		"""Renamed from PANEL_on_hotkey_pressed"""
+		self._log.debug(hotkey)
 		if hotkey=='Ctrl+S':
 			if self.box.isEditing() or self.box.isCreating():
 				self.box.save_note()
@@ -452,17 +457,18 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _after_parent_grid_selection_changed_DATA(self, view, rows):
-		self.__debug('')
+		self._log.debug('')
 		self._after_parent_grid_selection_changed(view, rows)
 
 
 	def _after_parent_grid_selection_changed_VIEW(self, view, rows):
-		self.__debug('')
+		self._log.debug('')
 		self._after_parent_grid_selection_changed(view, rows)
 
 
 	def _after_parent_grid_selection_changed(self, view, rows):
 		"""Renamed from PANEL__after_parent_grid_selection_changed"""
+		self._log.debug('')
 		saved_changes = self.box.check_for_unsaved_changes()
 	##	, highlight_errors=False, show_error_messages=True, select_note=False)
 		if saved_changes:
@@ -478,6 +484,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):
+		self._log.debug('')
 		self.show_closed_notes_checkBox.setText(
 			'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
 
@@ -488,28 +495,25 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __state(): pass
 
 	def toggleShowClosedNotes(self, on_off):
+		self._log.debug('')
 		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
 
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
+		self._log.debug('')
 		self.reloadNotes(note_id, caller='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
 	if CONFIG.SET_FOCUS_NOTE_GRID:
 		def set_focus_to_grid(self):
-			print 'focus', self.GRID.CONTROLLER.VIEW
-			self.GRID.CONTROLLER.VIEW.setFocus()
-
-
-	if CONFIG.SET_FOCUS_NOTE_GRID:
-		def set_focus_to_grid(self):
-			print 'focus', self.GRID.CONTROLLER.VIEW
+			self._log.debug('')
 			self.GRID.CONTROLLER.VIEW.setFocus()
 
 	def setCreateNoteMode(self, onOff, caller):
 		if self.REDES2IGN:
-			self.newNoteBox.setEditingEnabled(caller)	
+			self._log.debug('')
+			self.newNoteBox.setEditingEnabled(caller)
 
 	def _debug_info(self, detailed=True):
 		errlog = {
@@ -552,7 +556,8 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 
 class NoteGrid(grid.Grid):
-	__debug = register_logger(_LOGNAME+'.NoteGrid').debug
+	_log = register_logger(_LOGNAME+'.NoteGrid')
+	_log.debug2 = lambda x: x
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)
@@ -560,7 +565,7 @@ class NoteGrid(grid.Grid):
 
 	def load_notes(self, notes, select_row=True):
 		"""Renamed from grid_load"""
-		self.__debug('')
+		self._log.debug('')
 ##		if filter_hack:
 ##			self.HACK__UNFILTERED_NOTES = notes
 
@@ -592,6 +597,7 @@ class NoteGrid(grid.Grid):
 			self.select_default_row()
 
 	def select_default_row(self):
+		self._log.debug('')
 		view = self.view2()
 		rows = view.getRows(indexes=True)
 		if not rows:
@@ -604,9 +610,6 @@ class NoteGrid(grid.Grid):
 		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
 		view.selectRows([rows[-1]], blockSignals=isGrouping)
 		return rows[-1]
-
-	def load(self, notes, select_row=True):
-		raise Exception('DEPRECATEd: NoteGrid.load')
 
 
 if __name__=='__main__':

@@ -189,10 +189,6 @@ def isdeleted(widget):
 		import sip
 		return sip.isdeleted(widget)
 isValid = isdeleted
-<<<<<<< HEAD
-
-=======
->>>>>>> 2_3_3
 
 def loadUi(path, parent):
 	if QtCore.PYSIDE:

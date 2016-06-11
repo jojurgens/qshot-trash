@@ -1,5 +1,5 @@
-2.6-note3
-2.6-note3
+2.6n
+2.6n
 doc:2.6
 released:2016-05-27
 
