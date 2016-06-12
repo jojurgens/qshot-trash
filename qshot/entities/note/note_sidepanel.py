@@ -33,11 +33,81 @@ def qvBoxLayout(parent, objectName):
 	lay.setObjectName(objectName)
 	return lay
 
-class NoteWidget(note_widgets._NoteWidget):
-	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
-	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
-	__critical = register_logger(_LOGNAME+'.NoteWidget').critical
+class Requests(object):
+	def __init__(self, parent, config_page):
+		self.parent = parent
+		self.config_page = config_page
 
+##	def _find_qshot2(link_type, linked_entity, caller):
+##		return api_note.find_notes_by_linked_entity(link_type, linked_entity,
+##		                                            caller, extract=True)
+##
+##	def _find_qshot3(link_type, linked_entity, caller, replies):
+##		return api_note.find_notes_by(link_type, linked_entity,
+##				                      caller = caller,
+##				                      replies = replies)
+
+
+	def find_notes_by_linked_entity(self, link_type, linked_entity,
+	                                caller='', replies=None):
+		if replies is None:
+			replies = True
+		link_type = linked_entity['entity_type']
+		if linked_entity['entity_type'] == 'Note':
+			# hacky. Suppose we're on the note page
+			notes = [linked_entity]
+		else:
+			#self._log.debug2('')
+			#if link_type=='Task':
+			# fottland request 2014-09-18
+			# show ALL notes when selecting a task
+			find = api_note.find_notes_by_linked_entity
+			notes = find(link_type, linked_entity,
+			             caller=caller,
+			             extract=True,
+			             replies=True)
+
+##		elif linked_entity['entity_type'] == 'Note':
+##			# hacky. Suppose we're on the note page
+##			notes = [linked_entity]
+##
+##		else:
+##			if BETA3:
+##				notes = self._find_qshot3(link_type, linked_entity,
+##				                          caller = 'NoteWidget.load_notes',
+##				                          replies = replies)
+##			else:
+##				notes = self._find_qshot2(link_type, linked_entity,
+##				                          'NoteWidget.load_notes')
+
+		if not BETA3 and notes and not isinstance(notes[0], dict):
+			raise TypeError('notes should be dict')
+		return notes
+
+	def open_note(self, note):
+		note_id = note['id'] # rollbar
+		note = Note.find_one(Note.id==note_id)
+		note.closed = False
+		note.commit()
+		return note.extract()
+
+	def close_note(self, note):
+		note_id = note['id'] # rollbar
+		note = Note.find_one(Note.id==note_id)
+		note.closed = True
+		note.commit()
+		return note.extract()
+
+
+class Application(object):
+	def __init__(self, window, config_page):
+		self.window = window
+		self.config_page = config_page
+		self.requests = Requests(self, config_page)
+
+class NoteWidget(note_widgets._NoteWidget):
+	_log = register_logger(_LOGNAME+'.NoteWidget')
+	_log.debug2 = lambda x: x
 	signal_note_saved = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
@@ -47,8 +117,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		super(NoteWidget, self).__init__(parent)
 		self.setObjectName('NoteWidget')
 		self.APP = qshot._get_app_from_parent(parent)
+		self.NOTEAPP = Application(self, config_page)
 
-		self.__debug('')
 		self.DICT = self.__dict__
 		self.widgets = sdict()
 		self.state = ''
@@ -101,41 +171,27 @@ class NoteWidget(note_widgets._NoteWidget):
 				or self.width()==0):
 			LOG('note sidepanel hidden; cancel load')
 			return
+		# show warning if unsaved changes, and save bfore this kethod continues.
 		self.box.check_for_unsaved_changes()
-		self._setHeaderTitle(link_type, linked_entity)
 
-		self.setEntity(linked_entity)
+		# Now start the actual loading
+		self._setHeaderTitle(link_type, linked_entity) # maybe after setting entity?
+
+		#self.setEntity(linked_entity)
+		self.linked_entity = linked_entity
+		self.box.linked_entity = linked_entity
+
+		# Populate the StepCombo
+		self.edit_area.fillStepCombo(linked_entity)
+		self.edit_area.gui.label_5.setText('ASSWIPE'+linked_entity['entity_type'])
+		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 		if not self.linked_entity:
 			self.box.set_create_note_mode('no_entity')
 			return
 
-		notes = None
-		if link_type=='Task':
-			# fottland request 2014-09-18
-			# show ALL notes when selecting a task
-			if BETA3:
-				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-								                             linked_entity['linked_entity'],
-								                             caller='NoteWidget.load_notes',
-								                             replies=True)
-			else:
-				notes = api_note.find_notes_by_linked_entity(linked_entity['link_type'],
-								                             linked_entity['linked_entity'], True,
-								                             'NoteWidget.load_notes')
-		elif self.linked_entity['entity_type'] == 'Note':
-			# hacky. Suppose we're on the note page
-			notes = [self.linked_entity]
-		else:
-			if BETA3:
-				notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-			                                                 self.linked_entity,
-			                                                 caller='NoteWidget.load_notes',
-			                                                 replies=True)
-			else:
-				notes = api_note.find_notes_by_linked_entity(self.config_page['page_type'],
-			                                                 self.linked_entity, True,
-			                                                 'NoteWidget.load_notes')
+		notes = self.NOTEAPP.requests\
+		    .find_notes_by_linked_entity(link_type, linked_entity)
 
 		if notes:
 			self.GRID.load_notes(notes)
@@ -146,14 +202,16 @@ class NoteWidget(note_widgets._NoteWidget):
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
 
-	def setEntity(self, linked_entity):
-		self.linked_entity = linked_entity
-		self.box.linked_entity = linked_entity
-		self.edit_area._refresh_step_combo(linked_entity)
-		self.edit_area.gui.label_5.setText(linked_entity['entity_type'])
-		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
+##	def setEntity(self, linked_entity):
+##		self._log.info('setEntity %s' % linked_entity)
+##		self.linked_entity = linked_entity
+##		self.box.linked_entity = linked_entity
+##		self.edit_area.fillStepCombo(linked_entity)
+##		self.edit_area.gui.label_5.setText(linked_entity['entity_type'])
+##		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 	def _setHeaderTitle(self, link_type, linked_entity):
+		self._log.debug2('')
 		label = self.headerWidget.titleLabel
 		if link_type == 'Task':
 			# fottland request 2014-09-18
@@ -214,15 +272,13 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def closeNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
-		note_id = self.box._note_values['id'] # rollbar readable
-		note = Note.find_one(Note.id==note_id)
-		note.closed = True
-		note.commit()
-		self.reloadNotes(note.id, 'NoteWidget.closeNote')
+		note = self.box._note_values
+		self.NOTEAPP.requests.close_note(note)
+		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
 
 		# emit signal_note_closed. If this is the main Note page, it will be picked
 		# up by note_page.Page. _onNoteOpenCloseSave()
-		self.signal_note_closed.emit([note.id], 'NoteWidget.closeNote')
+		self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
 
 # 2015-09-01: This doesn't work
 ##		if self.box._note_values:
@@ -238,11 +294,10 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
-		note = Note.find_one(Note.id==self.box._note_values['id'])
-		note.closed = False
-		note.commit()
-		self.reloadNotes(note.id, 'NoteWidget.openNote')
-		self.signal_note_opened.emit([note.id], 'NoteWidget.openNote')
+		note = self.box._note_values
+		self.NOTEAPP.requests.open_note(note)
+		self.reloadNotes(note['id'], 'NoteWidget.openNote')
+		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -292,15 +347,14 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		if BETA3:
-			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-						                                 self.linked_entity,
-						                                 caller='PANEL_reload_all',
-						                                 replies=True)
-		else:
-			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-						                                 self.linked_entity)
-			notes = [n.extract() for n in notes]
+		notes = self.NOTEAPP.requests.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+		                                                          self.linked_entity,
+		                                                          caller='PANEL_reload_all',
+		                                                          replies=True)
+##		else:
+##			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+##						                                 self.linked_entity)
+##			notes = [n.extract() for n in notes]
 
 
 		self.GRID.load_notes(notes, select_row=False)#, filter_hack=True)
