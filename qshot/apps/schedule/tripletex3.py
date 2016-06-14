@@ -187,69 +187,89 @@ class TripletexReader(object):
 		users = dict((x['employee_id'], x) for x in users)
 		return users
 
+
 	def _make_summary(self):
+		EXTRA_DEBUG_DATA = True
 		#entities = {}
 		task_summaries = {}
-		for timelog in self.logentries_resolved:
-			for tsk in timelog._task_entries:
-				summary = {'summary': {'total_hours':0, 'days':[],
-				                       'text': [], 'users':{}, 'summary':[]},
-				           'timelog_entries': []}
-				task_summaries.setdefault(tsk._task_id, summary)
-				task_summaries[tsk._task_id]['timelog_entries'].append(tsk)
-		del(timelog, summary, tsk)
+		for timelog_entry in self.logentries_resolved:
+			for task_entry in timelog_entry._task_entries:
+				task_id = task_entry._task_id
+				task_summaries.setdefault(task_id, {'total_hours':0,
+				                                    'task_id': task_id,
+				                                    'days':[],
+				                                    'text': [],
+				                                    'users':{},
+				                                    #'summary':[],
+				                                    '_timelog_entries':[]
+				                          })
 
-		for task_id, x in task_summaries.items():
-			summary = x['summary']
-			timelog_entries = x['timelog_entries']
+				task_summaries[task_id]['_timelog_entries'].append(task_entry)
+		del(timelog_entry, task_id, task_entry)
+
+		for task_id, tasksum_data in task_summaries.items():
+			#summary = tasksum_data['summary']
+			#timelog_entries = x['timelog_entries']
 			#if len(timelog_entries)==1:
 			#	continue
-			for timelog in x['timelog_entries']:
-				username = timelog._user['shortname']
-				summary['users'].setdefault(username,
-				                            {'days': [], 'total_hours': 0, 'text':[]})
+			for timelog_entry in tasksum_data['_timelog_entries']:
+				username = timelog_entry._user['shortname']
+				tasksum_data['users'].setdefault(username, {'days': [],
+				                                            'total_hours': 0,
+				                                            'text':[]})
+				row_data = {'_step':  timelog_entry._step,
+				            'user':  username,
+				            'date':  timelog_entry.dato,
+				            'hours': timelog_entry._hours,
+				            '_timelog_entry': timelog_entry,
+				            'text':  ('{0} - {1}: {2} hours'\
+				                         .format(timelog_entry.dato, username, round(timelog_entry._hours,1)))}
+				row_data['_uuid'] = id(row_data)
 
-				row_data = {'step': timelog._step,
-				            'user': username,
-				            'date': timelog.dato,
-				            'hours': timelog._hours,
-				            'text':     ('{0} - {1}: {2} hours'\
-				                         .format(timelog.dato, username, round(timelog._hours,1)))}
-				row_data['uuid'] = id(row_data)
+				tasksum_data['users'][username]['days'].append(row_data)
+				tasksum_data['days'].append(row_data)
+				tasksum_data['text'].append(row_data['text'])
+				tasksum_data['users'][username]['total_hours'] += timelog_entry._hours
+				tasksum_data['total_hours'] += timelog_entry._hours
+				del(timelog_entry, username, row_data)
+			del(task_id, tasksum_data)
 
-				summary['users'][username]['days'].append(row_data)
-				summary['days'].append(row_data)
-				summary['text'].append(row_data['text'])
-				summary['users'][username]['total_hours'] += timelog._hours
-				summary['total_hours'] += timelog._hours
-		#self.task_summaries = task_summaries
 		self.tasks = []
-		for task_id, taskdata in task_summaries.items():
+		for task_id, tasksum_data in task_summaries.items():
 			task = self._tasks_by_id.get(task_id)
-			task['timelog'] = taskdata
+			task['metadata'] = {'text': tasksum_data['text'],
+			                    'total_hours': tasksum_data['total_hours'],
+			                    'users': tasksum_data['users'],
+			                    'summary': [],
+			                    'days':  sorted(tasksum_data['days'], key=lambda x: x['date'])}
 			self.tasks.append(task)
-		self
-
+##		self
+##
 ##		tasks_all = dict((x['id'],x) for x in self._tasks_by_name)
 ##		update_
 ##		for code, data in entities.items():
 ##			for step, step_entry in data.items():
-##				if step == 'total_hours':
-##					continue
-##				for user,user_data in step_entry['users'].items():
-##					summary = {
-##					    'user':        user,
-##					    'actual_days': len(user_data['days']),
-##					    'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
-##					    'start':       user_data['days'][0]['date'],
-##					    'end':         user_data['days'][-1]['date']
-##					}
-##					step_entry['summary'].append(summary)
-##					user
-##				step_entry['days']    = sorted(step_entry['days'], key=lambda x: x['date'])
-##				step_entry['summary'] = sorted(step_entry['summary'a], key=lambda x: x['start'])
-##
-##		return entities
+##				if step == 'total_hours': continue
+			for username, user_data in tasksum_data['users'].items():
+				# should combine this with loop above
+				user_entry = {
+			        'user':        username,
+			        'actual_days': len(user_data['days']),
+			        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
+			        'start':       user_data['days'][0]['date'],
+			        'end':         user_data['days'][-1]['date']
+			    }
+				task['metadata']['summary'].append(user_entry)
+
+			#task['metadata']['days']    = sorted(tasksum_data['days'], key=lambda x: x['date'])
+			#task['metadata']['days']    = sorted(tasksum_data['days'], key=lambda x: x['date'])
+			task['metadata']['summary'] = sorted(task['metadata']['summary'], key=lambda x: x['start'])
+
+			for day in task['metadata']['days']:
+				for k, v in day.items():
+					if k.startswith('_'):
+						del(day[k])
+		#return task_summaries
 
 
 	def print_logentries(self):
@@ -449,7 +469,7 @@ def apply_timelogs_to_tasks(tripletex_data):
 		if ttask:
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 			                      'id': dbtask.id}
-			tasksum = ttask['timelog']['summary']
+			tasksum = ttask['metadata']
 
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
@@ -481,7 +501,9 @@ def apply_timelogs_to_tasks(tripletex_data):
 						                .format(dbtask.code+':', dbtask.remaining, remaining))
 					UPDATES[dbtask.id]['remaining'] = remaining
 
-			metadata = {'days': tasksum['days'], 'summary': tasksum['summary']}
+			metadata = {'total_hours': tasksum['total_hours'],
+			            'days': tasksum['days'],
+			            'summary': tasksum['summary']}
 			dbtask._metadata = str(metadata)
 
 		else:
@@ -524,18 +546,20 @@ def apply_timelogs_to_tasks(tripletex_data):
 
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 	                      name = 'Tripletex update task',
-	                      project_id = shots[0].project_id,
-	                      projectname = projectname,
+	                      project_id = db_tasks[0].project_id,
+	                      projectname = db_tasks[0].projectname,
 	                      text = ('Exported from Tripletex %s - %i changes.'
 	                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
-	                                 len(changes))),
-	                      data = {'source': "S:/Schedule/Timeoversikt.csv",
+	                                 len(updates_text))),
+	                      data = {'source': tripletex_data._csv_path,
 	                              'source_date': date,
-	                              'changes': changes})
+	                              'changes': updates_text})
 	activity.add_to_session()
-	activity.commit()
 
-	db.batch_update2(UPDATES)
+	UPDATES = [x for x in UPDATES.values() if len(x)>2]
+	result = db.batch_update2(UPDATES)
+	activity.commit()
+	return UPDATES, result
 
 if __name__=='__main__':
 	import time
