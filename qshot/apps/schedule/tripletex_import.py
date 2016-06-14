@@ -566,9 +566,11 @@ def apply_timelogs_to_tasks(tripletex_data):
 					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
 
+
+	UPDATES = [x for x in UPDATES.values() if len(x)>2]
 	date = Path(tripletex_data._csv_path).created().datetime
 
-	if updates_text:
+	if UPDATES:
 		print 'CHANGES:'
 		print '\n'.join(updates_text)
 ##		text = []
@@ -594,7 +596,6 @@ def apply_timelogs_to_tasks(tripletex_data):
 	                              'changes': updates_text})
 	activity.add_to_session()
 
-	UPDATES = [x for x in UPDATES.values() if len(x)>2]
 	result = db.batch_update2(UPDATES)
 	activity.commit()
 	return UPDATES, result
