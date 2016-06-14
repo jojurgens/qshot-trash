@@ -237,39 +237,32 @@ class TripletexReader(object):
 		self.tasks = []
 		for task_id, tasksum_data in task_summaries.items():
 			task = self._tasks_by_id.get(task_id)
-			task['metadata'] = {'text': tasksum_data['text'],
-			                    'total_hours': tasksum_data['total_hours'],
-			                    'users': tasksum_data['users'],
-			                    'summary': [],
-			                    'days':  sorted(tasksum_data['days'], key=lambda x: x['date'])}
+			task['metadata'] = TaskSummary(text = tasksum_data['text'],
+			                               total_hours =  tasksum_data['total_hours'],
+			                               users = tasksum_data['users'],
+			                               #summary = [],
+			                               days = sorted(tasksum_data['days'], key=lambda x: x['date']))
 			self.tasks.append(task)
-##		self
+####		self
+####
+####		tasks_all = dict((x['id'],x) for x in self._tasks_by_name)
+####		update_
+####		for code, data in entities.items():
+####			for step, step_entry in data.items():
+####				if step == 'total_hours': continue
+##			for username, user_data in tasksum_data['users'].items():
+##				# should combine this with loop above
+##				user_entry = {
+##			        'user':        username,
+##			        'actual_days': len(user_data['days']),
+##			        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
+##			        'start':       user_data['days'][0]['date'],
+##			        'end':         user_data['days'][-1]['date']
+##			    }
+##				task['metadata']['summary'].append(user_entry)
 ##
-##		tasks_all = dict((x['id'],x) for x in self._tasks_by_name)
-##		update_
-##		for code, data in entities.items():
-##			for step, step_entry in data.items():
-##				if step == 'total_hours': continue
-			for username, user_data in tasksum_data['users'].items():
-				# should combine this with loop above
-				user_entry = {
-			        'user':        username,
-			        'actual_days': len(user_data['days']),
-			        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
-			        'start':       user_data['days'][0]['date'],
-			        'end':         user_data['days'][-1]['date']
-			    }
-				task['metadata']['summary'].append(user_entry)
-
-			#task['metadata']['days']    = sorted(tasksum_data['days'], key=lambda x: x['date'])
-			#task['metadata']['days']    = sorted(tasksum_data['days'], key=lambda x: x['date'])
-			task['metadata']['summary'] = sorted(task['metadata']['summary'], key=lambda x: x['start'])
-
-			for day in task['metadata']['days']:
-				for k, v in day.items():
-					if k.startswith('_'):
-						del(day[k])
-		#return task_summaries
+##			task['metadata']._cleanup()
+##		#return task_summaries
 
 
 	def print_logentries(self):
@@ -405,13 +398,58 @@ class TimeLogEntry(sdict):
 
 
 class TaskTimeLog(sdict):
-	pass
+	"""::
+	  {'_entity_count': 1,
+	  '_entity_type': 'Asset',
+	  '_hours': 7.5,
+	  '_step': 'model',
+	  '_task': {'code': u'stella_model', 'id': 62091L, 'step': u'model'},
+	  '_task_id': 62091L,
+	  '_timelog_entry': <TimeLogEntry(model:stella - Frode, 2016-03-21) 0x5D25898L>,
+	  '_user': {u'code': u'Frode_Mohrsen',
+				u'employee_id': 16L,
+				u'id': 45L,
+				u'shortname': u'Frode'},
+	  'aktivitet navn': 'ASSET: 02 Model',
+	  'ansatt': 'Frode Mohrsen',
+	  'ansattnummer': 16,
+	  'kommentar': 'MODEL: Stella',
+	  'timer': 7.5,
+	  'uke': 12
+	  ...}
+	"""
+	def __init__(self, *args, **kwargs):
+		super(TaskTimeLog, self).__init__(*args, **kwargs)
+
+class TaskSummary(sdict):
+	def __init__(self, *args, **kwargs):
+		super(TaskSummary, self).__init__(*args, **kwargs)
+		self.summary = []
+		for username, user_data in self.users.items():
+			# should combine this with loop above
+			user_entry = {
+		        'user':        username,
+		        'actual_days': len(user_data['days']),
+		        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
+		        'start':       user_data['days'][0]['date'],
+		        'end':         user_data['days'][-1]['date']
+		    }
+			self.summary.append(user_entry)
+
+			#def _cleanup(self):
+		self.summary = sorted(self.summary, key=lambda x: x['start'])
+
+		for i, day in enumerate(self.days):
+			#day = self.days[i] = day.copy()
+			for k, v in day.items():
+				if k.startswith('_'):
+					del(day[k])
 
 
 
 def apply_timelogs_to_tasks(tripletex_data):
 	"""
-	Get the Tripletex entry for each shot's sequence. Each entry shows all
+	Extract the relevant  the Tripletex entry for each shot's sequence. Each entry shows all
 	the hours worked and all the artists for each step on the sequence, and is
 	formatted like this:
 
