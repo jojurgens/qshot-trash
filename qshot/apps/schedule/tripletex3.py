@@ -21,9 +21,10 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
-#CSV_DIR = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule'
-CSV_DIR = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
-CSV_DIR = 'S:/Schedule'
+CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
+RAW_INPUT     = 'qshot-dev' not in __file__
+
+#CSV_DIR = 'S:/Schedule'
 #-------------------------------------------------------------------------------
 
 if __name__=='__main__':
@@ -53,38 +54,6 @@ if __name__=='__main__':
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
-##def update_employee_id(csvpath):
-##	with open(csvpath, 'rt') as f:
-##		reader = csv.reader(f, dialect='Tripletex')
-##		rows = [row for row in reader]
-##		headers = [x.lower() for x in rows.pop(0)]
-##		for i, row in enumerate(rows):
-##			rows[i] = dict(zip(headers, row))
-##	import qshot.sql.model as m
-##	userlist = m.User.find()#m.User.employee_id==None)
-##	users = {}
-##	dupes = []
-##	for x in userlist:
-##		if x.firstname in users  or x.firstname in dupes:
-##			print 'DUPE', x.firstname
-##			#del(users[x.firstname])
-##			dupes.append(x.firstname)
-##		else:
-##			users[x.firstname] = x
-##
-##	employees = sorted(set([(x[USER].split(' ')[0], x['ansattnummer']) for x in rows]))
-##	employees
-##	for name, id in employees:
-##		if name in users and name not in dupes:
-##			print  '   ', name, id, users[name]
-##			users[name].employee_id = int(id)
-##		else:
-##			print 'orphan:', name
-##	m.User.commit()
-##
-##if __name__=='__main__':
-##	update_employee_id(CSV_DIR+'/tripletex_odd_shots.csv')
-##	#update_employee_id(CSV_DIR+'/tripletex_knutsen_all.csv')
 
 class TripletexReader(object):
 	"""
@@ -468,83 +437,89 @@ def apply_timelogs_to_tasks(tripletex_data):
 ##	isinstance(shots, api.ShotList)
 ##	shots.fetch_tasks()
 
-	UPDATES = []
-	for s in shots: # s = shots[0]
-		seq_entry = tripletex_data.get(s.seqname, {})
-		tasks = dict((t.step, t) for t in s.tasks)
-		for step in steps:
-			# get the Tripletex entry for this step.
-			# This is a dict containing total_hours, users, summary, days, text
-			step_entry = seq_entry.get(step)
-			step_changes = []
+	ttasks = dict((x['id'],x) for x in tripletex_data.tasks)
+	#task_ids = [x['id'] for x in tripletex_data.tasks]
+	db_tasks = m.Task.find(m.Task.id.in_(ttasks.keys()))
+	#dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 
-			# Get the Qshot task for this shot/step
-			task = tasks.get(step)
+	UPDATES = {}
+	updates_text = []
+	for dbtask in db_tasks: # ttask = tripletex_data.tasks[0]
+		ttask = ttasks.get(dbtask.id)
+		if ttask:
+			UPDATES[dbtask.id] = {'entity_type': 'Task',
+			                      'id': dbtask.id}
+			tasksum = ttask['timelog']['summary']
 
-			if task and step_entry:
-				# The tripletex parser sums the hours on all entries per
-				# step_entry to get the total days worked on each step
-				worked = round(step_entry['total_hours'] / HOURS_DAY, 1)
+			# total_hours is the sum of all timelog entries per task
+			# which gives us the total number of days worked on it
+			worked = round(tasksum['total_hours'] / HOURS_DAY, 1)
 
-				if worked != task.worked:
-					step_changes.append('Change task.worked from %s to %s' % (task.worked, worked))
-					UPDATES.append({'entity_type': 'Task',
-					                'id': task.id,
-					                'worked': worked})
-					task.worked = worked
+			if worked != dbtask.worked:
+				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
+				                    .format(dbtask.code+':', dbtask.worked, worked))
+				UPDATES[dbtask.id]['worked'] = worked
+				dbtask.worked = worked
 
-				# On tasks that have no worked days, we should still have bid_days
-				# (initial/default number of days alotted to task).
-				# But if bid_days haven't been set, there's nothing more to do
-				# TODO: Not entirely sure about this
-				if not task.bid_days or not task.worked:
-					task # breakpoint 2016-06-01
-					continue
+##			# On tasks that have no worked days, we should still have bid_days
+##			# (initial/default number of days alotted to task).
+##			# But if bid_days haven't been set, there's nothing more to do
+##			# TODO: Not entirely sure about this
+##			if not dbtask.bid_days or not dbtask.worked:
+##				dbtask # breakpoint 2016-06-01
+##				continue
 
+			if dbtask.bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
 				# logged days and subtracting it from the bid days. If the number
 				# of days exceed the bid days, it means the task is overdue and
 				# it will be marked as such in the gui
-				remaining = round(task.bid_days - task.worked, 1)
+				remaining = round(dbtask.bid_days - dbtask.worked, 1)
 
-				if task.remaining != remaining:
-					step_changes.append('Change task.remaining from %s to %s' % (task.remaining, remaining))
-					UPDATES.append({'entity_type': 'Task',
-					                'id': task.id,
-					                'remaining': remaining})
+				if dbtask.remaining != remaining:
+					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
+						                .format(dbtask.code+':', dbtask.remaining, remaining))
+					UPDATES[dbtask.id]['remaining'] = remaining
 
-				metadata = {'days': step_entry['days'], 'summary': step_entry['summary']}
-				task._metadata = str(metadata)
+			metadata = {'days': tasksum['days'], 'summary': tasksum['summary']}
+			dbtask._metadata = str(metadata)
 
-			elif task:
-				# No Tripletex data exists, so just copy Task.bid_days value to
-				# Task.remaining, since appearently no work has been done.
-				# Do not do this if the task is final/omit - usually this happens with
-				# tasks that were finished before we started logging hours on each
-				# seq/step in Tripletex
-				if task.remaining != task.bid_days and task.status not in ('fin','omt'):
-					step_changes.append('Copy bid_days to remaining (%s)' % task.bid_days)
-					UPDATES.append({'entity_type': 'Task',
-					                'id': task.id,
-					                'remaining': task.bid_days})
+		else:
+			# Not sure if this is actually reached - we might wanna fetch
+			# ALL tasks for project/enttype and
+
+			# No Tripletex data exists, so just copy Task.bid_days value to
+			# Task.remaining, since appearently no work has been done.
+			# Do not do this if the task is final/omit - usually this happens with
+			# tasks that were finished before we started logging hours on each
+			# seq/step in Tripletex
+			if dbtask.remaining != dbtask.bid_days \
+			   and dbtask.status not in ('fin','omt'):
+				step_changes.append('Copy bid_days to remaining (%s)' % dbtask.bid_days)
+				UPDATES.append({'entity_type': 'Task',
+			                    'id': dbtask.id,
+			                    'remaining': dbtask.bid_days})
 
 			if step_changes:
-				task_code = task.code[:6]+'_'+task.step
-				if task_code != task.code: # breakpoint 2016-06-01
-					print 'Wrong task name: %s - should be %s' % (task.code,task_code)
+				task_code = dbtask.code[:6]+'_'+dbtask.step
+				if task_code != dbtask.code: # breakpoint 2016-06-01
+					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
 
-	date = Path(csv_path).created().datetime
+	date = Path(tripletex_data._csv_path).created().datetime
 
-	if changes:
+	if updates_text:
 		print 'CHANGES:'
-		text = []
-		for k in sorted(changes.keys()):
-			print '{0:<15} {1}'.format(k, changes[k])
-		print '-'*50
-		raw_input('\nPress Enter to submit changes to database')
+		print '\n'.join(updates_text)
+##		text = []
+##		for k in sorted(changes.keys()):
+##			print '{0:<15} {1}'.format(k, changes[k])
+##		print '-'*50
+		if RAW_INPUT:
+			raw_input('\nPress Enter to submit changes to database')
 	else:
-		raw_input('No changes')
+		if RAW_INPUT:
+			raw_input('No changes')
 		sys.exit(0)
 
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
