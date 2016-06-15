@@ -27,7 +27,7 @@ from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 PRINT = False
 
-RAISE_DEBUG_HACK = True
+RAISE_DEBUG_HACK = False
 def RAISE_DEBUG(x):
 	"""Make sure that certain methods are never use. Hacky, isnt it?"""
 	if RAISE_DEBUG_HACK and not os.getenv('RUNNING_UNITTEST'):
