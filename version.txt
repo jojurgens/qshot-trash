@@ -1,10 +1,14 @@
 2.6.1
-2.6.1f
+2.6.1g
 doc:2.6
 released:2016-05-27
 
 ==================================================
 
+2.6.1g - 2016-06-15
+* Sync with 3.0-beta14 
+* Georg's TripleTex magic
+* Add QPuters to QLaunch
 
 2.6.1f - 2016-06-09
 * Elias tasks statuses; hakke textless
@@ -12,14 +16,12 @@ released:2016-05-27
 * Open thumbnail command works on Take page
 * kongsberg thumbnails
 
-
 2.6.1e - 2016-06-08
 * Rename asset validator had a really BIG bug
 * add _debug_info() to lots of classes (RollBar)
 * Fixed ThumbnailMenu.signal_set_dirty
 * Dont try to do Rv playback on asset tasks; fix No step warning
 * DJV play movie
-
 
 2.6.1d - 2016-06-02
 * Undefer Shot.cut_data only on Solan2 shots
