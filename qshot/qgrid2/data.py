@@ -84,7 +84,7 @@ class Row(DictMixin):
 		return cell.value
 
 	def _replacePlaceHolderCell(self, colname, caller=''):
-		print '_replacePlaceHolderCell', colname
+		#print '_replacePlaceHolderCell', colname
 		tm = time.time()
 		c = dict((x['key'], x) for x in self.LAZY)[colname]
 		#row = self.DATA.rows[rowNum]

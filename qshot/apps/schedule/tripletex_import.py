@@ -21,10 +21,15 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
-CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
+#CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
+CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
 
-#CSV_DIR = 'S:/Schedule'
+if RAW_INPUT:
+	print 'Running Tripletex Sync'
+	print "Ignore Unicode error messages, it's just Python being a bore"
+	print '-'*80
+
 #-------------------------------------------------------------------------------
 
 if __name__=='__main__':
@@ -286,10 +291,15 @@ class TimeLogEntry(sdict):
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data):
 		super(TimeLogEntry, self).__init__(data)
 
-		for k,v in self.items():
-			if v and all([x.isdigit() for x in v]):
-				self[k] = int(v)
 		self[HOURS] = float(self[HOURS].replace(',','.'))
+		for k,v in self.items():
+			if k==HOURS:
+				continue
+			elif v and all([x.isdigit() for x in v]):
+				self[k] = int(v)
+			elif v and all([x in list('01234567890,.') for x in list(v)]):
+				#print 'FLOAT', k, v, float(v.replace(',','.'))
+				self[k] = float(v.replace(',','.'))
 
 		self._parse_comment(tasks_all, task_linked_entities)
 		self._set_row_step_etype(import_steps)
@@ -568,7 +578,7 @@ def apply_timelogs_to_tasks(tripletex_data):
 
 
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
-	date = Path(tripletex_data._csv_path).created().datetime
+	date = Path(tripletex_data._csv_path).modified().datetime
 
 	if UPDATES:
 		print 'CHANGES:'
@@ -578,10 +588,15 @@ def apply_timelogs_to_tasks(tripletex_data):
 ##			print '{0:<15} {1}'.format(k, changes[k])
 ##		print '-'*50
 		if RAW_INPUT:
+			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
 	else:
 		if RAW_INPUT:
-			raw_input('No changes')
+			print '\n' + '-'*80
+			print('\nNO CHANGES.')
+			for i in (5,4,3,2,1):	
+				print '.'*i
+				time.sleep(1)
 		sys.exit(0)
 
 	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),

@@ -14,7 +14,7 @@ there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
 all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
-
+# elias_city,elias_lunvik,grabben,hurtigruten,kula,stella,storeblink,vaaghals
 import os, sys, time
 TOTAL_TIME = time.time()
 print(sys.executable)
