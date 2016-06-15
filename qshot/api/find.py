@@ -51,7 +51,7 @@ def find(entity_type,
          order_by   = None,
          joinedload = None,
 
-         # copuple of standard arguments. We just include these to help the IDE's autofill
+         # couple of standard arguments. We just include these to help the IDE's autofill
          id         = NULL,
          code       = NULL,
          project    = NULL,

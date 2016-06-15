@@ -78,8 +78,8 @@ class QuerySet(object):
 		                          'q::task.sidebar.BuildBoxQuery',
 		                          'q::entgridload2.DataLoader',
 		                          'q::reader.add_master_version_to_shot'):
-			RAISE_DEBUG('query_name')
-
+			print 'Warning: missing query_name argument (%s)' % entity_type
+			
 		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
 			RAISE_DEBUG('conditions/fancyfilters')
 
@@ -250,7 +250,6 @@ class QuerySet(object):
 			self.group_by(*qq_group_by)
 
 		if order_by: # this hould be in Base.query()
-			RAISE_DEBUG('expressions')
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)

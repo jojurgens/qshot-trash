@@ -707,14 +707,14 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = qshot.ROOT + '/sql/_maintenance/sequence_thumbnails.py'
+				py = r"c:\qvisten_pipeline\qshot_beta\qshot\thumbnail\maintenance\sequence_thumbnails.py"
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
 			    makeAction(self, 'Refresh All Sequence Thumbnails',
-			           refresh_seqthumbs,
-				            qicons.gui.thumbnail_refresh,
-				            enabled=True)
+			               refresh_seqthumbs,
+			               qicons.gui.thumbnail_refresh,
+			               enabled=True)
 		else:
 
 			self._actions['refresh_thumbnail'] = \
@@ -815,7 +815,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				pth = thumbnail.get('thumbnail_path')
 			if pth:
 				pth = os.path.dirname(pth)
-			
+
 			if not pth or not os.path.exists(pth):
 				DADDY.signal_command.emit('popupMessage',
 				                          {'message': 'Could not find folder',
@@ -823,7 +823,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				                           'point': self._mouseClickPosition})
 			else:
 				os.startfile(pth)
-				
+
 			"""3.0 deprecated?
 			if not pth:
 				# this is sent all the way up to mainWindow, which took forever, and it

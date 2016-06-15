@@ -76,7 +76,7 @@ def add_master_version_to_shot(entities, step,
 
 	# careful with argument order; ShotQueryResult.fetch_master_versions is different
 	if 'ShotQueryResult.fetch_master_versions' not in caller\
-	   and caller not in ('_loadProgressively__versions',):
+	   and caller not in ('_loadProgressively__versions','maintenance.sequence_thumbnail'):
 		caller # breakpoint
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
@@ -105,10 +105,10 @@ def add_master_version_to_shot(entities, step,
 		fancyfind_args['step'] = step
 
 	elist = api.find('Version',
-	                 columns = columns,
-	                 project = entities[0]['project'],
-	                 query_name = 'q::reader.add_master_version_to_shot',
-	                 **fancyfind_args)
+		             columns = columns,
+		             project = entities[0]['project'],
+		             query_name = 'q::reader.add_master_version_to_shot',
+		             **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
 	# ho ho hum; make sure we only got ONE version per entity - if not, that
@@ -167,12 +167,12 @@ def add_master_version_to_shot(entities, step,
 		# THIS NEEDS TESTING!!!!
 		latest_version = versions_by_shot_id.get(s['id']) # breakpoint
 		if latest_version:
-			# Add project data, since that will always be the same as the shot and
+			# 3.0 CHANGED: Add project data, since that will always be the same as the shot and
 			# we're not fetching that by default
-			latest_version.update_data({
-				'project': s['project'],
-				'projectname': s['projectname'],
-				'project_id': s['project_id']})
+##			latest_version.update_data({
+##				'project': s['project'],
+##				'projectname': s['projectname'],
+##				'project_id': s['project_id']})
 			versions[s['id']] = latest_version
 			if inject:
 				s['version_latest'] = latest_version
@@ -186,7 +186,7 @@ def add_master_version_to_shot(entities, step,
 			s['thumbnail'] = None
 
 	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
-		versions # bug 38721 breakpoint
+		print Exception('all versions are None') # bug 38721 breakpoint
 
 	if CONFIG.debug['print_query_timing']:
 		print '* Linked versions query', round(time.time()-tm, 3)
@@ -194,22 +194,21 @@ def add_master_version_to_shot(entities, step,
 
 def __speedtest_debug_version_query(fancyfind_args):
 	column_names = ['Version.id',
-	                    'Version.shot_id',
-	                    'Version.code',
-	                    'Version.step',
-	                    'Version.status',
-	                    'Version.newest',
-	                    'Version.oldest',
-	                    'Version._thumbnail',
-	                    'Version.missing_frameranges',
-	                    'Version.size',
-	                    'Version.length'
-	                ]
+		            'Version.shot_id',
+		            'Version.code',
+		            'Version.step',
+		            'Version.status',
+		            'Version.newest',
+		            'Version.oldest',
+		            'Version._thumbnail',
+		            'Version.missing_frameranges',
+		            'Version.size',
+		            'Version.length']
 
 	# test same with specified column names
 	fancyquery2 = api.find('Version',
-	                       column_names = column_names,
-	                       **fancyfind_args)
+		                   column_names = column_names,
+		                   **fancyfind_args)
 	tm_columns = time.time()
 	versions = fancyquery2.execute(query_name = 'q::add_master_version_to_shot')
 	tm_columns =  time.time()-tm_columns
@@ -217,8 +216,8 @@ def __speedtest_debug_version_query(fancyfind_args):
 
 	# test same with specified column names
 	fancyquery4 = api.find('Version',
-	                       column_names = ['Version.shot_id','Version._thumbnail'],
-	                       **fancyfind_args)
+		                   column_names = ['Version.shot_id','Version._thumbnail'],
+		                   **fancyfind_args)
 	tm_two = time.time()
 	versions = fancyquery4.execute('versions')
 	tm_two =  time.time()-tm_two
@@ -236,8 +235,8 @@ def __speedtest_debug_version_query(fancyfind_args):
 	versions = fancyquery.data
 
 	print 'VERSION QUERY columns/two, all 1/2: %s/%s, %s/%s' \
-          % (round(tm_columns, 4), round(tm_two, 4),
-             round(tm_all1, 4), round(tm_all2, 4))
+		  % (round(tm_columns, 4), round(tm_two, 4),
+		     round(tm_all1, 4), round(tm_all2, 4))
 
 
 def READ_find_versions(project=None, sequences=None, linked=None, text_search='',
@@ -252,11 +251,11 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 
 	tm = time.time()
 	versions = api.find('Version',
-	                    conditions = conditions,
-	                    project = project,
-	                    #linked = linked,
-	                    query_name = 'q::READ_find_versions',
-	                    text_search = text_search)
+		                conditions = conditions,
+		                project = project,
+		                #linked = linked,
+		                query_name = 'q::READ_find_versions',
+		                text_search = text_search)
 	#versions.execute(True)
 	#tm_new = round(time.time()-tm, 3)
 
@@ -269,19 +268,19 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
 			shots_on_versions = db.execute(
-		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
+				'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			print '    Shots in versions query: %s sec', round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)
 			for v in versions:
 				if qshot.QGRID_ENTITY: # @ent_or_dict # fastgrid
 					#if isinstance(v, dict):
 					v.set_relationship_attr('shot',
-					                        shots_on_versions.get(v['shot_id']))
+										    shots_on_versions.get(v['shot_id']))
 					v.shot['entity_type'] = 'Shot'
 				else:
 					v.set_relationship_attr('shot',
-					                        shots_on_versions.get(v['shot_id']),
-					                        inject_hack_shit = True)
+										    shots_on_versions.get(v['shot_id']),
+										    inject_hack_shit = True)
 					v.shot['entity_type'] = 'Shot'
 
 		else:
@@ -304,20 +303,20 @@ def find_shots(conditions = None,
                caller = '',
                query_name = '',
                loadObject = None):#,
-    #           **swallow):
+	#           **swallow):
 	tm = time.time()
 	#import qshot.api.query as api_query
 
 	# bug 2015-07-06: conditions are emptied during query execution
 	args = dict(conditions = conditions,
-	            fancyfilters = fancyfilters,
-	            include_ids = include_ids,
-	            project = project,
-	            #sequences = sequences,
-	            qq_linked = qq_linked,
-	            text_search = text_search,
-	            caller = caller,
-	            query_name = query_name)
+		        fancyfilters = fancyfilters,
+		        include_ids = include_ids,
+		        project = project,
+		        #sequences = sequences,
+		        qq_linked = qq_linked,
+		        text_search = text_search,
+		        caller = caller,
+		        query_name = query_name)
 
 	if loadObject:
 		loadObject.do_query_ding_dong('reader_new.find_shots', **args)
@@ -327,19 +326,19 @@ def find_shots(conditions = None,
 
 	for entity in shotlist:
 		entity.update_data({
-		    'hello':     'reader_new.find_shots(92921)',
-		    'hello-defer':     'reader_new.find_shots(98989899)',
-		    'tasks':     'deferred_load',
-		    'versions':  'deferred_load',
-		    'thumbnail': 'deferred',
-		    'version_latest': 'deferred_load'
+			'hello':     'reader_new.find_shots(92921)',
+			'hello-defer':     'reader_new.find_shots(98989899)',
+			'tasks':     'deferred_load',
+			'versions':  'deferred_load',
+			'thumbnail': 'deferred',
+			'version_latest': 'deferred_load'
 		})
 
 		try:
 			if sequences:
 				# what's this good for?
 				if ('solan' not in project or project=='solan2')\
-			       or sequences[0]['code']=='q349.8':
+				   or sequences[0]['code']=='q349.8':
 					entity['_thumbnail'] = 'deferred' # b
 			elif ('solan' not in project or project=='solan2'):
 				entity['_thumbnail'] = 'deferred'
@@ -357,12 +356,12 @@ def find_shots(conditions = None,
 
 if __name__=='__main__':
 	find_shots({'conditions': [{'_hello': u'Shot/knutsen/seqlist/e891',
-	                            'conditions': ['id', 'is',
-	                                           [{'code': u'q010.0',
-	                                             'entity_type': 'Sequence',
-	                                             'id': 1679}]],
-	                            'join_path': 'sequence.Sequence',
-	                            'operator': 'all'}]})
+		                        'conditions': ['id', 'is',
+		                                       [{'code': u'q010.0',
+		                                         'entity_type': 'Sequence',
+		                                         'id': 1679}]],
+		                        'join_path': 'sequence.Sequence',
+		                        'operator': 'all'}]})
 
 
 def find_tasks(filters, limit=None, query_name=''):
@@ -371,13 +370,13 @@ def find_tasks(filters, limit=None, query_name=''):
 	import qshot.api.project as api_project
 
 	filters = {'conditions': filters['conditions'],
-	           'dates':       filters.get('dates'),
-	           'text_search': filters.get('text_search')}
+		       'dates':       filters.get('dates'),
+		       'text_search': filters.get('text_search')}
 
 	result = api.find('Task',
-	                  caller='Main Grid.load',
-	                  query_name=query_name,
-	                  **filters)
+		              caller='Main Grid.load',
+		              query_name=query_name,
+		              **filters)
 
 	if CONFIG.TASK_LIMIT_BANG:
 		if limit and result.count > limit: # ugly
