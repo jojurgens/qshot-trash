@@ -612,7 +612,7 @@ class ToolsMenu(QtGui.QMenu):
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
 		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
 		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)

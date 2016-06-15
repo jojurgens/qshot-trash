@@ -533,14 +533,14 @@ class ThumbnailMenu(QtGui.QMenu):
 
 		if self.entity_type=='Sequence':
 			def refresh_seqthumbs(*x):
-				py = qshot.ROOT + '/sql/_maintenance/sequence_thumbnails.py'
+				py = r"c:\qvisten_pipeline\qshot_beta\qshot\thumbnail\maintenance\sequence_thumbnails.py"
 				os.startfile(py)
 
 			self._actions['refresh_all_sequence_thumbnails'] = \
 			    makeAction(self, 'Refresh All Sequence Thumbnails',
-			           refresh_seqthumbs,
-				            qicons.gui.thumbnail_refresh,
-				            enabled=True)
+			               refresh_seqthumbs,
+			               qicons.gui.thumbnail_refresh,
+			               enabled=True)
 		else:
 
 			self._actions['refresh_thumbnail'] = \
