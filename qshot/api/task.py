@@ -12,6 +12,7 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import db as db
 import find as api_find
 import query as api_query
+import entitylist as api_entitylist
 import qshot.config_tasks as config_tasks
 Task = m.Task
 
@@ -89,9 +90,6 @@ def create(entity,
 	if commit:
 		task.commit()
 	return task
-
-
-
 
 
 def update(tasks,
@@ -225,16 +223,21 @@ if SET_TASK_DURATION:
 
 #def create(link, step, status='wtg'
 
-def create_or_update(step, entities, **kwargs):
+def create_or_update(step, entities, return_entities=False, **kwargs):
 	'''
 	Given a list of entities (Asset, Shot, etc) and/or Tasks for a single step,
 	updates those that are tasks with given values. For those entities that are
-	*not* tasks, creates NEW tasks with given values.
+	*not* tasks, creates NEW tasks with given values. The passed values are
+	set on all tasks. ::
+
+	  create_or_update('design', [('Task', 53581L)],
+					   **{'key': 'status',
+					      'step': 'edit',
+						  'value': 'ip',
+						  'values': {'status': 'ip'}})
 
 	This does not check if entities already have tasks of given step; it
-	assumes that the caller has figured that out already.
-
-	This function is SUPER LAME, it only accepts arguments as ('Shot',id) etc. That gonna change.'''
+	assumes that the caller has figured that out already.'''
 
 	# separate the tasks from assets/shots
 	# todo: check that production entities are of same type, or handle both
@@ -242,10 +245,10 @@ def create_or_update(step, entities, **kwargs):
 		entities = [entities]
 	task_ids = [e[1] for e in entities if e[0]=='Task']
 	linked_entity_types = [e[0] for e in entities if e[0]!='Task']
-	linked_entity_ids = [e[1] for e in entities if e[0]!='Task']
+	linked_entity_ids   = [e[1] for e in entities if e[0]!='Task']
 
 	if len(set(linked_entity_types))>1:
-		raise ArithmeticError('More than one entity type')
+		raise qshot.ArgumentError('More than one entity type')
 
 	if task_ids:
 		TASKS = Task.find(Task.id.in_(task_ids))
@@ -282,12 +285,14 @@ def create_or_update(step, entities, **kwargs):
 		new_tasks.append(new_task)
 
 		Task.session.add(new_task)
-	#Task.session.commit()
 
-	#del(e, new_task, task_ids, linked_entity_ids)
+	result = update(TASKS, **kwargs)
 
-	return update(TASKS, **kwargs)
-
+	if return_entities:
+		return [api_entitylist.dict_to_entity('Task', t.extract())
+		        for t in result]
+	else:
+		return result
 
 def create_if(entity, step, **kwargs):
 	'''refactored create_or_update(). Less lame'''
