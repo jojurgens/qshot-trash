@@ -1,6 +1,14 @@
 import os, sys, time
 from copy import deepcopy
 from random import randint
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
 
 import qshot
 import qshot.qt.qthelpers as qth
@@ -132,30 +140,30 @@ class CutListController(object):
 		if self.app:
 			self.app.processEvents()
 
-		def _doLoad(filename):
+		#def _doLoad(filename):
+		if not filename:
+			curdir = os.path.abspath('.')
+			os.chdir(self.getXmlStartDir())
+			filename = qg.QFileDialog.getOpenFileName(self.window,
+		                                              "Select FinalCut XML file", '*.xml')#,
+			filename = unicode(filename)
+			os.chdir(curdir)
+
 			if not filename:
-				curdir = os.path.abspath('.')
-				os.chdir(self.getXmlStartDir())
-				filename = qg.QFileDialog.getOpenFileName(self.window,
-								                          "Select FinalCut XML file", '*.xml')#,
-				filename = unicode(filename)
-				os.chdir(curdir)
+				return
 
-				if not filename:
-					return
+		# extract cut data ready for use in gui
+		self.CUTLIST = self.getCutList(filename, pass_overrides=False)
+		self.xmlFile = filename
 
-			# extract cut data ready for use in gui
-			self.CUTLIST = self.getCutList(filename, pass_overrides=False)
-			self.xmlFile = filename
+		# Reset view data
+		self.updateView()
+		self.gui.xmlPath_lineEdit.setText(filename)
+		self.setWindowTitle(len(self.CUTLIST.shots), filename)
+		#self.toolbar.setSequenceComboValue(self.getSeqName())
+		self.getSeqName()
 
-			# Reset view data
-			self.updateView()
-			self.gui.xmlPath_lineEdit.setText(filename)
-			self.setWindowTitle(len(self.CUTLIST.shots), filename)
-			#self.toolbar.setSequenceComboValue(self.getSeqName())
-			self.getSeqName()
-
-		self._executeProtected(_doLoad, filename)
+		#self._doLoad(filename)
 
 
 	def _executeProtected(self, func, *args, **kwargs):
@@ -195,20 +203,20 @@ class CutListController(object):
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
 
 
-	def cmd_setSeqName(self):
-		# todo: Why is this triggered multiple times?
-		self._log.info('OLSEN HACK')
-		name = 'q002.0' # olsenbanden
-		if self.CUTLIST.seqname == name:
-			return
-		self.CUTLIST.seqname = str(name)
-##		#if hasattr(self.CUTLIST, 'shots_renamed'):
-		self.cmd_rename_shots()
+##	def cmd_setSeqName(self):
+##		# todo: Why is this triggered multiple times?
+##		self._log.info('OLSEN HACK')
+##		#name = 'q002.0' # olsenbanden
+##		#if self.CUTLIST.seqname == name:
+##		#	return
+##		self.CUTLIST.seqname = str(name)
+####		#if hasattr(self.CUTLIST, 'shots_renamed'):
+##		self.cmd_rename_shots()
 
 
-	def cmd_rename_shots(self):
-		self._log.info('OLSEN HACK')
-		seqname = 'q00.0' # olsenbanden
+	def cmd_rename_shots(self, seqname):
+		self._log.info('cmd_rename_shots')
+		#seqname = 'q00.0' # olsenbanden
 		self.CUTLIST.rename_shots(seqname)
 		#print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
 		self.VIEW.updateView
@@ -293,8 +301,9 @@ class CutListController(object):
 			self.CUTLIST.set_startframe_local(**options)
 
 		elif what in ('offset_global_apply', 'offset_global_value'):
-			self.CUTLIST.set_startframe_global(options['offset_global_apply'],
-						                       options['offset_global_value'])
+			self.CUTLIST.set_startframe_local(**options)
+			#self.CUTLIST.set_startframe_global(options['offset_global_apply'],
+			#			                       options['offset_global_value'])
 
 		elif what=='imageplanes_create':
 			#self.CUTLIST.set_imageplanes_create(self.checkBox_imageplanes_create.isChecked())
@@ -476,9 +485,10 @@ class CutListGui(treeview.TreeGui, CutListController):
 		# Call init on controller explicitely. Note: This sets projectShit, at least for now
 		CutListController.__init__(self)
 
+		self.APP = application.QcutApp()
 		# Call parent class TreeGui which then q_mainWindow constructor
 		super(CutListGui, self).__init__(**winArgs)
-		self.APP = application.QcutApp(self)
+		self.APP._after_build(self)
 
 ##		isinstance(self.CUTLIST, cutlist.CutList)
 ##		isinstance(self.MODEL, treeview.TreeModel)
@@ -502,6 +512,11 @@ class CutListGui(treeview.TreeGui, CutListController):
 		# set annoying boxes
 		self.setDefaults()
 
+		# cant find the original ui file, so need to do this here
+		def abbabab(x):
+			self.gui.options__offset_global_value.setEnabled(x)
+		self.gui.options__offset_global_apply.clicked[bool].connect(abbabab)
+
 		# init gui elements that exist in separate classes
 		self.gui.setupRvBox()
 
@@ -513,7 +528,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		#if 'maya' in sys.executable:
 		self.updateView()
 
-		self.gui.__makeAccordions()
+		#self.gui.__makeAccordions()
 
 
 	def show(self, *x):
@@ -532,7 +547,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		#if self.PROJECT:
 		#	sequences = self.projectShit.getSequences(self.PROJECT['code'])#) # controller
 
-		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, owner=self)
+		toolbar = cutlist_gui_stuff.ToolbarTop(self.window, self, self.APP)
 		toolbar.setProject.connect(lambda x: self.setProject(x))
 		#toolbar.fillSequenceCombo(seqName, sequences)
 		self.window.addToolBar(toolbar)
@@ -645,7 +660,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		#self.sequenceName_lineEdit.setText(seqName)
 
 		if hasattr(self.CUTLIST, 'shots_renamed'):
-			self.cmd_rename_shots() # slot
+			self.cmd_rename_shots(seqName) # slot
 
 		return seqName
 
@@ -683,7 +698,8 @@ class CutListGui(treeview.TreeGui, CutListController):
 		for b in boxes:
 			box = getattr(self, b)
 			box.blockSignals(True)
-			box.setChecked(self.PROJECT['code'] in ('pelle2', 'knutsen'))
+			box.setChecked(self.PROJECT['code'] in ('pelle2', 'knutsen',
+			                                        'elias', 'olsenbanden2016'))
 			box.blockSignals(False)
 
 

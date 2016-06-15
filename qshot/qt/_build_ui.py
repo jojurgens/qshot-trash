@@ -41,6 +41,7 @@ def doIt(ui, py):
 	icondir = icondir.replace('\\','/')
 	icondir = icondir.replace('qshot-dev','qshot')
 	command = ('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
+	print command
 	os.system(command)
 
 	script = open(py, 'r').read()

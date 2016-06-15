@@ -218,7 +218,7 @@ class Ui_MainWindow(object):
 		self.formLayout.setObjectName(_fromUtf8("formLayout"))
 
 		self.options__offset_global_apply = QtGui.QCheckBox(self.groupBox_frameOffset)
-		self.options__offset_global_apply.setEnabled(False)
+		#self.options__offset_global_apply.setEnabled(False)
 		self.options__offset_global_apply.setMinimumSize(QtCore.QSize(113, 0))
 		self.options__offset_global_apply.setMaximumSize(QtCore.QSize(113, 16777215))
 		self.options__offset_global_apply.setObjectName(_fromUtf8("options__offset_global_apply"))
@@ -228,8 +228,8 @@ class Ui_MainWindow(object):
 		self.options__offset_global_value.setEnabled(False)
 		self.options__offset_global_value.setMinimumSize(QtCore.QSize(56, 0))
 		self.options__offset_global_value.setMaximumSize(QtCore.QSize(40, 16777215))
-		#self.options__offset_global_value.setMinimum(0)
-		#self.options__offset_global_value.setMaximum(100000)
+		self.options__offset_global_value.setMinimum(0)
+		self.options__offset_global_value.setMaximum(100000000)
 		self.options__offset_global_value.setProperty(_fromUtf8("value"), 1001)
 		self.options__offset_global_value.setObjectName(_fromUtf8("options__offset_global_value"))
 
@@ -379,7 +379,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_5.addWidget(self.tabWidget)
 		self.dockWidget.setWidget(self.dockWidgetContents)
 		MainWindow.addDockWidget(QtCore.Qt.DockWidgetArea(2), self.dockWidget)
-		self.dockWidget.hide()
+		#self.dockWidget.hide()
 
 		self.exitAction = QtGui.QAction(MainWindow)
 		icon7 = QtGui.QIcon()

@@ -234,15 +234,16 @@ class CutList(object):
 		self._log.debug2('')
 		if self.args['seqname']:
 			return self.seqname
-		return Path(self.args['data_file']).stem # QVISTEN
+		#return Path(self.args['data_file']).stem # QVISTEN
 
-		if from_edit:
-			return Path(self.args['data_file']).stem # QVISTEN
+		if from_filename:
+			return Path(self.args['data_file']).stem.split('_')[0] # QVISTEN
 		else:
-			if hasattr(self, 'xml_reader'):
-				return self.xml_reader.translator.getSequences_all().keys()[0]
-			else:
-				return 'UNKNOWN'
+			raise NotImplementedError('seqname from edit')
+##			if hasattr(self, 'xml_reader'):
+##				return self.xml_reader.translator.getSequences_all().keys()[0]
+##			else:
+##				return 'UNKNOWN'
 
 	def set_seqname(self, name):
 		self._log.debug('')
@@ -395,7 +396,24 @@ class CutList(object):
 		self.shots_renamed = True
 
 
-	def set_startframe_local(self):
+
+	OFFSET_SHOT = 1001
+	OFFSET_MINIMUM_GAP = 200
+	OFFSET_START_ON_HUNDRED = True
+	OFFSET_START_ON_HUNDRED_plus_one = True
+
+	def set_startframe_local(self,
+	                         offset_start_on_hundred = OFFSET_START_ON_HUNDRED,
+	                         offset_minimum_value = OFFSET_MINIMUM_GAP,
+	                         offset_start_on_hundred_plus_one = True,
+	                         **swallow):
+##		options = {'start_on_100': offset_start_on_hundred,
+##		           'mimimum_gap': offset_minimum_value,
+		# dirtyy backw comp code
+		OFFSET_START_ON_HUNDRED = offset_start_on_hundred
+		OFFSET_MINIMUM_GAP = offset_minimum_value
+		PLUS_ONE = 1 if offset_start_on_hundred_plus_one else 0
+
 		self._log.debug2('')
 		SHOTS = self.shots
 		offset_shot = OFFSET_SHOT

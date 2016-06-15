@@ -16,11 +16,12 @@ class ToolbarTop(QtGui.QToolBar):
 	setProject = QtCore.Signal(object)
 	signal_command = QtCore.Signal(str)
 
-	def __init__(self, parent, owner):
+	def __init__(self, parent, owner, MEGA):
 		super(ToolbarTop, self).__init__(parent)
 		self.toolBar = self
 		self._log.debug('')
 		self.PROJECT = None
+		self.APP = MEGA
 		self.owner = owner
 
 		self.setMovable(False)

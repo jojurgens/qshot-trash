@@ -1,7 +1,27 @@
+import os, sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+
+import _qshot_core
+import qshot
 from qshot.projectpaths.projectpaths import ProjectPaths
 
-class QcutApp(object):
-	def __init__(self, controller):
+class QcutApp(_qshot_core.Application):
+	__id__ = ('qScripts','QCut_%s%s' \
+	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+
+	def __init__(self, controller=None):
+		super(QcutApp, self).__init__()
+
+
+	def _after_build(self, controller):
 		if controller:
 			self.controller = controller
 			self.window = controller.window
@@ -105,4 +125,3 @@ if __name__=='__main__':
 	               'status': u'Active',
 	               'technique': u'3d'}
 	xmls = app.get_xmls()
-	abs
