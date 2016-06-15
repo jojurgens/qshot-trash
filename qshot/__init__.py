@@ -85,8 +85,11 @@ def __SCRIPT_PATHS(): pass
 ##ROOT = rootdir
 ##ROOT_PACKAGE = shitdir
 ##ROOT_EXTERNAL = shitdir + '/external'
-##PYTHON = 'C:/python26/python.exe'
-##PYTHONW = 'C:/python26/pythonw.exe'
+PYTHON  = 'C:/python26/python.exe'
+PYTHONW = 'C:/python26/pythonw.exe'
+if not _os.path.exists(PYTHON):
+	PYTHON  = 'C:/python27/python.exe'
+	PYTHONW = 'C:/python27/pythonw.exe'
 ##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 ##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
