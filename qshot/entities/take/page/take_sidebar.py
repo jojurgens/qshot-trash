@@ -102,7 +102,7 @@ class SideBar(shot_sidebar.SideBar):
 		    self.accordion_widget.addItem(code, label, box, collapsed)
 # 2015-03-01 - double load fix
 # signals are connected by self._setupBoxSignals()
-##		print '>>>>>>>>',code,box
+##		print '>>>',code,box
 ##		box.signal_box_changed_2015.connect(
 ##		    lambda *x: self._emit_filters_changed(*x))
 ##		self.accordions[code].clear_selection.connect(

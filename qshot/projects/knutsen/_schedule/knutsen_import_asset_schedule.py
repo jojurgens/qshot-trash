@@ -13,10 +13,9 @@ SELECT * FROM Task WHERE _metadata IS  NULL AND step!='design' AND  projectname=
 import time
 import sys
 
-from qshot import Path
-from qshot import odict
+from qshot import Path, odict
+import qshot.api as api
 from qshot.loggers import register_logger
-import qshot.api.task as api_task
 __debug = register_logger('qshot.sql.save').debug
 __critical = register_logger('qshot.sql.save').critical
 from qshot import LoggedInUser
@@ -224,7 +223,7 @@ def sync_tasks(rows):
 					__debug('Create %s task on %s' % (step, db_asset))
 					args.update({'linked_entities': [db_asset],
 					             'status': 'wtg'})
-					task = api_task.create(db_asset,
+					task = api.task.create(db_asset,
 					                       step,
 					                       bid_days = row[k1],
 					                       commit = False)
@@ -244,7 +243,7 @@ def sync_tasks(rows):
 				#metadata = {'duration_old': db_task.duration,
 				#            'duration_new': row[k1]}
 
-				updates = api_task.update([db_task], bid_days = row[k1], commit=False)
+				updates = api.task.update([db_task], bid_days = row[k1], commit=False)
 ##				for t in tasks:
 ##					t._metadata = str(metadata)
 ##					#prinxt t, t._metadata

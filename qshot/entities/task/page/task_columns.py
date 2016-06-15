@@ -66,7 +66,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('status_changed',   '',   'str',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
-		    ('priority',   '',                'int',     True  , {}),
+		    ('priority',     '',                'int',     True  , {}),
+		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
 		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
 
 		    ('duration',   'Estimated Days',   'float',      True,

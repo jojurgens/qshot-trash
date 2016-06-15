@@ -82,7 +82,7 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 			except:
 				version_number = None
 
-			project_record = api.resolve_one_entity('Project', project, precommit=False)
+			project_record = api.resolve_one('Project', project, precommit=False)
 			kwargs.update({'code':       str(path),
 			               'path_base':  path_base,
 			               'file_name':  path.split('/')[-1],

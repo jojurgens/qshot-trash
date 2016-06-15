@@ -374,8 +374,8 @@ class GridLoader(object):
 		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
 		                                  limit = limit,
 		                                  caller = caller,
-		                                  reader_call_balooba=reader_call_balooba,
-		                                  loadObject=None)
+		                                  reader_call_balooba = reader_call_balooba,
+		                                  loadObject = None)
 
 
 	"""Dont make new load_id when just reloading""" # ???
@@ -614,6 +614,9 @@ class GridLoader(object):
 
 	def inject2(self, *x, **xx):
 		raise Exception('self.parent.inject2;')
+		
+	def _debug_info(self):
+		return {'ERRLOG': 'not implemented'}
 
 def extract_entitylist(entitylist):
 	if qshot.QGRID_ENTITY: # fastgrid

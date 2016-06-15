@@ -8,6 +8,7 @@ from qshot import Path
 import qshot.entities.user.find as find
 import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
+import qshot.api as api
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
@@ -110,8 +111,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def openCloseCommand(self, what):
 		note_ids = [x['id'] for x in self.selectedEntities()]
-		import qshot.api.requests as requests
-		requests.set_value('Note', note_ids, 'closed', what=='close')
+		api.requests.set_value('Note', note_ids, 'closed', what=='close')
 		if what=='open':
 			self.signal_note_opened.emit(note_ids, 'Menu.openCloseCommand')
 		else:

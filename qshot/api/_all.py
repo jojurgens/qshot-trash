@@ -22,45 +22,55 @@ except:
 
 import database_config as db
 import MySQLdb
-# tm = _print_time('MySQLdb', tm)
+#tm = _print_time('MySQLdb', tm)
 import sqlalchemy
-# tm = _print_time('sqlalchemy', tm)
+#tm = _print_time('sqlalchemy', tm)
 import qshot.sql._sqlalchemy_imports as sqa
-# tm = _print_time('sqlalchemy all', tm)
+#tm = _print_time('sqlalchemy all', tm)
+del(sqlalchemy, sqa, MySQLdb)
 
 
-import qshot.sql.model as model
+##import qshot.sql.session as _session
+###tm = _print_time('sql.session', tm)
+##
+##import qshot.sql.events as events
+###tm = _print_time('sql.events', tm)
+
+##import qshot.sql.base as _base
+###tm = _print_time('sql.base', tm)
 import qshot.sql.model as m
+import qshot.sql.model as model
 from qshot.sql.helpers import print_query, format_query
-# tm = _print_time('sql.model', tm)
+#tm = _print_time('sql.model', tm)
 
 from _base import *
-# tm = _print_time('_base', tm)
+#tm = _print_time('_base', tm)
 
 import db
 from db import *
-# tm = _print_time('db', tm)
+#tm = _print_time('db', tm)
 
 from query import *
 import query
-# tm = _print_time('query', tm)
+#tm = _print_time('query', tm)
 
 import query_condition
-# tm = _print_time('query_condition', tm)
+#tm = _print_time('query_condition', tm)
 
 import qshot.config_tasks as _config_tasks
-# tm = _print_time('qshot.config_tasks', tm)
+#tm = _print_time('qshot.config_tasks', tm)
 
 
 from find import *
-# tm = _print_time('find', tm)
+#tm = _print_time('find', tm)
 
 import entitylist
 from entitylist import *
-# tm = _print_time('entitylist', tm)
+#tm = _print_time('entitylist', tm)
 
 import requests
-from requests import *
+#from requests import *
+#tm = _print_time('requests', tm)
 
 import activity
 import asset
@@ -81,7 +91,7 @@ import take
 import task
 import user
 import version
-# _print_time('rest of the shit', tm)
+_print_time('REST OF THE SHIT', tm)
 
 print 'Imported api in %s seconds' % round(time.time()-_TM_TOTAL, 3)
 

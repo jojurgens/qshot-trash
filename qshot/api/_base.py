@@ -10,7 +10,7 @@ __all__ = ['check_unique_code',
            'resolve_columns',
            'resolve_entities',
            'resolve_entity',
-           'resolve_one_entity',
+           'resolve_one',
            'resolve_table',
            'resolve_user',
            'merge_parents_children',
@@ -225,8 +225,8 @@ def resolve(entity_type, argument,
 
 resolve_db = resolve
 
-def resolve_one_entity(entity_type, argument, project=None, records=None, errors='strict',
-                       joinedload=None, precommit=True, declarative=True, connection=None):
+def resolve_one(entity_type, argument, project=None, records=None, errors='strict',
+                joinedload=None, precommit=True, declarative=True, connection=None):
 	"""
     Resolve a single entity.
 
@@ -248,11 +248,11 @@ def resolve_one_entity(entity_type, argument, project=None, records=None, errors
 		raise FindOneError('Found more than one matching entity')
 
 	return entities[0]
-
+resolve_one = resolve_one
 
 def resolve_entity(*args, **kwargs):
-	print 'WARNING: Function renamed to resolve_one_entity'
-	return resolve_one_entity(*args, **kwargs)
+	print 'WARNING: Function renamed to resolve_one'
+	return resolve_one(*args, **kwargs)
 
 
 def resolve_entities(entity_type, patterns, project=None, records=None,

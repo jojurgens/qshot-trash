@@ -55,7 +55,7 @@ class CutList(object):
 	def __init__(self,
 	             data_file = '',
 	             data = None,
-	             projectname = '',
+	             project = '',
 	             fps = 25,
 	             padding = 4,
 
@@ -69,20 +69,20 @@ class CutList(object):
 	             empty = False,
 	             **kwargs):
 		self._log.info(str(data_file))
-		if not projectname:
-			raise ValueError('missing projectname')
+		self.PROJECT = project
+##		if not projectname:
+##			raise ValueError('missing projectname')
 
 		self.args = locals().copy()
 		self.args.update(kwargs)
 		kwargs = locals().copy()
-		del(self.args['self'], self.args['kwargs'])
+		del(self.args['self'], self.args['kwargs'], self.args['project'])
 		self.__dict__.update(self.args)
 
 		print "\nCutList('%s')" % data_file
 
 		self.edit_paths = None
 		self.overrides = {}
-		self.projectname = projectname
 
 		self.classes = {
 		    'fcp_reader_class': fcp_reader_class
@@ -122,14 +122,14 @@ class CutList(object):
 		args = self.args
 		print 'CutList.apply_overrides', str(args)
 
-		if not self.projectname=='solan':
+		if not self.PROJECT['code']=='solan':
 			self.set_startframe_local()#**self.args)
 			self.rename_shots() # hmmm
 
-		# if solan and blah blah blah
-		# auto override banana galore
-		self.set_image_sequence('imseq', args['imageplanes_create'],
-		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
+##		# if solan and blah blah blah
+##		# auto override banana galore
+##		self.set_image_sequence('imseq', args['imageplanes_create'],
+##		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
 
 		self.overrides = self.get_overrides()
 
@@ -139,7 +139,7 @@ class CutList(object):
 		util.lockShit()
 		util.setCameraSettings()
 		seqname = self.seqname or self[0]['name'].split('_')[0]
-		util.saveScene(self.projectname, seqname)
+		util.saveScene(self.PROJECT['code'], seqname)
 
 	def init_data(self, data_file, **kwargs):
 		self._log.debug('')
@@ -197,7 +197,7 @@ class CutList(object):
 		IMPORTER = self._get_class('Importer')
 		reader = IMPORTER(maya=self.args['maya'],
 ##		                  #seq_index=self.args['seq_index'],
-		                  imageplanes_create = self.args['imageplanes_create'],
+		                  imageplanes_create = False,
 		                  overrides = overrides)
 		reader.doIt(data_file)
 		return reader
@@ -289,9 +289,9 @@ class CutList(object):
 		if not self.edit_paths:
 			get_edit_paths = projectpaths.Paths().get_edit_paths
 			self.edit_paths = get_edit_paths(#placeholder_strings = True,
-			                                 projectname = self.projectname,
+			                                 projectname = self.PROJECT['code'],
 			                                 project_type = 'feature',
-			                                 projectdir = 'N:/' + self.projectname, # duck me
+			                                 projectdir = 'N:/' + self.PROJECT['code'], # duck me
 			                                 seq_based = True,
 			                                 cut_in = '#',
 			                                 seqname = 'SEQ_NAME',
@@ -328,52 +328,52 @@ class CutList(object):
 
 
 
-	def set_image_sequence(self, key, do_it, use_editdir=True, use_shotdir=False):
-		'''Attempts to figure out which image sequence to use, based on EditPaths
-		settings. If edit project already uses image sequences, we'll just use that.
-
-		cut_in------------------------><--------------------------cut_out
-		head_in---> <-------source_in    source_out--------> <---tail_out
-		            <-------edit_in      edit_out----------> <---tail_out
-		|----------|----------------------------------------|-----------|
-		|          |                                        |           |
-		|----------|----------------------------------------|-----------|
-		'''
-		self._log.debug2('')
-		def is_imseq(pth):
-			# Check if already using image sequence in Premiere.
-			# (Not in FinalCut. For obvious reasons. How pathetic)
-			ext = Path(pth).ext[1:].lower()
-			return ext in ('jpg', 'png')
-
-		if not do_it and key=='clip':
-			# I think we're restoring to original here. How is this called?
-			for s in self.shots:
-				s['clip'] = s['clip_orig']
-		else:
-			seqName = self.get_seqname()
-
-			for s in self.shots:
-				clip = Path(s['clip'])
-				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
-
-				if self.projectname=='solan2':
-					seqname = s['name'].split('_')[0]
-					shotname = s['name']
-					num = s['edit_in']
-					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
-					imseq = imseq.format(**locals())
-				else:
-					imseq = edit_paths['image_sequence']
-
-				s[key] = imseq
-				s['image_sequence'] = imseq
-				s['clip'] = imseq
-				s['clip_orig'] = imseq
-				s['thumbnail'] = imseq
-
-
-		self.overrides = self.get_overrides()
+##	def set_image_sequence(self, key, do_it, use_editdir=True, use_shotdir=False):
+##		'''Attempts to figure out which image sequence to use, based on EditPaths
+##		settings. If edit project already uses image sequences, we'll just use that.
+##
+##		cut_in------------------------><--------------------------cut_out
+##		head_in---> <-------source_in    source_out--------> <---tail_out
+##		            <-------edit_in      edit_out----------> <---tail_out
+##		|----------|----------------------------------------|-----------|
+##		|          |                                        |           |
+##		|----------|----------------------------------------|-----------|
+##		'''
+##		self._log.debug2('')
+##		def is_imseq(pth):
+##			# Check if already using image sequence in Premiere.
+##			# (Not in FinalCut. For obvious reasons. How pathetic)
+##			ext = Path(pth).ext[1:].lower()
+##			return ext in ('jpg', 'png')
+##
+##		if not do_it and key=='clip':
+##			# I think we're restoring to original here. How is this called?
+##			for s in self.shots:
+##				s['clip'] = s['clip_orig']
+##		else:
+##			seqName = self.get_seqname()
+##
+##			for s in self.shots:
+##				clip = Path(s['clip'])
+##				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
+##
+##				if self.PROJECT['code']=='solan2':
+##					seqname = s['name'].split('_')[0]
+##					shotname = s['name']
+##					num = s['edit_in']
+##					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
+##					imseq = imseq.format(**locals())
+##				else:
+##					imseq = edit_paths['image_sequence']
+##
+##				s[key] = imseq
+##				s['image_sequence'] = imseq
+##				s['clip'] = imseq
+##				s['clip_orig'] = imseq
+##				s['thumbnail'] = imseq
+##
+##
+##		self.overrides = self.get_overrides()
 
 	def sort_shots(self, shotlist):
 		self._log.debug2('')

@@ -3,6 +3,7 @@ will need a major redesign once Knutsen wraps."""
 import os, time
 import datetime as dt
 
+import qshot
 import qshot.config as CONFIG
 import qshot.lib.helpers as hlp
 from qshot.lib.dicts import odict, sdict
@@ -10,6 +11,7 @@ import qshot.loggers as loggers
 
 from qshot.lib.qpath import Path
 from qshot.lib.qpath.qpath_junior import PathJunior
+import _properties_mixin
 PATH = Path
 
 #PADDING = 4
@@ -26,7 +28,7 @@ class CompFile(PATH):
 	pass
 
 
-class ProjectPaths(object):
+class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	if LOGGING:
 		__debug = loggers.register_logger('qshot.projectpaths.ProjectPaths').debug
 
@@ -263,7 +265,7 @@ class ProjectPaths(object):
 					errors.append(attr)
 
 			if errors:
-				raise ValueError('Missing required data: '+', '.join(errors))
+				raise qshot.ArgumentError('Missing required data: '+', '.join(errors))
 
 
 			if 'qshot-dev' in __file__:
@@ -436,33 +438,34 @@ class ProjectPaths(object):
 
 	@property
 	def editorial(self):
-		return Editorial(self.projectname, self.projectdir, self.seqname, self.shotname, self.step)
-	@property
-	def footage(self): return self.get('footage')
-	@property
-	def seqdir(self): return self.get('seqdir')
-	@property
-	def shot_root(self): return self.get('shot_root')
-	@property
-	def shotdir(self): return self.get('shotdir')
-	@property
-	def lightdir(self): return self.get('lightdir')
-	@property
-	def compdir(self): return self.get('compdir')
+		return Editorial(self.projectname, self.projectdir, self.seqname,
+		                 self.shotname, self.step)
 ##	@property
-##	def compfile(self): return self.get('compfile')
-	@property
-	def platedir(self): return self.get('platedir')
-	@property
-	def output_layout(self): return self.get('output_layout')
-	@property
-	def output_block(self): return self.get('output_block')
-	@property
-	def output_anim(self): return self.get('output_anim')
-	@property
-	def output_light(self): return self.get('output_light')
-	@property
-	def output_comp(self): return self.get('output_light')
+##	def footage(self): return self.get('footage')
+##	@property
+##	def seqdir(self): return self.get('seqdir')
+##	@property
+##	def shot_root(self): return self.get('shot_root')
+##	@property
+##	def shotdir(self): return self.get('shotdir')
+##	@property
+##	def lightdir(self): return self.get('lightdir')
+##	@property
+##	def compdir(self): return self.get('compdir')
+####	@property
+####	def compfile(self): return self.get('compfile')
+##	@property
+##	def platedir(self): return self.get('platedir')
+##	@property
+##	def output_layout(self): return self.get('output_layout')
+##	@property
+##	def output_block(self): return self.get('output_block')
+##	@property
+##	def output_anim(self): return self.get('output_anim')
+##	@property
+##	def output_light(self): return self.get('output_light')
+##	@property
+##	def output_comp(self): return self.get('output_light')
 
 	@property
 	def movie_shot(self):

@@ -63,6 +63,7 @@ def main():
 	Path(CACHE, 'users.pcw').write(users, pickle=True)
 	print 'Users:',round(time.time()-tm, 3)
 
+	print 'Fetching computers info'
 	devices = fetch_devices(opener)
 	Path(CACHE, 'devices.pcw').write(devices, pickle=True)
 	print 'Computers:',round(time.time()-tm, 3)

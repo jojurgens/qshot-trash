@@ -175,6 +175,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	login         = sq.Column(sq.String(256), nullable=True)
+	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
 	assign_tasks  = sq.Column(sq.Boolean, default=1)
@@ -588,7 +589,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
-	cut_data     = sq.Column(sq.PickleType)
+	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = sq.Column(sq.Integer, default=0)
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
@@ -1075,17 +1076,22 @@ class Take(_b.EntityBase, DeclarativeBase,
 			return value
 		if not self.id:
 			return value
-		parent_shot = self.shots[0]
-		for take in parent_shot.takes:
-			if take is not self:
-				take.NO_VALIDATION = True
-				take.main = False
-				del(take.NO_VALIDATION)
-				for version in take.versions:
-					version.master = False
-			else:
-				for version in self.versions:
-					version.master = True
+		if value:
+			# When setting this take no main, set all others to not main,
+			# including each take's versions
+			parent_shot = self.shots[0]
+			for take in parent_shot.takes:
+				if take is not self:
+					take.NO_VALIDATION = True
+					take.main = False
+					del(take.NO_VALIDATION)
+					for version in take.versions:
+						version.master = False
+
+		# set all master on this take's versions to same value
+		for version in self.versions:
+			version.master = value
+
 		return value
 
 # ==============================================================================
@@ -1114,6 +1120,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
 	link_type   = sq.Column(sq.String(32), default='')
+	custom_task = sq.Column(sq.Boolean, default=0)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
@@ -1155,7 +1162,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	@property
 	def entity(self):
-		if link_type == 'stupid_tasknote_hack':
+		if self.link_type == 'stupid_tasknote_hack':
 			return None
 		for k in [x.__tablename__ for x in TASKABLE_ENTITIES]:
 			if getattr(self, k.lower()+'_id'):

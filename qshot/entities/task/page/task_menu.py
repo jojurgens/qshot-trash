@@ -1,12 +1,13 @@
 import sys, time
 import datetime as dt
 import qshot
+from qshot import Path
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.db as db
-from qshot import Path
 import qshot.gui.menus
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
@@ -309,8 +310,7 @@ class _TaskSummaryMenu_base(object):
 
 	def _add_users(self, show_clear=True):
 		import qshot.entities.user.find as user_find
-		import qshot.api.task as api_task
-		task_users = api_task.get_users_per_step(self.link_type, self.projectname, self.step)
+		task_users = api.task.get_users_per_step(self.link_type, self.projectname, self.step)
 
 		task_user_ids = [u['id'] for u in task_users]
 

@@ -135,8 +135,8 @@ class EventLog(DeclarativeBase):
 			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
 
-		if not hasattr(cls._SESSION, '_shotgun_sync'):
-			cls._SESSION._shotgun_sync = False
+##		if not hasattr(cls._SESSION, '_shotgun_sync'):
+##			cls._SESSION._shotgun_sync = False
 
 		#if config.PRINT_SESSION_ID:
 		#	prinxt 'get', str(cls._SESSION).split(' ')[-1][:-1]
@@ -177,11 +177,11 @@ class EventLog(DeclarativeBase):
 
 
 def get_user():
-	if EventLog.session._shotgun_sync:
-		user = 'shotgun_sync (%s %s)' % (qshot.__version__, qshot.__qscripts_version__)
-		username = 'shotgun_sync'
-	else:
-		username = user = qshot.LoggedInUser.name
+##	if EventLog.session._shotgun_sync:
+##		user = 'shotgun_sync (%s %s)' % (qshot.__version__, qshot.__qscripts_version__)
+##		username = 'shotgun_sync'
+##	else:
+	username = user = qshot.LoggedInUser.name
 	return username, user
 
 def _is_admin(username):
@@ -534,7 +534,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		old_value = old_value,
 		new_value = new_value,
 		meta = unicode(meta),
-		from_shotgun = EventLog.session._shotgun_sync
+##		from_shotgun = EventLog.session._shotgun_sync
 	)
 
 	event =  EventLog(**args)

@@ -431,8 +431,8 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 
 	elif etype=='Asset':
 		listWidgets = APP.THINGS['tagListWidget'][(etype, pid)]
-		import qshot.api.requests as requests
-		tags = requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
+		import qshot.api.requests as api_requests
+		tags = api_requests._asset_sidebar__get_stuff('tags', rowdata['projectname'])
 		listWidgets[0].load(tags)
 
 

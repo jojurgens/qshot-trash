@@ -80,35 +80,42 @@ def _get_size(text):
     return (width, height)
 
 class PrettyTable(object):
-
+        ##(self, field_names=None, encoding='',fields=None,
+        ## start=0, end=None, header=None, header_style=None, border=None,
+        ## hrules=FRAME, vrules=ALL, int_format=None, float_format=None,
+        ## padding_width=1, left_pad_width=0, right_pad_width=0,
+        ## vertical_char='|', horizontal_char='-', junction_char='+',
+        ## sortby='', sort_key='', valign='', reversesort=None):
+        ##	kwargs = dict((k,v) for k,v in locals().items()
+        ##			      if v not in (None,'') and k not in ('self','field_names'))
     def __init__(self, field_names=None, **kwargs):
 
         """Return a new PrettyTable instance
 
         Arguments:
 
-        encoding - Unicode encoding scheme used to decode any encoded input
-        field_names - list or tuple of field names
-        fields - list or tuple of field names to include in displays
-        start - index of first data row to include in output
-        end - index of last data row to include in output PLUS ONE (list slice style)
-        header - print a header showing field names (True or False)
-        header_style - stylisation to apply to field names in header ("cap", "title", "upper", "lower" or None)
-        border - print a border around the table (True or False)
-        hrules - controls printing of horizontal rules after rows.  Allowed values: FRAME, HEADER, ALL, NONE
-        vrules - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
-        int_format - controls formatting of integer data
-        float_format - controls formatting of floating point data
-        padding_width - number of spaces on either side of column data (only used if left and right paddings are None)
-        left_padding_width - number of spaces on left hand side of column data
-        right_padding_width - number of spaces on right hand side of column data
-        vertical_char - single character string used to draw vertical lines
+        encoding        - Unicode encoding scheme used to decode any encoded input
+        field_names     - list or tuple of field names
+        fields          - list or tuple of field names to include in displays
+        start           - index of first data row to include in output
+        end             - index of last data row to include in output PLUS ONE (list slice style)
+        header          - print a header showing field names (True or False)
+        header_style    - stylisation to apply to field names in header ("cap", "title", "upper", "lower" or None)
+        border          - print a border around the table (True or False)
+        hrules          - controls printing of horizontal rules after rows.  Allowed values: FRAME, HEADER, ALL, NONE
+        vrules          - controls printing of vertical rules between columns.  Allowed values: FRAME, ALL, NONE
+        int_format      - controls formatting of integer data
+        float_format    - controls formatting of floating point data
+        padding_width   - number of spaces on either side of column data (only used if left and right paddings are None)
+        left_pad_width  - number of spaces on left hand side of column data
+        right_pad_width - number of spaces on right hand side of column data
+        vertical_char   - single character string used to draw vertical lines
         horizontal_char - single character string used to draw horizontal lines
-        junction_char - single character string used to draw line junctions
-        sortby - name of field to sort rows by
-        sort_key - sorting key function, applied to data points before sorting
-        valign - default valign for each row (None, "t", "m" or "b")
-        reversesort - True or False to sort in descending or ascending order"""
+        junction_char   - single character string used to draw line junctions
+        sortby          - name of field to sort rows by
+        sort_key        - sorting key function, applied to data points before sorting
+        valign          - default valign for each row (None, "t", "m" or "b")
+        reversesort     - True or False to sort in descending or ascending order"""
 
         self.encoding = kwargs.get("encoding", "UTF-8")
 
@@ -234,10 +241,10 @@ class PrettyTable(object):
 
     if py3k:
         def __str__(self):
-           return self.__unicode__()
+            return self.__unicode__()
     else:
         def __str__(self):
-           return self.__unicode__().encode(self.encoding)
+            return self.__unicode__().encode(self.encoding)
 
     def __unicode__(self):
         return self.get_string()
@@ -287,14 +294,14 @@ class PrettyTable(object):
         # Check for appropriate length
         if self._field_names:
             try:
-               assert len(val) == len(self._field_names)
+                assert len(val) == len(self._field_names)
             except AssertionError:
-               raise Exception("Field name list has incorrect number of values, (actual) %d!=%d (expected)" % (len(val), len(self._field_names)))
+                raise Exception("Field name list has incorrect number of values, (actual) %d!=%d (expected)" % (len(val), len(self._field_names)))
         if self._rows:
             try:
-               assert len(val) == len(self._rows[0])
+                assert len(val) == len(self._rows[0])
             except AssertionError:
-               raise Exception("Field name list has incorrect number of values, (actual) %d!=%d (expected)" % (len(val), len(self._rows[0])))
+                raise Exception("Field name list has incorrect number of values, (actual) %d!=%d (expected)" % (len(val), len(self._rows[0])))
         # Check for uniqueness
         try:
             assert len(val) == len(set(val))
@@ -1017,8 +1024,8 @@ class PrettyTable(object):
             bits = [options["horizontal_char"]]
         # For tables with no data or fieldnames
         if not self._field_names:
-                bits.append(options["junction_char"])
-                return "".join(bits)
+            bits.append(options["junction_char"])
+            return "".join(bits)
         for field, width in zip(self._field_names, self._widths):
             if options["fields"] and field not in options["fields"]:
                 continue
@@ -1116,11 +1123,11 @@ class PrettyTable(object):
             dHeight = row_height - len(lines)
             if dHeight:
                 if valign == "m":
-                  lines = [""] * int(dHeight / 2) + lines + [""] * (dHeight - int(dHeight / 2))
+                    lines = [""] * int(dHeight / 2) + lines + [""] * (dHeight - int(dHeight / 2))
                 elif valign == "b":
-                  lines = [""] * dHeight + lines
+                    lines = [""] * dHeight + lines
                 else:
-                  lines = lines + [""] * dHeight
+                    lines = lines + [""] * dHeight
 
             y = 0
             for l in lines:

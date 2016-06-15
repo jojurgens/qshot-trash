@@ -185,7 +185,7 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
 	import qshot.api as api
 
-	workfile = api.resolve_one_entity('ProjectFile', filepath,
+	workfile = api.resolve_one('ProjectFile', filepath,
 	                                  project=context.project)
 
 	pub_record = api.publish.register_publish(workfile,

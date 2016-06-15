@@ -1,10 +1,6 @@
 class ProjectPaths_Properties_mixin(object):
 
 	@property
-	def projectdir(self):
-		return self.get('projectdir')
-
-	@property
 	def config(self):
 		return self.get('config')
 
@@ -19,10 +15,6 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def dailies(self):
 		return self.get('dailies')
-
-	@property
-	def editorial(self):
-		return self.get('editorial')
 
 	@property
 	def animatic(self):
@@ -57,6 +49,14 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('publish')
 
 	@property
+	def xml_dir(self):
+		return self.get('xml_dir')
+
+	@property
+	def xml(self):
+		return self.get('xml')
+
+	@property
 	def transfer(self):
 		return self.get('transfer')
 
@@ -75,6 +75,10 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def animdir(self):
 		return self.get('animdir')
+
+	@property
+	def lightdir(self):
+		return self.get('lightdir')
 
 	@property
 	def compdir(self):
@@ -101,6 +105,10 @@ class ProjectPaths_Properties_mixin(object):
 		return self.get('editproject_sequence')
 
 	@property
+	def editorial_sequence(self):
+		return self.get('editorial_sequence')
+
+	@property
 	def audiodir(self):
 		return self.get('audiodir')
 
@@ -111,6 +119,14 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def audio_shot(self):
 		return self.get('audio_shot')
+
+	@property
+	def output_layout(self):
+		return self.get('output_layout')
+
+	@property
+	def output_block(self):
+		return self.get('output_block')
 
 	@property
 	def output_anim(self):
@@ -143,6 +159,10 @@ class ProjectPaths_Properties_mixin(object):
 	@property
 	def image_sequence_sim(self):
 		return self.get('image_sequence_sim')
+
+	@property
+	def image_sequence(self):
+		return self.get('image_sequence')
 
 	@property
 	def image_sequence_light(self):

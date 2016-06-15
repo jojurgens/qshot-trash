@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 import os
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -51,27 +52,33 @@ class open_takefolder(qshot.Command):
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
 		return paths
 
+
+
 class export_html_shotlist(qshot.Command):
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"
 		os.startfile(pth)
 
 
-def launch_dragonframe(menu):
-	# equivalent action in take_menu
-	def get_paths():
-		take = menu.first.sourcedata
-		import qshot.programs.dragon.paths as dragpaths
-		reload(dragpaths)
-		return dragpaths.get_paths(**menu.first.sourcedata)
-	path = get_paths()['scene_dir'].replace('//','/')
-	if not path.exists():
-		QtGui.QMessageBox.warning(menu, 'Error',
-		                          'Cannot find %s'%path,
-		                          QtGui.QMessageBox.Ok)
-	else:
-		import subprocess
-		subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+#def launch_dragonframe(menu):
+
+class launch_dragonframe(open_takefolder):
+##	# equivalent action in take_menu
+##	def get_paths():
+##		take = menu.first.sourcedata
+##		import qshot.programs.dragon.paths as dragpaths
+##		reload(dragpaths)
+##		return dragpaths.get_paths(**menu.first.sourcedata)
+
+	def main(self):
+		path = self.get_paths()['scene_dir'].replace('//','/')
+		if not path.exists():
+			QtGui.QMessageBox.warning(menu, 'Error',
+				                      'Cannot find %s'%path,
+				                      QtGui.QMessageBox.Ok)
+		else:
+			import subprocess
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
 
 def launch_xsheet(menu, kill=False, texteditor=False):
@@ -129,8 +136,7 @@ def apply_audio(menu):
 				QtGui.QMessageBox.critical(menu.parent(), 'Error',
 				                              '%s could not be found' % path,
 				                              QtGui.QMessageBox.Ok)
-			import qshot.api.shot as api_shot
-			api_shot.apply_audio(menu.selectedEntities(), path)
+			api.shot.apply_audio(menu.selectedEntities(), path)
 			self.close()
 
 	dialog = Dialog(menu.parent())

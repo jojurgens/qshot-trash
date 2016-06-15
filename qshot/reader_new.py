@@ -97,10 +97,8 @@ def add_master_version_to_shot(entities, step,
 ##			print 'qshot.reader - step what the fuck 2', step
 ##			return {}
 
-	ids = [s['id'] for s in entities]
-
-	fancyfind_args = {'shot_id': ids}
-	if entities[0]['projectname'] != 'kongsberg_uae': # qvisten hack
+	fancyfind_args = {'shot_id': [s['id'] for s in entities]}
+	if entities[0]['projectname'] != 'kongsberg_uae': # dbconfig
 		fancyfind_args['master'] = True
 
 	if step not in ('date','status','step'):# huh?
@@ -109,7 +107,7 @@ def add_master_version_to_shot(entities, step,
 	elist = api.find('Version',
 	                 columns = columns,
 	                 project = entities[0]['project'],
-	                 query_name = 'q::add_master_version_to_shot',
+	                 query_name = 'q::reader.add_master_version_to_shot',
 	                 **fancyfind_args)
 	versions = elist.execute(expire=True, query_name=caller)
 
@@ -247,16 +245,16 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
                        query_name='', uid=None):
 	if uid:
 		raise Exception('uid')
-
-	import qshot.entities.version.summary as summary
 	if linked:
 		raise Exception('linked')
+
+	import qshot.entities.version.summary as summary
 
 	tm = time.time()
 	versions = api.find('Version',
 	                    conditions = conditions,
 	                    project = project,
-	                    linked = linked,
+	                    #linked = linked,
 	                    query_name = 'q::READ_find_versions',
 	                    text_search = text_search)
 	#versions.execute(True)
@@ -299,14 +297,14 @@ def READ_find_versions(project=None, sequences=None, linked=None, text_search=''
 def find_shots(conditions = None,
                project = None,
                #sequences = None,
-               linked = None,
+               qq_linked = None,
                text_search = '',
                fancyfilters = None,
                include_ids = None,
                caller = '',
                query_name = '',
-               loadObject = None,
-               **swallow):
+               loadObject = None):#,
+    #           **swallow):
 	tm = time.time()
 	#import qshot.api.query as api_query
 
@@ -316,7 +314,7 @@ def find_shots(conditions = None,
 	            include_ids = include_ids,
 	            project = project,
 	            #sequences = sequences,
-	            linked = linked,
+	            qq_linked = qq_linked,
 	            text_search = text_search,
 	            caller = caller,
 	            query_name = query_name)

@@ -44,19 +44,30 @@ class Post(m.Model, _BaseClass):
 
 class Project(m.Model, _BaseClass):
 	def __str__(self):
-		return str(self.name)
+		try:
+			return str(self.name)
+		except:
+			return str(self.code)
 
 	_list_display  = ['name', 'code', 'agency', 'client', 'project_type',
 		              'technique', 'status', 'year', 'due']
 	_fieldsets = [
-		('Main',               {'fields': ['name', 'code',
-		                                   'client', 'project_type', 'technique',
-		                                   'status', 'due', 'agency', 'pitch', 'description', ]}),
-		('Paths',              {'fields': [('path_root', 'path_root_exists'),
-		                                   'path_movie', 'path_online', 'path_offline'
-		                                   ],}),
-		('Tech Specs', {'fields': ['resolution', 'fps'], 'classes': ['collapse']}),
-		('Auditing', {'fields': ['created_at'], 'classes': ['collapse']}),
+		('Main',        {'fields': ['name', 'code', 'year',
+	                             'client', 'project_type', 'technique',
+	                             'status', 'due', 'agency', 'pitch',
+	                             'description', 'tag_str']}),
+		('Paths',       {'fields': [('path_root', 'path_root_exists'),
+	                                ('path_movie', 'path_movie_exists'),
+	                                ('path_online', 'path_online_exists'),
+	                                ('path_offline', 'path_offline_exists'),
+	                                'online_verified'
+
+	                                ]}),
+		('Tech Specs',  {'fields': ['resolution', 'fps']}),
+		('Files',       {'fields': ['size', 'file_count', 'tape']}),
+		('Credits',     {'fields': ['credits', 'crew_director', 'crew_art_director',
+	                                'crew_supervisor','crew_production_manager']}),
+		('Auditing',    {'fields': ['created_at'], 'classes': ['collapse']}),
 	]
 
 
@@ -117,6 +128,21 @@ class Project(m.Model, _BaseClass):
 	class Meta:
 		db_table = "project"
 
+# ==============================================================================
+
+class User(m.Model, _BaseClass):
+	firstname        = m.CharField(max_length=256, default='')
+	lastname         = m.CharField(max_length=256, default='')
+	shortname        = m.CharField(max_length=256, default='')
+	name             = m.CharField(max_length=64,  default=u'')
+	email            = m.CharField(max_length=64,  default=u'')
+	email_private    = m.CharField(max_length=64,  default=u'')
+	location         = m.CharField(max_length=64,  default=u'')
+	phone            = m.CharField(max_length=64,  default=u'')
+	_thumbnail       = m.CharField(max_length=2000, blank=True)
+
+	class Meta:
+		db_table = "user"
 # ==============================================================================
 
 class Config(m.Model, _BaseClass):

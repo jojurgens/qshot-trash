@@ -36,6 +36,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    #('superuser',     '',             'bool',  True,    {'hidden':True}),
 		    #('poweruser',     '',             'bool',  True,    {'hidden':True}),
 		    ('location',      '',             'str',  True,     None),
+		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

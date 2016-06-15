@@ -141,10 +141,9 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		query += "\tAND Project_1.tag_str = 'animando'\n"
 
 	if filters['text_search']:
-		import qshot.api.shot as api_shot
 		text = filters['text_search'].replace('*','%')
 		try:
-			text = api_shot.shot_searchstring(text)
+			text = api.shot.shot_searchstring(text)
 		except:
 			pass
 		query += ("\tAND (Note.subject LIKE '%{text}%' "

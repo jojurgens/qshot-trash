@@ -1,9 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-SELECT projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
-SELECT COUNT(id), projectname FROM task WHERE `status` IN ('ip','rev','apr','cmpt') AND link_type='Shot' GROUP BY projectname
-"""
-
 import os, sys, time
 import datetime as dt
 import itertools

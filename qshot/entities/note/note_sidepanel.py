@@ -178,7 +178,7 @@ class NoteWidget(_widgetOrQGroup):
 		note.closed = False
 		note.commit()
 		self.reloadNotes(note.id, 'NoteWidget.openNote')
-		self.signal_note_opened.emit([note.id, 'NoteWidget.openNote'])
+		self.signal_note_opened.emit([note.id], 'NoteWidget.openNote')
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -611,6 +611,15 @@ class NoteWidget(_widgetOrQGroup):
 		def set_focus_to_grid(self):
 			print 'focus', self.GRID.CONTROLLER.VIEW
 			self.GRID.CONTROLLER.VIEW.setFocus()
+
+	def _debug_info(self, detailed=True):
+		errlog = {
+		    'ERRLOG:parent_page':     self.APP.page(),
+		    'ERRLOG:parent_project':  self.APP.page().projectname,
+		}
+		if detailed:
+			errlog.update(self.edit_area._debug_info(detailed=False))
+		return errlog
 
 
 class NotePanelHeader(_widgetOrQGroup):

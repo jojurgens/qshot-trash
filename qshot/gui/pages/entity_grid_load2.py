@@ -69,7 +69,7 @@ class DataLoader(_base_class):
 		                    fancyfilters = self._filters,
 		                    conditions = self._conditions,
 		                    project = self._project_id,
-		                    query_name = options.get('query_name', 'q::DataLoader'))
+		                    query_name = options.get('query_name', 'q::entgridload2.DataLoader'))
 
 		#print load_id == self._load_id, (load_id, self._load_id), '%s entities' % len(entities)
 		if load_id != self._load_id:

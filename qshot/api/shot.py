@@ -109,6 +109,7 @@ def linked_tasks(shots): # not in use yet
 	print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
 	return all_tasks
 
+
 def linked_versions(shots): # not in use yet
 	versions = api.find('Version',
 	                    ['shot_id', 'is', [s['id'] for s in self.shit]])
@@ -141,6 +142,7 @@ def apply_audio(shots, audiopath):
 		s.audio = audiopath
 		s.audio_offset = s.edit_in - audio_initial_offset
 	shots[0].commit()
+
 
 def _merge_shots(shots, code, version):
 	from qshot.sql.schema import SCHEMA

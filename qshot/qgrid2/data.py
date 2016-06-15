@@ -40,7 +40,7 @@ class Row(DictMixin):
 		if isinstance(key, (long,int)) \
 		   and 'PlaceHolderCell' not in str(dingdangdong):
 			raise Exception('Suddenly this isnt PlaceHolderCell')
-		raise Exception('dont do this')
+		raise Exception('dont do this') # use rowGetCell or something
 
 	def __len__(self):
 		return len(self.__dict__)
@@ -84,7 +84,7 @@ class Row(DictMixin):
 		return cell.value
 
 	def _replacePlaceHolderCell(self, colname, caller=''):
-		print '_replacePlaceHolderCell', colname
+		#print '_replacePlaceHolderCell', colname
 		tm = time.time()
 		c = dict((x['key'], x) for x in self.LAZY)[colname]
 		#row = self.DATA.rows[rowNum]
@@ -253,6 +253,7 @@ class Cell(DictMixin):
 		except:
 			self.setCellData()
 		if highlight:
+			#duration = highlight if isinstance(highlight, (int,float)) else 1
 			self.highlightCell(model)
 
 ##	highlight_color = (91,131,177)

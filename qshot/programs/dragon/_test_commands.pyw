@@ -11,11 +11,8 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.api as api
 import qshot.sql.model_sqlite as m
-import qshot.api.project as api_project
-import qshot.api.user as api_user
-import qshot.api.sequence as api_sequence
-import qshot.api.shot as api_shot
 
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.paths as take_paths
@@ -28,21 +25,21 @@ def setup_project():
 	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
 	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
 	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
-	PRJ   = api_project.create(code=_PROJECTNAME,
+	PRJ   = api.project.create(code=_PROJECTNAME,
 		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
 
-	SEQ   = api_sequence.create(code=_SEQNAME, project=PRJ, commit=False)
+	SEQ   = api.sequence.create(code=_SEQNAME, project=PRJ, commit=False)
 
-	SHOT  = api_shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
+	SHOT  = api.shot.create(code=_SHOTNAME, project=PRJ, sequence=SEQ,
 		                    cut_in=1, cut_out=100, edit_in=1, edit_out=100,
 		                    audio_shot = take_paths.DRIVE + 'beep.wav',
 		                    assert_unique=False, commit=False)
 
-	BOBBY = api_user.create('Bobby', 'Bang', commit=False)
-	BILLY = api_user.create('Billy', 'Boing', commit=False)
+	BOBBY = api.user.create('Bobby', 'Bang', commit=False)
+	BILLY = api.user.create('Billy', 'Boing', commit=False)
 
-	#TASK_anim  = api_task.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
-	#TASK_light = api_task.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
+	#TASK_anim  = api.create(SHOT, step='anim',  status='wtg', artist=BOBBY,  commit=False)
+	#TASK_light = api.create(SHOT, step='light', status='wtg', artist=BILLY,  commit=False)
 
 	PRJ.commit()
 
@@ -70,11 +67,11 @@ def test_create_shoot_task(values=None):
 	take1 = take_create.create_take_db(values['project'], layer='anim1', **values)
 	take2 = take_create.create_take_db(values['project'], layer='clean', **values)
 
-	task1 = api_task.create_if(values['shot'], 'shoot', status='yy', commit=False)
+	task1 = api.create_if(values['shot'], 'shoot', status='yy', commit=False)
 	assert task1.id is None
 	task1.commit()
 
-	task_update2 = api_task.create_if(values['shot'], 'shoot', status='zz')
+	task_update2 = api.create_if(values['shot'], 'shoot', status='zz')
 	assert task_update2 is task1
 
 

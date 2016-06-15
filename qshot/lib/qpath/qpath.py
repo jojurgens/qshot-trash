@@ -1607,7 +1607,8 @@ class FileOperations(object):
 				print '    create parent folder'
 			self.mkdir(destination.parent)
 
-		return self._do_copy(destination, copy2, target_delete_old, target_rename_old, verbosity)
+		return self._do_copy(destination, copy2,
+		                     target_delete_old, target_rename_old, verbosity)
 
 
 	def _do_copy(self, destination, copy2, target_delete_old, target_rename_old, verbosity=0):
@@ -2364,9 +2365,11 @@ class WalkList(object):
 			raise PathMissing(self, locals())
 
 		filelist = self.listdir(pattern, types, fast)
-
 		if guess:
 			return [p for p in filelist if len(_splitext(p)[1])>2]
+
+		if len(filelist) >200 and pattern and '.' in pattern:
+			print "Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern
 
 		return [p for p in filelist if _isfile(p)]
 

@@ -1,3 +1,6 @@
+import os
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot.api as api
 import datetime as dt
 
@@ -34,12 +37,12 @@ def fucking_shotQuery():
 	#	return any((t.step=='shoot' for t in s.tasks])
 	fuckers = sorted( [s for s in shots
 	                   if not any([t.step=='shoot' for t in s.tasks]) ])
-	overdue = sorted( [s for s in shots['records']
+	overdue = sorted( [s for s in shots
 	                   if s.sched_date and s.sched_date < today
 	                   and s.sched_unit is not None
 	                   and any([t.step=='shoot' for t in s.tasks]) ])
 
-	wtf = [(s, s.tasks) for s in shots['records'] if s.code in [u'q004.0_s052.0',
+	wtf = [(s, s.tasks) for s in shots if s.code in [u'q004.0_s052.0',
 	                                                            u'q077.0_s001.1',
 	                                                            u'q128.0_s001.0',
 	                                                            u'q127.0_s008.5',

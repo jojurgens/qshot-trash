@@ -43,11 +43,11 @@ def find(entity_type,
          fancyfilters = None,
          conditions = None,
          text_search = '',
-         linked = None,
+         qq_linked = None,
          custom_filters = None,
 
          columns    = None,
-         group_by   = None,
+         qq_group_by   = None,
          order_by   = None,
          joinedload = None,
 
@@ -73,48 +73,49 @@ def find(entity_type,
          **kwargs
          ):
 	tm = time.time()
-	if 'column_names' in kwargs:
-		raise qshot.QueryRefactor('column_names')
+	for x in ('group_by','linked','column_names'):
+		if x in kwargs:
+			raise qshot.QueryRefactor(x)
 
 	# The first argument to ``find`` can be, filter, condition, an SqlAlchemy
 	# binary expression, etc - so figure out what it is, and set the other
 	# filter arguments accordingly.
 	if isinstance(magic, dict):
-		if linked and 'linked' in magic:
-			raise qshot.FilterError('linked')
-		# BugFix hack: this happens with Asset sidebar, not Shot
-		linked         = linked or magic.pop('linked', None)
+		if 'linked' in magic:
+			raise qshot.QueryRefactor('linked')
+		if qq_linked and 'qq_linked' in magic:
+			raise qshot.QueryRefactor('linked')
+
+		# sometimes first argument is a dict with {'qq_linked':..., 'conditions':...}
+		qq_linked = qq_linked or magic.pop('qq_linked', None)
 
 		if custom_filters and 'custom_filters' in magic:
 			raise qshot.FilterError('custom_filters')
 		custom_filters = custom_filters or magic.pop('custom_filters',None)
 
-	#custom_filters = magic.pop('custom_filters', None)
-
 	expressions, fancyfilters, conditions, text_search = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 	if conditions and fancyfilters:
 		raise Exception('conditions and fancyfilters')
-	elif fancyfilters:
-		fancyfilters
 
 	if conditions and isinstance(conditions['conditions'], dict):
-		# sanitize - condition dict with another condition dict inside
+		# Sanitize - condition dict with another condition dict inside
+		# should maybe move this to query, or have a cleanup conditions function
 		conditions = conditions['conditions']
 		assert 'conditions' in conditions
 	if conditions and conditions.keys() == ['conditions']:
-		conditions['operator'] = 'all' # move to Query - no, let's have a cleanup conditions fucntion
+		# Move to Query - no, let's have a cleanup conditions function
+		conditions['operator'] = 'all'
 
 	if project in (qshot.NO_VALUE, 0, -1, ''):
 		raise qshot.ArgumentError('project')
-	elif project and project!='HACK SHIT':
+	elif project and project != 'HACK SHIT':
 		# Add the project argument to filters or conditions. Note that if neither is
 		# passed, this will create a condition with the project filter added. It
-		# may also fire off a databasse query, if user is passing project name and
+		# may also fire off a database query - if user is passing project name and
 		# project doesn't exist in ProjectCache
 		conditions, fancyfilters, project = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
-		#del(project)
 
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
@@ -136,7 +137,7 @@ def find(entity_type,
 	QUERY_ARGS = {}
 	for k in ('conditions', 'precommit', 'text_search', 'sequences','fancyfilters',
 	          'columns', 'column_names', 'group_by', 'order_by', 'caller', 'query_name',
-	          'project', 'joinedload', 'expressions', 'linked', 'custom_filters',
+	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
 	          'goddamn_linked_task_cocksucker'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
@@ -213,7 +214,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 def _sanitize_find_arguments(args):
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',
               'return2', 'return_query', 'extract_results'):
-		# just ensuring that no old deprecated arguments have snuck in.
+		# Just ensuring that no old deprecated arguments have snuck in.
 		# It's probably safe to remove this now.
 		if k in args['kwargs']:
 			raise qshot.ArgumentError("Deprecated argument: '%s'" % k)
@@ -327,7 +328,7 @@ def _filter_tasks_by_linked_entity(ARGS, QUERY_ARGS, TABLE):
 def _do_query(entity_type, QUERY_ARGS, ARGS):
 	# --------------------------------------------------------------------------
 	queryset = _api_query.QuerySet(entity_type,
-	                               secret_argument='30e3jd9ea211',
+	                               secret_argument='this comes from find.do_query',
 	                               **QUERY_ARGS)
 	q = queryset.query
 	# --------------------------------------------------------------------------

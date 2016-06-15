@@ -424,32 +424,34 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTitle('Debug')
 		submenu.setTearOffEnabled(True)
 		self.DARKERSTYLE = True
-
-		parent.addAction(submenu.menuAction())
-		qth.makeAction(submenu, 'Qshot Loader',
-		               self.APP.show_loader,
-					   qicons.qshot.load4)
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
-		qth.makeAction(submenu, 'Switch CSS',
-		               lambda: parent.switchCSS())
+
+		qth.makeAction(submenu, 'Show Log Window',
+	                lambda: self.APP.execute_command('show_logwindow'),
+	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'Wing Debug',
 		               lambda: self.APP.engine.wing_debug(),
 		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
+		parent.addAction(submenu.menuAction())
+		qth.makeAction(submenu, 'Qshot Loader',
+		               self.APP.show_loader,
+					   qicons.qshot.load4)
+
+		qth.makeAction(submenu, 'Switch CSS',
+		               lambda: parent.switchCSS())
+
+		self.addSeparator()
+
 		qth.makeAction(submenu, 'Show Shell',
 		               lambda: self.APP.execute_command('show_shell'),
 		               qshot.ROOT_EXTERNAL+ '/cmdprompt.png')
 
-
 		qth.makeAction(submenu, 'ObjBrowser',
 		               self.objBrowser,
 		               qshot.ROOT_EXTERNAL + '/external/cmdprompt.png')
-
-		qth.makeAction(submenu, 'Show Log Window',
-	                lambda: self.APP.execute_command('show_logwindow'),
-	                qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
 
 		qth.makeAction(submenu, 'DictEditor',
 	                   parent.show_dicteditor,
@@ -458,6 +460,8 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Api Docs...',
 	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons.icons.kukmerke)
+
+		self.addSeparator()
 
 		self.shitACtion = qth.makeAction(self, 'Shitbang',
 		                            lambda *x: self.showTimingInfo())

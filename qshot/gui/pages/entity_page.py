@@ -14,6 +14,7 @@ from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
+import qshot.api as api
 import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
@@ -144,10 +145,10 @@ class LoadManager(object):
 
 		self.page.GRID.LOADER.load(filters,
 		                           loadObject = LoadObject(args),
-		                           clear=clear,
-		                           force=force,
-		                           inject=inject,
-		                           caller=caller,
+		                           clear = clear,
+		                           force = force,
+		                           inject = inject,
+		                           caller = caller,
 		                           MEGALOAD = MEGALOAD,
 		                           load_secret = load_secret,
 		                           select_rows=select_rows,
@@ -668,13 +669,19 @@ class EntityPage(object):
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		import qshot.api.task as api_task
-		tasks = api_task.create_or_update(args['step'],
-		                                  args['entities'], **args['values'])
-		tasks = [t.extract() for t in tasks]
+		saved_tasks = api_task.create_or_update(args['step'],
+		                                        args['entities'],
+		                                        return_entities = True,
+		                                        **args['values'])
 
-		if tasks:
-			self.GRID.inject_task(tasks, tasks[0]['step'],
-			                      args['key'], args['value'])
+		if saved_tasks:
+			if self.page_type=='Task':
+				if args['key']=='artist':
+					args['key'] = 'usernames'
+				self.GRID.inject_update_records(args['key'], saved_tasks)
+			else:
+				self.GRID.inject_task(saved_tasks, args['step'],
+				                      args['key'], args['value'])
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
@@ -684,9 +691,7 @@ class EntityPage(object):
 
 		for k, v in values.items():
 			values[str(k)] = v
-
-		import qshot.api.task as api_task
-		api_task.create_or_update(column, step, entities, **values)
+		api.task.create_or_update(column, step, entities, **values)
 
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)
@@ -1489,6 +1494,17 @@ class EntityPage(object):
 					return panel.content
 				elif lazy:
 					return panel
+
+	def _debug_info(self, detailed=True):
+		errlog = {'ERRLOG: pageType':    self.pageType,
+		          'ERRLOG: projectname': self.projectname,
+		          'ERRLOG: is_subtab':   self.isSubTab()}
+		if detailed:
+			errlog.update({'ERRLOG:current_filters': self.GRID._current_filters,
+			               'ERRLOG:entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               'ERRLOG:selected': [x['id'] for x in self.selectedEntities()]})
+		return errlog
+
 
 
 from qshot.lib.dicts import sdict

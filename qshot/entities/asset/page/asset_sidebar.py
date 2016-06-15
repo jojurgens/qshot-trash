@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
 
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 import qshot.loggers as loggers
-import qshot.api.requests as requests
-import qshot.api.asset as api_asset
 import qshot.gui.pages.sidebar as sidebar
-getdata = requests._asset_sidebar__get_stuff
+getdata = api.requests._asset_sidebar__get_stuff
 
 
 class SideBar(sidebar.SideBar):
@@ -58,7 +57,7 @@ class SideBar(sidebar.SideBar):
 		acc['taskfilters']   = ADD('taskfilters', 'Task Filters',box['taskfilters'], False)#settings['collapse_state'][boxname])
 
 		# hide if not using subtype with this project
-		prj_w_subtypes = api_asset.AssetCache().get_projects_with_subtypes()
+		prj_w_subtypes = api.asset.AssetCache().get_projects_with_subtypes()
 		if self._projectname and self._projectname not in prj_w_subtypes:
 			acc['asset_subtype'].hide()
 		acc['asset_subtype'].setCollapsed(True)
@@ -155,7 +154,7 @@ class SideBar(sidebar.SideBar):
 		if conditions:
 			filters['conditions'] = conditions
 		if linked:
-			filters['linked'] = linked
+			filters['qq_linked'] = linked
 
 		with_thumbnail = self.f_with_thumbnails.isChecked()
 		with_path = self.f_with_paths.isChecked()
@@ -189,7 +188,7 @@ class SideBar(sidebar.SideBar):
 ##		self
 ##
 ##	def getdata(self, asset_types=None):
-##		return requests._asset_sidebar__get_values_n_count_1(
+##		return api.requests._asset_sidebar__get_values_n_count_1(
 ##			self._projectname, self._column, asset_types)
 ##
 ##	def build(self):

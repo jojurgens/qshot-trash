@@ -28,7 +28,7 @@ if 1:
 		if 'tasks' in self.boxes:
 			linked_tasks = self.boxes['tasks'].getCondition()
 			if linked_tasks:
-				filters['linked'] = {'Task': linked_tasks}
+				filters['qq_linked'] = {'Task': linked_tasks}
 
 # disabled StopMotion QuickFilters
 # Todo: Disable TaskBox while QuickFilters are active

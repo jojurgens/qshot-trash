@@ -1,5 +1,6 @@
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
 import qshot.sql.model_sqlite as m

@@ -609,21 +609,20 @@ class BuildBoxQuery(object):
 		_WHAT = self.what
 		gui_values = gui_values.copy()
 		gui_values.pop(self.what,'')
-
 		self.filters = get_filters(self, 'BuildBoxQuery (%s)'%self.what, **gui_values)
 
 		if self.what=='status':
 			columns = [m.func.count(m.Task.status), m.Task.status]
-			group_by = m.Task.status
+			qq_group_by = m.Task.status
 		elif self.what==kUSERS:
 			columns = [m.func.count(m.Task.usernames), m.Task.usernames]
-			group_by = m.Task.usernames
+			qq_group_by = m.Task.usernames
 		elif self.what in (kPROJECTS, 'project'):
 			columns = [m.func.count(m.Task.projectname), m.Task.projectname]
-			group_by = m.Task.projectname
+			qq_group_by = m.Task.projectname
 		elif self.what.startswith('step'):
 			columns = [m.func.count(m.Task.step), m.Task.step]
-			group_by = m.Task.step
+			qq_group_by = m.Task.step
 			if self.what == 'step_asset':
 				self.filters['conditions']['conditions'].append(
 				    ['link_type', 'is', 'Asset'])
@@ -633,7 +632,7 @@ class BuildBoxQuery(object):
 
 		args = dict(conditions = self.filters['conditions'],
 		            columns = columns,
-		            group_by = group_by,
+		            qq_group_by = qq_group_by,
 		            dates = self.filters.get('dates'),
 		            text_search = self.filters['text_search'],
 		            query_name = 'q::task.sidebar.BuildBoxQuery')

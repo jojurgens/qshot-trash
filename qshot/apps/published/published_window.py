@@ -25,8 +25,6 @@ import qshot
 qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
-##from qshot import Path
-##import qshot.sql.model as m
 import qshot.icons2 as qicons
 from qshot.config import default_projects
 import qshot.gui.main_config as main_config
@@ -38,11 +36,8 @@ import qshot.gui.misc
 import qshot.qt.tank.debug as qtdb
 
 import projectfile.projectfile_page as projectfile_page
-##
-
 import sidebar
 import toolbar
-##import publish_scratch
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)

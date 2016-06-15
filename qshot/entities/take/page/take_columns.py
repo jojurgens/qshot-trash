@@ -64,7 +64,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		K4 = projectname == 'knerten4'
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
-		colnames = {'length':  'Length' if K4 else 'Files on Disk',
+		colnames = {'length':  'Length' if K4 else 'Xsheet Length',
 		            'comment': 'Take Comments' if K4 else 'Comments',
 		            'descr':   'Take Comments' if K4 else 'Description',
 		            'comment': 'Shot Comments' if K4 else 'Comments',

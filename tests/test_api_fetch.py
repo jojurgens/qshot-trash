@@ -2,6 +2,7 @@
 import os,sys
 import os
 os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 SESSION = {}
 SQLITE = True

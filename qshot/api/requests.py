@@ -3,6 +3,7 @@ __all__ = ['select', 'set_value']
 import qshot.sql.model as m
 import db as db
 import _base
+execute = db.execute
 
 from qshot.loggers import register_logger
 __debug = register_logger('requests').debug
@@ -24,7 +25,7 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 	if order_by:
 		query += ' ORDER BY '+order_by
 	#print query
-	return db.execute(query)
+	return execute(query)
 
 
 def set_value(entity_type, ids, key, value, _secret_arg=None):
@@ -94,7 +95,7 @@ def _asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	         'WHERE projectname="{prj}" {predicate} '
 	         'AND retired = 0 GROUP BY `{c}`')\
 	    .format(col=column, prj=projectname, predicate=predicate)
-	shit = db.execute(query)
+	shit = execute(query)
 	return shit
 
 
@@ -121,7 +122,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 			query = ('SELECT tagstr, id FROM Asset '
 			         'WHERE projectname="%s" AND retired = 0 '
 			         'GROUP BY `tagstr`') % projectname
-		tagstrs = db.execute(query, query_name = 'q::requests._asset_sidebar__get_stuff')
+		tagstrs = execute(query, query_name = 'q::requests._asset_sidebar__get_stuff')
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
@@ -153,16 +154,16 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
 		         'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = db.execute(query, query_name = 'q::_asset_sidebar__get_stuff')
+	shit = execute(query, query_name = 'q::_asset_sidebar__get_stuff')
 	return shit
 
 
 def _take_sidebar__get_stuff(column, projectname):
 	if column == 'tags':
 		query = ('SELECT tagstr, id FROM Take '
-	             'WHERE projectname="%s" AND retired = 0 '
-	             'GROUP BY `tagstr`') % projectname
-		tagstrs = sqh.execute(query)
+		         'WHERE projectname="%s" AND retired = 0 '
+		         'GROUP BY `tagstr`') % projectname
+		tagstrs = execute(query)
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:

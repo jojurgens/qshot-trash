@@ -1,9 +1,13 @@
+import os
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
+
 import qshot.api
 qshot.api.RETURN_TYPE = 2
 
 from qshot.api.find import find, find_one
-seq = find_one('Sequence', projectname='knutsen', code='q025.0')
-seq
+##seq = find_one('Sequence', projectname='knutsen', code='q025.0')
+##seq
 
 
 ##from qshot.api.find import find, find_one

@@ -288,15 +288,23 @@ class TreeGui(qtlib_window.q_MainWindow):
 ##		self.updateActions()
 
 	def closeEvent(self, event):
-		if 1: # child window
-			if not hasattr(self, '_RESTORED_DEFAULTS'):
-				# If_RESTORED_DEFAULTS, that means the user just restored
-				# defaults. Dont save prefs if thats the case, so as not to
-				# write the current setting over again.
-				self.preferencesWrite()
-			event.accept()
-		else:
+		if 'maya' in sys.executable:
 			event.ignore()
+			self.window.hide()
+			self.preferencesWrite()
+		else:
+			super(TreeGui, self).closeEvent(event)
+
+
+##		if 1: # child window
+##			if not hasattr(self, '_RESTORED_DEFAULTS'):
+##				# If_RESTORED_DEFAULTS, that means the user just restored
+##				# defaults. Dont save prefs if thats the case, so as not to
+##				# write the current setting over again.
+##				self.preferencesWrite()
+##			event.accept()
+##		else:
+##			event.ignore()
 
 ##	def layoutChanged(self):
 ##		self.updateActions()

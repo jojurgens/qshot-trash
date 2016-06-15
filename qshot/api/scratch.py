@@ -70,7 +70,7 @@ def text_search(self, entity_type, text, hacky_args=None):
 		else:
 			self.query = self.query.filter(self.table.code.in_(values))
 		return self.query
-			
+
 	if 'qshot://' in text:
 		projectname, entity_type, values = \
 		    text.strip().replace('qshot://','').split('/')
@@ -94,8 +94,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	q = self.query
 	if entity_type == 'Shot':
-		import qshot.api.shot as api_shot
-		wildcard_text = api_shot.shot_searchstring(text)
+		import qshot.api as api
+		wildcard_text = api.shot.shot_searchstring(text)
 		if wildcard_text:
 			wildcard_text = wildcard_text.replace('*','%')
 			text = text.replace('*','%')
@@ -125,8 +125,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 	if entity_type in ('Task','Take','Version'):
 		# Attempt to use ``shot_searchstring`` with these enttypes
 		# If searh string contains compatible values, we'll use that for searching
-		import qshot.api.shot as api_shot
-		wildcard_text = api_shot.shot_searchstring(text)
+		import qshot.api as api
+		wildcard_text = api.shot.shot_searchstring(text)
 		if wildcard_text:
 			wildcard_text = wildcard_text.replace('*','%')
 			if not wildcard_text.endswith('%'):
@@ -162,8 +162,8 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 			clauses = [m.Asset.code.like(text_wc),
 			           m.Asset.description.like(text_wc)]
-			
-			if ' ' in text:	
+
+			if ' ' in text:
 				clauses.append(m.Asset.code.in_(text.replace('  ',' ').split(' ')))
 			q = q.filter(m.or_(*clauses))
 

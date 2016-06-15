@@ -11,12 +11,12 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
+import qshot.api as api
+from qshot.sql.model import Shot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.programs.dragon.cuts as cuts
 import qshot.programs.dragon.paths as take_paths
-from qshot.sql.model import Shot
-import qshot.api as api
 
 def _error_callback(x):
 	print x
@@ -58,7 +58,6 @@ def create_xsheets(projectname, seqname, callback=None,
 
 	"""
 	from qshot.sql.model import Shot
-	import qshot.api.task as api_task
 	query = Shot.query(joinedload=['tasks','sequence'])\
 	            .filter(Shot.projectname==projectname,
 	                    Shot.seqname==seqname)
@@ -92,7 +91,7 @@ def create_xsheets(projectname, seqname, callback=None,
 	for s in shots: # s = shots[0]
 		xtask = [t for t in s.tasks if t.step=='xsheet']
 		if not xtask:
-			api_task.create(s, 'xsheet', 'rdy', commit=False)
+			api.task.create(s, 'xsheet', 'rdy', commit=False)
 		else:
 			if xtask[0].status in ('',None,'wtg'):
 				xtask[0].status = 'rdy'
@@ -204,8 +203,7 @@ class FinishShoot(object):
 			self.main()
 
 	def create_task(self):
-		import qshot.api.task as api_task
-		self.shoot_tasks = [api_task.create(self.shot, 'shoot')]
+		self.shoot_tasks = [api.task.create(self.shot, 'shoot')]
 
 	def validate_has_takes(self):
 		if not self.takes:
@@ -387,8 +385,6 @@ def set_take_status(take, status, shot=None, widget=None):
 			# This commits everything
 			shoot_task = [t for t in shot.tasks if t.step=='shoot']
 # todo: Create missing task
-##			if not shoot_task:
-##				import qshot.api.task as api_task
 			if shoot_task and shoot_task[0].status in (None,'','wtg','rdy'):
 				# todo: warn if hold or omit
 				shoot_task[0].status = status

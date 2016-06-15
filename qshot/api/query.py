@@ -1,7 +1,7 @@
 # 3.0
 __all__ = ['QuerySet']
 
-import time
+import os, time
 import pprint
 import datetime as dt
 from datetime import date, timedelta
@@ -27,6 +27,12 @@ from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 PRINT = False
 
+RAISE_DEBUG_HACK = True
+def RAISE_DEBUG(x):
+	"""Make sure that certain methods are never use. Hacky, isnt it?"""
+	if RAISE_DEBUG_HACK and not os.getenv('RUNNING_UNITTEST'):
+		raise qshot.ArgumentError('Deprecated argument: '+x)
+
 class QuerySet(object):
 	#__debug = register_logger(_LOGNAME+'.QuerySet').debug
 
@@ -44,9 +50,9 @@ class QuerySet(object):
 	             precommit = False,
 	             joinedload = None,
 	             lazyload = None,
-	             linked = None,
+	             qq_linked = None,
 	             goddamn_linked_task_cocksucker = False,
-	             group_by = None,
+	             qq_group_by = None,
 	             order_by = None,
 
 	             caller = None,
@@ -57,19 +63,34 @@ class QuerySet(object):
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
 
-		if 'column_names' in kwargs:
-			raise qshot.QueryRefactor('column_names')
-		if secret_argument != '30e3jd9ea211' and qshot.QueryRefactor:
+		for x in ('linked', 'column_names', 'group_by'):
+				if x in kwargs:
+					raise qshot.QueryRefactor(x)
+		if secret_argument != 'this comes from find.do_query':
 			raise qshot.QueryRefactor('QuerySet')
-		if not query_name and qshot.QueryRefactor:
-			print "qshot.QueryRefactor('query_name')"
-		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
-			raise_debug_error('conditions/fancyfilters')
 
-		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
+		# query_name is used for debug and refactor, to identify all usae of this class
+		if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',
+		                                               'q::GridLoader.load')])\
+		   and query_name not in ('q::reader2.load_takes',
+		                          'q::reader2.load_takes>versions',
+		                          'q::user.LoadManager.load',
+		                          'q::task.sidebar.BuildBoxQuery',
+		                          'q::entgridload2.DataLoader',
+		                          'q::reader.add_master_version_to_shot'):
+			RAISE_DEBUG('query_name')
+
+		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
+			RAISE_DEBUG('conditions/fancyfilters')
 
 		columns = columns or []
 		if columns:
+			if query_name not in ('q::task.sidebar.BuildBoxQuery',
+			                      'q::reader.add_master_version_to_shot',
+			                      'q::reader2.load_takes>versions'):
+				# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
+				# add_master_version_to_shot - the main version columns
+				RAISE_DEBUG('columns')
 			if not isinstance(columns, (list, tuple)):
 				columns = [columns]
 			for i,c in enumerate(columns):
@@ -128,8 +149,14 @@ class QuerySet(object):
 		elif fancyfilters:
 			raise ArgumentError('fancyfilters')
 
+		# PROJECT SPECIFIC
+		# print warning if ``project`` argument isnt passed. Stupid temp hack
+		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
+
+		# depending on which project is passed, add or remove columns from result
 		defer, undefer = self._defer_hack(entity_type, project)
-		# ----------------------------------------------------------------------
+
+		# **********************************************************************
 
 		# DO INITIAL QUERY
 		self.query = CLS.query(*columns,
@@ -138,7 +165,8 @@ class QuerySet(object):
 		                       joinedload = joinedload,
 		                       lazyload = lazyload,
 		                       precommit = precommit)
-		# ----------------------------------------------------------------------
+		# **********************************************************************
+
 		# ADD STUFF TO QUERY
 
 		if custom_filters: # this shoulda be done with conditions
@@ -148,10 +176,7 @@ class QuerySet(object):
 				self.query = self.query.filter(CLS.path_root != None)
 
 		if expressions:
-##			if qshot.QueryError\
-##			   and query_name not in ('q:add_master_version_to_shot',):
-##				raise qshot.QueryError('expressions')
-			self.add_expressions(*expressions)
+			self.add_expressions(query_name, *expressions)
 
 		#if project and entity_type!='Assetfile':
 		#	self.add_project(project)
@@ -162,8 +187,8 @@ class QuerySet(object):
 
 		QUERY_BF_LINKED_HACKKK = self.query # huh?
 
-		if linked:
-			self.add_linked(linked, goddamn_linked_task_cocksucker)
+		if qq_linked:
+			self.add_linked(qq_linked, goddamn_linked_task_cocksucker)
 
 ##		if joins:
 ##			# eg [['shots>Shot.id', 'is', [24572L]]] (LayersToShoot)
@@ -176,6 +201,7 @@ class QuerySet(object):
 			self.add_text_search(entity_type, text_search)
 
 		if include_ids:
+			RAISE_DEBUG('include_ids')
 			self.include_ids(include_ids)
 
 		if conditions in (qshot.NO_VALUE, -1):
@@ -220,12 +246,11 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 
-		if group_by: # this hould be in Base.query()
-			if not isinstance(group_by, (list, tuple)):
-				group_by = [group_by]
-			self.group_by(*group_by)
+		if qq_group_by: # this hould be in Base.query()
+			self.group_by(*qq_group_by)
 
 		if order_by: # this hould be in Base.query()
+			RAISE_DEBUG('expressions')
 			if not isinstance(order_by, (list, tuple)):
 				order_by = [order_by]
 			self.order_by(*order_by)
@@ -246,20 +271,24 @@ class QuerySet(object):
 			yield record
 
 	def __len__(self):
-		raise_debug_error('__len__')
+		RAISE_DEBUG('__len__')
 		return self.query.count()
 
-	def group_by(self, *columns):
-		raise_debug_error('group_by')
-		self.query = self.query.group_by(*columns)
+	def group_by(self, qq_group_by):
+		if not isinstance(qq_group_by, (list, tuple)):
+			qq_group_by = [qq_group_by]
+		self.query = self.query.group_by(*qq_group_by)
 		return self
 
 	def order_by(self, *columns):
-		raise_debug_error('order_by')
+		#RAISE_DEBUG('order_by')
 		self.query = self.query.order_by(*columns)
 		return self
 
-	def add_expressions(self, *expressions):
+	def add_expressions(self, query_name, *expressions):
+		if all([x not in query_name for x in (' > api.project.find',)])\
+	       and query_name not in ('q::reader.add_master_version_to_shot',):
+			RAISE_DEBUG('expressions')
 		self.query = self.query.filter(*expressions)
 		return self
 
@@ -417,11 +446,11 @@ class QuerySet(object):
 		# UNDEFER HACK 2016-03-14
 		# simply add deferred columns here as needed. This wil be made config'able
 
-		if entity_type!='Shot':
+		if entity_type != 'Shot':
 			return [], []
 
 		if not project:
-			print 'Warning: No project specified. cannot apply project specific query settings'
+			#print 'Warning: No project specified. cannot apply project specific query settings'
 			return [], []
 
 		defer, undefer = [], []
@@ -483,6 +512,10 @@ class QuerySet(object):
 
 
 	def _validate_project_argument_HACK(self, project, entity_type, query_name, CLS):
+		"""We may want to modify query based on which project it is being done on,
+		mainly to defer/undefer extra columns, but this requires that project is
+		specified when calling find/Query. This is obviously a godawfuk hack and
+		will most definitively be improved."""
 		if not project and qshot.QueryRefactor\
 	       and entity_type not in ('Project','Note','Task','Assetfile')\
 	       and 'project_id' in CLS.columns()\
@@ -578,9 +611,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 			solan_task_hack = c[0][2]
 	return shot_query
 
-def raise_debug_error(x):
-	"""Make sure that certain methods are never use. Hacky, isnt it?"""
-	qshot.ArgumentError('Deprecated argument: '+x)
 
 def _merge_fancyfilters_w_conditions(conditions, fancyfilters):# move to find
 	if fancyfilters: # 2015-10-04
@@ -646,7 +676,7 @@ if __name__=='__main__':
 	        'goddamn_linked_task_cocksucker': False,
 	        'exclude_omitted': True,
 	        'joinedload': [],
-	        'linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
+	        'qq_linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
 	                                                           ['step', 'is', 'anim'],
 	                                                           ['projectname', 'is', u'big_buck_bunny'],
 	                                                           ['link_type', 'is', 'Shot']],

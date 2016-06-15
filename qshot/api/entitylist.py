@@ -113,8 +113,8 @@ class _ShotParentMixin(object):
 			else:
 				return self._fetch_children('Shot')
 		else:
-			#return_class = ENTITY_TYPES[self][0]	 # eg <class 'entitylist.ShotList'>s
-			return self._fetch_many_to_many('Shot', ShotList, back_merge=False)
+			# TEST THIS
+			return self._fetch_many_to_many('Shot')
 
 
 

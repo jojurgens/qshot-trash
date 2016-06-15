@@ -1,5 +1,6 @@
 import time
 import qshot
+import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -8,7 +9,6 @@ import qshot.gui.pages.entity_grid_load  as entity_grid_load1
 import qshot.gui.pages.entity_grid_load2 as entity_grid_load2
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
 import qshot.loggers as loggers
-import qshot.api.requests as requests
 _LOGNAME = loggers.get_logname(__file__)
 if qshot.QGRID1:
 	import qshot.qgrid.controller as qgrid_controller
@@ -155,8 +155,7 @@ class Grid(entity_grid_inject.GridInject):
 						return
 
 		# sloppy coding - sometimes we get a list and sometimes just one entity
-		import qshot.api.entitylist as elist
-		if isinstance(rowdata, elist.Entity):
+		if isinstance(rowdata, api.Entity):
 			rowdata = [rowdata]
 
 		changed_records = self.APP.set_value(rowdata[0]['entity_type'],
@@ -234,3 +233,13 @@ class Grid(entity_grid_inject.GridInject):
 		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
 		return self.popup
+
+	def _debug_info(self):
+		errlog = {'ERRLOG:current_filters': self._current_filters,
+		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
+		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
+		                              for x in self.view2().getSelected()\
+		                              if not x.treeItemx.isGroupingRow],
+		          'ERRLOG:daddy': self.DADDY._debug_info(detailed=False),
+		          'ERRLOG:view': self.view2()}
+		return errlog

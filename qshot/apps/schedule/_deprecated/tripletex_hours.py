@@ -83,69 +83,77 @@ def read_tripletex_csv(path, steps=None):
 		'total_hours': 25.0}}} # total hours for this seq/step
 
 	"""
-	if steps is None:
-		steps = DEFAULT_STEPS
-	elif isinstance(steps, basestring):
-		steps = steps.split(',')
+	def fuck_your_dingbat(path, steps):
+		if steps is None:
+			steps = DEFAULT_STEPS
+		elif isinstance(steps, basestring):
+			steps = steps.split(',')
 
-	f = open(path, 'rt')
-	reader = csv.reader(f, dialect='TripleShit')
+		f = open(path, 'rt')
+		reader = csv.reader(f, dialect='TripleShit')
 
-	rows = [row for row in reader]
-	data = []
-	headers = rows[0]
-	ignore_rows = []
+		rows = [row for row in reader]
+		data = []
+		headers = rows[0]
+		ignore_rows = []
 
-	for row in rows[1:]:
-		# only include rows where the activity name are {task_step}_{sequence}
-		key = row[headers.index(NAME)].lower()
-		if 'anim' in key and 'animatic' not in key:
-			key
-		if any([key.startswith(x+'_q') for x in steps]):
-			data.append(dict(zip(headers, row)))
-		else:
-			ignore_rows.append(dict(zip(headers, row)))
+		for row in rows[1:]:
+			# only include rows where the activity name are {task_step}_{sequence}
+			key = row[headers.index(NAME)].lower()
+			if 'anim' in key and 'animatic' not in key:
+				key
+			if any([key.startswith(x+'_q') for x in steps]):
+				data.append(dict(zip(headers, row)))
+			else:
+				ignore_rows.append(dict(zip(headers, row)))
+		return data
+	data = fuck_your_dingbat(path, steps)
 
-	seqs = {}
-	for row in data:
-		# Read each Tripletex row and extract data from it.
 
-		# Figure out the Qshot task and step from the name of the task in
-		# Tripletex. For sequences, this is written as 'anim_q001', 'comp_q002' etc
-		step  = row[NAME].split('_')[0].lower()
-		seq   = row[NAME].split('_')[1]
-		if SEQUENCE and seq != SEQUENCE:
-			continue
+	def riffraff_dildo(data):
+		seqs = {}
+		for row in data:
+			# Read each Tripletex row and extract data from it.
 
-		# Get the first name of each user
-		full_name  = row['full_name'] = row[USER]
-		username = full_name.split(' ')[0]
+			# Figure out the Qshot task and step from the name of the task in
+			# Tripletex. For sequences, this is written as 'anim_q001', 'comp_q002' etc
+			step  = row[NAME].split('_')[0].lower()
+			seq   = row[NAME].split('_')[1]
+			if SEQUENCE and seq != SEQUENCE:
+				continue
 
-		# Each sequence has an entry that contains each Tripletex logged day for
-		# each task, and adds up the total hours worked - combined and per user
-		seqs.setdefault(seq, {'total_hours':0})
-		seqs[seq].setdefault(step, {'total_hours':0, 'days':[],
-				                    'text': [], 'users':{}, 'summary':[]})
-		seqs[seq][step]['users'].setdefault(username,
-				                            {'days': [], 'total_hours': 0, 'text':[]})
-		step_entry = seqs[seq][step]
+			# Get the first name of each user
+			full_name  = row['full_name'] = row[USER]
+			username = full_name.split(' ')[0]
 
-		row[HOURS] = row[HOURS].replace(',','.')
-		hours = float(row[HOURS])
+			# Each sequence has an entry that contains each Tripletex logged day for
+			# each task, and adds up the total hours worked - combined and per user
+			seqs.setdefault(seq, {'total_hours':0})
+			seqs[seq].setdefault(step, {'total_hours':0, 'days':[],
+				                        'text': [], 'users':{}, 'summary':[]})
+			seqs[seq][step]['users'].setdefault(username,
+				                                {'days': [], 'total_hours': 0, 'text':[]})
+			step_entry = seqs[seq][step]
 
-		row_data = {'activity': row[NAME],
-				    'user':     row[USER],
-				    'date':     row[DATE],
-				    'hours':    row[HOURS],
-				    'text':     ('{0} - {1}: {2} hours'\
-		                         .format(row[DATE], full_name, round(hours,1)))}
+			row[HOURS] = row[HOURS].replace(',','.')
+			hours = float(row[HOURS])
 
-		step_entry['users'][username]['days'].append(row_data)
-		step_entry['days'].append(row_data)
-		step_entry['text'].append(row_data['text'])
-		step_entry['users'][username]['total_hours'] += hours
-##		step_entry['users'][username]['text'].append(row_data['text'])
-		step_entry['total_hours'] += hours
+			row_data = {'activity': row[NAME],
+				        'user':     row[USER],
+				        'date':     row[DATE],
+				        'hours':    row[HOURS],
+				        'text':     ('{0} - {1}: {2} hours'\
+				                     .format(row[DATE], full_name, round(hours,1)))}
+			row_data['uuid'] = id(row_data)
+
+			step_entry['users'][username]['days'].append(row_data)
+			step_entry['days'].append(row_data)
+			step_entry['text'].append(row_data['text'])
+			step_entry['users'][username]['total_hours'] += hours
+	##		step_entry['users'][username]['text'].append(row_data['text'])
+			step_entry['total_hours'] += hours
+		return seqs
+	seqs = riffraff_dildo(data)
 
 	for seq, data in seqs.items():
 		for step, step_entry in data.items():
@@ -295,8 +303,9 @@ if __name__=='__main__':
 ##		print t, t.remaining
 ##
 ##	t.commit()
-
-	seqs = read_tripletex_csv("S:/Schedule/tripletex_odd_shots.csv", ['anim'])
+	csvpath = "S:/Schedule/tripletex_odd_shots.csv"
+	csvpath = r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\_testfiles\tripletex_odd_shots.csv"
+	seqs = read_tripletex_csv(csvpath, ['anim'])
 	apply_tripletex_data_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
 	print '\nDone'
 	time.sleep(1)

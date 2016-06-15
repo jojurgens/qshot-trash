@@ -1,7 +1,27 @@
-3.0-beta13c
-3.0-beta13c
+3.0-beta14
+3.0-beta14
 doc:3.0-beta11
 released:2025-xx-xx
+
+3.0-beta14 - 2016-06-15
+* Tripletex
+  - Total refactor of Tripletex import (Georg's new system)
+  - Added User.employee_id - Import Tripletex userlist
+* Fixed inject_task()
+* api.task.create_or_update() returns entities
+* SpiceWorks sync button in ComputerPage toolbar
+* API cleaning - qq_linked, qq_group_by arguments; query_name
+* clean api imports
+* All tests passed
+* Django refurbish, remove fancy admin modules
+* QCUT:
+  - Mega cleaning
+  - Works in Maya
+  - Deprecated set_image_sequence
+  - Toolbar: added seqCombo, ProjectMenu
+  - Clean up setting project
+  - Added Application
+
 
 3.0-beta13 - 2016-06-07
 * Catch errors on Nuke dpx/exr callback (Alvaro's corrupt file)
@@ -53,9 +73,28 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 ==================================================
 
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
+
+2.6.1c - 2016-06-01
+* Scan take cleaning, making nice, better gui messages
+* HOTFIX: repaired take_actions.check_conform() 
+* Major cleanup/bugfix creating thumbnails on takes
+  (scan_takedir > _create_shot_thumbnail())
+* Auto set Take.main; fix validator
+* Fixed the Open in DragonFrame right click command in the shot page
+  so that it works with takes that only exist on Smunits, not the server
+
 2.6.1b - 2016-05-30
-* Fixed ShotCards weekly overview print: Fixed זרו error; join extra_layers to string
-* Refactor/cleanup: Moved date cells, pretty_date functions to ONE module: qshot.entities.prettydate
+* Fixed ShotCards weekly overview print: 
+  - Fixed זרו error
+  - join extra_layers to string
+* Refactor/cleanup: 
+  - Moved date cells
+  - pretty_date functions to ONE module: qshot.entities.prettydate
 * Bugfixes
 
 2.6.1 - 2016-05-27

@@ -324,7 +324,7 @@ class GroupingStore(object):
 			try:
 				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
 			except:
-				print '_make_groupItems_and_add_children: sort fail'
+				#print '_make_groupItems_and_add_children: sort fail'
 				children_sorted = children
 
 			#children_sorted = [children[0].getSortValue('code'])

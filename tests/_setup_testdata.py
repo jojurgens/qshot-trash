@@ -156,4 +156,4 @@ def seq2_shot_with_versions(data, commit=False):
 		m.Take.commit()
 
 if __name__=='__main__':
-	shots_with_tasks()
+	shots_with_tasks(None)

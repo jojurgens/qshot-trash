@@ -101,10 +101,8 @@ if 1:
 		# SHOT
 		if entity_type=='Shot':
 			result = read3.find_shots(project = projectname,
-			                          step = step,
 			                          caller = caller,
 			                          query_name = query_name,
-			                          #LOAD_ID = LOAD_ID,
 			                          **filters)
 		# SEQUENCE
 		elif entity_type=='Sequence':
@@ -150,7 +148,9 @@ if 1:
 				filters.pop(k, None)
 			if not filters and not projectname:
 				raise qshot.FilterError('This would have been a biiiiig query. Try some filters!')
-			result = api.find(entity_type, filters, project = projectname, query_name=query_name)
+			result = api.find(entity_type, filters,
+			                  project = projectname,
+			                  query_name=query_name)
 
 		return result
 ##		# OTHERS
