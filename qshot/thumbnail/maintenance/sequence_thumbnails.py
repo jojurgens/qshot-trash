@@ -11,28 +11,30 @@ del(imp, startup)
 
 from qshot import Path
 import datetime
-from qshot.api.find import fancyfind
+import qshot.api as api
+import qshot.sql.model as m
 import qshot.reader_new as read3
 import qshot.thumbnail_party as thumbnail_party
 import qshot._shameful_hacks as shame
 
 def go_baby(projectname):
-	seqs = api.find('Sequence', project=projectname,
-	                joinedload=['shots'])
-	for seq in seqs.records:
+	seqs = api.find('Sequence', project=projectname)
+	seqs.fetch_shots()
+	for seq in seqs:
 		if not seq._thumbnail:
+			print 'Warning: No thumbnail has been set on %s' % seq
 			continue
 		seq_thumbnail = seq.thumbnail
 
 		seqthumb_sourceshot = Path(seq.thumbnail['thumbnail_path']).name[:13]
-		read3.add_master_version_to_shot(seq.shots, 'date',
+		read3.add_master_version_to_shot(seq.shots, 'date', caller='maintenance.sequence_thumbnail',
 			                            inject=True, inject_thumbnail=False)
 		shot_thumbnails = []
 		for s in seq.shots:
 			if s.version_latest:
 				if s.version_latest['_thumbnail']:
 					shot_thumbnails.append(eval(s.version_latest['_thumbnail']))
-			if s.code == seqthumb_sourceshot:
+			if s.code == seqthumb_sourceshot and s.version_latest['_thumbnail']:
 				seq_thumbnail = eval(s.version_latest['_thumbnail'])
 			if len(shot_thumbnails)<3:
 				continue
@@ -54,10 +56,15 @@ def go_baby(projectname):
 		seq_thumbnail.pop('filmstrip', None)
 		seq_thumbnail.pop('thumbnail', None)
 		seq._thumbnail = str(seq_thumbnail)
+		
+		db_seq = m.Sequence.find_one(m.Sequence.id==seq.id)
+		db_seq._thumbnail = str(seq_thumbnail)
+		db_seq.commit()
+	return seqs
 
-		seq.commit()
 
 if __name__=='__main__':
 	go_baby('odd')
+	go_baby('olsenbanden_2016')
 	go_baby('hakkebakke')
 	print 'Done'
