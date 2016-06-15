@@ -158,52 +158,80 @@ class GridInject(object):
 		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
 
 
+	# TODO: Shouldnt need to eager load task cells when new tasks have been created
 	def inject_task(self, saved_tasks, step, key, value):
-		"""Updates task cells after saving""" # todo: Merge w inset_column
+		"""Updates task summary cells (in Asset, Sequence, Shot pages)
+		after saving tasks.
+
+		:param list saved_tasks: list of ``TaskEnity`` objects. Tasks are saved by
+		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
+		all tasks being updated, including those that have the same value already.
+
+		:param str step: The step decides which task column we will inject into.
+
+		:param str key: Usually *status* or *username*
+
+		:param mixed value: The value for given ``key``. All corresponding\
+		cells/tasks will be set to this.
+
+		""" # todo: Merge w inset_column
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		if any([isinstance(t, dict) for t in saved_tasks]):
-			raise Exception('Shoulda gotten TaskEntity')
-		hakke_date_hack = [] # hakke_date_hack #w181
+			raise TypeError('Expected TaskEntity')
+
 		if self.page_type=='Task':
-			if key=='artist':
-				key = 'usernames'
-			self.inject_update_records(key, saved_tasks)
-		else:
-			updated = []
-			saved_tasks = dict((t['id'], t) for t in saved_tasks)
-			highlight = len(saved_tasks)>1
-			for e in self.CONTROLLER.sourceData():
-				# if updating more than one row, color highlight the cells
-				for t in e['tasks']:
-					if t['id'] in saved_tasks:
-						if key=='artist':
-							t['usernames'] = saved_tasks[t['id']]['usernames']
-						else:
-							t[key] = value
+			raise Exception('Should be using inject_update_records()')
 
-						row = self.data().find_one('id', e['id'])
-						cell = row['task:'+step]
+		# Make dict TaskEnity's, keyed by id
+		saved_tasks = dict((t['id'], t) for t in saved_tasks)
 
-						# inject the updated task into grid, and highlight if
-						# more than one is being updated
-						if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
-							raise TypeError('PlaceHolderCell')
-						cell.inject(t, self.model(), highlight=highlight)
-						del(saved_tasks[t['id']])
+		# Inject values into existing tasks
+		for e in self.CONTROLLER.sourceData():
+			entity_tasks = e['tasks']
+
+			if entity_tasks=='deferred_load':
+				print "entity.tasks=='deferred_load'" # breakpoint 2016-06-15
+				entity_tasks = e['_tasks']
+
+			for t in entity_tasks:
+				if t['id'] in saved_tasks:
+					if key=='artist':
+						t['usernames'] = saved_tasks[t['id']]['usernames']
+					else:
+						t[key] = value
+
+					row = self.data().find_one('id', e['id'])
+					cell = row.rowGetCell('task:'+step)
+
+					if cell.__class__.__name__ == 'PlaceHolderCell': # fastgrid
+						raise TypeError('PlaceHolderCell')
+
+					# Inject the updated task into grid cells for tasks that already exist
+					# What if they're lazy (PlaceHolderCell)
+					cell.inject(t, self.model(), highlight=False)
+
+					if len(saved_tasks)>1:
+						# If updating more than one row, color highlight the cells
+						cell.highlightCell(self.model(), duration=0.5, blockSignals=True)
+					del(saved_tasks[t['id']], t, row, cell, )
 
 			# look for any new tasks
 			displayed_tasks = [t['id'] for t in e['tasks']]
+
 			for t in saved_tasks.values():
-				#if t['link_type']=='Shot':
 				primary_key = t['link_type'].lower()+'_id'
 				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
+
 				if entity:
 					entity[0]['tasks'].append(t)
 					row = self.data().find_one('id', entity[0]['id'])
-					cell = row['task:'+step]
+
+					# Get cells eagerly - which shouldnt be necessary, but
+					# too much hassle otherwise
+					cell = row.rowGetCell('task:'+step, eager=True)
 					cell.inject(t, self.model())
 
-		# hakke hack - also update date column
+		# hakke hack - also update date column - don't remember why
 		if key.startswith('str'):
 			#date = 'datetime'+key[-1]
 			#hakke_date_hack.append(t[date]

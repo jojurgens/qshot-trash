@@ -668,13 +668,20 @@ class EntityPage(object):
 		"""Usually called from taskmenu"""
 		self.__log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
-		tasks = api.task.create_or_update(args['step'],
-		                                  args['entities'], **args['values'])
-		tasks = [t.extract() for t in tasks]
+		import qshot.api.task as api_task
+		saved_tasks = api_task.create_or_update(args['step'],
+		                                        args['entities'],
+		                                        return_entities = True,
+		                                        **args['values'])
 
-		if tasks:
-			self.GRID.inject_task(tasks, tasks[0]['step'],
-			                      args['key'], args['value'])
+		if saved_tasks:
+			if self.page_type=='Task':
+				if args['key']=='artist':
+					args['key'] = 'usernames'
+				self.GRID.inject_update_records(args['key'], saved_tasks)
+			else:
+				self.GRID.inject_task(saved_tasks, args['step'],
+				                      args['key'], args['value'])
 		self.widget.setCursor(Qt.ArrowCursor)
 
 
