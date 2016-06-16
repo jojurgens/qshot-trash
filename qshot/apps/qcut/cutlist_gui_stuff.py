@@ -52,8 +52,6 @@ class ToolbarTop(QtGui.QToolBar):
 		self.addWidget(label)
 
 		self.addSeparator()
-
-
 		self.happyButtons(enable=True)
 
 
@@ -62,28 +60,28 @@ class ToolbarTop(QtGui.QToolBar):
 		isinstance(self.owner, cutlist_gui.CutListController) # wingIde stoopid
 		makeButt = self.makeIconButton
 		self.toolBarButtons = {
-			'playAll': makeButt(self, 'Play\nAll',
-				                qicons.ICONS+'/icons/film/play_darkTheme.png',
-				                lambda x: self.owner.cmd_play(False)),
-
-			'playSelected': makeButt(self, 'Play\nSelected',
-				                     qicons.ICONS+'/icons/film/play_smallArrow_darktheme.png',
-				                     lambda x: self.owner.cmd_play(True)),
-
-			'playOffset': makeButt(self, 'Play with\nOffset',
-				                   qicons.ICONS+'/icons/film/play_darkTheme.png',
-				                   lambda x: self.owner.cmd_play(True, True)),
-
-			'separator0': self.addSeparator(),
+##			'playAll': makeButt(self, 'Play\nAll',
+##				                qicons.ICONS+'/icons/film/play_darkTheme.png',
+##				                lambda x: self.owner.cmd_play(False)),
+##
+##			'playSelected': makeButt(self, 'Play\nSelected',
+##				                     qicons.ICONS+'/icons/film/play_smallArrow_darktheme.png',
+##				                     lambda x: self.owner.cmd_play(True)),
+##
+##			'playOffset': makeButt(self, 'Play with\nOffset',
+##				                   qicons.ICONS+'/icons/film/play_darkTheme.png',
+##				                   lambda x: self.owner.cmd_play(True, True)),
+##
+##			'separator0': self.addSeparator(),
 
 			'mayaCreate': makeButt(self, 'Create\nCameras  ',
 				                   CONFIG.icons3+'/logos/Maya_2010_App_Icon_48.png',
 				                   self.owner.cmd_createShots),
 
-			'separator1': self.addSeparator(),
-			'renameShots': makeButt(self, 'Rename\nShots  ',
-				                    CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
-				                    self.owner.cmd_rename_shots, iconHeight=32),
+##			'separator1': self.addSeparator(),
+##			'renameShots': makeButt(self, 'Rename\nShots  ',
+##				                    CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
+##				                    self.owner.cmd_rename_shots, iconHeight=32),
 
 ##			'publish': makeButt(self, 'Publish  ',
 ##				               CONFIG.icons3+'/icons/publish.png',
@@ -220,64 +218,6 @@ class ToolbarTop(QtGui.QToolBar):
 			self.widgetMenu = menu
 
 		makeWidgetMenu()
-
-QtGui = QtGui
-class ProgressBarWin(QtGui.QDialog):
-	def __init__(self, parent=None, app=None):
-		super(ProgressBarWin, self).__init__(parent)
-		self.app = QtGui.QApplication.instance()
-
-		self.text = QtGui.QLabel('Starting')
-
-		self.progressbar = QtGui.QProgressBar()
-		self.progressbar.setMinimum(1)
-		self.progressbar.setMaximum(100)
-
-		mainLayout = QtGui.QVBoxLayout()
-		mainLayout.addWidget(self.progressbar)
-		mainLayout.addWidget(self.text)#, 1, 0)
-
-		self.setLayout(mainLayout)
-		self.setWindowTitle("Processing")
-		self.show()
-		self.app.processEvents()
-
-	def update(self, text, progress=10):
-		self.text.setText(text)
-		self.progressbar.setValue(progress)
-		print progress, text
-		self.app.processEvents()
-
-
-class ProgressDialog(object):
-	def __init__(self, parent=None, app=None):
-		#super(ProgressBarWin, self).__init__(parent)
-		self.app = QtGui.QApplication.instance()
-
-		progress = QtGui.QProgressDialog("Processing", "Cancel", 0, 100, parent)
-		progress.setWindowModality(QtCore.Qt.WindowModal)
-		progress.setAutoReset(True)
-		progress.setAutoClose(True)
-		progress.setMinimum(0)
-		progress.setMaximum(0)
-		#progress.setCancelButton(0)
-		progress.resize(200, 100)
-		progress.setWindowTitle('Doing bunch of stuff')
-		progress.show()
-		self.app.processEvents()
-		self.pbar = progress
-
-	def hide(self):
-		self.pbar.hide()
-
-	def show(self):
-		self.pbar.show()
-
-	def update(self, text, progress=10):
-		#self.pbar.setValue(progress)
-		self.pbar.setLabelText(text)
-		print progress, text
-		self.app.processEvents()
 
 
 class SeqCombo(QtGui.QComboBox):

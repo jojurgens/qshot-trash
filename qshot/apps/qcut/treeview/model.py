@@ -161,7 +161,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return data['image']
 
 		# thumbnail size
-		if role==Qt.SizeHintRole and data['image']:
+		if role==Qt.SizeHintRole:# and data['image']:
 			#if data['image']:
 			#	# ugly temp hack: need better way to know this is grouped.
 			#	return _QSize(60, 35)
@@ -172,7 +172,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			# Todo: Change height with thumbnail woidth
 			# Todo: only need to set this the first time
 ##			return _QSize(60, 40)#self.rowHeight)
-			return _QSize(60, 40)#self.rowHeight)
+			return _QSize(60, 25)#self.rowHeight)
 
 
 		# Disable rows
@@ -376,6 +376,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 					return colname
 				else:
 					colname = colname.replace('sg_','').replace('_', ' ').capitalize()
+					if colname=='Name orig':
+						colname = 'Clip Name'
 					return colname
 				return
 

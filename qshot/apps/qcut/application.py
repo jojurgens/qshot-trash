@@ -14,7 +14,7 @@ import qshot
 from qshot.projectpaths.projectpaths import ProjectPaths
 
 class QcutApp(_qshot_core.Application):
-	__id__ = ('qScripts','QCut_%s%s' \
+	__id__ = ('qScripts','QCut_%s%sb' \
 	           % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
 
 	def __init__(self, controller=None):

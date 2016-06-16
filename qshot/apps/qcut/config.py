@@ -24,22 +24,23 @@ auto_set_imseq = True
 get_seqname_from = 'filename'
 
 
-columns  = ['create',
+columns  = [
+            #'create',
             'cut_order',
-            'thumbnail',
+            #'thumbnail',
             'id',
-            'sg',
+##            'sg',
             'name',
             'name_orig',
 
-            'cut',
+            #'cut',
             'cut_in',
             'cut_out',
-            'cut_orig',
+            #'cut_orig',
             'cut_in_orig',
             'cut_out_orig',
 
-            'edit',
+            #'edit',
             'edit_in',
             'edit_out',
             'edit_in_orig',
@@ -48,8 +49,8 @@ columns  = ['create',
             'source_in',
             'source_out',
 
-            'global_in',
-            'global_out',
+            #'global_in',
+            #'global_out',
 
             'duration',
             'duration_orig',
@@ -57,13 +58,13 @@ columns  = ['create',
             'seconds',
             'duration_summary',
 
-            'audio_offset',
-            'audio_in',
-            'audio_out',
+##            'audio_offset',
+##            'audio_in',
+##            'audio_out',
 
-            'head/tail',
-            'head_in',
-            'tail_out',
+            #'head/tail',
+            #'head_in',
+            #'tail_out',
 
             'xml',
 
@@ -71,26 +72,27 @@ columns  = ['create',
             'gap_before',
             'gap_after',
 
-            'messages',
-            'transition',
-            'mute',
+            #'messages',
+            #'transition',
+            #'mute',
             'extra',
-            'audio',
-            'clip',
-            'clip_orig',
-            'imseq',
-            'zero_offset']
+##            'audio',
+            #'clip',
+            #'clip_orig',
+##            'imseq',
+            'zero_offset'
+            ]
 
-columns_show = ('create thumbnail name cut_in cut_out edit_in edit_out duration '
-                'seconds audio_offset gap_before gap_after clip imseq').split(' ')
+columns_show = ('create thumbnail name name_orig cut_in cut_out edit_in edit_out duration '
+                'seconds gap_before gap_after clip').split(' ')
 columns_hide = [k for k in columns if k not in columns_show]
 
-columns_hide.extend([k for k in columns if '_orig' in k])# and k not in ('name_orig','clip_orig')])
+columns_hide.extend([k for k in columns if '_orig' in k and k not in ('name_orig','clip_orig')])
 
 column_widths = {'gap_after': 70, 'edit_in': 43, 'clip': 162, 'duration': 54,
                  'gap_before': 87, 'messages': 60, 'edit_out': 55, 'source_out': 66,
                  'id': 82, 'xml': 221, 'create': 30, 'mute': 37, 'file_info': 80, 'audio_offset': 75,
-                 'edit_out_orig': 77, 'name_orig': 93, 'clip_orig': 81, 'zero_offset': 31,
+                 'edit_out_orig': 77, 'name_orig': 200, 'clip_orig': 81, 'zero_offset': 31,
                  'thumbnail': 77, 'extra': 36, 'cut_out_orig': 74, 'cut_in': 43, 'imseq': 313,
                  'cut_in_orig': 65, 'name': 96, 'transition': 60, 'cut_order': 61,
                  'edit_in_orig': 71, 'source_in': 61, 'cut_out': 50, 'sg': 39}

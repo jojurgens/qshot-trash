@@ -22,6 +22,7 @@ from qshot.qt import QtGui as qg
 import __init__ as _init
 import treeview
 import ui.qcut_ui as qcut_ui
+import ui.qcut_newer_ui as qcut_ui
 import cutlist as cutlist
 import __init__ as _init
 import config as CONFIG
@@ -196,22 +197,10 @@ class CutListController(object):
 	def __commands(self):
 		pass
 
-
 	def cmd_createShots(self):
 		self._log.info('')
 		print 'cmd_createShots', self.xmlFile
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
-
-
-##	def cmd_setSeqName(self):
-##		# todo: Why is this triggered multiple times?
-##		self._log.info('OLSEN HACK')
-##		#name = 'q002.0' # olsenbanden
-##		#if self.CUTLIST.seqname == name:
-##		#	return
-##		self.CUTLIST.seqname = str(name)
-####		#if hasattr(self.CUTLIST, 'shots_renamed'):
-##		self.cmd_rename_shots()
 
 
 	def cmd_rename_shots(self, seqname):
@@ -221,67 +210,6 @@ class CutListController(object):
 		#print 'Renamed shots in %s' % h.sec2str(time.time()-tm)
 		self.VIEW.updateView
 		self.updateView(groupBy=None, sortBy='cut_order') # signal
-
-
-	def cmd_play(self, selectedOnly=False, audioOffset=None):
-		self._log.debug('')
-		seqname = self.CUTLIST.get_seqname()
-		paths = self.CUTLIST.edit_paths.replace([('SEQ_NAME', seqname)])
-
-		gaps = 0
-		if audioOffset is None:
-			audioOffset = qth.getValue(self.option__play_offsets)
-		if audioOffset:
-			gaps = 2
-		elif qth.getValue(self.option__gaps_apply):
-			# Get gap options from rv tab. This is overridden if playing heads & tails
-			gaps = qth.getValue(self.option__gap)
-
-		shots = self.get_rv_shotdata(selectedOnly, audioOffset)
-
-		# TEMP HACK 2013
-		audio = r'N:\%s\editorial\sequences\SEQ\audio\SEQ_v001.wav' % self.PROJECT
-		audio = audio.replace('SEQ', seqname)
-
-		for s in shots:
-			s['audio'] = audio
-		self.box_rv.play(shots, audio, gaps, outfps=24, rv32=audioOffset, audioOffset=audioOffset)
-
-
-
-	def get_rv_shotdata(self, selectedOnly, audioOffset=False):
-		self._log.debug('')
-		shots = selectedOnly and self.getSelectedShots() or self.getEnabledShots()
-		# Use original imseq frame numbers, not offset ones
-		# TODO: All the ways of managing frame numbers, with animatic vs real edit
-		shots = [s.copy() for s in shots]
-
-		for s in shots:
-			if not s['audio']:
-				editPaths = self.CUTLIST.edit_paths
-				s['audio'] = editPaths.audio.replace('.wav', '_BEEP.wav')
-
-		if audioOffset:
-			# use ofset numbers instead of real number
-			for s  in shots:
-				s['cut_in'] = s['audio_in']
-				s['cut_out'] = s['audio_out']
-		else:
-			for s  in shots:
-				s['cut_in'] = s['cut_in_orig']
-				s['cut_out'] = s['cut_out_orig']
-		return shots
-
-
-	def cmd_set_audio_offset(self, selectedOnly=False):
-		self._log.info('')
-		self.assertShots()
-		shots = selectedOnly and self.getSelectedShots() or self.getEnabledShots()
-
-		util.fuckYeah(shots)
-
-		self.updateView()
-		#self.box_rv.play(shots, audio_export=True)
 
 	def __stuff(x):
 		pass
@@ -305,22 +233,11 @@ class CutListController(object):
 			#self.CUTLIST.set_startframe_global(options['offset_global_apply'],
 			#			                       options['offset_global_value'])
 
-		elif what=='imageplanes_create':
-			#self.CUTLIST.set_imageplanes_create(self.checkBox_imageplanes_create.isChecked())
-			print 'imageplanes_create not implemented'
-
-		elif what=='imseq_use_editdir':
-			#self.cmd_set_image_sequence(**options)
-			print 'cmd_set_image_sequence not implemented'
-
-		elif what=='imseq_use_shotdir':
-			#self.cmd_set_image_sequence(**options)
-			print 'cmd_set_image_sequence not implemented'
-
 		elif what in ('seqname_from_filename', 'seqname_from_edit'):
 			# todo: update imseq, shotname
 			self.getSeqName()
-
+		elif what in ('imageplanes_create','imseq_use_editdir','imseq_use_shotdir'):
+			raise qshot.ArgumentError(what)
 		self.updateView()
 
 
@@ -349,7 +266,7 @@ class CutListController(object):
 		self.getSeqName()
 
 
-	def filterDuplicateNames(self, x=None):
+	def __filterDuplicateNames(self, x=None):
 		self._log.debug('')
 		filtered = {}
 		for row in self._data:
@@ -368,7 +285,7 @@ class CutListController(object):
 		self.showAllAction.setEnabled(True)
 
 
-	def filterUniqueNames(self, x=None):
+	def __filterUniqueNames(self, x=None):
 		self._log.debug('')
 		filtered = {}
 		for row in self._data:
@@ -439,9 +356,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 	_log = register_logger(_LOGNAME+'.CutListGui')
 	_log.debug2 = lambda x: x
 
-	_app_id = ('qScripts','qCut 2.0')
-##	_columnOrder  = CONFIG.columns
-##	_columnHide = CONFIG.columns_hide
+	_app_id = ('qScripts','qCut 2.0b')
 
 	def __init__(self, parent,
 		         project='',
@@ -509,26 +424,32 @@ class CutListGui(treeview.TreeGui, CutListController):
 		self.gui = qcut_ui.Ui_MainWindow()
 		self.gui.setupUi(parent)
 
-		# set annoying boxes
-		self.setDefaults()
-
 		# cant find the original ui file, so need to do this here
 		def abbabab(x):
 			self.gui.options__offset_global_value.setEnabled(x)
 		self.gui.options__offset_global_apply.clicked[bool].connect(abbabab)
 
 		# init gui elements that exist in separate classes
-		self.gui.setupRvBox()
+		#self.gui.setupRvBox()
 
-		if self.xmlFile:
-			self.gui.xmlPath_lineEdit.setText(self.xmlFile)
-		num_rows = self.data and len(self.data) or 0
+##		if self.xmlFile:
+##			self.gui.xmlPath_lineEdit.setText(self.xmlFile)
+##		num_rows = self.data and len(self.data) or 0
 
 		# gotta call update when inside maya for some reason; initial gui won't show
 		#if 'maya' in sys.executable:
-		self.updateView()
-
+		try:
+			self.updateView()
+		except Exception as err:
+			print 'wdoweid30i', repr(err)
 		#self.gui.__makeAccordions()
+		# Hide old trash
+		self.gui.groupBox_commands.hide()
+		self.gui.groupBox_sequenceName.hide()
+		self.gui.groupBox_tracks.hide()
+		self.gui.options__disable_local_shit.hide()
+		self.gui.options__offset_global_apply.hide()
+		self.gui.options__offset_global_value.hide()
 
 
 	def show(self, *x):
@@ -598,7 +519,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 	def initSlots(self):
 		self.gui.button_rename_shots.clicked.connect(self.cmd_rename_shots)
 		#self.gui.button_set_image_sequence.clicked.connect(self.cmd_set_image_sequence)
-		self.gui.button_set_audio_offset.clicked.connect(self.cmd_set_audio_offset)
+##		self.gui.button_set_audio_offset.clicked.connect(self.cmd_set_audio_offset)
 		self.gui.action_showCutsAsText.triggered.connect(self.showCutsAsText)
 ##		self.global_startframe_checkBox.clicked.connect(self.updateView)
 
@@ -628,18 +549,18 @@ class CutListGui(treeview.TreeGui, CutListController):
 			'offset_global_apply':              self.gui.options__offset_global_apply.isChecked(),
 			'offset_global_value':              self.gui.options__offset_global_value.value(),
 
-			'offset_apply':                     self.gui.options__offset_apply.isChecked(),
+			#'offset_apply':                     self.gui.options__offset_apply.isChecked(),
 			'offset_value':                     self.gui.options__offset_value.value(),
 
-			'offset_minimum_apply':             self.gui.options__offset_minimum_apply.isChecked(),
+			#'offset_minimum_apply':             self.gui.options__offset_minimum_apply.isChecked(),
 			'offset_minimum_value':             self.gui.options__offset_minimum_value.value(),
 
 			'offset_start_on_hundred':          self.gui.options__offset_start_on_hundred.isChecked(),
 			'offset_start_on_hundred_plus_one': self.gui.options__offset_start_on_hundred_plus_one.isChecked(),
 
-			'imageplanes_create':               self.gui.options__imageplanes_create.isChecked(),
-			'imseq_use_editdir':                True,#self.options__imseq_use_editdir.isChecked(),
-			'imseq_use_shotdir':                False,#self.options__imseq_use_shotdir.isChecked(),
+##			'imageplanes_create':               self.gui.options__imageplanes_create.isChecked(),
+			#'imseq_use_editdir':                True,#self.options__imseq_use_editdir.isChecked(),
+			#'imseq_use_shotdir':                False,#self.options__imseq_use_shotdir.isChecked(),
 
 			'seqname_from_edit':                False,#self.options__seqname_from_edit.isChecked(),
 			'seqname_from_filename':            True,#self.options__seqname_from_filename.isChecked()
@@ -665,44 +586,6 @@ class CutListGui(treeview.TreeGui, CutListController):
 		return seqName
 
 
-	def __makeAccordions(self):
-		self._log.debug2('')
-		from qtlib.accordion.accordionwidget import AccordionWidget
-		self.gui.accordions = {}
-		for groupBox in ('sequenceName', 'commands', 'frameOffset',
-				         'tracks', 'mayaOptions'):
-			box = getattr(self, 'groupBox_'+groupBox)
-			boxWidth = box.width()
-			boxHeight = box.height()
-			accordion = AccordionWidget(self.gui.centralwidget)
-			accordion.addItem(groupBox, box)
-			#accordion.setMinimumWidth(200)
-			accordion.setMinimumWidth(boxWidth)
-			accordion.setMaximumWidth(boxWidth)
-			accordion.setMinimumHeight(boxHeight+20)
-			accordion.setMaximumHeight(boxHeight+20)
-			accordion.setVerticalScrollBarPolicy(qc.Qt.ScrollBarAlwaysOff)
-			accordion.setHorizontalScrollBarPolicy(qc.Qt.ScrollBarAlwaysOff)
-			self.gui.verticalLayout_9.addWidget(accordion)
-			self.gui.accordions[groupBox] = accordion
-
-			box.setFlat(True)
-			box.setTitle('')
-
-
-	def setDefaults(self):
-		self._log.debug2('')
-		# temp hack: frame overrides and shit
-		boxes = ('options__offset_apply options__offset_minimum_apply '
-				 'options__offset_start_on_hundred').split(' ')
-		for b in boxes:
-			box = getattr(self, b)
-			box.blockSignals(True)
-			box.setChecked(self.PROJECT['code'] in ('pelle2', 'knutsen',
-			                                        'elias', 'olsenbanden2016'))
-			box.blockSignals(False)
-
-
 	def updateView(self, data=None, groupBy=None, sortBy=None, caller=None): # ontroller?
 ##		print 'updateView', caller
 		self._log.debug('')
@@ -712,65 +595,6 @@ class CutListGui(treeview.TreeGui, CutListController):
 			data, groupBy=groupBy, sortBy=sortBy,
 			fps = self.CUTLIST.fps,
 			thumbdir = self.CUTLIST.get_thumb_dir())
-
-
-##	def getColumnOrder(self, columnOrder=None):
-##		self._log.debug2('')
-####		print 'columnOrder',columnOrder
-##		CONFIG.columns = columnOrder or self._columnOrder[:]
-##		if not self.CUTLIST:
-##			return CONFIG.columns
-##		all_keys = sorted(self.CUTLIST.shots[0].keys())
-##		CONFIG.columns.extend([k for k in all_keys if k not in CONFIG.columns])
-##		return CONFIG.columns
-
-
-##	def initSlots(self):
-##		self._log.debug2('')
-##		super(CutListGui, self).initSlots()
-##
-##		self.gui.action_Publish.triggered.connect(self.cmd_publish)
-##		self.gui.action_Collect_Thumbnails.triggered.connect(self.cmd_collectThumbs)
-##
-##		self.gui.action_Export_All_Shots.triggered.connect(lambda x:self.cmd_convert(False))
-##		self.gui.action_Export_Selected_Shots.triggered.connect(lambda x:self.cmd_convert(True))
-
-
-	def onRowClicked(self, index):
-		self._log.debug2('')
-		if index == self.VIEW._lastClicked:
-			return # Stop when firing multiple times. Why does it?
-		self.VIEW._lastClicked = index
-
-		data = index.internalPointer().itemData
-		data = dict([(cell['name'], cell['value_display']) for cell in data])
-
-		print ('CutListGui.onRowClicked: '
-			   '%(name)s - local time: %(cut_in)s-%(cut_out)s, '
-			   'global time: %(edit_in)s-%(edit_out)s')  % data
-
-
-	def initBottomBar(self):
-		return
-##		toolBar = self.window.bottomBar = self.gui.toolBar = qg.QToolBar(self.window)
-		self.window.addToolBar(qc.Qt.BottomToolBarArea, toolBar)
-		self.gui.toolBar.setMaximumHeight(30)
-		self.gui.toolBar.setMovable(False)
-		self.gui.toolBar.setFloatable(False)
-
-		checkBox_auto = qg.QCheckBox()
-		checkBox_auto.setText('Auto Set Range')
-		self.gui.toolBar.addWidget(checkBox_auto)
-
-		button = qg.QPushButton()
-		button.setText(' Set Range to All ')
-		self.gui.toolBar.addWidget(button)
-
-
-	def showAll(self):
-		self._log.debug2('')
-		self.VIEW.updateView(self.gui._data, groupBy=None, sortBy='cut_order')
-		self.showAllAction.setDisabled(True)
 
 
 	def addView(self, data, groupBy, dataFormat='',  **kwargs):

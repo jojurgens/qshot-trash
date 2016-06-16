@@ -143,6 +143,8 @@ class Columns(object):
 					if k not in self._columnHide:
 						self._columnHide.append(k)
 				for k in prefs['columnsVisible']:
+					#if k=='audio_offset':
+					#	continue
 					# todo: Force hiding
 					if k in self._columnHide:
 						self._columnHide.remove(k)

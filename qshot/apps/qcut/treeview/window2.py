@@ -103,21 +103,21 @@ class q_MainWindow(object):
 		# generated Ui_MainWindow class, but the user may override this in the
 		# window's subclass
 		tm = time.time()#_printTime('init UI', tm)
-
-		try:
-			# Call setupUi method in auto generated ui file
-			if PASS_WINDOW:
-				self.setupUi(self.window)
-			else:
-				self.setupUi(self)
-		except AttributeError as err:
-			'''Oops, no setupUi method. Most likely, this gui isn't based on a ui
-			file. Just continue quietly and hope for the best.
-
-			 We cold have had a placeholder setupUi method in this class, but
-			 that will only work if q_MainWindow is inherited AFTER Ui_MainWindow.
-			 '''
-			pass
+		self.setupUi(self.window)
+##		try:
+##			# Call setupUi method in auto generated ui file
+##			if PASS_WINDOW:
+##				self.setupUi(self.window)
+##			else:
+##				self.setupUi(self)
+##		except AttributeError as err:
+##			'''Oops, no setupUi method. Most likely, this gui isn't based on a ui
+##			file. Just continue quietly and hope for the best.
+##
+##			 We cold have had a placeholder setupUi method in this class, but
+##			 that will only work if q_MainWindow is inherited AFTER Ui_MainWindow.
+##			 '''
+##			pass
 
 		tm = _printTime('initUI done', tm)
 

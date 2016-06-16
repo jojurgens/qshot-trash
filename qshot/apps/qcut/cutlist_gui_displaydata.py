@@ -28,15 +28,15 @@ class DisplayData(treeview.data.DisplayData):
 			    ('duration', 'duration', 'seconds')):
 				displayValue = '%s\n%s' % (row[sourceValue1]['value_display'],
 				                           row[sourceValue2]['value_display'])
-				row[displayField].update({
-				    'value': (row[sourceValue1]['value_display'],
-				              row[sourceValue2]['value_display']),
-				    'format': '%s\n%s',
-				    'isCellConfig': True,
-				    #'value_display': displayValue,
-				    'align': Qt.AlignRight | Qt.AlignVCenter,
-				    'editable': False
-				})
+				if displayField in row:
+					row[displayField].update({
+					    'value': (row[sourceValue1]['value_display'],
+					              row[sourceValue2]['value_display']),
+					    'format': '%s\n%s',
+					    'isCellConfig': True,
+					    #'value_display': displayValue,
+					    'align': Qt.AlignRight | Qt.AlignVCenter,
+					    'editable': False})
 
 		# make shotname bold
 		for row in self.data:
@@ -171,13 +171,13 @@ class DisplayData(treeview.data.DisplayData):
 		        [(55, 55, 255), (55, 55, 255)],
 		        [(55, 55, 255), (55, 55, 255)])
 
-		row['cut'][bg] = row['cut_in'][bg] = row['cut_out'][bg] =\
+		row['cut_in'][bg] = row['cut_out'][bg] =\
 		    _colors(
 		        [(228, 228, 240), (36,42,51)],
 		        # dark row > windows theme / maya theme
 		        [(222, 222, 240), (31,37,44)])
 
-		row['edit'][bg] = row['edit_in'][bg] = row['edit_out'][bg] =\
+		row['edit_in'][bg] = row['edit_out'][bg] =\
 		    _colors(
 		        [(242, 227, 225), (36,50,38)],
 		        [(237, 219, 216), (33,45,32)])

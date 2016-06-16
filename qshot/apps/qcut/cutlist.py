@@ -22,7 +22,7 @@ from qshot.lib.qpath import Path
 import finalcut.fcp_read as fcp_read
 import config as CONFIG
 import __init__ as _init
-import projectpaths.projectpaths as projectpaths
+#import projectpaths.projectpaths as projectpaths
 import util
 UserError = CONFIG.UserError
 from qshot.loggers import register_logger, get_logname
@@ -104,7 +104,9 @@ class CutList(object):
 		# so we can reset values to default if they've been overridden previously
 		# because ..orig stufff is tupid, do that  better
 		if not self.is_empty(): # TEMP HACK
-			self.apply_overrides()#offset_global_apply, offset_global_value)
+			self.set_startframe_local()#**self.args)
+			self.rename_shots() # hmmm
+			self.overrides = self.get_overrides()
 			if maya:
 				self.apply_final_maya_cleanup_2014()
 
@@ -117,28 +119,13 @@ class CutList(object):
 		if name=='ProjectPaths':
 			return projectpaths.Paths
 
-	def apply_overrides(self):#, offset_global_apply, offset_global_value):
-		self._log.debug('')
-		args = self.args
-		print 'CutList.apply_overrides', str(args)
-
-		if not self.PROJECT['code']=='solan':
-			self.set_startframe_local()#**self.args)
-			self.rename_shots() # hmmm
-
-##		# if solan and blah blah blah
-##		# auto override banana galore
-##		self.set_image_sequence('imseq', args['imageplanes_create'],
-##		                        args['imseq_use_editdir'], args['imseq_use_shotdir'])
-
-		self.overrides = self.get_overrides()
-
 	def apply_final_maya_cleanup_2014(self):
 		self._log.debug('')
 		util.fixCameras()
 		util.lockShit()
 		util.setCameraSettings()
 		seqname = self.seqname or self[0]['name'].split('_')[0]
+		self._log.info('Save scene')
 		util.saveScene(self.PROJECT['code'], seqname)
 
 	def init_data(self, data_file, **kwargs):
@@ -201,10 +188,6 @@ class CutList(object):
 		                  overrides = overrides)
 		reader.doIt(data_file)
 		return reader
-
-	def xml_write(self):
-		self._log.debug('')
-		pass
 
 	def get_cache_dir(self):
 		self._log.debug('')
@@ -285,29 +268,9 @@ class CutList(object):
 		self._log.debug2('')
 		return len(self.shots)==1 and all(v is None for v in self.shots[0].values())
 
-	def get_editdir_paths(self, seqname, shotname, cut_in):
-		self._log.debug2('')
-		if not self.edit_paths:
-			get_edit_paths = projectpaths.Paths().get_edit_paths
-			self.edit_paths = get_edit_paths(#placeholder_strings = True,
-			                                 projectname = self.PROJECT['code'],
-			                                 project_type = 'feature',
-			                                 projectdir = 'N:/' + self.PROJECT['code'], # duck me
-			                                 seq_based = True,
-			                                 cut_in = '#',
-			                                 seqname = 'SEQ_NAME',
-			                                 shotname = 'SHOT_NAME',
-			                                 step = 'animatic',
-			                                 imseq_separator = '_')
-
-		ppaths = self.edit_paths.replace([('SEQ_NAME',seqname),
-		                                  ('SHOT_NAME', seqname),
-		                                  ('#', str(cut_in).zfill(self.padding))],
-		                                  return_dict = True)
-
-		return ppaths
 
 	def get_overrides(self):
+		"""NOt sure what this is for, or if it's needed"""
 		self._log.debug2('')
 		#return big_buck_overrides.TEST_OVERRIDES
 		if self.args['overrides']:
@@ -326,55 +289,6 @@ class CutList(object):
 			if s.get('imseq') and overrides.get(s['id']):
 				overrides[s['id']]['clip'] = s['imseq']
 		return overrides
-
-
-
-##	def set_image_sequence(self, key, do_it, use_editdir=True, use_shotdir=False):
-##		'''Attempts to figure out which image sequence to use, based on EditPaths
-##		settings. If edit project already uses image sequences, we'll just use that.
-##
-##		cut_in------------------------><--------------------------cut_out
-##		head_in---> <-------source_in    source_out--------> <---tail_out
-##		            <-------edit_in      edit_out----------> <---tail_out
-##		|----------|----------------------------------------|-----------|
-##		|          |                                        |           |
-##		|----------|----------------------------------------|-----------|
-##		'''
-##		self._log.debug2('')
-##		def is_imseq(pth):
-##			# Check if already using image sequence in Premiere.
-##			# (Not in FinalCut. For obvious reasons. How pathetic)
-##			ext = Path(pth).ext[1:].lower()
-##			return ext in ('jpg', 'png')
-##
-##		if not do_it and key=='clip':
-##			# I think we're restoring to original here. How is this called?
-##			for s in self.shots:
-##				s['clip'] = s['clip_orig']
-##		else:
-##			seqName = self.get_seqname()
-##
-##			for s in self.shots:
-##				clip = Path(s['clip'])
-##				edit_paths = self.get_editdir_paths(seqName, s['name'], s['cut_in_orig'])# apply override on imseq?
-##
-##				if self.PROJECT['code']=='solan2':
-##					seqname = s['name'].split('_')[0]
-##					shotname = s['name']
-##					num = s['edit_in']
-##					imseq = r'N:\solan2\editorial\animatic\animatic2\{seqname}\{shotname}\{shotname}.{num:05d}.jpg'
-##					imseq = imseq.format(**locals())
-##				else:
-##					imseq = edit_paths['image_sequence']
-##
-##				s[key] = imseq
-##				s['image_sequence'] = imseq
-##				s['clip'] = imseq
-##				s['clip_orig'] = imseq
-##				s['thumbnail'] = imseq
-##
-##
-##		self.overrides = self.get_overrides()
 
 	def sort_shots(self, shotlist):
 		self._log.debug2('')
@@ -395,31 +309,29 @@ class CutList(object):
 			}
 		self.shots_renamed = True
 
-
-
-	OFFSET_SHOT = 1001
-	OFFSET_MINIMUM_GAP = 200
-	OFFSET_START_ON_HUNDRED = True
-	OFFSET_START_ON_HUNDRED_plus_one = True
-
 	def set_startframe_local(self,
+	                         offset_value = OFFSET_SHOT,
 	                         offset_start_on_hundred = OFFSET_START_ON_HUNDRED,
 	                         offset_minimum_value = OFFSET_MINIMUM_GAP,
 	                         offset_start_on_hundred_plus_one = True,
 	                         **swallow):
-##		options = {'start_on_100': offset_start_on_hundred,
-##		           'mimimum_gap': offset_minimum_value,
-		# dirtyy backw comp code
-		OFFSET_START_ON_HUNDRED = offset_start_on_hundred
-		OFFSET_MINIMUM_GAP = offset_minimum_value
-		PLUS_ONE = 1 if offset_start_on_hundred_plus_one else 0
+		options = {'offset_shot':      offset_value,
+		           'start_on_100':     offset_start_on_hundred,
+		           'minimum_gap':      offset_minimum_value,
+		           'start_on_101':     offset_start_on_hundred_plus_one}
+		if options['start_on_101'] and not options['start_on_100']:
+			options['start_on_100'] = True
+		plus_one = 1 if (options['start_on_100'] and options['start_on_101']) else 0
 
 		self._log.debug2('')
 		SHOTS = self.shots
-		offset_shot = OFFSET_SHOT
+##		SHOTS = []
+##		keys = ['cut_in','cut_out', 'id', 'cut_in_orig', 'cut_out_orig']
+##		for s in self.shots:
+##			SHOTS.append(dict(zip(keys, [s[k] for k in keys])))
 
 		def set_values(s, cut_in, cut_out):
-			#print s['name'], s['cut_in'], s['cut_out'], cut_in, cut_out
+			##print s['name'], s['cut_in'], s['cut_out'], cut_in, cut_out
 			if (cut_in, cut_out) == (None, None):
 				s['cut_in']  = s['cut_in_orig']
 				s['cut_out'] = s['cut_out_orig']
@@ -435,25 +347,25 @@ class CutList(object):
 
 		# ----------------------------------------------------------------------
 		# APPLY OFFSET
-		if offset_shot is not None:
-			offset_shot = offset_shot - SHOTS[0]['cut_in']
+		if options['offset_shot'] is not None:
+			options['offset_shot'] = options['offset_shot'] - SHOTS[0]['cut_in']
 			for i, s in enumerate(SHOTS):
-				set_values(s, s['cut_in_orig']+offset_shot, s['cut_out_orig']+offset_shot)
+				set_values(s, s['cut_in_orig']+options['offset_shot'], s['cut_out_orig']+options['offset_shot'])
 			del(i, s)
 
 		# ----------------------------------------------------------------------
 		# APPLY START ON HUNDRED
-		if OFFSET_START_ON_HUNDRED:
+		if options['start_on_100']:
 			for i, s in enumerate(SHOTS):
-				if i==0 and offset_shot is not None:
+				if i==0 and options['offset_shot'] is not None:
 					pass
 				elif i==0:
 					if s['cut_in'] < 100:
-						set_values(s, 100+OFFSET_ONE, s['cut_out']-s['cut_in'] + 100 + OFFSET_ONE)
+						set_values(s, 100+plus_one, s['cut_out']-s['cut_in'] + 100 + plus_one)
 
 				else:
 					previous_shot_out = SHOTS[i-1]['cut_out']
-					push = int(floor((previous_shot_out + PUSH_TO_HUNDRED) / 100) * 100) + OFFSET_ONE
+					push = int(floor((previous_shot_out + 100) / 100) * 100) + plus_one
 					cut_out = push + (s['cut_out'] - s['cut_in'] + ZERO)
 					set_values(s, push, cut_out)
 					del(previous_shot_out, push, cut_out)
@@ -461,40 +373,38 @@ class CutList(object):
 
 		# ----------------------------------------------------------------------
 		# APPLY MINIMUM GAP
-		if OFFSET_MINIMUM_GAP:
+		if options['minimum_gap']:
 			push = 0
 			for i, s in enumerate(SHOTS):
 				if i==0:
 					continue
 				elif i <= len(SHOTS):
-
 					distance_to_prev = s['cut_in'] - SHOTS[i-1]['cut_out'] - MINUS_ONE
 					#s['name'] += 'c: %s %s' % (s['cut_out'], s['cut_in'])
 
-					if distance_to_prev <= OFFSET_MINIMUM_GAP + PLUS_ONE:
-						push += OFFSET_MINIMUM_GAP
+					if distance_to_prev <= options['minimum_gap'] + plus_one:
+						push += options['minimum_gap']
 						set_values(s, (s['cut_in']  + push), (s['cut_out'] + push))
 					del(distance_to_prev)
 
-
-				if OFFSET_START_ON_HUNDRED:
+				if options['start_on_100']:
 					# have to push to hundred again if we applied minimum offset
 					for i, s in enumerate(SHOTS):
 						if i==0:
 							pass
 						else:
 							previous_shot_out = SHOTS[i-1]['cut_out']
-							push = int(floor((previous_shot_out + PUSH_TO_HUNDRED) / 100) * 100) + OFFSET_ONE
+							push = int(floor((previous_shot_out + 100) / 100) * 100) + plus_one
 							cut_out = push + (s['cut_out'] - s['cut_in'] + 0)
-							if push - previous_shot_out < OFFSET_MINIMUM_GAP + -1:#wtf
-								push += OFFSET_MINIMUM_GAP
-								cut_out += OFFSET_MINIMUM_GAP
+							if push - previous_shot_out < options['minimum_gap'] + -1:#wtf
+								push += options['minimum_gap']
+								cut_out += options['minimum_gap']
 							set_values(s, push, cut_out)
 							del(previous_shot_out, cut_out)
 			del(i, s, push)
 
 		# Calculate gaps between shots
-		# We'll need these when calculating audio offset
+		# We needed these when calculating audio offset - deprecate
 		for i, s in enumerate(SHOTS):
 			if i > 0:
 				s['gap_before'] = s['cut_in'] - SHOTS[i-1]['cut_out'] - MINUS_ONE
@@ -505,12 +415,6 @@ class CutList(object):
 		# wrapping up
 		[_set_duration_summary(s) for s in SHOTS]
 		self.overrides = self.get_overrides()
-		self.set_audio_offset()
-		# end set_startframe_local
-
-
-	def set_audio_offset(self):
-		util.fuckYeah(self.shots)
 
 
 
@@ -543,9 +447,9 @@ def _set_duration_summary(s):
 	PLUS_ONE = 1
 	s['duration'] = _get_duration(s)
 	if s['duration']:
-		s['duration_summary'] = 'c/e/s: %s/%s/%s' % ((s['cut_out'] - s['cut_in'] + PLUS_ONE),
-	                                          (s['edit_out'] - s['edit_in'] + PLUS_ONE),
-	                                          (s['source_out'] - s['source_in'] + PLUS_ONE))
+		s['duration_summary'] = 'c/e/s: %s/%s/%s' % ((s['cut_out']    - s['cut_in']    + PLUS_ONE),
+		                                             (s['edit_out']   - s['edit_in']   + PLUS_ONE),
+		                                             (s['source_out'] - s['source_in'] + PLUS_ONE))
 	else:
 		s['duration_summary'] = None
 
@@ -554,7 +458,7 @@ def _set_duration_summary(s):
 from pprint import pformat
 import qshot.lib.helpers as h
 def _translate(data, fps):
-	'''Translates Maya clip attributes to equivalent qBrain/Shotgun properties'''
+	'''Translates Maya clip attributes to equivalent Qshot properties'''
 	translated = []
 	for d in data:
 		entry = {}

@@ -93,7 +93,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 	name = 'TreeViewWindow'
 
 	# used when saving gui settings; override in sub classes
-	_app_id = ('qScripts','qCut 2.0 qtreegui')
+	_app_id = ('qScripts','qCut 2.0b qtreegui')
 
 	windowIcon = r'S:\pipeline\qScripts\qScripts_jj\qscripts\packages\gui\resources\icons\columns.gif'
 
@@ -113,10 +113,10 @@ class TreeGui(qtlib_window.q_MainWindow):
 
 
 		#qtlib_window.q_MainWindow.__init__
-		try:
-			super(TreeGui, self).__init__(parent=parent, showWindow=False, **kwargs)
-		except:
-			qtlib_window.q_MainWindow.__init__(self, parent=parent, showWindow=False, **kwargs)
+		#try:
+		super(TreeGui, self).__init__(parent=parent, showWindow=False, **kwargs)
+		#except:
+		#	qtlib_window.q_MainWindow.__init__(self, parent=parent, showWindow=False, **kwargs)
 
 		self.class_view = class_view
 		self.class_model = class_model
@@ -283,7 +283,7 @@ class TreeGui(qtlib_window.q_MainWindow):
 ##		QtCore.QObject.connect(self.VIEW, QtCore.SIGNAL("rowClicked(QModelIndex)"),
 ##				               self.onRowClickedSLOT)
 
-		self.VIEW.rowClicked.connect(self.onRowClicked)
+		#self.VIEW.rowClicked.connect(self.onRowClicked)
 
 ##		self.updateActions()
 
@@ -326,11 +326,11 @@ class TreeGui(qtlib_window.q_MainWindow):
 ##		                   groupingMenu = self.menuGrouping,
 ##		                   )
 ##
-##	def _initDisplayMenuHACK(self, view, columns, parentLayout, parentMenu):
-##		return menus.MenuDisplay(view = view,
-##		                   columns = columns,
-##				           parentLayout = parentLayout,
-##		                   parentMenu = parentMenu)
+	def _initDisplayMenuHACK(self, view, columns, parentLayout, parentMenu):
+		return menus.MenuDisplay(view = view,
+		                   columns = columns,
+				           parentLayout = parentLayout,
+		                   parentMenu = parentMenu)
 
 
 	def setupToolbar(self):
