@@ -6,6 +6,13 @@ OFFSET_START_ON_HUNDRED = True
 MINUS_ONE = 1
 ZERO = 0
 
+try:
+	import pymel.all as p
+except:
+	p = None
+
+class MayaRefactor(object):
+
 def set_shot_offset(SHOTS,
                     offset_value = OFFSET_SHOT,
                     offset_start_on_hundred = OFFSET_START_ON_HUNDRED,

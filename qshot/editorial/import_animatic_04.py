@@ -22,10 +22,12 @@ from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 IMPORT_ANIMATIC_VERSION = int(Path(__file__).stem.split('_')[-1])
 USE_MOVIE = True
 OVERWRITE_MOV = True
-DRY_RUN = False
-PROJECT_ROOT = {
+DRY_RUN = True
+PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
-    'hakkebakke': 'N:/hakkebakke'
+    'hakkebakke': 'N:/hakkebakke',
+    'olsenbanden_2016': 'P:/olsenbanden_2016',
+    'elias': 'N:/elias'
 }
 PRINT_CREATE_VERSION = True
 PRINT_PATHS = False
@@ -358,7 +360,7 @@ def get_paths(projectname,
 	else:
 		paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
 	paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
-	paths['root']      = PROJECT_ROOT[projectname]
+	paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
 	paths['seq']       = '{root}/editorial/sequences/{seqname}'
 
 	paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
@@ -413,14 +415,14 @@ def check_cut_duration():
 			raise Exception('cut_duration')
 
 
-def batch_import(projectname, entries, prompt=False, shotnames=None):
+def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_shots=False):
 	result = {}
 	project = Project.find_one(Project.code==projectname)
 	for seqname, edit_version in entries:
 		importer = ImportSequence(project, seqname,
 		                          edit_version = edit_version)
 		importer.main(move_to_shotfolders = False,
-		              auto_name_shots = False,
+		              auto_name_shots = auto_name_shots,
 		              overwrite_data = True,
 		              shotnames = shotnames)
 		result[seqname] = importer
@@ -439,5 +441,5 @@ if __name__=='__main__':
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 	changes = []
-	NEW_SHIT = [('q013.0', 3),]
-	result = batch_import('hakkebakke', NEW_SHIT)
+	NEW_SHIT = [('q001.0', 1),]
+	result = batch_import('olsenbanden_2016', NEW_SHIT, auto_name_shots=True)
