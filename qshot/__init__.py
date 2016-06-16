@@ -506,6 +506,10 @@ class LoggedInUser(object):
 	elif _USERNAME.lower()=='qvisteninstall':
 		_USERNAME = 'kristin'
 
+	elif HOSTNAME.lower()=='adnoctum':
+		_USERNAME = 'eva'
+
+
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
