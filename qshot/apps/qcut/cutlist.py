@@ -326,9 +326,13 @@ class CutList(object):
 		self._log.debug2('')
 		SHOTS = self.shots
 ##		SHOTS = []
-##		keys = ['cut_in','cut_out', 'id', 'cut_in_orig', 'cut_out_orig']
+##		keys = ['cut_in','cut_out', 'id', 'name','name_orig','cut_in_orig', 'cut_out_orig']
 ##		for s in self.shots:
 ##			SHOTS.append(dict(zip(keys, [s[k] for k in keys])))
+##			SHOTS[-1]['cut_in'] = SHOTS[-1].pop('cut_in_orig')
+##			SHOTS[-1]['cut_out'] = SHOTS[-1].pop('cut_out_orig')
+##			SHOTS[-1]['code'] = SHOTS[-1].pop('name')
+##			SHOTS[-1]['clip_name'] = SHOTS[-1].pop('name_orig')
 
 		def set_values(s, cut_in, cut_out):
 			##print s['name'], s['cut_in'], s['cut_out'], cut_in, cut_out
