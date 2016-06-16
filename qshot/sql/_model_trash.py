@@ -4,7 +4,7 @@ class Base:
 ##		try:
 ##			result = query.all()
 ##		except Exception as err:
-##			# File "C:\Python26\Lib\site-packages\sqlalchemy\orm\session.py", line 217, in _assert_is_active
+##			# File "C:\Python2x\Lib\site-packages\sqlalchemy\orm\session.py", line 217, in _assert_is_active
 ##			# sqlalchemy.exc.InvalidRequestError: This Session's transaction has been
 ##			# rolled back by a nested rollback() call. To begin a new transaction,
 ##			# issue Session.rollback() first.

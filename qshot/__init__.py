@@ -102,15 +102,21 @@ testdir = ROOT_PACKAGE + '/tests'
 ROOT = rootdir
 ROOT_EXTERNAL = ROOT_PACKAGE + '/external'
 
-PYTHON = 'C:/python26/python.exe'
-PYTHONW = 'C:/python26/pythonw.exe'
+PYTHON = 'C:/python27/python.exe'
+PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
-	PYTHON = 'C:/python27/python.exe'
+	PYTHON = 'C:/python2'+'6/python.exe'
 
 QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot_2_3_4/'
 _sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-EXECUTABLE = 'python26-32'
+EXECUTABLE = 'python2'+'6-32'
+if '2.7' in _sys.version:
+	if '64-bit' in _sys.version or '64 bit' in _sys.version:
+		EXECUTABLE = 'python27-64'
+	else:
+		EXECUTABLE = 'python27-32'
+
 for k in ('maya','hiero','nuke','rv'):
 	if k in _sys.executable.lower():
 		EXECUTABLE = k
@@ -352,11 +358,11 @@ def get_environment(sys_path=True):
 	import database_config
 	from qshot.lib.helpers import time_ago
 
-	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
+	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
 	                  and p.lower() not in ('c:/','c:\\')])
 	syspath = '\n'.join(syspath)
 
-	syspath2= sorted([p for p in sys.path if 'python26' in p.lower()])
+	syspath2= sorted([p for p in sys.path if 'python2' in p.lower()])
 	syspath2 = '\n'.join(syspath2)
 
 	version1 = __version__

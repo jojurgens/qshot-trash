@@ -78,7 +78,7 @@ tempdrive = r'\\qtemp\rendertemp'
 
 #-------------------------------------------------------------------------------
 # Define Python paths template here
-# This is written to c:/python26/python_script_paths, with string replacements,
+# This is written to c:/Python2x/python_script_paths, with string replacements,
 # by install.set_paths
 python_paths = ('''\
 %(QSCRIPTS)s
@@ -92,7 +92,7 @@ SCRIPTS/external/python/site-packages/PIL
 SCRIPTS/external/python/site-packages/wx-2.8-msw-unicode
 SCRIPTS/external/python/python-testing
 SYSTEMDRIVE/python26_x64/lib/site-packages
-SYSTEMDRIVE/python26/lib/site-packages
+SYSTEMDRIVE/Python27/lib/site-packages
 SYSTEMDRIVE/qvisten_pipeline/arnold/mtoa/SCRIPTS
 ''')
 

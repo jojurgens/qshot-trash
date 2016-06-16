@@ -79,7 +79,7 @@ def refresh_pth_file(version=''):
 	set_paths_py = (script_root+'qscripts_%s/qscripts/install/set_paths.py' % version)
 	print set_paths_py + '\n'
 	import subprocess
-	pr = subprocess.Popen('c:/python26/python.exe '+set_paths_py)#, creationflags=0x08000000)
+	pr = subprocess.Popen(qshot.PYTHON+' '+set_paths_py)#, creationflags=0x08000000)
 	return pr
 	#os.system(set_paths_py)
 
@@ -341,7 +341,9 @@ PYTHON = {
         {'label': 'Logging',
          'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
          'start': r"C:\qvisten_pipeline\qshot_beta\external\logview\logview2.pyw"},
-        '-',
+        {'label': 'Connect to Wing',
+         'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",
+         'func': lambda x: wing()},
         '-',
         {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},
         {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_beta/qscripts'},
@@ -349,13 +351,16 @@ PYTHON = {
        '-',
         {'label': 'Open pth file',     'icon': qicons.logos.python,
         'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
-                                            'C:/Python26/python_script_paths.pth'))},
+                                            'C:/Python27/python_script_paths.pth'))},
         '-',
         {'label': 'Kill all running Pythons',  'icon': qicons.logos.python,
          'func': lambda x: kill_pythons()},
     ]
 }
 
+def wing():
+	import qshot.lib.debug as dbg
+	dbg.wing()
 
 class __PROGRAM_FILES: # ide navigation hack
 	pass

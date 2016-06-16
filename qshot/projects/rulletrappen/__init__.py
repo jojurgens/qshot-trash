@@ -24,7 +24,7 @@ if __name__=='__main__':
 	# ------------------------------------------------------------------------------
 
 	ICONS = '../../../'
-	pyuic = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
+	pyuic = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
 
 
 	import os
@@ -62,11 +62,11 @@ class ''' + script[1]
 				line = line.replace('../../../../../gui/resources/', icondir)
 				line = line.replace('../../../../gui/resources/', icondir)
 				line = line.replace('../../../gui/resources/', icondir)
-				
+
 				code.append(line)
 		code = '\n'.join(code)
 		code = code.replace('../S:/pipeline/qScripts/qScripts_jj2/qscripts/packages/', '../../../')
-		
+
 		FILE = open(py, 'w')
 		FILE.write(code)
 		FILE.close()
@@ -78,5 +78,5 @@ class ''' + script[1]
 
 
 """
-"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" -o "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2_rc.py" "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2.qrc"
+"C:\Python2x\Lib\site-packages\PyQt4\pyrcc4.exe" -o "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2_rc.py" "C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\qshot\qshot_1_6_5\qshot\gui\ui\qshot2.qrc"
 """
