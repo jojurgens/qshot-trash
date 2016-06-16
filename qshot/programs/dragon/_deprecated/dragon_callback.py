@@ -47,7 +47,7 @@ if __name__=='__main__':
 	if sys.argv[4] not in ('CC', 'DELETE', 'EDIT'):
 		sys.exit(0)
 import subprocess
-command = (r'"C:/python26/python.exe" "C:\qvisten_pipeline\qshot\qshot\programs\dragon'
+command = (r'"C:/Python2x/python.exe" "C:\qvisten_pipeline\qshot\qshot\programs\dragon'
            r'\dragon_callback_worker.py" '+' '.join(sys.argv[1:]))
 print command
 pr = subprocess.Popen(command)

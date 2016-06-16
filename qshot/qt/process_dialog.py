@@ -42,7 +42,7 @@ class ProcessWidget(QtGui.QWidget):
 	                         color:  rgb(125,125,125);}"""
 	def __init__(self, parent,
 	             commands = None,
-	             executable = r'c:\python26\python.exe',
+	             executable = qshot.PYTHON,
 	             startImmediately = False,
 	             showStartButton = None,
 	             showProgressBar = True,

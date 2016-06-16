@@ -1147,7 +1147,7 @@ class EntityPage(object):
 		Emitting `page_selected` will make Qshot save preferences. This made Qshot
 		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
 		Let's see how it goes."""
-		#if not qshot.PYSIDE_CRASH:
+		#if not qshot._PYSIDE_CRASH:
 		self.widget.signal_command.emit('page_selected', {})
 
 	def _initialLoad(self, force=False):

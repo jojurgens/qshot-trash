@@ -8,6 +8,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import PYTHON, PYTHONW
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
@@ -49,12 +50,11 @@ def _get_maya_versions():
 import qshot.apps.qtray.ui.launcher_ui as ui
 
 
-PYTHON = 'c:/python26/python.exe'
-PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
-	PY_QSHOT = 'c:/python26/qvisten_pythons/qshot.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
-	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
+PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
+if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
+	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
+if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
+	PY_QTAKE = 'c:/python27/qvisten_pythons/qtake.exe'
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
@@ -656,8 +656,9 @@ class ToolsMenu(QtGui.QMenu):
 		if self._restore_reply==QtGui.QMessageBox.Yes:
 			import qshot.gui.main
 			import subprocess
-			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
-			                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+			subprocess.Popen('%s "%s" clear_settings'\
+			                 % (qshot.PYTHON,
+			                    qshot.gui.main.__file__.replace('.pyc','.py')))
 
 
 class MayaMenu(QtGui.QMenu):

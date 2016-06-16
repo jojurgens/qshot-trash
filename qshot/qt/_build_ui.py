@@ -9,7 +9,7 @@ except:
 	sys.path.insert(0, opd(opd(opd(__file__))))
 	from qshot.lib.qpath import Path
 
-##PYUIC = 'C:/Python26/Lib/site-packages/PyQt4/uic/pyuic.py'
+##PYUIC = 'C:/Python2x/Lib/site-packages/PyQt4/uic/pyuic.py'
 ##if not os.path.exists(PYUIC):
 PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
 
@@ -30,7 +30,7 @@ def build(uidir):
 	print '-' * 80
 	print '\n'.join(result)
 
-##	print(r'"C:\Python26\Lib\site-packages\PyQt4\pyrcc4.exe" '
+##	print(r'"C:\Python2x\Lib\site-packages\PyQt4\pyrcc4.exe" '
 ##	          r'-o "C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.py" '
 ##	          r'"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.qrc"')
 

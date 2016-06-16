@@ -178,6 +178,56 @@ class CutListController(object):
 		return shots
 
 
+	def cmd_set_image_sequence(self):
+		self._log.debug('')
+		self.assertShots()
+		args = self.getOptions()
+		self.CUTLIST.set_image_sequence(True, args['imseq_use_editdir'],
+				                        args['imseq_use_shotdir'])
+		self.updateView(groupBy=None, sortBy='cut_order')# signal
+
+
+
+
+	def cmd_publish(self):
+		self._log.debug('')
+		self.assertShots()
+		shots = self.getEnabledShots()
+		enabledNames = [s['name'] for s in shots]
+		shotsDisabled = [s for s in self.CUTLIST if s['name'] not in enabledNames]
+
+		if not shots:
+			return
+
+		self.window.setDisabled(True)
+		self.progressBar = cutlist_gui_stuff.ProgressBarWin()
+
+		submit = self._executeProtected(self.CUTLIST.publish,
+				                        shots,
+				                        logger = self.progressBar.update,
+				                        shots_disabled = shotsDisabled)
+
+		self.updateView()
+		self.progressBar.hide()
+
+		qg.QMessageBox.information(self.window, 'Shotgun happiness',
+				                   self.CUTLIST.get_publish_result_message(),
+				                   qg.QMessageBox.Ok, qg.QMessageBox.Cancel)
+
+
+
+	def cmd_collectThumbs(self, *x):
+		thumbs = [(s['name'], Path(s['imseq'])) for s in self.getEnabledShots()]
+		thumbdir = Path(u'n:/%s/edit/xml/thumbnails' % self.PROJECT['code'])
+		copied = []
+		for shotname, thmb in thumbs:
+			name, num, ext = thmb.name.splitnum()
+			copy_to = Path(thumbdir, shotname + ext)
+			self._executeProtected(thmb.copy, copy_to)
+			copied.append(copy_to)
+			print 'Copied \n\t%s to \n\t%s' % (thmb, copy_to)
+
+
 class CutListGui:
 	def __makeAccordions(self):
 		self._log.debug2('')
@@ -204,6 +254,15 @@ class CutListGui:
 			box.setTitle('')
 
 
+
+	def setupRvBox(self):
+		self._log.debug2('')
+		self.box_rv = RvBox(
+			parent = None,
+			owner = self,
+			shots = None,
+			audio = None
+		)
 
 	def setDefaults(self):
 		self._log.debug2('')
@@ -378,3 +437,188 @@ def set_audio_offset(shots): # q20 gap 50 WHATHE FUCK
 	#for s in shots:
 	#	print s['duration_summary']
 	return shots
+
+class RvBox(object):
+	_log = register_logger(_LOGNAME+'.RvBox')
+
+	def __init__(self, parent, owner=None, shots=None, audio=''):
+		self._log.debug('')
+		#super(RvBox, self).__init__()
+		#self._parent = parent
+		self._owner = owner
+		self.SHOTS = shots
+		self._audio = audio
+		#self.setupUi(parent)
+		self._rv = None
+		#self.app = qg.QApplication.instance()
+		#self.initSlots()
+
+
+	def initSlots(self):
+		self.button_play_all.clicked.connect(self.play)
+		self.button_export_movie.clicked.connect(self.convert)
+		self.button_kill_rvs.clicked.connect(self.kill)
+
+	def update(self, shots, audio=None):
+		self._log.debug("%i shots, audio=''" % (len(shots), audio))
+		self.SHOTS = shots
+		self._audio = audio
+
+
+	def play(self, shots=None, audio=None, gaps=0, ___audio_export=False, audioOffset=False, **kwargs):
+		self._log.debug("%i shots, audio=''" % (len(shots), audio))
+		# todo: DONT take shots, audio args - except WHICH items in playlist to play
+		# only set shots, audio in init
+		audioOffset = False
+		shots = shots or self.SHOTS
+		if not shots:
+			qg.QMessageBox.critical(None, 'Error',
+						            'Could not find image sequences',
+						            qg.QMessageBox.Ok, qg.QMessageBox.Cancel)
+			return
+
+		audio = audio or self._audio
+		# disable the play button for half a sec to avoid doubleclicks
+		#self._owner.button_play_all.setDisabled(True)
+		#self._owner.button_play_all.setText('Loading...')
+		#QtGu.app.processEvents()
+		import rv
+		reload(rv)
+		self._rv = rv.Rv(
+			INPUT = shots,
+			AUDIO = audio,
+			gaps = gaps,
+			audio_only = audioOffset,
+			**kwargs
+		)
+
+		self._rv.play()
+		time.sleep(1)
+
+# cutlist_override.py
+##'''
+##Example of how to override CutList classes. You can do it the old way as
+##well, of course, but this may be easer (and it'll do for now). Each class gets the classes they're
+##going to instnace from ``self.get_class()``, so changing which class to return
+##there provides a simple way of injecting project specific functionality.
+##'''
+###import treeview.editabletreemodel as treeview
+##import cutlist
+##import cutlist_gui
+##import publish
+##import finalcut.fcp_read as fcp_read
+##import ui.qcut_ui as qcut_ui
+##import projectpaths
+##
+##class CutList_custom(cutlist.CutList):
+##	def _get_class(self, name):
+##		if name=='Importer':
+##			return Importer_custom
+##		if name=='Publish':
+##			return Publish_custom
+##		if name=='ProjectPaths':
+##			return ProjectPaths_custom
+##		return super(self.__class__, self)._get_class(name)
+##
+##class Importer_custom(fcp_read.Importer):
+##	def __init__(self, *args, **kwargs):
+##		super(self.__class__, self).__init__(*args, **kwargs)
+##
+##class ProjectPaths_custom(projectpaths.Paths):
+##	pass
+##
+##class Publish_custom(publish.Publish):
+##	def _get_class(self, name):
+##		if name=='CutListToShotgun':
+##			return CutListToShotgun_custom
+##		return super(self.__class__, self)._get_class(name)
+##
+##class CutListToShotgun_custom(publish.CutListToShotgun):
+##	def submit(self, requests):
+##		print requests
+##
+##class CutListController_custom(cutlist_gui.CutListController):
+##	def testing_schmesting(self):
+##		return 1
+##
+##class CutListGui_custom(CutListController_custom, cutlist_gui.CutListGui): # treeview.TreeViewWindowBase, qcut_ui.Ui_MainWindow,
+##
+##	def __init__(self, *args, **kwargs):
+##		self.testing_schmesting()
+##		super(self.__class__, self).__init__(*args, **kwargs)
+##
+##	def _get_class(self, name):
+##		if name=='CutList':
+##			return CutList_custom
+##		return super(self.__class__, self)._get_class(name)
+##
+##if __name__=='__main__':
+##	CutListGui_custom.launch(projectname='pelle2')
+
+
+
+class ToolbarTop(object):
+
+	def happyButtons(self, enable, toolBar):
+		pass
+##			'playGaps': makeButt(self.parent, toolBar,
+##		                             'Play with\nHead/Tail', CONFIG.icons3+'/icons/film/Play-smallArrow_darkTheme.png',
+##		                             lambda x: self.main.cmd_play(True, True)),
+
+##			'exportAll': makeButt(self.parent, toolBar,
+##		                          'Export\nShots',
+##		                          "S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources/fileicons/quicktime_app_16.png",
+##		                          lambda x: self.main.cmd_convert(False)),
+##
+##			'exportSelected': makeButt(self.parent, toolBar,
+##		                          'Export\nSelected',
+##		                          "S:/pipeline/qScripts/qScripts_current/qscripts/packages/gui/resources/fileicons/quicktime_app_16.png",
+##		                          lambda x: self.main.cmd_convert(True)),
+
+##			    'reload': makeButt(self.parent, toolBar,
+##			                            'Refresh', CONFIG.icons3+'/icons/gtk_refresh.png',
+##			                            self.reload),
+
+
+##		    'collectThumbs': makeButt(self.parent, toolBar,
+##		                              'Collect\nthumbnails  ', CONFIG.icons+'/ice.png',
+##		                              self.collectThumbs),#self.main.createShots),
+
+##			    #'separator2': self.toolBar.addSeparator(),
+##			    'saveXml': makeButt(self.parent, toolBar,
+##			                            'Save XML', CONFIG.icons3+'/icons/film/FCPX_Icon.png',
+##			                            enabled=enable),
+##			    'saveCsv': makeButt(self.parent, toolBar,
+##			                            'Save CSV  ', CONFIG.icons3+'/fileicons/excel_csv__postcodeaddresslist.png',
+##			                            enabled=enable)
+
+	def selectProjectCombo(self):
+
+##		hora = qg.QVBoxLayout(self.toolBar)
+##		#self.toolBar.addWidget(hora)
+##
+##		self.selectProject_label = qg.QLabel(self.toolBar)
+##		self.selectProject_label.setText(' Project: ')
+##		hora.addWidget(self.selectProject_label)
+
+		self.selectProject_label = qg.QLabel(self.toolBar)
+		self.selectProject_label.setText(' Project: ')
+		self.toolBar.addWidget(self.selectProject_label)
+
+		self.projectCombo = qg.QComboBox(self.toolBar)
+		#self.projectCombo.setDisabled(True)
+		for prj in ['solan', 'pelle2']:
+			self.projectCombo.addItem(prj)
+		if self.PROJECT['code']=='pelle2':
+			self.projectCombo.setCurrentIndex(1)
+
+		self.toolBar.addWidget(self.projectCombo)
+
+		self.projectCombo.setDisabled(True)
+		self.projectCombo.currentIndexChanged.connect(self.onSelectProject)
+
+	def collectThumbs(self):
+		self.toolBarButtons['collectThumbs'].setDisabled(True)
+		qg.QApplication.instance().processEvents()
+		self.main.cmd_collectThumbs()
+		self.toolBarButtons['collectThumbs'].setEnabled(True)

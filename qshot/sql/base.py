@@ -368,7 +368,7 @@ class Base(object):
 
 	@classmethod
 	def query(cls, *args, **kwargs):
-		# "C:\Python26\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
+		# "C:\Python2x\Lib\site-packages\sqlalchemy\engine\default.py" do_execute
 		#if cls._SESSION and kwargs.get('precommit') is not False:
 		if cls._SESSION \
 		   and kwargs.get('precommit') is not False \
@@ -434,7 +434,7 @@ class Base(object):
 		#query.all = None
 		return query
 
-	
+
 	def _session_is_active(self):
 		try:
 			self._SESSION[0].is_active()

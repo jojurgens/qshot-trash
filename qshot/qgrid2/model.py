@@ -26,7 +26,7 @@ SIGNALS = True
 OLD_GROUPING = False
 FASTGRID = True
 FASTGRID_WINS = True
-if qshot.PYSIDE_CRASH:
+if qshot._PYSIDE_CRASH:
 	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
 
@@ -578,7 +578,7 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False,
 	             caller = '',
 	             objectName = ''):
-		if qshot.PYSIDE_CRASH:
+		if qshot._PYSIDE_CRASH:
 			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 
 		# Primitive way of avoiding crashes: preserves indexes

@@ -80,6 +80,8 @@ class XPopupWidget(QWidget):
 
     def __init__(self, parent, buttons=None):
         assert parent is not None
+        if parent=='NO PARENT':
+            parent = None
         super(XPopupWidget, self).__init__(parent)
 
         # define custom properties

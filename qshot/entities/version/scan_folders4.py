@@ -941,5 +941,5 @@ if __name__=='__main__':
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	PRINT('scan_shot start', flush=True)
 	scan_shot(*sys.argv[1:])
-	#  C:/python26/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
+	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
 	# knutsen layout,block,anim,sim,render,comp q002.0_s020.0

@@ -69,8 +69,8 @@ class Menu(object):
 								import qshot.gui.main
 								# todo: This makes qtray exit
 								import subprocess
-								subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
-								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+								subprocess.Popen('%s "%s" clear_settings'\
+								                 % (qshot.PYTHON, qshot.gui.main.__file__.replace('.pyc','.py')))
 
 						self.menuItem(menu, item['label'],
 							          qshot_restore,
@@ -244,7 +244,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def loadLauncher(self, show=True):
 		if not self.launcher:
 			import qshot.apps.qtray.launcher as launcher
-			self.launcher = launcher.QLaunch()
+			self.launcher = launcher.QLaunch('NO PARENT')
 		if show:
 			if self.launcher.isVisible():
 				self.launcher.hide()

@@ -220,7 +220,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 ##	if CONFIG.THUMBNAILS_SUBPROCESS:
 ##		args['entities'] = [e['id'] for e in entities]
 ##		this = __file__.replace('.pyc','.py')
-##		cmd = 'c:/python26/python.exe %s refresh_thumbnails2 "%s"' % (this, args)
+##		cmd = 'c:/python2x/python.exe %s refresh_thumbnails2 "%s"' % (this, args)
 ##		print cmd
 ##		process = subprocess.Popen(cmd, shell=True)
 ##	else:

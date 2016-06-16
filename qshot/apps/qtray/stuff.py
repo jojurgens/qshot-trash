@@ -79,7 +79,7 @@ def refresh_pth_file(version=''):
 	set_paths_py = (script_root+'qscripts_%s/qscripts/install/set_paths.py' % version)
 	print set_paths_py + '\n'
 	import subprocess
-	pr = subprocess.Popen('c:/python26/python.exe '+set_paths_py)#, creationflags=0x08000000)
+	pr = subprocess.Popen(qshot.PYTHON+' '+set_paths_py)#, creationflags=0x08000000)
 	return pr
 	#os.system(set_paths_py)
 
@@ -349,7 +349,7 @@ PYTHON = {
        '-',
         {'label': 'Open pth file',     'icon': qicons.logos.python,
         'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
-                                            'C:/Python26/python_script_paths.pth'))},
+                                            'C:/Python27/python_script_paths.pth'))},
         '-',
         {'label': 'Kill all running Pythons',  'icon': qicons.logos.python,
          'func': lambda x: kill_pythons()},

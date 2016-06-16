@@ -303,7 +303,7 @@ def send_mail(subject='', message='', recipients=None,
 	#process.communicate()
 	bat = Path().tempfile(suffix='.bat').write(cmd)
 	#os.system(bat)
-	process = subprocess.Popen('c:/python26/python.exe '+cmd, shell=1)
+	process = subprocess.Popen(qshot.PYTHON + ' ' + cmd, shell=1)
 	print bat
 
 ##	#qlib.mail.send_gmail(recipients, 'qScripts', subject, html=body)

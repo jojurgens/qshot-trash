@@ -33,8 +33,8 @@ import qconfig
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
 from _qshot_core import QT_VERSION
-PYSIDE_CRASH = QT_VERSION == 'PySide'
-##if PYSIDE_CRASH:
+_PYSIDE_CRASH = QT_VERSION == 'PySide'
+##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 ##	import gc
 ##	gc.disable() # oh maaaaan
@@ -85,11 +85,11 @@ def __SCRIPT_PATHS(): pass
 ##ROOT = rootdir
 ##ROOT_PACKAGE = shitdir
 ##ROOT_EXTERNAL = shitdir + '/external'
-PYTHON  = 'C:/python26/python.exe'
-PYTHONW = 'C:/python26/pythonw.exe'
+PYTHON  = 'C:/python27/python.exe'
+PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
-	PYTHON  = 'C:/python27/python.exe'
-	PYTHONW = 'C:/python27/pythonw.exe'
+	PYTHON  = 'C:/python2'+'6/python.exe'
+	PYTHONW = 'C:/python2'+'6/pythonw.exe'
 ##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
 ##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 

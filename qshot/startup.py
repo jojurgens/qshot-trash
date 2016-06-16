@@ -238,11 +238,11 @@ def get_environment(sys_path=True):
 	import database_config
 	import datetime as dt
 
-	syspath= sorted([p for p in sys.path if 'python26' not in p.lower()
+	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
 	                 and p.lower() not in ('c:/','c:\\')])
 	syspath = '\n'.join(syspath)
 
-	syspath2= sorted([p for p in sys.path if 'python26' in p.lower()])
+	syspath2= sorted([p for p in sys.path if 'python2' in p.lower()])
 	syspath2 = '\n'.join(syspath2)
 
 	version1 = qshot.__version__

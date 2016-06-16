@@ -863,8 +863,8 @@ def mayaPublish():
 			except:
 				# maybe failed because of disconnected db connection. Do it command line
 				pyfile = __file__.replace('.pyc','.py')
-				cmd = r'c:\python26\python.exe "{pyfile}" {project} {seqName} "{cachefile}"'\
-					.format(**locals())
+				cmd = (qshot.PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
+				       .format(**locals()))
 				bat = Path().tempfile(suffix='.bat').write(cmd)
 				print 'qShot database connection failed, or something.'
 				print 'Wrote command to',bat

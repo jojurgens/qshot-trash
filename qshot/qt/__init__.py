@@ -79,11 +79,11 @@ if qshot.QT_VERSION.lower() == 'pyqt5':
 	_patch.main()
 
 if qshot.QT_VERSION.lower() == 'pyqt4':
-	##if qshot.EXECUTABLE=='python26-32':
-	##	if r'C:\Python26\Lib\site-packages\PyQt4' not in sys.path\
-	##	   and os.path.exists(r'C:\Python26\Lib\site-packages\PyQt4')\
+	##if qshot.EXECUTABLE=='Python2x-32':
+	##	if r'C:\Python2x\Lib\site-packages\PyQt4' not in sys.path\
+	##	   and os.path.exists(r'C:\Python2x\Lib\site-packages\PyQt4')\
 	##	   and not getattr(__main__, 'AVOID_IMPORT_STUPIDITY', None): # rv
-	##		sys.path.insert(0, r'C:\Python26\Lib\site-packages')
+	##		sys.path.insert(0, r'C:\Python2x\Lib\site-packages')
 
 	try:
 		import sip

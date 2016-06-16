@@ -142,7 +142,7 @@ def _on_qobject_destroyed(name, uid):
 ##    sg_app = sgtk.platform.current_bundle()
 ##    sg_app.log_debug("%s destroyed" % name)
 #     print("DESTROYED %s" % name)
-    if qshot.PYSIDE_CRASH:
+    if qshot._PYSIDE_CRASH:
         KEEP_ALIVE.append(name)
         return
     global _g_monitored_qobjects
