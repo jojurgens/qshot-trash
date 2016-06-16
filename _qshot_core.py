@@ -19,7 +19,7 @@ class Engine(object):
 	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
 		self._applications = []
-		
+
 		if errorlogger=='rollbar':
 			import qshot
 			self.errorlogger = qshot.attach_rollbar()
@@ -182,12 +182,14 @@ class Application(object):
 		import qshot.qt.darkscheme as darkscheme
 		darkscheme.applyScheme(self.window)
 
-	def exec_(self, exit_on_close=True, dark_scheme=True):
+	def exec_(self, exit_on_close=True, dark_scheme=True, splashscreen=None):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
 			if dark_scheme:
 				self.apply_dark_scheme()
+			if splashscreen:
+				splashscreen.hide()
 			self.window.show()
 
 		if exit_on_close:

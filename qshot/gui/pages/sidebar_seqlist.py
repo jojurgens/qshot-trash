@@ -434,6 +434,14 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = SeqListWidget(None, config_page={'projectname': 'elias',
+	                                          'page_type':'Sequence'})
+	widget.show()
+	app.exec_()
+
+
 if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 	import qshot.gui.pages.sidebar as sidebar

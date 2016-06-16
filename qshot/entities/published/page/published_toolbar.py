@@ -53,7 +53,7 @@ class ToolBar(tb3.ToolBar):
 
 	def showCreateFilesDialog(self, *x):
 		page = self.toolbarParentPage#.HACKSHIT_EntityTabWidget_Page # 2016-01-23 # e38378973
-		
+
 		self.createFilesDialog = \
 		    pr_actions.CreateFilesDialog(page.widget,
 		                                 page.HACKSHIT_EntityTabWidget_Page, page.projectname)

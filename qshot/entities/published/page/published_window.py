@@ -1,34 +1,34 @@
-import published_tab  
+mport published_tab
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.widgets as widgets
 import qshot.qt.window
-import qshot.qt.projexui.xtreewidget as xtreewidget 
- 
+import qshot.qt.projexui.xtreewidget as xtreewidget
+
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def __init__(self, parent, pageConfig, project=None):
-		super(PublishedWindow, self).__init__(parent, 
+		super(PublishedWindow, self).__init__(parent,
 		                                         _refactor_restoreSettings = True,
 		                                         app_id=['qshot','PublishedWindow'])
 		self.pageConfig = pageConfig
 		project = project or self.qsettings().value('project')
 		if isinstance(project, basestring):
-			self.project = {'code': project}	
+			self.project = {'code': project}
 		else:
 			self.project = project
-			
+
 		self.page_type = 'Asset'
 		self.setWindowTitle('Create Files & Folders')
 		self.setWindowIcon(qicons.filetypes.folders.folder_open_add.QIcon)
 		self.build()
-		
+
 	def build(self):
 		self.widget = QtGui.QWidget(self)
 		self.setCentralWidget(self.widget)
 		layout = QtGui.QHBoxLayout(self.widget)
-		
+
 		self.projectButton = widgets.ProjectMenuButton(self)
 		if self.project:
 			self.projectButton.setProject(self.project['code'])
@@ -52,12 +52,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def onListClicked(self, item, column):
 		entity = item.data(0,0)
 		self.loadSubTab([entity])
-		
+
 	def loadSubTab(self, entities):
 		self.projectFilesTab.load(entities)
 
 	def reloadSubtabs(self):
-		self.projectFilesTab.reloadShit()				
+		self.projectFilesTab.reloadShit()
 
 	def selectedEntities(self):
 		return self.projectFilesTab.content
@@ -67,16 +67,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			projectname = projectname['code']
 		self.project, assets = xtreewidget.loadAssetList(self.assetList, projectname)
 
-	def settingsWrite(self):	
+	def settingsWrite(self):
 		qsettings = super(PublishedWindow, self).settingsWrite()
 		qsettings.setValue('project', self.project['code'])
 
 ##	def restoreSettings(self):
-##		qsettings = super(PublishedWindow, self).restoreSettings()	
+##		qsettings = super(PublishedWindow, self).restoreSettings()
 ##		if not self.project:
 ##			if qsettings.value('project'):
 ##				self.setProject(qsettings.value('project'))
-			
+
 
 def _demo():
 	pageConfig = {'app_id': ('qScripts', 'qShot_2.2.3'),
@@ -97,9 +97,9 @@ def _demo():
 	import qshot.qt.darkscheme as dar
 	dar.applyScheme(stupidHack)
 
-	stupidHack.show()	
+	stupidHack.show()
 	return stupidHack
-	
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	_demo()
