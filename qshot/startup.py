@@ -129,7 +129,28 @@ def _foundry_startup():
 	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
 	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
-##	if not any(['py27-x64' in x for x in sys.path]):
+def setup_ipython():
+	from IPython.core.display import display, HTML
+	import qshot
+	qshot.WARNINGS['api'] = False
+	qshot.PRINTING['disabled'] = True
+	import qshot.api as api
+	from qshot.lib.debug import wing
+	#qshot.lib.debug.wing()
+
+	def table(obj, **kwargs):
+		display(HTML(obj._html(**kwargs)))
+
+	def task_summary(tasks):
+		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
+		worked_hours = sum([t.worked for t in tasks if t.worked])
+		print '%i tasks       ' % len(tasks)
+		print 'Bid Days:    %s' % round(bid_hours / 7.5, 2)
+		print 'Worked Days: %s' % round(worked_hours / 7.5, 2)
+	#import qshot.lib.refresh
+	#qshot.lib.refresh.refresh()
+	return wing, table, task_summary, display, HTML
+
 
 # ------------------------------------------------------------------------------
 

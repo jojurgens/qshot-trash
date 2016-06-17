@@ -19,7 +19,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV, LOCATION)
+                           NO_SPLASHSCREEN, DEV, LOCATION, setup_ipython)
 rootdir = ROOT
 _startup.startup()
 

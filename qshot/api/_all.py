@@ -93,9 +93,7 @@ import user
 import version
 #_print_time('REST OF THE SHIT', tm)
 
-if not qshot.PRINTING['disabled']:
-	print "qshot.PRINTING['disabled'] =", qshot.PRINTING['disabled']
-	print 'Imported api in %s seconds' % round(time.time()-_TM_TOTAL, 3)
+# print 'Imported api in %s seconds' % round(time.time()-_TM_TOTAL, 3)
 
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition)
