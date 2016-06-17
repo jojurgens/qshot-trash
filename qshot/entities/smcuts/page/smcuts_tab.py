@@ -1,11 +1,12 @@
 import os, sys
-
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.gui.pages.entity_tabs
+import qshot.gui.widgets as qswidgets
 import _qshot_core as core
 import qshot.application
 from qshot._config._default_projects import default_projects as _default_projects
+
 
 
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
@@ -72,22 +73,30 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 
 class SideBar(QtGui.QWidget):
+	projectSelected = QtCore.Signal(object)
+	sequenceSelected = QtCore.Signal(list)
 	def __init__(self, parent, app):
 		super(SideBar, self).__init__(parent)
 		self.APP = app
 		lay = QtGui.QVBoxLayout(self)
 
-		import qshot.gui.widgets.projectmenu as prjmenu
-		self.projectButton = prjmenu.ProjectMenuButton(self)
-		self.projectButton.setMinimumWidth(150)
-		self.projectButton.setText('Select Project')
-		self.projectButton.setProject(_default_projects['hakkebakke'])
-		lay.addWidget(self.projectButton)
+		from qshot._config._default_projects import default_projects
+		self.seqlist = qswidgets.ProjectMenu_SeqList(self, default_projects['olsenbanden_2016'])
+		self.seqlist.projectSelected.connect(
+		    lambda x: self.projectSelected.emit(x))
+		self.seqlist.sequenceSelected.connect(
+		    lambda x: self.sequenceSelected.emit(x))
+##		import qshot.gui.widgets.projectmenu as prjmenu
+##		self.projectButton = prjmenu.ProjectMenuButton(self)
+##		self.projectButton.setMinimumWidth(150)
+##		self.projectButton.setText('Select Project')
+##		self.projectButton.setProject(_default_projects['hakkebakke'])
+		lay.addWidget(self.seqlist)
 
-		import qshot.gui.pages.sidebar_seqlist as seqlist
-		widget = seqlist.SeqListWidget(None, config_page={'projectname': 'hakkebakke',
-		                                                  'page_type':'Sequence'})
-		lay.addWidget(widget)
+##		import qshot.gui.pages.sidebar_seqlist as seqlist
+##		widget = seqlist.SeqListWidget(None, config_page={'projectname': 'hakkebakke',
+##		                                                  'page_type':'Sequence'})
+##		lay.addWidget(widget)
 
 
 
@@ -148,6 +157,8 @@ class QWavWindow(QtGui.QMainWindow):
 		lay = QtGui.QHBoxLayout(widget)
 		self.sidebar = SideBar(self, self.APP)
 		self.sidebar.setMaximumWidth(250)
+		self.sidebar.sequenceSelected.connect(
+		    lambda x: self.load('', x[0]))
 		lay.addWidget(self.sidebar)
 
 		#self.APP.window = self
@@ -159,14 +170,20 @@ class QWavWindow(QtGui.QMainWindow):
 		                    'auto_load': True,
 		                    'classes2': {},
 		                    'config_global': self.config_global,
-		                    'project': _default_projects['hakkebakke'],
-		                    'projectname': u'hakkebakke',
+		                    'project': _default_projects['olsenbanden_2016'],
+		                    'projectname': u'olsenbanden_2016',
 		                    'viewLayout_box': False,
 		                    'viewLayout_card': False}
 		self.gui = SmCutsTab(None, self.page_config, 'qwav', MEGA=self.APP)
 		self.gui._cleanup()
 		lay.addWidget(self.gui)
 		self.gui.APP = self.APP # hack
+
+	def load(self, project, sequence):
+		if not project:
+			project = self.sidebar.seqlist.projectButton.project()
+		self.gui.load(project['code'], sequence['code']) # ugly, fix later
+
 
 
 class QWav(qshot.application.QshotApp):
