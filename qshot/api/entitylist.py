@@ -33,7 +33,11 @@ class _TaskMixin(object):
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
 	# calls reader2._fetch_linked_tasks()
-	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False, caller=''):
+	def fetch_tasks(self, columns='all',
+	                step = None,
+	                status = None,
+	                user = None,
+	                print_=False, _inject_debug_data=False, caller=''):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
 		entities = self
@@ -42,8 +46,10 @@ class _TaskMixin(object):
 		TM = tm = time.time()
 
 		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
-		                                      caller = '_TaskMixin.fetch_tasks',
+		                                      step = step, status = status,
+		                                      user = user,
 		                                      columns = columns,
+		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      _return_locals = True)
 		if not taskresult:
 			return []
