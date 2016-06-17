@@ -128,7 +128,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		def switchSHIT(project, page_type):
 			self._parent.set_page2(project, page_type)
 
-		self._page_switch_menu = ProjectMenuHackbang(self.widget, self._parent, None)
+		self._page_switch_menu = ProjectMenuHackbang(self.widget, button=None)
 		self._page_switch_menu.signal_select_shit.connect(switchSHIT)
 		shame._obfuscate_headerButton_contextMenu(self)
 
@@ -369,8 +369,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _add_projectMenu(self):
-		self.projectMenu = projectmenu.ProjectMenu(self.centralwidget,
-		                                           self._parent, self.projectButton)
+		self.projectMenu = projectmenu.ProjectMenu(self.centralwidget, self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
 		self.projectButton.setStyleSheet('''
 		                        QPushButton {
