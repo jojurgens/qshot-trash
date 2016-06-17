@@ -150,6 +150,8 @@ class ProjectEntity(Entity):
 
 class ProjectList(EntityList):
 	entity_type = 'Project'
+	_repr_columns = ['id', 'name', 'code', 'status', 'project_type',
+	                 'technique', 'year', 'path_root']
 	# __entity_class__ = ProjectEntity
 
 
@@ -193,6 +195,8 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
+	_repr_columns = ['id', 'type', 'code', 'status', 'path_root', 'updated_at']
+
 	# __entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
@@ -277,6 +281,9 @@ class ShotEntity(Entity, _TaskMixin):
 class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
 	# __entity_class__ = ShotEntity
+	_repr_columns = ['id', 'code', 'cut_in', 'cut_out', 'cut_duration',
+	                 'projectname', 'project_id', 'seqname', 'sequence_id', 'updated_at']
+
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
@@ -651,6 +658,8 @@ class TaskEntity(Entity):
 
 class TaskList(EntityList):
 	entity_type = 'Task'
+	_repr_columns = ['id','code','status','link_type','usernames',
+	                 'bid_days','remaining','worked']
 	# __entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):

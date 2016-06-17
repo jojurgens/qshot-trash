@@ -210,6 +210,10 @@ def get_rollbar():
 
 def __CONSTANTS(): pass
 
+WARNINGS   = {'api': True}
+EXCEPTIONS = {'api': False}
+PRINTING   = {'disabled': False}
+
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 NO_VALUE_WHY = NO_VALUE
@@ -557,6 +561,8 @@ def storage(what=''):
 	what = what or ''
 	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg_protector' in what:
+		storage = 'P:/kongsberg_protector/.config'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'
 	else:

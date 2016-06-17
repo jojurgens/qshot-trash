@@ -135,6 +135,10 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return "%s(name='%s', code='%s', id=%s)" \
 				   % (self.__class__.__name__, self.name, self.code, self.id)
 
+	def type(self):
+		print "Warning: Use 'project_type', not 'type'"
+		return self.project_type
+
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)
 		#_local_paths_hack('path_root', data)

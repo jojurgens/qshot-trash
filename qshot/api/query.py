@@ -78,8 +78,9 @@ class QuerySet(object):
 		                          'q::task.sidebar.BuildBoxQuery',
 		                          'q::entgridload2.DataLoader',
 		                          'q::reader.add_master_version_to_shot'):
-			print 'Warning: missing query_name argument (%s)' % entity_type
-			
+			if qshot.WARNINGS['api']:
+				print 'Warning: missing query_name argument (%s)' % entity_type
+
 		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
 			RAISE_DEBUG('conditions/fancyfilters')
 
@@ -262,7 +263,8 @@ class QuerySet(object):
 			self.print_query(self.query)
 			print '-'*80
 
-		if fancyfilters and fancyfilters_unsullied == fancyfilters:
+		if fancyfilters and fancyfilters_unsullied == fancyfilters \
+		   and qshot.WARNINGS['api']:
 			print 'api.QuerySet fail, fancyfilters_unsullied == fancyfilters'
 
 	def __iter__(self):
@@ -529,7 +531,8 @@ class QuerySet(object):
 			#if 'qshot-dev' in __file__:
 			#	raise qshot.QueryRefactor('project is None')
 			#else:
-			print 'Warning: Project not specified in query'
+			if qshot.WARNINGS['api']:
+				print 'Warning: Project not specified in query'
 
 
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
