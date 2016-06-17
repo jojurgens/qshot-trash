@@ -23,7 +23,7 @@ _MAIN = None
 def qshot_main():
 	global _MAIN
 	if not _MAIN:
-		splashcreen  = core.show_splashscreen('qshot_2.6.0.jpg')
+		splashcreen  = core.show_splashscreen('qshot_2.6.2.jpg')
 		TM = time.time()
 		import qshot
 		print 'Import Qshot', round(time.time()-TM, 3)

@@ -40,15 +40,25 @@ default_projects = {
         'name': 'Odd er et Egg',
         'technique': '3d',
         'project_type': 'Short Film',
-        'hello238': '2534weq222',
+        'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
+
+    'olsenbanden_2016': {
+        'code': 'olsenbanden_2016',
+        'id': 1160,
+        'name': 'Olsenbanden 2016',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
     'elias': {
         'code': 'elias',
         'id': 1001,
         'name': 'Elias',
         'technique': '3d',
         'project_type': 'Feature Film',
-        'hello238': '2534weq222',
+        'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
 
     'big_buck_bunny': {

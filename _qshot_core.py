@@ -596,7 +596,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(image_path):
+def show_splashscreen(filename):
 	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -604,7 +604,7 @@ def show_splashscreen(image_path):
 
 	VERSION_COLOR = (44,44,44)
 	QtCore, QtGui, Qt, qapp = _init_qt()
-	X = {'versionColor': (66,66,66),
+	X = {'versionColor': (222,222,222),
 	     'drawLogo': False,
 	     'titleOffsetX': 20,
 	     'titleOffsetY': 20,
@@ -615,7 +615,7 @@ def show_splashscreen(image_path):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, image_path=''):
+		def __init__(self, parent, filename=''):
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 
@@ -636,7 +636,7 @@ def show_splashscreen(image_path):
 
 			r = self.rect()
 			x,y,w,h = r.x(), r.y(), self.width(), self.height()
-			painter.drawText(x + w - 80, y + h -15,  75, 15,
+			painter.drawText(x + w - 80, y + h -17,  75, 15,
 			                 Qt.AlignRight | Qt.AlignBottom, version)
 			y += 17
 
@@ -647,8 +647,12 @@ def show_splashscreen(image_path):
 					             'test db')
 			painter.end()
 
-	pixmap = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/splashscreens/"+image_path)
-	SPLASH = Splash(pixmap)
+	splashdir = os.path.dirname(__file__) + '\\splashscreens\\'
+	if os.path.exists(splashdir+filename):
+		splash_pix = QtGui.QPixmap(splashdir+filename)
+	else:
+		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 
 	if 'python' in sys.executable:
