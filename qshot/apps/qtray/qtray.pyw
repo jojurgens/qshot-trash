@@ -294,6 +294,7 @@ class VersionCheckThread(QtCore.QThread):
 				current_version = text[0].split("'")[1].strip()
 			if __version__ != current_version:
 				self.showUpdateWarning.emit()
+				break
 			time.sleep(600)
 
 def main():

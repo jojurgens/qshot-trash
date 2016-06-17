@@ -1,17 +1,24 @@
-import os
+import os, sys
+
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.gui.pages.entity_tabs
+import _qshot_core as core
+import qshot.application
+from qshot._config._default_projects import default_projects as _default_projects
+
 
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 	_widget_namex = 'SmCutsTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2=''):
-		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
+	def __init__(self, parent, config_page, _WIDGETNAMEX2='', MEGA=None):
+		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/SmCutsTab'
+		self.APP = MEGA
+
 		#import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(SmCutsTab, self).__init__(parent, 'SmCuts', config_page,
 		                                initialView='gridView',
-		                                toolbar_module = None)
+		                                MEGA = MEGA)
 
 		fileTabParent = QtGui.QWidget()
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
@@ -60,6 +67,31 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		self.content.toolBar.PROJECTNAME = projectname
 		self.content.toolBar.SEQNAME = seqname
 
+	def _cleanup(self):
+		"""Hide some gui stuff when running in new standalone mode. This is called by app"""
+		self.fileTab.removeTab(1)
+		tb = self.content.toolBar
+		tb.buttons['create_xsheets'].setVisible(False)
+		tb.buttons['open_xsheetdir'].setVisible(False)
+
+
+class SideBar(QtGui.QWidget):
+	def __init__(self, parent, app):
+		super(SideBar, self).__init__(parent)
+		self.APP = app
+		lay = QtGui.QVBoxLayout(self)
+
+		import qshot.gui.widgets.projectmenu as prjmenu
+		self.projectButton = prjmenu.ProjectMenuButton(self)
+		self.projectButton.setMinimumWidth(150)
+		self.projectButton.setText('Select Project')
+		self.projectButton.setProject(_default_projects['hakkebakke'])
+		lay.addWidget(self.projectButton)
+
+		import qshot.gui.pages.sidebar_seqlist as seqlist
+		widget = seqlist.SeqListWidget(None, config_page={'projectname': 'hakkebakke',
+		                                                  'page_type':'Sequence'})
+		lay.addWidget(widget)
 
 
 
@@ -111,22 +143,55 @@ class AudioFileView(QtGui.QTreeView):
 		files = sorted(set(files))
 		self.audioButton.setAudio(files[0], True)
 
+class QWavWindow(QtGui.QMainWindow):
+	def __init__(self, parent=None, app=None):
+		super(QWavWindow, self).__init__(parent)
+		self.setWindowTitle('QWaw')
+		self.APP = app
+
+		widget = QtGui.QWidget(self)
+		self.setCentralWidget(widget)
+		lay = QtGui.QHBoxLayout(widget)
+		self.sidebar = SideBar(self, self.APP)
+		self.sidebar.setMaximumWidth(250)
+		lay.addWidget(self.sidebar)
+
+		#self.APP.window = self
+
+		from qshot.gui.main_config import Config
+		self.config_global = Config(self, APP=self.APP)
+
+		self.page_config = {'app_id': self.APP.__id__,
+		                    'auto_load': True,
+		                    'classes2': {},
+		                    'config_global': self.config_global,
+		                    'project': _default_projects['hakkebakke'],
+		                    'projectname': u'hakkebakke',
+		                    'viewLayout_box': False,
+		                    'viewLayout_card': False}
+		self.gui = SmCutsTab(None, self.page_config, 'qwav', MEGA=self.APP)
+		self.gui._cleanup()
+		lay.addWidget(self.gui)
+		self.gui.APP = self.APP # hack
+
+
+class QWav(qshot.application.QshotApp):
+	__id__ = ('qScripts','QWav_%s%s' \
+	          % (qshot.__version__, ('', '_maya')['maya' in sys.executable]))
+
+	def build_gui(self):
+		self.window = QWavWindow(None, self)
+		self.window.resize(1100, 600)
+
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
-	               'auto_load': True,
-	               'classes2': {},
-	               'config_global': {},
-	               'project': {u'code': u'solan2',
-	                           u'id': 409,
-	                           u'name': u'Solan og Ludvig 2',
-	                           u'project_type': u'Feature Film',
-	                           u'status': u'Active'},
-	               'projectname': u'solan2',
-	               'viewLayout_box': False,
-	               'viewLayout_card': False}
-	widget = SmCutsTab(None, page_config, 'qtake')
-	widget.load('q002.0')
-	widget.show()
-	qapp.exec_()
+	splashscreen  = core.show_splashscreen('qshot_conform.jpg')
+	app = QWav([])
+	app.exec_(splashscreen=splashscreen)
+##	window = QWavWindow()
+##	darkscheme.applyScheme(window)
+##	window.resize(1100, 600)
+##	window.show()
+##	splashscreen.hide()
+##	window.gui.load('hakkebakke', 'q003.0')
+##	qapp.exec_()

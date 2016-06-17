@@ -18,17 +18,19 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		super(ToolBar, self).add_items()
+		self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+
 		self.buttons = {}
 
 		def button(parent, text, signal, icon, tip, parentLayout):
-			b = QtGui.QPushButton(parent)
+			b = QtGui.QAction(parent)
 			b.setText(text)
-			b.clicked[bool].connect(signal)
+			b.triggered[bool].connect(signal)
 			b.setToolTip(tip)
 			b.setStatusTip(tip)
 			b.setIcon(icon.getQIcon())
-			parentLayout.addWidget(b)
-			b.setStyleSheet(qgui.buttonStyle())
+			parentLayout.addAction(b)
+			#b.setStyleSheet(qgui.buttonStyle())
 			return b
 
 		bts = self.buttons
@@ -55,7 +57,7 @@ class ToolBar(tb3.ToolBar):
 		                               'Open Audio Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
 
-		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',
+		bts['open_xsheetdir']  = button(self, 'Open X-Sheet Folder',
 		                               self._open_xsheets_dir, qicons2.folder_open,
 		                               'Open X-Sheet Folder', self)
 		self.addWidget(QtGui.QLabel(' '))

@@ -254,12 +254,15 @@ class Application(object):
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True):
+	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
-			self.apply_dark_scheme()
-			self.show()
+			if dark_scheme:
+				self.apply_dark_scheme()
+			if splashscreen:
+				splashscreen.hide()
+			self.window.show()
 
 		if exit_on_close:
 			sys.exit(qapp.exec_())

@@ -607,18 +607,21 @@ class ToolsMenu(QtGui.QMenu):
 			self.fuckWindow = pub.PublishedWindow(parent, None)
 			self.fuckWindow.show()
 
-		qth.makeAction(self, 'Qshot Loader Alpha',
+		qth.makeAction(self, 'QLoad 2',
 		               lambda *x: os.startfile(r"c:\qvisten_pipeline\qshot-dev\qshot\apps\published\published_window.py"),
 		               icon=qicons.qshot.load4)
 
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
 		               icon=qicons.actions.config_dark)
-		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
-		               icon=qicons.actions.config_dark)
+
+		qth.makeAction(self, 'QPuters',
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               icon=qicons2.actions.config_dark)
+
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
+
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])

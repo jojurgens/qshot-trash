@@ -795,10 +795,16 @@ class ThumbnailMenu(QtGui.QMenu):
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
-		if 'thumbnail' not in data and '_thumbnail' in data:
-			thumbnail = eval(data['_thumbnail'])
-		else:
+		if 'thumbnail' in data:
 			thumbnail = data['thumbnail']
+		if elif '_thumbnail' in data:
+			thumbnail = eval(data['_thumbnail'])
+		elif 'thumbnail' in data['version_latest']:
+			thumbnail = data['version_latest']['thumbnail']
+		else:
+			import datetime
+			thumbnail = data['version_latest']['thumbnail'] \
+			    = eval(data['version_latest']['_thumbnail'])
 
 		DADDY = self.parent()
 

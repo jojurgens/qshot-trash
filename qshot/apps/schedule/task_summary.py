@@ -6,6 +6,7 @@ import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
 import qshot.entities.prettydate as prdate
 from qshot.config_tasks import STATUSES, STEPS3
+import qshot.apps.schedule._crap as crap # Must put html in separate file, due to bug in WingIde's debugger
 import qshot.reader2 as read
 if qshot.QGRID1:
 	import qshot.qgrid.delegates_scratch as delegates_scratch
@@ -31,17 +32,24 @@ def task_summary(task, webpage=False):
 
 	if data['start_date']:
 		datestr, icon = prdate.task_cell_pretty_date1(data['start_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
+		datestr = datestr.replace('\n', '`br^')
 		data['start_date_pretty'] = datestr
 	else:
 		data['start_date_pretty'] = ''
 
 	if data['due_date']:
 		datestr, icon = prdate.task_cell_pretty_date1(data['due_date'], '%b %d')
-		datestr = datestr.replace('\n', '<br>')
+		datestr = datestr.replace('\n', '`br^')
 		data['due_date_pretty'] = datestr
 	else:
 		data['due_date_pretty'] = ''
+
+	if data['status_changed']:
+		#statchanged = prdate.task_cell_pretty_date1(data['status_changed'], '%b %d')[0].replace('\n','<br>')
+		data['status_changed_str'] = data['status_changed'].strftime('%b %d, %Y')
+	else:
+		data['status_changed_str'] = ''
+
 
 	data['duration_str'] = data['duration_str'] or ''
 	data.update(delegates_scratch.TAGS)
@@ -56,16 +64,14 @@ def task_summary(task, webpage=False):
 		html = _create_entry(task, data, delegates_scratch, webpage)
 	else:
 		# standard tooltip
-		html = u'''
-			<table border="0">
-			<tr>{tdr}{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-			<!-- xxx -->
-			<tr>{tdr}{f}Artist: {/f}</td><td> {usernames}</td></tr>
-			<tr>{tdr}{f}Start Date: {/f}</td><td> {start_date_pretty}</td></tr>
-			<tr>{tdr}{f}Due Date: {/f}</td><td> {due_date_pretty}</td></tr>
-			<tr>{tdr}{f}Duration: {/f}</td><td> {duration} days{/td}</tr>
-			<tr>{tdr}{f}Bid Days: {/f}</td><td> {bid_days}</td></tr>
-			</table>'''
+		if not any([data[x] for x in ('_metadata','duration','bid_days','start_date','due_date')]):
+			html = crap.TASK_SUMMARY_BASIC
+			if 'qshot-dev' in __file__:
+				html += '`font color=grey^#agg66`/font^'
+		else:
+			html = crap.TASK_SUMMARY
+			if 'qshot-dev' in __file__:
+				html += '`font color=grey^#agg41`/font^'
 
 ##	<tr>{tdr}{f}Last Update: {/f}</td><td> {updated_by_str} / {updated_at}</td></tr>
 ##	from qshot.lib.helpers import str_plural
@@ -75,11 +81,11 @@ def task_summary(task, webpage=False):
 ##		                  '<tr>{tdr}{f}Code: {/f}</td><td> {code}</td></tr></table>')
 
 	status_rows = []
-	if data.get('sequence_id') is not None and not webpage:
+	if not webpage:
 		#html = html.replace('Status', data['code'])#.replace('Due Date', 'First Due Date')
-		if isinstance(data['_metadata'], basestring):
-			data['_metadata'] = task['_metadata'] = eval(task['_metadata'])
+##		if isinstance(data['_metadata'], basestring): data['_metadata'] = task['_metadata'] = eval(task['_metadata'])
 
+		# I *think* this gives us rows per status of finished shots and percentage - believe this is only for sequence page
 		if isinstance(data['_metadata'], list)\
 		   and len(data['_metadata'])>1:
 			for status, shot_count, frames, percent in data['_metadata']:
@@ -88,43 +94,38 @@ def task_summary(task, webpage=False):
 				shotsss = 'shot' + ('s' if shot_count>1 else '')
 				percent = int(percent)
 
-				status_rows.append("""
-        <tr> <!-- 939fje -->
-		    <td align=right>
-			    <b>{status_name}</b> {status_icon}
-			</td>
-			<td>
-			    - {percent}% ({shot_count} {shotsss})
-			</td>
-		</tr>""".format(**locals()))
+				status_rows.append(crap.TASK_STATUS_ROW.format(**locals()))
 
 	if status_rows:
-		statuses = '<table>'+' '.join(status_rows)+'</table>'
+		statuses = '`table^'+' '.join(status_rows)+'`/table^'
 ##		try:
 ##			html += statuses + '<table border="0">' + html.split('-->')[1]
 ##		except:
 ##			#print 'Splitting tooltip html on Solan sequence error'
-		html += '<hr>' + statuses
+		html += '`hr>' + statuses
 
 	tooltip = html.format(**data)
-	if 'qshot-dev' in __file__:
-		html += '<br>#393jkd'
+	tooltip = tooltip.replace('`','<').replace('^','>')
 	return tooltip
 
 
 def _create_entry(task, data, delegates_scratch, webpage=False):
 
 	def pretty_datex(text):
-		date = dt.datetime.strptime(text, '%Y-%m-%d')
-		return date.strftime('%b %d, %Y')
+		if isinstance(text, dt.datetime):
+			return text.strftime('%b %d, %Y')
+		elif text:
+			date = dt.datetime.strptime(text, '%Y-%m-%d')
+			return date.strftime('%b %d, %Y')
+		return ''
 
 	html = """
-        <table border="0"><!-- e3d2r1 -->
-                %s <b>%s</b>
-                <tr><td style="width: 66px" align=right>{f}Status: {/f}</td><td> {status_icon} {status_name} </td></tr>
-                <tr><td style="width: 66px" align=right>{f}Artist: {/f}</td><td> {usernames}</td></tr>
-    """ % (qicons.getStepIcon(task['step'], webpage), task['code'])
-	if task.get('asset_id') :
+        `table border="0"^`!-- e3d2r1 --^
+                %s `b^%s`/b^
+                `tr^`td style="width: 66px" align=right^{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
+                `tr^`td style="width: 66px" align=right^{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
+    """ % (stepstatconf.get_step_icon(task['step'], webpage), task['code'])
+	if task.get('asset_id') and data['projectname'] in ('knutsen', 'solan2',): # dbconfig
 		# no fancy Tripletex summary stuff on assets
 		return html
 
@@ -135,7 +136,8 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 		# additional scheduling data - only on some shits
 		entry = entry.copy()
 
-		entry['worked']      = task['worked']
+		entry['worked']         = task['worked']
+		entry['status_changed_str'] = pretty_datex(task['status_changed'])
 		if 'days' in entry: # maybe not on assets?
 			entry['actual_days'] = len(entry['days'])
 			entry['start']       = pretty_datex(entry['days'][0]['date'])
@@ -144,19 +146,18 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
 			entry['actual_days'] = entry['start'] = entry['end'] = ''
 		entry.update(delegates_scratch.TAGS)
 
-		html += ("""
-		        <tr>{tdr}{f}Days:        {/f}</td><td> {worked}      </td></tr>
-		        <tr>{tdr}{f}Actual Days: {/f}</td><td> {actual_days} {/td}</tr>
-		        <tr>{tdr}{f}From:        {/f}</td><td> {start}       </td></tr>
-		        <tr>{tdr}{f}To:          {/f}</td><td> {end}         </td></tr>
-		        """.format(**entry))
+		html += crap.TASK_OINKA_BOINKA.format(**entry)
 
 		if len(entry['summary'])>1:
-			html += '<tr>{tdr}{f}All Artists:{/f}</td><td>'
+			html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
 			for summ in entry['summary']:
-				html += '{user} ({days} days)<br>'.format(**summ)
-	html += '</table>'
+				html += '{user} ({days} days)`br^'.format(**summ)
+	if 'qshot-dev' in __file__:
+		html += '`font color=grey^#eff2t`/font^'
+	html += '`/table^'
 	return html
+
+
 def write_html(projectname, steps):
 	from qshot.sql.model import Task
 	all_tasks = Task.find(Task.sequence_id!=None,
@@ -168,16 +169,7 @@ def write_html(projectname, steps):
 		tasks.setdefault(seq, {})
 		tasks[seq][step] = t
 
-	HTML = ["""
-<head>
-  <style type="text/css">
-    td { font-size: 12px;
-	     width: 250px;
-	     font-family: Arial, Verdana, sans-serif; }
-  </style>
-</head>
-<body>
-    <table border=0 cellspacing=0>"""]
+	HTML = [crap.TASK_HOOOOOBA]
 
 	for seq in sorted(tasks.keys()):
 		HTML.append('<tr>')

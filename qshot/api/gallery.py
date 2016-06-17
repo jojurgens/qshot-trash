@@ -13,6 +13,7 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 import time
+import qshot
 from _base import resolve
 from qshot.sql.model import Assetfile as AF
 from qshot._shameful_hacks import is_local
