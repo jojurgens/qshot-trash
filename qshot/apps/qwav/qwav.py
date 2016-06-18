@@ -96,6 +96,7 @@ class SideBar(QtGui.QWidget):
 	projectSelected = QtCore.Signal(object)
 	sequenceSelected = QtCore.Signal(list)
 	def __init__(self, parent, app):
+		assert parent is not None
 		super(SideBar, self).__init__(parent)
 		self.APP = app
 		lay = QtGui.QVBoxLayout(self)

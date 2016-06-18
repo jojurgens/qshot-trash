@@ -27,7 +27,9 @@ class ProjectMenu(QtGui.QMenu):
 
 
 	def __init__(self, parent, button=None):
+		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
+		self.setObjectName('ProjectMenu')
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
 		self.button = button
@@ -159,8 +161,8 @@ class ProjectMenu(QtGui.QMenu):
 		import qshot.qt.omnibar.loader as loader
 		import qshot.qt.omnibar.constants as constants
 
-		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=False)
+		self._omniBarLoader = DataLoader()
+		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -243,7 +245,9 @@ class ProjectMenuButton2(QtGui.QPushButton):
 	changed = QtCore.pyqtSignal(object)
 
 	def __init__(self, parent):
+		assert parent is not None
 		super(ProjectMenuButton2, self).__init__(parent)
+		self.setObjectName('ProjectMenuButton2')
 		self.setText('Select Project')
 
 		self.menu = ProjectMenu(self, self)

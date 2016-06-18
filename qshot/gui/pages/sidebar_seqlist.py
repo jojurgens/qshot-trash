@@ -199,6 +199,7 @@ class SeqListWidget(QtGui.QListWidget):
 	             order_by = 'name',
 	             select = None,
 	             height = None):
+		assert parent is not None
 		self.__debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__

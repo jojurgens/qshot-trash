@@ -220,7 +220,7 @@ if __name__=='__main__':
 	layout = QtGui.QVBoxLayout(mainWidget)
 
 	loader = DataLoader(projectname='hakkebakke')
-	omnibar1 = ShotOmnibar(None, loader=loader, autoClose=False)
+	omnibar1 = ShotOmnibar(mainWidget, loader=loader, autoClose=False)
 
 	layout.addWidget(omnibar1)
 	mainWidget.show()

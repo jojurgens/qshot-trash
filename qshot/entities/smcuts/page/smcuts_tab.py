@@ -16,7 +16,7 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		                                initialView='gridView',
 		                                MEGA = MEGA)
 
-		fileTabParent = QtGui.QWidget()
+		fileTabParent = QtGui.QWidget(self)
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
 		self.fileTab = QtGui.QTabWidget(self)
 		self.fileTab.setDocumentMode(False)

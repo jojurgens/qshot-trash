@@ -365,7 +365,9 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 	sequenceSelected = QtCore.Signal(list)
 
 	def __init__(self, parent, project='', sequence='', lazy=False):
+		assert parent is not None
 		super(ProjectMenu_SeqList, self).__init__(parent)
+		self.setObjectName('ProjectMenu_SeqList')
 		if not lazy:
 			self.build(project)
 
@@ -384,7 +386,7 @@ class ProjectMenu_SeqList(QtGui.QWidget):
 		self.projectButton.changed.connect(lambda x: self.loadSequences(x))
 		lay.addWidget(self.projectButton)
 
-		self.seqlist = seqlist.SeqListWidget(None, config_page={'project': None,
+		self.seqlist = seqlist.SeqListWidget(self, config_page={'project': None,
 		                                                        'page_type':'Sequence'})
 
 		self.seqlist.entitylist_selectionChanged.connect(

@@ -35,7 +35,9 @@ TAG_EDITOR = True
 class OmnibarDelegate(QtGui.QStyledItemDelegate):
 	"""QItemDelegate to display items in the listview"""
 	def __init__(self, editor, root, parent=None):
+		assert parent is not None
 		super(OmnibarDelegate, self).__init__(parent)
+		self.setObjectName('OmnibarDelegate')
 
 		self._editor = editor
 		self._root = root
@@ -46,7 +48,8 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 
 		painter.save()
 
-		doc = QtGui.QTextDocument()
+		doc = QtGui.QTextDocument(self)
+		doc.setObjectName('OmnibarDelegate-QTextDocument')
 		doc.setDefaultStyleSheet(constants.STYLE)
 		srcindex = index.model().mapToSource(index)
 		editortext = self._editor.text().split(',')[-1]
@@ -98,9 +101,10 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 
 class OmniCompleter(QtGui.QCompleter):
 	def __init__(self, proxy, parent=None):
+		assert parent is not None
 		super(OmniCompleter, self).__init__(parent)
-
 		self._proxy = proxy
+		self.setObjectName('OmniCompleter')
 
 	def splitPath(self, path):
 		self._proxy.setFilterFixedString(path.split(',')[-1].strip().lower())
@@ -117,7 +121,9 @@ class Omnibar(QtGui.QLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	def __init__(self, loader, custom=None, parent=None,
 	             showSearchButton=True):
+		#assert parent is not None
 		super(Omnibar, self).__init__(parent)
+		self.setObjectName('OmniBar')
 
 		## -- locals
 		custom = custom or []
@@ -127,16 +133,19 @@ class Omnibar(QtGui.QLineEdit):
 
 		if showSearchButton:
 			self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
+			self._movie.setObjectName('OmniBar-movie')
 			import qshot.icons2 as qicons2
 			self.button = QtGui.QToolButton(self)
 			self.button.setIcon(qicons2.actions.search.getQIcon())
 			self.button.setStyleSheet('border: 3px; padding: 3px;')
 			self.button.setCursor(QtCore.Qt.ArrowCursor)
+			self.button.setObjectName('OmniBar-button')
 
 			self._label = QtGui.QLabel(self)
 			self._label.setMovie(self._movie)
 			self._label.move(width - 18, 2)
 			self._label_hidden = False
+			self._label.setObjectName('OmniBar-label')
 		else:
 			self._label = False
 
@@ -168,6 +177,7 @@ class Omnibar(QtGui.QLineEdit):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
+		view.setObjectName('OmniBar-view')
 		self._view = view
 		self._model = QtGui.QStandardItemModel(self)
 		self._proxy = QtGui.QSortFilterProxyModel(self)
