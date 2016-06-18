@@ -149,13 +149,17 @@ class ProcessWidget(QtGui.QWidget):
 		if isinstance(command, basestring):
 			command = [command]
 
-		# DO IT
-		print '"%s" %s' % (self._executable, command)
-		self.addLine(self.output, ('\n' + ('-' * 100)))
-		self.addLine(self.output, '\n"%s" %s\n' % (self._executable, command[0]))
+		if num > 1:
+			self.addLine(self.output, '<br><br><br><br>', True)
+		self.addLine(self.output, ('</font><font color=red>"%s" %s </font>'
+		                           % (self._executable, ' '.join(command))), True)
+		self.addLine(self.output, '<font color=black><br>', True)
 
-
-		self.process.start(self._executable, command[0])
+# ------------------------------------------------------------------------------
+		# DO IT!
+		self.process.start(self._executable, command)
+		# DID IT
+# ------------------------------------------------------------------------------
 
 
 	def handleOutput(self):
@@ -176,10 +180,14 @@ class ProcessWidget(QtGui.QWidget):
 
 		QtGui.QApplication.processEvents()
 
-	def addLine(self, widget, text):
+	def addLine(self, widget, text, html=False):
 		cursor = widget.textCursor()
 		cursor.movePosition(cursor.End)
-		cursor.insertText(unicode(text).replace('[SCAN_VERSIONS]',''))
+		if html:
+			cursor.insertHtml(text)
+		else:
+			cursor.insertText(unicode(text).replace('[SCAN_VERSIONS]',''))
+
 		widget.ensureCursorVisible()
 
 
@@ -199,7 +207,7 @@ if __name__ == '__main__':
 		print '"' + '" "'.join(sys.argv)+'"'
 		from sys import stderr, stdout
 		for i in range(5):
-			print sys.argv[1], i
+			#print sys.argv[1:], i
 			for y in range(5):
 				print '   processing',y
 				stdout.flush()
@@ -217,11 +225,15 @@ if __name__ == '__main__':
 		command = (u' -ss %i -t %i -i "%s" "%s"')
 		offset = 0
 		for i in range(10):
-			commands.append(command % (offset, 10+offset, source, dest%offset))
+			commands.append(['-y',                     # overwrite
+			                 '-ss', '%i'%i,            # start
+			                 '-t', '%i' % (offset+10), # end
+			                 '-i', source,             # source file
+			                 dest%offset])             # output file
 			offset += 10
-			print ffmpegdir+'\\ffmpeg.exe', commands[-1]
+			print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
 
-		#commands = [[__file__, x] for x in list('abcdefg')]
+		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
 		app = QtGui.QApplication([])
 		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
 		ui.resize(700,600)
