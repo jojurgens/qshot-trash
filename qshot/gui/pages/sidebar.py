@@ -174,7 +174,7 @@ class SideBar(stateful.StatefulScrollArea):
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
-			sequences = self.boxes['seqlist'].content.selected_entities()
+			sequences = self.boxes['seqlist'].content.selectedEntities()
 			if sequences:
 				filters['sequences'] = sequences
 

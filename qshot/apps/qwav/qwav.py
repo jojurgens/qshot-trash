@@ -5,7 +5,7 @@ import _qshot_core as core
 import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.gui.main_config import Config as GuiConfig
+from qshot.gui.main_config import GuiConfig
 import qshot.config as CONFIG
 import qshot.gui.widgets as qswidgets
 import qshot.entities.smcuts.page.smcuts_tab as smcuts
@@ -51,8 +51,7 @@ class QWavWindow(QtGui.QMainWindow):
 
 		self.sidebar = SideBar(self, self.APP)
 		self.sidebar.setMaximumWidth(250)
-		self.sidebar.sequenceSelected.connect(
-		    lambda x: self.load('', x[0]))
+		self.sidebar.sequenceSelected.connect(lambda x: self.load(x))
 		lay.addWidget(self.sidebar)
 
 		#self.APP.window = self
@@ -86,10 +85,10 @@ class QWavWindow(QtGui.QMainWindow):
 
 		self.WIDGETS = [widget,lay,wingButton,reloadButton]
 
-	def load(self, project, sequence):
-		if not project:
-			project = self.sidebar.seqlist.projectButton.project()
-		self.cutlistPanel.load(project['code'], sequence['code']) # ugly, fix later
+	def load(self, sequences):
+		#if 'project' not in seque:
+		#	project = self.sidebar.seqlist.projectButton.project()
+		self.cutlistPanel.load(sequences)
 
 	def execute_command(self, args):
 		import qshot.apps.qwav.scratch as scratch
@@ -100,7 +99,7 @@ class QWavWindow(QtGui.QMainWindow):
 		return self.sidebar.seqlist.project()
 
 	def sequence(self):
-		seqs = self.sidebar.seqlist.seqlist.selected_entities()
+		seqs = self.sidebar.seqlist.seqlist.selectedEntities()
 		return seqs[0] if seqs else  None
 
 	def shots(self):

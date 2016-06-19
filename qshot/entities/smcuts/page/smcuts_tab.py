@@ -53,8 +53,8 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 	def load(self, selectedEntities):
 		assert selectedEntities[0]['entity_type'] == 'Sequence'
-		projectname,seqname = (selectedEntities[0]['projectname'],
-		                   selectedEntities[0]['code'])
+		projectname,seqname = (selectedEntities[0]['project']['code'],
+		                       selectedEntities[0]['code'])
 		self.content.loadManager.load(projectname, seqname)
 
 		# bug 2015-03-06 show correct projectdir from db
@@ -90,7 +90,7 @@ class XsheetFileView(QtGui.QTreeView):
 
 
 class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parenr):
+	def __init__(self, parent):
 		assert parent is not None
 		super(AudioFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
