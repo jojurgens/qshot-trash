@@ -194,10 +194,14 @@ def get_dbconfig(filters, loadObject):
 		                               query=query, data=data)
 	return data
 
-def get_seqnames(projectname, title=True, status=True, task_status='',
+def get_seqnames(project, title=True, status=True, task_status='',
                  order_by='code', caller='', show_omit=False):
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
+	if isinstance(project, basestring):
+		project = api.resolve(project)
+	projectname = project['code']
+
 	Q, T = m.Sequence, m.Task
 	fields = [Q.id, Q.code]
 	if title:
@@ -242,6 +246,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 		seqs = [x[1] for x in sorted(ordered)]
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
+		q['project'] = project
 	return seqs
 
 if __name__=='__main__':
