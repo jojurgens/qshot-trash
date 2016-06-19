@@ -23,6 +23,10 @@ class QWav(qshot.application.QshotApp):
 
 	def export_audio(self, project, sequence, shots):
 		print 'export_audio', x
+		self.setBusyCursor()
+		import qshot.programs.dragon.actions as dractions
+		dractions.ExportAudio(self)
+		self.setCursor(Qt.ArrowCursor)
 
 	def open_audiodir(self, args):
 		print 'open_audiodir', x
@@ -64,17 +68,28 @@ class QWavWindow(QtGui.QMainWindow):
 		                    'viewLayout_box': False,
 		                    'viewLayout_card': False}
 
-		self.cutlist = smcuts.SmCutsTab(None, self.page_config, 'qwav', MEGA=self.APP)
-		self.cutlist._cleanup()
-		self.cutlist.content.widget.signal_command.connect(
+		self.cutlistPanel = smcuts.SmCutsTab(widget, self.page_config, 'qwav', MEGA=self.APP)
+		self.cutlistPanel._cleanup()
+		self.cutlistPanel.content.widget.signal_command.connect(
 		    lambda x: self.execute_command(x))
-		lay.addWidget(self.cutlist)
-		self.cutlist.APP = self.APP # hack
+		lay.addWidget(self.cutlistPanel)
+		self.cutlistPanel.APP = self.APP # hack
+
+		# add stuff to original smcuts toolbar gui
+		self.cutlist = self.cutlistPanel.content
+		import qshot.lib.debug
+		wingButton = qshot.lib.debug.build_wing_button(self.cutlist.toolBar)
+		self.cutlist.toolBar.addWidget(wingButton)
+
+		reloadButton = qshot.lib.debug.build_reload_button(self.cutlist.toolBar)
+		self.cutlist.toolBar.addWidget(reloadButton)
+
+		self.WIDGETS = [widget,lay,wingButton,reloadButton]
 
 	def load(self, project, sequence):
 		if not project:
 			project = self.sidebar.seqlist.projectButton.project()
-		self.cutlist.load(project['code'], sequence['code']) # ugly, fix later
+		self.cutlistPanel.load(project['code'], sequence['code']) # ugly, fix later
 
 	def execute_command(self, args):
 		import qshot.apps.qwav.scratch as scratch
@@ -89,7 +104,7 @@ class QWavWindow(QtGui.QMainWindow):
 		return seqs[0] if seqs else  None
 
 	def shots(self):
-		return self.cutlist.content.selectedEntities()
+		return self.cutlistPanel.content.selectedEntities()
 
 
 class SideBar(QtGui.QWidget):
