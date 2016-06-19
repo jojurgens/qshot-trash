@@ -362,7 +362,74 @@ class DropThumbnail(QtGui.QPushButton): # used in 2.6
 			self.setImage(l[0])
 
 
+class ProjectMenu_SeqList(QtGui.QWidget):
+	projectSelected = QtCore.Signal(object)
+	sequenceSelected = QtCore.Signal(list)
 
+	def __init__(self, parent, project='', sequence='', lazy=False):
+		assert parent is not None
+		super(ProjectMenu_SeqList, self).__init__(parent)
+		self.setObjectName('ProjectMenu_SeqList')
+		if not lazy:
+			self.build(project)
+
+	def build(self, project):
+		lay = QtGui.QVBoxLayout(self)
+
+		import qshot.gui.widgets.projectmenu as prjmenu
+		import qshot.gui.pages.sidebar_seqlist as seqlist
+		reload(prjmenu)
+		reload(seqlist)
+
+		self.projectButton = prjmenu.ProjectMenuButton2(self)
+		self.projectButton.setMinimumWidth(150)
+		self.projectButton.setText('Select Project')
+		self.projectButton.changed.connect(lambda x: self.projectSelected.emit(x))
+		self.projectButton.changed.connect(lambda x: self.loadSequences(x))
+		lay.addWidget(self.projectButton)
+
+		self.seqlist = seqlist.SeqListWidget(self, config_page={'project': None,
+		                                                        'page_type':'Sequence'})
+
+		self.seqlist.entitylist_selectionChanged.connect(
+		    lambda x: self.sequenceSelected.emit(x))
+		lay.addWidget(self.seqlist)
+
+		if project:
+			self.setProject(project)
+
+	def project(self):
+		return self.projectButton.project()
+
+	def setProject(self, project):
+		self.projectButton.setProject(project, blockSignals=True)
+		self.loadSequences(project)
+
+	def loadSequences(self, project):
+		#self.setDisabled(True)
+		self.setCursor(Qt.BusyCursor)
+		QtGui.QApplication.processEvents()
+		self.projectButton.setProject(project, blockSignals=True)
+		self.seqlist.config_page = {'page_type': 'Sequence',
+		                            'project': project,
+		                            'projectname': project['code']}
+		self.seqlist.load()
+		self.setCursor(Qt.ArrowCursor)
+		self.setEnabled(True)
+
+
+if __name__=='__main__':
+	import qshot.qt.darkscheme as ds
+	app = QtGui.QApplication([])
+	from qshot._config._default_projects import default_projects as _default_projects
+	widgets = []
+	#for i in range(10):
+	widget = ProjectMenu_SeqList(None)
+	widget.setProject(_default_projects['elias'])
+	ds.applyScheme(widget)
+	widget.show()
+	widgets.append(widget)
+	app.exec_()
 
 
 ##def _demo():

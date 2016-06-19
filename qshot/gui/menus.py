@@ -797,7 +797,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if 'thumbnail' in data:
 			thumbnail = data['thumbnail']
-		if elif '_thumbnail' in data:
+		elif '_thumbnail' in data:
 			thumbnail = eval(data['_thumbnail'])
 		elif 'thumbnail' in data['version_latest']:
 			thumbnail = data['version_latest']['thumbnail']

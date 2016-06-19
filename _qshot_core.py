@@ -269,6 +269,17 @@ class Application(object):
 		else:
 			qapp.exec_()
 
+	def orphan_widgets(self, print_=True):
+		widgets = []
+		from qshot.qt import QtGui
+		for x in QtGui.QApplication.topLevelWidgets():
+			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
+				if print_:
+					print str(x).ljust(60,'.')+x.objectName()
+				widgets.append(x)
+		if not print_:
+			return widgets
+
 	def __user_interaction(): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
@@ -364,6 +375,10 @@ class Application(object):
 		from qshot.qt import Qt, QtCore
 		self.window.setCursor(Qt.BusyCursor)
 		if restore:
+			if not isinstance(restore, int):
+				raise TypeError('restore argument must be int')
+			if restore < 10:
+				print 'Application.setBusyCursor(): Maybe you should try milliseconds'
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
 
