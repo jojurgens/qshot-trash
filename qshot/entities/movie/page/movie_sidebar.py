@@ -63,7 +63,7 @@ class SideBar(SideBar):
 
 		condition_groups = []
 
-		sequences = self.boxes['seqlist'].content.selected_entities()
+		sequences = self.boxes['seqlist'].content.selectedEntities()
 		sequences = [x['code'] for x in sequences]
 		if sequences:
 			condition_groups.append(

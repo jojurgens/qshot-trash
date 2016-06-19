@@ -256,7 +256,6 @@ class SeqListWidget(QtGui.QListWidget):
 	def selectedEntities(self):
 		self._debug2('')
 		return [x.DATA for x in self.selectedItems()]
-	selected_entities = selectedEntities
 
 
 	def selectionChanged(self, *x):

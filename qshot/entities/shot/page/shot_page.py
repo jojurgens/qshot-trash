@@ -198,7 +198,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				                force_load=ids, select_rows=ids)
 			import qshot.gui.create_entities as cr
 			reload(cr)
-			slected_seq = self.sidebar.boxes['seqlist'].content.selected_entities()
+			slected_seq = self.sidebar.boxes['seqlist'].content.selectedEntities()
 			if len(slected_seq) == 0:
 				self.show_error('No sequence selected')
 				return
