@@ -61,6 +61,20 @@ def build_reload_button(parent):
 	return button
 
 
+def build_wing_button(parent):
+	import qshot.qt.qtwidgets as qtw
+	import qshot.icons2 as qicons
+	tip = ('Reload all scripts that have been changed since the program was started. '
+           'Please note that this quite often will not work, and may cause '
+           'errors that will require a restart')
+	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon
+	button = qtw.FlatHoverButt2(parent, icon=icon,
+	                           flat=True, fixedSize=(30, 16),
+	                           tip = tip,
+	                           clicked = wing)
+	return button
+
+
 def show_stacktrace(parent, err,
                     message2='',
                     raise_exception = True):

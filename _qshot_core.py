@@ -302,6 +302,10 @@ class Application(object):
 		from qshot.qt import Qt, QtCore
 		self.window.setCursor(Qt.BusyCursor)
 		if restore:
+			if not isinstance(restore, int):
+				raise TypeError('restore argument must be int')
+			if restore < 10:
+				print 'Application.setBusyCursor(): Maybe you should try milliseconds'
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
 

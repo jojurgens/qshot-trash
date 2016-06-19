@@ -25,9 +25,17 @@ COMMANDS = {
     'spiceworks': 'http://helpdesk:9675/dashboard',
     'licenses':   'http://leechers/index.php',
     'install':    'http://install/'
-
-
 }
+
+# kill specific processes
+"""
+import wmi
+c = wmi.WMI ()
+for process in c.Win32_Process ():
+	cmd = process.CommandLine
+	if 'qvisten_pipeline' in str(cmd):
+		print cmd
+"""
 
 def command_help(arg_error=False):
 	if not arg_error and sys.argv[2] not in ('help','h', '-h','-help','--h','--help', '?'):

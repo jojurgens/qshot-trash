@@ -1,0 +1,272 @@
+# Copyright (c) 2015 Shotgun Software Inc.
+#
+# CONFIDENTIAL AND PROPRIETARY
+#
+# This work is provided "AS IS" and subject to the Shotgun Pipeline Toolkit
+# Source Code License included in this distribution package. See LICENSE.
+# By accessing, using, copying or modifying this work you indicate your
+# agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
+# not expressly granted therein are reserved by Shotgun Software Inc.
+
+import os
+import fnmatch
+import qshot
+
+MAYA, NUKE, RV, PYTHON = False, False, False, False
+if qshot.EXECUTABLE == 'maya':
+	MAYA = True
+	import pymel.all as p
+	import qshot.programs.maya.scene as scene
+elif qshot.EXECUTABLE == 'nuke':
+	NUKE = True
+	import nuke
+elif qshot.EXECUTABLE == 'rv':
+	RV = True
+else:
+	PYTHON = True
+from qshot import Path
+
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_LOG = _loggers.register_logger(_LOGNAME)
+
+##import sgtk
+##from sgtk import Integrator
+##from sgtk import TankError
+##from sgtk.platform.qt import QtGui
+# C:\tank\polly\tank\install\core\python\tank\hook.py
+# C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
+
+class IntegratorError(Exception):
+	pass
+class IntegratorFileMissingError(Exception):
+	pass
+class IntegratorFolderMissingError(Exception):
+	pass
+
+_ERROR_MESSAGES = {
+    'file_and_folder_missing': "Neither the file '%s' or its parent folder exist",
+    'file_missing': "The file '%s' does not exist",
+    'cannot_create_existing_file': "Cannot create '%s'. File already exists"
+}
+##def _check_error_message(message, which):
+##	default_message = _ERROR_MESSAGES[which].split("'%s'")
+##	return message.startswith(default_message[0]) \
+##	       and message.endswith(default_message[1])
+
+class SceneOperation(object):
+	"""
+	Integrator called to perform an operation with the
+	current scene (equivalent to hooks in Tank)
+	"""
+	_log = _loggers.register_logger(_LOGNAME+'.SceneOperation')
+
+##	def __init__(self, parent):
+##		self.parent = parent
+
+	def execute(self, operation, filepath, context=None, parent_action=None,
+	            file_version=None, read_only=False, **kwargs):
+		# !tank
+		"""
+		Main hook entry point
+
+		:param operation:       String
+		                        Scene operation to perform
+
+		:param filepath:       String
+		                        File path to use if the operation
+		                        requires it (e.g. open)
+
+		:param context:         Context
+		                        The context the file operation is being
+		                        performed in.
+
+		:param parent_action:   This is the action that this scene operation is
+		                        being executed for.  This can be one of:
+		                        - integrator_open_file
+		                        - new_file
+		                        - save_file_as
+		                        - version_up
+
+		:param file_version:    The version/revision of the file to be opened.  If this is 'None'
+		                        then the latest version should be opened.
+
+		:param read_only:       Specifies if the file should be opened read-only or not
+
+		:returns:               Depends on operation:
+		                        'current_path' - Return the current scene
+		                                         file path as a String
+		                        'reset'        - True if scene was reset to an empty
+		                                         state, otherwise False
+		                        all others     - None
+		"""
+		self._log.debug("execute('{operation}', '{filepath}', {context})".format(**locals()))
+		# /tank
+		filepath = Path(filepath).fslash
+		#'S:/pipeline/test_projects/qshot_test_project/'+data['code'])
+
+		if operation == "current_path":
+			return self.current_path(filepath, context)
+
+		elif operation == "integrator_open_file":
+			return self.integrator_open_file(filepath, context)
+
+		elif operation == 'save_file':
+			return self.save_file(filepath, context)
+
+		elif operation == 'integrator_create_file':
+			return self.integrator_create_file(filepath, context)
+
+		elif operation == 'integrator_reference_file':
+			return self.integrator_reference_file(filepath, context)
+
+		raise NotImplementedError(operation)
+
+
+	def current_path(self, filepath, context):
+		if MAYA:
+			return p.sceneName()
+		if NUKE:
+			return nuke.root().name()
+		if RV:
+			# not sure - maybe return current session file?
+			pass
+		if PYTHON:
+			return ''
+		raise NotImplementedError('current_path')
+
+	# the names for the following methods are pretty clunky (integrator_create_file etc)
+	# it's just to make it easier to search for them, will be changed eventually
+
+	def integrator_open_file(self, filepath, context):
+		if not filepath.exists():
+			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
+
+		if PYTHON:
+			self._log.debug("# python: Path('%s').selectfile()" % filepath)
+			return filepath.selectfile()
+
+		if MAYA:
+			self._log.debug("# maya: qshot.programs.maya.scene.openFile('%s')" % filepath)
+			return scene.openFile(filepath)
+
+		if NUKE:
+			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
+			return nuke.scriptOpen(filepath)
+		raise NotImplementedError('open')
+
+	def integrator_reference_file(self, filepath, context):
+		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
+		filepath = Path(filepath)
+		if not filepath.exists():
+			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
+		namespace = Path(filepath.stem)
+		# todo: If loading_context is animation, only use asset name for namespace
+		print "pymel.core.createReference('%s', namespace='%s')" % (filepath, namespace)
+
+		if MAYA:
+			import pymel.core as pc
+			pc.createReference(str(filepath), namespace=str(namespace))
+			return True
+		return False
+
+	def integrator_save_file(self, filepath, context):
+		if NUKE:
+			self._log.debug("# nuke: nuke.scriptSave()")
+			return nuke.scriptSave()
+		raise NotImplementedError('save')
+
+
+	def integrator_create_file(self, filepath, context):
+		# copy default ma or nk file, depending on extension
+		if filepath.ext in ('.ma','.mb'):
+			if NUKE or RV:
+				raise IntegratorError('What exactly do you want to accomplish with this?')
+
+			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
+			return create_maya_scene(filepath, context)
+
+		raise NotImplementedError('create')
+# tank
+##            # do new scene as Maya doesn't like opening
+##            # the scene it currently has open!
+##            cmds.file(new=True, force=True)
+##            cmds.file(filepath, open=True, force=True)
+##            if PYTHON:
+##                filepath.selectfile()
+##		elif operation == "save":
+##			# save the current scene:
+##			cmds.file(save=True)
+##		elif operation == "save_as":
+##			# first rename the scene as filepath:
+##			cmds.file(rename=filepath)
+##
+##			# Maya can choose the wrong file type so
+##			# we should set it here explicitely based
+##			# on the extension
+##			maya_file_type = None
+##			if filepath.lower().endswith(".ma"):
+##				maya_file_type = "mayaAscii"
+##			elif filepath.lower().endswith(".mb"):
+##				maya_file_type = "mayaBinary"
+##
+##			# save the scene:
+##			if maya_file_type:
+##				cmds.file(save=True, force=True, type=maya_file_type)
+##			else:
+##				cmds.file(save=True, force=True)
+##
+##		elif operation == "reset":
+##			"""
+##            Reset the scene to an empty state
+##            """
+##			while cmds.file(query=True, modified=True):
+##				# changes have been made to the scene
+##				res = QtGui.QMessageBox.question(None,
+##								                 "Save your scene?",
+##								                 "Your scene has unsaved changes. Save before proceeding?",
+##								                 QtGui.QMessageBox.Yes|QtGui.QMessageBox.No|QtGui.QMessageBox.Cancel)
+##
+##				if res == QtGui.QMessageBox.Cancel:
+##					return False
+##				elif res == QtGui.QMessageBox.No:
+##					break
+##				else:
+##					scene_name = cmds.file(query=True, sn=True)
+##					if not scene_name:
+##						cmds.SaveSceneAs()
+##					else:
+##						cmds.file(save=True)
+##
+##			# do new file:
+##			cmds.file(newFile=True, force=True)
+##			return True
+# /tank
+
+
+def create_maya_scene(filepath, context):
+	"""Creates a default Maya scene file for an asset.
+
+	If a template file exists in "", that file will be used.
+	If not, it will use the default Maya template file
+	(qshot/projectpaths/resources/asset_startfile.ma|mb).
+
+	Note: A similar method exists in qshot.projectpaths.assetpath.MayaScene.
+	This function and that method will be merged."""
+	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
+
+	if filepath.exists():
+		raise IntegratorError(_ERROR_MESSAGES['cannot_create_existing_file'] % filepath)
+
+	# Use the project's default template if any exists
+	if filepath.ext == '.ma':
+		maya_asset_tpl, maya_shot_tpl= '',''
+		templatedir = context.project_root / '.config/templates'
+		maya_asset_tpl = templatedir / 'asset.ma'
+
+		if not maya_asset_tpl.exists():
+			# use default template
+			maya_asset_tpl = Path(qshot.ROOT, "projectpaths/resources/asset_startfile.ma")
+			maya_asset_tpl.copy(filepath)
+		return True
+	raise NotImplemented('create_maya_scene - mb?')
