@@ -1,6 +1,10 @@
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
+import datetime as dt
+from random import randint
+import pprint
+
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -10,12 +14,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
-from qshot import Path
-import datetime as dt
-from random import randint
-import pprint
+from qshot import Path, sdict
+import qshot.api as api
+import qshot._ipython
 import qshot.thumbnail_party
-from qshot.lib.edl.EDL import EditList
+import qshot.lib.edl.EDL as edl
+reload(edl)
+reload(qshot._ipython)
 from qshot.sql.helpers import execute
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 
@@ -33,58 +38,26 @@ PRINT_CREATE_VERSION = True
 PRINT_PATHS = False
 
 
-def _pickle_shots(seqname, **data):
-	f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\%s_{0}.pcl'
-	         % (seqname)).append_date(now=True)
-	pickle_cutlist, pickle_data = None, None
-	try:
-		picklefile_cutlist = Path(f.format('cutlist'))
-		picklefile_cutlist.write(data.pop('cutlist'), pickle=True)
-		pickle_cutlist = picklefile_cutlist.read(pickle=True)
-	except Exception as err1:
-		print 'pickle error', repr(err1), picklefile_cutlist
-
-	try:
-		picklefile_data = Path(f.format('data'))
-		picklefile_data.write(data, pickle=True)
-		pickle_data = picklefile_data.read(pickle=True)
-	except Exception as err2:
-		print 'pickle error', repr(err2), picklefile_cutlist
-
-	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
-	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
-
-	del(f, seqname, data)
-
-	return locals()
-
-
-def _extract_shots(shots, strip_thumbnails=False):
-	pickleshots = {}
-	for k,s in shots.items():
-		s = s.extract()
-		#s['CUT'] = s['CUT'].__dict__
-		s.pop('CUT', None)
-		s.pop('thumbnail', None)
-		s['sequence'] = s.get('sequence',{}).get('ID')
-		s['project'] = s['project']['ID']
-		s['versions'] = [v['id'] for v in s.get('versions', {})]
-		pickleshots[s['code']] = s
-	return pickleshots
-
 
 
 class ImportSequence(object):
-	def __init__(self, project,
+	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+
+	def __init__(self, projectname,
 	             seqname,
 	             animatic_version = 1,
 	             edit_version = 1,
-	             sequence_record = None,
-	             shot_records = None,
-	             custom_edit_name = False):
-		self.args = locals().copy()
-		for k in ('self','project'):
-			del(self.args[k])
+	             custom_edit_name = False,
+	             sequence_db = None,
+	             shots_db = None,
+	             dry_run = DRY_RUN):
+		if dry_run:
+			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
+			Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
+
+		self.__dict__ = locals().copy()
+		for k in ('self', 'projectname'):
+			del(self.__dict__[k])
 
 		self.new_shots = []
 		self.all_shots = []
@@ -92,28 +65,29 @@ class ImportSequence(object):
 		self.all_versions = []
 		self.changes = []
 		self.messages = {}
+		self.dry_run = dry_run
 
-		self.project = project
-		self.paths = self.get_paths(project.code, seqname,
+		self.paths = self.get_paths(projectname, seqname,
 		                            animatic_version, edit_version,
 		                            custom_edit_name=custom_edit_name)
 
-		if sequence_record:
-			self.sequence = sequence_record
+		self.project = Project.find_one(Project.code==projectname)
+		if sequence_db:
+			self.sequence = sequence_db
 		else:
-			sequences = Sequence.find(Sequence.project==project,
+			sequences = Sequence.find(Sequence.project==self.project,
 				                      Sequence.code==seqname)
 			if sequences:
 				self.sequence = sequences[0]
 			else:
-				self.sequence = Sequence(code=seqname, project=project)
+				self.sequence = Sequence(code=seqname, project=self.project)
 				self.sequence.add_to_session()
+				self.messages['SEQUENCE'] = 'Create new sequence: %s' % self.sequence
 
-		self.shots = shot_records or Shot.find(Shot.sequence==self.sequence)
+		self.shots = shots_db or Shot.find(Shot.sequence==self.sequence)
 		self.shots = dict((s.code,s) for s in self.shots)
 
-		self.cuts = EditList(self.paths['edl'])
-
+		self.cuts = edl.EditList(self.paths['edl'])
 
 	def main(self,
 	         move_to_shotfolders = False,
@@ -121,7 +95,7 @@ class ImportSequence(object):
 	         auto_name_shots = False,
 	         shotnames = None
 	         ):
-		if DRY_RUN:
+		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 
 		_pickle_shots_before = _extract_shots(self.shots)
@@ -146,7 +120,7 @@ class ImportSequence(object):
 		#picklefile.write(pickledata, pickle=True)
 
 		print '\n'.join(sorted(self.messages.values()))
-		if not DRY_RUN:
+		if not self.dry_run:
 			Project.commit()
 
 			# Make thumbnails
@@ -164,7 +138,7 @@ class ImportSequence(object):
 
 
 	def get_paths(self, *args, **kwargs):
-		return get_paths(*args, **kwargs)
+		return EditPaths(*args, **kwargs)
 
 
 	def set_shotnames(self):
@@ -231,6 +205,7 @@ class ImportSequence(object):
 			for v in s.versions:
 				if not v._thumbnail:
 					qshot.thumbnail_party.create_filmstrip(v)
+
 
 
 def create_shot(SELF, project, sequence, cut, audio_path):
@@ -345,56 +320,74 @@ def expand_paths(paths):
 			raise StopIteration('GODDAMNIT')
 	return paths
 
-def get_paths(projectname,
-              seqname,
-              animatic_version = 1,
-              edit_version = 1,
-              get_template = False,
-              custom_edit_name=False):
+class EditPaths(sdict):
+	_repr_html_ = qshot._ipython.import_animatic__EditPath
 
-	paths = {}
-	paths['seqname'] = seqname
-	paths['edit_version'] = edit_version
-	if custom_edit_name:
-		paths['edit_version_name'] = edit_version
-	else:
-		paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
-	paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
-	paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
-	paths['seq']       = '{root}/editorial/sequences/{seqname}'
+	def __init__(self, projectname,
+	             seqname,
+	             animatic_version = 1,
+	             edit_version = 1,
+	             get_template = False,
+	             custom_edit_name=False):
+		self._args = locals().copy()
+		self._args.pop('self')
 
-	paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
-	paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
-	#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
-	paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
-	paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
+		paths = {}
+		paths['seqname'] = seqname
+		paths['edit_version'] = edit_version
+		if custom_edit_name:
+			paths['edit_version_name'] = edit_version
+		else:
+			paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
+		paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
+		paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
+		paths['seq']       = '{root}/editorial/sequences/{seqname}'
 
-	if not USE_MOVIE:
-		paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
-		paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
+		paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
+		paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
+		#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
+		paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
+		paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
 
-		imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
+		if not USE_MOVIE:
+			paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
+			paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
 
-	path_template = paths
-	paths = expand_paths(paths)
+			imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
 
-	paths['movie_seq'] =_find_movie(paths['movie_seq'])
-	if not paths['movie_seq']:
-		raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
+		path_template = paths
+		paths = expand_paths(paths)
 
-	if PRINT_PATHS:
+		paths['movie_seq'] =_find_movie(paths['movie_seq'])
+		if not paths['movie_seq']:
+			raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
+
+		#if PRINT_PATHS:
+		self._data = []
+
 		for k in sorted(paths.keys()):
-			if k != 'imseq_dest':
+			if k == 'imseq_dest':
+				self._data.append([k, None, paths[k]])
+			else:
 				v = paths[k]
-				if k not in ('edit_version', 'seqname', 'edit_version_name'):
+				if k in ('edit_version', 'seqname', 'edit_version_name'):
+					self._data.append([k, None, paths[k]])
+				else:
 					path = Path(v.format(**paths))
-					print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
-						                                             path=path,
-						                                             exists=(path.exists() if k in ('root','edl','audio')\
-						                                                     else path.parent.exists()))
-	if get_template:
-		return path_template
-	return paths
+					exists = (path.exists() if k in ('root','edl','audio')\
+					          else path.parent.exists())
+					self._data.append([k, exists, path])
+
+					if PRINT_PATHS:
+						print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
+							                                             path=path,
+							                                             exists=exists)
+		#if get_template:
+		#	return path_template
+		#return paths
+		self.__dict__.update(paths)
+		self._path_template = path_template
+
 
 def _find_movie(moviepath):
 	#if retry > 10:
@@ -415,11 +408,53 @@ def check_cut_duration():
 			raise Exception('cut_duration')
 
 
+
+
+def _pickle_shots(seqname, **data):
+	f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\%s_{0}.pcl'
+	         % (seqname)).append_date(now=True)
+	pickle_cutlist, pickle_data = None, None
+	try:
+		picklefile_cutlist = Path(f.format('cutlist'))
+		picklefile_cutlist.write(data.pop('cutlist'), pickle=True)
+		pickle_cutlist = picklefile_cutlist.read(pickle=True)
+	except Exception as err1:
+		print 'pickle error', repr(err1), picklefile_cutlist
+
+	try:
+		picklefile_data = Path(f.format('data'))
+		picklefile_data.write(data, pickle=True)
+		pickle_data = picklefile_data.read(pickle=True)
+	except Exception as err2:
+		print 'pickle error', repr(err2), picklefile_cutlist
+
+	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
+	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
+
+	del(f, seqname, data)
+
+	return locals()
+
+
+def _extract_shots(shots, strip_thumbnails=False):
+	pickleshots = {}
+	for k,s in shots.items():
+		s = s.extract()
+		#s['CUT'] = s['CUT'].__dict__
+		s.pop('CUT', None)
+		s.pop('thumbnail', None)
+		s['sequence'] = s.get('sequence',{}).get('ID')
+		s['project'] = s['project']['ID']
+		s['versions'] = [v['id'] for v in s.get('versions', {})]
+		pickleshots[s['code']] = s
+	return pickleshots
+
+
 def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_shots=False):
 	result = {}
-	project = Project.find_one(Project.code==projectname)
+	#project = Project.find_one(Project.code==projectname)
 	for seqname, edit_version in entries:
-		importer = ImportSequence(project, seqname,
+		importer = ImportSequence(projectname, seqname,
 		                          edit_version = edit_version)
 		importer.main(move_to_shotfolders = False,
 		              auto_name_shots = auto_name_shots,
@@ -441,5 +476,7 @@ if __name__=='__main__':
 		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 	changes = []
-	NEW_SHIT = [('q000.0', 1),]
-	result = batch_import('olsenbanden_2016', NEW_SHIT, auto_name_shots=True)
+	#NEW_SHIT = [('q020.0', 2),]
+	#result = batch_import('hakkebakke', NEW_SHIT, auto_name_shots=True)
+	importer = ImportSequence('hakkebakke', 'q020.0', edit_version = 2)
+	print importer._repr_html_()

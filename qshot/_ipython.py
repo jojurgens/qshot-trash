@@ -1,0 +1,122 @@
+def import_animatic__ImportSequence(self):
+	import jinja2
+	template = """
+<table class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <tr>
+{% for row in rows %}
+    <tr>
+    {% for v in row %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+	rows = []
+	for k,v in self.__dict__.items():
+		if hasattr(v, '_repr_object'):
+			rows.append((k, v._repr_object(True)))
+		else:
+			rows.append((k,v))
+	rows.sort()
+	html = jinja2.Environment().from_string(template)
+	html = html.render(rows=rows)
+	return html
+
+
+def import_animatic__EditPath(self):
+	import jinja2
+	title = False
+	header = True
+	footer = None
+	template = """
+<!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for row in rows %}
+    <tr>
+    {% for v in row %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+	columns = 'key path exists'.split(' ')
+	keys = sorted(self.__dict__.keys())
+	rows = [(k, self.__dict__[k]) for k in keys]
+##		for i, c in enumerate(self):
+##			c = c.copy()
+##			c.update(c['all_data'])
+##			c['i'] = i
+##			data.append([c[x] for x in columns])
+
+	html = jinja2.Environment().from_string(template)
+	html = html.render(headers=['key','path','exists'], rows=self._data,
+                       slef=self._repr_object(html=True))
+	return html
+
+
+def edl__EditList(self):
+	import jinja2
+	template = """
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for row in rows %}
+    <tr>
+    {% for v in row %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+	columns = 'num clip_name edit_in edit_out edit_in_fr edit_out_fr source_in source_out source_in_fr source_out_fr extra_lines'.split(' ')
+	data = []
+	for i, cut in enumerate(self): # cut = self[0]
+		data.append([cut[x] for x in columns])
+		data[-1].insert(0, i)
+		data[-1][-1] = '<br>'.join(cut.lines[2:])
+
+	html = jinja2.Environment().from_string(template)
+	html = html.render(headers=columns, rows=data)
+	return html
+
+def edl__Cut(self):
+	import jinja2
+	template = """
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <tr>
+{% for row in rows %}
+    <tr>
+    {% for v in row %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+	#columns = 'key value'.split(' ')
+	rows = []
+	for k,v in self.__dict__.items():
+		if hasattr(v, '_repr_object'):
+			rows.append((k, v._repr_object(True)))
+		else:
+			rows.append((k,v))
+	rows.sort()
+	html = jinja2.Environment().from_string(template)
+	html = html.render(rows=rows)
+	return html
