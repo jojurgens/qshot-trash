@@ -43,7 +43,7 @@ else:
 				if 1:
 					if 1:
 						if 1:
-							TEST_DB = False
+							TEST_DB = 1
 
 		if '/qshot/' in __file__.replace('\\','/')\
 		   or '/qshot_stable/' in __file__.replace('\\','/'):
