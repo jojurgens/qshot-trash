@@ -565,8 +565,7 @@ class Box_SmShotData(Box_FilterRows):
 		# Misc search combos
 		for entry in self.entries():
 			comboWidget = self._buildComboWidget(*entry)
-			if entry[0] == 'sm_prop_anim':
-				comboWidget.combo.view().setMinimumWidth(200)
+			comboWidget.combo.view().setMinimumWidth(200)
 
 	def entries(self):
 		"""Config for what combos to show in box"""
