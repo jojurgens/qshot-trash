@@ -275,6 +275,10 @@ class ShotEntity(Entity, _TaskMixin):
 			raise qshot.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
 		return self._takes
 
+	@property
+	def sequence(self):
+		return self._sequence
+
 
 
 
@@ -282,7 +286,7 @@ class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
 	# __entity_class__ = ShotEntity
 	_repr_columns = ['id', 'code', 'cut_in', 'cut_out', 'cut_duration',
-	                 'projectname', 'project_id', 'seqname', 'sequence_id', 'updated_at']
+	                 'project', 'sequence', 'updated_at']
 
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)

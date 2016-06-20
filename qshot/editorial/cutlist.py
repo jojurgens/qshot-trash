@@ -1,71 +1,81 @@
-HELP = {
-    'shotname': 'Make a wild guess',
-
-    'seq_in':        ('The start of the shot relative to the sequence. This is the'
-                      ' same as the Premiere/FinalCut frame numbers.'
-                      ' Each Premiere sequence starts on 0, so for stopo motion,'
-                      ' this number is shot_offset minus 1 from the Dragon numbers'),
-
-    'seq_out':       ('The end of the shot relative to the sequence. This is the '
-                      'same as the Premiere/FinalCut frame numbers. '
-                      'Each Premiere sequence starts on 0, so this number is shot_offset '
-                      'minus 1 from the Dragon numbers'),
-
-    'take_in':       ('The start frame of the take. This is always 1 in DragonFrame,'
-                      ' and 0 in Maya.\n\n'
-                      '<i>0 + shot_offset</i>'),
-
-    'take_out':      ('The end frame of the take.\n\n'
-                      '<i>shot_out + tail + post_silence</i>'),
-
-    'pre_silence':   ('Use <i>pre_silence</i> instead of <i>head</i> on first shot in sequence. '
-                      'Offset audio in Dragonframe or Maya the same amount.'),
-
-    'post_silence':  ('Use <i>post_silence</i> instead of <i>tail</i> on last shot '
-                      'in sequence. Offset <i>endFrame</i> from the end of audio in '
-                      'Dragonframe or Maya the same amount.'),
-
-    'head':          ('Frames to shoot before shot starts (except on the first shot,'
-                      'where we use ``pre_silence``). Default is %i') % HEAD,
-
-    'tail':          ('Frames to shoot after shot ends (except on the last shot,'
-                      'where we use ``post_silence``). Default is %i') % TAIL,
-
-    'seq_audio_in':  ('The point to start extracting shot audio from the sequence audio.\n\n'
-                      '<i>seq_in - head</i>'),
+import os,sys,time
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	# Add this version of Qshot to top of sys.path when running this file directly
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+import qshot
+from qshot import Path
+import qshot.api as api
+from config import HEAD, TAIL, FPS, STARTFRAME
+import qshot.programs.dragon.paths as drpaths
+from UserList import UserList
 
 
-    'shot_audio_in': ('The frame to start audio on in Dragon.\n\n'
-                      '<i>take_in + pre_silence</i>'),
-    'shot_audio_out': ('The frame to end audio on in Dragon.\n\n'
-                       '<i>take_out - post_silence</i>'),
+class CutList(UserList):
+	def __init__(self, projectname='', seqname='', shots=None):
+		self._project = projectname
+		self._sequence = seqname
+		self._shots = shots
+		self.data = get_cutlist(projectname, seqname, self.shots)
 
-    'seq_audio_in':  ('The point to start extracting shot audio from the sequence audio.\n\n'
-                      '<i>seq_in - head</i>'),
+	@property
+	def project(self):
+		if isinstance(self._project, basestring):
+			# todo: resolve_api
+			self._project = api.find_one('Project', code=self._project)
+		return self._project
 
-    'seq_audio_out': ('The point to stop extracting shot audio from the sequence audio.\n\n'
-                      '<i>seq_out + tail</i>'),
+	@property
+	def sequence(self):
+		if isinstance(self._sequence, basestring):
+			# todo: resolve_api
+			self._sequence = api.find_one('Sequence', code=self._sequence, project=self._project)
+		return self._sequence
 
-    'shot_in':       ('The point where the real animation starts.\n\n'
-                      '<i>pre_silence + head + shot_offset</i>'),
+	@property
+	def shots(self):
+		if not self._shots:
+			seq = self.sequence
+			self._shots = seq.shots
+		return self._shots
 
-    'shot_out':      ('The point where the real animation ends.\n\n'
-                      '<i>shot_in + length_shot</i>'),
+	def _repr_html_(self):
+		import jinja2
+		template = """
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for entity in entities %}
+    <tr>
+    {% for v in entity %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+		columns = 'i shotname seq_in seq_out shot_in shot_out length_shot'.split(' ')
+		data = []
+		for i, c in enumerate(self):
+			c = c.copy()
+			c.update(c['all_data'])
+			c['i'] = i
+			data.append([c[x] for x in columns])
 
-    'length_shot':   ('The length of the shot in the edit, excluding handles.\n\n'
-                      '<i>seq_out - seq_in + 1</i>'),
+		html = jinja2.Environment().from_string(template)
+		html = html.render(headers=columns, entities=data)
+		return html
+	_html = _repr_html_
 
-    'length_audio':  ('The full length of the audio file, including handles.\n\n'
-                      '<i>length_take - pre_silence - post_silence</i>'),
-
-    'length_take':   ('The full length of the take, including handles and silence.\n\n'
-                      '<i>take_out - take_in + 1</i>'),
-
-    'shot_offset':        'This is always 1 in DragonFrame',
-    'offset_sec':    'How much to shot_offset audio when exporting individual shot audio files with Rv (float)',
-    'offset_sec_str':'How much to shot_offset audio when exporting individual shot audio files with Rv (float)',
-    'audio_shot':    'Penis i pilsen'
-}
 
 
 def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_HACK=False):
@@ -115,7 +125,7 @@ def get_cutlist(projectname='', seqname='', shots=None):#, creating_xsheet_anm6_
 def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
                   projectdir = '',
                   head=HEAD, tail=TAIL, fps=FPS,
-                  seq_offset=0, shot_offset=OFFSET,
+                  seq_offset=0, shot_offset=STARTFRAME,
                   is_first=False, is_last=False,
                   shot = None, get_audio=False):
 	# todo: seq_in, seq_out are same as edit_in, edit_out
@@ -215,3 +225,16 @@ def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
 	data['calculations'] = {}#calculations
 
 	return data
+
+if __name__=='__main__':
+	PROJECT, SEQNAME = 'hakkebakke', 'q020.0'
+	wing, table, task_summary, display, HTML = qshot.setup_ipython()
+	#shots = api.find('Shot', project=PROJECT, seqname=SEQNAME)
+	api.find('Project','hakkebakke')
+	tm = time.time()
+	cuts = CutList(PROJECT, SEQNAME)
+	print table(cuts)
+	shots = cuts.shots
+
+	print round(time.time()-tm, 3)
+	#print cuts.shots

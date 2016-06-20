@@ -606,36 +606,55 @@ class EntityList(_List_BaseClass, _basebase):
 
 	iteritems = __iter__
 
-	def _html(self, header='', footer=''):
+	def _html(self, header='', footer='',
+	          columns=None, append_columns=None, insert_columns=None):
 		#if not _qshot.IPYTHON['repr_html']:
 		#	return '<pre>X%sX</pre>' % '\n'.join(map(str, self.data))
 		import jinja2
+##<style>
+##  bikkja {font-size: 10px} #responsive
+##  tr.even{background: #yellow}
+##  tr.odd {background: #f3f3f3}
+##</style>
 		template = """
-<style>
-  tr.even{background: #yellow}
-  tr.odd {background: #f3f3f3}
-</style>
-
-<table class="table table-condensed">
-    <tr style="background: lightblue">
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
     {% for h in headers %}
         <td><b>{{ h }}</b></td>
     {% endfor %}
-    </tr>
+    </thead>
     <tr>
 {% for entity in entities %}
-    <tr class="{{ loop.cycle('odd', 'even') }}" >
+    <tr>
     {% for v in entity %}
-        <td>{{ v }}</td>
+        <td >{{ v }}</td>
     {% endfor %}
     </tr>
 {% endfor %}
  </table>"""
 		template = header + template + footer
 		#data = [ dict(zip(headers, [entity[h] for h in headers])) for entity in self]
-		data = [ [entity[h] for h in self._repr_columns] for entity in self]
+		columns = columns or self._repr_columns[:]
+		if append_columns:
+			columns.extend(append_columns)
+		if insert_columns:
+			index = insert_columns[0]
+			columns = columns[:index] + insert_columns[1] + columns[index:]
+		data = [x.__dict__.copy() for x in self]
+
+		# hacks
+		if 'project' in columns:
+			for x in data:
+				x['project'] = '%s - <font size=grey>%s</font>' % (x['projectname'],x['project_id'])
+		if 'sequence' in columns:
+			for x in data:
+				x['sequence'] = '%s - <font size=grey>%s</font>' % (x['seqname'],x['sequence_id'])
+
+		data = [ [entity[h] for h in columns] for entity in data]
 		html = jinja2.Environment().from_string(template)
-		html = html.render(headers=self._repr_columns, entities=data)
+		html = html.render(headers=columns, entities=data)
 		return html
 ##		import qshot.lib.prettytable as prtable
 ##		headers = ["id", "code", "projectname"]
