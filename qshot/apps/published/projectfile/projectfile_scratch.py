@@ -71,9 +71,7 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	import qshot.projectpaths.assetpath as asspth
 	#asspaths = asspth.assetdir(entity['project'], entity)
 
-	default_paths = [f for f in asspth.get_all(entity['project'], entity,
-	                                           flatten=True, qshot_gui_hack=True)
-	                 if f['master']]
+	default_paths = context.get_default_paths()
 
 	for f in default_paths:
 		base_path = f['code'].replace('\\', '/').replace(path_root, '')
