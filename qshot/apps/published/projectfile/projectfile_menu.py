@@ -83,6 +83,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if 'qshot-dev' in __file__:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
+			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
@@ -112,4 +113,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import __main__
 		__main__.CURRENT_FILE = self.first.sourcedata['full_path']
 		self.signal_command.emit('reload', {'what':'filelist'})
-		
+
+	def _delete_db_record(self):
+		if self.APP.show_question('Are you GODDAMN sure?'):
+			from qshot.sql.model import ProjectFile
+			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
+			for pub in pfile.publish_events:
+				pub.session.delete(pub)
+			pfile.session.delete(pfile)
+			pfile.commit()
+			self.signal_command.emit('reload', {'what':'filelist'})
