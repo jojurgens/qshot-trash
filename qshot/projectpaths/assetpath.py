@@ -625,6 +625,8 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	    'model.files':   assdir.model.default_files(),
 	    'look.dirs':     assdir.look.default_dirs(),
 	    'look.files':    assdir.look.default_files(),
+	    'shapes.dirs':   assdir.shapes.default_dirs(),
+	    'shapes.files':  assdir.shapes.default_files(),
 	    'texture.dirs':  assdir.texture.default_dirs(),
 	    'texture.files': assdir.texture.default_files(),
 	    'rig.dirs':      assdir.rig.default_dirs(),
