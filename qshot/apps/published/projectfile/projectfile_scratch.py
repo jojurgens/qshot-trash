@@ -14,8 +14,8 @@ _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
 
-
 def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
+	LOG.info('%s %s %s %s' % (loadWhat,steps,entity,context))
 	if isinstance(entity, basestring):
 		return [] # should return files for all assets of type
 	if not entity:
@@ -36,6 +36,9 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	# execute the query
 	all_files = api.ConnectionWrapper().execute(query)
 	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
+	#for f in all_files:
+	#	print f['code'],f['path_base']
+
 
 	def get_latest_files(files):
 		filedict = {}

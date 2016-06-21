@@ -64,13 +64,13 @@ _ACTIONS = {
     'integrator_reference_workfile': {'label': 'Reference WorkFile (ma)',
                                       'icon': qicons.qshot.maya3_reference,
                                       #'shortcut': 'Ctrl+R',
-                                      'tooltip': _tooltip('integrator_reference_file',
+                                      'tooltip': _tooltip('integrator_reference_workfile',
                                                           'Create reference')},
 
     'integrator_reference_pubfile': {'label': 'Reference PubFile (mb)',
                                      'icon': qicons.qshot.maya3_reference,
                                      'shortcut': 'Ctrl+R',
-                                     'tooltip': _tooltip('integrator_reference_file',
+                                     'tooltip': _tooltip('integrator_reference_pubfile',
                                                          'Create reference')},
 
     'register_existing_file': {'label': 'Register',
@@ -420,7 +420,7 @@ class RegisterCommand(_SnapShot_Register_base):
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation):
-		self.__log.info('%s %s %s' % (operation, path, context))
+		self.__log.info('%s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False

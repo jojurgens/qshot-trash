@@ -190,7 +190,8 @@ class SceneOperation(object):
 				raise IntegratorError('What exactly do you want to accomplish with this?')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
-			return create_maya_scene(filepath, context)
+			success = create_maya_scene(filepath, context)
+			return success
 
 		raise NotImplementedError('create')
 # tank

@@ -117,9 +117,9 @@ class SearchListWidget(QtGui.QWidget):
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
 
-	def saveSettings(self):
-		self.listWidget.saveSettings()
-
+	def saveSettings(self, qsettings=None):
+		if qsettings is not None:
+			self.listWidget.saveSettings(qsettings)
 
 
 
