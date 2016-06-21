@@ -405,7 +405,10 @@ class Application(object):
 		return self.api.execute(*args, **kwargs)
 
 	def find(self, *args, **kwargs):
-		return self.api.find(self, *args, **kwargs)
+		return self.api.find(*args, **kwargs)
+
+	def find_one(self, *args, **kwargs):
+		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):
 		"""Data validator. Must be implemented in child class"""
@@ -551,10 +554,17 @@ class ApiConnector(object):
 		                                   _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
-		self._registry_find.append(args, kwargs)
+		self._registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
+
+
+	def find_one(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find_one(*args, **kwargs)
 
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh

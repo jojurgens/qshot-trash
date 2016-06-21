@@ -210,7 +210,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 
-			self.currentEntity = widget.listWidget.lazyAssModelHack[key]
+			# refetch the asset from db, sincve it may have changed since the asset toc list was loaded
+			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
+			self.currentEntity = self.APP.find_one('Asset', id=ent_id)
 			self.APP.set_context(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
 		else:
