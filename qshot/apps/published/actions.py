@@ -174,7 +174,10 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_create_file(self, filepath, context):
-		self._execute_command('integrator_create_file', filepath, context)
+		created_scene = self._execute_command('integrator_create_file',
+		                                      filepath, context)
+		if created_scene:
+			self.register_file(filepath, context, 'register_default_file')
 
 
 	def register_file(self, filepath, context, operation='register_default_file'): # register_default_file register_existing_file
