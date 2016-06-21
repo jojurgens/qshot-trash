@@ -37,32 +37,32 @@ PROJECT_ROOT_HACKBANG = {
 PRINT_CREATE_VERSION = True
 PRINT_PATHS = False
 
-
-class Idict(sdict):
-	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
-
 class ImportSequence(object):
+	"""
+	**`project`**:             The project's name. This must match the `Project.code` property on an existing Qshot project.
+	**`sequence`**:            Either the name of an existing sequence, or the new sequence that we want to create.
+	**`animatic_version`**:    By default *animatic1*
+	**`edit_version`**:        The version number used by the edl and corresponding movie
+	**`custom_edit_name`**:    Specify the edit's version name, if it's not simply ``[sequence]_animatic[n]_v00[n]``
+	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, projectname,
-	             seqname,
+	def __init__(self, project, sequence,
 	             animatic_version = 1,
 	             edit_version = 1,
 	             custom_edit_name = False,
 	             cut_range = None,
-	             #sequence_db = None,
-	             #shots_db = None,
 	             dry_run = DRY_RUN):
 		if dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 			Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
 
 		self.__dict__ = locals().copy()
-		for k in ('self', 'projectname', 'seqname'):
+		for k in ('self', 'project', 'sequence'):
 			del(self.__dict__[k])
 
-		self._projectname = projectname
-		self._seqname = seqname
+		self._projectname = project
+		self._seqname = sequence
 		self.new_shots = []
 		self.all_shots = []
 		self.new_versions = []
@@ -74,7 +74,7 @@ class ImportSequence(object):
 		self.sequence = None
 		self.shots = []
 
-		self.paths = EditPaths(projectname, seqname,
+		self.paths = EditPaths(project, sequence,
 		                       animatic_version, edit_version,
 		                       custom_edit_name=custom_edit_name)
 
@@ -82,50 +82,11 @@ class ImportSequence(object):
 		self.cuts = edl.EditList(self.paths['edl'])
 		if cut_range:
 			self.cuts2 = self.cuts[cut_range[0]:cut_range[1]]
-		self
-
-	def analyze(self):
-		"""Pretty print a html list of changes that will be made"""
-		project, sequence, shots = self._get_database_records()
-		cuts = edl.EditList(self.paths['edl'])
-		#if self.cut_range:
-		#	cuts = cuts[self.cut_range[0]:self.cut_range[1]]
-
-		analyzed = Idict(a=1,
-		                 path_edl = self.paths['edl'],
-		                 path_movie=self.paths['movie_seq'])
-
-		if not shots:
-			analyzed.existing_shots = []
-			analyzed.create_shots_count = len(cuts)
-		else:
-			analyzed.existing_shots = shots
-			analyzed.create_shots_count = len(cuts) - len(shots)
-		analyzed.existing_sequence = sequence
-		analyzed.create_sequence = self._seqname if sequence is None else False
-
-		self.set_shotnames(cuts, self._seqname)
-		create_shots = []
-		for c in cuts:
-			if c.CODE not in shots:
-				create_shots.append('%s - <tt>%s - %s</tt> (%i frames)' % (c.CODE, c.edit_in, c.edit_out, c.edit_length))
-		analyzed.create_shots = '<br>'.join(create_shots)
-##		create_shots = [x for x in shotnames if x not in shots]
-##		if not shots:
-##			create_shots_txt = '%s <i>to</i> %s' % (create_shots[0], create_shots[-1])
-####			', '.join(create_shots[:5])
-####			create_shots_txt += '<br><i>[trunctated %i shots]</i><br>' % (len(cuts)-10)
-####			create_shots_txt += ', '.join(create_shots[-5:])
-##			analyzed.create_shots = create_shots_txt
-##		else:
-##			analyzed.create_shots = ', '.join(create_shots)
-		return analyzed
 
 
 	def execute(self,
 	            overwrite_data = True,
 	            auto_name_shots = False,
-	            shotnames = None,
 	            dry_run = None,
 	            create_thumbnails = True,
 	            ):
@@ -134,21 +95,19 @@ class ImportSequence(object):
 		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 
-		self.project, self.sequence, self.shots = self._get_database_records()
+		self.project, self.sequence, self.shots = self.get_database_records()
 
 		_pickle_shots_before = _extract_shots(self.shots)
 
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
-			self.set_shotnames() # todo: set cut.ORPHAN
+			self._set_shotnames(self.cuts, self.shots) # todo: set cut.ORPHAN
 		else:
-			self.match_cuts_to_shots()
+			self._match_cuts_to_shots()
 
 		for i, cut in enumerate(self.cuts):
-			if shotnames and cut.CODE not in shotnames:
-				continue
 			# Create shots in db if they dont exist; update existing ones with data from edl
-			shot = self.create_or_update_shot(cut, overwrite_data)
+			shot = self._create_or_update_shot(cut, overwrite_data)
 			version = create_version(shot, cut, self.paths)
 
 		#picklefile.write(pickledata, pickle=True)
@@ -157,13 +116,13 @@ class ImportSequence(object):
 		if not self.dry_run:
 			Project.commit()
 			if create_thumbnails:
-				self.do_imseq_thumbnails()
+				self._do_imseq_thumbnails()
 		else:
 			print 'dry_run is True. Nothing changed'
-			#self.do_imseq_thumbnails()
+			#self._do_imseq_thumbnails()
 
 			# Make thumbnails
-			#self.do_imseq_thumbnails()
+			#self._do_imseq_thumbnails()
 
 		_pickle_shots_after = _extract_shots(self.shots)
 		self.pickle_result = _pickle_shots(self._seqname,
@@ -175,7 +134,14 @@ class ImportSequence(object):
 		                                   cutlist = self.cuts)
 
 
-	def _get_database_records(self, auto_create=False):
+
+	def analyze(self):
+		"""Pretty print a html list of changes that will be made"""
+		project, sequence, shots = self.get_database_records()
+		return _PreviewChanges(self, project, sequence, shots)
+
+
+	def get_database_records(self, auto_create=False):
 		if self.project:
 			return self.project, self.sequence, self.shots
 		project = Project.find_one(Project.code==self._projectname)
@@ -202,7 +168,7 @@ class ImportSequence(object):
 		return project, sequence, shots
 
 
-	def set_shotnames(self, cuts, seqname):
+	def _set_shotnames(self, cuts, seqname):
 		"""Auto rename shots in cut list according to Qvisten standard - {seqname}_s001.0 etc"""
 		# TODO: Check if names are correct already
 		names = []
@@ -213,7 +179,7 @@ class ImportSequence(object):
 		return names
 
 
-	def match_cuts_to_shots(self):
+	def _match_cuts_to_shots(self):
 		cuts_by_name = dict((x.clip_name[:13],x) for x in self.cuts)
 		if len(cuts_by_name) != len(self.cuts):
 			raise Exception('duplicate names in edl')
@@ -236,15 +202,15 @@ class ImportSequence(object):
 		return orphans
 
 
-	def create_or_update_shot(self, cut, overwrite_data):
+	def _create_or_update_shot(self, cut):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
 		code = cut.CODE#clip_name[:13]
 ##		print code, cut.edit_in.frame, cut.edit_out.frame
 
 		SHOT = self.shots.get(code)
 		if SHOT:
-			if overwrite_data:
-				changes = apply_cutdata_to_shot(self, SHOT, cut, self.paths['audio'])
+			if self.overwrite_data:
+				changes = apply_cutdata_to_shot(SHOT, cut)
 				if changes:
 					self.changes.append(changes)
 			self.all_shots.append(SHOT)
@@ -258,7 +224,7 @@ class ImportSequence(object):
 		return SHOT
 
 
-	def do_imseq_thumbnails(self):
+	def _do_imseq_thumbnails(self):
 		#if USE_MOVIE:
 		#	raise Exception('using movie, bitch')
 		import qshot.thumbnail_party as filmstrip
@@ -275,11 +241,11 @@ def create_shot(SELF, project, sequence, cut, audio_path):
 		shot.project = project
 		shot.sequence = sequence
 		shot.add_to_session()
-	changed = apply_cutdata_to_shot(SELF, shot, cut, audio_path)
+	changed = apply_cutdata_to_shot(shot, cut)
 	return shot
 
 
-def apply_cutdata_to_shot(SELF, shot, cut, audio_path):
+def apply_cutdata_to_shot(shot, cut):
 	# not sure if cut_in/out should be same
 	change_values = {
 	    'cut_in':   cut.edit_in.frame,
@@ -288,7 +254,7 @@ def apply_cutdata_to_shot(SELF, shot, cut, audio_path):
 	    'edit_out': cut.edit_out.frame-1,
 	}
 	changed = {'shotname': shot.code,
-	           'old_length': shot.cut_duration}
+	           'length': [shot.cut_duration]}
 	for k, new_value in change_values.items():
 		old_value = getattr(shot, k)
 		if old_value != new_value:
@@ -299,13 +265,13 @@ def apply_cutdata_to_shot(SELF, shot, cut, audio_path):
 	if len(changed) == 2:
 		changed = None
 	else:
-		changed['new_length'] = shot.cut_duration
-		if shot.id and changed['new_length'] != changed['old_length']:
-			msg = '<font color=green>  Change <b>%s</b> length from %s to %s</font><br>' \
-			    % (changed['shotname'],
-			       changed['old_length'],
-			       changed['new_length'])
-			SELF.messages[shot.code] = msg
+		changed['length'].append(shot.cut_out-shot.cut_in+1)
+##		if shot.id and changed['new_length'] != changed['old_length']:
+##			msg = '<font color=green>  Change <b>%s</b> length from %s to %s</font><br>' \
+##			    % (changed['shotname'],
+##			       changed['old_length'],
+##			       changed['new_length'])
+##			#SELF.messages[shot.code] = msg
 
 ####	shot.audio =    audio_path
 ####	shot.audio_offset = cut.edit_in.frame
@@ -429,11 +395,11 @@ class EditPaths(sdict):
 
 		for k in sorted(paths.keys()):
 			if k == 'imseq_dest':
-				self._data.append([k, None, paths[k]])
+				self._data.append([k, '', paths[k]])
 			else:
 				v = paths[k]
 				if k in ('edit_version', 'seqname', 'edit_version_name'):
-					self._data.append([k, None, paths[k]])
+					self._data.append([k, '', paths[k]])
 				else:
 					path = Path(v.format(**paths))
 					exists = (path.exists() if k in ('root','edl','audio')\
@@ -512,6 +478,85 @@ def _extract_shots(shots, strip_thumbnails=False):
 	return pickleshots
 
 
+class _PreviewChanges(sdict):
+	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
+
+	def __init__(self, importer, project, sequence, shots):
+		imp = importer
+		cuts = edl.EditList(imp.paths['edl'])
+		#if self.cut_range:
+		#	cuts = cuts[self.cut_range[0]:self.cut_range[1]]
+
+		self.path_edl = imp.paths['edl'],
+		self.path_movie=imp.paths['movie_seq']
+
+		if not shots:
+			self.existing_shots = []
+			self.create_shots_count = len(cuts)
+		else:
+			self.existing_shots = shots.values()
+			self.create_shots_count = len(cuts) - len(shots)
+		self.existing_sequence = sequence
+		self.create_sequence = imp._seqname if sequence is None else False
+
+		imp._set_shotnames(cuts, imp._seqname)
+		create_shots = []
+		for c in cuts:
+			if c.CODE not in shots:
+				#create_shots.append('%s - <tt>%s - %s</tt> (%i frames)' % (c.CODE, c.edit_in, c.edit_out, c.edit_length))
+				create_shots.append(c)
+		self.create_shots = edl.EditList(create_shots)._repr_html_()
+
+		self.edit_changes(shots, cuts)
+
+	def edit_changes(self, shots, cuts):
+		changes = {}
+		for c in cuts:
+			if c.CODE in shots:
+				s = sdict(shots[c.CODE].extract())
+				x =  apply_cutdata_to_shot(s, c)
+				if x:
+					changes[c.CODE] = x
+		if changes:
+			self.edit_changes = self.make_table(changes)
+		else:
+			self.edit_changes = None
+
+	def make_table(self, changes):
+		change_table = []
+		columns = ['shot','edit_in','edit_out','cut_in','cut_out','length']
+		for shotname, change in changes.items():
+			entry = [shotname]
+			for key in columns[1:]:
+				if key not in change:
+					entry.append('')
+				elif change[key][0] != change[key][1]:
+##					entry.append(('<font color=grey>old:</font> %i<br>'
+##					              '<font color=grey>new:</font> %i'
+##					            % (change[key][0], change[key][1])))
+					#entry.append(('%i <span class="glyphicon glyphicon-arrow-right"></span> %i' % (change[key][0], change[key][1])))
+					entry.append(('%i > %i' % (change[key][0], change[key][1])))
+				else:
+					entry.append('<font color=grey>unchanged: %s</font>'% change[key][0])
+			change_table.append(entry)
+
+		import jinja2
+		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+		html = html.render(headers=columns, rows=change_table)
+		return html
+
+
+##		create_shots = [x for x in shotnames if x not in shots]
+##		if not shots:
+##			create_shots_txt = '%s <i>to</i> %s' % (create_shots[0], create_shots[-1])
+####			', '.join(create_shots[:5])
+####			create_shots_txt += '<br><i>[trunctated %i shots]</i><br>' % (len(cuts)-10)
+####			create_shots_txt += ', '.join(create_shots[-5:])
+##			self.create_shots = create_shots_txt
+##		else:
+##			self.create_shots = ', '.join(create_shots)
+
+
 def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_shots=False):
 	result = {}
 	#project = Project.find_one(Project.code==projectname)
@@ -542,4 +587,4 @@ if __name__=='__main__':
 	#result = batch_import('hakkebakke', NEW_SHIT, auto_name_shots=True)
 	importer = ImportSequence('hakkebakke', 'q020.0', edit_version = 2)
 	print importer.analyze()
-	importer.execute(dry_run=True)
+	importer.execute(dry_run=False)

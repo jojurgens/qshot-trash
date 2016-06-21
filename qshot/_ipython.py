@@ -6,9 +6,8 @@ def import_animatic__ImportSequence(self):
     <tr>
 {% for row in rows %}
     <tr>
-    {% for v in row %}
-        <td >{{ v }}</td>
-    {% endfor %}
+	<td style="text-align:right; font-weight:bold">{{ row[0] }}</td>
+	<td >{{ row[1] }}</td>
     </tr>
 {% endfor %}
  </table>"""
@@ -23,13 +22,7 @@ def import_animatic__ImportSequence(self):
 	html = html.render(rows=rows)
 	return html
 
-
-def import_animatic__EditPath(self):
-	import jinja2
-	title = False
-	header = True
-	footer = None
-	template = """
+LIST_TABLE_TEMPLATE = """
 <!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
@@ -48,16 +41,26 @@ def import_animatic__EditPath(self):
     </tr>
 {% endfor %}
  </table>"""
-	columns = 'key path exists'.split(' ')
+
+def import_animatic__EditPath(self):
+	import jinja2
+	title = False
+	header = True
+	footer = None
+	columns = 'key exists value'.split(' ')
 	keys = sorted(self.__dict__.keys())
 	rows = [(k, self.__dict__[k]) for k in keys]
+##	for row in rows:
+##		for k in ['animatic_name','edit_version',
+##			if v is None:
+
 ##		for i, c in enumerate(self):
 ##			c = c.copy()
 ##			c.update(c['all_data'])
 ##			c['i'] = i
 ##			data.append([c[x] for x in columns])
 
-	html = jinja2.Environment().from_string(template)
+	html = jinja2.Environment().from_string(LIST_TABLE_TEMPLATE)
 	html = html.render(headers=['key','path','exists'], rows=self._data,
                        slef=self._repr_object(html=True))
 	return html
@@ -83,15 +86,17 @@ def edl__EditList(self):
     </tr>
 {% endfor %}
  </table>"""
-	columns = 'num clip_name edit_in edit_out edit_in_fr edit_out_fr source_in source_out source_in_fr source_out_fr extra_lines'.split(' ')
+	columns = ('number clip_name edit_in edit_out edit_in_fr edit_out_fr '
+	           'source_in source_out source_in_fr source_out_fr').split(' ')
+	headers = ('num name edit_in_tc edit_out_tc edit_in edit_out '
+	           'source_in_tc source_out_tc source_in source_out').split(' ')
 	data = []
 	for i, cut in enumerate(self): # cut = self[0]
 		data.append([cut[x] for x in columns])
-		data[-1].insert(0, i)
-		data[-1][-1] = '<br>'.join(cut.lines[2:])
+		#data[-1][0] = i
 
 	html = jinja2.Environment().from_string(template)
-	html = html.render(headers=columns, rows=data)
+	html = html.render(headers=headers, rows=data)
 	return html
 
 def edl__Cut(self):
