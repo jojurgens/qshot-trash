@@ -17,44 +17,47 @@ import __init__
 ##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
 ##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
 ##    return imported
-##  
+##
 ##  __builtin__.__import__ = newimp
 ##
 ##if __name__=='__main__':
 ##  _track_imports()
 ##
 ##  import projex.sorting
-##  import projex.enum 
+##  import projex.enum
 ##  import projex.text
 ##
 ##  import projexui.resources
-##  import projexui.xexporter  
+##  import projexui.xexporter
 ##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter 
+##  import projexui.xpainter
 ##  from projexui.widgets.xtreewidget import *
-##  
+##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
 
 
 
 tm = time.time()
-from projexui.widgets.xtreewidget import *
+import projexui.widgets.xtreewidget.xtreewidget as xtree
 
 
-def assetList(projectname):
+def assetList(parent, projectname):
 
-	widget = XTreeWidget(None)
-
+	widget = xtree.XTreeWidget(parent)
+	#isinstance(widget, XTreeWidget)
+	#widget.se
 	header = QtGui.QTreeWidgetItem(['',"Name"])
-	widget.setHeaderItem(header) 
-	widget.header().hide()
+	widget.setHeaderItem(header)
+	#widget.header().hide()
 
 	widget.setColumnWidth(0, 40)
 	widget.setMouseTracking(True)
 	widget._hoverHack = True
-	widget.setHoverMode(XTreeWidget.HoverMode.HoverItems)
+	widget.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
 	widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+	widget.setFilteredColumns([1])
+
 
 	loadAssetList(widget, projectname)
 	#root = QtGui.QTreeWidgetItem(widget, ["root"])
@@ -83,22 +86,56 @@ def loadAssetList(widget, projectname):
 		typItem = QtGui.QTreeWidgetItem(widget, [typ])
 		widget.setFirstItemColumnSpanned(typItem, True)
 		for ass in assets:
-			item = QtGui.QTreeWidgetItem(typItem, ['', ass['code']])
+			item = QtGui.QTreeWidgetItem(typItem, [ass['id'], ass['code']])
 			item.setData(0, 0, ass)
 
 	widget.expandToDepth(1)
 	return project, assets
 
+
+class SearchListWidget(QtGui.QWidget):
+	def __init__(self, parent):
+		super(SearchListWidget, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		from qshot.qt.widgets.lineEdit import ClearableLineEdit
+
+		self.searchLine = ClearableLineEdit(self)
+		self.searchLine.setPlaceholderText('Filter Items')
+
+		widget = xtree.XTreeWidget(self)
+		#isinstance(widget, XTreeWidget)
+		#widget.se
+		header = QtGui.QTreeWidgetItem(['',"Name"])
+		widget.setHeaderItem(header)
+		#widget.header().hide()
+
+		widget.setColumnWidth(0, 40)
+		widget.setMouseTracking(True)
+		widget._hoverHack = True
+		widget.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
+		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		widget.setFilteredColumns([1])
+		self.listWidget = widget
+
+		self.searchLine.textChanged.connect(self.listWidget.filterItems)
+		lay.addWidget(self.searchLine)
+		lay.addWidget(self.listWidget)
+
+	def load(self, *args, **kwargs):
+		self.listWidget.load(*args, **kwargs)
+
+
 if __name__=='__main__':
 	app = QtGui.QApplication([])
 	#from projexui.widgets.xtreewidget.xtreewidget import _demo
 	# print round(time.time()-tm, 3)
-	widget = assetList('knutsen')
+	widget = SearchListWidget(None)
+	loadAssetList(widget.listWidget, 'elias')
 
 	def onClicked(item, colnum):
 		print item.text(colnum)
 		print item.data(0, 0)
-	widget.itemClicked.connect(onClicked)
+	widget.listWidget.itemClicked.connect(onClicked)
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)

@@ -50,6 +50,8 @@ def refresh():
 	reload(winscratch)
 	##reload(publish_scratch)
 
+
+
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
 	_closed = QtCore.Signal()
@@ -208,7 +210,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 
-			self.currentEntity = widget.lazyAssModelHack[key]
+			self.currentEntity = widget.listWidget.lazyAssModelHack[key]
 			self.APP.set_context(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
 		else:

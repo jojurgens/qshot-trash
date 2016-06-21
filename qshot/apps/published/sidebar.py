@@ -3,20 +3,25 @@ import sys, os
 import qshot
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
-from qshot.qt.projexui.xwidgets import xtreewidget
+import qshot.qt.projexui
+import projexui.widgets.xtreewidget.xtreewidget as xtree
 import qshot.config_tasks as cnf_tasks
 import qshot._config.status as cnf_status
 from qshot.loggers import register_logger, get_logname
 import qshot.gui.widgets.projectmenu as projectmenu
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.lib.debug as qsdebug
 
 CACHE = Path(Path(__file__).parent, '/_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
 
+SHOW_WORKCONTEXT_MENU = True
+SHOW_DEBUG_BUTTONS = False
 
 class SideBar(QtGui.QWidget):
 	def __init__(self, parent, MEGA):
-		assert parent is not None
+		#assert parent is not None
 		super(SideBar, self).__init__(parent)
 		#self._widget = QtGui.QWidget(self)
 		self.APP = MEGA
@@ -30,39 +35,95 @@ class SideBar(QtGui.QWidget):
 				self.projectButton.setText(self.APP.project.get('name', self.APP.project['code']))
 				self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
-		self._contextComboWidget = QtGui.QWidget(self)
-		if WITH(self._contextComboWidget):
-			lay = QtGui.QHBoxLayout(self._contextComboWidget)
-			lab = QtGui.QLabel('Work Context')
 
-			combo = QtGui.QComboBox(self)
-			for label in ['Asset','Animate','Light','Comp']:
-				combo.addItem(label)
-			lay.addWidget(lab)
-			lay.addWidget(combo)
-			self._contextComboWidget.setContentsMargins(0,0,5,5)
-			lay.setContentsMargins(0,0,0,0)
-
-		self.assetList = AssetTocWidget(self)
+		self.assetList = SearchListWidget(self)
 		if WITH(self.assetList):
 			projectname = self.APP.project.get('code')
 			if projectname:
 				self.assetList.load(self.APP.project.get('code'))
 			#self.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(self.assetList, *x))
 		#self._log.debug('_buildSidebar done')
+		mainLayout = QtGui.QVBoxLayout(self)
 
-		layout = QtGui.QVBoxLayout(self)
-		if WITH(layout):
-			self.setLayout(layout)
-			layout.addWidget(self.projectButton)
-			layout.addWidget(self._contextComboWidget)
-			layout.addWidget(self.assetList)
-			layout.setContentsMargins(0,0,0,0)
-		self.setContentsMargins(10,0,5,0)
-		self.setFixedWidth(180)
+		if WITH(mainLayout):
+			self.setLayout(mainLayout)
+			mainLayout.addWidget(self.projectButton)
+			mainLayout.addWidget(self.assetList)
+			mainLayout.setContentsMargins(0,0,0,0)
+			mainLayout.setSpacing(0)
+
+		if SHOW_DEBUG_BUTTONS:
+			debugButtons = QtGui.QHBoxLayout()
+			if WITH(debugButtons):
+				wingButton = qsdebug.build_reload_button(self)
+				reloadButton = qsdebug.build_wing_button(self)
+				debugButtons.addWidget(wingButton)
+				debugButtons.addWidget(reloadButton)
+				debugButtons.addItem(QtGui.QSpacerItem(1, 1,
+				                                       QtGui.QSizePolicy.Expanding,
+				                                       QtGui.QSizePolicy.Minimum))
+				mainLayout.insertLayout(0, debugButtons)
+
+		if SHOW_WORKCONTEXT_MENU:
+			self._contextComboWidget = QtGui.QWidget(self)
+			if WITH(self._contextComboWidget):
+				lay = QtGui.QHBoxLayout(self._contextComboWidget)
+				lab = QtGui.QLabel('Work Context')
+
+				combo = QtGui.QComboBox(self)
+				for label in ['Asset','Animate','Light','Comp']:
+					combo.addItem(label)
+				lay.addWidget(lab)
+				lay.addWidget(combo)
+				self._contextComboWidget.setContentsMargins(0,0,5,5)
+				lay.setContentsMargins(0,0,0,0)
+				mainLayout.addWidget(self._contextComboWidget)
+
+		self.setContentsMargins(10,5,5,0)
+		self.setFixedWidth(250)
 
 
-class AssetTocWidget(xtreewidget.XTreeWidget):
+class SearchListWidget(QtGui.QWidget):
+	itemClicked = QtCore.Signal(object, int)
+
+	def __init__(self, parent):
+		super(SearchListWidget, self).__init__(parent)
+		self.setContentsMargins(0,0,0,0)
+		lay = QtGui.QVBoxLayout(self)
+		from qshot.qt.widgets.lineEdit import ClearableLineEdit
+
+		self.searchLine = ClearableLineEdit(self)
+		self.searchLine.setPlaceholderText('Filter Items')
+
+		widget = AssetTocWidget(self)
+		isinstance(widget, xtree.XTreeWidget)
+		header = QtGui.QTreeWidgetItem(['',"Name"])
+		widget.setHeaderItem(header)
+
+		widget.setColumnWidth(0, 40)
+		widget.setMouseTracking(True)
+		widget._hoverHack = True
+		widget.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
+		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		widget.setFilteredColumns([1])
+		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
+		self.listWidget = widget
+
+		self.searchLine.textChanged.connect(
+		    lambda x: self.listWidget.filterItems(x, filterColumnsHack=[0]))
+		lay.addWidget(self.searchLine)
+		lay.addWidget(self.listWidget)
+
+	def load(self, *args, **kwargs):
+		self.listWidget.load(*args, **kwargs)
+
+	def saveSettings(self):
+		self.listWidget.saveSettings()
+
+
+
+
+class AssetTocWidget(xtree.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
 	def __init__(self, parent):
 		super(AssetTocWidget, self).__init__(parent)
@@ -73,14 +134,10 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 		self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
 		self.header().hide()
 
-		# hackety hock - we set task/asset id on each item, then will use
-		# these two dicts to get hold of actual entity data
-		self.lazyAssModelHack = {}
-
 		self.setColumnWidth(0, 30)
 		self.setMouseTracking(True)
 		self._hoverHack = True
-		self.setHoverMode(xtreewidget.XTreeWidget.HoverMode.HoverRows)
+		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
@@ -90,6 +147,11 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 
 	def load(self, projectname):
 		self._log.info("AssetTocWidget.load('%s')" % projectname)
+
+		# hackety hock - we set task/asset id on each item, then we'll use
+		# these two dicts to get hold of actual entity data
+		self.lazyAssModelHack = {}
+
 		self.projectname = projectname
 		widget = self
 		widget.clear()
@@ -105,12 +167,14 @@ class AssetTocWidget(xtreewidget.XTreeWidget):
 			widget.setFirstItemColumnSpanned(typeItem, True)
 
 			for ass in assets:
-				assetItem = QtGui.QTreeWidgetItem(typeItem)#, ['', ass['code']])
-				assetItem.setData(1, Qt.DisplayRole, ass['code'])
-				key = ('Asset',ass['id'])
-				assetItem.setData(1, Qt.EditRole, key)
+				stupidHack = ('Asset',ass['id'],ass['code'])
+				assetItem = QtGui.QTreeWidgetItem(typeItem)
+				#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
+				#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
 
-				self.lazyAssModelHack[key] = ass
+				assetItem.setData(1, Qt.DisplayRole, ass['code'])
+				assetItem.setData(1, Qt.EditRole, stupidHack)
+				self.lazyAssModelHack[stupidHack] = ass
 				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
 # task submenu disabled for now
 ##				for task in ass['_tasks']:
@@ -202,7 +266,7 @@ def fetch_assets_tasks(projectname):
 
 	tm = tm_total = time.time()
 	assets = find('Asset', project=projectname,
-                  query_name='fetch_assets_tasks')
+	              query_name='fetch_assets_tasks')
 	assets.execute()
 	##print 'published.sidebar: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
 	tm = time.time()
@@ -268,7 +332,7 @@ if __name__=='__main__':
 		project = {'code': 'elias'}
 	qapp = QtGui.QApplication([])
 	widget = SideBar(None, App())
-	widget.resize(300, 800)
+	widget.resize(400, 800)
 	widget.assetList.load('elias')
 	'odd'
 
