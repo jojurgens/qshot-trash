@@ -17,8 +17,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		emit = self.signal_command.emit
 		entity_arg = {'entities': self.selectedEntities()}
 		config = _ACTIONS[name].copy()
-		config.pop('shortcut')
-		return  qth.makeAction(self, 
+		config.pop('shortcut', '')
+		return  qth.makeAction(self,
                                callback = lambda: emit(name, entity_arg),
                                enabled = enabled,
                                **config)
@@ -54,14 +54,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				for name, enabled in (['integrator_open_file', True],
 				                      ['integrator_import_file', not is_current_file],
 				                      ['integrator_reference_file', not is_current_file],
+				                      ['integrator_reference_workfile', not is_current_file],
+				                      ['integrator_reference_pubfile', not is_current_file],
 				                      ['','']):
 					if not name:
 						self.addSeparator()
 					else:
-						self.createAction(name, enabled)	
+						self.createAction(name, enabled)
 				self.addSeparator()
 
-				
+
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
 		               ima.icon('fileopen'),

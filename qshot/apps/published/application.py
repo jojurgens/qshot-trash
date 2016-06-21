@@ -88,7 +88,8 @@ class PublishApp(_qshot_core.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 		if operation in ('integrator_open_file', 'integrator_import_file',
-		                 'integrator_reference_file', 'integrator_launch_file',
+		                 'integrator_reference_file', 'integrator_reference_workfile',
+		                 'integrator_reference_pubfile', 'integrator_launch_file',
 		                 'integrator_create_file', 'register_existing_file'):
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 

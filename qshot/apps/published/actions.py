@@ -57,9 +57,21 @@ _ACTIONS = {
 
     'integrator_reference_file': {'label': 'Reference',
                                   'icon': qicons.qshot.maya3_reference,
-                                  'shortcut': 'Ctrl+R',
+                                  #'shortcut': 'Ctrl+R',
                                   'tooltip': _tooltip('integrator_reference_file',
-                                                     'Create reference')},
+                                                      'Create reference')},
+
+    'integrator_reference_workfile': {'label': 'Reference WorkFile (ma)',
+                                      'icon': qicons.qshot.maya3_reference,
+                                      #'shortcut': 'Ctrl+R',
+                                      'tooltip': _tooltip('integrator_reference_file',
+                                                          'Create reference')},
+
+    'integrator_reference_pubfile': {'label': 'Reference PubFile (mb)',
+                                     'icon': qicons.qshot.maya3_reference,
+                                     'shortcut': 'Ctrl+R',
+                                     'tooltip': _tooltip('integrator_reference_file',
+                                                         'Create reference')},
 
     'register_existing_file': {'label': 'Register',
                                #'menulabel':'Register in database',
@@ -88,15 +100,6 @@ _ACTIONS = {
                            'tooltip': _tooltip('integrator_save_as',
                                               'Save current file as the default workfile for selected task')},
 }
-
-
-##		actions['integrator_reference_file'] = \
-##		    qth.makeAction(self, 'Reference',
-##		                   lambda: emit('integrator_reference_file'),
-##		                   maya_refr,
-##		                   shortcut = 'Ctrl+R',
-##		                   tooltip = _tooltip('integrator_reference_file',
-##		                                     'Create reference'))
 
 
 ##		actions['integrator_import_file'] = \

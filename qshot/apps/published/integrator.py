@@ -120,6 +120,12 @@ class SceneOperation(object):
 		elif operation == 'integrator_reference_file':
 			return self.integrator_reference_file(filepath, context)
 
+		elif operation == 'integrator_reference_workfile':
+			return self.integrator_reference_file(filepath, context, 'work')
+
+		elif operation == 'integrator_reference_pubfile':
+			return self.integrator_reference_file(filepath, context, 'publish')
+
 		raise NotImplementedError(operation)
 
 
@@ -155,7 +161,7 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
-	def integrator_reference_file(self, filepath, context):
+	def integrator_reference_file(self, filepath, context, what='published'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
 		filepath = Path(filepath)
 		if not filepath.exists():
