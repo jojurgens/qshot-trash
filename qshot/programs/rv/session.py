@@ -84,6 +84,7 @@ group
     {{
         float fps = {fps}
         float audioOffset = {audio_offset_seconds}
+        float _audioOffset_frames = {audio_offset_frames}
     }}
 }}
 
@@ -275,6 +276,10 @@ def _do_cut(cut, options, i, rvio=False):
 	if 'kongsberg' in cut['source'].lower()\
 	   or 'olsenbanden' in cut['source'].lower():
 		cut['fps'] = 25
+	elif cut['fps'] is None:
+		cut['fps'] = 24 # wasnt this supposed to have been fixed
+
+
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
 ##		cut['audio'] = ''
