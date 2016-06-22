@@ -126,3 +126,25 @@ def edl__Cut(self):
 	html = jinja2.Environment().from_string(template)
 	html = html.render(rows=rows)
 	return html
+
+
+
+def entitylist(columns, data, show_headers=True, template=LIST_TABLE_TEMPLATE):
+	import jinja2
+	rows = []
+	for entry in data:
+		row = []
+		for k in columns:
+			v = entry[k]
+			if hasattr(v, '_repr_object'):
+				row.append(v._repr_object(True))
+			else:
+				row.append(v)
+		rows.append(row)
+
+	html = jinja2.Environment().from_string(LIST_TABLE_TEMPLATE)
+	if show_headers:
+		html = html.render(headers=columns, rows=rows)
+	else:
+		html = html.render(rows=rows)
+	return html
