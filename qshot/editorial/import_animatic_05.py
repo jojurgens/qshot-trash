@@ -27,7 +27,7 @@ from qshot.sql.model import Project, Sequence, Shot, Version, Activity
 IMPORT_ANIMATIC_VERSION = int(Path(__file__).stem.split('_')[-1])
 USE_MOVIE = True
 OVERWRITE_MOV = True
-DRY_RUN = True
+#DRY_RUN = True
 PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
@@ -47,16 +47,16 @@ class ImportSequence(object):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, project, sequence,
+	def __init__(self, project='', sequence='',
 	             animatic_version = 1,
 	             edit_version = 1,
 	             custom_edit_name = False,
 	             cut_range = None,
-	             dry_run = DRY_RUN):
-		if dry_run:
-			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
-			Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
-
+	             #dry_run = False,
+	             **swallow):
+		for k in ('projectname','seqname'):
+			if k in swallow:
+				raise qshot.ArgumentError(k)
 		self.__dict__ = locals().copy()
 		for k in ('self', 'project', 'sequence'):
 			del(self.__dict__[k])
@@ -69,7 +69,7 @@ class ImportSequence(object):
 		self.all_versions = []
 		self.changes = []
 		self.messages = {}
-		self.dry_run = dry_run
+		self.dry_run = False
 		self.project = None
 		self.sequence = None
 		self.shots = []
@@ -78,10 +78,10 @@ class ImportSequence(object):
 		                       animatic_version, edit_version,
 		                       custom_edit_name=custom_edit_name)
 
-		cut_range = [2, 6]
+
 		self.cuts = edl.EditList(self.paths['edl'])
-		if cut_range:
-			self.cuts2 = self.cuts[cut_range[0]:cut_range[1]]
+
+
 
 
 	def execute(self,
@@ -90,8 +90,7 @@ class ImportSequence(object):
 	            dry_run = None,
 	            create_thumbnails = True,
 	            ):
-		if dry_run is not None:
-			self.dry_run = dry_run
+		self.dry_run = dry_run
 		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 
@@ -108,21 +107,17 @@ class ImportSequence(object):
 		for i, cut in enumerate(self.cuts):
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			version = create_version(shot, cut, self.paths)
-
+			version = create_version(shot, cut, self.paths, self.dry_run)
+			if not version.id: self.new_versions.append(version)
 		#picklefile.write(pickledata, pickle=True)
 
 		#print '\n'.join(sorted(self.messages.values()))
-		if not self.dry_run:
+		if not dry_run:
 			Project.commit()
 			if create_thumbnails:
-				self._do_imseq_thumbnails()
+				self.create_thumbnails()
 		else:
 			print 'dry_run is True. Nothing changed'
-			#self._do_imseq_thumbnails()
-
-			# Make thumbnails
-			#self._do_imseq_thumbnails()
 
 		_pickle_shots_after = _extract_shots(self.shots)
 		self.pickle_result = _pickle_shots(self._seqname,
@@ -202,20 +197,22 @@ class ImportSequence(object):
 		return orphans
 
 
-	def _create_or_update_shot(self, cut):
+	def _create_or_update_shot(self, cut, overwrite_data):
 		"""Create shots in db if they dont exist; update existing ones with data from edl"""
 		code = cut.CODE#clip_name[:13]
 ##		print code, cut.edit_in.frame, cut.edit_out.frame
 
 		SHOT = self.shots.get(code)
 		if SHOT:
-			if self.overwrite_data:
-				changes = apply_cutdata_to_shot(SHOT, cut)
+			if overwrite_data:
+				changes = apply_cutdata_to_shot(SHOT, cut,
+				                                self.paths['audio'], self.dry_run)
 				if changes:
 					self.changes.append(changes)
 			self.all_shots.append(SHOT)
 		else:
-			SHOT = create_shot(self, self.project, self.sequence, cut, self.paths['audio'])
+			SHOT = create_shot(self, self.project, self.sequence, cut,
+			                   self.paths['audio'], self.dry_run)
 			self.new_shots.append(SHOT)
 			self.all_shots.append(SHOT)
 			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
@@ -224,7 +221,7 @@ class ImportSequence(object):
 		return SHOT
 
 
-	def _do_imseq_thumbnails(self):
+	def create_thumbnails(self):
 		#if USE_MOVIE:
 		#	raise Exception('using movie, bitch')
 		import qshot.thumbnail_party as filmstrip
@@ -235,17 +232,17 @@ class ImportSequence(object):
 
 
 
-def create_shot(SELF, project, sequence, cut, audio_path):
+def create_shot(SELF, project, sequence, cut, audio_path, dry_run):
 	shot = Shot(code=cut.CODE, status='rdy')
-	if not DRY_RUN:
+	if not dry_run:
 		shot.project = project
 		shot.sequence = sequence
 		shot.add_to_session()
-	changed = apply_cutdata_to_shot(shot, cut)
+	changed = apply_cutdata_to_shot(shot, cut, audio_path, dry_run)
 	return shot
 
 
-def apply_cutdata_to_shot(shot, cut):
+def apply_cutdata_to_shot(shot, cut, audio_path, dry_run):
 	# not sure if cut_in/out should be same
 	change_values = {
 	    'cut_in':   cut.edit_in.frame,
@@ -259,8 +256,8 @@ def apply_cutdata_to_shot(shot, cut):
 		old_value = getattr(shot, k)
 		if old_value != new_value:
 			changed[k] = [old_value, new_value]
-			setattr(shot, k, new_value)
-			shot.cut_duration
+			if not dry_run or shot.id is None:
+				setattr(shot, k, new_value)
 
 	if len(changed) == 2:
 		changed = None
@@ -285,7 +282,7 @@ def apply_cutdata_to_shot(shot, cut):
 
 
 
-def create_version(shot, cut, paths):
+def create_version(shot, cut, paths, dry_run):
 	# todo: Check if version exists
 	movie = Path(paths['movie_seq'])
 	movie_date = movie.modified().datetime
@@ -306,7 +303,8 @@ def create_version(shot, cut, paths):
 		                  oldest = movie_date, # cheap whore
 		                  newest = movie_date, # cheap whore
 		                  master = True)
-		print 'Create', version
+		if PRINT_CREATE_VERSION:
+			print 'Create', version
 	else:
 		version
 
@@ -328,16 +326,14 @@ def create_version(shot, cut, paths):
 		if getattr(version, k) != v:
 			setattr(version, k, v)
 
-	if not DRY_RUN and not version.id:
+	if not dry_run and not version.id:
 		version.add_to_session()
-		if PRINT_CREATE_VERSION:
-			print '    ',version
 	return version
 
 # ------------------------------------------------------------------------------
 
-def expand_paths(paths):
-	paths = paths.copy()
+def expand_paths(paths1):
+	paths = paths1.copy()
 	i = 0
 	while any(['{' in p for p in paths.values() if isinstance(p, basestring)]):
 		for k,v in paths.items():
@@ -423,7 +419,7 @@ def _find_movie(moviepath):
 	moviepath = Path(moviepath)
 	name = moviepath.stem
 	movies = Path(moviepath).parent.movies()
-	for f in Path(moviepath).parent.movies():
+	for f in movies:
 		if f.stem.startswith(name):
 			return f
 	#return _find_movie(moviepath.replace('animatic1','amimatic'), retry+1)
@@ -487,8 +483,9 @@ class _PreviewChanges(sdict):
 		#if self.cut_range:
 		#	cuts = cuts[self.cut_range[0]:self.cut_range[1]]
 
-		self.path_edl = imp.paths['edl'],
+		self.path_edl = imp.paths['edl']
 		self.path_movie=imp.paths['movie_seq']
+		self.path_audio=imp.paths['audio']
 
 		if not shots:
 			self.existing_shots = []
@@ -514,7 +511,8 @@ class _PreviewChanges(sdict):
 		for c in cuts:
 			if c.CODE in shots:
 				s = sdict(shots[c.CODE].extract())
-				x =  apply_cutdata_to_shot(s, c)
+				x =  apply_cutdata_to_shot(s, c,
+				                           importer.paths['audio'], dry_run=True)
 				if x:
 					changes[c.CODE] = x
 		if changes:
@@ -579,12 +577,6 @@ def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_s
 	return result
 
 if __name__=='__main__':
-	if DRY_RUN:
-		Project.session.DONT_EVEN_THINK_ABOUT_IT = True
-		Project.session.commit = 'DONT_EVEN_THINK_ABOUT_IT'
-	changes = []
-	#NEW_SHIT = [('q020.0', 2),]
-	#result = batch_import('hakkebakke', NEW_SHIT, auto_name_shots=True)
 	importer = ImportSequence('hakkebakke', 'q020.0', edit_version = 2)
-	print importer.analyze()
+	importer.analyze()
 	importer.execute(dry_run=False)
