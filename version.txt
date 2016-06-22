@@ -1,9 +1,12 @@
 2.6.1
-2.6.1i
+2.6.1j
 doc:2.6
 released:2016-05-27
 
 ==================================================
+
+2.6.1j - 2016-06-20
+* Show bid_days on Olsenbanden 
 
 2.6.1i - 2016-06-20
 * Solan 3 details config (asset combos)
