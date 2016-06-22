@@ -898,11 +898,53 @@ def _show_splashscreen(filename):
 	QtGui.QApplication.processEvents()
 	return SPLASH
 
+_BACKGROUND_IMPORTS = False
+def background_import():
+	from qshot.qt import QtGui,Qt,QtCore
+	class NoCrashThread(QtCore.QThread):
+		def run(self):
+			from qshot.qt import QtGui,Qt,QtCore
+			self.tm_total = time.time()
+			self.tm = time.time()
+			import qshot
+			self._print_time(qshot)
+			import qshot.api
+			self._print_time(qshot.api)
+			import qshot.application
+			self._print_time(qshot.application)
+			import qshot.gui.main
+			self._print_time(qshot.gui.main)
+			import qshot.apps.published.published_window as pub
+			self._print_time(pub)
 
+		def _print_time(self, x):
+			print 'Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
+			                                         '(%s)'%round(time.time()-self.tm_total,3),
+			                                         x)
+			#time.sleep(5)
+			self.tm = time.time()
+
+	global _BACKGROUND_IMPORTS
+	if not _BACKGROUND_IMPORTS:
+		thread = NoCrashThread()
+		thread.start()
+		_BACKGROUND_IMPORTS = True
+		return thread
 
 if __name__=='__main__':
-	context = Context(['Project', u'elias', 1001],
-	                  ['Asset', u'big_blinky', 6632], [], [],
-	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-	assert context.__repr__() == context2.__repr__()
+	from qshot.qt import QtGui,Qt,QtCore
+	app = QtGui.QApplication([])
+	#widget = QtGui.QWidget()
+	#widget.show()
+	print 123
+	thread = background_import()
+	thread2 = background_import()
+	print 234
+	app.exec_()
+
+##if __name__=='__main__':
+##	context = Context(['Project', u'elias', 1001],
+##	                  ['Asset', u'big_blinky', 6632], [], [],
+##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
+##	assert context.__repr__() == context2.__repr__()
