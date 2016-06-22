@@ -14,40 +14,19 @@ _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
 
-def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
+def load(self, entity, context, loadWhat='latest_workFiles',
+         multiSelection=False, steps=None):
 	LOG.info('%s %s %s %s' % (loadWhat,steps,entity,context))
 	if isinstance(entity, basestring):
 		return [] # should return files for all assets of type
 	if not entity:
 		return []
-	path_root = entity['project']['path_root'].replace('\\', '/')+'/'
+	if not self.APP._gui_settings['multi_select']:
+		entity = entity[0]
 
-	# get all projectfiles linked to given asset
-	query = Prf.query()\
-	    .filter(Prf.assets.any(id=entity['id']))
-
-	# The default query gives us all the projectfiles on given asset - filter by
-	# workfile, release or public
-	if 'workfiles' in loadWhat:
-		query = query.filter(Prf.category=='workfile')
-	elif loadWhat=='public':
-		query = query.filter(Prf.category=='public')
-
-	# execute the query
-	all_files = api.ConnectionWrapper().execute(query)
-	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
+	all_files = _get_projectfiles(entity, loadWhat, self.APP._gui_settings['multi_select'])
 	#for f in all_files:
 	#	print f['code'],f['path_base']
-
-
-	def get_latest_files(files):
-		filedict = {}
-		for f in files:
-			key = f['name'].split('-v')[0]
-			filedict.setdefault(key, [])
-			filedict[key].append(f)
-		ffiles = [f[-1] for f in filedict.values()]
-		return ffiles
 
 	# order files into dict by category (workfile, release, public). We will be
 	# displaying only some of these categories, depending on ``loadWhat``
@@ -59,21 +38,25 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	if loadWhat ==  'all_workFiles':
 		files = [f for f in files_by_category['workfile']]
 	elif loadWhat == 'latest_workfiles':
-		files = get_latest_files(files_by_category['workfile'])
+		files = _get_latest_files(files_by_category['workfile'])
 	else:
 		files = all_files
 	del(all_files, loadWhat)
 
 	db_files_by_relpath = dict((f['path_base'],f) for f in files)
 
+	if not multiSelection:
 	"""HACKY CODE ALERT"""
 	# Now we have all the files that have been registered/published.
 	# Get the default paths for files that DONT exist.
 	# This uses the projectpaths.assetpath module, which is kind of weak
 	# and will be refactored a lot at some point
-	import qshot.projectpaths.assetpath as asspth
+		#import qshot.projectpaths.assetpath as asspth
 	#asspaths = asspth.assetdir(entity['project'], entity)
+		path_root = entity['project']['path_root'].replace('\\', '/')+'/'
 
+		## cant use context.get_default_paths(), since we may have multiple
+		## entities selected
 	default_paths = context.get_default_paths()
 
 	for f in default_paths:
@@ -113,6 +96,53 @@ def load(self, entity, context, loadWhat='latest_workFiles', steps=None):
 	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
 	return files
 
+def _get_projectfiles(entities, loadWhat, multi_select):
+	# get all projectfiles linked to given asset
+	query = Prf.query()
+
+	# The default query gives us all the projectfiles on given asset - filter by
+	# workfile, release or public
+	if 'workfiles' in loadWhat:
+		query = query.filter(Prf.category=='workfile')
+	elif loadWhat=='public':
+		query = query.filter(Prf.category=='public')
+
+	if not multi_select:
+		query = query.filter(Prf.assets.any(id=entities['id']))
+		querystr = api.format_query(query)
+	elif len(entities)==1:
+		query = query.filter(Prf.assets.any(id=entities[0]['id']))
+		querystr = api.format_query(query)
+	else:
+		ids = [x['id'] for x in entities]
+		querystr = \
+		    """SELECT ProjectFile.*
+		    FROM ProjectFile
+		    INNER JOIN x_Asset_ProjectFile
+		    ON x_Asset_ProjectFile.ProjectFile_id=ProjectFile.id
+		    WHERE x_Asset_ProjectFile.Asset_id IN (%s)""" % ','.join(map(str, ids))
+		#query = query.filter(Prf.assets.any(id=map(int, [x['id'] for x in entities])))
+		#querystr = api.format_query(query)
+		# what a goddamn hack:
+		#querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+		#                   .replace(']))',')))')
+	print querystr
+	# execute the query
+	all_files = api.db.execute(querystr)
+	print 'Result: %i files\n' % len(all_files)
+	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
+	return all_files
+
+
+
+def _get_latest_files(files):
+	filedict = {}
+	for f in files:
+		key = f['name'].split('-v')[0]
+		filedict.setdefault(key, [])
+		filedict[key].append(f)
+	ffiles = [f[-1] for f in filedict.values()]
+	return ffiles
 
 # Check file exists/date in thread
 """

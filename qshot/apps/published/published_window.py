@@ -187,8 +187,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		projectname = self.APP.project.get('code')
 		if projectname:
 			bar.assetList.load(self.APP.project.get('code'))
-
-		bar.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(bar.assetList, *x))
+			if self.APP._gui_settings['multi_select']:
+				bar.assetList.entitySelectionChanged.connect(
+					lambda x: self._onAssetListSelectionChanged(x))
+			else:
+				bar.assetList.itemClicked.connect(
+					lambda *x: self._onAssetListClicked(bar.assetList, *x))
 		self._log.debug('_buildSidebar done')
 		return bar
 
@@ -199,7 +203,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
 		page = self.fileList
-		self.fileList.load(entities[0], self.context)
+		self.fileList.load(entities, self.context)
 
 	def reloadFileLists(self):
 		self._log.debug('')
@@ -218,6 +222,23 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
+	def _onAssetListSelectionChanged(self, entities):
+		"""
+		Called when selection is changed in the sidebar's Asset list. Clears or
+		loads the FileList and subtabs"""
+
+		self._log.debug('')
+		if entities:
+			if len(entities)==1:
+				self.currentEntity = self.APP.find_one('Asset', id=entities[0]['id'])
+				self.APP.set_context(self.currentEntity, self.currentEntity.project)
+				self.loadFileList([self.currentEntity])
+			else:
+				self.currentEntity = None
+				self.APP.set_context(None, None)
+				self.loadFileList(entities)
+		else:
+			self.fileList.clear()
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -277,8 +298,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#                              'context': self.context})
 		#print self.context
 		if hasattr(self, 'contextLabel'):
+			if self.context:
 			self.contextLabel.setText(self.context.info(html=False))
 			self.contextLabel.setToolTip(self.context.info(html=True))
+			else:
+				self.contextLabel.setText('None')
+				self.contextLabel.setToolTip('')
+
 
 
 	def __settings(self): pass

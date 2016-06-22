@@ -85,9 +85,11 @@ class SideBar(QtGui.QWidget):
 
 class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
+	entitySelectionChanged = QtCore.Signal(list)
 
-	def __init__(self, parent):
+	def __init__(self, parent, MEGA):
 		super(SearchListWidget, self).__init__(parent)
+		self.APP = MEGA
 		self.setContentsMargins(0,0,0,0)
 		lay = QtGui.QVBoxLayout(self)
 		from qshot.qt.widgets.lineEdit import ClearableLineEdit
@@ -107,6 +109,8 @@ class SearchListWidget(QtGui.QWidget):
 		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		widget.setFilteredColumns([1])
 		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
+		widget.entitySelectionChanged.connect(lambda x: self.entitySelectionChanged.emit(x))
+		widget._selectionChanged.connect(lambda x: self.onSelectionChanged(x))
 		self.listWidget = widget
 
 		self.searchLine.textChanged.connect(
@@ -125,8 +129,10 @@ class SearchListWidget(QtGui.QWidget):
 
 class AssetTocWidget(xtree.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
-	def __init__(self, parent):
+	entitySelectionChanged = QtCore.Signal(list)
+	def __init__(self, parent, MEGA):
 		super(AssetTocWidget, self).__init__(parent)
+		self.APP = MEGA
 		self._log.info('')
 		self = self
 		header = QtGui.QTreeWidgetItem(['',"Name"])
@@ -140,6 +146,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		if self.APP._gui_settings['multi_select']:
+			self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
 		self.setItemDelegateForColumn(0, QCustomDelegate(self))
@@ -189,6 +197,20 @@ class AssetTocWidget(xtree.XTreeWidget):
 
 		widget.expandToDepth(0)
 		return assets
+
+	def selectionChanged(self, *selection):
+		items = self.selectedItems()
+		entities = []
+		for it in items: # it = items[0]
+			key = it.data(1, QtCore.Qt.EditRole)
+			if QtGui.PYSIDE:
+				# Strange bug - tuple is transformed to list
+				key = tuple(key)
+			entities.append(self.lazyAssModelHack[key])
+
+		#print 'onSelectionChanged', len(items), entities
+		self.entitySelectionChanged.emit(entities)
+		super(AssetTocWidget, self).selectionChanged(*selection)
 
 
 class QCustomDelegate (QtGui.QItemDelegate):

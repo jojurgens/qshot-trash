@@ -36,12 +36,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def __init__(self, parent, *args, **kwargs):
 		super(Page, self).__init__(parent, *args, **kwargs)
 
-	def load(self, parentEntity, context, selectFirstRow=True,
+	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
-		self._loadArguments_hack = (parentEntity, context)
+		self._loadArguments_hack = (parentEntities, context)
 		reload(projectfile_scratch)
 		filters = self.toolBar.getFilters()
-		files = projectfile_scratch.load(self, parentEntity, context, **filters)
+		files = projectfile_scratch.load(self, parentEntities, context, **filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
 		self.GRID.LOADER._afterLoad(files,
