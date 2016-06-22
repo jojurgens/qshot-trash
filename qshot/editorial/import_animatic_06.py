@@ -68,7 +68,7 @@ class ImportSequence(object):
 		self.all_shots = []
 		self.new_versions = []
 		self.all_versions = []
-		self.changes = []
+		self.changes = {}
 		self.messages = {}
 		self.dry_run = False
 		self.project = None
@@ -92,6 +92,7 @@ class ImportSequence(object):
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 
 		self.project, self.sequence, self.shots = self.get_database_records(auto_create=True)
+		self.sequence.audio = self.paths.audio
 
 		_pickle_shots_before = _extract_shots(self.shots)
 
@@ -114,7 +115,7 @@ class ImportSequence(object):
 
 		#print '\n'.join(sorted(self.messages.values()))
 		if not dry_run:
-			Project.commit()
+			Project.commit() # print [x for x in s.dirty]
 			if create_thumbnails:
 				self.create_thumbnails()
 		else:
@@ -122,11 +123,17 @@ class ImportSequence(object):
 
 		_pickle_shots_after = _extract_shots(self.shots)
 		self.pickle_result = _pickle_shots(self._seqname,
+		                                   self,
+		                                   save_activity = True,
+		                                   dry_run = self.dry_run,
 		                                   shots_before = _pickle_shots_before,
-		                                   shots_after  = _pickle_shots_after,
+		                                   shots_after  = _extract_shots(self.shots),
+		                                   new_shots    = [{'code':x.code,
+		                                                    'id': x.id} for x in self.new_shots],
 		                                   changes = self.changes,
 		                                   messages = self.messages,
 		                                   #args = self.args,
+		                                   paths = self.paths.serialize(),
 		                                   cutlist = self.cuts)
 
 
@@ -206,20 +213,30 @@ class ImportSequence(object):
 
 		SHOT = self.shots.get(code)
 		if SHOT:
-			if overwrite_data:
-				changes = apply_cutdata_to_shot(SHOT, cut,
-				                                self.paths['audio'], self.dry_run)
-				if changes:
-					self.changes.append(changes)
-			self.all_shots.append(SHOT)
+			print 'Use existing shot %s' % SHOT
+##			if overwrite_data:
+##				changes = apply_cutdata_to_shot(SHOT, cut,
+##				                                self.paths['audio'], self.dry_run)
+##				if changes:
+##					self.changes.append(changes)
+##			self.all_shots.append(SHOT)
 		else:
-			SHOT = create_shot(self, self.project, self.sequence, cut,
-			                   self.paths['audio'], self.dry_run)
+			#SHOT = create_shot(self, self.project, self.sequence, cut,
+			#                   self.paths['audio'], self.dry_run)
+			SHOT = Shot(code=cut.CODE, status='rdy')
+			if not self.dry_run:
+				SHOT.project = project
+				SHOT.sequence = sequence
+				SHOT.add_to_session()
 			self.new_shots.append(SHOT)
-			self.all_shots.append(SHOT)
 			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
 			print 'Create %s' % SHOT
-			#self.messages[SHOT.code] = msg
+
+		if not SHOT.id or overwrite_data:
+			changes = apply_cutdata_to_shot(SHOT, cut, self.dry_run)
+			if changes:
+				self.changes[SHOT.code] = changes
+		self.all_shots.append(SHOT)
 		return SHOT
 
 
@@ -239,17 +256,17 @@ class ImportSequence(object):
 
 
 
-def create_shot(SELF, project, sequence, cut, audio_path, dry_run):
-	shot = Shot(code=cut.CODE, status='rdy')
-	if not dry_run:
-		shot.project = project
-		shot.sequence = sequence
-		shot.add_to_session()
-	changed = apply_cutdata_to_shot(shot, cut, audio_path, dry_run)
-	return shot
+##def create_shot(SELF, project, sequence, cut, audio_path, dry_run):
+##	shot = Shot(code=cut.CODE, status='rdy')
+##	if not dry_run:
+##		shot.project = project
+##		shot.sequence = sequence
+##		shot.add_to_session()
+##	changed = apply_cutdata_to_shot(shot, cut, audio_path, dry_run)
+##	return shot
 
 
-def apply_cutdata_to_shot(shot, cut, audio_path, dry_run):
+def apply_cutdata_to_shot(shot, cut, dry_run):
 	# not sure if cut_in/out should be same
 	change_values = {
 	    'cut_in':   cut.edit_in.frame,
@@ -257,20 +274,21 @@ def apply_cutdata_to_shot(shot, cut, audio_path, dry_run):
 	    'edit_in':  cut.edit_in.frame,
 	    'edit_out': cut.edit_out.frame-1,
 	}
-	if audio_path:
-		change_values.update({'audio': audio_path,
-		                      'audio_offset': cut.edit_in.frame})
-	changed = {'shotname': shot.code,
-	           'length': [shot.cut_duration]}
+##	if audio_path:
+##		change_values.update({'audio': audio_path,
+##		                      'audio_offset': cut.edit_in.frame})
+	changed = {'length': [shot.cut_duration]}
+
 	for k, new_value in change_values.items():
 		old_value = getattr(shot, k)
 		if old_value != new_value:
 			changed[k] = [old_value, new_value]
 			if not dry_run or shot.id is None:
+				print('setattr',shot, k, new_value)
 				setattr(shot, k, new_value)
 
-	if len(changed) == 2:
-		changed = None
+	if len(changed) == 1:
+		changed = {}
 	else:
 		changed['length'].append(shot.cut_out-shot.cut_in+1)
 ##		if shot.id and changed['new_length'] != changed['old_length']:
@@ -315,6 +333,7 @@ def create_version(shot, cut, paths, dry_run):
 		if PRINT_CREATE_VERSION:
 			print 'Create', version
 	else:
+		print 'Use existing version', version
 		version
 
 	version_args = dict(code          = version_code,
@@ -420,6 +439,13 @@ class EditPaths(sdict):
 		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
 		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
 
+		self.__dict__.update(paths)
+
+	def serialize(self):
+		data = {}
+		for k,v in self.items():
+			data[k] = str(v)
+		return data
 ##		if not USE_MOVIE:
 ##			paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
 ##			paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
@@ -456,8 +482,8 @@ class EditPaths(sdict):
 ##		#if get_template:
 ##		#	return path_template
 ##		#return paths
-		self.__dict__.update(paths)
-		#self._path_template = path_template
+##		self.__dict__.update(paths)
+##		#self._path_template = path_template
 
 
 def _find_movie(moviepath):
@@ -481,8 +507,8 @@ def check_cut_duration():
 
 
 
-def _pickle_shots(seqname, **data): # args
-	f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\%s_{0}.pcl'
+def _pickle_shots(seqname, importer=None, save_activity=False, **data): # args
+	f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s_{0}.pcl'
 	         % (seqname)).append_date(now=True)
 	pickle_cutlist, pickle_data = None, None
 	try:
@@ -492,7 +518,7 @@ def _pickle_shots(seqname, **data): # args
 	except Exception as err1:
 		print 'pickle error', repr(err1), picklefile_cutlist
 
-	try:
+	try: # try again, for debugging
 		picklefile_data = Path(f.format('data'))
 		picklefile_data.write(data, pickle=True)
 		pickle_data = picklefile_data.read(pickle=True)
@@ -502,8 +528,24 @@ def _pickle_shots(seqname, **data): # args
 	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
 	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
 
-	del(f, seqname, data)
+	#del(f, seqname, data)
 
+	if save_activity:
+		shot = importer.all_shots[0]
+		activity = Activity("Imported sequence %s in project %s" % (seqname, shot.code),
+			                name='Exported audio',
+			                project_id = shot.project_id,
+			                projectname = shot.projectname,
+			                entity_code = shot.code,
+			                entity_type = 'Shot',
+			                entity_id = shot.id,
+			                shotname = shot.code,
+			                shot_id = shot.id,
+			                text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
+			                        '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
+			                data = data)
+
+	del(f, seqname, data)
 	return locals()
 
 
@@ -525,6 +567,7 @@ class _PreviewChanges(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, importer, project, sequence, shots):
+		self._importer = importer
 		imp = importer
 		cuts = edl.EditList(imp.paths['edl'])
 		#if self.cut_range:
@@ -559,7 +602,7 @@ class _PreviewChanges(sdict):
 			if c.CODE in shots:
 				s = sdict(shots[c.CODE].extract())
 				x =  apply_cutdata_to_shot(s, c,
-				                           importer.paths['audio'], dry_run=True)
+				                           self._importer.paths['audio'], dry_run=True)
 				if x:
 					changes[c.CODE] = x
 		if changes:
@@ -624,8 +667,8 @@ def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_s
 	return result
 
 if __name__=='__main__':
-	importer = ImportSequence('elias', 'q001.0',
-	                          r'N:\elias\editorial\qshot_import\q001.0_animatic1_v001')
+	importer = ImportSequence('elias', 'q007.0',
+	                          r'N:\elias\editorial\qshot_import\q007.0_animatic1_v001')
 	importer.analyze()
 	importer.paths._repr_html_()
-	importer.execute(dry_run=False)
+	importer.execute(dry_run=True)
