@@ -100,7 +100,6 @@ class ImportSequence(object):
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
 			self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
 			if any(['{}' in x.CODE for x in self.cuts]): # [x.CODE for x in self.cuts]
-				#self._set_shotnames(self.cuts) # todo: set cut.ORPHAN
 				#if any(['{}' in x.CODE for x in self.cuts]):
 				raise Exception('skdjskdksjd')
 		else:
@@ -124,13 +123,6 @@ class ImportSequence(object):
 		self.result = ChangeList(self,
 		                         dry_run       = self.dry_run,
 		                         shots_before  = self.shots_before_changes_applied)
-##		                         shots_after   = _extract_shots(self.shots),
-##		                         new_shots     = [{'code':x.code,
-##		                                           'id': x.id} for x in self.new_shots],
-##		                         changes       = self.changes,
-##		                         messages      = self.messages,
-##		                         paths         = self.paths.serialize(),
-##		                         cutlist       = self.cuts.serialize())
 		self.result.save_activity()
 		self.result.save_pickle()
 
@@ -144,9 +136,6 @@ class ImportSequence(object):
 		if self.project:
 			return self.project, self.sequence, self.shots
 		project = Project.find_one(Project.code==self._projectname)
-		#if sequence_db:
-		#	sequence = sequence_db
-		#else:
 
 		sequences = Sequence.find(Sequence.project==project,
 	                              Sequence.code==self._seqname)
@@ -211,12 +200,6 @@ class ImportSequence(object):
 		SHOT = self.shots.get(code)
 		if SHOT:
 			print 'Use existing shot %s' % SHOT
-##			if overwrite_data:
-##				changes = apply_cutdata_to_shot(SHOT, cut,
-##				                                self.paths['audio'], self.dry_run)
-##				if changes:
-##					self.changes.append(changes)
-##			self.all_shots.append(SHOT)
 		else:
 			#SHOT = create_shot(self, self.project, self.sequence, cut,
 			#                   self.paths['audio'], self.dry_run)
@@ -250,19 +233,6 @@ class ImportSequence(object):
 					print 'Created %s thumbnails in %s sec' % (s.code,round(time.time()-tm, 1))
 		print '-' * 80
 		print 'Created all thumbnails in %s sec' % round(time.time()-tm, 1)
-
-
-
-##def create_shot(SELF, project, sequence, cut, audio_path, dry_run):
-##	shot = Shot(code=cut.CODE, status='rdy')
-##	if not dry_run:
-##		shot.project = project
-##		shot.sequence = sequence
-##		shot.add_to_session()
-##	changed = apply_cutdata_to_shot(shot, cut, audio_path, dry_run)
-##	return shot
-
-
 def apply_cutdata_to_shot(shot, cut, dry_run):
 	# not sure if cut_in/out should be same
 	change_values = {
@@ -304,7 +274,6 @@ def apply_cutdata_to_shot(shot, cut, dry_run):
 ##	                             cut.edit_in.frame, cut.edit_out.frame,
 ##	                             shot.cut_duration, cut.edit_length))
 	return changed
-
 
 
 def create_version(shot, cut, paths, dry_run):
@@ -356,18 +325,6 @@ def create_version(shot, cut, paths, dry_run):
 	return version
 
 # ------------------------------------------------------------------------------
-
-##def expand_paths(paths1):
-##	paths = paths1.copy()
-##	i = 0
-##	while any(['{' in p for p in paths.values() if isinstance(p, basestring)]):
-##		for k,v in paths.items():
-##			if isinstance(v, basestring):
-##				paths[k] = v.format(**paths)
-##		i += 1
-##		if i > 1000:
-##			raise StopIteration('GODDAMNIT')
-##	return paths
 
 class EditPaths(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
@@ -421,16 +378,6 @@ class EditPaths(sdict):
 				raise Exception('Folder name doesnt end with v00x')
 			del(custom_edit_name, edit_version)
 
-		#paths = {}
-		#paths['seqname'] = seqname
-		#paths['edit_version'] = edit_version
-##		if custom_edit_name:
-##			paths['edit_version_name'] = edit_version
-##		else:
-##			paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
-##
-##		#paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
-		#paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
 
 		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
@@ -443,56 +390,6 @@ class EditPaths(sdict):
 		for k,v in self.items():
 			data[k] = str(v)
 		return data
-##		if not USE_MOVIE:
-##			paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
-##			paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
-##
-##			imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
-
-##		path_template = paths
-##		paths = expand_paths(paths)
-##
-##		paths['movie'] =_find_movie(paths['movie'])
-##		if not paths['movie']:
-##			raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
-##
-##		#if PRINT_PATHS:
-##		self._data = []
-##
-##		for k in sorted(paths.keys()):
-##			if k == 'imseq_dest':
-##				self._data.append([k, '', paths[k]])
-##			else:
-##				v = paths[k]
-##				if k in ('edit_version', 'seqname', 'edit_version_name'):
-##					self._data.append([k, '', paths[k]])
-##				else:
-##					path = Path(v.format(**paths))
-##					exists = (path.exists() if k in ('root','edl','audio')\
-##				              else path.parent.exists())
-##					self._data.append([k, exists, path])
-##
-##					if PRINT_PATHS:
-##						print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
-##					                                                     path=path,
-##					                                                     exists=exists)
-##		#if get_template:
-##		#	return path_template
-##		#return paths
-##		self.__dict__.update(paths)
-##		#self._path_template = path_template
-
-
-def _find_movie(moviepath):
-	#if retry > 10:
-	#	raise Exception('goddamn')
-	moviepath = Path(moviepath)
-	name = moviepath.stem
-	movies = Path(moviepath).parent.movies()
-	for f in movies:
-		if f.stem.startswith(name):
-			return f
-	#return _find_movie(moviepath.replace('animatic1','amimatic'), retry+1)
 
 def check_cut_duration():
 	shots = m.Shot.find(m.Shot.projectname=='hakkebakke')
@@ -504,7 +401,7 @@ def check_cut_duration():
 
 
 class ChangeList(object):
-	def __init__(self, importer, dry_run=False, **data): # args
+	def __init__(self, importer, dry_run=False, **data):
 		self.importer = importer
 		self.dry_run = dry_run
 		self.data = data
@@ -646,9 +543,6 @@ class ChangePreview(sdict):
 				if key not in change:
 					entry.append('')
 				elif change[key][0] != change[key][1]:
-##					entry.append(('<font color=grey>old:</font> %i<br>'
-##					              '<font color=grey>new:</font> %i'
-##					            % (change[key][0], change[key][1])))
 					#entry.append(('%i <span class="glyphicon glyphicon-arrow-right"></span> %i' % (change[key][0], change[key][1])))
 					entry.append(('%i > %i' % (change[key][0], change[key][1])))
 				else:
@@ -660,38 +554,6 @@ class ChangePreview(sdict):
 		html = html.render(headers=columns, rows=change_table)
 		return html
 
-
-##		create_shots = [x for x in shotnames if x not in shots]
-##		if not shots:
-##			create_shots_txt = '%s <i>to</i> %s' % (create_shots[0], create_shots[-1])
-####			', '.join(create_shots[:5])
-####			create_shots_txt += '<br><i>[trunctated %i shots]</i><br>' % (len(cuts)-10)
-####			create_shots_txt += ', '.join(create_shots[-5:])
-##			self.create_shots = create_shots_txt
-##		else:
-##			self.create_shots = ', '.join(create_shots)
-
-
-def batch_import(projectname, entries, prompt=False, shotnames=None, auto_name_shots=False):
-	result = {}
-	#project = Project.find_one(Project.code==projectname)
-	for seqname, edit_version in entries:
-		importer = ImportSequence(projectname, seqname,
-		                          edit_version = edit_version)
-		importer.main(move_to_shotfolders = False,
-		              auto_name_shots = auto_name_shots,
-		              overwrite_data = True,
-		              shotnames = shotnames)
-		result[seqname] = importer
-
-	print '<body style="font-family:courier">'
-	for seq in sorted(result.keys()):
-		importer = result[seq]
-		print '<h3>%s</h3>' % seq
-		for shot in sorted(importer.messages.keys()):
-			print importer.messages[shot]
-		print '<hr>'
-	return result
 
 if __name__=='__main__':
 	importer = ImportSequence('elias', 'q007.0',
