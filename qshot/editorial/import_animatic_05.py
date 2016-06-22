@@ -36,6 +36,7 @@ PROJECT_ROOT_HACKBANG = {
 }
 PRINT_CREATE_VERSION = True
 PRINT_PATHS = False
+PATH_VERSION = 2
 
 class ImportSequence(object):
 	"""
@@ -344,73 +345,142 @@ def expand_paths(paths1):
 			raise StopIteration('GODDAMNIT')
 	return paths
 
-class EditPaths(sdict):
-	_repr_html_ = qshot._ipython.import_animatic__EditPath
+if PATH_VERSION==1:
+	class __EditPaths(sdict):
+		_repr_html_ = qshot._ipython.import_animatic__EditPath
 
-	def __init__(self, projectname,
-	             seqname,
-	             animatic_version = 1,
-	             edit_version = 1,
-	             get_template = False,
-	             custom_edit_name=False):
-		self._args = locals().copy()
-		self._args.pop('self')
+		def __init__(self, projectname,
+			         seqname,
+			         animatic_version = 1,
+			         edit_version = 1,
+			         get_template = False,
+			         custom_edit_name=False):
+			self._args = locals().copy()
+			self._args.pop('self')
 
-		paths = {}
-		paths['seqname'] = seqname
-		paths['edit_version'] = edit_version
-		if custom_edit_name:
-			paths['edit_version_name'] = edit_version
-		else:
-			paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
-		paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
-		paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
-		paths['seq']       = '{root}/editorial/sequences/{seqname}'
-
-		paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
-		paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
-		#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
-		paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
-		paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
-
-		if not USE_MOVIE:
-			paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
-			paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
-
-			imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
-
-		path_template = paths
-		paths = expand_paths(paths)
-
-		paths['movie_seq'] =_find_movie(paths['movie_seq'])
-		if not paths['movie_seq']:
-			raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
-
-		#if PRINT_PATHS:
-		self._data = []
-
-		for k in sorted(paths.keys()):
-			if k == 'imseq_dest':
-				self._data.append([k, '', paths[k]])
+			paths = {}
+			paths['seqname'] = seqname
+			paths['edit_version'] = edit_version
+			if custom_edit_name:
+				paths['edit_version_name'] = edit_version
 			else:
-				v = paths[k]
-				if k in ('edit_version', 'seqname', 'edit_version_name'):
+				paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
+			paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
+			paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
+			paths['seq']       = '{root}/editorial/sequences/{seqname}'
+
+			paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
+			paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
+			#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
+			paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
+			paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
+
+			if not USE_MOVIE:
+				paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
+				paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
+
+				imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
+
+			path_template = paths
+			paths = expand_paths(paths)
+
+			paths['movie_seq'] =_find_movie(paths['movie_seq'])
+			if not paths['movie_seq']:
+				raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
+
+			#if PRINT_PATHS:
+			self._data = []
+
+			for k in sorted(paths.keys()):
+				if k == 'imseq_dest':
 					self._data.append([k, '', paths[k]])
 				else:
-					path = Path(v.format(**paths))
-					exists = (path.exists() if k in ('root','edl','audio')\
-					          else path.parent.exists())
-					self._data.append([k, exists, path])
+					v = paths[k]
+					if k in ('edit_version', 'seqname', 'edit_version_name'):
+						self._data.append([k, '', paths[k]])
+					else:
+						path = Path(v.format(**paths))
+						exists = (path.exists() if k in ('root','edl','audio')\
+							      else path.parent.exists())
+						self._data.append([k, exists, path])
 
-					if PRINT_PATHS:
-						print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
-							                                             path=path,
-							                                             exists=exists)
-		#if get_template:
-		#	return path_template
-		#return paths
-		self.__dict__.update(paths)
-		self._path_template = path_template
+						if PRINT_PATHS:
+							print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
+								                                             path=path,
+								                                             exists=exists)
+			#if get_template:
+			#	return path_template
+			#return paths
+			self.__dict__.update(paths)
+			self._path_template = path_template
+else:
+	class EditPaths(sdict):
+		_repr_html_ = qshot._ipython.import_animatic__EditPath
+
+		def __init__(self, projectname,
+			         seqname,
+			         animatic_version = 1,
+			         edit_version = 1,
+			         get_template = False,
+			         custom_edit_name=False):
+			self._args = locals().copy()
+			self._args.pop('self')
+
+			paths = {}
+			paths['seqname'] = seqname
+			paths['edit_version'] = edit_version
+			if custom_edit_name:
+				paths['edit_version_name'] = edit_version
+			else:
+				paths['edit_version_name'] = 'v{0:03d}'.format(edit_version)
+			paths['animatic_name'] = 'animatic%i_%s' % (animatic_version, paths['edit_version_name'])
+			paths['root']      = PROJECT_ROOT_HACKBANG[projectname]
+			paths['seq']       = '{root}/editorial/sequences/{seqname}'
+
+			paths['edl']       = "{root}/editorial/publish/edl/{seqname}_{animatic_name}.edl"
+			paths['audio']     = "{seq}/audio/{seqname}_{edit_version_name}.wav"
+			#paths['audio']     = "{seq}/audio/{seqname}_{animatic_name}.wav"
+			paths['movie_seq'] = "{seq}/animatic/{seqname}_{animatic_name}.mov"
+			paths['movie_shot']= "{seq}/animatic/shots/SHOT_animatic.mov"
+
+			if not USE_MOVIE:
+				paths['animatic_imseq_dir']= '{root}/editorial/animatic/{seqname}'
+				paths['imseq_path']= '{animatic_imseq_dir}/{seqname}_%04d.%s'
+
+				imq = ("{seq}/animatic/SHOT/{edit_version_name}/SHOT_{animatic_name}.%05d.%s")
+
+			path_template = paths
+			paths = expand_paths(paths)
+
+			paths['movie_seq'] =_find_movie(paths['movie_seq'])
+			if not paths['movie_seq']:
+				raise OSError('Could not find sequence movie in %s/animatic' % paths['seq'])
+
+			#if PRINT_PATHS:
+			self._data = []
+
+			for k in sorted(paths.keys()):
+				if k == 'imseq_dest':
+					self._data.append([k, '', paths[k]])
+				else:
+					v = paths[k]
+					if k in ('edit_version', 'seqname', 'edit_version_name'):
+						self._data.append([k, '', paths[k]])
+					else:
+						path = Path(v.format(**paths))
+						exists = (path.exists() if k in ('root','edl','audio')\
+							      else path.parent.exists())
+						self._data.append([k, exists, path])
+
+						if PRINT_PATHS:
+							print '{key}{path} - (exists: {exists})'.format(key=k.ljust(20,'.'),
+								                                             path=path,
+								                                             exists=exists)
+			#if get_template:
+			#	return path_template
+			#return paths
+			self.__dict__.update(paths)
+			self._path_template = path_template
 
 
 def _find_movie(moviepath):

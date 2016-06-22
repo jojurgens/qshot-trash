@@ -61,7 +61,8 @@ def import_animatic__EditPath(self):
 ##			data.append([c[x] for x in columns])
 
 	html = jinja2.Environment().from_string(LIST_TABLE_TEMPLATE)
-	html = html.render(headers=['key','path','exists'], rows=self._data,
+	html = html.render(headers=['key','path','exists'],
+	                   rows=self,
                        slef=self._repr_object(html=True))
 	return html
 
@@ -86,9 +87,9 @@ def edl__EditList(self):
     </tr>
 {% endfor %}
  </table>"""
-	columns = ('number clip_name edit_in edit_out edit_in_fr edit_out_fr '
+	columns = ('number CODE clip_name edit_in edit_out edit_in_fr edit_out_fr '
 	           'source_in source_out source_in_fr source_out_fr').split(' ')
-	headers = ('num name edit_in_tc edit_out_tc edit_in edit_out '
+	headers = ('num shot cut edit_in_tc edit_out_tc edit_in edit_out '
 	           'source_in_tc source_out_tc source_in source_out').split(' ')
 	data = []
 	for i, cut in enumerate(self): # cut = self[0]
