@@ -251,7 +251,8 @@ def resolve_one(entity_type, argument, project=None, records=None, errors='stric
 resolve_one = resolve_one
 
 def resolve_entity(*args, **kwargs):
-	print 'WARNING: Function renamed to resolve_one'
+	if qshot.WARNINGS['api']:
+		print 'WARNING: Function renamed to resolve_one'
 	return resolve_one(*args, **kwargs)
 
 

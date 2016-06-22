@@ -1,5 +1,7 @@
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
+
 import sys
+import qshot
 from qshot.lib.qpath import Path
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
@@ -21,9 +23,10 @@ def convert_thumbnail(source, target,
                       rotate=0,
                       error_handling=ERROR_HANDLING):
 	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
-	print ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
-	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
-	       "crop={crop}, rotate={rotate})").format(**locals())
+	qshot.PRINT(("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
+	             "{source_height}, {target_width}, {target_height}, fill={fill}, "
+	             "crop={crop}, rotate={rotate}) # 3ui3j3").format(**locals()),
+	            what = 'create_thumbnails_detailed')
 
 	if Path(target).exists():
 		Path(target).remove()

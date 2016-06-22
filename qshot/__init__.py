@@ -210,9 +210,12 @@ def get_rollbar():
 
 def __CONSTANTS(): pass
 
-WARNINGS   = {'api': True}
+WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
-PRINTING   = {'disabled': False}
+PRINTING   = {'disabled': True,
+              'create_filmstrip': False,
+              'create_thumbnails': False,
+              'create_thumbnails_detailed': False}
 
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
@@ -598,7 +601,9 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, error_text='', flush=False):
+def PRINT(text, error_text='', flush=False, what=''):
+	if PRINTING.get(what) is False:
+		return
 	if isinstance(error_text, bool):
 		print TypeError('qshot.PRINT error_text is bool')
 		flush = error_text
