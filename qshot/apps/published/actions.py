@@ -123,11 +123,16 @@ class CommandManager(QtCore.QObject):
 		self._integrator     = integrator.SceneOperation()
 		self._open_file      = OpenCommand(     widget, self, self.APP, self._integrator)
 		self._create_file    = CreateCommand(   widget, self, self.APP, self._integrator)
-		self._reference_file = ReferenceCommand(widget, self, self.APP, self._integrator)
 		self._save_snapshot  = SnapShotCommand( widget, self, self.APP, self._integrator)
 		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
 		self._register_file  = RegisterCommand( widget, self, self.APP, None)
 		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
+		self._reference_file     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_file')
+		self._reference_workfile = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_workfile')
+		self._reference_pubfile  = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                            operation='integrator_reference_pubfile')
 
 		self._commands = {
 			'integrator_open_file':      self._open_file,
@@ -138,6 +143,8 @@ class CommandManager(QtCore.QObject):
 			'register_default_file':     self._register_file,
 			'register_existing_file':    self._register_file,
 			'integrator_reference_file': self._reference_file,
+		    'integrator_reference_workfile': self._reference_workfile,
+		    'integrator_reference_pubfile': self._reference_pubfile,
 		}
 
 		self._create_file.shit_created.connect(
@@ -571,9 +578,11 @@ class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')
 	#shit_created = QtCore.Signal(str, object) # filepath, context
 
+
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))
-		self.result = self._integrator.execute('integrator_reference_file', filepath, context)
+		self.result = self._integrator.execute(self._options['operation'],
+		                                       filepath, context, self._options)
 		return self.result
 		#self.shit_created.emit(filepath, context)
 

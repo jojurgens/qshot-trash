@@ -46,11 +46,16 @@ class ToolBar(QtGui.QToolBar):
 		for op in ('integrator_create_file',
 		           'integrator_launch_file',
 		           'integrator_open_file',
-		           'integrator_import_file',
-		           'integrator_reference_file'):
+		           'integrator_import_file'):
 			actions[op] = qth.makeAction(self,
 			                            callback = lambda x, op=op: emit(op),
 			                            **_ACTIONS[op])
+
+
+		self._addCreateReferenceAction(emit, actions)
+
+		#self.widgetForAction(m_ui->action_NewDataType);
+		#m_ui->action_NewDataType->menu()->popup(w->mapToGlobal(QPoint(0, w->height())))
 
 		if not MAYA:
 			actions['register_existing_file'] = \
@@ -111,6 +116,23 @@ class ToolBar(QtGui.QToolBar):
 ##		self.addWidget(self._qlaunchButton)
 
 		self.orientationChanged.connect(self._onOrientationChanged)
+
+	def _addCreateReferenceAction(self, emit, actions):
+		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Reference WorkFile (ma)',
+	                   lambda *x: emit('integrator_reference_workfile'),
+	                   icon=qicons.filetypes.ma)
+		qth.makeAction(menu, 'Reference PubFile (mb)',
+	                   lambda *x: emit('integrator_reference_pubfile'),
+	                   icon=qicons.filetypes.mb)
+		def showMenu(toolbar):
+			menu.move(toolbar.cursor().pos())
+			menu.show()
+
+		ac = actions['integrator_reference_file'] = \
+	        qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
+		button = self.widgetForAction(ac)
+		button.setMenu(menu)
 
 ##		for thing in self.children():
 ##			if isinstance(thing, QtGui.QToolButton):

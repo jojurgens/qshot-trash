@@ -125,6 +125,8 @@ def enabled_actions(entity, context):
 			if MAYA:
 				enabled.extend(['integrator_import_file',
 				                'integrator_reference_file',
+				                'integrator_reference_workfile',
+				                'integrator_reference_pubfile',
 				                'integrator_open_file',
 				                'integrator_save_as'])
 			enabled.append('integrator_launch_file')
@@ -139,7 +141,7 @@ def is_loaded_in_hostapp(filepath):
 	filepath = Path(filepath)
 	if __main__.__dict__.get('CURRENT_FILE'):
 		return filepath.equal(__main__.CURRENT_FILE)
-		
+
 	if 'maya' in sys.executable.lower():
 		import pymel.all as p
 		currentScene = p.sceneName()

@@ -118,13 +118,16 @@ class SceneOperation(object):
 			return self.integrator_create_file(filepath, context)
 
 		elif operation == 'integrator_reference_file':
-			return self.integrator_reference_file(filepath, context)
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_file')
 
 		elif operation == 'integrator_reference_workfile':
-			return self.integrator_reference_file(filepath, context, 'work')
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_workfile')
 
 		elif operation == 'integrator_reference_pubfile':
-			return self.integrator_reference_file(filepath, context, 'publish')
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_pubfile')
 
 		raise NotImplementedError(operation)
 
@@ -161,12 +164,20 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
-	def integrator_reference_file(self, filepath, context, what='published'):
+	def integrator_reference_file(self, filepath, context, operation='published'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
+
 		namespace = Path(filepath.stem)
+		if operation=='integrator_reference_pubfile':
+			splat = filepath.splitpath()
+			filepath = filepath.parent.parent / filepath.stem+'.mb'
+
+		if operation=='integrator_reference_pubfile' and '_rig' in filepath:
+			namespace = context.entity.code
+
 		# todo: If loading_context is animation, only use asset name for namespace
 		print "pymel.core.createReference('%s', namespace='%s')" % (filepath, namespace)
 
