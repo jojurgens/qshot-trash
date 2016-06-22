@@ -94,7 +94,7 @@ class ImportSequence(object):
 		self.project, self.sequence, self.shots = self.get_database_records(auto_create=True)
 		self.sequence.audio = self.paths.audio
 
-		_pickle_shots_before = _extract_shots(self.shots)
+		self.shots_before_changes_applied = _extract_shots(self.shots)
 
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
@@ -121,26 +121,23 @@ class ImportSequence(object):
 		else:
 			print 'dry_run is True. Nothing changed'
 
-		_pickle_shots_after = _extract_shots(self.shots)
-		self.pickle_result = _pickle_shots(self._seqname,
-		                                   self,
-		                                   save_activity = True,
-		                                   dry_run = self.dry_run,
-		                                   shots_before = _pickle_shots_before,
-		                                   shots_after  = _extract_shots(self.shots),
-		                                   new_shots    = [{'code':x.code,
-		                                                    'id': x.id} for x in self.new_shots],
-		                                   changes = self.changes,
-		                                   messages = self.messages,
-		                                   #args = self.args,
-		                                   paths = self.paths.serialize(),
-		                                   cutlist = self.cuts)
-
+		self.result = ChangeList(self,
+		                         dry_run       = self.dry_run,
+		                         shots_before  = self.shots_before_changes_applied)
+##		                         shots_after   = _extract_shots(self.shots),
+##		                         new_shots     = [{'code':x.code,
+##		                                           'id': x.id} for x in self.new_shots],
+##		                         changes       = self.changes,
+##		                         messages      = self.messages,
+##		                         paths         = self.paths.serialize(),
+##		                         cutlist       = self.cuts.serialize())
+		self.result.save_activity()
+		self.result.save_pickle()
 
 	def analyze(self):
 		"""Pretty print a html list of changes that will be made"""
 		project, sequence, shots = self.get_database_records()
-		return _PreviewChanges(self, project, sequence, shots)
+		return ChangePreview(self, project, sequence, shots)
 
 
 	def get_database_records(self, auto_create=False):
@@ -506,47 +503,77 @@ def check_cut_duration():
 
 
 
+class ChangeList(object):
+	def __init__(self, importer, dry_run=False, **data): # args
+		self.importer = importer
+		self.dry_run = dry_run
+		self.data = data
 
-def _pickle_shots(seqname, importer=None, save_activity=False, **data): # args
-	f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s_{0}.pcl'
-	         % (seqname)).append_date(now=True)
-	pickle_cutlist, pickle_data = None, None
-	try:
-		picklefile_cutlist = Path(f.format('cutlist'))
-		picklefile_cutlist.write(data.pop('cutlist'), pickle=True)
-		pickle_cutlist = picklefile_cutlist.read(pickle=True)
-	except Exception as err1:
-		print 'pickle error', repr(err1), picklefile_cutlist
+		self.data.update({
+		    'qshot_version': qshot.__detailed_version__,
+		    'qshot_user':    qshot.LoggedInUser.name,
+		    'shots_after':   _extract_shots(importer.shots),
+		    'new_shots':     [{'code':x.code,
+		                       'id': x.id} for x in importer.new_shots],
+		    'changes':       importer.changes,
+		    'messages':      importer.messages,
+		    'paths':         importer.paths.serialize(),
+		    'cutlist':       importer.cuts.serialize()
+		})
 
-	try: # try again, for debugging
-		picklefile_data = Path(f.format('data'))
-		picklefile_data.write(data, pickle=True)
-		pickle_data = picklefile_data.read(pickle=True)
-	except Exception as err2:
-		print 'pickle error', repr(err2), picklefile_cutlist
 
-	text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(data)
-	prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
+	def save_pickle(self, f=''):
+		if not f:
+			f = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\editorial\savepoint\%s_{0}.pcl'
+			         % (self.importer._seqname)).append_date(now=True)
+		else:
+			f = Path(f)
+		pickle_cutlist, pickle_data = None, None
+		try:
+			picklefile_cutlist = Path(f.format('cutlist'))
+			picklefile_cutlist.write(self.importer.cuts, pickle=True)
+			pickle_cutlist = picklefile_cutlist.read(pickle=True)
+		except Exception as err1:
+			print 'pickle error', repr(err1), picklefile_cutlist
 
-	#del(f, seqname, data)
+		try:
+			picklefile_data = Path(f.format('data'))
+			picklefile_data.write(self.data, pickle=True)
+			pickle_data = picklefile_data.read(pickle=True)
+		except Exception as err2:
+			print 'pickle error', repr(err2), picklefile_cutlist
 
-	if save_activity:
-		shot = importer.all_shots[0]
-		activity = Activity("Imported sequence %s in project %s" % (seqname, shot.code),
-			                name='Exported audio',
-			                project_id = shot.project_id,
-			                projectname = shot.projectname,
-			                entity_code = shot.code,
-			                entity_type = 'Shot',
-			                entity_id = shot.id,
-			                shotname = shot.code,
-			                shot_id = shot.id,
-			                text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
-			                        '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
-			                data = data)
+		text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(self.data)
+		prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
 
-	del(f, seqname, data)
-	return locals()
+		self.picklefile_cutlist, self.picklefile_data, self.prettyprinted \
+		    = picklefile_cutlist, picklefile_data, prettyprinted
+
+
+	def save_activity(self):
+		shot = self.importer.all_shots[0]
+		seq = self.importer.sequence
+		activity = Activity(("Imported sequence '%s' into project '%s'"
+		                     % (seq.code, shot.projectname)),
+			                name          = 'Import Shots',
+			                project_id    = shot.project_id,
+			                projectname   = shot.projectname,
+			                entity_type   = 'Sequence',
+			                entity_code   = seq.code,
+			                entity_id     = seq.id,
+			                sequence_id   = seq.id,
+			                sequence_code = seq.code,
+			                text = ("Imported %i shots from %s"
+		                            % (len(self.data['new_shots']),
+		                               self.data['paths']['edl'])),
+			                data = self.data)
+		if not self.dry_run:
+			activity.add_to_session()
+			activity.commit()
+		self.activity = activity
+
+	def _repr_html_(self):
+		self
 
 
 def _extract_shots(shots, strip_thumbnails=False):
@@ -563,7 +590,7 @@ def _extract_shots(shots, strip_thumbnails=False):
 	return pickleshots
 
 
-class _PreviewChanges(sdict):
+class ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, importer, project, sequence, shots):
