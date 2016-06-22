@@ -150,7 +150,10 @@ class Application(object):
 	                step='', filepath='', **swallow):
 		self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
-		self.context = Context(entity, project, task, version, step, filepath)
+		if entity is None:
+			self.context = None
+		else:
+			self.context = Context(entity, project, task, version, step, filepath)
 
 		if self.window:
 			self.window.context = self.context

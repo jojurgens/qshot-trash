@@ -11,7 +11,7 @@ import qshot.icons2 as qicons
 import integrator
 import context
 import qshot.loggers as _loggers
-import publish_scratch as pub
+import publish_scratch
 _LOGNAME = _loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
@@ -142,7 +142,7 @@ class CommandManager(QtCore.QObject):
 			'integrator_save_snapshot':  self._save_snapshot,
 			'register_default_file':     self._register_file,
 			'register_existing_file':    self._register_file,
-			'integrator_reference_file': self._reference_file,
+		    'integrator_reference_file': self._reference_file,
 		    'integrator_reference_workfile': self._reference_workfile,
 		    'integrator_reference_pubfile': self._reference_pubfile,
 		}
@@ -209,7 +209,7 @@ class Command(QtCore.QObject):
 	QObject instance. This gonna be refactored"""
 	__log = _loggers.register_logger(_LOGNAME+'.Command')
 
-	def __init__(self, widget, manager, APP, integrator):
+	def __init__(self, widget, manager, APP, integrator, **kwargs):
 		self.__log.debug('')
 		if not widget: raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -217,6 +217,7 @@ class Command(QtCore.QObject):
 		isinstance(self.APP, _qshot_core.Application)
 		self._integrator = integrator
 		self._manager = manager
+		self._options = kwargs
 		self._name = self.__class__.__name__
 		self.DICT = self.__dict__
 
@@ -442,12 +443,13 @@ class RegisterCommand(_SnapShot_Register_base):
 		self.__log.debug('accept SaveSnapShotDialog')
 		self.APP.setBusyCursor()
 
-		CRASH('reload %s'%pub)
-		reload(pub)
+		CRASH('reload %s'%publish_scratch)
+		reload(publish_scratch)
 
 		wf_record, pub_record = \
-			pub.register_new_workfile(self.filepath, self.context, self.operation,
-		                              message, thumbnail_path)
+			publish_scratch.register_new_workfile(self.filepath, self.context,
+		                                          self.operation,
+		                                          message, thumbnail_path)
 		self.result = {
 			'workfile_record': wf_record,
 			'publish_record': pub_record}
@@ -486,11 +488,12 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                               ' before snapshots can be saved.'
 			                               ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
-				CRASH('reload %s'%pub)
-				reload(pub)
+				CRASH('reload %s'%publish_scratch)
+				reload(publish_scratch)
 
-				pub.register_new_workfile(filepath, context,
-				                          'register_existing_file', '', '')
+				publish_scratch.register_new_workfile(filepath, context,
+				                                      'register_existing_file',
+				                                      '', '')
 			else:
 				return False
 		return super(SnapShotCommand, self).execute(filepath, context)
@@ -531,14 +534,14 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 	def register(self, message, thumbnail_path):
 		self.__log.debug('%s - %s' % (message, thumbnail_path))
-		CRASH('reload %s'%pub)
-		reload(pub)
+		CRASH('reload %s'%publish_scratch)
+		reload(publish_scratch)
 
 		pub_record = \
-			pub.register_snapshot(self.context.filepath,
-		                          self.snapshot_file,
-		                          self.context,
-		                          message, thumbnail_path)
+			publish_scratch.register_snapshot(self.context.filepath,
+		                                      self.snapshot_file,
+		                                      self.context,
+		                                      message, thumbnail_path)
 		# do thumbnail here?
 		self.result = {
 			'publish_record': pub_record,

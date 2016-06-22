@@ -57,7 +57,6 @@ QTreeView::branch:open:has-children {
     image: url("%s");
 }
 """
-
 class XTreeWidget(QtGui.QTreeWidget):
     """ Advanced QTreeWidget class. """
     projexui = True
@@ -74,6 +73,7 @@ class XTreeWidget(QtGui.QTreeWidget):
     itemMiddleDoubleClicked = Signal(object, int)
     itemRightDoubleClicked  = Signal(object, int)
     loadStarted             = Signal(object)
+    _selectionChanged        = Signal(list) # jj
 
     HoverMode = enum('NoHover', 'HoverRows', 'HoverItems')
     TraverseMode = enum('DepthFirst', 'BreadthFirst')

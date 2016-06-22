@@ -8,21 +8,23 @@ ja hei
 
 Her er en ønskeliste sålangt, sikkert mer men jeg har notert ting etterhvert som jeg har oppdaga de, deler av det her trenger sikkert mer forklaring.
 
-- Refferencing funker ikke, hvis man høyreklikker på model, look eller rig, fint hvis det hadde funka.
-- Ønsker at tida det tar å åpne qload går raskere.
 - Sammsvar mellom thumbnails i publish og thumbnails i qload.
 - Virker ikke som qshot blir oppdatert når man publisher assets.
 - Screengrab har en tendens til å forvirre, kan vi bare bruke thumbnails?
-- Det ønskes at registrering av assets skjer "behind the scenes", dette er noe artister burde slippe å tenke på.
 - check boxes for model light og rig, og hvis man åpner qload i en anim scene så blir bare rig huka av, ellers reffer de feil scene.
 - Det ønskes at rekkefølge på model, rig og look bestandig er den samme.
 - når man bruker piltastene opp og ned når man har valgt en asset, oppdateres ikke lista til høyre over model, look og rig.
 - Hadde vært fint med status på model, rig og look.
-- at create knappen funker, nå ser den ut til å ikke gjøre noe.
 
 FIXED
+- Shapes
 - Søke felt over asset lista, slik at man slipper å bruke tid på å lete i lista, ofte er lista så lang at man bruker lang tid.
 - Hadde vært fint med shapes i tillegg til model, rig og look.
+- Refferencing funker ikke, hvis man høyreklikker på model, look eller rig, fint hvis det hadde funka.
+- Det ønskes at registrering av assets skjer "behind the scenes", dette er noe artister burde slippe å tenke på.
+- Ønsker at tida det tar å åpne qload går raskere.
+- at create knappen funker, nå ser den ut til å ikke gjøre noe.
+
 
 
 """
@@ -76,7 +78,6 @@ def refresh():
 	reload(toolbar)
 	reload(winscratch)
 	##reload(publish_scratch)
-
 
 
 class PublishedWindow(qshot.qt.window.MainWindow):
@@ -136,8 +137,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -299,8 +300,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#print self.context
 		if hasattr(self, 'contextLabel'):
 			if self.context:
-			self.contextLabel.setText(self.context.info(html=False))
-			self.contextLabel.setToolTip(self.context.info(html=True))
+				self.contextLabel.setText(self.context.info(html=False))
+				self.contextLabel.setToolTip(self.context.info(html=True))
 			else:
 				self.contextLabel.setText('None')
 				self.contextLabel.setToolTip('')

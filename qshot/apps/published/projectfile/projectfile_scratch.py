@@ -46,24 +46,24 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 	db_files_by_relpath = dict((f['path_base'],f) for f in files)
 
 	if not multiSelection:
-	"""HACKY CODE ALERT"""
-	# Now we have all the files that have been registered/published.
-	# Get the default paths for files that DONT exist.
-	# This uses the projectpaths.assetpath module, which is kind of weak
-	# and will be refactored a lot at some point
+		"""HACKY CODE ALERT"""
+		# Now we have all the files that have been registered/published.
+		# Get the default paths for files that DONT exist.
+		# This uses the projectpaths.assetpath module, which is kind of weak
+		# and will be refactored a lot at some point
 		#import qshot.projectpaths.assetpath as asspth
-	#asspaths = asspth.assetdir(entity['project'], entity)
+		#asspaths = asspth.assetdir(entity['project'], entity)
 		path_root = entity['project']['path_root'].replace('\\', '/')+'/'
 
 		## cant use context.get_default_paths(), since we may have multiple
 		## entities selected
-	default_paths = context.get_default_paths()
+		default_paths = context.get_default_paths()
 
-	for f in default_paths:
-		base_path = f['code'].replace('\\', '/').replace(path_root, '')
-		if base_path not in db_files_by_relpath:
-			#f['id'] = f['code']
-			files.append(f)
+		for f in default_paths:
+			base_path = f['code'].replace('\\', '/').replace(path_root, '')
+			if base_path not in db_files_by_relpath:
+				#f['id'] = f['code']
+				files.append(f)
 
 
 	"""HACKY CODE ALERT 2"""

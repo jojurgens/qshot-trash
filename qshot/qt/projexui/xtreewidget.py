@@ -86,7 +86,7 @@ def loadAssetList(widget, projectname):
 		typItem = QtGui.QTreeWidgetItem(widget, [typ])
 		widget.setFirstItemColumnSpanned(typItem, True)
 		for ass in assets:
-			item = QtGui.QTreeWidgetItem(typItem, [ass['id'], ass['code']])
+			item = QtGui.QTreeWidgetItem(typItem, ['', ass['code']])
 			item.setData(0, 0, ass)
 
 	widget.expandToDepth(1)

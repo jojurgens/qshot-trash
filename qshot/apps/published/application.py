@@ -39,6 +39,12 @@ class PublishApp(_qshot_core.Application):
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
+	_gui_settings = {
+	    'multi_select': False,
+	    'sidebar_show_debug_buttons': False,
+	    'sidebar_show_workspace_combo': False}
+
+
 	def __init__(self, *args, **kwargs):
 		super(PublishApp, self).__init__(*args, **kwargs)
 		self.THINGS.update({'screenGrabDialog': []})

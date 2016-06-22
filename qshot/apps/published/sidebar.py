@@ -16,8 +16,6 @@ CACHE = Path(Path(__file__).parent, '/_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
 
-SHOW_WORKCONTEXT_MENU = True
-SHOW_DEBUG_BUTTONS = False
 
 class SideBar(QtGui.QWidget):
 	def __init__(self, parent, MEGA):
@@ -36,7 +34,7 @@ class SideBar(QtGui.QWidget):
 				self.projectButton.changed.connect(lambda prj: self.APP.set_project(prj))
 
 
-		self.assetList = SearchListWidget(self)
+		self.assetList = SearchListWidget(self, self.APP)
 		if WITH(self.assetList):
 			projectname = self.APP.project.get('code')
 			if projectname:
@@ -52,7 +50,7 @@ class SideBar(QtGui.QWidget):
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if SHOW_DEBUG_BUTTONS:
+		if self.APP._gui_settings['sidebar_show_debug_buttons']:
 			debugButtons = QtGui.QHBoxLayout()
 			if WITH(debugButtons):
 				wingButton = qsdebug.build_reload_button(self)
@@ -64,7 +62,7 @@ class SideBar(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-		if SHOW_WORKCONTEXT_MENU:
+		if self.APP._gui_settings['sidebar_show_workspace_combo']:
 			self._contextComboWidget = QtGui.QWidget(self)
 			if WITH(self._contextComboWidget):
 				lay = QtGui.QHBoxLayout(self._contextComboWidget)
@@ -97,7 +95,7 @@ class SearchListWidget(QtGui.QWidget):
 		self.searchLine = ClearableLineEdit(self)
 		self.searchLine.setPlaceholderText('Filter Items')
 
-		widget = AssetTocWidget(self)
+		widget = AssetTocWidget(self, MEGA=MEGA)
 		isinstance(widget, xtree.XTreeWidget)
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		widget.setHeaderItem(header)
@@ -117,6 +115,7 @@ class SearchListWidget(QtGui.QWidget):
 		    lambda x: self.listWidget.filterItems(x, filterColumnsHack=[0]))
 		lay.addWidget(self.searchLine)
 		lay.addWidget(self.listWidget)
+
 
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
