@@ -222,6 +222,15 @@ class EditList(UserList):
 		                path = self.edl_file))
 		return text
 
+	def serialize(self):
+		data = []
+		for x in self:
+			entry = x.__dict__.copy()
+			for k in ('edit_in','edit_out','source_in','source_out'):
+				entry[k+'_tc'] = str(entry.pop(k))
+			data.append(entry)
+		return data
+
 ##		else:
 ##			raise ValueError('Not enough data provided - need edl text or path to edl file')
 
