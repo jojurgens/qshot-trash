@@ -13,6 +13,8 @@ def import_animatic__ImportSequence(self):
  </table>"""
 	rows = []
 	for k,v in self.__dict__.items():
+		if k.startswith('_'):
+			continue
 		if hasattr(v, '_repr_object'):
 			rows.append((k, v._repr_object(True)))
 		else:

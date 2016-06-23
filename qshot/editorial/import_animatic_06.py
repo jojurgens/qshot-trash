@@ -73,6 +73,7 @@ class ImportSequence(object):
 		self.dry_run = False
 		self.project = None
 		self.sequence = None
+		self.result = None
 		self.shots = []
 
 		self.paths = EditPaths(project, sequence, import_dir,
@@ -91,10 +92,11 @@ class ImportSequence(object):
 		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
 
-		self.project, self.sequence, self.shots = self.get_database_records(auto_create=True)
-		self.sequence.audio = self.paths.audio
+		self.project, self.sequence, self.shots = self._get_database_records(auto_create=True)
+		if not self.dry_run:
+			self.sequence.audio = self.paths.audio
 
-		self.shots_before_changes_applied = _extract_shots(self.shots)
+		shots_before_changes_applied = _extract_shotdata(self.shots)
 
 		if auto_name_shots:
 			# Auto rename shots in cutlist according to Qvisten standard - {seqname}_s001.0 etc
@@ -108,7 +110,9 @@ class ImportSequence(object):
 		for i, cut in enumerate(self.cuts):
 			# Create shots in db if they dont exist; update existing ones with data from edl
 			shot = self._create_or_update_shot(cut, overwrite_data)
-			version = create_version(shot, cut, self.paths, self.dry_run)
+			version = create_version(self.project, self.sequence, shot,
+			                         cut, self.paths, self.dry_run,
+			                         self.changes[shot.code])
 			if not version.id:
 				self.new_versions.append(version)
 
@@ -120,41 +124,46 @@ class ImportSequence(object):
 		else:
 			print 'dry_run is True. Nothing changed'
 
-		self.result = ChangeList(self,
-		                         dry_run       = self.dry_run,
-		                         shots_before  = self.shots_before_changes_applied)
-		self.result.save_activity()
-		self.result.save_pickle()
+		# Save an Activity record to db, and pickle files.
+		# The ``result`` object can be html-printed in IPython
+		if not self.dry_run:
+			self.result = ChangeList(self,
+				                     dry_run       = self.dry_run,
+				                     shots_before  = shots_before_changes_applied)
+			self.result.save_activity()
+			self.result.save_pickle()
+
 
 	def analyze(self):
 		"""Pretty print a html list of changes that will be made"""
-		project, sequence, shots = self.get_database_records()
+		project, sequence, shots = self._get_database_records(auto_create=False, print_=False)
 		return ChangePreview(self, project, sequence, shots)
 
 
-	def get_database_records(self, auto_create=False):
-		if self.project:
-			return self.project, self.sequence, self.shots
-		project = Project.find_one(Project.code==self._projectname)
+	def _get_database_records(self, auto_create=False, print_=True):
+		if not self.sequence:
+			self.project = Project.find_one(Project.code==self._projectname)
 
-		sequences = Sequence.find(Sequence.project==project,
-	                              Sequence.code==self._seqname)
-		if sequences:
-			sequence = sequences[0]
-			shots = Shot.find(Shot.sequence==sequence)
-			shots = dict((s.code,s) for s in shots)
-
-		else:
-			shots = {}
-			if auto_create:
-				sequence = Sequence(code=self._seqname, project=project)
-				if not self.dry_run:
-					sequence.add_to_session()
-				print 'Create new sequence: %s' % sequence
+			sequences = Sequence.find(Sequence.project==self.project,
+				                      Sequence.code==self._seqname)
+			if sequences:
+				if print_:
+					print 'Use existing sequence %s' % sequences[0]
+				self.sequence = sequences[0]
+				self.shots = Shot.find(Shot.sequence==self.sequence)
+				self.shots = dict((s.code,s) for s in self.shots)
 			else:
-				sequence = None
+				self.shots = {}
+				if auto_create:
+					self.sequence = Sequence(code=self._seqname, project=self.project)
+					if not self.dry_run:
+						self.sequence.add_to_session()
+					if print_:
+						print 'Create new sequence: %s' % self.sequence
+				else:
+					self.sequence = None
 
-		return project, sequence, shots
+		return self.project, self.sequence, self.shots
 
 
 	def _set_shotnames(self, cuts, seqname=''):
@@ -198,26 +207,51 @@ class ImportSequence(object):
 ##		print code, cut.edit_in.frame, cut.edit_out.frame
 
 		SHOT = self.shots.get(code)
+		self.changes.setdefault(code, {})
 		if SHOT:
 			print 'Use existing shot %s' % SHOT
+			self.changes[code]['create_shot'] = False
 		else:
-			#SHOT = create_shot(self, self.project, self.sequence, cut,
-			#                   self.paths['audio'], self.dry_run)
+			self.changes[code]['create_shot'] = True
 			SHOT = Shot(code=cut.CODE, status='rdy')
 			if not self.dry_run:
-				SHOT.project = project
-				SHOT.sequence = sequence
+				SHOT.project  = self.project
+				SHOT.sequence = self.sequence
 				SHOT.add_to_session()
 			self.new_shots.append(SHOT)
 			#msg = ('<font color=blue>  Create <b>%s</b> (%s frames)</font><br>' % (SHOT.code, SHOT.cut_duration))
 			print 'Create %s' % SHOT
 
 		if not SHOT.id or overwrite_data:
-			changes = apply_cutdata_to_shot(SHOT, cut, self.dry_run)
-			if changes:
-				self.changes[SHOT.code] = changes
+			update_data = self._apply_cutdata_to_shot(SHOT, cut, self.dry_run)
+			self.changes[code]['shot'] = update_data
 		self.all_shots.append(SHOT)
 		return SHOT
+
+	def _apply_cutdata_to_shot(self, shot, cut, dry_run):
+		# not sure if cut_in/out should be same
+		change_values = {
+			'cut_in':   cut.edit_in.frame,
+			'cut_out':  cut.edit_out.frame-1,
+			'edit_in':  cut.edit_in.frame,
+			'edit_out': cut.edit_out.frame-1,
+		}
+		changed = {}
+		changed['length'] =  [shot.cut_duration]
+
+		for k, new_value in change_values.items():
+			old_value = getattr(shot, k)
+			if old_value != new_value:
+				changed[k] = [old_value, new_value]
+				if not dry_run or shot.id is None:
+##					print('setattr',shot, k, new_value)
+					setattr(shot, k, new_value)
+
+		if len(changed) == 1:
+			changed = {}
+		else:
+			changed['length'].append(shot.cut_out-shot.cut_in+1)
+		return changed
 
 
 	def create_thumbnails(self):
@@ -225,58 +259,19 @@ class ImportSequence(object):
 		#	raise Exception('using movie, bitch')
 		tm_total = time.time()
 		import qshot.thumbnail_party as filmstrip
-		for s in self.all_shots:
+		for i, s in enumerate(self.all_shots): # new shots, changed shots?
 			for v in s.versions:
 				if not v._thumbnail:
 					tm = time.time()
 					qshot.thumbnail_party.create_filmstrip(v)
-					print 'Created %s thumbnails in %s sec' % (s.code,round(time.time()-tm, 1))
+					print ('Created %s thumbnails in %s sec (%i of %i)'
+					       % (s.code, round(time.time()-tm, 1),
+					          i+1, len(self.all_shots)))
 		print '-' * 80
-		print 'Created all thumbnails in %s sec' % round(time.time()-tm, 1)
-def apply_cutdata_to_shot(shot, cut, dry_run):
-	# not sure if cut_in/out should be same
-	change_values = {
-	    'cut_in':   cut.edit_in.frame,
-	    'cut_out':  cut.edit_out.frame-1,
-	    'edit_in':  cut.edit_in.frame,
-	    'edit_out': cut.edit_out.frame-1,
-	}
-##	if audio_path:
-##		change_values.update({'audio': audio_path,
-##		                      'audio_offset': cut.edit_in.frame})
-	changed = {'length': [shot.cut_duration]}
-
-	for k, new_value in change_values.items():
-		old_value = getattr(shot, k)
-		if old_value != new_value:
-			changed[k] = [old_value, new_value]
-			if not dry_run or shot.id is None:
-				print('setattr',shot, k, new_value)
-				setattr(shot, k, new_value)
-
-	if len(changed) == 1:
-		changed = {}
-	else:
-		changed['length'].append(shot.cut_out-shot.cut_in+1)
-##		if shot.id and changed['new_length'] != changed['old_length']:
-##			msg = '<font color=green>  Change <b>%s</b> length from %s to %s</font><br>' \
-##			    % (changed['shotname'],
-##			       changed['old_length'],
-##			       changed['new_length'])
-##			#SELF.messages[shot.code] = msg
-
-####	shot.audio =    audio_path
-####	shot.audio_offset = cut.edit_in.frame
-##	#if changed and (shot.cut_duration != cut.edit_length):
-##	print (('%s/%s source in/out: %s/%s, edit in/out: %s/%s - '
-##           'length: %s > %s') % (shot.code, cut.clip_name,
-##	                             cut.source_in.frame, cut.source_out.frame,
-##	                             cut.edit_in.frame, cut.edit_out.frame,
-##	                             shot.cut_duration, cut.edit_length))
-	return changed
+		print 'Created all thumbnails in %s sec' % round(time.time()-tm_total, 1)
 
 
-def create_version(shot, cut, paths, dry_run):
+def create_version(project, sequence, shot, cut, paths, dry_run, changes):
 	# todo: Check if version exists
 	movie = Path(paths['movie'])
 	version_code = '%s_%s' % (shot['code'], movie.stem[7:]) # goddamn hack whore
@@ -289,17 +284,19 @@ def create_version(shot, cut, paths, dry_run):
 
 	if not version:
 		version = Version(version_code,
-		                  project = shot.project,
-		                  sequence = shot.sequence,
+		                  project = project,
+		                  sequence = sequence,
 		                  shot = shot,
 		                  layer = 'main',
 		                  oldest = paths['date_movie'],
 		                  newest = paths['date_movie'],
 		                  master = True)
+		changes['create_version'] = True
 		if PRINT_CREATE_VERSION:
 			print 'Create', version
 	else:
 		print 'Use existing version', version
+		changes['create_version'] = False
 		version
 
 	version_args = dict(code          = version_code,
@@ -316,13 +313,18 @@ def create_version(shot, cut, paths, dry_run):
 	                                     'user': qshot.LoggedInUser.name,
 	                                     'qshot_version': qshot.__detailed_version__})
 	                    )
+
+	changes['version'] = {}
 	for k, v in version_args.items():
-		if getattr(version, k) != v:
+		current_value = getattr(version, k)
+		if current_value != v:
+			changes['version'][k] = [current_value, v]
 			setattr(version, k, v)
 
 	if not dry_run and not version.id:
 		version.add_to_session()
 	return version
+
 
 # ------------------------------------------------------------------------------
 
@@ -409,7 +411,7 @@ class ChangeList(object):
 		self.data.update({
 		    'qshot_version': qshot.__detailed_version__,
 		    'qshot_user':    qshot.LoggedInUser.name,
-		    'shots_after':   _extract_shots(importer.shots),
+		    'shots_after':   _extract_shotdata(importer.shots),
 		    'new_shots':     [{'code':x.code,
 		                       'id': x.id} for x in importer.new_shots],
 		    'changes':       importer.changes,
@@ -445,6 +447,7 @@ class ChangeList(object):
 
 		self.picklefile_cutlist, self.picklefile_data, self.prettyprinted \
 		    = picklefile_cutlist, picklefile_data, prettyprinted
+		self
 
 
 	def save_activity(self):
@@ -452,39 +455,32 @@ class ChangeList(object):
 		seq = self.importer.sequence
 		activity = Activity(("Imported sequence '%s' into project '%s'"
 		                     % (seq.code, shot.projectname)),
-			                name          = 'Import Shots',
-			                project_id    = shot.project_id,
-			                projectname   = shot.projectname,
-			                entity_type   = 'Sequence',
-			                entity_code   = seq.code,
-			                entity_id     = seq.id,
-			                sequence_id   = seq.id,
-			                sequence_code = seq.code,
-			                text = ("Imported %i shots from %s"
+		                    name          = 'Import Shots',
+		                    project_id    = shot.project_id,
+		                    projectname   = shot.projectname,
+		                    entity_type   = 'Sequence',
+		                    entity_code   = seq.code,
+		                    entity_id     = seq.id,
+		                    sequence_id   = seq.id,
+		                    sequence_code = seq.code,
+		                    text = ("Imported %i shots from %s"
 		                            % (len(self.data['new_shots']),
 		                               self.data['paths']['edl'])),
-			                data = self.data)
+		                    data = self.data)
 		if not self.dry_run:
 			activity.add_to_session()
 			activity.commit()
 		self.activity = activity
 
 	def _repr_html_(self):
-		self
-
-
-def _extract_shots(shots, strip_thumbnails=False):
-	pickleshots = {}
-	for k,s in shots.items():
-		s = s.extract()
-		#s['CUT'] = s['CUT'].__dict__
-		s.pop('CUT', None)
-		s.pop('thumbnail', None)
-		s['sequence'] = s.get('sequence',{}).get('ID')
-		s['project'] = s['project']['ID']
-		s['versions'] = [v['id'] for v in s.get('versions', {})]
-		pickleshots[s['code']] = s
-	return pickleshots
+		imp = self.importer
+		html = '<h3>Created %i shots</h3>' % len(imp.new_shots)
+		html += qshot._ipython.entitylist(('code','id','project_id','sequence_id','cut_duration'),
+		                                  imp.new_shots)
+		html += '<h3>Created %i versions</h3>' % len(imp.new_versions)
+		html += qshot._ipython.entitylist(('code','id','shot_id','path_base'),
+		                                  imp.new_versions)
+		return html
 
 
 class ChangePreview(sdict):
@@ -525,8 +521,7 @@ class ChangePreview(sdict):
 		for c in cuts:
 			if c.CODE in shots:
 				s = sdict(shots[c.CODE].extract())
-				x =  apply_cutdata_to_shot(s, c,
-				                           self._importer.paths['audio'], dry_run=True)
+				x =  self._importer._apply_cutdata_to_shot(s, c, dry_run=True)
 				if x:
 					changes[c.CODE] = x
 		if changes:
@@ -555,9 +550,24 @@ class ChangePreview(sdict):
 		return html
 
 
+
+def _extract_shotdata(shots, strip_thumbnails=False):
+	pickleshots = {}
+	for k,s in shots.items():
+		s = s.extract()
+		#s['CUT'] = s['CUT'].__dict__
+		s.pop('CUT', None)
+		s.pop('thumbnail', None)
+		s['sequence'] = s.get('sequence',{}).get('ID')
+		s['project'] = s['project']['ID']
+		s['versions'] = [v['id'] for v in s.get('versions', {})]
+		pickleshots[s['code']] = s
+	return pickleshots
+
+
 if __name__=='__main__':
-	importer = ImportSequence('elias', 'q007.0',
-	                          r'N:\elias\editorial\qshot_import\q007.0_animatic1_v001')
+	importer = ImportSequence('elias', 'q001.0',
+	                          r'N:\elias\editorial\qshot_import\q001.0_animatic1_v001')
 	importer.analyze()
 	importer.paths._repr_html_()
-	importer.execute(dry_run=True)
+	importer.execute(dry_run=False)
