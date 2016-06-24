@@ -236,8 +236,11 @@ def _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 	if project == 'HACK SHIT':
 		# dirty gui hack, just pretend like everything is okay
 		return conditions, fancyfilters, project
-	projectcache = api_cache.ProjectCache()
-	project = projectcache.get(project)
+
+	from entitylist import Entity
+	if not isinstance(project, Entity):
+		projectcache = api_cache.ProjectCache()
+		project = projectcache.get(project)
 	if not project:
 		raise qshot.FilterError('project')
 
@@ -387,3 +390,5 @@ def repr_(entity):
 ##				raise KeyError('Multiple ocurrennenenen')
 ##			records[key] = value
 ##		return records
+
+	
