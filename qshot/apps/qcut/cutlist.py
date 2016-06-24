@@ -119,14 +119,17 @@ class CutList(object):
 		if name=='ProjectPaths':
 			return projectpaths.Paths
 
+
 	def apply_final_maya_cleanup_2014(self):
 		self._log.debug('')
-		util.fixCameras()
-		util.lockShit()
-		util.setCameraSettings()
+		util.parentAndRenameCameras()
+		util.lockShotNodes()
+		util.apply_final_maya_cleanup_2016()
+
 		seqname = self.seqname or self[0]['name'].split('_')[0]
-		self._log.info('Save scene')
+		self._log.info('Save scene') # todo: Ask first
 		util.saveScene(self.PROJECT['code'], seqname)
+
 
 	def init_data(self, data_file, **kwargs):
 		self._log.debug('')

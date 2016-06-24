@@ -83,7 +83,23 @@ except:
 	p = None
 
 
-def fixCameras():
+
+def apply_final_maya_cleanup_2016():
+	import apps.maya.scene.sceneState as sceneState
+	import qshot.programs.maya.commands as qcmd
+	reload(sceneState)
+	reload(qcmd)
+
+	sceneState.setupCameras()
+	qcmd.setAspectRatio(1.85)
+
+	p.mel.source('setMayaSoftwareFrameExt')
+	p.mel.setMayaSoftwareFrameExt(3,0) # name.#.ext
+
+	p.setAttr('defaultRenderGlobals.extensionPadding', 5)
+
+
+def parentAndRenameCameras():
 	try:
 		camGroup = p.ls('_CAMERAS')
 		if camGroup:
@@ -100,7 +116,7 @@ def fixCameras():
 		print 'Camera Shot Failed'
 
 
-def lockShit():
+def lockShotNodes():
 	for node in p.ls(type='shot'):
 		try:
 			node.shotName.lock()
@@ -114,15 +130,16 @@ def lockShit():
 			print 'Error on %s: %s' % (node, str(err))
 
 
-def setCameraSettings():
-	import qshot.programs.maya.commands as qcmd
-	import qshot.programs.maya.sequencer_setup as setup
-	import apps.maya.scene.sceneState as sceneState
-
-	sceneState.setupCameras()
-	qcmd.setAspectRatio(1.777777777) # olsenbanden
-	#qcmd.setClipTransparency(0.99)# olsenbanden
-	#setup.setImagePlaneCache()# olsenbanden
+##def setCameraSettings():
+##	return
+##	import qshot.programs.maya.commands as qcmd
+##	import qshot.programs.maya.sequencer_setup as setup
+##	import apps.maya.scene.sceneState as sceneState
+##
+##	sceneState.setupCameras()
+##	qcmd.setAspectRatio(1.777777777) # olsenbanden
+##	#qcmd.setClipTransparency(0.99)# olsenbanden
+##	#setup.setImagePlaneCache()# olsenbanden
 
 
 def saveScene(projectName, seqName):
@@ -134,12 +151,12 @@ def saveScene(projectName, seqName):
 	if projectName=='solan2':
 		projectName = 'solan2_animatic3'
 
-	if audio.exists():
-		p.sequenceManager(addSequencerAudio=str(audio))
+##	if audio.exists(): # this is a fucking absurd place to do this
+##		p.sequenceManager(addSequencerAudio=str(audio))
 
 	filePath = Path('N:/%s/footage/%s/anim/%s_anim.ma' %
 	                (projectName, seqName, seqName))
-
+	print filePath
 	if filePath.exists():
 		p.confirmDialog(t='Error',
 		                m=('A file named %s already exists. '
