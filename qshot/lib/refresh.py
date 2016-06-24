@@ -201,7 +201,7 @@ class Refresher(object):
             # If there aren't any out of date modules, don't do anything...
             return
 
-        print '\n'.join(map(str, modules))
+        #print '\n'.join(map(str, modules))
 
         # 2. find all the functions and clases in the system
         #    Note: Do this before you do any reloads!  Some of the
@@ -211,9 +211,12 @@ class Refresher(object):
         all_functions, all_classes = filter_functions_and_classes(objects)
 
         for module in modules:
-            modname = str(module)
+            modname = module.__name__
             if 'entities.version.model' in modname\
                or 'sql.base' in modname\
+               or modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb')\
+               or modname.startswith('pymel.')\
+               or modname.startswith('maya.')\
                or 'sql.model' in modname:
                 continue
 
@@ -453,12 +456,17 @@ def new_functions_and_classes_for_module(mod, logger=None):
             pass
         else:
             ignore_as_plugin = True
+    except TypeError as err:
+        # fuckit, continue no matter what
+        print 'ERROR', mod.__name__, repr(err)
 
     # logging
     if not (ignore_as_plugin):
-        logger.debug("Refresh ignoring plugin (ok): %s" % mod.__file__)
+        #logger.debug("Refresh ignoring plugin (ok): %s" % mod.__file__)
+        pass
     if not (ignore_as_instance):
-        logger.debug("Refresh ignoring Instance (ok): %s" % mod.__file__)
+        #logger.debug("Refresh ignoring Instance (ok): %s" % mod.__file__)
+        pass
 
     if not (ignore_as_plugin or ignore_as_instance):
         function_list = [getattr(mod, name) for name in function_names]
