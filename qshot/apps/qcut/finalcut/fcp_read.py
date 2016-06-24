@@ -22,6 +22,7 @@ except:
 	cmds = pymel
 
 MAYA_DEBUG = True # execute Maya functionality. Nothing will actually happen; this is just for debugging
+NAMESPACE = False
 
 class Clip(object):
 	def __init__(self, start, end, clip_info, translator, overrides, isVideo, in_adjustment):
@@ -532,7 +533,8 @@ class Importer(iex.Importer):
 		# Ensure that clip frame rate matches sequence frame rate
 		if self.MAYA: # ???
 			self.maya_checkFrameRates(clip, clip_info)
-		self.maya_setNamespace(CLIP) # maya only
+			if NAMESPACE:
+				self.maya_setNamespace(CLIP) # maya only
 
 		# clipIn: used by audio, clipZeroOffset; calculated in some way based on transitions or whatever
 		clipIn = float(clip_info.get("in", 0))
@@ -625,20 +627,21 @@ class Importer(iex.Importer):
 	    })
 
 		# rest namespace to root
-		if MAYA:
+		if NAMESPACE and MAYA:
 			cmds.namespace(set=':')
 		return mayaNode
 
-	def maya_setNamespace(self, CLIP):
-		'''Set namespace before creating any shot nodes'''
-		if not pymel.namespace(exists=CLIP.safeName):
-			pymel.namespace(set=':')
-			try:
-				# wtf
-				pymel.namespace(add=CLIP.safeName)
-			except:
-				pass
-		pymel.namespace(set=CLIP.safeName)
+	if NAMESPACE:
+		def maya_setNamespace(self, CLIP):
+			'''Set namespace before creating any shot nodes'''
+			if not pymel.namespace(exists=CLIP.safeName):
+				pymel.namespace(set=':')
+				try:
+					# wtf
+					pymel.namespace(add=CLIP.safeName)
+				except:
+					pass
+			pymel.namespace(set=CLIP.safeName)
 
 	def maya_createAudio(self, CLIP, end, clipIn, clip_info, start):
 		clipNode = Audio(name='audio', maya=self.MAYA)
@@ -660,7 +663,7 @@ class Importer(iex.Importer):
 
 	def maya_createCamera(self, clipNode):
 		# Create camera and add connect shot
-		cameraNode = cmds.camera(name='camera')[0]
+		cameraNode = cmds.camera(name='s'+clipNode.split('_s')[-1]+'_cam')[0]
 		clipNode.edit(currentCamera=cameraNode)
 
 
