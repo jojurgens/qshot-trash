@@ -4,7 +4,7 @@ __all__ = ['NodeList', 'disableIsolate', 'doShit', 'enableIsolate', 'findShot',
            'getShotIndex', 'getShotNodes', 'getShots', 'getShotsAtSeqTime',
            'getTimelineShot', 'goToShot', 'hasShots', 'loadShotAudio', 'setAspectRatio',
            'setGlobalRange', 'setLocalRange', 'setPreferredCameraPanel',
-           'setSequenceAudioOffset', 'setShot', 'setTimelineHandles',
+           'setShot', 'setTimelineHandles',
            'setTimelineRange', 'sourceMel', 'tempIsolateSelectNoneHack']
 
 
@@ -27,6 +27,7 @@ if not 'qPlayer_clipTransparency' in p.optionVar:
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger('qshot.maya.commands')
 INFO, DEBUG, WARN   = _logger.info, _logger.debug, _logger.warn
+DEBUG2 = lambda x: x
 
 import UserList
 class NodeList(UserList.UserList):
@@ -98,7 +99,7 @@ getShots = getAllShotData
 
 
 def getShotNodes():
-	DEBUG('  getShotNodes')
+	DEBUG2('getShotNodes')
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return NodeList()
@@ -191,7 +192,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 
 	Returns list of pymel Shot nodes (unless ``name_range`` is True).
 	'''
-	DEBUG("  getCurrentShots")
+	DEBUG2("  getCurrentShots")
 	if shots:
 		if not all([isinstance(s, p.Shot) for s in shots]):
 			raise TypeError('shots must be list of PyMel Shot objects')
@@ -339,62 +340,55 @@ def setShot(shotName, timeLineRange=True):
 	if preferredCameraPanel:
 		p.setFocus(currentPanelWithFocus)
 
-	if p.fileInfo.get('audio_per_shot') in ('True','1'):
-		loadShotAudio(shotNode)
-	else:
-		setSequenceAudioOffset(shotNode)
-
+	loadShotAudio(shotNode)
 
 
 def loadShotAudio(shotNode):
-	if not p.fileInfo['audio_per_shot']:
-		return setSequenceAudioOffset(shotNode)
+	if not p.fileInfo.get('audio_per_shot') and not p.fileInfo.get('audio_pipeline'):
+		# legacy - needed for Knutsen and Pelle2
+		return _legacy_setSequenceAudioOffset(shotNode)
+
 	if not all([('audioPath' in s) for s in getAllShotData()]):
 		return
 
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
 
-	audioNode = shotNode.audioPath.listConnections()
+	if p.fileInfo.get('audio_pipeline')==3:
+		audioNode = shotNode.startFrame.listConnections()
+	else:
+		# legacy - odd/olsenbanden
+		audioNode = shotNode.audioPath.listConnections()
+
 	if audioNode:
 		p.mel.setSoundDisplay(audioNode[0], 1)
-		INFO("loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
+		DEBUG("loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
 	else:
-		INFO("loadShotAudio('%s') # No audio found" % shotNode)
+		DEBUG("loadShotAudio('%s') # No audio found" % shotNode)
 		return None
 	return audioNode[0]
 
 
-
-def setSequenceAudioOffset(shotNode):
-	"""This does not set the shot audio. That's done by loadShotAudio().
-	This function moves the sequence audio so that it mactches up with the timeline"""
-	INFO("setSequenceAudioOffset('%s')" % shotNode)
-
+def _legacy_setSequenceAudioOffset(shotNode):
+	# legacy - needed for Knutsen and Pelle2
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
-
 	start = shotNode.sequenceStartFrame.get()
 	end   = shotNode.sequenceEndFrame.get()
 	offset = shotNode.startFrame.get()
 
 	seqAudio = p.sequenceManager(listSequencerAudio=True)
-	# 2015-12-10 refactor: Deprecating sequence audio (odd)
 	if not seqAudio:
 		return None, start, end, offset
 	seqAudio = seqAudio[0]
-	#seqAudio.sourceStart.set(start)
-	#seqAudio.sourceEnd.set(end)
 	seqAudio.offset.set(offset-start)
-
 	p.mel.setSoundDisplay(seqAudio, 1)
-	print 'setSequenceAudioOffset', seqAudio, start, end, offset
 	return seqAudio, start, end, offset
 
 
 def setPreferredCameraPanel(panel=''):
 	'''Tells the Sequencer which panel to use for playback. Click the desired panel first.'''
-	DEBUG("  setSequenceAudioOffset('%s')" % panel)
+	DEBUG("  _legacy_setSequenceAudioOffset('%s')" % panel)
 
 	panel = panel or p.getPanel(wf=True)
 	p.melGlobals.initVar( 'string', 'gPreferredCameraPanel')
@@ -406,7 +400,7 @@ def getHandles():
 	'''Returns user preference for handles in Timeline. If handles is 1, for
 	example, the Maya timeline will have been set to one frame before til one
 	frame after the selected shot.'''
-	DEBUG('  getHandles()')
+	DEBUG2('  getHandles()')
 
 	return p.optionVar.get('qPlayer_timelineHandleSize', 0)
 
@@ -648,7 +642,7 @@ def enableIsolate():
 
 def getClip(s):
 	'''Returns imagePlane connected to given shot'''
-	INFO("getClip('%s')" % s)
+	DEBUG2("getClip('%s')" % s)
 	return p.PyNode(p.mel.getShotsClip(s))
 
 
@@ -724,10 +718,10 @@ def sourceMel(openWindow=False):
 ##	setup.setClipTransparency(value)
 
 def setAspectRatio(value=1.777777777):
-	'''Sets the aspect ratio on all shot cameras. 
+	'''Sets the aspect ratio on all shot cameras.
 
 	* ``1.7777`` is the correct setting for 16:9
-	* ``1.85`` for 1:1.85 widescreen. 
+	* ``1.85`` for 1:1.85 widescreen.
 	* Ask your mother about other aspect ratios.'''
 	INFO('setAspectRatio(%s)' % value)
 	for s in getShotNodes():
