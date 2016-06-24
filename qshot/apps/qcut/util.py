@@ -100,7 +100,7 @@ def apply_final_maya_cleanup_2016():
 
 
 def parentAndRenameCameras():
-	try:
+	if 1:
 		camGroup = p.ls('_CAMERAS')
 		if camGroup:
 			camGroup = camGroup[0]
@@ -111,9 +111,9 @@ def parentAndRenameCameras():
 			cam = cam.getParent()
 			if str(cam) not in ('top','persp','front','side'):
 				cam.setParent(camGroup)
-				cam.rename(cam[7:11])
-	except:
-		print 'Camera Shot Failed'
+				cam.rename(cam.replace('_cam1','_cam'))
+	#except:
+	#	print 'Camera Shot Failed'
 
 
 def lockShotNodes():
