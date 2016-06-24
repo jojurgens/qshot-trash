@@ -264,6 +264,14 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
+		from qshot.api import Entity	
+		# hmm, so should we actually return Entity, or CachedEntity	
+		if isinstance(code_or_id, Entity):
+			if code_or_id.entity_type=='Project':
+				pass
+			else:
+				raise TypeError('code_or_id is Entity, but not Project')
+
 		if not code_or_id:
 			raise qshot.ArgumentError('No project code or id specified')
 
