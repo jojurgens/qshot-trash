@@ -32,7 +32,7 @@ def log(text):
 	pass
 
 OFFSET_SHOT = 1001
-OFFSET_MINIMUM_GAP = 200
+OFFSET_MINIMUM_GAP = 100
 OFFSET_START_ON_HUNDRED = True
 OFFSET_START_ON_HUNDRED_plus_one = True
 
@@ -318,6 +318,7 @@ class CutList(object):
 	                         offset_minimum_value = OFFSET_MINIMUM_GAP,
 	                         offset_start_on_hundred_plus_one = True,
 	                         **swallow):
+		offset_minimum_value = 100
 		options = {'offset_shot':      offset_value,
 		           'start_on_100':     offset_start_on_hundred,
 		           'minimum_gap':      offset_minimum_value,

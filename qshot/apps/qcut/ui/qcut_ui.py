@@ -302,7 +302,7 @@ class Ui_MainWindow(object):
 		self.options__offset_minimum_value.setMinimumSize(QtCore.QSize(56, 0))
 		self.options__offset_minimum_value.setMaximumSize(QtCore.QSize(40, 16777215))
 		self.options__offset_minimum_value.setMaximum(100000)
-		self.options__offset_minimum_value.setProperty("value", 50)
+		self.options__offset_minimum_value.setProperty("value", 100)
 		self.options__offset_minimum_value.setObjectName(_fromUtf8("options__offset_minimum_value"))
 
 		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.options__offset_minimum_value)
