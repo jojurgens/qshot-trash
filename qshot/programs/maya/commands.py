@@ -111,17 +111,25 @@ def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
 
-def getShotData(shot):
+def getShotData(shotNode):
 	'''Returns dict of all attr values on given shotNode'''
-	DEBUG("  getShotData('%s'" % shot)
-	shot = p.PyNode(shot)
-	data = {'shotNode':shot}
-	for k in p.listAttr(shot):
+	DEBUG("  getShotData('%s'" % shotNode)
+	shotNode = p.PyNode(shotNode)
+	data = {'shotNode':shotNode}
+	for k in p.listAttr(shotNode):
 		if k not in [u'caching',
 		             u'isHistoricallyInteresting',
 		             u'nodeState']:
-			data[k] = p.getAttr(shot+'.'+k)
-	data['mute'] = p.shot(shot, q=True, mute=True)
+			data[str(k)] = p.getAttr(shotNode+'.'+k)
+	data['mute'] = p.shot(shotNode, q=True, mute=True)
+	data['audio'] = p.shot(shotNode, q=True, mute=True)
+
+	connections = shotNode.startFrame.listConnections()
+	if connections:
+		data['audioNode']    = connections[0]
+		data['audio_path']   = data['audioNode'].filename.get()
+		data['audio_offset'] = data['audioNode'].offset.get()
+
 	return data
 
 
