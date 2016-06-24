@@ -32,10 +32,10 @@ def _get_version_info():
 		_FILE = open(_version, 'r')
 		_text = _FILE.read().split('\n')
 		_FILE.close()
-		__version__	 = _text[0]
-		__detailed_version__  = _text[1]
-		__doc_version__  = _text[2].split(':')[-1]
-		__release_date__  = _text[3].split(':')[-1]
+		__version__	 = _text[0].strip()
+		__detailed_version__  = _text[1].strip()
+		__doc_version__  = _text[2].split(':')[-1].strip()
+		__release_date__  = _text[3].split(':')[-1].strip()
 	except:
 		__version__ = '3.0-beta13'
 		__detailed_version__  = '3.0-FUCK'
