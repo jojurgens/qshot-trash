@@ -15,6 +15,11 @@ if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
 	QT_VERSION = 'PySide'
 MAYA = 'maya' in sys.executable.lower()
 
+_version_txt = os.path.dirname(__file__) + '/version.txt'
+if not os.path.exists(_version_txt):
+	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
+	
+
 class Engine(object):
 	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
@@ -612,7 +617,7 @@ def _init_qt():
 
 
 def show_splashscreen(filename):
-	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
+	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
 		detailed_version  = _text[1]

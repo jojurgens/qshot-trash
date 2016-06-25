@@ -57,10 +57,10 @@ BETA_26 = {
 def __QSHOT_VERSION(): pass
 
 def _get_version_info():
+	import _qshot_core
 	opd = _os.path.dirname
-	_version = opd(opd(__file__)) + '/version.txt'
 	try:
-		_FILE = open(_version, 'r')
+		_FILE = open(_qshot_core._version_txt, 'r')
 		_text = _FILE.read().split('\n')
 		_FILE.close()
 		__version__	 = _text[0]
