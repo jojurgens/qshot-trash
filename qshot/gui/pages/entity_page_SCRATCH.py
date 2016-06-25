@@ -3,7 +3,7 @@ them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
 
 __all__ = [ 'addDragonframeTab' , 'addActivityTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
- 'ActivityTab' , 'nice_day_lalala' , 'set_load_id' ,
+ 'ActivityTab' , 'set_load_id' ,
  '_after_grid_selection_changed_DATA' ]
 
 import sys, os, time, datetime
@@ -246,138 +246,16 @@ class ActivityTab(QtGui.QWidget):
 		if not rows:
 			self.clear()
 			return
-		import qshot.api.db as db
-		shot_ids = [x.sourcedata['id'] for x in rows]
-		query = (('SELECT _thumbnail, name, entity_code, text, created_by_str, created_at, data, shotname '
-		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
-		         % ','.join(map(str, shot_ids)))
-		print query
-		result = db.execute(query)
-		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
+		ids = [x.sourcedata['id'] for x in rows]
 
-		entry_html_thumbnail = """
-			{typethumb} <font color=#B3CFFF><b>{name}</b></font> {event_thumb}  <br>
-			<table style="color:rgb(230,230,230); font-family:arial; font-size:11px">
-			    <tr> <td valign=top>
-			       {thumbnail}
-			    </td><td>
-			       <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-			       {text}
-			    </td></tr></table>
-			<br>"""
-		entry_html = """
-			{typethumb} <font color=#B3CFFF><b>{name}</b></font> {event_thumb}  <br>
-			<b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-			{text}
-			<!--<hr style="background-color:grey">-->
-			<br><br>"""
-
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                ('<br><font color=grey>{created_at}/{id}</font><br><br>'))
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                (''))
-		html = []
-		import cPickle
-		from qshot import Path
-		import datetime
-		for x in result:
-			if x['name'] == 'Created Version (shoot)':
-				continue
-			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				thumbnail = ''
-				if x['_thumbnail']:
-					thumbnail = eval(x['_thumbnail'])
-					x['thumbnail'] = '<img src="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
-				else:
-					x['thumbnail'] = ''
-##				else:
-##					if x['name'] == 'Exported audio':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/audio-file.png" width=35 height=35>'
-##					elif x['name'] == 'Created Xsheet':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/spreadsheet.png" width=35 height=35>'
-##					elif x['name'] == 'Renamed Shot':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/rename.png" width=35 height=35>'
-##					elif x['name'].startswith('Created Take:'):
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/camera.png" width=35 height=35>'
-##
-##					else:
-##						x['thumbnail'] = ''
-
-			name = x['name'].lower()
-			if 'shot' in name:
-				x['typethumb'] = qicons.shotgun.Shot
-			elif 'take' in name:
-				x['typethumb'] = qicons.film.camera_negative
-			elif 'xsheet' in name:
-				x['typethumb'] = qicons.filetypes.csv
-			elif 'audio' in name:
-				x['typethumb'] = qicons.filetypes.wav
-			elif 'version' in name:
-				x['typethumb'] = qicons.shotgun.Version
-			else:
-				x['typethumb'] = ''
-			if x['typethumb']:
-				x['typethumb'] = '<img src="%s">' % x['typethumb']
-
-##			if 'Created' in x['name'] and 'xsheet' not in name and 'audio' not in name:
-##				x['event_thumb'] = '<img src="%s">' % qicons.icons.star.url
-##			else:
-			x['event_thumb'] = ''
-
-			if x['entity_code']:
-				x['shotname---entity_name'] = x['entity_code']
-			else:
-				x['shotname---entity_name'] = x['shotname']
-
-			if x['text']:
-				x['text'] = x['text'].replace('\n','<br>')
-				if x['data']:
-					try:
-						x['data'] = cPickle.loads(x['data'])
-						x['text'] = x['text'].format(**x['data'])
-					except:
-						x['data'] = None
-			else:
-				x['text'] = ''
-
-			#x['time_ago'] = time_ago(x['created_at'])
-			x['datestr'] =x['created_at'].strftime
-			x['prettyday'] = nice_day_lalala(x['created_at'])
-
-			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				html.append(entry_html_thumbnail.format(**x))
-			else:
-				html.append(entry_html.format(**x))
-
-		header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-		self.textEdit.setHtml(header + '\n'.join(html))
+		import qshot.api.activity as api_activity
+		reload(api_activity)
+		html = api_activity.get_html('Shot', ids)
+		self.textEdit.setHtml(html)
 
 	def clear(self):
 		self.textEdit.setHtml('')
 
-def nice_day_lalala(day):
-	import datetime as dt
-	from qshot.lib.helpers import time_ago
-	def is_this_week(day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-	def is_last_week(day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
-
-	date = '%i' % int(day.strftime('%d'))
-	ago = time_ago(day)
-	timeofday = day.strftime('%H:%M')
-
-	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
-		return 'Today, %s (%s)' % (timeofday, ago)
-
-	if is_this_week(day):
-		return day.strftime('%A - %H:%M')
-	elif is_last_week(day):
-		return day.strftime('%A last week')# - %H:%M
-	else:
-		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
 
 
 def addActivityTab(page, TAB):
