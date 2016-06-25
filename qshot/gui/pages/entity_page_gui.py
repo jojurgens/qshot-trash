@@ -202,7 +202,7 @@ class EntityPage_Gui(object):
 
 ##		if self.projectname =='hakkebakke'\
 ##		   and self.page_type=='Shot':
-##			SCRATCH.addHistoryTab(self, TAB)
+		SCRATCH.addActivityTab(self, TAB)
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\

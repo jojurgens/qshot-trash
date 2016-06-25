@@ -2,8 +2,8 @@
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
 
-__all__ = [ 'addDragonframeTab' , 'addHistoryTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
- 'HistoryTab' , 'nice_day_lalala' , 'set_load_id' ,
+__all__ = [ 'addDragonframeTab' , 'addActivityTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
+ 'ActivityTab' , 'nice_day_lalala' , 'set_load_id' ,
  '_after_grid_selection_changed_DATA' ]
 
 import sys, os, time, datetime
@@ -214,9 +214,9 @@ class ScreenplayTab(QtGui.QWidget):
 		text = [x.sourcedata['screenplay'] for x in rows]
 		self.textEdit.setPlainText('\n\n'.join(text))
 
-class HistoryTab(QtGui.QWidget):
+class ActivityTab(QtGui.QWidget):
 	def __init__(self, parent, addTabCallback):
-		super(HistoryTab, self).__init__(parent)
+		super(ActivityTab, self).__init__(parent)
 		lay = QtGui.QVBoxLayout(self)
 		from qshot.qt import QtWebKit
 		self.textEdit = QtWebKit.QWebView(self)
@@ -251,6 +251,7 @@ class HistoryTab(QtGui.QWidget):
 		query = (('SELECT _thumbnail, name, entity_code, text, created_by_str, created_at, data, shotname '
 		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
 		         % ','.join(map(str, shot_ids)))
+		print query
 		result = db.execute(query)
 		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
 
@@ -333,8 +334,11 @@ class HistoryTab(QtGui.QWidget):
 			if x['text']:
 				x['text'] = x['text'].replace('\n','<br>')
 				if x['data']:
-					x['data'] = cPickle.loads(x['data'])
-					x['text'] = x['text'].format(**x['data'])
+					try:
+						x['data'] = cPickle.loads(x['data'])
+						x['text'] = x['text'].format(**x['data'])
+					except:
+						x['data'] = None
 			else:
 				x['text'] = ''
 
@@ -351,7 +355,7 @@ class HistoryTab(QtGui.QWidget):
 		self.textEdit.setHtml(header + '\n'.join(html))
 
 	def clear(self):
-		self.textEdit.setText('')
+		self.textEdit.setHtml('')
 
 def nice_day_lalala(day):
 	import datetime as dt
@@ -376,9 +380,9 @@ def nice_day_lalala(day):
 		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
 
 
-def addHistoryTab(page, TAB):
+def addActivityTab(page, TAB):
 	def addTab(*x):
-		widget = HistoryTab(TAB, addTab)
+		widget = ActivityTab(TAB, addTab)
 		TAB.addTab(widget,
 			       qicons.icons.history.QIcon, 'History')
 
