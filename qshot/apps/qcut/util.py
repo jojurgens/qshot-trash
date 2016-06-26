@@ -95,8 +95,16 @@ def apply_final_maya_cleanup_2016():
 
 	p.mel.source('setMayaSoftwareFrameExt')
 	p.mel.setMayaSoftwareFrameExt(3,0) # name.#.ext
+	imageFormat = {'png': 32, 'jpeg': 8}
+	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat['jpeg'])
 
+	p.setAttr('defaultRenderGlobals.imageFormat', 32) # png:32, jpeg:8
 	p.setAttr('defaultRenderGlobals.extensionPadding', 5)
+	p.setAttr('defaultResolution.width', 1440)
+	p.setAttr('defaultResolution.height', 778)
+
+	p.PyNode('persp').getShape().renderable.set(False)
+
 
 
 def parentAndRenameCameras():
@@ -107,8 +115,9 @@ def parentAndRenameCameras():
 		else:
 			camGroup = p.group(em=True, name='_CAMERAS')
 
-		for cam in p.ls(type='camera'):
-			cam = cam.getParent()
+		for camShape in p.ls(type='camera'):
+			camShape.renderable.set(1)
+			cam = camShape.getParent()
 			if str(cam) not in ('top','persp','front','side'):
 				cam.setParent(camGroup)
 				cam.rename(cam.replace('_cam1','_cam'))
