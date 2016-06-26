@@ -447,6 +447,7 @@ def _add_shot_data(activity, shot):
 
 
 def get_html(entity_type, ids):
+	tm = time.time()
 	query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
 	          ' created_at, data, shotname'
 	          ' FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
@@ -527,6 +528,7 @@ def get_html(entity_type, ids):
 			html.append(entry_html.format(**x))
 
 	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
+	print 'GENERATED HTML', round(time.time()-tm, 3)
 	return header + '\n'.join(html)
 
 def nice_day_lalala(day):
@@ -552,93 +554,79 @@ def nice_day_lalala(day):
 		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
 
 
+#/*and attribute_name not in ('project_id', 'asset_id', 'code', 'retired','notes','sequence_id',
+#			   'bid_days','worked','remaining','projectname','link_type','step',
+#			   'shot_id','status_changed','progress')*/
 
+def task_status(projectname='odd'):
+	import qshot.config_tasks as config_tasks
+	steps = config_tasks.get_steps_all()
+	statuses = config_tasks.STATUSES
 
+	pickle = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\api\pcl\tasks_%s.pcl' % projectname)
+	if not pickle.exists():
+		query = """
+		SELECT EventLog.id,EventLog.created_at,EventLog.user, EventLog.old_value,
+		       EventLog.new_value, Task.id AS task_id, Task.code AS task_code,
+		       Task.shot_id AS shot_id, Task.step AS task_step
+		FROM EventLog,Task
+		WHERE EventLog.entity_type = 'Task'
+		  AND EventLog.projectname='Hakkebakke'
+		  AND EventLog.attribute_name ='status'
+		  AND EventLog.entity_id=Task.id
+		  AND Task.shot_id IS NOT NULL"""
+		events = execute(query)
+		pickle.write(events, pickle=True)
+	else:
+		events = pickle.read(pickle=True)
 
+	for e in events:
+		_event_cleanup(e)
+		e['task_status'] = statuses[e['new_value']]['name'] if e['new_value'] else ''
+		e['task_step']   = e['task_step'].capitalize() if e['task_step'] else ''
+		print '{task_code}: {user} changed status on {task_step} to {task_status}'.format(**e)
+	return events
 
+def _event_cleanup(event):
+	if event['old_value']:
+		event['old_value'] = event['old_value'].replace("'",'')
+	if event['new_value']:
+		event['new_value'] = event['new_value'].replace("'",'')
 
-"""
-UPDATE Activity SET `group` = 'version_purge'  WHERE CODE LIKE '%purged_version%' OR CODE LIKE '%version_already_purged%';
-UPDATE Activity SET `group` = 'xsheet_create'  WHERE CODE LIKE '%Created Xsheet%';
-UPDATE Activity SET `group` = 'audio_create'   WHERE CODE LIKE '%Exported audio%';
-UPDATE Activity SET `group` = 'version_move'   WHERE CODE LIKE '%moved_version%';
-UPDATE Activity SET `group` = 'shot_create'    WHERE CODE LIKE '%Created Shot%';
-UPDATE Activity SET `group` = 'version_created' WHERE CODE LIKE '%Created version%';
-UPDATE Activity SET `group` = 'take_create'    WHERE CODE LIKE '%Created Take%';
-UPDATE Activity SET `group` = 'editorial_change_shot_length' WHERE CODE LIKE 'Changed length%';
-UPDATE Activity SET `group` = 'schedule_week'  WHERE CODE LIKE '%schedule_week%';
-UPDATE Activity SET `group` = 'sequence_tasks_update'  WHERE CODE LIKE 'update_sequence_tasks%';
-
-SELECT COUNT(`group`), `group` FROM activity GROUP BY `group` ORDER BY COUNT(`group`) DESC
-
-"""
-
-
-##"""
-##/*
-##SELECT count(entity_type),entity_type,
-##	count(attribute_name),attribute_name
-## FROM EventLog
-## WHERE projectname='hakkebakke'
-##	and entity_type NOT IN ('Asset', 'Assetfile', 'Activity', 'Sequence', 'Note', 'ShotGroup')
-##	group by entity_type, attribute_name
-##*/
-##
-##SELECT * FROM EventLog WHERE entity_type='Shot' AND event_type = 'create' AND projectname='hakkebakke'
-##
-##SELECT id,old_value,new_value,entity_id,USER,created_at FROM EventLog WHERE entity_type='Shot' AND attribute_name='code' AND old_value IS NOT NULL AND projectname='hakkebakke'
-##
-##SELECT description,id,old_value,new_value,entity_id,USER,created_at
-##FROM EventLog WHERE entity_type='Task' AND attribute_name='usernames' AND projectname='hakkebakke'
-##AND NOT (old_value IS NULL AND new_value="''")
-##ORDER BY id
-##
-##SELECT `user`, old_value,new_value,entity_id,created_at,description,id
-##FROM EventLog WHERE entity_type='Task' AND attribute_name='status'
-##AND projectname='hakkebakke'
-##AND entity_name LIKE 'q%.%_s%.%'
-##AND entity_name NOT LIKE '%xsheet'
-##AND NOT (`user` = 'jo' AND new_value IN ("''","'rdy'","'wtg'"))
-##AND NOT (old_value IS NULL AND new_value="''")
-##AND NOT (old_value = "''" AND new_value="wtg")
-##/*AND NOT (old_value IS NULL AND new_value="wtg")
-##
-##AND NOT (old_value = 'wtg' AND new_value iS NULL)*/
-##ORDER BY id
-##
-##
-##DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
-##
-##SELECT id,_thumbnail FROM VERSION WHERE projectname='knutsen' AND CODE LIKE 'q002.0%' GROUP BY shot_id ORDER BY created_at
-##"""
 
 if __name__=='__main__':
 	result = {}
-
 	tm = time.time()
-	for project in ('hakkebakke',):
-		result['take_shoot'] = take_shoot(project)
-		print "take_shoot('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
-	PROJECT = ''
-
-	tm = time.time()
-	result['shot_created'] = shot_created(PROJECT)
-	print "shot_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+	PROJECT = 'odd'
+	result['task_status'] = task_status(PROJECT)
+	print "task_status('%s'): %s sec - %i entries" \
+          % (PROJECT, round(time.time()-tm, 3), len(result['task_status']))
 	tm = time.time()
 
-	result['version_created'] = version_created(PROJECT)
-	print "version_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
-	tm = time.time()
-
-	result['shot_renamed'] = shot_renamed(PROJECT)
-	print "shot_renamed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-	tm = time.time()
-
-	result['shot_length_changed'] = shot_length_changed(PROJECT)
-	print "shot_length_changed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
-	tm = time.time()
+##	tm = time.time()
+##	for project in ('hakkebakke',):
+##		result['take_shoot'] = take_shoot(project)
+##		print "take_shoot('%s'): %s sec - %i entries" \
+##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+##	PROJECT = ''
+##
+##	tm = time.time()
+##	result['shot_created'] = shot_created(PROJECT)
+##	print "shot_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+##	tm = time.time()
+##
+##	result['version_created'] = version_created(PROJECT)
+##	print "version_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
+##	tm = time.time()
+##
+##	result['shot_renamed'] = shot_renamed(PROJECT)
+##	print "shot_renamed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
+##	tm = time.time()
+##
+##	result['shot_length_changed'] = shot_length_changed(PROJECT)
+##	print "shot_length_changed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
+##	tm = time.time()
