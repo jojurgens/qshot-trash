@@ -339,56 +339,46 @@ def setShot(shotName, timeLineRange=True):
 	if preferredCameraPanel:
 		p.setFocus(currentPanelWithFocus)
 
-	if p.fileInfo.get('audio_per_shot') in ('True','1'):
-		loadShotAudio(shotNode)
-	else:
-		setSequenceAudioOffset(shotNode)
-
+	loadShotAudio(shotNode)
 
 
 def loadShotAudio(shotNode):
-	if not p.fileInfo['audio_per_shot']:
-		return setSequenceAudioOffset(shotNode)
+	if not p.fileInfo.get('audio_per_shot') \
+	   and not p.fileInfo.get('qs_audio_pipeline'):
+		# legacy - needed for Knutsen and Pelle2
+		return _legacy_setSequenceAudioOffset(shotNode)
+
 	if not all([('audioPath' in s) for s in getAllShotData()]):
 		return
 
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
 
-	audioNode = shotNode.audioPath.listConnections()
+	audioNode = shotNode.startFrame.listConnections()
+
 	if audioNode:
 		p.mel.setSoundDisplay(audioNode[0], 1)
-		INFO("loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
+		DEBUG("loadShotAudio('%s') # %s" % (shotNode,audioNode[0]))
 	else:
-		INFO("loadShotAudio('%s') # No audio found" % shotNode)
+		DEBUG("loadShotAudio('%s') # No audio found" % shotNode)
 		return None
 	return audioNode[0]
 
 
-
-def setSequenceAudioOffset(shotNode):
-	"""This does not set the shot audio. That's done by loadShotAudio().
-	This function moves the sequence audio so that it mactches up with the timeline"""
-	INFO("setSequenceAudioOffset('%s')" % shotNode)
-
+def _legacy_setSequenceAudioOffset(shotNode):
+	# legacy - needed for Knutsen and Pelle2
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
-
 	start = shotNode.sequenceStartFrame.get()
 	end   = shotNode.sequenceEndFrame.get()
 	offset = shotNode.startFrame.get()
 
 	seqAudio = p.sequenceManager(listSequencerAudio=True)
-	# 2015-12-10 refactor: Deprecating sequence audio (odd)
 	if not seqAudio:
 		return None, start, end, offset
 	seqAudio = seqAudio[0]
-	#seqAudio.sourceStart.set(start)
-	#seqAudio.sourceEnd.set(end)
 	seqAudio.offset.set(offset-start)
-
 	p.mel.setSoundDisplay(seqAudio, 1)
-	print 'setSequenceAudioOffset', seqAudio, start, end, offset
 	return seqAudio, start, end, offset
 
 
