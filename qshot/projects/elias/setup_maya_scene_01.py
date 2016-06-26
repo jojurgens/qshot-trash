@@ -5,6 +5,9 @@ import pymel.all as p
 import qshot.programs.maya.commands as qmc
 import qshot.programs.maya.sequencer_setup as sequencer_setup
 import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
+import database_config as dbc
+print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+											dbc.mysql_port, dbc.mysql_user)
 
 reload(setup_maya_scene_01)
 setup = setup_maya_scene_01.SetupScene('elias','q002.0')
@@ -104,10 +107,3 @@ class SetupScene(object):
 		import setup_maya_scene_01_scratch
 		reload(setup_maya_scene_01_scratch)
 		setup_maya_scene_01_scratch.save_activity(self)
-
-
-def main(projectname, seqname):
-	PROJECT, SEQ, SHOTS = get_entities(projectname, seqname)
-	#import_shot_audio(seqname)
-	add_qshot_info(PROJECT, SEQ, SHOTS)
-	save_activity(PROJECT, SEQ, SHOTS)

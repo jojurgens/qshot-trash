@@ -10,8 +10,6 @@ if qshot.EXECUTABLE=='maya':
 
 def save_activity(self):
 	project, seq, x = self.db_project, self.db_seq, self.db_shots
-	#dbshots = dict((x.code,x) for x in shots)
-	#shots_in_scene = [x.shotName.get() for x in qmc.getShotNodes()]
 	shotdata = []
 	for shotName, entry in self.shots.items(): # s = self.shots.values()[0]
 		shot_entry = dict((k,entry['data'][k]) for k in ['audio_offset',
@@ -32,7 +30,7 @@ def save_activity(self):
 		                                                 'transitionOutLength',
 		                                                 'transitionOutType'])
 		shot_entry['shot_id'] = entry['entity'].id
-		shot_entry['currentCamera'] = str(shot_entry['currentCamera'])
+		shot_entry['currentCamera'] = shot_entry['currentCamera'].name()
 		shotdata.append(shot_entry)
 
 	scenepath = Path(p.sceneName())
@@ -50,25 +48,36 @@ def save_activity(self):
 	            entity_id     = seq.id,
 	            sequence_id   = seq.id,
 	            sequence_code = seq.code,
-	            data = {'filepath': scenepath.str,
-	                    'file_saved': scenepath.modified().datetime,
-	                    'file_size': scenepath.size_bytes(),
-	                    'file_size_kb': scenepath.size_kb(),
+	            #user_name     = qshot.LoggedInUser.name,
+	            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
+	            data = {'qshot_version': qshot.__detailed_version__,
+	                    'file_path':     scenepath.str,
+	                    'file_saved':    scenepath.modified().datetime,
+	                    'file_size':     scenepath.size_bytes(),
+	                    'file_size_kb':  scenepath.size_kb(),
 	                    'file_size_str': scenepath.size_pretty(),
-	                    'shots': shotdata})
+	                    'maya_image_format': p.getAttr('defaultRenderGlobals.imageFormat'),
+	                    'maya_padding':      p.getAttr('defaultRenderGlobals.extensionPadding'),
+	                    'maya_resolution':  (p.getAttr('defaultResolution.width'),
+	                                         p.getAttr('defaultResolution.height')),
+	                    'shots':         shotdata})
+
 	activities = []
-	activities.append(m.Activity(**args))
+	ac = m.Activity(**args)
+	activities.append(ac)
 
 	for shotName, entry in self.shots.items():
 		s = entry['entity']
 		args.update({
 	        'entity_type': 'Shot',
 	        'entity_code': s.code,
-	        'entity_id': s.id,
-	        'shotName': s.code,
-	        'shot_code': s.code,
-	        'shot_id': s.id})
-		activities.append(m.Activity(**args))
+	        'entity_id':   s.id,
+	        'shotname':    s.code,
+	        'shot_code':   s.code,
+	        'shot_id':     s.id})
+		ac = m.Activity(**args)
+		activities.append(ac)
+
 	[x.add_to_session() for x in activities]
 	m.Activity.commit()
-	activities
+	return activities
