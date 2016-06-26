@@ -155,6 +155,7 @@ def setup_ipython():
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
+	_USER = None
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'
 	else:
@@ -173,9 +174,27 @@ class LoggedInUser(object):
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
+	USER_SIGNATURES = {
+        'even':   'eho',
+        'alvaro': 'alv',
+        'kevin':  'ks',
+        'steven': 'sel',
+        'heidi':  'hei',
+        'marius.j': 'mj',
+        'martin':  'mask'
+    } # dbconfig
+
 	def _get_username(cls):
 		return cls._USERNAME
 	_get_username=classmethod(_get_username)
+
+	def _get_user_id(cls):
+		return cls._get_user().id
+	_get_user_id=classmethod(_get_user_id)
+
+	def _get_user_shortname(cls):
+		return cls._get_user().shortname
+	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
@@ -191,7 +210,7 @@ class LoggedInUser(object):
 
 	def _get_signature(cls):
 		shortname = cls.user.shortname.lower()
-		return USER_SIGNATURES.get(shortname, shortname)
+		return cls.USER_SIGNATURES.get(shortname, shortname)
 	_get_signature=classmethod(_get_signature)
 
 	class _ClassProperty(property):
@@ -200,6 +219,8 @@ class LoggedInUser(object):
 
 	name = _ClassProperty(_get_username, None)
 	user = _ClassProperty(_get_user, None)
+	id   = _ClassProperty(_get_user_id, None)
+	shortname = _ClassProperty(_get_user_shortname, None)
 	signature = _ClassProperty(_get_signature, None)
 
 	@classmethod
@@ -362,4 +383,10 @@ def check_drive_mapping(mainWindow): # qvisten specific
 
 
 if __name__=='__main__':
-	startup()
+	#startup()
+	usr = LoggedInUser
+	usr.id
+	print 'usr.name          ', usr.name
+	print 'usr.id            ', usr.id
+	print 'usr.signature     ', usr.signature
+	print 'usr.user.shortname', usr.user.shortname

@@ -401,15 +401,6 @@ _get_page_module = get_page_module
 if __name__=='__main__':
 	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
-USER_SIGNATURES = {
-	'even':   'eho',
-	'alvaro': 'alv',
-	'kevin':  'ks',
-	'steven': 'sel',
-	'heidi':  'hei',
-	'marius.j': 'mj',
-	'martin':  'mask'
-}
 
 # 2.6 merge
 #	if ' ' in _USERNAME:
