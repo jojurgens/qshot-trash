@@ -352,7 +352,8 @@ def setShot(shotName, timeLineRange=True):
 
 
 def loadShotAudio(shotNode):
-	if not p.fileInfo.get('audio_per_shot') and not p.fileInfo.get('audio_pipeline'):
+	if not p.fileInfo.get('audio_per_shot') \
+	   and not p.fileInfo.get('qs_audio_pipeline'):
 		# legacy - needed for Knutsen and Pelle2
 		return _legacy_setSequenceAudioOffset(shotNode)
 
@@ -362,11 +363,7 @@ def loadShotAudio(shotNode):
 	if not p.mel.exists('setSoundDisplay'):
 		p.mel.source('updateSoundMenu')
 
-	if p.fileInfo.get('audio_pipeline')==3:
-		audioNode = shotNode.startFrame.listConnections()
-	else:
-		# legacy - odd/olsenbanden
-		audioNode = shotNode.audioPath.listConnections()
+	audioNode = shotNode.startFrame.listConnections()
 
 	if audioNode:
 		p.mel.setSoundDisplay(audioNode[0], 1)
