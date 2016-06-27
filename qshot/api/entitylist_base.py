@@ -13,7 +13,7 @@ import qshot.config_tasks as config_tasks
 
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
-
+MAX_REPR_LIST_LENGTH = 20
 
 class _basebase(object):
 	_call_counter = 0
@@ -445,20 +445,36 @@ class Entity(_basebase):
 
 class _List_BaseClass(object):
 	def __repr__(self):
+		return self.repr(MAX_REPR_LIST_LENGTH)
 ##		if not self._raw:
 ##			return '<%s at %s> (query not executed)'\
 ##			       % (self.__class__.__name__,
 ##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+
+	def repr(self, max_length=None):
+		if not max_length:
+			max_length = 9999999
 		txt = []
-		for x in self.data:
+		for x in self.data[:max_length]:
 			try:
 				txt.append(repr(x))
 			except:
 				txt.append(str(type(x)) + ' unicode error')
+		if len(self.data)>max_length:
+				txt.append('... (trunctated)')
 
 ##		if len(self.data) > 100:
 ##			return '
 		return repr(txt)
+
+	def repr_object(self, html=False):
+		text = ('{prefix}{name} ({count} items) at {address}{suffix}'\
+			    .format(prefix = '&lt;'if html else '<',
+			            suffix = '&gt;'if html else '>',
+			            name = self.__class__.__name__,
+			            address = hex(id(self)).upper().replace('X', 'x'),
+			            count = len(self)))
+		return text
 
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
