@@ -254,6 +254,7 @@ def Logger__log(self, level, msg, args, exc_info=None, extra=None):
 		fn, lno, func = "(unknown file)", 0, "(unknown function)"
 
 	if exc_info:
+		import types
 		if type(exc_info) != types.TupleType:
 			exc_info = sys.exc_info()
 

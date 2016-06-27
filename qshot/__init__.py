@@ -150,7 +150,6 @@ def swallow(func):
 
 ROLLBAR = False
 def attach_rollbar(swallow_stdout=True):
-	return
 	global ROLLBAR
 	ROLLBAR = True
 	try:
