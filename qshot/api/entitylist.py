@@ -37,9 +37,12 @@ class _TaskMixin(object):
 	                step = None,
 	                status = None,
 	                user = None,
-	                print_=False, _inject_debug_data=False, caller=''):
+	                print_=False,
+	                _inject_debug_data=None,
+	                caller=''):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
+
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
@@ -63,8 +66,12 @@ class _TaskMixin(object):
 			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
-		# merge tasks and shots so that tasks have a shot entry and shots have a task list
+		# Merge tasks and shots so that tasks have a shot entry.
+		# Whatabout shots.tasks - no it DOES NOT get; fetch methods should do that - I think...???!!!x@@x03
+		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
+		if step or status or user:
+			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = 'tasks',
 		                             children       = all_tasks,#taskresult['data'],
