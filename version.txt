@@ -1,9 +1,12 @@
 2.6.1
-2.6.1j
+2.6.1g
 doc:2.6
 released:2016-05-27
 
 ==================================================
+
+2.6.1j - 2016-06-28
+* Yet another hacky Rv playback fix, for Elias animatic
 
 2.6.1j - 2016-06-20
 * Show bid_days on Olsenbanden 
