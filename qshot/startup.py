@@ -315,16 +315,16 @@ def get_environment(sys_path=True):
 	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            session_id            = _SESSION['id'],
+	            #session_id            = _SESSION['id'],
 	            mysql_host            = database_config.mysql_hostname,
-	            connection_id         = SESSION._CONNECTION_ID,
+	            #connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
 	            rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
-	if EVENTLOG_SESSION:
-		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
-	else:
-		data['eventlog_connection_id'] = None
+##	if EVENTLOG_SESSION:
+##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
+##	else:
+##		data['eventlog_connection_id'] = None
 
 	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
@@ -339,9 +339,6 @@ def get_environment(sys_path=True):
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
-	           'Main Connection id: {connection_id}\n'
-	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'

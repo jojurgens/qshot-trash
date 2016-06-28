@@ -133,7 +133,10 @@ class CachedShots(object):
 			for k, v in shot.items():
 				if isinstance(v, Path):
 					shot[k] = str(v)
+			if shot.get('audioNode'):
+				shot['audioNode'] = shot['audioNode'].name()
 			writedata[code] = shot
+
 		self.path.write('from qshot import Path\nSHOTS = %s' % pformat(writedata.values()))
 		print self.path.normpath().str.replace('/','\\')
 
@@ -853,14 +856,14 @@ def mayaPublish():
 	if publish.published:
 		cachefile = publish.cachefile
 		seqName = publish.seqName
-		if CONFIG.IS_DEV:
+		if os.getenv('USERNAME') in ('jo', 'joju'):
 			cutlist = _maya_cache_to_cutlist(cachefile)
 			Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
 		else:
 			try:
 				cutlist = _maya_cache_to_cutlist(cachefile)
 				Cutlist_to_Qshot(project, seqName, cutlist, commit=True)
-			except:
+			except Exception as err:
 				# maybe failed because of disconnected db connection. Do it command line
 				pyfile = __file__.replace('.pyc','.py')
 				cmd = (qshot.PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
@@ -879,13 +882,11 @@ def publishCommand():
 	and sets the waitCursor"""
 
 	LOG.debug('publishCommand')
-	confirm = 'Ok'
-	if os.getenv('USERNAME') not in ('jo2', 'joju2'):
-		confirm = p.confirmDialog(m='Are you sure you want to publish?',
-	                              button=['Ok','Cancel'],
-	                              defaultButton="OK",
-	                              cancelButton="Cancel",
-	                              dismissString="Cancel")
+	confirm = p.confirmDialog(m='Are you sure you want to publish?',
+                              button=['Ok','Cancel'],
+                              defaultButton="OK",
+                              cancelButton="Cancel",
+                              dismissString="Cancel")
 	if confirm == 'Ok':
 		p.waitCursor(state=True)
 		mayaPublish()
