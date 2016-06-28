@@ -382,7 +382,7 @@ class EditPaths(sdict):
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
 
-		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
+		paths['audio_output']  = '{root}/footage/{seqname}/audio_test/SHOTNAME_{edit_version}.wav'.format(**paths)
 		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
 
 		self.__dict__.update(paths)
@@ -447,7 +447,6 @@ class ChangeList(object):
 
 		self.picklefile_cutlist, self.picklefile_data, self.prettyprinted \
 		    = picklefile_cutlist, picklefile_data, prettyprinted
-		self
 
 
 	def save_activity(self):
@@ -550,6 +549,98 @@ class ChangePreview(sdict):
 		return html
 
 
+class ExportAudio(object):
+
+	class _Result(object):
+		def __init__(self, data):
+			self.data = data
+
+		def _repr_html_(self):
+			import jinja2
+			headers = ['shotname','start','end','fps','offset_sec',
+				       'result','result_message','audio_shot']
+
+			#data = data or self.result
+			data = [[row[k] for k in headers] for row in self.data]
+
+			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			html = html.render(headers=headers, rows=data)
+			return html
+
+
+	def __init__(self, project, sequence, shots, import_dir, custom_edit_name=False):
+		self.result = None
+		if isinstance(project, basestring):
+			self.project = Project.find_one(Project.code==project)
+
+			self.sequence = Sequence.find_one(Sequence.project==self.project,
+			                                  Sequence.code==sequence)
+
+			self.shots = Shot.find(Shot.sequence==self.sequence)
+			#self.shots = dict((s.code,s) for s in self.shots)
+		else:
+			self.project, self.sequence, self.shots = project, sequence, shots
+
+		self.import_dir = import_dir
+		self.paths = EditPaths(self.project.code, self.sequence.code,
+		                       import_dir, custom_edit_name=False)
+
+
+	def _repr_html_(self, data=None):
+		if not self.result:
+			return repr(self)
+		return self._Result(self.result)._repr_html_()
+
+
+	def preview(self):
+		result = self.execute(skip_existing=True, overwrite=False,
+		                      dry_run=True, verbosity=0)
+		self.result = []
+		return result
+
+
+	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1):
+		self.result = []
+		for s in self.shots: # s= se
+			args = {'shotname':          s.code,
+			        'audio_seq':     self.paths.audio,
+			        'audio_shot':    self.paths.audio_output.replace('SHOTNAME', s.code),
+			        'start':         s.edit_in,
+			        'end':           s.edit_out+1,
+			        'length_audio':  s.cut_duration,
+			        'fps':           self.project.fps,
+			        'offset_sec':    float(s.edit_in) / self.project.fps * -1,
+			        'overwrite':     overwrite,
+			        'skip_existing': skip_existing,
+			        'dry_run':       dry_run,
+			        'print_':       False}
+			if verbosity==1:
+				print 'Export', args['audio_shot']
+			elif verbosity==2:
+				args['print_'] = True
+				print '-'*100
+				print '\nEXPORTING',s.code
+				print 'start-end: {start}-{end} (length: {length_audio})- offset_sec: {offset_sec} - {audio_shot}'.format(**args)
+				args['print_'] = True
+			result = self.export_shot(**args)
+			self.result.append(result)
+		return self._Result(self.result)
+
+
+	def export_shot(self, shotname, audio_seq='', audio_shot='',
+	                start=None, end=None, length_audio=None, offset_sec=None, fps=None,
+	                skip_existing=True, overwrite=False,
+	                callback=None, dry_run=False, print_=True):
+		args = locals().copy()
+		del(args['self'])
+		import qshot.editorial.export_audio as export_audio
+		reload(export_audio)
+		return export_audio.export_single_shot_audio(**args)
+
+
+
+
+
 
 def _extract_shotdata(shots, strip_thumbnails=False):
 	pickleshots = {}
@@ -565,9 +656,15 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 
+##if __name__=='__main__':
+##	importer = ImportSequence('elias', 'q001.0',
+##	                          r'N:\elias\editorial\qshot_import\q001.0_animatic1_v001')
+##	importer.analyze()
+##	importer.paths._repr_html_()
+##	importer.execute(dry_run=False)
+
 if __name__=='__main__':
-	importer = ImportSequence('elias', 'q001.0',
-	                          r'N:\elias\editorial\qshot_import\q001.0_animatic1_v001')
-	importer.analyze()
-	importer.paths._repr_html_()
-	importer.execute(dry_run=False)
+	exporter = ExportAudio('elias', 'q002.0', None,
+	                       r'N:\elias\editorial\qshot_import\q002.0_animatic1_v001')
+	exporter.execute(skip_existing=False, overwrite=True, dry_run=False)
+	exporter

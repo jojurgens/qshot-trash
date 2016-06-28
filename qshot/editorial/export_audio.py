@@ -33,7 +33,7 @@ To export audio for individual shots: ::
 
 # ------------------------------------------------------------------------------
 # set sys.path
-import os,sys,imp
+import os,sys,imp, time
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
 	x = os.path.dirname(x)
@@ -149,51 +149,56 @@ def batch_export_shot_audio(projectname, seqname, shots=None,
 if __name__=='__main__':
 	batch_export_shot_audio('olsenbanden_2016', 'q001.0', dry_run=True)
 
+
 def export_single_shot_audio(audio_seq='', audio_shot='',
-                             start=0, length_audio=-1, offset_sec=-1, fps=-1,
+                             start=-1, end=-1, length_audio=-1, offset_sec=-1, fps=-1,
                              skip_existing=True, overwrite=False, callback=None,
+                             dry_run = TEST_RUN, print_=True, shotname='',
                              **swallow):
 	"""
 	-------------  --------  -----------------------------------------------------------------------
     audio_seq      str       Source
     audio_shot     str       Destination
     shot           record    Shot database record
-    start          int       Source audio in point
-    length_audio   int       Length of chunk to export
+    start          int       Source audio in-frame
+    length_audio   int       Length of chunk (in frames) to export
     offset_sec     float     Start frame in seconds
     callback       callable  DISABLED. Optional callback function to print or display warning messages
     skip_existing  bool      Silenty skip audio files that already exist
     overwrite      bool      Overwrite existing files, or raise OSError if ``False`` and file exists
     -------------  --------  -----------------------------------------------------------------------
 	"""
-	# rv has some bug with extracting very short audio, so enforce minimum length
+	# rv has a bug with extracting very short audio, so enforce minimum length
 	length_audio -= 1
 	if length_audio < MINIMUM_AUDIO_LENGTH:
 		length_audio = MINIMUM_AUDIO_LENGTH
 
-	ARGS = {'rvio': RVIO,
-            'fps': fps,
-            'start': start,
+	ARGS = {'rvio':         RVIO,
+            'fps':          fps,
+            'start':        start,
+            'end':          end,
             'length_audio': length_audio,
-            'offset_sec': offset_sec,
-            'audio_seq': audio_seq,
-            'audio_shot': audio_shot}
-	ARGS['movieproc'] = ('solid,red=1,green=1,blue=1,start={start},'
-	                     'end={length_audio},fps={fps}.movieproc')\
-                         .format(**ARGS)
-	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" {start}-{length_audio} "{audio_seq}" '
+            'offset_sec':   offset_sec,
+            'audio_seq':    audio_seq,
+            'audio_shot':   audio_shot,
+	        'shotname':     shotname}
+	ARGS['movieproc'] = ('solid,start={start},end={end},'
+	                     'fps={fps}.movieproc').format(**ARGS)
+	ARGS['rv_command'] = ('{rvio} [ "{movieproc}" {start}-{end} "{audio_seq}" '
 		                  '-ao {offset_sec} ] -fps {fps} -o "{audio_shot}"')\
 	                      .format(**ARGS)
-	if TEST_RUN:
-		ARGS['result'] = True
-		return ARGS
-
 	audio_shot = Path(audio_shot)
 
 	if audio_shot.exists():
 		if skip_existing:
-			return {'result': False}
+				ARGS['result_message'] = 'skip existing file'
+				ARGS['result'] = None
+				return ARGS
 		elif not overwrite:
+			if dry_run:
+				ARGS['result_message'] = 'error: file exists'
+				ARGS['result'] = None
+				return ARGS
 ##			if callback:
 ##				return callback('Warning', 'Shot audio already exists: ' + Path(audio_shot).name)
 			raise OSError('Shot audio already exists: ' + audio_shot)
@@ -202,22 +207,34 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 			ARGS['overwrite_previous_date'] = audio_shot.modified().datetime
 
 	if not os.path.exists(audio_seq):
-		#if error_callback:
-		#	return error_callback('Sequence audio missing: ' + audio_seq)
-		raise OSError('Sequence audio missing: ' + audio_seq)
+		if dry_run:
+			ARGS['result_message'] = error_callback('Sequence audio missing: ' + audio_seq);
+			ARGS['result'] = False
+			return ARGS
+		else:
+			raise OSError('Sequence audio missing: ' + audio_seq)
 
-	audio_shot.parent.mkdir()
-	print ARGS['rv_command']
-	pr = subprocess.Popen(ARGS['rv_command'],
-	                      stdout=subprocess.PIPE,
-	                      stderr=subprocess.STDOUT,
-	                      creationflags=0x08000000)
-	print pr.communicate()
+	if dry_run:
+		ARGS.update({'result_message': 'dry_run', 'result': None})
+	else:
+		tm = time.time()
+		audio_shot.parent.mkdir()
+		if print_:
+			print '\n',ARGS['rv_command']
+		pr = subprocess.Popen(ARGS['rv_command'],
+			                  stdout=subprocess.PIPE,
+			                  stderr=subprocess.STDOUT,
+			                  creationflags=0x08000000)
+		ARGS['output'] = pr.communicate()
+		ARGS['result_message'] = 'Exported file in %s seconds' % round(time.time()-tm, 3)
+		ARGS['result'] = True
+		if print_:
+			print ARGS['output'][0], '\nErrors:', ARGS['output'][1]
+			print ARGS['result_message']
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
 
-	ARGS['result'] = True
 	return ARGS
 
 

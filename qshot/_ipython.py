@@ -20,7 +20,7 @@ def import_animatic__ImportSequence(self):
 		else:
 			rows.append((k,v))
 	rows.sort()
-	html = jinja2.Environment().from_string(template)
+	html = jinja2.Environment().from_string(GRID_TABLE_TEMPLATE)
 	html = html.render(rows=rows)
 	return html
 
