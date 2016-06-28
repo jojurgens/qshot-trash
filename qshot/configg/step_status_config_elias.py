@@ -37,6 +37,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'look',
                           'fur',
                           'shapes',
+                          'setdress',
                           'rig'),
               Shot     = ('stbrd_1',
                           'edit_1',

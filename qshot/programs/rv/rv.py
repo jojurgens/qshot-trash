@@ -542,20 +542,21 @@ class PlayList(sdict):
 		self.__debug('')
 		if 'audio' not in cut:
 			return
+
 		if cut['audio'] and 'n:/solan2/c:/qvisten/' in cut['audio'].lower():
 			# breakpoint 2015-03-16
 			cut['audio'] = cut['audio'].lower().replace('n:/solan2/c:/qvisten/', 'c:/qvisten/')
 
 		# solan audio hack
 		try:
-			take = cut['_entity']
-			if take['entity_type']=='Take' and 'anim' not in take['layer']:
+			if cut['_entity']['entity_type']=='Take'\
+			   and 'anim' not in cut['_entity']['layer']:
 				cut['audio'] = ''
-			if not cut['audio']:
-				cut['audio_string'] = ''
-				return
 		except:
 			pass
+		if not cut['audio']:
+			cut['audio_string'] = ''
+			return
 # REMOVED March 17 2016
 ##		if not Path(cut['audio']).exists():
 ##			cut['audio_string'] = ''

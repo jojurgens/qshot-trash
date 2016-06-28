@@ -996,7 +996,7 @@ class MainWindow(QtGui.QWidget):
 ##
 ##    **Usage**::
 ##
-##      python26 imageviewer.py imagefilename
+##      Python2x imageviewer.py imagefilename
 ##    """
 ##    #import icons_rc
 ##

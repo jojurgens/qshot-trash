@@ -1,4 +1,5 @@
 import os, sys, time, subprocess, socket
+TM = time.time()
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp
@@ -9,6 +10,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot
+from qshot import PYTHON, PYTHONW
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
@@ -51,12 +53,11 @@ def _get_maya_versions():
 import qshot.apps.qtray.ui.launcher_ui as ui
 
 
-PYTHON = 'c:/python26/python.exe'
-PYTHONW = PY_QSHOT = PY_QTRAY = PY_QTAKE = 'c:/python26/pythonw.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qshot.exe'):
-	PY_QSHOT = 'c:/python26/qvisten_pythons/qshot.exe'
-if os.path.exists('c:/python26/qvisten_pythons/qtake.exe'):
-	PY_QTAKE = 'c:/python26/qvisten_pythons/qtake.exe'
+PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
+if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
+	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
+if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
+	PY_QTAKE = 'c:/python27/qvisten_pythons/qtake.exe'
 
 QSHOT = qshot.ROOT
 OMNIBAR = False
@@ -612,7 +613,7 @@ class ToolsMenu(QtGui.QMenu):
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
 		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
 		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
@@ -653,8 +654,9 @@ class ToolsMenu(QtGui.QMenu):
 		if self._restore_reply==QtGui.QMessageBox.Yes:
 			import qshot.gui.main
 			import subprocess
-			subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
-			                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+			subprocess.Popen('%s "%s" clear_settings'\
+			                 % (qshot.PYTHON,
+			                    qshot.gui.main.__file__.replace('.pyc','.py')))
 
 
 class MayaMenu(QtGui.QMenu):
@@ -673,4 +675,5 @@ if __name__ == "__main__":
 	window = QLaunch()
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
+	print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	sys.exit(app.exec_())
