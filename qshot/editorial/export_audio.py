@@ -169,9 +169,8 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
     -------------  --------  -----------------------------------------------------------------------
 	"""
 	# rv has a bug with extracting very short audio, so enforce minimum length
-	length_audio -= 1
-	if length_audio < MINIMUM_AUDIO_LENGTH:
-		length_audio = MINIMUM_AUDIO_LENGTH
+	if end < MINIMUM_AUDIO_LENGTH:
+		end = MINIMUM_AUDIO_LENGTH
 
 	ARGS = {'rvio':         RVIO,
             'fps':          fps,
@@ -238,30 +237,32 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 	return ARGS
 
 
-def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=True):
+def _create_audiofile_db_record(shot, export_result, commit=True):
+	cut = export_result
 	cut.pop('shot', None)
-	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
-		# rv has some bug with extracting very short audio
-		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
-	else:
-		cut['length_audio'] += 1
+	cut.pop('output', None)
+##	if cut['length_audio'] < MINIMUM_AUDIO_LENGTH:
+##		# rv has some bug with extracting very short audio
+##		cut['length_audio'] = MINIMUM_AUDIO_LENGTH
+##	else:
 
 	audiofile = None
+	audio_shot = Path(export_result['audio_shot'])
 	path_root = shot.project.path_root
-	path_base = audio_shot.replace(path_root+'/','')
+	path_base = audio_shot.replace(path_root+'/','').str
 	audio_name = '%s(%s-%s)' % (Path(audio_shot).name,
 	                            export_result['start'],
-	                            export_result['length_audio'])
+	                            export_result['end'])
 
 ##	if audiofile:
 	#now = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 	data = cut.copy()
-	data.update(export_result)
 	data.update({'project_id': shot.project_id,
 	             'projectname': shot.projectname,
 	             'shot_id': shot.id,
 	             'shotname': shot.code,
 	             'audio_record_name': audio_name})
+
 	for k,v in data.items():
 		if isinstance(v, Path):
 			data[k] = str(v)
@@ -271,9 +272,10 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	#data['audio_shot_date'] = Path(audio_shot).modified().datestr
 	data['audio_seq_date']     = Path(cut['audio_seq']).modified().datetime
 	data['audio_seq_date_str'] = data['audio_seq_date'].strftime('%b %d, %Y %H:%M')
-	data['audio_shot_vo']      = data['audio_shotfiles'][0]
-	data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
-	data['audio_seq_vo_name']  = Path(data['audio_seq']).name
+	#data['audio_shot_vo']      = data['audio_shotfiles'][0]
+	#data['audio_shot_vo_name'] = Path(data['audio_shotfiles'][0]).name
+	#data['audio_seq_vo_name']  = Path(data['audio_seq']).name
+	#data['audio_seq_vo_name']  = Path(data['audio_seq']).name
 
 
 	if shot.audio_file \
@@ -288,22 +290,23 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 		                      shot       = shot,
 		                      sourcefile = cut['audio_seq'],
 		                      length     = cut['length_audio'],
-		                      head       = cut['head'],
-		                      tail       = cut['tail'],
+		                      head       = cut.get('head'),
+		                      tail       = cut.get('tail'),
 		                      fps        = cut['fps'],
 				              path_root  = shot.project.path_root,
 				              path_base  = path_base,
 		                      offset_seconds = cut['offset_sec'],
 		                      offset_microseconds = int((cut['offset_sec'] / cut['fps']) * 1000000))
-		#audiofile.add_to_session()
+		audiofile.add_to_session()
 	audiofile.data = data
 
 	data['audiofile_record'] = audio_name
 	data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
 	shot.audio = data['audio_shot']
-	shot.audio_offset = data['head']
-	audiofile.file_created = Path(data['audio_shotfiles'][-1]).created().datetime
+	shot.audio_offset = data.get('head')
+	#audiofile.file_created = Path(data['audio_shotfiles'][-1]).created().datetime
+	audiofile.file_created = Path(data['audio_shot']).created().datetime
 	shot.audio_created = audiofile.file_created
 
 
@@ -317,12 +320,18 @@ def _create_audiofile_db_record(shot, cut, export_result, audio_shot, commit=Tru
 	                    entity_id = shot.id,
 	                    shotname = shot.code,
 	                    shot_id = shot.id,
-	                    text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
-	                            '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
+	                    #text = ('<b>From:</b> {audio_seq_vo_name} <b>To:</b> {audio_shot_vo_name}<br>'
+	                    #        '<b>Length: </b>{length_audio} - <b>Head/tail:</b>{head}/{tail} - <b>Source date:</b> {audio_seq_date_str}'),
+	                    text = ('<b>From:</b> {seq_audio_name} <b>To:</b> {audio_shot_name}<br>'
+	                            '<b>Length: </b>{length_audio} - <b>Source date:</b> {audio_seq_date}')\
+	                            .format(seq_audio_name=Path(cut['audio_seq']).name,
+	                                    audio_shot_name=Path(cut['audio_shot']).name,
+	                                    length_audio = cut['end']-cut['start']+1,
+	                                    audio_seq_date = data['audio_seq_date_str']),
 	                    data = data)
-##	activity.add_to_session()
-##	if commit:
-##		Shot.commit()
+	activity.add_to_session()
+	if commit:
+		Shot.commit()
 	return audiofile
 
 

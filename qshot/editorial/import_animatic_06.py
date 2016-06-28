@@ -23,6 +23,7 @@ reload(edl)
 reload(qshot._ipython)
 from qshot.sql.helpers import execute
 from qshot.sql.model import Project, Sequence, Shot, Version, Activity
+import qshot.editorial.export_audio as export_audio
 
 IMPORT_ANIMATIC_VERSION = int(Path(__file__).stem.split('_')[-1])
 USE_MOVIE = True
@@ -382,7 +383,7 @@ class EditPaths(sdict):
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
 
-		paths['audio_output']  = '{root}/footage/{seqname}/audio_test/SHOTNAME_{edit_version}.wav'.format(**paths)
+		paths['audio_output']  = '{root}/footage/audio/{seqname}/SHOTNAME_{edit_version}.wav'.format(**paths)
 		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
 
 		self.__dict__.update(paths)
@@ -557,7 +558,7 @@ class ExportAudio(object):
 
 		def _repr_html_(self):
 			import jinja2
-			headers = ['shotname','start','end','fps','offset_sec',
+			headers = ['id','shotname','start','end','fps','offset_sec',
 				       'result','result_message','audio_shot']
 
 			#data = data or self.result
@@ -602,7 +603,7 @@ class ExportAudio(object):
 	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1):
 		self.result = []
 		for s in self.shots: # s= se
-			args = {'shotname':          s.code,
+			args = {'shotname':      s.code,
 			        'audio_seq':     self.paths.audio,
 			        'audio_shot':    self.paths.audio_output.replace('SHOTNAME', s.code),
 			        'start':         s.edit_in,
@@ -613,7 +614,7 @@ class ExportAudio(object):
 			        'overwrite':     overwrite,
 			        'skip_existing': skip_existing,
 			        'dry_run':       dry_run,
-			        'print_':       False}
+			        'print_':        False}
 			if verbosity==1:
 				print 'Export', args['audio_shot']
 			elif verbosity==2:
@@ -622,8 +623,17 @@ class ExportAudio(object):
 				print '\nEXPORTING',s.code
 				print 'start-end: {start}-{end} (length: {length_audio})- offset_sec: {offset_sec} - {audio_shot}'.format(**args)
 				args['print_'] = True
-			result = self.export_shot(**args)
-			self.result.append(result)
+
+			export_result = self.export_shot(**args)
+			reload(export_audio)
+
+			if dry_run:
+				export_result['id'] = None
+			else:
+				result_db = export_audio._create_audiofile_db_record(s, export_result,
+				                                                     commit=True)
+				export_result['id'] = result_db.id
+			self.result.append(export_result)
 		return self._Result(self.result)
 
 
@@ -633,10 +643,8 @@ class ExportAudio(object):
 	                callback=None, dry_run=False, print_=True):
 		args = locals().copy()
 		del(args['self'])
-		import qshot.editorial.export_audio as export_audio
 		reload(export_audio)
 		return export_audio.export_single_shot_audio(**args)
-
 
 
 
@@ -664,7 +672,8 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 ##	importer.execute(dry_run=False)
 
 if __name__=='__main__':
-	exporter = ExportAudio('elias', 'q002.0', None,
-	                       r'N:\elias\editorial\qshot_import\q002.0_animatic1_v001')
+	SEQNAME = 'q007.0'
+	exporter = ExportAudio('elias', SEQNAME, None,
+	                       r'N:\elias\editorial\qshot_import\%s_animatic1_v001' % SEQNAME)
 	exporter.execute(skip_existing=False, overwrite=True, dry_run=False)
 	exporter
