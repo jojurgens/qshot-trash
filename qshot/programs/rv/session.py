@@ -84,7 +84,6 @@ group
     {{
         float fps = {fps}
         float audioOffset = {audio_offset_seconds}
-        float _audioOffset_frames = {audio_offset_frames}
     }}
 }}
 
