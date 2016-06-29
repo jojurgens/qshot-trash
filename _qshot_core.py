@@ -904,7 +904,7 @@ def _show_splashscreen(filename):
 _BACKGROUND_IMPORTS = False
 def background_import():
 	from qshot.qt import QtGui,Qt,QtCore
-	class NoCrashThread(QtCore.QThread):
+	class BackgroundImportThread(QtCore.QThread):
 		def run(self):
 			from qshot.qt import QtGui,Qt,QtCore
 			self.tm_total = time.time()
@@ -920,6 +920,15 @@ def background_import():
 			import qshot.apps.published.published_window as pub
 			self._print_time(pub)
 
+			qshot.api.execute('SHOW PROCESSLIST')
+			print ('Qshot background import - API CONNECT: {0:<5} {1:<5}'
+			       .format(str(round(time.time()-self.tm,3)).rjust(5),
+			               '(%s)'%round(time.time()-self.tm_total,3)))
+
+			print ('Qshot background import - TOTAL TIME: {1:<5}'
+			       .format(str(round(time.time()-self.tm,3)).rjust(5),
+			               '(%s)'%round(time.time()-self.tm_total,3)))
+
 		def _print_time(self, x):
 			print 'Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
 			                                         '(%s)'%round(time.time()-self.tm_total,3),
@@ -929,7 +938,7 @@ def background_import():
 
 	global _BACKGROUND_IMPORTS
 	if not _BACKGROUND_IMPORTS:
-		thread = NoCrashThread()
+		thread = BackgroundImportThread()
 		thread.start()
 		_BACKGROUND_IMPORTS = True
 		return thread

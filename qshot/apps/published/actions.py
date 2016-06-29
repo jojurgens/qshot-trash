@@ -342,11 +342,12 @@ class _SnapShot_Register_base(Command):
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
 		if not self.APP.THINGS['screenGrabDialog']:
-			dlg = SaveSnapShotDialog(self.parent(),
-				                     restrict_16_9=True,
-				                     hideParent=True,
-				                     windowTitle=self._screengrabWindowTitle,
-				                     message='')
+			import snapshot
+			dlg = snapshot.SaveSnapShotDialog(self.parent(),
+			                                  restrict_16_9=True,
+			                                  hideParent=True,
+			                                  windowTitle=self._screengrabWindowTitle,
+			                                  message='')
 			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
 			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
@@ -604,111 +605,6 @@ class LaunchFile(Command):
 		import subprocess
 		subprocess.Popen('%s %s' % (maya, filepath))
 		return ('%s %s' % (maya, filepath))
-
-
-
-import qshot.qt.tank.screen_grab as screen_grab
-
-class SaveSnapShotDialog(screen_grab.ScreenGrabDialog):
-	ok = QtCore.Signal(str, str, bool)
-	__log = _loggers.register_logger(_LOGNAME+'.SaveSnapShotDialog')
-
-	def __init__(self, parent,
-		         restrict_1_1 = False,
-		         restrict_16_9 = False,
-		         hideParent = False,
-		         message = '',
-	             windowTitle = 'Save Snapshot'):
-		self.__log.debug('')
-		CRASH('SaveSnapShotDialog 1')
-		super(SaveSnapShotDialog, self).__init__(parent,  restrict_1_1,
-				                                 restrict_16_9, showTextEdit=True)
-		CRASH('SaveSnapShotDialog 4')
-		self._hideParent = hideParent
-		self.setWindowTitle(windowTitle + ' [%s]' \
-		                    % hex(id(self)).upper().replace('X', 'x'))
-		self.setWindowIcon(qicons.actions.save_grey.QIcon)
-		CRASH('SaveSnapShotDialog 5')
-
-		self._gui.commit_message.setPlainText(message)
-		CRASH('SaveSnapShotDialog 6')
-		self._gui.commit_message.setFocus()
-		CRASH('SaveSnapShotDialog 7')
-
-
-	def grabImage(self):
-		self.__log.debug('')
-		CRASH('SaveSnapShotDialog.grabImage 1')
-		if MAYA:
-			import qshot.programs.maya.gui as mayagui
-			CRASH('SaveSnapShotDialog.grabImage 1')
-			self.pixmap = mayagui.grabWindow()
-			CRASH('SaveSnapShotDialog.grabImage 2')
-		else:
-			CRASH('SaveSnapShotDialog.grabImage 3')
-			winId = QtGui.QApplication.instance().desktop().winId()
-			CRASH('SaveSnapShotDialog.grabImage 4')
-			self.pixmap = QtGui.QPixmap.grabWindow(winId)
-			CRASH('SaveSnapShotDialog.grabImage 5')
-		self._gui.screenGrabButton.setImage(self.pixmap)
-
-
-	def accept(self):
-		self.__log.debug('')
-		filepath = ''
-		if self._images:
-			CRASH('SaveSnapShotDialog.accept 1')
-			self.grabbedImages.emit(self._images)
-			CRASH('SaveSnapShotDialog.accept 2')
-			filepath = str(self._images[-1])
-			CRASH('SaveSnapShotDialog.accept 3')
-			self.ok.emit(self._gui.commit_message.toPlainText(), self._images[-1],
-			             self._gui.checkBox_saveFile.isChecked())
-			CRASH('SaveSnapShotDialog.accept 4')
-		elif self.pixmap:
-			tempfile = Path().tempfile(suffix='.png')
-			self.pixmap.save(tempfile, 'png')
-			filepath = tempfile.str
-			#tempfile.startfile()
-			self.ok.emit(self._gui.commit_message.toPlainText(), filepath,
-				         self._gui.checkBox_saveFile.isChecked())
-		else:
-			self.ok.emit(self._gui.commit_message.toPlainText(), '',
-				         self._gui.checkBox_saveFile.isChecked())
-
-		QtGui.QDialog.accept(self)
-
-
-	def reject(self):
-		self.__log.debug('')
-		if self._hideParent:
-			self.parent().setWindowOpacity(100)
-		super(SaveSnapShotDialog, self).reject()
-
-"""
-import pymel.all as p
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/_dependencies.mel")
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnInit.mel")
-p.mel.source("S:/pipeline/qscripts/qScripts_beta/qscripts/apps/maya-packages/svn_integration/svnSave.mel")
-
-import qshot.apps.published.actions as ac
-reload(ac)
-
-def dialogCallback(files):
-	print files[-1]
-
-ac.showSnapshotDialog(None, "sdksjdkjskdjksdjk", dialogCallback)
-"""
-
-
-def showSnapshotDialog(parent, message='', callback=None):
-	if MAYA and not parent:
-		parent = mayaWindow()
-	dlg = SaveSnapShotDialog(parent, restrict_16_9=True, message=message)
-	dlg.grabImage()
-	dlg.show()
-	if callback:
-		dlg.grabbedImages.connect(lambda x: callback(x))
 
 
 if __name__=='__main__':

@@ -48,7 +48,8 @@ class ScreenGrabber(QtGui.QDialog):
         CRASH('ScreenGrabber 1')
         super(ScreenGrabber, self).__init__(parent)
         self._restrict_1_1 = restrict_1_1
-        self._restrict_16_9 = False
+        self._restrict_16_9 = restrict_16_9
+
         self._opacity = 1
         self._click_pos = None
         self._capture_rect = QtCore.QRect()
@@ -96,12 +97,16 @@ class ScreenGrabber(QtGui.QDialog):
 
         # Clear the capture area
         if click_pos is not None:
-            #print _controlKeyDown()
-            if self._restrict_16_9 or _controlKeyDown():
-                self._restrict_16_9 = True
-                capture_rect = QtCore.QRect(click_pos.x(), click_pos.y(),
+            if self._restrict_16_9:# or _controlKeyDown():
+                capture_rect = QtCore.QRect(click_pos.x(), 
+                                            click_pos.y(),
                                             mouse_pos.x()-click_pos.x(),
                                             ((mouse_pos.x()-click_pos.x())/16)*9)
+            elif self._restrict_1_1:
+                capture_rect = QtCore.QRect(click_pos.x(), 
+                                            click_pos.y(),
+                                            mouse_pos.x()-click_pos.x(),
+                                            mouse_pos.x()-click_pos.x())
             else:
                 capture_rect = QtCore.QRect(click_pos, mouse_pos)
 
@@ -120,19 +125,20 @@ class ScreenGrabber(QtGui.QDialog):
                              click_pos.x(), event.rect().bottom())
 
         # Draw cropping markers at current mouse position
+        # todo: Maybe draw them at 1:1 and/or 16:9
         painter.drawLine(event.rect().left(), mouse_pos.y(),
                          event.rect().right(), mouse_pos.y())
         painter.drawLine(mouse_pos.x(), event.rect().top(),
                          mouse_pos.x(), event.rect().bottom())
 
-##		# paint address
-##		pen = QtGui.QPen(QtGui.QColor('yellow'))
-##		painter.setPen(pen)
-##		painter.drawText(11,11,111,111, Qt.AlignLeft|Qt.AlignTop, self.address)
+        # paint address
+##        pen = QtGui.QPen(QtGui.QColor('yellow'))
+##        painter.setPen(pen)
+##        painter.drawText(11,11,111,111, Qt.AlignLeft|Qt.AlignTop, self.address)
 
-##		if click_pos is not None:
-##			pen = QtGui.QPen(QtGui.QColor('yellow'))
-##			painter.setPen(pen)
+##        if click_pos is not None:
+##            pen = QtGui.QPen(QtGui.QColor('yellow'))
+##            painter.setPen(pen)
 ##            text = 'mouse: %s, click: %s, capture: %s, y:%s,h:%s' \
 ##                % (mouse_pos, click_pos, capture_rect, capture_rect.y(),capture_rect.height())
 ####            w,h = (capture_rect.width(),capture_rect.height())
@@ -420,6 +426,11 @@ class ScreenGrabButton(QtGui.QPushButton):
 
     def capture(self):
         CRASH('ScreenGrabButton.capture 1')
+
+        # shitty aspect ration hack, just get it from parent dialog
+        self._restrict_1_1  = self.parent()._gui.aspect_1_1.isChecked()
+        self._restrict_16_9 = self.parent()._gui.aspect_16_9.isChecked()
+
         self.startGrab.emit()
 ####        if self._before_capture:
 ####            self._before_capture()
@@ -470,20 +481,15 @@ class ScreenGrabButton(QtGui.QPushButton):
 
     def setImage(self, pixmap):
         #if self._restrict_16_9:
-        scaled = pixmap.scaled(260,146,
+        scale = (260,146)
+
+        scaled = pixmap.scaled(scale[0],scale[1],
                                QtCore.Qt.KeepAspectRatio,
                                QtCore.Qt.SmoothTransformation)
-##        else:
-##            scaled = self.capturedPixmap.scaled(152,152,
-##                                                QtCore.Qt.KeepAspectRatio,
-##                                                QtCore.Qt.SmoothTransformation)
         icon = QtGui.QIcon(scaled)
         self.setIcon(icon)
         self.setText('')
-##        if self._restrict_16_9:
-        self.setIconSize(QtCore.QSize(260,146))
-##        else:
-##            self.setIconSize(QtCore.QSize(260,260))
+        self.setIconSize(QtCore.QSize(*scale))
 
     def keyPressEvent(self, event):
         """
@@ -512,7 +518,8 @@ class ScreenGrabDialog(QtGui.QDialog):
                  restrict_1_1 = False,
                  restrict_16_9 = False,
                  saveFile = True,
-                 showTextEdit = False):
+                 showTextEdit = False,
+                 showAspectRationCheckBoxes=True):
         super(ScreenGrabDialog, self).__init__(parent)
         self._images = []
         self._restrict_1_1  = restrict_1_1
@@ -525,9 +532,10 @@ class ScreenGrabDialog(QtGui.QDialog):
         if not hasattr(self._gui, '_pyside_hack'):
             raise Exception(('self.buttonBox.accepted.connect(lambda: Dialog.accept())'
                              'self.buttonBox.rejected.connect(lambda: Dialog.accept())'))
-        for k, widget in self._gui.__dict__.items():
-            if k.startswith('aspect_'):
-                widget.hide()
+        if not showAspectRationCheckBoxes:
+            for k, widget in self._gui.__dict__.items():
+                if k.startswith('aspect_'):
+                    widget.hide()
         if not showTextEdit:
             self._gui.commit_message.hide()
             self._gui.commit_label.hide()
@@ -547,7 +555,6 @@ class ScreenGrabDialog(QtGui.QDialog):
     def capture(self):
         #self.hide()
         CRASH('ScreenGrabDialog.capture 1')
-        self._gui.screenGrabButton._restrict_16_9 = True
         self._gui.screenGrabButton.capture()
         CRASH('ScreenGrabDialog.capture 2')
 
