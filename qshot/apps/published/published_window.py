@@ -17,15 +17,12 @@ Her er en ønskeliste sålangt, sikkert mer men jeg har notert ting etterhvert s
 - Hadde vært fint med status på model, rig og look.
 
 FIXED
-- Shapes
+- Raskere startup (dette er beta - skru på qmenu>scripts>Fast Qload Startup)
 - Søke felt over asset lista, slik at man slipper å bruke tid på å lete i lista, ofte er lista så lang at man bruker lang tid.
 - Hadde vært fint med shapes i tillegg til model, rig og look.
 - Refferencing funker ikke, hvis man høyreklikker på model, look eller rig, fint hvis det hadde funka.
 - Det ønskes at registrering av assets skjer "behind the scenes", dette er noe artister burde slippe å tenke på.
-- Ønsker at tida det tar å åpne qload går raskere.
 - at create knappen funker, nå ser den ut til å ikke gjøre noe.
-
-
 
 """
 from __init__ import __version__
@@ -49,7 +46,7 @@ if __name__=='__main__':
 ##	x,y,z, qapp = _qshot_core._init_qt()
 ##	del(x,y,z)
 ##	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
-
+TIME_TOTAL = time.time()
 import qshot
 qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
@@ -70,6 +67,7 @@ import toolbar
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
 def refresh():
 	##reload(actions)
@@ -104,7 +102,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
-		self.widget = qtw.qWidget(self, 'dentralWidget')
+		self.widget = qtw.qWidget(self, 'centralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(1000, 600)
 		self.restoreSettings()
@@ -426,7 +424,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 if __name__=='__main__':
-
+	tm = time.time()
 	import application
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
@@ -434,5 +432,7 @@ if __name__=='__main__':
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
-	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	app.exec_()
+	app.show()
+	print 'Showed Publish window in %s seconds' % round(time.time()-tm, 3)
+	print 'Total load time: %s seconds' % round(time.time()-TIME_TOTAL, 3)
+	qapp.exec_()

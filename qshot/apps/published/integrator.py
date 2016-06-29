@@ -30,6 +30,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _LOG = _loggers.register_logger(_LOGNAME)
 
+
 ##import sgtk
 ##from sgtk import Integrator
 ##from sgtk import TankError

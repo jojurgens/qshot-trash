@@ -16,7 +16,11 @@ LOG = _loggers.register_logger(_LOGNAME)
 
 def load(self, entity, context, loadWhat='latest_workFiles',
          multiSelection=False, steps=None):
-	LOG.info('%s %s %s %s' % (loadWhat,steps,entity,context))
+	try:
+		LOG.info('%s %s %s %s' % (loadWhat,steps,entity,context))
+	except UnicodeEncodeError:
+		LOG.info('UNICODE ERROR - %s %s' % (loadWhat,steps))
+
 	if isinstance(entity, basestring):
 		return [] # should return files for all assets of type
 	if not entity:
