@@ -130,11 +130,10 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	# GODDAMN REFACTOR right here
 	# Should have global config for fit, but just do it here for now, and gradually
 	# replace with config
-	if not fit:
-		if entity_type in ('ProjectFile','PublishEvent'):
-			fit = '16:9'
-		else:
-			PRINT(qshot.ArgumentError('fit'))
+	if entity_type in ('ProjectFile','PublishEvent'):
+		fit = ''
+	elif not fit:
+		PRINT(qshot.ArgumentError('fit'))
 
 
 	if format: # 'bah.{0}'.format('jpg')
@@ -288,6 +287,7 @@ def __convert_image(source, target, fit='16:9',
 		flagstring = ''
 		#fit = fit or 'width'
 ##		crop = ''
+
 		if fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
 				x['w'], x['h'] = target_width, int(target_width/1.777777)
@@ -349,27 +349,31 @@ def __convert_image(source, target, fit='16:9',
 				else:
 					# fix this, it ain't always 320
 					args['size'] = '320x320'
-					args['extent'] = '320x320'
+					args['extent'] = '-extent 320x320'
 
 			elif source_width > source_height:
 				if fill or fit=='height':
 					args['size'] = 'x320'
-					args['extent'] = '320x320^'
+					args['extent'] = '-extent 320x320^'
 				else:
 					args['size'] = '320x'
-					args['extent'] = '320^x320'
+					args['extent'] = '-extent 320^x320'
 
 			else:
 				if fill or fit=='width':
 					args['size'] = '320x'
-					args['extent'] = '320^x320'
+					args['extent'] = '-extent 320^x320'
 				else:
 					args['size'] = 'x320'
-					args['extent'] = '320^x320'
+					args['extent'] = '-extent 320^x320'
 
-			FLAGSTRING ="""
--thumbnail {size} -gravity center -background transparent -extent {extent} """[1:]
-			FLAGSTRING = FLAGSTRING.format(**args)
+			if fit in ('','free'):
+				FLAGSTRING = '-thumbnail ' + args['size']
+			else:
+				FLAGSTRING = (' -thumbnail {size}'
+				              ' -gravity center'
+				              ' -background transparent'
+				              ' -extent {extent}').format(**args)
 
 			image.convert(source, target,
 		                  #define = 'jpeg:size=640x480',
