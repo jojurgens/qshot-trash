@@ -128,7 +128,7 @@ class SideBar(shot_sidebar.SideBar):
 		                           ['project_id','is',[_project_id]],
 		                           ['status', 'is_not', ['planned']]])]
 
-		sequences = self.boxes['seqlist'].content.selected_entities()
+		sequences = self.boxes['seqlist'].content.selectedEntities()
 		sequences = [x['code'] for x in sequences]
 		if sequences:
 			condition_groups.append(

@@ -19,7 +19,7 @@ import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           NO_SPLASHSCREEN, DEV, LOCATION)
+                           NO_SPLASHSCREEN, DEV, LOCATION, setup_ipython)
 rootdir = ROOT
 _startup.startup()
 
@@ -150,7 +150,6 @@ def swallow(func):
 
 ROLLBAR = False
 def attach_rollbar(swallow_stdout=True):
-	return
 	global ROLLBAR
 	ROLLBAR = True
 	try:
@@ -209,6 +208,13 @@ def get_rollbar():
 # ------------------------------------------------------------------------------
 
 def __CONSTANTS(): pass
+
+WARNINGS   = {'api': False}
+EXCEPTIONS = {'api': False}
+PRINTING   = {'disabled': True,
+              'create_filmstrip': False,
+              'create_thumbnails': False,
+              'create_thumbnails_detailed': False}
 
 KNUTSEN_FIX_SHOT = ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']
 NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
@@ -394,15 +400,6 @@ _get_page_module = get_page_module
 if __name__=='__main__':
 	get_page_module('Asset', 'entity_tabs', 'hakkebakke')
 
-USER_SIGNATURES = {
-	'even':   'eho',
-	'alvaro': 'alv',
-	'kevin':  'ks',
-	'steven': 'sel',
-	'heidi':  'hei',
-	'marius.j': 'mj',
-	'martin':  'mask'
-}
 
 # 2.6 merge
 #	if ' ' in _USERNAME:
@@ -557,6 +554,8 @@ def storage(what=''):
 	what = what or ''
 	if 'elias' in what or LOCATION == 'animando':
 		storage = 'S:/pipeline/qshot_storage2/animando'
+	elif 'kongsberg_protector' in what:
+		storage = 'P:/kongsberg_protector/.config'
 	elif 'kongsberg' in what:
 		storage = 'R:/kongsberg/qshot_storage'
 	else:
@@ -592,7 +591,9 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, error_text='', flush=False):
+def PRINT(text, error_text='', flush=False, what=''):
+	if PRINTING.get(what) is False:
+		return
 	if isinstance(error_text, bool):
 		print TypeError('qshot.PRINT error_text is bool')
 		flush = error_text

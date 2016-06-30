@@ -47,6 +47,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		painter.save()
 
 		doc = QtGui.QTextDocument(self)
+		doc.setObjectName('OmnibarDelegate-QTextDocument')
 		doc.setDefaultStyleSheet(constants.STYLE)
 		srcindex = index.model().mapToSource(index)
 		editortext = self._editor.text()
@@ -96,8 +97,10 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 
 class OmniCompleter(QtGui.QCompleter):
 	def __init__(self, proxy, parent=None):
+		assert parent is not None
 		super(OmniCompleter, self).__init__(parent)
 		self._proxy = proxy
+		self.setObjectName('OmniCompleter')
 
 	def splitPath(self, path):
 		self._proxy.setFilterFixedString(str(path).lower())
@@ -120,7 +123,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	             showSpinner=True, autoClose=False):
 		assert parent is not None
 		super(Omnibar, self).__init__(parent)
-
+		self.setObjectName('OmniBar')
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
 
@@ -149,6 +152,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 		self._loader = loader
 
 		view = QtGui.QListView(self)
+		view.setObjectName('OmniBar-view')
 		self._view = view
 		if self._viewMaximumWidth:
 			self._view.setMinimumWidth(self._viewMaximumWidth)
@@ -234,13 +238,17 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 
 
 	def _buildSpinner(self):
-		self._movie = QtGui.QMovie(str(Path(__file__).parent / 'spinner.gif'))
+		self._movie = QtGui.QMovie(self)
+		self._movie.setFileName(str(Path(__file__).parent / 'spinner.gif'))
+		self._movie.setObjectName('OmniBar-spinner')
 		self.button = QtGui.QToolButton(self)
+		self.button.setObjectName('OmniBar-searchButton')
 		self.button.setIcon(qicons2.actions.search.getQIcon())
 		self.button.setStyleSheet('border: 3px; padding: 3px;')
 		self.button.setCursor(QtCore.Qt.ArrowCursor)
 
 		self._label = QtGui.QLabel(self)
+		self._label.setObjectName('OmniBar-spinnerLabel')
 		self._label.setMovie(self._movie)
 		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False

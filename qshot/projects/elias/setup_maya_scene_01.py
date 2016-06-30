@@ -1,0 +1,109 @@
+"""::
+
+import qshot
+import pymel.all as p
+import qshot.programs.maya.commands as qmc
+import qshot.programs.maya.sequencer_setup as sequencer_setup
+import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
+import database_config as dbc
+print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+											dbc.mysql_port, dbc.mysql_user)
+
+reload(setup_maya_scene_01)
+setup = setup_maya_scene_01.SetupScene('elias','q002.0')
+setup.import_shot_audio(1)
+setup.add_qshot_info()
+setup.save_activity()
+
+"""
+
+import qshot
+import qshot.api as api
+from qshot import Path, sdict
+import database_config as dbc
+print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+											dbc.mysql_port, dbc.mysql_user)
+if qshot.EXECUTABLE=='maya':
+	import pymel.all as p
+	import qshot.programs.maya.commands as qmc
+	import qshot.programs.maya.sequencer_setup as sequencer_setup
+
+class SetupScene(object):
+	def __init__(self, projectname, seqname, lazy=False):
+		self.shots = sdict(dict((x['shotName'], {'data':   x,
+		                                         'entity': None,
+		                                         'audio': None,
+		                                         'node':   x.pop('shotNode')})
+		                        for x in qmc.getAllShotData()))
+		if not lazy:
+			self.db_project, self.db_seq, self.db_shots = self._get_entities(projectname, seqname)
+			for s in self.db_shots:
+				shotdata = self.shots.get(s.code)
+				if shotdata:
+					shotdata['entity'] = s
+		for s in self.shots.values():
+			print s['entity'], s['node']
+
+	def _get_entities(self, projectname, seqname):
+		project = api.find_one('Project', code=projectname)
+		seq      = api.find_one('Sequence', code=seqname, project=projectname)
+		shots    = seq.shots
+		return project, seq, shots
+
+	def import_shot_audio(self, audio_version):
+		for shotName, shotdata in self.shots.items():
+			audio_path = ('N:/elias/footage/%s/audio/%s_v%03d.wav'
+			                  % (self.db_seq.code, shotName, audio_version))
+			audio_exists = Path(audio_path).exists()
+
+			if audio_exists:
+				audioNode = p.importFile(audio_path, returnNewNodes=True)
+				if not audioNode:
+					# probably exists in scene already, deal with it later
+					continue
+				audioNode = audioNode[0]
+				audioNode.rename(shotName.replace('.0','').replace('.','_')+'_audio')
+				p.connectAttr(shotdata['node'].startFrame, audioNode.offset)
+				shotdata['audio'] = audioNode
+			else:
+				shotdata['audio'] = None
+
+		new_shotdata = dict((x['shotName'], x) for x in qmc.getAllShotData())
+		for shotName, shotData in self.shots.items():
+			shotData['data'] = new_shotdata[shotName]
+
+		p.fileInfo['audio_pipeline'] = 3
+
+	def _addInfo(self, key, value, dataType):
+		if dataType=='string':
+			p.addAttr(self.qshotNode, ln=key, dt=dataType)
+		else:
+			p.addAttr(self.qshotNode, ln=key, at=dataType)
+			p.setAttr(self.qshotNode+'.'+key, channelBox=True)
+		p.setAttr(self.qshotNode+'.'+key, value)
+		p.setAttr(self.qshotNode+'.'+key, lock=True)
+		p.fileInfo['qs_'+key] = value
+
+
+	def add_qshot_info(self):
+		project, seq, shots = self.db_project, self.db_seq, self.db_shots
+		shots_in_scene = [x.shotName.get() for x in qmc.getShotNodes()]
+
+		self.qshotNode = p.createNode('transform', n='_qshot')
+
+		self._addInfo('qshot_version_scene_setup',
+		              qshot.__detailed_version__.strip(), 'string')
+
+		self._addInfo('audio_pipeline', 3, 'long')
+		self._addInfo('projectname', project.code, 'string')
+		self._addInfo('project_id', project.id, 'long')
+		self._addInfo('seqname', seq.code, 'string')
+		self._addInfo('sequence_id', seq.id, 'long')
+		#p.lockNode(self.qshotNode)
+		return self.qshotNode
+
+
+	def save_activity(self):
+		import setup_maya_scene_01_scratch
+		reload(setup_maya_scene_01_scratch)
+		setup_maya_scene_01_scratch.save_activity(self)

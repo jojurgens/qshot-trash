@@ -91,7 +91,6 @@ class QshotWindow(qtwindow.MainWindow):
 	             clear_settings = False,
 	             loadEntity = None,
 	             junior = False,
-
 	             **kwargs):
 		self._log.info('START')
 

@@ -33,17 +33,26 @@ class _TaskMixin(object):
 	# unittest 78393
 	# todo: handle when empty shotlist, no tasks, etc
 	# calls reader2._fetch_linked_tasks()
-	def fetch_tasks(self, columns='all', print_=False, _inject_debug_data=False, caller=''):
+	def fetch_tasks(self, columns='all',
+	                step = None,
+	                status = None,
+	                user = None,
+	                print_=False,
+	                _inject_debug_data=None,
+	                caller=''):
 		etype = self.entity_type.lower()
 		import qshot.reader2 as read
+
 		entities = self
 		if isinstance(self, Entity):
 			entities = [self]
 		TM = tm = time.time()
 
 		taskresult = read._fetch_linked_tasks(self.entity_type, entities,
-		                                      caller = '_TaskMixin.fetch_tasks',
+		                                      step = step, status = status,
+		                                      user = user,
 		                                      columns = columns,
+		                                      caller = '_TaskMixin.fetch_tasks',
 		                                      _return_locals = True)
 		if not taskresult:
 			return []
@@ -57,8 +66,12 @@ class _TaskMixin(object):
 			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
 		tm = time.time()
 
-		# merge tasks and shots so that tasks have a shot entry and shots have a task list
+		# Merge tasks and shots so that tasks have a shot entry.
+		# Whatabout shots.tasks - no it DOES NOT get; fetch methods should do that - I think...???!!!x@@x03
+		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
+		if step or status or user:
+			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = 'tasks',
 		                             children       = all_tasks,#taskresult['data'],
@@ -144,6 +157,8 @@ class ProjectEntity(Entity):
 
 class ProjectList(EntityList):
 	entity_type = 'Project'
+	_repr_columns = ['id', 'name', 'code', 'status', 'project_type',
+	                 'technique', 'year', 'path_root']
 	# __entity_class__ = ProjectEntity
 
 
@@ -187,6 +202,8 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 
 class AssetList(EntityList, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
+	_repr_columns = ['id', 'type', 'code', 'status', 'path_root', 'updated_at']
+
 	# __entity_class__ = AssetEntity
 
 ##	def fetch_shots(self):
@@ -265,12 +282,19 @@ class ShotEntity(Entity, _TaskMixin):
 			raise qshot.QueryError('Not implemented: takes is m2m. Feth takes on ShotList')
 		return self._takes
 
+	@property
+	def sequence(self):
+		return self._sequence
+
 
 
 
 class ShotList(EntityList, _TaskMixin):
 	entity_type = 'Shot'
 	# __entity_class__ = ShotEntity
+	_repr_columns = ['id', 'code', 'cut_in', 'cut_out', 'cut_duration',
+	                 'project', 'sequence', 'updated_at']
+
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
@@ -645,6 +669,8 @@ class TaskEntity(Entity):
 
 class TaskList(EntityList):
 	entity_type = 'Task'
+	_repr_columns = ['id','code','status','link_type','usernames',
+	                 'bid_days','remaining','worked']
 	# __entity_class__ = TaskEntity
 
 	def __init__(self, *args, **kwargs):

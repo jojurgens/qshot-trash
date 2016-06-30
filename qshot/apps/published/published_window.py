@@ -1,4 +1,30 @@
 # -*- coding: utf-8-*-
+
+"""TODO
+
+Project-config for steps
+
+ja hei
+
+Her er en ønskeliste sålangt, sikkert mer men jeg har notert ting etterhvert som jeg har oppdaga de, deler av det her trenger sikkert mer forklaring.
+
+- Sammsvar mellom thumbnails i publish og thumbnails i qload.
+- Virker ikke som qshot blir oppdatert når man publisher assets.
+- Screengrab har en tendens til å forvirre, kan vi bare bruke thumbnails?
+- check boxes for model light og rig, og hvis man åpner qload i en anim scene så blir bare rig huka av, ellers reffer de feil scene.
+- Det ønskes at rekkefølge på model, rig og look bestandig er den samme.
+- når man bruker piltastene opp og ned når man har valgt en asset, oppdateres ikke lista til høyre over model, look og rig.
+- Hadde vært fint med status på model, rig og look.
+
+FIXED
+- Raskere startup (dette er beta - skru på qmenu>scripts>Fast Qload Startup)
+- Søke felt over asset lista, slik at man slipper å bruke tid på å lete i lista, ofte er lista så lang at man bruker lang tid.
+- Hadde vært fint med shapes i tillegg til model, rig og look.
+- Refferencing funker ikke, hvis man høyreklikker på model, look eller rig, fint hvis det hadde funka.
+- Det ønskes at registrering av assets skjer "behind the scenes", dette er noe artister burde slippe å tenke på.
+- at create knappen funker, nå ser den ut til å ikke gjøre noe.
+
+"""
 from __init__ import __version__
 import os,sys,time
 import datetime as dt
@@ -20,7 +46,7 @@ if __name__=='__main__':
 ##	x,y,z, qapp = _qshot_core._init_qt()
 ##	del(x,y,z)
 ##	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
-
+TIME_TOTAL = time.time()
 import qshot
 qshot.NO_SPLASHSCREEN = True
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
@@ -41,6 +67,7 @@ import toolbar
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
+print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
 def refresh():
 	##reload(actions)
@@ -49,6 +76,7 @@ def refresh():
 	reload(toolbar)
 	reload(winscratch)
 	##reload(publish_scratch)
+
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
@@ -74,7 +102,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
 		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
-		self.widget = qtw.qWidget(self, 'dentralWidget')
+		self.widget = qtw.qWidget(self, 'centralWidget')
 		self.setCentralWidget(self.widget)
 		self.resize(1000, 600)
 		self.restoreSettings()
@@ -107,8 +135,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -158,8 +186,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		projectname = self.APP.project.get('code')
 		if projectname:
 			bar.assetList.load(self.APP.project.get('code'))
-
-		bar.assetList.itemClicked.connect(lambda *x: self._onAssetListClicked(bar.assetList, *x))
+			if self.APP._gui_settings['multi_select']:
+				bar.assetList.entitySelectionChanged.connect(
+					lambda x: self._onAssetListSelectionChanged(x))
+			else:
+				bar.assetList.itemClicked.connect(
+					lambda *x: self._onAssetListClicked(bar.assetList, *x))
 		self._log.debug('_buildSidebar done')
 		return bar
 
@@ -170,7 +202,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
 		page = self.fileList
-		self.fileList.load(entities[0], self.context)
+		self.fileList.load(entities, self.context)
 
 	def reloadFileLists(self):
 		self._log.debug('')
@@ -189,6 +221,23 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
+	def _onAssetListSelectionChanged(self, entities):
+		"""
+		Called when selection is changed in the sidebar's Asset list. Clears or
+		loads the FileList and subtabs"""
+
+		self._log.debug('')
+		if entities:
+			if len(entities)==1:
+				self.currentEntity = self.APP.find_one('Asset', id=entities[0]['id'])
+				self.APP.set_context(self.currentEntity, self.currentEntity.project)
+				self.loadFileList([self.currentEntity])
+			else:
+				self.currentEntity = None
+				self.APP.set_context(None, None)
+				self.loadFileList(entities)
+		else:
+			self.fileList.clear()
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -208,7 +257,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
 
-			self.currentEntity = widget.lazyAssModelHack[key]
+			# refetch the asset from db, sincve it may have changed since the asset toc list was loaded
+			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
+			self.currentEntity = self.APP.find_one('Asset', id=ent_id)
 			self.APP.set_context(self.currentEntity, self.currentEntity.project)
 			self.loadFileList([self.currentEntity])
 		else:
@@ -246,8 +297,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#                              'context': self.context})
 		#print self.context
 		if hasattr(self, 'contextLabel'):
-			self.contextLabel.setText(self.context.info(html=False))
-			self.contextLabel.setToolTip(self.context.info(html=True))
+			if self.context:
+				self.contextLabel.setText(self.context.info(html=False))
+				self.contextLabel.setToolTip(self.context.info(html=True))
+			else:
+				self.contextLabel.setText('None')
+				self.contextLabel.setToolTip('')
+
 
 
 	def __settings(self): pass
@@ -368,7 +424,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 if __name__=='__main__':
-
+	tm = time.time()
 	import application
 	qapp, _splashscreen = application._show_splashscreen()
 	app = application.PublishApp()
@@ -376,5 +432,7 @@ if __name__=='__main__':
 	if _splashscreen:
 		_splashscreen.hide()
 		_splashscreen.deleteLater()
-	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
-	app.exec_()
+	app.show()
+	print 'Showed Publish window in %s seconds' % round(time.time()-tm, 3)
+	print 'Total load time: %s seconds' % round(time.time()-TIME_TOTAL, 3)
+	qapp.exec_()

@@ -51,29 +51,30 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
-			('hack',          '.',        'str',   False,   {'width':15, 'hidden':True, 'private':True}),
-			('shotname',      'Shot',     'str',   False,   {'headerName': '\nShot'}),
-			('seq_in',        '',         'int',   False,   {'headerName': 'Seq\nIn'}),
-			('seq_out',       '',         'int',   False,   {'headerName': 'Seq\nOut'}),
-			('take_in',       '',         'int',   False,   {'headerName': 'Take\nIn',     'hidden': not SM}),
-			('pre_silence',   '',         'int',   False,   {'headerName': 'Pre\nSilence', 'hidden': not SM}),
-			('head',          '',         'int',   False,   {'headerName': '\nHead',       'hidden': not SM}),
-			('seq_audio_in',  '',         'int',   False,   {'headerName': 'Seq audio\nIn'}),
-			('seq_audio_out', '',         'int',   False,   {'headerName': 'Seq audio\nOut'}),
-			('shot_audio_in', '',         'int',   False,   {'headerName': 'Shot audio\nIn'}),
-			('shot_audio_out','',         'int',   False,   {'headerName': 'Shot audio\nOut'}),
-			('shot_in',       '',         'int',   False,   {'headerName': 'Shot\nIn'}),
-			('shot_out',      '',         'int',   False,   {'headerName': 'Shot\nOut'}),
-			('tail',          '',         'int',   False,   {'headerName': '\nTail',        'hidden': not SM}),
-			('post_silence',  '',         'int',   False,   {'headerName': 'Post\nSilence', 'hidden': not SM}),
-			('take_out',      '',         'int',   False,   {'headerName': 'Take\nOut',     'hidden': not SM}),
-			('length_shot',   '',         'int',   False,   {'headerName': 'Length\nShot'}),
-			('length_take',   '',         'int',   False,   {'headerName': 'Length\nTake',  'hidden': not SM}),
-			('length_audio',  '',         'int',   False,   {'headerName': 'Length\nAudio'}),
-			('offset_sec_str','',         'int',   False,   {'headerName': 'Offset\nSeconds'}),
-			('shot_offset',   '',         'int',   False,   {'headerName': 'Offset'}),
-			('audio_shot_name', '',       'str',   False,   {'headerName': 'Audio\nName'}),
+			('hack',          '.',        'str',   False,  False, {'width':15, 'private':True}),
+			('shotname',      'Shot',     'str',   False,  True,  {'headerName': '\nShot'         }),
+			('seq_in',        '',         'int',   False,  True,  {'headerName': 'Seq\nIn'        }),
+			('seq_out',       '',         'int',   False,  True,  {'headerName': 'Seq\nOut'       }),
+			('take_in',       '',         'int',   False,  SM,    {'headerName': 'Take\nIn'       }),
+			('pre_silence',   '',         'int',   False,  False, {'headerName': 'Pre\nSilence'   }),
+			('head',          '',         'int',   False,  True,  {'headerName': '\nHead',        }),
+			('seq_audio_in',  '',         'int',   False,  False, {'headerName': 'Seq audio\nIn'  }),
+			('seq_audio_out', '',         'int',   False,  False, {'headerName': 'Seq audio\nOut' }),
+			('shot_audio_in', '',         'int',   False,  False, {'headerName': 'Shot audio\nIn' }),
+			('shot_audio_out','',         'int',   False,  False, {'headerName': 'Shot audio\nOut'}),
+			('shot_in',       '',         'int',   False,  True,  {'headerName': 'Shot\nIn'       }),
+			('shot_out',      '',         'int',   False,  True,  {'headerName': 'Shot\nOut'      }),
+			('tail',          '',         'int',   False,  True,  {'headerName': '\nTail'         }),
+			('post_silence',  '',         'int',   False,  False, {'headerName': 'Post\nSilence'  }),
+			('take_out',      '',         'int',   False,  SM,    {'headerName': 'Take\nOut'      }),
+			('length_shot',   '',         'int',   False,  True,  {'headerName': 'Length\nShot'   }),
+			('length_take',   '',         'int',   False,  SM,    {'headerName': 'Length\nTake'   }),
+			('length_audio',  '',         'int',   False,  True,  {'headerName': 'Length\nAudio'  }),
+			('offset_sec_str','',         'int',   False,  True,  {'headerName': 'Offset\nSeconds'}),
+			('shot_offset',   '',         'int',   False,  False, {'headerName': 'Offset'         }),
+			('audio_shot_name', '',       'str',   False,  True,  {'headerName': 'Audio\nName'    }),
 		]
+
 
 		columns_width = {'seq_audio_in': 39,
 		                 'seq_audio_out': 40,
@@ -100,7 +101,12 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		columnconfig = []
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
-				code, name, datatype, editable, config = entry
+				if len(entry)==5:
+					code, name, datatype, editable, config = entry
+				else:
+					code, name, datatype, editable, visible, config = entry
+					config['hidden'] = not visible
+
 				config = config or {}
 
 				col = {

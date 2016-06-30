@@ -1,7 +1,74 @@
-3.0-beta14
-3.0-beta14b
+3.0-beta15
+3.0-beta15
 doc:3.0-beta11
 released:2025-xx-xx
+
+3.0-beta15 - 2016-06-30 
+---------------------------
+*2.6.1 is current release - sync with 2.6.2*
+
+**QLOAD beta 2**
+ * Faster startup
+ * Asset search box
+ * Added Shapes
+ * 1:1, free aspect ratio on thumbnails
+ *  Auto-add file to db when creating new one
+ * Referencing
+     - Reference ma or mb
+     - fixed referencing rig.mb
+     - Save activity for references
+ * AssetToc multi_select (not working too well)
+ * some ProjectFilePage load cleaning & refactor
+ * Add delete from db command
+ * Get default asset paths from Context
+ * Re-fetch asset from db when changing AssetToc selection
+ * fix Application.find() methods
+
+**QCut and scene_setup improvements**
+ * FUCK THIS, I'm never touching QCut again. It's bloody final!
+ * IPython import animatic
+ * Imported Elias seqs 1-3, 7-10
+ * IPython scripts
+ * Refactored audio offset - Connect Cut.startFrame to Audio.offset.
+ * Export Audio - save activity
+ * Apply_final_maya_cleanup_2016() - set imageFormat, resolution, cam.renderable
+ * scene_setup refactor: made it a class - SetupScene
+ * Camera naming (removed naespaces)
+ * Maya getShotData() also get connected audio
+ * Backwards compatibility fixes for pelle knutsen odd olsen
+ * Set fileInfo data and qshot node in Maya scene
+     edl.EditList.serialize()
+ * Doing QWav app; refactored from Dragon export_audio. Not done
+
+**SM**
+* Mega clean refresh_take_data, set_shoot_dates
+
+**API**
+ * EntityList.repr(), repr_object()
+ * EntityList.fetch_tasks() - waring if passing filters.  
+ * When already have the project entity, dont use a cached project instance.
+ * Tasks: _fetch_linked_tasks() takes step, status arguments
+ * Allow None,'or '' instead of $NULL in filters
+
+**MISC**
+ * Activity lots of fixing, mainly in 2.5.2
+ * Fixed saving thumb with no aspect ratio (free)
+ * refresh.py - Skip refreshing some modules (pymel etc)
+ * LoggedInUser,id shortname properties
+ * Enable RollBar
+ * Optional disable printing - qshot.PRINTING; qshot.PRINT
+ * Path.ext2 - The file extension, without the initial dot - for example `py`
+ * doing refactored CutList (from Dragon)
+ * Rename selected_entities() to selectedEntities()
+ * SeqListWidget cleanup arguments; 
+   - returns all data w sequence; 
+   - fix calling SmCuts.load(0 with only sequences
+   - reader.get_seqnames() inject project into sequence data
+ * Fixing Qt orphan widgets
+ * Cleaned ProcessWidget a bit - awww yeah, ffmepg works
+ * Added ProjectMenu_SeqList widget - ProjectButton refactor
+
+--------------------------------------------------------------------------------
 
 3.0-beta14 - 2016-06-15
 * beta14b: Maya  - Elias audio fix (linking audio to startFrame, not custom attr)
@@ -73,6 +140,24 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
 ==================================================
+
+2.6.1g - 2016-06-15
+* Sync with 3.0-beta14 
+* Georg's TripleTex magic
+* Add QPuters to QLaunch
+
+2.6.1f - 2016-06-09
+* Elias tasks statuses; hakke textless
+* Old RollBar hack came back to bite me in the ass
+* Open thumbnail command works on Take page
+* kongsberg thumbnails
+
+2.6.1e - 2016-06-08
+* Rename asset validator had a really BIG bug
+* add _debug_info() to lots of classes (RollBar)
+* Fixed ThumbnailMenu.signal_set_dirty
+* Dont try to do Rv playback on asset tasks; fix No step warning
+* DJV play movie
 
 2.6.1d - 2016-06-02
 * Undefer Shot.cut_data only on Solan2 shots

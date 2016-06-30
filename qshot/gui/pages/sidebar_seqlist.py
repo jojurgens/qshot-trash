@@ -226,6 +226,7 @@ class SeqListWidget(QtGui.QListWidget):
 	             step = 'all',
 	             order_by = 'name',
 	             height = None):
+		assert parent is not None
 		self._debug('INIT SeqListWidget')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -252,19 +253,9 @@ class SeqListWidget(QtGui.QListWidget):
 ##		self.__debug('')
 ##        return map(x['code'], self.selectedItems())
 
-	def selectedEntities(self, allData=True):
+	def selectedEntities(self):
 		self._debug2('')
-		if allData:
-			return [x.DATA for x in self.selectedItems()]
-		else:
-			slected = []
-			for x in self.selectedItems():
-				slected.append({
-				    'entity_type': self.config_page['page_type'],
-				    'code': x.DATA['code'],
-				    'id': x.DATA['id']})
-			return slected
-	selected_entities = selectedEntities
+		return [x.DATA for x in self.selectedItems()]
 
 
 	def selectionChanged(self, *x):
@@ -275,7 +266,7 @@ class SeqListWidget(QtGui.QListWidget):
 			# user is probably drag selecting, so dont emit anything
 ##            super(SeqListWidget, self).selectionChanged(*x)
 			return
-		slected = self.selectedEntities(False)
+		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
 
 
@@ -286,7 +277,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
 ##        self.selectionChanged()
-		slected = self.selectedEntities(False)
+		slected = self.selectedEntities()
 
 ##        # goddamn double load if SELECT ALL true and then we click
 ##        slected_names = [x['code'] for x in slected]
@@ -312,9 +303,13 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def fetchSequences(self, step='', order_by='', show_omit=False):
 		self._debug('call reader.get_seqnames()')
+		if not self.config_page.get('projectname')\
+		   and not self.config_page.get('project'):
+			self.sequences = []
+			return []
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
-		self.sequences = qr.get_seqnames(self.config_page['projectname'],
+		self.sequences = qr.get_seqnames(self.config_page['project'],
 		                                 task_status = step,
 		                                 order_by = order_by,
 		                                 show_omit = show_omit,
@@ -409,7 +404,7 @@ class SeqListWidget(QtGui.QListWidget):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, "Reload", lambda *x: self.reload())
 		qth.makeAction(menu, "Show Omitted", lambda *x: self.reload(show_omit=True))
-		qth.makeAction(menu, "Refresh Statuses", 
+		qth.makeAction(menu, "Refresh Statuses",
 		               lambda *x: self.refreshSeqStatuses())
 		menu.exec_(event.globalPos())
 
@@ -435,6 +430,14 @@ class SeqListWidget(QtGui.QListWidget):
 		os.system(command)
 		self.reload()
 
+
+
+if __name__ == '__main__':
+	app = QtGui.QApplication([])
+	widget = SeqListWidget(None, config_page={'projectname': 'elias',
+	                                          'page_type':'Sequence'})
+	widget.show()
+	app.exec_()
 
 
 if __name__ == '__main__':

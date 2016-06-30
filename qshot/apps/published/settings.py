@@ -1,0 +1,31 @@
+SETTINGS = {
+    'mainWindow': {
+        'size':     (1000, 600),
+        'pos':      None,
+        'geometry': None,
+        'state':    None,
+        'toolbar': {
+            'orientation': 1},
+    },
+	'screengrab_ratio': '16:9',
+	'project_id':        None,
+	'asset_id':          None,
+	'selected_asset':    None,
+	'asset_search_text': None,
+	'work_context':     'Asset',
+}
+
+SETTINGS2 = {
+    'window_size':     (1000, 600),
+    'window_pos':      None,
+    'window_geometry': None,
+    'window_state':    None,
+    'window_toolbar_orientation': 1,
+	'screengrab_ratio':   '16:9',
+	'project_id':          None,
+	'asset_id':            None,
+	'selected_asset':      None,
+	'asset_search_text':   None,
+	'work_context':     '  Asset',
+    'snapshot_thumbnail_ratio': '16:9'
+}

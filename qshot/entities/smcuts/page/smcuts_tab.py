@@ -1,19 +1,22 @@
-import os
+import os, sys
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.gui.pages.entity_tabs
 
+
 class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 	_widget_namex = 'SmCutsTab'
 
-	def __init__(self, parent, config_page, _WIDGETNAMEX2=''):
-		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/LinkedTakesTab'
+	def __init__(self, parent, config_page, _WIDGETNAMEX2='', MEGA=None):
+		self._WIDGETNAMEX = _WIDGETNAMEX2 or parent._WIDGETNAMEX + '/SmCutsTab'
+		self.APP = MEGA
+
 		#import qshot.entities.asset.page.linked_assets_toolbar as module
 		super(SmCutsTab, self).__init__(parent, 'SmCuts', config_page,
 		                                initialView='gridView',
-		                                toolbar_module = None)
+		                                MEGA = MEGA)
 
-		fileTabParent = QtGui.QWidget()
+		fileTabParent = QtGui.QWidget(self)
 		fileTabParentLayout = QtGui.QVBoxLayout(fileTabParent)
 		self.fileTab = QtGui.QTabWidget(self)
 		self.fileTab.setDocumentMode(False)
@@ -50,8 +53,8 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 	def load(self, selectedEntities):
 		assert selectedEntities[0]['entity_type'] == 'Sequence'
-		projectname,seqname = (selectedEntities[0]['projectname'],
-		                   selectedEntities[0]['code'])
+		projectname,seqname = (selectedEntities[0]['project']['code'],
+		                       selectedEntities[0]['code'])
 		self.content.loadManager.load(projectname, seqname)
 
 		# bug 2015-03-06 show correct projectdir from db
@@ -60,6 +63,12 @@ class SmCutsTab(qshot.gui.pages.entity_tabs.EntityTab):
 		self.content.toolBar.PROJECTNAME = projectname
 		self.content.toolBar.SEQNAME = seqname
 
+	def _cleanup(self):
+		"""Hide some gui stuff when running in new standalone mode. This is called by app"""
+		self.fileTab.removeTab(1)
+		tb = self.content.toolBar
+		tb.buttons['create_xsheets'].setVisible(False)
+		tb.buttons['open_xsheetdir'].setVisible(False)
 
 
 
@@ -81,7 +90,7 @@ class XsheetFileView(QtGui.QTreeView):
 
 
 class AudioFileView(QtGui.QTreeView):
-	def __init__(self, parenr):
+	def __init__(self, parent):
 		assert parent is not None
 		super(AudioFileView, self).__init__(parent)
 		model = QtGui.QFileSystemModel()
@@ -110,23 +119,10 @@ class AudioFileView(QtGui.QTreeView):
 		files = [self.model().filePath(idx) for idx in self.selectedIndexes()]
 		files = sorted(set(files))
 		self.audioButton.setAudio(files[0], True)
-
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	page_config = {'app_id': ('qScripts', 'qShot_2.2.3'),
-	               'auto_load': True,
-	               'classes2': {},
-	               'config_global': {},
-	               'project': {u'code': u'solan2',
-	                           u'id': 409,
-	                           u'name': u'Solan og Ludvig 2',
-	                           u'project_type': u'Feature Film',
-	                           u'status': u'Active'},
-	               'projectname': u'solan2',
-	               'viewLayout_box': False,
-	               'viewLayout_card': False}
-	widget = SmCutsTab(None, page_config, 'qtake')
-	widget.load('q002.0')
-	widget.show()
-	qapp.exec_()
+##	window = QWavWindow()
+##	darkscheme.applyScheme(window)
+##	window.resize(1100, 600)
+##	window.show()
+##	splashscreen.hide()
+##	window.gui.load('hakkebakke', 'q003.0')
+##	qapp.exec_()

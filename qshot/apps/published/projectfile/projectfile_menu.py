@@ -17,8 +17,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		emit = self.signal_command.emit
 		entity_arg = {'entities': self.selectedEntities()}
 		config = _ACTIONS[name].copy()
-		config.pop('shortcut')
-		return  qth.makeAction(self, 
+		config.pop('shortcut', '')
+		return  qth.makeAction(self,
                                callback = lambda: emit(name, entity_arg),
                                enabled = enabled,
                                **config)
@@ -54,14 +54,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				for name, enabled in (['integrator_open_file', True],
 				                      ['integrator_import_file', not is_current_file],
 				                      ['integrator_reference_file', not is_current_file],
+				                      ['integrator_reference_workfile', not is_current_file],
+				                      ['integrator_reference_pubfile', not is_current_file],
 				                      ['','']):
 					if not name:
 						self.addSeparator()
 					else:
-						self.createAction(name, enabled)	
+						self.createAction(name, enabled)
 				self.addSeparator()
 
-				
+
 		qth.makeAction(self, 'Open Parent Folder',
 	                   lambda: self.signal_command.emit('open_parent', {}),
 		               ima.icon('fileopen'),
@@ -83,6 +85,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		if 'qshot-dev' in __file__:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
+			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
@@ -112,4 +115,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		import __main__
 		__main__.CURRENT_FILE = self.first.sourcedata['full_path']
 		self.signal_command.emit('reload', {'what':'filelist'})
-		
+
+	def _delete_db_record(self):
+		if self.APP.show_question('Are you GODDAMN sure?'):
+			from qshot.sql.model import ProjectFile
+			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
+			for pub in pfile.publish_events:
+				pub.session.delete(pub)
+			pfile.session.delete(pfile)
+			pfile.commit()
+			self.signal_command.emit('reload', {'what':'filelist'})

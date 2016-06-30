@@ -57,7 +57,6 @@ QTreeView::branch:open:has-children {
     image: url("%s");
 }
 """
-
 class XTreeWidget(QtGui.QTreeWidget):
     """ Advanced QTreeWidget class. """
     projexui = True
@@ -74,12 +73,16 @@ class XTreeWidget(QtGui.QTreeWidget):
     itemMiddleDoubleClicked = Signal(object, int)
     itemRightDoubleClicked  = Signal(object, int)
     loadStarted             = Signal(object)
+    _selectionChanged        = Signal(list) # jj
 
     HoverMode = enum('NoHover', 'HoverRows', 'HoverItems')
     TraverseMode = enum('DepthFirst', 'BreadthFirst')
 
     def __init__(self, parent, delegateClass=None):
-        assert parent is not None
+        if parent==-1:
+            parent = None
+        else:
+            assert parent is not None
         super(XTreeWidget, self).__init__(parent)
 
         if delegateClass is None:
@@ -201,7 +204,8 @@ class XTreeWidget(QtGui.QTreeWidget):
                       autoExpand=True,
                       caseSensitive=False,
                       parent=None,
-                      level=0):
+                      level=0,
+                      filterColumnsHack=None):
         """
         Filters the items in this tree based on the inputed keywords.
 
@@ -235,13 +239,14 @@ class XTreeWidget(QtGui.QTreeWidget):
                 item.setHidden(False)
                 if autoExpand:
                     if item.parent() is not None or self.rootIsDecorated():
-                        item.setExpanded(False)
+                        item.setExpanded(True) # jj: this was set to False, so all were collapsed
 
                 self.__filterItems(terms,
                                    autoExpand,
                                    caseSensitive,
                                    item,
-                                   level + 1)
+                                   level + 1,
+                                   filterColumnsHack=filterColumnsHack)
 
             else:
                 # match all generic keywords
@@ -253,13 +258,28 @@ class XTreeWidget(QtGui.QTreeWidget):
 
                 # look for any matches for any column
                 mfound = False
+                if filterColumnsHack:
+                    filteredColumns = filterColumnsHack
+                else:
+                    filteredColumns = self._filteredColumns
 
-                for column in self._filteredColumns:
+##                print "item.data(0, QtCore.Qt.DisplayRole)", item.data(0, QtCore.Qt.DisplayRole)
+##                print "item.data(0, QtCore.Qt.EditRole)   ", item.data(0, QtCore.Qt.EditRole)
+##                print "item.data(1, QtCore.Qt.DisplayRole)", item.data(1, QtCore.Qt.DisplayRole)
+##                print "item.data(1, QtCore.Qt.EditRole)   ", item.data(1, QtCore.Qt.EditRole)
+
+                for column in filteredColumns:
                     # determine the check text based on case sensitivity
-                    if caseSensitive:
-                        check = nativestring(item.text(column))
+                    editData = item.data(1, QtCore.Qt.EditRole)
+                    if editData:
+                        text = editData[2]
                     else:
-                        check = nativestring(item.text(column)).lower()
+                        text = ''
+
+                    if caseSensitive:
+                        check = nativestring(text)
+                    else:
+                        check = nativestring(text).lower()
 
                     specific = terms.get(column, [])
 
@@ -892,7 +912,8 @@ class XTreeWidget(QtGui.QTreeWidget):
     def filterItems(self,
                     terms,
                     autoExpand=True,
-                    caseSensitive=False):
+                    caseSensitive=False,
+                    filterColumnsHack=None):
         """
         Filters the items in this tree based on the inputed text.
 
@@ -900,6 +921,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                     autoExpand      | <bool>
                     caseSensitive   | <bool>
         """
+        print 'filterItems', terms
         # create a dictionary of options
         if type(terms) != dict:
             terms = {'*': nativestring(terms)}
@@ -930,10 +952,17 @@ class XTreeWidget(QtGui.QTreeWidget):
                 terms['*'] = keywords
 
         # filter out any columns that are not being searched
-        filtered_columns = self.filteredColumns()
+        if filterColumnsHack:
+            filtered_columns = filterColumnsHack
+        else:
+            filtered_columns = self.filteredColumns()
         filter_terms = {}
         for column, keywords in terms.items():
-            index = self.column(column)
+            if filterColumnsHack is not None:
+                index = 1 # joju hack
+            else:
+                index = self.column(column)
+
             if column != '*' and not index in filtered_columns:
                 continue
 
@@ -944,7 +973,8 @@ class XTreeWidget(QtGui.QTreeWidget):
 
             filter_terms[index] = keywords
 
-        self.__filterItems(filter_terms, autoExpand, caseSensitive, 0)
+        self.__filterItems(filter_terms, autoExpand, caseSensitive, 0,
+                           filterColumnsHack=filterColumnsHack)
 
     def gridPen(self):
         """

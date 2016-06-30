@@ -39,6 +39,12 @@ class PublishApp(_qshot_core.Application):
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
+	_gui_settings = {
+	    'multi_select': False,
+	    'sidebar_show_debug_buttons': False,
+	    'sidebar_show_workspace_combo': False}
+
+
 	def __init__(self, *args, **kwargs):
 		super(PublishApp, self).__init__(*args, **kwargs)
 		self.THINGS.update({'screenGrabDialog': []})
@@ -88,7 +94,8 @@ class PublishApp(_qshot_core.Application):
 			                                               {'filepath': self.context.filepath,
 			                                                'context': self.context})
 		if operation in ('integrator_open_file', 'integrator_import_file',
-		                 'integrator_reference_file', 'integrator_launch_file',
+		                 'integrator_reference_file', 'integrator_reference_workfile',
+		                 'integrator_reference_pubfile', 'integrator_launch_file',
 		                 'integrator_create_file', 'register_existing_file'):
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 
@@ -111,7 +118,8 @@ class PublishApp(_qshot_core.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
-		self._log.debug(operation)
+		if operation!='log':
+			self._log.debug(operation)
 		# hackbang because of silly scratch module
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)

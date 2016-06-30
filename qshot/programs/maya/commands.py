@@ -4,7 +4,7 @@ __all__ = ['NodeList', 'disableIsolate', 'doShit', 'enableIsolate', 'findShot',
            'getShotIndex', 'getShotNodes', 'getShots', 'getShotsAtSeqTime',
            'getTimelineShot', 'goToShot', 'hasShots', 'loadShotAudio', 'setAspectRatio',
            'setGlobalRange', 'setLocalRange', 'setPreferredCameraPanel',
-           'setSequenceAudioOffset', 'setShot', 'setTimelineHandles',
+           'setShot', 'setTimelineHandles',
            'setTimelineRange', 'sourceMel', 'tempIsolateSelectNoneHack']
 
 
@@ -27,6 +27,7 @@ if not 'qPlayer_clipTransparency' in p.optionVar:
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger('qshot.maya.commands')
 INFO, DEBUG, WARN   = _logger.info, _logger.debug, _logger.warn
+DEBUG2 = lambda x: x
 
 import UserList
 class NodeList(UserList.UserList):
@@ -98,7 +99,7 @@ getShots = getAllShotData
 
 
 def getShotNodes():
-	DEBUG('  getShotNodes')
+	DEBUG2('getShotNodes')
 	shots = p.sequenceManager(listShots=True)
 	if not shots:
 		return NodeList()
@@ -110,17 +111,25 @@ def getSelectedShots():
 	return map(p.PyNode, p.mel.getSelectedShots())
 
 
-def getShotData(shot):
+def getShotData(shotNode):
 	'''Returns dict of all attr values on given shotNode'''
-	DEBUG("  getShotData('%s'" % shot)
-	shot = p.PyNode(shot)
-	data = {'shotNode':shot}
-	for k in p.listAttr(shot):
+	DEBUG("  getShotData('%s'" % shotNode)
+	shotNode = p.PyNode(shotNode)
+	data = {'shotNode':shotNode}
+	for k in p.listAttr(shotNode):
 		if k not in [u'caching',
 		             u'isHistoricallyInteresting',
 		             u'nodeState']:
-			data[k] = p.getAttr(shot+'.'+k)
-	data['mute'] = p.shot(shot, q=True, mute=True)
+			data[str(k)] = p.getAttr(shotNode+'.'+k)
+	data['mute'] = p.shot(shotNode, q=True, mute=True)
+	data['audio'] = p.shot(shotNode, q=True, mute=True)
+
+	connections = shotNode.startFrame.listConnections()
+	if connections:
+		data['audioNode']    = connections[0]
+		data['audio_path']   = data['audioNode'].filename.get()
+		data['audio_offset'] = data['audioNode'].offset.get()
+
 	return data
 
 
@@ -191,7 +200,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 
 	Returns list of pymel Shot nodes (unless ``name_range`` is True).
 	'''
-	DEBUG("  getCurrentShots")
+	DEBUG2("  getCurrentShots")
 	if shots:
 		if not all([isinstance(s, p.Shot) for s in shots]):
 			raise TypeError('shots must be list of PyMel Shot objects')
@@ -384,7 +393,7 @@ def _legacy_setSequenceAudioOffset(shotNode):
 
 def setPreferredCameraPanel(panel=''):
 	'''Tells the Sequencer which panel to use for playback. Click the desired panel first.'''
-	DEBUG("  setSequenceAudioOffset('%s')" % panel)
+	DEBUG("  _legacy_setSequenceAudioOffset('%s')" % panel)
 
 	panel = panel or p.getPanel(wf=True)
 	p.melGlobals.initVar( 'string', 'gPreferredCameraPanel')
@@ -396,7 +405,7 @@ def getHandles():
 	'''Returns user preference for handles in Timeline. If handles is 1, for
 	example, the Maya timeline will have been set to one frame before til one
 	frame after the selected shot.'''
-	DEBUG('  getHandles()')
+	DEBUG2('  getHandles()')
 
 	return p.optionVar.get('qPlayer_timelineHandleSize', 0)
 
@@ -638,7 +647,7 @@ def enableIsolate():
 
 def getClip(s):
 	'''Returns imagePlane connected to given shot'''
-	INFO("getClip('%s')" % s)
+	DEBUG2("getClip('%s')" % s)
 	return p.PyNode(p.mel.getShotsClip(s))
 
 
@@ -714,10 +723,10 @@ def sourceMel(openWindow=False):
 ##	setup.setClipTransparency(value)
 
 def setAspectRatio(value=1.777777777):
-	'''Sets the aspect ratio on all shot cameras. 
+	'''Sets the aspect ratio on all shot cameras.
 
 	* ``1.7777`` is the correct setting for 16:9
-	* ``1.85`` for 1:1.85 widescreen. 
+	* ``1.85`` for 1:1.85 widescreen.
 	* Ask your mother about other aspect ratios.'''
 	INFO('setAspectRatio(%s)' % value)
 	for s in getShotNodes():

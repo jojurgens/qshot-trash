@@ -270,7 +270,8 @@ def any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
 	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
-		raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		#raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		value = '$NULL'
 	if isinstance(value, tuple):
 		raise TypeError('tuple')
 
@@ -278,8 +279,11 @@ def any_or_none(field, comparison, value):
 		value = value[0]
 
 	if isinstance(value, list):
-		if any([x in (None,'','- None','- All') for x in value]):
-			raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
+		for i,x in enumerate(value):
+			if x in (None,'','- None','None','NONE','NULL','- All','- Any'):
+				value[i] = '$NULL'
+		#if any([x in (None,'','- None','- All') for x in value]):
+		#	raise qshot.FilterError("Use '$NULL' when filtering by NULL or empty strings")
 
 		if '$NULL' in value:
 			value = value[:]

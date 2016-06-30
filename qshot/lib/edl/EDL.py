@@ -68,7 +68,8 @@ D = dissovle
 import os
 import datetime
 from UserList import UserList
-
+import qshot._ipython
+reload(qshot._ipython)
 from frames_per_second import FPS
 from timecode import TimeCode, _MINUS_ONE, _PLUS_ONE
 
@@ -174,6 +175,8 @@ class EditList(UserList):
 	length = TimeCode(end) - TimeCode(start)
 
 	'''
+	_repr_html_ = qshot._ipython.edl__EditList
+
 	def __init__(self, edl_file='', fps=24, edits=None, text='',
 	             lazy=False, parser=None, pretty=None, skip_black=SKIP_BLACK):
 		# Hack: UserList may call this class with self.data as first argument,
@@ -207,6 +210,27 @@ class EditList(UserList):
 
 	def __getstate__(self):
 		return self.__dict__
+
+
+	def _repr_object(self, html=False):
+		text = ('{prefix}{name} ({count} cuts from "{path}") at {address}{suffix}'\
+		        .format(prefix = '&lt;'if html else '<',
+		                suffix = '&gt;'if html else '>',
+		                name = self.__class__.__name__,
+		                address = hex(id(self)).upper().replace('X', 'x'),
+		                count = len(self),
+		                path = self.edl_file))
+		return text
+
+	def serialize(self):
+		data = []
+		for x in self:
+			entry = x.__dict__.copy()
+			for k in ('edit_in','edit_out','source_in','source_out'):
+				entry[k+'_tc'] = str(entry.pop(k))
+			data.append(entry)
+		return data
+
 ##		else:
 ##			raise ValueError('Not enough data provided - need edl text or path to edl file')
 
@@ -674,6 +698,8 @@ class Parser(object):
 
 class Cut(object):
 	'''Holds all data for a single edit.'''
+	_repr_html_ = qshot._ipython.edl__Cut
+
 	def __init__(self, text = None, fps=FPS, subtract=True):
 		# prinxt text
 		self.subtract = subtract
@@ -709,6 +735,10 @@ class Cut(object):
 		if text:
 			self.read(text, fps)
 			#self.pretty = _EditData(self)
+		self.edit_in_fr  = int(self.edit_in)
+		self.edit_out_fr = int(self.edit_out)
+		self.source_in_fr  = int(self.source_in)
+		self.source_out_fr = int(self.source_out)
 
 	def __getstate__(self):
 		return self.__dict__

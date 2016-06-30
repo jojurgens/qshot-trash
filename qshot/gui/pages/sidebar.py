@@ -174,7 +174,7 @@ class SideBar(stateful.StatefulScrollArea):
 			filters['text_search'] = self.SEARCH_FIELD_UGLY_HACK.text()
 
 		if 'seqlist' in self.boxes:
-			sequences = self.boxes['seqlist'].content.selected_entities()
+			sequences = self.boxes['seqlist'].content.selectedEntities()
 			if sequences:
 				filters['sequences'] = sequences
 
@@ -844,7 +844,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			import qshot.gui.misc
-			button = qshot.gui.misc.setup_reload_button(self)
+			button = qshot.lib.debug.build_reload_button(self)
 			self.sidebar.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':

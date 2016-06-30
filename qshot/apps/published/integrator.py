@@ -30,6 +30,7 @@ import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _LOG = _loggers.register_logger(_LOGNAME)
 
+
 ##import sgtk
 ##from sgtk import Integrator
 ##from sgtk import TankError
@@ -118,7 +119,16 @@ class SceneOperation(object):
 			return self.integrator_create_file(filepath, context)
 
 		elif operation == 'integrator_reference_file':
-			return self.integrator_reference_file(filepath, context)
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_file')
+
+		elif operation == 'integrator_reference_workfile':
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_workfile')
+
+		elif operation == 'integrator_reference_pubfile':
+			return self.integrator_reference_file(filepath, context,
+			                                      'integrator_reference_pubfile')
 
 		raise NotImplementedError(operation)
 
@@ -155,18 +165,65 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
-	def integrator_reference_file(self, filepath, context):
+	def integrator_reference_file(self, filepath, context, operation='published'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
+
 		namespace = Path(filepath.stem)
+		if operation=='integrator_reference_pubfile':
+			splat = filepath.splitpath()
+			filepath = filepath.parent.parent / filepath.stem+'.mb'
+
+		if operation=='integrator_reference_pubfile' and '_rig' in filepath:
+			namespace = context.entity.code
+
 		# todo: If loading_context is animation, only use asset name for namespace
-		print "pymel.core.createReference('%s', namespace='%s')" % (filepath, namespace)
+		print "pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)" % (filepath, namespace)
 
 		if MAYA:
 			import pymel.core as pc
-			pc.createReference(str(filepath), namespace=str(namespace))
+
+			pc.createReference(str(filepath),
+			                   ignoreVersion = True,
+			                   namespace=str(namespace))
+
+			try:
+				scene = Path(p.sceneName())
+				from qshot.sql.model import Activity
+				#from qshot.api import resolve_one
+				data ={'entity':    {'code': context.entity.code,
+								     'id': context.entity['id'],
+				                     'type': context.entity['entity_type']},
+				       'task':      {'code': context.task.code,
+				                     'step': context.task.step,
+				                     'id': context.task['id']},
+				       'reference_file':  str(filepath),
+				       'reference_file_date': filepath.modified().datetime,
+				       'operation': operation,
+				       'scene':     scene,
+				       'scene_date':scene.modified().datetime,
+				       'qshot_version': qshot.__detailed_version__}
+				ARGS = dict(code=('Referenced %s into %s'
+				           % (filepath.name,scene.name)),
+				            name  = 'Referenced asset %s' % scene.name,
+				            text = ("Referenced %s into %s" % (filepath, scene)),
+				            group = 'maya_create_reference',
+				            project_id    = context.project.id,
+				            projectname   = context.project.code,
+				            entity_type   = 'Scene',
+				            entity_code   = scene.stem,
+				            entity_id     = None,
+				            sequence_id   = None,
+				            sequence_code = None,
+				            #user_name     = qshot.LoggedInUser.name,
+				            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
+				            data = data)
+				ac = Activity(**ARGS)
+				ac.add_to_session(commit=True)
+			except:
+				pass
 			return True
 		return False
 
@@ -184,7 +241,8 @@ class SceneOperation(object):
 				raise IntegratorError('What exactly do you want to accomplish with this?')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")
-			return create_maya_scene(filepath, context)
+			success = create_maya_scene(filepath, context)
+			return success
 
 		raise NotImplementedError('create')
 # tank

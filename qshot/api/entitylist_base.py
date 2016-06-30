@@ -1,4 +1,4 @@
-import time
+import time, sys
 from UserList import UserList
 import qshot as _qshot
 import db as _db
@@ -13,7 +13,7 @@ import qshot.config_tasks as config_tasks
 
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
-
+MAX_REPR_LIST_LENGTH = 20
 
 class _basebase(object):
 	_call_counter = 0
@@ -445,20 +445,36 @@ class Entity(_basebase):
 
 class _List_BaseClass(object):
 	def __repr__(self):
+		return self.repr(MAX_REPR_LIST_LENGTH)
 ##		if not self._raw:
 ##			return '<%s at %s> (query not executed)'\
 ##			       % (self.__class__.__name__,
 ##			          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+
+	def repr(self, max_length=None):
+		if not max_length:
+			max_length = 9999999
 		txt = []
-		for x in self.data:
+		for x in self.data[:max_length]:
 			try:
 				txt.append(repr(x))
 			except:
 				txt.append(str(type(x)) + ' unicode error')
+		if len(self.data)>max_length:
+				txt.append('... (trunctated)')
 
 ##		if len(self.data) > 100:
 ##			return '
 		return repr(txt)
+
+	def repr_object(self, html=False):
+		text = ('{prefix}{name} ({count} items) at {address}{suffix}'\
+			    .format(prefix = '&lt;'if html else '<',
+			            suffix = '&gt;'if html else '>',
+			            name = self.__class__.__name__,
+			            address = hex(id(self)).upper().replace('X', 'x'),
+			            count = len(self)))
+		return text
 
 	def __lt__(self, other): return self.data <  self.__cast(other)
 	def __le__(self, other): return self.data <= self.__cast(other)
@@ -516,6 +532,7 @@ import UserList
 class EntityList(_List_BaseClass, _basebase):
 	__entity_class__ = Entity
 	entity_type = None
+	_repr_columns = ['id', 'code', 'projectname', 'updated_at']
 
 	def __init__(self,
 	             queryset = None,
@@ -604,6 +621,76 @@ class EntityList(_List_BaseClass, _basebase):
 		return iter(raw)
 
 	iteritems = __iter__
+
+	def _html(self, header='', footer='',
+	          columns=None, append_columns=None, insert_columns=None):
+		#if not _qshot.IPYTHON['repr_html']:
+		#	return '<pre>X%sX</pre>' % '\n'.join(map(str, self.data))
+		import jinja2
+##<style>
+##  bikkja {font-size: 10px} #responsive
+##  tr.even{background: #yellow}
+##  tr.odd {background: #f3f3f3}
+##</style>
+		template = """
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for entity in entities %}
+    <tr>
+    {% for v in entity %}
+        <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+		template = header + template + footer
+		#data = [ dict(zip(headers, [entity[h] for h in headers])) for entity in self]
+		columns = columns or self._repr_columns[:]
+		if append_columns:
+			columns.extend(append_columns)
+		if insert_columns:
+			index = insert_columns[0]
+			columns = columns[:index] + insert_columns[1] + columns[index:]
+		data = [x.__dict__.copy() for x in self]
+
+		# hacks
+		if 'project' in columns:
+			for x in data:
+				x['project'] = '%s - <font size=grey>%s</font>' % (x['projectname'],x['project_id'])
+		if 'sequence' in columns:
+			for x in data:
+				x['sequence'] = '%s - <font size=grey>%s</font>' % (x['seqname'],x['sequence_id'])
+
+		data = [ [entity[h] for h in columns] for entity in data]
+		html = jinja2.Environment().from_string(template)
+		html = html.render(headers=columns, entities=data)
+		return html
+##		import qshot.lib.prettytable as prtable
+##		headers = ["id", "code", "projectname"]
+##		if r'C:\qvisten_pipeline\qshot-dev\docs_api_build' not in sys.path:
+##			sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
+##		import tabulate
+##		html = tabulate.tabulate([x.__dict__ for x in self], headers)
+##		return html
+
+##		tabledata = [[row[k] for k in headers]
+##				     for row in self]
+##		from qshot.lib.prettytable import PrettyTable
+##		table = PrettyTable(headers)
+##		for h in headers:
+##			table.align[h] = 'l'
+##		for row in users:
+##			table.add_row([row[k] for k in headers])
+##		print table
+##
+##		return "<h1>" + self.text + "</h1>"
 
 ##	def length(self):
 ##		raw = self._iter_or_len_or_fuck(True)
@@ -949,3 +1036,13 @@ class EntityList(_List_BaseClass, _basebase):
 				raise qshot.QueryRefactor('_'+key)
 			setattr(self, '_'+key, func())
 		return getattr(self, '_'+key)
+
+
+if __name__=='__main__':
+	import qshot.api as api
+	#asses = find('Asset', projectname='odd')
+	#print asses._repr_html_()
+	assets = api.find('Asset', projectname='olsenbanden_2016')
+	print ', '.join([ass.code for ass in assets])
+	tasks = assets.fetch_tasks(status='fin', step='model')
+	print tasks

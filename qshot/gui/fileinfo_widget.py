@@ -354,7 +354,7 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 					else:
 						self.addTopLevelItem(item)
 
-	def selected_entities(self):
+	def selectedEntities(self):
 		return [x.DATA for x in self.selectedItems()]
 
 

@@ -249,43 +249,43 @@ def connectLockedAttr(first, second):
 	second.lock()
 
 
-"""
-from qshot import Path
-reload(qmc2)
-
-def importShotAudio(shotNode, audioFile):
-	shotNode = p.PyNode(shotNode)
-
-	if not p.namespace(ex='tempImportNamespace'):
-		p.namespace(set=':')
-		try:
-			p.namespace(add='tempImportNamespace')
-		except:
-			pass
-	audioNode = None
-	failedImports = p.ls('tempImportNamespace:*')
-	if failedImports:
-		for node in failedImports:
-			node.rename(node.replace('tempImportNamespace:', ''))
-	if Path(audioFile).exists():
-		p.namespace(set='tempImportNamespace')
-		p.importFile(audioFile)
-		p.namespace(set=':')
-		audioNode = p.ls('tempImportNamespace:*')[0]
-		audioNode.rename(Path(wav).stem.replace('_','__').replace('.','_')+'_shotAudio')
-		#audioNode.offset.set(s.startFrame.get())
-		qmc2.con2nectAudio(s, audioNode)
-	return audioNode
-
-
-	#shotAudioDir  = r'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav'
-
-seqName = 'q015.5'
-shotAudioDir  = r'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav'
-
-shotNodes = p.sequenceManager(listShots=True)
-for s in shotNodes:
-	shotName = s.shotName.get()
-	audioFile = 'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav' % (seqName, shotName)
-	importShotAudio(s, audioFile)
-"""
+##"""
+##from qshot import Path
+##reload(qmc2)
+##
+##def importShotAudio(shotNode, audioFile):
+##	shotNode = p.PyNode(shotNode)
+##
+##	if not p.namespace(ex='tempImportNamespace'):
+##		p.namespace(set=':')
+##		try:
+##			p.namespace(add='tempImportNamespace')
+##		except:
+##			pass
+##	audioNode = None
+##	failedImports = p.ls('tempImportNamespace:*')
+##	if failedImports:
+##		for node in failedImports:
+##			node.rename(node.replace('tempImportNamespace:', ''))
+##	if Path(audioFile).exists():
+##		p.namespace(set='tempImportNamespace')
+##		p.importFile(audioFile)
+##		p.namespace(set=':')
+##		audioNode = p.ls('tempImportNamespace:*')[0]
+##		audioNode.rename(Path(wav).stem.replace('_','__').replace('.','_')+'_shotAudio')
+##		#audioNode.offset.set(s.startFrame.get())
+##		qmc2.con2nectAudio(s, audioNode)
+##	return audioNode
+##
+##
+##	#shotAudioDir  = r'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav'
+##
+##seqName = 'q015.5'
+##shotAudioDir  = r'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav'
+##
+##shotNodes = p.sequenceManager(listShots=True)
+##for s in shotNodes:
+##	shotName = s.shotName.get()
+##	audioFile = 'N:/knutsen/editorial/sequences/%s/audio/shots/%s_v001.wav' % (seqName, shotName)
+##	importShotAudio(s, audioFile)
+##"""

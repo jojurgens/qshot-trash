@@ -194,10 +194,14 @@ def get_dbconfig(filters, loadObject):
 		                               query=query, data=data)
 	return data
 
-def get_seqnames(projectname, title=True, status=True, task_status='',
+def get_seqnames(project, title=True, status=True, task_status='',
                  order_by='code', caller='', show_omit=False):
 	# onl used by EntityPage.get_sequences()
 	#query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
+	if isinstance(project, basestring):
+		project = api.resolve(project)
+	projectname = project['code']
+
 	Q, T = m.Sequence, m.Task
 	fields = [Q.id, Q.code]
 	if title:
@@ -242,6 +246,7 @@ def get_seqnames(projectname, title=True, status=True, task_status='',
 		seqs = [x[1] for x in sorted(ordered)]
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
+		q['project'] = project
 	return seqs
 
 if __name__=='__main__':
@@ -252,8 +257,10 @@ if __name__=='__main__':
 # Called by _TaskMixin.fetch_tasks
 def _fetch_linked_tasks(link_type,
                         entity_list,
+                        step = None,
+                        status = None,
+                        user = None,
                         inject = False,
-                        steps = None,
                         columns = None,
                         caller = '',
                         _return_locals = False):
@@ -291,17 +298,32 @@ def _fetch_linked_tasks(link_type,
 	elif not columns:
 		columns = ('id, code, step, status, usernames, %s, remaining, '
 		           '_note_count, bid_days, projectname ') % link_id_column
-	steps = steps or ''
-	if steps:
-		steps = 'AND step in (%s)' % ("'" + "', '".join(steps) + "'")
+
+	if step is not None:
+		if isinstance(step, (list,tuple)):
+			step = 'AND step in (%s)' % ("'" + "', '".join(step) + "'")
+		else:
+			step = "AND step = '%s'" % step
+	else:
+		step = ''
+
+	if status is not None:
+		if isinstance(status, (list,tuple)):
+			status = 'AND status in (%s)' % ("'" + "', '".join(status) + "'")
+		else:
+			status = "AND status = '%s'" % status
+	else:
+		status = ''
 
 	query = ('SELECT {columns} '
-	         'FROM `Task` '
-	         'WHERE retired = 0 '
-	         '{steps} '
-	         'AND {link_id_column} IN ({ids}) ORDER BY code').format(
+	         ' FROM `Task`'
+	         ' WHERE retired = 0'
+	         ' {step}'
+	         ' {status}'
+	         ' AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	             columns = columns,
-	             steps = steps,
+	             step = step,
+	             status = status,
 	             link_id_column = link_id_column,
 	             ids = ','.join(map(str, ids)))
 	tm = time.time()

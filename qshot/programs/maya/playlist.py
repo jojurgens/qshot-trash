@@ -126,7 +126,7 @@ def setTimelineEnd(end):
 def selectAudio(shot):
 	DEBUG('')
 	shotNode = p.PyNode(shot)
-	connections = shotNode.audioPath.listConnections()
+	connections = shotNode.startFrame.listConnections()
 	if connections:
 		p.select(connections[0])
 

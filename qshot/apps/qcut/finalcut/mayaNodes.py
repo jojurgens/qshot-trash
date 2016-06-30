@@ -3,7 +3,7 @@ try:
 except:
 	pass
 
-PRINT = False
+PRINT = True
 
 class Node(unicode):
 	__items__ = []
@@ -19,20 +19,20 @@ class Node(unicode):
 				name = cmds.shot(name, **kwargs)
 				#name = cmds.rename(shot, name)
 				if PRINT:
-					print "cmds.shot('%s', **%s) # Result: %s #" \
+					print "cmds.shot('%s', **%s) # Result: %s # ef42" \
 						  % (orig_name, str(kwargs), name)
 
 			elif class_.type == 'audio':
 				name = cmds.createNode("audio", name=name)
 				if PRINT:
-					print "cmds.createNode('audio', '%s') # Result: %s #" % (orig_name, name)
+					print "cmds.createNode('audio', '%s') # Result: %s # ar85" % (orig_name, name)
 
 			elif class_.type == 'shotTrack':
 				#name = cmds.sound(name, **kwargs)
 				#name = cmds.createNode("audio", name=name)
 				name = cmds.shotTrack(name, **kwargs)
 				if PRINT:
-					print "cmds.shotTrack('%s', **%s) # Result: %s #" \
+					print "cmds.shotTrack('%s', **%s) # Result: %s # kp98" \
 						  % (orig_name, str(kwargs), name)
 		else:
 			'''If NOT maya, we need to ensure that the shot is assigned a

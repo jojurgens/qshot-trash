@@ -60,6 +60,9 @@ class BasicDict(object):
 	def __repr__(self):
 		return repr(self.__dict__)
 
+	def _repr_object(self):
+		return
+
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
@@ -290,6 +293,13 @@ class DictMixin(DictMixin_python_orig):
 		#	return u'{'+u','.join(uni(self.__dict__))+u'}'
 		#else:
 		return '{'+','.join(uni(self.__dict__))+'}'
+
+	def _repr_object(self, html=False):
+		text = '&lt;%s at %s&gt;' if html else "<%s at %s>"
+		return text % (self.__class__.__name__,
+		                      hex(id(self)).upper().replace('X', 'x'))
+
+
 
 	def __cmp__(self, other): # UserDict.DictMixin very slow
 		##		if isinstance(other, dict):

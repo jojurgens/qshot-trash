@@ -129,11 +129,33 @@ def _foundry_startup():
 	sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
 	sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
 
-##	if not any(['py27-x64' in x for x in sys.path]):
+def setup_ipython():
+	from IPython.core.display import display, HTML
+	import qshot
+	qshot.WARNINGS['api'] = False
+	qshot.PRINTING['disabled'] = True
+	import qshot.api as api
+	from qshot.lib.debug import wing
+	#qshot.lib.debug.wing()
+
+	def table(obj, **kwargs):
+		display(HTML(obj._html(**kwargs)))
+
+	def task_summary(tasks):
+		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
+		worked_hours = sum([t.worked for t in tasks if t.worked])
+		print '%i tasks       ' % len(tasks)
+		print 'Bid Days:    %s' % round(bid_hours / 7.5, 2)
+		print 'Worked Days: %s' % round(worked_hours / 7.5, 2)
+	#import qshot.lib.refresh
+	#qshot.lib.refresh.refresh()
+	return wing, table, task_summary, display, HTML
+
 
 # ------------------------------------------------------------------------------
 
 class LoggedInUser(object):
+	_USER = None
 	if HOSTNAME == 'production6':
 		_USERNAME = 'olve'
 	else:
@@ -152,9 +174,27 @@ class LoggedInUser(object):
 	if '.' in _USERNAME:
 		_USERNAME = _USERNAME.split('.')[0]
 
+	USER_SIGNATURES = {
+        'even':   'eho',
+        'alvaro': 'alv',
+        'kevin':  'ks',
+        'steven': 'sel',
+        'heidi':  'hei',
+        'marius.j': 'mj',
+        'martin':  'mask'
+    } # dbconfig
+
 	def _get_username(cls):
 		return cls._USERNAME
 	_get_username=classmethod(_get_username)
+
+	def _get_user_id(cls):
+		return cls._get_user().id
+	_get_user_id=classmethod(_get_user_id)
+
+	def _get_user_shortname(cls):
+		return cls._get_user().shortname
+	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
 		if not cls._USER or cls._USER.shortname!=cls._USERNAME:
@@ -170,7 +210,7 @@ class LoggedInUser(object):
 
 	def _get_signature(cls):
 		shortname = cls.user.shortname.lower()
-		return USER_SIGNATURES.get(shortname, shortname)
+		return cls.USER_SIGNATURES.get(shortname, shortname)
 	_get_signature=classmethod(_get_signature)
 
 	class _ClassProperty(property):
@@ -179,6 +219,8 @@ class LoggedInUser(object):
 
 	name = _ClassProperty(_get_username, None)
 	user = _ClassProperty(_get_user, None)
+	id   = _ClassProperty(_get_user_id, None)
+	shortname = _ClassProperty(_get_user_shortname, None)
 	signature = _ClassProperty(_get_signature, None)
 
 	@classmethod
@@ -273,16 +315,16 @@ def get_environment(sys_path=True):
 	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            session_id            = _SESSION['id'],
+	            #session_id            = _SESSION['id'],
 	            mysql_host            = database_config.mysql_hostname,
-	            connection_id         = SESSION._CONNECTION_ID,
+	            #connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
 	            rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
-	if EVENTLOG_SESSION:
-		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
-	else:
-		data['eventlog_connection_id'] = None
+##	if EVENTLOG_SESSION:
+##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
+##	else:
+##		data['eventlog_connection_id'] = None
 
 	#'Error Log: {error_log}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
@@ -297,9 +339,6 @@ def get_environment(sys_path=True):
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
-	           'Main Connection id: {connection_id}\n'
-	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -341,4 +380,10 @@ def check_drive_mapping(mainWindow): # qvisten specific
 
 
 if __name__=='__main__':
-	startup()
+	#startup()
+	usr = LoggedInUser
+	usr.id
+	print 'usr.name          ', usr.name
+	print 'usr.id            ', usr.id
+	print 'usr.signature     ', usr.signature
+	print 'usr.user.shortname', usr.user.shortname

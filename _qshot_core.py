@@ -32,10 +32,10 @@ def _get_version_info():
 		_FILE = open(_version, 'r')
 		_text = _FILE.read().split('\n')
 		_FILE.close()
-		__version__	 = _text[0]
-		__detailed_version__  = _text[1]
-		__doc_version__  = _text[2].split(':')[-1]
-		__release_date__  = _text[3].split(':')[-1]
+		__version__	 = _text[0].strip()
+		__detailed_version__  = _text[1].strip()
+		__doc_version__  = _text[2].split(':')[-1].strip()
+		__release_date__  = _text[3].split(':')[-1].strip()
 	except:
 		__version__ = '3.0-beta13'
 		__detailed_version__  = '3.0-FUCK'
@@ -150,7 +150,10 @@ class Application(object):
 	                step='', filepath='', **swallow):
 		self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
-		self.context = Context(entity, project, task, version, step, filepath)
+		if entity is None:
+			self.context = None
+		else:
+			self.context = Context(entity, project, task, version, step, filepath)
 
 		if self.window:
 			self.window.context = self.context
@@ -254,17 +257,31 @@ class Application(object):
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 
-	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True):
+	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
-			self.apply_dark_scheme()
-			self.show()
+			if dark_scheme:
+				self.apply_dark_scheme()
+			if splashscreen:
+				splashscreen.hide()
+			self.window.show()
 
 		if exit_on_close:
 			sys.exit(qapp.exec_())
 		else:
 			qapp.exec_()
+
+	def orphan_widgets(self, print_=True):
+		widgets = []
+		from qshot.qt import QtGui
+		for x in QtGui.QApplication.topLevelWidgets():
+			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):
+				if print_:
+					print str(x).ljust(60,'.')+x.objectName()
+				widgets.append(x)
+		if not print_:
+			return widgets
 
 	def __user_interaction(): pass
 
@@ -361,6 +378,10 @@ class Application(object):
 		from qshot.qt import Qt, QtCore
 		self.window.setCursor(Qt.BusyCursor)
 		if restore:
+			if not isinstance(restore, int):
+				raise TypeError('restore argument must be int')
+			if restore < 10:
+				print 'Application.setBusyCursor(): Maybe you should try milliseconds'
 			QtCore.QTimer.singleShot(restore,
 			                         lambda: self.window.setCursor(Qt.ArrowCursor))
 
@@ -387,7 +408,10 @@ class Application(object):
 		return self.api.execute(*args, **kwargs)
 
 	def find(self, *args, **kwargs):
-		return self.api.find(self, *args, **kwargs)
+		return self.api.find(*args, **kwargs)
+
+	def find_one(self, *args, **kwargs):
+		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):
 		"""Data validator. Must be implemented in child class"""
@@ -533,10 +557,17 @@ class ApiConnector(object):
 		                                   _secret_arg='3jkedjeie')
 
 	def find(self, *args, **kwargs):
-		self._registry_find.append(args, kwargs)
+		self._registry_find.append([args, kwargs])
 		kwargs['_secret_arg'] = '3jkedjeie'
 		import qshot.api as api
 		return api.find(*args, **kwargs)
+
+
+	def find_one(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find_one(*args, **kwargs)
 
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh
@@ -688,6 +719,16 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
+	def get_default_paths(self):
+		#self._log.debug('')
+		if self.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			paths = asspth.get_all(self.project, self.entity,
+			                       flatten=True, qshot_gui_hack=True)
+			paths = [f for f in paths if f['master']]
+			return paths
+		else:
+			raise NotImplementedError(self.entity_type)
 
 
 class Cache(object):
@@ -860,11 +901,62 @@ def _show_splashscreen(filename):
 	QtGui.QApplication.processEvents()
 	return SPLASH
 
+_BACKGROUND_IMPORTS = False
+def background_import():
+	from qshot.qt import QtGui,Qt,QtCore
+	class BackgroundImportThread(QtCore.QThread):
+		def run(self):
+			from qshot.qt import QtGui,Qt,QtCore
+			self.tm_total = time.time()
+			self.tm = time.time()
+			import qshot
+			self._print_time(qshot)
+			import qshot.api
+			self._print_time(qshot.api)
+			import qshot.application
+			self._print_time(qshot.application)
+			import qshot.gui.main
+			self._print_time(qshot.gui.main)
+			import qshot.apps.published.published_window as pub
+			self._print_time(pub)
 
+			qshot.api.execute('SHOW PROCESSLIST')
+			print ('Qshot background import - API CONNECT: {0:<5} {1:<5}'
+			       .format(str(round(time.time()-self.tm,3)).rjust(5),
+			               '(%s)'%round(time.time()-self.tm_total,3)))
+
+			print ('Qshot background import - TOTAL TIME: {1:<5}'
+			       .format(str(round(time.time()-self.tm,3)).rjust(5),
+			               '(%s)'%round(time.time()-self.tm_total,3)))
+
+		def _print_time(self, x):
+			print 'Qshot background import: {0:<5} {1:<5} {2}'.format(str(round(time.time()-self.tm,3)).rjust(5),
+			                                         '(%s)'%round(time.time()-self.tm_total,3),
+			                                         x)
+			#time.sleep(5)
+			self.tm = time.time()
+
+	global _BACKGROUND_IMPORTS
+	if not _BACKGROUND_IMPORTS:
+		thread = BackgroundImportThread()
+		thread.start()
+		_BACKGROUND_IMPORTS = True
+		return thread
 
 if __name__=='__main__':
-	context = Context(['Project', u'elias', 1001],
-	                  ['Asset', u'big_blinky', 6632], [], [],
-	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-	assert context.__repr__() == context2.__repr__()
+	from qshot.qt import QtGui,Qt,QtCore
+	app = QtGui.QApplication([])
+	#widget = QtGui.QWidget()
+	#widget.show()
+	print 123
+	thread = background_import()
+	thread2 = background_import()
+	print 234
+	app.exec_()
+
+##if __name__=='__main__':
+##	context = Context(['Project', u'elias', 1001],
+##	                  ['Asset', u'big_blinky', 6632], [], [],
+##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
+##	assert context.__repr__() == context2.__repr__()

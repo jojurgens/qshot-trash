@@ -32,7 +32,7 @@ def log(text):
 	pass
 
 OFFSET_SHOT = 1001
-OFFSET_MINIMUM_GAP = 200
+OFFSET_MINIMUM_GAP = 100
 OFFSET_START_ON_HUNDRED = True
 OFFSET_START_ON_HUNDRED_plus_one = True
 
@@ -119,14 +119,17 @@ class CutList(object):
 		if name=='ProjectPaths':
 			return projectpaths.Paths
 
+
 	def apply_final_maya_cleanup_2014(self):
 		self._log.debug('')
-		util.fixCameras()
-		util.lockShit()
-		util.setCameraSettings()
+		util.parentAndRenameCameras()
+		util.lockShotNodes()
+		util.apply_final_maya_cleanup_2016()
+
 		seqname = self.seqname or self[0]['name'].split('_')[0]
-		self._log.info('Save scene')
+		self._log.info('Save scene') # todo: Ask first
 		util.saveScene(self.PROJECT['code'], seqname)
+
 
 	def init_data(self, data_file, **kwargs):
 		self._log.debug('')
@@ -315,6 +318,7 @@ class CutList(object):
 	                         offset_minimum_value = OFFSET_MINIMUM_GAP,
 	                         offset_start_on_hundred_plus_one = True,
 	                         **swallow):
+		offset_minimum_value = 100
 		options = {'offset_shot':      offset_value,
 		           'start_on_100':     offset_start_on_hundred,
 		           'minimum_gap':      offset_minimum_value,

@@ -21,7 +21,7 @@ class open_takefolder(qshot.Command):
 		if self.paths is None:
 			raise Exception('No paths')
 
-		self.entity_info = self.parent.info()['first selected entity']
+		ERRLOG = self.entity_info = self.parent._debug_info()
 		path = self.takefolder = self.paths['scene_dir'].replace('//','/')
 
 		if not path.exists():

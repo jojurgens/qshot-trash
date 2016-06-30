@@ -362,11 +362,10 @@ class GuiConfig(object):
 		for entlist in entitylists:
 			cnf = entlist.config_page
 			if not cnf:
-				print 'nada', entlist, entlist.selected_entities()
+				print 'nada', entlist, entlist.selectedEntities()
 				continue
 			key = (cnf['project']['id'], cnf['page_type'])
-			#print key, entlist.selected_entities()
-			sel_ent_lists[key] = entlist.selected_entities()
+			sel_ent_lists[key] = entlist.selectedEntities()
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
