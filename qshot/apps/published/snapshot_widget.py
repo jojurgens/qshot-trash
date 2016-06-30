@@ -1,5 +1,5 @@
 import sys
-from qshot.qt import QtGui, QtCore, Qt, _QtCore, set_windows_app_id
+from qshot.qt import QtGui, QtCore, Qt,  set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
 import qshot.icons2 as qicons

@@ -188,7 +188,7 @@ class ProjectPaths(JinPaths):
 		            documents     = "projectdir + 'documents/'",
 		            dailies       = "projectdir + 'dailies/'",
 		            dailies_default="projectdir + 'dailies/%s'" % today,
-		            edit          = "projectdir + 'edit/'",
+		            edit          = "projectdir + 'editorial/'",
 		            element       = "projectdir + 'element/'",
 		            footage       = "projectdir + 'footage/'",
 		            online        = "projectdir + 'online/'",

@@ -118,7 +118,8 @@ class PublishApp(_qshot_core.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
-		self._log.debug(operation)
+		if operation!='log':
+			self._log.debug(operation)
 		# hackbang because of silly scratch module
 		if operation == 'log':
 			self.window.logEntry(data.pop('operation'), data)

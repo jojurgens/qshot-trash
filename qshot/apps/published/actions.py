@@ -342,12 +342,12 @@ class _SnapShot_Register_base(Command):
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
 		if not self.APP.THINGS['screenGrabDialog']:
-			import snapshot
-			dlg = snapshot.SaveSnapShotDialog(self.parent(),
-			                                  restrict_16_9=True,
-			                                  hideParent=True,
-			                                  windowTitle=self._screengrabWindowTitle,
-			                                  message='')
+			import snapshot_widget
+			dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
+			                                         restrict_16_9=True,
+			                                         hideParent=True,
+			                                         windowTitle=self._screengrabWindowTitle,
+			                                         message='')
 			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
 			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
 			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab

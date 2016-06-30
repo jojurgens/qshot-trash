@@ -27,4 +27,5 @@ SETTINGS2 = {
 	'selected_asset':      None,
 	'asset_search_text':   None,
 	'work_context':     '  Asset',
+    'snapshot_thumbnail_ratio': '16:9'
 }
