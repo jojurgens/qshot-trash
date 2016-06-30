@@ -141,6 +141,19 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 ==================================================
 
+2.6.1j - 2016-06-28
+* Yet another hacky Rv playback fix, for Elias animatic
+
+2.6.1j - 2016-06-20
+* Show bid_days on Olsenbanden 
+
+2.6.1i - 2016-06-20
+* Solan 3 details config (asset combos)
+
+2.6.1h - 2016-06-15 
+* Sync with 3.0-beta14b
+* Change from Python26 to Python27
+
 2.6.1g - 2016-06-15
 * Sync with 3.0-beta14 
 * Georg's TripleTex magic

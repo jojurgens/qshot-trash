@@ -24,12 +24,14 @@ elif any([x in sys.executable.lower() for x in ('MAYA SCHMAYA', 'hiero', 'nuke')
 MAYA = 'maya' in sys.executable.lower()
 
 # ------------------------------------------------------------------------------
+_version_txt = os.path.dirname(__file__) + '/version.txt'
+if not os.path.exists(_version_txt):
+	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
+
 
 def _get_version_info():
-	opd = os.path.dirname
-	_version = opd(__file__) + '/version.txt'
 	try:
-		_FILE = open(_version, 'r')
+		_FILE = open(_version_txt, 'r')
 		_text = _FILE.read().split('\n')
 		_FILE.close()
 		__version__	 = _text[0].strip()
@@ -777,7 +779,7 @@ def _init_qt():
 
 
 def show_splashscreen(filename):
-	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
+	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
 		detailed_version  = _text[1]

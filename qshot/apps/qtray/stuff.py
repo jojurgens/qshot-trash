@@ -341,7 +341,9 @@ PYTHON = {
         {'label': 'Logging',
          'icon': r"C:\qvisten_pipeline\qshot\external\logview\atagar.com__section_devLog.png",
          'start': r"C:\qvisten_pipeline\qshot_beta\external\logview\logview2.pyw"},
-        '-',
+        {'label': 'Connect to Wing',
+         'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",
+         'func': lambda x: wing()},
         '-',
         {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},
         {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_beta/qscripts'},
@@ -356,6 +358,9 @@ PYTHON = {
     ]
 }
 
+def wing():
+	import qshot.lib.debug as dbg
+	dbg.wing()
 
 class __PROGRAM_FILES: # ide navigation hack
 	pass

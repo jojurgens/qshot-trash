@@ -392,7 +392,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
+<<<<<<< HEAD
 		elif PAINT_DAYS_REMAINING:
+=======
+		elif PAINT_DAYS_REMAINING\
+		   and (status not in ('wtg','omt','') \
+		        or task['projectname']=='olsenbanden_2016'):
+>>>>>>> 2_3_3
 			self._paint_days_remaining(painter, option, task, r)
 
 		tm1 = time.time()

@@ -346,6 +346,8 @@ class DemoThread(QtCore.QThread):
 def demo():
 	from qshot import loggers
 	#os.chdir('c:/')
+	# commands = [r'C:\python27\python.exe C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\scan_scene.py']
+
 	commands = [
 	    r'C:\python27\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py A',
 	    r'C:\python27\python.exe c:\qvisten_pipeline\qshot-dev-worktrash\work\slowgun.py B',

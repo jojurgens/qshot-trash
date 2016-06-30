@@ -3,7 +3,9 @@ import qshot.api.db as db
 
 
 def getPageConfig(projectname, refresh=False):
-	if 'solan' in projectname:
+	if 'solan3' in projectname:
+		import qshot.gui.pages.details_config_solan3 as pageConfig
+	elif 'solan' in projectname:
 		import qshot.gui.pages.details_config_solan2 as pageConfig
 	elif 'hakke' in projectname:
 		import qshot.gui.pages.details_config_hakke as pageConfig

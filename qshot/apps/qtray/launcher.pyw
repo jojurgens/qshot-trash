@@ -1,4 +1,5 @@
 import os, sys, time, subprocess, socket
+TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -616,7 +617,7 @@ class ToolsMenu(QtGui.QMenu):
 		               icon=qicons.actions.config_dark)
 
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
 		               icon=qicons2.actions.config_dark)
 
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
@@ -745,4 +746,5 @@ if __name__ == "__main__":
 	window = QLaunch(None)
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
+	print 'Loaded QLaunch in %s secs' % round(time.time()-TM, 3)
 	sys.exit(qapp.exec_())

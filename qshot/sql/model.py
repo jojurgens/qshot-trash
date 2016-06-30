@@ -1444,8 +1444,8 @@ class Activity(_b.EntityBase, DeclarativeBase):
 
 	sequence_code= sq.Column(sq.String(64),  default='')
 	sequence_id  = sq.Column(sq.Integer,     nullable=True)
-	shotname     = sq.Column(sq.String(64),   default='', info={'no_events': True})
-	shot_code    = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	shot_id      = sq.Column(sq.Integer,                  info={'no_events': True})
 	take_code    = sq.Column(sq.String(64),   default='', info={'no_events': True})
 	take_id      = sq.Column(sq.Integer,                  info={'no_events': True})
@@ -1586,33 +1586,59 @@ del(Name, name, table)
 
 
 TABLES = {
-    'Config':      Config,
-    'Computer':      Computer,
-    'Project':     Project,
-    'User':        User,
-    'Asset':       Asset,
-    'Assetfile':   Assetfile,
-##    'Element':   Element,
-    'Note':        Note,
-    'Reply':       Reply,
-    'Recipient':   Recipient,
-    'Sequence':    Sequence,
-    'Scene':       Scene,
-    'Shot':        Shot,
-    'Audiofile':   Audiofile,
-    'Playlist':    Playlist,
+    'Project': Project,
+    'User': User,
+    'Asset': Asset,
+    'Assetfile': Assetfile,
+    'Config':     Config,
+    'Computer':   Computer,
+    'Sequence': Sequence,
+    'Scene': Scene,
+    'Shot': Shot,
+    'Shotgroup':  Shotgroup,
+    'Audiofile': Audiofile,
+    'Note':       Note,
+    'Recipient':  Recipient,
+    'Reply':      Reply,
+    'Playlist': Playlist,
     'Playlistentry': Playlistentry,
-    'Shotgroup':   Shotgroup,
-    'Task':        Task,
-##    'Tag': Tag,
-    'Media':       Media,
-    'Movie':       Movie,
-    'Version':     Version,
-    'Take':        Take
+    'Take':       Take,
+    'Task': Task,
+    'Movie': Movie,
+    'Media':      Media,
+    'Version': Version,
+    'Versionfiles': Versionfiles,
+    'Retired':    Retired,
+    'Activity':   Activity,
 }
-if PUBLISH_TABLE:
-	TABLES.update({'ProjectFile':  ProjectFile,
-	               'PublishEvent': PublishEvent})
+
+TABLE_IDS = {
+    'Project':        1,
+    'User':           2,
+    'Asset':          3,
+    'Assetfile':      4,
+    'Config':         5,
+    'Computer':       6,
+    'Sequence':       7,
+    'Scene':          8,
+    'Shot':           9,
+    'Shotgroup':     10,
+    'Note':          11,
+    'Recipient':     12,
+    'Reply':         13,
+    'Playlist':      14,
+    'Playlistentry': 15,
+    'Take':          16,
+    'Task':          17,
+    'Audiofile':     18,
+    'Movie':         19,
+    'Media':         20,
+    'Version':       21,
+    'Versionfiles':  22,
+    'Retired':       23,
+    'Activity':      24,
+}
+
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 

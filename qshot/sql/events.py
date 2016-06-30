@@ -188,6 +188,7 @@ def _is_admin(username):
 	return username and (username.lower().startswith('qshot')
                          or username.lower().startswith('qclean'))
 
+
 def before_update(mapper, connection, target):
 	""" set the updated_at  """
 
@@ -377,6 +378,16 @@ def append(target, value, initiator):
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
 
 
+
+def _set_ids_names(event, entity):
+	event.entity_id   = entity.id
+	event.entity_name = entity.code
+	if hasattr(entity, 'projectname'):
+		event.projectname = entity.projectname
+	if hasattr(entity, 'project_id'):
+		event.project_id = entity.project_id
+
+
 def after_commit(session):
 	"""
 	Execute after a commit has occurred.
@@ -404,26 +415,17 @@ def after_commit(session):
 		#code = entity.code or '(no code)'
 		if entity.code:
 			event.description = event.description.replace('ENTITY_NAME', entity.code)
-		event.entity_id   = entity.id
-		event.entity_name = entity.code
-		if hasattr(entity, 'projectname'):
-			event.projectname = entity.projectname
-
-		#EventLog.add_to_session_NO_NOT_REALLY(event)
+		_set_ids_names(event, entity)
 
 	for event in pending_events['update']:
 		entity = event.ENTITY
 		if not event.entity_id:
 			if entity:
-				event.entity_id = entity.id
-				event.entity_name = entity.code
-				if hasattr(entity, 'projectname'):
-					event.projectname = entity.projectname
+				_set_ids_names(event, entity)
 
 	for event in pending_events['set_one2many']:
-		#entity = event.ENTITY
 		if 'unlinked' in event.description:
-			# 3014-03-30 changed events on remove o2m
+			# 2014-03-30 changed events on remove o2m
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
 			#print event.description
@@ -435,32 +437,17 @@ def after_commit(session):
 		else:
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-
-		event.entity_id = event.ENTITY.id
-		event.entity_name = event.ENTITY.code
-		if hasattr(event.ENTITY, 'projectname'):
-			event.projectname = event.ENTITY.projectname
-			event.project_id = event.ENTITY.project_id
+		_set_ids_names(event, entity)
 
 	for event in pending_events['append_many2many']:
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		event.entity_id = event.ENTITY.id
-		event.entity_name = event.ENTITY.code
-		if hasattr(event.ENTITY, 'projectname'):
-			event.projectname = event.ENTITY.projectname
-			event.project_id = event.ENTITY.project_id
+		_set_ids_names(event, entity)
 
 	for event in pending_events['remove_many2many']:
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		event.entity_id = event.ENTITY.id
-		event.entity_name = event.ENTITY.code
-		if hasattr(event.ENTITY, 'projectname'):
-			event.projectname = event.ENTITY.projectname
-			event.project_id = event.ENTITY.project_id
-
-		#EventLog.add_to_session_NO_NOT_REALLY(event)
+		_set_ids_names(event, entity)
 
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}
@@ -530,6 +517,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		entity_name = entity.code,
 		entity_id = entity.id,
 		projectname = projectname,
+	    project_id = getattr(entity, 'project_id'),
 		attribute_name = attribute_name,
 		old_value = old_value,
 		new_value = new_value,
