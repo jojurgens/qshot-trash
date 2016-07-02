@@ -14,8 +14,91 @@ _LOGNAME = _loggers.get_logname(__file__)
 LOG = _loggers.register_logger(_LOGNAME)
 
 
+def _clean_path(path, path_root):
+	path = path.replace('\\', '/').replace(path_root, '')
+	if path.startswith('/'):
+		return path[1:]
+	return path
+
+def load_multi(self, entities, loadWhat):
+	db_files = _get_projectfiles2(entities, loadWhat, multi_select=True)
+	db_files_by_entity = {}
+	for f in db_files:
+		db_files_by_entity.setdefault(f['asset_id'], {})
+		path_root = f['entity'].project.path_root
+		path_base = _clean_path(f['path_base'], path_root)
+		db_files_by_entity[f['asset_id']][path_base] = f
+	files = db_files
+
+	dict((f['path_base'],f) for f in db_files)
+	#entities = dict((x['id'],x) for x in entities)
+	#db_files_by_relpath = dict((f['path_base'],f) for f in db_files)
+
+	#db_files
+##	# order files into dict by category (workfile, release, public). We will be
+##	# displaying only some of these categories, depending on ``loadWhat``
+##	files_by_category = {'workfile':[],'release':[],'public':[]}
+##	for f in all_files:
+##		files_by_category.setdefault(f['category'], [])
+##		files_by_category[f['category']].append(f)
+##
+##	if loadWhat ==  'all_workFiles':
+##		files = [f for f in files_by_category['workfile']]
+##	elif loadWhat == 'latest_workfiles':
+##		files = _get_latest_files(files_by_category['workfile'])
+##	else:
+##		files = all_files
+##	del(all_files, loadWhat)
+
+
+	## cant use context.get_default_paths(), since we may have multiple
+	## entities selected
+	default_paths = get_default_paths(entities)
+	for f in default_paths:
+		path_root = f['entity'].project.path_root
+		base_path = _clean_path(f['code'], path_root)
+		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
+			#f['id'] = f['code']
+			files.append(f)
+
+
+	"""HACKY CODE ALERT 2"""
+	# Add entity to each file instance
+	# Gonna do some fancy context stuff with this
+	# This is just soooo hacky
+	for f in files:
+		entity = f['entity']
+		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
+		f['project'] =  entity['project']
+		f['full_path'] = f['code']
+		if f['project']['path_root'] not in f['full_path']:
+			f['full_path'] = f['project']['path_root'] + '/' + f['full_path']
+
+		f['context_data'] = {
+		    'filepath': f['code'],
+		    'entity': entity,
+		    'step': {'code': f['step'], 'name': f['step'].capitalize()},
+		    'project': entity['project']
+		}
+
+	# Check file exists/date in thread
+##		if not f['file_exists']:
+##			#print 'update_filedata', f['full_path']
+##			api.publish.update_filedata(f, f['full_path'])
+##			if f['file_exists']:
+##				print 'Found unregistered file', f['full_path']
+
+	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
+	return files
+
+
 def load(self, entity, context, loadWhat='latest_workFiles',
          multiSelection=False, steps=None):
+	if self.APP._gui_settings['multi_select']:
+		return load_multi(self, entity, loadWhat)
+	else:
+		entity = entity[0]
+
 	try:
 		LOG.info('%s %s %s %s' % (loadWhat,steps,entity,context))
 	except UnicodeEncodeError:
@@ -25,10 +108,8 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 		return [] # should return files for all assets of type
 	if not entity:
 		return []
-	if not self.APP._gui_settings['multi_select']:
-		entity = entity[0]
 
-	all_files = _get_projectfiles(entity, loadWhat, self.APP._gui_settings['multi_select'])
+	all_files = _get_projectfiles(entity, loadWhat, multi_select=False)
 	#for f in all_files:
 	#	print f['code'],f['path_base']
 
@@ -49,25 +130,24 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 
 	db_files_by_relpath = dict((f['path_base'],f) for f in files)
 
-	if not multiSelection:
-		"""HACKY CODE ALERT"""
-		# Now we have all the files that have been registered/published.
-		# Get the default paths for files that DONT exist.
-		# This uses the projectpaths.assetpath module, which is kind of weak
-		# and will be refactored a lot at some point
-		#import qshot.projectpaths.assetpath as asspth
-		#asspaths = asspth.assetdir(entity['project'], entity)
-		path_root = entity['project']['path_root'].replace('\\', '/')+'/'
+	"""HACKY CODE ALERT"""
+	# Now we have all the files that have been registered/published.
+	# Get the default paths for files that DONT exist.
+	# This uses the projectpaths.assetpath module, which is kind of weak
+	# and will be refactored a lot at some point
+	#import qshot.projectpaths.assetpath as asspth
+	#asspaths = asspth.assetdir(entity['project'], entity)
+	path_root = entity['project']['path_root'].replace('\\', '/')+'/'
 
-		## cant use context.get_default_paths(), since we may have multiple
-		## entities selected
-		default_paths = context.get_default_paths()
+	## cant use context.get_default_paths(), since we may have multiple
+	## entities selected
+	default_paths = context.get_default_paths()
 
-		for f in default_paths:
-			base_path = f['code'].replace('\\', '/').replace(path_root, '')
-			if base_path not in db_files_by_relpath:
-				#f['id'] = f['code']
-				files.append(f)
+	for f in default_paths:
+		base_path = f['code'].replace('\\', '/').replace(path_root, '')
+		if base_path not in db_files_by_relpath:
+			#f['id'] = f['code']
+			files.append(f)
 
 
 	"""HACKY CODE ALERT 2"""
@@ -89,16 +169,34 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 
 
 		f['context_data'] = {
-		   'filepath': f['code'],
-		   'entity': entity,
-		   'step': {'code': f['step'], 'name': f['step'].capitalize()},
-		   'project': entity['project'],
-		   'task': tasks_w_step[0] if tasks_w_step else None
+		    'filepath': f['code'],
+		    'entity': entity,
+		    'step': {'code': f['step'], 'name': f['step'].capitalize()},
+		    'project': entity['project'],
+		    'task': tasks_w_step[0] if tasks_w_step else None
 		}
 
 	# Check file exists/date in thread
 	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
 	return files
+
+def get_default_paths(entities):
+	"""Same as ``Context.get_default_paths()``"""
+	#self._log.debug('')
+	paths = []
+	for entity in entities:
+		if entity.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			entity_paths = asspth.get_all(entity.project, entity,
+			                       flatten=True, qshot_gui_hack=True)
+			for x in entity_paths:
+				if x['master']:
+					x['entity'] = entity
+					paths.append(x)
+		else:
+			raise NotImplementedError(entity.entity_type)
+	return paths
+
 
 def _get_projectfiles(entities, loadWhat, multi_select):
 	# get all projectfiles linked to given asset
@@ -136,6 +234,63 @@ def _get_projectfiles(entities, loadWhat, multi_select):
 	print 'Result: %i files\n' % len(all_files)
 	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
 	return all_files
+
+
+def _get_projectfiles2(entities, loadWhat, multi_select):
+	# get all projectfiles linked to given asset
+	entities_by_id = dict((int(x.id),x) for x in entities)
+	query = Prf.query(Prf,
+	                  Asset.code.label('asset_path_root'),
+	                  Asset.code.label('asset_path_base'),
+	                  Asset.code.label('assetname'),
+	                  Asset.id.label('asset_id'))\
+	    .join((Asset, Prf.assets))\
+	    .filter(Prf.assets.any(id=entities_by_id.keys()))
+	querystr = api.format_query(query)
+	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+	    .replace(']))',')))')
+	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
+
+	# execute the query
+	all_files = api.db.execute(querystr)
+	print 'Result: %i files\n' % len(all_files)
+	entities = dict((x.id,x) for x in entities)
+	for x in all_files:
+		x['entity'] = entities[x['asset_id']]
+		x['entity_type'] = 'ProjectFile'
+	return all_files
+
+##		query = Prf.query().join(Asset.id)
+##		ids = [x['id'] for x in entities]
+##		query = query.filter(Prf.assets.any(id=map(int, [x['id'] for x in entities])))
+
+##	# The default query gives us all the projectfiles on given asset - filter by
+##	# workfile, release or public
+##	if 'workfiles' in loadWhat:
+##		query = query.filter(Prf.category=='workfile')
+##	elif loadWhat=='public':
+##		query = query.filter(Prf.category=='public')
+##
+##	if not multi_select:
+##		query = query.filter(Prf.assets.any(id=entities['id']))
+##		querystr = api.format_query(query)
+##	elif len(entities)==1:
+##		query = query.filter(Prf.assets.any(id=entities[0]['id']))
+##		querystr = api.format_query(query)
+##	else:
+##		ids = [x['id'] for x in entities]
+####		querystr = \
+####		    """SELECT ProjectFile.*, x_Asset_ProjectFile.Asset_id
+####		    FROM ProjectFile, x_Asset_ProjectFile
+####		    INNER JOIN x_Asset_ProjectFile
+####		    ON x_Asset_ProjectFile.ProjectFile_id=ProjectFile.id
+####		    WHERE x_Asset_ProjectFile.Asset_id IN (%s)""" % ','.join(map(str, ids))
+##		query = query.filter(Prf.assets.any(id=map(int, [x['id'] for x in entities])))
+##		#querystr = api.format_query(query)
+##		# what a goddamn hack:
+##		#querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+##		#                   .replace(']))',')))')
+	print querystr
 
 
 
@@ -214,8 +369,8 @@ def summaryCell_setCelldata(self):
 	data = _getFileIcon(data)
 
 	if is_loaded_in_hostapp(data['code']):
-			data['name_color'] = 'yellow'
-			data['file_loaded'] = '<font color=grey> (Loaded)</font>'
+		data['name_color'] = 'yellow'
+		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 	else:
 		data['name_color'] = 'lightblue'
 		data['file_loaded'] = ''

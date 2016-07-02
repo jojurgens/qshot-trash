@@ -7,11 +7,11 @@ from qshot import sdict, Path
 from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
-from qshot.api.project import ProjectCache
+from cache import ProjectCache
 
 from qshot.config_tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()
-	
+
 ACTIONS = {
 ##    'project_gallery-add': [
 ##        'project_gallery', 'Project Gallery - Add items',
@@ -489,7 +489,7 @@ def get_html(entity_type, ids):
 	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
 	    <br>
 	</div>"""
-	
+
 	entry_task_html = """
 	<!--<img src="{task_icon}">-->
 	<font color=#B3CFFF><b>Changed Task status</b></font><br>
@@ -517,11 +517,11 @@ def get_html(entity_type, ids):
 				task_fuckers[x['data']['task_step']] = x
 		else:
 			other_fuckers.append(x)
-		
+
 	filterered = task_fuckers.values() + other_fuckers
 	filterered = sorted(filterered, key=lambda x: x['created_at'])
 	filterered.reverse()
-	
+
 	for x in filterered:
 		if x['group'] == 'task_status':
 			#_unpickle(x)
@@ -531,18 +531,18 @@ def get_html(entity_type, ids):
 			    'new_status_name': x['data']['new_status_name'],
 			    'transparent': qicons.gui.transparent.url,
 			    'status': x['data']['new_value']})
-			
-			x['step_icon'] = '<img src="%s">' % STEPS.get(x['step']).icon.url 
+
+			x['step_icon'] = '<img src="%s">' % STEPS.get(x['step']).icon.url
 			x['step'] = x['step'].capitalize()
-			
+
 			if not x['status']:
 				x['new_status_name'] = 'none'
 				x['status_icon'] = ''
 			else:
-				x['new_status_name'] 
-				x['status_icon'] = '<img src="%s">' % STATUSES.get(x['status']).icon.url   
+				x['new_status_name']
+				x['status_icon'] = '<img src="%s">' % STATUSES.get(x['status']).icon.url
 			x['headline'] = ('Changed status on {step_icon} {step}'
-			                 ' to {status_icon} {new_status_name}').format(**x)  
+			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 ##			    .format(task_icon = qicons.shotgun.Task.url,

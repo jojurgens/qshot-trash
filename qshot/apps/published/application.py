@@ -40,7 +40,7 @@ class PublishApp(_qshot_core.Application):
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 	_gui_settings = {
-	    'multi_select': False,
+	    'multi_select': True,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False}
 
