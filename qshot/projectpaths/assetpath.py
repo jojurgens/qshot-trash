@@ -655,7 +655,8 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    'name':        f.stem,
 				    'id':          None,
 				    'step':        f.step,
-				    'master':      '.ma' in f,
+				    'master':      '.ma' in f, # hacketi
+				    'public':      '.mb' in f, # hop
 				    #'exists':      f_exists,
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
 				    'type':        'File' if f.isfile else ('Folder' if f.isdir else ''),

@@ -719,16 +719,24 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	def get_default_paths(self):
+	def get_default_paths(self, what='master', steps=None):
 		#self._log.debug('')
 		if self.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspth
 			paths = asspth.get_all(self.project, self.entity,
 			                       flatten=True, qshot_gui_hack=True)
-			paths = [f for f in paths if f['master']]
-			return paths
+			if what=='master':
+				paths = [f for f in paths if f['master']]
+			elif what=='public':
+				paths = [f for f in paths if f['category'].lower()=='public']
+
+			if steps:
+				if isinstance(steps, basestring):
+					steps = [steps]
+				paths = [f for f in paths if f['step'] in steps]
 		else:
 			raise NotImplementedError(self.entity_type)
+		return paths
 
 
 class Cache(object):
