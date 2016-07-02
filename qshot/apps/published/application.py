@@ -95,8 +95,11 @@ class PublishApp(_qshot_core.Application):
 			                                                'context': self.context})
 		if operation in ('integrator_open_file', 'integrator_import_file',
 		                 'integrator_reference_file', 'integrator_reference_workfile',
-		                 'integrator_reference_pubfile', 'integrator_launch_file',
+		                 'integrator_reference_pubfile', 'integrator_reference_default',
+		                 'integrator_launch_file',
 		                 'integrator_create_file', 'register_existing_file'):
+			# This should have been picked up elsewhere, so if thiis signal;
+			# made it all the way here, something is wrong
 			raise FloatingPointError('sdjskjdksjkdjskjd')
 
 		print 'reload',publish_scratch

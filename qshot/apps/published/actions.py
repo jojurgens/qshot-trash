@@ -57,19 +57,23 @@ _ACTIONS = {
 
     'integrator_reference_file': {'label': 'Reference',
                                   'icon': qicons.qshot.maya3_reference,
-                                  #'shortcut': 'Ctrl+R',
+                                  #'shortcut': 'Ctrl+Shift+R',
                                   'tooltip': _tooltip('integrator_reference_file',
                                                       'Create reference')},
 
     'integrator_reference_workfile': {'label': 'Reference WorkFile (ma)',
                                       'icon': qicons.qshot.maya3_reference,
-                                      #'shortcut': 'Ctrl+R',
                                       'tooltip': _tooltip('integrator_reference_workfile',
                                                           'Create reference')},
 
+    'integrator_reference_default': {'label': 'Reference',
+                                      'icon': qicons.qshot.maya3_reference,
+                                      'shortcut': 'Ctrl+R',
+                                      'tooltip': _tooltip('integrator_reference_workfile',
+                                                          'Create reference to default file (usually _rig.mb')},
+
     'integrator_reference_pubfile': {'label': 'Reference PubFile (mb)',
                                      'icon': qicons.qshot.maya3_reference,
-                                     'shortcut': 'Ctrl+R',
                                      'tooltip': _tooltip('integrator_reference_pubfile',
                                                          'Create reference')},
 
@@ -127,24 +131,27 @@ class CommandManager(QtCore.QObject):
 		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
 		self._register_file  = RegisterCommand( widget, self, self.APP, None)
 		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
-		self._reference_file     = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                            operation='integrator_reference_file')
-		self._reference_workfile = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                            operation='integrator_reference_workfile')
-		self._reference_pubfile  = ReferenceCommand(widget, self, self.APP, self._integrator,
-		                                            operation='integrator_reference_pubfile')
+		self._reference_file         = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                                operation='integrator_reference_file')
+		self._reference_workfile     = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                                operation='integrator_reference_workfile')
+		self._reference_pubfile      = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                                operation='integrator_reference_pubfile')
+		self._reference_default      = ReferenceCommand(widget, self, self.APP, self._integrator,
+		                                                operation='integrator_reference_default')
 
 		self._commands = {
-			'integrator_open_file':      self._open_file,
-			'integrator_launch_file':    self._launch_file,
-			'integrator_create_file':    self._create_file,
-			'integrator_save_as':        self._save_as,
-			'integrator_save_snapshot':  self._save_snapshot,
-			'register_default_file':     self._register_file,
-			'register_existing_file':    self._register_file,
-		    'integrator_reference_file': self._reference_file,
+			'integrator_open_file':          self._open_file,
+			'integrator_launch_file':        self._launch_file,
+			'integrator_create_file':        self._create_file,
+			'integrator_save_as':            self._save_as,
+			'integrator_save_snapshot':      self._save_snapshot,
+			'register_default_file':         self._register_file,
+			'register_existing_file':        self._register_file,
+		    'integrator_reference_file':     self._reference_file,
+		    'integrator_reference_default':  self._reference_default,
 		    'integrator_reference_workfile': self._reference_workfile,
-		    'integrator_reference_pubfile': self._reference_pubfile,
+		    'integrator_reference_pubfile':  self._reference_pubfile,
 		}
 
 		self._create_file.shit_created.connect(

@@ -118,17 +118,11 @@ class SceneOperation(object):
 		elif operation == 'integrator_create_file':
 			return self.integrator_create_file(filepath, context)
 
-		elif operation == 'integrator_reference_file':
-			return self.integrator_reference_file(filepath, context,
-			                                      'integrator_reference_file')
-
-		elif operation == 'integrator_reference_workfile':
-			return self.integrator_reference_file(filepath, context,
-			                                      'integrator_reference_workfile')
-
-		elif operation == 'integrator_reference_pubfile':
-			return self.integrator_reference_file(filepath, context,
-			                                      'integrator_reference_pubfile')
+		elif operation in ('integrator_reference_file',
+		                   'integrator_reference_default',
+		                   'integrator_reference_workfile',
+		                   'integrator_reference_pubfile'):
+			return self.integrator_reference_file(filepath, context, operation)
 
 		raise NotImplementedError(operation)
 
@@ -146,7 +140,7 @@ class SceneOperation(object):
 		raise NotImplementedError('current_path')
 
 	# the names for the following methods are pretty clunky (integrator_create_file etc)
-	# it's just to make it easier to search for them, will be changed eventually
+	# it's just to make it easier to search for them. They will be changed eventually
 
 	def integrator_open_file(self, filepath, context):
 		if not filepath.exists():
@@ -165,8 +159,20 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
-	def integrator_reference_file(self, filepath, context, operation='published'):
+
+	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
+		if operation=='integrator_reference_default':
+			# Reference the rig mb file, for the active asset, regardless of which
+			# file happens to be selected in the gui. This is a cheap hack - we
+			# simply figure out what the default file would be and reference that.
+			# TODO: When referencing multiple files, this method will called be for
+			# each reference, and we just change what ``context`` is set to.
+			files = context.get_default_paths('public', 'rig')
+			assert len(files)==1
+			filepath = files[0]['code']
+			operation = 'integrator_reference_pubfile'
+
 		filepath = Path(filepath)
 		if not filepath.exists():
 			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
