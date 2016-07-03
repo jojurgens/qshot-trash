@@ -197,23 +197,30 @@ class Application(object):
 					func(args)  # FIXME 7663 crappy signal_command
 				else:
 					func(args)
-
 			else:
 				func()
 
 		elif self._commands and operation in self._commands._commands:
-			self._commands._execute_command(operation, **args)
-
+			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		else:
-			if 'qshot-dev' in __file__:
-				self.engine.execute_command(operation, args, self)
-			else:
-				try:
-					self.engine.execute_command(operation, args, self)
-				except UserWarning as err:
-					self._show_messagebox('warn', unicode(err))
-				except Exception as err:
-					self.show_traceback(err)
+			self._execute_with_catch(self.engine.execute_command, operation, args, self)
+
+
+	def _execute_with_catch(self, func, *args, **kwargs):
+		if 'qshot-devX' in __file__:
+			func(*args, **kwargs)
+		else:
+			try:
+				func(*args, **kwargs)
+			except UserWarning as err:
+				self.show_warning(unicode(err))
+			except Exception as err:
+				err_name = err.__class__.__name__
+				if 'IntegratorFileMissingError' in err_name\
+				   or 'IntegratorFolderMissingError' in err_name:
+					self.show_warning(unicode(err))
+				else:
+					self.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
 
