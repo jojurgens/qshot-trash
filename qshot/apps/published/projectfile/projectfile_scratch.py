@@ -228,10 +228,10 @@ def _get_projectfiles(entities, loadWhat, multi_select):
 		# what a goddamn hack:
 		#querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 		#                   .replace(']))',')))')
-	print querystr
+	#print querystr
 	# execute the query
 	all_files = api.db.execute(querystr)
-	print 'Result: %i files\n' % len(all_files)
+	#print 'Result: %i files\n' % len(all_files)
 	[f.__setitem__('entity_type', 'ProjectFile') for f in all_files]
 	return all_files
 

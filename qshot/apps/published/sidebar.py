@@ -111,11 +111,14 @@ class SearchListWidget(QtGui.QWidget):
 		widget._selectionChanged.connect(lambda x: self.onSelectionChanged(x))
 		self.listWidget = widget
 
-		self.searchLine.textChanged.connect(
-		    lambda x: self.listWidget.filterItems(x, filterColumnsHack=[0]))
+		self.searchLine.textChanged.connect(self._onTextChanged)
 		lay.addWidget(self.searchLine)
 		lay.addWidget(self.listWidget)
 
+	def _onTextChanged(self, text):
+		text = text.split(',')
+		text = ', '.join(x.strip() for x in text)
+		self.listWidget.filterItems(text, filterColumnsHack=[0])
 
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
@@ -166,9 +169,10 @@ class AssetTocWidget(xtree.XTreeWidget):
 		if not assets_sorted:
 			return []
 
-		for typ, assets in assets_sorted.items():
-			typeItem = QtGui.QTreeWidgetItem(widget, [typ])
-			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': typ})
+		for asstype in sorted(assets_sorted.keys()):
+			assets = assets_sorted[asstype]
+			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
+			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
 			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
 			#	assetItem.setData(1, Qt.EditRole, ass)
 			widget.setFirstItemColumnSpanned(typeItem, True)
