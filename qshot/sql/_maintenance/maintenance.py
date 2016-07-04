@@ -77,7 +77,10 @@ import qshot.sql.model as m
 import qshot.sql.events
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
-SKIP_PROJECTS = ('pelle2 rulletrappen solan knerten_02 knerten_03 big_buck_bunny dmt assetlib_demo '
+SKIP_PROJECTS = ('knutsen solan2 pelle2 rulletrappen solan knerten_02 knerten_03 '
+                 'amnesty_international aukrust_maaneferd idun_mindre_sukker '
+                 'kongsberg_ics kongsberg_kda kongsberg_uae solan2_animatic4 solan_temp '
+                 'big_buck_bunny dmt assetlib_demo hakkebakke_purgatory '
                  'hakkebakke_pilot solan2_animatic solan2_animatic2 solan2_animatic3 solan2_animatic35 '
                  'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck kutoppen test_project '
                  'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn '
@@ -301,11 +304,13 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
+	                      m.Asset.projectname!='knutsen',
 	                      #m.Asset.code == 'fish_box',
 	                      joinedload=['tasks'],
 	                      precommit=False)
 	for ass in assets:
 		for t in ass.tasks:
+			#print 	t.projectname, t
 			if t._thumbnail != ass._thumbnail:
 				t._thumbnail = ass._thumbnail
 				try:
@@ -317,14 +322,16 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 		_commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
-def task_set_thumbnail_shot(projectname='',
-                            skip_projects=None,
-                            declarative=False,
-                            execute_raw_sql=True,
-                            commit=True,
-                            events=None,
-                            printt=False,
-                            return_records=False):
+
+# HEAVY!
+def task_set_thumbnail_shot(projectname = '',
+                            skip_projects = None,
+                            declarative = False,
+                            execute_raw_sql = True,
+                            commit = True,
+                            events = None,
+                            printt = False,
+                            return_records = False):
 ##	qshot.sql.events.NO_EVENTS2 = not events
 	# old style: only gets projects that have tasks
 ##	projects_query, projects, project_ids = project_tasks_query(projectname)
@@ -332,33 +339,35 @@ def task_set_thumbnail_shot(projectname='',
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
 
-	query_shot = api.find('Shot', project_id=project_ids)
+	shots = api.find('Shot', project_id=project_ids)
+	shots.tasks
+	shots.versions
 ##	print 'QUERY 2:\n%s\n\n' % sqh.format_query(query_shot)
-	shots = query_shot.execute()
+	#shots = query_shot.execute()
 
-	query_tasks = api.find('Task',
-	                       m.Task.shot_id != None,
-	                       project_id=project_ids)
-	tasks = query_tasks.execute()
-
-	query_versions = api.find('Version',
-	                                    m.Version.shot_id != None,
-	                                    project_id=project_ids)
-	versions = query_versions.execute()
-	shots_by_id = dict((s['id'],s) for s in shots)
-
-	for s in shots:
-		s['tasks'] = []
-		s['versions'] = []
-	for t in tasks:
-		t['shot'] = shots_by_id.get(t['shot_id'], [])
-		if t['shot']:
-			t['shot']['tasks'].append(t)
-
-	for v in versions:
-		v['shot'] = shots_by_id.get(v['shot_id'], [])
-		if v['shot']:
-			v['shot']['versions'].append(v)
+##	query_tasks = api.find('Task',
+##	                       m.Task.shot_id != None,
+##	                       project_id=project_ids)
+##	tasks = query_tasks.execute()
+##
+##	query_versions = api.find('Version',
+##	                                    m.Version.shot_id != None,
+##	                                    project_id=project_ids)
+##	versions = query_versions.execute()
+##	shots_by_id = dict((s['id'],s) for s in shots)
+##
+##	for s in shots:
+##		s['tasks'] = []
+##		s['versions'] = []
+##	for t in tasks:
+##		t['shot'] = shots_by_id.get(t['shot_id'], [])
+##		if t['shot']:
+##			t['shot']['tasks'].append(t)
+##
+##	for v in versions:
+##		v['shot'] = shots_by_id.get(v['shot_id'], [])
+##		if v['shot']:
+##			v['shot']['versions'].append(v)
 
 	# --------------------------------------------------------------------------
 
@@ -368,13 +377,14 @@ def task_set_thumbnail_shot(projectname='',
 			for k, v in thumb.items():
 				if isinstance(v, Path):
 					v = str(v.normpath())
+			return thumb
 
 	CHANGES = []
 	for shot in shots:
 		if not shot['tasks']:
 			continue
-		tasks_by_step = dict(((t['id'],t['step']), t) for t in shot['tasks'])
-		version_by_step = dict((v['step'], v) for v in shot['versions'] if v['master'])
+		tasks_by_step = dict(((t['id'],t['step']), t) for t in shot._tasks)
+		version_by_step = dict((v['step'], v) for v in shot._versions if v['master'])
 
 		for (task_id, step), task in tasks_by_step.items():
 			if step=='block' and 'block' not in version_by_step\
@@ -384,15 +394,16 @@ def task_set_thumbnail_shot(projectname='',
 			if step=='vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-			task_thumb = eval_thumbstr(task['_thumbnail'])
+##			task_thumb = eval_thumbstr(task['_thumbnail'])
+			task_thumb = task['_thumbnail']
 
 			if step in version_by_step:
-				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
-				if task_thumb and version_thumb:
-					for k in task_thumb.keys():
-						if task_thumb[k] != version_thumb[k]:
-							print 'mismatch',task['code'], k
-
+##				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+##				if task_thumb and version_thumb:
+##					for k in task_thumb.keys():
+##						if task_thumb[k] != version_thumb[k]:
+##							print 'mismatch',task['code'], k
+				version_thumb = version_by_step[step]['_thumbnail']
 				if version_thumb and task_thumb != version_thumb:
 					CHANGES.append({'id': task['id'],
 					                '__code': task['code'],
@@ -400,29 +411,29 @@ def task_set_thumbnail_shot(projectname='',
 					                #'__hello': 'a',
 					                #'__record': task,
 					                #'_thumbnail_old': task['_thumbnail'],
-					                '_thumbnail': version_by_step[step]['_thumbnail']})
+					                '_thumbnail': version_thumb})
 					if printt:
 						print 'Set version thumbnail on', api_find.repr_(task)
 
-			elif shot['_thumbnail']:
-				shot_thumb = eval_thumbstr(shot['_thumbnail'])
-
-				if task_thumb and shot_thumb:
-					for k in task_thumb.keys():
-						if task_thumb[k] != shot_thumb[k]:
-							print 'mismatch',task['code'], k
-
-				if task_thumb != shot_thumb:
-					CHANGES.append({'id': task['id'],
-					                '__code': task['code'],
-					                '__projectname': task['projectname'],
-					                #'__record': task,
-					                #'__hello': 'b',
-					                #'_thumbnail_old': task['_thumbnail'],
-					                '_thumbnail': shot['_thumbnail']})
-					print '%s\n%s\n' % (task['_thumbnail'],shot['_thumbnail'])
-					if printt:
-						print 'Set shot thumbnail on', api_find.repr_(task)
+##			elif SHOT_HAS_THUMBNAIL and shot['_thumbnail']:
+##				shot_thumb = eval_thumbstr(shot['_thumbnail'])
+##
+##				if task_thumb and shot_thumb:
+##					for k in task_thumb.keys():
+##						if task_thumb[k] != shot_thumb[k]:
+##							print 'mismatch',task['code'], k
+##
+##				if task_thumb != shot_thumb:
+##					CHANGES.append({'id': task['id'],
+##					                '__code': task['code'],
+##					                '__projectname': task['projectname'],
+##					                #'__record': task,
+##					                #'__hello': 'b',
+##					                #'_thumbnail_old': task['_thumbnail'],
+##					                '_thumbnail': shot['_thumbnail']})
+##					print '%s\n%s\n' % (task['_thumbnail'],shot['_thumbnail'])
+##					if printt:
+##						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
 				try:
 					print 'NO THUMBNAIL', api_find.repr_(task)
@@ -436,9 +447,12 @@ def task_set_thumbnail_shot(projectname='',
 ##	f.write(pprint.pformat(CHANGES))
 
 	if CHANGES and declarative or commit or execute_raw_sql:
-		update('Task', CHANGES, declarative=declarative,
-		       execute_raw_sql=execute_raw_sql,
-		       events=events, return_records=return_records)
+		update('Task', CHANGES,
+		       declarative = declarative,
+		       execute_raw_sql = execute_raw_sql,
+		       events = False,
+		       return_records = return_records,
+		       commit = True)
 
 	return CHANGES
 
@@ -884,7 +898,7 @@ def sm_set_hakke_shoot_week(print_=False, in_progress_only=True): # test/refacto
 	tm = time.time()
 	shots = api.find('Shot',
 	                 [['shoot_week','is','$NULL'],
-	                  ['seqname','is_not','q200.0']], 
+	                  ['seqname','is_not','q200.0']],
 	                 qq_linked=LINKED,
 	                 goddamn_linked_task_cocksucker=True)
 
@@ -979,16 +993,13 @@ def update(entity_type, changes,
            events=None,
            return_records=False):
 	if declarative and execute_raw_sql:
-		raise ValueError('declarative and execute_raw_sql cannot both be True')
+		raise qshot.ArgumentError('declarative and execute_raw_sql cannot both be True')
 	if not declarative and not execute_raw_sql:
-		raise ValueError('declarative and execute_raw_sql cannot both be False')
+		raise qshot.ArgumentError('declarative and execute_raw_sql cannot both be False')
 	# etc
 
-	if not declarative:
-		if commit or events:
-			raise ValueError('commit and events cannot be used when declarative is False')
-		if events:
-			raise ValueError('commit')
+	if not declarative and events:
+		raise qshot.ArgumentError('events cannot be used when declarative is False')
 
 	result = {'columns': [], 'changed': {}, 'unchanged': [], 'records': None}
 	if not changes:
@@ -1042,7 +1053,8 @@ def _update_raw(changes, columns, table, commit):
 			statements.append(statement)
 	print '\n'.join(statements)
 	if commit:
-		db.execute('\n'.join(statements))
+		for statement in statements:
+			db.execute(statement)
 
 def _update_declarative(changes, entity_type, columns, result, commit, events):
 	ids = sorted(set([c['id'] for c in changes]))
