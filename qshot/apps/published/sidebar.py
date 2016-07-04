@@ -166,9 +166,10 @@ class AssetTocWidget(xtree.XTreeWidget):
 		if not assets_sorted:
 			return []
 
-		for typ, assets in assets_sorted.items():
-			typeItem = QtGui.QTreeWidgetItem(widget, [typ])
-			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': typ})
+		for asstype in sorted(assets_sorted.keys()):
+			assets = assets_sorted[asstype]
+			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
+			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
 			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
 			#	assetItem.setData(1, Qt.EditRole, ass)
 			widget.setFirstItemColumnSpanned(typeItem, True)
