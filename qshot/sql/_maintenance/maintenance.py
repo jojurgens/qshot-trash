@@ -856,11 +856,10 @@ def set_solan_animator_dop(print_=False): # test/refactor api on this!
 	print 'TASKS:'+pprint.pformat(result_tasks)
 
 
-def set_solan_shoot_week(print_=False): # test/refactor api on this!
+def sm_set_hakke_shoot_week(print_=False, in_progress_only=True): # test/refactor api on this!
 	import qshot.api
 	import qshot.api.db as db
-	qshot.api.RETURN_TYPE = 2
-	qshot.LoggedInUser.set_user('qshot-sm_set_animator-'+qshot.__version__)
+	qshot.LoggedInUser.set_user('qshot-set_shoot_week-'+qshot.__version__)
 
 	import qshot.api as api
 	LINKED = {'Task': {
@@ -868,34 +867,38 @@ def set_solan_shoot_week(print_=False): # test/refactor api on this!
 	                   'conditions': [{
 	                        'operator': 'and',
 	                        'conditions': [
-	                            ['status', 'is', 'ip'],
 	                            ['step', 'is', 'shoot'],
-	                            ['projectname', 'is', u'solan2'],
+	                            ['projectname', 'is', u'hakkebakke'],
 	                            ['link_type', 'is', 'Shot']]}]}}
+	if in_progress_only:
+		LINKED['Task']['conditions'][0]['conditions'].append(['status', 'is', 'ip'])
 
-	['>>tasks', 'is', [['status', 'is', ['ip']],
-	                   ['step', 'is', 'shoot'],
-	                   ['projectname', 'is', u'solan2'],
-	                   ['link_type', 'is', 'Shot']]]
+##	['>>tasks', 'is', [['status', 'is', ['ip']],
+##	                   ['step', 'is', 'shoot'],
+##	                   ['projectname', 'is', u'hakkebakke'],
+##	                   ['link_type', 'is', 'Shot']]]
 
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
-	shots = api.find('Shot',code='sdkjksjdksjkdjsd')
+	shots = api.find('Shot', code='no not really, just connecting in order to time the queries better')
 	tm = time.time()
 	shots = api.find('Shot',
 	                 [['shoot_week','is','$NULL'],
-	                  ['seqname','is_not','q200.0']],
-	                 linked=LINKED,
+	                  ['seqname','is_not','q200.0']], 
+	                 qq_linked=LINKED,
 	                 goddamn_linked_task_cocksucker=True)
+
 	print 'BUILD QUERY',round(time.time()-tm, 3)
-	if shots._raw is not None:
-		raise Exception('Already executed')
+	#if shots._raw is not None:
+	#	raise Exception('Already executed')
 	tm = time.time()
 	shots.execute()
 	shots.print_query()
-	print '\nSHOT EXECUTE', round(time.time()-tm, 3)
+	print '\nSHOT EXECUTE - Found %i shots in %s sec' % (len(shots), round(time.time()-tm, 3))
+	if not shots:
+		return
 
-	import qshot.apps.sm_schedule.schedule_weeks as weeks
+	import qshot.apps.sm_schedule.schedule_weeks_hakkebakke as weeks
 	UPDATES = []
 	for s in shots:
 		if s.shoot_week in (None, -99, 0, 666):
@@ -1078,7 +1081,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 
 if __name__=='__main__':
 	#while 1:
-	#set_solan_shoot_week()
+	sm_set_hakke_shoot_week()
 	#time.sleep(300)
 	set_solan_animator_dop()
 	#note_set_thumbnail(projectname='solan2')

@@ -103,6 +103,9 @@ if __name__=='__main__':
 		import qshot.apps.sm_footage.set_shoot_dates as dates
 		dates.main()
 
+	if 'sm_set_hakke_shoot_week' in what or what==['all']:
+		maint.sm_set_hakke_shoot_week()
+
 	if 'set_main_take' in what or what==['all']:
 		#LOG.write('set_main_take')
 		import qshot.apps.sm_footage.set_main_take as maintake
