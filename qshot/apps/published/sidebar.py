@@ -111,11 +111,14 @@ class SearchListWidget(QtGui.QWidget):
 		widget._selectionChanged.connect(lambda x: self.onSelectionChanged(x))
 		self.listWidget = widget
 
-		self.searchLine.textChanged.connect(
-		    lambda x: self.listWidget.filterItems(x, filterColumnsHack=[0]))
+		self.searchLine.textChanged.connect(self._onTextChanged)
 		lay.addWidget(self.searchLine)
 		lay.addWidget(self.listWidget)
 
+	def _onTextChanged(self, text):
+		text = text.split(',')
+		text = ', '.join(x.strip() for x in text)
+		self.listWidget.filterItems(text, filterColumnsHack=[0])
 
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
