@@ -131,6 +131,7 @@ class CommandManager(QtCore.QObject):
 		self._save_as        = SaveAsCommand(   widget, self, self.APP, self._integrator)
 		self._register_file  = RegisterCommand( widget, self, self.APP, None)
 		self._launch_file    = LaunchFile(      widget, self, self.APP, None)
+		self._import_file    = ImportCommand(   widget, self, self.APP, self._integrator)
 		self._reference_file         = ReferenceCommand(widget, self, self.APP, self._integrator,
 		                                                operation='integrator_reference_file')
 		self._reference_workfile     = ReferenceCommand(widget, self, self.APP, self._integrator,
@@ -148,6 +149,7 @@ class CommandManager(QtCore.QObject):
 			'integrator_save_snapshot':      self._save_snapshot,
 			'register_default_file':         self._register_file,
 			'register_existing_file':        self._register_file,
+		    'integrator_import_file':        self._import_file,
 		    'integrator_reference_file':     self._reference_file,
 		    'integrator_reference_default':  self._reference_default,
 		    'integrator_reference_workfile': self._reference_workfile,
@@ -218,7 +220,8 @@ class Command(QtCore.QObject):
 
 	def __init__(self, widget, manager, APP, integrator, **kwargs):
 		self.__log.debug('')
-		if not widget: raise Exception('no parent')
+		if not widget:
+			raise Exception('no parent')
 		super(Command, self).__init__(widget)
 		self.APP = APP
 		isinstance(self.APP, _qshot_core.Application)
@@ -584,6 +587,16 @@ class SaveAsCommand(_SnapShot_Register_base):
 
 	def _do_it(self, message, thumbnail_path, save_file):
 		self.APP.show_info('Not implemented', 'Save As')
+
+class ImportCommand(Command):
+	__log = _loggers.register_logger(_LOGNAME+'.ImportCommand')
+
+	def execute(self, filepath, context):
+		self.__log.info('%s - %s' % (filepath, context))
+		self.result = self._integrator.execute('integrator_import_file',
+		                                       filepath, context, self._options)
+		return self.result
+		#self.shit_created.emit(filepath, context)
 
 class ReferenceCommand(Command):
 	__log = _loggers.register_logger(_LOGNAME+'.ReferenceCommand')

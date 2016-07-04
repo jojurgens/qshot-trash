@@ -118,6 +118,9 @@ class SceneOperation(object):
 		elif operation == 'integrator_create_file':
 			return self.integrator_create_file(filepath, context)
 
+		elif operation == 'integrator_import_file':
+			return self.integrator_import_file(filepath, context)
+
 		elif operation in ('integrator_reference_file',
 		                   'integrator_reference_default',
 		                   'integrator_reference_workfile',
@@ -159,6 +162,31 @@ class SceneOperation(object):
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open')
 
+	def ma_mb_hack(self, filepath, errors='strict'):
+		if filepath.ext2=='ma':
+			splat = filepath.splitpath()
+			filepath2 = filepath.parent.parent / filepath.stem+'.mb'
+			if filepath2.exists():
+				return filepath2
+			elif errors=='strict':
+				raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath2)
+			elif errors=='warn':
+				print _ERROR_MESSAGES['file_missing'] % filepath2
+		return filepath
+
+	def integrator_import_file(self, filepath, context, options=None):
+		print ("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
+		       % (filepath, filepath.stem))
+		if not options:
+			filepath = self.ma_mb_hack(filepath)
+		if MAYA:
+			import pymel.core as pc
+			pc.importFile(str(filepath),
+			              namespace=filepath.stem,
+			              ignoreVersion=True)
+		return True
+
+
 
 	def integrator_reference_file(self, filepath, context, operation='integrator_reference_default'):
 		# G:\ProgramFiles\Autodesk\Maya2016\Python\Lib\site-packages\pymel\core\system.py
@@ -175,18 +203,18 @@ class SceneOperation(object):
 
 		filepath = Path(filepath)
 		if not filepath.exists():
-			raise IntegratorError(_ERROR_MESSAGES['file_missing'] % filepath)
+			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
 		namespace = Path(filepath.stem)
-		if operation=='integrator_reference_pubfile':
-			splat = filepath.splitpath()
-			filepath = filepath.parent.parent / filepath.stem+'.mb'
+		if operation=='integrator_reference_pubfile'\
+		   and filepath.ext2=='ma':
+			filepath = self.ma_mb_hack(filepath)
 
 		if operation=='integrator_reference_pubfile' and '_rig' in filepath:
 			namespace = context.entity.code
 
-		# todo: If loading_context is animation, only use asset name for namespace
-		print "pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)" % (filepath, namespace)
+		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
+		       % (filepath, namespace))
 
 		if MAYA:
 			import pymel.core as pc
@@ -233,6 +261,7 @@ class SceneOperation(object):
 			return True
 		return False
 
+
 	def integrator_save_file(self, filepath, context):
 		if NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
@@ -251,6 +280,8 @@ class SceneOperation(object):
 			return success
 
 		raise NotImplementedError('create')
+
+
 # tank
 ##            # do new scene as Maya doesn't like opening
 ##            # the scene it currently has open!
