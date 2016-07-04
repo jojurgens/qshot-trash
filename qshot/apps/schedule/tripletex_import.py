@@ -162,6 +162,16 @@ class TripletexReader(object):
 					logentry._task_entries.append(ttimelog)
 					del(x, ttimelog, entry_copy, task)
 				del(logentry)
+
+		if any([x._critical_errors for x in self._task_timelogs]):
+			errors = []
+			for x in self._task_timelogs:
+				errors.extend(x._critical_errors)
+			errors = sorted(set(errors))
+			print '\nCRITICAL ERRORS:'
+			print '\n'.join(errors)
+			raw_input('No changes made. Press any key to quit.')
+			sys.exit(0)
 		self._make_summary()
 
 
@@ -288,8 +298,10 @@ class TripletexReader(object):
 
 
 class TimeLogEntry(sdict):
+
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data):
 		super(TimeLogEntry, self).__init__(data)
+		self._critical_errors = []
 
 		self[HOURS] = float(self[HOURS].replace(',','.'))
 		for k,v in self.items():
@@ -373,6 +385,15 @@ class TimeLogEntry(sdict):
 		"""All Qvisten employees have an id number that is used in Tripletex,
 		and is added to the user record in Qshot as well."""
 		self._user = users.get(self[EMPLOYEE_ID])
+		if not self._user:
+			try:
+				username = '%s, ' % str(self.ansatt)
+			except:
+				username = ''
+			message = ('Could not find matching user for %semployee id %s.'
+			           ' Please make sure that the user exists in Qshot and the'
+			           ' employee id has been set') % (username, self.ansattnummer)
+			self._critical_errors.append(message)
 
 
 	def print_(self):
@@ -594,7 +615,7 @@ def apply_timelogs_to_tasks(tripletex_data):
 		if RAW_INPUT:
 			print '\n' + '-'*80
 			print('\nNO CHANGES.')
-			for i in (5,4,3,2,1):	
+			for i in (5,4,3,2,1):
 				print '.'*i
 				time.sleep(1)
 		sys.exit(0)
