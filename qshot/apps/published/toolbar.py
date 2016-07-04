@@ -40,48 +40,48 @@ class ToolBar(QtGui.QToolBar):
 		actions = self._actions = odict()
 
 		actions['open_parent'] = \
-		    qth.makeAction(self, 'Folder',
-		                   lambda: emit('open_parent'),
-		                   ima.icon2('fa.folder-open', scale_factor=0.8),
-		                   shortcut = 'Altt+F',
-		                   tooltip = 'Open parent folder')
+			qth.makeAction(self, 'Folder',
+				           lambda: emit('open_parent'),
+				           ima.icon2('fa.folder-open', scale_factor=0.8),
+				           shortcut = 'Altt+F',
+				           tooltip = 'Open parent folder')
 
 		for op in ('integrator_create_file',
-		           'integrator_launch_file',
-		           'integrator_open_file',
-		           'integrator_import_file',
-		           'integrator_reference_default'):
+				   'integrator_launch_file',
+				   'integrator_open_file',
+				   'integrator_import_file',
+				   'integrator_reference_default'):
 			actions[op] = qth.makeAction(self,
-			                            callback = lambda x, op=op: emit(op),
-			                            **_ACTIONS[op])
+						                 callback = lambda x, op=op: emit(op),
+						                 **_ACTIONS[op])
 
 
-		self._addCreateReferenceAction(emit, actions)
+##		self._addCreateReferenceAction(emit, actions)
 
 		#self.widgetForAction(m_ui->action_NewDataType);
 		#m_ui->action_NewDataType->menu()->popup(w->mapToGlobal(QPoint(0, w->height())))
 
 		if not MAYA:
 			actions['register_existing_file'] = \
-			    qth.makeAction(self,
-			                   callback=lambda: emit('register_existing_file'),
-			                   **_ACTIONS['register_existing_file'])
+				qth.makeAction(self,
+						       callback=lambda: emit('register_existing_file'),
+						       **_ACTIONS['register_existing_file'])
 
 		actions['integrator_save_snapshot'] = \
-		    qth.makeAction(self, 'Snapshot',
-		                   lambda: emit('integrator_save_snapshot'),
-		                   qicons.actions.save_blue,
-		                   shortcut = 'Ctrl+S',
-		                   tooltip = _tooltip('integrator_save_snapshot',
-		                                     'Save a snapshot of currently open file'))
+			qth.makeAction(self, 'Snapshot',
+				           lambda: emit('integrator_save_snapshot'),
+				           qicons.actions.save_blue,
+				           shortcut = 'Ctrl+S',
+				           tooltip = _tooltip('integrator_save_snapshot',
+				                              'Save a snapshot of currently open file'))
 
 		actions['integrator_publish'] = \
-		    qth.makeAction(self, 'Publish...',
-		                   lambda: emit('integrator_publish'),
-		                   qicons.qshot.qpublish16,
-		                   shortcut = 'Ctrl+U',
-		                   tooltip = _tooltip('integrator_publish',
-		                                     'Publish currently open file'))
+			qth.makeAction(self, 'Publish...',
+				           lambda: emit('integrator_publish'),
+				           qicons.qshot.qpublish16,
+				           shortcut = 'Ctrl+U',
+				           tooltip = _tooltip('integrator_publish',
+				                              'Publish currently open file'))
 
 ##		actions['integrator_save_as'] = \
 ##		    qth.makeAction(self, 'Save As',
@@ -97,20 +97,20 @@ class ToolBar(QtGui.QToolBar):
 		self.addWidget(self._spacer)
 
 		actions['new_asset'] = \
-		    qth.makeAction(self, 'New Asset',
-		                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
-		                   qicons.actions.new,
-		                   shortcut = 'Ctrl+N',
-		                   tooltip = _tooltip('',
-		                                     'Create a new Asset in Qshot'))
+			qth.makeAction(self, 'New Asset',
+				           self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
+				           qicons.actions.new,
+				           shortcut = 'Ctrl+N',
+				           tooltip = _tooltip('',
+				                              'Create a new Asset in Qshot'))
 
 		actions['integrator_create_thumbnail'] = \
-		    qth.makeAction(self, 'Thumbnail',
-		                   lambda: emit('integrator_create_thumbnail'),
-		                   qicons.film.camera_negative,
-		                   shortcut = 'Ctrl+T',
-		                   tooltip = _tooltip('integrator_create_thumbnail',
-		                                     'Create a screengrab to use as thumbnail'))
+			qth.makeAction(self, 'Thumbnail',
+				           lambda: emit('integrator_create_thumbnail'),
+				           qicons.film.camera_negative,
+				           shortcut = 'Ctrl+T',
+				           tooltip = _tooltip('integrator_create_thumbnail',
+				                              'Create a screengrab to use as thumbnail'))
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 
@@ -124,20 +124,20 @@ class ToolBar(QtGui.QToolBar):
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)
 		qth.makeAction(menu, 'Reference Default File (rig.mb)',
-	                   lambda *x: emit('integrator_reference_default'),
-	                   icon=qicons.filetypes.ma)
+				       lambda *x: emit('integrator_reference_default'),
+				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference WorkFile (ma)',
-	                   lambda *x: emit('integrator_reference_workfile'),
-	                   icon=qicons.filetypes.ma)
+				       lambda *x: emit('integrator_reference_workfile'),
+				       icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference PubFile (mb)',
-	                   lambda *x: emit('integrator_reference_pubfile'),
-	                   icon=qicons.filetypes.mb)
+				       lambda *x: emit('integrator_reference_pubfile'),
+				       icon=qicons.filetypes.mb)
 		def showMenu(toolbar):
 			menu.move(toolbar.cursor().pos())
 			menu.show()
 
 		#ac = actions['integrator_reference_file'] = \
-	    #    qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
+		# qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
 		button = self.widgetForAction(actions['integrator_reference_default'])
 		button.setMenu(menu)
 
@@ -208,48 +208,48 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 		self.DICT = self.__dict__
 
 		qth.makeAction(self, 'Restart',
-		               lambda: self.signal_command.emit('restart',{'pyw':False}),
-		               qicons.actions.undo_grey_16)
+				       lambda: self.signal_command.emit('restart',{'pyw':False}),
+				       qicons.actions.undo_grey_16)
 
 		qth.makeAction(self, 'Reload Scripts',
-		               lambda: self.signal_command.emit('reload_scripts',{}),
-		               qicons.actions.refresh)
+				       lambda: self.signal_command.emit('reload_scripts',{}),
+				       qicons.actions.refresh)
 
 		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.signal_command.emit('wing_debug',{}),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+				       lambda: self.signal_command.emit('wing_debug',{}),
+				       r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Show Log Window',
-		               lambda: self.signal_command.emit('show_logwindow',{}),
-		               qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+				       lambda: self.signal_command.emit('show_logwindow',{}),
+				       qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
 		self.addSeparator()
 		qth.makeAction(self, u'ShitMaker ™',
-		               lambda: self.signal_command.emit('shitmaker',{}),
-		               qicons.icons.heart)
+				       lambda: self.signal_command.emit('shitmaker',{}),
+				       qicons.icons.heart)
 		self.addSeparator()
 		qth.makeAction(self, 'Restore Defaults',
-		               lambda: self.signal_command.emit('restore_defaults',{}),
-		               qicons.actions.undo_grey_16)
+				       lambda: self.signal_command.emit('restore_defaults',{}),
+				       qicons.actions.undo_grey_16)
 		qth.makeAction(self, 'Delete Test Files',
-		               lambda: self.signal_command.emit('delete_files',{}),
-		               qicons.actions.kill)
+				       lambda: self.signal_command.emit('delete_files',{}),
+				       qicons.actions.kill)
 		qth.makeAction(self, 'Delete Database Records',
-		               lambda: self.signal_command.emit('delete_records',{}),
-		               qicons.actions.kill)
+				       lambda: self.signal_command.emit('delete_records',{}),
+				       qicons.actions.kill)
 		self.addSeparator()
 		#qth.makeAction(self, 'Delete Files && Data!', self._deathMurderKill)
 		self.addSeparator()
 		qth.makeAction(self, 'Show Shell',
-		               lambda: self.signal_command.emit('show_shell',{}),
-		               qicons.icons.command_prompt_16)
+				       lambda: self.signal_command.emit('show_shell',{}),
+				       qicons.icons.command_prompt_16)
 		qth.makeAction(self, 'Add Widget Tooltips',
-		               lambda: self.signal_command.emit('add_widget_tooltips',{}),
-		               qicons.icons.info_12)
+				       lambda: self.signal_command.emit('add_widget_tooltips',{}),
+				       qicons.icons.info_12)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Restart',
-		               lambda: self.signal_command.emit('restart',{}),
-		               qicons.actions.undo_blue_16)
+				       lambda: self.signal_command.emit('restart',{}),
+				       qicons.actions.undo_blue_16)
 		qth.makeAction(self, 'About Qshot Loader...',
-		               lambda: qshot.gui.misc.show_about_qshot(self),
-		               qicons.icons.very_happy)
+				       lambda: qshot.gui.misc.show_about_qshot(self),
+				       qicons.icons.very_happy)
