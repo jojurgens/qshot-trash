@@ -85,26 +85,7 @@ def _set_actions_enable(self, sourceData):
 	enable = enabled_actions(sourceData, self.context)
 	for k,v in self._toolBar._actions.items():
 		v.setEnabled(k in enable)
-		#v.setVisible(k in enable)
 
-##		if 'maya' in sys.executable:
-##			tb = self._toolBar
-##			actions = self._toolBar._actions
-##			import pymel.all as p
-##			currentScene = p.sceneName()
-##			currentSelected = is_current_context(self.context)
-##
-##			#always visible: 'open_parent',	integrator_open_file
-##			for k in ['integrator_publish',
-##			          'register',
-##			          'integrator_create_thumbnail',
-##			          'integrator_save_snapshot',]:
-##				actions[k].setEnabled(currentSelected)
-##			for k in ['integrator_import_file',
-##			          'integrator_create_file',
-##			          'open',
-##			          'integrator_reference_file']:
-##				actions[k].setEnabled(not currentSelected)
 
 def enabled_actions(entity, context):
 	enabled = ['open_parent']
@@ -125,6 +106,7 @@ def enabled_actions(entity, context):
 			if MAYA:
 				enabled.extend(['integrator_import_file',
 				                'integrator_reference_file',
+				                'integrator_reference_default',
 				                'integrator_reference_workfile',
 				                'integrator_reference_pubfile',
 				                'integrator_open_file',

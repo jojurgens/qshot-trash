@@ -54,6 +54,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				for name, enabled in (['integrator_open_file', True],
 				                      ['integrator_import_file', not is_current_file],
 				                      ['integrator_reference_file', not is_current_file],
+				                      ['integrator_reference_default', not is_current_file],
 				                      ['integrator_reference_workfile', not is_current_file],
 				                      ['integrator_reference_pubfile', not is_current_file],
 				                      ['','']):

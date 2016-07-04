@@ -19,6 +19,9 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addActions(self):
 		def emit(x):
+##			if x in ('integrator_reference_workfile',
+##					 'integrator_reference_pubfile',)
+##				and nothing selected
 			self.signal_command.emit(x)
 		maya = 3
 		if maya==1:
@@ -46,7 +49,8 @@ class ToolBar(QtGui.QToolBar):
 		for op in ('integrator_create_file',
 		           'integrator_launch_file',
 		           'integrator_open_file',
-		           'integrator_import_file'):
+		           'integrator_import_file',
+		           'integrator_reference_default'):
 			actions[op] = qth.makeAction(self,
 			                            callback = lambda x, op=op: emit(op),
 			                            **_ACTIONS[op])
@@ -119,6 +123,9 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)
+		qth.makeAction(menu, 'Reference Default File (rig.mb)',
+	                   lambda *x: emit('integrator_reference_default'),
+	                   icon=qicons.filetypes.ma)
 		qth.makeAction(menu, 'Reference WorkFile (ma)',
 	                   lambda *x: emit('integrator_reference_workfile'),
 	                   icon=qicons.filetypes.ma)
@@ -129,9 +136,9 @@ class ToolBar(QtGui.QToolBar):
 			menu.move(toolbar.cursor().pos())
 			menu.show()
 
-		ac = actions['integrator_reference_file'] = \
-	        qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
-		button = self.widgetForAction(ac)
+		#ac = actions['integrator_reference_file'] = \
+	    #    qth.makeAction(self, callback=lambda: showMenu(self), **_ACTIONS['integrator_reference_file'])
+		button = self.widgetForAction(actions['integrator_reference_default'])
 		button.setMenu(menu)
 
 ##		for thing in self.children():

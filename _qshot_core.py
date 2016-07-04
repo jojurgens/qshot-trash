@@ -199,23 +199,30 @@ class Application(object):
 					func(args)  # FIXME 7663 crappy signal_command
 				else:
 					func(args)
-
 			else:
 				func()
 
 		elif self._commands and operation in self._commands._commands:
-			self._commands._execute_command(operation, **args)
-
+			self._execute_with_catch(self._commands._execute_command, operation, **args)
 		else:
-			if 'qshot-dev' in __file__:
-				self.engine.execute_command(operation, args, self)
-			else:
-				try:
-					self.engine.execute_command(operation, args, self)
-				except UserWarning as err:
-					self._show_messagebox('warn', unicode(err))
-				except Exception as err:
-					self.show_traceback(err)
+			self._execute_with_catch(self.engine.execute_command, operation, args, self)
+
+
+	def _execute_with_catch(self, func, *args, **kwargs):
+		if 'qshot-devX' in __file__:
+			func(*args, **kwargs)
+		else:
+			try:
+				func(*args, **kwargs)
+			except UserWarning as err:
+				self.show_warning(unicode(err))
+			except Exception as err:
+				err_name = err.__class__.__name__
+				if 'IntegratorFileMissingError' in err_name\
+				   or 'IntegratorFolderMissingError' in err_name:
+					self.show_warning(unicode(err))
+				else:
+					self.show_error(unicode(err), err_name)
 					self.raise_exception(err)
 
 
@@ -721,16 +728,24 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	def get_default_paths(self):
+	def get_default_paths(self, what='master', steps=None):
 		#self._log.debug('')
 		if self.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspth
 			paths = asspth.get_all(self.project, self.entity,
 			                       flatten=True, qshot_gui_hack=True)
-			paths = [f for f in paths if f['master']]
-			return paths
+			if what=='master':
+				paths = [f for f in paths if f['master']]
+			elif what=='public':
+				paths = [f for f in paths if f['category'].lower()=='public']
+
+			if steps:
+				if isinstance(steps, basestring):
+					steps = [steps]
+				paths = [f for f in paths if f['step'] in steps]
 		else:
 			raise NotImplementedError(self.entity_type)
+		return paths
 
 
 class Cache(object):
