@@ -352,8 +352,8 @@ class PathStr(_base):
 
 	@property
 	def ext2(self):
-		"""The file extension, without the initial dot - for example `py`."""
-		return os_path.splitext(self)[1][1:]
+		"""The file extension, always lowercase and without the initial dot - for example `py`."""
+		return os_path.splitext(self)[1][1:].lower()
 
 	def up(self, levels):
 		what = self
