@@ -779,8 +779,8 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('columnCount', tm) if TIMING else None
 		return self.rootItem.columnCount()
 
-if qshot.PYSIDE_CRASH:
-	_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
+#if qshot.PYSIDE_CRASH:
+_____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
 class TreeModel(TreeModelCore):
 	"""
@@ -813,8 +813,8 @@ class TreeModel(TreeModelCore):
 		         darkScheme = False,
 	             caller = '',
 	             objectName = ''):
-		if qshot.PYSIDE_CRASH:
-			_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
+		#if qshot.PYSIDE_CRASH:
+		_____________________KEEP_ALIVE__XxX__FUCK_YOU___________.append(self)
 
 		self.__debug('')
 		#self.modelSortTaskBy = sortTasks
