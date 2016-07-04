@@ -13,11 +13,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = qshot.loggers.register_logger(__logname).debug
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
-	def createAction(self, name, enabled=True):
+	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
 		entity_arg = {'entities': self.selectedEntities()}
 		config = _ACTIONS[name].copy()
 		config.pop('shortcut', '')
+		if label:
+			config['label'] = label
 		return  qth.makeAction(self,
                                callback = lambda: emit(name, entity_arg),
                                enabled = enabled,
@@ -51,17 +53,18 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.createAction('integrator_launch_file')
 
 			if MAYA:
-				for name, enabled in (['integrator_open_file', True],
-				                      ['integrator_import_file', not is_current_file],
-				                      ['integrator_reference_file', not is_current_file],
-				                      ['integrator_reference_default', not is_current_file],
-				                      ['integrator_reference_workfile', not is_current_file],
-				                      ['integrator_reference_pubfile', not is_current_file],
-				                      ['','']):
+				for name, enabled, label in (
+				    ['integrator_open_file', True, ''],
+				    ['integrator_import_file', not is_current_file, ''],
+				    #['integrator_reference_file', not is_current_file],
+				    ['integrator_reference_default', not is_current_file,  'Reference rig.mb'],
+				    ['integrator_reference_workfile', not is_current_file, ''],
+				    ['integrator_reference_pubfile', not is_current_file, 'Reference Public File (mb)'],
+				    ['','','']):
 					if not name:
 						self.addSeparator()
 					else:
-						self.createAction(name, enabled)
+						self.createAction(name, enabled, label)
 				self.addSeparator()
 
 
