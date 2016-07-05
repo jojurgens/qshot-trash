@@ -117,9 +117,11 @@ def find_tasks(projectname, seqname=None):
 
 
 CHANGES = {}
-def do_the_shit(TASKS, commit=False):
+def do_the_shit(TASKS, commit=False, dry_run=False):
 	import qshot.lib.prettytable as pretty
 	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+	_debug_data = []
+
 	for q in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[q]
 		if not seqtasks_all:
@@ -134,7 +136,6 @@ def do_the_shit(TASKS, commit=False):
 ##					comp_statuses.append(status.code)
 ##		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
-		debug_shit = []
 		seq = seqtasks_all.values()[0]['_seq']
 		projectname = seq.projectname
 
@@ -144,22 +145,28 @@ def do_the_shit(TASKS, commit=False):
 			if step_code in ('fx','editorial','xsheet','edit'):
 				# should look up some central config
 				continue
-			stepdata = seqtasks_all[step_code]
-			# sort statuses within stepdata entry by status weight
-			all_shot_statuses.extend([st[0].code for st in stepdata['status']])
-			status_count, status_sorted, lowest_step = get_seqtask_data(stepdata)
-			debug_shit.append((lowest_step, stepdata['_seq'].code, step_code,
-			                   [st[0].code for st in stepdata['status']]))
-			due, start = start_due_shit(stepdata, status_count)
+			seq_stepdata = seqtasks_all[step_code]
+			# sort statuses within seq_stepdata entry by status weight
+			all_shot_statuses.extend([st[0].code for st in seq_stepdata['status']])
+			status_count, status_sorted, lowest_step = get_seqtask_data(seq_stepdata)
+			due, start = start_due_shit(seq_stepdata, status_count)
+
+			_debug_data.append({'lowest_shot_status': lowest_step,
+			                    'seqname': seq_stepdata['_seq'].code,
+			                    'step': step_code,
+			                    'shot_statuses': [x[0].code for x in seq_stepdata['status']],
+			                    'changes': []})
 
 			# Get corresponding task on sequence. This assumes that all seqs have tasks
-			seqtask = [t for t in stepdata['_seq'].tasks if t.step==step_code]
+			seqtask = [t for t in seq_stepdata['_seq'].tasks if t.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
+				_debug_data[-1]['seq_task'] = seqtask
 			else:
+				_debug_data[-1]['seq_task'] = None
 				print 'NO TASK FOR', q, step_code
 				continue
-			usernames = _get_usernames(stepdata)
+			usernames = _get_usernames(seq_stepdata)
 
 			values = dict(
 			    usernames  = usernames,
@@ -167,8 +174,8 @@ def do_the_shit(TASKS, commit=False):
 			    due_date   = due[0],
 			    status     = lowest_step, # 'wish' if WISH else
 			    _metadata  = str(status_sorted),
-			    bid_days   = stepdata['_bid_days'],
-			    duration   = stepdata['_duration'],
+			    bid_days   = seq_stepdata['_bid_days'],
+			    duration   = seq_stepdata['_duration'],
 			)
 
 			changelist_entry = {}
@@ -178,19 +185,26 @@ def do_the_shit(TASKS, commit=False):
 				   and old_value!=new_value:
 					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 				if old_value != new_value:
-					setattr(seqtask, k, new_value)
+					if not dry_run:
+						setattr(seqtask, k, new_value)
 					changelist_entry[k] = (old_value, new_value)
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+			_debug_data[-1]['changes'] = changelist_entry
 
-		seq.status = get_sequence_status(all_shot_statuses, projectname)
+		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
+		if not dry_run:
+			seq.status = get_sequence_status(all_shot_statuses, projectname)
 
 	if CHANGES:
 		print(table)
 
-	if commit:
+	if commit and not dry_run:
 		Sequence.commit()
+
+	changes = CHANGES
+	return locals()
 
 
 
@@ -320,12 +334,12 @@ def start_due_shit(step, status_count):
 ##		else:
 ##			lowest_step = 'fin'
 
-def get_seqtask_data(stepdata):
-	#	count the number of statuses for given stepdata on sequence
+def get_seqtask_data(seq_stepdata):
+	#	count the number of statuses for given seq_stepdata on sequence
 	# {STEP: [ocurrence_count, frame_count]}
 	# {{'entity_type': 'Status', 'code'='wtg', 'id': 0}: [6, 201L]}
 	status_count = {}
-	for status, frames in stepdata['status']:
+	for status, frames in seq_stepdata['status']:
 		status_count.setdefault(status, [0,0])
 		status_count[status][0] += 1 # count
 		status_count[status][1] += frames # total framecount per status
@@ -339,9 +353,9 @@ def get_seqtask_data(stepdata):
 	# calculate percentage of frames for each status
 	frames = None
 	for st in status_sorted:
-		if stepdata['_seq'].cut_duration:
+		if seq_stepdata['_seq'].cut_duration:
 			frames = float(st[2])
-			st.append((frames / stepdata['_seq'].cut_duration) * 100)
+			st.append((frames / seq_stepdata['_seq'].cut_duration) * 100)
 		else:
 			st.append('?')
 	del(frames)
@@ -355,7 +369,7 @@ def get_seqtask_data(stepdata):
 ##		elif lowest_step=='rdy' and len(status_sorted)>1:
 ##			lowest_step = status_sorted[2][0]
 
-	# The LOWEST status on any shot/stepdata decides what the seq/stepdata status is
+	# The LOWEST status on any shot/seq_stepdata decides what the seq/seq_stepdata status is
 	# Note: This assumes that all tasks have status set. If some tasks don't
 	# have status, this may result in the sequence task being set to Not Ready
 	lowest_step = ''
@@ -378,7 +392,7 @@ def get_seqtask_data(stepdata):
 		# All statuses are Final
 		lowest_step = 'fin'
 	else:
-		# Statuses: All statuses on tasks with given stepdata on shots in sequence.
+		# Statuses: All statuses on tasks with given seq_stepdata on shots in sequence.
 		# this excludes Omit and Final; we only set those if ALL tasks have that
 		statuses = sorted([st[0] for st in status_sorted if st[0] not in ('omt','fin')])
 		if len(statuses)==1:
@@ -386,7 +400,7 @@ def get_seqtask_data(stepdata):
 			lowest_step = statuses[0]
 		elif 'rev' in statuses:
 			# Whenever any shot in sequence is awaiting approval,
-			# the entire seq/stepdata counts as To Approval
+			# the entire seq/seq_stepdata counts as To Approval
 			lowest_step = 'rev'
 		elif statuses == ['tchk','tfix']:
 			lowest_step = 'tfix'
@@ -409,13 +423,13 @@ def get_seqtask_data(stepdata):
 	##				lowest_step = status_sorted[0][0]
 	return status_count, status_sorted, lowest_step
 
-def _get_usernames(stepdata):
+def _get_usernames(seq_stepdata):
 	usernames = []
 
 	# solan hack - put the cinematograpohers at the end of shoot task users
 	morten, janne = False, False
 	usernamess = []
-	for x in [x for x in stepdata['users'] if x]:
+	for x in [x for x in seq_stepdata['users'] if x]:
 		usernamess.extend(x.split(','))
 	usernames = []
 	for usr in usernamess:
@@ -443,7 +457,7 @@ def run(projectname, seqname=None):
 	tm = time.time()
 	TASKS = find_tasks(projectname, seqname)
 	do_the_shit(TASKS, commit=False)
-	if CHANGES:
+	if CHANGES and not dry_run:
 		seqcount = set([x[0].split('_')[0] for x in CHANGES])
 		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
 		                    name = 'Auto update %s sequence tasks' % projectname,
