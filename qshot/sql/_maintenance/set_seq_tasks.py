@@ -191,7 +191,8 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
-			_debug_data[-1]['changes'] = changelist_entry
+			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
+			                                  if k!='_metadata')
 
 		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
 		if not dry_run:

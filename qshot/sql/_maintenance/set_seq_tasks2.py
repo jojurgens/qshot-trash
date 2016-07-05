@@ -204,10 +204,10 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 
 			start_date, due_date = start_due_shit(seq_stepdata, status_count)
 			VALUES.update({
-			    'start_date': start_date,
-			    'due_date':   due_date,
+			    'start_date': start_date['first'],
+			    'due_date':   due_date['first'],
 			    'status':     lowest_step,
-			    '_metadata':  str(status_sorted)})
+			    '_metadata':  unicode(status_sorted)})
 
 			del(lowest_step, status_sorted, status_count, start_date, due_date)
 
@@ -236,7 +236,8 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 
 			if changelist_entry:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
-			_debug_data[-1]['changes'] = changelist_entry
+			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
+			                                  if k!='_metadata')
 
 			del(x, VALUES, changelist_entry, seqtask)
 		del(seqname, seqtasks_all)
@@ -328,25 +329,29 @@ def start_due_shit(step, status_count):
 	# not sure why this returns tuples of first and last entry for each
 	due = sorted([x for x in step['due'] if x])
 	if not due:
-		due = None, None
-	elif len(due)==1:
-		due = (due[0],due[0])
+		due = {'first':None,'last':None}
 	else:
-		if due[0] != due[-1]:
-			due # breakpoint 2016-07-05
-		due = (due[0],due[-1])
+		due = {'first':due[0],'last':due[-1]}
+##	elif len(due)==1:
+##		due = {'first':due[0],'last':due[0]}
+##	else:
+##		if due[0] != due[-1]:
+##			due # breakpoint 2016-07-05
+##		due = {'first':due[0],'last':due[-1]}
 
 	# start is the FIRST start date on any shot/step in seq
 	start = sorted([x for x in step['start'] if x])
 	if not start:
-		start = None, None
-	elif len(start)==1:
-		start = (start[0],start[0])
+		start = {'first':None,'last':None}
 	else:
-		if start[0] != start[-1]:
-			start # breakpoint 2016-07-05
-		start = (start[0],start[-1])
-	return due, start
+		start = {'first':start[0],'last':start[-1]}
+##	elif len(start)==1:
+##		start = {'first':start[0],'last':start[0]}
+##	else:
+##		if start[0] != start[-1]:
+##			start # breakpoint 2016-07-05
+##		start = (start[0],start[-1])
+	return start, due
 
 
 def get_seqtask_data(seq_stepdata):
@@ -370,7 +375,8 @@ def get_seqtask_data(seq_stepdata):
 	for st in status_sorted:
 		if seq_stepdata['_seq'].cut_duration:
 			frames = float(st[2])
-			st.append((frames / seq_stepdata['_seq'].cut_duration) * 100)
+			time_worked = (frames / seq_stepdata['_seq'].cut_duration) * 100
+			st.append(round(time_worked, 3))
 		else:
 			st.append('?')
 	del(frames)
