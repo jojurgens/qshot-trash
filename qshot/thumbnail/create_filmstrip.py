@@ -475,7 +475,7 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 			PRINT('    Frame %i (%i/%i) - %s sec (%s)' 
 			      % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem))
 
-	PRINT('    Exctracted movie frames: %s sec', round(time.time()-TM, 3))
+	PRINT('    Exctracted movie frames: %s sec' % round(time.time()-TM, 3))
 	return result
 
 
