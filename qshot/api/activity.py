@@ -11,7 +11,7 @@ from qshot.api.project import ProjectCache
 
 from qshot.config_tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()
-	
+
 ACTIONS = {
 ##    'project_gallery-add': [
 ##        'project_gallery', 'Project Gallery - Add items',
@@ -450,8 +450,11 @@ def _add_shot_data(activity, shot):
 	return data
 
 
-def get_html(entity_type, ids):
+def get_html(entity_type, ids, options=None):
+	options = options or {}
 	tm = time.time()
+	if isinstance(ids, (int,long)):
+		ids = [ids] # bah
 	query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		      ' created_at, data, shotname'
 		      ' FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
@@ -489,7 +492,7 @@ def get_html(entity_type, ids):
 	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
 	    <br>
 	</div>"""
-	
+
 	entry_task_html = """
 	<!--<img src="{task_icon}">-->
 	<font color=#B3CFFF><b>Changed Task status</b></font><br>
@@ -517,32 +520,32 @@ def get_html(entity_type, ids):
 				task_fuckers[x['data']['task_step']] = x
 		else:
 			other_fuckers.append(x)
-		
+
 	filterered = task_fuckers.values() + other_fuckers
 	filterered = sorted(filterered, key=lambda x: x['created_at'])
 	filterered.reverse()
-	
+
 	for x in filterered:
 		if x['group'] == 'task_status':
 			#_unpickle(x)
 			x.update({
 			    'task_icon': qicons.shotgun.Task.url,
 			    'step':   x['data']['task_step'],
-			    'new_status_name': x['data']['new_status_name'],
+			    'new_status_name': _get_status_name(x['data']['new_value']),
 			    'transparent': qicons.gui.transparent.url,
 			    'status': x['data']['new_value']})
-			
-			x['step_icon'] = '<img src="%s">' % STEPS.get(x['step']).icon.url 
+
+			x['step_icon'] = '<img src="%s">' % STEPS.get(x['step']).icon.url
 			x['step'] = x['step'].capitalize()
-			
+
 			if not x['status']:
 				x['new_status_name'] = 'none'
 				x['status_icon'] = ''
 			else:
-				x['new_status_name'] 
-				x['status_icon'] = '<img src="%s">' % STATUSES.get(x['status']).icon.url   
+				x['new_status_name']
+				x['status_icon'] = '<img src="%s">' % STATUSES.get(x['status']).icon.url
 			x['headline'] = ('Changed status on {step_icon} {step}'
-			                 ' to {status_icon} {new_status_name}').format(**x)  
+			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 ##			    .format(task_icon = qicons.shotgun.Task.url,
@@ -665,94 +668,136 @@ def _event_cleanup(event):
 	if event['new_value']:
 		event['new_value'] = event['new_value'].replace("'",'')
 
-def task_status(projectname):
-	querystr = """
-	SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
-	       EventLog.new_value, EventLog.entity_id,
-	       Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step'
-	  FROM EventLog,Task
-	  WHERE EventLog.entity_type = 'Task'
-	    AND EventLog.projectname='Hakkebakke'
-	    AND EventLog.attribute_name ='status'
-	    AND EventLog.entity_id=Task.id
-	    AND Task.shot_id IS NOT NULL
-	    AND EventLog.id < 7050000"""
+def _get_status_name(code):
+	status = STATUSES.get(code)
+	if status:
+		return status.name# or e['new_status'].code
+	else:
+		return code
+
+def _get_step_name(code):
+	step = STEPS.get(code)
+	if step:
+		return step.name# or e['new_status'].code
+	else:
+		return code
+
+
+def task_status(dry_run=False):
+	latest_logged = execute("SELECT event_id FROM Activity"
+	                        " WHERE `group`='task_status'"
+	                        " ORDER BY event_id DESC LIMIT 1")
+	if latest_logged:
+		latest_logged = 'AND EventLog.id > %i' % latest_logged[0]['event_id']
+	else:
+		latest_logged = ''
+
+	querystr = ("""
+	SELECT 	EventLog.projectname,
+	        EventLog.id,
+	        EventLog.created_at,
+	        EventLog.user,
+	        EventLog.old_value,
+	        EventLog.new_value,
+	        EventLog.entity_id,
+	        Task.shot_id AS shot_id,
+	        Task.code    AS task_code,
+	        Task.step    AS task_step
+	FROM EventLog,Task
+	WHERE EventLog.entity_type    = 'Task'
+	  AND EventLog.attribute_name = 'status'
+	  AND EventLog.projectname    = 'olsenbanden_2016'
+	  AND EventLog.entity_id      = Task.id
+	  AND Task.shot_id IS NOT NULL
+	  %s""" % latest_logged).strip()
 	events = execute(querystr)
+	new_activities = []
 
 	for i,e in enumerate(events):
-		project = ProjectCache().get(projectname)
-		e['new_status'] = e['new_status_name'] = ''
-		e['step_name'] = steps.get(e['task_step']).name
+		project = ProjectCache().get_project(e['projectname'])
+		if not project:
+			project
+		#e['new_status'] = e['new_status_name'] = ''
+		e['step_name'] = _get_step_name(e['task_step'])
+
+		e['User'] = e['user'].capitalize()
 		if e['old_value']:
 			e['old_value'] = e['old_value'].replace("'",'')
 		if e['new_value']:
 			e['new_value'] = e['new_value'].replace("'",'')
-			new_status = STATUSES.get(e['new_value'])
-			if new_status:
-				e['new_status_name'] = new_status.name# or e['new_status'].code
+			e['new_status_name'] = _get_status_name(e['new_value'])
 
 		e['action'] = 'changed' if e['old_value'] else 'set'
-		text = '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}'.format(**e)
+		text = '{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
 
-		name = 'Changed status on Task %s/%s' % (projectname, e['task_code'])
+		name = 'Changed status on Task %s/%s' % (e['projectname'], e['task_code'])
 		activity = 	Activity(name,
-				                name = name,
-				                group = 'task_status',
-				                entity_type = 'Shot',
-				                entity_code = e['task_code'],
-				                entity_id   = e['entity_id'],
-				                project_id  = project['id'],
-				                projectname = projectname,
-				                #shotname    = e['entity_name'],
-				                shot_id     = e['shot_id'],
-				                text        = text,
-				                data        = e,
-				                event_id    = e['id'],
-				                created_by_str = e['user'],
-				                created_at = e['created_at'])
-		activity.add_to_session()
-		if i % 100 == 0:
-			print i,'of',len(events)
-			activity.commit()
-	activity.commit()
+		                    name = name,
+		                    group = 'task_status',
+		                    entity_type = 'Shot',
+		                    entity_code = e['task_code'],
+		                    entity_id   = e['entity_id'],
+		                    project_id  = project['id'],
+		                    projectname = e['projectname'],
+		                    shot_id     = e['shot_id'],
+		                    text        = text,
+		                    data        = e,
+		                    event_id    = e['id'],
+		                    created_by_str = e['user'],
+		                    created_at = e['created_at'])
+		new_activities.append(activity)
 
-##if __name__=='__main__':
-##	task_status('odd')
+		for k in ('new_status_name','projectname','step_name','User'):
+			activity.data.pop(k,'')
+		print '\n%s\n    %s'% (activity, text)
+		if dry_run:
+			print '\n%s\n    %s'% (activity, text)
+		else:
+			activity.add_to_session()
+			if i>0 and i % 500 == 0:
+				print i,'of',len(events)
+				activity.commit()
+
+	if not dry_run and new_activities:
+		Activity.commit()
+	return new_activities
 
 
 if __name__=='__main__':
+	PROJECT = ''
+	DRY_RUN = False
+
 	result = {}
 	tm = time.time()
-	PROJECT = 'hakkebakke'
-##	result['task_status'] = task_status(PROJECT)
-##	print "task_status('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['task_status']))
+	result['task_status'] = task_status(DRY_RUN)
+	print "task_status(): %s sec - %i entries" \
+          % (round(time.time()-tm, 3), len(result['task_status']))
+	tm = time.time()
+
 ##	tm = time.time()
-
-	tm = time.time()
-	for project in ('hakkebakke',):
-		result['take_shoot'] = take_shoot(project)
-		print "take_shoot('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
-	PROJECT = ''
-
-	tm = time.time()
-	result['shot_created'] = shot_created(PROJECT)
-	print "shot_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
-	tm = time.time()
-
-	result['version_created'] = version_created(PROJECT)
-	print "version_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
-	tm = time.time()
-
-	result['shot_renamed'] = shot_renamed(PROJECT)
-	print "shot_renamed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-	tm = time.time()
-
-	result['shot_length_changed'] = shot_length_changed(PROJECT)
-	print "shot_length_changed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
-	tm = time.time()
+##	for project in ('hakkebakke',):
+##		result['take_shoot'] = take_shoot(project)
+##		print "take_shoot('%s'): %s sec - %i entries" \
+##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+##	PROJECT = ''
+##
+##	tm = time.time()
+##	result['shot_created'] = shot_created(PROJECT)
+##	print "shot_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+##	tm = time.time()
+##
+##	result['version_created'] = version_created(PROJECT)
+##	print "version_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
+##	tm = time.time()
+##
+##	result['shot_renamed'] = shot_renamed(PROJECT)
+##	print "shot_renamed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
+##	tm = time.time()
+##
+##	result['shot_length_changed'] = shot_length_changed(PROJECT)
+##	print "shot_length_changed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
+##	tm = time.time()
