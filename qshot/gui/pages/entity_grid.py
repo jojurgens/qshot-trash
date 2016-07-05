@@ -184,7 +184,7 @@ class Grid(entity_grid_inject.GridInject,
 				                        'knutsen', 'solan2','hakkebakke','odd',
 				                        'kongsberg_kda', 'solan2_animatic3',
 				                        'kutoppen', 'pelle2', 'pelle2_animatic1',
-				                        'slipphaminn','knerten4'): # dbconfig
+				                        'slipphaminn','knerten4', 'elias'): # dbconfig
 					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
