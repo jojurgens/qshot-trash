@@ -743,6 +743,7 @@ def NOTEEDIT_check_for_unsaved_changes(self, **kwargs):
 
 def NOTEEDIT_is_dirty(self):
 	LOG('')
+	_note_values = self._note_values
 	if not self._note_values:
 		return self.gui.f_subject.toPlainText() not in ('','{f_subject}')\
 		       or self.gui.f_content.toPlainText() not in ('a\nb\nc\nd', '')

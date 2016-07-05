@@ -5,6 +5,7 @@ from qshot.qt.QtCore import Qt
 import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 import config as qgrid_config
+import qshot.lib.helpers as h
 import view as _view
 import view_manager
 import model as _model
@@ -735,19 +736,11 @@ class Controller(QtCore.QObject):
 			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
 
 		# set defaults if first load
-		settings['columnsHidden']   = settings.get('columnsHidden', [])
-		settings['columnsVisible']  = settings.get('columnsVisible', [])
 
-##		if self._name=='HACK SHIT-Task/HACK SHIT'\
-##		   and 'code' not in settings['columnsVisible']:
-##			settings
+		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
+		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
+		#if self._name=='elias-Shot/elias'
 
-		if self._name=='elias-Shot/elias'\
-		   and 'location' not in settings['columnsVisible']:
-			# goodamn elias hack
-			settings['columnsHidden']   = []
-			settings['columnsVisible']  = []
-			
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))

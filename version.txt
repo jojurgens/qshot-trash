@@ -1,11 +1,17 @@
-2.6.2
-2.6.2
+2.6.2-b1
+2.6.2-b1
 doc:2.6
 released:2016-05-27
 
 ==================================================
 
-2.6.1j - 2016-06-28
+2.6.1m - 2016-07-05
+* helpers.list_unique always preserve order
+* Save Rv session files in qshot_storage2/animando
+* Trying to fix duplicate column names
+* Added User.employee_id column
+
+2.6.1k - 2016-06-28
 * Yet another hacky Rv playback fix, for Elias animatic
 
 2.6.1j - 2016-06-20

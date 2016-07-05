@@ -8,7 +8,7 @@ import os, sys, time
 
 def __lists():pass
 
-def list_unique(data, preserve_order=False, idfun=None):
+def list_unique(data, preserve_order=True, idfun=None):
 	'''Remove duplicate entries from list.
 
 	http://www.peterbe.com/plog/uniqifiers-benchmark'''
