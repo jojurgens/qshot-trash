@@ -383,7 +383,7 @@ class EditPaths(sdict):
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
 
-		paths['audio_output']  = '{root}/footage/audio/{seqname}/SHOTNAME_{edit_version}.wav'.format(**paths)
+		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
 		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
 
 		self.__dict__.update(paths)
@@ -671,9 +671,17 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 ##	importer.paths._repr_html_()
 ##	importer.execute(dry_run=False)
 
+##if __name__=='__main__':
+##	SEQNAME = 'q007.0'
+##	exporter = ExportAudio('elias', SEQNAME, None,
+##	                       r'N:\elias\editorial\qshot_import\%s_animatic1_v001' % SEQNAME)
+##	exporter.execute(skip_existing=False, overwrite=True, dry_run=False)
+##	exporter
 if __name__=='__main__':
-	SEQNAME = 'q007.0'
-	exporter = ExportAudio('elias', SEQNAME, None,
-	                       r'N:\elias\editorial\qshot_import\%s_animatic1_v001' % SEQNAME)
-	exporter.execute(skip_existing=False, overwrite=True, dry_run=False)
-	exporter
+	ARGS = {
+	    'project':    'elias',
+	    'sequence':   'q036.0',
+	    'import_dir': r'N:\elias\editorial\qshot_import\q036.0_animatic1_v001'}
+
+	exporter = ExportAudio(shots=None, **ARGS)
+	exporter.execute(skip_existing=False, overwrite=True, verbosity=1)

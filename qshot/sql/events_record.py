@@ -1,3 +1,4 @@
+import time
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase
 

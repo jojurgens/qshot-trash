@@ -790,10 +790,11 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	path_root  = sq.Column(sq.String(256))
 	path_base  = sq.Column(sq.String(256))
 
-	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-	shot    = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
-	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
-	take    = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
+	#project_id = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
+	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	shot       = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
+	take_id    = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
+	take       = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
 
 	@property
 	def path(self):
