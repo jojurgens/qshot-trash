@@ -86,7 +86,6 @@ class EntityPage_Gui(object):
 		self.page = page
 		self.DADDY = page
 
-
 		# will be set to True when page contents are built, upon selecting the page
 		self._built = False
 
@@ -135,8 +134,8 @@ class EntityPage_Gui(object):
 		Note that for project specific overrides, we use qshot.get_module() which
 		will look in qshot/projects/projectname/gui for a corresponding script with
 		the same name as the one we want to import."""
-		# There are many ways to do this, but we want to delay importing until it
-		# really is needed, in order to make initial loading as quick as possible.
+		# There are many ways to do this, but we want to delay importing modules
+		# until it really is needed, in order to make initial loading faster
 
 		# 2015-06-09
 		# Maybe this should be a central config, or per pageType config or something.
@@ -836,59 +835,3 @@ class EntityPage_Gui(object):
 		# @8474874 goddamm laziness: Connect signals later
 		args = locals().copy(); del(args['self'])
 		self.APP.execute_command('subTabs_lazyWidgetBuilt', args)
-
-
-
-from qshot.qt.widgets.tearoffWidget import TearoffWidget
-
-# DEPRECATE
-class SolanAnimaticTab(QtGui.QWidget):
-	def __init__(self, parent, parent_page, other_project):
-		super(SolanAnimaticTab, self).__init__(parent)
-		self.DICT = self.__dict__
-		self.page = None
-		self.parent_page = parent_page
-		self.other_project = other_project
-		layout = QtGui.QVBoxLayout(self)
-		self.setLayout(layout)
-		self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-
-		self.tearoff_widget = TearoffWidget(self, iconMargin_y=5)
-		lay = QtGui.QVBoxLayout(self.tearoff_widget)
-		self.tearoff_widget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-		lay.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-
-		layout.addWidget(self.tearoff_widget)
-
-	def showEvent(self, event):
-		super(SolanAnimaticTab, self).showEvent(event)
-		if not self.page:
-			args = {
-		        'app_id': self.parent_page._app_id,
-		        'project': self.other_project,
-		        'projectname': self.other_project['code'],
-			    'config_page': {'is_subPage_solan_hack': True},
-		        'config_global': self.parent_page.config_global}
-			self.page = self.parent_page.__class__(None, **args)
-			self.page.build()
-			self.page.tab_details._JUNIOR_SOLAN_HACK = True
-			for name in ('centerSplitter_bottomWidget', 'mainSplitter_rightWidget'):
-				self.page.page_layout[name].hide()
-			self.page.sidebar.hide()
-			self.page.page_layout.sidebar_widget.hide()
-			self.tearoff_widget.layout().addWidget(self.page.widget)
-
-			self.parent_page.CONTROLLER.signal_dataLoaded.connect(self.load_shitbang)
-##					self.parent_page.CONTROLLER.signal_selectionChanged_INDEXES.connect(self.sync_selection)
-
-		seqs = list(set([s['seqname'] for s in self.parent_page.ENTITY_LIST2]))
-		if seqs:
-			filters = {'sequences': seqs}
-			self.page.load(filters)
-		else:
-			self.page.clear()
-
-	def load_shitbang(self, data):
-		import qshot.gui.pages.details_scratch as details_scratch
-		details_scratch.load_shitbang(self, data)
