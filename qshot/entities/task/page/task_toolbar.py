@@ -13,7 +13,7 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 	def add_items(self):
 		super(ToolBar, self).add_items()
 		self.add_play_selected_button(self, self.mainLayout)
-		self.add_playback_menu()
+		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('  '))
 
 		if hasattr(self, 'createButton'):

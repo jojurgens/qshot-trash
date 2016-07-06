@@ -22,7 +22,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.__debug('')
 		#self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
-		self.add_playback_menu()
+		self.addPlaybackOptionsButton()
 
 		STYLESHIT = """
 		QPushButton {

@@ -121,7 +121,7 @@ class QueryRefactor(Exception):
 	pass
 
 
-_DIE_ON_ALL = False
+_DIE_ON_ALL = 'qshot-dev' in __file__
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
@@ -135,7 +135,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-_DIE_ON_ALL2 = False
+_DIE_ON_ALL2 = 'qshot-dev' in __file__
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
@@ -212,6 +212,7 @@ def __CONSTANTS(): pass
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 PRINTING   = {'disabled': True,
+              'build_main_gui': False,
               'create_filmstrip': False,
               'create_thumbnails': False,
               'create_thumbnails_detailed': False}

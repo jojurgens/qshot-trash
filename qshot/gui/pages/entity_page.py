@@ -367,7 +367,9 @@ class EntityPage(object):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 		    or entity_page_gui.EntityPage_Gui
 		self.GUI = guiClass(self, MEGA=self.APP)
+		self.gui = self.GUI
 		self.GUI.build()
+
 		self.GRID = self.GUI.GRID
 		self.CONTROLLER = self.GUI.CONTROLLER
 		self.toolBar = self.GUI.toolBar
@@ -376,6 +378,7 @@ class EntityPage(object):
 		self.sidebar = self.GUI.sidebar
 		self.details = self.GUI.details
 		self.panels = self.GUI.panels
+
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
@@ -886,8 +889,8 @@ class EntityPage(object):
 				# Shot Task Version NO.
 				# Asset yes
 				raise Exception('we not here')
-				self._loadlog("no filters - show everything")
-				self.load(filters=None, caller='_on_sidebar_filters_changed')
+##				self._loadlog("no filters - show everything")
+##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self._loadlog('call views clear()')
 				self.views().clear()
@@ -901,9 +904,6 @@ class EntityPage(object):
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
-
-		#if hasattr(menu, 'signal_command'): # no no, already emitted from view
-		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
@@ -1649,7 +1649,7 @@ class Wrapper(object):
 		self.pageConfig = page.config_page
 		self.project = p.project
 		self.selectedEntities = p.selectedEntities
-		self.panels = page.allThemPanels()
+		#self.panels = page.allThemPanels()
 		self.sidePanel = page.GUI.sidePanel
 		self.sideBar = page.sidebar
 		self.subTabs = page.sub_tabs

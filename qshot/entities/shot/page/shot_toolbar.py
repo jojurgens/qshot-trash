@@ -75,18 +75,14 @@ class ToolBar(tb3.ToolBar,
 		                        text = 'Shots ',
 		                        #icon=qicons.icons.tango_preferences_system.getQIcon())
 		                        icon=qicons.shotgun.Shot.getQIcon())
-		#self.toolbutton = QtGui.QPushButton('Shots ')
-		#self.toolbutton.setIcon(qicons.shotgun.Shot.getQIcon())
 		self.toolbutton.setFixedWidth(85)
 		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 		self.mainLayout.addWidget(self.toolbutton)
+		self.toolbutton.setStyleSheet(self._buttonMenuStyle)
 
-		if 'qshot-dev' in __file__:
-			self.toolbutton.setStyleSheet(self._buttonMenuStyle)
-
-		class Menu(QtGui.QMenu):
+		class EntityCommandsMenu(QtGui.QMenu):
 			def __init__(self, parent):
-				super(Menu, self).__init__(parent)
+				super(EntityCommandsMenu, self).__init__(parent)
 				window = self.parent().parent().topLevelWidget()
 
 				if STOP_MOTION:
@@ -150,7 +146,7 @@ class ToolBar(tb3.ToolBar,
 				#for ac in self.exportMenu.actions:
 				#	self.addAction(ac)
 
-		self.toolbutton.setMenu(Menu(self))
+		self.toolbutton.setMenu(EntityCommandsMenu(self))
 
 
 ##		self._add_create_button()
@@ -188,7 +184,7 @@ class ToolBar(tb3.ToolBar,
 
 		self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		self.add_playback_menu()
+		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
 
 		if projectname=='odd' \
