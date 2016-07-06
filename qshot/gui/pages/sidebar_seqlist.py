@@ -255,7 +255,14 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def selectedEntities(self):
 		self._debug2('')
-		return [x.DATA for x in self.selectedItems()]
+		entities = [x.DATA for x in self.selectedItems()]
+		for i, e in enumerate(entities):
+			entry = e.copy()
+			for k, v in entry.items():
+				if hasattr(v, '_ID'):
+					entry[k] = v['_ID']
+			entities[i] = entry
+		return entities
 
 
 	def selectionChanged(self, *x):

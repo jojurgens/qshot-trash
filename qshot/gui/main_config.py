@@ -153,12 +153,10 @@ class GuiConfig(object):
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
 
-
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		settings['doc_version'] = qshot.__doc_version__
-
 
 		if 'dragDrop' not in settings: #239
 			settings['dragDrop'] = self._defaults['dragDrop']
@@ -186,24 +184,6 @@ class GuiConfig(object):
 
 		#self.__dict__.update(settings)
 		self.__debug('Read settings in %s seconds'%round(time.time()-tm, 4))
-
-# doesnt work?
-# bunch of code existed here for fixing crashes; look in the git history 2014-10-05
-##	def _copy_settings_from_previous(self, settings):
-##		'''When launching a new version for the first time, copy over settings
-##		from previously used one (if any). Do not copy grid settings, since
-##		that just leads to a world of pain if columns have been added or removed.
-##
-##		TODO: Some way of counting columns, to detect if columms have changed.
-##		TODO: This doesnt seem to work with everything - Splitter positions, for example'''
-##		previous_qsettings = QtCore.QSettings(*qshot.__id_previous__)
-##		for k in dict((k, previous_qsettings.value(k)) \
-##	                             for k in previous_qsettings.allKeys()):
-##			settings[k] = previous_qsettings.value(k)
-##			#if not k.startswith('views:'):
-##			#	settings[k] = previous_qsettings.value(k)
-##		print 'Copied %i settings from %s' % (len(settings), qshot.__id_previous__)
-##		return settings
 
 	def set_defaults(self):
 		self.__debug('')
@@ -278,23 +258,15 @@ class GuiConfig(object):
 			if k=='APP':
 				continue
 			if k.startswith('_') or k.startswith('OVERRIDE'):
-##				print 'remove:  ',k,v
 				qsettings.remove(k)
 			elif isinstance(v, QtGui.QWidget):
 				continue
-##			elif k == 'initial_project':
-####				print 'setValue:',k,v.code
-##				try:
-##					qsettings.setValue('initial_project', v['code'])
-##				except Exception as err:
-##					print 'Failed to save initial_project setting:', repr(err)
 			elif 'Entity' in str(v):
 				if k=='initial_project':
 					qsettings.setValue(k, v['id'])
 				else:
 					raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
-##				print 'setValue:',k,v
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
@@ -337,6 +309,7 @@ class GuiConfig(object):
 			entitylists = []
 			widgets = []
 			__other_stuff = []
+
 			def recurse_children(widget):
 				if hasattr(widget, 'saveSettings')\
 					or hasattr(widget, 'save_settings'):
@@ -366,6 +339,7 @@ class GuiConfig(object):
 				continue
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()
+
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
