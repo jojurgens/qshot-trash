@@ -379,6 +379,11 @@ class EntityPage(object):
 		self.details = self.GUI.details
 		self.panels = self.GUI.panels
 
+		# rename stuff to this
+		self.sidePane   = self.GUI.sidePanel
+		self.bottomPane = self.GUI.sub_tabs
+		self.detailsTab = self.GUI.details
+
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True

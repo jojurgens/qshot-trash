@@ -429,7 +429,8 @@ class EntityPage_Gui(object):
 			# todo 2015-06-02: completely wrong place for this to happen
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
-		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
+		if qshot.PRINTING['build_main_gui']:
+			print 'BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3)
 
 		if CONFIG.IS_MAYA:
 			sidebar.hide()
@@ -440,31 +441,33 @@ class EntityPage_Gui(object):
 			sidebar._STUPID_method__move_this()
 
 		# sidebar.sidebar_filters_changed initiates reload of main grid
-		if CONFIG.TEXT_SEARCH_DELAY:
-			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-			    sidebar.sidebar_filters_changed)
-			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-			    sidebar.sidebar_filters_changed)
-
-			if self.page_type=='Task':
-				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
-				    sidebar.FILTERS_CHANGED)
-				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
-				    sidebar.FILTERS_CHANGED)
-		else:
-			def thatThingWasDone_diddleDiddle():
-				# this is bound to be buggy
-				filters = sidebar.getSidebarFilters('_build_sidebar')
-				filters.pop('uid', None)
-				if filters == {'custom_search_filter': False, 'text_search': u''}:
-					self.clear()
-					return
-				else:
-					sidebar._emit_filters_changed()
-			sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
-		                            lambda text: thatThingWasDone_diddleDiddle())
+##		if CONFIG.TEXT_SEARCH_DELAY:
+##			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+##			    sidebar.sidebar_filters_changed)
+##			sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+##			    sidebar.sidebar_filters_changed)
+##
+##			if self.page_type=='Task':
+##				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedDelayed.connect(
+##				    sidebar.FILTERS_CHANGED)
+##				sidebar.SEARCH_FIELD_UGLY_HACK.textEditedUndelayed.connect(
+##				    sidebar.FILTERS_CHANGED)
+##		else:
+		sidebar.SEARCH_FIELD_UGLY_HACK.textEditDone.connect(
+	                            lambda x: self._onSidebarTextSearch())
 
 		return sidebar
+
+
+
+	def _onSidebarTextSearch(self):
+		filters = sidebar.getSidebarFilters('_build_sidebar')
+		filters.pop('uid', None)
+		if filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.clear()
+			return
+		else:
+			sidebar._emit_filters_changed()
 
 
 	def _build_details_tab(self):
@@ -494,13 +497,6 @@ class EntityPage_Gui(object):
 			    proxy.SignalProxy(tab_details.signal_detailsPageLoaded,
 			                      delay = 0.3,
 			                      slot = lambda *x: self.DADDY.loadManager.delayedLoadPanels(*x))
-
-			# @654587
-			# stupid fix for bug where entity isn't selected on initial load if entity
-			# is selected in main grid
-##			slect = self.page.get_selected_entities(quiet=True)
-##			if slect:
-##				tab_details.set_entity(slect[0], force=True)
 
 			selected = self.page.get_selected_entities(quiet=True)
 			if selected:
@@ -683,6 +679,7 @@ class EntityPage_Gui(object):
 				self._setCustomTabOrder()
 			except:
 				pass
+
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -705,6 +702,81 @@ class EntityPage_Gui(object):
 
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
+
+	def __PANELS(self): pass
+
+	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		lay = self.page_layout
+		return {'sideBarX': lay.sidebar_widget,
+		        'detailsX': None,
+		        'editPaneX': lay.mainSplitter_rightWidget,
+		        'subTabsX': lay.centerSplitter_bottomWidget}
+
+	def _paneContainer(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		containers = self._paneContainers()
+		if sideBarX:   return containers['sideBarX']
+		if detailsX:   return containers['detailsX']
+		if editPaneX: return containers['editPaneX']
+		if subTabsX:   return containers['subTabsX']
+
+	def hidePane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		args = locals().copy(); del(args['self'])
+		self._paneContainer(**args).hide()
+
+	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		args = locals().copy(); del(args['self'])
+		self._paneContainer(**args).show()
+
+	def paneVisible(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		args = locals().copy(); del(args['self'])
+		if not self.hasPane(**args):
+			return False
+		return self._paneContainer(**args).isVisible()
+
+	def hasPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		if sideBarX:
+			return self.sidebar is not None
+		if detailsX:
+			return self.tab_details is not None
+		if editPaneX:
+			return self.sidePanel is not None
+		if subTabsX:
+			return self.sub_tabs is not None
+
+	def togglePane(self, sideBarX=False, detailsX=False,
+	               editPaneX=False, subTabsX=False):
+		args = locals().copy(); del(args['self'])
+		if self.hasPane(**args):
+			if self.paneVisible(**args):
+				self.hidePane(**args)
+			else:
+				self.showPane(**args)
+
+	def toggleAllPanes(self, sideBarX=False):
+		hide = False
+		if sideBarX and self.hasPane(sideBarX=True) and self.paneVisible(sideBarX=True):
+			hide = True
+		elif self.hasPane(subTabsX=True) and self.paneVisible(subTabsX=True):
+			hide = True
+		elif self.hasPane(editPaneX=True) and self.paneVisible(editPaneX=True):
+			hide = True
+
+		for name, widget in self._paneContainers().items():
+			if not widget:
+				continue
+			if hide and (sideBarX and name=='sideBarX'):
+				widget.hide()
+			elif hide:
+				widget.hide()
+			else:
+				widget.show()
+
+
+
+	#---------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
+
+
 	def __QUERY_GUI(): pass
 
 	def hasMainTabs(self):
@@ -755,13 +827,9 @@ class EntityPage_Gui(object):
 
 	def notePanel(self):
 		return self.note_widget
+	#---------------------------------------------------------------------------
 
 	def __controller():pass
-	#---------------------------------------------------------------------------
-
-
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
 
 	def views(self): return self.CONTROLLER.views
 	def view(self): return self.CONTROLLER.VIEW
@@ -775,7 +843,6 @@ class EntityPage_Gui(object):
 
 	def view2(self):
 		return self.CONTROLLER.views.currentView
-
 
 
 	def __SETTINGS():pass
@@ -797,7 +864,6 @@ class EntityPage_Gui(object):
 		if what=='seqname':
 			self.__error('storing seqname disabled')
 			return ''
-			return QtCore.toString(settings.value(self.projectname+'/seqname', default))
 		elif what=='step':
 			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)
 			step = settings.value(self.projectname+'/step') # hmm
@@ -805,7 +871,6 @@ class EntityPage_Gui(object):
 				step = default_steps[0]
 			return step
 		raise ValueError('Unknown QSettings key: %s' % what)
-
 
 	def settings_save(self):
 		self.__log.debug('')
