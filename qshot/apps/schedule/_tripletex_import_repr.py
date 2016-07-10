@@ -101,9 +101,9 @@ class LKKLKLK(object):
 		return html
 
 
-def TaskUpdateData_repr(self):
+def TaskData_repr(self):
 	from tripletex_import2 import ROUND
-	return "<_TaskUpdateData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
+	return "<_TaskData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
            .format(code=self.code, id=self.id,
                    total_hours = round(self.total_hours, ROUND),
                    num_days = len(self.days),
@@ -111,7 +111,7 @@ def TaskUpdateData_repr(self):
                    address = hex(id(self)).upper().replace('X', 'x'))
 
 
-def TaskUpdateData_repr_html(self):
+def TaskData_repr_html(self):
 	from tripletex_import2 import ROUND
 	text = ('<b>{code}</b> ({id}) - <br>{usernames} - {num_days} days/{total_hours} hours')\
         .format(code=self.code, id=self.id,

@@ -100,6 +100,7 @@ import datetime as dt
 import csv
 import StringIO
 import re
+from UserList import UserList
 
 
 TEST = """
@@ -130,7 +131,7 @@ HOURS_DAY     = 7.5
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
-ROUND = 2
+ROUND = 1
 
 if RAW_INPUT:
 	print 'Running Tripletex Sync'
@@ -240,6 +241,8 @@ class TripletexReader(object):
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
 			del(logentry)
+		tasks = self._make_summary()
+		self.tasks = TaskList(tasks)
 
 		if any([x._critical_errors for x in self._task_timelogs]):
 			errors = []
@@ -250,7 +253,6 @@ class TripletexReader(object):
 			print '\n'.join(errors)
 			raw_input('No changes made. Press any key to quit.')
 			sys.exit(0)
-		self.tasks = self._make_summary()
 
 
 	def _get_tasks_from_db(self, entity_type_DEPRECATED, projectname): # bad mofo hack
@@ -317,12 +319,12 @@ class TripletexReader(object):
 							'text':  ('{0} - {1}: {2} hours'\
 								      .format(task_timelog.date, username,
 				                              round(task_timelog.hours, ROUND)))}
-				row_data['_uuid'] = id(row_data)
+				#row_data['_uuid'] = id(row_data)
 
 				tasksum_data['users'][username]['days'].append(row_data)
+				tasksum_data['users'][username]['total_hours'] += task_timelog.hours
 				tasksum_data['days'].append(row_data)
 				tasksum_data['text'].append(row_data['text'])
-				tasksum_data['users'][username]['total_hours'] += task_timelog.hours
 				tasksum_data['total_hours'] += task_timelog.hours
 				del(task_timelog, username, row_data)
 			del(task_id, tasksum_data)
@@ -331,11 +333,13 @@ class TripletexReader(object):
 		for task_id, tasksum_data in task_summaries.items():
 			#task = self._tasks_by_id.get(task_id)
 			task_summary = TaskData(text        = tasksum_data['text'],
-			                              code        = tasksum_data['_task_timelogs'][0]['code'],
-			                              id          = task_id,
-			                              total_hours =  tasksum_data['total_hours'],
-			                              users       = tasksum_data['users'],
-			                              days        = sorted(tasksum_data['days'], key=lambda x: x['date']))
+			                        code        = tasksum_data['_task_timelogs'][0]['code'],
+			                        id          = task_id,
+			                        total_hours = tasksum_data['total_hours'],
+			                        users       = tasksum_data['users'],
+			                        days        = sorted(tasksum_data['days'],
+			                                             key=lambda x: x['date']),
+			                        current_values = tasksum_data['current_values'])
 			tasks.append(task_summary)
 		return tasks
 
@@ -405,7 +409,6 @@ class TimeLogEntry(sdict):
 		self._set_hours()
 
 	def __repr__(self):
-		#entities = ','.join(self._entities) or 'UNRESOLVED'
 		return "<TimeLogEntry({tasks} - {user}, {date}) at {address}>"\
 			   .format(tasks    = ','.join([x['code'] for x in self._tasks]),
 				       user     = self._user['shortname'],
@@ -441,7 +444,6 @@ class TimeLogEntry(sdict):
 			self._tasks.append({'entity': entity,
 			                    'hours': hours,
 			                    'step': self._step,
-			                    #'task': None,
 			                    'date': self.data[DATE]})
 			task_code = entity + '_' + self._step
 			if task_code in all_tasks.keys():
@@ -474,8 +476,6 @@ class TimeLogEntry(sdict):
 			remaining_hours  /= len(entries_wo_hours)
 		for entry in entries_wo_hours:
 			entry['hours'] = remaining_hours
-		TITS = self._tasks
-		TITS
 
 
 	def _set_user(self, users):
@@ -495,26 +495,6 @@ class TimeLogEntry(sdict):
 
 
 class TaskTimeLog(sdict):
-	"""::
-	  {'_entity_count': 1,
-	  '_entity_type': 'Asset',
-	  '_hours': 7.5,
-	  '_step': 'model',
-	  '_task': {'code': u'stella_model', 'id': 62091L, 'step': u'model'},
-	  '_task_id': 62091L,
-	  '_timelog_entry': <TimeLogEntry(model:stella - Frode, 2016-03-21) 0x5D25898L>,
-	  '_user': {u'code': u'Frode_Mohrsen',
-				u'employee_id': 16L,
-				u'id': 45L,
-				u'shortname': u'Frode'},
-	  'aktivitet navn': 'ASSET: 02 Model',
-	  'ansatt': 'Frode Mohrsen',
-	  'ansattnummer': 16,
-	  'kommentar': 'MODEL: Stella',
-	  'timer': 7.5,
-	  'uke': 12
-	  ...}
-	"""
 	def __init__(self, *args, **kwargs):
 		super(TaskTimeLog, self).__init__(*args, **kwargs)
 
@@ -543,22 +523,52 @@ class TaskData(sdict):
 			for k, v in day.items():
 				if k.startswith('_'):
 					del(day[k])
-		self.data = dict((k,v) for k,v in self.__dict__.items())
+		#self.data = dict((k,v) for k,v in self.__dict__.items())
 
 	def __repr__(self):
-		return _tripletex_import_repr.TaskUpdateData_repr(self)
+		return _tripletex_import_repr.TaskData_repr(self)
 
 	def _repr_html_(self):
-		return _tripletex_import_repr.TaskUpdateData_repr_html(self)
+		return _tripletex_import_repr.TaskData_repr_html(self)
 
-from UserList import UserList
 class TaskList(UserList):
-	pass
+	def __init__(self, data):
+		self.data = data
+		sdict
+
+	def _repr_html_(self):
+		columns = ['Task Name', 'id', 'Users', 'Total Hours', 'Current Worked',
+		           'Update Worked', 'Current Remaining', 'Change']
+		rows = []
+		for task in self:
+			#current_worked_days = task['current_values']['worked']
+			total_hours         = task['total_hours']
+			total_days          = round(total_hours / HOURS_DAY, ROUND)
+			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
+			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
+			rows.append([task['code'],
+			             task['id'],
+			             ', '.join(task.users.keys()),
+			             round(total_hours, ROUND),
+			             task['current_values']['worked'],
+			             round(total_hours / HOURS_DAY, ROUND),
+			             task['current_values']['remaining'],
+			             task['current_values']['worked'] != total_days])
+		rows = sorted(rows, key=lambda x: x[0])
+		import jinja2
+		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+		html = html.render(headers=columns, rows=rows)
+		return html
+
+	def changes(self):
+		tasks = []
+		for task in self:
+			if task['current_values']['worked'] != task['total_hours']:
+				tasks.append(task)
+		return TaskList(tasks)
 
 
-
-
-def apply_timelogs_to_tasks(tripletex_data):
+def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	"""
 	Extract the relevant  the Tripletex entry for each shot's sequence. Each entry shows all
 	the hours worked and all the artists for each step on the sequence, and is
@@ -569,7 +579,7 @@ def apply_timelogs_to_tasks(tripletex_data):
 	while the actual tasks are on a shot by shot basis. We should support both
 	sequence based and shot-based workflows at some point in the future
 	"""
-	assert isinstance(tripletex_data, TripletexReader)
+	#assert isinstance(tasks, TripletexReader)
 	import qshot.api as api
 	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
@@ -579,23 +589,23 @@ def apply_timelogs_to_tasks(tripletex_data):
 ##	isinstance(shots, api.ShotList)
 ##	shots.fetch_tasks()
 
-	ttasks = dict((x['id'],x) for x in tripletex_data.tasks)
-	#task_ids = [x['id'] for x in tripletex_data.tasks]
-	db_tasks = m.Task.find(m.Task.id.in_(ttasks.keys()))
+	task_ids = [x['id'] for x in task_entries]
+	task_entries = dict((x['id'],x) for x in task_entries)
+	db_tasks = m.Task.find(m.Task.id.in_(task_ids))
 	#dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 
 	UPDATES = {}
 	updates_text = []
 	for dbtask in db_tasks: # ttask = tripletex_data.tasks[0]
-		ttask = ttasks.get(dbtask.id)
-		if ttask:
+		txtask = task_entries.get(dbtask.id)
+		if txtask:
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 						          'id': dbtask.id}
-			tasksum = ttask['metadata']
+			#tasksum = task['metadata']
 
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
-			worked = round(tasksum['total_hours'] / HOURS_DAY, ROUND)
+			worked = round(txtask['total_hours'] / HOURS_DAY, ROUND)
 
 			if worked != dbtask.worked:
 				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
@@ -623,9 +633,9 @@ def apply_timelogs_to_tasks(tripletex_data):
 										.format(dbtask.code+':', dbtask.remaining, remaining))
 					UPDATES[dbtask.id]['remaining'] = remaining
 
-			metadata = {'total_hours': tasksum['total_hours'],
-						'days': tasksum['days'],
-						'summary': tasksum['summary']}
+			metadata = {'total_hours': txtask['total_hours'],
+						'days': txtask['days'],
+						'summary': txtask['summary']}
 			dbtask._metadata = str(metadata)
 
 		else:
@@ -652,7 +662,6 @@ def apply_timelogs_to_tasks(tripletex_data):
 
 
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
-	date = Path(tripletex_data._csv_path).modified().datetime
 
 	if UPDATES:
 		print 'CHANGES:'
@@ -661,45 +670,52 @@ def apply_timelogs_to_tasks(tripletex_data):
 ##		for k in sorted(changes.keys()):
 ##			print '{0:<15} {1}'.format(k, changes[k])
 ##		print '-'*50
-		if RAW_INPUT:
+		if raw_input_:
 			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
-	else:
-		if RAW_INPUT:
-			print '\n' + '-'*80
-			print('\nNO CHANGES.')
-			for i in (5,4,3,2,1):
-				print '.'*i
-				time.sleep(1)
+	elif RAW_INPUT:
+		print '\n' + '-'*80
+		print('\nNO CHANGES.')
+		for i in (5,4,3,2,1):
+			print '.'*i
+			time.sleep(1)
 		sys.exit(0)
+	else:
+		print 'No changes to save'
 
-	activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
-		                  name = 'Tripletex update task',
-		                  project_id = db_tasks[0].project_id,
-		                  projectname = db_tasks[0].projectname,
-		                  text = ('Exported from Tripletex %s - %i changes.'
-		                          % (date.strftime('%Y-%m-%d %H.%M.%S'),
-		                             len(updates_text))),
-		                  data = {'source': tripletex_data._csv_path,
-		                          'source_date': date,
-		                          'changes': updates_text})
-	#activity.add_to_session()
+	if UPDATES and commit:
+		date = Path(csv_path).modified().datetime
+		activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
+		                      name = 'Tripletex update task',
+		                      project_id = db_tasks[0].project_id,
+		                      projectname = db_tasks[0].projectname,
+		                      text = ('Exported from Tripletex %s - %i changes.'
+		                              % (date.strftime('%Y-%m-%d %H.%M.%S'),
+		                                 len(updates_text))),
+		                      data = {'source': csv_path,
+		                              'source_date': date,
+		                              'changes': updates_text})
+		#activity.add_to_session()
 
-	result = db.batch_update2(UPDATES)
-	activity.commit()
+		result = db.batch_update2(UPDATES)
+		activity.commit()
+	else:
+		result = None
 	return UPDATES, result
 
 if __name__=='__main__':
 	import time
 	#seqs = read_tripletex_csv(sched_dir + '/tripletex_odd_shots.csv', ['anim'])
-	#apply_timelogs_to_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
-	reader = TripletexReader('elias',
-		                     CSV_DIR + '/tripletex_elias.csv')
+	#update_db_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
+	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
 	#                         steps=['layout','block','anim'])
 	preview = reader.rows()
 	preview._repr_html_()
 	reader.tasks[0]._repr_html_()
-	# apply_timelogs_to_tasks(reader)
+	reader.tasks._repr_html_()
+	reader.tasks.changes()
+	# update_db_tasks(reader)
+	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
 
 
 ##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
@@ -711,7 +727,3 @@ if __name__=='__main__':
 ##		print t, t.remaining
 ##
 ##	t.commit()
-
-
-	print '\nDone'
-	time.sleep(1)
