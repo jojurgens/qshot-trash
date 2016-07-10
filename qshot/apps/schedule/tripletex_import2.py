@@ -184,8 +184,7 @@ class TripletexReader(object):
 
 	def read(self):
 		self._users = self._get_users()
-		(self._tasks_by_name, self._tasks_by_id,
-		 self._steps_in_csv, self._entities) = \
+		(self._tasks_by_name, self._steps_in_csv, self._entities) = \
 			self._get_tasks('Shot', projectname=self._projectname)
 
 		with open(self._csv_path, 'rt') as f:
@@ -234,19 +233,6 @@ class TripletexReader(object):
 				                  '_critical_errors': logentry._critical_errors,
 				                  '_timelog_entry': logentry,
 				                  '_user': logentry._user})
-
-##				dict((k,v) for k,v in logentry.items()
-##				                 if k.startswith('_')
-##				                 and k not in ('_tasks','_import_step','_tasks_unresolved',
-##				                               '_criti)
-####				for x in ('_entities', '_entities_unresolved',
-####						  '_tasks', '_task_entries'):
-####					del(entry_copy[x])
-
-##				entry_copy['_entity_count'] = len(logentry['_tasks'])
-##				#entry_copy['_task'] = task
-##				#entry_copy['_task_id'] = entry_copy['_task']['id']
-##				entry_copy['_timelog_entry'] = logentry
 				ttimelog = TaskTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
@@ -263,6 +249,7 @@ class TripletexReader(object):
 			raw_input('No changes made. Press any key to quit.')
 			sys.exit(0)
 		self._make_summary()
+		sdict
 
 
 	def _get_tasks(self, entity_type_DEPRECATED, projectname): # bad mofo hack
@@ -279,8 +266,8 @@ class TripletexReader(object):
 		task_linked_entities = sorted(set(task_linked_entities))
 		steps = list(set([x['step'] for x in tasks]))
 		tasks_by_name = dict((x['code'],x) for x in tasks)
-		tasks_by_id   = dict((x['id'],x) for x in tasks)
-		return tasks_by_name, tasks_by_id, steps, task_linked_entities
+		#tasks_by_id   = dict((x['id'],x) for x in tasks)
+		return tasks_by_name, steps, task_linked_entities
 
 
 	def _get_users(self):
@@ -295,73 +282,54 @@ class TripletexReader(object):
 
 	def _make_summary(self):
 		task_summaries = {}
-		for timelog_entry in self.logentries_resolved:
-			for task_entry in timelog_entry._task_entries:
+		for task_timelog in self.logentries_resolved:
+			for task_entry in task_timelog._task_entries:
 				#task_id = task_entry.id
 				task_summaries.setdefault(task_entry.id, {'total_hours':0,
-				                                          'task_id': task_entry.id,
+				                                          'id': task_entry.id,
 				                                          'days':[],
 				                                          'text': [],
 				                                          'users':{},
-				                                          '_timelog_entries':[]
+				                                          '_task_timelogs':[]
 				                                          })
 
-				task_summaries[task_entry.id]['_timelog_entries'].append(task_entry)
-		del(timelog_entry, task_entry)
+				task_summaries[task_entry.id]['_task_timelogs'].append(task_entry)
+		del(task_timelog, task_entry)
 
 		for task_id, tasksum_data in task_summaries.items():
-			for timelog_entry in tasksum_data['_timelog_entries']:
-				username = timelog_entry._user['shortname']
+			for task_timelog in tasksum_data['_task_timelogs']:
+				username = task_timelog._user['shortname']
 				tasksum_data['users'].setdefault(username, {'days': [],
 								                            'total_hours': 0,
 								                            'text':[]})
-				row_data = {'step':  timelog_entry.step,
+				row_data = {'step':  task_timelog.step,
 							'user':  username,
-							'date':  timelog_entry.date,
-							'hours': timelog_entry.hours,
-							'_timelog_entry': timelog_entry,
+							'date':  task_timelog.date,
+							'hours': task_timelog.hours,
+							'_timelog_entry': task_timelog,
 							'text':  ('{0} - {1}: {2} hours'\
-								      .format(timelog_entry.date, username,
-				                              round(timelog_entry.hours,1)))}
+								      .format(task_timelog.date, username,
+				                              round(task_timelog.hours,1)))}
 				row_data['_uuid'] = id(row_data)
 
 				tasksum_data['users'][username]['days'].append(row_data)
 				tasksum_data['days'].append(row_data)
 				tasksum_data['text'].append(row_data['text'])
-				tasksum_data['users'][username]['total_hours'] += timelog_entry.hours
-				tasksum_data['total_hours'] += timelog_entry.hours
-				del(timelog_entry, username, row_data)
+				tasksum_data['users'][username]['total_hours'] += task_timelog.hours
+				tasksum_data['total_hours'] += task_timelog.hours
+				del(task_timelog, username, row_data)
 			del(task_id, tasksum_data)
 
 		self.task_summaries = []
 		for task_id, tasksum_data in task_summaries.items():
-			task = self._tasks_by_id.get(task_id)
-			task['metadata'] = TaskSummary(text = tasksum_data['text'],
-						                   total_hours =  tasksum_data['total_hours'],
-						                   users = tasksum_data['users'],
-						                   #summary = [],
-						                   days = sorted(tasksum_data['days'], key=lambda x: x['date']))
-			self.task_summaries.append(task)
-####		self
-####
-####		tasks_all = dict((x['id'],x) for x in self._tasks_by_name)
-####		update_
-####		for code, data in entities.items():
-####			for step, step_entry in data.items():
-####				if step == 'total_hours': continue
-##			for username, user_data in tasksum_data['users'].items():
-##				# should combine this with loop above
-##				user_entry = {
-##			        'user':        username,
-##			        'actual_days': len(user_data['days']),
-##			        'days':        round(user_data['total_hours'] / HOURS_DAY, 1),
-##			        'start':       user_data['days'][0]['date'],
-##			        'end':         user_data['days'][-1]['date']
-##			    }
-##				task['metadata']['summary'].append(user_entry)
-##
-##			task['metadata']._cleanup()
-##		#return task_summaries
+			#task = self._tasks_by_id.get(task_id)
+			task_summary = TaskUpdateData(text        = tasksum_data['text'],
+			                              code        = tasksum_data['_task_timelogs'][0]['code'],
+			                              id          = task_id,
+			                              total_hours =  tasksum_data['total_hours'],
+			                              users       = tasksum_data['users'],
+			                              days        = sorted(tasksum_data['days'], key=lambda x: x['date']))
+			self.task_summaries.append(task_summary)
 
 
 	def print_logentries(self):
@@ -372,6 +340,9 @@ class TripletexReader(object):
 		print 'UNRESOLVED: %i' % len(self.logentries_unresolved)
 		print 'IGNORED:    %i' % len(self.logentries_no_step)
 
+	def get_task(self, code):
+		tasks = dict((x.code, x) for x in self.task_summaries)
+		return tasks[code]
 
 	def print_tasks(self):
 		tasks_all = dict((x['id'],x) for x in self._tasks_by_name.values())
@@ -490,12 +461,12 @@ class TripletexReader(object):
 				return html
 		return LKKLKLK(self.logentries_resolved, **filters)
 
+
 class TimeLogEntry(sdict):
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data):
 		self._critical_errors = []
 		self._step = data[NAME].split(' ')[-1].lower()
-		#self._tasks = []
 		self._entities_unresolved = []
 		self._tasks_unresolved = []
 		self._import_steps = import_steps
@@ -517,8 +488,6 @@ class TimeLogEntry(sdict):
 			raise Exception('no comment')
 
 		self._parse_comment(tasks_all, task_linked_entities)
-		#TITS0 = self._tasks[0]
-		#TITS = self._tasks
 		self._set_row_step_etype(import_steps)
 		self._set_user(users)
 		self._set_hours()
@@ -561,6 +530,7 @@ class TimeLogEntry(sdict):
 				hours = None
 			self._tasks.append({'entity': entity,
 			                    'hours': hours,
+			                    'step': self._step,
 			                    #'task': None,
 			                    'date': self.data[DATE]})
 			task_code = entity + '_' + self._step
@@ -669,9 +639,9 @@ class TaskTimeLog(sdict):
 	def __init__(self, *args, **kwargs):
 		super(TaskTimeLog, self).__init__(*args, **kwargs)
 
-class TaskSummary(sdict):
+class TaskUpdateData(sdict):
 	def __init__(self, *args, **kwargs):
-		super(TaskSummary, self).__init__(*args, **kwargs)
+		super(TaskUpdateData, self).__init__(*args, **kwargs)
 		self.summary = []
 		for username, user_data in self.users.items():
 			# should combine this with loop above
@@ -692,6 +662,37 @@ class TaskSummary(sdict):
 			for k, v in day.items():
 				if k.startswith('_'):
 					del(day[k])
+
+
+	def __repr__(self):
+		return "<TaskUpdateData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
+			   .format(code=self.code, id=self.id,
+		               total_hours = round(self.total_hours,1),
+		               num_days = len(self.days),
+				       usernames = ', '.join(self.users.keys()),
+				       address = hex(id(self)).upper().replace('X', 'x'))
+
+	def _repr_html_(self):
+		text = ('<b>{code}</b> ({id}) - <br>{usernames} - {num_days} days/{total_hours} hours')\
+		    .format(code=self.code, id=self.id,
+		            total_hours = round(self.total_hours, 1),
+		            num_days = len(self.days),
+		            usernames= ', '.join(self.users.keys()))
+		columns = ['date','hours','user', 'user_total']
+		rows = []
+		for day in self.days:
+			user_entry = self.users[day['user']]
+			rows.append([day['date'],
+			             round(day['hours'],1),
+			             day['user'],
+			             round(user_entry['total_hours'], 1)])
+
+		import jinja2
+		table = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+		table = table.render(headers=columns, rows=rows)
+		table = table.replace('table-condensed"',' table-condensed; table-layout:fixed" ')
+		table = table.replace('"font-size:12px"','"font-size:12px; width:400px"')
+		return text + '<br>' + table
 
 
 
@@ -862,6 +863,7 @@ if __name__=='__main__':
 	#                         steps=['layout','block','anim'])
 	preview = reader.preview()
 	preview._repr_html_()
+	reader.task_summaries[0]._repr_html_()
 	# apply_timelogs_to_tasks(reader)
 
 
