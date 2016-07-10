@@ -1,0 +1,166 @@
+import datetime as dt
+import qshot
+
+def repr_tripletext_reader(self):
+	def shorten_data(x, max_len=300):
+		x = str(x)
+		if len(x) > max_len+2:
+			x = '<i>%i items:<br></i> %s ... %s' % (len(v),  x[:max_len], x[-1])
+		x = x.replace(" u'", " '")\
+		    .replace('{','&#123;')\
+		    .replace('}','&#125;')
+		return x
+
+	columns = [k for k in sorted(self.__dict__.keys())
+	           if not k.startswith('__')]
+	data = {}
+	for k, v in self.__dict__.items():
+		if k in ('_import_steps','_entities','_steps_in_csv',):
+			data[k] = shorten_data(v)
+		elif isinstance(v, (list, set, tuple, dict)):
+			data[k] = '<i>%i items' % len(v)
+		else:
+			data[k] = v
+
+	reload(qshot._ipython)
+	return qshot._ipython.property_list(data, columns)
+
+
+class LKKLKLK(object):
+	columns = ['date_pretty', 'uke',  'dato', '_user', '_task', '_step', 'total_hours', 'task_hours', 'kommentar']
+	headers = ['date_pretty', 'Week', 'Date', 'User',   'Task', 'Step',  'Total Hours', 'Task Hours', 'Tx Comment']
+
+	def __init__(self, data, **filters):
+		self.data = data
+		self.filters = filters
+		for k in ('date','min_date','max_date'):
+			if filters[k]:
+				filters[k] = dt.datetime.strptime(filters[k], '%Y-%m-%d').date()
+
+	def _repr_html_(self):
+		from tripletex_import2 import HOURS, ROUND
+		ff = self.filters
+		rows = []
+		for timelog_entry in self.data:
+			#for task in task_ti
+			entities = [x['entity'] for x in timelog_entry._task_entries]
+			for task in timelog_entry._task_entries:
+				entry = []
+
+				total_hours = timelog_entry[HOURS]
+				task_hours = task['hours']
+				if ff['step'] and ff['step'].lower() != timelog_entry['_step']:
+					continue
+				if ff['entity'] and ff['entity'] != task['entity']:
+					continue
+				if ff['user'] \
+			       and timelog_entry['_user']['shortname'].lower() != ff['user'].lower():
+					continue
+				if ff['hours'] and int(task_hours) != int(ff['hours']):
+					continue
+				if ff['min_hours'] and task_hours < ff['min_hours']:
+					continue
+				if ff['max_hours'] and task_hours > ff['max_hours']:
+					continue
+				if ff['week'] and int(timelog_entry['uke']) != int(ff['week']):
+					continue
+
+				if ff['min_date'] or ff['max_date'] or ff['date']:
+					date = dt.datetime.strptime(timelog_entry['dato'], '%Y-%m-%d').date()
+					if ff['min_date'] and date < ff['min_date']:
+						continue
+					if ff['max_date'] and date > ff['max_date']:
+						continue
+					if ff['date'] and date != ff['date']:
+						continue
+
+				for k in self.columns:
+					if k=='date_pretty':
+						date = dt.datetime.strptime(task['date'], '%Y-%m-%d')
+						entry.append(date.strftime('%a, %B %d'))
+					elif k=='total_hours':
+						entry.append(round(total_hours, ROUND))
+					elif k=='task_hours':
+						entry.append(round(task_hours, ROUND))
+					elif k=='_task':
+						entry.append('<b>%s</b><font color=grey> - %i</font>' % (task['code'],task['id']))
+					elif k=='_user':
+						entry.append(timelog_entry['_user']['shortname'])
+					elif k=='entities':
+						entry.append(', '.join(entities))
+					else:
+						try:
+							entry.append(unicode(timelog_entry[k]))
+						except UnicodeDecodeError:
+							entry.append('<font color=lightgrey>&aelig;&oslash;&aring; display error</font>')
+				rows.append(entry)
+
+		import jinja2
+		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+		html = html.render(headers=self.headers, rows=rows)
+		return html
+
+
+def TaskUpdateData_repr(self):
+	from tripletex_import2 import ROUND
+	return "<_TaskUpdateData({code}:{id}) {usernames} - {num_days} days/{total_hours} hours at {address}>"\
+           .format(code=self.code, id=self.id,
+                   total_hours = round(self.total_hours, ROUND),
+                   num_days = len(self.days),
+                   usernames = ', '.join(self.users.keys()),
+                   address = hex(id(self)).upper().replace('X', 'x'))
+
+
+def TaskUpdateData_repr_html(self):
+	from tripletex_import2 import ROUND
+	text = ('<b>{code}</b> ({id}) - <br>{usernames} - {num_days} days/{total_hours} hours')\
+        .format(code=self.code, id=self.id,
+                total_hours = round(self.total_hours, ROUND),
+                num_days = len(self.days),
+                usernames= ', '.join(self.users.keys()))
+	columns = ['date', 'user', 'hours', 'user_total', 'task_total']
+	rows = []
+	for day in self.days:
+		user_entry = self.users[day['user']]
+		rows.append([day['date'],
+	                 day['user'],
+	                 round(day['hours'], ROUND),
+	                 round(user_entry['total_hours'], ROUND),
+	                 round(self.total_hours, ROUND)])
+
+	import jinja2
+	table = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+	table = table.render(headers=columns, rows=rows)
+	table = table.replace('table-condensed"',' table-condensed; table-layout:fixed" ')
+	table = table.replace('"font-size:12px"','"font-size:12px; width:400px"')
+	return text + '<br>' + table
+
+# TimeLogEntry
+##	def print_(self):
+##		entry = self
+##		if self['_entities_unresolved']:
+##			unresolved = "\n  UNRESOLVED: %s" % self['_entities_unresolved']
+##		else:
+##			unresolved = ''
+##		data = dict(name     = self.data[NAME],
+##		            user     = self.data['ansatt'],
+##		            date     = self.data['dato'],
+##		            comment  = self.data[COMMENT],
+##		            tasks    = [x['code'] for x in self['_tasks']],
+##		            #entities = self['_entities'],
+##		            unresolved = unresolved,
+##		            total    = self.data[HOURS])
+##
+##		text = ("\n'{name}' - {user}, {date}"
+##		        "\n     comment: '{comment}'"
+##		        "\n       tasks: {tasks}"
+##		        "\n    entities: {entities}"
+##		        "{unresolved}"
+##		        "\ntotal hours: {total}")
+##
+####		text = "{step}:{entities} - {user}, {date}"\
+####			.format(step = self._step,
+####				    user     = entry['ansatt'],
+####				    date     = entry['dato'],
+####				    entities = ','.join(entry['_entities']))
+##		print text.format(data)
