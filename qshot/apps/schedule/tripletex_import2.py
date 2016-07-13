@@ -207,9 +207,10 @@ class TripletexReader(object):
 		 self._task_timelogs) = [], [], [], [], []
 
 		for row in self._rows:
-			if not row[COMMENT] \
-			   or not any([row[NAME].lower().startswith(x)
-						   for x in ('asset','seq','sequence','shot')]):
+			if not row[COMMENT]:
+				self.logentries_ignored.append(row)
+			elif not any([row[NAME].lower().startswith(x)
+			              for x in ('asset','seq','sequence','shot')]):
 				self.logentries_ignored.append(row)
 				del(row)
 			else:
@@ -235,7 +236,9 @@ class TripletexReader(object):
 				                  'step': logentry._step,
 				                  '_critical_errors': logentry._critical_errors,
 				                  '_timelog_entry': logentry,
-				                  '_user': logentry._user})
+				                  '_user': logentry._user,
+				                  '_curent_value_remaining': task['_curent_value_remaining'],
+				                  '_curent_value_remaining': task['_curent_value_remaining']})
 				ttimelog = TaskTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
@@ -262,7 +265,6 @@ class TripletexReader(object):
 		                    " remaining AS _curent_value_remaining"
 		                    " FROM Task"
 				            " WHERE projectname='%s'"
-				            " AND link_type IN ('Asset','Sequence')"
 				            " AND retired=0"
 				            " ORDER BY code")
 				           % (projectname))
@@ -332,7 +334,8 @@ class TripletexReader(object):
 		tasks = []
 		for task_id, tasksum_data in task_summaries.items():
 			#task = self._tasks_by_id.get(task_id)
-			task_summary = TaskData(text        = tasksum_data['text'],
+			task_summary = TaskData(reader=self,
+			                        text        = tasksum_data['text'],
 			                        code        = tasksum_data['_task_timelogs'][0]['code'],
 			                        id          = task_id,
 			                        total_hours = tasksum_data['total_hours'],
@@ -385,6 +388,7 @@ class TimeLogEntry(sdict):
 		self._step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		self._tasks_unresolved = []
+		self._no_task_found = []
 		self._import_steps = import_steps
 
 		data[HOURS] = float(data[HOURS].replace(',','.'))
@@ -417,6 +421,8 @@ class TimeLogEntry(sdict):
 
 
 	def _parse_comment(self, all_tasks, task_linked_entities):
+		if self[COMMENT]=='ASSET: Starta med gjennomgang av Elias assets.':
+			self
 		entities_hours = {}
 		words = re.sub(' +',' ',self[COMMENT].lower().replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
@@ -441,11 +447,19 @@ class TimeLogEntry(sdict):
 				hours = float(hours)
 			else:
 				hours = None
+			task_code = entity + '_' + self._step
+			if task_code not in all_tasks.keys():
+				self._no_task_found.append([entity, hours])
+				try:
+					print 'No matching task: %s %s, %s - "%s"' % (self[NAME], self[USER], self.dato, self[COMMENT])
+				except:
+					print 'No matching task: %s - "%s"' % (self.dato, self[COMMENT])
+				continue
+
 			self._tasks.append({'entity': entity,
 			                    'hours': hours,
 			                    'step': self._step,
 			                    'date': self.data[DATE]})
-			task_code = entity + '_' + self._step
 			if task_code in all_tasks.keys():
 				self._tasks[-1].update(all_tasks[task_code])
 
@@ -496,8 +510,9 @@ class TimeLogEntry(sdict):
 
 class TaskTimeLog(sdict):
 	def __init__(self, *args, **kwargs):
+		sdict
 		super(TaskTimeLog, self).__init__(*args, **kwargs)
-
+		self.fuck = 1
 
 
 class TaskData(sdict):
@@ -537,13 +552,14 @@ class TaskList(UserList):
 		sdict
 
 	def _repr_html_(self):
-		columns = ['Task Name', 'id', 'Users', 'Total Hours', 'Current Worked',
-		           'Update Worked', 'Current Remaining', 'Change']
+		columns = ['<br>Task Name', '<br>id', '<br>Users', 'Total<br>Hours',
+		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
 		rows = []
 		for task in self:
 			#current_worked_days = task['current_values']['worked']
 			total_hours         = task['total_hours']
 			total_days          = round(total_hours / HOURS_DAY, ROUND)
+			change              = task['current_values']['worked'] != total_days
 			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
 			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
 			rows.append([task['code'],
@@ -553,7 +569,7 @@ class TaskList(UserList):
 			             task['current_values']['worked'],
 			             round(total_hours / HOURS_DAY, ROUND),
 			             task['current_values']['remaining'],
-			             task['current_values']['worked'] != total_days])
+			             change])
 		rows = sorted(rows, key=lambda x: x[0])
 		import jinja2
 		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
@@ -563,7 +579,10 @@ class TaskList(UserList):
 	def changes(self):
 		tasks = []
 		for task in self:
-			if task['current_values']['worked'] != task['total_hours']:
+			total_hours         = task['total_hours']
+			total_days          = round(total_hours / HOURS_DAY, ROUND)
+			change              = task['current_values']['worked'] != total_days
+			if change:
 				tasks.append(task)
 		return TaskList(tasks)
 
@@ -715,7 +734,7 @@ if __name__=='__main__':
 	reader.tasks._repr_html_()
 	reader.tasks.changes()
 	# update_db_tasks(reader)
-	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
+	updates, result = update_db_tasks(reader.tasks, False, reader._csv_path)
 
 
 ##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
