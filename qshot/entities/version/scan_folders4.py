@@ -279,21 +279,21 @@ class SearchShotFolder(object):
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions, self.files = find_versions_on_disk(
-		    self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(self.step,
+		                                                  metadata=self.metadata, **args)
 		return self.versions
 
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 1, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                          render_subdirs=None,
+                          metadata = None,
+                          cut_in = None,
+                          cut_out = None,
+                          minimum_length = 1, # project config
+                          get_dates = True,
+                          get_size = True,
+                          prnt = True,
+                          exclude_filetypes = None,
+                          **swallow):
 
 	if not render_subdirs:
 		return [], []
@@ -660,11 +660,6 @@ def set_master(versions, step, take=None, commit=False):
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-##	if 'q666' in versions[0].code:
-##		return
-	# Why THE FUCK did  do this?
-	#if 'q098.0' in versions[0].code:
-	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')
@@ -726,10 +721,11 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = take.main
 			except:
 				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
-			#if 'anim1' in versions[0].code or step=='comp':
-			#	versions[0].master = True
 		else:
-			versions[0].master = True # hnggggh, takes
+			# Assuming that this is playblast or comp, we'll simpy set the latest
+			# one to master. This needs improving!
+			versions[0].master = True
+
 	if commit:
 		Version.commit()
 
@@ -853,7 +849,6 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-MORE_THAN_ONE = []
 def scan_shot(project,
               shot,
               step,
@@ -881,34 +876,15 @@ def scan_shot(project,
 	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
-
 	if not versions_on_disk:
 		PRINT('No versions on %s' % shot, flush=True)
 		return []
-
-	if len(versions_on_disk)>1:
-		MORE_THAN_ONE.append((shot, versions_on_disk))
-##		print 'MORE THAN ONE', shot
-
-	##	for v in versions_on_disk:
-	##		v._SHOT_OBJ = shot
-	##		v.step = step
-	"""
-	code = None,
-					  name = None,
-					  layer = None,
-					  step = None,
-					  project = None,
-					  sequence = None,
-					  shot = None,
-					  take = None,
-					  commit = True)
-	"""
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
 	    save_versions(project.path_root, versions_on_disk, db_versions,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
+
 	for v in db_versions_new + db_versions_updated:
 		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
 	PRINT('Updated Qshot versions on %s %s in %s seconds' \
@@ -918,12 +894,14 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleanimg. Only refresh if outdated
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		filmstrip.do_filmstrip_lalala(project,
-				                      refresh=refresh_thumbnail,
-				                      versions=db_versions,
-				                      print_=True)
+		# Usually thumbnails are created afterwards when running scan_folders_command_4
+		# When blasting, this function ids called directly.
+		# Todo: Run whole scan in thread while blasting
+		#raise Exception('No, dont call this')
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_filmstrip(db_versions_new + db_versions_updated,
+		                                 refresh=None)
+
 	return db_versions_new + db_versions_updated
 
 
