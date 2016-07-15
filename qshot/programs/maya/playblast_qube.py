@@ -1,13 +1,16 @@
-import os
-import time
+import os, sys, time
 import socket
 from fnmatch import fnmatch
 from socket import gethostname
 from qshot.lib.qpath import Path #!
-import qrender.submit.renderargs as ra
-import qrender.submit.submit as qsubmit
-reload(ra)
-reload(ra)
+try:
+	import qrender.submit.renderargs as ra
+	import qrender.submit.submit as qsubmit
+except:
+	# faen i helvete
+	sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages\qrender\qrender_2_3')
+	import qrender.submit.renderargs as ra
+	import qrender.submit.submit as qsubmit
 import qshot
 
 USERNAME = os.environ.get('USERNAME', os.environ.get('USER'))
