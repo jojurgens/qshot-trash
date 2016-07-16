@@ -77,6 +77,26 @@ LIST_TABLE_TEMPLATE = u"""
 {% endfor %}
  </table>"""
 
+LIST_TABLE_TEMPLATE_ROWCOLORS = u"""
+<!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for row in rows %}
+    <tr class={{ row.color }}>
+    {% for k in columns %}
+        <td >{{ row[k] }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+
 def import_animatic__EditPath(self):
 	import jinja2
 	title = False

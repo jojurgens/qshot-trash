@@ -15,9 +15,9 @@ def repr_tripletext_reader(self):
 	           if not k.startswith('__')]
 	data = {}
 	for k, v in self.__dict__.items():
-		if k in ('_import_steps','_entities','_steps_in_csv',):
+		if k in ('_import_steps','_entities','_steps_in_csv'):
 			data[k] = shorten_data(v)
-		elif isinstance(v, (list, set, tuple, dict)):
+		elif isinstance(v, (list, set, tuple, dict)) or k=='tasks':
 			data[k] = '<i>%i items' % len(v)
 		else:
 			data[k] = v
@@ -27,8 +27,8 @@ def repr_tripletext_reader(self):
 
 
 class LKKLKLK(object):
-	columns = ['date_pretty', 'uke',  'dato', '_user', '_task', '_step', 'total_hours', 'task_hours', 'kommentar']
-	headers = ['date_pretty', 'Week', 'Date', 'User',   'Task', 'Step',  'Total Hours', 'Task Hours', 'Tx Comment']
+	columns = ['uke',  'dato', 'date_pretty', '_user', '_step', 'total_hours', '_task', 'task_hours', '_wordstring']
+	headers = ['<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
 
 	def __init__(self, data, **filters):
 		self.data = data
@@ -45,10 +45,11 @@ class LKKLKLK(object):
 			#for task in task_ti
 			entities = [x['entity'] for x in timelog_entry._task_entries]
 			for task in timelog_entry._task_entries:
-				entry = []
 
 				total_hours = timelog_entry[HOURS]
 				task_hours = task['hours']
+				if ff['unresolved'] and not timelog_entry._words_unresolved:
+					continue
 				if ff['step'] and ff['step'].lower() != timelog_entry['_step']:
 					continue
 				if ff['entity'] and ff['entity'] != task['entity']:
@@ -74,7 +75,10 @@ class LKKLKLK(object):
 					if ff['date'] and date != ff['date']:
 						continue
 
+				entry = []
 				for k in self.columns:
+##					if k=='unresolved':
+##						entry.append(len(timelog_entry._words_unresolved))
 					if k=='date_pretty':
 						date = dt.datetime.strptime(task['date'], '%Y-%m-%d')
 						entry.append(date.strftime('%a, %B %d'))
@@ -93,11 +97,26 @@ class LKKLKLK(object):
 							entry.append(unicode(timelog_entry[k]))
 						except UnicodeDecodeError:
 							entry.append('<font color=lightgrey>&aelig;&oslash;&aring; display error</font>')
+				entry = dict(zip(self.columns, entry))
 				rows.append(entry)
+		rows_by_date = dict(((x['_user'],x['dato']),[]) for x in rows)
+		for row in rows:
+			rows_by_date[(row['_user'],row['dato'])].append(row)
+		rows2 = []
+		colors = ['success','info','warning','danger']
+		i = 0
+		for date, rows in rows_by_date.items():
+			for r in rows:
+				r['color'] = colors[i]
+			if i==3:
+				i = 0
+			else:
+				i += 1
+			rows2.extend(rows)
 
 		import jinja2
-		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
-		html = html.render(headers=self.headers, rows=rows)
+		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE_ROWCOLORS)
+		html = html.render(headers=self.headers, columns=self.columns, rows=rows2)
 		return html
 
 

@@ -98,9 +98,10 @@ from __future__ import division
 import os,sys
 import datetime as dt
 import csv
-import StringIO
 import re
 from UserList import UserList
+import warnings
+warnings.simplefilter('ignore', UnicodeWarning)
 
 
 TEST = """
@@ -132,10 +133,19 @@ HOURS_DAY     = 7.5
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
 ROUND = 1
+IGNORE = [
+    ['Frode Mohrsen','2016-01-21'],
+    ['Frode Mohrsen','2016-01-25'],
+    ['Frode Mohrsen','2016-01-26'],
+    ['Frode Mohrsen','2016-01-27'],
+    ['Frode Mohrsen','2016-01-28'],
+    ['Frode Mohrsen','2016-01-29'],
+    ['Frode Mohrsen','2016-02-01'],
+    ['Frode Mohrsen','2016-02-02'],
+    ['Frode Mohrsen','2016-03-17'],]
 
 if RAW_INPUT:
 	print 'Running Tripletex Sync'
-	print "Ignore Unicode error messages, it's just Python being a bore"
 	print '-'*80
 
 #-------------------------------------------------------------------------------
@@ -148,29 +158,34 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot import Path, sdict
+import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr
 
+import database_config
+if database_config.mysql_hostname=='localhost':
+	warnings.warn(database_config.mysql_url)
+
 # ------------------------------------------------------------------------------
 # Check for duplicate tasks. Old Qshot bug
-##if __name__=='__main__':
-##    check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-##                              " WHERE projectname in ('elias','odd')"
-##                              " AND LINK_TYPE='Shot'"
-##                              " AND retired=0"
-##                              " GROUP BY projectname, code"))
-##    dupes = []
-##    for c in check_dupes:
-##        if c['COUNT(code)'] > 1:
-##            dupes.append(str(c))
-##    if dupes:
-##        print '-'*50
-##        print 'DUPLICATE TASKS:'
-##        print '\n'.join(dupes)
-##        raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
+if __name__=='__main__':
+	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
+                              " WHERE projectname in ('elias','odd')"
+                              " AND LINK_TYPE='Shot'"
+                              " AND retired=0"
+                              " GROUP BY projectname, code"))
+	dupes = []
+	for c in check_dupes:
+		if c['COUNT(code)'] > 1:
+			dupes.append(str(c))
+	if dupes:
+		print '-'*50
+		print 'DUPLICATE TASKS:'
+		print '\n'.join(dupes)
+		raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
@@ -207,7 +222,10 @@ class TripletexReader(object):
 		 self._task_timelogs) = [], [], [], [], []
 
 		for row in self._rows:
-			if not row[COMMENT]:
+			if [row[USER], row[DATE]] in IGNORE:
+##				print 'ignoring', [row[USER], row[DATE], row[COMMENT]]
+				self.logentries_ignored.append(row)
+			elif not row[COMMENT]:
 				self.logentries_ignored.append(row)
 			elif not any([row[NAME].lower().startswith(x)
 			              for x in ('asset','seq','sequence','shot')]):
@@ -244,8 +262,9 @@ class TripletexReader(object):
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
 			del(logentry)
-		tasks = self._make_summary()
-		self.tasks = TaskList(tasks)
+		if not self.logentries_resolved:
+			print 'No relevant Tripletex entries found in csv. Aborting'
+			return
 
 		if any([x._critical_errors for x in self._task_timelogs]):
 			errors = []
@@ -254,8 +273,13 @@ class TripletexReader(object):
 			errors = sorted(set(errors))
 			print '\nCRITICAL ERRORS:'
 			print '\n'.join(errors)
-			raw_input('No changes made. Press any key to quit.')
-			sys.exit(0)
+			print ('No changes made. Please make sure that the user%s exists in '
+			       'Qshot and the employee id has been set.') % ['','s'][len(x._critical_errors)>1]
+			return
+
+		tasks = self._make_summary()
+		self.tasks = TaskList(tasks)
+
 
 
 	def _get_tasks_from_db(self, entity_type_DEPRECATED, projectname): # bad mofo hack
@@ -266,6 +290,8 @@ class TripletexReader(object):
 		                    " FROM Task"
 				            " WHERE projectname='%s'"
 				            " AND retired=0"
+		                    " AND link_type IN ('Asset','Sequence')"
+		                    " AND step!='stbrd_1'"
 				            " ORDER BY code")
 				           % (projectname))
 		task_linked_entities = []
@@ -373,7 +399,7 @@ class TripletexReader(object):
 		return _tripletex_import_repr.repr_tripletext_reader(self)
 
 
-	def rows(self, step=None, user=None, entity='',
+	def rows(self, step=None, user=None, entity='', unresolved=False,
 	         min_hours=None, max_hours=None, hours=None,
 	         min_date=None, max_date=None, date=None, week=None):
 		filters = locals().copy()
@@ -390,6 +416,7 @@ class TimeLogEntry(sdict):
 		self._tasks_unresolved = []
 		self._no_task_found = []
 		self._import_steps = import_steps
+		self._words = []
 
 		data[HOURS] = float(data[HOURS].replace(',','.'))
 		for k,v in data.items():
@@ -421,24 +448,56 @@ class TimeLogEntry(sdict):
 
 
 	def _parse_comment(self, all_tasks, task_linked_entities):
-		if self[COMMENT]=='ASSET: Starta med gjennomgang av Elias assets.':
-			self
+		# First clean up commas - they're used as separators, but users may
+		# accidentally use commas for decimals instead of dot.
+		commas =  self[COMMENT].strip().split(',')
+		if len(commas)==1:
+			comment = commas[0]
+		else:
+			comment = []
+			for i, chunk in enumerate(commas):
+				if not chunk:
+					pass
+				elif i==len(commas)-1:
+					comment.append(chunk)
+				elif chunk[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
+					comment.append(chunk+'.')
+				else:
+					comment.append(chunk+',')
+
+		# Split comment by comma, look for entries with or without hours specified
+		# For example seq1,seq2 -  seq1:1, seq2:3 - and so on
 		entities_hours = {}
-		words = re.sub(' +',' ',self[COMMENT].lower().replace(',',' '))
+		words = re.sub(' +',' ',''.join(comment).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
+		self._words = words
+		self._words_resolved = []
+		self._words_unresolved = []
 		for w in words:
 			if ':' in w:
-				entity, hours = [x.strip() for x in w.split(':')]
+				entity, hours = [x.strip() for x in w.lower().split(':')]
 			else:
 				entity, hours = w, None
-			# HACK
-			#for st in self._import_steps:
 			if entity.endswith(self._step):
 				entity = entity.replace('_'+self._step, '')
 			if entity in task_linked_entities:
 				entities_hours[entity] = hours
-			elif entity.lower() != self._step:
+				self._words_resolved.append(w)
+			else:#if entity.lower() != self._step:
+				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
+
+		# Hhack to highlight unresolved words in Ipython table
+		# I'm so sorry for this being ugly
+		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
+		for x in self._words_unresolved:
+			#if x in ('model','uv'):
+			#	continue
+			for i, w in enumerate(fy_faen):
+				if x==w.replace(',',''):
+					fy_faen[i] = '<font color=red>%s</font>' % x
+		self._wordstring = self[COMMENT] + '<br>' + ' '.join(fy_faen)
+		self._wordstring = ' '.join(fy_faen)
 
 		# Hook up tasks
 		self._tasks = []
@@ -470,10 +529,12 @@ class TimeLogEntry(sdict):
 		etype = words[0].replace(':','').capitalize()
 		step = words[-1]
 		if step in steps\
-		   and etype in ('Asset','Sequence','Shot'):
+		   and etype in ('Asset','Sequence','Seq','Shot'):
 			self._entity_type, self._step =  etype, step
 		else:
 			self._entity_type, self._step = '', ''
+		if self._entity_type=='Seq':
+			self._entity_type = 'Sequence'
 
 
 	def _set_hours(self):
@@ -501,11 +562,8 @@ class TimeLogEntry(sdict):
 				username = '%s, ' % str(self.ansatt)
 			except:
 				username = ''
-			message = ('Could not find matching user for %semployee id %s.'
-					   ' Please make sure that the user exists in Qshot and the'
-					   ' employee id has been set') % (username, self.ansattnummer)
+			message = ('Could not find matching user for %semployee id %s.') % (username, self.ansattnummer)
 			self._critical_errors.append(message)
-
 
 
 class TaskTimeLog(sdict):
@@ -552,7 +610,7 @@ class TaskList(UserList):
 		sdict
 
 	def _repr_html_(self):
-		columns = ['<br>Task Name', '<br>id', '<br>Users', 'Total<br>Hours',
+		columns = ['<br>Task Name', 'Qshot<br>id', '<br>Users', 'Total<br>Hours',
 		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
 		rows = []
 		for task in self:
@@ -598,8 +656,10 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	while the actual tasks are on a shot by shot basis. We should support both
 	sequence based and shot-based workflows at some point in the future
 	"""
-	#assert isinstance(tasks, TripletexReader)
-	import qshot.api as api
+	if not commit:
+		import warnings
+		warnings.warn('commit is False, so no changes will be applied')
+
 	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
@@ -639,6 +699,11 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 ##			if not dbtask.bid_days or not dbtask.worked:
 ##				dbtask # breakpoint 2016-06-01
 ##				continue
+
+			if dbtask.link_type=='Sequence' and not dbtask.bid_days:
+				seq = dbtask.sequence
+				seq.cut_duration = sum([s.cut_duration for s in seq.shots])
+				dbtask.bid_days = seq.cut_duration / 24 / 120
 
 			if dbtask.bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
@@ -683,7 +748,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
 
 	if UPDATES:
-		print 'CHANGES:'
+		print 'CHANGES:' if commit else 'PREVIEW:'
 		print '\n'.join(updates_text)
 ##		text = []
 ##		for k in sorted(changes.keys()):
@@ -728,6 +793,7 @@ if __name__=='__main__':
 	#update_db_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
 	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
 	#                         steps=['layout','block','anim'])
+	reader.get_task('q002.0_layout')._repr_html_()
 	preview = reader.rows()
 	preview._repr_html_()
 	reader.tasks[0]._repr_html_()
