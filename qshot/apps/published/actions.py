@@ -351,6 +351,10 @@ class _SnapShot_Register_base(Command):
 
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
+		if not MAYA:
+			self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+		else:
+			# TODO: should only show thumbnail dialog if registering curently open file
 		if not self.APP.THINGS['screenGrabDialog']:
 			import snapshot_widget
 			dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
@@ -380,7 +384,7 @@ class _SnapShot_Register_base(Command):
 			self._on_start_grab(dlg)
 			QtCore.QTimer.singleShot(100, lambda: grab())
 		else:
-			pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/thumbnails/qshot_test_project/ProjectFile/1/thumbnail_320.jpg')
+				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 			dlg._gui.screenGrabButton.setImage(pixmap)
 			dlg.pixmap = ''
 			dlg.show()
