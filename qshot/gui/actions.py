@@ -1,9 +1,11 @@
+from warnings import warn
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.gui.widgets as widgets
 from qshot import Path
 import qshot.config as CONFIG
+
 
 class showScheduleWindow(qshot.Command):
 	"""
@@ -85,3 +87,67 @@ def makeCommandButton(parent, text, callback, icon=None, toolTip='', flat=True):
 	if parent and hasattr(parent, 'addWidget'):
 		parent.addWidget(b)
 	return b
+
+
+class DragDropToAsset(qshot.Command):
+	def __init__(self, parent, asset_id, dropped):
+		self.parent = parent
+		self.set_path_root = False
+		self.set_path_ref = False
+		self.asset = None
+		self.asset_id = asset_id
+		self.dropped = dropped
+
+		self.popArgs = {'message': "Added '%s' to asset '%s'",
+		                'timeout': 10000,
+		                'closable': True,
+		                'undoable': True,
+		                'undo_callback': self.undo}
+
+	def main(self):
+		dropped = self.dropped
+		if not Path(dropped[0]).isdir()\
+		   and not any([dropped[0].endswith(x)
+		                for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+			return False
+
+		asset = self.get_asset(self.asset_id)
+		if Path(dropped[0]).isdir():
+			self.set_path_root = True
+			asset.path_root = Path(dropped[0])
+			self.popArgs['message'] = self.popArgs['message'] \
+			    % (asset.path_root.name, asset.code)
+		else:
+			self.set_path_ref = True
+			asset.path_ref = Path(dropped[0]).name
+
+			if not asset.path_root:
+				self.set_path_root = True
+				asset.path_root = Path(dropped[0]).parent
+
+			self.popArgs['message'] = self.popArgs['message'] \
+			    % (asset.path_ref, asset.code)
+
+		self.asset.commit()
+		self.showPopupThing(self.popArgs)
+		self.reloadGrid('_on_received_drop', select_rows=[self.asset_id])
+		return True
+
+	def undo(self):
+		if self.set_path_root:
+			self.asset.path_root = ''
+		if self.set_path_ref:
+			self.asset.path_ref = ''
+		self.asset.commit()
+		self.reloadGrid('_on_received_drop_undo')
+
+	def get_asset(self, id):
+		from qshot.sql.model import Asset
+		self.asset = Asset.find_one(Asset.id==id)
+		return self.asset
+
+	def reloadGrid(self, message, **kwargs): # move to new Command
+		self.parent.reloadGrid(message, **kwargs)
+
+	def showPopupThing(self, args): # move to new Command
+		self.parent.widget.signal_command.emit('showPopupThing', args)

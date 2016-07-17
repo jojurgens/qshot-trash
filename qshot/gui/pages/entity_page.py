@@ -1008,22 +1008,25 @@ class EntityPage(object):
 			dropped[0] = dropped[0][0]['path']
 
 		if self.page_type=='Asset':
-			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
-				if not ass.path_root:
-					ass.path_root = Path(dropped[0]).parent
-				Asset.commit()
-				self.reloadGrid('_on_received_drop')
+			import qshot.gui.actions as actions
+			if actions.DragDropToAsset(self, id, dropped).execute():
 				return
-			elif Path(dropped[0]).isdir():
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_root = Path(dropped[0])
-				Asset.commit()
-				self.reloadGrid('_on_received_drop')
-				return
+##			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+##				from qshot.sql.model import Asset
+##				ass = Asset.find_one(Asset.id==id)
+##				ass.path_ref = Path(dropped[0]).name
+##				if not ass.path_root:
+##					ass.path_root = Path(dropped[0]).parent
+##				Asset.commit()
+##				self.reloadGrid('_on_received_drop')
+##				return
+##			elif Path(dropped[0]).isdir():
+##				from qshot.sql.model import Asset
+##				ass = Asset.find_one(Asset.id==id)
+##				ass.path_root = Path(dropped[0])
+##				Asset.commit()
+##				self.reloadGrid('_on_received_drop')
+##				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
