@@ -119,12 +119,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		if not self.details:
-			# bah, crappy code - can do better:
-			details = self.sidePanel.tabs['Fuxk UO']
-			if isinstance(details, project_details.Details):
-				self.details = details
-			else:
-				return
+			# ugly hack, but this page will be rewritten anyway, so dont bother
+			self.details = self.sidePanel.tabs['Fuxk UO']
+
+		if 'LazyWidget' in str(self.details):
+			if rows:
+				self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+			return
+
 		if rows:
 			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
