@@ -591,7 +591,10 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, error_text='', flush=False, what=''):
+def PRINT(text, error_text='', flush=False, what='', dev=False):
+	if dev and 'qshot-dev' not in __file__:
+		return
+
 	if PRINTING.get(what) is False:
 		return
 	if isinstance(error_text, bool):

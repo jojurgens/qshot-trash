@@ -144,7 +144,6 @@ class SideBar(stateful.StatefulScrollArea):
 
 
 	def get_standard_filters(self, caller=''):
-		warning.warning('Deprectaed method? SideBar.get_standard_filters()')
 ##		if not isinstance(caller, basestring):
 ##			raise TypeError('caller')
 ##		self.__critical('%s-SideBar.get_filters() - called from %s' \

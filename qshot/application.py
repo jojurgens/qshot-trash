@@ -1,4 +1,5 @@
 import os, sys, time
+import warnings
 
 import _qshot_core
 import qshot as _qshot
@@ -438,11 +439,10 @@ class DataReader(QtCore.QObject):
 			return get_dbconfig(filters, loadObject)
 
 		if filters == -1: # no_value break
-			print 'Warning: load filters not set'
-			# no_value break
+			raise Exception('-1')
 			filters = {}
 		elif filters == _qshot.NO_VALUE:
-			print 'Warning: load filters not set'
+			warnings.warn('load filters not set')
 			filters = {}
 		filters = filters or {}
 

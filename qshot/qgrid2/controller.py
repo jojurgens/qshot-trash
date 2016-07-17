@@ -1,4 +1,6 @@
 import sys, time
+import warnings
+
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
@@ -650,7 +652,7 @@ class Controller(QtCore.QObject):
 			item = modelIndex.internalPointer()
 			#print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id').get('value'), basestring):
-				print 'Warning: id is string'
+				warnings.warn('id is string')
 			itemId = item.get('id')
 			#print item.get('id').get('value')
 			if item.get('id').get('value') in new_row_ids:

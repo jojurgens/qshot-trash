@@ -3,6 +3,8 @@ import sys
 import fnmatch
 import weakref
 import datetime as dt
+import warnings
+
 import qshot
 from qshot import Path
 import _qshot_core
@@ -188,7 +190,7 @@ class CommandManager(QtCore.QObject):
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
 		if context:
-			print 'Warning: The `integrator_launch_file` command has no context'
+			warnings.warn('The `integrator_launch_file` command has no context')
 		self._execute_command('integrator_launch_file', filepath, None)
 
 
@@ -355,40 +357,40 @@ class _SnapShot_Register_base(Command):
 			self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
 		else:
 			# TODO: should only show thumbnail dialog if registering curently open file
-		if not self.APP.THINGS['screenGrabDialog']:
-			import snapshot_widget
-			dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
-			                                         restrict_16_9=True,
-			                                         hideParent=True,
-			                                         windowTitle=self._screengrabWindowTitle,
-			                                         message='')
-			dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
-			dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
-			#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
-			dlg.ok.connect(lambda *x: self._do_it(*x))
-			self.APP.THINGS['screenGrabDialog'].append(weakref.proxy(dlg))
-		else:
-			dlg = self.APP.THINGS['screenGrabDialog'][-1]
+			if not self.APP.THINGS['screenGrabDialog']:
+				import snapshot_widget
+				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
+					                                     restrict_16_9=True,
+					                                     hideParent=True,
+					                                     windowTitle=self._screengrabWindowTitle,
+					                                     message='')
+				dlg._gui.screenGrabButton.startGrab.connect(lambda: self._on_start_grab(dlg))
+				dlg._gui.screenGrabButton.endGrab.connect(lambda: self._on_end_grab(dlg))
+				#dlg._gui.screenGrabButton.after_grab = self._on_end_grab
+				dlg.ok.connect(lambda *x: self._do_it(*x))
+				self.APP.THINGS['screenGrabDialog'].append(weakref.proxy(dlg))
+			else:
+				dlg = self.APP.THINGS['screenGrabDialog'][-1]
 
-		if MAYA:
-			# We need a little bit of time to hide the main gui, so run the remaining
-			# with a QTimer that waits a tenth of a second before doing anything
-			def grab():
-				CRASH('dlg.grabImage')
-				dlg.grabImage()
-				self._on_end_grab(dlg)
-				self.logEntry('show SaveSnapShotDialog')
-				CRASH('dlg.grabImage done')
-			# Grab a default screenshot of the whole screen, or the Maya/Nuke window
-			# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
-			self._on_start_grab(dlg)
-			QtCore.QTimer.singleShot(100, lambda: grab())
-		else:
+			if MAYA:
+				# We need a little bit of time to hide the main gui, so run the remaining
+				# with a QTimer that waits a tenth of a second before doing anything
+				def grab():
+					CRASH('dlg.grabImage')
+					dlg.grabImage()
+					self._on_end_grab(dlg)
+					self.logEntry('show SaveSnapShotDialog')
+					CRASH('dlg.grabImage done')
+				# Grab a default screenshot of the whole screen, or the Maya/Nuke window
+				# First Hide parent gui, this dialog and Maya/Nuke windows (when applicabole)
+				self._on_start_grab(dlg)
+				QtCore.QTimer.singleShot(100, lambda: grab())
+			else:
 				pixmap = QtGui.QPixmap('S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
-			dlg._gui.screenGrabButton.setImage(pixmap)
-			dlg.pixmap = ''
-			dlg.show()
-			self._on_end_grab(dlg)
+				dlg._gui.screenGrabButton.setImage(pixmap)
+				dlg.pixmap = ''
+				dlg.show()
+				self._on_end_grab(dlg)
 
 
 	def _on_start_grab(self, dialog):

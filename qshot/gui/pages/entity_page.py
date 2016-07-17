@@ -1632,7 +1632,8 @@ class PageConfig(sdict):
 		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\
 		   or (self.project and self.project['code']=='solan2' \
 		       and self.page_type == 'Shot'):
-			print 'WARNING: Forcing dragEnabled on page with Notes'
+			#qshot.PRINT('WARNING: Forcing dragEnabled on page with Notes', dev=True)
+			warnings.warn('WARNING: Forcing dragEnabled on page with Notes', dev=True)
 			gridConfig['enableDragXXX'] = True
 
 		self.setLoadLimit()
