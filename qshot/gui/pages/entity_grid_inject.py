@@ -9,7 +9,7 @@ import qshot.config as CONFIG
 
 
 class GridInject(object):
-	__debug = register_logger(get_logname(__file__)+'.GridInject').debug
+	__log = register_logger(get_logname(__file__)+'.GridInject')
 
 	def INJECT_PROJECT_CHANGES_LALALA(self, changed):
 		"""
@@ -18,9 +18,9 @@ class GridInject(object):
 		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'client', u'PRODUCT'),
 		 ({'code': u'elias', 'id': 1001L, 'type': 'Project'}, 'name', u'NAME')]
 		"""
-		self.__debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
+		self.__log.debug('INJECT_PROJECT_CHANGES_LALALA; %i rows' % len(changed))
 		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
+		rows_by_id     = dict((int(e.rowGetCellValue('id')),e) for e in self.data())
 
 		for ID, key, value in changed:
 			data = entities_by_id[ID['id']]
@@ -35,7 +35,7 @@ class GridInject(object):
 
 ##	def __INJECT_NEW_PROJECT_LALALA(self, new):
 ##		"""Egts all row data"""
-##		self.__debug('__INJCT_NEW_PROJECT_LALALA; %i rows' % len(new))
+##		self.__log.debug('__INJCT_NEW_PROJECT_LALALA; %i rows' % len(new))
 ##		if not isinstance(new, (list,tuple)):
 ##			raise TypeError('39238: Expected list')
 ##		self._afterLoad(new, inject=True,
@@ -63,7 +63,7 @@ class GridInject(object):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
-		self.__debug('')
+		self.__log.debug('')
 
 		#import copy
 		#rows = copy.deepcopy(rows) # seriously? NO, NIGGAH
@@ -76,35 +76,19 @@ class GridInject(object):
 
 		if any([isinstance(x, dict) for x in rows]):
 			# hmmm... not sure at all here we should cast to Entity, bit do it here for now
-			rows = [entitylist.dict_to_entity(x['entity_type'], x)
-			        for x in rows]
+			rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
 
-		self._afterLoad(rows, inject=True, caller='Grid.insertGridRows',
-		                emit_selection_changed=True, highlight=highlight,
-		                selectRows=selectRows, scrollTo=scrollTo)
+		ids = [x['id'] for x in rows]
+		if selectRows is True:
+			selectRows = ids
+		self.LOADER._afterLoad(rows, inject=True, caller='Grid.insertGridRows',
+		                       emit_selection_changed=True, highlight=highlight,
+		                       selectRows=selectRows)
+
+		if scrollTo:
+			self.scrollToById(ids[0])
+
 		self._emit_layoutChanged()
-
-##		if scrollTo:
-##			# todo: try to do this on first AND last row
-##			# todo: Have a Controller.ensureVisible() method
-##			self.view2().scrollTo(new_rows[0], QtGui.QAbstractItemView.EnsureVisible)
-
-##		new_row_ids = [x['id'] for x in rows]
-##		new_row_indexes = []
-##		view = self.view2()
-##		for modelIndex in view.getIndexes():
-##			item = modelIndex.internalPointer()
-##			#print "   item.get('id')['value']", item.get('id')['value'], item
-##			if isinstance(item.get('id').get('value'), basestring):
-##				print 'Warning: id is string'
-##			itemId = item.get('id')
-##			print item.get('id').get('value')
-##			if item.get('id').get('value') in new_row_ids:
-##				new_row_indexes.append(modelIndex)
-##
-##		if new_row_indexes:
-##			view.selectRows(new_row_indexes)
-##			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def inject2(self, changed, load_id=None):
@@ -114,7 +98,7 @@ class GridInject(object):
 		 [25905, 'thumbnail', u"{'filmstrip_sizes': '320', ..."],
 
 		"""
-		self.__debug('inject2; %i rows' % len(changed))
+		self.__log.debug('inject2; %i rows' % len(changed))
 		if changed and changed[0][1] not in ('thumbnail',):
 			changed # breakpoint
 
@@ -175,7 +159,7 @@ class GridInject(object):
 		cells/tasks will be set to this.
 
 		""" # todo: Merge w inset_column
-		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
+		self.__log.debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
 		if any([isinstance(t, dict) for t in saved_tasks]):
 			raise TypeError('Expected TaskEntity')
 
@@ -245,11 +229,12 @@ class GridInject(object):
 		Used by right click solan shot menus
 		'''
 		# TODO: Move to Controller
-		self.__debug('inject_update_records: %s %s' % (colname, len(records)))
+		self.__log.debug('inject_update_records: %s %s' % (colname, len(records)))
 		sourceData = self.CONTROLLER.sourceData()
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
 			_debug = self.ENTITY_LIST2, sourceData
-			print 'WARNING 8751: Controller data mismatch'
+			qshot.PRINT('WARNING 8751: Controller data mismatch', dev=True)
+			self.__log.warn('8751: Controller data mismatch')
 
 		for record in records:
 			if isinstance(sourceData, list):
@@ -289,7 +274,7 @@ class GridInject(object):
 ##			self.show_info_pXopup(text, closable=True)
 
 	def _inject_versiondata(self, row, version):
-		self.__debug('_inject_versiondata')
+		self.__log.debug('_inject_versiondata')
 		try:
 			if version:
 				for k, cell in row.items():
@@ -332,7 +317,7 @@ class GridInject(object):
 				25905L: <VersionEntity q001.0_s001.5_comp_v001 (odd/45953)>,
 				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
 		'''
-		self.__debug('inject_column %s: %i rows' % (key, len(data)))
+		self.__log.debug('inject_column %s: %i rows' % (key, len(data)))
 		if key not in ('version_latest',
 		               'tasks',
 		               'assets',

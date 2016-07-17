@@ -72,7 +72,7 @@ class Grid(entity_grid_inject.GridInject):
 		return self.ENTITY_LIST2
 
 	def _afterLoad(self, *args, **kwargs):
-		#print 'DONT CALL GRID._afterLoad'
+		print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):
@@ -198,8 +198,28 @@ class Grid(entity_grid_inject.GridInject):
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
+	def select_rows_by_id(self, ids,
+	                      emit_selection_changed=False,
+	                      highlight=0, highlightColor=None):
+		self.CONTROLLER.viewManager.selectRowsById(ids,
+		                                           emit_selection_changed=emit_selection_changed,
+		                                           highlight=highlight,
+		                                           highlightColor=highlightColor)
+
+	def scrollToById(self, ids):
+		if isinstance(ids, (int, long)):
+			ids = [ids]
+		scrollToIndex = None
+		# todo: try to do this on first AND last row
+		# todo: Have a Controller.ensureVisible() method
+		for index in self.view2().getIndexes(): # index = self.view2().getIndexes()[0]
+			item = index.internalPointer()
+			id = item.getRowCellValue('id')
+			if id==ids[0]:
+				scrollToIndex = index
+				break
+		if scrollToIndex:
+			self.view2().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def __misc(): pass
