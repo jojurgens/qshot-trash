@@ -14,16 +14,22 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
-SHOW_DUPE_BUTTON = True
-SHOW_SAVEBUTTON	= extra_header_shit
-SHOW_DB_WARNING = True
-NOTE_COUNT_THREAD = True
-NO_CHROME = False
-NO_CHROME_HOTSPOTS = False
+extra_header_shit = False#'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
+
+_OPTIONS = {
+    'button_duplicate':  True,
+    'button_reload':     extra_header_shit,
+    'button_restart':    extra_header_shit,
+    'button_fullscreen': extra_header_shit,
+    'button_save':       extra_header_shit,
+    'button_wing':       extra_header_shit,
+    'button_debug':      extra_header_shit,
+    'button_reconnect':  extra_header_shit,
+    'show_db_warning':   True,
+    'note_count_thread': True,
+    'button_link_1':     True,
+    'button_link_2':     False,
+}
 
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
@@ -32,9 +38,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.APP = MEGA
-		#isinstance(self.APP, _qshot_core.Application)
+		isinstance(self.APP, qshot.application.QshotApp)
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._active = True
@@ -74,7 +79,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._hide_stuff()
 		self._set_stylesheet()
 
-		if SHOW_DB_WARNING:
+		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
 		try:
@@ -88,10 +93,19 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		try:
 			self.noteCountLabel.setup(self._parent)
-			if NOTE_COUNT_THREAD:
+			if _OPTIONS['note_count_thread']:
 				self.noteCountLabel.noteCountThread.startOrRun()
 		except:
 			self.noteCountLabel.setText('?')
+
+		# if the ui file contains the url and link buttons, hide them
+		if hasattr(self, 'url_frame'):
+			self.url_frame.hide()
+		if hasattr(self, 'url'):
+			self.url.hide()
+			self.pushButton_3.hide()
+			self.pushButton_4.hide()
+			self.pushButton_5.hide()
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -222,22 +236,24 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 		                    lambda x: self._parent.pages.setPageXXX(None, 'Help'))
 
-		if SHOW_SAVEBUTTON:
+		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
 			                    lambda *x: self._parent.settingsWrite())
 
-		if SHOW_RELOADBUTT:
+		if _OPTIONS['button_reload']:
 			reloadButtn = self.APP.build_reload_button()
 			lay.addWidget(reloadButtn)
 
-		if extra_header_shit:
+		if _OPTIONS['button_wing']:
 			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
 			                    'WingIDE debug',
 			                    lambda: self.APP.execute_command('wing_debug'))
 
+		if _OPTIONS['button_debug']:
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
+		if _OPTIONS['button_reconnect']:
 			def dbErrorCommand():
 				from qshot.sql.model import Shot
 				shot = Shot(code=[1,2,3])
@@ -248,12 +264,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				               'Reconnect to Database', dbErrorCommand)
 			lay.addWidget(reconnect)
 
-
-		if SHOW_RESTARTBUTT:
+		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.APP)
 			lay.addWidget(restartButtn)
 
-		if SHOW_DUPE_BUTTON:
+		if _OPTIONS['button_duplicate']:
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			lay.addWidget(newButtn)
 
@@ -261,37 +276,29 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                        lambda *x: misc.report_bug(self._parent, self._parent),
 		                        (30, 36))
 
-		#QtGui.QPushButton()
-##		bugButton.setIcon(qicons.icons.bug.getQIcon())
-##		bugButton.setFlat(True)
-##		bugButton.resize(30, 36)
-##		bugButton.setToolTip('Report Bug')
-##		bugButton.setStatusTip('Report Bug')
-##		bugButton.setStyleSheet('color:rgb(100,100,100)')
-##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-##		lay.addWidget(bugButton)
 		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
 
-		self.fullScreenButton = setup_fullscreen_button(self._parent)
-		lay.addWidget(self.fullScreenButton)
+		if _OPTIONS['button_fullscreen']:
+			self.fullScreenButton = setup_fullscreen_button(self._parent)
+			lay.addWidget(self.fullScreenButton)
 		lay.addWidget(self.login_button)
 
-		if not qshot.BETA_26['copy_paste']:
-			self.linkButton_2.hide()
-		else:
+		for w in (self.linkButton, self.linkButton_2):
+			w.setIcon(qicons.icons.link24.QIcon)
+			w.linkMenu = Linkmenu(w)
+			w.linkMenu.copyLink.connect( lambda: self.APP.copy_link())
+			w.linkMenu.pasteLink.connect(lambda: self.APP.paste_link())
+			w.setMenu(w.linkMenu)
+
+		if _OPTIONS['button_link_1']:
 			lay.addWidget(self.linkButton_2)
-			self.linkMenu = Linkmenu(self._parent)
-			self.linkMenu.copyLink.connect( lambda: self._parent.copyLink(2309309))
-			self.linkMenu.pasteLink.connect(lambda: self._parent.pasteLink(2309309))
-			self.linkButton_2.setMenu(self.linkMenu)
+		self.linkButton_2.setVisible(_OPTIONS['button_link_1'])
+		self.linkButton.setVisible(_OPTIONS['button_link_2'])
 
 		lay.addWidget(self.toolButton)
-		self.pushButton_5.setMenu(linksMenu(self))
-
 
 	def _add_test_db_warning(self):
-		# but what the fuck
-		if not QtGui.qt5:
+		if not QtGui.qt5: # but what the fuck
 			import database_config
 			warnings = []
 
@@ -412,12 +419,12 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
-		if NO_CHROME:
-			bar.mouseDoubleClickEvent = \
-			    lambda *x: self._parent.toggleMaximize(restorePosition=True)
-			if NO_CHROME_HOTSPOTS:
-				bar.mouseReleaseEvent = \
-				    lambda event: _mouseReleaseEvent(bar, event, self._parent)
+##		if NO_CHROME:
+##			bar.mouseDoubleClickEvent = \
+##			    lambda *x: self._parent.toggleMaximize(restorePosition=True)
+##			if NO_CHROME_HOTSPOTS:
+##				bar.mouseReleaseEvent = \
+##				    lambda event: _mouseReleaseEvent(bar, event, self._parent)
 
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
@@ -639,24 +646,14 @@ def pageButtonMenu(widget):
 	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage(qshot.ASSETFILE))
 	return fitteMENY
 
-def linksMenu(widget):
-	pisseMENY = QtGui.QMenu(widget.centralwidget)
-	qth.makeAction(pisseMENY, 'Copy Link')
-	qth.makeAction(pisseMENY, 'Paste Link')
-	qth.makeAction(pisseMENY, 'Add Bookmark')
-	qth.makeAction(pisseMENY, 'Edit Bookmarks...')
-	pisseMENY.addSeparator()
-	qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
-	return pisseMENY
-
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()
 	pasteLink = QtCore.Signal()
+
 	def __init__(self, parent):
 		super(Linkmenu, self).__init__(parent)
+		self.setObjectName('Linkmenu')
+
 		from qshot.qt.qthelpers import makeAction
 		ac1 = makeAction(self, 'Copy Link',
 		                lambda *x: self.copyLink.emit(),
@@ -664,12 +661,15 @@ class Linkmenu(QtGui.QMenu):
 		ac2 = makeAction(self, 'Paste Link',
 		                 lambda *x: self.pasteLink.emit(),
 		                 qicons.icons.link24)
-		self.setObjectName('Linkmenu')
+		self.addSeparator()
+		qth.makeAction(self, 'Add Bookmark')
+		qth.makeAction(self, 'Edit Bookmarks...')
+		self.addSeparator()
+		qth.makeAction(self, 'Shots April 21', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'My Fixes', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'lalala', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
 
-		#ac1.setShortcut('Alt-c')
-		#ac2.setShortcut('Alt-c')
-		#self.addAction(ac1)
-		#self.addAction(ac2)
 
 # GODDAMN BIZARRO BUTTFUCKER
 """
@@ -792,7 +792,6 @@ class _HeaderButtons(object):
 		self.__dict__.update(self._buttons)
 
 		self._setupProjectMenu()
-		self._setupPageButtonMenu()
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self.__ProjectMenuHackbang(self._header.centralwidget, None)
@@ -885,7 +884,6 @@ def setup_new_qshot_button(parent, APP):
 	                        APP = APP)
 	return button
 
-
 def setup_fullscreen_button(window):
 	def command(*x):
 		if not getattr(window, 'FULLSCREEN', False):
@@ -902,10 +900,10 @@ def setup_fullscreen_button(window):
 			window.FULLSCREEN = False
 
 	button = qtw.PushButton(window, flat = True,
-	                        fixedSize = (30, 16),
-	                        objectName = window.objectName()+'/fullscreen_button',
-	                        icon = qicons.actions.fullscreen.getQIcon(),
-	                        tip = 'Show in FullScreen',
-	                        clicked = command,
-	                        APP = window.APP)
+                            fixedSize = (30, 16),
+                            objectName = window.objectName()+'/fullscreen_button',
+                            icon = qicons.actions.fullscreen.getQIcon(),
+                            tip = 'Show in FullScreen',
+                            clicked = command,
+                            APP = window.APP)
 	return button
