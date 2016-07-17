@@ -1509,16 +1509,16 @@ x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
 # ..............................................................................
 
 # Gallery > Asset
-# The Asset.files, Sequence.files, Shot.files column are being renamed,
-# so use qshot.GALLERY constant for naming
+# The Asset.files, Sequence.files, Shot.files columns will be renamed,
+# so use qshot.GALLERY_FILES constant for naming
 # TODO: Why aren't we just using helper function here?
-setattr(Asset, qshot.GALLERY,
+setattr(Asset, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'asset',
                             lazy=True,
                             doc = 'Relationship between and Asset.files and Assetfile.asset'))
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
-                                      back_populates=qshot.GALLERY,
+                                      back_populates=qshot.GALLERY_FILES,
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
@@ -1527,36 +1527,36 @@ Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
 # Gallery > Sequence
-setattr(Sequence, qshot.GALLERY,
+setattr(Sequence, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'sequence',
                             lazy=True))
 Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
-                                         back_populates=qshot.GALLERY,
+                                         back_populates=qshot.GALLERY_FILES,
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=True)
 Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
-setattr(Shot, qshot.GALLERY,
+setattr(Shot, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'shot',
                             lazy=True))
 Assetfile.shot = sq.orm.relationship(cap('Shot'),
-                                     back_populates=qshot.GALLERY,
+                                     back_populates=qshot.GALLERY_FILES,
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 
 # Gallery > Take
-setattr(Take, qshot.GALLERY,
+setattr(Take, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'take',
                             lazy=True))
 Assetfile.take = sq.orm.relationship(cap('Take'),
-                                     back_populates=qshot.GALLERY,
+                                     back_populates=qshot.GALLERY_FILES,
                                      primaryjoin='Assetfile.take_id==Take.id',
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))

@@ -1,16 +1,3 @@
-# spnxk epub: withsidebar
-# ------------------------------------------------------------------------------
-# set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
-
 """
 By default, qshot will use a MySql server, but with these examples, we'll use
 an in-memory SqLite database. This database only exists while the script is run,
@@ -28,7 +15,8 @@ replace it.
 #config.DATABASE = 'sqlite'
 #config.IN_MEMORY = False
 
-""" The sesion itself will be created the moment we import session.py
+"""
+The sesion itself will be created the moment we import session.py
 Note that the connection to the database is only established once we actually do
 something with the session, like querying or committing."""
 from qshot import UniqueNameError
@@ -40,8 +28,6 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 CRITICAL = _logger.critical
-
-
 
 def _auto_session(func):
 	def wrapper(*args, **kwargs):

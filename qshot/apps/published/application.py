@@ -30,8 +30,9 @@ import context
 import actions
 import publish_scratch
 import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+# ------------------------------------------------------------------------------
 
+_LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(_qshot_core.Application):

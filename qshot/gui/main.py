@@ -644,8 +644,6 @@ class QshotWindow(qtwindow.MainWindow):
 			self.gui.url.setText(url[:150]+'...')
 		else:
 			self.gui.url.setText(url)
-		#self.gui.url.setStyleSheet('background-color:rgb(65,65,65);color: rgb(139, 139, 139);')
-		self.gui.url_frame.hide()
 
 	def on_after_selection_changed_DATA(self, page, view, selected):
 		self

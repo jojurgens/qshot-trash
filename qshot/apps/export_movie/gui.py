@@ -38,6 +38,14 @@ if qshot.QGRID1:
 	import qshot.qgrid.view as qgrid_view
 	import qshot.qgrid.model as qgrid_model
 	import qshot.qgrid.menus as qgrid_menus
+	import qshot.qgrid.data as qgrid_data
+else:
+	import qshot.qgrid2.controller as qgrid_controller
+	import qshot.qgrid2.delegates as qgrid_delegates
+	import qshot.qgrid2.view as qgrid_view
+	import qshot.qgrid2.model as qgrid_model
+	import qshot.qgrid2.menus as qgrid_menus
+	import qshot.qgrid2.data as qgrid_data
 
 RELOAD = False
 
@@ -1381,7 +1389,7 @@ class ContextMenu(QtGui.QMenu):
 
 # FOUNDRY_LICENSE_FILE S:\installers\licenser\Nuke\client.lic
 
-class DisplayData(qshot.qgrid.data.DisplayData):
+class DisplayData(qgrid_data.DisplayData):
 	def setRowData(self, i, rowdata):
 		row = super(self.__class__, self).setRowData(i, rowdata)
 		row['type'] = 'shot'

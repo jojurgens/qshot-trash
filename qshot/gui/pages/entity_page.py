@@ -7,35 +7,32 @@ import datetime as dt
 import warnings
 ttm = time.time
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-_time_load = _loggers._time_load
-
-from qshot.qt import QtCore, QtGui
-Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
 import qshot
+from qshot import Path
+import qshot.config as CONFIG
+import qshot.configg.gui as CONFIG2
+from qshot.qt import QtCore, QtGui
+from qshot.qt.color import Color2
+import qshot.qt.qthelpers as qth
+Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+import qshot.icons2 as qicons
+
 import qshot.api as api
 import qshot.config_tasks
 import qshot.lib.helpers as h
-import qshot.qt.qthelpers as qth
-from qshot.qt.color import Color2
 import qshot.configg.gui as gui_config
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-from qshot.lib.qpath import Path
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.icons2 as qicons
 import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
-#import qshot.gui.pages.entity_gridX_load as entity_gridX_load
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-LABELS = False
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_time_load = _loggers._time_load
 
 class LoadObject(object):
 	def __init__(self,

@@ -303,18 +303,21 @@ class DebugMenu(QtGui.QMenu):
 		self.page = page
 		from  pages.entity_page_gui import EntityPage_Gui
 		isinstance(page.gui, EntityPage_Gui)
-
-		qth.makeAction(self, self.page._NAME)
+		if hasattr(self.page, '_NAME'):
+			qth.makeAction(self, self.page._NAME)
+		else:
+			qth.makeAction(self, str(self.page.__class__))
 		self.addSeparator()
-		if page.gui.hasPane(sideBarX=True):
-			qth.makeAction(self, 'Toggle SideBar',
-			               lambda: page.gui.togglePane(sideBarX=True))
+		if hasattr(page.gui, 'hasPane'):
+			if page.gui.hasPane(sideBarX=True):
+				qth.makeAction(self, 'Toggle SideBar',
+					           lambda: page.gui.togglePane(sideBarX=True))
 
-			qth.makeAction(self, 'Toggle Right Pane',
-			               lambda: page.gui.togglePane(editPaneX=True))
+				qth.makeAction(self, 'Toggle Right Pane',
+					           lambda: page.gui.togglePane(editPaneX=True))
 
-			qth.makeAction(self, 'Toggle Bottom Pane',
-			               lambda: page.gui.togglePane(subTabsX=True))
+				qth.makeAction(self, 'Toggle Bottom Pane',
+					           lambda: page.gui.togglePane(subTabsX=True))
 
-			qth.makeAction(self, 'Toggle All Panes',
-			               lambda: page.gui.toggleAllPanes())
+				qth.makeAction(self, 'Toggle All Panes',
+					           lambda: page.gui.toggleAllPanes())
