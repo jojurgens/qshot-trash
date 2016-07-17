@@ -13,8 +13,6 @@ class ToolBar(ToolBar):
 	filters_changed = QtCore.Signal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
-
 
 	def add_items(self):
 		lay = self.mainLayout

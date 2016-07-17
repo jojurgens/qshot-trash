@@ -111,7 +111,6 @@ class ExportMovieWindow(MainWindow):
 
 	__logname = 'apps.export_movie.gui.ExportMovieWindow'
 	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
 
 
 	defaults = (

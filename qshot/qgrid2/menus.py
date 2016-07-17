@@ -541,7 +541,6 @@ class GroupingMenu(BaseMenu):
 class ViewContextMenu(QtGui.QMenu):
 	__logname = 'qgrid.menus.ViewContextMenu'
 	_debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	signal__reload_data = QtCore.pyqtSignal()
 

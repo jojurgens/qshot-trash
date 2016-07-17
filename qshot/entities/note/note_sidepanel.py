@@ -57,7 +57,6 @@ def qvBoxLayout(parent, objectName):
 
 class NoteWidget(_widgetOrQGroup):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
-	__signal = register_logger(_LOGNAME+'.NoteWidget').warn
 	__critical = register_logger(_LOGNAME+'.NoteWidget').critical
 
 	signal_note_saved = QtCore.pyqtSignal(list, str)

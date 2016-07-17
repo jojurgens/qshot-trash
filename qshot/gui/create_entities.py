@@ -46,7 +46,6 @@ class CreateEntity(qtwindow.MainWindow):
 
 		logname = 'qgui.create_entities.Create' + cls.entity_type
 		cls.__debug = qshot.loggers.register_logger(logname).debug
-		cls.__signal = qshot.loggers.register_logger(logname+'.signals').warn
 
 		return qtwindow.MainWindow.__new__(cls)
 

@@ -26,7 +26,6 @@ class ToolBar(tb3.ToolBar,
 	#_steps = config_tasks.Steps()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items(self):
 		self.__debug('')

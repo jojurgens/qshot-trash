@@ -14,7 +14,6 @@ class ToolBar(ToolBar):
 	filters_changed = QtCore.Signal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def __init__(self, parent, MEGA=None, **kwargs): # 2.6
 		self.APP = qshot._get_app_from_parent(parent)

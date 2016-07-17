@@ -65,7 +65,6 @@ class PageManager(QtGui.QWidget):
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)
 
-	__signal = loggers.register_logger(_LOGNAME+'.signals').warn
 	__error = loggers.register_logger(_LOGNAME+'.signals').error
 
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)

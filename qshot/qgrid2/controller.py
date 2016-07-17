@@ -53,13 +53,11 @@ class Controller(QtCore.QObject):
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
 	__warn    = _loggers.register_logger(_LOGNAME).warn
-	__signal  = _loggers.register_logger(_LOGNAME+'.signals').debug
 	__error   = _loggers.register_logger(_LOGNAME).error
 
 
 ##	__debug  = lambda *x: x
 ##	__warn   = lambda *x: x
-##	__signal = lambda *x: x
 ##	__error  = lambda *x: x
 
 ##	signal_load_called = QtCore.pyqtSignal(object, dict)
@@ -317,7 +315,7 @@ class Controller(QtCore.QObject):
 
 	def emitSignal(self, name, signal, *args):
 		#print('emit %s)' % name)
-		self.__signal('Controller emit %s' % name)
+		self.__debug('emit %s' % name)
 		signal.emit(*args)
 
 

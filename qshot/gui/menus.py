@@ -39,7 +39,6 @@ class ViewContextMenu(QtGui.QMenu):
 	#signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
-	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
 	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
@@ -448,7 +447,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def _emit_signal(self, what, signal, *args):
-		self.__signal('GridContextMenu emit '+what)
+		self.__debug('emit '+what)
 		signal.emit(*args)
 
 	def selectedEntities(self):
@@ -804,11 +803,11 @@ class ThumbnailMenu(QtGui.QMenu):
 			thumbnail = data['context_data']['entity'].thumbnail
 		elif 'version_latest' in data:
 			if 'thumbnail' in data['version_latest']:
-			thumbnail = data['version_latest']['thumbnail']
-		else:
-			import datetime
-			thumbnail = data['version_latest']['thumbnail'] \
-			    = eval(data['version_latest']['_thumbnail'])
+				thumbnail = data['version_latest']['thumbnail']
+			else:
+				import datetime
+				thumbnail = data['version_latest']['thumbnail'] \
+					= eval(data['version_latest']['_thumbnail'])
 
 		DADDY = self.parent()
 
@@ -827,7 +826,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				pth = os.path.dirname(pth)
 
 			if not pth or not os.path.exists(pth):
-				DADDY.signal_command.emit('popupMessage',
+				DADDY.signal_command.emit('showPopupThing',
 				                          {'message': 'Could not find folder',
 				                           'timeout': 1000,
 				                           'point': self._mouseClickPosition})

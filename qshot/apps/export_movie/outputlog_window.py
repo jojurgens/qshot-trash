@@ -143,7 +143,6 @@ class DemoThread(QtCore.QThread):
 
 	__logname = 'rv2mov.stuff.DemoThread'
 	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
 
 	def __init__(self, parent, commands):
 		super(DemoThread, self).__init__(parent)
@@ -339,7 +338,7 @@ class DemoThread(QtCore.QThread):
 		self.__critical('set die=True')
 		self.DIE = True
 
-		self.__signal('emit jobCancelled')
+		self.__debug('emit jobCancelled')
 		self.jobCancelled.emit(self.job)
 
 

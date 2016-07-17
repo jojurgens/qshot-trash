@@ -37,7 +37,6 @@ class ToolBar(tb3.ToolBar,
 		toolbar_filters_changed = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items_first(self):
 		self._addTitleLabel()
@@ -218,12 +217,11 @@ class ToolBar(tb3.ToolBar,
 
 		self.stepCombo = playback.StepCombo(owner, layout, steps=steps,
 		                                    page_type=self.page_type)
-		self.__signal('connect StepCombo.currentIndexChanged > ToolBar._emit_step_selected')
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
 
 
 	def _emit_step_selected(self, *x):
-		self.__signal('emit toolbar_step_selected')
+		self.__debug('emit toolbar_step_selected')
 		self.toolbar_step_selected.emit(self.stepCombo.getValue())
 
 

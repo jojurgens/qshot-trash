@@ -10,7 +10,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	__logname = 'PIKKEN'
 	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	#def add_column_specific_actions(self):
 	#	'''Show extra menu items if it is defined for selected column'''

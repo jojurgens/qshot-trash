@@ -15,14 +15,6 @@ class ViewManager(object):
 	__logname = 'qgrid.ViewManager'
 	__info    = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = qshot.loggers.register_logger(__logname).warn
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-
-	#doubleClicked = QtCore.pyqtSignal(QtCore.QModelIndex)
-
-##	signal_command = QtCore.pyqtSignal(str, dict)
-##	'''Any kind of command that may be emitted from a context menu. Use this to
-##	semnd arbitrary signals from view contect menus to any parent gui widget.'''
 
 	def __init__(self,
 	             parent,

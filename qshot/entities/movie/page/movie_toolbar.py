@@ -6,7 +6,6 @@ class ToolBar(ToolBar):
 	page_type = 'Movie'
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 ##	def __init__(self, *args, **kwargs):
 ##		super(ToolBar, self).__init__(*args, **kwargs)
 

@@ -9,5 +9,3 @@ class SideBar(SideBar):
 
 	__debug = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
 	__debug2 = qshot.loggers.register_logger(_LOGNAME+'SideBar').debug
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
-	__signal = qshot.loggers.register_logger(_LOGNAME+'SideBar.signals').warn
