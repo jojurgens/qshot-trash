@@ -1,4 +1,5 @@
 import os, sys, time
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
@@ -438,7 +439,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
 			self.top_navBar_scrollArea.hide()
 			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
-				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')
+				hideTabs = hideTabs = ('Overview', 'Asset', qshot.ASSETFILE, 'Playlist', 'Cut', 'Movie')
 			else:#elif qshot.EXECUTABLE == 'maya':
 				hideTabs = ('Overview','Version','Playlist','Cut','Movie')
 			for k in hideTabs:
@@ -635,7 +636,7 @@ def pageButtonMenu(widget):
 	fitteMENY.addSeparator()
 	qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
 	qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
-	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
+	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage(qshot.ASSETFILE))
 	return fitteMENY
 
 def linksMenu(widget):

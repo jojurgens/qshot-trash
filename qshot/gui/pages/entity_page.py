@@ -1163,7 +1163,7 @@ class EntityPage(object):
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
-		if self.page_type=='Assetfile' \
+		if self.page_type==qshot.ASSETFILE \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.loadManager.megaLoad(None, projectname=self.projectname,

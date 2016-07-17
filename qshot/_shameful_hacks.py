@@ -22,7 +22,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 	assert isinstance(id, (int,long))
 	thumbdir = storage / 'thumbnails/{entity_type}/{id}/'.format(**locals())
 
-	if entity_type in ('Note', 'Assetfile'):
+	if entity_type in ('Note', qshot.ASSETFILE):
 		if not source:
 			raise Exception('Need source argument when entity_type is Note or Assetfile')
 		thumbname = Path(source).stem
@@ -60,7 +60,7 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 	assert isinstance(source, basestring)
 	storage = qshot.storage(projectname)
 
-	if entity_type in ('Assetfile', 'Note'):
+	if entity_type in (qshot.ASSETFILE, 'Note'):
 		if annotated:
 			source = Path(source)
 			base, ext = source.splitext()
@@ -109,7 +109,7 @@ def _obfuscate_headerButton_contextMenu(self):
 		self._page_switch_menu.exec_(event.globalPos())
 
 	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-	              'Version', 'Assetfile', 'Take', 'Movie'):
+	              'Version', qshot.ASSETFILE, 'Take', 'Movie'):
 		button = getattr(self, 'pageLink_'+thing)
 		button.contextMenuEvent = \
 	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)

@@ -2,8 +2,9 @@ import time
 from socket import gethostname
 HOSTNAME = gethostname().lower()
 
-from qshot.qt import QtGui, QtCore, Qt, PIXMAP_THREAD
+import qshot
 from qshot import Path
+from qshot.qt import QtGui, QtCore, Qt, PIXMAP_THREAD
 import qshot.config as QCONFIG
 import qshot.icons2 as qicons
 from qshot.config_tasks import STATUSES
@@ -339,7 +340,7 @@ if 1:
 			draw_filmstrip_data(self, painter, x, y, locals().copy())
 
 		# temp inline hack - show overlay icon
-		if rowSourceData.get('entity_type')=='Assetfile' and VIEW_TYPE=='boxView':
+		if rowSourceData.get('entity_type')==qshot.ASSETFILE and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowSourceData, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
@@ -675,10 +676,10 @@ if 1:
 				text = '%s\n%s' % (data['type'].capitalize(),  text)
 			if data['status_changed']:
 				text += '\nStatus changed: %s' % (data['status_changed'].strftime('%Y-%m-%d'))
-			
+
 			lineCount = len(text.split('\n'))
 			lineLength = max(text.split('\n'), key=len)
-				
+
 			fontMetrics = QtGui.QFontMetrics(painter.font())
 			lineLength = 0
 			for x in text.split('\n'):

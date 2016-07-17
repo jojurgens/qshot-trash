@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 import os, time, sys
+
 import qshot
 import _qshot_core
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
@@ -1169,7 +1170,7 @@ def runPageTest(window):
 	setPage('Shot')
 	#setPage('Take')
 	setPage('Version')
-	setPage('Assetfile')
+	setPage(qshot.ASSETFILE)
 	setPage('Movie')
 
 def runClickTest(window, clicks=100, doubleClick=False):

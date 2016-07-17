@@ -489,7 +489,7 @@ class DataReader(QtCore.QObject):
 			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			result = api.gallery.find(query_name=query_name,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 

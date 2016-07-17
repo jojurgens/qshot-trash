@@ -55,12 +55,12 @@ class PageManager(QtGui.QWidget):
 	         'Version':{},
 	         'Movie':{},
 	         'Playlist': {},
-	         'Assetfile':{}}
+	         qshot.ASSETFILE:{}}
 
 
 	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
 	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
-	              'Assetfile', 'Movie']
+	              qshot.ASSETFILE, 'Movie']
 
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)

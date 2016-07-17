@@ -36,7 +36,7 @@ def __qshot_3_0(): pass
 def find(conditions, show_latest_version=False, query_name='q::api.gallery.find'):
 	tm = time.time()
 
-	find = api.find('Assetfile',
+	find = api.find(qshot.ASSETFILE,
 	                conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
@@ -221,7 +221,7 @@ def create(entity, dropped,
 			if 1:
 				thumbnail_source = _get_thumbnail_source(f, record, filetype, start_time, verbosity)
 
-				args = dict(entity_type = 'Assetfile',
+				args = dict(entity_type = qshot.ASSETFILE,
 				            entity_id = record.id,
 				            projectname = projectname,
 				            source = thumbnail_source,
@@ -421,7 +421,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
 			thumbnail_source_copy = \
-			    shame.copy_source_image_th25('Assetfile',
+			    shame.copy_source_image_th25(qshot.ASSETFILE,
 			                                 record.projectname, record.id, thumbnail_source)
 			thumb['thumbnail_source'] = thumbnail_source_copy
 
@@ -429,7 +429,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 		# this a user setting?). If movie is local, it's been copied
 		# already above
 		if f.size_kb() < 100000:
-			source_copy = shame.copy_source_image_th25('Assetfile',
+			source_copy = shame.copy_source_image_th25(qshot.ASSETFILE,
 			                                           record.projectname, record.id, f)
 			record.path = source_copy
 			#if is_local(f):
@@ -438,7 +438,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 	else:
 		# copy file to cache
 		_log(2, '_do_copy_source_image()', verbosity, start_time)
-		source_copy = shame.copy_source_image_th25('Assetfile',
+		source_copy = shame.copy_source_image_th25(qshot.ASSETFILE,
 		                                           record.projectname, record.id, f)
 		_log(2, 'copied %s\n     %s'%(f, source_copy), verbosity, start_time)
 		if is_local(f):

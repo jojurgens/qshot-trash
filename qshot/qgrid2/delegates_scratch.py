@@ -121,7 +121,7 @@ def getCardHtml(self, data, doc=None):
 				html = cw.getHtml(data, False)
 				return html, data
 		else:
-			if data['entity_type']=='Assetfile' and data.get('asset'):
+			if data['entity_type']==qshot.ASSETFILE and data.get('asset'):
 				data['asset'] = data.get('asset',{}).get('code', 'No idea, man')
 			else:
 				data['asset'] = ''

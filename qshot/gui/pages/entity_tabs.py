@@ -1,15 +1,5 @@
 # -*- coding: utf-8 -*-
 import os, time
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -33,7 +23,7 @@ TABNAMES = {
     'explore': 'fileBrowser',
     'version': 'Version',
     'shot': 'Shot',
-    'gallery': 'Assetfile',
+    'gallery': qshot.ASSETFILE,
     'task': 'Task',
     'shotcards': 'ShotCards',
     'smcuts': 'SmCuts',
@@ -683,7 +673,7 @@ class TabConfig(object):
 			TABS.append([TABNAMES['version'], self._addLinkedVersionsTab])
 
 		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', 'Assetfile')\
+		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', qshot.ASSETFILE)\
 		   and not (pageType=='Shot' and STOPMOTION):
 			TABS.append([TABNAMES['gallery'], self._addGalleryTab])
 
@@ -702,7 +692,7 @@ class TabConfig(object):
 ##			self.addLazyTab(ProjectFileSizes, 'filesizes', 'File Sizes',  None)
 
 		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', 'Assetfile', 'Task'):
+		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', qshot.ASSETFILE, 'Task'):
 			TABS.append([TABNAMES['task'], self._addLinkedTasksTab])
 
 		# ShotCards
@@ -772,7 +762,7 @@ class TabConfig(object):
 		                      ima.icon('browse_tab'))
 
 	def _addGalleryTab(self):
-		title = ['Gallery',' Related Images '][self.parentPageType=='Assetfile']
+		title = ['Gallery',' Related Images '][self.parentPageType==qshot.ASSETFILE]
 		self.daddy.addLazyTab(AssetfileTab, TABNAMES['gallery'], title,
 				              qicons.icons.gallery_grey.getQIcon(),
 				              link_type=self.parentPageType)
@@ -797,7 +787,7 @@ class TabConfig(object):
 
 	def _addLinkedTasksTab(self):
 		self.daddy.addLazyTab(LinkedTasksTab, 'Task',
-				              ['Tasks','Related Tasks'][self.parentPageType in ('Assetfile', 'Task')],
+				              ['Tasks','Related Tasks'][self.parentPageType in (qshot.ASSETFILE, 'Task')],
 				              qicons2.shotgun.Task.getQIcon())
 
 	def _addSmCutsTab(self):
@@ -887,7 +877,7 @@ class SidebarRight(EntityTabWidget):
 
 		def _addProjectDetailsTab(self):
 			import qshot.entities.project.page.project_details as project_details
-			self.daddy.addLazyTab(project_details.Details,
+			self.daddy.addLazyTab(project_details.ProjectDetails,
 				                  'Fuxk UO', 'Fitte',
 				                  qicons.actions.edit_document.getQIcon())
 
@@ -1204,7 +1194,7 @@ class LinkedTasksTab(EntityTab):
 			self.content.clear()
 			return
 		records = None
-		if page_type=='Assetfile':
+		if page_type==qshot.ASSETFILE:
 			data = data[0]
 			if data['link_type'] in ('Project','Sequence'):
 				self.content.clear()

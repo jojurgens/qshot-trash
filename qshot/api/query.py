@@ -517,7 +517,7 @@ class QuerySet(object):
 		specified when calling find/Query. This is obviously a godawfuk hack and
 		will most definitively be improved."""
 		if not project and qshot.QueryRefactor\
-	       and entity_type not in ('Project','Note','Task','Assetfile')\
+	       and entity_type not in ('Project','Note','Task',qshot.ASSETFILE)\
 	       and 'project_id' in CLS.columns()\
 	       and query_name not in ('q::add_master_version_to_shot',
 	                              'q::fetch_many_to_many',

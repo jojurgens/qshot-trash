@@ -2,6 +2,7 @@ __all__ = ['clear_filmstrip', 'clear_thumbnails', 'refresh_thumbnails2']
 import time
 import subprocess
 import warnings
+
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
@@ -155,11 +156,11 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				# that was used previously
 				fit = thumb_db.get('thumbnail_fit')
 
-		if ent['entity_type'] == 'Assetfile':
+		if ent['entity_type'] == qshot.ASSETFILE:
 			source = Path(ent['path'])
 			if not source.exists():
 				source = Path(ent['path_origin'])
-			args = {'entity_type': 'Assetfile',
+			args = {'entity_type': qshot.ASSETFILE,
 			        'projectname': ent['projectname'],
 			        'entity_id':   ent['id'],
 			        'source':      source,

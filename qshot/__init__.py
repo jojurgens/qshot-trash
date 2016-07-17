@@ -77,24 +77,16 @@ if 'qshot-dev' in _pth:
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
-##rootdir = _os.path.dirname(__file__).replace('\\','/')
-##shitdir = _os.path.dirname(rootdir)
-##testdir = shitdir + '/tests'
-###rootdir_qshot_releases = opd(opd(rootdir))
-###rootdir_qscripts = opd(opd(rootdir_qshot_releases))
-##ROOT = rootdir
-##ROOT_PACKAGE = shitdir
-##ROOT_EXTERNAL = shitdir + '/external'
 PYTHON  = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
 	PYTHON  = 'C:/python2'+'6/python.exe'
 	PYTHONW = 'C:/python2'+'6/pythonw.exe'
-##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
-##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-# refactor galore
-GALLERY = 'files'
+# Refactoring Assetfile; Asset.files etc
+# The table and properties will be renamed eventually
+ASSETFILE = 'Assetfile'
+GALLERY_FILES = 'files'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass

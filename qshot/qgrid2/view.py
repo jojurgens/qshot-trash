@@ -377,7 +377,7 @@ class DragDropMixin(QtCore.QObject):
 				# new/old style
 				filepath = '{path_root}/{path_ref}'.format(**x)
 
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			filepath = x['path']
 
 		elif entity_type == 'Shot':

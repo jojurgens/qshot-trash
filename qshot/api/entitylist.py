@@ -616,9 +616,9 @@ def __gallery_task_note_tag(): pass
 
 
 class GalleryEntity(Entity):
-	entity_type = 'Assetfile'
+	entity_type = qshot.ASSETFILE
 class GalleryList(EntityList):
-	entity_type = 'Assetfile'
+	entity_type = qshot.ASSETFILE
 
 
 class TaskEntity(Entity):
@@ -735,7 +735,7 @@ ENTITY_TYPES = {
     'Asset':    [AssetList,    AssetEntity],
     'Sequence': [SequenceList, SequenceEntity],
     'Shot':     [ShotList,     ShotEntity],
-    'Assetfile':[GalleryList,  GalleryEntity],
+    qshot.ASSETFILE:[GalleryList,  GalleryEntity],
     'Version':  [VersionList,  VersionEntity],
     'Note':     [NoteList,     NoteEntity],
     'Movie':    [MovieList,    MovieEntity],

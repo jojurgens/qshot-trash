@@ -117,11 +117,11 @@ class ToolBar(QtGui.QToolBar):
 		if 'page_type' in self.config_page and not self.pageIsSubtab():
 			pagetype = self.config_page['page_type']
 
-			if pagetype in ('Take', 'Movie', 'Version', 'Assetfile',
+			if pagetype in ('Take', 'Movie', 'Version', qshot.ASSETFILE,
 			                'Playlist','PublishEvent','ProjectFile','PublishFile'):
 				if pagetype=='PublishEvents':
 					pagetype = 'Snapshots/Publishes '
-				elif pagetype=='Assetfile':
+				elif pagetype==qshot.ASSETFILE:
 					pagetype = 'Gallery '
 				else:
 					pagetype += 's '

@@ -16,6 +16,7 @@ are not returning the editor to the view.
 '''
 import time
 tm = time.time()
+import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QPixmap
@@ -1102,7 +1103,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
 			addWidth=100
-		elif entity_type=='Assetfile' \
+		elif entity_type==qshot.ASSETFILE \
 		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 			addWidth = self.ADD_WIDTH_FUCKER
 		elif entity_type == 'Sequence' \

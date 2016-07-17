@@ -7,6 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+import qshot
 import qshot._shameful_hacks as shame
 from qshot import Path
 import qshot.sql.model as m
@@ -231,10 +232,10 @@ def move_thumbnails(entity_type, projectname=''):
 	if not DRY_RUN:
 		table.commit()
 
-DRY_RUN = False 
+DRY_RUN = False
 if __name__=='__main__':
 	for pname in ['elias_filmkam', 'elias_island']:
-		for etype in ('Asset','Assetfile'):
+		for etype in ('Asset', qshot.ASSETFILE):
 			print '-'*150
 			print etype, pname
 			move_thumbnails(etype, pname)

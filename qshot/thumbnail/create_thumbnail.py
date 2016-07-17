@@ -447,7 +447,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 		# 2016-05-02 fx stupidiity - downport this to 2.6
 		source_backup = thumbpaths['cache']
 	else:
-		if entity_type == 'Assetfile':
+		if entity_type == qshot.ASSETFILE:
 			source_backup = Path(storage+'/attachments',
 		                     entity_type, entity_id, source.name)
 		else:
@@ -543,7 +543,7 @@ def __fix_photoshop_thumbnails():
 		if not ent['path']:
 			continue
 		create(self = None,
-		       entity_type = 'Assetfile',
+		       entity_type = qshot.ASSETFILE,
 		       id = ent['id'],
 		       source = ent['path'],
 		       fit = 'square',
