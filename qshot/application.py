@@ -22,9 +22,9 @@ class QshotApp(_qshot_core.Application):
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
 
-		self.THINGS = {'BatchGuiApp':[],
+		self.THINGS.update({'BatchGuiApp':[],
 			           'tagCombo': {},
-			           'tagListWidget': {}}
+		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
 
 		self.reader = DataReader(self)
@@ -368,7 +368,7 @@ viewManager() viewManager
 			self.window.show_info_popup(message, 3000)
 		return url
 
-	def paste_link(self, *x):
+	def paste_link(self):
 		from qshot.qt import QtGui
 		text = QtGui.QApplication.clipboard().text()
 		if text.startswith('qshot://'):

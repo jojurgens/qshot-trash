@@ -100,7 +100,7 @@ class Row(DictMixin):
 		#if 'PlaceHolderCell' in str(self.__dict__[cell.num]):
 		if not cell.num:
 			# some bug with the hackccolumn not being set properly
-			pass
+			print 'some bug with the hackcolumn not being set properly'
 		else:
 			if str(self.__dict__[cell.num]) is None:
 				raise Exception('already set to None')

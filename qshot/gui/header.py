@@ -27,6 +27,7 @@ NO_CHROME_HOTSPOTS = False
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
+
 	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
@@ -176,8 +177,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def _on_user_selected(self, user, blockSignals=False):
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.login_button.setStyleSheet('''
-			QPushButton{
+			self.login_button.setStyleSheet('''QPushButton{
 				   color:rgb(50,50,50);
 				   background-color: transparent;}
 			QPushButton:hover{color:orange;}''')
@@ -186,7 +186,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self._parent.current_page().page_type in ('Note', 'Task'):
+				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
 
 		#self.set_note_count()

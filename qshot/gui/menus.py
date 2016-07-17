@@ -689,6 +689,7 @@ class ThumbnailMenu(QtGui.QMenu):
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
+		self._mouseClickPosition = QtGui.QCursor.pos()
 		DADDY = parent
 		subMenu = self
 		self._actions = {}
@@ -799,7 +800,10 @@ class ThumbnailMenu(QtGui.QMenu):
 			thumbnail = data['thumbnail']
 		elif '_thumbnail' in data:
 			thumbnail = eval(data['_thumbnail'])
-		elif 'thumbnail' in data['version_latest']:
+		elif 'context_data' in data: # QLoad
+			thumbnail = data['context_data']['entity'].thumbnail
+		elif 'version_latest' in data:
+			if 'thumbnail' in data['version_latest']:
 			thumbnail = data['version_latest']['thumbnail']
 		else:
 			import datetime

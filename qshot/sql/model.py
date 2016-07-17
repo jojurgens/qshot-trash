@@ -1591,26 +1591,28 @@ TABLES = {
     'User': User,
     'Asset': Asset,
     'Assetfile': Assetfile,
-    'Config':     Config,
-    'Computer':   Computer,
+    'Config': Config,
+    'Computer': Computer,
     'Sequence': Sequence,
     'Scene': Scene,
     'Shot': Shot,
     'Shotgroup':  Shotgroup,
     'Audiofile': Audiofile,
-    'Note':       Note,
-    'Recipient':  Recipient,
-    'Reply':      Reply,
+    'Note':  Note,
+    'Recipient': Recipient,
+    'Reply': Reply,
     'Playlist': Playlist,
     'Playlistentry': Playlistentry,
-    'Take':       Take,
+    'Take': Take,
     'Task': Task,
     'Movie': Movie,
-    'Media':      Media,
+    'ProjectFile': ProjectFile,
+    'PublishEvent': PublishEvent,
+    'Media':  Media,
     'Version': Version,
     'Versionfiles': Versionfiles,
-    'Retired':    Retired,
-    'Activity':   Activity,
+    'Retired': Retired,
+    'Activity': Activity,
 }
 
 TABLE_IDS = {
@@ -1638,6 +1640,8 @@ TABLE_IDS = {
     'Versionfiles':  22,
     'Retired':       23,
     'Activity':      24,
+    'ProjectFile':   25,
+    'PublishEvent':  26
 }
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]

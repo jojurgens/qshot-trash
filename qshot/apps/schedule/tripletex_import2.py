@@ -6,7 +6,7 @@ task, user and hours from it.
 
 The original TripleTex entries (TripleTasks) look like this:
 
-===============   ==========  =======   ========================================
+...............   ..........  .......   ........................................
 Aktivitet navn    ansatt      timer     kommentar
 ===============   ==========  =======   ========================================
 SEQ: 01 Layout    Frode       7.5       q001.0

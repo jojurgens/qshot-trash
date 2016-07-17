@@ -49,6 +49,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		else:
 			if data['id'] is None:
 				self.createAction('register_existing_file', self.single)
+				self.addSeparator()
 
 			self.createAction('integrator_launch_file')
 

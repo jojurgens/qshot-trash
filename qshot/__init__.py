@@ -435,7 +435,6 @@ class Command(object):
 		self.main()
 		if self._report:
 			self.report()
-		raise Exception('The main() method must be implemented on the subclass')
 
 	def before(self):
 		pass

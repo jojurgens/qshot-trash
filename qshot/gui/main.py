@@ -14,8 +14,8 @@ there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
 all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
-# elias_city,elias_lunvik,grabben,hurtigruten,kula,stella,storeblink,vaaghals
 import os, sys, time
+import warnings
 TOTAL_TIME = time.time()
 print(sys.executable)
 print(__file__ + '\n')
@@ -278,9 +278,9 @@ class QshotWindow(qtwindow.MainWindow):
 			del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
-		if hasattr(self.gui.noteCountLabel, '_noteCount') \
-		   and self.gui.noteCountLabel._noteCount[1]:
-			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
+##		if hasattr(self.gui.noteCountLabel, '_noteCount') \
+##		   and self.gui.noteCountLabel._noteCount[1]:
+##			warnings.warn("self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)")
 
 		## Repaint the window in order to show it before load starts -
 		## QtGui.QApplication may cause crashing
@@ -417,16 +417,16 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 
-		    ('Ctrl+C',     lambda: self.copyLink(secretArgument=2309309),   'Copy Link'),
-		    ('Ctrl+V',     lambda: self.pasteLink(secretArgument=2309309),  'Paste Link'),
-		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
-		    ('Alt+Q',      lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
-		    ('Alt+S',      lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
-		    ('Alt+T',      lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
-		    ('Alt+N',      lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
-		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
-		    ('Alt+K',      lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
-		    ('Alt+G',      lambda: self.setPage('Assetfile', self.project), 'Go to Gallery page'),
+		    ('Alt+C',         lambda: self.APP.copy_link(),   'Copy Link'),
+		    ('Alt+V',         lambda: self.APP.paste_link(),  'Paste Link'),
+		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
+		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
+		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
+		    ('Control+Alt+T', lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
+		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
+		    ('Control+Alt+V', lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
+		    ('Control+Alt+G', lambda: self.setPage('Assetfile', self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),

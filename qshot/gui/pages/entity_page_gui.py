@@ -18,6 +18,7 @@ from qshot.qt import QtCore, QtGui
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 
 import qshot
+import qshot.application
 import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
@@ -68,6 +69,7 @@ class EntityPage_Gui(object):
 	def __init__(self, page, MEGA):
 		self.page = page
 		self.APP = MEGA
+		isinstance(self.APP, qshot.application.QshotApp)
 
 		for k in ('page_type', 'widget', 'config_page', 'config_global',
 		          'project', 'projectname', 'widget', '_app_id', '_parentPage'):

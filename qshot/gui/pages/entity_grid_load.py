@@ -64,7 +64,7 @@ class GridLoader(object):
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
-		                 new_rows = select_rows)
+		                 select_rows = select_rows)
 
 		# timing
 		CONFIG.debug['load_time_total'] = time.time()
@@ -432,15 +432,15 @@ class GridLoader(object):
 
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
-	                new_rows=None, clear_subtabs=True):
+	                select_rows=None, clear_subtabs=True):
 		"""Save current row selection and clear grid and subtabs"""
 		self.__debug('')
 		parent = self.parent
 		if hasattr(self.DADDY, 'disable_toolbar'):
 			self.DADDY.disable_toolbar()
 
-		if new_rows:
-			parent._selected_rows = new_rows
+		if select_rows:
+			parent._selected_rows = select_rows
 		elif maintain_selection:
 			parent._selected_rows = [x.treeItemx.getRowCellValue('id')\
 			                         for x in parent.view().getSelected()\
