@@ -207,33 +207,6 @@ class Grid(entity_grid_inject.GridInject):
 
 	def __misc(): pass
 
-	def show_info_popup(self, lines, timeout=2000, closable=False):
-		self.__debug('')
-		from qshot.qt.gpl.message import PopupMessageWidget
-		import qshot.ui.icons_gui.gui_qrc
-
-		parent = self.DADDY
-		if isinstance(lines, basestring):
-			lines = [lines]
-
-		if not hasattr(self, 'popup') or self.popup is None:
-			self.popup = PopupMessageWidget(self.view2())
-
-		if closable:
-			timeout = None
-			message = lines[0] + (' <img src=":/icons/transparent.png"> '
-			                      '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
-			                      '<a href="X"><img src=":/icons/close.png"></a>')
-			if len(lines)>1:
-				message += '<br>' + '<br>'.join(lines)
-		else:
-			message = '<br>'.join(lines)
-		self.popup.showMessage(message, timeout=timeout)
-
-		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
-		return self.popup
-
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self._current_filters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],

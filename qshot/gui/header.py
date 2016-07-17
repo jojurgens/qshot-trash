@@ -121,7 +121,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:
-			self._parent.show_info_popup('You have received a new note', 6000)
+			self.signal_command('showPopupThing', {'message': 'You have received a new note',
+			                                       'timeout': 6000,
+			                                       'closable': True})
 			current_page = self._parent.current_page()
 			if current_page.page_type == 'Note':
 				current_page.load()
@@ -175,12 +177,17 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _on_user_selected(self, user, blockSignals=False):
+
+		self.signal_command.emit('showPopupThing',
+		                         {'message': 'You have received a new note',
+		                          'timeout': 6000,
+		                          'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
 			self.login_button.setStyleSheet('''QPushButton{
-				   color:rgb(50,50,50);
-				   background-color: transparent;}
-			QPushButton:hover{color:orange;}''')
+			                                       color:rgb(50,50,50);
+			                                       background-color: transparent;}
+			                                   QPushButton:hover{color:orange;}''')
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected

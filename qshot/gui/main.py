@@ -69,8 +69,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 	# Signals that are connected to and fired from children - ONLY used by the
 	# Project page. Will be deprecated
-	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 	signal_project_changed   = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
 
 	# emitted by self.set_project; not used anywhere:
@@ -237,7 +235,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
 		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
-		self.pages.signal_show_info_popup.connect(lambda *x: self.show_info_popup(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
@@ -318,10 +315,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
-
-		# signals connected and received from children. Decrepating
-		self._sig_rcv_show_info_popup.connect(self.show_info_popup)
-		self._sig_rcv_hide_info_popup.connect(self.hide_info_popup)
 
 
 	def _hideThings(self):
@@ -584,44 +577,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __show_messages_popups(self): pass
 
-
-	def show_info_popup(self, message, timeout=4000, underMouse=False,
-	                    point=None):
-		self._log.debug('')
-		if timeout<100:
-			print 'Warning: timeout is in microseconds, you monkey'
-		import qshot.qt.gpl.message as pop
-
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		if underMouse or point:
-			popup = pop.PopupMessageWidget(self)
-			popup.showMessage(message, timeout=timeout)
-			if point:
-				point = self.mapFromGlobal(point)
-				popup.updatePosition(point=point)
-			else:
-				popup.updatePosition(underMouse=True)
-			return popup
-
-		else:
-			parent = self.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-			if not self.popup:
-				self.popup = pop.PopupMessageWidget(parent)
-
-			self.popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (self.popup.width()/2)
-			self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		return self.popup
-
-
-	def hide_info_popup(self):
-		if self.popup:
-			self.popup.hide()
-
-
 	def show_message2(self, what, title, message):
 		self._log.debug(message)
 		messageBox = QtGui.QMessageBox.information
@@ -758,9 +713,6 @@ class QshotWindow(qtwindow.MainWindow):
 				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
 
 			QtGui.QApplication.processEvents() # ok
-
-		elif what in ('popupMessage', 'show_info_popup'):
-			self.show_info_popup(**args)
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -972,7 +924,7 @@ class PageLoader(object):
 ##		if w.gui._note_count[1]:
 ##			if initial_page!='Help':
 ##				initial_page = 'Note'
-##			#self.w.show_info_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+##			#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
 		if 'rv' in sys.executable:
 			initial_page = 'Shot'
 		else:# or  # default initial page> move

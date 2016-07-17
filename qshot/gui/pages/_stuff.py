@@ -21,7 +21,6 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_set_window_title = QtCore.pyqtSignal(str)
 	signal_set_url          = QtCore.pyqtSignal(dict)
 	signal_show_message     = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup  = QtCore.pyqtSignal(str, int)
 	signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	# dont know anout these

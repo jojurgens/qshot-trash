@@ -335,8 +335,6 @@ def pretty_number(n):
 
 
 class ProjectWindow(QtGui.QMainWindow):
-	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 	def __init__(self, parent):
 		self._tm = time.time()
 		super(ProjectWindow, self).__init__(parent)
@@ -368,22 +366,5 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	ProjectWindow.launch(parent=None)
-##	from qshot.gui.main_config import Config
-##	#qapp = QtGui.QApplication([])
-##	class ProjectWindow(QtGui.QMainWindow):
-##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
-##	window = ProjectWindow(None)
-##	config = Config(window)
-##	window.config_global = config
-##	print config
-##	page = Page(window,
-##	            app_id = ('qScripts', 'qShot_2.4'),
-##	            project = {'code': 'HACK SHIT', 'config': {}},
-##	            projectname = 'HACK SHIT',
-##	            config_global = config)
-##	window.setCentralWidget(page.widget)
-##	page.build()
-##	window.show()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
 	qapp.exec_()

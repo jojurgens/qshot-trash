@@ -1309,11 +1309,6 @@ class ViewBase(DragDropMixin):
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 
-
-##	def hide_info_popup(self):
-##		if self._popupMessage:
-##			self._popupMessage.hide()
-
 _CUSTOM_HEADER = False
 _DOUBLE_HEADER = False
 class TreeViewHeader(QtGui.QHeaderView):

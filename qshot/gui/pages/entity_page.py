@@ -1036,9 +1036,10 @@ class EntityPage(object):
 					self.show_error(err.message)
 					return
 				# show message
-				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
-				                                           sourcedata['code']), 3000)
+				warnings.warn('self.widget.signal_show_info_popup')
+##				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
+##				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
+##				                                           sourcedata['code']), 3000)
 				self.reloadGrid('_on_received_drop')
 				return
 			else:
@@ -1400,7 +1401,7 @@ class EntityPage(object):
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
 			if self.isSubTab():
-				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take'):
+				if what in ('copyLink','popupMessage','import_take'):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
 				else:

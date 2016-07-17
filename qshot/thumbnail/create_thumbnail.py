@@ -208,11 +208,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# do in caller
 		if callback:
 			callback('Saved', 'Saved "%s" to "%s"' % (source, target))
-		try:
-			self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-		except:
-			pass
-
 
 	# ugly, need for compatibility with delegates
 	# todo: original source data reader class

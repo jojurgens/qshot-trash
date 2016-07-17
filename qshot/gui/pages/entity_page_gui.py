@@ -897,7 +897,9 @@ class EntityPage_Gui(object):
 		return self.page.selectedEntities()
 
 	def _onLazyWidgetBuilt(self, tabWidget, code, label, lazyWidget, widget):
-		self.widget.signal_show_info_popup.emit('#i8349: Built %s' % label, 2000)
+		self.APP.showPopupThing('# x1923: Built %s' % label, 3000,
+		                        underMouse=True, closable=True,
+		                        dev=True)
 		# self.widget.signal_command.emit('subTabs_lazyWidgetBuilt', locals())
 		# @8474874 goddamm laziness: Connect signals later
 		args = locals().copy(); del(args['self'])

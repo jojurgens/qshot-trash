@@ -156,7 +156,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         step=''):
 		self.__log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		args = locals().copy(); del(args['self'])
-		
+
 		# 2.6 refactor
 		# 'stupid_tasknote_hack':
 		entities = self.loadManager.load(**args)
@@ -196,7 +196,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _taskpage_bugfix(self):
-		"""Dropping on Gallery panel in Task page is broken - and in diffenernt 
+		"""Dropping on Gallery panel in Task page is broken - and in diffenernt
 		ways too in 2x and 3. Not sure how it used to work"""
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
@@ -254,7 +254,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	                                                type=self.step.capitalize(),
 				                                    errors='strict',
 		                                            caller='GalleryPage._on_received_drop > ')
-		self.show_info_popup([message])
+		self._deprecated_showPopup([message])
 
 		if self.step:
 			# when loaded from TaskPage, we automatically set step (NO, type for now)
@@ -270,7 +270,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.GRID.select_rows_by_id([x.id for x in added], emit_selection_changed=True)
 
 
-	def show_info_popup(self, lines, timeout=4000):
+	def _deprecated_showPopup(self, lines, timeout=4000):
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if not getattr(self, 'popup', None):
 			self.popup = PopupMessageWidget(self.widget)
@@ -279,11 +279,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		left_pos = (self.widget.width()/2) - (self.popup.width()/2)
 		self.popup.updatePosition(QtCore.QPoint(left_pos, 40))
 		return self.popup
-
-
-	def hide_info_popup(self):
-		if getattr(self, 'popup', None):
-			self.popup.hide()
 
 
 	def on_double_clicked(self, view, index):

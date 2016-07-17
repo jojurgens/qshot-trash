@@ -286,7 +286,7 @@ class GridInject(object):
 ##		if colname == 'tagstr':
 ##			txt = [x[colname] for x in records]
 ##			text = u', '.join(txt)
-##			self.show_info_popup(text, closable=True)
+##			self.show_info_pXopup(text, closable=True)
 
 	def _inject_versiondata(self, row, version):
 		self.__debug('_inject_versiondata')

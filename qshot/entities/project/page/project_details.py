@@ -27,8 +27,6 @@ class Details(QtGui.QWidget):
 	_thumbnail_format = '16:9'
 	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
-	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_hide_info_popup = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME).debug
 	__debug2 = register_logger(_LOGNAME).warn
