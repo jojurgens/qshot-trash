@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 ___all__ = [ 'TABLE' , 'add_master_version_to_shot' , 'create' , 'find' , 'get_next_shotnumber' ,
             'shot_searchstring' ]
 import time
@@ -14,10 +16,7 @@ ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
 
 from qshot.loggers import register_logger, get_logname
-__debug = register_logger(get_logname(__file__)).debug
-__critical = register_logger(get_logname(__file__)).critical
-
-
+LOG = register_logger(get_logname(__file__))
 
 """
 S:\pipeline\external\python\site-packages\sqlalchemy\sql\expression.py:1921:
@@ -37,7 +36,7 @@ def create(code        = '',
            assert_unique = True,
            commit = True,
            **kwargs):
-
+	LOG.debug(u'Create shot: %s (%s/%s)' % (code, project, sequence))
 	args = kwargs.copy()
 	args['code'] = code
 
@@ -71,6 +70,7 @@ def create(code        = '',
 	if commit:
 		ENTITY.commit()
 
+	LOG.info(u'Created shot: %s/%s (%s/%s)' % (code, ENTITY.id, project, sequence))
 	return ENTITY
 
 def linked_tasks(shots): # not in use yet

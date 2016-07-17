@@ -15,7 +15,6 @@ class SideBar(shot_sidebar.SideBar):
 	page_type = 'Take'
 	__debug2 = (loggers.register_logger(_LOGNAME+'SideBar').debug
 	            if loggers.annoying_logging['sidebar'] else lambda *x: x)
-	__critical = qshot.loggers.register_logger(_LOGNAME+'SideBar').critical
 
 
 	def _addItems(self, seqlist_height=120):

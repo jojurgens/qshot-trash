@@ -5,7 +5,6 @@ from qshot.sql.model import DeclarativeBase, TABLES, Asset, Shot, Task, User
 
 from qshot.loggers import register_logger
 __debug = register_logger('qshot.sql.save').debug
-__critical = register_logger('qshot.sql.save').critical
 
 def set_value(entity_type, entity_id, key, value):
 	tm = time.time()

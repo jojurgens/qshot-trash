@@ -4,6 +4,7 @@ Q3 = True
 
 import sys, os, time
 import datetime as dt
+import warnings
 ttm = time.time
 
 import qshot.loggers as _loggers

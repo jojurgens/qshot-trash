@@ -11,6 +11,7 @@ __all__ = ['NodeList', 'disableIsolate', 'doShit', 'enableIsolate', 'findShot',
 
 import os, sys
 import pprint
+import warnings
 
 if 'maya' in sys.executable:
 	import pymel.all as p
@@ -26,7 +27,7 @@ if not 'qPlayer_clipTransparency' in p.optionVar:
 
 import qshot.loggers as _loggers
 _logger = _loggers.register_logger('qshot.maya.commands')
-INFO, DEBUG, WARN   = _logger.info, _logger.debug, _logger.warn
+INFO, DEBUG = _logger.info, _logger.debug
 DEBUG2 = lambda x: x
 
 import UserList
@@ -248,7 +249,7 @@ def getCurrentShots(sequenceTime=False, frame=None, name_range=False, shots=None
 
 
 def fixNames():
-	WARN('Deprecated function: fixNames()')
+	warnings.warn('Deprecated function: fixNames()')
 	print 'DEPRECATED: qshot.programs.maya.commands.fixNames()'
 	for n in p.sequenceManager(listShots=True):
 		namespace, name = n.split(':')
@@ -309,7 +310,7 @@ for shot in shots:
 """
 
 def hasShots(): # deprecate
-	WARN('Deprecated function: hasShots()')
+	warnings.warn('Deprecated function: hasShots()')
 	print 'DEPRECATED: qshot.programs.maya.commands.hasShots()'
 	shots = p.ls(type='shot')
 	return len(shots)>0
@@ -619,7 +620,7 @@ def tempIsolateSelectNoneHack(onOff):
 
 
 def doShit(cutData): # deprecate
-	WARN('Deprecated function: doShit()')
+	warnings.warn('Deprecated function: doShit()')
 	print 'DEPRECATED: qshot.programs.maya.commands.doShit()'
 	print pprint.pformat(cutData)
 	if len(p.ls(type='shot')):

@@ -4,6 +4,7 @@ __all__ = ['Details', 'Form', 'prent2']
 import os
 import datetime as dt
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
+import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
@@ -38,13 +39,11 @@ class Details(QtGui.QWidget):
 	_thumbnail_format = '16:9'
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
-	__critical = register_logger(_LOGNAME+'.Details').critical
+	__info = register_logger(_LOGNAME+'.Details').info
 	__debug = register_logger(_LOGNAME+'.Details').debug
-	__debug2 = register_logger(_LOGNAME+'.Details').warn
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
-
 
 	def __init__(self, parent, MEGA, project, DADDY, standalone=False):
 		self.__debug('')
@@ -63,6 +62,8 @@ class Details(QtGui.QWidget):
 
 		self.DADDY = DADDY
 		self.APP = MEGA
+		isinstance(self.APP, qshot.application.QshotApp)
+
 		self.config_page = self.DADDY.config_page
 		self.current_entity = None
 		self._current_quicktime = None
@@ -391,7 +392,7 @@ QPushButton::menu-indicator {
 				return # breakpoint 2015-09-08
 
 		self.current_entity = entity
-		self.__critical('load entity in Shot Form: '+entity['code'])
+		self.__info('load entity in Shot Form: '+entity['code'])
 
 # 2015-12-06 - shot entities dont have thumbnail
 		#if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
@@ -474,7 +475,7 @@ QPushButton::menu-indicator {
 		"""Called from EntityPage._onDataLoaded (when Controller emits
 		``signal_dataLoaded``. Copies the data in mainTab's grid and applies it to
 		entityForm's grid"""
-		self.__critical('LOAD ENTITYFORM\'S GRID')
+		self.__info('LOAD ENTITYFORM\'S GRID')
 		main_grid_data = [x['id'] for x in self.DADDY.GRID.CONTROLLER.sourceData()]
 		this_grid_data = [x['id'] for x in self.GRID.CONTROLLER.sourceData()]
 		if not force and main_grid_data == this_grid_data:
@@ -558,7 +559,7 @@ QPushButton::menu-indicator {
 ##			if v is None:
 ##				continue
 ##			result_text.append('<i>%s</i> = %s' % (k,v))
-##		self._sig_show_info_popup.emit(result_text, 6000)
+##		self._sig_show_info_p opup.emit(result_text, 6000)
 ##		self._sig_detailpage_save_new.emit([e.extract() for e in entities])
 
 
@@ -610,9 +611,7 @@ DetailsTab = Details
 
 
 class _FormBase(object):
-	__critical = register_logger(_LOGNAME+'._FormBase').critical
 	__debug = register_logger(_LOGNAME+'._FormBase').debug
-	__debug2 = register_logger(_LOGNAME+'._FormBase').warn
 
 	def __init__(self, daddy, pconfig):
 		self.__debug('_FormBase.__init__')
@@ -867,7 +866,6 @@ class _FormBase(object):
 
 	def check_for_unsaved_changes(self):
 		self.__debug('')
-		#self.__debug2('dirty: %s'%self.dirty)
 		if not AUTO_SAVE and self.dirty:
 			#projectss = ['project','projects'][
 			message = ('You have made changes to the previously selected item(s).\n'
@@ -929,9 +927,7 @@ class _FormBase(object):
 				pop.hide()
 
 class Form(_FormBase):
-	__critical = register_logger(_LOGNAME+'.Form').critical
 	__debug = register_logger(_LOGNAME+'.Form').debug
-	__debug2 = register_logger(_LOGNAME+'.Form').warn
 
 	def _setupUi(self):
 		for thing in ('clear','same','reject','missing','copy'):

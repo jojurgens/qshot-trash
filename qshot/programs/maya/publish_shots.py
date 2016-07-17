@@ -844,7 +844,7 @@ def mayaPublish():
 	MySQLdb isn't working, or the SqlAlchemy session is locked), we try again by
 	calling this file command line.
 	"""
-	LOG.warn('mayaPublish')
+	LOG.info('mayaPublish')
 
 	# Write the cache file
 	publish = MayaPublish()

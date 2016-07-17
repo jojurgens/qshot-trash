@@ -52,13 +52,6 @@ class Controller(QtCore.QObject):
 	__version__ = 2
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
-	__warn    = _loggers.register_logger(_LOGNAME).warn
-	__error   = _loggers.register_logger(_LOGNAME).error
-
-
-##	__debug  = lambda *x: x
-##	__warn   = lambda *x: x
-##	__error  = lambda *x: x
 
 ##	signal_load_called = QtCore.pyqtSignal(object, dict)
 	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
@@ -310,7 +303,7 @@ class Controller(QtCore.QObject):
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
 		self.settingsApply()
-		self.__warn('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
+		self.__debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
 
 	def emitSignal(self, name, signal, *args):

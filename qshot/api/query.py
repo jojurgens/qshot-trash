@@ -12,7 +12,6 @@ from qshot import ArgumentError, QueryError, FilterError
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
-__critical = register_logger(_LOGNAME).critical
 
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h

@@ -21,8 +21,7 @@ TABLE = m.Task
 SET_TASK_DURATION = False
 
 from qshot.loggers import register_logger, get_logname, TIMING_QUERY
-__debug = register_logger(get_logname(__file__)).debug
-__critical = register_logger(get_logname(__file__)).critical
+LOG = register_logger(get_logname(__file__))
 
 # 3.0
 def create(entity,
@@ -40,7 +39,7 @@ def create(entity,
            pipeline_task = True,
            commit =  True,
            **kwargs):
-
+	LOG.info('create task')## {entity.entity_type}, {entity.id} - {status}, ')
 	if pipeline_task:
 		if not entity:
 			raise qshot.ArgumentError('pipeline_task must specify entity')
@@ -138,7 +137,7 @@ def update(tasks,
 				task.users = []
 				task.usernames = ''
 				updated.append(task)
-##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
+##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in artist_record])))
 
 			updated.append(task)
@@ -147,7 +146,7 @@ def update(tasks,
 			if value is not NULL:
 				if not hasattr(task, key):
 					raise AttributeError("Table 'Task' has no column '%s'"%key)
-				__debug(u'%s.%s = %s' % (task, key, value))
+				LOG.debug(u'%s.%s = %s' % (task, key, value))
 				if task[key] != value:
 					setattr(task, key, value)
 					updated.append(task)
@@ -191,7 +190,7 @@ def update(tasks,
 
 		message = 'Saved %i task%s in %s seconds\n' \
 		    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
-		__critical(message)
+		LOG.info(message)
 		print message
 
 	return list(set(updated))
@@ -275,7 +274,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 
 	e, new_task, new_tasks = None,None,[]
 	for e in entities:
-		__critical(u'Create Task %s' % e.code+'_'+step.lower())
+		LOG.info(u'Create Task %s' % e.code+'_'+step.lower())
 		new_task = Task(code = e.code+'_'+step.lower(),
 		                project = e.project,
 		                step = step)
@@ -363,7 +362,7 @@ def get_users_per_step(entity_type='', projectname='', step='', count=True,
 	"""
 	#if not CONFIG.debug['load_asset_sidebar']:
 	#	return []
-	__debug('%s, %s, %s' % (entity_type, projectname, step))
+	LOG.debug('%s, %s, %s' % (entity_type, projectname, step))
 	tm = time.time()
 
 	tt = '\t\t'
@@ -524,7 +523,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##
 ##	e, new_task, new_tasks = None,None,[]
 ##	for e in entities:
-##		__critical(u'Create Task %s' % e.code+'_'+step.lower())
+##		LOG.info(u'Create Task %s' % e.code+'_'+step.lower())
 ##		new_task = Task(code = e.code+'_'+step.lower(),
 ##		                project = e.project,
 ##		                step = step,
@@ -562,7 +561,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##
 ##	e, new_task, new_tasks = None,None,[]
 ##	for e in entities:
-##		__critical(u'Create Task %s' % e.code+'_'+step.lower())
+##		LOG.info(u'Create Task %s' % e.code+'_'+step.lower())
 ##		new_task = Task(code = e.code+'_'+step.lower(),
 ##		                project = e.project,
 ##		                step = step,
@@ -596,7 +595,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##			#	users_value = []
 ##			#	usernames_value = ''
 ##			#users_value = users_value[0].__repr__()
-##			__debug(u'%s.users = [%s]'  % (task.__repr__(),
+##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
 ##			                u','.join([usr.__repr__() for usr in users_value])))
 ##
 ##			task.users = users_value
@@ -604,7 +603,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##			updated.append(task)
 ##
 ##		if status is not NULL:# and status != task.status:
-##			__debug(u'%s.status = %s' % (task, status))
+##			LOG.debug(u'%s.status = %s' % (task, status))
 ##			task.status = status
 ##			updated.append(task)
 ##
@@ -612,7 +611,7 @@ def find_shots_by_task(entity_type, shot_query, task_filters):
 ##
 ##	message = 'Saved %i task%s in %s seconds\n' \
 ##	    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
-##	__critical(message)
+##	LOG.info(message)
 ##	print message
 ##
 ##	return list(set(updated))

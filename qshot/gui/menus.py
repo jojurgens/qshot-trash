@@ -812,8 +812,12 @@ class ThumbnailMenu(QtGui.QMenu):
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
-			print 'thumbnail still deferred'
-			thumbnail = eval(data['_thumbnail'])
+			if self.entity_type=='Shot' and not hasattr(data,'_thumbnail'):
+				warnings.warn('Shots do not have _thumbnail')
+				return
+			else:
+				warnings.warn('thumbnail still deferred')
+				thumbnail = eval(data['_thumbnail'])
 
 		if thumbnail:
 			if what == 'origin':

@@ -7,8 +7,6 @@ execute = db.execute
 
 from qshot.loggers import register_logger
 __debug = register_logger('requests').debug
-__critical = register_logger('requests').critical
-
 
 
 def select(table, columns, where, group_by='', order_by='code', _secret_arg=None):

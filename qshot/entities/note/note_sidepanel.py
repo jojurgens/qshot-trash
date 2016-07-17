@@ -57,14 +57,13 @@ def qvBoxLayout(parent, objectName):
 
 class NoteWidget(_widgetOrQGroup):
 	__debug = register_logger(_LOGNAME+'.NoteWidget').debug
-	__critical = register_logger(_LOGNAME+'.NoteWidget').critical
 
 	signal_note_saved = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
 	def __init__(self, parent, config_page, DEMO=False):
-		self.__critical('')
+		self.__debug('init NoteWidget')
 		super(NoteWidget, self).__init__(parent, 'NoteWidget')
 		self.APP = qshot._get_app_from_parent(parent)
 

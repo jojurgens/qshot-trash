@@ -34,7 +34,7 @@ ON_SCRIPT_LOAD = {
 
 def onScriptLoad():
 	log(1, 'Executing onScriptLoad() - %s' % __file__.replace('/','\\'))
-	LOG.warn('Executing onScriptLoad() - %s' % __file__)
+	LOG.info('Executing onScriptLoad() - %s' % __file__)
 	filepath = nuke.root().knob('name').value()
 	log(2, 'Opened Nuke file: '+filepath)
 

@@ -112,7 +112,6 @@ class LazyWidget(__LazyWidgetBase):
 class EntityTabWidget(__EntityTabWidgetBase):
 	__debug = loggers.register_logger(_LOGNAME+'.EntityTabWidget').debug
 	__info  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').info
-	__critical  = loggers.register_logger(_LOGNAME+'.EntityTabWidget').critical
 
 	signal_subTabs_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object)
 	"""Emits TabWidget, code, label, LazyWidget, Widget"""

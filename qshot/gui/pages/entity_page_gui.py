@@ -1,6 +1,7 @@
 __all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time
+import warnings
 ttm = time.time
 
 """
@@ -864,7 +865,7 @@ class EntityPage_Gui(object):
 		settings.beginGroup(self.page_type)
 
 		if what=='seqname':
-			self.__error('storing seqname disabled')
+			warnings.warn('storing seqname disabled')
 			return ''
 		elif what=='step':
 			default_steps = qshot.config_tasks.get_steps('Shot', self.projectname)

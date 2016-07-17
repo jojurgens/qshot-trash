@@ -18,9 +18,6 @@ else:
 class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
 	__info = loggers.register_logger(_LOGNAME+'.Grid').info
-	__critical = loggers.register_logger(_LOGNAME+'.Grid').critical
-	__signal = loggers.register_logger(_LOGNAME+'.Grid.signals').warn
-	__error = loggers.register_logger(_LOGNAME+'.Grid').error
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 

@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import datetime as dt
+import warnings
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
@@ -177,6 +178,8 @@ class Details(QtGui.QWidget):
 
 		if self.SIDEBAR:
 			self._connect_slots_to_parents()
+		else:
+			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
 
 	def widgets(self):
