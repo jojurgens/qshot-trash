@@ -56,6 +56,8 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: ``square`` only makes thumbnail square, but doesnt fill
 	TODO: Fix æøå issues
 	"""
+	if not entity_type:
+		entity_type = entity['entity_type']
 	if save_to_database:
 		if entity:
 			entity = api.resolve_one(entity_type, entity)
