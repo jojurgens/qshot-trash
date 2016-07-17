@@ -31,7 +31,8 @@ ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are sam
                     )
 
 ELIAS_PIPELINE_STEPS = _(
-    steps = _(Asset    = ('design',
+    steps = _(Asset    = ('animatic',
+                          'design',
                           'model',
                           'texture',
                           'look',
@@ -39,8 +40,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'shapes',
                           'setdress',
                           'rig'),
-              Shot     = ('stbrd_1',
-                          'edit_1',
+              Shot     = ('animatic',
                           'layout',
                           'block',
                           'anim',
@@ -49,9 +49,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'light',
                           'render',
                           'comp'),
-              Sequence = ('stbrd_a1',
-                          'edit_a1',
-                          'layout',
+              Sequence = ('layout',
                           'block',
                           'anim',
                           'water',

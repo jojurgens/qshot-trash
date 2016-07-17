@@ -21,12 +21,10 @@ class ToolBar(tb3.ToolBar,
 	play_selected = QtCore.pyqtSignal()
 	export        = QtCore.pyqtSignal()
 	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
-	#set_playback_option = QtCore.pyqtSignal(str, str)
 
 	_steps = config_tasks.Steps()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items(self):
 		self.__debug('')
@@ -46,7 +44,8 @@ class ToolBar(tb3.ToolBar,
 
 	def addStepCombo(self):
 		self.__debug('')
-		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps = config_tasks.get_steps3('Shot', self.config_page['projectname'],
+		                                playable=True)
 		combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, steps)
 		combo.finishedEditing.connect(lambda *x: self._onStepsSelected())
 		combo.setFixedWidth(70)
@@ -76,19 +75,6 @@ class ToolBar(tb3.ToolBar,
 	def get_saved_settings(self):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		return qsettings.value('widgets///'+self._WIDGET_NAME+'/steps', [])
-
-##	def _emit_step_selected(self, *x):
-##		self.__signal('emit signal_toolbar_step_selected')
-##		self.signal_toolbar_step_selected.emit(self.stepCombo.getValue())
-##
-##
-##	def set_step(self, step, blockSignals):
-##		self.__debug(step)
-##		try:
-##			self.stepCombo.setValue(step, blockSignals)
-##		except:
-##			self.__debug('stepCombo error')
-
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
