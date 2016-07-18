@@ -549,21 +549,20 @@ class StatusBarContents(object):
 		self.statusbar = statusbar
 		self.build()
 
-	def paintEvent(self, event):
-		super(StatusBarContents, self).paintEvent(event)
-		r = self.rect()
-		painter = QtGui.QPainter(self)
-		fontColor = QtGui.QColor(111,222,222)
-		painter.setPen(fontColor.toRgb())
-		painter.drawText(x + 20,
-		                 y + 2,
-		                 w - 6,
-		                 h - 2,
-		                 Qt.AlignLeft | Qt.AlignTop,
-		                 'satan')
+##	def paintEvent(self, event):
+##		super(StatusBarContents, self).paintEvent(event)
+##		r = self.rect()
+##		painter = QtGui.QPainter(self)
+##		fontColor = QtGui.QColor(11,222,222)
+##		painter.setPen(fontColor.toRgb())
+##		painter.drawText(x + 20,
+##		                 y + 2,
+##		                 w - 6,
+##		                 h - 2,
+##		                 Qt.AlignLeft | Qt.AlignTop,
+##		                 'satan')
 
 	def build(self):
-
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
 				import qshot.qt.qthelpers as qth
@@ -577,50 +576,31 @@ class StatusBarContents(object):
 				window.resize(666,666)
 
 
-		self.info_thingy = LabelWithMenu(self.daddy)
-		self.info_thingy.setMinimumWidth(70)
-		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.info_thingy.setAlignment(Qt.AlignRight)
+		self.infoLabel = LabelWithMenu(self.daddy)
+		self.infoLabel.setMinimumWidth(70)
+		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.infoLabel.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('faen')
-		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		#self.memory_thingy.setMinimumWidth(1)
-		#self.memory_thingy.setMaximumWidth(1)
+		self.memoryLabel = QtGui.QLabel('')
+		self.infoLabel.setMinimumWidth(70)
+		self.memoryLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.memoryLabel.setAlignment(Qt.AlignRight)
 
-		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
-
-		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(80)
-		self.qshot_version.setMaximumWidth(80)
-
-		if CONFIG.IS_DEV:
-			import datetime
-			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
-			                                str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(111)
-			self.qshot_version.setMaximumWidth(111)
-
-		self.qshot_version.setText(versionstr)
-
-		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.addPermanentWidget(self.info_thingy)
+		self.statusbar.addPermanentWidget(self.memoryLabel)
+		self.statusbar.addPermanentWidget(self.infoLabel)
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-		self.memory_thingy.hide()
-		self.qshot_version.hide()
+		#self.memoryLabel.hide()
 
 	@qshot.swallow
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
-		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
+		if self.memoryLabel.isVisible():
+			self._setMemoryInfo(tm)
 		if info == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
-			self.info_thingy.setText('')
+			self.infoLabel.setText('')
 			return
 
 		if not info:
@@ -628,7 +608,28 @@ class StatusBarContents(object):
 			if not page or not hasattr(page, 'get_info'):
 				return
 			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
+		self.infoLabel.setText(info+'  ')
+
+	def _setMemoryInfo(self, tm):
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		                      "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+
+			if result > 1800:
+				if not hasattr(self, 'MEMORY_WARNING'):
+					self.show_message('My head is gonna explode',
+				                      'qShot is running out of memory. Please restart')
+					self.MEMORY_WARNING = True
+
+			result = str(round(result, 2))
+			self.memoryLabel.setText(
+		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+			##qshot.PRINT('wmi: %s' % round(time.time()-tm, 4), dev=True)
+		except Exception as err:
+			self.memoryLabel.setText(str(err))
 
 
 
@@ -669,101 +670,6 @@ class Linkmenu(QtGui.QMenu):
 		qth.makeAction(self, 'My Fixes', icon=qicons.shotgun.Shot)
 		qth.makeAction(self, 'lalala', icon=qicons.shotgun.Shot)
 		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
-
-
-# GODDAMN BIZARRO BUTTFUCKER
-"""
-class StatusBarContents(object):
-	def __init__(self, daddy, statusbar):
-		self.daddy = daddy
-		self.statusbar = statusbar
-		self.infoText = ''
-
-		def painEvent(event):
-			slef = self.statusbar
-			QtGui.QStatusBar.paintEvent(slef, event)
-			r = slef.rect()
-			painter = QtGui.QPainter(slef)
-			fontColor = QtGui.QColor(222,222,222)
-			painter.setPen(fontColor.toRgb())
-			painter.drawText(r.x() + r.width()-250,
-			                 r.y() + 5,
-			                 250,
-			                 20,
-			                 Qt.AlignRight | Qt.AlignTop,
-			                 self.infoText+'  ')
-		self.statusbar.paintEvent = painEvent
-
-		self.build()
-
-	def build(self):
-		self.memory_thingy = QtGui.QLabel('faen')
-		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		#self.memory_thingy.setMinimumWidth(1)
-		#self.memory_thingy.setMaximumWidth(1)
-
-		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
-
-		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(80)
-		self.qshot_version.setMaximumWidth(80)
-
-		if CONFIG.IS_DEV:
-			import datetime
-			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
-			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(111)
-			self.qshot_version.setMaximumWidth(111)
-
-		self.qshot_version.setText(versionstr)
-
-		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.setSizeGripEnabled(True)
-
-		self.memory_thingy.hide()
-		self.qshot_version.hide()
-
-
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		tm = time.time()
-		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
-
-		if not info:
-			page = page or self.daddy.currentPage() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.infoText = info
-		self.statusbar.repaint()
-
-##	def _set_memory_info(self, tm):
-##		try:
-##			from wmi import WMI
-##			w = WMI('.')
-##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##		                      "WHERE IDProcess=%d" % os.getpid()))
-##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##
-##			if result > 1800:
-##				if not hasattr(self, 'MEMORY_WARNING'):
-##					self.show_message('My head is gonna explode',
-##				                      'qShot is running out of memory. Please restart')
-##					self.MEMORY_WARNING = True
-##
-##			result = str(round(result, 2))
-##			self.memory_thingy.setText(
-##		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			#if not 'jxj' in __file__:
-##			#	self.memory_thingy.hide()
-##			#prinxt 'wmi:', round(time.time()-tm, 4)
-##		except Exception as err:
-##			self.memory_thingy.setText(str(err))
-"""
-
 
 
 class _HeaderButtons(object):
