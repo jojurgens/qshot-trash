@@ -5,6 +5,20 @@ released:2016-05-27
 
 ==================================================
 
+2.6.2
+ACTIVITY!
+smcuts ColumnConfig add hidden to config definition
+smcuts QWAV_HACK - not fully implemented. Next movie
+ProjectMenu_SeqList widget
+ProjectMenuButton2
+lib.debug.build_wing_button()
+Qt orphan widgets
+ProcessWidget cleaning
+FlatHoverButt2
+sql.events.EventLog cleaning
+sql.model.TABLE_IDS
+
+
 2.6.1m - 2016-07-05
 * helpers.list_unique always preserve order
 * Save Rv session files in qshot_storage2/animando
