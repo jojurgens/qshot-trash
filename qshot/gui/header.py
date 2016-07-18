@@ -3,6 +3,7 @@ import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.gui.misc as misc
@@ -87,7 +88,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
 		except:
 			pass
-		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
@@ -149,29 +149,14 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if count_new:
 			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: red;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-weight: bold;
-			                                     font-size: 11px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
+			self.noteCountLabel.setStyleSheet(dark_stylesheet.noteCountLabel)
 			self.noteCountLabel.show()
 
 		elif all_notes:
 			count_notes = [n for n in all_notes if n['type'] == 'todo']
 			if count_notes:
 				self.noteCountLabel.setText('%i'%len(count_notes))
-				self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: grey;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-size: 10px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
+				self.noteCountLabel.setStyleSheet(colo)
 				self.noteCountLabel.show()
 
 	def copyPasteUrlCommand(self, what):
@@ -199,10 +184,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                          'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.login_button.setStyleSheet('''QPushButton{
-			                                       color:rgb(50,50,50);
-			                                       background-color: transparent;}
-			                                   QPushButton:hover{color:orange;}''')
+			self.APP.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected
@@ -334,12 +316,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 		                                           self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
-		self.projectButton.setStyleSheet('''
-		                        QPushButton {
-		                           color: rgb(255,227,117);}
-		                        QPushButton:pressed {
-		                            background-color: transparent;
-		                        }''')
+		# dont think this stylesheet works, or it's being set elsewhere as well
+		self.APP.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
 	def _add_toolMenuButton(self):
@@ -462,28 +440,25 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.toolButton.setStyleSheet("""QPushButton{color:rgb(164,164,164);
-				                                         background-color: transparent;}
-				                             QPushButton:hover{color:orange;}""")
+			self.APP.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
 
-	def _set_stylesheet(self):
-		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
-		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
+	def _setStyleSheet(self):
+		setStyle = self.APP.set_widget_stylesheet
+		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
+		setStyle('headerStyle',  self.subTopBar,             'subHeader')
+		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
 
-		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-
-	def _setup_buttons_stylesheet(self):
-		self.subTopBar_scrollArea.setStyleSheet(
-		    CONFIG.look['stylesheets']['subheader_buttons'])
 		for k, widget in self.__dict__.items():
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
-				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+				setStyle('headerStyle',  widget,  'topHeaderButtons')
+		#self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
+
+
 	def _adjust_button_widths(self):
 		if config_gui.SCHEME == 'motif':
 			for k in dir(self):

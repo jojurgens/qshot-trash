@@ -396,7 +396,7 @@ class EditScheme(QtGui.QDialog):
 		for name,value in [('base',palette.base().color().red()),
 		                   ('window',palette.window().color().red()),
 		                   ('button', palette.button().color().red())]:
-			label = QtGui.QLabel(name)
+			label = QtGui.QLabel(name.capitalize())
 			slider = QtGui.QSlider()
 			slider.setOrientation(Qt.Horizontal)
 
@@ -414,7 +414,9 @@ class EditScheme(QtGui.QDialog):
 			#preview.setFlat(True)
 			preview.setStyleSheet('background-color: rgb({0},{0},{0})'.format(value))
 			slider.valueChanged.connect(
-			    lambda x, butt=preview: butt.setStyleSheet('background-color: rgb({0},{0},{0})'.format(x)) )
+			    lambda v, butt=preview: butt.setStyleSheet('background-color: rgb({0},{0},{0})'.format(v)) )
+			slider.valueChanged.connect(
+			    lambda v, w=name: self.onValueChanged(w, v))
 
 			lay = QtGui.QHBoxLayout()
 			lay.addWidget(label)
@@ -423,8 +425,8 @@ class EditScheme(QtGui.QDialog):
 			lay.addWidget(preview)
 			self.vLayout.addLayout(lay)
 
-			slider.valueChanged.connect(
-			    lambda v, x=name: self.onValueChanged(x, v))
+##			slider.valueChanged.connect(
+##			    lambda v, x=name: self.onValueChanged(x, v))
 
 		butt = QtGui.QPushButton('Apply (slow)')
 		butt.clicked.connect(self.applyToParent)
@@ -446,6 +448,7 @@ class EditScheme(QtGui.QDialog):
 		if what=='button':
 			print 'button %s > %i' % (COLORS.button, value)
 			COLORS.button = value
+		self.applyToParent()
 
 ##		scheme = self.scheme.generateScheme(apply=True,
 ##		                                    palette=self.palette())
@@ -459,8 +462,18 @@ class EditScheme(QtGui.QDialog):
 ####		QtGui.QApplication.setPalette(self.scheme.palette)
 
 	def applyToParent(self):
-		self.scheme.generateScheme()
-		self.scheme.generateScheme()
+		#self.scheme.generateScheme()
+
+		tm = time.time()
+		import qshot.configg.colors.dark as dark
+		stylesheet = dark.default_stylesheet(reload_css=True)
+		QtGui.QApplication.instance().setStyleSheet(stylesheet)
+		print('Applied stylesheet in %s seconds' % round(time.time()-tm, 3))
+
+		tm = time.time()
+		applyScheme(self.parent(), applyNewStyleSheet_yesReally=False, style=None)
+		print('Applied palette in %s seconds' % round(time.time()-tm, 3))
+
 		#self.parent().setPalette(self.scheme.palette)
 		# Qt bug?
 		#self.scheme.generateScheme()

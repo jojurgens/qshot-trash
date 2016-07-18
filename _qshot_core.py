@@ -265,6 +265,22 @@ class Application(object):
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 
+	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
+		import weakref
+		self._styled_widgets.setdefault(name, {})
+		if str(widget) not in self._styled_widgets[name]:
+			self._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
+		import qshot.configg.colors.dark_stylesheet as css
+		style = getattr(css, name)
+		if not style:
+			warnings.warn('No stylesheet named %s exists' % name)
+		else:
+			if callable(style):
+				style = style(*args, **kwargs)
+			widget.setStyleSheet(style)
+		self._styled_widgets[name][str(widget)][1] = style
+		return style
+
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		qapp = self.qapplication()
 		if not self.window:

@@ -257,10 +257,12 @@ def ding_dong_diddle(data):
 
 DARKSTYLE = True
 
-def default_stylesheet(darkstyle=DARKSTYLE):
+def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 	import qshot
 	import sys
 	import dark_stylesheet as css
+	if reload_css:
+		reload(css)
 	import qshot.ui.icons_gui.gui_qrc
 	#return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 	if darkstyle:
@@ -289,7 +291,7 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		dark_tab_line   = base#css_color(c_base-5)
 		#dark_tab_line   = css_color(c_base-5)
 		window          = css_color(look.colors['window'])
-		stylesheet = stylesheet.replace('[BASE]', base)\
+		stylesheet = stylesheet.replace('[BASE]', css_color(c_base))\
 		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
 		                       .replace('[WINDOW]', window)\
 				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
