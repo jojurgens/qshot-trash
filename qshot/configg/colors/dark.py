@@ -1,4 +1,5 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
+import sys
 import socket
 import qshot
 from qshot import sdict
@@ -58,19 +59,27 @@ look = sdict(**{
         'viewBackground': 60,# QTreeView,part with no rows
         'viewButtonText': (222,1,1),# not in use
 
+        # a few specific colors used by the stylesheet
+        #'scrollBarHandle':
+
         'grid': {
             'gridLines':   (55,55,55),
 	        'rowLight':     (65,65,65),
 	        'rowDark':    (57,57,57),
 	        #'rowSelected': (61,81,53),
 	        #'rowSelectedBlue': (57,102,157),
-	        'rowSelected': (255,1,255),
-	        'rowSelectedBlue': (1,255,255),
+	        'rowSelected': (1,1,1),
+	        'rowSelectedBlue': (1,1,1),
 	        'rowHover':    (36,50,87),
 	        #'rowHoverLight':    (136,1,1),
 	        #'rowHoverDark':    (1,1,187),
-	        'hoverCells':  (62,76,52)
+	        'hoverCells':  (62,76,52),
+            'colors_updated_by_gui': False,
+
+            'light:rowHover': (255,251,209),
+            'light:rowSelected': (218,234,254),
 	    },
+
 
         'accordion':{
             'show_border': NOISY,
@@ -258,13 +267,16 @@ def ding_dong_diddle(data):
 DARKSTYLE = True
 
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
-	import qshot
-	import sys
 	import dark_stylesheet as css
 	if reload_css:
 		reload(css)
+
+	# qrc is imported inside this function, instead of the module,
+	# because we dont want to import Qt when the color config modules are
+	# imported at startup
+	# todo: this should happen elsewhere
 	import qshot.ui.icons_gui.gui_qrc
-	#return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
+
 	if darkstyle:
 		try:
 			if qshot.QT_VERSION == 'PyQt5':
@@ -285,25 +297,23 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                                           css.QSPLITTER)
 #		if not qshot.QT_VERSION == 'PyQt5':
 		stylesheet += css.DARK_COMBO
-
-		c_base = look.colors.base
+		c = look.colors
+		c_base = c.base
 		base            = css_color(c_base)
 		dark_tab_line   = base#css_color(c_base-5)
 		#dark_tab_line   = css_color(c_base-5)
-		window          = css_color(look.colors['window'])
-		stylesheet = stylesheet.replace('[BASE]', css_color(c_base))\
-		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
-		                       .replace('[WINDOW]', window)\
-				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
-				               .replace('[QHEADER_COLOR]', 'rgb(80,80,80)')\
-				               .replace('[QHEADER_TEXTCOLOR]', 'rgb(220,220,220)')\
-		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
+		window          = css_color(c.window)
+		stylesheet = stylesheet.replace('[BASE]',             css_color(c_base))\
+		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\
+		                       .replace('[WINDOW]',           window)\
+				               .replace('[QHEADER_BGCOLOR]',  css_color(c.button))\
+				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
+				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
+		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)
 		return stylesheet
 	else:
 		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 
-	# note that this is defined in a function,not in main namespace,because we
-	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
 	return CHECKBOX
 

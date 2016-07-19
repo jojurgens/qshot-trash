@@ -816,7 +816,7 @@ line('centerImageOffset', kw['centerImageOffset']),
 
 	def thumbBox_paintText(self, painter, option, index, imageHeight, borderX1, borderX2):
 		rect = option.rect
-		painter.setPen(self._CACHED_COLORS['fontColor'])
+		painter.setPen(self.cachedColors('fontColor'))
 
 		if rect.height()<60:
 			return

@@ -393,9 +393,14 @@ class EditScheme(QtGui.QDialog):
 		self.setLayout(self.vLayout)
 		self.sliders = {}
 		palette = parent.palette()
-		for name,value in [('base',palette.base().color().red()),
-		                   ('window',palette.window().color().red()),
-		                   ('button', palette.button().color().red())]:
+
+		for name,value in [('base',       palette.base().color().red()),
+		                   ('window',     palette.window().color().red()),
+		                   ('text',       palette.text().color().red()),
+		                   ('button',     palette.button().color().red()),
+		                   ('grid lines', look.colors.grid['gridLines'][0]),
+		                   ('row light',  look.colors.grid['rowLight'][0]),
+		                   ('row dark',   look.colors.grid['rowLight'][0]),]:
 			label = QtGui.QLabel(name.capitalize())
 			slider = QtGui.QSlider()
 			slider.setOrientation(Qt.Horizontal)
@@ -445,9 +450,20 @@ class EditScheme(QtGui.QDialog):
 		if what=='window':
 			print 'window %s > %i' % (COLORS.window, value)
 			COLORS.window = value
-		if what=='button':
-			print 'button %s > %i' % (COLORS.button, value)
-			COLORS.button = value
+		if what=='text':
+			print 'text %s > %i' % (COLORS.text, value)
+			COLORS.text = value
+		if what=='grid lines':
+			print 'gridLines %s > %i' % (look.colors.grid['gridLines'][0], value)
+			look.colors.grid['gridLines'] = (value,value,value)
+		if what=='row light':
+			print 'rowLight %s > %i' % (look.colors.grid['rowLight'][0], value)
+			look.colors.grid['rowLight'] = (value,value,value)
+		if what=='row dark':
+			print 'rowDark %s > %i' % (look.colors.grid['rowDark'][0], value)
+			look.colors.grid['rowDark'] = (value,value,value)
+		if 'grid' in what or 'row' in what:
+			look.colors.grid['colors_updated_by_gui'] = True
 		self.applyToParent()
 
 ##		scheme = self.scheme.generateScheme(apply=True,

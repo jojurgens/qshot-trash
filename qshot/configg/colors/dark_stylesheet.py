@@ -548,7 +548,7 @@ QHeaderView
 
 QHeaderView::section  {
     background-color: [QHEADER_BGCOLOR]; /*#3A3939*/
-    color: pink;
+    color: [QHEADER_TEXTCOLOR];
     padding: 4px;
     border: 1px solid #282828; /*#6c6c6c;*/
     border-top: 0px solid transparent; /*#6c6c6c;*/

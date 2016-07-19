@@ -133,6 +133,7 @@ class Application(object):
 		self.SUBPAGES = {}
 		self.APP_WIDGETS = {}
 		self.window = None
+		self._styled_widgets = {}
 
 		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
