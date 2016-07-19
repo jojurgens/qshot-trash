@@ -3,6 +3,7 @@ import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.configg.colors.dark as dark_colors
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
@@ -15,13 +16,13 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = False#'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
 
 _OPTIONS = {
-    'button_duplicate':  True,
+    'button_duplicate':  False,
     'button_reload':     extra_header_shit,
     'button_restart':    extra_header_shit,
-    'button_fullscreen': extra_header_shit,
+    'button_fullscreen': False,
     'button_save':       extra_header_shit,
     'button_wing':       extra_header_shit,
     'button_debug':      extra_header_shit,
@@ -41,7 +42,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._parent = parent
 		self.APP = MEGA
 		isinstance(self.APP, qshot.application.QshotApp)
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self = self
 		self._active = True
 		self.launcher = None
@@ -68,7 +68,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.headerButtons = _HeaderButtons(self)
 
 		self._setup_login_button()
-		self._setup_buttons_stylesheet()
+		#self._setup_buttons_stylesheet()
 		#self._setupHeaderButtons()
 		#self._setupHeaderButtonsMenu()
 
@@ -78,7 +78,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._debug_stuff()
 		self._hide_stuff()
-		self._set_stylesheet()
+		self._setStyleSheet()
 
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
@@ -88,6 +88,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
 		except:
 			pass
+		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
@@ -397,12 +398,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
-##		if NO_CHROME:
-##			bar.mouseDoubleClickEvent = \
-##			    lambda *x: self._parent.toggleMaximize(restorePosition=True)
-##			if NO_CHROME_HOTSPOTS:
-##				bar.mouseReleaseEvent = \
-##				    lambda event: _mouseReleaseEvent(bar, event, self._parent)
+		bar.mouseDoubleClickEvent = \
+	        lambda *x: self._parent.toggleMaximize(restorePosition=True)
 
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
@@ -456,7 +453,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
 				setStyle('headerStyle',  widget,  'topHeaderButtons')
-		#self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
+
+		# This makes ToolButton menu dark when torn off:
+		self.top_navBar_scrollAreaWidgetContents\
+		    .setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
+		                   .format(dark_colors.look.colors.window))
 
 
 	def _adjust_button_widths(self):

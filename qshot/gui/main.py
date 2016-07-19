@@ -63,8 +63,6 @@ _loggers.timing('Startup', 'Main Imports', _tm)
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
-	windowIcon = qicons.film.clapper_blue
-
 	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
 
 	# Signals that are connected to and fired from children - ONLY used by the
@@ -182,6 +180,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pageLoader._setInitialPage()
 
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
@@ -882,7 +881,7 @@ class PageLoader(object):
 		tip = []
 		for i,h in enumerate(self.history):
 			tip.append('%i: %s/%s' % (i,h[0],h[1]['code']))
-		self.w.gui.nextButton.setStyleSheet('color:yellow;margin')
+		self.w.gui.nextButton.setStyleSheet('color:yellow')
 		self.w.gui.previousButton.setStyleSheet('color:yellow')
 		self.w.gui.nextButton.setToolTip('\n'.join(tip))
 		self.w.gui.previousButton.setToolTip('\n'.join(tip))

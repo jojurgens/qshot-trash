@@ -12,7 +12,6 @@ from cache import ProjectCache
 from qshot.config_tasks import STATUSES, get_steps_all
 STEPS = get_steps_all()
 
-ACTIONS = {
 ##    'project_gallery-add': [
 ##        'project_gallery', 'Project Gallery - Add items',
 ##        "{u} added {count} file{s} to {p}'s Project Gallery"],
@@ -28,43 +27,49 @@ ACTIONS = {
 ##    'shot-change_length': {
 ##        'name': 'Changed Length'
 
-'shot_created': {
-    'name':    'Created Shot',
-    'group':   'shot_created',
-    'code':    'created shot {projectname}/{code} ({id})',
-    'text':    ('Length: {cut_duration} - '
-                'Cut: {cut_in}-{cut_out} - '
-                'Edit: {edit_in}-{edit_out}'),
-    'icon': qicons.shotgun.Shot},
+ACTIONS = {
+    'task_status': {
+        'name':    'Changed status on Task %s/%s',
+        'code':    'task_status_%i',
+        'group':   'task_status',
+        'text':    '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}',
+        'icon':    qicons.shotgun.Task},
 
-'shot_renamed': {
-    'name': 'Renamed Shot',
-    'code': 'renamed Shot {projectname}/{code} ({id})',
-    'text': 'From {old_value} to {new_value}',
-    'icon': qicons.shotgun.Shot},
+    'take_shoot': {
+        'icon': qicons.film.camera_negative},
 
-'shot_length_changed': {
-    'name': 'Changed Length',
-    'code': 'shot changed length {id}',
-    'text': 'From {old_value} to {new_value}',
-    'icon': qicons.qshot.shot_length_change},
+    'shot_created': {
+        'name':    'Created Shot',
+        'group':   'shot_created',
+        'code':    'created shot {projectname}/{code} ({id})',
+        'text':    ('Length: {cut_duration} - '
+                    'Cut: {cut_in}-{cut_out} - '
+                    'Edit: {edit_in}-{edit_out}'),
+        'icon': qicons.shotgun.Shot},
 
-'version_created': {
-    'name': u'Created Version ({step})',
-    'code': u'created Version {projectname}/{code} ({id})',
-    'text': '{step} - Currently {length} frames, Newest frame: {newest_str}',
-    'show_thumbnail': True,
-    'icon': qicons.shotgun.Version},
+    'shot_renamed': {
+        'name': 'Renamed Shot',
+        'code': 'renamed Shot {projectname}/{code} ({id})',
+        'text': 'From {old_value} to {new_value}',
+        'icon': qicons.shotgun.Shot},
 
-'take_shoot': {
-    'icon': qicons.film.camera_negative},
+    'shot_length_changed': {
+        'name': 'Changed Length',
+        'code': 'shot changed length {id}',
+        'text': 'From {old_value} to {new_value}',
+        'icon': qicons.qshot.shot_length_change},
 
-'xsheet_create': {'icon': qicons.filetypes.csv},
-'audio_create':  {'icon': qicons.filetypes.wav},
-'version_move':  {'icon': qicons.actions.move_files},
-'take_create':   {'icon': qicons.film.camera_negative},
+    'version_created': {
+        'name': u'Created Version ({step})',
+        'code': u'created Version {projectname}/{code} ({id})',
+        'text': '{step} - Currently {length} frames, Newest frame: {newest_str}',
+        'show_thumbnail': True,
+        'icon': qicons.shotgun.Version},
 
-}
+    'xsheet_create': {'icon': qicons.filetypes.csv},
+    'audio_create':  {'icon': qicons.filetypes.wav},
+    'version_move':  {'icon': qicons.actions.move_files},
+    'take_create':   {'icon': qicons.film.camera_negative}}
 """Dict of available activities. For example:
 ::
 
@@ -233,8 +238,7 @@ def version_created(projectname=''):
 	"""Extract activities from EventLog"""
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
-	action = ACTIONS[group]
+	action = ACTIONS['version_created']
 	if projectname:
 		projectname = " AND projectname='%s'" % projectname
 
@@ -264,24 +268,23 @@ def version_created(projectname=''):
 
 
 			activity = 	Activity(action['code'].format(**version),
-						            group       = group,
-						            name        = ACTIONS[group]['name'].format(**version),
-						            _thumbnail  = version['_thumbnail'],
-						            entity_type = 'Version',
-						            entity_code = version['code'],
-						            entity_id   = version['id'],
-						            project_id  = version['project_id'],
-						            projectname = version['projectname'],
-						            shot_code   = version['shotname'],
-						            shotname    = version['shotname'],
-						            shot_id     = version['shot_id'],
-						            version_code= version['code'],
-						            version_id  = version['id'],
-						            text        = ACTIONS[group]['text'].format(**version_data),
-						            created_by_str = version['created_by_str'],
-						            created_at     = version['created_at'],
-						            created_by_id  = version['created_by_id'],
-						            )
+						         group       = 'version_created',
+			                     name        = ACTIONS[group]['name'].format(**version),
+			                     _thumbnail  = version['_thumbnail'],
+			                     entity_type = 'Version',
+			                     entity_code = version['code'],
+			                     entity_id   = version['id'],
+			                     project_id  = version['project_id'],
+			                     projectname = version['projectname'],
+			                     shot_code   = version['shotname'],
+			                     shotname    = version['shotname'],
+			                     shot_id     = version['shot_id'],
+			                     version_code= version['code'],
+			                     version_id  = version['id'],
+			                     text        = ACTIONS['version_created']['text'].format(**version_data),
+			                     created_by_str = version['created_by_str'],
+			                     created_at     = version['created_at'],
+			                     created_by_id  = version['created_by_id'],)
 			version_data.pop('length')
 			activity.add_to_session()
 			new_records.append(activity)
@@ -294,8 +297,7 @@ def take_shoot(projectname):
 	"""Extract activities from EventLog"""
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
-	action = ACTIONS[group]
+	action = ACTIONS['take_shoot']
 
 ##	columns = ','.join(['code', 'id', 'project_id', 'shotname', 'started', 'finished',
 ##	                            'layer','takenum','exposures','length_xsheet',
@@ -353,23 +355,23 @@ def take_shoot(projectname):
 				                             'takenum',])
 
 		activity = 	Activity('take_shoot %s' % entity.code,
-				                group = 'take_shoot',
-				                name        = name,
-				                _thumbnail  = entity['_thumbnail'],
-				                entity_type = 'Take',
-				                entity_code = entity['code'],
-				                entity_id   = entity['id'],
-				                project_id  = entity['project_id'],
-				                projectname = entity['projectname'],
-				                shot_code   = entity['shotname'],
-				                shotname    = entity['shotname'],
-				                shot_id     = take_shot_ids[entity.id],
-				                take_code   = entity['code'],
-				                take_id     = entity['id'],
-				                created_by_str = entity['created_by_str'],
-				                created_at     = entity['created_at'],
-				                created_by_id  = entity['created_by_id'],
-				                text        = text,)
+				             group       = 'take_shoot',
+		                     name        = name,
+		                     _thumbnail  = entity['_thumbnail'],
+		                     entity_type = 'Take',
+		                     entity_code = entity['code'],
+		                     entity_id   = entity['id'],
+		                     project_id  = entity['project_id'],
+		                     projectname = entity['projectname'],
+		                     shot_code   = entity['shotname'],
+		                     shotname    = entity['shotname'],
+		                     shot_id     = take_shot_ids[entity.id],
+		                     take_code   = entity['code'],
+		                     take_id     = entity['id'],
+		                     created_by_str = entity['created_by_str'],
+		                     created_at     = entity['created_at'],
+		                     created_by_id  = entity['created_by_id'],
+		                     text        = text,)
 		activity.add_to_session()
 		new_records.append(activity)
 
@@ -628,36 +630,6 @@ def nice_day_lalala(day):
 #/*and attribute_name not in ('project_id', 'asset_id', 'code', 'retired','notes','sequence_id',
 #			   'bid_days','worked','remaining','projectname','link_type','step',
 #			   'shot_id','status_changed','progress')*/
-##"""
-##def task_status(projectname='odd'):
-##	import qshot.config_tasks as config_tasks
-##	steps = config_tasks.get_steps_all()
-##	statuses = config_tasks.STATUSES
-##
-##	pickle = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\api\pcl\tasks_%s.pcl' % projectname)
-##	if not pickle.exists():
-##		query = """
-##	SELECT EventLog.id,EventLog.created_at,EventLog.user, EventLog.old_value,
-##		EventLog.new_value, Task.id AS task_id, Task.code AS task_code,
-##		Task.shot_id AS shot_id, Task.step AS task_step
-##	FROM EventLog,Task
-##	WHERE EventLog.entity_type = 'Task'
-##		AND EventLog.projectname='Hakkebakke'
-##		AND EventLog.attribute_name ='status'
-##		AND EventLog.entity_id=Task.id
-##		AND Task.shot_id IS NOT NULL"""
-##		events = execute(query)
-##		pickle.write(events, pickle=True)
-##	else:
-##		events = pickle.read(pickle=True)
-##
-##	for e in events:
-##		_event_cleanup(e)
-##		e['task_status'] = statuses[e['new_value']]['name'] if e['new_value'] else ''
-##		e['task_step']   = e['task_step'].capitalize() if e['task_step'] else ''
-##		print '{task_code}: {user} changed status on {task_step} to {task_status}'.format(**e)
-##	return events
-##"""
 
 def _event_cleanup(event):
 	if event['old_value']:
@@ -665,24 +637,46 @@ def _event_cleanup(event):
 	if event['new_value']:
 		event['new_value'] = event['new_value'].replace("'",'')
 
+
+"""
+step errors:
+textless
+NO STEP {u'entity_id': 29950L, u'task_code': u'animatic_tech', u'created_at': datetime.datetime(2014, 6, 10, 14, 30, 24), u'old_value': u"'wtg'", u'task_step': u'tech', 'new_status': '', 'new_status_name': '', u'user': u'Georg', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 549535L, u'shot_id': 19505L}
+NO STEP {u'entity_id': 29951L, u'task_code': u'final_tech', u'created_at': datetime.datetime(2014, 6, 10, 14, 30, 20), u'old_value': u"'wtg'", u'task_step': u'tech', 'new_status': '', 'new_status_name': '', u'user': u'Georg', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 549533L, u'shot_id': 19506L}
+NO STEP {u'entity_id': 40264L, u'task_code': u'q011.0_s012.0_convert', u'created_at': datetime.datetime(2016, 5, 11, 12, 47, 34), u'old_value': u"''", u'task_step': u'convert', 'new_status': '', 'new_status_name': '', u'user': u'Jo', u'new_value': u"'omt'", 'step_name': '{NO STEP}', u'id': 6694840L, u'shot_id': 21830L}
+NO STEP {u'entity_id': 40732L, u'task_code': u'q009.0_s022.0_convert', u'created_at': datetime.datetime(2016, 5, 11, 12, 47, 34), u'old_value': u"''", u'task_step': u'convert', 'new_status': '', 'new_status_name': '', u'user': u'Jo', u'new_value': u"'omt'", 'step_name': '{NO STEP}', u'id': 6694838L, u'shot_id': 22060L}
+NO STEP {u'entity_id': 51868L, u'task_code': u'q001.0_s005.0_plate', u'created_at': datetime.datetime(2015, 6, 5, 11, 56, 36), u'old_value': u"'fin'", u'task_step': u'plate', 'new_status': '', 'new_status_name': '', u'user': u'Martin', u'new_value': u"'apr'", 'step_name': '{NO STEP}', u'id': 3705269L, u'shot_id': 24433L}
+NO STEP {u'entity_id': 51872L, u'task_code': u'q001.0_s001.0_plate', u'created_at': datetime.datetime(2015, 6, 10, 13, 27, 7), u'old_value': u"'apr'", u'task_step': u'plate', 'new_status': '', 'new_status_name': '', u'user': u'Martin', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 3744426L, u'shot_id': 24429L}
+"""
+
 def task_status(projectname):
+	syncpoint = execute("SELECT event_id from Activity"
+	                    " WHERE `group`='task_status' ORDER BY id DESC LIMIT 1")
+	syncpoint = syncpoint[0]['event_id'] if syncpoint else 0
+
 	querystr = """
-	SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
-	       EventLog.new_value, EventLog.entity_id,
-	       Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step'
-	  FROM EventLog,Task
-	  WHERE EventLog.entity_type = 'Task'
-	    AND EventLog.projectname='Hakkebakke'
-	    AND EventLog.attribute_name ='status'
-	    AND EventLog.entity_id=Task.id
-	    AND Task.shot_id IS NOT NULL
-	    AND EventLog.id < 7050000"""
+	  SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
+	         EventLog.new_value, EventLog.entity_id,
+	         Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step'
+	    FROM EventLog,Task
+	    WHERE EventLog.entity_type = 'Task'
+	      AND EventLog.attribute_name ='status'
+	      AND EventLog.entity_id=Task.id
+	      AND Task.shot_id IS NOT NULL
+	      AND EventLog.id > %i""" % syncpoint
 	events = execute(querystr)
+	new_records = []
 
 	for i,e in enumerate(events):
 		project = ProjectCache().get(projectname)
 		e['new_status'] = e['new_status_name'] = ''
-		e['step_name'] = steps.get(e['task_step']).name
+		step = STEPS.get(e['task_step'])
+		if step:
+			e['step_name'] = STEPS.get(e['task_step']).name
+		else:
+			e['step_name'] = '{NO STEP}'
+			print 'NO STEP', e
+
 		if e['old_value']:
 			e['old_value'] = e['old_value'].replace("'",'')
 		if e['new_value']:
@@ -694,65 +688,65 @@ def task_status(projectname):
 		e['action'] = 'changed' if e['old_value'] else 'set'
 		text = '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}'.format(**e)
 
-		name = 'Changed status on Task %s/%s' % (projectname, e['task_code'])
-		activity = 	Activity(name,
-				                name = name,
-				                group = 'task_status',
-				                entity_type = 'Shot',
-				                entity_code = e['task_code'],
-				                entity_id   = e['entity_id'],
-				                project_id  = project['id'],
-				                projectname = projectname,
-				                #shotname    = e['entity_name'],
-				                shot_id     = e['shot_id'],
-				                text        = text,
-				                data        = e,
-				                event_id    = e['id'],
-				                created_by_str = e['user'],
-				                created_at = e['created_at'])
+		action = ACTIONS['task_status']
+		activity = 	Activity(code        = action['code'] % (e['entity_id']),
+		                     name        = action['name'] % (projectname, e['task_code']),
+		                     group       = 'task_status',
+		                     entity_type = 'Shot',
+		                     entity_code = e['task_code'],
+		                     entity_id   = e['entity_id'],
+		                     project_id  = project['id'],
+		                     projectname = projectname,
+		                     #shotname    = e['entity_name'],
+		                     shot_id     = e['shot_id'],
+		                     text        = action['text'].format(**e),
+		                     data        = e,
+		                     event_id    = e['id'],
+		                     created_by_str = e['user'],
+		                     created_at     = e['created_at'])
 		activity.add_to_session()
+		new_records.append(activity)
+
 		if i % 100 == 0:
 			print i,'of',len(events)
 			activity.commit()
 	activity.commit()
-
-##if __name__=='__main__':
-##	task_status('odd')
+	return new_records
 
 
 if __name__=='__main__':
 	result = {}
 	tm = time.time()
 	PROJECT = 'hakkebakke'
-##	result['task_status'] = task_status(PROJECT)
-##	print "task_status('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['task_status']))
+	result['task_status'] = task_status(PROJECT)
+	print "task_status('%s'): %s sec - %i entries" \
+          % (PROJECT, round(time.time()-tm, 3), len(result['task_status']))
+	tm = time.time()
+
 ##	tm = time.time()
-
-	tm = time.time()
-	for project in ('hakkebakke',):
-		result['take_shoot'] = take_shoot(project)
-		print "take_shoot('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
-	PROJECT = ''
-
-	tm = time.time()
-	result['shot_created'] = shot_created(PROJECT)
-	print "shot_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
-	tm = time.time()
-
-	result['version_created'] = version_created(PROJECT)
-	print "version_created('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
-	tm = time.time()
-
-	result['shot_renamed'] = shot_renamed(PROJECT)
-	print "shot_renamed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-	tm = time.time()
-
-	result['shot_length_changed'] = shot_length_changed(PROJECT)
-	print "shot_length_changed('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
-	tm = time.time()
+##	for project in ('hakkebakke',):
+##		result['take_shoot'] = take_shoot(project)
+##		print "take_shoot('%s'): %s sec - %i entries" \
+##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+##	PROJECT = ''
+##
+##	tm = time.time()
+##	result['shot_created'] = shot_created(PROJECT)
+##	print "shot_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+##	tm = time.time()
+##
+##	result['version_created'] = version_created(PROJECT)
+##	print "version_created('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
+##	tm = time.time()
+##
+##	result['shot_renamed'] = shot_renamed(PROJECT)
+##	print "shot_renamed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
+##	tm = time.time()
+##
+##	result['shot_length_changed'] = shot_length_changed(PROJECT)
+##	print "shot_length_changed('%s'): %s sec - %i entries" \
+##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
+##	tm = time.time()

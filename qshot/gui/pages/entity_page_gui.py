@@ -4,13 +4,6 @@ import sys, os, time
 import warnings
 ttm = time.time
 
-"""
-
-		if self.projectname =='odd'\
-		   and self.page_type=='Asset'\
-		   and CONFIG.ASSTOOL_TEST:
-			SCRATCH.addAssToolTab(self, TAB)
-"""
 import qshot.loggers as _loggers
 _LOGNAME = _loggers.get_logname(__file__)
 _time_load = _loggers._time_load

@@ -1,5 +1,4 @@
-import qshot.configg.gui as guiconf
-look = guiconf.look
+from qshot.configg.gui import look, css_color
 colors = look['colors']
 
 def __CHECKBOX(): pass
@@ -643,9 +642,9 @@ noteCountLabel = """border-radius: 5px;
 
 def loginButton(**kwargs):
 	return '''QPushButton{
-			       color:rgb(150,50,50);
+			       color:%s;
                    background-color: transparent;}
-                   QPushButton:hover{color:orange;}'''
+                   QPushButton:hover{color:orange;}''' % css_color(colors.text)
 
 header_projectButton = """
     QPushButton {
@@ -659,13 +658,6 @@ header_toolButton = """
         background-color: transparent;}
         QPushButton:hover{color:orange;}"""
 
-##def topHeader(**kwargs):
-##	return look['stylesheets']['header']
-##
-##def subHeader(**kwargs):
-##	return look['stylesheets']['header_subBar']
-##
-##def subheader_buttons(
 def headerStyle(what=''):
 	styles = {'topHeader':        look['stylesheets']['header'],
 	          'subHeader':        look['stylesheets']['header_subBar'],
@@ -673,8 +665,7 @@ def headerStyle(what=''):
 	          'topHeaderButtons': look['stylesheets']['header_buttons']}
 	return styles[what]
 
-##	if what=='subHeader':
-##		return look['stylesheets']['header_subBar']
+
 
 # PROGESSBAR DELEGATE STYLESHEET
 

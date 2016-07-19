@@ -293,11 +293,6 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if _guiConfig.fancy_tooltip:
-			import _dependencies.areatips as areatips
-			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-			self.MODEL.VIEW = self.gridView
-
 		# BUG: data is set in different ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in two places
 		self._set_default_or_saved_grouping()

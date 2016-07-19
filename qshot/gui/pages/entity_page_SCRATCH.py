@@ -227,8 +227,6 @@ class ScreenplayTab(QtGui.QWidget):
 		self.setLayout(lay)
 		self.textEdit = QtGui.QPlainTextEdit(self)
 		lay.addWidget(self.textEdit)
-
-##		self.textEdit.setStyleSheet('font: 8pt "courier";')
 		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
 	def load(self, view, rows):

@@ -101,7 +101,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				  'rowSelected':     Color2(gridColors['rowSelected']),
 				  'rowHover':        Color2(gridColors['rowHover']),
 				  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
-				  'font_QColor':      Color2(gridColors['text']).qcolor,
+				  'font_QColor':     Color2(gridColors['text']).qcolor,
 				  'textDimmed':      QtGui.QColor(175,175,175),
 
 				  'rowLightRefactor': Color2(gridColors['rowLight']),
