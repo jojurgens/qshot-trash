@@ -33,7 +33,8 @@ PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
-    'elias': 'N:/elias'
+    'elias': 'N:/elias',
+    'knerten4': 'N:/knerten4'
 }
 PRINT_CREATE_VERSION = True
 PRINT_PATHS = False

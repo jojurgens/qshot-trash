@@ -30,6 +30,8 @@ if qshot.EXECUTABLE=='maya':
 
 class SetupScene(object):
 	def __init__(self, projectname, seqname, lazy=False):
+		self.projectname = projectname
+		self.seqname = seqname
 		self.shots = sdict(dict((x['shotName'], {'data':   x,
 		                                         'entity': None,
 		                                         'audio': None,
@@ -52,8 +54,8 @@ class SetupScene(object):
 
 	def import_shot_audio(self, audio_version):
 		for shotName, shotdata in self.shots.items():
-			audio_path = ('N:/elias/footage/%s/audio/%s_v%03d.wav'
-			                  % (self.db_seq.code, shotName, audio_version))
+			audio_path = ('N:/%s/footage/%s/audio/%s_v%03d.wav'
+			                  % (self.projectname, self.db_seq.code, shotName, audio_version))
 			audio_exists = Path(audio_path).exists()
 
 			if audio_exists:
@@ -66,6 +68,7 @@ class SetupScene(object):
 				p.connectAttr(shotdata['node'].startFrame, audioNode.offset)
 				shotdata['audio'] = audioNode
 			else:
+				print 'Could not find',audio_path
 				shotdata['audio'] = None
 
 		new_shotdata = dict((x['shotName'], x) for x in qmc.getAllShotData())
