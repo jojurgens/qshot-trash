@@ -284,16 +284,16 @@ class SearchShotFolder(object):
 		return self.versions
 
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 1, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                          render_subdirs=None,
+                          metadata = None,
+                          cut_in = None,
+                          cut_out = None,
+                          minimum_length = 1, # project config
+                          get_dates = True,
+                          get_size = True,
+                          prnt = True,
+                          exclude_filetypes = None,
+                          **swallow):
 
 	if not render_subdirs:
 		return [], []
@@ -918,12 +918,14 @@ def scan_shot(project,
 		callback_after(shot, db_versions)
 
 	if create_thumbnails or refresh_thumbnail:
-		# todo: this needs some cleanimg. Only refresh if outdated
-		import qshot.gui.thumbnail.filmstrip as filmstrip
-		filmstrip.do_filmstrip_lalala(project,
-				                      refresh=refresh_thumbnail,
-				                      versions=db_versions,
-				                      print_=True)
+		# Usually thumbnails are created afterwards when running scan_folders_command_4
+		# When blasting, this function ids called directly.
+		# Todo: Run whole scan in thread while blasting
+		#raise Exception('No, dont call this')
+		import qshot.thumbnail_party as thumbnail_party
+		thumbnail_party.create_filmstrip(db_versions_new + db_versions_updated,
+		                                 refresh=None)
+
 	return db_versions_new + db_versions_updated
 
 
