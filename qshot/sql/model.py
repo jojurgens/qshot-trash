@@ -1126,6 +1126,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	worked      = sq.Column(sq.Float, nullable=True)
 	link_type   = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
+	master_task = sq.Column(sq.Boolean)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
