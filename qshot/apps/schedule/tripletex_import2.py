@@ -129,6 +129,7 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
+SEQ_PER_DAY = {'layout': 40}
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
@@ -165,9 +166,9 @@ import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr
 
-import database_config
-if database_config.mysql_hostname=='localhost':
-	warnings.warn(database_config.mysql_url)
+##import database_config
+##if database_config.mysql_hostname=='localhost':
+##	warnings.warn(database_config.mysql_url)
 
 # ------------------------------------------------------------------------------
 # Check for duplicate tasks. Old Qshot bug
@@ -399,7 +400,8 @@ class TripletexReader(object):
 		return _tripletex_import_repr.repr_tripletext_reader(self)
 
 
-	def rows(self, step=None, user=None, entity='', unresolved=False,
+	def rows(self, order_by='date_newest',
+	         step=None, user=None, entity='', link_type='', unresolved=False,
 	         min_hours=None, max_hours=None, hours=None,
 	         min_date=None, max_date=None, date=None, week=None):
 		filters = locals().copy()
@@ -614,12 +616,12 @@ class TaskList(UserList):
 		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
 		rows = []
 		for task in self:
-			#current_worked_days = task['current_values']['worked']
+##			current_worked_days = task['current_values']['worked']
 			total_hours         = task['total_hours']
 			total_days          = round(total_hours / HOURS_DAY, ROUND)
 			change              = task['current_values']['worked'] != total_days
-			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
-			#change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
+##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
+##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_hours, ROUND)
 			rows.append([task['code'],
 			             task['id'],
 			             ', '.join(task.users.keys()),
@@ -670,7 +672,8 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 
 	task_ids = [x['id'] for x in task_entries]
 	task_entries = dict((x['id'],x) for x in task_entries)
-	db_tasks = m.Task.find(m.Task.id.in_(task_ids))
+	db_tasks = m.Task.find(m.Task.id.in_(task_ids),
+	                       joinedload=['asset', 'sequence'])
 	#dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 
 	UPDATES = {}
@@ -680,7 +683,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		if txtask:
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 						          'id': dbtask.id}
-			#tasksum = task['metadata']
+##			tasksum = task['metadata']
 
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
@@ -701,9 +704,10 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 ##				continue
 
 			if dbtask.link_type=='Sequence' and not dbtask.bid_days:
+				dbtask
 				seq = dbtask.sequence
 				seq.cut_duration = sum([s.cut_duration for s in seq.shots])
-				dbtask.bid_days = seq.cut_duration / 24 / 120
+				dbtask.bid_days = seq.cut_duration / 24 / SEQ_PER_DAY['layout']
 
 			if dbtask.bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
@@ -723,8 +727,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 			dbtask._metadata = str(metadata)
 
 		else:
-			# Not sure if this is actually reached - we might wanna fetch
-			# ALL tasks for project/enttype and
+			# Not sure if this is actually reached.
 
 			# No Tripletex data exists, so just copy Task.bid_days value to
 			# Task.remaining, since appearently no work has been done.
@@ -757,7 +760,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		if raw_input_:
 			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
-	elif RAW_INPUT:
+	elif raw_input_:
 		print '\n' + '-'*80
 		print('\nNO CHANGES.')
 		for i in (5,4,3,2,1):
@@ -787,28 +790,43 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		result = None
 	return UPDATES, result
 
+def copy_seq_to_shot(projectname):
+	seqs = api.find('Sequence', projectname=projectname)
+	shots = seqs.shots
+	seq_tasks = seqs.tasks
+	shot_tasks = shots.tasks
+	### todo:
+	##Shot.tasks > find_matching_task('Sequence')
+	##Seq.tasks > find_matching_task('Shot')
+	UPDATES = []
+	for shottask in shot_tasks: # shottask = shot_task[0]
+		seqtasks = [x for x in shottask._shot._sequence._tasks
+		            if x.step==shottask.step and x.master_task is not False]
+		if len(seqtasks)==1:
+			UPDATES.append({'entity_type': 'Task',
+			                'id':        shottask.id,
+			                'bid_days':  seqtasks[0].bid_days,
+			                'worked':    seqtasks[0].worked,
+			                'remaining': seqtasks[0].remaining})
+	if UPDATES:
+		result = db.batch_update2(UPDATES)
+	return result
+
+##	for seq in seqs:
+##		for t in shot
+
+
 if __name__=='__main__':
 	import time
-	#seqs = read_tripletex_csv(sched_dir + '/tripletex_odd_shots.csv', ['anim'])
-	#update_db_tasks('odd', seqs, ['anim'], "S:/Schedule/tripletex_odd_shots.csv")
 	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-	#                         steps=['layout','block','anim'])
-	reader.get_task('q002.0_layout')._repr_html_()
-	preview = reader.rows()
-	preview._repr_html_()
-	reader.tasks[0]._repr_html_()
-	reader.tasks._repr_html_()
-	reader.tasks.changes()
+	reader.rows(entity_type='Sequence')
+##	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
+	copy_seq_to_shot('elias')
+
+##	reader.get_task('q002.0_layout')._repr_html_()
+##	preview = reader.rows()
+##	preview._repr_html_()
+##	reader.tasks[0]._repr_html_()
+##	reader.tasks._repr_html_()
+##	reader.tasks.changes()
 	# update_db_tasks(reader)
-	updates, result = update_db_tasks(reader.tasks, False, reader._csv_path)
-
-
-##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',
-##		                            m.Task.link_type=='shot',
-##	                                m.Task.step.in_(['light','anim','comp']),
-##	                                m.Task.status=='fin')
-##	for t in not_in_tripletext:
-##		t.remaining = 0.0,
-##		print t, t.remaining
-##
-##	t.commit()
