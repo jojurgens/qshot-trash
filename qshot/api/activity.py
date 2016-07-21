@@ -668,6 +668,7 @@ def task_status(projectname):
 	new_records = []
 
 	for i,e in enumerate(events):
+		print  i, e['id'], e['created_at'], e['task_code'], e['old_value'], e['new_value']
 		project = ProjectCache().get(projectname)
 		e['new_status'] = e['new_status_name'] = ''
 		step = STEPS.get(e['task_step'])

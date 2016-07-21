@@ -120,8 +120,13 @@ class _ShotParentMixin(object):
 				# Merge sequence and shots, so that each shot has a sequence entry,
 				# and each sequence has shots entry
 				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
-				_base.merge_parents_children(self, '_shots',
-				                             other_side, '_sequence', 'sequence_id')
+				_base.merge_parents_children(self, 'shots',  other_side,
+				                             'sequence', 'sequence_id')
+				_base.merge_parents_children(self,
+				                             'shots/debug-98983: _ShotParentMixin.fetch_shots()',
+				                             other_side,
+				                             'sequence/debug-98983: _ShotParentMixin.fetch_shots()',
+				                             'sequence_id')
 				return other_side
 			else:
 				return self._fetch_children('Shot')

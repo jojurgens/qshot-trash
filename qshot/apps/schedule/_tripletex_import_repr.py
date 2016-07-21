@@ -30,14 +30,23 @@ class LKKLKLK(object):
 	columns = ['uke',  'dato', 'date_pretty', '_user', '_step', 'total_hours', '_task', 'task_hours', '_wordstring']
 	headers = ['<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
 
-	def __init__(self, data, **filters):
+	def __init__(self, data, order_by='date_newest', **filters):
 		self.data = data
+		if order_by not in ('entity','date_newest','date_oldest'):
+			raise qshot.ArgumentError("Unknown 'order_by' value: '%s'" % order_by)
+		self.order_by = order_by
 		self.filters = filters
 		for k in ('date','min_date','max_date'):
 			if filters[k]:
 				filters[k] = dt.datetime.strptime(filters[k], '%Y-%m-%d').date()
 
+
 	def _repr_html_(self):
+		def compare(match, value):
+			if isinstance(match, basestring):
+				return value.lower() == match.lower()
+			else:
+				return any([x.lower() == value.lower() for x in match])
 		from tripletex_import2 import HOURS, ROUND
 		ff = self.filters
 		rows = []
@@ -48,11 +57,14 @@ class LKKLKLK(object):
 
 				total_hours = timelog_entry[HOURS]
 				task_hours = task['hours']
+				if ff['step'] and not compare(ff['step'],
+				                              timelog_entry['_step']):
+					continue
+				if ff['entity'] and not compare(ff['entity'], task['entity']):
+					continue
+				if ff['link_type'] and ff['link_type'] != task['link_type']:
+					continue
 				if ff['unresolved'] and not timelog_entry._words_unresolved:
-					continue
-				if ff['step'] and ff['step'].lower() != timelog_entry['_step']:
-					continue
-				if ff['entity'] and ff['entity'] != task['entity']:
 					continue
 				if ff['user'] \
 			       and timelog_entry['_user']['shortname'].lower() != ff['user'].lower():
@@ -113,6 +125,14 @@ class LKKLKLK(object):
 			else:
 				i += 1
 			rows2.extend(rows)
+
+		if self.order_by=='date_newest':
+			rows2 = sorted(rows2, key=lambda x: x['dato'])
+			rows2.reverse()
+		elif self.order_by=='date_oldest':
+			rows2 = sorted(rows2, key=lambda x: x['dato'])
+		else:
+			rows2 = sorted(rows2, key=lambda x: x['_task'])
 
 		import jinja2
 		html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE_ROWCOLORS)

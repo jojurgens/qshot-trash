@@ -88,9 +88,9 @@ else:
 	mysql_url = ('mysql://%(mysql_user)s:%(mysql_password)s'
 		         '@%(mysql_hostname)s:%(mysql_port)s/%(db_name)s') % locals()
 	print 'mysql_hostname: %s:%s - user: %s' % (mysql_hostname, mysql_port, mysql_user)
-	#print 'mysql_user:',mysql_user
-	#print 'mysql_password:',mysql_password
-	#print 'mysql_port:',mysql_port
+	if mysql_hostname in ('stasjon70','localhost'):
+		import warnings
+		warnings.warn('Using test database')
 
 
 
