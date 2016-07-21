@@ -1,5 +1,7 @@
 import time, sys
 import datetime as dt
+import warnings
+
 import database_config as dbconfig
 SQLITE = dbconfig.DATABASE == 'sqlite'
 import MySQLdb
@@ -95,11 +97,12 @@ def batch_update2(changes,
 		changes_by_type.setdefault(entry['entity_type'], [])
 		changes_by_type[entry['entity_type']].append(entry)
 
-	result = []
+	result = {'changed': [], 'unchanged': []}
 	for entity_type, entity_changes in changes_by_type.items():
-		enttype_result  = batch_update(entity_type, entity_changes,
-		                               activity, declarative, events, callback)
-		result.extend(enttype_result)
+		enttype_result = batch_update(entity_type, entity_changes,
+		                              activity, declarative, events, callback)
+		result['changed'].extend(enttype_result['changed'])
+		result['unchanged'].extend(enttype_result['unchanged'])
 	return result
 
 
@@ -141,9 +144,8 @@ def _update_declarative(entity_type, changes, events, commit):
 	entities_by_id = dict((x.id,x) for x in entities)
 	result = {'changed': {},
 	          'unchanged': [],
-	          'records': entities}
-
-	#columns = table.columns()
+	          'entity_type': kwargs['entity_type'],
+	          'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
 		# for each change, get the record object with corresponding id
@@ -162,12 +164,16 @@ def _update_declarative(entity_type, changes, events, commit):
 				                            'column': colname, 'value': value})
 				continue
 			setattr(record, colname, value)
-			result['changed'].setdefault(record.id, {'record': record, 'changes': []})
-			result['changed'][record.id]['changes'].append({'column': colname,
-			                                                'entity_type': kwargs['entity_type'],
-			                                                'entity_id': int(record.id),
-			                                                'old_value': value_orig,
-			                                                'new_value': value})
+			result['changed'].setdefault(record.id, {'code': record.code,
+			                                         'id':   record.id,
+			                                         'entity_type': kwargs['entity_type']})
+
+			if colname in result['changed'][record.id]:
+				raise ArithmeticError('got multiple entries for column %i on %s %i' \
+				                      % (colname, kwargs['entity_type'], record.id))
+
+			result['changed'][record.id][colname] = {'old_value': value_orig,
+			                                         'new_value': value}
 
 	if kwargs['commit'] and result['changed']:
 		current_events_setting = qshot.sql.events.NO_EVENTS2
