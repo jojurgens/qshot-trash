@@ -52,7 +52,8 @@ def makeBrush(arg):
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
-               actionName = None, shortcut = '', shortcut_tooltip = True):
+               actionName = None, shortcut = '', shortcut_tooltip = True,
+               objectName = ''):
 	action = QtGui.QAction(parent)
 ##	try:
 ##		print '   -- makeAction', label
@@ -98,6 +99,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 
 	if shortcut:
 		action.setShortcut(shortcut)
+
+	if objectName:
+		action.setObjectName(objectName)
 
 	if parent:
 		parent.addAction(action) # what if its just a widget

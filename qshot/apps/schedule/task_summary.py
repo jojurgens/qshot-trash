@@ -4,6 +4,7 @@ import datetime as dt
 import qshot
 import qshot.ui.icons.qrc
 import qshot.icons2 as qicons
+import qshot.config_tasks as config_tasks
 import qshot.entities.prettydate as prdate
 from qshot.config_tasks import STATUSES, STEPS3
 import qshot.apps.schedule._crap as crap # Must put html in separate file, due to bug in WingIde's debugger
@@ -124,7 +125,7 @@ def _create_entry(task, data, delegates_scratch, webpage=False):
                 %s `b^%s`/b^
                 `tr^`td style="width: 66px" align=right^{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
                 `tr^`td style="width: 66px" align=right^{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
-    """ % (stepstatconf.get_step_icon(task['step'], webpage), task['code'])
+    """ % (config_tasks.get_step_icon(task['step']), task['code'])
 	if task.get('asset_id') and data['projectname'] in ('knutsen', 'solan2',): # dbconfig
 		# no fancy Tripletex summary stuff on assets
 		return html

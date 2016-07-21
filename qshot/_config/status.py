@@ -403,16 +403,18 @@ def get_status_color(status, projectname=''):
 	if status in ('hld','paused'):
 		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
 	elif status in ('wish','fin'):
-		return c['fin']
+		color = c['fin']
 	elif status == ('apr'):
 		color = (c['ip'], c['fin'])[show_apr_as_fin]
-		return color
 	elif status in STATUS_WAITING or status=='omt':
-		return 180,180,180
+		color = 180,180,180
 	elif status in STATUS_WORKING:
-		return c['ip']
+		color = c['ip']
 	else:
-		return _scheme.look['colors']['text']
+		color = _scheme.look['colors']['text']
+	if isinstance(color, (int,long)):
+		color = color,color,color
+	return color
 
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()

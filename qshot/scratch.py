@@ -414,7 +414,7 @@ def StatusDelegate__paint(self, painter, option, index):
 	   and cell.value.code not in ('rej', 'omt','hld'):
 		draw_progress_bar(painter, cell, x, y+16, w, 2)
 
-	painter.setPen(self._CACHED_COLORS['fontColor'])
+	painter.setPen(self.cachedColors('fontColor'))
 
 	if cell['pixmap']:
 		if w > 30:
@@ -480,7 +480,7 @@ def CurrentStepDelegate__paint(self, painter, option, index):
 ##		else:
 ##			return
 
-	painter.setPen(self._CACHED_COLORS['fontColor'])
+	painter.setPen(self.cachedColors('fontColor'))
 
 	try:
 		cell['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

@@ -297,7 +297,7 @@ def _fetch_linked_tasks(link_type,
 	elif isinstance(columns, (list,tuple)) and columns:
 		columns = ','.join(columns)
 	elif not columns:
-		columns = ('id, code, step, status, usernames, %s, remaining, '
+		columns = ('id, code, step, status, usernames, %s, remaining, status_changed, '
 		           '_note_count, bid_days, projectname ') % link_id_column
 
 	if step is not None:
