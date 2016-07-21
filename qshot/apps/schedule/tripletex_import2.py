@@ -790,7 +790,11 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		result = None
 	return UPDATES, result
 
-def copy_seq_to_shot(projectname):
+def copy_seq_to_shot(projectname, commit=True):
+	if not commit:
+		import warnings
+		warnings.warn('commit is False, so no changes will be applied')
+
 	seqs = api.find('Sequence', projectname=projectname)
 	shots = seqs.shots
 	seq_tasks = seqs.tasks
@@ -802,15 +806,23 @@ def copy_seq_to_shot(projectname):
 	for shottask in shot_tasks: # shottask = shot_task[0]
 		seqtasks = [x for x in shottask._shot._sequence._tasks
 		            if x.step==shottask.step and x.master_task is not False]
-		if len(seqtasks)==1:
+		if len(seqtasks)==1\
+			and (shottask['worked'] != seqtasks[0].worked\
+		         or shottask['bid_days'] != seqtasks[0].bid_days\
+		         or shottask['worked'] != seqtasks[0].worked\
+		         or shottask['remaining'] != seqtasks[0].remaining):
 			UPDATES.append({'entity_type': 'Task',
 			                'id':        shottask.id,
 			                'bid_days':  seqtasks[0].bid_days,
 			                'worked':    seqtasks[0].worked,
 			                'remaining': seqtasks[0].remaining})
-	if UPDATES:
+	if not UPDATES:
+		print 'No changes'
+	elif commit and UPDATES:
+		print 'Update %i shots' % len(UPDATES)
 		result = db.batch_update2(UPDATES)
-	return result
+		return result
+	return UPDATES
 
 ##	for seq in seqs:
 ##		for t in shot
@@ -818,8 +830,8 @@ def copy_seq_to_shot(projectname):
 
 if __name__=='__main__':
 	import time
-	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-	reader.rows(entity_type='Sequence')
+	#reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
+	#reader.rows(entity_type='Sequence')
 ##	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
 	copy_seq_to_shot('elias')
 
