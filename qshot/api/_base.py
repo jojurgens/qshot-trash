@@ -478,12 +478,12 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
              <ShotEntity 09_tree_trunk_002 (big_buck_bunny/1778)>,
 	"""
 	children_grouped_by_parent = {}
-	for x in children:
+	for child in children:
 		# For example:
-		#	x = Shot, match_on=sequence_id
-		#	x = Task, match_on=shot_id
-		children_grouped_by_parent.setdefault(x[match_on], [])
-		children_grouped_by_parent[x[match_on]].append(x)
+		#	child = Shot, match_on=sequence_id
+		#	child = Task, match_on=shot_id
+		children_grouped_by_parent.setdefault(child[match_on], [])
+		children_grouped_by_parent[child[match_on]].append(child)
 
 	for parent in parents:
 		# For each parent entity, find children with matching id -
@@ -491,12 +491,11 @@ def merge_parents_children(parents, attr_on_parent, children, attr_on_child, mat
 		parents_children = children_grouped_by_parent.get(parent['id'], [])
 		if attr_on_parent:
 			parent.set_relationship_attr(attr_on_parent,
-			                  children_grouped_by_parent.get(parent['id'], []),
-			                  use_list = True) # eg Sequence.shots = ShotList
+			                             children_grouped_by_parent.get(parent['id'], []),
+			                             use_list = True) # eg Sequence.shots = ShotList
 		if attr_on_child:
 			for child in parents_children:
 				child.set_relationship_attr(attr_on_child, parent)              # eg Shot.sequence = Sequence
-				child.set_relationship_attr(attr_on_child+'9895', parent)
 
 
 def check_unique_code(entities):
