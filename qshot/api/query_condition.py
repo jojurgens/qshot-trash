@@ -84,20 +84,20 @@ def do_condition(E, condition):
 		returned as a BinaryExpression"""
 		clause = None
 
-		# eg field='usernames', comparison='is', value=['Jo']
-		field, comparison, value = condition
-		if is_m2o(E, field):
-			return one_to_many(E, field, comparison, value)
+		# eg attr='usernames', comparison='is', value=['Jo']
+		attr, comparison, value = condition
+		if is_m2o(E, attr):
+			return one_to_many(E, attr, comparison, value)
 
 		# make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
-		if field == 'tagstr':
-			return tag_hack(getattr(E, field), comparison, value)
-		if field == 'playlist_id':
-			field = 'id' # hack
-		field = getattr(E, field)
+		if attr == 'tagstr':
+			return tag_hack(getattr(E, attr), comparison, value)
+		if attr == 'playlist_id':
+			attr = 'id' # hack
+		attr = getattr(E, attr)
 
-		if field=='step' and E.__tablename__ in ('Version','Movie'):
+		if attr.key=='step' and E.__tablename__ in ('Version','Movie'):
 			if isinstance(value, (list,tuple)):
 				value = [x.lower() for x in value]
 				if 'light' in value and 'render' not in value:
@@ -109,7 +109,7 @@ def do_condition(E, condition):
 					value = ('light','render')
 
 
-		any_or_none_predicate = any_or_none(field, comparison, value)
+		any_or_none_predicate = any_or_none(attr, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
 
@@ -117,9 +117,11 @@ def do_condition(E, condition):
 		# https://groups.google.com/forum/#!topic/sqlalchemy/4SPZWup1-iY
 		# april 2014 Assetfile, move to api
 		# may 2014, moved to api
-		if str(field.property.columns[0].type) == 'DATETIME':
+		# july 2016 m2m Shot.takes hack
+		if str(attr) != 'Shot.takes'\
+		   and str(attr.property.columns[0].type) == 'DATETIME':
 			if E.__tablename__ != 'Version':
-				return date(field, comparison, value)
+				return date(attr, comparison, value)
 
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]
@@ -144,9 +146,9 @@ def do_condition(E, condition):
 				else:
 					if v == 'none':
 						if comparison == 'is':
-							values.append(OR(field == '', field == None))
+							values.append(OR(attr == '', attr == None))
 						else:
-							values.append(AND(field != '', field != None))
+							values.append(AND(attr != '', attr != None))
 					else:
 						values.append(v)
 
@@ -155,42 +157,44 @@ def do_condition(E, condition):
 ##				if isinstance(values[0], BooleanClauseList):
 ##					clause = values[0]
 ##				elif comparison =='is':
-##					clause = field==values[0]
+##					clause = attr==values[0]
 ##				elif comparison =='is_not':
-##					clause = NOT(field==values[0])
+##					clause = NOT(attr==values[0])
 ##				else:
 ##					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
 			else:
 				if comparison == 'is':
 					clause = field.in_(values)
+					if comparison == 'is':
+						clause = attr.in_(values)
 				elif comparison == 'is_not':
-					clause = NOT(field.in_(values))
+						clause = NOT(attr.in_(values))
 				elif comparison in kw.like_operators:
-					clause = OR(*[like(field, comparison, v) for v in values])
+						clause = OR(*[like(attr, comparison, v) for v in values])
 
 		elif isinstance(value, dict):
 			if comparison != 'is':
 				print 'comparison error on dict value'
-			clause = field==value['code'] # haha
+			clause = attr==value['code'] # haha
 
 		else:
 			if isinstance(value, (dt.date, dt.datetime)):
 				# oh my god what a hack - format_query may fail on datetime objects
 				value = str(value)
 			if comparison=='is':
-				clause = field==value
+				clause = attr==value
 
 			elif comparison == 'is_not':
-				clause = field != value
+				clause = attr != value
 
 			elif comparison == 'contains' and value == '*':
 				# todo: Should we use * and / - or maybe * !, or *, !*, or...
 				# only used by 	Box_SmVfx (I think)
-				raise Exception("clause = AND(field!='', field!=None)")
+				raise Exception("clause = AND(attr!='', attr!=None)")
 
 			elif comparison in kw.like_operators:
-				clause = like(field, comparison, value)
+				clause = like(attr, comparison, value)
 ##				in  'contains':
 ##				if '*' in value:
 ##					value = value.replace('*','%')
@@ -200,7 +204,7 @@ def do_condition(E, condition):
 ####					value = '%'+value
 ####				if not value.endswith('%'):
 ####					value += '%'
-##				clause = field.like(value)
+##				clause = attr.like(value)
 ##
 ##			elif comparison == 'not_contains':
 ##				if '*' in value:
@@ -211,15 +215,15 @@ def do_condition(E, condition):
 ####					value = '%'+value
 ####				if not value.endswith('%'):
 ####					value += '%'
-##				clause = ~field.like(value)
+##				clause = ~attr.like(value)
 			elif comparison in ('smaller_or_equal', '<='):
-				clause = field.__le__(value)
+				clause = attr.__le__(value)
 			elif comparison in ('smaller','<'):
-				clause = field.__lt__(value)
+				clause = attr.__lt__(value)
 			elif comparison in ('larger_or_equal', '>='):
-				clause = field.__ge__(value)
+				clause = attr.__ge__(value)
 			elif comparison in ('larger', '>'):
-				clause = field.__gt__(value)
+				clause = attr.__gt__(value)
 			else:
 				raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 
