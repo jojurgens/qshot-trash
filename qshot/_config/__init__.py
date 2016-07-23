@@ -144,6 +144,7 @@ LOAD_SETTINGS = {
     }
 
 debug = {
+    'sql_ignore_error_and_reconnect': 'qshot-dev' in __file__,
     'build_subtabs':      True,
     'hello':              39239309,
 

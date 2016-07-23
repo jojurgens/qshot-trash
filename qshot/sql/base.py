@@ -338,12 +338,13 @@ class Base(object):
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
 
-		if qshot.USERNAME=='jo':
+		if qshot.config.debug['sql_ignore_error_and_reconnect']:
 			cls.session.commit()
 		else:
 			try:
 				cls.session.commit()
 			except Exception as err:
+				print 'session commit error: %s' % repr(err)
 				if not quiet \
 				   and qshot.config.SESSION_ERROR_CALLBACK \
 				   and EXCEPTION_CALLBACK:
