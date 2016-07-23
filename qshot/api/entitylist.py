@@ -303,30 +303,6 @@ class ShotList(EntityList, _TaskMixin):
 	def __init__(self, *args, **kwargs):
 		super(ShotList, self).__init__(*args, **kwargs)
 
-	def _fetch_one_to_many_1(self, entity_type):
-		order_by = {'Version': 'newest',
-		            'Movie': 'file_date'}
-
-		# Pass project as well, so that we can use project specific model
-		# settings (deferred columns etc)
-		project = self._get_project(only_if_single=True)
-
-		entities = _api.find(entity_type,
-		                     shot_id = [s['id'] for s in self],
-		                     project = project,
-		                     query_name = 'ShotList._fetch_one_to_many_1',
-		                     order_by = order_by[entity_type])
-		entities_by_shot = {}
-		for x in entities:
-			entities_by_shot.setdefault(x.shot_id, [])
-			entities_by_shot[x['shot_id']].append(x)
-			x.set_relationship_attr('shot', self._by_id[x.shot_id])
-		for s in self:
-			# only do this if no filters
-			s.set_relationship_attr(entity_type.lower()+'s',
-			                        entities_by_shot.get(s['id'], []))
-		return entities
-
 	@property
 	def frames(self):
 		dur = 0
@@ -343,14 +319,14 @@ class ShotList(EntityList, _TaskMixin):
 		return getattr(self, '_versions', self.fetch_versions())
 
 	def fetch_versions(self):
-		return self._fetch_one_to_many_1('Version')
+		return self._fetch_one_to_many_SHOTLIST_REFACTOR('Version')
 
 	@property
 	def movies(self):
 		return getattr(self, '_movies', self.fetch_movies())
 
 	def fetch_movies(self):
-		return self._fetch_one_to_many_1('Movie')
+		return self._fetch_one_to_many_SHOTLIST_REFACTOR('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(
@@ -370,7 +346,7 @@ class ShotList(EntityList, _TaskMixin):
 
 	@property
 	def takes(self):
-		return self.dang_diddle_diddle('takes')
+		return self._fetch_or_return_fetched('takes')
 
 	def fetch_takes(self):
 		# blaahhrrgh - Takes are m2m, though in real life theyre only o2m - maybe
@@ -608,7 +584,7 @@ class TakeList(EntityList):
 
 	@property
 	def versions(self):
-		return self.dang_diddle_diddle('versions')
+		return self._fetch_or_return_fetched('versions')
 ##		if not hasattr(self, '_versions'):
 ##			self._versions = self.fetch_versions()
 ##		return self._versions

@@ -65,6 +65,34 @@ class _basebase(object):
 
 		return entities
 
+	def _fetch_one_to_many_SHOTLIST_REFACTOR(self, entity_type):
+		"""
+		*self* is one, *other* is many.
+		Only called by ShotList.fetch_versions(), ShotList.fetch_movies()
+		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+
+		# Pass project as well, so that we can use project specific model
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
+		entities = _find(entity_type,
+		                 shot_id = [s['id'] for s in self],
+		                 project = project,
+		                 query_name = 'ShotList._fetch_one_to_many_SHOTLIST_REFACTOR',
+		                 order_by = order_by[entity_type])
+		entities_by_shot = {}
+		for x in entities:
+			entities_by_shot.setdefault(x.shot_id, [])
+			entities_by_shot[x['shot_id']].append(x)
+			x.set_relationship_attr('shot', self._by_id[x.shot_id])
+		for s in self:
+			# only do this if no filters
+			s.set_relationship_attr(entity_type.lower()+'s',
+			                        entities_by_shot.get(s['id'], []))
+		return entities
+
 
 	def _fetch_other_side(self, link_type, return_class=None,
 	                      relation_column='', connection=None):
@@ -110,14 +138,9 @@ class _basebase(object):
 ##		                    ['project_id','is',x['project_id']]])
 		return other_side
 
-	def _get_project(self, only_if_single=True):
-		projects = [x.project for x in self]
-		if only_if_single and len(set(projects)) > 1:
-			return None
-		return projects[0]
-
 
 	def _fetch_many_to_many(self, other_type='Shot'):#, return_class=None, back_merge=False):
+		# ShotList.fetch_takes()
 
 		# 2016-02-16 - BIGGY: put underscore first, ie ShotEntity._assets
 		TM = tm = time.time()
@@ -188,6 +211,13 @@ class _basebase(object):
 				raise _qshot.QueryError("I have no idea what Im doing")
 		print '    _fetch_many_to_many() - %s in %s sec' % (other_type, round(time.time()-TM, 3))
 		return all_linked_entities
+
+
+	def _get_project(self, only_if_single=True):
+		projects = [x.project for x in self]
+		if only_if_single and len(set(projects)) > 1:
+			return None
+		return projects[0]
 
 class Entity(_basebase):
 
@@ -1033,7 +1063,7 @@ class EntityList(_List_BaseClass, _basebase):
 		data = dict((x[key],x) for x in self)
 		return data
 
-	def dang_diddle_diddle(self, key):
+	def _fetch_or_return_fetched(self, key):
 		if not hasattr(self, '_'+key):
 			func = getattr(self, 'fetch_'+key)
 			data = func()
