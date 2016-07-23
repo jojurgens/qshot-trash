@@ -271,7 +271,7 @@ class QuerySet(object):
 			yield record
 
 	def __len__(self):
-		RAISE_DEBUG('__len__')
+		raise Exception('QuerySet.__len__')
 		return self.query.count()
 
 	def group_by(self, qq_group_by):

@@ -441,7 +441,7 @@ def execute(statement,
 
 	sqlite_resultproxy = None
 	if isinstance(statement, (list,tuple)):
-		raise Exception('die, mothafucka')
+		raise TypeError('statement is list or tuple')
 		for x in statement:
 			cursor = EXECUTE(cursor, x)
 	else:

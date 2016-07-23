@@ -1,9 +1,17 @@
 import time
 import datetime as dt
+import cPickle
+
+if __name__=='__main__':
+	import os,sys,imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module("startup", *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 import qshot
 import qshot.icons2 as qicons
-import cPickle
 from qshot import sdict, Path
+from find import find
 from qshot.sql.model import Activity
 from qshot.sql.helpers import execute
 import qshot.sql.events
@@ -30,7 +38,7 @@ STEPS = get_steps_all()
 ACTIONS = {
     'task_status': {
         'name':    'Changed status on Task %s/%s',
-        'code':    'task_status_%i',
+        'code':    'task_status_%s_%s',
         'group':   'task_status',
         'text':    '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}',
         'icon':    qicons.shotgun.Task},
@@ -304,6 +312,8 @@ def take_shoot(projectname):
 ##	                            'length_real'])
 ##	versions = execute(('SELECT %s FROM Take WHERE projectname="%s"'
 ##	                    % (columns, projectname)))
+	takes = find('Take', projectname=project)
+	takes.fetch_shots()
 	from qshot.sql.model import Take
 	takes = Take.find(Take.projectname==projectname,
 		              joinedload=['shots'])
@@ -638,18 +648,9 @@ def _event_cleanup(event):
 		event['new_value'] = event['new_value'].replace("'",'')
 
 
-"""
-step errors:
-textless
-NO STEP {u'entity_id': 29950L, u'task_code': u'animatic_tech', u'created_at': datetime.datetime(2014, 6, 10, 14, 30, 24), u'old_value': u"'wtg'", u'task_step': u'tech', 'new_status': '', 'new_status_name': '', u'user': u'Georg', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 549535L, u'shot_id': 19505L}
-NO STEP {u'entity_id': 29951L, u'task_code': u'final_tech', u'created_at': datetime.datetime(2014, 6, 10, 14, 30, 20), u'old_value': u"'wtg'", u'task_step': u'tech', 'new_status': '', 'new_status_name': '', u'user': u'Georg', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 549533L, u'shot_id': 19506L}
-NO STEP {u'entity_id': 40264L, u'task_code': u'q011.0_s012.0_convert', u'created_at': datetime.datetime(2016, 5, 11, 12, 47, 34), u'old_value': u"''", u'task_step': u'convert', 'new_status': '', 'new_status_name': '', u'user': u'Jo', u'new_value': u"'omt'", 'step_name': '{NO STEP}', u'id': 6694840L, u'shot_id': 21830L}
-NO STEP {u'entity_id': 40732L, u'task_code': u'q009.0_s022.0_convert', u'created_at': datetime.datetime(2016, 5, 11, 12, 47, 34), u'old_value': u"''", u'task_step': u'convert', 'new_status': '', 'new_status_name': '', u'user': u'Jo', u'new_value': u"'omt'", 'step_name': '{NO STEP}', u'id': 6694838L, u'shot_id': 22060L}
-NO STEP {u'entity_id': 51868L, u'task_code': u'q001.0_s005.0_plate', u'created_at': datetime.datetime(2015, 6, 5, 11, 56, 36), u'old_value': u"'fin'", u'task_step': u'plate', 'new_status': '', 'new_status_name': '', u'user': u'Martin', u'new_value': u"'apr'", 'step_name': '{NO STEP}', u'id': 3705269L, u'shot_id': 24433L}
-NO STEP {u'entity_id': 51872L, u'task_code': u'q001.0_s001.0_plate', u'created_at': datetime.datetime(2015, 6, 10, 13, 27, 7), u'old_value': u"'apr'", u'task_step': u'plate', 'new_status': '', 'new_status_name': '', u'user': u'Martin', u'new_value': u"'fin'", 'step_name': '{NO STEP}', u'id': 3744426L, u'shot_id': 24429L}
-"""
-
-def task_status(projectname):
+def task_status(projectname=''):
+	if projectname:
+		raise NotImplementedError('projectname')
 	syncpoint = execute("SELECT event_id from Activity"
 	                    " WHERE `group`='task_status' ORDER BY id DESC LIMIT 1")
 	syncpoint = syncpoint[0]['event_id'] if syncpoint else 0
@@ -657,7 +658,8 @@ def task_status(projectname):
 	querystr = """
 	  SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
 	         EventLog.new_value, EventLog.entity_id,
-	         Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step'
+	         Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step',
+	         Task.projectname AS 'projectname'
 	    FROM EventLog,Task
 	    WHERE EventLog.entity_type = 'Task'
 	      AND EventLog.attribute_name ='status'
@@ -668,8 +670,8 @@ def task_status(projectname):
 	new_records = []
 
 	for i,e in enumerate(events):
-		print  i, e['id'], e['created_at'], e['task_code'], e['old_value'], e['new_value']
-		project = ProjectCache().get(projectname)
+		#print  '%i of %i:'%(i,len(events)), i, e['id'], e['created_at'], e['projectname'], e['task_code'], e['old_value'], e['new_value']
+		project = ProjectCache().get(e['projectname'])
 		e['new_status'] = e['new_status_name'] = ''
 		step = STEPS.get(e['task_step'])
 		if step:
@@ -690,14 +692,14 @@ def task_status(projectname):
 		text = '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}'.format(**e)
 
 		action = ACTIONS['task_status']
-		activity = 	Activity(code        = action['code'] % (e['entity_id']),
+		activity = 	Activity(code        = action['code'] % (e['task_code'],e['entity_id']),
 		                     name        = action['name'] % (projectname, e['task_code']),
 		                     group       = 'task_status',
 		                     entity_type = 'Shot',
 		                     entity_code = e['task_code'],
 		                     entity_id   = e['entity_id'],
 		                     project_id  = project['id'],
-		                     projectname = projectname,
+		                     projectname = e['projectname'],
 		                     #shotname    = e['entity_name'],
 		                     shot_id     = e['shot_id'],
 		                     text        = action['text'].format(**e),
@@ -709,27 +711,28 @@ def task_status(projectname):
 		new_records.append(activity)
 
 		if i % 100 == 0:
-			print i,'of',len(events)
+			print i+1,'of',len(events)
 			activity.commit()
-	activity.commit()
+	if new_records:
+		activity.commit()
 	return new_records
 
 
 if __name__=='__main__':
 	result = {}
 	tm = time.time()
-	PROJECT = 'hakkebakke'
-	result['task_status'] = task_status(PROJECT)
-	print "task_status('%s'): %s sec - %i entries" \
-          % (PROJECT, round(time.time()-tm, 3), len(result['task_status']))
-	tm = time.time()
-
+##	PROJECT = 'elias'
+##	result['task_status'] = task_status()
+##	print "task_status(): %s sec - %i entries" \
+##          % (round(time.time()-tm, 3), len(result['task_status']))
 ##	tm = time.time()
-##	for project in ('hakkebakke',):
-##		result['take_shoot'] = take_shoot(project)
-##		print "take_shoot('%s'): %s sec - %i entries" \
-##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
-##	PROJECT = ''
+
+	tm = time.time()
+	for project in ['hakkebakke']:
+		result['take_shoot'] = take_shoot(project)
+		print "take_shoot('%s'): %s sec - %i entries" \
+			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+	PROJECT = ''
 ##
 ##	tm = time.time()
 ##	result['shot_created'] = shot_created(PROJECT)

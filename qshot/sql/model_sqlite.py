@@ -3,7 +3,7 @@ Careful with the import order here, this module MUST be imported BEFORE the api 
 """
 import os
 if not os.getenv('QSHOT_SQLITE',''):
-os.environ['QSHOT_SQLITE'] = 'True'
+	os.environ['QSHOT_SQLITE'] = 'True'
 import qshot.sql.config as _config
 from qshot.sql.model import *
 import qshot.sql.events
