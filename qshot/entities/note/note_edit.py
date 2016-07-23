@@ -2,7 +2,7 @@
 # -*- coding: utf-8-*-
 
 from datetime import datetime
-
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -225,13 +225,8 @@ class NoteEditArea(QtGui.QScrollArea):
 
 			check_paste = pastefile.read(pickle=True)
 			if check_paste != copied_note:
-				qshot.DEBUG['copy_note'] = copied_note
-				print Exception('saved paste doesnt match copied note')
-		try:
-			do_it()
-		except Exception as err:
-			if alvaro:
-				qshot.lib.debug.show_stacktrace(self, err)
+				raise Exception('saved paste doesnt match copied note')
+		do_it()
 
 	def paste_note(self):
 ##		if not hasattr(self, '_copied_note'):

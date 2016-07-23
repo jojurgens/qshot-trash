@@ -220,7 +220,7 @@ class _NULL(object):
 		return 'NULL'
 NULL = _NULL()
 
-DEBUG = {}
+#zDEBUG = {}
 MODULES = {}
 CONDITION_GROUP = 'conditions'
 CONDITION_GROUP_OPERATOR = 'operator'
