@@ -17,9 +17,10 @@ class test_Api_Asset(unittest.TestCase):
 
 	def test_MYSQL_assets_w_same_code(self):
 		"""Assert that we can't create multiple assets on same project with same code"""
-		if database_config.DATABASE == 'sqlite'\
-		   or not database_config.mysql_test_database:
-			print 'Abort; using production database'
+		if database_config.DATABASE == 'sqlite':
+			print 'Skip test_MYSQL_assets_w_same_code() - using SqLite'
+		elif not database_config.mysql_test_database:
+			print 'Skip test_MYSQL_assets_w_same_code() - using production database'
 			return
 		events.NO_EVENTS2 = True
 		prj = m.Project('a')

@@ -220,6 +220,8 @@ if 0:# and 'qshot-dev' in __file__:
 
 	Yes, yes, I'm sure there's a better way
 	"""
+	if os.getenv('QSHOT_SQLITE','') == 'True':
+		raise Exception('This wont work with SqLite')
 	from sqlalchemy.engine.default import DefaultDialect
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
@@ -437,7 +439,6 @@ if __name__=='__main__':
 else:
 	# The main session
 	SESSION = init()
-
 	try:
 		_init_events()
 	except:

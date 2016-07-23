@@ -394,6 +394,11 @@ def format_query(statement, bind=None, pretty=True):
 ##		rootLogger.setLevel(logging.INFO)
 
 	if 'SQLite' in str(dialect):
+		import model as m
+		for tablename in m.TABLES.keys():
+			# This is such a hack
+			text = text.replace('"%s".'%tablename, '%s.'%tablename)
+		text = text.replace('"Asset"', 'Asset')
 		text = text.replace('"Asset"', 'Asset')
 	elif pretty:
 		text = text.replace(' AND ', '\n\tAND ').replace(' OR ', '\n\tOR ')
@@ -425,7 +430,7 @@ def format_query(statement, bind=None, pretty=True):
 				lines[i] = '\t'+l
 
 		return '\n'.join(lines)
-	#text = text.replace('"','') # hahahah - make me puke, mama
+	text = text.replace('"','') # hahahah - make me puke, mama
 	return text
 
 
@@ -465,7 +470,6 @@ def __paginate_query(query, model, limit, sort_keys, marker=None,
 	:rtype: sqlalchemy.orm.query.Query
 	:return: The query with sorting/pagination added.
 	"""
-
 	if 'id' not in sort_keys:
 		# TODO(justinsb): If this ever gives a false-positive, check
 		# the actual primary key, rather than assuming its id

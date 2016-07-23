@@ -87,18 +87,8 @@ def get_column_metadata(class_, colname, detailed=True):
 			uselist = prop.uselist
 
 			#children = prop.primaryjoin.get_children(){
-			primaryjoin = prop.primaryjoin.get_children()
-			assert len(primaryjoin) == 2
-
-			if primaryjoin[0].table.key == class_.__tablename__:
-				primary_join_first = [primaryjoin[0].table.key, primaryjoin[0].key]
-			else:
-				primary_join_first= [primaryjoin[1].table.key, primaryjoin[1].key]
-
-			if primaryjoin[1].table.key == class_.__tablename__:
-				primary_join_second = [primaryjoin[0].table.key, primaryjoin[0].key]
-			else:
-				primary_join_second = [primaryjoin[1].table.key, primaryjoin[1].key]
+			primary_join_first, primary_join_second = \
+			    _get_primary_join_both_sides(class_.__tablename__, prop)
 
 			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
 			                                   primary_join_second[0], primary_join_second[1])
@@ -149,6 +139,21 @@ def get_column_metadata(class_, colname, detailed=True):
 	if md is None:
 		raise ValueError("Not a column name: %r." % (colname,))
 	return md
+
+def _get_primary_join_both_sides(this_side_tablename, prop):
+	primaryjoin = prop.primaryjoin.get_children()
+	assert len(primaryjoin) == 2
+
+	if primaryjoin[0].table.key == this_side_tablename:
+		primary_join_first = [primaryjoin[0].table.key, primaryjoin[0].key]
+	else:
+		primary_join_first= [primaryjoin[1].table.key, primaryjoin[1].key]
+
+	if primaryjoin[1].table.key == this_side_tablename:
+		primary_join_second = [primaryjoin[0].table.key, primaryjoin[0].key]
+	else:
+		primary_join_second = [primaryjoin[1].table.key, primaryjoin[1].key]
+	return primary_join_first, primary_join_second
 
 def get_table_metadata(table, detailed=True):
 	result = {}

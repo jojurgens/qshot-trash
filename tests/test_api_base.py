@@ -10,7 +10,7 @@ import qshot.api._base as base
 from qshot.lib.helpers import assert_raises, run_test
 
 
-class test_Api_Base(unittest.TestCase):
+class test_Api_Resolve(unittest.TestCase):
 
 	def test_resolve_one_entity(self):
 		pr1 =  m.Project('big_buck_bunny')
@@ -85,7 +85,7 @@ class test_Api_Base(unittest.TestCase):
 
 
 def run():
-	run_test(test_Api_Base)
+	run_test(test_Api_Resolve)
 
 if __name__=='__main__':
 	run()

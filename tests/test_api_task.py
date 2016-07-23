@@ -1,8 +1,8 @@
 # -*- coding: utf-8-*-
 
 import os
-os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['QSHOT_SQLITE'] = 'True'
 
 import unittest, time
 import qshot.api as api
@@ -45,6 +45,7 @@ def setup_assets(project):
 	[x.add_to_session() for x in assets.values()]
 	return assets
 
+
 def setup_tasks(project, users, seqs, shots, assets):
 	tasks = {
 		    's1_anim':   api.task.create(shots['s1'], step='anim',  status='rej',  artist=users['frank'], start_date='2014-05-22', due_date='2014-05-29', commit=False),
@@ -73,7 +74,8 @@ def setup_tasks(project, users, seqs, shots, assets):
 
 def setup_data(self):
 	tm = time.time()
-	m.set_sqlite_session()
+	if os.environ['QSHOT_SQLITE']=='True':
+		m.set_sqlite_session()
 
 	self.project = m.Project('test_project', status='active')
 	self.seqs, self.shots = setup_seqs_shots(self.project)
@@ -111,11 +113,13 @@ class test_Api_Task(unittest.TestCase):
 
 	def find(self, *args, **kwargs):
 		entlist = api.find(*args, **kwargs)
+
+		entlist.print_query()
 		# execute() doesnt work with sqlite
-		records = entlist.records
 		raw = entlist.execute()._raw
+		records = entlist.records
 		if records and not raw:
-			raise Exception('hahahaha')#entlist.execute()
+			raise Exception('records and not raw')#entlist.execute()
 		if RAW_QUERIES:
 			return raw
 		else:
@@ -123,48 +127,52 @@ class test_Api_Task(unittest.TestCase):
 
 
 	def test_binary_expressions(self):
-		anim = self.find('Task', m.Task.step=='anim')
+		anim = api.find('Task', m.Task.step=='anim')
+		anim.execute()
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
 		anim_frank = self.find('Task', m.Task.step=='anim', m.Task.usernames=='frank')
 		anim_ollie = self.find('Task', m.Task.step=='anim', m.Task.usernames=='ollie')
 		assert len(anim_frank) == 2
 		assert len(anim_ollie) == 1
-		if RAW_QUERIES:
-			assert anim_frank[0].id == self.tasks['s1_anim'].id
-		else:
-			assert anim_frank[0] is self.tasks['s1_anim']
+		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
-		try:
-			"""in_() not yet supported for relationships.  For a simple many-to-one,
-			use in_() against the set of foreign key values.')"""
-			anim_frank2 = self.find('Task', m.Task.step=='anim',
-			                         m.Task.users.in_([self.users['frank'].id]))
-			raise Exception('Should have raised')
-		except NotImplementedError:
-			pass
+		"""
+		SELECT Task.id AS Task_id, Task.created_by_str AS Task_created_by_str, Task.updated_by_str AS Task_updated_by_str, Task.created_at AS Task_created_at, Task.updated_at AS Task_updated_at, Task.retired AS Task_retired, Task.projectname AS Task_projectname, Task.code AS Task_code, Task.step AS Task_step, Task.status AS Task_status, Task.status_changed AS Task_status_changed, Task.usernames AS Task_usernames, Task.start_date AS Task_start_date, Task.due_date AS Task_due_date, Task.duration AS Task_duration, Task.priority AS Task_priority, Task.bid_days AS Task_bid_days, Task.remaining AS Task_remaining, Task.duration_str AS Task_duration_str, Task.worked AS Task_worked, Task.link_type AS Task_link_type, Task.custom_task AS Task_custom_task, Task.master_task AS Task_master_task, Task._thumbnail AS Task__thumbnail, Task._note_count AS Task__note_count, Task._metadata AS Task__metadata, Task.updated_by_id AS Task_updated_by_id, Task.created_by_id AS Task_created_by_id, Task.project_id AS Task_project_id, Task.sequence_id AS Task_sequence_id, Task.scene_id AS Task_scene_id, Task.shot_id AS Task_shot_id, Task.asset_id AS Task_asset_id
+		FROM Task
+		WHERE (Task.retired != 1 OR Task.retired IS NULL) AND Task.id = 1 ORDER BY Task.code;
 
 
-	def test_keywords(self):
-		anim = self.find('Task', step='anim')
+		SELECT `Task`.id, `Task`.created_by_str, `Task`.updated_by_str, `Task`.created_at, `Task`.updated_at, `Task`.retired, `Task`.projectname, `Task`.code, `Task`.step, `Task`.status, `Task`.status_changed, `Task`.usernames, `Task`.start_date, `Task`.due_date, `Task`.duration, `Task`.priority, `Task`.bid_days, `Task`.remaining, `Task`.duration_str, `Task`.worked, `Task`.link_type, `Task`.custom_task, `Task`.master_task, `Task`._thumbnail, `Task`._note_count, `Task`._metadata, `Task`.updated_by_id, `Task`.created_by_id, `Task`.project_id, `Task`.sequence_id, `Task`.scene_id, `Task`.shot_id, `Task`.asset_id
+		FROM `Task`
+		WHERE (`Task`.retired != 1
+				OR `Task`.retired IS NULL)
+			AND `Task`.step = 'anim'
+			ORDER BY `Task`.code
+
+		SELECT Task.id, Task.created_by_str, Task.updated_by_str, Task.created_at, Task.updated_at, Task.retired, Task.projectname, Task.code, Task.step, Task.status, Task.status_changed, Task.usernames, Task.start_date, Task.due_date, Task.duration, Task.priority, Task.bid_days, Task.remaining, Task.duration_str, Task.worked, Task.link_type, Task.custom_task, Task.master_task, Task._thumbnail, Task._note_count, Task._metadata, Task.updated_by_id, Task.created_by_id, Task.project_id, Task.sequence_id, Task.scene_id, Task.shot_id, Task.asset_id
+		FROM Task
+		WHERE (Task.retired != 1 OR Task.retired IS NULL) AND Task.step = 'anim' ORDER BY Task.code;
+
+
+		"""
+
+	def test_1_keywords(self):
+		anim = api.find('Task', step='anim')
+		anim.execute()
+
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
 		anim_frank = self.find('Task', step='anim', usernames='frank')
 		assert len(anim_frank) == 2
-		if RAW_QUERIES:
-			assert anim_frank[0].id == self.tasks['s1_anim'].id
-		else:
-			assert anim_frank[0] is self.tasks['s1_anim']
+		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
 
 	def test_mix_keywords_binary(self):
 		anim_frank = self.find('Task', m.Task.usernames=='frank',
 		                        step='anim',)
 		assert len(anim_frank) == 2
-		if RAW_QUERIES:
-			assert anim_frank[0].id is self.tasks['s1_anim'].id
-		else:
-			assert anim_frank[0] is self.tasks['s1_anim']
+		assert anim_frank[0].id is self.tasks['s1_anim'].id
 
 
 	def test_link_type(self):

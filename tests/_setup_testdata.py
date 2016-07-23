@@ -1,3 +1,4 @@
+
 import qshot.sql.model as m
 
 def two_projects_with_assets(commit=True):
