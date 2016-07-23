@@ -1,3 +1,71 @@
+class Entity_base:
+	def __fetch_1_2_many(self, other_type, filters=None, backref=None):
+		"""
+		# *self* is one, *other* is many
+
+		ShotList.fetch_versions()
+		ShotList.fetch_movies()
+		TakeList.fetch_versions()
+		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		entity_type = self.entity_type.lower()
+		pk = entity_type+'_id'
+		entities = _find(other_type,
+		                 order_by = order_by[other_type],
+		                 **{pk: [s['id'] for s in self]})
+
+		entities_by_parent_id = {}
+		for x in entities:
+			entities_by_parent_id.setdefault(x[pk], [])
+			entities_by_parent_id[x[pk]].append(x)
+			x.set_relationship_attr(entity_type, self._by_id[x[pk]])
+
+		if backref is not False:
+			if filters:
+				raise _qshot.ArgumentError('Cannot use backref when also using filters')
+			for x in self:
+				otherside_entities = entities_by_parent_id.get(x['id'], [])
+				x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
+		return entities
+
+
+	def _DEPR_fetch_one2many_SHOTLIST_REFACTOR(self, entity_type):
+		"""
+		*self* is one, *other* is many.
+		Only called by ShotList.fetch_versions(), ShotList.fetch_movies()
+
+		Shot > movies
+		Shot > versions
+		"""
+		order_by = {'Version': 'newest',
+		            'Movie': 'file_date'}
+		if isinstance(self, EntityList) and self._raw == []:
+			return return_class(empty=True)
+
+		# Pass project as well, so that we can use project specific model
+		# settings (deferred columns etc)
+		project = self._get_project(only_if_single=True)
+
+		entities = _find(entity_type,
+		                 shot_id = [s['id'] for s in self],
+		                 query_magic = {'project': project},
+		                 query_name = 'ShotList._DEPR_fetch_one2many_SHOTLIST_REFACTOR',
+		                 order_by = order_by[entity_type])
+
+		entities_by_shot = {}
+		for x in entities:
+			entities_by_shot.setdefault(x.shot_id, [])
+			entities_by_shot[x['shot_id']].append(x)
+			x.set_relationship_attr('shot', self._by_id[x.shot_id])
+		for s in self:
+			# only do this if no filters
+			s.set_relationship_attr(entity_type.lower()+'s',
+			                        entities_by_shot.get(s['id'], []))
+		return entities
+
+
+
 # QUERY
 class QuerySet:
 	def include_ids(self, ids):

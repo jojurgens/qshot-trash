@@ -116,7 +116,7 @@ class _ShotParentMixin(object):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
-				other_side = self._fetch_other_side('Shot', ShotList)
+				other_side = self._fetch_one_to_many('Shot', ShotList)
 				# Merge sequence and shots, so that each shot has a sequence entry,
 				# and each sequence has shots entry
 				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
@@ -319,14 +319,14 @@ class ShotList(EntityList, _TaskMixin):
 		return getattr(self, '_versions', self.fetch_versions())
 
 	def fetch_versions(self):
-		return self._fetch_one_to_many_SHOTLIST_REFACTOR('Version')
+		return self._fetch_one_to_many('Version')
 
 	@property
 	def movies(self):
 		return getattr(self, '_movies', self.fetch_movies())
 
 	def fetch_movies(self):
-		return self._fetch_one_to_many_SHOTLIST_REFACTOR('Movie')
+		return self._fetch_one_to_many('Movie')
 
 	def fetch_sequences(self):
 		other_side = self._fetch_many_other_side(

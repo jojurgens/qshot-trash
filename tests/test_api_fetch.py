@@ -40,12 +40,9 @@ class _fetchtst(unittest.TestCase):
 		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
 
 
+class Test_api__fetch_one_to_many(_fetchtst):
 
-class test_One_to_Many(_fetchtst):
 	def test_fetch_one_to_many_1(self):
-		# ShotList.fetch_versions()
-		# ShotList.fetch_movies()
-		# TakeList.fetch_versions()
 		expect = ['seq1_shot1_anim1_t1_shoot',
 		          'seq1_shot1_anim1_t1_denoise',
 		          'seq1_shot1_anim1_t2_shoot',
@@ -55,29 +52,67 @@ class test_One_to_Many(_fetchtst):
 		          'seq1_shot1_clean1_t1_shoot']
 
 		p,q = self.data['project'], self.data['seq2']
-		shots1 = api.find('Shot', project=self.data['project'], seqname=q.code) # [s.code for s in shots1]
-		versions1 = shots1._fetch_one_to_many('Version')
-		assert [v.code for v in versions1] == expect
-		assert [v.code for v in shots1[0]._versions] == expect
-		assert [v._shot == shots1[0] for v in versions1]
 
-		shots2 = api.find('Shot', project=self.data['project'])
-		versions2 = shots2._fetch_other_side('Version')
-		assert [v.code for v in versions2] == expect
-# _fetch_other_side() has no backref
-##		assert [v.code for v in shots2[0]._versions] == expect
-##		assert [v._shot == shots2[0] for v in versions2]
+		# get shots, then versions connected to shots in ShotList
+		# This will use ShotList._fetch_one_to_many_1(), which puts
+		# backref to the parent shot on each version
+		shots1 = api.find('Shot',
+		                  project = self.data['project'],
+		                  seqname = q.code)
+		"""
+		SELECT Version.id, Version.code, Version.created_by_str, Version.updated_by_str, Version.created_at, Version.updated_at, Version.retired, Version.projectname, Version.name, Version.shotname, Version.seqname, Version.step, Version.master, Version.layer, Version.status, Version.current, Version.source_in, Version.source_out, Version.length, Version.rotate, Version.path_root, Version.path_base, Version._thumbnail, Version.movie_path, Version.audio, Version.audio_offset, Version.oldest, Version.newest, Version.days, Version.age_difference, Version.size, Version.comment, Version._filetypes, Version._id_passes, Version._render_passes, Version._errors, Version.missing_frameranges, Version.updated_by_id, Version.created_by_id, Version.project_id, Version.shot_id, Version.sequence_id, Version.take_id
+		FROM Version
+		WHERE (Version.retired != 1 OR Version.retired IS NULL)
+		AND Version.shot_id IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+		ORDER BY newest
 
-		self.startSession()
+		"""
+		versions = shots1._fetch_one_to_many('Version')
+		assert sorted([id(v) for v in versions]) \
+		       == sorted([id(v) for v in shots1[0]._versions])
 
-		shots3 = api.find('Shot', project=self.data['project'])
-		versions3 = shots3.fetch_versions()
-		assert [v.code for v in versions3] == expect
-		assert [v.code for v in shots3[0]._versions] == expect
-		assert [v._shot == shots3[0] for v in versions3]
+		assert [v.code for v in versions] == expect
+		assert all([v._shot for v in versions])
 
+		assert all([hasattr(s, '_versions') for s in shots1])
+		assert sorted([id(v) for v in versions]) == \
+		       sorted([id(v) for v in shots1[0]._versions])
+
+##		# Get shots
+##		shots2 = api.find('Shot', project=self.data['project'])
+##		# what the FUCK is difference between
+##		#   _fetch_one_to_many_1 / _DEPR_fetch_one2many_SHOTLIST_REFACTOR
+##		#   _fetch_one_to_many
+##		#   _fetch_one_to_many
+##
+##		versions2 = shots2._fetch_one_to_many('Version')
+##
+##		assert [v.code for v in versions2] == expect
+##		assert all([v._shot for v in versions1])
+##
+##		# _fetch_one_to_many() has no backref
+##		assert not any([getattr(s, '_versions', None) for s in shots2])
+##
+##		shots2
+####		assert [v.code for v in shots2[0]._versions] == expect
+####		assert [v._shot == shots2[0] for v in versions2]
+##
+##		self.startSession()
+##
+##		shots3 = api.find('Shot', project=self.data['project'])
+##		versions3 = shots3.fetch_versions()
+##		assert [v.code for v in versions3] == expect
+##		assert [v.code for v in shots3[0]._versions] == expect
+##		assert [v._shot == shots3[0] for v in versions3]
+##
+##		shots3
+##
 
 class test_Api_Take_fetch(_fetchtst):
+	def test_takelist_versions(self):
+		shot = api.find_one('Shot', id=self.data['shots1'][0].id)
+		shot._fetch_many_to_many('Take')
+
 	def test_takelist_versions(self):
 		shot = api.find_one('Shot', id=self.data['shots1'][0].id)
 		shot._fetch_many_to_many('Take')
@@ -85,7 +120,6 @@ class test_Api_Take_fetch(_fetchtst):
 
 
 class test_Api_Task_fetch(_fetchtst):
-
 	def test_shot__sequences(self):
 		shots = api.find('Shot', project=self.data['project'])
 		seqs = shots.fetch_sequences() # calls _fetch_many_other_side
@@ -213,7 +247,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 
 def run():
-	run_test(test_One_to_Many)
+	run_test(Test_api__fetch_one_to_many)
 	run_test(test_Api_Take_fetch)
 	run_test(test_Api_Task_fetch)
 

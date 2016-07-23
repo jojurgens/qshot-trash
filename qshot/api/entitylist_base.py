@@ -33,79 +33,25 @@ class _basebase(object):
 			self._projectcache = api_cache.ProjectCache()
 		return self._projectcache
 
-
-	def _fetch_one_to_many(self, other_type, filters=None, backref=None):
+	def _fetch_one_to_many(self, link_type,
+	                      relation_column='', connection=None,
+	                      backref=True):
 		"""
-		# *self* is one, *other* is many
-
-		ShotList.fetch_versions()
-		ShotList.fetch_movies()
-		TakeList.fetch_versions()
-		"""
-		order_by = {'Version': 'newest',
-		            'Movie': 'file_date'}
-		entity_type = self.entity_type.lower()
-		pk = entity_type+'_id'
-		entities = _find(other_type,
-		                 order_by = order_by[other_type],
-		                 **{pk: [s['id'] for s in self]})
-
-		entities_by_parent_id = {}
-		for x in entities:
-			entities_by_parent_id.setdefault(x[pk], [])
-			entities_by_parent_id[x[pk]].append(x)
-			x.set_relationship_attr(entity_type, self._by_id[x[pk]])
-
-		if backref is not False:
-			if filters:
-				raise _qshot.ArgumentError('Cannot use backref when also using filters')
-			for x in self:
-				otherside_entities = entities_by_parent_id.get(x['id'], [])
-				x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
-
-		return entities
-
-	def _fetch_one_to_many_SHOTLIST_REFACTOR(self, entity_type):
-		"""
-		*self* is one, *other* is many.
-		Only called by ShotList.fetch_versions(), ShotList.fetch_movies()
-		"""
-		order_by = {'Version': 'newest',
-		            'Movie': 'file_date'}
-
-		# Pass project as well, so that we can use project specific model
-		# settings (deferred columns etc)
-		project = self._get_project(only_if_single=True)
-
-		entities = _find(entity_type,
-		                 shot_id = [s['id'] for s in self],
-		                 project = project,
-		                 query_name = 'ShotList._fetch_one_to_many_SHOTLIST_REFACTOR',
-		                 order_by = order_by[entity_type])
-		entities_by_shot = {}
-		for x in entities:
-			entities_by_shot.setdefault(x.shot_id, [])
-			entities_by_shot[x['shot_id']].append(x)
-			x.set_relationship_attr('shot', self._by_id[x.shot_id])
-		for s in self:
-			# only do this if no filters
-			s.set_relationship_attr(entity_type.lower()+'s',
-			                        entities_by_shot.get(s['id'], []))
-		return entities
-
-
-	def _fetch_other_side(self, link_type, return_class=None,
-	                      relation_column='', connection=None):
-		"""
+		Project > shots
+		Project > shots
+		Sequence > shots
 		* _ShotMixin.fetch_shots()
 		   * Project.shots
 		   * Sequence.shots
 		   * Version.shots
 		"""
+		# Todo: Why arent we backreffing other_side, if this is the one side
+		# Should test for that
 		order_by = {'Version': 'newest',
 		            'Movie': 'file_date'}
+
 		if isinstance(self, EntityList) and self._raw == []:
-			return return_class(empty=True)
+			raise Exception('this booger is empty')
 
 		relation_column = relation_column or self.entity_type.lower()+'_id' # shot_id
 		this_side_ids = [x.id for x in self] \
@@ -117,9 +63,22 @@ class _basebase(object):
 
 		other_side = _find(link_type,
 		                   [[relation_column, 'is', this_side_ids]],
-		                   project = project,
+		                   query_magic = {'project': project},
 		                   order_by = order_by.get(link_type, 'code'),
 		                   query_name='q::fetch_other_side')
+
+		if backref:
+			# Merge sequence and shots, so that each shot has a sequence entry,
+			# and each sequence has shots entry
+			# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
+			import _base
+			merge = dict(parents = self,
+			             attr_on_parent = other_side.entity_type.lower()+'s',
+			             children = other_side,
+			             attr_on_child = self.entity_type.lower(),
+			             match_on = relation_column)
+			_base.merge_parents_children(**merge)
+
 		return other_side
 
 
