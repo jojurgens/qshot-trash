@@ -97,7 +97,7 @@ class ProjectDelegate(qgrid_delegates.BaseDelegate):
 			painter.drawPixmap((option.rect.left() + 2),
 			                   option.rect.y()+2, cell['pixmap'])
 
-		painter.setPen(QtGui.QColor(self._CACHED_COLORS['fontColor']))
+		painter.setPen(self.cachedColors('fontColor'))
 
 		r = option.rect
 		if r.width() > 50:

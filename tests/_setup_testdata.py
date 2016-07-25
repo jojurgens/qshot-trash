@@ -32,7 +32,7 @@ def project_seq_shots(commit=True, num_shots=5):
 	project.add_to_session()
 
 	seq1 = m.Sequence('seq1', project=project)
-	seq2 = m.Sequence('seq1', project=project)
+	seq2 = m.Sequence('seq2', project=project)
 
 	shots1 = [m.Shot('seq1_shot%i' % (i+1),
 	                 cut_in=0, cut_out=10,

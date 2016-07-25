@@ -33,7 +33,7 @@ class test_Api_Query(unittest.TestCase):
 		self.project = prj
 
 
-	def test_1like(self):
+	def test_like(self):
 		# this test doesnt belong here at all
 		prj = self.project.id #['project_id','is',self.project.id]
 		q = api.find('Shot', ['code','startswith','a'], project=prj)
@@ -75,12 +75,12 @@ class test_Api_Query(unittest.TestCase):
 		q7 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
 		for q in (q1,q2,q3,q4):
-			assert ('WHERE ("Shot".retired != 1 OR "Shot".retired IS NULL) '\
-			        'AND "Shot".code = \'abc\' '
-			        'AND "Shot".project_id = %i ORDER BY "Shot".code') % prj.id \
+			assert ('WHERE (`Shot`.retired != 1 OR `Shot`.retired IS NULL) '\
+			        'AND `Shot`.code = \'abc\' '
+			        'AND `Shot`.project_id = %i ORDER BY `Shot`.code') % prj.id \
 			       in q._queryset.format_query()
 		for q in (q6,q7):
-			assert 'AND "Shot".code = \'abc\' AND "Shot".project_id = %i' % prj.id \
+			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
 			       in q._queryset.format_query()
 
 		q2

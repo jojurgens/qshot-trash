@@ -41,8 +41,51 @@ class _fetchtst(unittest.TestCase):
 
 
 class Test_api__fetch_one_to_many(_fetchtst):
+	def test_1assert_is_one_to_many(self):
 
-	def test_fetch_one_to_many_1(self):
+		shots = api.find('Shot',
+		                  project = self.data['project'],
+		                  seqname = self.data['seq1'].code)
+		shot = shots[0]
+
+		assert_raises(api.SchemaError,
+		              shot._fetch_one_to_many, 'code',
+		              error_message_match = 'Found no property named*on table*')
+		#shot._fetch_one_to_many('Sequence')
+
+		assert_raises(api.SchemaError,
+		              shot._fetch_one_to_many, 'Sequence',
+		              backref_attr_on_parent = 'boom_bada_bing',
+		              error_message=("Found no property named 'boom_bada_bing'"
+		                             " on table 'Shot'"))
+
+		assert_raises(api.SchemaError,
+		              shot._fetch_one_to_many, 'Sequence',
+		              backref_attr_on_parent = 'sequence',
+		              error_message=("'Shot.sequence' is on the 'many' side of"
+		                             " a one-to-many relationship"))
+
+		assert_raises(api.SchemaError,
+		              shot._fetch_one_to_many, 'Asset',
+		              error_message=("'Shot.assets' is a 'many to many' relationship"))
+
+##		shot._fetch_one_to_many('User',backref_attr_on_parent = 'created_by')
+##		assert_raises(api.SchemaError,
+##		              shot._fetch_one_to_many, 'User',
+##		              backref_attr_on_parent = 'created_by',
+##		              error_message=("'Shot.assets' is a 'many to many' relationship"))
+
+		#shot._fetch_one_to_many('Version')
+
+	def test_Entity__fetch_one_to_many(self):
+		shots = api.find('Shot',
+		                  project = self.data['project'],
+		                  seqname = self.data['seq1'].code)
+		shot = shots[0]
+		shot._fetch_one_to_many('Sequence', backref_attr_on_parent='sequence')
+		shot._fetch_one_to_many('Version')
+
+	def test_EntityList_fetch_one_to_many(self):
 		expect = ['seq1_shot1_anim1_t1_shoot',
 		          'seq1_shot1_anim1_t1_denoise',
 		          'seq1_shot1_anim1_t2_shoot',
@@ -51,14 +94,19 @@ class Test_api__fetch_one_to_many(_fetchtst):
 		          'seq1_shot1_anim2_t1_cleanup',
 		          'seq1_shot1_clean1_t1_shoot']
 
-		p,q = self.data['project'], self.data['seq2']
-
+		[u'seq1_shot1_anim1_t1_denoise',
+		 u'seq1_shot1_anim1_t1_shoot',
+		 u'seq1_shot1_anim1_t2_shoot',
+		 u'seq1_shot1_anim2_t1_cleanup',
+		 u'seq1_shot1_anim2_t1_denoise',
+		 u'seq1_shot1_anim2_t1_shoot',
+		 u'seq1_shot1_clean1_t1_shoot']
 		# get shots, then versions connected to shots in ShotList
 		# This will use ShotList._fetch_one_to_many_1(), which puts
 		# backref to the parent shot on each version
 		shots1 = api.find('Shot',
 		                  project = self.data['project'],
-		                  seqname = q.code)
+		                  seqname = self.data['seq1'].code)
 		"""
 		SELECT Version.id, Version.code, Version.created_by_str, Version.updated_by_str, Version.created_at, Version.updated_at, Version.retired, Version.projectname, Version.name, Version.shotname, Version.seqname, Version.step, Version.master, Version.layer, Version.status, Version.current, Version.source_in, Version.source_out, Version.length, Version.rotate, Version.path_root, Version.path_base, Version._thumbnail, Version.movie_path, Version.audio, Version.audio_offset, Version.oldest, Version.newest, Version.days, Version.age_difference, Version.size, Version.comment, Version._filetypes, Version._id_passes, Version._render_passes, Version._errors, Version.missing_frameranges, Version.updated_by_id, Version.created_by_id, Version.project_id, Version.shot_id, Version.sequence_id, Version.take_id
 		FROM Version

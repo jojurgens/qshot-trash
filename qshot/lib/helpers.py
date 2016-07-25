@@ -5,6 +5,7 @@
 __version__ = '2.0'
 
 import os, sys, time
+from fnmatch import fnmatch
 
 def __lists():pass
 
@@ -708,10 +709,14 @@ def assert_raises(exception, function, *args, **kw):
         # AssertionError: Expected RuntimeError; got TypeError
     """
 	error_message = kw.pop('error_message', '')
+	error_message_match = kw.pop('error_message_match', '')
 	def assert_message(err):
 		if error_message and err.args[0] != error_message:
 			raise AssertionError('Wrong error message: Got "%s"; expected "%s"'
 						         % (err.args[0], error_message))
+		if error_message_match and not fnmatch(err.args[0], error_message_match):
+			raise AssertionError('Wrong error message: Got "%s"; expected message to contain "%s"'
+						         % (err.args[0], error_message_match))
 
 	if isinstance(exception, basestring):
 		# We may pass the name of the exception we want, as isinstance may not

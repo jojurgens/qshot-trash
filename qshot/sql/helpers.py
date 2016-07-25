@@ -397,7 +397,7 @@ def format_query(statement, bind=None, pretty=True):
 		import model as m
 		for tablename in m.TABLES.keys():
 			# This is such a hack
-			text = text.replace('"%s".'%tablename, '%s.'%tablename)
+			text = text.replace('"%s".'%tablename, '`%s`.'%tablename)
 		text = text.replace('"Asset"', 'Asset')
 		text = text.replace('"Asset"', 'Asset')
 	elif pretty:
