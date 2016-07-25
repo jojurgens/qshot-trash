@@ -58,9 +58,12 @@ class QuerySet(object):
 	             query_name = '',
 	             print_query = CONFIG2.print_calls['sql.find.find_shots - query'],
 	             secret_argument = None,
+
+	             query_magic = None,
 	             **kwargs):
 		CLS = self.table = m.TABLES[entity_type]
 		self._query_name = query_name or caller
+		query_magic = query_magic or {}
 
 		for x in ('linked', 'column_names', 'group_by'):
 				if x in kwargs:
@@ -154,7 +157,8 @@ class QuerySet(object):
 		self._validate_project_argument_HACK(project, entity_type, query_name, CLS)
 
 		# depending on which project is passed, add or remove columns from result
-		defer, undefer = self._defer_hack(entity_type, project)
+		defer, undefer = self._defer_hack(entity_type,
+		                                  query_magic.get('project', project))
 
 		# **********************************************************************
 
@@ -444,7 +448,7 @@ class QuerySet(object):
 
 	def _defer_hack(self, entity_type, project):
 		# UNDEFER HACK 2016-03-14
-		# simply add deferred columns here as needed. This wil be made config'able
+		# simply add deferred columns here as needed. This will be made config'able
 
 		if entity_type != 'Shot':
 			return [], []
@@ -522,7 +526,7 @@ class QuerySet(object):
 	       and query_name not in ('q::add_master_version_to_shot',
 	                              'q::fetch_many_to_many',
 	                              'q::fetch_children',
-	                              'q::fetch_other_side',
+	                              'q::_fetch_one_to_many',
 	                              'q::TakeList._fetch_one_to_many_2',
 	                              'q::reader2.load_takes',
 	                              'q::reader2.load_takes>versions',
