@@ -12,6 +12,9 @@ import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA
 import qshot.config_tasks as config_tasks
 
+class SchemaError(Exception):
+	pass
+
 
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
@@ -34,28 +37,36 @@ class _basebase(object):
 		return self._projectcache
 
 	def _fetch_one_to_many(self, link_type,
-	                      relation_column='', connection=None,
-	                      backref=True):
+	                      relation_column = '',
+	                      set_attribute = True,
+	                      set_backref = True,
+	                      backref_attr_on_parent = '',
+	                      #backref_attr_on_child = '',
+	                      order_by = ''):
 		"""
-		Project > shots
-		Project > shots
-		Sequence > shots
-		* _ShotMixin.fetch_shots()
-		   * Project.shots
-		   * Sequence.shots
-		   * Version.shots
+		TODO: Merge this with Entity.fetch_children()
 		"""
-		# Todo: Why arent we backreffing other_side, if this is the one side
-		# Should test for that
-		order_by = {'Version': 'newest',
-		            'Movie': 'file_date'}
+		attr_on_parent = (backref_attr_on_parent \
+	                      or link_type.lower()+'s')
+
+
+		self._is_one_to_many(attr_on_parent, raise_on_error=True)
+		from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
+		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
+
+		attr_on_child  = prop.back_populates
+
+		is_entitylist = isinstance(self, EntityList)
+		if not order_by:
+			order_by = {'Version': 'newest',
+			            'Movie': 'file_date',}.get(link_type, 'code')
 
 		if isinstance(self, EntityList) and self._raw == []:
 			raise Exception('this booger is empty')
 
-		relation_column = relation_column or self.entity_type.lower()+'_id' # shot_id
-		this_side_ids = [x.id for x in self] \
-		    if isinstance(self, EntityList) else [self.id]
+		if not relation_column:
+			relation_column = self.entity_type.lower()+'_id' # shot_id
+		this_side_ids = [x.id for x in self] if is_entitylist else [self.id]
 
 		# Pass project as well, so that we can use project specific model
 		# settings (deferred columns etc)
@@ -64,23 +75,89 @@ class _basebase(object):
 		other_side = _find(link_type,
 		                   [[relation_column, 'is', this_side_ids]],
 		                   query_magic = {'project': project},
-		                   order_by = order_by.get(link_type, 'code'),
-		                   query_name='q::fetch_other_side')
+		                   order_by = order_by,
+		                   query_name='q::_fetch_one_to_many')
 
-		if backref:
-			# Merge sequence and shots, so that each shot has a sequence entry,
-			# and each sequence has shots entry
-			# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
-			import _base
-			merge = dict(parents = self,
-			             attr_on_parent = other_side.entity_type.lower()+'s',
-			             children = other_side,
-			             attr_on_child = self.entity_type.lower(),
-			             match_on = relation_column)
+		if not is_entitylist:
+			# This is used when fetching from Entity, not EntityList
+			if set_attribute:
+				self.set_relationship_attr(attr_on_parent, other_side)
+			if set_backref:
+				for oth in other_side:
+					oth.set_relationship_attr(prop.back_populates, self)
+		else:
+			if set_attribute or set_backref:
+				# Merge sequence and shots, so that each shot has a sequence entry,
+				# and each sequence has shots entry
+				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
+				import _base
+##				attr_on_parent = (backref_attr_on_parent \
+##					              or other_side.entity_type.lower()+'s')
+##				attr_on_child = (backref_attr_on_child \
+##					             or self.entity_type.lower())
+
+				merge = {'parents': self,
+					     'children': other_side,
+				         'attr_on_parent': None,
+				         'attr_on_child': None,
+				         'match_on': relation_column}
+				if set_attribute:
+					merge['attr_on_parent'] = attr_on_parent
+				if set_backref:
+					merge['attr_on_child'] = prop.back_populates
+
+##			dict(parents = self,
+##			             attr_on_parent = (backref_attr_on_parent \
+##			                               or other_side.entity_type.lower()+'s'),
+##			             children = other_side,
+##			             attr_on_child = (backref_attr_on_child \
+##			                              or self.entity_type.lower()),
+##			             match_on = relation_column)
 			_base.merge_parents_children(**merge)
 
 		return other_side
 
+
+	def _is_one_to_many(self, attr_on_parent, raise_on_error=False):
+		import qshot.sql.util.introspect as introspect
+		from sqlalchemy import inspect
+		from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
+
+		attr = getattr(m.TABLES[self.entity_type], attr_on_parent, None)
+		if not attr:
+			if raise_on_error:
+				raise SchemaError("Found no property named '%s' on table '%s'" \
+		                          % (attr_on_parent, self.entity_type))
+			return False
+
+		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
+
+		if not isinstance(prop, RelationshipProperty):
+			if raise_on_error:
+				raise SchemaError(str(attr)+' is not a RelationshipProperty')
+			return False
+
+		relation_type = introspect.get_relationship_type(m.TABLES[self.entity_type],
+		                                                          attr_on_parent)
+		if relation_type == 'm2o':
+			if raise_on_error:
+				raise SchemaError(("'%s' is on the 'many' side of a"
+				                   " one-to-many relationship") % (prop))
+			return False
+		elif relation_type == 'm2m':
+			if raise_on_error:
+				raise SchemaError(("'%s' is a 'many to many' relationship") % (prop))
+			return False
+		elif relation_type == 'one':
+			# this doesn't count as an error
+			#if raise_on_error:
+			#	print SchemaError(("'%s' has no backref") % (prop))
+			return False
+		elif relation_type != 'o2m':
+			if raise_on_error:
+				raise SchemaError(("%s: no idea, man") % (prop))
+			return False
+		return True
 
 	def _fetch_many_other_side(self, link_type, return_class,
 	                           relation_column='', connection=None):
@@ -120,9 +197,9 @@ class _basebase(object):
 			here_backref  = other_type.lower()+'s'        # eg '_shots'  (AssetEntity._shots)
 
 			all_linked_entities_filters = [there_backref+'>#>'+self.entity_type+'.id',
-				                           'is', this_ids] # join2
+			                               'is', this_ids] # join2
 			all_linked_entities = _find(other_type, all_linked_entities_filters,
-				                        query_name='q::fetch_many_to_many')
+			                            query_name='q::fetch_many_to_many')
 			print '    _fetch_many_to_many() - QUERY: %s sec' % (round(time.time()-tm, 3))
 			del(there_backref, all_linked_entities_filters)
 
@@ -137,9 +214,9 @@ class _basebase(object):
 			rel_here_id       = self.entity_type+'_id'
 			rel_there_id      = other_type+'_id'
 			querystr = ('SELECT * FROM {rel_jointable} WHERE {rel_here_id} in ({ids})' \
-					    .format(rel_jointable = rel_jointable,
-					            rel_here_id=rel_here_id,
-					            ids = ','.join(map(str, this_ids))))
+			            .format(rel_jointable = rel_jointable,
+			                    rel_here_id=rel_here_id,
+			                    ids = ','.join(map(str, this_ids))))
 			relations = _db.execute(querystr)
 			print '    _fetch_many_to_many() - RELATIONS: %s sec' % (round(time.time()-tm))
 			del(rel_jointable, querystr)
@@ -173,7 +250,8 @@ class _basebase(object):
 
 
 	def _get_project(self, only_if_single=True):
-		projects = [x.project for x in self]
+		projects = [x.project for x in self] \
+		    if isinstance(self, EntityList) else [self.project]
 		if only_if_single and len(set(projects)) > 1:
 			return None
 		return projects[0]
@@ -259,7 +337,7 @@ class Entity(_basebase):
 				self._KoLuMnS[key] = meta['schema'][key]
 
 		elif key[1:] in meta['schema'] \
-		    and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':
+		     and meta['schema'][key[1:]]['type'] == 'RelationshipProperty':
 			self._KoLuMnS[key] = 'relationship'
 
 		elif key in meta['custom_columns']:
@@ -300,7 +378,7 @@ class Entity(_basebase):
 		else:
 			# fastgrid
 			if inject_hack_shit:# @ent_or_dict
-				self.__dict__[key] = value
+				self.__dict__['_'+key] = value
 				# /fastgrid
 			else:
 				self.__dict__['_'+key] = value
@@ -455,7 +533,7 @@ class _List_BaseClass(object):
 			except:
 				txt.append(str(type(x)) + ' unicode error')
 		if len(self.data)>max_length:
-				txt.append('... (trunctated)')
+			txt.append('... (trunctated)')
 
 ##		if len(self.data) > 100:
 ##			return '
@@ -463,11 +541,11 @@ class _List_BaseClass(object):
 
 	def repr_object(self, html=False):
 		text = ('{prefix}{name} ({count} items) at {address}{suffix}'\
-			    .format(prefix = '&lt;'if html else '<',
-			            suffix = '&gt;'if html else '>',
-			            name = self.__class__.__name__,
-			            address = hex(id(self)).upper().replace('X', 'x'),
-			            count = len(self)))
+		        .format(prefix = '&lt;'if html else '<',
+		                suffix = '&gt;'if html else '>',
+		                name = self.__class__.__name__,
+		                address = hex(id(self)).upper().replace('X', 'x'),
+		                count = len(self)))
 		return text
 
 	def __lt__(self, other): return self.data <  self.__cast(other)
@@ -730,8 +808,8 @@ class EntityList(_List_BaseClass, _basebase):
 		return self._records
 
 	def print_query(self, pretty=True, separator=''):
-		if not self._queryset:
-			print 'Query has expired'
+		#if not self._queryset:
+		#	print 'Query has expired'
 		self._queryset.print_query(pretty, separator)
 
 ##	def print_(self, *keys):

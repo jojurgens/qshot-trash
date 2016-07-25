@@ -4,6 +4,7 @@ from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 
+
 def get_column_metadata(class_, colname, detailed=True):
 	'''Returns dict with various info about a column.
 	Adapted from http://stackoverflow.com/a/6040291/378409 ::
@@ -253,6 +254,115 @@ def cleanup(data):
 			if v is None:
 				del(entry[k])
 	return data
+
+##def is_m2o(table, column):
+##	"""Returns True if table.column is on the many side of a one to many
+##	relationship. For example, testing Sequence.shots will return False,
+##	while Shot.sequence is True"""
+##	if not isinstance(table, basestring):
+##		table = table.__tablename__
+##	if not isinstance(column, basestring):
+##		column = column.key
+##	schema = SCHEMA[table][column]
+##	table = m.TABLES[table]
+##	column = getattr(table, column)
+##	return schema.get('collection') and not schema.get('uselist')
+
+def get_relationship_type(table, colname, return_all=False):
+	"""
+	* ``one`` - One way relationship to another table, where the other table has
+	   no link back to this one. The `created_by` and `updated_by` attributes,
+	   for example, have no such backref on the User table.
+	* ``o2m`` (*one to many*) - given column is a parent with multiple children.
+	    For example ``Project.tasks``, ``Sequence.shots``, ``Shot.versions``.
+	* ``m2o`` (*many to one*) - given column is one of many children of
+	    corresponding column on other side of relationship. For example ``Task.project``,
+	    ``Shot.sequence``, ``Version.shot``.
+	* ``m2m`` (*many to one*) - given column can be linked to many records on
+	   other side, and corresponding column on other side can be linked to this
+	   any many others. For example ``Asset.shots`` and ``Shot.assets``.
+	"""
+	from qshot.sql.model import Shot
+	properties = {}
+	prop = class_mapper(table).get_property(colname)
+	reverse_property = list(prop._reverse_property)
+
+	# Set `propdata`, the figure out type of relationship Most of the entries in
+	# in `propdata` serve no purpose and are only included for printing and
+	# unittesting. We also do a few assertions to make sure we got this thing
+	# right. This is all a big hack, Im afraid.
+	if not reverse_property and not prop.uselist:
+		assert not prop.back_populates
+		# no backref at all, eg `created_by
+		propdata = {'type': 'one',
+	                'key':    colname,
+	                'property': prop,
+	                'other_side': prop.mapper.class_,
+	                'secondary': None,
+	                'reverse_class': None,
+	                'reverse_class_name': None,
+	                'reverse_property': None,
+	                'reverse_key': None,
+	                'reverse_uselist': None,
+	                'reverse_secondary': None,
+	                'reverse_mapper': None,
+	                'reverse_back_populates': None,
+	                'uselist': prop.uselist,
+	                'back_populates': prop.back_populates}
+	else:
+		assert prop.back_populates
+		reverse_property = reverse_property[0]
+		assert reverse_property.back_populates==colname
+
+		x= propdata = {'key':    colname,
+	                   'property': prop,
+	                   'other_side': prop.mapper.class_,
+	                   'secondary': prop.secondary,
+	                   'reverse_class': prop.mapper.class_,
+	                   'reverse_class_name': prop.mapper.class_.__name__,
+	                   'reverse_property': reverse_property,
+	                   'reverse_key': reverse_property.key,
+	                   'reverse_uselist': reverse_property.uselist,
+	                   'reverse_secondary': reverse_property.secondary,
+	                   'reverse_mapper': reverse_property.mapper,
+	                   'reverse_back_populates': reverse_property.back_populates,
+	                   'uselist': prop.uselist,
+	                   'back_populates': prop.back_populates}
+
+		if x['secondary'] is not None:
+			assert x['uselist'] and x['reverse_uselist']
+			x['type'] = 'm2m'
+		elif not x['uselist'] and not x['reverse_uselist']:
+			x['type'] = 'o2o'
+		elif x['uselist']:
+			x['type'] = 'o2m'
+		else:
+			x['type'] = 'm2o'
+
+
+	if return_all:
+		return propdata
+	else:
+		return propdata['type']
+
+##	for name, prp in properties.items():
+##		print name, 'prp.secondary', prp.primaryjoin
+##	property
+
+if __name__=='__main__':
+	import qshot.sql.model as m
+	for class_ in (m.Project,m.User, m.Asset, m.Sequence, m.Shot,
+		               m.Take, m.Task, m.Version):
+		print '\n' + ('*' * 150)
+		print class_.__tablename__.upper()
+		columns = sorted([name for name, prop in class_.columns().items()
+		                  if isinstance(prop, RelationshipProperty)])
+		for c in columns:
+			prop = get_relationship_type(class_, c, return_all=True)
+			print ('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
+				  .format(**prop)
+
+
 
 if __name__=='__main__':
 	import qshot.sql.model as m

@@ -1,12 +1,12 @@
 import time
 import qshot
-from entitylist_base import EntityList, Entity
+from entitylist_base import EntityList, Entity, SchemaError
 import _all as _api
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
 
-__all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
+__all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList SchemaError GalleryEntity GalleryList '
            'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
            'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
            'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
@@ -116,18 +116,7 @@ class _ShotParentMixin(object):
 		# todo: figure out this is o2m or m2m
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
-				other_side = self._fetch_one_to_many('Shot', ShotList)
-				# Merge sequence and shots, so that each shot has a sequence entry,
-				# and each sequence has shots entry
-				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
-				_base.merge_parents_children(self, 'shots',  other_side,
-				                             'sequence', 'sequence_id')
-				_base.merge_parents_children(self,
-				                             'shots/debug-98983: _ShotParentMixin.fetch_shots()',
-				                             other_side,
-				                             'sequence/debug-98983: _ShotParentMixin.fetch_shots()',
-				                             'sequence_id')
-				return other_side
+				return self._fetch_one_to_many('Shot', backref=True)
 			else:
 				return self._fetch_children('Shot')
 		else:
@@ -249,19 +238,6 @@ class ShotEntity(Entity, _TaskMixin):
 	def __init__(self, data):
 		super(ShotEntity, self).__init__(data)
 
-# /fastgrid
-# unbelievably incompetent - removed in fastgrid
-##		FUCKERS = {}
-####		if data['projectname'] == 'knutsen':
-####			for k in data.keys():
-####				if any([k.startswith(x) for x in ('sm_','vfx_','sched_','shoot_')]):
-####					del(data[k])
-##		for k in data.keys():
-##			if k not in self._schema and k not in ('_columns','NAME','entity_type'):
-##				FUCKERS[k] = data.pop(k)
-##		self._fuckers = FUCKERS
-# /fastgrid
-
 	def _get_task(self, step, status):
 		"""Get *single* task of given step."""
 		if step:
@@ -314,6 +290,8 @@ class ShotList(EntityList, _TaskMixin):
 
 	# --------------------------------------------------------------------------
 	# Relation properties and fetch methods
+
+
 	@property
 	def versions(self):
 		return getattr(self, '_versions', self.fetch_versions())
@@ -421,7 +399,6 @@ class VersionEntity(Entity):
 	@property
 	def take(self):
 		return self._get_parent('Take')
-
 
 	@qshot.catch_errors
 	def path(self, fullres=False, splitroot=False):
@@ -581,6 +558,32 @@ class TakeList(EntityList):
 			x.set_relationship_attr(other_type.lower()+'s', otherside_entities)
 
 		return entities
+
+	def fetch_shots(self):
+		"""SELECT Take.id AS Take_id, Take.created_by_str AS Take_created_by_str, Take.updated_by_str AS Take_updated_by_str, Take.created_at AS Take_created_at, Take.updated_at AS Take_updated_at, Take.retired AS Take_retired, Take.projectname AS Take_projectname, Take.code AS Take_code, Take.name AS Take_name, Take.description AS Take_description, Take.started AS Take_started, Take.finished AS Take_finished, Take.seqname AS Take_seqname, Take.shotname AS Take_shotname, Take.layer AS Take_layer, Take.takenum AS Take_takenum, Take.exposures AS Take_exposures, Take.image_quality AS Take_image_quality, Take.status AS Take_status, Take.length_full AS Take_length_full, Take.length_real AS Take_length_real, Take.length_xsheet AS Take_length_xsheet, Take.head AS Take_head, Take.tail AS Take_tail, Take.cut_in AS Take_cut_in, Take.cut_out AS Take_cut_out, Take.audio AS Take_audio, Take.audio_offset AS Take_audio_offset, Take.animator AS Take_animator, Take.lighting_camera AS Take_lighting_camera, Take.camera_assistant AS Take_camera_assistant, Take.camera AS Take_camera, Take.lens AS Take_lens, Take.iso AS Take_iso, Take.aperture AS Take_aperture, Take.shutter AS Take_shutter, Take.camera_motion AS Take_camera_motion, Take.aspect AS Take_aspect, Take.rotate AS Take_rotate, Take.comment AS Take_comment, Take.path_base AS Take_path_base, Take._thumbnail AS Take__thumbnail, Take.created AS Take_created, Take.local_shoot AS Take_local_shoot, Take.local_purged AS Take_local_purged, Take.moved AS Take_moved, Take.machine AS Take_machine, Take.main AS Take_main, Take._overrides AS Take__overrides, Take.tagstr AS Take_tagstr, Take.cut_in_tc AS Take_cut_in_tc, Take.cut_out_tc AS Take_cut_out_tc, Take.shoot_day AS Take_shoot_day, Take.updated_by_id AS Take_updated_by_id, Take.created_by_id AS Take_created_by_id, Take.project_id AS Take_project_id, Take.sequence_id AS Take_sequence_id, Shot_1.id AS Shot_1_id, Shot_1.code AS Shot_1_code, Shot_1.created_by_str AS Shot_1_created_by_str, Shot_1.updated_by_str AS Shot_1_updated_by_str, Shot_1.created_at AS Shot_1_created_at, Shot_1.updated_at AS Shot_1_updated_at, Shot_1.retired AS Shot_1_retired, Shot_1.projectname AS Shot_1_projectname, Shot_1.seqname AS Shot_1_seqname, Shot_1.scenename AS Shot_1_scenename, Shot_1.shortname AS Shot_1_shortname, Shot_1.title AS Shot_1_title, Shot_1.description AS Shot_1_description, Shot_1.tagstr AS Shot_1_tagstr, Shot_1.status AS Shot_1_status, Shot_1.time_of_day AS Shot_1_time_of_day, Shot_1.location AS Shot_1_location, Shot_1.has_dialogue AS Shot_1_has_dialogue, Shot_1.screenplay AS Shot_1_screenplay, Shot_1.cut_duration AS Shot_1_cut_duration, Shot_1.cut_in AS Shot_1_cut_in, Shot_1.cut_order AS Shot_1_cut_order, Shot_1.cut_out AS Shot_1_cut_out, Shot_1.play_in AS Shot_1_play_in, Shot_1.play_out AS Shot_1_play_out, Shot_1.edit_in AS Shot_1_edit_in, Shot_1.edit_out AS Shot_1_edit_out, Shot_1.fps AS Shot_1_fps, Shot_1.rotate AS Shot_1_rotate, Shot_1.audio AS Shot_1_audio, Shot_1.audio_offset AS Shot_1_audio_offset, Shot_1.path_root AS Shot_1_path_root, Shot_1.sm_passes AS Shot_1_sm_passes, Shot_1.sm_notes AS Shot_1_sm_notes, Shot_1.sm_anim AS Shot_1_sm_anim, Shot_1.sm_set AS Shot_1_sm_set, Shot_1.sm_prop_anim AS Shot_1_sm_prop_anim, Shot_1.sm_prop_special AS Shot_1_sm_prop_special, Shot_1.sm_puppet AS Shot_1_sm_puppet, Shot_1.sm_puppet_count AS Shot_1_sm_puppet_count, Shot_1.sm_rig AS Shot_1_sm_rig, Shot_1.sm_camera AS Shot_1_sm_camera, Shot_1.sm_moco AS Shot_1_sm_moco, Shot_1.sm_vfx AS Shot_1_sm_vfx, Shot_1.sm_mattepaint AS Shot_1_sm_mattepaint, Shot_1.vfx_chromakey AS Shot_1_vfx_chromakey, Shot_1.vfx_mattepainting AS Shot_1_vfx_mattepainting, Shot_1.vfx_backdrop AS Shot_1_vfx_backdrop, Shot_1.vfx_setextension AS Shot_1_vfx_setextension, Shot_1.vfx_rigremoval AS Shot_1_vfx_rigremoval, Shot_1.vfx_cg AS Shot_1_vfx_cg, Shot_1.vfx_tracking AS Shot_1_vfx_tracking, Shot_1.vfx_roto AS Shot_1_vfx_roto, Shot_1.vfx_prep AS Shot_1_vfx_prep, Shot_1.vfx_comp AS Shot_1_vfx_comp, Shot_1.vfx_deflicker AS Shot_1_vfx_deflicker, Shot_1.vfx_5k AS Shot_1_vfx_5k, Shot_1.sched_unit AS Shot_1_sched_unit, Shot_1.sched_date AS Shot_1_sched_date, Shot_1.sched_anim AS Shot_1_sched_anim, Shot_1.sched_dop AS Shot_1_sched_dop, Shot_1.shoot_started AS Shot_1_shoot_started, Shot_1.shoot_finished AS Shot_1_shoot_finished, Shot_1.shoot_week AS Shot_1_shoot_week, Shot_1.comp_week AS Shot_1_comp_week, Shot_1.dialogue AS Shot_1_dialogue, Shot_1.dialogue_english AS Shot_1_dialogue_english, Shot_1.updated_by_id AS Shot_1_updated_by_id, Shot_1.created_by_id AS Shot_1_created_by_id, Shot_1.project_id AS Shot_1_project_id, Shot_1.shotgroup_id AS Shot_1_shotgroup_id, Shot_1.sequence_id AS Shot_1_sequence_id, Shot_1.scene_id AS Shot_1_scene_id
+		FROM Take
+		LEFT OUTER JOIN (x_Shot_Take AS x_Shot_Take_1
+		  INNER JOIN Shot AS Shot_1 ON Shot_1.id = x_Shot_Take_1.Shot_id)
+		  ON Take.id = x_Shot_Take_1.Take_id
+		WHERE (Take.retired != 1 OR Take.retired IS NULL) AND Take.projectname = h ORDER BY Take.code;
+		"""
+		ids = [x.id for x in self]
+		from qshot.sql.model import Take,Shot
+		from qshot.sql.helpers import print_query as pp
+		import qshot.sql.model as m
+
+		query = Shot.query(Shot).filter(Shot.takes.any(Take.id.in_(ids)))
+		query1 = query.all()
+
+		takes_w_shots = Take.find(Take.id.in_(ids))
+
+
+		from qshot.api import find
+		shots = find('Shot', ['takes','is', [x.id for x in self]])
+		file
+##		pp(query)
+##		pp
+
 
 	@property
 	def versions(self):
