@@ -480,7 +480,7 @@ def CurrentStepDelegate__paint(self, painter, option, index):
 ##		else:
 ##			return
 
-	painter.setPen(self._CACHED_COLORS['fontColor'])
+	painter.setPen(self.cachedColors('fontColor'))
 
 	try:
 		cell['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

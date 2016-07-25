@@ -284,17 +284,19 @@ class DebugWidget(q.QWidget):
 			filters = self.parent().getFiltersNEW()
 
 		try:
-			values = self.parent().getGuiValues()
-		except:
-			values = 'fuck no'
+			guiValues = self.parent().getGuiValues()
+		except Exception as err:
+			guiValues = repr(err)
 		import pprint
 
 		text = [str(self.parent()),
 		        '\n', '-' * 100, '\n',
+		        'FILTERS:\n',
 		        pprint.pformat(filters),
 		        '\n', '-' * 100, '\n',
-		        pprint.pformat(values),
-		        '\n\nsdlskldk2',
+		        'GUI VALUES:\n',
+		        pprint.pformat(guiValues),
+		        '\n#sdlskldk2',
 		        ]
 		text = '\n'.join(text)
 		from qshot.gui.misc import Message
