@@ -18,6 +18,8 @@ FlatHoverButt2
 sql.events.EventLog cleaning
 sql.model.TABLE_IDS
 
+2.6.1n - 2016-08-05
+* july hotfixes
 
 2.6.1m - 2016-07-05
 * helpers.list_unique always preserve order
