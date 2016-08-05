@@ -457,53 +457,57 @@ def get_html(entity_type, ids, options=None):
 		ids = [ids] # bah
 	query = (('SELECT _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		      ' created_at, data, shotname'
-		      ' FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
-		     % ','.join(map(str, ids)))
-	#print query
+		      ' FROM Activity WHERE %s_id IN (%s) ORDER BY created_at DESC')\
+		     % (entity_type.lower(), ','.join(map(str, ids))))
+	print query
 	result = execute(query)
-	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
+	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	entry_html_thumbnail = """
-	{typethumb} <font color=#B3CFFF><b>{name}</b></font><br>
+	{typethumb} <font color=#B3CFFF><b>{name}</b></font><BR>
 	<table style="color:rgb(230,230,230); margin-left:10px;">
 	    <tr>
 	        <td valign=top>
 	            {thumbnail}
 	        </td>
 	        <td style="font-family:arial; font-size:12px">
-	            <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+	            <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
 	            <span style="font-size:11px"> {text} </span>
 	        </td>
 	    </tr>
-	</table><br>"""
+	</table><BR>"""
 
 	entry_html = """
-	{typethumb} <font color=#B3CFFF><b>{name}</b></font><br>
+	{typethumb} <font color=#B3CFFF><b>{name}</b></font><BR>
 	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+	    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
 	    <span style="color:rgb(230,230,230);; font-size:11px"> {text} </span>
-	    <br><br>
+	    <BR><BR>
 	</div>"""
 
-	entry_task_html = """
-	<img src="{task_icon}">
-	<font color=#B3CFFF><b>{headline}</b></font><br>
-	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-	    <br>
-	</div>"""
+
+##	entry_task_html = """
+##	#3<img src="{task_icon}">
+##	<font color=#B3CFFF><b>{headline}</b></font><BR>
+##	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
+##	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
+##	    <BR>
+##	</div>"""
 
 	entry_task_html = """
 	<!--<img src="{task_icon}">-->
-	<font color=#B3CFFF><b>Changed Task status</b></font><br>
-	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    {step_icon} <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+	<FONT COLOR=#B3CFFF><b>Changed <i>{step}</i> status</b></font>
+	<BR>
+	<DIV STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
+	    {step_icon} <B>{entity_code}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT>
+	    <BR>
 	  {status_icon} {new_status_name}
-	</div><br>"""
+	</div>
+	<BR>"""
 	#  <img src="{transparent}"  width=16>
 ##		if 'qshot-dev' in __file__:
 ##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                ('<br><font color=grey>{created_at}/{id}</font><br><br>'))
+##			                                ('<BR><font color=grey>{created_at}/{id}</font><BR><BR>'))
 ##		if 'qshot-dev' in __file__:
 ##			entry_html = entry_html.replace('<hr style="color:grey">',
 ##			                                (''))
@@ -511,11 +515,17 @@ def get_html(entity_type, ids, options=None):
 	import datetime
 	task_fuckers = {}
 	other_fuckers = []
+	SKIP_SETTING_WTG = True
 
 	for x in result:
 		if x['group'] == 'task_status':
 			_unpickle(x)
-			if x['data']['task_step'] not in task_fuckers:
+			if not x['data']:
+				print 'NO DATA', x
+			elif x['data']['task_step'] not in task_fuckers:
+				if SKIP_SETTING_WTG and (x['data']['old_value'] in (None,'') 
+				                         and x['data']['new_value'] in ('',None,'wtg')):
+					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
 				task_fuckers[x['data']['task_step']] = x
 		else:
@@ -577,7 +587,7 @@ def get_html(entity_type, ids, options=None):
 			x['shotname---entity_name'] = x['shotname']
 
 		if x['text']:
-			x['text'] = x['text'].replace('\n','<br>')
+			x['text'] = x['text'].replace('\n','<BR>')
 			_unpickle(x)
 		else:
 			x['text'] = ''

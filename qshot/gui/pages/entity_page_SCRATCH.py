@@ -220,9 +220,13 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 		import qshot.apps.activity.activity_gui as gui
 		reload(gui)
 		if showDuplicateButton:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab)
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
 		else:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab)
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
 
 		TAB.addTab(widget,
 	               qicons.icons.history.QIcon, 'Activity')

@@ -3,10 +3,13 @@ from qshot.qt import QtCore, QtGui, QtWebKit
 
 
 class ActivityTab(QtGui.QWidget):
-	def __init__(self, parent, addTabCallback):
+	def __init__(self, parent, addTabCallback, config_page, app):
 		super(ActivityTab, self).__init__(parent)
+		self.config_page = config_page
+		self.APP = app
 		lay = QtGui.QVBoxLayout(self)
 		self.textEdit = QtWebKit.QWebView(self)
+		self.DICT = self.__dict__
 		#self.textEdit.setAcceptRichText(True)
 		#self.textEdit.setStyleSheet('font: 9pt "courier";')
 		#self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
@@ -41,7 +44,7 @@ class ActivityTab(QtGui.QWidget):
 	def _do_load(self, ids):
 		import qshot.api.activity as api_activity
 		reload(api_activity)
-		html = api_activity.get_html('Shot', ids[0])
+		html = api_activity.get_html(self.config_page['page_type'], ids[0])
 		self.textEdit.setHtml(html)
 
 
