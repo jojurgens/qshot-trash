@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-import time, sys
+import time, sys, warnings
 from datetime import datetime
 
 import qshot
@@ -15,7 +15,7 @@ import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-import note_sidepanel__refactor as fuckfactor
+import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_tools']
 
@@ -50,8 +50,8 @@ class Requests(object):
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None):
-		if replies is None:
-			replies = True
+		if replies is True:
+			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
 		link_type = linked_entity['entity_type']
 		if linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
@@ -61,11 +61,11 @@ class Requests(object):
 			#if link_type=='Task':
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
-			find = api_note.find_notes_by_linked_entity
-			notes = find(link_type, linked_entity,
-			             caller=caller,
-			             extract=True,
-			             replies=True)
+			find_by_ent = api_note.find_notes_by_linked_entity
+			notes = find_by_ent(link_type, linked_entity,
+			                    caller=caller,
+			                    extract=True)
+##			                    replies=True)
 
 ##		elif linked_entity['entity_type'] == 'Note':
 ##			# hacky. Suppose we're on the note page
@@ -99,9 +99,14 @@ class Requests(object):
 		return note.extract()
 
 
-class Application(object):
-	def __init__(self, window, config_page):
-		self.window = window
+import _qshot_core
+class NoteApp(_qshot_core.Application):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApp'
+
+	def __init__(self, widget, config_page):
+		super(NoteApp, self).__init__(widget=widget,
+		                              save_settings_on_close=True)
+		self.window = widget
 		self.config_page = config_page
 		self.requests = Requests(self, config_page)
 
@@ -112,12 +117,13 @@ class NoteWidget(note_widgets._NoteWidget):
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
-	def __init__(self, parent, config_page, DEMO=False):
+	def __init__(self, parent, config_page, MEGA, DEMO=False):
 		self._log.info('')
 		super(NoteWidget, self).__init__(parent)
 		self.setObjectName('NoteWidget')
-		self.APP = qshot._get_app_from_parent(parent)
-		self.NOTEAPP = Application(self, config_page)
+		assert MEGA not in (None, False, True)
+		self.APP = MEGA
+		self.NOTEAPP = NoteApp(self, config_page)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()
@@ -667,85 +673,53 @@ class NoteGrid(grid.Grid):
 
 
 if __name__=='__main__':
-	import datetime
-	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-		           'gridConfig': {'enableDragXXX': True,
-		                          'initialView': '',
-		                          'thumbnailRatio': 1.7777777699999999},
-		           'name': 'Shot',
-		           'page_type': 'Shot',
-		           'projectname': 'knutsen',
-##	               'viewLayout_box': 1,
-##	               'viewLayout_card': 1
-}
-	PROJECT = {
-		'entity_type': 'Project',
-		'code': 'big_buck_bunny',
-		'name': 'Big Buck Bunny',
-		'status':'active',
-		'id': 98}
-	SHOT = {
-		'code':'08_a-team_003',
-		'entity_type': 'Shot',
-		'id': 1759,
-		'project': PROJECT}
-	NOTES = [{
-		'attachment': None,
-		'author': u'Ove',
-		'closed': False,
-		'code': u'Make it snappier and add some sauce',
-		'content': u'Saepe eveniet ut et voluptates repudiandae sint et molestiae',
-		'created_at': datetime.datetime(2013, 4, 19, 17, 4, 42),
-		'entity_type': 'Note',
-		'projectname': 'Bobby Boob',
-		'id': 1,
-		'link_code': u'08_a-team_003',
-		'linked_entity_type': u'Shot',
-		'project': PROJECT,
-		'shots': [SHOT],
-		'status': None,
-		'step': u'anim',
-		'subject': u'Flicker in render',
-		'type': u'sticky',
-		'replies': [{
-		    'author': u'Jo',
-		    'code': u'2014-01-04 16:59:48.008000',
-		    'content': u'reply 1',
-		    'created_at': datetime.datetime(2014, 1, 4, 16, 59, 48),
-		    'entity_type': 'Reply',
-		    'id': 1,
-		    'note_id': 1,
-		    'status': None}],
-		},{
-		    'attachment': None,
-		    'author': u'Jo',
-		    'closed': False,
-		    'code': u'whatever',
-		    'content': u'hei sveis :)\nveldig fint shot. har sett på preview filen som lå i mappen. hvis dette er siste versjon -> har du mulighet til å fikse følgende?\n# 0000\ndeformeringen av munnen er litt voldsom\n\n#0008\nunderleppen ser litt voldsom ut\n\n#0067\nmouthshapen er veldig stor\n\ndet er bare å komme og snakke med meg hvis noe er uklart.',
-		    'created_at': datetime.datetime(2013, 10, 4, 13, 40, 11),
-		    'entity_type': 'Note',
-		    'projectname': 'Bobby Boob',
-		    'id': 2,
-		    'link_code': u'08_a-team_003',
-		    'linked_entity_type': u'Shot',
-		    'project': PROJECT,
-		    'shots': [SHOT],
-		    'status': u'unread',
-		    'step': u'anim',
-		    'subject': u'Lipsync',
-		    'type': u'todo',
-		    'replies': []
-		}]
-	SHOT['notes'] = NOTES
-	SHOT['notes'] = NOTES
-
-	from qshot.qt.launch import launch
 	from qshot.qt.darkscheme import applyScheme
 
-	app = QtGui.QApplication([])
-	note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=False)
-	note_widget.resize(400, 800)
-	note_widget.setWindowTitle('Notes')
-	applyScheme(note_widget)
-	note_widget.show()
-	app.exec_()
+	qapp = QtGui.QApplication([])
+
+	class NoteDemo(QtGui.QDialog):
+		config_page = {'app_id': ('qScripts', 'qShot_2.3'),
+			           'gridConfig': {'enableDragXXX': True,
+			                          'initialView': '',
+			                          'thumbnailRatio': 1.7777777699999999},
+			           'name': 'Shot',
+			           'page_type': 'Shot',
+			           'projectname': 'knutsen'
+		               }
+		def __init__(self):
+			super(NoteDemo, self).__init__(	None)
+			self.APP = NoteApp(self, self.config_page)
+			self.addToc()
+			self.addNoteWidget()
+
+			lay = QtGui.QHBoxLayout(self)
+			lay.addWidget(self.tocWidget)
+			lay.addWidget(self.noteWidget)
+			self.APP.restoreSettings()
+
+		def addToc(self):
+			import qshot.qt.projexui.xtreewidget as xtreewidget
+			self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+			widget.setMaximumWidth(200)
+			widget.itemClicked.connect(self.onTocClicked)
+
+		def addNoteWidget(self):
+			widget = self.noteWidget = NoteWidget(self,
+			                                      MEGA = self.APP,
+			                                      config_page = self.config_page,
+			                                      DEMO = False)
+
+		def onTocClicked(self, item, colnum):
+			print item.text(colnum)
+			entity = item.data(0, 0)
+			self.noteWidget.load(entity['entity_type'], entity)
+
+		#def closeEvent(self, event):
+		#	self
+
+
+	demoWidget = NoteDemo()
+	qth.addWidgetToolTips(demoWidget)
+	applyScheme(demoWidget)
+	demoWidget.show()
+	qapp.exec_()

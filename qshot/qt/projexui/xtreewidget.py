@@ -17,22 +17,22 @@ import __init__
 ##    IMPORTS.append([time.time()-tm, name, caller.f_globals.get('__name__')])
 ##    #print round(time.time()-tm, 3), name, caller.f_globals.get('__name__')
 ##    return imported
-##  
+##
 ##  __builtin__.__import__ = newimp
 ##
 ##if __name__=='__main__':
 ##  _track_imports()
 ##
 ##  import projex.sorting
-##  import projex.enum 
+##  import projex.enum
 ##  import projex.text
 ##
 ##  import projexui.resources
-##  import projexui.xexporter  
+##  import projexui.xexporter
 ##  ##from projexui.widgets.xpopupwidget import XPopupWidget
-##  import projexui.xpainter 
+##  import projexui.xpainter
 ##  from projexui.widgets.xtreewidget import *
-##  
+##
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
 
@@ -42,12 +42,12 @@ tm = time.time()
 from projexui.widgets.xtreewidget import *
 
 
-def assetList(projectname):
+def assetList(projectname, cached=False):
 
 	widget = XTreeWidget(None)
 
 	header = QtGui.QTreeWidgetItem(['',"Name"])
-	widget.setHeaderItem(header) 
+	widget.setHeaderItem(header)
 	widget.header().hide()
 
 	widget.setColumnWidth(0, 40)
@@ -56,19 +56,27 @@ def assetList(projectname):
 	widget.setHoverMode(XTreeWidget.HoverMode.HoverItems)
 	widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 
-	loadAssetList(widget, projectname)
+	loadAssetList(widget, projectname, cached)
 	#root = QtGui.QTreeWidgetItem(widget, ["root"])
 	return widget
 
-def loadAssetList(widget, projectname):
+def loadAssetList(widget, projectname, cached=False):
 	import qshot.sql.helpers as sqh
+	from qshot import Path
+	cachefile = Path(Path(__file__).parent, '_cache/pisspink.pcl')
 	widget.clear()
-	project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
-		                  " AND code='%s'")  % projectname)
-	project = project[0]
-	assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
-		                  " AND projectname='%s'"
-	                      " AND type != 'Char subasset'")  % projectname)
+	if cached and cachefile.exists():
+		data = cachefile.read(pickle=True)
+		project, assets = data['project'],data['assets']
+	else:
+		project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
+			                  " AND code='%s'")  % projectname)
+		project = project[0]
+		assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
+			                  " AND projectname='%s'"
+			                  " AND type != 'Char subasset'")  % projectname)
+		if cached:
+			cachefile.write({'project':project, 'assets': assets}, pickle=True)
 	assetlist = {}
 	for x in assets:
 		typ = x['type'].capitalize()
