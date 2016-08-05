@@ -327,7 +327,7 @@ def applyScheme(gui, dark=True, style='Plastique'):
 	#    'gui=%s, dark=%s, style=%s'%(gui,dark,style))
 	tm = time.time()
 	colorScheme = DarkScheme(style=style)
-	print '\nScheme', round(time.time()-tm, 3)
+	#print '\nScheme', round(time.time()-tm, 3)
 	tm = time.time()
 	if dark:
 		if isinstance(gui, Qg.QWidget) \
@@ -345,7 +345,7 @@ def applyScheme(gui, dark=True, style='Plastique'):
 			elif hasattr(gui.gui, 'centralwidget'):
 				colorScheme.applyStyle(gui.gui.centralwidget)
 
-		print '\nApply scheme', round(time.time()-tm, 3)
+		#print '\nApply scheme', round(time.time()-tm, 3)
 		tm = time.time()
 		if CUSTOM_STYLESHEETS:
 			tm = time.time()

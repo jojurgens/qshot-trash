@@ -50,10 +50,10 @@ if 1:
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
 		elif hasattr(self.DADDY, 'newNoteBox'):
-			self.DADDY.newNoteBox.reset()
+			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 
 		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
-			panel.newNoteBox.reset()
+			panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
 		gui._row7_writeReply.setVisible(state in ('read_note','add_reply'))
 		gui._row5_toolsEditClose.setVisible(state in ('read_note','add_reply'))

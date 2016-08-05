@@ -162,42 +162,42 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 
 
 
-class BottomWidget(QtGui.QWidget):
-	def __init__(self, parent):
-		super(BottomWidget, self).__init__(parent)
-		self._noteWidget = parent
-
-		from qshot.qt.widgets import separator
-
-		vLayout = QtGui.QVBoxLayout(self)
-		hLayout1 = QtGui.QHBoxLayout()
-		hLayout2 = QtGui.QHBoxLayout()
-
-		vLayout.addWidget(separator.Separator(self))
-		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
-	                                       QtGui.QSizePolicy.Minimum))
-		hLayout2.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
-	                                       QtGui.QSizePolicy.Minimum))
-		vLayout.addLayout(hLayout1)
-		vLayout.addLayout(hLayout2)
-		self.mainLayout = hLayout1
-
-		#hLayout1.addWidget(QtGui.QPushButton('cock'))
-		#hLayout1.addWidget(QtGui.QPushButton('faen'))
-		self.labels = []
-		for x in ("Task id:", "   Note id"):
-			self.labels.append(QtGui.QLabel(self))
-			self.labels[-1].setText(x)
-			self.labels.append(QtGui.QLabel(self))
-			self.labels[-1].setText(x)
-		for lab in self.labels:
-			lab.setEnabled(False)
-			hLayout2.addWidget(lab)
-		self.f_task_id = self.labels[1]
-		self.f_note_id = self.labels[3]
-
-	def insertButton(self, button):
-		self.mainLayout.addWidget(button)
+##class BottomWidget(QtGui.QWidget):
+##	def __init__(self, parent):
+##		super(BottomWidget, self).__init__(parent)
+##		self._noteWidget = parent
+##
+##		from qshot.qt.widgets import separator
+##
+##		vLayout = QtGui.QVBoxLayout(self)
+##		hLayout1 = QtGui.QHBoxLayout()
+##		hLayout2 = QtGui.QHBoxLayout()
+##
+##		vLayout.addWidget(separator.Separator(self))
+##		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
+##	                                       QtGui.QSizePolicy.Minimum))
+##		hLayout2.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
+##	                                       QtGui.QSizePolicy.Minimum))
+##		vLayout.addLayout(hLayout1)
+##		vLayout.addLayout(hLayout2)
+##		self.mainLayout = hLayout1
+##
+##		#hLayout1.addWidget(QtGui.QPushButton('cock'))
+##		#hLayout1.addWidget(QtGui.QPushButton('faen'))
+##		self.labels = []
+##		for x in ("Task id:", "   Note id"):
+##			self.labels.append(QtGui.QLabel(self))
+##			self.labels[-1].setText(x)
+##			self.labels.append(QtGui.QLabel(self))
+##			self.labels[-1].setText(x)
+##		for lab in self.labels:
+##			lab.setEnabled(False)
+##			hLayout2.addWidget(lab)
+##		self.f_task_id = self.labels[1]
+##		self.f_note_id = self.labels[3]
+##
+##	def insertButton(self, button):
+##		self.mainLayout.addWidget(button)
 
 
 import qshot.entities.note.ui.reply_ui as reply_ui

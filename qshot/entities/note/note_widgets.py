@@ -35,8 +35,10 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		super(NoteSubjectLineEdit, self).setText(text)
 
 	def onTextChanged(self, text):
+		"""Checks subject text length. Sets widget border"""
 		noteWidget = self.parent().parent().parent().parent().parent().parent()
 		if len(text) > _note.SUBJECT_MAX_LENGTH:
+			self._log.debug2(text)
 			self.setStyleSheet('color: red')
 			if self._noteLengthWarning \
 			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
@@ -61,9 +63,13 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
-		if not self.__dict__.get('CREATING_NOTE_HACK'):
+		"""Removes widget border if text is unchanged"""
+		self._log.debug2('')
+		if not self.__dict__.get('CREATING_NOTE_HACK')\
+		   and self._text==self.text():
+			# hmm, this is kind'a crappy, you know
 			self.setStyleSheet('border: 1px solid transparent')
-		super(NoteSubjectLineEdit, self).focusInEvent(event)
+		super(NoteSubjectLineEdit, self).focusOutEvent(event)
 
 	def _hidePopup(self):
 		if self._noteLengthWarning \

@@ -244,8 +244,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.debug('')
 		if not self.isVisible() or self.width() < 40 and not self.linked_entity:
 			QtGui.QMessageBox.warning(self, "This is a stupid bug",
-						               'Note panel not visible',
-						               QtGui.QMessageBox.Ok)
+			                          'Note panel not visible',
+			                          QtGui.QMessageBox.Ok)
 			return
 
 		if self.config_page['page_type']=='Note':
@@ -560,7 +560,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.HACK_SHOW_CLOSED_NOTES = on_off
 		self.reloadNotes(caller='PANEL_show_hide_closed_notes')
 
-
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
 		self._log.debug('')
 		self.reloadNotes(note_id, caller='signal_reply_saved')
@@ -571,10 +570,10 @@ class NoteWidget(note_widgets._NoteWidget):
 			self._log.debug('')
 			self.GRID.CONTROLLER.VIEW.setFocus()
 
-	def setCreateNoteMode(self, onOff, caller):
-		if self.REDES2IGN:
-			self._log.debug('')
-			self.newNoteBox.setEditingEnabled(caller)
+##	def setCreateNoteMode(self, onOff, caller):
+##		if self.REDES2IGN:
+##			self._log.debug('')
+##			self.newNoteBox.setEditingEnabled(caller)
 
 	def _debug_info(self, detailed=True):
 		errlog = {

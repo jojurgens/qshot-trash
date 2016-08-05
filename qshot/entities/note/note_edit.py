@@ -31,14 +31,11 @@ import qshot.entities.note._base_classes as _base_classes
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-SET_STATUS = False
-
 def _hideEvent_(class_, slef, event):
 	# Silly debug hack
 	if class_ is None:
 		class_ = slef.__class__
 	event.ignore()
-
 
 def find_note(*args, **kwargs):
 	return m.Note.find_one(*args, **kwargs)
@@ -52,7 +49,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		super(NoteEditArea, self).__init__(parent)
 		self._log.debug('')
 		self.setObjectName('NoteEditArea')
-		#self.setStyleSheet('background-color:darkgreen')
+
+		self.APP = daddy.APP
+##		self.setStyleSheet('background-color:darkgreen')
 		self.widgets = widgets or {}
 		self.popups = {'step': None, 'subject_length_warning': None}
 
@@ -110,7 +109,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
-		#self._monkeypatch()
 		# Call self._onEditingStuff when editing existing note
 		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
 			textEdit.CREATING_NOTE_HACK = False
@@ -118,10 +116,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			textEdit.textChanged.connect(lambda: self._onEditingStuff())
 
 		for typ in ('info','sticky','todo'):
-			rb = getattr(gui, 'type_'+typ)
 			icon = QtGui.QIcon()
 			icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+'/ui/%s.png'%typ))
-			rb.setIcon(icon)
+			getattr(gui, 'type_'+typ).setIcon(icon)
 
 		self._setup_user_menu()
 		gui.state_combo.currentIndexChanged.connect(
@@ -340,7 +337,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug2('')
 		if self.config_page['page_type'] == 'Ticket':
 			return
-		import qshot.config_tasks as config_tasks
 
 		projectname = entity['project']['code']
 		entity_type = entity['entity_type']
@@ -414,7 +410,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
-		return
 		if self.isCreating() or self.isEditing():
 			reply = QtGui.QMessageBox.question(self,
 						                       'Unsaved changes',
@@ -458,7 +453,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		else:
 ##			self.hi de()
 ##		self.set_create_note_mode(False)
-##		if CONFIG.SET_FOCUS_NOTE_GRID:
+##		if _note.SET_FOCUS_NOTE_GRID:
 ##			self.DADDY.set_focus_to_grid()
 ##		self.DADDY.newNoteBox.cancelEdit('cancel_create_note')
 
@@ -498,7 +493,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.clearNoteEdit()
 			return
 
-		if 'project' in note \
+		if _note.ENABLE_DISABLE_FORM:
+			if _note.DISABLE_INACTIVE_PROJECTS \
+			   and 'project' in note \
 			   and note['project']['status'].lower() not in ('active', 'test'):
 				self._log.debug('   Project is inactive; disable form')
 				#self.setDisabled(True)
@@ -557,7 +554,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 			self.gui.button_type.setIcon(QtGui.QIcon())
 
-		if SET_STATUS:
+		if _note.SET_NOTE_STATUS:
 			if icon_status:
 				self.gui.button_status.setIcon(icon_status.getQIcon())
 			else:
@@ -800,7 +797,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if not self.DEMO:
 			m.Note.commit()
 			DEBUG.append(14)
-		if CONFIG.SET_FOCUS_NOTE_GRID:
+		if _note.SET_FOCUS_NOTE_GRID:
 			self.DADDY.set_focus_to_grid()
 		DEBUG.append(15)
 
@@ -938,7 +935,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.send_reply_mail(reply_text, reply_id)
 
 
-		if CONFIG.SET_FOCUS_NOTE_GRID:
+		if _note.SET_FOCUS_NOTE_GRID:
 			self.DADDY.set_focus_to_grid()
 
 	def send_reply_mail(self, reply_text, reply_id):
