@@ -19,7 +19,7 @@ class Engine(object):
 	def __init__(self, errorlogger=''):
 		#self.database_config = database_config.get_config()
 		self._applications = []
-		
+
 		if errorlogger=='rollbar':
 			import qshot
 			self.errorlogger = qshot.attach_rollbar()
@@ -49,7 +49,9 @@ class Application(object):
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
 
-	def __init__(self, app=None, widget=None, projectname='', errorlogger=''):
+	def __init__(self, app=None, widget=None, projectname='',
+	             errorlogger='',
+	             save_settings_on_close=False):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
 		if app:
@@ -77,6 +79,11 @@ class Application(object):
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
+
+		if save_settings_on_close:
+			def widgetCloseEvent(app, event):
+				app.saveSettings(window=True)
+			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 
 	def _install_commands(self):
@@ -300,14 +307,36 @@ class Application(object):
 
 	def __settings(): pass
 
-	def saveSettings(self):
+	def saveSettings(self, window=False):
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
+		if window:
+			values = {'size': (self.window.width(),self.window.height()),
+			          'pos': (self.window.pos().x(), self.window.pos().y()),
+			          'geometry': None, 'state': None}
+			if hasattr(self.window, 'saveGeometry'):
+				values['geometry'] = self.window.saveGeometry()
+			if hasattr(self.window, 'saveState'):
+				values['state'] = self.window.saveState(1)
+
+		qsettings.setValue('main_window', values)
 		try:
-			if self.project:
+			if getattr(self, 'project', None):
 				qsettings.setValue('app', {'projectname': self.project['code']})
 		except:
 			print 'Application.saveSettings failed'
+
+
+	def restoreSettings(self):
+		from qshot.qt import QtCore
+		qsettings = QtCore.QSettings(*self.__id__)
+		settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
+		if 'main_window' in settings:
+			if hasattr(self.window, 'restoreGeometry'):
+				self.window.restoreGeometry(settings['main_window']['geometry'])
+			else:
+				raise NotImplementedError('skdskdjksjdksjkdj')
+
 
 	def _startup_get_project(self, projectname):
 		from qshot.qt import QtCore
