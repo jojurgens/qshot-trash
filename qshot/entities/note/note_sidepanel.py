@@ -27,7 +27,6 @@ LOG = register_logger(get_logname(__file__)).debug
 from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 _DEBUG_COLORS = False
 _DEBUG = False
-BETA3 = qshot.__version__.startswith('3')
 
 def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
@@ -73,7 +72,7 @@ class Requests(object):
 ##			notes = [linked_entity]
 ##
 ##		else:
-##			if BETA3:
+##			if _note.BETA3:
 ##				notes = self._find_qshot3(link_type, linked_entity,
 ##				                          caller = 'NoteWidget.load_notes',
 ##				                          replies = replies)
@@ -81,7 +80,7 @@ class Requests(object):
 ##				notes = self._find_qshot2(link_type, linked_entity,
 ##				                          'NoteWidget.load_notes')
 
-		if not BETA3 and notes and not isinstance(notes[0], dict):
+		if not _note.BETA3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
 
@@ -451,7 +450,7 @@ class NoteWidget(note_widgets._NoteWidget):
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
-		if BETA3:
+		if _note.BETA3:
 			args['app_id_REFACTOR_2015'] = qshot.__id__
 		else:
 			args['app_id'] = qshot.__id__
@@ -567,7 +566,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.reloadNotes(note_id, caller='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
-	if CONFIG.SET_FOCUS_NOTE_GRID:
+	if _note.SET_FOCUS_NOTE_GRID:
 		def set_focus_to_grid(self):
 			self._log.debug('')
 			self.GRID.CONTROLLER.VIEW.setFocus()

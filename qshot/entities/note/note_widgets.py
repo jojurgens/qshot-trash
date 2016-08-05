@@ -36,7 +36,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 
 	def onTextChanged(self, text):
 		noteWidget = self.parent().parent().parent().parent().parent().parent()
-		if len(text) > noteWidget.subject_max_length:
+		if len(text) > _note.SUBJECT_MAX_LENGTH:
 			self.setStyleSheet('color: red')
 			if self._noteLengthWarning \
 			   and not qshot.qt.isdeleted(self._noteLengthWarning)\
@@ -45,8 +45,9 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 			else:
 				pop = show_popup_message2(noteWidget, 'subject_length_warning',
 					                     ("%i: Subject line shouldn't be more than %i "
-					                      "characters") % (self.i, noteWidget.subject_max_length),
-					                     timeout = 2000, move_to = self)
+					                      "characters") % (self.i, _note.SUBJECT_MAX_LENGTH),
+					                     timeout = 2000,
+				                         move_to = self)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:

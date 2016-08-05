@@ -1,0 +1,10 @@
+DISABLE_INACTIVE_PROJECTS = False
+ENABLE_DISABLE_FORM = True
+SET_NOTE_STATUS = False
+LOTSALOG = True
+LOTSALOG_AND_THEN_SOME = False
+SUBJECT_MAX_LENGTH = 40
+SET_FOCUS_NOTE_GRID = False
+
+import qshot as _qshot
+BETA3 = _qshot.__version__.startswith('3')
