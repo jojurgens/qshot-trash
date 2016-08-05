@@ -428,10 +428,13 @@ class Application(object):
 	def _shell_globals(self):
 		self
 
-
-	def build_reload_button(self):
+	def build_reload_button(self, parent=None):
 		import qshot.lib.debug
-		return qshot.lib.debug.build_reload_button(self.window)
+		return qshot.lib.debug.build_reload_button(parent or self.window)
+
+	def build_wing_button(self, parent=None):
+		import qshot.lib.debug
+		return qshot.lib.debug.build_wing_button(parent or self.window)
 
 
 

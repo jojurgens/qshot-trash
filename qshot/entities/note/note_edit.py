@@ -161,6 +161,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				  ]:
 			self.widgets[k] = self.gui.__dict__[k]
 
+		reloadButtn = self.APP.build_reload_button()
+		self.gui.scrollAreaWidgetContents3.layout().addWidget(reloadButtn)
+
+		reloadButtn = self.APP.build_wing_button()
+		self.gui.scrollAreaWidgetContents3.layout().addWidget(reloadButtn)
+
+
 	def __copypaste(): pass
 
 	def _addCopyPasteButton(self):
