@@ -283,9 +283,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __gui():pass
 
-	def set_create_note_mode(self, state, hide_reply_boxes=False):
+	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
 		"""Renamed from scratch.set_create_note_mode"""
-		self._log.debug(state)
+		if isinstance(caller, bool):
+			raise TypeError('caller')
+		self._log.debug("state='%s', caller='%s'" % (state, caller))
 		reload(vis)
 		if not state:
 			if self._note_values:
@@ -302,11 +304,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		#self._set_dirty()
 		subject = self.gui.f_subject_edit.text()
 		content = self.gui.f_content_edit.toPlainText()
-		if not getattr(self, 'current_note', None):
-			return
-		if getattr(self, 'current_note', None):
-			isEditing = (subject != self.current_note['subject']
-			             or content != self.current_note['subject'])
+		note = self._note_values
+		def equal(a,b):
+			a = a or ''
+			b = b or ''
+			return a==b
+		if note:
+			isEditing = not equal(subject, note['subject'])\
+						 or not equal(content, note['content'])
 		elif subject or content:
 			isEditing = True
 		else:
