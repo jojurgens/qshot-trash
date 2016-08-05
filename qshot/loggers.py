@@ -1,4 +1,4 @@
-import time, sys, os, socket
+import time, sys, os, socket, types
 #import qshot.config
 import qshot
 import qshot.config as CONFIG
