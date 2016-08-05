@@ -374,7 +374,7 @@ def take_shoot(projectname):
 		                     project_id  = entity['project_id'],
 		                     projectname = entity['projectname'],
 		                     shot_code   = entity['shotname'],
-		                     shotname    = entity['shotname'],
+		                     #shotname    = entity['shotname'],
 		                     shot_id     = take_shot_ids[entity.id],
 		                     take_code   = entity['code'],
 		                     take_id     = entity['id'],
@@ -425,7 +425,7 @@ def shot_length_changed(projectname):
 				                entity_id   = event['entity_id'],
 				                project_id  = projectcache.get_project(projectname)['id'],
 				                projectname = projectname,
-				                shotname    = event['entity_name'],
+				                #shotname    = event['entity_name'],
 				                shot_code   = event['entity_name'],
 				                shot_id     = event['entity_id'],
 				                text        = ACTION['text'].format(**event),
@@ -450,7 +450,7 @@ def _add_shot_data(activity, shot):
 	activity.projectname = shot['projectname']
 	activity.sequence_id = shot.get('sequence_id')
 	activity.seqname     = shot.get('seqname')
-	activity.shotname    = shot['code']
+	#activity.shotname    = shot['code']
 	activity.shot_code   = shot['code']
 	activity.shot_id     = shot['id']
 	data = {}
@@ -717,22 +717,169 @@ def task_status(projectname=''):
 		activity.commit()
 	return new_records
 
+def task_status_ASSET(projectname=''):
+	if projectname:
+		raise NotImplementedError('projectname')
+	syncpoint = execute("SELECT event_id from Activity"
+	                    " WHERE `group`='task_status' ORDER BY id DESC LIMIT 1")
+	syncpoint = syncpoint[0]['event_id'] if syncpoint else 0
+
+	querystr = """
+	  SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
+	         EventLog.new_value, EventLog.entity_id,
+	         Task.shot_id AS shot_id, Task.code AS 'task_code', Task.step AS 'task_step',
+	         Task.projectname AS 'projectname'
+	    FROM EventLog,Task
+	    WHERE EventLog.entity_type = 'Task'
+	      AND EventLog.attribute_name ='status'
+	      AND EventLog.entity_id=Task.id
+	      AND Task.shot_id IS NOT NULL
+	      AND EventLog.id > %i""" % syncpoint
+	events = execute(querystr)
+	new_records = []
+
+	for i,e in enumerate(events):
+		#print  '%i of %i:'%(i,len(events)), i, e['id'], e['created_at'], e['projectname'], e['task_code'], e['old_value'], e['new_value']
+		project = ProjectCache().get(e['projectname'])
+		e['new_status'] = e['new_status_name'] = ''
+		step = STEPS.get(e['task_step'])
+		if step:
+			e['step_name'] = STEPS.get(e['task_step']).name
+		else:
+			e['step_name'] = '{NO STEP}'
+			print 'NO STEP', e
+
+		if e['old_value']:
+			e['old_value'] = e['old_value'].replace("'",'')
+		if e['new_value']:
+			e['new_value'] = e['new_value'].replace("'",'')
+			new_status = STATUSES.get(e['new_value'])
+			if new_status:
+				e['new_status_name'] = new_status.name# or e['new_status'].code
+
+		e['action'] = 'changed' if e['old_value'] else 'set'
+		text = '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}'.format(**e)
+
+		action = ACTIONS['task_status']
+		activity = 	Activity(code        = action['code'] % (e['task_code'],e['entity_id']),
+		                     name        = action['name'] % (projectname, e['task_code']),
+		                     group       = 'task_status',
+		                     entity_type = 'Shot',
+		                     entity_code = e['task_code'],
+		                     entity_id   = e['entity_id'],
+		                     project_id  = project['id'],
+		                     projectname = e['projectname'],
+		                     #shotname    = e['entity_name'],
+		                     shot_id     = e['shot_id'],
+		                     text        = action['text'].format(**e),
+		                     data        = e,
+		                     event_id    = e['id'],
+		                     created_by_str = e['user'],
+		                     created_at     = e['created_at'])
+		activity.add_to_session()
+		new_records.append(activity)
+
+		if i % 100 == 0:
+			print i+1,'of',len(events)
+			activity.commit()
+	if new_records:
+		activity.commit()
+	return new_records
+
+
+def task_status_ASSET(projectname=''):
+	if projectname:
+		raise NotImplementedError('projectname')
+	syncpoint = execute("SELECT event_id from Activity"
+	                    " WHERE `group`='task_status_asset' ORDER BY id DESC LIMIT 1")
+	syncpoint = syncpoint[0]['event_id'] if syncpoint else 0
+
+	querystr = """
+	  SELECT EventLog.id,EventLog.created_at, EventLog.user, EventLog.old_value,
+	         EventLog.new_value, EventLog.entity_id,
+	         Task.asset_id AS asset_id, Task.code AS 'task_code', Task.step AS 'task_step',
+	         Task.projectname AS 'projectname'
+	    FROM EventLog,Task
+	    WHERE EventLog.entity_type = 'Task'
+	      AND EventLog.attribute_name ='status'
+	      AND EventLog.entity_id=Task.id
+	      AND Task.asset_id IS NOT NULL
+	      AND EventLog.id > %i""" % syncpoint
+	events = execute(querystr)
+	new_records = []
+
+	for i,e in enumerate(events):
+		#print  '%i of %i:'%(i,len(events)), i, e['id'], e['created_at'], e['projectname'], e['task_code'], e['old_value'], e['new_value']
+		project = ProjectCache().get(e['projectname'])
+		e['new_status'] = e['new_status_name'] = ''
+		step = STEPS.get(e['task_step'])
+		if step:
+			e['step_name'] = STEPS.get(e['task_step']).name
+		else:
+			e['step_name'] = '{NO STEP}'
+			print 'NO STEP', e
+
+		if e['old_value']:
+			e['old_value'] = e['old_value'].replace("'",'')
+		if e['new_value']:
+			e['new_value'] = e['new_value'].replace("'",'')
+			new_status = STATUSES.get(e['new_value'])
+			if new_status:
+				e['new_status_name'] = new_status.name# or e['new_status'].code
+
+		e['action'] = 'changed' if e['old_value'] else 'set'
+		text = '{task_code:<23} - {user} {action} status on {step_name} to {new_status_name}'.format(**e)
+
+		action = ACTIONS['task_status']
+		activity = 	Activity(code        = action['code'] % (e['task_code'],e['entity_id']),
+		                     name        = action['name'] % (projectname, e['task_code']),
+		                     group       = 'task_status_asset',
+		                     entity_type = 'Asset',
+		                     entity_code = e['task_code'],
+		                     entity_id   = e['entity_id'],
+		                     project_id  = project['id'],
+		                     projectname = e['projectname'],
+		                     #shotname    = e['entity_name'],
+		                     asset_id     = e['asset_id'],
+		                     text        = action['text'].format(**e),
+		                     data        = e,
+		                     event_id    = e['id'],
+		                     created_by_str = e['user'],
+		                     created_at     = e['created_at'])
+		activity.add_to_session()
+		new_records.append(activity)
+
+		if i % 100 == 0:
+			print i+1,'of',len(events)
+			activity.commit()
+	if new_records:
+		activity.commit()
+	return new_records
+
+
+
 
 if __name__=='__main__':
 	result = {}
-	tm = time.time()
+##	tm = time.time()
 ##	PROJECT = 'elias'
 ##	result['task_status'] = task_status()
 ##	print "task_status(): %s sec - %i entries" \
 ##          % (round(time.time()-tm, 3), len(result['task_status']))
-##	tm = time.time()
+##
 
 	tm = time.time()
-	for project in ['hakkebakke']:
-		result['take_shoot'] = take_shoot(project)
-		print "take_shoot('%s'): %s sec - %i entries" \
-			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
-	PROJECT = ''
+	result['task_status_asset'] = task_status_ASSET()
+	print "task_status_asset(): %s sec - %i entries" \
+          % (round(time.time()-tm, 3), len(result['task_status_asset']))
+	tm = time.time()
+
+##	tm = time.time()
+##	for project in ['hakkebakke']:
+##		result['take_shoot'] = take_shoot(project)
+##		print "take_shoot('%s'): %s sec - %i entries" \
+##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+##	PROJECT = ''
 ##
 ##	tm = time.time()
 ##	result['shot_created'] = shot_created(PROJECT)
