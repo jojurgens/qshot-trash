@@ -15,6 +15,7 @@ import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
+import qshot.entities.note as _note
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_tools']
@@ -111,11 +112,12 @@ class NoteApp(_qshot_core.Application):
 		self.requests = Requests(self, config_page)
 
 class NoteWidget(note_widgets._NoteWidget):
-	_log = register_logger(_LOGNAME+'.NoteWidget')
-	_log.debug2 = lambda x: x
 	signal_note_saved = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
+
+	_log = register_logger(_LOGNAME+'.NoteWidget')
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
 		self._log.info('')
@@ -193,7 +195,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 		if not self.linked_entity:
-			self.box.set_create_note_mode('no_entity')
+			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
 		notes = self.NOTEAPP.requests\
@@ -204,7 +206,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		else:
 			self.box.clearNoteEdit(self.box)
 			self.GRID.load_notes([])
-			self.box.set_create_note_mode('no_notes')
+			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
 
@@ -410,7 +412,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName('NewNoteBox')
 		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
-		self.edit_area.set_create_note_mode('no_entity')
+		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
 		self.widgets.update({
 				'button_add_note': self.box.gui.button_add_note,
@@ -617,7 +619,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 class NoteGrid(grid.Grid):
 	_log = register_logger(_LOGNAME+'.NoteGrid')
-	_log.debug2 = lambda x: x
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, *args, **kwargs):
 		super(NoteGrid, self).__init__(*args, **kwargs)

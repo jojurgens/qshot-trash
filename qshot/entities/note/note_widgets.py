@@ -5,7 +5,11 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
+import qshot.entities.note as _note
 from qshot.entities.note.page.note_cell import _ICONS2
+
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
 
 import qshot.config as CONFIG
 DELETE_ATTACHMENT_BUTTON = True
@@ -14,12 +18,21 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class NoteSubjectLineEdit(QtGui.QLineEdit):
+	_log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+
 	i = 0
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
-		#self.textEdited.connect(self.onTextChanged)
+		self._log.debug('')
+		self._text = ''
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
+
+	def setText(self, text):
+		self._log.debug2(text)
+		self._text = text
+		super(NoteSubjectLineEdit, self).setText(text)
 
 	def onTextChanged(self, text):
 		noteWidget = self.parent().parent().parent().parent().parent().parent()
@@ -41,6 +54,8 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 			self.setStyleSheet('border: 1px solid grey')
 
 	def focusInEvent(self, event):
+		"""Sets widget border"""
+		self._log.debug2("focusInEvent - setStyleSheet('border: 1px solid grey')")
 		self.setStyleSheet('border: 1px solid grey')
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
@@ -52,36 +67,44 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 	def _hidePopup(self):
 		if self._noteLengthWarning \
 	       and not qshot.qt.isdeleted(self._noteLengthWarning):
+			self._log.debug2('')
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
 
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
+	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(AutoSizeTextEdit, self).__init__(parent)
+		self._log.debug('')
 		self.setAcceptDrops(True)
 
 	def setText(self, text):
 		super(AutoSizeTextEdit, self).setText(text)
+		self._log.debug2('')
 		self.updateGeometry()
 
 	def focusInEvent(self, event):
+		self._log.debug2("setStyleSheet('border: 1px solid grey')")
 		self.setStyleSheet('border: 1px solid grey')
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
+		self._log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
 			self.setStyleSheet('border: 1px solid transparent')
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 
 class MenuButton(QtGui.QMenu):
-##	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryMenu').debug
+	_log = register_logger(_LOGNAME+'.')
 
 	def __init__(self, parent, what, button, page_type, projectname):
 		QtGui.QMenu.__init__(self, parent)
+		self._log.debug('')
 		self.what = what
 		self.button = button
 		self.DICT = self.__dict__
@@ -102,7 +125,7 @@ class MenuButton(QtGui.QMenu):
 
 		elif what=='to':
 			def callbackarooni(id):
-				print id
+				print "MenuButton 'to' callback", id
 
 			users = user_find.CachedQueries()
 			for usr in users.active:
@@ -119,6 +142,7 @@ class MenuButton(QtGui.QMenu):
 			qth.makeAction(self, 'm-4456')
 
 	def on_changed(self, code):
+		self._log.debug(code)
 		kwargs = {self.what: code} # step, type, status
 		self.parent().save_note(**kwargs)
 
@@ -132,8 +156,11 @@ class MenuButton(QtGui.QMenu):
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.pyqtSignal(str)
+	_log = register_logger(_LOGNAME+'.')
+	_log.debug2 = _log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
 
 	def dragEnterEvent(slef, e):
+		self._log.debug2('')
 		mime = e.mimeData()
 		if str(mime.data('entity_type'))=='Version':
 			e.ignore()
@@ -146,6 +173,7 @@ class DroppableFrame(QtGui.QFrame):
 		super(slef.__class__, slef).dragEnterEvent(e)
 
 	def dragLeaveEvent(slef, e):
+		self._log.debug2('')
 		e.accept()
 		super(slef.__class__, slef).dragLeaveEvent(e)
 
@@ -154,32 +182,36 @@ class DroppableFrame(QtGui.QFrame):
 		mime = e.mimeData()
 		if mime.hasUrls():
 			urls = map(unicode, [url.toLocalFile() for url in e.mimeData().urls()])
-			print 'DROPEVENT', map(unicode, urls)
+			#print 'DROPEVENT', map(unicode, urls)
 			for url in urls:
+				self._log.info(url)
 				self.receivedDrop.emit(url)
 		elif mime.hasFormat('application/qgrid_dragdrop'):
 			import cPickle
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
-			print 'DROPEVENT application/qgrid_dragdrop'
 			import pprint
 			print pprint.pformat(sourcedata)
-
+			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):
 		super(DroppableFrame, self).resizeEvent(event)
+		self._log.debug2('')
 		try:
 			note_widget = self.parent().parent().parent()
 			note_widget.gui.note_picture.resizeThumbnail()
 		except Exception as err:
-			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed'
+			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
 
 
 class ThumbnailMenu(QtGui.QMenu):
+	_log = register_logger(_LOGNAME+'.')
+
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
+		self._log.debug('')
 
 		qth.makeAction(self, 'Annotate Image',
 		               lambda *x: parent.show_scribble_window(),
@@ -208,6 +240,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		               qicons.folder_open)
 
 	def showAttachment(self, original=True):
+		self._log.debug('')
 		thm = self.parent().THUMBNAIL[0]
 		from qshot import Path
 		if original:
@@ -220,9 +253,12 @@ class ThumbnailButton(QtGui.QPushButton):
 	signal_save_annotated_image = QtCore.pyqtSignal(object, list)
 	signal_delete_attachment = QtCore.pyqtSignal(list)
 	signal_revert_annotations = QtCore.pyqtSignal(list)
+	_log = register_logger(_LOGNAME+'.')
+	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
 	def __init__(self, parent):
 		super(ThumbnailButton, self).__init__(parent)
+		self._log.debug('')
 ##		self.clicked[bool].connect(self.onClicked)
 		self.DICT = self.__dict__
 		self.imageViewer = None
@@ -242,6 +278,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		}
 
 	def contextMenuEvent(self, event):
+		self._log.debug('')
 		self.menu = ThumbnailMenu(self)
 		self.menu.exec_(event.globalPos())
 
@@ -251,12 +288,14 @@ class ThumbnailButton(QtGui.QPushButton):
 ##		self.setMenu(self.contextMenu)
 
 	def setIcon(self, pixmap):
+		self._log.debug('')
 		super(ThumbnailButton, self).setIcon(pixmap)
 		if self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	@qshot.swallow
 	def setToolTip(self, attached):
+		self._log.debug('')
 		if isinstance(attached, basestring):
 			return super(ThumbnailButton, self).setToolTip(attached)
 		import pprint
@@ -287,6 +326,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		"""Renamed from THUMBNAIL_resizeThumbnail"""
 		# BUG: When resizing Note panel, only the FIRST picture box is called, so
 		# the remaining boxes arent resized. Just skip this for now.
+		self._log.debug('')
 		if not hasattr(self, 'PIXMAP'):
 			return
 		pixmap = self.PIXMAP
@@ -323,14 +363,17 @@ class ThumbnailButton(QtGui.QPushButton):
 
 
 	def enterEvent(self, event):
+		self._log.debug2('')
 		self.mouseIsOver = True
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def leaveEvent(self, event):
+		self._log.debug2('')
 		self.mouseIsOver = False
 		return super(ThumbnailButton, self).enterEvent(event)
 
 	def mouseMoveEvent(self, event):
+		self._log.debug2('')
 		print event.x(), event.y()
 		super(ThumbnailButton, self).mouseMoveEvent(event)
 
@@ -344,17 +387,21 @@ class ThumbnailButton(QtGui.QPushButton):
 		print 'x/w: %i/%i - w-x: %i' % (x,w, (w-x))
 
 		if x >= w-20 and y <= 25:
+			self._log.debug('show_scribble_window')
 			self.show_scribble_window()
 
 		elif DELETE_ATTACHMENT_BUTTON\
 		     and x >= w-45 and x < w-30  and y <= 25:
+			self._log.debug('_deleteAttachment')
 			self._deleteAttachment()
 
 		elif REMOVE_ANNOTATION\
 		     and x >= w-72 and x < w-50  and y <= 25\
 		     and len(self.THUMBNAIL) > 1:
+			self._log.debug('_removeAnnotation')
 			self._removeAnnotation()
 		else:
+			self._log.debug('call onClicked')
 			self.onClicked(event)
 
 	def _deleteAttachment(self):
@@ -447,6 +494,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
+	_log = register_logger(_LOGNAME+'.')
 	def __init__(self, parent=None):
 		super(EllideLabel, self).__init__(parent)
 		self.TEXT = ''
@@ -465,6 +513,7 @@ class EllideLabel(QtGui.QLabel):
 
 
 class CreateNoteDialog(QtGui.QDialog):
+	_log = register_logger(_LOGNAME+'.')
 	def __init__(self, parent, shot, task):
 		super(CreateNoteDialog, self).__init__(parent)
 		import qshot.entities.note.ui.create_note_dialog_ui as ui
