@@ -542,8 +542,8 @@ class CreateNoteDialog(QtGui.QDialog):
 		api_note.create(subject = self.gui.f_subject.text(),
 		                content = self.gui.f_content.toPlainText(),
 		                author = user,
-		                type = ('comment' if self.gui.type_info.isChecked()\
-		                        else ('todo' if self.gui.type_todo.isChecked()\
+		                type = ('comment' if self.gui.button_type_info.isChecked()\
+		                        else ('todo' if self.gui.button_type_todo.isChecked()\
 		                              else 'sticky')),
 		                step = 'shoot',
 		                shots = [self.shot],

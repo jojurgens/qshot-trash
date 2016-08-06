@@ -18,7 +18,7 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="_NoteWidget" name="_widget2_middle" native="true">
+    <widget class="_NoteWidget" name="_mainWidget" native="true">
      <layout class="QVBoxLayout" name="_verticalLayout_8">
       <property name="spacing">
        <number>6</number>
@@ -66,7 +66,7 @@
            <number>0</number>
           </property>
           <item>
-           <widget class="QScrollArea" name="_row2_typeRadioButtonRow">
+           <widget class="QScrollArea" name="_row1_typeRadioButtons">
             <property name="maximumSize">
              <size>
               <width>16777215</width>
@@ -88,7 +88,7 @@
             <property name="widgetResizable">
              <bool>true</bool>
             </property>
-            <widget class="QWidget" name="_scrollAreaWidgetContents_3">
+            <widget class="QWidget" name="_row1__scrollAreaWidgetContents">
              <property name="geometry">
               <rect>
                <x>0</x>
@@ -110,7 +110,7 @@
                  <size>
                   <width>40</width>
                   <height>20</height>
-                 </size>
+                 </size>padding
                 </property>
                </spacer>
               </item>
@@ -120,12 +120,12 @@
                  <enum>Qt::NoFocus</enum>
                 </property>
                 <property name="text">
-                 <string>_row2_typeRadioButtonRow</string>
+                 <string>_row1_typeRadioButtons</string>
                 </property>
                </widget>
               </item>
               <item>
-               <widget class="_NoteRadioButton" name="type_todo">
+               <widget class="_NoteRadioButton" name="button_type_todo">
                 <property name="minimumSize">
                  <size>
                   <width>0</width>
@@ -154,7 +154,7 @@
                </widget>
               </item>
               <item>
-               <widget class="_NoteRadioButton" name="type_sticky">
+               <widget class="_NoteRadioButton" name="button_type_sticky">
                 <property name="minimumSize">
                  <size>
                   <width>0</width>
@@ -180,7 +180,7 @@
                </widget>
               </item>
               <item>
-               <widget class="_NoteRadioButton" name="type_info">
+               <widget class="_NoteRadioButton" name="button_type_info">
                 <property name="minimumSize">
                  <size>
                   <width>0</width>
@@ -210,8 +210,8 @@
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="_row1b_saveCancel_createNote" native="true">
-            <layout class="QHBoxLayout" name="horizontalLayout">
+           <widget class="QWidget" name="_row2_saveCancel_createNote" native="true">
+            <layout class="QHBoxLayout" name="_horizontalLayout">
              <property name="leftMargin">
               <number>0</number>
              </property>
@@ -230,7 +230,7 @@
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>_row1b_saveCancel_createNote</string>
+                <string>_row2_saveCancel_createNote</string>
                </property>
               </widget>
              </item>
@@ -248,14 +248,14 @@
               </spacer>
              </item>
              <item>
-              <widget class="QLabel" name="step_label">
+              <widget class="QLabel" name="_label_step">
                <property name="text">
                 <string> Step:  </string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="EntityCombo" name="step_combo">
+              <widget class="EntityCombo" name="combo_step">
                <property name="focusPolicy">
                 <enum>Qt::NoFocus</enum>
                </property>
@@ -278,7 +278,7 @@
               </spacer>
              </item>
              <item>
-              <widget class="_NoteButton" name="button_save">
+              <widget class="_NoteButton" name="button_save_new_note">
                <property name="minimumSize">
                 <size>
                  <width>50</width>
@@ -383,7 +383,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="_row1_authorDateStatus" native="true">
+           <widget class="QWidget" name="_row3_authorDateStatus" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -403,7 +403,7 @@
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>_row1_authorDateStatus</string>
+                <string>_row3_authorDateStatus</string>
                </property>
               </widget>
              </item>
@@ -534,7 +534,7 @@
               </widget>
              </item>
              <item>
-              <widget class="_NoteButton" name="step_button">
+              <widget class="_NoteButton" name="button_step">
                <property name="minimumSize">
                 <size>
                  <width>20</width>
@@ -707,7 +707,7 @@ border: 1px solid rgb(50,50,50);</string>
                  <property name="styleSheet">
                   <string notr="true">border: solid 1px red</string>
                  </property>
-                 <layout class="QVBoxLayout" name="verticalLayout_2">
+                 <layout class="QVBoxLayout" name="_verticalLayout_2">
                   <property name="margin">
                    <number>0</number>
                   </property>
@@ -730,7 +730,7 @@ border: 1px solid rgb(50,50,50);</string>
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="_row4b_saveCancel_editNote" native="true">
+           <widget class="_NoteWidget" name="_row5_saveCancel_editNote" native="true">
             <property name="minimumSize">
              <size>
               <width>0</width>
@@ -764,7 +764,7 @@ border: 1px solid rgb(50,50,50);</string>
                   <enum>Qt::NoFocus</enum>
                  </property>
                  <property name="text">
-                  <string>_row4b_saveCancel_editNote</string>
+                  <string>_row5_saveCancel_editNote</string>
                  </property>
                 </widget>
                </item>
@@ -838,7 +838,7 @@ border: 1px solid rgb(50,50,50);</string>
                 </widget>
                </item>
                <item>
-                <widget class="_NoteButton" name="button_saveEditedNote">
+                <widget class="_NoteButton" name="button_save_edited_note">
                  <property name="minimumSize">
                   <size>
                    <width>50</width>
@@ -889,7 +889,7 @@ border: 1px solid rgb(50,50,50);</string>
                 </widget>
                </item>
                <item>
-                <widget class="_NoteButton" name="button_cancelEditNote">
+                <widget class="_NoteButton" name="button_cancel_edit_note">
                  <property name="minimumSize">
                   <size>
                    <width>50</width>
@@ -945,7 +945,7 @@ border: 1px solid rgb(50,50,50);</string>
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="_row5_toolsEditClose" native="true">
+           <widget class="QWidget" name="_row6_toolsEditClose" native="true">
             <layout class="QHBoxLayout" name="_horizontalLayout_5">
              <property name="margin">
               <number>0</number>
@@ -956,7 +956,7 @@ border: 1px solid rgb(50,50,50);</string>
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="text">
-                <string>_row5_toolsEditClose</string>
+                <string>_row6_toolsEditClose</string>
                </property>
               </widget>
              </item>
@@ -974,7 +974,7 @@ border: 1px solid rgb(50,50,50);</string>
               </spacer>
              </item>
              <item>
-              <widget class="_NoteButton" name="button_tools">
+              <widget class="_NoteButton" name="button_toolsMenu">
                <property name="minimumSize">
                 <size>
                  <width>35</width>
@@ -1141,10 +1141,10 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
-           <widget class="QWidget" name="_row6_replyBoxes" native="true">
-            <layout class="QVBoxLayout" name="verticalLayout">
+           <widget class="QWidget" name="_row7_replyBoxes" native="true">
+            <layout class="QVBoxLayout" name="_verticalLayout">
              <item>
-              <widget class="QLabel" name="replyBoxes_placeholder">
+              <widget class="QLabel" name="_replyBoxes_placeholder">
                <property name="styleSheet">
                 <string notr="true">border: 1px solid transparent;background-color:yellow</string>
                </property>
@@ -1157,7 +1157,7 @@ QPushButton::menu-indicator {
            </widget>
           </item>
           <item>
-           <widget class="_NoteWidget" name="_row7_writeReply" native="true">
+           <widget class="_NoteWidget" name="_row8_writeReply" native="true">
             <layout class="QVBoxLayout" name="_verticalLayout_6">
              <property name="leftMargin">
               <number>0</number>
@@ -1166,14 +1166,14 @@ QPushButton::menu-indicator {
               <number>0</number>
              </property>
              <item>
-              <widget class="_NoteLabel" name="reply_label">
+              <widget class="_NoteLabel" name="_label_reply">
                <property name="text">
                 <string>Reply:</string>
                </property>
               </widget>
              </item>
              <item>
-              <widget class="_NoteWidget" name="frame_add_reply" native="true">
+              <widget class="_NoteWidget" name="_frame_add_reply" native="true">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
                  <horstretch>0</horstretch>
@@ -1427,7 +1427,7 @@ border: 1px solid rgb(50,50,50);</string>
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout_2">
+    <layout class="QHBoxLayout" name="_horizontalLayout_2">
      <item>
       <layout class="QHBoxLayout" name="_horizontalLayout_9">
        <item>
@@ -1621,14 +1621,14 @@ border: 1px solid rgb(50,50,50);</string>
      <item>
       <layout class="QHBoxLayout" name="_horizontalLayout_10">
        <item>
-        <widget class="_NoteLabel" name="to_label">
+        <widget class="_NoteLabel" name="_label_to">
          <property name="text">
           <string>To :</string>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="EntityCombo" name="to_combo">
+        <widget class="EntityCombo" name="combo_to">
          <property name="focusPolicy">
           <enum>Qt::NoFocus</enum>
          </property>
@@ -1652,7 +1652,7 @@ border: 1px solid rgb(50,50,50);</string>
     </layout>
    </item>
    <item>
-    <widget class="QScrollArea" name="_widget3_bottom">
+    <widget class="QScrollArea" name="_widgetBottom">
      <property name="maximumSize">
       <size>
        <width>16777215</width>
@@ -1674,7 +1674,7 @@ border: 1px solid rgb(50,50,50);</string>
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <widget class="QWidget" name="scrollAreaWidgetContents3">
+     <widget class="QWidget" name="_scrollAreaWidgetContents3">
       <property name="geometry">
        <rect>
         <x>0</x>
@@ -1683,12 +1683,12 @@ border: 1px solid rgb(50,50,50);</string>
         <height>22</height>
        </rect>
       </property>
-      <layout class="QHBoxLayout" name="horizontalLayout_4">
+      <layout class="QHBoxLayout" name="_horizontalLayout_4">
        <property name="margin">
         <number>0</number>
        </property>
        <item>
-        <widget class="QComboBox" name="state_combo">
+        <widget class="QComboBox" name="combo_state">
          <property name="maximumSize">
           <size>
            <width>84</width>
@@ -1734,7 +1734,7 @@ border: 1px solid rgb(50,50,50);</string>
         </widget>
        </item>
        <item>
-        <widget class="QLabel" name="label_dirty">
+        <widget class="QLabel" name="xx_label_dirty">
          <property name="styleSheet">
           <string notr="true">color: rgb(173, 173, 173);</string>
          </property>
@@ -1757,7 +1757,7 @@ border: 1px solid rgb(50,50,50);</string>
         </spacer>
        </item>
        <item>
-        <widget class="QPushButton" name="to_button">
+        <widget class="QPushButton" name="button_to">
          <property name="minimumSize">
           <size>
            <width>20</width>
@@ -1786,7 +1786,7 @@ border: 1px solid rgb(50,50,50);</string>
         </widget>
        </item>
        <item>
-        <widget class="_NoteLabel" name="label_5">
+        <widget class="_NoteLabel" name="xx_label_enity">
          <property name="styleSheet">
           <string notr="true">color:lightgrey</string>
          </property>
@@ -1803,7 +1803,7 @@ border: 1px solid rgb(50,50,50);</string>
         </widget>
        </item>
        <item>
-        <widget class="_NoteLabel" name="label_3">
+        <widget class="_NoteLabel" name="xx_label_task">
          <property name="styleSheet">
           <string notr="true">color:lightgrey</string>
          </property>
@@ -1820,7 +1820,7 @@ border: 1px solid rgb(50,50,50);</string>
         </widget>
        </item>
        <item>
-        <widget class="_NoteLabel" name="label_4">
+        <widget class="_NoteLabel" name="xx_label_note">
          <property name="styleSheet">
           <string notr="true">color:lightgrey</string>
          </property>
@@ -1893,7 +1893,7 @@ border: 1px solid rgb(50,50,50);</string>
  </customwidgets>
  <tabstops>
   <tabstop>_scrollArea</tabstop>
-  <tabstop>_widget3_bottom</tabstop>
+  <tabstop>_widgetBottom</tabstop>
   <tabstop>f_subject_edit</tabstop>
   <tabstop>f_content_edit</tabstop>
   <tabstop>add_reply_textedit</tabstop>

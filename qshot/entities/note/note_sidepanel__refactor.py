@@ -211,7 +211,7 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
 ##		self.setStyleSheet('background-color:darkgreen;border: 1px solid red')
-		#self.gui._row7_writeReply.children()[0].addWidget(replybox)
+		#self.gui._row8_writeReply.children()[0].addWidget(replybox)
 		#self.reply_boxes.append(replybox)
 
 ##		Form = self # fuck you
@@ -221,10 +221,10 @@ class ReplyWidget(QtGui.QWidget):
 ##		sizePolicy.setHeightForWidth(Form.sizePolicy().hasHeightForWidth())
 ##		Form.setSizePolicy(sizePolicy)
 
-		#self.verticalLayout = QtGui.QVBoxLayout(Form)
-		#self.verticalLayout.setSpacing(0)
-		#self.verticalLayout.setSizeConstraint(QtGui.QLayout.SetMinimumSize)
-		#self.verticalLayout.setMargin(0)
+		#self._verticalLayout = QtGui.QVBoxLayout(Form)
+		#self._verticalLayout.setSpacing(0)
+		#self._verticalLayout.setSizeConstraint(QtGui.QLayout.SetMinimumSize)
+		#self._verticalLayout.setMargin(0)
 
 
 		replybox.gui.label.hide()

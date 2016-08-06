@@ -6,7 +6,6 @@ from datetime import datetime
 
 import qshot
 from qshot import Path
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
 import qshot.api.note as api_note
@@ -78,7 +77,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
-		gui.replyBoxes_placeholder.hide()
+		gui._replyBoxes_placeholder.hide()
 
 		for i in range(5):
 			self._addAttachmentButton(i+1)
@@ -89,19 +88,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		ty, prj = self.config_page['page_type'], self.config_page['projectname']
 		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
 		self.menu_type   = note_widgets.MenuButton(self, 'type',   gui.button_type, ty, prj)
-		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.step_button, ty, prj)
-		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.to_button, ty, prj)
+		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.button_step, ty, prj)
+		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.button_to, ty, prj)
 
 		gui.button_status.setMenu(self.menu_status)
 		gui.button_type.setMenu(self.menu_type)
-		gui.step_button.setMenu(self.menu_step)
-		gui.to_button.setMenu(self.menu_to)
-		gui.to_button.setIcon(qicons.qshot.User.getQIcon())
+		gui.button_step.setMenu(self.menu_step)
+		gui.button_to.setMenu(self.menu_to)
+		gui.button_to.setIcon(qicons.qshot.User.getQIcon())
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		self._addCopyPasteButton()
 
-		gui.button_save.clicked.connect(  lambda *x: self.save_note())
+		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note())
 		gui.button_revert.clicked.connect(lambda *x: self.revert_note())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancel_create_note())
 		gui.button_reply_save.clicked[bool].connect(self.save_reply)
@@ -118,51 +117,33 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()
 			icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+'/ui/%s.png'%typ))
-			getattr(gui, 'type_'+typ).setIcon(icon)
+			getattr(gui, 'button_type_'+typ).setIcon(icon)
 
 		self._setup_user_menu()
-		gui.state_combo.currentIndexChanged.connect(
-			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.state_combo),
-				                                caller = 'gui.state_combo.currentIndexChanged'))
+		gui.combo_state.currentIndexChanged.connect(
+			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
+				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		if _DEBUG:
-			debugLabel = QtGui.QLabel('NoteEditArea')
-			self.gui._scrollAreaWidgetContents.layout().insertWidget(0, debugLabel)
-			debugLabel.setStyleSheet('background-color:lightGray;color:darkMagenta;')
-		if _DEBUG_COLORS:
-			self.gui._scrollAreaWidgetContents.setStyleSheet('background-color:darkMagenta;')
+		self.gui.button_reload = self.APP.build_reload_button()
+		self.gui._scrollAreaWidgetContents3.layout().addWidget(self.gui.button_reload)
 
-		for k in ['add_reply_textedit',
-				  'button_cancel',
-				  'button_reply_add',
-				  'button_reply_cancel',
-				  'button_reply_save',
-				  'button_revert',
-				  'button_save',
-				  'button_screenGrab',
-				  'button_status',
-				  'button_tools',
-				  'button_type',
-				  'f_author',
-				  'f_content_edit',
-				  'f_created_at',
-				  'f_subject_edit',
-				  'step_button',
-				  'step_combo',
-				  'to_button',
-				  'to_combo',
-				  'type_info',
-				  'type_sticky',
-				  'type_todo',
-				  '_row4_noteTextWidgets',
-				  ]:
-			self.widgets[k] = self.gui.__dict__[k]
+		self.gui.button_wing = self.APP.build_wing_button()
+		self.gui._scrollAreaWidgetContents3.layout().addWidget(self.gui.button_wing)
 
-		reloadButtn = self.APP.build_reload_button()
-		self.gui.scrollAreaWidgetContents3.layout().addWidget(reloadButtn)
-
-		reloadButtn = self.APP.build_wing_button()
-		self.gui.scrollAreaWidgetContents3.layout().addWidget(reloadButtn)
+		self.widgets = {}
+		not_widgets = {}
+		for name,widget in self.gui.__dict__.items():
+			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
+			   and not name.startswith('xx_')\
+			   and not isinstance(widget, (QtGui.QScrollArea,
+			                               QtGui.QHBoxLayout, QtGui.QVBoxLayout,
+			                               note_widgets._NoteScrollArea,
+			                               note_widgets.DroppableFrame,
+			                               )):
+				self.widgets[name] = widget
+			else:
+				not_widgets[name] = widget
+		not_widgets
 
 
 	def __copypaste(): pass
@@ -180,9 +161,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		menu = CopyPasteMenu(self)
 		menu.copy_note.connect(self.copy_note)
 		menu.paste_note.connect(self.paste_note)
-		self.gui.button_tools.setMenu(menu)
-		self.gui.button_tools.setFlat(True)
-		self.gui.button_tools.setIcon(qicons.actions.hammer_wrench.getQIcon())
+		self.gui.button_toolsMenu.setMenu(menu)
+		self.gui.button_toolsMenu.setFlat(True)
+		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
 
 
 	def copy_note(self):
@@ -200,12 +181,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				'content': self.gui.f_content_edit.toPlainText(),
 				'type':   'todo',
 				'author': qshot.LoggedInUser.name.capitalize(),
-				'step':   self.gui.step_combo.get_value(),
+				'step':   self.gui.combo_step.get_value(),
 				'attachments': self._note_values['attachment']}
 
-			if self.gui.type_sticky.isChecked():
+			if self.gui.button_type_sticky.isChecked():
 				self._copied_note['type'] = 'sticky'
-			elif self.gui.type_info.isChecked():
+			elif self.gui.button_type_info.isChecked():
 				self._copied_note['type'] = 'comment'
 
 			try:
@@ -347,21 +328,21 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		steps3 = config_tasks.get_steps3(entity_type, projectname)
 
-		current_combo_value = self.gui.step_combo.get_value()
-		self.gui.step_combo.add_items(steps3, 'name', True)
+		current_combo_value = self.gui.combo_step.get_value()
+		self.gui.combo_step.add_items(steps3, 'name', True)
 
 		if current_combo_value \
 		   and current_combo_value['code'] in [st.code for st in steps3]:
-			self.gui.step_combo.set_value(current_combo_value['code'])
+			self.gui.combo_step.set_value(current_combo_value['code'])
 
-		CONFIG._set_tooltip(self.gui.step_combo, '223238')
+		CONFIG._set_tooltip(self.gui.combo_step, '223238')
 
 
 	def _setup_user_menu(self):
 		self._log.debug2('')
 		users = user_find.CachedQueries()
-		self.gui.to_combo.add_items(users.active, 'shortname', True)
-		self.gui.to_combo.view().setMinimumHeight(100)
+		self.gui.combo_to.add_items(users.active, 'shortname', True)
+		self.gui.combo_to.view().setMinimumHeight(100)
 
 
 	def _addAttachmentButton(self, index):
@@ -387,10 +368,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		if self.DADDY.newNoteBox.f_subject.text() != ''\
 		   or self.DADDY.newNoteBox.f_content.toPlainText() != '':
-			self.gui.label_dirty.setText('dirty')
+			self.gui.xx_label_dirty.setText('dirty')
 			return True
 		else:
-			self.gui.label_dirty.setText('')
+			self.gui.xx_label_dirty.setText('')
 			return False
 
 	def isEditing(self):
@@ -398,10 +379,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self._note_values \
 		   and (self.gui.f_subject_edit.text() != self._note_values['subject']\
 				or self.gui.f_content_edit.toPlainText() != self._note_values['content']):
-			self.gui.label_dirty.setText('dirty')
+			self.gui.xx_label_dirty.setText('dirty')
 			return True
 		else:
-			self.gui.label_dirty.setText('')
+			self.gui.xx_label_dirty.setText('')
 			return False
 
 
@@ -459,7 +440,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _setStepFromSubject(self, text):
 		self._log.info('')
-		stepCombo = self.gui.step_combo
+		stepCombo = self.gui.combo_step
 		firstword, step = note_scratch.get_step_from_text(text, stepCombo.data)
 
 		if step and stepCombo.currentText().lower() != step['code']:
@@ -469,9 +450,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 # bug #993823: can't position stepCombo popup correctly
 ##			#self.pipup = note_widgets.show_popup_message2(
 ##			   self, 'step', 'Auto-set step', timeout=750, move_to2=stepCombo)
-			self.gui.step_label.setStyleSheet('color:yellow')
+			self.gui._label_step.setStyleSheet('color:yellow')
 			stepCombo.setStyleSheet('color:yellow')
-			QtCore.QTimer.singleShot(1000, lambda: self.gui.step_label.setStyleSheet(''))
+			QtCore.QTimer.singleShot(1000, lambda: self.gui._label_step.setStyleSheet(''))
 			QtCore.QTimer.singleShot(1000, lambda: stepCombo.setStyleSheet(''))
 
 
@@ -564,9 +545,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.gui.button_status.setVisible(note['type'] == 'todo')
 # Dec 2, 2015
 ##		if icon_step:
-##			self.gui.step_button.setIcon(icon_step.getQIcon())
+##			self.gui.button_step.setIcon(icon_step.getQIcon())
 ##		else:
-##			self.gui.step_button.setIcon(QtGui.QIcon())
+##			self.gui.button_step.setIcon(QtGui.QIcon())
 		self._refresh_step_menu(note)
 
 		if note.get('replies'):
@@ -592,7 +573,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# -------------------------------------------------------------
 		def _add_replybox(self):
 			self._log.debug('')
-			replybox = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
+			replybox = note_sidepanel__refactor.ReplyWidget(self)
 
 		# Add reply boxes as needed, depending on the number of replies to
 		# currently loaded note. From this point on, those boxes will be reused,
@@ -601,8 +582,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if len(replies)>len(self.reply_boxes):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
-				box = note_sidepanel__refactor.ReplyWidget(self, _DEBUG, _DEBUG_COLORS)
-				lay = self.gui._row6_replyBoxes.layout()
+				box = note_sidepanel__refactor.ReplyWidget(self)
+				lay = self.gui._row7_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
 
@@ -658,9 +639,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if current_step:
 			current_step = current_step[0]
 
-		menu = entity_widgets.EntityMenu(self.gui.step_button)
+		menu = entity_widgets.EntityMenu(self.gui.button_step)
 		menu.add_items(steps, 'name', True, current_step)
-		self.gui.step_button.setMenu(menu)
+		self.gui.button_step.setMenu(menu)
 		note_scratch._set_step_button_icon(self, steps, current_step)
 
 		menu.signal_entitymenu_changed.connect(lambda step: note_scratch.set_step(self, note, step))
@@ -697,7 +678,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          step = -1):
 		self._log.info('')
 		gui = self.gui
-		steps = gui.step_combo.data
+		steps = gui.combo_step.data
 
 		def strip_step_from_subject(subject):
 			# 2.6 autostep
@@ -757,9 +738,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			# Get status, type, step from gui combo/radioButtons
 			# These widgets are only visible when creating new notes
-			if gui.type_sticky.isChecked():
+			if gui.button_type_sticky.isChecked():
 				ARGS['type'] = 'sticky'
-			elif gui.type_info.isChecked():
+			elif gui.button_type_info.isChecked():
 				ARGS['type'] = 'comment'
 			else:
 				ARGS['type'] = 'todo'
@@ -780,7 +761,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			elif self.linked_entity['entity_type'] == 'Task':
 ##				ARGS['tasks'] = [self.linked_entity]
 
-			step = gui.step_combo.get_value()
+			step = gui.combo_step.get_value()
 			DEBUG.append(10)
 			if step:
 				ARGS['step'] = step['code']
@@ -791,7 +772,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			DEBUG.append(12)
 
 			# hide reply box
-##			gui.frame_add_reply.hi de()
+##			gui._frame_add_reply.hi de()
 ##			DEBUG.append(13)
 
 		if not self.DEMO:
@@ -877,16 +858,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		note_widgets.show_popup_message(self, 'step',
 				                        'Pipeline step not set')
 		def highlightStepButton():
-			self.gui.step_button.setFlat(True)
-			self.gui.step_button.setStyleSheet('')
-			self.gui.step_button.parent().setStyleSheet('')
+			self.gui.button_step.setFlat(True)
+			self.gui.button_step.setStyleSheet('')
+			self.gui.button_step.parent().setStyleSheet('')
 
 
 			# cant get highlight to show on stepButton. Verry annoying
-##			self.gui.step_button.setIcon(qicons.balls.red.QIcon)
-##			self.gui.step_button.parent().setStyleSheet('background-color:darkMagenta;')
-			self.gui.step_button.setFlat(False)
-			self.gui.step_button.setStyleSheet(('background-color: rgb(1,222,0);'
+##			self.gui.button_step.setIcon(qicons.balls.red.QIcon)
+##			self.gui.button_step.parent().setStyleSheet('background-color:darkMagenta;')
+			self.gui.button_step.setFlat(False)
+			self.gui.button_step.setStyleSheet(('background-color: rgb(1,222,0);'
 						                        'border: 1px solid red;'))
 			QtCore.QTimer.singleShot(1000, highlightStepButton)
 

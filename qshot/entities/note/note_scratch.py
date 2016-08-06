@@ -36,10 +36,10 @@ def get_step_from_text(text, steps):
 
 def _set_step_button_icon(self, steps, current_step):
 	if not current_step:
-		self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
+		self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())
 	else:
 		icons = [st.icon for st in steps if st.code == current_step['code']]
 		if icons:
-			self.gui.step_button.setIcon(icons[0].getQIcon())
+			self.gui.button_step.setIcon(icons[0].getQIcon())
 		else:
-			self.gui.step_button.setIcon(qicons.gui.transparent.getQIcon())
+			self.gui.button_step.setIcon(qicons.gui.transparent.getQIcon())

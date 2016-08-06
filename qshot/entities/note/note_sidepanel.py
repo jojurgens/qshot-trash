@@ -18,7 +18,7 @@ import qshot.qt.qthelpers as qth
 import qshot.entities.note as _note
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
-BUTTONS_BOTTOM = ['button_screenGrab', 'button_tools']
+BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
@@ -190,7 +190,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		# Populate the StepCombo
 		self.edit_area.fillStepCombo(linked_entity)
-		self.edit_area.gui.label_5.setText('ASSWIPE'+linked_entity['entity_type'])
+		self.edit_area.gui.xx_label_enity.setText('ASSWIPE'+linked_entity['entity_type'])
 		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 		if not self.linked_entity:
@@ -214,7 +214,7 @@ class NoteWidget(note_widgets._NoteWidget):
 ##		self.linked_entity = linked_entity
 ##		self.box.linked_entity = linked_entity
 ##		self.edit_area.fillStepCombo(linked_entity)
-##		self.edit_area.gui.label_5.setText(linked_entity['entity_type'])
+##		self.edit_area.gui.xx_label_enity.setText(linked_entity['entity_type'])
 ##		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 	def _setHeaderTitle(self, link_type, linked_entity):
@@ -398,6 +398,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 			cb = self.show_closed_notes_checkBox = \
 				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
+			cb.setObjectName('show_closed_notes_checkBox')
 			splitterTopLayout.addWidget(cb)
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(self.toggleShowClosedNotes)
@@ -410,7 +411,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
 		self.newNoteBox.setObjectName('NewNoteBox')
-		self.box.gui._widget2_middle.layout().insertWidget(0, self.newNoteBox)
+		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
 		self.widgets.update({

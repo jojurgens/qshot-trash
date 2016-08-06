@@ -16,16 +16,16 @@ if 1:
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
 		                 'edit_note', 'add_reply'):
 			raise qshot.ArgumentError('state=%s' % state)
-		qth.setComboValue(gui.state_combo, state, True)
+		qth.setComboValue(gui.combo_state, state, True)
 
 		self.DADDY.newNoteBox.setVisible(state!='no_entity')
 
 		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity'):
-			for k in ('_row1_authorDateStatus', '_row2_typeRadioButtonRow',
+			for k in ('_row3_authorDateStatus', '_row1_typeRadioButtons',
 			          '_row3_saveCancel_newNote', '_row4_noteTextWidgets',
-			          '_row4b_saveCancel_editNote', '_row1b_saveCancel_createNote',
-			          '_row5_toolsEditClose','_row7_writeReply',):
+			          '_row5_saveCancel_editNote', '_row2_saveCancel_createNote',
+			          '_row6_toolsEditClose','_row8_writeReply',):
 				getattr(self.gui, k).hide()
 
 		# scroll bar visibility
@@ -36,14 +36,14 @@ if 1:
 
 		if state not in ('no_notes', 'no_entity'):
 			# stuff ony visible while writing new note
-			for k in ('_row2_typeRadioButtonRow',
-				      '_row1b_saveCancel_createNote', '_row3_saveCancel_newNote'):
+			for k in ('_row1_typeRadioButtons',
+				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
 				getattr(gui, k).setVisible(state=='create_note')
 
 			# show read stuff unless creating new note _row4_noteTextWidgets
-			for k in ('_row1_authorDateStatus', '_row4_noteTextWidgets',
-		              '_row4_noteTextWidgets', '_row5_toolsEditClose',
-		              '_row7_writeReply',):
+			for k in ('_row3_authorDateStatus', '_row4_noteTextWidgets',
+		              '_row4_noteTextWidgets', '_row6_toolsEditClose',
+		              '_row8_writeReply',):
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
@@ -55,14 +55,14 @@ if 1:
 		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
-		gui._row7_writeReply.setVisible(state in ('read_note','add_reply'))
-		gui._row5_toolsEditClose.setVisible(state in ('read_note','add_reply'))
+		gui._row8_writeReply.setVisible(state in ('read_note','add_reply'))
+		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		#gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
-		gui._row4b_saveCancel_editNote.setVisible('edit_note' in state)
+		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)
 		gui._replySaveCancel_buttonRow.setVisible(state=='add_reply')
 
 		# deprecated stuff
-		for k in ('to_label','to_combo','button_reopen_note','button_reply_add',
+		for k in ('_label_to','combo_to','button_reopen_note','button_reply_add',
 		          'button_add_note','button_revert'):
 			gui.__dict__[k].hide()
 
