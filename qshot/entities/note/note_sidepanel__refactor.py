@@ -204,7 +204,7 @@ import qshot.entities.note.ui.reply_ui as reply_ui
 class ReplyWidget(QtGui.QWidget):
 	_log = register_logger(_LOGNAME+'.ReplyWidget')
 
-	def __init__(self, parent, _DEBUG, _DEBUG_COLORS):
+	def __init__(self, parent):
 		super(ReplyWidget, self).__init__(parent)
 		self._log.debug('')
 		replybox = self
@@ -231,12 +231,6 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
-
-		if _DEBUG:
-			replybox.gui._verticalLayout.insertWidget(
-				0, QtGui.QLabel('replyBox a971'))
-		if _DEBUG_COLORS:
-			replybox.setStyleSheet('background-color:orange')
 
 		#		for box in self.reply_boxes:
 		#box.hide()

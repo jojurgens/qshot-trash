@@ -24,10 +24,6 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 
-from qshot.gui.pages.page_layout import _DEBUG_COLORS, _DEBUG
-_DEBUG_COLORS = False
-_DEBUG = False
-
 def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
 	lay.setObjectName(objectName)
@@ -138,26 +134,6 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.mainLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.mainLayout)
 		self.build()
-
-		if _DEBUG:
-			self.mainLayout.insertWidget(0, QtGui.QLabel('NoteWidget:8798'))
-			self.mainLayout.addWidget(QtGui.QLabel('NoteWidget:8798 end'))
-
-		if _DEBUG_COLORS:
-			# apply various ugly colors to all widgets for debug purposes
-			self.setStyleSheet('background-color:rgb(60,60,60);')
-			gui = self.edit_area.gui
-			gui._row2_typeRadioButtonRow.setStyleSheet('background-color:magenta;')
-			gui._row1b_saveCancel_createNote.setStyleSheet('background-color: darkBlue;')
-			gui._row1_authorDateStatus.setStyleSheet('background-color: yellow;')
-			gui._row4b_saveCancel_editNote.setStyleSheet('background-color: yellow;')
-			gui._row5_toolsEditClose.setStyleSheet('background-color: rgb(170, 85, 127);')
-			#gui.noteCreateButtonsWidget.setStyleSheet('background-color: rgb(89, 130, 96);')
-			gui._row7_writeReply.setStyleSheet('background-color: rgb(98, 123, 156);')
-			gui._replySaveCancel_buttonRow.setStyleSheet('background-color:yellow')
-
-			#CONFIG._set_color(self.note_edit_0_frame, 238, 88, 172)
-			#CONFIG._set_color(self, 38, 188, 72)
 
 	def __LOAD(): pass
 
