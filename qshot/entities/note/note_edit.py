@@ -389,13 +389,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def isEditing(self):
 		self._log.debug('')
-		if self._note_values \
-		   and (self.gui.f_subject_edit.text() != self._note_values['subject']\
-				or self.gui.f_content_edit.toPlainText() != self._note_values['content']):
-			self.gui.xx_label_dirty.setText('dirty')
+		gui, note = self.gui, self._note_values
+		if note and (not _equal(gui.f_subject_edit.text(), note['subject'])  \
+		             or not _equal(gui.f_content_edit.toPlainText(), note['content'])):
+			gui.xx_label_dirty.setText('dirty')
 			return True
 		else:
-			self.gui.xx_label_dirty.setText('')
+			gui.xx_label_dirty.setText('')
 			return False
 
 
@@ -419,8 +419,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
 
 				# saving after something else is selected just turns into an endless mess
-				# so just clear selection and force user to reselect whatevr note he just selected
-				self.clearNoteWidget()
+				# so just clear selection and force user to reselect whatever note he just selected
+				########
+				####self.clearNoteWidget()
+				####
+				##
+				#
 				self.clearNoteEdit()
 				self.JUST_SHUT_THE_FUCK_UP = False
 				return True
