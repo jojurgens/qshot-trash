@@ -416,7 +416,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 					self.JUST_SHUT_THE_FUCK_UP = False
 				QtCore.QTimer.singleShot(2000, resetShutUp)
 
-				self.save_note(select_note=False, **kwargs)
+				self.save_note(set_focus_to_grid=False, **kwargs) # creating_new?
 
 				# saving after something else is selected just turns into an endless mess
 				# so just clear selection and force user to reselect whatevr note he just selected
@@ -684,40 +684,47 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def save_note(self,
 		          creating_new='WHAT THE FUCK',
-		          type = -1,
-		          status = -1,
-		          step = -1):
+		          type = qshot.NULL,
+		          status = qshot.NULL,
+		          step = qshot.NULL,
+	              set_focus_to_grid = None):
 		self._log.info('')
-		gui = self.gui
-		steps = gui.combo_step.data
+		DEBUG = []
+		DEBUG_LOCALS = locals()
 
+		gui = self.gui
+		# Get available steps for current note. This changes depending on what linked entity is.Shoyuld move this to app
+		steps = gui.combo_step.data
 		def strip_step_from_subject(subject):
-			# 2.6 autostep
+			# 2.6 autostep - doing this here is absurd
 			firstword, step = note_scratch.get_step_from_text(subject, steps)
 			if step:
 				if subject.lower().startswith(firstword+':'):
 					subject = subject[len(firstword)+1:].strip()
 			return subject
 
-		import qshot
-		DEBUG = []
-		qshot.DEBUG['save_note'] = locals()
+		if creating_new in (True, False):
+			# we shouldnt actually need the creating_new argument, so this is just for double checking
+			if creating_new != self.isCreating():
+				raise Exception('creating_new')
+		else:
+			creating_new = self.isCreating()
 
-		if not self.isCreating():
-			# update existing note
-			creating_new = False
+		if not creating_new:
+			# Update existing note
 			DEBUG.append(1)
-			note = find_note(m.Note.id==self._note_values.get('id'))
 			# MOVE THIS!
 			# get the Note record
 			note = self.APP.requests.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
-			if type != -1:
+			# this method may be called when user changes the type, status or
+			# step menus, or when editing the subject and/or content
+			if type is not qshot.NULL:
 				note.type = type
-			elif status != -1:
+			elif status is not qshot.NULL:
 				note.status = status
-			elif step != -1:
+			elif step is not qshot.NULL:
 				note.step = step
 			else:
 				DEBUG.append(3)
@@ -796,8 +803,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if not self.DEMO:
 			m.Note.commit()
 			DEBUG.append(14)
-		if _note.SET_FOCUS_NOTE_GRID:
+
+		if _note.SET_FOCUS_NOTE_GRID and set_focus_to_grid:
 			self.DADDY.set_focus_to_grid()
+
 		DEBUG.append(15)
 
 # Dec 2, 2015
