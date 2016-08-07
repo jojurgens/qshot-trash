@@ -479,6 +479,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+N',     lambda: hotkey_pressed('Ctrl+N'), 'Create Note'),
 		    ('Ctrl+K',     lambda: hotkey_pressed('Ctrl+K'), 'Close Note'),
 		    ('Ctrl+R',     lambda: hotkey_pressed('Ctrl+R'), 'Reply to Note'),
+		    ('Ctrl+G',     lambda: hotkey_pressed('Ctrl+G'), 'Context dependent'),
+		    #('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Context dependent'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 
 		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),

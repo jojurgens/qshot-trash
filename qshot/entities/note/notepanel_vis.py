@@ -72,3 +72,9 @@ if 1:
 		for k,v in gui.__dict__.items():
 			if k.startswith('xx_') and isinstance(v, QtGui.QLineEdit):
 				v.hide()
+
+		# those goddamn css borders
+		if state!='edit_note':
+			for w in (gui.f_subject_edit, gui.f_content_edit):
+				if not w.hasFocus():
+					w.setBorder(False)

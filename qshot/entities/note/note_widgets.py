@@ -59,7 +59,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 	def focusInEvent(self, event):
 		"""Sets widget border"""
 		self._log.debug2("focusInEvent - setStyleSheet('border: 1px solid grey')")
-		self.setStyleSheet('border: 1px solid grey')
+		self.setBorder(True)
 		super(NoteSubjectLineEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
@@ -68,7 +68,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		if not self.__dict__.get('CREATING_NOTE_HACK')\
 		   and self._text==self.text():
 			# hmm, this is kind'a crappy, you know
-			self.setStyleSheet('border: 1px solid transparent')
+			self.setBorder(False)
 		super(NoteSubjectLineEdit, self).focusOutEvent(event)
 
 	def _hidePopup(self):
@@ -77,6 +77,12 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 			self._log.debug2('')
 			self._noteLengthWarning.hide()
 			self._noteLengthWarning.deleteLater()
+
+	def setBorder(self, visible):
+		if visible:
+			self.setStyleSheet('border: 1px solid grey')
+		else:
+			self.setStyleSheet('border: 1px solid transparent')
 
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
@@ -96,14 +102,20 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 
 	def focusInEvent(self, event):
 		self._log.debug2("setStyleSheet('border: 1px solid grey')")
-		self.setStyleSheet('border: 1px solid grey')
+		self.setBorder(True)
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		self._log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
-			self.setStyleSheet('border: 1px solid transparent')
+			self.setBorder(False)
 		super(AutoSizeTextEdit, self).focusInEvent(event)
+
+	def setBorder(self, visible):
+		if visible:
+			self.setStyleSheet('border: 1px solid grey')
+		else:
+			self.setStyleSheet('border: 1px solid transparent')
 
 
 class ButtonMenu(QtGui.QMenu):

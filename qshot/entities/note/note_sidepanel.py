@@ -488,6 +488,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.add_reply()
 		if hotkey=='Ctrl+E':
 			self.box.gui.f_subject.setFocus(True)
+		if hotkey=='Ctrl+G':
+			self.set_focus_to_grid()
 		if hotkey=='Ctrl+D' and CONFIG.IS_DEV:
 			reply = QtGui.QMessageBox.question(self,
 						                       'Did  you mean to press Control-S',
@@ -544,10 +546,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.reloadNotes(note_id, caller='signal_reply_saved')
 ##		self._after_parent_grid_selection_changed()
 
-	if _note.SET_FOCUS_NOTE_GRID:
-		def set_focus_to_grid(self):
-			self._log.debug('')
-			self.GRID.CONTROLLER.VIEW.setFocus()
+	#if _note.SET_FOCUS_NOTE_GRID:
+	def set_focus_to_grid(self):
+		self._log.debug('')
+		self.GRID.CONTROLLER.VIEW.setFocus()
 
 ##	def setCreateNoteMode(self, onOff, caller):
 ##		if self.REDES2IGN:
@@ -678,9 +680,23 @@ if __name__=='__main__':
 			self.setWindowTitle('Note Browser')
 			self.setWindowIcon(qicons2.shotgun.Note_read.QIcon)
 
+			for hotkey, callback in [
+			    ('Ctrl+S',      'Save Note'),
+			    ('Ctrl+N',      'Create Note'),
+			    ('Ctrl+K',      'Close Note'),
+			    ('Ctrl+R',      'Reply'),
+			    ('Ctrl+G',      'Focus Grid'),
+			    ('Ctrl+E',      'Focus Subject Line')]:
+				action = QtGui.QAction(self)
+				action.setShortcut(hotkey)
+				action.triggered.connect(lambda x, k=hotkey:
+				                         self.noteWidget._on_hotkey_pressed(k))
+				self.addAction(action)
+
 		def addToc(self):
 			import qshot.qt.projexui.xtreewidget as xtreewidget
 			self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+			widget.setMinimumWidth(150)
 			widget.setMaximumWidth(200)
 			widget.itemClicked.connect(self.onTocClicked)
 

@@ -105,7 +105,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._addCopyPasteButton()
 
-		gui.button_save_edited_note.clicked.connect(  lambda *x: self.save_note())
+		gui.button_save_edited_note.clicked.connect(
+		    lambda *x: self.save_note(set_focus_to_grid=True))
 		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
 		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
@@ -693,7 +694,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		          type = qshot.NULL,
 		          status = qshot.NULL,
 		          step = qshot.NULL,
-	              set_focus_to_grid = None):
+	              set_focus_to_grid = None,
+	              set_focus_to_new_note = True):
 		self._log.info('')
 		DEBUG = []
 		DEBUG_LOCALS = locals()
@@ -749,9 +751,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 								          "Please enter some text", QtGui.QMessageBox.Ok)
 				DEBUG.append(6)
 				return
-
-
-			creating_new = True
 			DEBUG.append(5)
 
 
@@ -810,9 +809,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			m.Note.commit()
 			DEBUG.append(14)
 
-		if _note.SET_FOCUS_NOTE_GRID and set_focus_to_grid:
-			self.DADDY.set_focus_to_grid()
-
 		DEBUG.append(15)
 
 # Dec 2, 2015
@@ -835,7 +831,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		#self.signal
 		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
-		self.DADDY.newNoteBox.f_subject.setFocus()
+
+##		if _note.SET_FOCUS_NOTE_GRID or set_focus_to_grid:
+##			self.DADDY.set_focus_to_grid()
+##		elif set_focus_to_new_note:
+##			self.DADDY.newNoteBox.f_subject.setFocus()
+		if creating_new:
+			self.DADDY.newNoteBox.f_subject.setFocus()
+		else:
+			self.DADDY.set_focus_to_grid()
+
 
 		DEBUG.append(17)
 
