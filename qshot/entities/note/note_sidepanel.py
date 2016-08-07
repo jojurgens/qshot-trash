@@ -43,6 +43,8 @@ class Requests(object):
 ##				                      caller = caller,
 ##				                      replies = replies)
 
+	def find_one(self, note_id, joinedload=None):
+		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None):

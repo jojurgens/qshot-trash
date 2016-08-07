@@ -36,9 +36,6 @@ def _hideEvent_(class_, slef, event):
 		class_ = slef.__class__
 	event.ignore()
 
-def find_note(*args, **kwargs):
-	return m.Note.find_one(*args, **kwargs)
-
 
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
@@ -506,8 +503,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
-			note = find_note(m.Note.id==note['id'],
-						     joinedload=['replies'])
+			note = self.APP.requests.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
 # Dec 2, 2015
@@ -712,6 +708,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			creating_new = False
 			DEBUG.append(1)
 			note = find_note(m.Note.id==self._note_values.get('id'))
+			# MOVE THIS!
+			# get the Note record
+			note = self.APP.requests.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
 			if type != -1:
@@ -918,7 +917,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
 
-			note = find_note(m.Note.id==note_id)
+			note = self.APP.requests.find_one(note_id)
 			note.replies.append(reply)
 			reply.commit()
 			return reply.id
@@ -1036,7 +1035,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.setCursor(Qt.BusyCursor)
 
-		note = find_note(m.Note.id==note_id)
+		note = self.APP.requests.find_one(note_id)
 
 		attachment = note.attachment or []
 		if attachment: # if note has existing attachments, add this one to the list
@@ -1065,7 +1064,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# append it to the end of the list
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
-		note = find_note(m.Note.id==note_id)
+		note = self.APP.requests.find_one(note_id)
 
 		all_attachments = eval(note.attachment)
 		specific_attachment_to_update = attachment
