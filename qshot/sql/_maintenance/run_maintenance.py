@@ -67,7 +67,10 @@ if __name__=='__main__':
 
 	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
 		#LOG.write('task_set_thumbnail_shot')
-		maint.task_set_thumbnail_shot(events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
+		projectname = ''
+		if len(what)==2:
+			projectname = what[1]
+		maint.task_set_thumbnail_shot(projectname, events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
 	if 'cleanup_task_users' in what or what==['all']: # ok
 		#LOG.write('cleanup_task_users')
@@ -103,6 +106,9 @@ if __name__=='__main__':
 		import qshot.apps.sm_footage.set_shoot_dates as dates
 		dates.main()
 
+	if 'sm_set_hakke_shoot_week' in what or what==['all']:
+		maint.sm_set_hakke_shoot_week()
+
 	if 'set_main_take' in what or what==['all']:
 		#LOG.write('set_main_take')
 		import qshot.apps.sm_footage.set_main_take as maintake
@@ -129,19 +135,15 @@ if __name__=='__main__':
 		else:
 			maint.note_set_links(skip_projects=['solan2','knutsen'], events=False)
 
-	if 'set_seq_tasks' in what:# or what==['all']:
-		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
-		print 'Imported module',set_seq_tasks
-		projectname = what[1]
-		#LOG.write('set_seq_tasks: '+projectname)
-		set_seq_tasks.run(projectname)
+##	if 'set_seq_tasks' in what:# or what==['all']:
+##		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
+##		projectname = what[1]
+##		#LOG.write('set_seq_tasks: '+projectname)
+##		set_seq_tasks.run(projectname)
 
-	if 'refresh_takes_in_progress' in what:
-		import qshot.apps.sm_footage.refresh_take_data as refresh
-		refresh.refresh_takes_in_progress(True);
-
-
-
+##	if 'refresh_takes_in_progress' in what:
+##		import qshot.apps.sm_footage.refresh_take_data as refresh
+##		refresh.refresh_takes_in_progress(True);
 
 	if what!=['all']:
 		LOG.write(' - %s' % round(time.time()-TM, 3), append=True)

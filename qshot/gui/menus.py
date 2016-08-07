@@ -39,7 +39,6 @@ class ViewContextMenu(QtGui.QMenu):
 	#signal_set_dirty = QtCore.pyqtSignal(dict)
 
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
-	__signal = register_logger(_LOGNAME+'.ViewContextMenu.signals').warn
 
 	#signal__reload_data
 	def __init__(self, parent, MEGA):# mouseClickPosition=None, *args, **kwargs):
@@ -210,7 +209,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu.setIcon(qicons2.actions.paste.getQIcon())
 
 	def _addSelectionMenu(self):
-		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', 'Assetfile', 'Movie')\
+		if self.parent_page().daddy.page_type not in ('Note','User','Sequence', qshot.ASSETFILE, 'Movie')\
 	        and not self.parent_is_subtab():
 			self.selectionMenu = SelectionMenu(self, {'page_type': 'Shot'})
 			if CONFIG.MENU_TOP_LEVEL_SELECTION_ACTIONS:
@@ -448,7 +447,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 	def _emit_signal(self, what, signal, *args):
-		self.__signal('GridContextMenu emit '+what)
+		self.__debug('emit '+what)
 		signal.emit(*args)
 
 	def selectedEntities(self):
@@ -689,6 +688,7 @@ class ThumbnailMenu(QtGui.QMenu):
 class ThumbnailMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
+		self._mouseClickPosition = QtGui.QCursor.pos()
 		DADDY = parent
 		subMenu = self
 		self._actions = {}
@@ -799,18 +799,25 @@ class ThumbnailMenu(QtGui.QMenu):
 			thumbnail = data['thumbnail']
 		elif '_thumbnail' in data:
 			thumbnail = eval(data['_thumbnail'])
-		elif 'thumbnail' in data['version_latest']:
-			thumbnail = data['version_latest']['thumbnail']
-		else:
-			import datetime
-			thumbnail = data['version_latest']['thumbnail'] \
-			    = eval(data['version_latest']['_thumbnail'])
+		elif 'context_data' in data: # QLoad
+			thumbnail = data['context_data']['entity'].thumbnail
+		elif 'version_latest' in data:
+			if 'thumbnail' in data['version_latest']:
+				thumbnail = data['version_latest']['thumbnail']
+			else:
+				import datetime
+				thumbnail = data['version_latest']['thumbnail'] \
+					= eval(data['version_latest']['_thumbnail'])
 
 		DADDY = self.parent()
 
 		if thumbnail == 'deferred':
-			print 'thumbnail still deferred'
-			thumbnail = eval(data['_thumbnail'])
+			if self.entity_type=='Shot' and not hasattr(data,'_thumbnail'):
+				warnings.warn('Shots do not have _thumbnail')
+				return
+			else:
+				warnings.warn('thumbnail still deferred')
+				thumbnail = eval(data['_thumbnail'])
 
 		if thumbnail:
 			if what == 'origin':
@@ -823,7 +830,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				pth = os.path.dirname(pth)
 
 			if not pth or not os.path.exists(pth):
-				DADDY.signal_command.emit('popupMessage',
+				DADDY.signal_command.emit('showPopupThing',
 				                          {'message': 'Could not find folder',
 				                           'timeout': 1000,
 				                           'point': self._mouseClickPosition})

@@ -1,4 +1,5 @@
 import os, sys, time
+import warnings
 
 import _qshot_core
 import qshot as _qshot
@@ -22,9 +23,9 @@ class QshotApp(_qshot_core.Application):
 		self.gui_args = gui_args
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger=errorlogger)
 
-		self.THINGS = {'BatchGuiApp':[],
-			           'tagCombo': {},
-			           'tagListWidget': {}}
+		self.THINGS.update({'BatchGuiApp':[],
+		                    'tagCombo': {},
+		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
 
 		self.reader = DataReader(self)
@@ -365,14 +366,14 @@ viewManager() viewManager
 			message = ('<b>Copied URL for %i selected %s '
 				       'to memory:</b><br>%s') \
 				      % (len(entities), entity_type.lower()+'s', urlText)
-			self.window.show_info_popup(message, 3000)
+			self.showPopup(message, 3000)
 		return url
 
-	def paste_link(self, *x):
+	def paste_link(self):
 		from qshot.qt import QtGui
 		text = QtGui.QApplication.clipboard().text()
 		if text.startswith('qshot://'):
-			self.window.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
+			self.showPopupThing('<b>Paste URL:</b><br>'+text, 2000)
 			QtGui.QApplication.processEvents()
 
 			projectname, entity_type, values = \
@@ -380,7 +381,7 @@ viewManager() viewManager
 			self.window.setPage(entity_type, projectname,
 			                    after_switch_args={'setUrl': text.strip()})
 		else:
-			self.window.show_info_popup(('No Qshot URL in memory'), 2000)
+			self.showPopupThing('No Qshot URL in memory', 2000)
 ##		if secretArgument!=2309309:
 ##			raise Exception('Not supposed to happen')
 ##		import qshot.scratch
@@ -438,11 +439,10 @@ class DataReader(QtCore.QObject):
 			return get_dbconfig(filters, loadObject)
 
 		if filters == -1: # no_value break
-			print 'Warning: load filters not set'
-			# no_value break
+			raise Exception('-1')
 			filters = {}
 		elif filters == _qshot.NO_VALUE:
-			print 'Warning: load filters not set'
+			warnings.warn('load filters not set')
 			filters = {}
 		filters = filters or {}
 
@@ -489,7 +489,7 @@ class DataReader(QtCore.QObject):
 			result = read3.find_tasks(filters, limit=limit, query_name=query_name)
 
 		# ASSETFILE
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			result = api.gallery.find(query_name=query_name,
 			                          **filters)#query_name = 'GET_FUCKSHIT Gallery',
 

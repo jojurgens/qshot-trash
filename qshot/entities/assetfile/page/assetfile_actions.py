@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.api.db as db
 import qshot.api._base as api_base
@@ -75,7 +76,7 @@ def _project_gallery_add_remove(widget, entities, operation, uuid):
 	updates = [{'id': x['id'],
 	            'show_in_project_gallery': operation=='add'} for x in entities]
 
-	db.batch_update('Assetfile', updates)
+	db.batch_update(qshot.ASSETFILE, updates)
 ##	['project_gallery-%s'%operation, uuid, entities])
 
 	if widget:
@@ -113,7 +114,7 @@ def set_show_as_image_sequence(widget, entities=None, uuid=''):
 	entities = entities or widget.selectedEntities()
 	updates = [{'id': x['id'],
 	            'format': 'imseq'} for x in widget.selectedEntities()]
-	db.batch_update('Assetfile',  updates)
+	db.batch_update(qshot.ASSETFILE,  updates)
 ##	['gallery-show_as_imseq', uuid or 'sdskdjo9wwsdj', entities])
 	if widget:
 		widget.signal__reload_data.emit()

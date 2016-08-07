@@ -55,8 +55,8 @@ projects = {
 
 
 grids = {
-    'enableDragXXX': ['Asset','Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
-    'acceptDropXXX': ['Asset','Assetfile','Sequence','Shot', 'Movie'	,
+    'enableDragXXX': ['Asset',qshot.ASSETFILE, 'Version', 'Shot', 'Note', 'Movie', 'Take'],
+    'acceptDropXXX': ['Asset',qshot.ASSETFILE,'Sequence','Shot', 'Movie'	,
                       'Project', 'User'],
     'thumbnailRatio': {'default': 1,
                        'Project': 1.7777777,
@@ -70,7 +70,7 @@ grids = {
                        'Movie': 1.7777777,
                        'Cut': 1.7777777}
 ##    'dropFileTypes': {
-##        'Assetfile': ['image'],
+##        qshot.ASSETFILE: ['image'],
 ##        'Asset': ['image','movie','scene','folder'],
 ##        'Sequence': ['image','movie','scene','folder'],
 ##    }

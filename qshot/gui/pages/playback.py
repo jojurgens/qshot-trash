@@ -575,7 +575,6 @@ class StepCombo(QtGui.QComboBox):
 
 	__logname = 'qgui.widgets.StepCombo'
 	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	_steps = config_tasks.Steps3()
 

@@ -29,9 +29,9 @@ print [x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
 config = {
     'Asset': {
         'parents': ['Project'],
-        'children': ['Note', 'Task', 'Assetfile']
+        'children': ['Note', 'Task', qshot.ASSETFILE]
         },
-    'Assetfile': {
+    qshot.ASSETFILE: {
         'parents': ['Project','Asset','Sequence','Shot']
         },
     'Sequence': {
@@ -186,7 +186,7 @@ def retire_asset(rec, commit=True):
 
 
 def retire_assetfile(rec, commit=True):
-	rec = resolve_entity('Assetfile', rec)
+	rec = resolve_entity(qshot.ASSETFILE, rec)
 
 	retire = Retired(entity_type = rec.__tablename__,
 	                 entity_id = rec.id,

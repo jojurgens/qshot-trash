@@ -16,7 +16,6 @@ import cache as api_cache
 
 import qshot.loggers as _loggers
 __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
-__critical = _loggers.register_logger(_loggers.get_logname(__file__)).critical
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
@@ -391,4 +390,3 @@ def repr_(entity):
 ##			records[key] = value
 ##		return records
 
-	

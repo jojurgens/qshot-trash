@@ -16,7 +16,7 @@ _LOGNAME = get_logname(__file__)
 
 
 class ToolBar(tb3.ToolBar):
-	page_type = 'Assetfile'
+	page_type = qshot.ASSETFILE
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
 
@@ -393,7 +393,7 @@ def knutsen_shots_w_gallery(project_id):
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	widget = ToolBar(None,
-	                 page_type='Assetfile',
+	                 page_type=qshot.ASSETFILE,
 	                 project='knutsen',
 	                 config_page={'is_subtab': False,
 	                              'project': {u'code': u'knutsen',
@@ -402,7 +402,7 @@ if __name__=='__main__':
 	                                          u'project_type': u'Feature Film',
 	                                          u'status': u'Active'},
 	                              'debug': True,
-	                              'page_type': 'Assetfile'})
+	                              'page_type': qshot.ASSETFILE})
 
 	def on_filters_changed():
 		filters = widget.get_filters()

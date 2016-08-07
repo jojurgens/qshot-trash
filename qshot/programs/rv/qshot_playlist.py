@@ -125,7 +125,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				source = ''
 				version = e.get('version_latest', {})
 				audio, audio_offset = e['audio'], e['audio_offset'] # 2014-10-13 - use audio from shot
-
+				no_fucking_handles = False
 				# 2.5.5 - 2016-03-17 play in/out
 
 				if not version:
@@ -158,6 +158,18 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 							audio = version['audio']
 						if version['audio_offset'] is not None:
 							audio_offset = version['audio_offset']
+
+
+				# Goddamn amateur hour HACK on Elias animatic.
+				# This has to be done in a better way. Seriously!
+				if version['step'] == 'animatic' \
+				   and version['project']['code'] == 'elias':
+					no_fucking_handles = True
+					audio = ''
+					audio_offset = 0
+					cut_in = version['source_in']
+					cut_out = version['source_out']
+
 
 				if BETA and version['step'] == 'animatic' and version['project']['code'] == 'hakkebakke':
 					# whats this good for?
@@ -195,7 +207,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					audio_offset = 0
 				audio_offset += OPTIONS['audio_offset']
 
-				if 'HANDLES':
+				if 'HANDLES' and not no_fucking_handles:
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)

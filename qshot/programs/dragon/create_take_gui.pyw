@@ -227,7 +227,7 @@ class CreateTakeGui(window2.MainWindow):
 			return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
 		else:
 			if not LOCAL_SHOOT: # 1.1
-				print 'Warning: Local shoot is disabled'
+				qshot.PRINT('Warning: Local shoot is disabled')
 				return False
 			return self.form.gui.cb_local_shoot.isChecked()
 

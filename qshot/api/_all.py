@@ -11,15 +11,6 @@ def _print_time(x, tm):
 
 tm = time.time()
 
-try:
-	import qshot
-except:
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
 import database_config as db
 import MySQLdb
 #tm = _print_time('MySQLdb', tm)

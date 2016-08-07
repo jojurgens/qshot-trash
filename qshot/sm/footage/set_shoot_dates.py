@@ -27,48 +27,6 @@ LINKED = {'Task': {'conditions': [{'conditions': [
                           'operator': 'and'}],
           'operator': 'all'}}
 
-def attr_is_none(attr): # was I planning to do more here? this is a cpompletely pointless function
-	return attr is None
-
-def take_set_shoot_dates(take):
-	"""extract start and end of take shooting based on age of files"""
-	take_updates = []
-	versions = [v for v in take.versions if v.step=='shoot']
-	if len(versions)!=1:
-##		print take, versions
-		return None, None, take_updates
-##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
-##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
-
-	if attr_is_none(take.started) \
-	   and take.started != versions[0].oldest:
-		take_updates.append(
-		    ['Take', take.id, 'started', versions[0].oldest])
-		print '      Set Take.started:  %s -- %s > %s' % (take.code, take.started, take_updates[-1][3])
-		if take.started and take_updates[-1][3]:
-			print '                  diff:  %s' % h.time_pretty((take_updates[-1][3] - take.started))
-
-		take.started = versions[0].oldest # pointless, since it's just an entity, but set it anyway
-
-	if attr_is_none(take.finished)\
-	   and take.status not in ('rdy','ip','hld','',None)\
-	   and take.finished != versions[0].newest:
-		take_updates.append(
-		    ['Take', take.id, 'finished', versions[0].newest])
-		print '      Set Take.finished: %s -- %s > %s' % (take.code, take.finished, take_updates[-1][3])
-		if take.finished and take_updates[-1][3]:
-			print '                  diff: %s' % h.time_pretty((take_updates[-1][3] - take.finished))
-
-		take.finished = versions[0].newest # pointless, since it's just an entity, but set it anyway
-
-	return versions[0].oldest, versions[0].newest, take_updates
-
-
-STRF = '%Y-%m-%d %H.%M.%S'
-def strf(date):
-	if not date:
-		return ''
-	return date.strftime(STRF)
 
 
 def main():
@@ -135,7 +93,51 @@ def main():
 	else:
 		print 'No changes'
 
-	print 'hey diddle diddle', round(time.time()-TM, 3)
+	print '%i updates in %s sec' % (len(UPDATES), round(time.time()-TM, 3))
+
+
+def attr_is_none(attr): # was I planning to do more here? this is a completely pointless function
+	return attr is None
+
+def take_set_shoot_dates(take):
+	"""Extract start and end of take shooting based on age of files"""
+	take_updates = []
+	versions = [v for v in take.versions if v.step=='shoot']
+	if len(versions)!=1:
+##		print take, versions
+		return None, None, take_updates
+##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
+##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
+
+	if attr_is_none(take.started) \
+	   and take.started != versions[0].oldest:
+		take_updates.append(
+		    ['Take', take.id, 'started', versions[0].oldest])
+		print '      Set Take.started:  %s -- %s > %s' % (take.code, take.started, take_updates[-1][3])
+		if take.started and take_updates[-1][3]:
+			print '                  diff:  %s' % h.time_pretty((take_updates[-1][3] - take.started))
+
+		take.started = versions[0].oldest # pointless, since it's just an entity, but set it anyway
+
+	if attr_is_none(take.finished)\
+	   and take.status not in ('rdy','ip','hld','',None)\
+	   and take.finished != versions[0].newest:
+		take_updates.append(
+		    ['Take', take.id, 'finished', versions[0].newest])
+		print '      Set Take.finished: %s -- %s > %s' % (take.code, take.finished, take_updates[-1][3])
+		if take.finished and take_updates[-1][3]:
+			print '                  diff: %s' % h.time_pretty((take_updates[-1][3] - take.finished))
+
+		take.finished = versions[0].newest # pointless, since it's just an entity, but set it anyway
+
+	return versions[0].oldest, versions[0].newest, take_updates
+
+
+STRF = '%Y-%m-%d %H.%M.%S'
+def strf(date):
+	if not date:
+		return ''
+	return date.strftime(STRF)
 
 
 def fetch_shit():

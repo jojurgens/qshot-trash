@@ -115,8 +115,7 @@ class DataLoader(_base_class):
 
 class GridLoader(entity_grid_load.GridLoader):
 	"""Handles all communication between grid and api"""
-	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
-	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
+	_log = loggers.register_logger(_LOGNAME+'.LoadGrid')
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
@@ -150,7 +149,8 @@ class GridLoader(entity_grid_load.GridLoader):
 		#print("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		caller += 'Grid.load > '
 		if not load_secret:
-			print "WARNING: GridLoader load_secret"
+			self._loadlog("WARNING: GridLoader load_secret")
+			qshot.PRINT("WARNING: GridLoader load_secret", dev=True)
 
 		if filters == self._current_filters and not force:
 			# todo: make sure we're passing `force` when doing reload from gui
@@ -163,7 +163,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
-		                 new_rows = select_rows)
+		                 select_rows = select_rows)
 
 		# timing
 		CONFIG.debug['load_time_total'] = time.time()
@@ -193,7 +193,7 @@ class GridLoader(entity_grid_load.GridLoader):
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
 
-		self.__debug("LOAD PROGRESSIVE")
+		self._log.debug("LOAD PROGRESSIVE")
 		parent = self.parent
 
 		INSTALOAD_VERSIONS = False
@@ -246,7 +246,7 @@ class GridLoader(entity_grid_load.GridLoader):
 
 		if self._instaLoadTasks():
 			tm = time.time()
-			self.__debug('fetch tasks right away; sorting by '+\
+			self._log.debug('fetch tasks right away; sorting by '+\
 			             self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
@@ -387,7 +387,7 @@ class GridLoader(entity_grid_load.GridLoader):
 			                                tm, time_load=time_load,
 			                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
-			#parent.__info(message)
+			#parent._log.info(message)
 
 		if self.projectname=='knutsen'\
 		   and all([x is None for x in versions.values()]):
@@ -425,7 +425,7 @@ class GridLoader(entity_grid_load.GridLoader):
 
 				PRTIME('loadProgressive versions inject 2', self.pageType,
 				       'inject %i versions'  % len(versions), tm, time_build=time_build)
-			self.__info(message)
+			self._log.info(message)
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
@@ -509,15 +509,15 @@ class GridLoader(entity_grid_load.GridLoader):
 
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
-	                new_rows=None, clear_subtabs=True):
+	                select_rows=None, clear_subtabs=True):
 		"""Save current row selection and clear grid and subtabs"""
-		self.__debug('')
+		self._log.debug('')
 		parent = self.parent
 		if hasattr(self.DADDY, 'disable_toolbar'):
 			self.DADDY.disable_toolbar()
 
-		if new_rows:
-			parent._selected_rows = new_rows
+		if select_rows:
+			parent._selected_rows = select_rows
 		elif maintain_selection:
 			parent._selected_rows = [x.treeItemx.getRowCellValue('id')\
 			                         for x in parent.view().getSelected()\
@@ -589,7 +589,7 @@ class GridLoader(entity_grid_load.GridLoader):
 		# UPDATE VIEW data
 
 		self._loadlog('Grid._afterLoad > call CONTROLLER.updateView')
-##		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
+##		self._log.debug2014__ID_DATA___afterLoad = id(entitylist)
 
 		h = parent.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')
@@ -599,7 +599,8 @@ class GridLoader(entity_grid_load.GridLoader):
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
 		if self.entityList is not parent.CONTROLLER.sourceData():
-			print 'WARNING 9856: Controller data mismatch'
+			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
+			self.__log.warn('9856: Controller data mismatch')
 
 ##		tm, xx = parent._PRTIME('2 - Grid._afterLoad - called controller.updateView', tm)
 
@@ -658,7 +659,7 @@ class GridLoader(entity_grid_load.GridLoader):
 
 		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-		#self.__info('%s / %s - %s' % (timed1, timed2, text))
+		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
 		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
 		if CONFIG.debug['print_query_timing']:
 			print message

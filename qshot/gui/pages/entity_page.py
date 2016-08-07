@@ -4,37 +4,35 @@ Q3 = True
 
 import sys, os, time
 import datetime as dt
+import warnings
 ttm = time.time
 
-import qshot.loggers as _loggers
-_LOGNAME = _loggers.get_logname(__file__)
-_time_load = _loggers._time_load
-
-from qshot.qt import QtCore, QtGui
-Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
-
 import qshot
+from qshot import Path
+import qshot.config as CONFIG
+import qshot.configg.gui as CONFIG2
+from qshot.qt import QtCore, QtGui
+from qshot.qt.color import Color2
+import qshot.qt.qthelpers as qth
+Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
+import qshot.icons2 as qicons
+
 import qshot.api as api
 import qshot.config_tasks
 import qshot.lib.helpers as h
-import qshot.qt.qthelpers as qth
-from qshot.qt.color import Color2
 import qshot.configg.gui as gui_config
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-from qshot.lib.qpath import Path
-import qshot.config as CONFIG
-import qshot.configg.gui as CONFIG2
-import qshot.icons2 as qicons
 import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
-#import qshot.gui.pages.entity_gridX_load as entity_gridX_load
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
 import qshot.gui.pages.entity_page_SCRATCH as SCRATCH
-LABELS = False
 
+import qshot.loggers as _loggers
+_LOGNAME = _loggers.get_logname(__file__)
+_time_load = _loggers._time_load
 
 class LoadObject(object):
 	def __init__(self,
@@ -367,7 +365,9 @@ class EntityPage(object):
 		guiClass = self._config_overrides.get('classes',{}).get('gui')\
 		    or entity_page_gui.EntityPage_Gui
 		self.GUI = guiClass(self, MEGA=self.APP)
+		self.gui = self.GUI
 		self.GUI.build()
+
 		self.GRID = self.GUI.GRID
 		self.CONTROLLER = self.GUI.CONTROLLER
 		self.toolBar = self.GUI.toolBar
@@ -376,6 +376,12 @@ class EntityPage(object):
 		self.sidebar = self.GUI.sidebar
 		self.details = self.GUI.details
 		self.panels = self.GUI.panels
+
+		# rename stuff to this
+		self.sidePane   = self.GUI.sidePanel
+		self.bottomPane = self.GUI.sub_tabs
+		self.detailsTab = self.GUI.details
+
 		self._init_slots_after_build()
 		self._afterBuild()
 		self._internal['built'] = True
@@ -886,8 +892,8 @@ class EntityPage(object):
 				# Shot Task Version NO.
 				# Asset yes
 				raise Exception('we not here')
-				self._loadlog("no filters - show everything")
-				self.load(filters=None, caller='_on_sidebar_filters_changed')
+##				self._loadlog("no filters - show everything")
+##				self.load(filters=None, caller='_on_sidebar_filters_changed')
 			else:
 				self._loadlog('call views clear()')
 				self.views().clear()
@@ -901,9 +907,6 @@ class EntityPage(object):
 
 	def _on_show_contextmenu(self, menu):
 		self.__log.debug('')
-
-		#if hasattr(menu, 'signal_command'): # no no, already emitted from view
-		#	menu.signal_command.connect(lambda *x: self._command_delegator(*x))
 
 		if hasattr(menu, 'signal_set_task_value'):
 			menu.signal_set_task_value.connect(
@@ -1003,22 +1006,25 @@ class EntityPage(object):
 			dropped[0] = dropped[0][0]['path']
 
 		if self.page_type=='Asset':
-			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_ref = Path(dropped[0]).name
-				if not ass.path_root:
-					ass.path_root = Path(dropped[0]).parent
-				Asset.commit()
-				self.reloadGrid('_on_received_drop')
+			import qshot.gui.actions as actions
+			if actions.DragDropToAsset(self, id, dropped).execute():
 				return
-			elif Path(dropped[0]).isdir():
-				from qshot.sql.model import Asset
-				ass = Asset.find_one(Asset.id==id)
-				ass.path_root = Path(dropped[0])
-				Asset.commit()
-				self.reloadGrid('_on_received_drop')
-				return
+##			if any([dropped[0].endswith(x) for x in ('.ma','.mb','.blend','.obj','.ztl')]):
+##				from qshot.sql.model import Asset
+##				ass = Asset.find_one(Asset.id==id)
+##				ass.path_ref = Path(dropped[0]).name
+##				if not ass.path_root:
+##					ass.path_root = Path(dropped[0]).parent
+##				Asset.commit()
+##				self.reloadGrid('_on_received_drop')
+##				return
+##			elif Path(dropped[0]).isdir():
+##				from qshot.sql.model import Asset
+##				ass = Asset.find_one(Asset.id==id)
+##				ass.path_root = Path(dropped[0])
+##				Asset.commit()
+##				self.reloadGrid('_on_received_drop')
+##				return
 
 		if any([Path(f).filetype!='image' for f in dropped]):
 			if self.page_type in ('Sequence', 'Shot', 'Asset'):
@@ -1028,9 +1034,10 @@ class EntityPage(object):
 					self.show_error(err.message)
 					return
 				# show message
-				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
-				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
-				                                           sourcedata['code']), 3000)
+				warnings.warn('self.widget.signal_show_info_popup')
+##				self.widget.signal_show_info_popup.emit("Added %s to %s '%s'"\
+##				                                        % (Path(dropped[0]).name, sourcedata['entity_type'].lower(),
+##				                                           sourcedata['code']), 3000)
 				self.reloadGrid('_on_received_drop')
 				return
 			else:
@@ -1153,7 +1160,7 @@ class EntityPage(object):
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		self._loadlog('EntityPage._initialLoad')
-		if self.page_type=='Assetfile' \
+		if self.page_type==qshot.ASSETFILE \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
 			print 'Gallery load - ugliest hack of the week'
 			self.loadManager.megaLoad(None, projectname=self.projectname,
@@ -1392,7 +1399,7 @@ class EntityPage(object):
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
 			if self.isSubTab():
-				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take'):
+				if what in ('copyLink','popupMessage','import_take'):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
 				else:
@@ -1622,7 +1629,8 @@ class PageConfig(sdict):
 		if ('enableDragXXX' not in gridConfig and config_page['has_notes'])\
 		   or (self.project and self.project['code']=='solan2' \
 		       and self.page_type == 'Shot'):
-			print 'WARNING: Forcing dragEnabled on page with Notes'
+			#qshot.PRINT('WARNING: Forcing dragEnabled on page with Notes', dev=True)
+			warnings.warn('WARNING: Forcing dragEnabled on page with Notes')
 			gridConfig['enableDragXXX'] = True
 
 		self.setLoadLimit()
@@ -1649,7 +1657,7 @@ class Wrapper(object):
 		self.pageConfig = page.config_page
 		self.project = p.project
 		self.selectedEntities = p.selectedEntities
-		self.panels = page.allThemPanels()
+		#self.panels = page.allThemPanels()
 		self.sidePanel = page.GUI.sidePanel
 		self.sideBar = page.sidebar
 		self.subTabs = page.sub_tabs

@@ -112,8 +112,6 @@ class QreadGui(QtGui.QMainWindow):
 
 	__debug    = qshot.loggers.register_logger('LoadShotGui').debug
 	__info     = qshot.loggers.register_logger('LoadShotGui').info
-	__warn     = qshot.loggers.register_logger('LoadShotGui').warn
-	__critical = qshot.loggers.register_logger('LoadShotGui').critical
 
 	def __init__(self, parent, show=True, onLoad=None):
 		assert parent is not None
@@ -764,7 +762,7 @@ class QreadGui(QtGui.QMainWindow):
 			prog.setValue(i+1)
 
 			nuke.scriptClear()
-			self.__warn('nuke.scriptOpen(%s)' % nukefile)
+			self.__info('nuke.scriptOpen(%s)' % nukefile)
 			nuke.scriptOpen(nukefile)
 
 			job = self.cmd_submit_shot(seqname, shotname, nukefile, batch=True)
@@ -807,7 +805,7 @@ class QreadGui(QtGui.QMainWindow):
 	def cmd_submit_shot(self, seqname='', shotname='', nukefile='', batch=False):
 		message = ("cmd_submit_shot(self, seqname='%(seqname)s', shotname='%(shotname)s',"
 		           "nukefile='%(nukefile)s', batch=%(batch)s)")
-		self.__warn(message); print message
+		self.__info(message); print message
 
 		shotname = shotname or qth.getValue(self.shotsComboBox) # todo; Should we get from current file?
 		seqname  = seqname  or qth.getValue(self.sequencesComboBox)
@@ -832,21 +830,21 @@ class QreadGui(QtGui.QMainWindow):
 					self._after_submit(self._submit_errors[0], orig_file=nukefile)
 				return
 
-##			self.__critical('v: %i-%i' % (self.READ._version.source_in,
+##			self.__info('v: %i-%i' % (self.READ._version.source_in,
 ##			                              self.READ._version.source_out))
 
 		start, end = (nuke.root().knob('first_frame').value(),
 				      nuke.root().knob('last_frame').value())
 
-		#self.__critical('currentfile: %s - (%i/%i)' + nuke.root().knob('name').value(), start, end)
+		#self.__info('currentfile: %s - (%i/%i)' + nuke.root().knob('name').value(), start, end)
 
 		tempfile = Path(nukefile.parent, '.temp', shotname+'.nk').append_date(now=True)
 		tempfile.parent.mkdir()
 		nuke.scriptSaveAs(tempfile)
 
-		self.__critical('jobname: '+jobname)
-		self.__critical('tempfile: '+tempfile)
-		self.__critical('nukefile: '+nukefile)
+		self.__info('jobname: '+jobname)
+		self.__info('tempfile: '+tempfile)
+		self.__info('nukefile: '+nukefile)
 
 		submit_args = dict(nukefile = tempfile,
 		                   name = jobname,

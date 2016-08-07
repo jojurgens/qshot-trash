@@ -790,10 +790,11 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 	path_root  = sq.Column(sq.String(256))
 	path_base  = sq.Column(sq.String(256))
 
-	shot_id = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
-	shot    = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
-	take_id = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
-	take    = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
+	#project_id = sq.Column(sq.Integer, sq.ForeignKey('Project.id'))
+	shot_id    = sq.Column(sq.Integer, sq.ForeignKey('Shot.id'))
+	shot       = sq.relationship('Shot', backref=sq.backref('audio_file', uselist=False))
+	take_id    = sq.Column(sq.Integer, sq.ForeignKey('Take.id'))
+	take       = sq.relationship('Take', backref=sq.backref('audio_file', uselist=False))
 
 	@property
 	def path(self):
@@ -1125,6 +1126,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	worked      = sq.Column(sq.Float, nullable=True)
 	link_type   = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
+	master_task = sq.Column(sq.Boolean)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
@@ -1444,8 +1446,8 @@ class Activity(_b.EntityBase, DeclarativeBase):
 
 	sequence_code= sq.Column(sq.String(64),  default='')
 	sequence_id  = sq.Column(sq.Integer,     nullable=True)
-	shotname     = sq.Column(sq.String(64),   default='', info={'no_events': True})
-	shot_code    = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	shot_id      = sq.Column(sq.Integer,                  info={'no_events': True})
 	take_code    = sq.Column(sq.String(64),   default='', info={'no_events': True})
 	take_id      = sq.Column(sq.Integer,                  info={'no_events': True})
@@ -1508,16 +1510,16 @@ x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
 # ..............................................................................
 
 # Gallery > Asset
-# The Asset.files, Sequence.files, Shot.files column are being renamed,
-# so use qshot.GALLERY constant for naming
+# The Asset.files, Sequence.files, Shot.files columns will be renamed,
+# so use qshot.GALLERY_FILES constant for naming
 # TODO: Why aren't we just using helper function here?
-setattr(Asset, qshot.GALLERY,
+setattr(Asset, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'asset',
                             lazy=True,
                             doc = 'Relationship between and Asset.files and Assetfile.asset'))
 Assetfile.asset = sq.orm.relationship(cap('Asset'),
-                                      back_populates=qshot.GALLERY,
+                                      back_populates=qshot.GALLERY_FILES,
                                       primaryjoin='Assetfile.asset_id==Asset.id',
                                       lazy=True,
                                       doc = 'Relationship between and Asset.files and Assetfile.asset')
@@ -1526,36 +1528,36 @@ Assetfile.asset_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Asset.id')))
 
 
 # Gallery > Sequence
-setattr(Sequence, qshot.GALLERY,
+setattr(Sequence, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'sequence',
                             lazy=True))
 Assetfile.sequence = sq.orm.relationship(cap('Sequence'),
-                                         back_populates=qshot.GALLERY,
+                                         back_populates=qshot.GALLERY_FILES,
                                          primaryjoin='Assetfile.sequence_id==Sequence.id',
                                          lazy=True)
 Assetfile.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 
 
 # Gallery > Shot
-setattr(Shot, qshot.GALLERY,
+setattr(Shot, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'shot',
                             lazy=True))
 Assetfile.shot = sq.orm.relationship(cap('Shot'),
-                                     back_populates=qshot.GALLERY,
+                                     back_populates=qshot.GALLERY_FILES,
                                      primaryjoin='Assetfile.shot_id==Shot.id',
                                      lazy=True)
 Assetfile.shot_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Shot.id')))
 
 
 # Gallery > Take
-setattr(Take, qshot.GALLERY,
+setattr(Take, qshot.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
                             back_populates = 'take',
                             lazy=True))
 Assetfile.take = sq.orm.relationship(cap('Take'),
-                                     back_populates=qshot.GALLERY,
+                                     back_populates=qshot.GALLERY_FILES,
                                      primaryjoin='Assetfile.take_id==Take.id',
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
@@ -1586,33 +1588,63 @@ del(Name, name, table)
 
 
 TABLES = {
-    'Config':      Config,
-    'Computer':      Computer,
-    'Project':     Project,
-    'User':        User,
-    'Asset':       Asset,
-    'Assetfile':   Assetfile,
-##    'Element':   Element,
-    'Note':        Note,
-    'Reply':       Reply,
-    'Recipient':   Recipient,
-    'Sequence':    Sequence,
-    'Scene':       Scene,
-    'Shot':        Shot,
-    'Audiofile':   Audiofile,
-    'Playlist':    Playlist,
+    'Project': Project,
+    'User': User,
+    'Asset': Asset,
+    'Assetfile': Assetfile,
+    'Config': Config,
+    'Computer': Computer,
+    'Sequence': Sequence,
+    'Scene': Scene,
+    'Shot': Shot,
+    'Shotgroup':  Shotgroup,
+    'Audiofile': Audiofile,
+    'Note':  Note,
+    'Recipient': Recipient,
+    'Reply': Reply,
+    'Playlist': Playlist,
     'Playlistentry': Playlistentry,
-    'Shotgroup':   Shotgroup,
-    'Task':        Task,
-##    'Tag': Tag,
-    'Media':       Media,
-    'Movie':       Movie,
-    'Version':     Version,
-    'Take':        Take
+    'Take': Take,
+    'Task': Task,
+    'Movie': Movie,
+    'ProjectFile': ProjectFile,
+    'PublishEvent': PublishEvent,
+    'Media':  Media,
+    'Version': Version,
+    'Versionfiles': Versionfiles,
+    'Retired': Retired,
+    'Activity': Activity,
 }
-if PUBLISH_TABLE:
-	TABLES.update({'ProjectFile':  ProjectFile,
-	               'PublishEvent': PublishEvent})
+
+TABLE_IDS = {
+    'Project':        1,
+    'User':           2,
+    'Asset':          3,
+    'Assetfile':      4,
+    'Config':         5,
+    'Computer':       6,
+    'Sequence':       7,
+    'Scene':          8,
+    'Shot':           9,
+    'Shotgroup':     10,
+    'Note':          11,
+    'Recipient':     12,
+    'Reply':         13,
+    'Playlist':      14,
+    'Playlistentry': 15,
+    'Take':          16,
+    'Task':          17,
+    'Audiofile':     18,
+    'Movie':         19,
+    'Media':         20,
+    'Version':       21,
+    'Versionfiles':  22,
+    'Retired':       23,
+    'Activity':      24,
+    'ProjectFile':   25,
+    'PublishEvent':  26
+}
+
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 

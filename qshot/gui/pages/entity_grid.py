@@ -18,9 +18,6 @@ else:
 class Grid(entity_grid_inject.GridInject):
 	__debug = loggers.register_logger(_LOGNAME+'.Grid').debug
 	__info = loggers.register_logger(_LOGNAME+'.Grid').info
-	__critical = loggers.register_logger(_LOGNAME+'.Grid').critical
-	__signal = loggers.register_logger(_LOGNAME+'.Grid.signals').warn
-	__error = loggers.register_logger(_LOGNAME+'.Grid').error
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
@@ -75,7 +72,7 @@ class Grid(entity_grid_inject.GridInject):
 		return self.ENTITY_LIST2
 
 	def _afterLoad(self, *args, **kwargs):
-		#print 'DONT CALL GRID._afterLoad'
+		print 'DONT CALL GRID._afterLoad'
 		self.LOADER._afterLoad(*args, **kwargs) # temp rerouting
 
 	def add_view(self):
@@ -201,38 +198,31 @@ class Grid(entity_grid_inject.GridInject):
 	def view2(self):
 		return self.CONTROLLER.views.currentView
 
-	def select_rows_by_id(self, ids, emit_selection_changed=False):
-		self.CONTROLLER.viewManager.selectRowsById(ids, emit_selection_changed)
+	def select_rows_by_id(self, ids,
+	                      emit_selection_changed=False,
+	                      highlight=0, highlightColor=None):
+		self.CONTROLLER.viewManager.selectRowsById(ids,
+		                                           emit_selection_changed=emit_selection_changed,
+		                                           highlight=highlight,
+		                                           highlightColor=highlightColor)
+
+	def scrollToById(self, ids):
+		if isinstance(ids, (int, long)):
+			ids = [ids]
+		scrollToIndex = None
+		# todo: try to do this on first AND last row
+		# todo: Have a Controller.ensureVisible() method
+		for index in self.view2().getIndexes(): # index = self.view2().getIndexes()[0]
+			item = index.internalPointer()
+			id = item.getRowCellValue('id')
+			if id==ids[0]:
+				scrollToIndex = index
+				break
+		if scrollToIndex:
+			self.view2().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def __misc(): pass
-
-	def show_info_popup(self, lines, timeout=2000, closable=False):
-		self.__debug('')
-		from qshot.qt.gpl.message import PopupMessageWidget
-		import qshot.ui.icons_gui.gui_qrc
-
-		parent = self.DADDY
-		if isinstance(lines, basestring):
-			lines = [lines]
-
-		if not hasattr(self, 'popup') or self.popup is None:
-			self.popup = PopupMessageWidget(self.view2())
-
-		if closable:
-			timeout = None
-			message = lines[0] + (' <img src=":/icons/transparent.png"> '
-			                      '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
-			                      '<a href="X"><img src=":/icons/close.png"></a>')
-			if len(lines)>1:
-				message += '<br>' + '<br>'.join(lines)
-		else:
-			message = '<br>'.join(lines)
-		self.popup.showMessage(message, timeout=timeout)
-
-		left_pos = (self.view2().width()/2) - (self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(left_pos, 1))
-		return self.popup
 
 	def _debug_info(self):
 		errlog = {'ERRLOG:current_filters': self._current_filters,

@@ -70,11 +70,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('custom_task',  '',                'bool',     True  , {'hidden':True}),
 		    ('bid_days',   'Days Default',    'float',   True  , {'tip': TIP}),
 
-		    ('duration',   'Estimated Days',   'float',      True,
-		     {'cellContextMenu': task_menu.TaskDateMenu,
-		      'showMenuOnDoubleClick': False,
-		      'hidden': True,
-		      'tooltip': TIP}),
+##		    ('duration',   'Estimated Days',   'float',      True,
+##		     {'cellContextMenu': task_menu.TaskDateMenu,
+##		      'showMenuOnDoubleClick': False,
+##		      'hidden': True,
+##		      'tooltip': TIP}),
 
 ##		    ('duration_str',   'Assigned Time',   'str',      False,
 ##		     {'cellContextMenu': task_menu.TaskDateMenu,

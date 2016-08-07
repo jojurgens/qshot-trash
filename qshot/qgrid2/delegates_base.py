@@ -56,6 +56,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	             dark = None,
 	             **swallow):
 		assert parent is not None
+		assert colors is None
 		if TIMING:
 			tm = time.time()
 		if TIMING:
@@ -72,11 +73,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
-
-		self.setScheme(colors, dark)
+		self.dark = 'dark' in qshot._color_scheme()
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
-		self._gridPen.setColor(self._CACHED_COLORS['gridLines'].qcolor)
+		self._gridPen.setColor(self.cachedColors()['gridLines'].qcolor)
 
 		self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
@@ -94,28 +94,37 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
-	def setScheme(self, colors=None, dark=None):
-		self.dark = 'dark' in qshot._color_scheme()
+	def cachedColors(self, color=''):
 		gridColors = config_gui.look['colors']['grid']
+		if not hasattr(self, '_cachedColors') or gridColors['colors_updated_by_gui']:
+			self._cachedColors = {
+				  'rowSelected':     Color2(gridColors['rowSelected']),
+				  'rowHover':        Color2(gridColors['rowHover']),
+				  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
+				  'font_QColor':     Color2(gridColors['text']).qcolor,
+				  'textDimmed':      QtGui.QColor(175,175,175),
 
-		self._CACHED_COLORS = {
-			  'rowVerticalSelect': Color2(gridColors['rowSelected']).hsvChange(0, 20, 0),
-			  'rowVerticalSelectDark': Color2(gridColors['rowSelected']).hsvChange(0, 20, 10),
-			  'rowSelected':     Color2(gridColors['rowSelected']),
-			  'rowSelectedDark': Color2(gridColors['rowSelected']).hsvChange(200, 0, 10),
-			  'rowHover':        Color2(gridColors['rowHover']),
-			  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
-			  'fontQColor':      Color2(gridColors['text']).qcolor,
-		      'textDimmed':      QtGui.QColor(175,175,175),
+				  'rowLightRefactor': Color2(gridColors['rowLight']),
+				  'rowDarkRefactor':  Color2(gridColors['rowDark']),
+				  'gridLines':        Color2(gridColors['gridLines']),
+				  'textDimmed':       QtGui.QColor(175,175,175),
+				  'veryDimmed':       QtGui.QColor(140,140,140)
+				}
+			# hard coded hack to use lighter hover and selection colors if light gui
+			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
+				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
+				self._cachedColors['rowSelected'] = Color2(gridColors['light:rowSelected'])
 
-		      'rowLightRefactor': Color2(gridColors['rowLight']),
-		      'rowDarkRefactor':  Color2(gridColors['rowDark']),
-		      'gridLines':        Color2(gridColors['gridLines']),
-		      'textDimmed':       QtGui.QColor(175,175,175),
-		      'veryDimmed':       QtGui.QColor(140,140,140)
-			}
-		self._CACHED_COLORS['rowSelected_hover']     = self._CACHED_COLORS['rowSelected'].hsvChange(0, 10, 23)
-		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
+			self._cachedColors['rowSelectedDark']       = self._cachedColors['rowSelected'].hsvChange(200, 0, 10)
+			self._cachedColors['rowSelected_hover']     = self._cachedColors['rowSelected'].hsvChange(0, 10, 23)
+			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
+			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
+			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
+
+		if color:
+			return self._cachedColors[color]
+		else:
+			return self._cachedColors
 
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
@@ -129,7 +138,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		painter.setBrush(Qt.NoBrush)
 
-		pen = QtGui.QPen(self._CACHED_COLORS['gridLines'].qcolor)
+		pen = QtGui.QPen(self.cachedColors()['gridLines'].qcolor)
 		painter.setPen(pen)
 		#painter.setPen(self._gridPen)
 
@@ -422,7 +431,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		height = rect.height()
 
 		painter.save()
-		painter.setPen(self._CACHED_COLORS['fontQColor'])
+		painter.setPen(self.cachedColors('font_QColor'))
 
 		#if cell._rowSourceData.get('entity_type')=='Note'\
 		#   and cell._columnConfig['code']=='subject':
@@ -504,13 +513,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		if 'yet_another_color_config' in cell._columnConfig:
 			# how many ways is this done now?
 			color = cell._columnConfig['yet_another_color_config']
-			if color and columnCode not in self._CACHED_COLORS:
-				self._CACHED_COLORS.update({
+			if color and columnCode not in self.cachedColors():
+				self.cachedColors().update({
 				    columnCode: True,
 					'rowLightRefactor':        color,
 					'rowDarkRefactor':         color.hsvChange(0, 0, -5),
-##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        color.hsvChange(0, 15, -10)
 				})
 		elif columnCode.startswith('sched_')\
@@ -518,20 +527,20 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		   or columnCode == 'comp_week'\
 		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
 			_solan = Color2((69, 67, 100))
-			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
-				self._CACHED_COLORS.update({
+			if 'Shot>sm_schedule' not in self.cachedColors():
+				self.cachedColors().update({
 				    'Shot>sm_schedule': True,
 					'rowLight':        _solan,
 					'rowDark':         _solan.hsvChange(0, 0, -5),
-##			        'rowSelected':     self._CACHED_COLORS['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self._CACHED_COLORS['rowSelectedDark'].hsvChange(-10, 0, 0),
+##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
 					'rowHover':        _solan.hsvChange(0, 15, -10)
 				})
 
 		elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
-			if 'Shot>editorial' not in self._CACHED_COLORS:
+			if 'Shot>editorial' not in self.cachedColors():
 				color = Color2((72,63,77))
-				self._CACHED_COLORS.update({
+				self.cachedColors().update({
 				    'Shot>editorial': True,
 					'rowLight':        color,
 ##			        'rowSelected':     color.hsvChange(0, 15, 0),
@@ -543,11 +552,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif cell._columnConfig.columnGroup == 'Version'\
 		     or cell._columnConfig.code=='version_latest'\
 		     and qsconfig.VERSIONS_IN_SHOTLIST:
-			if 'Shot>Version' not in self._CACHED_COLORS:
+			if 'Shot>Version' not in self.cachedColors():
 				color = Color2((48,64,63))
 				color = Color2((56,64,63))
 				color = Color2((54,62,67))
-				self._CACHED_COLORS.update({
+				self.cachedColors().update({
 				    'Shot>editorial': True,
 					'rowLight':        color,
 ##			        'rowSelected':     color.hsvChange(0, 15, 0),
@@ -557,7 +566,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 
 		elif cell._columnConfig.datatype == 'task':
-			if 'task' not in self._CACHED_COLORS:
+			if 'task' not in self.cachedColors():
 				import qshot.configg.gui
 				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
 
@@ -565,7 +574,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##				color = Color2((54,64,53))
 				color = Color2(colorConfig)
 
-				self._CACHED_COLORS.update({
+				self.cachedColors().update({
 					'rowLight':        color,
 					'rowDark':         color.hsvChange(0, 0, -5),
 					'rowDark':         color.hsvChange(0, 0, -5),
@@ -582,9 +591,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif cell.get('textColor'):
 			fontColor = cell['textColor'].qcolor
 		elif 'Shot>' in cell._columnConfig.code:
-			fontColor = self._CACHED_COLORS['textDimmed']
+			fontColor = self.cachedColors()['textDimmed']
 		else:
-			fontColor = self._CACHED_COLORS['fontColor']
+			fontColor = self.cachedColors()['fontColor']
 
 		if cell._rowSourceData.get('entity_type')=='Note'\
 	       and 'new_value' not in cell._rowSourceData: # EventLog
@@ -607,22 +616,22 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		# selected
 		elif self.delegateConfig.get('verticalHighlight') == columnCode:
-			backgroundColor = self._CACHED_COLORS['rowVerticalSelect']#.qbrush
+			backgroundColor = self.cachedColors()['rowVerticalSelect']#.qbrush
 
 			if index.row()%2==0:
-				backgroundColor = self._CACHED_COLORS['rowVerticalSelectDark']
+				backgroundColor = self.cachedColors()['rowVerticalSelectDark']
 			self.__colorWhere = 1
 
 		elif self.delegateConfig['highlightSelectedRow']\
 	         and (option.state & QtGui.QStyle.State_Selected):
 			if index.row() % 2==0:
-				backgroundColor = self._CACHED_COLORS['rowSelectedDark']
+				backgroundColor = self.cachedColors()['rowSelectedDark']
 				if HOVER:
-					backgroundColor = self._CACHED_COLORS['rowSelectedDark_hover']
+					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
 			else:
-				backgroundColor = self._CACHED_COLORS['rowSelected']
+				backgroundColor = self.cachedColors()['rowSelected']
 				if HOVER:
-					backgroundColor = self._CACHED_COLORS['rowSelected_hover']
+					backgroundColor = self.cachedColors()['rowSelected_hover']
 
 			self.__colorWhere = 2
 
@@ -633,9 +642,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				return fontColor, backgroundColor
 			else:
 				if index.row() % 2==0:
-					backgroundColor = self._CACHED_COLORS['rowHover']
+					backgroundColor = self.cachedColors()['rowHover']
 				else:
-					backgroundColor = self._CACHED_COLORS['rowHover']
+					backgroundColor = self.cachedColors()['rowHover']
 			self.__colorWhere = 8
 
 		elif cell['backgroundColor']:
@@ -659,13 +668,13 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!
-					backgroundColor = self._CACHED_COLORS['rowDarkRefactor']
+					backgroundColor = self.cachedColors()['rowDarkRefactor']
 					self.__colorWhere = 9
 				else:
-					backgroundColor = self._CACHED_COLORS['rowLightRefactor']
+					backgroundColor = self.cachedColors()['rowLightRefactor']
 					self.__colorWhere = 10
 			else:
-				backgroundColor = self._CACHED_COLORS['rowLightRefactor']
+				backgroundColor = self.cachedColors()['rowLightRefactor']
 				self.__colorWhere = 11
 
 		if TIMING:

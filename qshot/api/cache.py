@@ -8,6 +8,12 @@ import _base as _base
 import db as db
 
 class CachedEntity(BasicDict):
+	def __init__(self, *args, **kwargs):
+		super(CachedEntity, self).__init__(*args, **kwargs)
+		self._ID = {'entity_type': self.entity_type,
+		            'code': self.code,
+		            'id': self.id}
+
 	def __repr__(self):
 		address = hex(int(id(self)))
 		#return "<CachedEntity {'type': '%s', 'code': '%s', 'id': %s} at %s>" \
@@ -264,8 +270,8 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
-		from qshot.api import Entity	
-		# hmm, so should we actually return Entity, or CachedEntity	
+		from qshot.api import Entity
+		# hmm, so should we actually return Entity, or CachedEntity
 		if isinstance(code_or_id, Entity):
 			if code_or_id.entity_type=='Project':
 				pass

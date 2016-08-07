@@ -1,0 +1,387 @@
+from PyQt4 import QtCore, QtGui
+
+##def makeAction(parent, label, callback=None, callback_args=None, icon='', tooltip='', enabled=True,
+##                checkable=False, checked=False, visible=True):
+'''
+# from spyder
+def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
+                  toggled=None, triggered=None, data=None, menurole=None,
+                  context=Qt.WindowShortcut, enabled=True):
+	"""Create a QAction"""
+	action = QAction(text, parent)
+	if triggered is not None:
+		parent.connect(action, SIGNAL("triggered()"), triggered)
+	if toggled is not None:
+		parent.connect(action, SIGNAL("toggled(bool)"), toggled)
+		action.setCheckable(True)
+	if icon is not None:
+		if isinstance(icon, (str, unicode)):
+			icon = get_icon(icon)
+		action.setIcon(icon)
+	if shortcut is not None:
+		action.setShortcut(shortcut)
+	if tip is not None:
+		action.setToolTip(tip)
+		action.setStatusTip(tip)
+	if data is not None:
+		action.setData(to_qvariant(data))
+	if menurole is not None:
+		action.setMenuRole(menurole)
+	#TODO: Hard-code all shortcuts and choose context=Qt.WidgetShortcut
+	# (this will avoid calling shortcuts from another dockwidget
+	#  since the context thing doesn't work quite well with these widgets)
+	action.setShortcutContext(context)
+	action.setEnabled(enabled)
+	return action
+'''
+
+def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
+               checkable=False, checked=False, visible=True, actionGroup=None,
+               actionName = None):
+	action = QtGui.QAction(parent)
+	action._actionName = actionName
+	action.setText(label)
+
+	if callback:
+		action.triggered.connect(callback)
+
+	if icon:
+		if not isinstance(icon, QtGui.QIcon):
+			qicon = QtGui.QIcon()
+			qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+			action.setIcon(qicon)
+		else:
+			action.setIcon(icon)
+
+	if tooltip:
+		action.setToolTip(tooltip)
+		action.setStatusTip(tooltip)
+##	elif actionName and hasattr(qshot.help, actionName):
+##		action.setToolTip(getattr(qshot.help, actionName))
+##		action.setStatusTip(getattr(qshot.help, actionName))
+
+
+	if not enabled:
+		action.setDisabled(True)
+
+	if checkable:
+		action.blockSignals(True)
+		action.setCheckable(True)
+		if checked is None:
+			checked = False
+		action.setChecked(checked)
+		action.blockSignals(False)
+
+	if actionGroup:
+		actionGroup.addAction(action)
+
+	parent.addAction(action)
+	return action
+
+def createSpacer(parent, width, height, expanding):
+	sizePolicy = (QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Expanding)[expanding]
+	if isinstance(parent, QtGui.QToolBar):
+		spacer = QtGui.QWidget()
+		spacer.setSizePolicy(sizePolicy, QtGui.QSizePolicy.Fixed)
+		if parent:
+			parent.addWidget(spacer)
+	else:
+		spacer = QtGui.QSpacerItem(width, height, sizePolicy)
+		if parent:
+			parent.addItem(spacer)
+	return spacer
+
+def setTextColor(widget, color):# helpers
+	'''Set text color (QPalette) on widget.
+	Call with ``setColor(None)`` to restore default.'''
+	pal = QtGui.QPalette(widget.palette())
+	if color is None:
+		color = QtGui.QPalette.windowText(pal).color()
+	else:
+		color = QtGui.QColor(color)
+	pal.setColor(QtGui.QPalette.Text, color) # replace Text w Base to set bg color, for example
+	widget.setPalette(pal)
+
+
+def setWidgetBackground(widget, warn=False, highlight=False, color=''):# helpers
+	'''Set background color on widget. Red for warning; yellow for highlight -
+	or roll your own (html format, eg *#FFFFD7*).
+
+	Call with ``setColor(False, False)`` to restore default.'''
+	"""
+	If gui is inside Maya, sets slightly different colors to match the dark color scheme.
+	"""
+	color = ''
+	#if warn:
+	if color:
+		widget.setStyleSheet('background-color: #'+color)
+	if highlight:
+		#color = 'maya' in sys.executable.lower() and
+		widget.setStyleSheet('background-color: #FFFFD7')
+	elif warn:
+		widget.setStyleSheet('background-color: #FF9797')
+	else:
+		widget.setStyleSheet('')
+
+##	pal = QtGui.QPalette(widget.palette())
+##	pal.setColor(QtGui.QPalette.Text, QtGui.QColor(color)) # replace Text w Base to set bg color, for example
+##	widget.setPalette(pal)
+
+def setTip(widget, tip):
+	widget.setToolTip(tip)
+	widget.setStatusTip(tip)
+
+
+def getComboValue(combo):
+	"""Returns the text of the currently selected combo menu item. This does *not*
+	give us whatever is written in the combo's lineEdit (if any)."""
+	import PyQt4.widgets.checkBoxCombo2015 as cb
+	if isinstance(combo, cb.CheckBoxCombo):
+		return combo.getCheckedData()
+	return combo.itemText(combo.currentIndex())
+
+def getValue(widget, combo2=False):#, setGetHack=False):
+	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit.'''
+	#combobox->itemData(combobox->currentIndex())
+	try:
+		QSTRING = QtCore.QString
+	except:
+		QSTRING = basestring # pyside
+
+
+	if hasattr(widget, 'getValue') and not isinstance(widget, QtGui.QSpinBox):
+		if 'details_widgets.CompletionTextEdit' in str(widget):
+			return widget.getValue()
+		print 'WARNING - qthelpers.getValue(): Widget %s already has a getValue method' % (str(widget))
+##		if setGetHack:
+##			return widget.getValue()
+
+	if isinstance(widget, QtGui.QLineEdit):
+		return unicode(widget.text())
+
+	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+		return widget.value()
+
+	elif isinstance(widget, (QtGui.QPlainTextEdit, QtGui.QTextEdit)):
+		return unicode(widget.toPlainText())
+
+	elif isinstance(widget, QtGui.QTextBrowser):
+		return unicode(widget.toPlainText())
+
+	elif isinstance(widget, QtGui.QLabel):
+		return unicode(widget.text())
+
+	elif isinstance(widget, QtGui.QDateTimeEdit):
+		return widget.date()
+
+	elif isinstance(widget, QtGui.QCalendarWidget):
+		return widget.selectedDate().toPyDate()
+
+	elif isinstance(widget, QtGui.QComboBox):
+		if combo2:
+			return getComboValue(widget)
+		# 2.3: 	if not widget.currentText():
+		# 2.4: if widget.lineEdit() is None:
+		if not widget.currentText():
+			print 'qthelpers.getValue(): combo has no lineEdit; currentText wont work'
+		value = widget.currentText()
+		if isinstance(value, QSTRING):
+			return unicode(value)
+		else:
+			# can ComboBox values be in float?
+			return value
+	elif isinstance(widget, (QtGui.QRadioButton, QtGui.QCheckBox)):
+		return widget.isChecked()
+	elif widget.__class__.__name__ == 'PathWidget': # qshot widgets
+		return widget.text()
+	elif hasattr(widget, 'getValue'):
+		return widget.getValue()
+	raise TypeError('qthelpers.getValue(): Unsupported widget type: ' + str(type(widget)).split("'")[1])
+
+
+def setValue2(widget, value, blockSignals=True, useSetValueMethod=True):
+	setValue(widget, value, blockSignals, useSetValueMethod)
+
+def setValue(widget, value, blockSignals=False, useSetValueMethod=False):#, setGetHack=False):#, errors='strict'):
+	'''Returns the value of a form widget (QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit'''
+	if hasattr(widget, 'setValue') \
+	   and not isinstance(widget, QtGui.QSpinBox):
+		if useSetValueMethod:
+			return widget.setValue(value, blockSignals)
+		else:
+			print 'Warning: Widget %s already has a setValue method' % (str(widget))
+
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
+
+##		if setGetHack:
+##			return widget.setValue(value, blockSignals=blockSignals)
+
+	def to_str(value):
+		if isinstance(value, (int, float, long)):
+			value = unicode(value)
+		if value is None:
+			value = ''
+		return value
+
+	if isinstance(widget, (QtGui.QLineEdit,
+	                       QtGui.QLabel)):
+		widget.setText(to_str(value))
+
+	elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
+		widget.setValue(value)
+
+	elif isinstance(widget, QtGui.QPlainTextEdit):
+		widget.setPlainText(to_str(value))
+
+	elif isinstance(widget, QtGui.QTextEdit):
+		widget.setText(to_str(value))
+
+	elif isinstance(widget, QtGui.QComboBox):
+		setComboValue(widget, value, blockSignals)
+
+	elif isinstance(widget, (QtGui.QCheckBox, QtGui.QRadioButton)):
+		if value is None:
+			value = False
+		widget.setChecked(value)
+
+	elif isinstance(widget, QtGui.QDateEdit):
+		import datetime as dt
+		#if value is None:
+		#	widget.setDate(None)
+		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):
+			if blockSignals:
+				widget.blockSignals(signalsBlocked)
+			raise TypeError('Value must be instance of datetime, QDateTime or QDate')
+
+		# hack this shit for now (qshot sidebar)
+		#year, month, date = int(value[:4]), int(value[5:7]), int(value[8:10])
+		#datetime.strptime('Jun 1 2005  1:33PM', '%b %d %Y %I:%M%p')
+
+		#widget.setDate(QtCore.QDate(value))
+		#widget.setDateTime(QtCore.QDateTime(value))
+
+		widget.setDate(QtCore.QDate(value))
+		widget.setDateTime(QtCore.QDateTime(value))
+		#widget.setDate(QtCore.QDate(year, month, date))
+
+	else:
+		if blockSignals:
+			widget.blockSignals(signalsBlocked)
+		raise TypeError('Unsupported widget type: ' + str(type(widget)).split("'")[1].split("'")[0])
+
+	if blockSignals and not isinstance(widget, QtGui.QComboBox):
+		widget.blockSignals(signalsBlocked)
+
+def setComboValue(widget, value, blockSignals, addMissing=None, skipMissing='NOT IMPLEMENTED'):
+	"""Sets given value on combo.
+
+	Will add given value to combo if it doesn't exist, as long as ``addMissing
+	isn't ``False``. If it si ``None`` (default) the value will be inserted, but a
+	warning is printed"""
+	if blockSignals:
+		signalsBlocked = widget.signalsBlocked()
+		widget.blockSignals(True)
+	if isinstance(value, int):
+		widget.setCurrentIndex(value)
+	else:
+		sat_value = False
+		comboItems = [widget.itemText(i) for i in range(widget.count())]
+		for i, itemText in enumerate(comboItems):
+			#if itemText in ('styggen','fisken','fjong bavian'):
+			#	print "'%s', '%s' - %s" % (itemText, value, itemText==value),
+			if itemText==value: # itemText in ('styggen','fisken','fjong bavian')
+				widget.setCurrentIndex(i)
+				sat_value = True
+				#if itemText in ('styggen','fisken','fjong bavian'):
+				#	print 'YEAH'
+				break
+			#if itemText in ('styggen','fisken','fjong bavian'):
+			#	print
+		if not sat_value and addMissing is not False:
+			# Add given values to combo. This is really stupid and ought to be
+			# removed. Just print a warning for now.
+			if addMissing is None:
+				print 'qth.setComboValue - adding new value', widget.objectName(), value
+			if not comboItems:
+				widget.insertItem(0, '')
+				widget.insertItem(1, value)
+				widget.setCurrentIndex(1)
+			else:
+				widget.insertItem(len(comboItems), value)
+				widget.setCurrentIndex(len(comboItems))
+	if blockSignals:
+		widget.blockSignals(signalsBlocked)
+##				# given value doesnt exist in combo. Set it in the lineEdit
+##				# if combo is editable
+##				if widget.isEditable():
+##					#widget.insert(value)
+##					#widget.lineEdit().setText(value)
+##					widget.insert(value)
+##				else:
+##					if errors=='ignore':
+##						raise ValueError("Cannot set value '%s' on combo"%value)
+
+def findTopParent(widget):
+	'''Recurse up the widget hierarchy until we find the top widget - NOT WINDOW'''
+	papa = widget.parent()
+	for i in range(100):
+		try:
+			granpa = papa.parent()
+		except:
+			print 'parent() method error', papa
+			granpa = papa.parent
+
+		if isinstance(granpa, QtGui.QWidget) and not isinstance(granpa, QtGui.QMainWindow):
+			papa = granpa
+		else:
+			return papa
+
+
+
+def addWidgetToolTips(parentWidget):
+	"""Add a tooltip to all children of ``parentWidget``, showing the objectName and
+	path to widget, ."""
+	def widgetShortName(w):
+		return str(w)[1:].split(' ')[0]\
+	           .replace('PyQt4.QtGui.','')\
+	           .replace('PySide.QtGui.','')\
+	           .replace('qshot.','')
+
+	for w in parentWidget.findChildren(QtGui.QWidget):
+		widgetType = str(w)[1:].split(' ')[0].replace('PyQt4.QtGui.','')
+		objectName = w.objectName()
+
+		daddies = []
+		daddy = w
+		i = 0
+		while i < 20 and daddy is not None:
+			daddy = daddy.parent()
+			if daddy is not None:
+				daddies.append('%s <b>%s</b>' % (widgetShortName(daddy), daddy.objectName() or '?'))
+				i += 1
+
+		tooltip = '%s "<b>%s</b>"<br>' % (widgetShortName(w), w.objectName() or '?')
+		tooltip += '<br>'.join(daddies)
+		w.setToolTip(tooltip)
+
+##def findByAddress(parentWidget, address='', found=None):
+##	"""Find a widget under ``parentWidget`` by its memory address eg *0xa0db500*.
+##	This is to be able to identify stylesheet errors where Qt will just print
+##	*Could not parse stylesheet of widget 0xa0db500* and similar"""
+##	if not address:
+##		address, ok = QtGui.QInputDialog.getText(parentWidget, 'Find Widget',
+##		                                         'Enter address:')
+##	address = address.lower()
+##	for w in parentWidget.findChildren(QtGui.QWidget):
+##		print w
+##		widgetAddress = hex(id(w))[:-1]
+##		if widgetAddress.lower() == address:
+##			return w
+####			raise Exception(str(w.objectname())) # yah yah yah - just breakpoint here and deal with it
+##		#for w in w.findCh	ildren(QtGui.QWidget):
+##		i = 0
+##		daddy = w.parent()
+##		while i < 20 and daddy is not None:
+##			gabbab = findByAddress(w, address)

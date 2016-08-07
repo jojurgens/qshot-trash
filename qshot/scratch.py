@@ -193,67 +193,6 @@ if 1:
 ##		if editItem:
 ##			self.eeditor.setCurrentItem(editItem)
 ##			self.eeditor.editItem(editItem)
-"""
-def copyLink(widget, entities, setClipboard=True, **kwargs):
-	#if not all([e['entity_type'] in ('Shot','Asset','Version')]
-	if 'time_called' in kwargs:
-		' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
-	tm = time.time()
-	if not entities:
-		entities = widget.currentPage().get_selected_entities()
-	if not entities:
-		return ''
-	entity_type = set([x['entity_type'] for x in entities])
-	if len(entity_type) > 1:
-		QtGui.QMessageBox.warning(widget, 'Warning',
-		                          'Can only copy one entity type at a time',
-		                          QtGui.QMessageBox.Ok)
-	entity_type = entity_type.pop()
-
-	projectname = set([x.get('projectname') for x in entities])
-	ids = map(str, [x['id'] for x in entities])
-	codes = [x['code'] for x in entities]
-	len_codes = len(','.join(codes))
-
-	links = ','.join(codes)
-	link_attr = 'code'
-	if len(links) > 60 \
-	   or entity_type not in ('Sequence','Shot','Take','Asset'):
-		links = ','.join(ids)
-		link_attr = 'id'
-
-	# eg qshot://hakkebakke/Shot/code=q008.7_s042.0
-	#    qshot://hakkebakke/Shot/id=24645,26002,24648,24649 ...
-	url = 'qshot://%s/%s/%s=%s' % (list(projectname)[0], entity_type, link_attr, links)
-
-	if setClipboard:
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(url)
-		print ' .-.-.-. copyLink', round(time.time()-tm), 'done'
-
-		urlText = url
-		if len(url)>80:
-			urlText = url[:80]+'...'
-		message = ('<b>Copied URL for %i selected %s '
-			       'to memory:</b><br>%s') \
-			      % (len(entities), entity_type.lower()+'s', urlText)
-		widget.show_info_popup(message, 3000)
-	return url
-
-def pasteLink(widget):
-	text = QtGui.QApplication.clipboard().text()
-	if text.startswith('qshot://'):
-		widget.show_info_popup(('<b>Paste URL:</b><br>'+text), 2000)
-		QtGui.QApplication.processEvents()
-
-		projectname, entity_type, values = \
-			text.strip().replace('qshot://','').split('/')
-		widget.setPage(entity_type, projectname,
-			           after_switch_args={'setUrl': values})
-	else:
-		widget.show_info_popup(('No Qshot URL in paste'), 2000)
-"""
-
 
 
 def qtrayGAGA(parent, button):
@@ -409,72 +348,12 @@ def show_multi_edit_gui(parent_menu):
 				                         'value':value['value']})
 	dialog.goBaby.connect(save)
 
-
-
-
-
-##if __name__=='__main__':
-##	import qshot.sql.model as m
-##	take = m.Take.query(m.Take).filter_by(code='q002.0_s004.0_Test_t1').first()
-##	set_main_take(take)
-
-
-
-
-
-##def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
-##               checkable=False, checked=False):
-##	action = QtGui.QAction(parent)
-##
-##	action.setText(label)
-##
-##	if callback:
-##		action.triggered[bool].connect(callback)
-##
-##	if icon:
-##		qicon = QtGui.QIcon()
-##		qicon.addPixmap(QtGui.QPixmap(icon), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-##		action.setIcon(qicon)
-##
-##	if tooltip:
-##		action.setToolTip(tooltip)
-##		action.setStatusTip(tooltip)
-##
-##	if not enabled:
-##		action.setDisabled(True)
-##
-##	#if checkable or checked:
-##	action.setCheckable(checkable)
-##	if checked:
-##		action.setChecked(True)
-##
-##	parent.addAction(action)
-
-
-##def find_takes(fancyfilters, text_search=''):
-##	import qshot.api.query as api_query
-##	query = api_query.Query Set('Take',
-##		                       fancyfilters = fancyfilters,
-##		                       joinedload = joinedload)
-##
-##	takes = query.extract()
-##	for t in takes:
-##		if not t['shotname']:
-##			t['shotname'] = t['code'][:13]
-##
-##	#versions = add_master_version('Take', takes,
-##	#                              kwargs.get('step', 'shoot'), inject=True)
-##	return takes
-
 import qshot
 if qshot.QGRID1:
 	import qshot.qgrid.config as QGRID_CONFIG2
 else:
 	import qshot.qgrid2.config as QGRID_CONFIG2
 import qshot.config_tasks
-
-
-
 
 STEP_PROGRESS = {
     'layout': 10,
@@ -535,7 +414,7 @@ def StatusDelegate__paint(self, painter, option, index):
 	   and cell.value.code not in ('rej', 'omt','hld'):
 		draw_progress_bar(painter, cell, x, y+16, w, 2)
 
-	painter.setPen(self._CACHED_COLORS['fontColor'])
+	painter.setPen(self.cachedColors('fontColor'))
 
 	if cell['pixmap']:
 		if w > 30:
@@ -601,7 +480,7 @@ def CurrentStepDelegate__paint(self, painter, option, index):
 ##		else:
 ##			return
 
-	painter.setPen(self._CACHED_COLORS['fontColor'])
+	painter.setPen(self.cachedColors('fontColor'))
 
 	try:
 		cell['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

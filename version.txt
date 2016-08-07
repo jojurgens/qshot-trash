@@ -3,6 +3,70 @@
 doc:3.0-beta11
 released:2025-xx-xx
 
+3.0-beta16
+------------------------------
+Sync with 2.6.1n
+
+* TRIPLETEX GIGA REFACTOR
+* Import edl stuff
+* IPython
+* Stylesheet & colors
+* QLOAD: Doing multi-load
+
+**MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
+
+**QLOAD**
+ - Doing multi load
+ - Register files directly without dialog when outside Maya
+
+**SQL MAINTENANCE**
+ - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
+ - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
+ - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
+
+**API**
+ - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+ - dont pass column names with underscore to `set_relationship_attr()`
+ - Clean return from `sb._update_declarative()`
+
+**SQL**
+ * Added `Task.master_task`
+ * Fix EventLog record in separate file
+ * Raise exceptions on session commits if dev
+ * dont try/except and model reconnect when commit() fails (should be debug config)
+ * qshot.ASSETFILE - replace all use of 'Assetfile'
+    
+**GUI**
+ * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
+ * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
+ * toolbar DebugMenu	 
+ * Clean/bugfix SideBar SeqList
+ * Cleanup header buttons; LinkMenu
+ * Removed SolanAnimaticTab
+ * Restored memoryInfo to statusBar
+ * ProjectPage bugfixes; updated reloading/injecting grid
+ * **EntityPage_Gui PANE:**
+   - added `_paneContainers()`, `_paneContainer()`
+   - `hidePane()`, `showPane()`, `paneVisible()` 
+   - `hasPane()`, `togglePane()`
+ * **COLORS/STYLESHEET:**
+  - Cleaning grid colors, make settable by gui
+  - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
+
+**MISC**
+ * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+ * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
+ * Refactor/clean set_seq_tasks
+ * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
+ * qrender.submit.renderargs sys.path hack
+ * removed thumbnail.all; deprecated thumbnail.thumb_hacks
+ * scan_folders4.scan_shot() fix thumbnail
+ * thumbnail refresh/seq thumbs works
+ * warnings cleanup
+ 
+ 
+
+
 3.0-beta15c - 2016-07-21
 ---------------------------
 * scan_versions thumbnail fail
@@ -157,6 +221,19 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 
 ==================================================
+
+2.6.1j - 2016-06-28
+* Yet another hacky Rv playback fix, for Elias animatic
+
+2.6.1j - 2016-06-20
+* Show bid_days on Olsenbanden 
+
+2.6.1i - 2016-06-20
+* Solan 3 details config (asset combos)
+
+2.6.1h - 2016-06-15 
+* Sync with 3.0-beta14b
+* Change from Python26 to Python27
 
 2.6.1g - 2016-06-15
 * Sync with 3.0-beta14 

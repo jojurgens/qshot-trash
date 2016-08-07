@@ -4,8 +4,7 @@ import UserDict
 import inspect
 import database_config
 import UserDict
-
-
+import warnings
 
 # ------------------------------------------------------------------------------
 # Set the default Qt version. This will be switched automatically to PySide
@@ -24,12 +23,14 @@ elif any([x in sys.executable.lower() for x in ('MAYA SCHMAYA', 'hiero', 'nuke')
 MAYA = 'maya' in sys.executable.lower()
 
 # ------------------------------------------------------------------------------
+_version_txt = os.path.dirname(__file__) + '/version.txt'
+if not os.path.exists(_version_txt):
+	_version_txt = os.path.dirname(os.path.dirname(__file__)) + '/version.txt' # cxfreeze
+
 
 def _get_version_info():
-	opd = os.path.dirname
-	_version = opd(__file__) + '/version.txt'
 	try:
-		_FILE = open(_version, 'r')
+		_FILE = open(_version_txt, 'r')
 		_text = _FILE.read().split('\n')
 		_FILE.close()
 		__version__	 = _text[0].strip()
@@ -127,11 +128,12 @@ class Application(object):
 		else:
 			self._parent_widget = widget
 
-		self.THINGS = {}
+		self.THINGS = {'popupThing':None}
 		self.PAGES = {}
 		self.SUBPAGES = {}
 		self.APP_WIDGETS = {}
 		self.window = None
+		self._styled_widgets = {}
 
 		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
@@ -264,6 +266,22 @@ class Application(object):
 		if plastique:
 			self.qapplication().setStyle('Plastique')
 
+	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
+		import weakref
+		self._styled_widgets.setdefault(name, {})
+		if str(widget) not in self._styled_widgets[name]:
+			self._styled_widgets[name][str(widget)] = [weakref.proxy(widget), None]
+		import qshot.configg.colors.dark_stylesheet as css
+		style = getattr(css, name)
+		if not style:
+			warnings.warn('No stylesheet named %s exists' % name)
+		else:
+			if callable(style):
+				style = style(*args, **kwargs)
+			widget.setStyleSheet(style)
+		self._styled_widgets[name][str(widget)][1] = style
+		return style
+
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
 		qapp = self.qapplication()
 		if not self.window:
@@ -376,6 +394,69 @@ class Application(object):
 		dlg.show()
 
 		self.raise_exception(exception)
+
+
+	def hidePopupThing(self):
+		if self.THINGS['popupThing']:
+			from qshot.qt import isdeleted
+			if not isdeleted(self.THINGS['popupThing']):
+				self.THINGS['popupThing'].hide()
+				self.THINGS['popupThing'].deleteLater()
+
+	def showPopupThing(self, message, timeout=4000, parent=None,
+	                   underMouse=False, point=None, dev=False,
+	                   closable=False, undoable=False, undo_callback=None, *x, **xx):
+		# Moved from Qshot MainWindow
+		#self._log.debug('')
+		from qshot.qt import QtCore
+		import qshot.qt.gpl.message as pop
+		window = self.window
+		self.hidePopupThing()
+
+		if not message:
+			# just keep popup hidden
+				return None
+		if dev and 'qshot-dev' not in __file__:
+			return
+
+		if timeout<100:
+			warnings.warn('popup timeout is in microseconds')
+
+		if isinstance(message, (list,tuple)):
+			message = '<br>'.join(message)
+
+		if closable or undoable:
+			message += ' <img src=":/icons/transparent.png"> '
+			if undoable:
+				message += '<a href="Undo">Undo</a> <img src=":/icons/transparent.png"> '
+			if closable:
+				message += '<a href="X"><img src=":/icons/close.png"></a>'
+
+		if underMouse or point:
+			parent = parent or window
+			popup = pop.PopupMessageWidget(parent)
+			popup.showMessage(message, timeout=timeout)
+			if point:
+				point = parent.mapFromGlobal(point)
+				popup.updatePosition(point=point)
+			else:
+				popup.updatePosition(underMouse=True)
+			self.THINGS['popupThing'] = popup
+
+		else:
+			# Fix later: this will only work with Qshot mainWindow
+			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
+			popup = pop.PopupMessageWidget(parent)
+			popup.showMessage(message, timeout=timeout)
+			left_pos = (parent.width()/2) - (popup.width()/2)
+			popup.updatePosition(QtCore.QPoint(left_pos, 10))
+
+		self.THINGS['popupThing'] = popup
+
+		if undoable and undo_callback:
+			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
+			popup.linkActivated.connect(undo_callback)
+		return popup
 
 	def setBusyCursor(self, restore=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer
@@ -792,7 +873,7 @@ def _init_qt():
 
 
 def show_splashscreen(filename):
-	with open(os.path.dirname(__file__) + '/version.txt', 'r') as f:
+	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
 		detailed_version  = _text[1]

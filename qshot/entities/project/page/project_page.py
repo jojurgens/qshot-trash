@@ -119,12 +119,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# Rerouted from entity_page_SCRATCH._after_grid_selection_changed_DATA()
 		# We do that so we can set breakpoints in one place to track all sub page loading
 		if not self.details:
-			# bah, crappy code - can do better:
-			details = self.sidePanel.tabs['Fuxk UO']
-			if isinstance(details, project_details.Details):
-				self.details = details
-			else:
-				return
+			# ugly hack, but this page will be rewritten anyway, so dont bother
+			self.details = self.sidePanel.tabs['Fuxk UO']
+
+		if 'LazyWidget' in str(self.details):
+			if rows:
+				self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
+			return
+
 		if rows:
 			self.details.load([x.sourcedata for x in rows])
 			self.widget.signal_go_to_project.emit(rows[0].sourcedata, False)
@@ -335,8 +337,6 @@ def pretty_number(n):
 
 
 class ProjectWindow(QtGui.QMainWindow):
-	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 	def __init__(self, parent):
 		self._tm = time.time()
 		super(ProjectWindow, self).__init__(parent)
@@ -368,22 +368,5 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	ProjectWindow.launch(parent=None)
-##	from qshot.gui.main_config import Config
-##	#qapp = QtGui.QApplication([])
-##	class ProjectWindow(QtGui.QMainWindow):
-##		_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-##		_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
-##	window = ProjectWindow(None)
-##	config = Config(window)
-##	window.config_global = config
-##	print config
-##	page = Page(window,
-##	            app_id = ('qScripts', 'qShot_2.4'),
-##	            project = {'code': 'HACK SHIT', 'config': {}},
-##	            projectname = 'HACK SHIT',
-##	            config_global = config)
-##	window.setCentralWidget(page.widget)
-##	page.build()
-##	window.show()
 	print 'BUILD WINDOW', round(time.time()-tm, 3)
 	qapp.exec_()

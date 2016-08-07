@@ -1,25 +1,33 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
+import sys
 import socket
 import qshot
 from qshot import sdict
-NO_CHROME = False#socket.gethostname().lower() not in ('knut','stasjon70','stasjon50','sm05')
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)
 LIGHT_SLATE_GREY = (119,136,153)
 SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
-BASE_COLOR = 65
-TEXT = 220,220,220
-NOISY = False
-DARK_WINDOW = False
-a,b,c = 220,180,240
-if not NO_CHROME:
-	a,b,c = 220,220,240
 
-fancy_tooltip = False
-fancy_tooltip2 = False
+BASE = 55
+WINDOW = 65
+TEXT = 220
+
+_NOISY = False
+
+a,b,c = 220,180,240
 
 _no_chrome_combo = False
+
+
+def css_color(color):
+	if isinstance(color, (int,long)):
+		return 'rgb(%s,%s,%s)' % (color,color,color)
+	elif isinstance(color, (tuple, list)):
+		return 'rgb(%s,%s,%s)' % (color[0],color[1],color[2])
+	else:
+		return color
+
 
 look = sdict(**{
     'colors': sdict(**{
@@ -27,16 +35,17 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': 55,
+        'base': BASE,
 
-        'window': 65,
+        'window': WINDOW,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons.
         'button': 80,
 
-        'text':         TEXT,# 220
+        'text':         TEXT,
+        'textNegative': [220,20][TEXT>150],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -58,22 +67,30 @@ look = sdict(**{
         'viewBackground': 60,# QTreeView,part with no rows
         'viewButtonText': (222,1,1),# not in use
 
+        # a few specific colors used by the stylesheet
+        #'scrollBarHandle':
+
         'grid': {
-            'gridLines':   (55,55,55),
-	        'rowLight':     (65,65,65),
-	        'rowDark':    (57,57,57),
-	        #'rowSelected': (61,81,53),
-	        #'rowSelectedBlue': (57,102,157),
-	        'rowSelected': (255,1,255),
-	        'rowSelectedBlue': (1,255,255),
+            # colors must be tuples or string - if it's just a single int, Qt named colors will be used
+            'gridLines':   (BASE,BASE,BASE),
+	        'rowLight':    (WINDOW,WINDOW,WINDOW),
+	        'rowDark':     (WINDOW-8,WINDOW-8,WINDOW-8),
+            'text':        (TEXT, TEXT, TEXT),
+	        'rowSelected': (1,1,1),
+	        'rowSelectedBlue': (1,1,1),
 	        'rowHover':    (36,50,87),
-	        #'rowHoverLight':    (136,1,1),
-	        #'rowHoverDark':    (1,1,187),
-	        'hoverCells':  (62,76,52)
+	        'hoverCells':  (62,76,52),
+
+            'light:rowHover': (255,251,209),
+            'light:rowSelected': (218,234,254),
+
+            # This is set by the interactive color editor gui, to force updating the delegates' cached colors:
+            'colors_updated_by_gui': False,
 	    },
 
+
         'accordion':{
-            'show_border': NOISY,
+            'show_border': _NOISY,
             'border_color': 11,# w:200
 
             'fill_header':    True,
@@ -121,7 +138,7 @@ look = sdict(**{
             )
     }),
 
-    'documentMode': not NOISY,
+    'documentMode': not _NOISY,
     'style': 'Plastique',
     'stylesheets': {
         'header': '''
@@ -151,9 +168,10 @@ look = sdict(**{
                         padding-bottom: 1px;
                         font-weight: bold}''',
 
-        'header_menu': """
+
+	'header_menu': """
                 QMenu {
-                   background-color: rgb(55,55,55);
+                   background-color: %s;
                    margin: 2px; /* some spacing around the menu */
                 }
                 QMenu::item {
@@ -163,7 +181,8 @@ look = sdict(**{
                 }
                 QMenu::item:selected {
                     color: orange;
-                }""",
+                }""" % css_color(BASE),
+
         'tooltip': ('QToolTip { color: black; '
                     'background-color: rgb(245,234,178); '
                    ' border: 1px solid black; }'),
@@ -186,7 +205,7 @@ look = sdict(**{
 
         'viewButtons': """
                 QPushButton {
-                    border: 1px solid rgb(50,50,50);
+                    border: 1px solid BASE;
                     %s
                     min-width: 30px;
                     min-height: 18px;
@@ -202,7 +221,7 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                                       stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-                }""",
+                }""".replace('BASE', css_color(BASE)),
 
         'noChromeCombo': ['',"""
                 QComboBox {
@@ -218,7 +237,6 @@ look = sdict(**{
                  }"""][_no_chrome_combo]
     },
 })
-look['colors']['grid']['text'] = look['colors']['text']
 
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
@@ -257,12 +275,17 @@ def ding_dong_diddle(data):
 
 DARKSTYLE = True
 
-def default_stylesheet(darkstyle=DARKSTYLE):
-	import qshot
-	import sys
+def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 	import dark_stylesheet as css
+	if reload_css:
+		reload(css)
+
+	# qrc is imported inside this function, instead of the module,
+	# because we dont want to import Qt when the color config modules are
+	# imported at startup
+	# todo: this should happen elsewhere
 	import qshot.ui.icons_gui.gui_qrc
-	#return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
+
 	if darkstyle:
 		try:
 			if qshot.QT_VERSION == 'PyQt5':
@@ -283,32 +306,22 @@ def default_stylesheet(darkstyle=DARKSTYLE):
 		                                           css.QSPLITTER)
 #		if not qshot.QT_VERSION == 'PyQt5':
 		stylesheet += css.DARK_COMBO
-
-		c_base = look.colors.base
+		c = look.colors
+		c_base = c.base
 		base            = css_color(c_base)
 		dark_tab_line   = base#css_color(c_base-5)
 		#dark_tab_line   = css_color(c_base-5)
-		window          = css_color(look.colors['window'])
-		stylesheet = stylesheet.replace('[BASE]', base)\
-		                       .replace('[SCROLLBAR_HANDLE]', 'rgb(78,78,78)')\
-		                       .replace('[WINDOW]', window)\
-				               .replace('[QHEADER_BGCOLOR]', 'rgb(80,80,80)')\
-				               .replace('[QHEADER_COLOR]', 'rgb(80,80,80)')\
-				               .replace('[QHEADER_TEXTCOLOR]', 'rgb(220,220,220)')\
-		                       .replace('[DARK_TAB_LINE]', dark_tab_line)
+		window          = css_color(c.window)
+		stylesheet = stylesheet.replace('[BASE]',             css_color(c_base))\
+		                       .replace('[SCROLLBAR_HANDLE]', css_color(c.button))\
+		                       .replace('[WINDOW]',           window)\
+				               .replace('[QHEADER_BGCOLOR]',  css_color(c.button))\
+				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
+				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
+		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)
 		return stylesheet
 	else:
 		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT
 
-	# note that this is defined in a function,not in main namespace,because we
-	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc
 	return CHECKBOX
-
-def css_color(color):
-	if isinstance(color, (int,long)):
-		return 'rgb(%s,%s,%s)' % (color,color,color)
-	elif isinstance(color, (tuple, list)):
-		return 'rgb(%s,%s,%s)' % (color[0],color[1],color[2])
-	else:
-		return color

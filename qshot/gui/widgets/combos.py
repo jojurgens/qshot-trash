@@ -109,7 +109,6 @@ class ArtistCombo(EntityCombo2):
 class SequenceComboLayout(QtGui.QFrame):
 	__logname = 'qgui.widgets.SequenceComboLayout'
 	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	def __init__(self, parent):
 		super(SequenceComboLayout, self).__init__(parent)

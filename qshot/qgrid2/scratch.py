@@ -12,9 +12,9 @@ if 1:
 		def emit_signal(signal, *args):
 			name = str(signal).split(' ')[2]
 			try:
-				self.__signal(u'emit %s(*%s)' % (name, args))
+				self.__debug(u'emit %s(*%s)' % (name, args))
 			except:
-				self.__signal(u'emit %s(...)' % name)
+				self.__debug(u'emit %s(...)' % name)
 
 			signal.emit(*args)
 		# -----------------------------------------------------
@@ -271,7 +271,7 @@ def injectRow(controller, rowData):
 	model.setupModelData()
 	if grouping:
 		controller.setGroupingNEW(grouping)
-		
+
 if __name__=='__main__':
 	#from model import _demo
 	#_demo()

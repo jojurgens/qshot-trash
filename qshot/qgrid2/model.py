@@ -258,7 +258,6 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	DATA_EDITED = QtCore.pyqtSignal(object, object, object, int)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing
@@ -389,7 +388,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		# qshot specific - extract
 
 		# Emit the data changed signal, which will be picked up by someone...?
-		self.__signal('emit DATA_EDITED')
+		self.__debug('emit DATA_EDITED')
 		self.DATA_EDITED.emit(cell._columnConfig,  cell._rowSourceData,
 				              newValue, int(time.time()))
 		if qsconfig.PRINT_SETTING_DATA:

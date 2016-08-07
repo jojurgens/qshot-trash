@@ -55,25 +55,21 @@ class PageManager(QtGui.QWidget):
 	         'Version':{},
 	         'Movie':{},
 	         'Playlist': {},
-	         'Assetfile':{}}
+	         qshot.ASSETFILE:{}}
 
 
 	_topShitBangs = ['Help', 'Project', 'User', 'Task', 'Note']
 	_pageOrder = ['Overview', 'Asset', 'Sequence', 'Shot', 'Take', 'Version',
-	              'Assetfile', 'Movie']
+	              qshot.ASSETFILE, 'Movie']
 
 	__debug = loggers.make_logger(_LOGNAME)
 	__debug2 = loggers.make_logger(_LOGNAME, 2)
-
-	__signal = loggers.register_logger(_LOGNAME+'.signals').warn
-	__error = loggers.register_logger(_LOGNAME+'.signals').error
 
 	signal_go_to_project          = QtCore.pyqtSignal(object, bool)
 	signal_command                = QtCore.pyqtSignal(str, dict)
 	signal_set_window_title       = QtCore.pyqtSignal(str)
 	signal_set_url                = QtCore.pyqtSignal(dict)
 	signal_show_message           = QtCore.pyqtSignal(str, str, str)
-	signal_show_info_popup        = QtCore.pyqtSignal(str, int)
 
 	signal_data_loaded                          = QtCore.pyqtSignal(object)
 	signal_view_doubleclicked                   = QtCore.pyqtSignal(object, object)
@@ -200,9 +196,6 @@ class PageManager(QtGui.QWidget):
 		page.widget.signal_show_message.connect(
 	        lambda *x: EMIT('signal_show_message',
 		                    self.signal_show_message, *x))
-
-		page.widget.signal_show_info_popup.connect(
-	        lambda *x: EMIT('signal_show_info_popup', self.signal_show_info_popup, *x))
 
 
 	def emit_signal(self, name, signal, *args):

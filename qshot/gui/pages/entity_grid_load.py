@@ -19,13 +19,15 @@ PRINT_TIMING_OH_YEAH = True
 
 class GridLoader(object):
 	"""Handles all communication between grid and api"""
-	__debug = loggers.register_logger(_LOGNAME+'.LoadGrid').debug
-	__info = loggers.register_logger(_LOGNAME+'.LoadGrid').info
+	_log = loggers.register_logger(_LOGNAME+'.LoadGrid')
 	_loadlog = loggers.LOADLOG
 	_loadlog2 = loggers.LOADLOG2
 
 	def __init__(self, grid, APP, project):
-		self.grid = grid
+		self.parent = grid
+		import entity_grid
+		isinstance(grid, entity_grid.Grid)
+
 		self.APP = APP
 		self.project = project
 		isinstance(self.APP, qshot.application.QshotApp)
@@ -64,7 +66,7 @@ class GridLoader(object):
 		self._beforeLoad(clear=clear,
 		                 maintain_selection = maintain_selection,
 		                 clear_subtabs = clear_subtabs,
-		                 new_rows = select_rows)
+		                 select_rows = select_rows)
 
 		# timing
 		CONFIG.debug['load_time_total'] = time.time()
@@ -116,7 +118,7 @@ class GridLoader(object):
 
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
-		self.__debug("LOAD PROGRESSIVE")
+		self._log.debug("LOAD PROGRESSIVE")
 		parent = self.parent
 
 		INSTALOAD_VERSIONS = False
@@ -135,6 +137,7 @@ class GridLoader(object):
 			print 'breakpoint 2015-07-06'
 		except:
 			reader_call_balooba = 'loadprog %s ' % entity_type
+
 		entity_list = self.GET_FUCKSHIT(filters,
 		                                caller = caller,
 		                                load_secret =  load_secret,
@@ -169,7 +172,7 @@ class GridLoader(object):
 
 		if self._instaLoadTasks():
 			tm = time.time()
-			self.__debug('fetch tasks right away; sorting by '+\
+			self._log.debug('fetch tasks right away; sorting by '+\
 			             self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
@@ -311,7 +314,7 @@ class GridLoader(object):
 			                                tm, time_load=time_load,
 			                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
-			#parent.__info(message)
+			#parent._log.info(message)
 
 		if self.projectname=='knutsen'\
 		   and all([x is None for x in versions.values()]):
@@ -349,20 +352,20 @@ class GridLoader(object):
 
 				PRTIME('loadProgressive versions inject 2', self.pageType,
 				       'inject %i versions'  % len(versions), tm, time_build=time_build)
-			self.__info(message)
+			self._log.info(message)
 
 
 	def GET_FUCKSHIT(self, filters, limit=CONFIG.TASK_TOTAL, query_name = '',
 	                 caller='', reader_call_balooba='', loadObject=None, load_secret=''):
 		"""margle!-banana-2003-@(!"""
 		self._loadlog('')
-		parent = self.parent
+		grid = self.parent
 		import qshot.reader2
 
 		if self.pageType=='Take':
 			# totally lame, but load_takes() needs `self`, fix later
 			qshot.reader2.load_takes(self, self.projectname, filters,
-			                         step = parent.__dict__.get('STEPSTEPSTEP'),
+			                         step = grid.__dict__.get('STEPSTEPSTEP'),
 			                         load_id = None)
 			return 'FUCK OFF'
 
@@ -371,7 +374,7 @@ class GridLoader(object):
 		                                  filters,
 		                                  query_name = query_name,
 		                                  load_secret = load_secret,
-		                                  step = parent.__dict__.get('STEPSTEPSTEP'),
+		                                  step = grid.__dict__.get('STEPSTEPSTEP'),
 		                                  limit = limit,
 		                                  caller = caller,
 		                                  reader_call_balooba = reader_call_balooba,
@@ -400,11 +403,12 @@ class GridLoader(object):
 		:param bool emit_selection_changed: Force updating subtabs and such
 		"""
 		self._loadlog('')
-		parent = self.parent
+		grid = self.parent
+
 		if not load_secret:
-			load_secret
+			load_secret # breakpoint 2016-07-17
 		if busyCursor:
-			parent.view2().setCursor(Qt.BusyCursor)
+			grid.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
 		filters = filters or self._current_filters
 		if filters==qshot.NO_VALUE:
@@ -428,42 +432,56 @@ class GridLoader(object):
 		          load_secret = load_secret,
 		          emit_selection_changed=emit_selection_changed, limit=limit)
 		if busyCursor:
-			parent.view2().setCursor(Qt.ArrowCursor)
+			grid.view2().setCursor(Qt.ArrowCursor)
 
 
 	def _beforeLoad(self, clear=True, maintain_selection=False,
-	                new_rows=None, clear_subtabs=True):
+	                select_rows=None, clear_subtabs=True):
 		"""Save current row selection and clear grid and subtabs"""
-		self.__debug('')
-		parent = self.parent
+		self._log.debug('')
+		grid = self.parent
 		if hasattr(self.DADDY, 'disable_toolbar'):
 			self.DADDY.disable_toolbar()
 
-		if new_rows:
-			parent._selected_rows = new_rows
+		if select_rows:
+			grid._selected_rows = select_rows
 		elif maintain_selection:
-			parent._selected_rows = [x.treeItemx.getRowCellValue('id')\
-			                         for x in parent.view().getSelected()\
+			grid._selected_rows = [x.treeItemx.getRowCellValue('id')\
+			                         for x in grid.view().getSelected()\
 			                         if not x.treeItemx.isGroupingRow]
 		else:
-			parent._selected_rows = []
+			grid._selected_rows = []
 
 		if clear:
 			# clear grids. If loading incrementallly in the future, this may not
 			# be desired
 			self.DADDY.clear()
-			parent.view2().setCursor(Qt.ArrowCursor)
+			grid.view2().setCursor(Qt.ArrowCursor)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
 			self.DADDY.clearSubtabs()
 
 
-	def _afterLoad(self, entitylist=None, inject=False, LOAD_ID=None,
-	               emit_selection_changed=False, caller='?'):
+	def _afterLoad(self, entitylist=None, inject=False,
+	               LOAD_ID_deprecated=None,
+	               emit_selection_changed=False, caller='?',
+	               selectRows=None,
+	               highlight=0, highlightColor=None):
+		grid = self.parent
+
+		nonetype = type(None)
+		from qshot.api import EntityList
+		assert isinstance(entitylist, (list, nonetype, EntityList))
+		assert isinstance(inject, bool)
+		assert LOAD_ID_deprecated is None
+		assert isinstance(emit_selection_changed, bool)
+		assert isinstance(caller, str)
+		assert isinstance(selectRows, (nonetype,list,tuple))
+		assert isinstance(highlight, int)
+
 		message =  ('%s._afterLoad() - %s entities; called from %s' \
 		            % (self.__class__.__name__, len(entitylist), caller))
 		self._loadlog(message)
-		parent = self.parent
 ##		if inject:
 ##			raise Exception('inject')
 		""" Temp hack while we decide whether to use api.Entity or just dicts for data"""
@@ -483,18 +501,18 @@ class GridLoader(object):
 				# We want to have the SAME entitylist everywhere. Lots of TODO
 				id_grid = id(self.entityList)
 				id_page = id(self.DADDY.ENTITY_LIST2)
-				id_cont = id(parent.CONTROLLER.DATA.sourceData)
+				id_cont = id(grid.CONTROLLER.DATA.sourceData)
 
-				parent.CONTROLLER.clear()
+				grid.CONTROLLER.clear()
 
 				del(self.entityList[:])
 				id_grid2 = id(self.entityList)
 				id_page2 = id(self.DADDY.ENTITY_LIST2)
-				id_cont2 = id(parent.CONTROLLER.DATA.sourceData)
+				id_cont2 = id(grid.CONTROLLER.DATA.sourceData)
 				if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
 					print 'data mismatch after clear'
 			else:
-				parent.CONTROLLER.clear()
+				grid.CONTROLLER.clear()
 			return
 
 		tm = time.time()
@@ -510,37 +528,38 @@ class GridLoader(object):
 		# UPDATE VIEW data
 
 		self._loadlog('Grid._afterLoad > call CONTROLLER.updateView')
-##		self.__debug2014__ID_DATA___afterLoad = id(entitylist)
+##		self._log.debug2014__ID_DATA___afterLoad = id(entitylist)
 
-		h = parent.CONTROLLER.VIEW.header()
+		h = grid.CONTROLLER.VIEW.header()
 		h.setStyleSheet('')
-		parent.CONTROLLER.load(entitylist,
+		grid.CONTROLLER.load(entitylist,
 		                       emit_layout_changed = True,
 		                       inject = inject)
 		self._loadlog('Grid._afterLoad > CONTROLLER.updateView DONE')
 
-		if self.entityList is not parent.CONTROLLER.sourceData():
-			print 'WARNING 9856: Controller data mismatch'
+		if self.entityList is not grid.CONTROLLER.sourceData():
+			qshot.PRINT('WARNING 9856: Controller data mismatch', dev=True)
+			self.__log.warn('9856: Controller data mismatch')
 
-##		tm, xx = parent._PRTIME('2 - Grid._afterLoad - called controller.updateView', tm)
+##		tm, xx = grid._PRTIME('2 - Grid._afterLoad - called controller.updateView', tm)
 
 		# ======================================================================
 
 ##		# this doesnt work on Page, UserPage
 ##		if hasattr(self.DADDY, 'widget'):
 ##			self.DADDY.widget.signal_data_loaded.emit(self.entityList)
-####		#tm, xx = parent._PRTIME('3 - Grid._afterLoad - called controller.updateView', tm)
+####		#tm, xx = grid._PRTIME('3 - Grid._afterLoad - called controller.updateView', tm)
 
-
-		if parent._selected_rows and not inject:
-			parent.select_rows_by_id(parent._selected_rows,
-			                         emit_selection_changed=emit_selection_changed)
-			parent._selected_rows = None
+		if selectRows or (grid._selected_rows and not inject):
+			selectRows = selectRows or grid._selected_rows
+			grid.select_rows_by_id(selectRows, emit_selection_changed,
+			                       highlight, highlightColor)
+			grid._selected_rows = None
 			tm,xx,message = PRTIME('select rows', self.pageType,
 			                       '4 - Grid._afterLoad - select_rows_by_id', tm)
 			self._loadlog(message)
 
-		parent.view2().setCursor(Qt.ArrowCursor)
+		grid.view2().setCursor(Qt.ArrowCursor)
 
 
 		#if PROCESS_EVENTS:
@@ -579,7 +598,7 @@ class GridLoader(object):
 
 		timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 		timed2 = '{0:>5}'.format(round(time.time() - CONFIG.debug['load_time_total'],3))
-		#self.__info('%s / %s - %s' % (timed1, timed2, text))
+		#self._log.info('%s / %s - %s' % (timed1, timed2, text))
 		message = self.pageType+' load - time this/total:  %s / %s - %s' % (timed1, timed2, text)
 		if CONFIG.debug['print_query_timing']:
 			print message
@@ -614,7 +633,7 @@ class GridLoader(object):
 
 	def inject2(self, *x, **xx):
 		raise Exception('self.parent.inject2;')
-		
+
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
 

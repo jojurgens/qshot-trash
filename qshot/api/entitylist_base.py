@@ -1,5 +1,6 @@
 import time, sys
 from UserList import UserList
+import warnings
 import qshot as _qshot
 import db as _db
 from find import find as _find
@@ -10,6 +11,7 @@ import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA
 import qshot.config_tasks as config_tasks
+
 
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
@@ -283,6 +285,9 @@ class Entity(_basebase):
 		self._KoLuMnS[key] = 'setattr'
 
 	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+		if key.startswith('_'):
+			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
+			key = key[1:]
 		if use_list and inject_hack_shit: # fastgrid
 			raise Exception('use_list and inject_hack_shit')
 

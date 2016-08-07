@@ -33,7 +33,8 @@ PROJECT_ROOT_HACKBANG = {
     'solan2': 'C:/QVISTEN/solan2',
     'hakkebakke': 'N:/hakkebakke',
     'olsenbanden_2016': 'P:/olsenbanden_2016',
-    'elias': 'N:/elias'
+    'elias': 'N:/elias',
+    'knerten4': 'N:/knerten4'
 }
 PRINT_CREATE_VERSION = True
 PRINT_PATHS = False
@@ -50,11 +51,8 @@ class ImportSequence(object):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, project='', sequence='', import_dir = '',
-##	             animatic_version = 1,
-##	             edit_version = 1,
 	             custom_edit_name = False,
 	             cut_range = None,
-	             #dry_run = False,
 	             **swallow):
 		for k in ('projectname','seqname'):
 			if k in swallow:
@@ -81,14 +79,14 @@ class ImportSequence(object):
 		                       custom_edit_name=custom_edit_name)
 
 		self.cuts = edl.EditList(self.paths['edl'])
-
+		if self.cuts[0].edit_in.frame > 0:
+			raise Exception('WARNING: The sequence starts on %i, not 0' % self.cuts[0].edit_in.frame)
 
 	def execute(self,
 	            overwrite_data = True,
 	            auto_name_shots = True,
 	            dry_run = None,
-	            create_thumbnails = True,
-	            ):
+	            create_thumbnails = True):
 		self.dry_run = dry_run
 		if self.dry_run:
 			Project.session.DONT_EVEN_THINK_ABOUT_IT = True
@@ -255,14 +253,14 @@ class ImportSequence(object):
 		return changed
 
 
-	def create_thumbnails(self):
+	def create_thumbnails(self, overwrite=False):
 		#if USE_MOVIE:
 		#	raise Exception('using movie, bitch')
 		tm_total = time.time()
 		import qshot.thumbnail_party as filmstrip
 		for i, s in enumerate(self.all_shots): # new shots, changed shots?
 			for v in s.versions:
-				if not v._thumbnail:
+				if not v._thumbnail or overwrite:
 					tm = time.time()
 					qshot.thumbnail_party.create_filmstrip(v)
 					print ('Created %s thumbnails in %s sec (%i of %i)'
@@ -383,7 +381,7 @@ class EditPaths(sdict):
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**paths)
 
-		paths['audio_output']  = '{root}/footage/audio/{seqname}/SHOTNAME_{edit_version}.wav'.format(**paths)
+		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_{edit_version}.wav'.format(**paths)
 		paths['shot_output']   = '{seq_dir}/animatic/SHOTNAME_{edit_version}.mov'.format(**paths)
 
 		self.__dict__.update(paths)
@@ -664,16 +662,19 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 	return pickleshots
 
 
-##if __name__=='__main__':
-##	importer = ImportSequence('elias', 'q001.0',
-##	                          r'N:\elias\editorial\qshot_import\q001.0_animatic1_v001')
-##	importer.analyze()
-##	importer.paths._repr_html_()
-##	importer.execute(dry_run=False)
-
 if __name__=='__main__':
-	SEQNAME = 'q007.0'
-	exporter = ExportAudio('elias', SEQNAME, None,
-	                       r'N:\elias\editorial\qshot_import\%s_animatic1_v001' % SEQNAME)
-	exporter.execute(skip_existing=False, overwrite=True, dry_run=False)
-	exporter
+	importer = ImportSequence('elias', 'q041.0',
+	                          r'N:\elias\editorial\qshot_import\q041.0_animatic1_v001')
+	importer.analyze()
+	importer.paths._repr_html_()
+	importer.execute(dry_run=False)
+
+
+##if __name__=='__main__':
+##	ARGS = {
+##	    'project':    'elias',
+##	    'sequence':   'q041.0',
+##	    'import_dir': r'N:\elias\editorial\qshot_import\q036.0_animatic1_v001'}
+##
+##	exporter = ExportAudio(shots=None, **ARGS)
+##	exporter.execute(skip_existing=False, overwrite=True, verbosity=1)

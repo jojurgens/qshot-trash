@@ -1,7 +1,7 @@
-import qshot.configg.gui as guiconf
-look = guiconf.look
+from qshot.configg.gui import look, css_color
 colors = look['colors']
 
+def __CHECKBOX(): pass
 CHECKBOX = ("""
 		QCheckBox {
 		    spacing: 5px;
@@ -52,6 +52,7 @@ CHECKBOX = ("""
 	""")
 
 # normal tabs,but only show active one
+def __TABWIDGET_STYLESHIT_single_tab(): pass
 TABWIDGET_STYLESHIT_single_tab = """
         QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */
              border-top: 1px solid rgb(35,35,35);
@@ -94,7 +95,7 @@ TABWIDGET_STYLESHIT_single_tab = """
 
              font-weight: bold;
              background: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                         stop: 0 rgb(80,80,80),
+                                         stop: 0 rgb(112,80,80),
                                          stop: 1.0 rgb(72,72,72));
              color: white;
              border: 1px solid rgb(55,55,55);
@@ -112,12 +113,15 @@ TABWIDGET_STYLESHIT_single_tab = """
          }"""
 
 # pretty link style
+
+def __TABWIDGET_STYLESHIT(): pass
+
 _TABWIDGET_STYLESHIT = """
         QTabWidget::pane { /* The tab widget frame */
-            border-top: 1px solid rgb(KAKKA);
+            border-top: 1px solid rgb(TAB_BORDER);
             margin: 0px,0px,0px,10px;
             border: 3px;
-            border-top: 1px solid rgb(KAKKA);
+            border-top: 1px solid rgb(TAB_BORDER);
          }
         QTabBar::tab {
             background: transparent;
@@ -136,7 +140,7 @@ _TABWIDGET_STYLESHIT = """
          }
          QTabBar::tab:hover {background-color: rgb(TAB_HOVER);}
          QTabBar::tab:!selected {color: rgb(TEXT_NOT_SELECTED);
-                                 border-bottom: 1px solid rgb(KAKKA);}
+                                 border-bottom: 1px solid rgb(TAB_BORDER);}
          QTabBar::tab:selected {
              font-weight: bold;
              /*color:rgb(254,194,58);*/
@@ -148,10 +152,10 @@ _TABWIDGET_STYLESHIT = """
 # more maya'ish tabs
 ##_TABWIDGET_STYLESHIT = """
 ##        QTabWidget::pane { /* The tab widget frame */
-##            border-top: 1px solid rgb(KAKKA);
+##            border-top: 1px solid rgb(TAB_BORDER);
 ##            margin: 0px,0px,0px,10px;
 ##            border: 3px;
-##            border-top: 1px solid rgb(KAKKA);
+##            border-top: 1px solid rgb(TAB_BORDER);
 ##         }
 ##        QTabBar::tab {
 ##            background: rgb(50,50,50);
@@ -181,7 +185,7 @@ _TABWIDGET_STYLESHIT = """
 ##        }
 ##"""
 
-
+def __APPLICATION_STYLESHEET():pass
 APPLICATION_STYLESHEET = """
          QStatusBar::item {
              border: 0px solid black; }
@@ -193,13 +197,14 @@ APPLICATION_STYLESHEET = """
              background-color: green;
          }*/
 """
-TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('KAKKA','55,55,55')\
+TABWIDGET_STYLESHIT = _TABWIDGET_STYLESHIT.replace('TAB_BORDER','155,55,55')\
                                           .replace('TAB_HOVER','55,55,55')\
                                           .replace('TEXT_NOT_SELECTED','222,222,222')\
                                           .replace('TEXT_SELECTED','250,250,250')
 TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
+def __DARK_SCROLLBAR():pass
 DARK_SCROLLBAR = """
 
 QScrollBar:horizontal
@@ -340,7 +345,7 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical
     background: none;
 }
 """
-
+def __DARK_SCROLLBAR_MINIMAL():pass
 DARK_SCROLLBAR_MINIMAL = """
 QScrollBar:vertical
 {
@@ -364,7 +369,7 @@ QScrollBar::handle{
     min-height: 25px;
 }
 """
-
+def __DARK_COMBO():pass
 DARK_COMBO = """
 
 
@@ -472,7 +477,7 @@ from qshot import Path
 _here = Path(__file__).parent
 DARK_TABS = Path(_here, 'tabs.qss').read()
 
-
+def __TREEVIEW():pass
 TREEVIEW = """
 /*
 QTreeView, QListView
@@ -530,7 +535,7 @@ QListView::item:selected:hover, QListView::item:selected:hover, QTreeView::item:
 }
 */
 """
-
+def __QHEADER():pass
 QHEADER = """
 QHeaderView
 {
@@ -624,6 +629,43 @@ class ScrollBar(QtGui.QScrollBar):
 			style = DARK_SCROLLBAR#.replace('background-color: rgb(78,78,78);/*dritten*/',
 			#                               'background-color: rgb(78,78,78);/*dritten*/')
 		self.setStyleSheet(style)
+
+noteCountLabel = """border-radius: 5px;
+                    background: red;
+                    border: 1px solid rgb(88,88,88,222);
+                    color: white;
+                    font-weight: bold;
+                    font-size: 11px;
+                    margin-left: 4px;
+                    margin-bottom: 9px;
+                    padding: 2px"""
+
+def loginButton(**kwargs):
+	return '''QPushButton{
+			       color:%s;
+                   background-color: transparent;}
+                   QPushButton:hover{color:orange;}''' % css_color(colors.text)
+
+header_projectButton = """
+    QPushButton {
+       color: rgb(255,227,7);}
+    QPushButton:pressed {
+        background-color: transparent;
+    }"""
+
+header_toolButton = """
+    QPushButton{color:rgb(164,164,164);
+        background-color: transparent;}
+        QPushButton:hover{color:orange;}"""
+
+def headerStyle(what=''):
+	styles = {'topHeader':        look['stylesheets']['header'],
+	          'subHeader':        look['stylesheets']['header_subBar'],
+	          'subHeaderButtons': look['stylesheets']['subheader_buttons'],
+	          'topHeaderButtons': look['stylesheets']['header_buttons']}
+	return styles[what]
+
+
 
 # PROGESSBAR DELEGATE STYLESHEET
 

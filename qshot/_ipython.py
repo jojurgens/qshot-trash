@@ -1,3 +1,36 @@
+# -*- coding: utf-8-*-
+
+PROPERTY_LIST_TEMPLATE = u"""
+<!--<font style="font-size:16px; font-weight:bold">{title}</font> <tt>{{ slef }}</tt>-->
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+ {% for k, v in rows %}
+    <tr>
+      <td >{{ k }}</td>
+      <td >{{ v }}</td>
+    <tr>
+    {% endfor %}
+    </tr>
+ </table>"""
+
+
+def property_list(data, columns,
+                  title='',  object_name='',
+                  header_text='', footer_text=''):
+	import jinja2
+	rows = []
+	for k in columns:
+		rows.append((k, unicode(data[k])))
+
+	html = jinja2.Environment().from_string(PROPERTY_LIST_TEMPLATE)
+	html = html.render(rows=rows, title='CockSucker')
+	return html
+
+
+
+
+
 def import_animatic__ImportSequence(self):
 	import jinja2
 	template = """
@@ -20,11 +53,11 @@ def import_animatic__ImportSequence(self):
 		else:
 			rows.append((k,v))
 	rows.sort()
-	html = jinja2.Environment().from_string(GRID_TABLE_TEMPLATE)
+	html = jinja2.Environment().from_string(LIST_TABLE_TEMPLATE)
 	html = html.render(rows=rows)
 	return html
 
-LIST_TABLE_TEMPLATE = """
+LIST_TABLE_TEMPLATE = u"""
 <!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
@@ -39,6 +72,26 @@ LIST_TABLE_TEMPLATE = """
     <tr>
     {% for v in row %}
         <td >{{ v }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+ </table>"""
+
+LIST_TABLE_TEMPLATE_ROWCOLORS = u"""
+<!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
+<table
+ class="table table-bordered table-striped table-hover table-condensed"
+ style="font-size:12px">
+    <thead style="background: lightgreen">
+    {% for h in headers %}
+        <td><b>{{ h }}</b></td>
+    {% endfor %}
+    </thead>
+    <tr>
+{% for row in rows %}
+    <tr class={{ row.color }}>
+    {% for k in columns %}
+        <td >{{ row[k] }}</td>
     {% endfor %}
     </tr>
 {% endfor %}

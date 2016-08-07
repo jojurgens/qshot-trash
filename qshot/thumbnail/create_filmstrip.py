@@ -2,13 +2,6 @@ __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
 # 2.5
 import os, sys, subprocess, time, datetime
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
 import qshot
 from qshot import Path
 #import qshot.config as CONFIG
@@ -68,7 +61,7 @@ class CreateThumbnailFilmstrip(object):
 
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 
-		if self.entity_type == 'Assetfile' and not self.is_movie:
+		if self.entity_type == qshot.ASSETFILE and not self.is_movie:
 			self.create_filmstrip = False
 
 		if self.entity_type=='Version':
@@ -198,7 +191,7 @@ class CreateThumbnailFilmstrip(object):
 		if self.entity_type=='Version':
 			path = Path(path or ent.pathXX())
 			ext = ext or Path(ent.pathXX()).ext[1:]
-		elif self.entity_type=='Assetfile':
+		elif self.entity_type==qshot.ASSETFILE:
 			path = Path(self.entity.path)
 			ext = path.ext[1:]
 		return path, ext.lower()
@@ -525,6 +518,11 @@ create = create_version_thumbnails
 
 
 if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+	# ------------------------------------------------------------------------------
 	from qshot.sql.model import Version
 	version = Version.find_one(Version.id==44737)
 	converter = CreateThumbnailFilmstrip(version, refresh=False)

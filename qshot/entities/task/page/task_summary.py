@@ -223,14 +223,14 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	_colors = {
 	    'grey': None,
-	    'fontQColor': None
+	    'font_QColor': None
 	}
 	def __init__(self, *args, **kwargs):
 		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
 		if not self._colors['grey']:
 			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
 			self._colors['grey']          = QtGui.QColor(*grey).toRgb()
-			self._colors['fontQColor']    = self._CACHED_COLORS['fontQColor'].toRgb()
+			self._colors['font_QColor']    = self.cachedColors('font_QColor').toRgb()
 			self._colors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
 			self._colors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
 
@@ -307,7 +307,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		TIMING['paint-3'] += time.time()-tm1
 		tm1 = time.time()
 
-		painter.setPen(self._CACHED_COLORS['fontColor'])
+		painter.setPen(self.cachedColors('fontColor'))
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
@@ -337,7 +337,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					font.setBold(True)
 					painter.setFont(font)
 					bold = True
-					painter.setPen(self._colors['fontQColor'])
+					painter.setPen(self.cachedColors('font_QColor'))
 
 			TIMING['paint-5'] += time.time()-tm1
 			tm1 = time.time()
@@ -392,7 +392,9 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if r.width() > 30 and show_time_range or not TASK_DISPLAY['show_time_range']:
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
-		elif PAINT_DAYS_REMAINING:
+		elif PAINT_DAYS_REMAINING\
+		   and (status not in ('wtg','omt','') \
+		        or task['projectname']=='olsenbanden_2016'):
 			self._paint_days_remaining(painter, option, task, r)
 
 		tm1 = time.time()

@@ -14,8 +14,8 @@ there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
 all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
-# elias_city,elias_lunvik,grabben,hurtigruten,kula,stella,storeblink,vaaghals
 import os, sys, time
+import warnings
 TOTAL_TIME = time.time()
 print(sys.executable)
 print(__file__ + '\n')
@@ -63,14 +63,10 @@ _loggers.timing('Startup', 'Main Imports', _tm)
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
-	windowIcon = qicons.film.clapper_blue
-
 	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
 
 	# Signals that are connected to and fired from children - ONLY used by the
 	# Project page. Will be deprecated
-	_sig_rcv_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_rcv_hide_info_popup = QtCore.pyqtSignal()
 	signal_project_changed   = QtCore.pyqtSignal(object) # emitted by self.setProject; not used anywhere
 
 	# emitted by self.set_project; not used anywhere:
@@ -184,6 +180,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.pageLoader._setInitialPage()
 
 		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
 
@@ -237,7 +234,6 @@ class QshotWindow(qtwindow.MainWindow):
 		# todo: get rid of signal_set_window_title
 		self.pages.signal_set_window_title.connect(lambda *x: self.statusbar_contents.set_info)
 		self.pages.signal_show_message.connect(lambda *x: self.show_message2)
-		self.pages.signal_show_info_popup.connect(lambda *x: self.show_info_popup(*x))
 
 		self.gui.previousButton.clicked.connect(lambda *x: self.pageLoader.go(-1))
 		self.gui.nextButton.clicked.connect(lambda *x: self.pageLoader.go(1))
@@ -278,9 +274,9 @@ class QshotWindow(qtwindow.MainWindow):
 			del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
-		if hasattr(self.gui.noteCountLabel, '_noteCount') \
-		   and self.gui.noteCountLabel._noteCount[1]:
-			self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)
+##		if hasattr(self.gui.noteCountLabel, '_noteCount') \
+##		   and self.gui.noteCountLabel._noteCount[1]:
+##			warnings.warn("self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)")
 
 		## Repaint the window in order to show it before load starts -
 		## QtGui.QApplication may cause crashing
@@ -318,10 +314,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		self.gui.logoButton.clicked[bool].connect(self.pageLoader.toggleProject)
 		self.gui.logoButton.setStyleSheet('background-color: transparent')
-
-		# signals connected and received from children. Decrepating
-		self._sig_rcv_show_info_popup.connect(self.show_info_popup)
-		self._sig_rcv_hide_info_popup.connect(self.hide_info_popup)
 
 
 	def _hideThings(self):
@@ -417,16 +409,16 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('-','-','-'),
 
 
-		    ('Ctrl+C',     lambda: self.copyLink(secretArgument=2309309),   'Copy Link'),
-		    ('Ctrl+V',     lambda: self.pasteLink(secretArgument=2309309),  'Paste Link'),
-		    ('Alt+A',      lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
-		    ('Alt+Q',      lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
-		    ('Alt+S',      lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
-		    ('Alt+T',      lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
-		    ('Alt+N',      lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
-		    ('Alt+V',      lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
-		    ('Alt+K',      lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
-		    ('Alt+G',      lambda: self.setPage('Assetfile', self.project), 'Go to Gallery page'),
+		    ('Alt+C',         lambda: self.APP.copy_link(),   'Copy Link'),
+		    ('Alt+V',         lambda: self.APP.paste_link(),  'Paste Link'),
+		    ('Control+Alt+A', lambda: self.setPage('Asset'    , self.project), 'Go to Asset page'),
+		    ('Control+Alt+Q', lambda: self.setPage('Sequence' , self.project), 'Go to Sequence page'),
+		    ('Control+Alt+S', lambda: self.setPage('Shot'     , self.project), 'Go to Shot page'),
+		    ('Control+Alt+T', lambda: self.setPage('Task'     , self.project), 'Go to Task page'),
+		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
+		    ('Control+Alt+V', lambda: self.pages.set_page(self.project, 'Version'),  'Go to Version page'),
+		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
+		    ('Control+Alt+G', lambda: self.setPage(qshot.ASSETFILE, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 
 		    #('F1',         self.show_help, 'Show Help'),
@@ -584,44 +576,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def __show_messages_popups(self): pass
 
-
-	def show_info_popup(self, message, timeout=4000, underMouse=False,
-	                    point=None):
-		self._log.debug('')
-		if timeout<100:
-			print 'Warning: timeout is in microseconds, you monkey'
-		import qshot.qt.gpl.message as pop
-
-		if isinstance(message, (list,tuple)):
-			message = '<br>'.join(message)
-
-		if underMouse or point:
-			popup = pop.PopupMessageWidget(self)
-			popup.showMessage(message, timeout=timeout)
-			if point:
-				point = self.mapFromGlobal(point)
-				popup.updatePosition(point=point)
-			else:
-				popup.updatePosition(underMouse=True)
-			return popup
-
-		else:
-			parent = self.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
-			if not self.popup:
-				self.popup = pop.PopupMessageWidget(parent)
-
-			self.popup.showMessage(message, timeout=timeout)
-			left_pos = (parent.width()/2) - (self.popup.width()/2)
-			self.popup.updatePosition(QtCore.QPoint(left_pos, 10))
-
-		return self.popup
-
-
-	def hide_info_popup(self):
-		if self.popup:
-			self.popup.hide()
-
-
 	def show_message2(self, what, title, message):
 		self._log.debug(message)
 		messageBox = QtGui.QMessageBox.information
@@ -689,8 +643,6 @@ class QshotWindow(qtwindow.MainWindow):
 			self.gui.url.setText(url[:150]+'...')
 		else:
 			self.gui.url.setText(url)
-		#self.gui.url.setStyleSheet('background-color:rgb(65,65,65);color: rgb(139, 139, 139);')
-		self.gui.url_frame.hide()
 
 	def on_after_selection_changed_DATA(self, page, view, selected):
 		self
@@ -758,9 +710,6 @@ class QshotWindow(qtwindow.MainWindow):
 				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
 
 			QtGui.QApplication.processEvents() # ok
-
-		elif what in ('popupMessage', 'show_info_popup'):
-			self.show_info_popup(**args)
 
 		elif what == 'TaskStatuSelectionChanged': # @2qr21
 			entity_type, projectname, steps_statuses = args
@@ -932,7 +881,7 @@ class PageLoader(object):
 		tip = []
 		for i,h in enumerate(self.history):
 			tip.append('%i: %s/%s' % (i,h[0],h[1]['code']))
-		self.w.gui.nextButton.setStyleSheet('color:yellow;margin')
+		self.w.gui.nextButton.setStyleSheet('color:yellow')
 		self.w.gui.previousButton.setStyleSheet('color:yellow')
 		self.w.gui.nextButton.setToolTip('\n'.join(tip))
 		self.w.gui.previousButton.setToolTip('\n'.join(tip))
@@ -972,7 +921,7 @@ class PageLoader(object):
 ##		if w.gui._note_count[1]:
 ##			if initial_page!='Help':
 ##				initial_page = 'Note'
-##			#self.w.show_info_popup('You have %i unread notes'%w.gui._note_count[1], 10)
+##			#self.w.show_infXXo_popup('You have %i unread notes'%w.gui._note_count[1], 10)
 		if 'rv' in sys.executable:
 			initial_page = 'Shot'
 		else:# or  # default initial page> move

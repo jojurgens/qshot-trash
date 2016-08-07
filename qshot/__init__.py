@@ -77,24 +77,16 @@ if 'qshot-dev' in _pth:
 # ------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
 
-##rootdir = _os.path.dirname(__file__).replace('\\','/')
-##shitdir = _os.path.dirname(rootdir)
-##testdir = shitdir + '/tests'
-###rootdir_qshot_releases = opd(opd(rootdir))
-###rootdir_qscripts = opd(opd(rootdir_qshot_releases))
-##ROOT = rootdir
-##ROOT_PACKAGE = shitdir
-##ROOT_EXTERNAL = shitdir + '/external'
 PYTHON  = 'C:/python27/python.exe'
 PYTHONW = 'C:/python27/pythonw.exe'
 if not _os.path.exists(PYTHON):
 	PYTHON  = 'C:/python2'+'6/python.exe'
 	PYTHONW = 'C:/python2'+'6/pythonw.exe'
-##QSHOT_SERVER = 'S:/pipeline/qscripts/qshot/qshot-dev/'
-##_sys.path.insert(0, ROOT_EXTERNAL + '/sqlalchemy')
 
-# refactor galore
-GALLERY = 'files'
+# Refactoring Assetfile; Asset.files etc
+# The table and properties will be renamed eventually
+ASSETFILE = 'Assetfile'
+GALLERY_FILES = 'files'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
@@ -121,7 +113,7 @@ class QueryRefactor(Exception):
 	pass
 
 
-_DIE_ON_ALL = False
+_DIE_ON_ALL = 'qshot-dev' in __file__
 
 def catch_errors(func):
 	def wrapper(*args, **kw):
@@ -135,7 +127,7 @@ def catch_errors(func):
 		return res
 	return wrapper
 
-_DIE_ON_ALL2 = False
+_DIE_ON_ALL2 = 'qshot-dev' in __file__
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
@@ -212,6 +204,7 @@ def __CONSTANTS(): pass
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 PRINTING   = {'disabled': True,
+              'build_main_gui': False,
               'create_filmstrip': False,
               'create_thumbnails': False,
               'create_thumbnails_detailed': False}
@@ -434,7 +427,6 @@ class Command(object):
 		self.main()
 		if self._report:
 			self.report()
-		raise Exception('The main() method must be implemented on the subclass')
 
 	def before(self):
 		pass
@@ -591,7 +583,10 @@ def _get_app_from_parent(parent):
 
 
 
-def PRINT(text, error_text='', flush=False, what=''):
+def PRINT(text, error_text='', flush=False, what='', dev=False):
+	if dev and 'qshot-dev' not in __file__:
+		return
+
 	if PRINTING.get(what) is False:
 		return
 	if isinstance(error_text, bool):

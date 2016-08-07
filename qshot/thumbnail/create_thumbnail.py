@@ -3,13 +3,6 @@ __all__ = ['create']
 
 import os,sys,time
 
-if __name__=='__main__':
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-
 import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
@@ -210,11 +203,6 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		# do in caller
 		if callback:
 			callback('Saved', 'Saved "%s" to "%s"' % (source, target))
-		try:
-			self._sig_show_info_popup.emit(['Saved '+source, 'to '+target], 1000)
-		except:
-			pass
-
 
 	# ugly, need for compatibility with delegates
 	# todo: original source data reader class
@@ -454,7 +442,7 @@ def copy_source_image(projectname, entity_type, entity_id, source, thumbpaths=No
 		# 2016-05-02 fx stupidiity - downport this to 2.6
 		source_backup = thumbpaths['cache']
 	else:
-		if entity_type == 'Assetfile':
+		if entity_type == qshot.ASSETFILE:
 			source_backup = Path(storage+'/attachments',
 		                     entity_type, entity_id, source.name)
 		else:
@@ -550,7 +538,7 @@ def __fix_photoshop_thumbnails():
 		if not ent['path']:
 			continue
 		create(self = None,
-		       entity_type = 'Assetfile',
+		       entity_type = qshot.ASSETFILE,
 		       id = ent['id'],
 		       source = ent['path'],
 		       fit = 'square',

@@ -22,7 +22,7 @@ class ExportMovies(object):
 
 	__logname = 'apps.export_movie.gui.Export'
 	__debug = loggers.register_logger(__logname).debug
-	__critical = loggers.register_logger(__logname).critical
+	__info = loggers.register_logger(__logname).critical
 
 	def __init__(self,
 	             thread_parent_widget=None, # move to qt
@@ -277,7 +277,7 @@ class ExportMovies(object):
 class ExportMovies_Qt(ExportMovies):
 	__logname = 'apps.export_movie.gui.ExportMovies_Qt'
 	__debug = loggers.register_logger(__logname).debug
-	__critical = loggers.register_logger(__logname).critical
+	__info = loggers.register_logger(__logname).info
 
 	def _create_parentdirs(self, commands):
 		commands_ok = []
@@ -337,7 +337,7 @@ class ExportMovies_Qt(ExportMovies):
 			#self.logWindow.signals.cancel.connect(self.whenDone)
 
 
-			self.__critical('thread.start()')
+			self.__info('thread.start()')
 			thread.start()
 		else:
 			bat = Path().tempfile(suffix='.bat')

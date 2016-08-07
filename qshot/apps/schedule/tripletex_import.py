@@ -46,7 +46,7 @@ import qshot.sql.model as m
 # ------------------------------------------------------------------------------
 # Check for duplicate tasks. Old Qshot bug
 if __name__=='__main__':
-	check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname='odd'  AND LINK_TYPE='Shot' GROUP BY CODE")
+	check_dupes = db.execute("SELECT COUNT(CODE), CODE FROM  task WHERE projectname in ('elias','odd')  AND LINK_TYPE='Shot' GROUP BY CODE")
 	dupes = []
 	for c in check_dupes:
 		if c['COUNT(CODE)'] > 1:
@@ -336,7 +336,11 @@ class TimeLogEntry(sdict):
 			self._entities, self._entities_unresolved, self._tasks = [], [], []
 		else:
 			words = re.sub(' +',' ',entry[COMMENT].lower().replace(',',' '))
-			words = [x.strip() for x in words.split(' ') if x]
+			words = [x for x in words.split(' ') if x]
+
+			# fix for unsupported hour format
+			words = [x.split(':')[0].strip() for x in words]
+
 			entry['_entities'] = [x for x in words
 				                  if x in task_linked_entities]
 			##entry['_entities_unresolved'] = [x for x in words
@@ -643,7 +647,7 @@ if __name__=='__main__':
 	reader = TripletexReader('elias',
 	                         CSV_DIR + '/tripletex_elias.csv',
 	                         steps=['model','rig'])
-	apply_timelogs_to_tasks(reader)
+	#apply_timelogs_to_tasks(reader)
 
 
 ##	not_in_tripletext = m.Task.find(m.Task.projectname=='knutsen',

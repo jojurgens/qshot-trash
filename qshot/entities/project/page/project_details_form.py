@@ -15,7 +15,7 @@ import qshot.loggers
 
 
 
-class DetailsForm(details.Details):
+class DetailsForm(details.ProjectDetails):
 	page_type = 'Project'
 	__debug = qshot.loggers.register_logger(_LOGNAME).debug
 

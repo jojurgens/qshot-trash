@@ -26,14 +26,13 @@ class ToolBar(tb3.ToolBar,
 	#_steps = config_tasks.Steps()
 
 	__debug = register_logger(_LOGNAME+'.ToolBar').debug
-	__signal = register_logger(_LOGNAME+'.ToolBar.signals').warn
 
 	def add_items(self):
 		self.__debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')
-		self.add_playback_menu()
+		self.addPlaybackOptionsButton()
 
 		if self.config_page['is_subtab']:
 			self.addWidget(QtGui.QLabel('   Step: '))

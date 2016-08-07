@@ -11,7 +11,6 @@ MAYA = 'maya' in sys.executable or 'qshot-dev' in __file__
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'
 	__debug = qshot.loggers.register_logger(__logname).debug
-	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit

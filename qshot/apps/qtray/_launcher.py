@@ -1,11 +1,10 @@
 import os, sys, time, subprocess, socket
-# ------------------------------------------------------------------------------
+
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
+	import os,sys,imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	imp.load_module("startup", *imp.find_module('startup', [x])).startup()
 	del(x,imp)
-# ------------------------------------------------------------------------------
 
 import qshot
 from qshot import PYTHON, PYTHONW
@@ -15,6 +14,7 @@ from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
+# ------------------------------------------------------------------------------
 
 def _get_maya_versions():
 	try:

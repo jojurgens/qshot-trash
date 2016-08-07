@@ -2,8 +2,9 @@
 Figure out which folder to load, based on grid selection and selected link
 button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
-from qshot import Path
 
+import qshot
+from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
 import qshot.projectpaths
@@ -70,7 +71,7 @@ if 1:
 			set_thing = set_shot(self, what, data, step=step, **kwargs)
 		elif entity_type=='Take':
 			set_thing = set_take(self, what, data, step=step, **kwargs)
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			set_thing = set_assetfile(self, what, data, step=step, **kwargs)
 		elif entity_type=='Movie': # 2.4 only
 			set_thing = set_movie(self, what, data)

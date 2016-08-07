@@ -1,6 +1,9 @@
 # -*- coding: utf-8-*-
 
 import datetime as dt
+import warnings
+
+import qshot.application
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.lib.qpath import Path
 import qshot.qt.qthelpers as qth
@@ -21,14 +24,12 @@ DETAILS_CONFIG_DEFAULTS = {
     'has_webview': False
 }
 
-class Details(QtGui.QWidget):
+class ProjectDetails(QtGui.QWidget):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
 	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
-	_sig_show_info_popup = QtCore.pyqtSignal(list, int)
-	_sig_hide_info_popup = QtCore.pyqtSignal()
 
 	__debug = register_logger(_LOGNAME).debug
 	__debug2 = register_logger(_LOGNAME).warn
@@ -41,8 +42,10 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, config_page=None, sidebar=True, standalone=False, **swallow):
 		self.__debug('')
 		self.DICT = self.__dict__
-		super(Details, self).__init__(parent)
+		super(ProjectDetails, self).__init__(parent)
 		self.SIDEBAR = sidebar
+		self.APP = qshot._get_app_from_parent(parent)
+		isinstance(self.APP, qshot.application.QshotApp)
 		self._standalone = standalone
 
 		self._signalProxy_resized = \
@@ -178,7 +181,12 @@ class Details(QtGui.QWidget):
 			self.gui.details_tabWidget.addAction(action)
 
 		if self.SIDEBAR:
-			self._connect_slots_to_parents()
+			try:
+				self._connect_slots_to_parents()
+			except:
+				self.APP.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
+		else:
+			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
 
 	def widgets(self):
@@ -188,7 +196,7 @@ class Details(QtGui.QWidget):
 
 
 	def setupGui(self):
-		self.__debug('Details.setupGui')
+		self.__debug('ProjectDetails.setupGui')
 		try:
 			gui = ui.project_details_ui.Ui_Form()
 			gui.setupUi(self)
@@ -216,11 +224,8 @@ class Details(QtGui.QWidget):
 		receiver2 = daddy_signal(self.parent(), '_sig_recv_detailpage_updated')
 		self._sig_detailpage_save_updates.connect(lambda x: receiver2.emit(x))
 
-		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
-		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
-
-		receiver4 = daddy_signal(self.parent(), '_sig_rcv_hide_info_popup')
-		self._sig_hide_info_popup.connect(lambda: receiver4.emit())
+##		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
+##		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
 
 
 	def _setup_thumbnail_menu(self):
@@ -233,7 +238,6 @@ class Details(QtGui.QWidget):
 		def fit_image(what):
 			source = self.current_entity['path_thumbnail_source']
 			target = self.current_entity['path_thumbnail'].split('|')[0]
-			if RELOAD: reload(scratch)
 			raise qshot.FUCK_THIS_SHIT("thumbnail.convert_thumbnail(self, source, target % 320, fit=what)")
 			self.thumbnail.setImage(target % 320)
 
@@ -325,10 +329,7 @@ class Details(QtGui.QWidget):
 		self.__debug('')
 		values = values or self.get_values()
 		if RELOAD: reload(scratch)
-		if self.page_type=='Shot':
-			changes = scratch.save_shot(self, values)
-		else:
-			changes = scratch.save(self, values)
+		changes = scratch.save(self, values)
 		if changes:
 			self._sig_detailpage_save_updates.emit(changes)
 		self.set_dirty(False, 'save')
@@ -403,7 +404,7 @@ class Details(QtGui.QWidget):
 			else:
 				self.gui.button_revert.setEnabled(False)
 		if dirty:
-			self._sig_hide_info_popup.emit()
+			self.APP.hidePopupThing()
 
 
 	def load(self, rows, check_for_unsaved_changes=True):
@@ -413,7 +414,7 @@ class Details(QtGui.QWidget):
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'load')
-		self._sig_hide_info_popup.emit()
+		self.APP.hidePopupThing()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if RELOAD: reload(scratch)
@@ -426,7 +427,7 @@ class Details(QtGui.QWidget):
 
 	# deprecate
 	def resizeEvent(self, event):
-		super(Details, self).resizeEvent(event)
+		super(ProjectDetails, self).resizeEvent(event)
 		self._resized.emit()
 
 	# deprecate
@@ -438,12 +439,12 @@ class Details(QtGui.QWidget):
 				self.gui.thumbSucker23.fitHeight()
 
 ##	def mousePressEvent(self, event):
-##		super(Details, self).mousePressEvent(event)
+##		super(ProjectDetails, self).mousePressEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		self._sizeBeforeMousePress = self.width(),self.height()
 ##
 ##	def mouseReleaseEvent(self, event):
-##		super(Details, self).mouseReleaseEvent(event)
+##		super(ProjectDetails, self).mouseReleaseEvent(event)
 ##		##scratch.set_webview(self, -666, self)
 ##		if hasattr(self.gui,'title_label') \
 ##		   and self._sizeBeforeMousePress != (self.width(),self.height()):

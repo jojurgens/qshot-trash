@@ -22,7 +22,6 @@ class RvioThread(QtCore.QThread):
 
 	__logname = 'apps.export_movie.rvio_qthread.RvioThread'
 	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
 	__critical = loggers.register_logger(__logname+'.signals').critical
 
 	def __init__(self, parent, commands):
@@ -255,7 +254,7 @@ class RvioThread(QtCore.QThread):
 		self.__critical('set die=True')
 		self.DIE = True
 
-		self.__signal('emit jobCancelled')
+		self.__debug('emit jobCancelled')
 		self.jobCancelled.emit(self.job)
 
 

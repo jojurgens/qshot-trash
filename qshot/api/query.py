@@ -12,7 +12,6 @@ from qshot import ArgumentError, QueryError, FilterError
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 __debug = register_logger(_LOGNAME).debug
-__critical = register_logger(_LOGNAME).critical
 
 import qshot.configg.gui as CONFIG2
 import qshot.lib.helpers as h
@@ -518,7 +517,7 @@ class QuerySet(object):
 		specified when calling find/Query. This is obviously a godawfuk hack and
 		will most definitively be improved."""
 		if not project and qshot.QueryRefactor\
-	       and entity_type not in ('Project','Note','Task','Assetfile')\
+	       and entity_type not in ('Project','Note','Task',qshot.ASSETFILE)\
 	       and 'project_id' in CLS.columns()\
 	       and query_name not in ('q::add_master_version_to_shot',
 	                              'q::fetch_many_to_many',

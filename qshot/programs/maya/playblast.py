@@ -145,6 +145,9 @@ class PlayBlast(object):
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
 		self.__log.info('Playblast.run()')
 		currentSelection = m.ls(sl=1)
+		currentTimeRange = (p.playbackOptions(q=True, ast=True), p.playbackOptions(q=True, aet=True),
+				            p.playbackOptions(q=True, min=True), p.playbackOptions(q=True, min=True))
+
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
 			if self.publish.reject:
@@ -159,13 +162,12 @@ class PlayBlast(object):
 
 		TM = time.time()
 
-		progress = p.progressWindow(
-						title="Playblasting",
-						minValue = 0,
-						maxValue = 66,
-         				progress = 0,
-         				status = "Playblasting                                  \n                                 ",
-         				isInterruptable = True)
+		progress = p.progressWindow(title="Playblasting",
+		                            minValue = 0,
+		                            maxValue = len(self.shots),
+		                            progress = 0,
+		                            status = "Playblasting                                  \n                                 ",
+		                            isInterruptable = True)
 		p.mel.evalDeferred('progressWindow -ep')
 
 		for i, shot in enumerate(self.shots):
@@ -196,7 +198,7 @@ class PlayBlast(object):
 			p.progressWindow(progress, e=1, progress=i+1,
 			                 status='Playblasting %i of %i:\n%s' % (i+1, len(self.shots), shotName))
 			if p.progressWindow(progress, q=1, isCancelled=True):
-				return self.onCancel(True, currentSelection)
+				return self._onCancel(True, currentSelection, currentTimeRange)
 
 			tits = 'Blast %s of %s: %s' % (i+1, len(self.shots), shotName)
 			p.window('MayaWindow', e=1, t=tits)
@@ -205,7 +207,7 @@ class PlayBlast(object):
 			if blast:
 				blasted = self.doBlast(seqname, shotName, camera, start, end, filepath)
 				if not blasted:
-					return self.onCancel(True, currentSelection)
+					return self._onCancel(True, currentSelection, currentTimeRange)
 
 				self.blasts.append(blasted)
 
@@ -242,7 +244,12 @@ class PlayBlast(object):
 		p.confirmDialog(t='Playblast done', m=message)
 		print message
 		p.mel.trace(message)
+
 		m.select(currentSelection)
+		p.playbackOptions(ast=currentTimeRange[0],
+				          aet=currentTimeRange[1],
+				          min=currentTimeRange[1],
+				          max=currentTimeRange[1])
 		return self
 
 
@@ -261,7 +268,7 @@ class PlayBlast(object):
 		try:
 			remove_redundant_frames(filepath, start, real_end, end, real_start)
 		except Exception as err:
-			print 'ERROR 309i30 %s' % repr(err)
+			print 'ERROR 309i30 remove_redundant_frames: %s' % repr(err)
 			self.__log.error('309i30 '+ repr(err))
 
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
@@ -274,6 +281,7 @@ class PlayBlast(object):
 		p.setFocus(self.panel)
 
 		# DO THE BLAST
+		p.playbackOptions(ast=start, aet=end, min=start, max=end)
 		BLAST = p.mel.eval(cmd)
 
 		print '// result:', BLAST
@@ -320,7 +328,7 @@ class PlayBlast(object):
 
 		if qshot.USERNAME=='jo':
 			import qshot.entities.version.scan_folders4 as scan_folders4
-			#reload(scan_folders4)
+			reload(scan_folders4)
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
@@ -371,7 +379,7 @@ class PlayBlast(object):
 		print '-'*80
 
 
-	def onCancel(self, shitfuckerReturnedNada=False, selection=None):
+	def _onCancel(self, shitfuckerReturnedNada=False, selection=None, timeRange=None):
 		"""
 		Blast may have been been cancelled by user, but may also have been
 		cancelled by accident. Ask if user wants to resubmit remaining shots
@@ -408,8 +416,15 @@ class PlayBlast(object):
 		p.button(l='Cancel',         w=370,
 		         c = lambda x, w=godamn: self._cancelBlast(w))
 		p.showWindow()
+
+		# Restore selection and timeRange from before blasting
 		if selection:
 			m.select(selection)
+		if timeRange:
+			p.playbackOptions(ast=timeRange[0],
+				              aet=timeRange[1],
+				              min=timeRange[1],
+				              max=timeRange[1])
 
 		return self
 

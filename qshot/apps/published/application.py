@@ -30,8 +30,9 @@ import context
 import actions
 import publish_scratch
 import qshot.loggers as loggers
-_LOGNAME = loggers.get_logname(__file__)
+# ------------------------------------------------------------------------------
 
+_LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(_qshot_core.Application):
@@ -40,7 +41,7 @@ class PublishApp(_qshot_core.Application):
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
 	_gui_settings = {
-	    'multi_select': False,
+	    'multi_select': True,
 	    'sidebar_show_debug_buttons': False,
 	    'sidebar_show_workspace_combo': False}
 

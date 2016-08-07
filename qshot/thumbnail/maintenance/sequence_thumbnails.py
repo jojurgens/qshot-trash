@@ -56,7 +56,7 @@ def go_baby(projectname):
 		seq_thumbnail.pop('filmstrip', None)
 		seq_thumbnail.pop('thumbnail', None)
 		seq._thumbnail = str(seq_thumbnail)
-		
+
 		db_seq = m.Sequence.find_one(m.Sequence.id==seq.id)
 		db_seq._thumbnail = str(seq_thumbnail)
 		db_seq.commit()
@@ -64,6 +64,7 @@ def go_baby(projectname):
 
 
 if __name__=='__main__':
+	go_baby('elias')
 	go_baby('odd')
 	go_baby('olsenbanden_2016')
 	go_baby('hakkebakke')

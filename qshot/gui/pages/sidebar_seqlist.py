@@ -60,7 +60,7 @@ class Box_SeqList(sidebar_box2.Box2):
 			gui['mainLayout'].setSpacing(0)
 			gui['mainLayout'].setContentsMargins(9,9,9,0) # ltrb
 
-		gui['bottomButtons'] = BootomButtonsBababab(self, step, order_by)
+		gui['bottomButtons'] = SeqListButtons(self, step, order_by, self.config_page)
 		gui['mainLayout'].addWidget(gui['bottomButtons'])
 
 		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
@@ -134,10 +134,13 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.content.clearSelection()
 
 
-class BootomButtonsBababab(QtGui.QWidget):
-	def __init__(self, parent, step, order_by):
-		super(BootomButtonsBababab, self).__init__(parent)
+class SeqListButtons(QtGui.QWidget):
+	def __init__(self, parent, step, order_by, config_page):
+		super(SeqListButtons, self).__init__(parent)
+		self.setObjectName(parent.objectName()+'/SeqListButtons')
 		self.DADDY = parent
+		self.config_page = config_page
+
 		self.setContentsMargins(0,0,0,0)
 		self.buttonLayout = QtGui.QHBoxLayout(self)
 		self.buttonLayout.setMargin(0)
@@ -145,13 +148,16 @@ class BootomButtonsBababab(QtGui.QWidget):
 
 		self.button_selectAll = self._makeButton('Select All', 60,
 		                                         lambda *x: self.DADDY.selectAll(),
-		                                         tip='Select all sequences in list')
+		                                         tip='Select all sequences in list',
+		                                         objectName=self.objectName()+'/selectAllButton')
 
 		self.button_clear = self._makeButton('Clear', 35,
 		                                     lambda *x: self.DADDY.clearSelection(),
-		                                     'Clear list selection')
+		                                     'Clear list selection',
+		                                         objectName=self.objectName()+'/clearSelevctionButton')
 
-		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
+		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                            QtGui.QSizePolicy.Minimum))
 
 		self.button_step = self._buildStepButton(step)
 		self.buttonLayout.addWidget(self.button_step)
@@ -161,48 +167,58 @@ class BootomButtonsBababab(QtGui.QWidget):
 
 
 	def _buildStepButton(self, step):
-		#self._debug2('')
+		name = self.objectName()+'/stepButton'
 		butt = self._makeButton(step.capitalize(), 55, None,
-		                        'Set what statuses to show')
+		                        'Set what statuses to show', name)
 		menu = QtGui.QMenu(self)
-		steps = ('Layout','Block','Anim','Sim','Focus',
-		         'Light','Render', 'Vfx','Comp') # haha, hack bitch
-		if self.DADDY.config_page['projectname'] == 'solan2':
-			steps = ('Xsheet','Shoot','Cleanup','Vfx','Comp')
-			qth.makeAction(menu, 'All', lambda *x: self.DADDY.load('step', 'shoot'))
+		menu.setObjectName(name+'-menu')
+
+		steps = STEPS3.get('Shot', self.config_page['projectname'])
+
+		if self.config_page['project']['technique'] == 'Stop Motion':
+			steps = [st for st in steps if st.code in ('xsheet','shoot','cleanup','comp')] # dbconfig
+			qth.makeAction(menu, 'All',
+			               lambda *x: self.DADDY.load('step', 'shoot'),
+			               objectName=name+'show_all_action')
 		else:
-			qth.makeAction(menu, 'All', lambda *x: self.DADDY.load('step', 'all'))
+			qth.makeAction(menu, 'All',
+				           lambda *x: self.DADDY.load('step', 'all'),
+				           objectName=name+'show_all_action')
 		menu.addSeparator()
 		for st in steps:
-			qth.makeAction(menu, st,
-			               lambda x, step=st: self.DADDY.load('step', step.lower()),
-			               STEPS3.Shot.get(st.lower()).icon)
+			qth.makeAction(menu, st.capitalize(),
+			               lambda x, step=st: self.DADDY.load('step', step.code.lower()),
+			               st.icon,
+			               objectName=name+'show_step_action:'+st.code)
 		butt.setMenu(menu)
 		return butt
-##        self.button_step.setIcon(qicons2.qshot.sg_task.QIcon)
 
 
 	def _buildSortButton(self, order_by):
-		#self._debug2('')
+		name = self.objectName()+'/sortButton'
 		butt = self._makeButton(order_by.capitalize(), 55, None,
-		                        'Order list by name or status')
+		                        'Order list by name or status',
+		                        name)
 		menu = QtGui.QMenu(self)
+		menu.setObjectName(name+'-menu')
+
 		qth.makeAction(menu, 'Name',
 		               lambda *x: self.DADDY.load('order_by', 'name'),
-		               qicons2.actions.sort_az)
+		               qicons2.actions.sort_az,
+		               objectName=name+'-order_by_name_action')
 		qth.makeAction(menu, 'Status',
 		               lambda *x: self.DADDY.load('order_by', 'status'),
-		               qicons2.actions.sort_az)
+		               qicons2.actions.sort_az,
+		               objectName=name+'-order_by_status_action')
 		butt.setMenu(menu)
 		return butt
-##        self.button_sort.setIcon(qicons2.actions.sort_az.QIcon)
 
 
-	def _makeButton(self, label, width, callback, tip=''):
-		#self._debug2('')
+	def _makeButton(self, label, width, callback, tip='', objectName=''):
 		stylesheet = """QPushButton {color: rgb(180,180,180);}
 	                    QPushButton::hover {color: orange;}"""
-		butt = FlatHoverButt(label, width=width)
+		butt = FlatHoverButt(label, width=width,
+		                     objectName=objectName)
 		butt.setStyleSheet(stylesheet)
 		if callback:
 			butt.clicked.connect(callback)
@@ -211,8 +227,6 @@ class BootomButtonsBababab(QtGui.QWidget):
 			butt.setStatusTip(tip)
 		self.layout().addWidget(butt)
 		return butt
-
-
 
 
 
@@ -255,16 +269,22 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def selectedEntities(self):
 		self._debug2('')
-		return [x.DATA for x in self.selectedItems()]
+		entities = [x.DATA for x in self.selectedItems()]
+		for i, e in enumerate(entities):
+			entry = e.copy()
+			for k, v in entry.items():
+				if hasattr(v, '_ID'):
+					entry[k] = v['_ID']
+			entities[i] = entry
+		return entities
 
 
 	def selectionChanged(self, *x):
 		self._debug('')
-		mouse_state = QtGui.QApplication.instance().mouseButtons()
 		super(SeqListWidget, self).selectionChanged(*x)
-		if mouse_state==Qt.LeftButton:
-			# user is probably drag selecting, so dont emit anything
-##            super(SeqListWidget, self).selectionChanged(*x)
+		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
+			# Left mouse button is still down, whichmeans that user is probably
+			# drag selecting, so don't emit anything
 			return
 		slected = self.selectedEntities()
 		self.entitylist_selectionChanged.emit([x['code'] for x in slected])
@@ -276,15 +296,8 @@ class SeqListWidget(QtGui.QListWidget):
 		multiple rows.'''
 		self._debug('mouseReleaseEvent - emit entitylist_selectionChanged')
 		super(SeqListWidget, self).mouseReleaseEvent(event)
-##        self.selectionChanged()
 		slected = self.selectedEntities()
-
-##        # goddamn double load if SELECT ALL true and then we click
-##        slected_names = [x['code'] for x in slected]
-##        if self._previousEmit != slected_names: # self._previousEmit, [x['id'] for x in slected]
 		self.entitylist_selectionChanged.emit(slected)
-####        print 'mouseReleaseEvent', self._previousEmit, slected_names
-##        self._previousEmit = slected_names
 
 	def clearSelection(self, blockSignals=False):
 		self._debug('')
@@ -293,13 +306,6 @@ class SeqListWidget(QtGui.QListWidget):
 		self.blockSignals(False)
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
-
-
-	def fill(self, sequences):
-		if 'qshot-dev' in __file__:
-			raise DeprecationWarning('SeqList.fill() has been deprecated') # breakpoint
-		#self.load(sequences)
-
 
 	def fetchSequences(self, step='', order_by='', show_omit=False):
 		self._debug('call reader.get_seqnames()')
@@ -387,7 +393,7 @@ class SeqListWidget(QtGui.QListWidget):
 			self.clearSelection()
 		elif items:
 			# todo: dont scroll if already visible
-			# top = self.indexAt(self.rect().topLeft()).row()
+##			top = self.indexAt(self.rect().topLeft()).row()
 			self.scrollToItem(items[0])
 
 		self.blockSignals(False)
@@ -422,8 +428,6 @@ class SeqListWidget(QtGui.QListWidget):
 		super(SeqListWidget, self).wheelEvent(event)
 
 	def refreshSeqStatuses(self):
-		#from qshot import Path
-		#bat = Path().tempfile(suffix='_qshot.bat')
 		command = (r'%s %s/sql/_maintenance/set_seq_tasks.py %s' \
 		           % (qshot.PYTHON, qshot.ROOT, self.config_page['projectname']))
 		import os
@@ -447,7 +451,3 @@ if __name__ == '__main__':
 	                                    'project': {'code':'solan2','id':408},
 	                                    'name':'solan2',
 	                                    'page_type':'Shot'})
-##    sidebar.SideBar, {'projectname': 'solan2',
-##                                    'project': {'code':'solan2','id':408},
-##                                    'name':'solan2',
-##                                    'page_type':'Shot'})

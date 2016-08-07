@@ -7,6 +7,8 @@ from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.loggers
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+import qshot.qt.qtwidgets as qtw
+
 if qshot.QGRID1:
 	import qshot.qgrid.toolbar as qgrid_toolbar
 else:
@@ -53,7 +55,6 @@ class ToolBar(QtGui.QToolBar):
 	def __init__(self, parent, page,
 	             page_type = '',
 	             project = '',
-	             DADDY_DEPRECATE  =  None,
 	             MEGA = None,
 	             config_global = None,
 	             config_page = None,
@@ -64,18 +65,15 @@ class ToolBar(QtGui.QToolBar):
 		self.APP = MEGA or qshot._get_app_from_parent(parent)
 
 		self.DICT = self.__dict__
-		#self.APP = qshot._get_app_from_parent(parent)
 		self.view_controller = view_controller
 		self.page_type = page_type
 		self.page = page
 		if page.config_page is not config_page:
 			raise TypeError(str(page))
-		if DADDY_DEPRECATE:
-			raise TypeError('DADDY_DEPRECATE'+DADDY_DEPRECATE)
+
 		self.config_global = config_global
 		self.config_page = config_page or {'page_type':''}
 		self.project = project
-		#self.DADDY = daddy
 		self._WIDGET_NAME = config_page['name'] + '/ToolBar'
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
@@ -93,14 +91,9 @@ class ToolBar(QtGui.QToolBar):
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
 				widget.setFocusPolicy(Qt.NoFocus)
 
-		# apply gui state settings if they have been saved
-		if 'qshot-dev' in __file__:
-			self.apply_settings()
-		else:
-			try:
-				self.apply_settings()
-			except Exception as err:
-				print 'Failed to apply toolbar settings:', repr(err)
+		# apply gui state settings if they have been saved (not sure which toolbas use this)
+		self.apply_settings()
+
 
 	def add_spacer(self, width, height, expanding):
 		qth.createSpacer(self.mainLayout, width, height, expanding)
@@ -124,11 +117,11 @@ class ToolBar(QtGui.QToolBar):
 		if 'page_type' in self.config_page and not self.pageIsSubtab():
 			pagetype = self.config_page['page_type']
 
-			if pagetype in ('Take', 'Movie', 'Version', 'Assetfile',
+			if pagetype in ('Take', 'Movie', 'Version', qshot.ASSETFILE,
 			                'Playlist','PublishEvent','ProjectFile','PublishFile'):
 				if pagetype=='PublishEvents':
 					pagetype = 'Snapshots/Publishes '
-				elif pagetype=='Assetfile':
+				elif pagetype==qshot.ASSETFILE:
 					pagetype = 'Gallery '
 				else:
 					pagetype += 's '
@@ -140,11 +133,19 @@ class ToolBar(QtGui.QToolBar):
 		pass
 
 	def add_last(self):
+		self._debugButton = qtw.FlatHoverButt2(self, icon=qicons.icons.firebug_16.QIcon,
+		                                       fixedSize=(20,20))
+		self._debugButton._debugMenu = DebugMenu(self._debugButton, self.page)
+		self._debugButton.setMenu(self._debugButton._debugMenu)
+		self.addWidget(self._debugButton)
+
 		project = self.config_page.get('project', {})
 		# MovieDrop has no project
 		if 'config' not in project:
-			print "\n\nBUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!\n"
+			print "BUG 2015-04-12 - project['config'] MISSING!!\n"
 			project['config'] = {}
+
+		# show button for opening TaskStatus window (deprecating)
 		show_taskstatus_button = project['config'].get('toolbar_task_status_button', [])
 		if self.page_type in show_taskstatus_button\
 		   and not self.config_page['is_subtab']:
@@ -152,6 +153,8 @@ class ToolBar(QtGui.QToolBar):
 			self.status_gui_button = actions._show_task_status_action(
 			    self.topLevelWidget(), 'button', 'Asset', project['code'])
 			self.addWidget(self.status_gui_button)
+
+
 	def topLevelWidget(self):
 		widget = self
 		for i in range(100):
@@ -170,49 +173,38 @@ class ToolBar(QtGui.QToolBar):
 				butt.clicked[bool].connect(lambda *x: self.signal_create.emit())
 				self.mainLayout.addWidget(butt)
 
-				#if 'qshot-dev' in __file__:
 				self.createButton.setStyleSheet(self._buttonStyleSheet)
-
-##			import qshot.configg.gui as gui
-##			if blue:
-##				butt.setStyleSheet(gui.blueButton)
-##			elif gray:
-##				butt.setStyleSheet(gui.grayButton)
 
 
 	def _add_edit_button(self, force=False):
 		if not self.pageIsSubtab() \
 		   and (force or self.config_page['page_type'] in config_gui.pages['has_edit_entity']):
-			butt = FlatHoverButt(self,
-				                         icon=qicons.actions.edit_document.getQIcon())
+			butt = qtw.FlatHoverButt2(self,
+			                          icon=qicons.actions.edit_document.getQIcon())
 			butt.clicked.connect(lambda *x: self.signal_command.emit('edit', {}))
 			self.mainLayout.addWidget(butt)
 
 
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
-			butt = FlatHoverButt(self,
-			                     tip = 'Open folder(s) - Control+O',
-			                     icon=qicons.actions.nounproject_folder_open.getQIcon())
+			butt = qtw.FlatHoverButt2(self,
+			                          tip = 'Open folder(s) - Control+O',
+			                          icon=qicons.actions.nounproject_folder_open.getQIcon())
 			butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
 
-	def add_playback_menu(self):
+	def addPlaybackOptionsButton(self):
 		from qshot.gui.pages.playback import PlaybackOptionsMenu
-##		self.playback_menu_button = butt = widgets.FlatHoverButt(self, 'Playback',
-##		                                                   tip='Rv playback settings')
-		b = self.playback_menu_button = QtGui.QPushButton(self)
-		CONFIG._set_tooltip(b, 'playback_menu_button 38920')
-		b.setText('Playback')
-		b.setToolTip('Rv playback settings')
-		b.setStatusTip('Rv playback settings')
+		self.playback_menu_button = butt = \
+		    qtw.FlatHoverButt2(self, 'Playback',
+		                       tip='Rv playback settings',
+		                       minimumWidth=90)
+		self.setPlayerIcon()
+
 		self.playbackMenu = PlaybackOptionsMenu(self, self.config_global, self.config_page)
 		self.playback_menu_button.setMenu(self.playbackMenu)
 		self.mainLayout.addWidget(self.playback_menu_button)
-##		#butt.setFlat(True)
-		b.setMinimumWidth(90)
-		self.setPlayerIcon()
 		self.playbackMenu.playbackMenuChanged.connect(self.setPlayerIcon)
 
 		return self.playback_menu_button
@@ -301,3 +293,31 @@ def make_iconbutton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 
 	return button
+
+
+class DebugMenu(QtGui.QMenu):
+	#----------------------------------------------------------------------
+	def __init__(self, parent, page):
+		super(DebugMenu, self).__init__(parent)
+		self.setTearOffEnabled(True)
+		self.page = page
+		from  pages.entity_page_gui import EntityPage_Gui
+		isinstance(page.gui, EntityPage_Gui)
+		if hasattr(self.page, '_NAME'):
+			qth.makeAction(self, self.page._NAME)
+		else:
+			qth.makeAction(self, str(self.page.__class__))
+		self.addSeparator()
+		if hasattr(page.gui, 'hasPane'):
+			if page.gui.hasPane(sideBarX=True):
+				qth.makeAction(self, 'Toggle SideBar',
+					           lambda: page.gui.togglePane(sideBarX=True))
+
+				qth.makeAction(self, 'Toggle Right Pane',
+					           lambda: page.gui.togglePane(editPaneX=True))
+
+				qth.makeAction(self, 'Toggle Bottom Pane',
+					           lambda: page.gui.togglePane(subTabsX=True))
+
+				qth.makeAction(self, 'Toggle All Panes',
+					           lambda: page.gui.toggleAllPanes())

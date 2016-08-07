@@ -136,7 +136,6 @@ class DragDropMixin(QtCore.QObject):
 
 	__logname = 'qgrid.view.DragDropMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	def _mousePressEvent(self, event):
 		'''Start drag and drop operation.'''
@@ -378,7 +377,7 @@ class DragDropMixin(QtCore.QObject):
 				# new/old style
 				filepath = '{path_root}/{path_ref}'.format(**x)
 
-		elif entity_type=='Assetfile':
+		elif entity_type==qshot.ASSETFILE:
 			filepath = x['path']
 
 		elif entity_type == 'Shot':
@@ -549,7 +548,7 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def dropEvent(self, event):
-		self.__signal('')
+		self.__debug('')
 		if str(event.mimeData().data('entity_type'))=='Note':
 			# cheap Note drag hack
 			index = self.indexAt(event.pos())
@@ -639,7 +638,7 @@ class DragDropMixin(QtCore.QObject):
 
 	# text drop
 	def __dragMoveEvent(self, event):
-		self.__signal('')
+		self.__debug('')
 		if event.mimeData().hasUrls:
 			event.setDropAction(Qt.CopyAction)
 			event.accept()
@@ -648,7 +647,7 @@ class DragDropMixin(QtCore.QObject):
 
 	# text drop
 	def __dropEvent(self, event):
-		self.__signal('')
+		self.__debug('')
 		if event.mimeData().hasUrls:
 			event.setDropAction(Qt.CopyAction)
 			event.accept()
@@ -669,8 +668,7 @@ class ResizeImage_mixin(object):
 	__logname = 'qgrid.view.ResizeImage_mixin'
 	__info     = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__nag     = qshot.loggers.register_logger(__logname).warn
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
+	__nag     = __debug
 
 	def printColumnWidths(self):
 		import pprint
@@ -802,7 +800,6 @@ class ViewBase(DragDropMixin):
 
 	__logname = 'qgrid.view.ViewBase'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
 
 	#_timers = {'getSelected':[0,0,0],
 	#           'selectionChanged':[0,0,0]}
@@ -1312,11 +1309,6 @@ class ViewBase(DragDropMixin):
 		self._popupMessage.updatePosition(pos)
 		return self._popupMessage
 
-
-##	def hide_info_popup(self):
-##		if self._popupMessage:
-##			self._popupMessage.hide()
-
 _CUSTOM_HEADER = False
 _DOUBLE_HEADER = False
 class TreeViewHeader(QtGui.QHeaderView):
@@ -1414,8 +1406,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
-	__signal  = qshot.loggers.register_logger(__logname+'.signals').debug
-
 
 	def __init__(self,
 		         parent = None,

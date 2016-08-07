@@ -1,4 +1,6 @@
 import sys, time
+import warnings
+
 from qshot.qt import QtGui, QtCore
 from qshot.qt.QtCore import Qt
 
@@ -52,15 +54,6 @@ class Controller(QtCore.QObject):
 	__version__ = 2
 	__logname = 'qgrid.Controller'
 	__debug   = _loggers.register_logger(_LOGNAME).debug
-	__warn    = _loggers.register_logger(_LOGNAME).warn
-	__signal  = _loggers.register_logger(_LOGNAME+'.signals').debug
-	__error   = _loggers.register_logger(_LOGNAME).error
-
-
-##	__debug  = lambda *x: x
-##	__warn   = lambda *x: x
-##	__signal = lambda *x: x
-##	__error  = lambda *x: x
 
 ##	signal_load_called = QtCore.pyqtSignal(object, dict)
 	signal_reload_no_limit_for_fucks_sake = QtCore.pyqtSignal()
@@ -300,11 +293,6 @@ class Controller(QtCore.QObject):
 		self.boxView = self.views.boxView
 		self.cardView = None
 
-		if _guiConfig.fancy_tooltip:
-			import _dependencies.areatips as areatips
-			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
-			self.MODEL.VIEW = self.gridView
-
 		# BUG: data is set in different ways when doing initial construction and
 		# updating later, so silly grouping shit has to happen in two places
 		self._set_default_or_saved_grouping()
@@ -312,12 +300,12 @@ class Controller(QtCore.QObject):
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
 		self.settingsApply()
-		self.__warn('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
+		self.__debug('Initialized view controller in %s seconds' % round(time.time()-tm, 3))
 
 
 	def emitSignal(self, name, signal, *args):
 		#print('emit %s)' % name)
-		self.__signal('Controller emit %s' % name)
+		self.__debug('emit %s' % name)
 		signal.emit(*args)
 
 
@@ -659,7 +647,7 @@ class Controller(QtCore.QObject):
 			item = modelIndex.internalPointer()
 			#print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id').get('value'), basestring):
-				print 'Warning: id is string'
+				warnings.warn('id is string')
 			itemId = item.get('id')
 			#print item.get('id').get('value')
 			if item.get('id').get('value') in new_row_ids:

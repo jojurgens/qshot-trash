@@ -279,8 +279,8 @@ class SearchShotFolder(object):
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions, self.files = find_versions_on_disk(
-		    self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(self.step,
+		                                                  metadata=self.metadata, **args)
 		return self.versions
 
 def	find_versions_on_disk(step,
@@ -660,11 +660,6 @@ def set_master(versions, step, take=None, commit=False):
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-##	if 'q666' in versions[0].code:
-##		return
-	# Why THE FUCK did  do this?
-	#if 'q098.0' in versions[0].code:
-	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')
@@ -726,10 +721,11 @@ def set_master(versions, step, take=None, commit=False):
 				versions[0].master = take.main
 			except:
 				PRINT('Failed to set version.master to Take.main (%s)' % take.main, flush=True)
-			#if 'anim1' in versions[0].code or step=='comp':
-			#	versions[0].master = True
 		else:
-			versions[0].master = True # hnggggh, takes
+			# Assuming that this is playblast or comp, we'll simpy set the latest
+			# one to master. This needs improving!
+			versions[0].master = True
+
 	if commit:
 		Version.commit()
 
@@ -853,7 +849,6 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 
 	return found_versions
 
-MORE_THAN_ONE = []
 def scan_shot(project,
               shot,
               step,
@@ -881,34 +876,15 @@ def scan_shot(project,
 	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
 
-
 	if not versions_on_disk:
 		PRINT('No versions on %s' % shot, flush=True)
 		return []
-
-	if len(versions_on_disk)>1:
-		MORE_THAN_ONE.append((shot, versions_on_disk))
-##		print 'MORE THAN ONE', shot
-
-	##	for v in versions_on_disk:
-	##		v._SHOT_OBJ = shot
-	##		v.step = step
-	"""
-	code = None,
-					  name = None,
-					  layer = None,
-					  step = None,
-					  project = None,
-					  sequence = None,
-					  shot = None,
-					  take = None,
-					  commit = True)
-	"""
 
 	# save versions on current shot
 	db_versions_new, db_versions_updated = \
 	    save_versions(project.path_root, versions_on_disk, db_versions,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
+
 	for v in db_versions_new + db_versions_updated:
 		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
 	PRINT('Updated Qshot versions on %s %s in %s seconds' \

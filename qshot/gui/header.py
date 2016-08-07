@@ -1,7 +1,10 @@
 import os, sys, time
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, __version__
 import qshot.ui.qshot_header_ui as qshot_ui
+import qshot.configg.colors.dark as dark_colors
+import qshot.configg.colors.dark_stylesheet as dark_stylesheet
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.gui.misc as misc
@@ -14,26 +17,31 @@ from qshot import Path
 import _qshot_core
 
 extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
-SOLAN_KNUTSEN_HEADERCOLOR = False# 'qshot-dev' in __file__
-SHOW_RELOADBUTT = extra_header_shit
-SHOW_RESTARTBUTT = extra_header_shit
-SHOW_DUPE_BUTTON = True
-SHOW_SAVEBUTTON	= extra_header_shit
-SHOW_DB_WARNING = True
-NOTE_COUNT_THREAD = True
-NO_CHROME = False
-NO_CHROME_HOTSPOTS = False
+
+_OPTIONS = {
+    'button_duplicate':  False,
+    'button_reload':     extra_header_shit,
+    'button_restart':    extra_header_shit,
+    'button_fullscreen': False,
+    'button_save':       extra_header_shit,
+    'button_wing':       extra_header_shit,
+    'button_debug':      extra_header_shit,
+    'button_reconnect':  extra_header_shit,
+    'show_db_warning':   True,
+    'note_count_thread': True,
+    'button_link_1':     True,
+    'button_link_2':     False,
+}
 
 
 class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
+
 	def __init__(self, parent, MEGA):
 		super(Header, self).__init__(parent)
 		self._parent = parent
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 		self.APP = MEGA
-		#isinstance(self.APP, _qshot_core.Application)
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+		isinstance(self.APP, qshot.application.QshotApp)
 		self = self
 		self._active = True
 		self.launcher = None
@@ -60,7 +68,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.headerButtons = _HeaderButtons(self)
 
 		self._setup_login_button()
-		self._setup_buttons_stylesheet()
+		#self._setup_buttons_stylesheet()
 		#self._setupHeaderButtons()
 		#self._setupHeaderButtonsMenu()
 
@@ -70,9 +78,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._debug_stuff()
 		self._hide_stuff()
-		self._set_stylesheet()
+		self._setStyleSheet()
 
-		if SHOW_DB_WARNING:
+		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
 		try:
@@ -86,10 +94,19 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		try:
 			self.noteCountLabel.setup(self._parent)
-			if NOTE_COUNT_THREAD:
+			if _OPTIONS['note_count_thread']:
 				self.noteCountLabel.noteCountThread.startOrRun()
 		except:
 			self.noteCountLabel.setText('?')
+
+		# if the ui file contains the url and link buttons, hide them
+		if hasattr(self, 'url_frame'):
+			self.url_frame.hide()
+		if hasattr(self, 'url'):
+			self.url.hide()
+			self.pushButton_3.hide()
+			self.pushButton_4.hide()
+			self.pushButton_5.hide()
 
 	def _open_projectdir(self):
 		if 'path_root' not in self._parent.project:
@@ -120,7 +137,9 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if self._note_count != (None, None) \
 		   and count_new > self._note_count[1]:
-			self._parent.show_info_popup('You have received a new note', 6000)
+			self.signal_command('showPopupThing', {'message': 'You have received a new note',
+			                                       'timeout': 6000,
+			                                       'closable': True})
 			current_page = self._parent.current_page()
 			if current_page.page_type == 'Note':
 				current_page.load()
@@ -131,29 +150,14 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		if count_new:
 			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: red;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-weight: bold;
-			                                     font-size: 11px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
+			self.noteCountLabel.setStyleSheet(dark_stylesheet.noteCountLabel)
 			self.noteCountLabel.show()
 
 		elif all_notes:
 			count_notes = [n for n in all_notes if n['type'] == 'todo']
 			if count_notes:
 				self.noteCountLabel.setText('%i'%len(count_notes))
-				self.noteCountLabel.setStyleSheet("""border-radius: 5px;
-			                                     background: grey;
-			                                     border: 1px solid rgb(88,88,88,222);
-			                                     color: white;
-			                                     font-size: 10px;
-			                                     margin-left: 4px;
-			                                     margin-bottom: 9px;
-			                                     padding: 2px""")
+				self.noteCountLabel.setStyleSheet(colo)
 				self.noteCountLabel.show()
 
 	def copyPasteUrlCommand(self, what):
@@ -174,19 +178,20 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 
 	def _on_user_selected(self, user, blockSignals=False):
+
+		self.signal_command.emit('showPopupThing',
+		                         {'message': 'You have received a new note',
+		                          'timeout': 6000,
+		                          'closable': True})
 		if user:
 			qshot.LoggedInUser.set_user(user)
-			self.login_button.setStyleSheet('''
-			QPushButton{
-				   color:rgb(50,50,50);
-				   background-color: transparent;}
-			QPushButton:hover{color:orange;}''')
+			self.APP.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(qshot.LoggedInUser.name.capitalize())
 
 			# ask daddy to change page that depends on which user is selected
 			# TODO: Use signal
 			if not blockSignals:
-				if self._parent.current_page().page_type in ('Note', 'Task'):
+				if self._parent.page().page_type in ('Note', 'Task'):
 					self._parent.current_page().load()
 
 		#self.set_note_count()
@@ -214,22 +219,24 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 		                    lambda x: self._parent.pages.setPageXXX(None, 'Help'))
 
-		if SHOW_SAVEBUTTON:
+		if _OPTIONS['button_save']:
 			saveButton = button(qicons.actions.save_grey.QIcon, 'Save Preferences',
 			                    lambda *x: self._parent.settingsWrite())
 
-		if SHOW_RELOADBUTT:
+		if _OPTIONS['button_reload']:
 			reloadButtn = self.APP.build_reload_button()
 			lay.addWidget(reloadButtn)
 
-		if extra_header_shit:
+		if _OPTIONS['button_wing']:
 			wingButton = button(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png").QIcon,
 			                    'WingIDE debug',
 			                    lambda: self.APP.execute_command('wing_debug'))
 
+		if _OPTIONS['button_debug']:
 			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.APP))
 
+		if _OPTIONS['button_reconnect']:
 			def dbErrorCommand():
 				from qshot.sql.model import Shot
 				shot = Shot(code=[1,2,3])
@@ -240,12 +247,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				               'Reconnect to Database', dbErrorCommand)
 			lay.addWidget(reconnect)
 
-
-		if SHOW_RESTARTBUTT:
+		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.APP)
 			lay.addWidget(restartButtn)
 
-		if SHOW_DUPE_BUTTON:
+		if _OPTIONS['button_duplicate']:
 			newButtn = setup_new_qshot_button(self.parent(), self.APP)
 			lay.addWidget(newButtn)
 
@@ -253,37 +259,29 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		                        lambda *x: misc.report_bug(self._parent, self._parent),
 		                        (30, 36))
 
-		#QtGui.QPushButton()
-##		bugButton.setIcon(qicons.icons.bug.getQIcon())
-##		bugButton.setFlat(True)
-##		bugButton.resize(30, 36)
-##		bugButton.setToolTip('Report Bug')
-##		bugButton.setStatusTip('Report Bug')
-##		bugButton.setStyleSheet('color:rgb(100,100,100)')
-##		bugButton.clicked.connect(lambda *x: misc.report_bug(self._parent, self._parent))
-##		lay.addWidget(bugButton)
 		qshot.apps.qtray._launcher.qlaunchButton(self.widget)
 
-		self.fullScreenButton = setup_fullscreen_button(self._parent)
-		lay.addWidget(self.fullScreenButton)
+		if _OPTIONS['button_fullscreen']:
+			self.fullScreenButton = setup_fullscreen_button(self._parent)
+			lay.addWidget(self.fullScreenButton)
 		lay.addWidget(self.login_button)
 
-		if not qshot.BETA_26['copy_paste']:
-			self.linkButton_2.hide()
-		else:
+		for w in (self.linkButton, self.linkButton_2):
+			w.setIcon(qicons.icons.link24.QIcon)
+			w.linkMenu = Linkmenu(w)
+			w.linkMenu.copyLink.connect( lambda: self.APP.copy_link())
+			w.linkMenu.pasteLink.connect(lambda: self.APP.paste_link())
+			w.setMenu(w.linkMenu)
+
+		if _OPTIONS['button_link_1']:
 			lay.addWidget(self.linkButton_2)
-			self.linkMenu = Linkmenu(self._parent)
-			self.linkMenu.copyLink.connect( lambda: self._parent.copyLink(2309309))
-			self.linkMenu.pasteLink.connect(lambda: self._parent.pasteLink(2309309))
-			self.linkButton_2.setMenu(self.linkMenu)
+		self.linkButton_2.setVisible(_OPTIONS['button_link_1'])
+		self.linkButton.setVisible(_OPTIONS['button_link_2'])
 
 		lay.addWidget(self.toolButton)
-		self.pushButton_5.setMenu(linksMenu(self))
-
 
 	def _add_test_db_warning(self):
-		# but what the fuck
-		if not QtGui.qt5:
+		if not QtGui.qt5: # but what the fuck
 			import database_config
 			warnings = []
 
@@ -319,12 +317,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 		                                           self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
-		self.projectButton.setStyleSheet('''
-		                        QPushButton {
-		                           color: rgb(255,227,117);}
-		                        QPushButton:pressed {
-		                            background-color: transparent;
-		                        }''')
+		# dont think this stylesheet works, or it's being set elsewhere as well
+		self.APP.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 
 	def _add_toolMenuButton(self):
@@ -404,12 +398,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
-		if NO_CHROME:
-			bar.mouseDoubleClickEvent = \
-			    lambda *x: self._parent.toggleMaximize(restorePosition=True)
-			if NO_CHROME_HOTSPOTS:
-				bar.mouseReleaseEvent = \
-				    lambda event: _mouseReleaseEvent(bar, event, self._parent)
+		bar.mouseDoubleClickEvent = \
+	        lambda *x: self._parent.toggleMaximize(restorePosition=True)
 
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
@@ -431,7 +421,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
 			self.top_navBar_scrollArea.hide()
 			if qshot.EXECUTABLE in ('hiero','nuke','rv'):
-				hideTabs = hideTabs = ('Overview', 'Asset', 'Assetfile', 'Playlist', 'Cut', 'Movie')
+				hideTabs = hideTabs = ('Overview', 'Asset', qshot.ASSETFILE, 'Playlist', 'Cut', 'Movie')
 			else:#elif qshot.EXECUTABLE == 'maya':
 				hideTabs = ('Overview','Version','Playlist','Cut','Movie')
 			for k in hideTabs:
@@ -447,28 +437,29 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			#self.horizontalLayout_4.addWidget(self.loginButton)
 			self.horizontalLayout_4.addWidget(self.toolButton)
 			self.toolButton.setIcon(qicons.actions.config.QIcon)
-			self.toolButton.setStyleSheet("""QPushButton{color:rgb(164,164,164);
-				                                         background-color: transparent;}
-				                             QPushButton:hover{color:orange;}""")
+			self.APP.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 		self.pageLink_Scene.hide()
 		self.pageLinkSep_Scene.hide()
 
 
-	def _set_stylesheet(self):
-		self.top_navBar_scrollArea.setStyleSheet(CONFIG.look['stylesheets']['header'])
-		self.subTopBar.setStyleSheet(CONFIG.look['stylesheets']['header_subBar'])
+	def _setStyleSheet(self):
+		setStyle = self.APP.set_widget_stylesheet
+		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
+		setStyle('headerStyle',  self.subTopBar,             'subHeader')
+		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
 
-		self.top_navBar_scrollAreaWidgetContents.setPalette(QtGui.QPalette())
-
-
-	def _setup_buttons_stylesheet(self):
-		self.subTopBar_scrollArea.setStyleSheet(
-		    CONFIG.look['stylesheets']['subheader_buttons'])
 		for k, widget in self.__dict__.items():
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
-				widget.setStyleSheet(CONFIG.look['stylesheets']['header_buttons'])
+				setStyle('headerStyle',  widget,  'topHeaderButtons')
+
+		# This makes ToolButton menu dark when torn off:
+		self.top_navBar_scrollAreaWidgetContents\
+		    .setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
+		                   .format(dark_colors.look.colors.window))
+
+
 	def _adjust_button_widths(self):
 		if config_gui.SCHEME == 'motif':
 			for k in dir(self):
@@ -534,21 +525,20 @@ class StatusBarContents(object):
 		self.statusbar = statusbar
 		self.build()
 
-	def paintEvent(self, event):
-		super(StatusBarContents, self).paintEvent(event)
-		r = self.rect()
-		painter = QtGui.QPainter(self)
-		fontColor = QtGui.QColor(111,222,222)
-		painter.setPen(fontColor.toRgb())
-		painter.drawText(x + 20,
-		                 y + 2,
-		                 w - 6,
-		                 h - 2,
-		                 Qt.AlignLeft | Qt.AlignTop,
-		                 'satan')
+##	def paintEvent(self, event):
+##		super(StatusBarContents, self).paintEvent(event)
+##		r = self.rect()
+##		painter = QtGui.QPainter(self)
+##		fontColor = QtGui.QColor(11,222,222)
+##		painter.setPen(fontColor.toRgb())
+##		painter.drawText(x + 20,
+##		                 y + 2,
+##		                 w - 6,
+##		                 h - 2,
+##		                 Qt.AlignLeft | Qt.AlignTop,
+##		                 'satan')
 
 	def build(self):
-
 		class LabelWithMenu(QtGui.QLabel):
 			def contextMenuEvent(self, event):
 				import qshot.qt.qthelpers as qth
@@ -562,50 +552,31 @@ class StatusBarContents(object):
 				window.resize(666,666)
 
 
-		self.info_thingy = LabelWithMenu(self.daddy)
-		self.info_thingy.setMinimumWidth(70)
-		self.info_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.info_thingy.setAlignment(Qt.AlignRight)
+		self.infoLabel = LabelWithMenu(self.daddy)
+		self.infoLabel.setMinimumWidth(70)
+		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.infoLabel.setAlignment(Qt.AlignRight)
 
-		self.memory_thingy = QtGui.QLabel('faen')
-		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		#self.memory_thingy.setMinimumWidth(1)
-		#self.memory_thingy.setMaximumWidth(1)
+		self.memoryLabel = QtGui.QLabel('')
+		self.infoLabel.setMinimumWidth(70)
+		self.memoryLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
+		self.memoryLabel.setAlignment(Qt.AlignRight)
 
-		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
-
-		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(80)
-		self.qshot_version.setMaximumWidth(80)
-
-		if CONFIG.IS_DEV:
-			import datetime
-			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
-			                                str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(111)
-			self.qshot_version.setMaximumWidth(111)
-
-		self.qshot_version.setText(versionstr)
-
-		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.addPermanentWidget(self.info_thingy)
+		self.statusbar.addPermanentWidget(self.memoryLabel)
+		self.statusbar.addPermanentWidget(self.infoLabel)
 		self.statusbar.setSizeGripEnabled(False)
 		self.statusbar.setStyleSheet('border: 0px')
 
-		self.memory_thingy.hide()
-		self.qshot_version.hide()
+		#self.memoryLabel.hide()
 
 	@qshot.swallow
 	def set_info(self, info='', page=None, caller=None):#, selected=None):
 		tm = time.time()
-		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
+		if self.memoryLabel.isVisible():
+			self._setMemoryInfo(tm)
 		if info == 'CLEAR':
 			# bug ENTITY_LIST2 isntcleared when grid is cleared
-			self.info_thingy.setText('')
+			self.infoLabel.setText('')
 			return
 
 		if not info:
@@ -613,7 +584,28 @@ class StatusBarContents(object):
 			if not page or not hasattr(page, 'get_info'):
 				return
 			info = page.get_info()
-		self.info_thingy.setText(info+'  ')
+		self.infoLabel.setText(info+'  ')
+
+	def _setMemoryInfo(self, tm):
+		try:
+			from wmi import WMI
+			w = WMI('.')
+			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
+		                      "WHERE IDProcess=%d" % os.getpid()))
+			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
+
+			if result > 1800:
+				if not hasattr(self, 'MEMORY_WARNING'):
+					self.show_message('My head is gonna explode',
+				                      'qShot is running out of memory. Please restart')
+					self.MEMORY_WARNING = True
+
+			result = str(round(result, 2))
+			self.memoryLabel.setText(
+		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
+			##qshot.PRINT('wmi: %s' % round(time.time()-tm, 4), dev=True)
+		except Exception as err:
+			self.memoryLabel.setText(str(err))
 
 
 
@@ -628,27 +620,17 @@ def pageButtonMenu(widget):
 	fitteMENY.addSeparator()
 	qth.makeAction(fitteMENY, 'Overview', lambda: qw.setPage('Overview'))
 	qth.makeAction(fitteMENY, 'Assets',   lambda: qw.setPage('Asset'))
-	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage('Assetfile'))
+	qth.makeAction(fitteMENY, 'Gallery',  lambda: qw.setPage(qshot.ASSETFILE))
 	return fitteMENY
-
-def linksMenu(widget):
-	pisseMENY = QtGui.QMenu(widget.centralwidget)
-	qth.makeAction(pisseMENY, 'Copy Link')
-	qth.makeAction(pisseMENY, 'Paste Link')
-	qth.makeAction(pisseMENY, 'Add Bookmark')
-	qth.makeAction(pisseMENY, 'Edit Bookmarks...')
-	pisseMENY.addSeparator()
-	qth.makeAction(pisseMENY, 'Shots April 21', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'My Fixes', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'lalala', icon=qicons.shotgun.Shot)
-	qth.makeAction(pisseMENY, 'missing Assets', icon=qicons.shotgun.Asset)
-	return pisseMENY
 
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()
 	pasteLink = QtCore.Signal()
+
 	def __init__(self, parent):
 		super(Linkmenu, self).__init__(parent)
+		self.setObjectName('Linkmenu')
+
 		from qshot.qt.qthelpers import makeAction
 		ac1 = makeAction(self, 'Copy Link',
 		                lambda *x: self.copyLink.emit(),
@@ -656,106 +638,14 @@ class Linkmenu(QtGui.QMenu):
 		ac2 = makeAction(self, 'Paste Link',
 		                 lambda *x: self.pasteLink.emit(),
 		                 qicons.icons.link24)
-		self.setObjectName('Linkmenu')
-
-		#ac1.setShortcut('Alt-c')
-		#ac2.setShortcut('Alt-c')
-		#self.addAction(ac1)
-		#self.addAction(ac2)
-
-# GODDAMN BIZARRO BUTTFUCKER
-"""
-class StatusBarContents(object):
-	def __init__(self, daddy, statusbar):
-		self.daddy = daddy
-		self.statusbar = statusbar
-		self.infoText = ''
-
-		def painEvent(event):
-			slef = self.statusbar
-			QtGui.QStatusBar.paintEvent(slef, event)
-			r = slef.rect()
-			painter = QtGui.QPainter(slef)
-			fontColor = QtGui.QColor(222,222,222)
-			painter.setPen(fontColor.toRgb())
-			painter.drawText(r.x() + r.width()-250,
-			                 r.y() + 5,
-			                 250,
-			                 20,
-			                 Qt.AlignRight | Qt.AlignTop,
-			                 self.infoText+'  ')
-		self.statusbar.paintEvent = painEvent
-
-		self.build()
-
-	def build(self):
-		self.memory_thingy = QtGui.QLabel('faen')
-		self.memory_thingy.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
-		self.memory_thingy.setAlignment(Qt.AlignRight)
-		#self.memory_thingy.setMinimumWidth(1)
-		#self.memory_thingy.setMaximumWidth(1)
-
-		self.qshot_version = QtGui.QLabel('')
-		self.qshot_version.setStyleSheet('border: 0px solid yellow; padding:2px')
-
-		versionstr = 'qshot %s' % (qshot.__version_string__)
-		self.qshot_version.setMinimumWidth(80)
-		self.qshot_version.setMaximumWidth(80)
-
-		if CONFIG.IS_DEV:
-			import datetime
-			versionstr = 'qshot %s - %s' % (qshot.__version_string__,
-			                    str(datetime.datetime.now()).split(' ')[1].split('.')[0])
-			self.qshot_version.setMinimumWidth(111)
-			self.qshot_version.setMaximumWidth(111)
-
-		self.qshot_version.setText(versionstr)
-
-		self.statusbar.addPermanentWidget(self.qshot_version)
-		self.statusbar.addPermanentWidget(self.memory_thingy)
-		self.statusbar.setSizeGripEnabled(True)
-
-		self.memory_thingy.hide()
-		self.qshot_version.hide()
-
-
-	def set_info(self, info='', page=None, caller=None):#, selected=None):
-		tm = time.time()
-		if self.memory_thingy.isVisible():
-			self._set_memory_info(tm)
-
-		if not info:
-			page = page or self.daddy.currentPage() # calling owner class is for cowards
-			if not page or not hasattr(page, 'get_info'):
-				return
-			info = page.get_info()
-		self.infoText = info
-		self.statusbar.repaint()
-
-##	def _set_memory_info(self, tm):
-##		try:
-##			from wmi import WMI
-##			w = WMI('.')
-##			query =  w.query(("SELECT WorkingSet FROM Win32_PerfRawData_PerfProc_Process "
-##		                      "WHERE IDProcess=%d" % os.getpid()))
-##			result = int(query[0].WorkingSet) / 1024.0 / 1024.0
-##
-##			if result > 1800:
-##				if not hasattr(self, 'MEMORY_WARNING'):
-##					self.show_message('My head is gonna explode',
-##				                      'qShot is running out of memory. Please restart')
-##					self.MEMORY_WARNING = True
-##
-##			result = str(round(result, 2))
-##			self.memory_thingy.setText(
-##		        '<font color=grey>Memory: %s mb (%s)</font>' % (result, round(time.time()-tm, 4)))
-##			#if not 'jxj' in __file__:
-##			#	self.memory_thingy.hide()
-##			#prinxt 'wmi:', round(time.time()-tm, 4)
-##		except Exception as err:
-##			self.memory_thingy.setText(str(err))
-"""
-
+		self.addSeparator()
+		qth.makeAction(self, 'Add Bookmark')
+		qth.makeAction(self, 'Edit Bookmarks...')
+		self.addSeparator()
+		qth.makeAction(self, 'Shots April 21', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'My Fixes', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'lalala', icon=qicons.shotgun.Shot)
+		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
 
 
 class _HeaderButtons(object):
@@ -784,7 +674,6 @@ class _HeaderButtons(object):
 		self.__dict__.update(self._buttons)
 
 		self._setupProjectMenu()
-		self._setupPageButtonMenu()
 
 	def _setupProjectMenu(self):
 		self._projectMenu = self.__ProjectMenuHackbang(self._header.centralwidget, None)
@@ -877,7 +766,6 @@ def setup_new_qshot_button(parent, APP):
 	                        APP = APP)
 	return button
 
-
 def setup_fullscreen_button(window):
 	def command(*x):
 		if not getattr(window, 'FULLSCREEN', False):
@@ -894,10 +782,10 @@ def setup_fullscreen_button(window):
 			window.FULLSCREEN = False
 
 	button = qtw.PushButton(window, flat = True,
-	                        fixedSize = (30, 16),
-	                        objectName = window.objectName()+'/fullscreen_button',
-	                        icon = qicons.actions.fullscreen.getQIcon(),
-	                        tip = 'Show in FullScreen',
-	                        clicked = command,
-	                        APP = window.APP)
+                            fixedSize = (30, 16),
+                            objectName = window.objectName()+'/fullscreen_button',
+                            icon = qicons.actions.fullscreen.getQIcon(),
+                            tip = 'Show in FullScreen',
+                            clicked = command,
+                            APP = window.APP)
 	return button
