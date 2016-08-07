@@ -451,20 +451,20 @@ class NoteWidget(note_widgets._NoteWidget):
 		return self.GRID
 
 
-	def _build_open_close_buttons(self): # gui
-		self._log.debug2('')
-		self.openCloseButtons = OpenCloseButtons(self)
-		self.openCloseButtons.build()
-		self.widgets.update({
-			'button_add_note': self.openCloseButtons.button_add_note,
-			'button_close_note': self.openCloseButtons.button_close_note,
-			'button_reopen_note': self.openCloseButtons.button_reopen_note})
+##	def _build_open_close_buttons(self): # gui
+##		self._log.debug2('')
+##		self.openCloseButtons = OpenCloseButtons(self)
+##		self.openCloseButtons.build()
+##		self.widgets.update({
+##			'button_add_note': self.openCloseButtons.button_add_note,
+##			'button_close_note': self.openCloseButtons.button_close_note,
+##			'button_reopen_note': self.openCloseButtons.button_reopen_note})
 
 
 	def _build_editbox(self): # gui
 		self._log.debug2('')
-		noteEditArea = note_edit.NoteEditArea(self, self.config_page,
-				                              self, self.widgets)
+		noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
+		                                      self.APP, self.widgets)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		return noteEditArea
 
@@ -675,6 +675,8 @@ if __name__=='__main__':
 			lay.addWidget(self.tocWidget)
 			lay.addWidget(self.noteWidget)
 			self.APP.restoreSettings()
+			self.setWindowTitle('Note Browser')
+			self.setWindowIcon(qicons2.shotgun.Note_read.QIcon)
 
 		def addToc(self):
 			import qshot.qt.projexui.xtreewidget as xtreewidget

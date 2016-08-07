@@ -430,15 +430,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
 
 
-	def revert_note(self):
+	def cancelWriting(self):
 		self._log.info('')
-		self.load_note_in_form(self._note_values)
+		is_creating = self.isCreating()
+		self.load_note_in_form(self._note_values, 'cancelWriting')
+		if is_creating:
+			self.DADDY.GRID.select_default_row()
 
 
-	def cancel_create_note(self):
-		self._log.info('')
-		self.load_note_in_form(self._note_values,'cancel_create_note')
-		self.DADDY.GRID.select_default_row()
+
+##	def cancel_create_note(self):
+##		self._log.info('')
+##		self.load_note_in_form(self._note_values,'cancel_create_note')
+##		self.DADDY.GRID.select_default_row()
 
 # Apr 4, 2016
 ##		qth.setValue(self.gui.f_subject_edit, '', True)
@@ -640,7 +644,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""Renamed from STEP_MENU_refresh"""
 		##	entity_ = note['step']
 		if not note:
-			# probably cancelled writing new note
+			# User probably cancelled writing new note
 			return
 		if 'project' in note:
 			projectname = note['project']['code']
@@ -754,10 +758,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			ARGS = {'subject': subject,
 					'content': content,
 					'author': qshot.LoggedInUser.name.capitalize(),
-# Dec 2, 2015
-##			        'linked_entity': self.linked_entity['id'],
-'auto_create_tasks': True,
-'commit': False}
+			        # Dec 2, 2015
+			        ##	'linked_entity': self.linked_entity['id'],
+			        'auto_create_tasks': True,
+			        'commit': False}
 			DEBUG.append(7)
 
 			# Get status, type, step from gui combo/radioButtons
@@ -1159,3 +1163,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
+
+
+def _equal(a,b):
+	a = a or ''
+	b = b or ''
+	return a==b

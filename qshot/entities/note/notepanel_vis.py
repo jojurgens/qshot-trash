@@ -22,10 +22,10 @@ if 1:
 
 		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity'):
-			for k in ('_row3_authorDateStatus', '_row1_typeRadioButtons',
-			          '_row3_saveCancel_newNote', '_row4_noteTextWidgets',
+			for k in ('_row3_authorDateStatus',    '_row1_typeRadioButtons',
+			          '_row3_saveCancel_newNote',  '_row4_noteTextWidgets',
 			          '_row5_saveCancel_editNote', '_row2_saveCancel_createNote',
-			          '_row6_toolsEditClose','_row8_writeReply',):
+			          '_row6_toolsEditClose',      '_row8_writeReply',):
 				getattr(self.gui, k).hide()
 
 		# scroll bar visibility
@@ -55,7 +55,9 @@ if 1:
 		if state != 'create_note' and hasattr(panel, 'newNoteBox'):
 			panel.newNoteBox.reset(caller='set_create_note_mode 2')
 
-		gui._row8_writeReply.setVisible(state in ('read_note','add_reply'))
+		gui._row8_writeReply.setVisible(state in ('read_note','add_reply','edit_note'))
+		gui._row8_writeReply.setDisabled(state=='edit_note')
+
 		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		#gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
 		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)

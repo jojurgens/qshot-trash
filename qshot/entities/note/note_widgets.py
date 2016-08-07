@@ -106,7 +106,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 
-class MenuButton(QtGui.QMenu):
+class ButtonMenu(QtGui.QMenu):
 	_log = register_logger(_LOGNAME+'.')
 
 	def __init__(self, parent, what, button, page_type, projectname):
@@ -132,7 +132,7 @@ class MenuButton(QtGui.QMenu):
 
 		elif what=='to':
 			def callbackarooni(id):
-				print "MenuButton 'to' callback", id
+				print "ButtonMenu 'to' callback", id
 
 			users = user_find.CachedQueries()
 			for usr in users.active:
@@ -163,8 +163,15 @@ class MenuButton(QtGui.QMenu):
 
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.pyqtSignal(str)
+	requestResize = QtCore.pyqtSignal()
+
 	_log = register_logger(_LOGNAME+'.')
 	_log.debug2 = _log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
+
+	def __init__(self,parent):
+		super(DroppableFrame, self).__init__(parent)
+		#note_widget.gui.note_picture.resizeThumbnail()
+
 
 	def dragEnterEvent(slef, e):
 		self._log.debug2('')
@@ -566,8 +573,8 @@ if __name__=='__main__':
 	lay = QtGui.QVBoxLayout(widget)
 	text = AutoSizeTextEdit(None)
 
-	butt = QtGui.QPushButton('MenuButton')
-	menu = MenuButton(None, 'status', butt, 'Shot', 'knutsen')
+	butt = QtGui.QPushButton('ButtonMenu')
+	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
 	butt.setMenu(menu)
 
 	frame = DroppableFrame(None)
