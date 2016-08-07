@@ -297,26 +297,22 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _onEditingStuff(self):
+		"""	This is *usually* called when user edits an existing note, but it may
+		also be called when user selects another note while previous note has
+		unsaved changes - or when user has been editing note, but value is reset
+		to default. Needs some cleaning"""
 		self._log.debug('')
-		#self._set_dirty()
-		subject = self.gui.f_subject_edit.text()
-		content = self.gui.f_content_edit.toPlainText()
-		note = self._note_values
-		def equal(a,b):
-			a = a or ''
-			b = b or ''
-			return a==b
-		if note:
-			isEditing = not equal(subject, note['subject'])\
-						 or not equal(content, note['content'])
-		elif subject or content:
-			isEditing = True
-		else:
-			isEditing = False
-		if isEditing:
+		assert self.isCreating() is False
+##		if note:
+##			isEditing = not _equal(subject, note['subject'])\
+##						 or not _equal(content, note['content'])
+##		elif subject or content:
+##			isEditing = True
+##		else:
+##			isEditing = False
+		if self.isEditing():
 			self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
 		else:
-			# presumably user has been editing note, but value has been reset to default
 			self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
 
 
@@ -404,6 +400,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
+		self.isCreating()
+		self.isEditing()
 		if self.isCreating() or self.isEditing():
 			reply = QtGui.QMessageBox.question(self,
 						                       'Unsaved changes',
