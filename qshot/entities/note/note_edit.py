@@ -44,23 +44,30 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
-	def __init__(self, parent, config_page, daddy, widgets=None, DEMO=False):
+	def __init__(self, parent, daddy, config_page, MEGA, widgets, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self._log.debug('')
 		self.setObjectName('NoteEditArea')
+		# stupid: widgets = grid and show_closed_notes_checkbox
+		#if widgets:
+		#	raise DeprecationWarning('widgets')
 
-		self.APP = daddy.APP
-##		self.setStyleSheet('background-color:darkgreen')
-		self.widgets = widgets or {}
-		self.popups = {'step': None, 'subject_length_warning': None}
-
+		self.APP = MEGA
+		self.config_page = config_page
 		self.DADDY = daddy
 		self.DEMO = DEMO
+		self.widgets = widgets
+		self.DICT = self.__dict__
+		del(MEGA, config_page, parent, daddy, DEMO, widgets)
 
-		import qshot.entities.note.note_sidepanel
-		self.is_note_page = not isinstance(daddy, qshot.entities.note.note_sidepanel.NoteWidget)
+##		self.setStyleSheet('background-color:darkgreen')
+		self.popups = {'step': None,
+		               'subject_length_warning': None}
 
-		self.config_page = config_page
+		import qshot.entities.note.note_sidepanel as note_sidepanel
+		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
+		isinstance(self.APP, note_sidepanel.NoteApp)
+
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
@@ -73,7 +80,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
-		self.gui.setupUi(self)
+		gui.setupUi(self)
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
@@ -85,31 +92,39 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
 		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
+		# Set up button menus (status, type, step, to)
 		ty, prj = self.config_page['page_type'], self.config_page['projectname']
-		self.menu_status = note_widgets.MenuButton(self, 'status', gui.button_status, ty, prj)
-		self.menu_type   = note_widgets.MenuButton(self, 'type',   gui.button_type, ty, prj)
-		self.menu_step   = note_widgets.MenuButton(self, 'step',   gui.button_step, ty, prj)
-		self.menu_to     = note_widgets.MenuButton(self, 'to',     gui.button_to, ty, prj)
+		self.gui.menu_status = note_widgets.ButtonMenu(self, 'status', gui.button_status, ty, prj)
+		self.gui.menu_type   = note_widgets.ButtonMenu(self, 'type',   gui.button_type, ty, prj)
+		self.gui.menu_step   = note_widgets.ButtonMenu(self, 'step',   gui.button_step, ty, prj)
+		self.gui.menu_to     = note_widgets.ButtonMenu(self, 'to',     gui.button_to, ty, prj)
 
-		gui.button_status.setMenu(self.menu_status)
-		gui.button_type.setMenu(self.menu_type)
-		gui.button_step.setMenu(self.menu_step)
-		gui.button_to.setMenu(self.menu_to)
+		gui.button_status.setMenu(self.gui.menu_status)
+		gui.button_type.setMenu(self.gui.menu_type)
+		gui.button_step.setMenu(self.gui.menu_step)
+		gui.button_to.setMenu(self.gui.menu_to)
 		gui.button_to.setIcon(qicons.qshot.User.getQIcon())
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		self._addCopyPasteButton()
 
-		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note())
-		gui.button_revert.clicked.connect(lambda *x: self.revert_note())
-		gui.button_cancel.clicked.connect(lambda *x: self.cancel_create_note())
+		gui.button_save_edited_note.clicked.connect(  lambda *x: self.save_note())
+		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
+		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
+		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
 		gui.button_reply_save.clicked[bool].connect(self.save_reply)
-		gui.button_reply_add.clicked[bool].connect(self.add_reply)
+##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
+		def resizeThumbnailBanana():
+			for box in self.picture_boxes:
+				box.resizeThumbnail()
+		gui._row4_noteTextWidgets.requestResize.connect(
+		    lambda: resizeThumbnailBanana())
+
 		# Call self._onEditingStuff when editing existing note
-		for textEdit in [self.gui.f_subject_edit, self.gui.f_content_edit]:
+		for textEdit in [gui.f_subject_edit, gui.f_content_edit]:
 			textEdit.CREATING_NOTE_HACK = False
 			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
 			textEdit.textChanged.connect(lambda: self._onEditingStuff())
@@ -119,20 +134,20 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			icon.addPixmap(QtGui.QPixmap(os.path.dirname(__file__)+'/ui/%s.png'%typ))
 			getattr(gui, 'button_type_'+typ).setIcon(icon)
 
-		self._setup_user_menu()
+		# not implemented: self._setup_user_menu()
 		gui.combo_state.currentIndexChanged.connect(
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		self.gui.button_reload = self.APP.build_reload_button()
-		self.gui._scrollAreaWidgetContents3.layout().addWidget(self.gui.button_reload)
+		gui.button_reload = self.APP.build_reload_button()
+		gui._scrollAreaWidgetContents3.layout().addWidget(gui.button_reload)
 
-		self.gui.button_wing = self.APP.build_wing_button()
-		self.gui._scrollAreaWidgetContents3.layout().addWidget(self.gui.button_wing)
+		gui.button_wing = self.APP.build_wing_button()
+		gui._scrollAreaWidgetContents3.layout().addWidget(gui.button_wing)
 
 		self.widgets = {}
 		not_widgets = {}
-		for name,widget in self.gui.__dict__.items():
+		for name,widget in gui.__dict__.items():
 			if type(widget) not in (note_widgets._NoteWidget, QtGui.QWidget, QtGui.QFrame)\
 			   and not name.startswith('xx_')\
 			   and not isinstance(widget, (QtGui.QScrollArea,
@@ -338,11 +353,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		CONFIG._set_tooltip(self.gui.combo_step, '223238')
 
 
-	def _setup_user_menu(self):
-		self._log.debug2('')
-		users = user_find.CachedQueries()
-		self.gui.combo_to.add_items(users.active, 'shortname', True)
-		self.gui.combo_to.view().setMinimumHeight(100)
+	#not implemented
+	##def _setup_user_menu(self):
+	##	self._log.debug2('')
+	##	users = user_find.CachedQueries()
+	##	self.gui.combo_to.add_items(users.active, 'shortname', True)
+	##	self.gui.combo_to.view().setMinimumHeight(100)
 
 
 	def _addAttachmentButton(self, index):
@@ -659,9 +675,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""Renamed from scratch.add_reply"""
 		self._log.debug('')
 		self.set_mode('add_reply', True)
-		scroll = self.verticalScrollBar()
 		self.gui.add_reply_textedit.setPlainText('')
-		scroll.setSliderPosition(scroll.maximum())
+		self.verticalScrollBar().setSliderPosition(scroll.maximum())
 
 
 	def cancel_add_reply(self):
@@ -716,6 +731,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			subject = strip_step_from_subject(subject)
 			content = self.DADDY.newNoteBox.f_content.toPlainText()
 
+
 			if not subject and not content:
 				QtGui.QMessageBox.warning(self, "Nothing to save",
 								          "Please enter some text", QtGui.QMessageBox.Ok)
@@ -751,8 +767,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			if self.linked_entity['entity_type']:
 ##				ARGS['shots'] = [self.linked_entity['shot']]
 ##			else:
+
 			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 			DEBUG.append(9)
+
 # Dec 2, 2015
 ##			if self.linked_entity['entity_type'] == 'Asset':
 ##				ARGS['assets'] = [self.linked_entity]
@@ -763,6 +781,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 			step = gui.combo_step.get_value()
 			DEBUG.append(10)
+
 			if step:
 				ARGS['step'] = step['code']
 
@@ -799,9 +818,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._reload_grid_after_save(creating_new, note, step)
 		DEBUG.append(16)
+
 		#self.signal
 		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
 		self.DADDY.newNoteBox.f_subject.setFocus()
+
 		DEBUG.append(17)
 
 

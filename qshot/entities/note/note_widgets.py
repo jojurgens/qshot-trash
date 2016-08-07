@@ -204,12 +204,13 @@ class DroppableFrame(QtGui.QFrame):
 
 	def resizeEvent(self, event):
 		super(DroppableFrame, self).resizeEvent(event)
-		self._log.debug2('')
-		try:
-			note_widget = self.parent().parent().parent()
-			note_widget.gui.note_picture.resizeThumbnail()
-		except Exception as err:
-			print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
+		self.requestResize.emit()
+##		self._log.debug2('')
+##		#try:
+##		note_widget = self.parent().parent().parent()
+##		note_widget.gui.note_picture.resizeThumbnail()
+##		#except Exception as err:
+##		#	print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
 
 
 class ThumbnailMenu(QtGui.QMenu):
