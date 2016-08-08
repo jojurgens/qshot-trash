@@ -881,14 +881,17 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
 
-# fastgrid----------------------------------------------------------------------
+
 		imageColumnKey = [c.code for c in index.model().COLUMNS
 		                  if c['datatype'] in ('image','filmstrip')]
 		img = item.getRowCellValue(imageColumnKey[0], eager=True)
 
+# oh no fuckbrain - downport to 2.6
+##		if not img or img == 'deferred':
+##			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+##			return
 		if not img or img == 'deferred':
-			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-			return
+			img = {'thumbnail_path': ''}
 
 		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''
 ##		if isinstance(img, dict):
@@ -906,7 +909,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if self.gridXConfig['gradiated']:
 ##				self.drawGradient(painter, option, index)
 		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-# /end fastgrid-----------------------------------------------------------------
+
 
 
 		if 1:

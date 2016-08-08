@@ -131,44 +131,44 @@ if 1:
 
 		"""
 		ITERS = 1000
-		tm = time.time ()
-		for i in range (ITERS):
-				x = in dex.internalPointer().itemData[index.column()]
-				#index .model().data(index, Qt.DisplayRole)
-		print round(ti me.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+		tm = time.time()
+		for i in range(ITERS):
+				x = index.internalPointer().itemData[index.column()]
+				#index.model().data(index, Qt.DisplayRole)
+		print round(time.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
 		# 0.051
 
-		tm = time.time ()
-		for i in range (ITERS):
-				self.g etData(index, True)
-		print round(ti me.time()-tm, 3), 'self.getData()'
+		tm = time.time()
+		for i in range(ITERS):
+			self.getData(index, True)
+		print round(time.time()-tm, 3), 'self.getData()'
 
-		tm = time.time ()
-		for i in range (ITERS):
-			index.mode l().data(index, Qt.DisplayRole)
-		print round(ti me.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+		tm = time.time()
+		for i in range(ITERS):
+			index.model().data(index, Qt.DisplayRole)
+		print round(time.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
 
-		tm = time.time ()
-		for i in range (ITERS):
-				index. column()
-		print round(ti me.time()-tm, 3), 'index.column()'
+		tm = time.time()
+		for i in range(ITERS):
+			index.column()
+		print round(time.time()-tm, 3), 'index.column()'
 
-		tm = time.time ()
-		for i in range (ITERS):
-				self.g etData(index, False)
-		print round(ti me.time()-tm, 3), 'self.getData()'
+		tm = time.time()
+		for i in range(ITERS):
+			self.getData(index, False)
+		print round(time.time()-tm, 3), 'self.getData()'
 
-		tm = time.time ()
-		for i in range (ITERS):
-				self.g etData(index, True)
-		print round(ti me.time()-tm, 3), 'self.getData()'
+		tm = time.time()
+		for i in range(ITERS):
+				self.getData(index, True)
+		print round(time.time()-tm, 3), 'self.getData()'
 
-		0.001 index.in ternalPointer().itemData[index.column()]
-		0.001 self.get Data()
-		0.008 index.mo del().data(index, Qt.DisplayRole)
-		0.0 index.colu mn()
-		0.016 self.get Data() # all
-		0.001 self.get Data()
+		0.001 index.internalPointer().itemData[index.column()]
+		0.001 self.getData()
+		0.008 index.model().data(index, Qt.DisplayRole)
+		0.0 index.column()
+		0.016 self.getData() # all
+		0.001 self.getData()
 		"""
 
 		if ___t:
@@ -399,9 +399,7 @@ if 1:
 
 		if not cell.value or cell.value=='deferred':
 			filmstrip = {}
-			thumbnail = {'imageHeight': 135,
-						 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
-						 'sizes': [64, 128, 240, 320, 512, 720]}
+			thumbnail = cell.placeHolderThumbnail()
 		else:
 			filmstrip = cell.value.get('filmstrip', {})
 			thumbnail = cell.value.get('thumbnail', {})
@@ -833,7 +831,11 @@ line('centerImageOffset', kw['centerImageOffset']),
 				                  imageHeight + 2)
 
 		item = index.internalPointer()
-		text = item.getRowCellValue('code')
+		# cheap QLoad hack - should use columnConfig for this
+		if item.itemRowSourceData.get('entity_type') == 'ProjectFile':
+			text = item.getRowCellValue('name')
+		else:
+			text = item.getRowCellValue('code')
 		# fastgrid: Removed Rulletrappen hack
 
 		painter.drawText(x, y, w, h,
@@ -842,13 +844,17 @@ line('centerImageOffset', kw['centerImageOffset']),
 
 def paintWhat(self, what, width):
 	MINIMUM_WIDTH = 100
-	if what == 'galleryIcon':
-		if self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+	if all([what == 'galleryIcon',
+	        self.viewType == 'boxView',
+	        width < MINIMUM_WIDTH]):
 			return False
-	if what == 'boxBorder':
-		if self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+	if all([what == 'boxBorder',
+	        self.viewType == 'boxView',
+	        width < MINIMUM_WIDTH]):
 			return False
-	if what == 'text' and self.viewType == 'boxView' and width < MINIMUM_WIDTH:
+	if all([what == 'text',
+	       self.viewType == 'boxView',
+	       width < MINIMUM_WIDTH]):
 		return False
 	return True
 

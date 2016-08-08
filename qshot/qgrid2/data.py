@@ -6,6 +6,7 @@ import warnings
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
+import qshot.icons2 as qicons
 from qshot.qt.color import Color2 # temp backw compatible hack
 
 from _import_modules import *
@@ -242,10 +243,34 @@ class Cell(DictMixin):
 
 		self._cellTime = time.time()-tm
 
+
 	def cachedPixmap(self, image):
 		if str(image) not in self._pixmaps:
 			self._pixmaps[str(image)] = image.getQPixmap()
 		return self._pixmaps[str(image)]
+
+	def placeHolderThumbnail(self):
+		rowData = self._rowSourceData
+		if rowData.get('entity_type') == 'ProjectFile':
+			thumbnail = {'date': '2016-04-26 17:12:24',
+		                 'fit': '16:9',
+		                 'origin': 'bofaa_boffa.png',
+		                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+		                 'sizes': [(320, 180)],
+		                 'source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+		                 'source_date': '2016-04-26 17:12:19',
+		                 'source_dimensions': (1679, 944),
+		                 'source_filesize': 126.8}
+
+			if not rowData['dev_exists'] and not rowData['pub_exists']:
+				thumbnail = {'imageHeight': 135,
+			                 'path': qicons.gui.nothing,
+			                 'sizes': [64, 128, 240, 320, 512, 720]}
+		else:
+			thumbnail = {'imageHeight': 135,
+		                 'path': qicons.gui.transparent,
+		                 'sizes': [64, 128, 240, 320, 512, 720]}
+		return thumbnail
 
 
 	def inject(self, value, model=None, highlight=False):
