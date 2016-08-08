@@ -61,7 +61,7 @@ if 1:
 			x['entity_type'] = 'PublishEvent'
 
 		#-----------------------------------------------------------------------
-		""" HACKY CODE ALERT"""
+		""" HACKY CODE ALERT - PublishEvents sorting"""
 		# `code` column is replaced with a number counting from newest record and down
 		# worst hack of the week, to get sorting to work
 		shatapp = dict((x['created_at'], x) for x in publishevents)
@@ -91,13 +91,13 @@ def enabled_actions(entity, context):
 	enabled = ['open_parent']
 	current_selected = is_loaded_in_hostapp(context.filepath)
 
-	if not entity['id'] and entity['file_exists']:
+	if not entity['id'] and entity['dev']['exists']:
 		if not MAYA or current_selected:
 			enabled.append('register')
 	else:
 		enabled.append('integrator_create_thumbnail')
 
-	if entity['file_exists']:
+	if entity['dev']['exists']:
 		if current_selected:
 			enabled.extend(['integrator_launch_file',
 			                'integrator_publish',
@@ -112,8 +112,15 @@ def enabled_actions(entity, context):
 				                'integrator_open_file',
 				                'integrator_save_as'])
 			enabled.append('integrator_launch_file')
-	else:
-		enabled.append('integrator_create_file')
+	elif entity['pub']['exists']:
+			if MAYA:
+				enabled.extend(['integrator_import_file',
+				                'integrator_reference_file',
+				                'integrator_reference_default',
+				                'integrator_reference_pubfile',
+				                'integrator_open_file',
+				                'integrator_save_as'])
+				enabled.append('integrator_create_file')
 	return enabled
 
 

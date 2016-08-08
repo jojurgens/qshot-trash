@@ -6,6 +6,7 @@ import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 from qshot import Path
 import qshot.api as api
+from qshot._config.step import STEPS3
 from qshot.sql.model import ProjectFile as Prf
 from qshot.apps.published.published_window_scratch import is_loaded_in_hostapp
 
@@ -62,12 +63,13 @@ def load_multi(self, entities, loadWhat):
 			files.append(f)
 
 
-	"""HACKY CODE ALERT 2"""
+	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
 	# Gonna do some fancy context stuff with this
 	# This is just soooo hacky
 	for f in files:
 		entity = f['entity']
+		f['step'] = STEPS3['Asset'][f['step']]
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
 		f['full_path'] = f['code']
@@ -81,6 +83,12 @@ def load_multi(self, entities, loadWhat):
 		    'project': entity['project']
 		}
 
+	"""HACKY CODE ALERT 2"""
+	# If
+	# Gonna do some fancy context stuff with this
+	# This is just soooo hacky
+##	for f in files:
+
 	# Check file exists/date in thread
 ##		if not f['file_exists']:
 ##			#print 'update_filedata', f['full_path']
@@ -89,6 +97,21 @@ def load_multi(self, entities, loadWhat):
 ##				print 'Found unregistered file', f['full_path']
 
 	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
+	#[f['full_path'] for f in files]
+	#files = sorted(files,key=lambda x: (fx['step'].weight)
+	for f in files:
+		f['code'] = '%s/%04d' % (f['entity']['code'].lower(),
+		                       f['step'].weight)
+	files = sorted(files,key=lambda x: x['code'])
+
+	for f in files:
+		for k,v in f['dev'].items():
+			f['dev_'+k] = v
+		for k,v in f['pub'].items():
+			f['pub_'+k] = v
+		for k in ('type','path_root','path_ref'):
+			f['asset_'+k] = f['entity'][k]
+
 	return files
 
 
@@ -180,6 +203,7 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
 	return files
 
+
 def get_default_paths(entities):
 	"""Same as ``Context.get_default_paths()``"""
 	#self._log.debug('')
@@ -255,9 +279,25 @@ def _get_projectfiles2(entities, loadWhat, multi_select):
 	all_files = api.db.execute(querystr)
 	print 'Result: %i files\n' % len(all_files)
 	entities = dict((x.id,x) for x in entities)
-	for x in all_files:
-		x['entity'] = entities[x['asset_id']]
-		x['entity_type'] = 'ProjectFile'
+	for f in all_files:
+		f['HORE'] = 'siduejhde39'
+		f['entity'] = entities[f['asset_id']]
+		f['entity_type'] = 'ProjectFile'
+
+		# fuck me, what a hack - faen3812
+		# set file_exists, file_created, etc for dev file
+		#data[-1]['file_type'] = f.ext[1:]
+		f['dev'] = qshot.api.publish.get_fucking_filedata(f['code'])
+
+		# same for published file
+		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
+		f['pub'] = qshot.api.publish.get_fucking_filedata(mb)
+
+
+		# HACK HACK HACK @faen3812
+		# This shit is done on default (none existing) paths as well
+
+
 	return all_files
 
 ##		query = Prf.query().join(Asset.id)
@@ -354,17 +394,24 @@ def summaryCell_setCelldata(self):
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')
-	if data['file_exists']:
-		try:
-			data['file_modified'] = Path(data['code']).modified().datetime
-		except:
-			pass
-		data['file_age'] = h.time_ago(data['file_modified'])
+	filedata = {}
+	if data['dev']['exists']:
+		filedata = data['dev'] # qconfig
+	else:
+		filedata = data['pub'] # qconfig
+	data['faen3812'] = filedata
+
+##	if filedata['exists']:
+####		try:
+####			filedata['modified'] = Path(data['code']).modified().datetime
+####		except:
+####			pass
+##		data['file_age'] = h.time_ago(data['file_modified'])
 
 	data['icon_ip'] = ''#qicons.getStatusIcon('ip')
 	data['artist'] = ''
-	if data['file_exists']:
-		data['file_modified_str'] = data['file_modified'].strftime('%Y-%m-%d, %H:%M')
+	#if filedata['exists']:
+	data['modified_str'] = filedata['modified_str']
 
 	data = _getFileIcon(data)
 
@@ -375,37 +422,42 @@ def summaryCell_setCelldata(self):
 		data['name_color'] = 'lightblue'
 		data['file_loaded'] = ''
 
-	try:
-		data['warnings'] = ''
-		if data.get('version'):
-			data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
-		else:
-			data['version'] = ''
-
-		# '<!--<img src=":/icons/transparent" width=1000 height=5>'
-
-		if data['file_exists']:
-			if not data['id']:
-				data['warnings'] += '<font color=grey> File exists, but has not been registered</font>'
-			if data['file_size_bytes']:
-				import qshot.lib.qpath.pathstr as pathstr
-				data['file_size_pretty'] = size_pretty('', data['file_size_bytes'])
-			else:
-				data['file_size_pretty'] = ''
-
-			text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
-			        u' {version}{icon_ip}{file_loaded}'
-			        u'<br><b>{artist}</b>{file_size_pretty} - {file_modified_str} ({file_age})<br>'
-			        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
-		else:
-			text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
-			        u' {version} - {icon_ip}'
-			        u'<font color=grey><br>No file exists<br>'
-			        u'<!--{file_icon}--> {code}</font><br>').format(**data)
-		self.value = self.value_display = text
-	except Exception as err:
-		self.value = self.value_display = repr(err)
+	text = do_data_dildo(data, filedata)
+	self.value = self.value_display = text
 	return self.value_display
+
+def do_data_dildo(data, filedata):
+	data['warnings'] = ''
+	if data.get('version'):
+		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
+	else:
+		data['version'] = ''
+
+	# '<!--<img src=":/icons/transparent" width=1000 height=5>'
+
+	if filedata['exists']:
+		if not data['dev']['exists']:
+			data['warnings'] += '<font color=grey> - Published only, no ma file</font>'
+		if not data['pub']['exists']:
+			data['warnings'] += '<font color=grey> - Dev only, no mb file</font>'
+		if not data['id']:
+			data['warnings'] += '<font color=grey> - Not registered</font>'
+		if data['faen3812']['size_bytes']:
+			import qshot.lib.qpath.pathstr as pathstr
+			data['file_size_pretty'] = size_pretty('', data['faen3812']['size_bytes'])
+		else:
+			data['file_size_pretty'] = ''
+
+		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
+		        u' {version}{icon_ip}{file_loaded}'
+		        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} ({faen3812[age]})<br>'
+		        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
+	else:
+		text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
+		        u' {version} - {icon_ip}'
+		        u'<font color=grey><br>No file exists<br>'
+		        u'<!--{file_icon}--> {code}</font><br>').format(**data)
+	return text
 
 def _getFileIcon(data):
 	data['file_icon']= '<img src=":/filetypes/document">'

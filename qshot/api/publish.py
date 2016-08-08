@@ -224,18 +224,42 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 
 
 
-def update_filedata(filedata, path):
+def update_filedata(filedata, path, prefix='file'):
 	#if not isinstance(dbfile, ProjectFile):
 	#	raise TypeError('dbfile must be an instance of qshot.sql.model.ProjectFile')
 	with Path(path) as f:
 		if f.exists():
 			size = f.size_bytes()
-			filedata['file_exists']     = True
-			filedata['file_created']    = f.created().datetime
-			filedata['file_modified']   = f.modified().datetime
-			filedata['file_last_seen']  = dt.datetime.now()
-			filedata['file_size_bytes'] = size
-			filedata['file_size_mb']    = size / 1024 / 1024
+			filedata[prefix+'_exists']     = True
+			filedata[prefix+'_created']    = f.created().datetime
+			filedata[prefix+'_modified']   = f.modified().datetime
+			filedata[prefix+'_last_seen']  = dt.datetime.now()
+			filedata[prefix+'_size_bytes'] = size
+			filedata[prefix+'_size_mb']    = size / 1024 / 1024
 		else:
-			filedata['file_exists'] = False
-		filedata['file_ext'] = f.ext[1:]
+			filedata[prefix+'_exists'] = False
+		filedata[prefix+'_ext'] = f.ext[1:]
+
+
+def get_fucking_filedata(path): # @faen3812
+	import qshot.lib.helpers as h
+	filedata = {}
+	with Path(path) as f:
+		if f.exists():
+			size = f.size_bytes()
+			filedata['exists']     = True
+			filedata['created']    = f.created().datetime
+			filedata['modified']   = f.modified().datetime
+			filedata['last_seen']  = dt.datetime.now()
+			filedata['size_bytes'] = size
+			filedata['size_mb']    = size / 1024 / 1024
+			filedata['age'] = h.time_ago(filedata['modified'])
+			filedata['modified_str'] = filedata['modified'].strftime('%Y-%m-%d, %H:%M')
+		else:
+			filedata['exists'] = False
+			for k in ['created','modified','modified_str','last_seen',
+			          'size_bytes','size_mb','age']:
+				filedata[k] = None
+		filedata['ext'] = f.ext[1:]
+		filedata['path'] = f
+	return filedata
