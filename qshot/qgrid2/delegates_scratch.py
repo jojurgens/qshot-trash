@@ -85,36 +85,8 @@ def getCardHtml(self, data, doc=None):
 			return HTML, data
 
 		elif data['entity_type']=='ProjectFile':
-			if 'step' in data:
-				data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
-			else:
-				data['step_icon'] = ''
-			data['icon_ip'] = qicons.getStatusIcon('ip')
-
-##			data['file_icon']= '<img src=":/filetypes/document">'
-##			for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
-##				if isinstance(ext, str):
-##					if data['code'].lower().endswith(ext):
-##						data['file_icon']= '<img src=":/filetypes/%s">' % ext
-##				elif data['code'].lower().endswith(ext[0]):
-##					data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
-
-			if data.get('version'):
-				data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
-			else:
-				data['version'] = ''
-
-			text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} - {icon_ip}'.format(**data)
-
-			text += ('<br>'
-			         '<b>Raymond</b>'
-			         '<br>'
-			         'Saved 2016-02-01 17:46:28<br>(2 days ago)'
-			         '<br><br>'
-			         'Published').format(**data)
-##		             '<img src=":/icons/transparent" width=10 height=5>'
-##		             '{file_icon} <font color=#B4B4B4>{code}</font><br>').format(**data)
-			return text, data
+			import qshot.apps.published.projectfile.projectfile_scratch as projectfile_scratch
+			return projectfile_scratch._get_card_html(data)
 
 		elif data['entity_type']=='Cut':
 				import qshot.entities.cut.page.cut_widgets as cw

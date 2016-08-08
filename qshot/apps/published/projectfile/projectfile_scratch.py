@@ -391,6 +391,29 @@ def size_pretty(path, size=None):
 import qshot.lib.helpers as h
 def summaryCell_setCelldata(self):
 	data = self._rowSourceData.copy()
+	data, filedata = _get_display_data(data)
+	self.value = data
+	self.value_display = _html(data, filedata, False)
+	return self.value_display
+
+def _html(data, filedata, card):
+	data['card'] = '<br>' if card else ''
+	if card and data['warnings']:
+		data['warnings'] = '<br>' + data['warnings'].replace(' - Dev','Dev')\
+		                                            .replace(' - Pub','Pub')
+	if filedata['exists']:
+		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
+		        u' {version}{icon_ip}{file_loaded}'
+		        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} {card}({faen3812[age]})<br>'
+		        u'<!--{file_icon}--> <font color=#B4B4B4>{full_path}</font><br>').format(**data)
+	else:
+		text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
+		        u' {version} - {icon_ip}'
+		        u'<font color=grey><br>No file exists<br>'
+		        u'<!--{file_icon}--> {code}</font><br>').format(**data)
+	return text
+
+def _get_display_data(data):
 	data['code'] = data['code'].replace('\\','/')
 	data['step_icon'] = (qicons.getStepIcon(data['step'], html=False)\
 	                     if data['step'] else '')
@@ -401,19 +424,11 @@ def summaryCell_setCelldata(self):
 		filedata = data['pub'] # qconfig
 	data['faen3812'] = filedata
 
-##	if filedata['exists']:
-####		try:
-####			filedata['modified'] = Path(data['code']).modified().datetime
-####		except:
-####			pass
-##		data['file_age'] = h.time_ago(data['file_modified'])
-
 	data['icon_ip'] = ''#qicons.getStatusIcon('ip')
 	data['artist'] = ''
-	#if filedata['exists']:
 	data['modified_str'] = filedata['modified_str']
 
-	data = _getFileIcon(data)
+	data['file_icon'] = _getFileIcon(data)
 
 	if is_loaded_in_hostapp(data['code']):
 		data['name_color'] = 'yellow'
@@ -422,12 +437,6 @@ def summaryCell_setCelldata(self):
 		data['name_color'] = 'lightblue'
 		data['file_loaded'] = ''
 
-	text = do_data_dildo(data, filedata)
-	self.value = self.value_display = text
-	return self.value_display
-
-def do_data_dildo(data, filedata):
-	data['warnings'] = ''
 	if data.get('version'):
 		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
 	else:
@@ -435,6 +444,7 @@ def do_data_dildo(data, filedata):
 
 	# '<!--<img src=":/icons/transparent" width=1000 height=5>'
 
+	data['warnings'] = data['file_size_pretty'] = ''
 	if filedata['exists']:
 		if not data['dev']['exists']:
 			data['warnings'] += '<font color=grey> - Published only, no ma file</font>'
@@ -442,30 +452,62 @@ def do_data_dildo(data, filedata):
 			data['warnings'] += '<font color=grey> - Dev only, no mb file</font>'
 		if not data['id']:
 			data['warnings'] += '<font color=grey> - Not registered</font>'
+
 		if data['faen3812']['size_bytes']:
 			import qshot.lib.qpath.pathstr as pathstr
 			data['file_size_pretty'] = size_pretty('', data['faen3812']['size_bytes'])
 		else:
 			data['file_size_pretty'] = ''
 
-		text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
-		        u' {version}{icon_ip}{file_loaded}'
-		        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} ({faen3812[age]})<br>'
-		        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
-	else:
-		text = (u'{step_icon} <font color=grey><b>{name}</b></font>'
-		        u' {version} - {icon_ip}'
-		        u'<font color=grey><br>No file exists<br>'
-		        u'<!--{file_icon}--> {code}</font><br>').format(**data)
-	return text
+	return data, filedata
+
+
+def _get_card_html(data):
+	data, filedata = _get_display_data(data)
+##	if 'step' in data:
+##		data['step_icon'] = qicons.getStepIcon(data['step'], html=False)
+##	else:
+##		data['step_icon'] = ''
+##	data['icon_ip'] = qicons.getStatusIcon('ip')
+
+	#data['file_icon']= '<img src=":/filetypes/document">'
+	#for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
+	#	if isinstance(ext, str):
+	#		if data['code'].lower().endswith(ext):
+	#			data['file_icon']= '<img src=":/filetypes/%s">' % ext
+	#	elif data['code'].lower().endswith(ext[0]):
+	#		data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
+
+##	if data.get('version'):
+##		data['version'] = '<font color=#B4B4B4> v%03d </font>' % data['version']
+##	else:
+##		data['version'] = ''
+##
+##	text = '{step_icon} <font color=lightblue><b>{name}</b></font> {version} - {icon_ip}'.format(**data)
+##
+####			text += ('<br>'
+##			         '<b>Raymond</b>'
+##			         '<br>'
+##			         'Saved 2016-02-01 17:46:28<br>(2 days ago)'
+##			         '<br><br>'
+##			         'Published').format(**data)
+####		             '<img src=":/icons/transparent" width=10 height=5>'
+####		             '{file_icon} <font color=#B4B4B4>{code}</font><br>').format(**data)
+	text = _html(data, filedata, True)
+	return text, data
+##	text = (u'{step_icon} <font color={name_color}><b>{name}</b></font>{warnings}'
+##	        u' {version}{icon_ip}{file_loaded}'
+##	        u'<br><b>{artist}</b>{file_size_pretty} - {faen3812[modified_str]} ({faen3812[age]})<br>'
+##	        u'<!--{file_icon}--> <font color=#B4B4B4>{code}</font><br>').format(**data)
+##
+##	return text, data
 
 def _getFileIcon(data):
-	data['file_icon']= '<img src=":/filetypes/document">'
+	file_icon= '<img src=":/filetypes/document">'
 	for ext in ('mb','ma','abc',('yaml','txt'),('xgen','xml')):
 		if isinstance(ext, str):
 			if data['code'].lower().endswith(ext):
-				data['file_icon']= '<img src=":/filetypes/%s">' % ext
+				file_icon= '<img src=":/filetypes/%s">' % ext
 		elif data['code'].lower().endswith(ext[0]):
-			data['file_icon']= '<img src=":/filetypes/%s">' % ext[1]
-
-	return data
+			file_icon= '<img src=":/filetypes/%s">' % ext[1]
+	return file_icon
