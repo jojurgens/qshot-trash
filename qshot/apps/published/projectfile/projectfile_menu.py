@@ -90,6 +90,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
+			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 ##				qth.makeAction(self, 'ScreenGrab',
 ##					           lambda: self.signal_command.emit('integrator_create_thumbnail'),
 ##					           qicons.gui.thumbnail_refresh)
@@ -121,7 +122,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.signal_command.emit('reload', {'what':'filelist'})
 
 	def _delete_db_record(self):
-		if self.APP.show_question('Are you GODDAMN sure?'):
+		if self.APP.show_question('Are you really sure you want to do this? This can not be undone!'):
 			from qshot.sql.model import ProjectFile
 			pfile = ProjectFile.find_one(ProjectFile.id==self.first.sourcedata['id'])
 			for pub in pfile.publish_events:
@@ -129,3 +130,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			pfile.session.delete(pfile)
 			pfile.commit()
 			self.signal_command.emit('reload', {'what':'filelist'})
+
+	def _show_spyder_form(self):
+		import projectfile_form
+		reload(projectfile_form)
+		self._formWidget = projectfile_form.create_form(self, self.first.treeItemx)
