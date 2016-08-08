@@ -750,8 +750,8 @@ class Ui_Form(object):
 		self.line.setObjectName(_fromUtf8("line"))
 
 		self._verticalLayout_9.addWidget(self.line)
-		self._horizontalLayout_2 = QtGui.QHBoxLayout()
-		self._horizontalLayout_2.setObjectName(_fromUtf8("_horizontalLayout_2"))
+		self._horizontalLayout_21 = QtGui.QHBoxLayout()
+		self._horizontalLayout_21.setObjectName(_fromUtf8("_horizontalLayout_21"))
 
 		self._horizontalLayout_9 = QtGui.QHBoxLayout()
 		self._horizontalLayout_9.setObjectName(_fromUtf8("_horizontalLayout_9"))
@@ -881,7 +881,7 @@ class Ui_Form(object):
 		self.button_add_note.setObjectName(_fromUtf8("button_add_note"))
 
 		self._horizontalLayout_9.addWidget(self.button_add_note)
-		self._horizontalLayout_2.addLayout(self._horizontalLayout_9)
+		self._horizontalLayout_21.addLayout(self._horizontalLayout_9)
 		self._horizontalLayout_10 = QtGui.QHBoxLayout()
 		self._horizontalLayout_10.setObjectName(_fromUtf8("_horizontalLayout_10"))
 
@@ -894,10 +894,10 @@ class Ui_Form(object):
 		self.combo_to.setObjectName(_fromUtf8("combo_to"))
 
 		self._horizontalLayout_10.addWidget(self.combo_to)
-		self._horizontalLayout_2.addLayout(self._horizontalLayout_10)
+		self._horizontalLayout_21.addLayout(self._horizontalLayout_10)
 		spacerItem11 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_2.addItem(spacerItem11)
-		self._verticalLayout_9.addLayout(self._horizontalLayout_2)
+		self._horizontalLayout_21.addItem(spacerItem11)
+		self._verticalLayout_9.addLayout(self._horizontalLayout_21)
 		self._widgetBottom = QtGui.QScrollArea(Form)
 		self._widgetBottom.setMaximumSize(QtCore.QSize(16777215, 22))
 		self._widgetBottom.setFocusPolicy(QtCore.Qt.NoFocus)

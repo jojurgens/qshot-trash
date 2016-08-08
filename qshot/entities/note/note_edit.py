@@ -61,9 +61,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.popups = {'step': None,
 		               'subject_length_warning': None}
 
+		import qshot.application
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
-		isinstance(self.APP, note_sidepanel.NoteApp)
+		isinstance(self.APP, qshot.application.QshotApp)
 
 		self.creating_something = None
 		self.editing_something = None
@@ -510,7 +511,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
-			note = self.APP.requests.find_one(note['id'], joinedload=['replies'])
+			note = self.APP.notes.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
 # Dec 2, 2015
@@ -723,7 +724,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			DEBUG.append(1)
 			# MOVE THIS!
 			# get the Note record
-			note = self.APP.requests.find_one(self._note_values.get('id'))
+			note = self.APP.notes.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
 			# this method may be called when user changes the type, status or
@@ -937,7 +938,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
 
-			note = self.APP.requests.find_one(note_id)
+			note = self.APP.notes.find_one(note_id)
 			note.replies.append(reply)
 			reply.commit()
 			return reply.id
@@ -1055,7 +1056,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.setCursor(Qt.BusyCursor)
 
-		note = self.APP.requests.find_one(note_id)
+		note = self.APP.notes.find_one(note_id)
 
 		attachment = note.attachment or []
 		if attachment: # if note has existing attachments, add this one to the list
@@ -1084,7 +1085,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# append it to the end of the list
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
-		note = self.APP.requests.find_one(note_id)
+		note = self.APP.notes.find_one(note_id)
 
 		all_attachments = eval(note.attachment)
 		specific_attachment_to_update = attachment

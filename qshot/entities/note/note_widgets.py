@@ -185,7 +185,7 @@ class DroppableFrame(QtGui.QFrame):
 		#note_widget.gui.note_picture.resizeThumbnail()
 
 
-	def dragEnterEvent(slef, e):
+	def dragEnterEvent(self, e):
 		self._log.debug2('')
 		mime = e.mimeData()
 		if str(mime.data('entity_type'))=='Version':
@@ -196,12 +196,12 @@ class DroppableFrame(QtGui.QFrame):
 			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
 				e.accept()
-		super(slef.__class__, slef).dragEnterEvent(e)
+		super(self.__class__, self).dragEnterEvent(e)
 
-	def dragLeaveEvent(slef, e):
+	def dragLeaveEvent(self, e):
 		self._log.debug2('')
 		e.accept()
-		super(slef.__class__, slef).dragLeaveEvent(e)
+		super(self.__class__, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
 		#self.__debug('')

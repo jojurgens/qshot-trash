@@ -29,10 +29,11 @@ def qvBoxLayout(parent, objectName):
 	lay.setObjectName(objectName)
 	return lay
 
-class Requests(object):
-	def __init__(self, parent, config_page):
-		self.parent = parent
-		self.config_page = config_page
+class NoteEngineSomething(object):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteEngineSomething'
+
+	def __init__(self, app):
+		self.app = app
 
 ##	def _find_qshot2(link_type, linked_entity, caller):
 ##		return api_note.find_notes_by_linked_entity(link_type, linked_entity,
@@ -97,16 +98,6 @@ class Requests(object):
 		return note.extract()
 
 
-import _qshot_core
-class NoteApp(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteApp'
-
-	def __init__(self, widget, config_page):
-		super(NoteApp, self).__init__(widget=widget,
-		                              save_settings_on_close=True)
-		self.window = widget
-		self.config_page = config_page
-		self.requests = Requests(self, config_page)
 
 class NoteWidget(note_widgets._NoteWidget):
 	signal_note_saved = QtCore.pyqtSignal(list, str)
@@ -122,7 +113,6 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.setObjectName('NoteWidget')
 		assert MEGA not in (None, False, True)
 		self.APP = MEGA
-		self.NOTEAPP = NoteApp(self, config_page)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()
@@ -175,8 +165,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = self.NOTEAPP.requests\
-		    .find_notes_by_linked_entity(link_type, linked_entity)
+		notes = self.APP.notes.find_notes_by_linked_entity(link_type, linked_entity)
 
 		if notes:
 			self.GRID.load_notes(notes)
@@ -258,7 +247,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def closeNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		note = self.box._note_values
-		self.NOTEAPP.requests.close_note(note)
+		self.APP.notes.close_note(note)
 		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
 
 		# emit signal_note_closed. If this is the main Note page, it will be picked
@@ -280,7 +269,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		note = self.box._note_values
-		self.NOTEAPP.requests.open_note(note)
+		self.APP.notes.open_note(note)
 		self.reloadNotes(note['id'], 'NoteWidget.openNote')
 		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
 
@@ -332,16 +321,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		notes = self.NOTEAPP.requests.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-		                                                          self.linked_entity,
-		                                                          caller='PANEL_reload_all',
-		                                                          replies=True)
-##		else:
-##			notes = api_note.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-##						                                 self.linked_entity)
-##			notes = [n.extract() for n in notes]
-
-
+		notes = self.APP.notes.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+		                                                   self.linked_entity,
+		                                                   caller='PANEL_reload_all',
+		                                                   replies=True)
 		self.GRID.load_notes(notes, select_row=False)#, filter_hack=True)
 
 		# 2014-10-03 - bugfix: reload form after attaching or replying
@@ -655,6 +638,7 @@ class NoteGrid(grid.Grid):
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
+	from qshot.application import QshotApp
 
 	qapp = QtGui.QApplication([])
 
@@ -669,7 +653,7 @@ if __name__=='__main__':
 		               }
 		def __init__(self):
 			super(NoteDemo, self).__init__(	None)
-			self.APP = NoteApp(self, self.config_page)
+			self.APP = QshotApp(widget=self)
 			self.addToc()
 			self.addNoteWidget()
 
@@ -678,7 +662,7 @@ if __name__=='__main__':
 			lay.addWidget(self.noteWidget)
 			self.APP.restoreSettings()
 			self.setWindowTitle('Note Browser')
-			self.setWindowIcon(qicons2.shotgun.Note_read.QIcon)
+			self.setWindowIcon(qicons2.qshot.note_blue2_cc.QIcon)
 
 			for hotkey, callback in [
 			    ('Ctrl+S',      'Save Note'),

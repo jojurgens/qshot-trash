@@ -230,6 +230,13 @@ class QshotApp(_qshot_core.Application):
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
 
+	@property
+	def notes(self):
+		if not hasattr(self, '_notes'):
+			import qshot.entities.note.note_sidepanel as nt
+			self._notes = nt.NoteEngineSomething(self)
+		return self._notes
+
 	#---------------------------------------------------------------------------
 	# GUI interaction
 	#---------------------------------------------------------------------------
