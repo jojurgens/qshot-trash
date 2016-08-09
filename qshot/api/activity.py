@@ -472,50 +472,39 @@ def _add_shot_data(activity, shot):
 			data[k] = v
 	return data
 
-entry_html_thumbnail = """
-    {typethumb} <font color=#B3CFFF><b>{name}</b></font><br>
-    <table style="color:rgb(230,230,230); margin-left:10px;">
-        <tr>
-            <td valign=top>
-                {thumbnail}
-            </td>
-            <td style="font-family:arial; font-size:12px">
-                <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-                <span style="font-size:11px"> {text} </span>
-            </td>
-        </tr>
-    </table><br>"""
+TEMPLATE_2_W_THUMBNAIL = """
+	{typethumb} <FONT COLOR=#B3CFFF><B>{name}</B></FONT><BR>
+	<table STYLE="color:rgb(230,230,230); margin-left:10px;">
+	    <TR>
+	        <TD valign=top>
+	            {thumbnail}
+	        </TD>
+	        <TD STYLE="font-family:arial; font-size:12px">
+	            <B>{shotname---entity_name}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT><BR>
+	            <SPAN STYLE="font-size:11px"> {text} </SPAN>
+	        </TD>
+	    </TR>
+	</table><BR>"""
 
-entry_html = """
-    {typethumb} <font color=#B3CFFF><b>{name} </b></font>[{group}]<br>
-    <div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-        <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-        <span style="color:rgb(230,230,230);; font-size:11px"> {text} </span>
-        <br><br>
-    </div>"""
+TEMPLATE_1 = """
+	{typethumb} <FONT COLOR=#B3CFFF><B>{name}</B></FONT><BR>
+	<div STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
+	    <B>{shotname---entity_name}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT><BR>
+	    <SPAN STYLE="color:rgb(230,230,230);; font-size:11px"> {text} </SPAN>
+	    <BR><BR>
+	</div>"""
 
-##	entry_task_html = """
-##	<img src="{task_icon}">
-##	<font color=#B3CFFF><b>{headline}</b></font><br>
-##	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-##	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-##	    <br>
-##	</div>"""
-
-entry_task_html = """
-	<!--<img src="{task_icon}">-->
-	<font color=#B3CFFF><b>Changed Task status</b></font><br>
-	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    {step_icon} <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
+TEMPLATE_TASK = """
+	<!--<IMG SRC="{task_icon}">-->
+	<FONT COLOR=#B3CFFF><B>Changed <i>{step}</i> status</B></FONT>
+	<BR>
+	<DIV STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
+	    {step_icon} <B>{entity_code}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT>
+	    <BR>
 	  {status_icon} {new_status_name}
-	</div><br>"""
-	#  <img src="{transparent}"  width=16>
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                ('<br><font color=grey>{created_at}/{id}</font><br><br>'))
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                (''))
+	</div>
+	<BR>"""
+
 
 def get_html(entity_type, ids, options=None):
 	options = options or {}
@@ -531,32 +520,12 @@ def get_html(entity_type, ids, options=None):
 	#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><BR>
 
 	# merge mess
-	entry_html_thumbnail = """
-	{typethumb} <font color=#B3CFFF><b>{name}</b></font><BR>
-	<table style="color:rgb(230,230,230); margin-left:10px;">
-	    <tr>
-	        <td valign=top>
-	            {thumbnail}
-	        </td>
-	        <td style="font-family:arial; font-size:12px">
-	            <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
-	            <span style="font-size:11px"> {text} </span>
-	        </td>
-	    </tr>
-	</table><BR>"""
 
 	# merge mess
-	entry_html = """
-	{typethumb} <font color=#B3CFFF><b>{name}</b></font><BR>
-	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
-	    <span style="color:rgb(230,230,230);; font-size:11px"> {text} </span>
-	    <BR><BR>
-	</div>"""
 
 
-##	entry_task_html = """
-##	#3<img src="{task_icon}">
+##	TEMPLATE_TASK = """
+##	#3<IMG SRC="{task_icon}">
 ##	<font color=#B3CFFF><b>{headline}</b></font><BR>
 ##	<div style="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
 ##	    <b>{entity_code}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><BR>
@@ -564,22 +533,13 @@ def get_html(entity_type, ids, options=None):
 ##	</div>"""
 
 	# merge mess
-	entry_task_html = """
-	<!--<img src="{task_icon}">-->
-	<FONT COLOR=#B3CFFF><b>Changed <i>{step}</i> status</b></font>
-	<BR>
-	<DIV STYLE="color:rgb(230,230,230); font-family:arial; font-size:12px; margin-left:10px">
-	    {step_icon} <B>{entity_code}</B> - <FONT COLOR=#b7b7bb>{created_by_str} - {prettyday}</FONT>
-	    <BR>
-	  {status_icon} {new_status_name}
-	</div>
-	<BR>"""
-	#  <img src="{transparent}"  width=16>
+
+	#  <IMG SRC="{transparent}"  width=16>
 ##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
+##			TEMPLATE_1 = TEMPLATE_1.replace('<hr style="color:grey">',
 ##			                                ('<BR><font color=grey>{created_at}/{id}</font><BR><BR>'))
 ##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
+##			TEMPLATE_1 = TEMPLATE_1.replace('<hr style="color:grey">',
 ##			                                (''))
 	html = []
 	import datetime
@@ -593,7 +553,7 @@ def get_html(entity_type, ids, options=None):
 			if not x['data']:
 				print 'NO DATA', x
 			elif x['data']['task_step'] not in task_fuckers:
-				if SKIP_SETTING_WTG and (x['data']['old_value'] in (None,'') 
+				if SKIP_SETTING_WTG and (x['data']['old_value'] in (None,'')
 				                         and x['data']['new_value'] in ('',None,'wtg')):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
@@ -615,7 +575,7 @@ def get_html(entity_type, ids, options=None):
 			    'transparent': qicons.gui.transparent.url,
 			    'status': x['data']['new_value']})
 
-			x['step_icon'] = '<img src="%s">' % STEPS.get(x['step']).icon.url
+			x['step_icon'] = '<IMG SRC="%s">' % STEPS.get(x['step']).icon.url
 			x['step'] = x['step'].capitalize()
 
 			if not x['status']:
@@ -623,7 +583,7 @@ def get_html(entity_type, ids, options=None):
 				x['status_icon'] = ''
 			else:
 				x['new_status_name']
-				x['status_icon'] = '<img src="%s">' % STATUSES.get(x['status']).icon.url
+				x['status_icon'] = '<IMG SRC="%s">' % STATUSES.get(x['status']).icon.url
 			x['headline'] = ('Changed status on {step_icon} {step}'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
@@ -633,6 +593,7 @@ def get_html(entity_type, ids, options=None):
 ##			            status    = STATUSES.get(x['data']['new_value']),
 ##			            step      = STEPS.get(x['data']['task_step']),
 ##			            status_icon = STATUSES.get('Shot', x['data']['new_value']))
+# /end x['group'] == 'task_status':
 
 		if x['name'] == 'Created Version (shoot)':
 			continue
@@ -641,75 +602,27 @@ def get_html(entity_type, ids, options=None):
 			thumbnail = ''
 			if x['_thumbnail']:
 				thumbnail = eval(x['_thumbnail'])
-				x['thumbnail'] = '<img src="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
 			else:
 				x['thumbnail'] = ''
 
-		# merge mess
+		# Refactoring this so that eventually all activity types use templates;
+		# not whatever is set on the record for `name` and `text`
 		if x['group'] in ('version_purge',):
 			_unpickle(x)
 			action = ACTIONS[x['group']]
 			x['typethumb'] = action['icon']
 			if x['typethumb']:
-				x['typethumb'] = '<img src="%s">' % x['typethumb']
+				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
 			x['name'] = action['name'].format(**x)
 			x['text'] = action['text'].format(**x)
 			x['shotname---entity_name'] = x['entity_code']
-			html.append(entry_html.format(**x))
-			
-		name = x['name'].lower()
-		x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
-		if x['typethumb']:
-			x['typethumb'] = '<img src="%s">' % x['typethumb']
-		x['event_thumb'] = ''
-
-		if x['entity_code']:
-			x['shotname---entity_name'] = x['entity_code']
-		else:
-			x['shotname---entity_name'] = x['shotname']
-
-		if x['text']:
-			x['text'] = x['text'].replace('\n','<BR>')
-			_unpickle(x)
-		else:
-			x['text'] = ''
-
-		#x['time_ago'] = time_ago(x['created_at'])
-		x['datestr'] =x['created_at'].strftime
-		x['prettyday'] = nice_day_lalala(x['created_at'])
-
-		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-			html.append(entry_html_thumbnail.format(**x))
-		elif x['group'] == 'task_status':
-			html.append(entry_task_html.format(**x))
-		else:
-			html.append(entry_html.format(**x))
-
-	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-	print 'GENERATED HTML', round(time.time()-tm, 3)
-	return header + '\n'.join(html)
-
-# MERGE MESS
-"""
-		x['datestr'] = x['created_at'].strftime
-		x['prettyday'] = nice_day_lalala(x['created_at'])
-
-		if x['group'] in ('version_purge',):
-			_unpickle(x)
-			action = ACTIONS[x['group']]
-			x['typethumb'] = action['icon']
-			if x['typethumb']:
-				x['typethumb'] = '<img src="%s">' % x['typethumb']
-			x['name'] = action['name'].format(**x)
-			x['text'] = action['text'].format(**x)
-			x['shotname---entity_name'] = x['entity_code']
-			html.append(entry_html.format(**x))
-
+			html.append(TEMPLATE_1.format(**x))
 		else:
 			name = x['name'].lower()
 			x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
 			if x['typethumb']:
-				x['typethumb'] = '<img src="%s">' % x['typethumb']
+				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
 			x['event_thumb'] = ''
 
 			if x['entity_code']:
@@ -718,7 +631,7 @@ def get_html(entity_type, ids, options=None):
 				x['shotname---entity_name'] = x['shotname']
 
 			if x['text']:
-				x['text'] = x['text'].replace('\n','<br>')
+				x['text'] = x['text'].replace('\n','<BR>')
 				_unpickle(x)
 			else:
 				x['text'] = ''
@@ -726,12 +639,15 @@ def get_html(entity_type, ids, options=None):
 			#x['time_ago'] = time_ago(x['created_at'])
 
 			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				html.append(entry_html_thumbnail.format(**x))
+				html.append(TEMPLATE_2_W_THUMBNAIL.format(**x))
 			elif x['group'] == 'task_status':
-				html.append(entry_task_html.format(**x))
+				html.append(TEMPLATE_TASK.format(**x))
 			else:
-				html.append(entry_html.format(**x))
-"""
+				html.append(TEMPLATE_1.format(**x))
+
+	header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
+	print 'GENERATED HTML', round(time.time()-tm, 3)
+	return header + '\n'.join(html)
 
 def _unpickle(x):
 	if x['data']:
@@ -763,40 +679,6 @@ def nice_day_lalala(day):
 	else:
 		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
 
-
-#/*and attribute_name not in ('project_id', 'asset_id', 'code', 'retired','notes','sequence_id',
-#			   'bid_days','worked','remaining','projectname','link_type','step',
-#			   'shot_id','status_changed','progress')*/
-##"""
-##def task_status(projectname='odd'):
-##	import qshot.config_tasks as config_tasks
-##	steps = config_tasks.get_steps_all()
-##	statuses = config_tasks.STATUSES
-##
-##	pickle = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\api\pcl\tasks_%s.pcl' % projectname)
-##	if not pickle.exists():
-##		query = """
-##	SELECT EventLog.id,EventLog.created_at,EventLog.user, EventLog.old_value,
-##		EventLog.new_value, Task.id AS task_id, Task.code AS task_code,
-##		Task.shot_id AS shot_id, Task.step AS task_step
-##	FROM EventLog,Task
-##	WHERE EventLog.entity_type = 'Task'
-##		AND EventLog.projectname='Hakkebakke'
-##		AND EventLog.attribute_name ='status'
-##		AND EventLog.entity_id=Task.id
-##		AND Task.shot_id IS NOT NULL"""
-##		events = execute(query)
-##		pickle.write(events, pickle=True)
-##	else:
-##		events = pickle.read(pickle=True)
-##
-##	for e in events:
-##		_event_cleanup(e)
-##		e['task_status'] = statuses[e['new_value']]['name'] if e['new_value'] else ''
-##		e['task_step']   = e['task_step'].capitalize() if e['task_step'] else ''
-##		print '{task_code}: {user} changed status on {task_step} to {task_status}'.format(**e)
-##	return events
-##"""
 
 def _event_cleanup(event):
 	if event['old_value']:
