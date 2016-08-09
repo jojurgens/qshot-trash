@@ -6,16 +6,15 @@ released:2016-05-27
 ==================================================
 
 2.6.2
-ACTIVITY!
-smcuts ColumnConfig add hidden to config definition
-smcuts QWAV_HACK - not fully implemented. Next movie
-ProjectMenu_SeqList widget
-ProjectMenuButton2
-lib.debug.build_wing_button()
-Qt orphan widgets
-ProcessWidget cleaning
-FlatHoverButt2
-sql.events.EventLog cleaning
+
+ACTIVITY panel
+SmCuts tab for Elias audio.
+  - not fully implemented. Next movie
+  - ColumnConfig add hidden to config definition
+ProjectMenu cleanup - `ProjectMenu_SeqList`
+ProcessWidget fixes
+qshot.sql.events_record - event cleaning; EventLog._set_ids_names()
+App.orphan_widgets()
 sql.model.TABLE_IDS
 
 2.6.1n - 2016-08-05
