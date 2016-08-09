@@ -168,10 +168,10 @@ class ExplorerWidget(QtGui.QWidget):
 	             objectName = ''):
 		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
+		self.APP = qshot._get_app_from_parent(parent)
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
 		self.setObjectName(objectName)
-		self.popup = None
 		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
@@ -229,6 +229,7 @@ class ExplorerWidget(QtGui.QWidget):
 
 		splitter.addWidget(self.treewidget)
 		splitter.addWidget(self.sub_panel)
+
 ##		self.show_widgets
 ##		self.spacer.show()
 
@@ -240,6 +241,14 @@ class ExplorerWidget(QtGui.QWidget):
 		vlayout.setContentsMargins(0,0,0,0) # ltrb
 		splitter.setContentsMargins(0,0,0,0)
 		self.setContentsMargins(0,9,0,0)
+
+		import qshot.configg.gui
+
+##		self.warningLabel = QtGui.QLabel(r'Missing Folder: c:\qvisten_pipeline\qshot-dev\qshot\gui\explorer_widget_scratch.py')
+##		self.warningLabel.setStyleSheet('background-color:rgb(245,234,178);color:black;margin-left:10px')
+##		self.warningLabel.setFixedHeight(30)
+##		self.warningLabel.hide()
+##		vlayout.insertWidget(1, self.warningLabel)
 
 
 	def on_selection_changed(self, paths):
@@ -330,8 +339,8 @@ class ExplorerWidget(QtGui.QWidget):
 			self.hide_widgets(showHideWidgets)
 			self.set_url_field(path)
 			return False
-		elif self.popup:
-			self.popup.hide()
+		else:
+			self.window().APP.hidePopupThing()
 
 		try:
 			self.treewidget.chdir(path)
@@ -355,22 +364,35 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 
-	def show_message(self, text='Folder not found - showing nearest existing parent', timeout=1000):
+	def show_message(self, text='Shit ass', timeout=1000, closable=True):
 		self.__debug(text)
-		from qshot.qt.gpl.message import PopupMessageWidget
-		if self.popup:
-			self.popup.hide()
-		self.popup = PopupMessageWidget(self)
-		self.popup.showMessage(text, timeout=timeout)
-		pos_x = (self.width()/2)-(self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(pos_x, 50))
+		self.APP.hidePopupThing()
 
-		self.popup.linkClicked.connect(self._on_link_clicked)
+		popup = self.APP.showPopupThing(text,
+		                                point=QtCore.QPoint(0,0),
+		                                closable=True)
+		popup.linkClicked.connect(self._on_link_clicked)
+
+		# goddamnit, this was hard:
+		pos_x = (self.width()/2)-(popup.width()/2)
+		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
+		windowPoint = self.window().mapFromGlobal(globalPoint)
+		popup.updatePosition(windowPoint)
+
+
 
 	def _on_link_clicked(self, link):
 		self.__debug(link)
-		Path(link).mkdir()
-		self.popup.hide()
+		self.APP.hidePopupThing()
+		if link=='x':
+			return
+
+		try:
+			Path(link).mkdir()
+		except Exception as err:
+			self.show_message(unicode(err))
+			return
+
 		args = self._shitfuck_args
 		args.update(args.pop('kwargs'))
 		args.pop('self')
