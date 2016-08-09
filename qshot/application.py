@@ -21,9 +21,9 @@ class QshotApp(_qshot_core.Application):
 		self.id = self.__id__
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger)
 
-		self.THINGS = {'BatchGuiApp':[],
-			           'tagCombo': {},
-			           'tagListWidget': {}}
+		self.THINGS.update({'BatchGuiApp':[],
+		                    'tagCombo': {},
+		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
 		self.api = ApiConnector(self)
 

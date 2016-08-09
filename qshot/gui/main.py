@@ -723,10 +723,10 @@ class QshotWindow(qtwindow.MainWindow):
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
 
-		if underMouse or point:
+		if underMouse or point is not None: # Qpoint evaluates to None
 			popup = pop.PopupMessageWidget(self)
 			popup.showMessage(message, timeout=timeout)
-			if point:
+			if point is not None:
 				point = self.mapFromGlobal(point)
 				popup.updatePosition(point=point)
 			else:
