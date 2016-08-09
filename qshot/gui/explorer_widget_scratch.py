@@ -195,12 +195,24 @@ if 1:
 		getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
 	                           projectpaths, change_shot, step, caller)
 
+		if not getpaths.shotpath.exists():
+			# merge this with similar in self.chdir
+			self.show_message((u'  Missing folder: <b>{0}</b> '
+		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.shotpath), timeout=4000)
 
-		if self.popup:
-			self.popup.hide()
+			self.show_message(u'<b>  Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(getpaths.shotpath), timeout=4000)
+			#self.hide_widgets(showHideWidgets)
+			self.set_url_field(getpaths.shotpath)
+			set_dir = False
+		else:
+			# DO IT!
+			set_dir = self.chdir(getpaths.shotpath)
 
-		# DO IT!
-		set_dir = self.chdir(getpaths.shotpath)
+			if not getpaths.requested_path_exists:
+				self.show_message((u'  Missing folder: <b>{0}</b> '
+				                   u' (Showing nearest existing parent)'
+				                   u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
+
 
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
@@ -299,8 +311,6 @@ class GetShotPath(object):
 				self.what = 'compdir'
 			else:
 				self.what = 'shotdir'
-##		if step in ('layout', 'block', 'anim'):
-##				VATT = 'animdir'
 
 		wwhat = VATT
 		if change_shot:
@@ -337,26 +347,13 @@ class GetShotPath(object):
 			if VATT == 'shot_dir':
 				VATT = 'shotdir'
 
-##		tm1 = time.time()-tm
-##		tm = time.time()
-##		#try:
-##		# temp hackshitfuck
 		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
+			# use dbconfig for this: Whether shit is seq or shot based
 			path = prpaths.get('shotdir')+'/anim'
+			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():
+				path = prpaths.get('seqdir')+'/anim'
 		else:
 			path = prpaths.get(VATT)
-
-		if projectname == 'solan':
-			if self.what == 'plate':
-				path = path + '/plate'
-			elif self.what == 'grExports':
-				path = (r'GREXPORTS HAS BEEN DELETED'
-					    r'\vfx\solan\footage\%s\shots\%s\plate'%(self.seqname, self.shotname))
-			elif self.what == 'grShots':
-				path = (r'N:\solan_askim\grShots'
-					    r'\%s\%s'%(self.seqname, self.shotname))
-			elif self.what == 'movie_shotdir':
-				path = FEATURE+'editorial/reel/assets'
 
 		if 'solan2' in self.projectname:
 			path = Path(FEATURE+'solan2_animatic2/footage/%s/anim'%shotname)
@@ -370,6 +367,19 @@ class GetShotPath(object):
 			path = prpaths.get('editorial')
 		elif step=='vfx':
 			path = prpaths.get('shotdir')+'/vfx'
+
+
+		self.requested_path = path
+		self.requested_path_exists = True
+		if not path.exists():
+			self.requested_path_exists = False
+			# walk up to nearest existing
+			i = 0
+			while i < 20:
+				i += 1
+				path = path.parent
+				if path.exists():
+					break
 
 		self.whawhawhat = VATT
 		self.projectpaths = prpaths
