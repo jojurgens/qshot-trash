@@ -44,7 +44,7 @@ def taskmenu_asset_commands(self, parent_menu=None):
 
 	if step not in ('design', 'texture', 'setdress'):
 		qth.makeAction(parent_menu,
-                   'Open %s master' % step.capitalize(),
+                   'Open %s dev file' % step.capitalize(),
                    lambda *x: assact.taskmenu_asset_commands__doThatShit(self, 'open'),
                    icon = [qicons2.apps.maya, qicons2.filetypes.ma][is_maya])
 

@@ -259,6 +259,7 @@ if __name__=='__main__':
 				        shot_id = shot.id,
 				        version_name = version.code,
 				        version_id = version.id,
+			            group = 'version_created',
 				        text = '')
 			activity.created_by_str = version.created_by_str
 			activity.created_at = version.created_at
@@ -271,6 +272,7 @@ if __name__=='__main__':
 		            entity_name = shot.code,
                     shotname = shot.code,
                     shot_id = shot.id,
+		            group = 'shot_created',
                     text = '')
 		activity.created_by_str = shot.created_by_str
 		activity.created_at = shot.created_at

@@ -759,30 +759,37 @@ def _override_create_file_manage_actions(self, fnames):
 	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
 	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
 		if 'maya' not in sys.executable.lower():
-			svn = Svn()
-			is_svn = svn.client.is_svn(fnames[0])
+			try:
+				svn = Svn()
+				is_svn = svn.client.is_svn(fnames[0])
 
-			is_added = svn.client.is_added(fnames[0])
-			commit = ex.create_action(self, "Svn Commit",
-						              icon=qicons.subversion.comitted12.getQIcon(),
-						              enabled = is_svn,
-						              triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
+				is_added = svn.client.is_added(fnames[0])
+				commit = ex.create_action(self, "Svn Commit",
+					                      icon=qicons.subversion.comitted12.getQIcon(),
+					                      enabled = is_svn,
+					                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
 
-			add = ex.create_action(self, "Svn Add",
-						           icon=qicons.subversion.added12.getQIcon(),
-						           enabled = not is_svn,
-						           triggered=lambda f=fnames[0]: tortoise_svn('add', f))
+				add = ex.create_action(self, "Svn Add",
+					                   icon=qicons.subversion.added12.getQIcon(),
+					                   enabled = not is_svn,
+					                   triggered=lambda f=fnames[0]: tortoise_svn('add', f))
 
-			log = ex.create_action(self, "Svn - Show Log",
-						           icon=qicons.subversion.log.getQIcon(),
-						           enabled = is_svn,
-						           triggered=lambda f=fnames[0]: tortoise_svn('log', f))
+				log = ex.create_action(self, "Svn - Show Log",
+					                   icon=qicons.subversion.log.getQIcon(),
+					                   enabled = is_svn,
+					                   triggered=lambda f=fnames[0]: tortoise_svn('log', f))
 
-			actions += [None, commit, add, log]
+				actions += [None, commit, add, log]
+			except ImportError:
+				# Doesn'n matter - we're phasing out Svn anyway
+				pass
 
 	actions += [
 		None,
-		ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
+		ex.create_action(self, "Show in Windows",
+	                     triggered=lambda x, fn=fnames: selectfiles(fn)),
+		ex.create_action(self, "Copy Path to Clipboard",
+	                     triggered=lambda x, fn=fnames: copy_path(fn))
 	]
 	return actions
 
@@ -799,11 +806,15 @@ def tortoise_svn(operation, path):
 	#print process.communicate()
 	#print 1
 
+def selectfiles(fnames):
+	for f in fnames:
+		Path(f).selectfile()
 
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
 	_log(unicode(filenames))
+
 
 def maya_filecommand(action, path, save=True):
 	_log('%s %s'  %(action, path))

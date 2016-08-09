@@ -606,6 +606,9 @@ def get_html(entity_type, ids, options=None):
 			else:
 				x['thumbnail'] = ''
 
+		x['datestr'] =x['created_at'].strftime
+		x['prettyday'] = nice_day_lalala(x['created_at'])
+
 		# Refactoring this so that eventually all activity types use templates;
 		# not whatever is set on the record for `name` and `text`
 		if x['group'] in ('version_purge',):

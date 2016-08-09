@@ -158,7 +158,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	_read_notes     = sq.Column(sq.String(777), nullable=True)
+	_read_notes     = sq.Column(sq.String(6666), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
