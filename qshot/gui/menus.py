@@ -970,8 +970,12 @@ class FolderMenu(QtGui.QMenu):
 		if label == '':
 			return parent.addSeparator()
 
-		if single_selection_only and not self.parent().single:
-			enabled = False
+		try:
+			if single_selection_only and not self.parent().single:
+				enabled = False
+		except:
+			# FolderButtonMenu hack 38201
+			pass # dont care
 
 		action = makeAction(parent, label,
 		                    callback = lambda: self.open_dir(path),
@@ -985,10 +989,15 @@ class FolderMenu(QtGui.QMenu):
 		# somwhere upstairs and passed on to EntityPage
 		self.__debug(pth)
 		daddy =  self.parent()
-		if daddy.entity_type == 'Take':
-			daddy.signal_command.emit('open_dir_signalBanana', {})
+		try:
+			if daddy.entity_type == 'Take':
+				daddy.signal_command.emit('open_dir_signalBanana', {})
+				return
+		except:
+			# FolderButtonMenu hack 38201
+			pass
 ##			                         [r.treeItemx._sourceData_ for r in self.selected])
-			return
+
 
 		while not os.path.exists(pth):
 			#self.__debug('dir not found; trying parent - '+pth)
@@ -997,7 +1006,10 @@ class FolderMenu(QtGui.QMenu):
 			pth = os.path.dirname(unicode(pth))
 
 		if os.path.exists(pth):
-			os.startfile(unicode(pth))
+			if Path(pth).isfile():
+				Path(pth).selectfile()
+			else:
+				os.startfile(unicode(pth))
 		else:
 			daddy.show_error.emit('Oh darn', 'File/folder not found')
 

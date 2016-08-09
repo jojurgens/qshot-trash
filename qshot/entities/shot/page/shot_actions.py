@@ -411,16 +411,21 @@ def open_version_folders(parent, versions): # 58ej31 - this function exists in t
 		                          'Could not find\n' + '\n'.join(missing),
 		                          QtGui.QMessageBox.Ok)
 
-def _action_open_version_folders(parent, versions, label='Open Version Folder'):
-	exist = False
-	for v in versions:
-		if Path(v['path_root'], v['path_base']).parent.exists():
-			exist = True
-			break
-	qth.makeAction(parent, 'Open Version Folder',
+def _action_open_version_folders(parent, versions,
+                                 label='Open Version Folder', max_folders=10):
+	enabled = False
+	if len(versions) <= max_folders:
+		for v in versions:
+			if Path(v['path_root'], v['path_base']).parent.exists():
+				enabled = True
+				break
+	if len(versions)>1 and label=='Open Version Folder':
+		label += 's'
+
+	qth.makeAction(parent, label,
 	               lambda: open_version_folders(parent, versions),
-	               qicons.filetype_folder_open,
-	               enabled=exist)
+	               qicons.folders.folder_imseq,
+	               enabled=enabled)
 
 def scan_versions(parent):
 	import qshot.gui.misc

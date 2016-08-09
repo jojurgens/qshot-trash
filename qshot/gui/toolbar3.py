@@ -162,10 +162,19 @@ class ToolBar(QtGui.QToolBar):
 
 	def _add_open_dir_button(self, force=False):
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
-			butt = widgets.FlatHoverButt(self,
-			                             tip = 'Open folder(s) - Control+O',
-			                             icon=qicons.actions.nounproject_folder_open.getQIcon())
-			butt.clicked[bool].connect(self.signal_open_dir)
+			butt = self.folderButton = \
+			    widgets.FlatHoverButt(self,
+			                          tip = 'Open folder(s) - Control+O',
+			                          icon=qicons.actions.nounproject_folder_open.getQIcon())
+			#butt.clicked[bool].connect(self.signal_open_dir)
+			if self.config_page['page_type']=='Shot':
+				#and self.config_page['project']['technique'] != 'Stop Motion':
+				import qshot.entities.shot.page.shot_menu as shot_menu
+				self.folderMenu = shot_menu.FolderButtonMenu(self, )
+				butt.setMenu(self.folderMenu)
+				butt.setFixedWidth(50)
+			else:
+				butt.clicked[bool].connect(self.signal_open_dir)
 			self.mainLayout.addWidget(butt)
 
 
