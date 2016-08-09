@@ -638,7 +638,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif HOVER:
 			# todo: id HtmlBoxDelegate
 			if 'HtmlBoxDelegate' in str(self):
-				backgroundColor = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+				backgroundColor = QtGui.QBrush(QtGui.QColor(69, 69, 69))
 				return fontColor, backgroundColor
 			else:
 				if index.row() % 2==0:
@@ -664,7 +664,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		else:
 			# default colors
-			if self.delegateConfig['alternatingRowColors']:
+			if self.delegateConfig['alternatingRowColors']\
+			   and 'HtmlBoxDelegate' not in str(self):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!

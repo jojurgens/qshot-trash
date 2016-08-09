@@ -18,30 +18,43 @@ class ToolBar(ToolBar):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
 
-		if 'qshot-devxxxx' in __file__:
-			self.searchLine = ClearableLineEdit(self)
-			self.searchLine.setDelay(0.1)
-			self.searchLine.setPlaceholderText('')
-			self.searchLine.setMaximumWidth(220)
-			self.searchLine.textEditedDelayed.connect(self._emitChanged)
-			#self.searchLine.setEnabled(False)
-			#self.searchLine.hide()
-			lay.addWidget(self.searchLine)
+		lay.addWidget(QtGui.QLabel('  Step: '))
+		self.stepCombo = QtGui.QComboBox(self)
+		lay.addWidget(self.stepCombo)
+		for step in ['','model','look','shapes','rig']:
+			self.stepCombo.addItem(step)
+		self.stepCombo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 
-			lay.addWidget(QtGui.QLabel('  Show: '))
-			self.combo = QtGui.QComboBox(self)
-			for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
-				                ['all_workFiles',    'All WorkFiles'    ],
-				                ['all_releases',     'All Releases'     ],
-				                ['latest_releases',  'Latest Releases'  ],
-				                ['public',           'Public'           ]):
-				self.combo.addItem(label)
+		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
+		self.hideMissing.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		lay.addWidget(QtGui.QLabel(' '))
+		lay.addWidget(self.hideMissing)
 
-			lay.addWidget(self.combo)
-			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-			self.combo.hide()
 
-		if 'qshot-dev' in __file__:
+##		if 'qshot-dev' in __file__:
+##			self.searchLine = ClearableLineEdit(self)
+##			self.searchLine.setDelay(0.1)
+##			self.searchLine.setPlaceholderText('')
+##			self.searchLine.setMaximumWidth(220)
+##			self.searchLine.textEditedDelayed.connect(self._emitChanged)
+##			#self.searchLine.setEnabled(False)
+##			#self.searchLine.hide()
+##			lay.addWidget(self.searchLine)
+##
+##			lay.addWidget(QtGui.QLabel('  Show: '))
+##			self.combo = QtGui.QComboBox(self)
+##			for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
+##				                ['all_workFiles',    'All WorkFiles'    ],
+##				                ['all_releases',     'All Releases'     ],
+##				                ['latest_releases',  'Latest Releases'  ],
+##				                ['public',           'Public'           ]):
+##				self.combo.addItem(label)
+##
+##			lay.addWidget(self.combo)
+##			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+##			self.combo.hide()
+
+		if 'qshot-dev2' in __file__:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			lay.addWidget(self.reloadButton)
 
