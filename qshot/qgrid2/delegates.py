@@ -992,15 +992,21 @@ class HtmlBoxDelegate(_FilmStripMixin):
 ##			if self.isUnderCursor(index) and img or img != 'Loading...':
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
 
-	def _getCardHtml(self, item, doc):
+	def _getCardHtml(self, textWidth, rowSourceData, doc):
 		import delegates_scratch as scratch
-		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
+		html, data = scratch.getCardHtml(self, rowSourceData, doc)
 
 		if not doc:
 			doc = QtGui.QTextDocument(self)
 
-		if data['entity_type'] == 'Note':
-			doc.setTextWidth(180)
+##		if data['entity_type'] == 'Note':
+##			doc.setTextWidth(180)
+##			doc.setTextHeight(textHeight)
+##		else:
+##		textOption = QtGui.QTextOption()
+##		textOption.setWrapMode(QtGui.QTextOption.WordWrap)
+##		doc.setDefaultTextOption(textOption)
+		doc.setTextWidth(textWidth)
 		return doc, html
 
 
@@ -1106,6 +1112,13 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			# such an ugly hack, should move to totalHeight and then totally extract
 			addHeight = 20
 			addWidth=100
+##		elif entity_type=='Note':
+##			return QtCore.QSize(self.totalWidth + self.delegateConfig['cardWidth'] + self.ADD_WIDTH_FUCKER+100, self.totalHeight)
+##		elif entity_type=='ProjectFile':
+##			# such an ugly hack, should move to totalHeight and then totally extract
+##			addWidth = self.totalWidth / 10
+##			print addWidth
+##			#addWidth=100
 		elif entity_type==qshot.ASSETFILE \
 		     and self.parent().CONTROLLER.viewManager.currentViewType=='cardView':
 			addWidth = self.ADD_WIDTH_FUCKER

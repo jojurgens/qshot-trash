@@ -350,12 +350,16 @@ if 1:
 			thumbBox_paintText(self, painter, option, index,
 						       imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
-			doc, HTML = self._getCardHtml(item, doc=None)
+			textWidth = clipRect.width() - imageRect.width() - 10
+			doc, HTML = self._getCardHtml(textWidth, rowSourceData, doc=None)
 			doc.setHtml(HTML)
 
 			if clipRect:
-				painter.setClipRect(clipRect)
-			painter.translate(QtCore.QPoint(x+rectWidth+5, y))
+				#cardRect = QtCore.QRect
+				clipRect.setHeight(clipRect.height()-10)
+				painter.setClipRect(clipRect)	
+			# position the QTextDocument
+			painter.translate(QtCore.QPoint(x+rectWidth+10, y))
 
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
