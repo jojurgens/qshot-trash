@@ -264,7 +264,7 @@ class Cell(DictMixin):
 
 			if not rowData['dev_exists'] and not rowData['pub_exists']:
 				thumbnail = {'imageHeight': 135,
-			                 'path': qicons.gui.nothing,
+			                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
 			                 'sizes': [64, 128, 240, 320, 512, 720]}
 		else:
 			thumbnail = {'imageHeight': 135,
