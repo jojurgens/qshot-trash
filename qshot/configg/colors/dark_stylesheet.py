@@ -642,9 +642,9 @@ noteCountLabel = """border-radius: 5px;
 
 def loginButton(**kwargs):
 	return '''QPushButton{
-			       color:%s;
+			       color:rgb(40,40,40);
                    background-color: transparent;}
-                   QPushButton:hover{color:orange;}''' % css_color(colors.text)
+                   QPushButton:hover{color:orange;}'''# % css_color(colors.text)
 
 header_projectButton = """
     QPushButton {

@@ -14,7 +14,7 @@ look['colors'].update({
 ##})
 
 look['colors']['grid'].update({
-            'gridLines':   (45,45,45), # 55
+            'gridLines':   (40,40,40), # 55
 	        'rowDark':     (57,57,57), # 65
 	        'rowLight':    (50,50,50), # 57
 	        'rowSelected': '#394a68',
