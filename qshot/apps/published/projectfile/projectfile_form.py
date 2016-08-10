@@ -2,7 +2,7 @@ import os, sys, time, datetime
 from qshot.qt import QtGui,Qt
 if not any(['spyderlib' in f for f in sys.path]):
 	sys.path.append(r'E:\PYTHON\spyder')
-os.environ['QT_API'] = 'pyqt4'
+os.environ['QT_API'] = 'pyqt'
 TM = time.time()
 import spyderlib.widgets.formlayout as formlayout
 print('spyderlib import: %s sec' % round(time.time()-TM, 3))
@@ -39,7 +39,7 @@ class FormDialog(formlayout.FormDialog):
 		# Button box
 		self.bbox = bbox = QtGui.QDialogButtonBox(QtGui.QDialogButtonBox.Ok
 		                                          |QtGui.QDialogButtonBox.Cancel)
-		self.formwidget.update_buttons.connect(self.update_buttons)
+		#self.formwidget.update_buttons.connect(self.update_buttons)
 		if self.apply_callback is not None:
 			apply_btn = bbox.addButton(QtGui.QDialogButtonBox.Apply)
 			apply_btn.clicked.connect(self.apply)
@@ -82,23 +82,41 @@ def create_form(parent, item):
 
 if __name__ == "__main__":
 	def create_datalist_example():
-		return [('str', 'this is a string'),
-				('str', """this is a
-                MULTILINE
-                string"""),
-				('list', [0, '1', '3', '4']),
-				('list2', ['--', ('none', 'None'), ('--', 'Dashed'),
-				           ('-.', 'DashDot'), ('-', 'Solid'),
-				           ('steps', 'Steps'), (':', 'Dotted')]),
-				('float', 1.2),
-				(None, ''),
-				(None, '<b>Other:</b>'),
-				('int', 12),
-				('font', ('Arial', 10, False, True)),
-				('color', '#123409'),
-				('bool', True),
-				('date', datetime.date(2010, 10, 10)),
-				('datetime', datetime.datetime(2010, 10, 10)),
+##		return [('str', 'this is a string'),
+##				('str', """this is a
+##                MULTILINE
+##                string"""),
+##				('list', [0, '1', '3', '4']),
+##				('list2', ['--', ('none', 'None'), ('--', 'Dashed'),
+##				           ('-.', 'DashDot'), ('-', 'Solid'),
+##				           ('steps', 'Steps'), (':', 'Dotted')]),
+##				('float', 1.2),
+##				(None, ''),
+##				(None, '<b>Other:</b>'),
+##				('int', 12),
+##				('font', ('Arial', 10, False, True)),
+##				('color', '#123409'),
+##				('bool', True),
+##				('date', datetime.date(2010, 10, 10)),
+##				('datetime', datetime.datetime(2010, 10, 10)),
+##				]
+		return [('filename', ''),
+				('full_path', ''),
+				('step', ['--', ('', ''),
+		                  ('-', 'Model'),
+				          ('-.', 'Look'),
+		                  ('-', 'Shapes'),
+				          ('-', 'Rig'),]),
+		        (None,''),
+				('dev_created', datetime.date(1944,4,9)),
+				('dev_modified', datetime.date(1944,4,9)),
+				('dev_exists', -1),
+				('dev_size_mb', -1.0),
+		        (None,''),
+				('pub_created', datetime.date(1944,4,9)),
+				('pub_modified', datetime.date(1944,4,9)),
+				('pub_exists', -1),
+				('pub_size_mb', -1.0),
 				]
 
 	def create_datagroup_example():
