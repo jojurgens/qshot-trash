@@ -206,8 +206,6 @@ class Cell(DictMixin):
 	def __getattr__(self, key):
 		if key=='value_display':
 			self.setCellData()
-			#if 'value_display' not in self.__dict__:
-			#	raise Exception("self.setCellData() did not set the 'value_display' attribute")
 			self.requestRefreshCallback()
 			if 'value_display' in self.__dict__:
 				return self.value_display
@@ -324,14 +322,6 @@ class Cell(DictMixin):
 		return True, value, ''
 
 
-##	def highlight(self, settings=None):
-##		self.foregroundColor = Color2((71,127,83))
-##		def restore_color():
-##			self.foregroundColor = None
-##			#model.layoutChanged.emit()
-##		QtCore.QTimer.singleShot(500, restore_color)
-
-
 
 class DisplayData(QtCore.QObject):
 	'''Convert list of keys/values to list of dicts for each entry,
@@ -431,7 +421,6 @@ class DisplayData(QtCore.QObject):
 
 
 	def highlightRows(self, rows, milliseconds=1500):
-		#return
 		self.__debug('')
 		def setHighlight(onOff):
 			highlighted = False
@@ -440,17 +429,17 @@ class DisplayData(QtCore.QObject):
 				# note passes indexes
 				if isinstance(row, QtCore.QModelIndex) and row.isValid():
 					raise Exception("item = row.internalPointer()")
-					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-						if not getattr(item, 'itemData', None):
-							print item, 'has no itemData'
-							continue
-						for cell in item.itemData:
-							if isinstance(cell, Cell):
-								if onOff:
-									highlighted = True
-									cell.foregroundColor = Color2((191,110,41))
-								else:
-									cell.foregroundColor = None
+##					if item: # CRASHED here when doing row.internalPointer().itemData!!!
+##						if not getattr(item, 'itemData', None):
+##							print item, 'has no itemData'
+##							continue
+##						for cell in item.itemData:
+##							if isinstance(cell, Cell):
+##								if onOff:
+##									highlighted = True
+##									cell.foregroundColor = Color2((191,110,41))
+##								else:
+##									cell.foregroundColor = None
 				else:
 					# project creating passes lord knows what
 					# note passes indexes
@@ -463,17 +452,13 @@ class DisplayData(QtCore.QObject):
 							else:
 								cell.foregroundColor = None
 			return highlighted
-		#try:
+
 		highlighted = setHighlight(True)
-		#except:
-		#	return
 		if highlighted:
 			def restore_color():
 				setHighlight(False)
 				# todo 2015-11-09: should Data class really have signals?
-				self.emitLayoutChanged.emit() # sho
-				#if callable(callback):
-				#	callback()
+				self.emitLayoutChanged.emit()
 			QtCore.QTimer.singleShot(milliseconds, restore_color)
 
 
@@ -497,8 +482,6 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-##		SPEEDY_GONZALES = (qshotConfig.FASTGRID
-##		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
 
 		row = rowdata#.copy()
 ####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
@@ -515,27 +498,19 @@ class DisplayData(QtCore.QObject):
 			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-			if 1: ##SPEEDY_GONZALES:
-# fastgrid----------------------------------------------------------------------
-				row.__dict__[cn] = PLACEHOLDER
-				row._lazyColumns[cn] = {'class': cellClass,
-								        'rowNum': i,
-								        'key': cn,
 
-								        'rowSourceData': rowdata, # not a copy
-								        '_columnConfig': columnConfig,
-								        'columnConfig': columnConfig,
-								        'requestRefreshCallback': self.requestRefreshCallback,
-								        'gridConfig': self.gridConfig,
-								        'sourceData':  self.sourceData,
-								        'controller': self.controller}
-				row.LAZY.append(row._lazyColumns[cn])
-##			else:
-##				row[cn] = cellClass(i, cn, rowdata, columnConfig,
-##				                    gridConfig = self.gridConfig,
-##				                    requestRefreshCallback = self.requestRefreshCallback,
-##				                    sourceData = self.sourceData,
-##				                    controller = self.controller)
+			row.__dict__[cn] = PLACEHOLDER
+			row._lazyColumns[cn] = {'class': cellClass,
+		                            'rowNum': i,
+		                            'key': cn,
+		                            'rowSourceData': rowdata, # not a copy
+		                            '_columnConfig': columnConfig,
+		                            'columnConfig': columnConfig,
+		                            'requestRefreshCallback': self.requestRefreshCallback,
+		                            'gridConfig': self.gridConfig,
+		                            'sourceData':  self.sourceData,
+		                            'controller': self.controller}
+			row.LAZY.append(row._lazyColumns[cn])
 
 			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
 			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
@@ -550,7 +525,6 @@ class DisplayData(QtCore.QObject):
 				if isinstance(v, Cell):
 					# no idea about this
 					raise Exception('original source data has been modified')
-# / end fastgrid------------------------------------------------------------------
 
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM

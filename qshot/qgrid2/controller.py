@@ -535,8 +535,6 @@ class Controller(QtCore.QObject):
 				if selectRows:
 					self.viewManager.selectRowsById(selectRows)
 
-##		if data is not self.DATA.sourceData:
-##			print 'WARNING 9856: Controller data mismatch'
 
 	# deprecated ---------------------------------------------------------------
 ##	if 0:
@@ -622,7 +620,6 @@ class Controller(QtCore.QObject):
 
 		if self.viewManager.currentViewType=='gridView' \
 		   and data and not self._initialLoadDone:
-			#if self.viewManager.currentView==
 			if self.savedSettings.get('selected')\
 			   and len(self.savedSettings.get('selected')) < 666:
 				self.viewManager.selectRowsById(self.savedSettings['selected'])
@@ -951,9 +948,6 @@ class Controller(QtCore.QObject):
 		                              'Restored grid defaults',
 		                              'Restart Qshot to see changes',
 		                              QtGui.QMessageBox.Ok)
-##		if hasattr(self, 'MODEL'):
-##			return self.MODEL.modelGroupBy
-##		return self.savedSettings.get('group', self.args.get('groupBy'))
 
 
 	def __misc_qgrid(): pass

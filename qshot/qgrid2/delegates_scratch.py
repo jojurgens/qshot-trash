@@ -176,29 +176,6 @@ def getCardHtml__project(self, data, doc):
 	for k in ('path_root', 'path_online', 'path_movie'):
 		data[k] = data[k].replace('\\','/')
 
-
-##	if img:
-##		data['url'] = 'file:///'+img
-##		pixmap = self.pixmaps[img][0]
-##		doc.addResource(QtGui.QTextDocument.ImageResource,
-##			            QtCore.QUrl(data['url']), self.pixmaps[img][0])
-##	else:
-##		data['url'] = self._icons['transparent'].url
-
-
-##	data.update({
-##	    'icon_status': self._icons[k]['status'].url,
-##	    'icon_technique': self._icons[k]['technique'].url,
-##	    'icon_project_type': self._icons[k]['project_type'].url
-##	})
-
-##	data['c'] = '<font color=grey>'
-##	data['/c'] = '</font>'
-##
-##	data['box_width'] = 290
-##	data['title_width'] = data['box_width'] - 80
-##	data['text_width'] = data['box_width'] - 100
-
 	html = u'''
 <table border="0">
   <tr>
@@ -251,9 +228,7 @@ def getCardHtml__project(self, data, doc):
 	</tr>
 </table>
 '''.format(**data)
-	# <tr><td><b> Harvest Id: </b></td> <td> {timetracker_id}</td></tr>
-
-	return doc, html
+	return html, data
 ##	else:
 ##		html = '''
 ##	    <table border="0">

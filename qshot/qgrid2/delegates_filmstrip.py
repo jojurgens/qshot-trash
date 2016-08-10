@@ -756,12 +756,6 @@ if 1:
 			# one for current column width
 			pth = pth % self._delegatesSharedConfig['thumbSize']
 
-##		"""if BACKGROUND_IMAGE_LOAD:
-##			if pth not in self.PIXMAPS:
-##				self.pixThread.queue.append(pth)
-##				PICFUCK = self.PICFUCK
-##		else:
-
 		# load all at once
 		if pth not in self.PIXMAPS:
 			self.PIXMAPS[pth] = QtGui.QPixmap(pth)
@@ -862,22 +856,3 @@ def paintWhat(self, what, width):
 	       width < MINIMUM_WIDTH]):
 		return False
 	return True
-
-
-##	def rectum(self, indexAt, event):
-##		rect = self.visualRect(indexAt)
-##		rect = self.mapToGlobal(QtCore.QPoint(rect.x(), rect.y()))
-##		if isinstance(self, QtGui.QTreeView):
-##			x,y = rect.x(), rect.y() + self.header().height()
-##		else:
-##			x,y = rect.x(), rect.y()
-##
-##		curPos = (self.cursor().pos())
-##		print 'rect',x,y
-##		print 'curPos',curPos.x(), curPos.y()
-##		print
-##		#return curPos.y() < y + 20 or
-##		if _isInDragArea(self, indexAt, event):
-##			self.setCursor(Qt.OpenHandCursor)
-##		else:
-##			self.setCursor(Qt.ArrowCursor)

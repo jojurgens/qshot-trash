@@ -73,12 +73,7 @@ class GroupingMixin(object):
 		self.setRootIsDecorated(True)
 		self.setUniformRowHeights(False)
 		self.setIndentation(12)
-		#self.CONTROLLER.updateView(groupBy=columnName)
 
-##		if refreshModel:
-##			# only if called explicitely; otherwise, model already knows
-##			self.model().setGrouping(columnName)
-####			self.signal_setGrouping.emit(columnName)
 		self.expandAll()
 		self.spanAll(True)
 
@@ -271,7 +266,7 @@ class DragDropMixin(QtCore.QObject):
 		print 'dragging %i files' % len(slected)
 
 		isWithinDragArea = True
-		if 1:#(event.button() == Qt.LeftButton and isWithinDragArea):
+		if 1:
 			pixmap = self._getDragImage(slected, indexAt)
 			mimeData = QtCore.QMimeData()
 
@@ -293,7 +288,6 @@ class DragDropMixin(QtCore.QObject):
 				pass
 			mimeData.setData('dragSource', str(id(self)))
 			mimeData.setData('entity_type', sourcedata['entity_type'])
-			#mimeData.setData('sourcedata', sourcedata)
 
 			if sourcedata['entity_type'] == 'Note':
 				mimeData.setData('note_id', sourcedata['id'])
@@ -317,8 +311,6 @@ class DragDropMixin(QtCore.QObject):
 
 			elif sourcedata['entity_type'] == 'Movie':
 				paths = [os.path.normpath(x['path_base']) for x in slected]
-				#if os.name=='nt':
-				#	paths = map(os.path.normpath, paths)
 				mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, paths))
 
 			else:
@@ -355,8 +347,6 @@ class DragDropMixin(QtCore.QObject):
 
 			# create the drag
 			drag = QtGui.QDrag(self)
-##			if DRAG_ACTION:
-##				drag.setA(Qt.CopyAction)
 			drag.setMimeData(mimeData)
 			drag.setPixmap(pixmap)
 			#drag.setHotSpot(event.pos())
@@ -416,7 +406,6 @@ class DragDropMixin(QtCore.QObject):
 		return paths
 
 
-
 	def _getDragImage(self, slected, indexAt):
 		visualRect = self.visualRect(indexAt)
 		if isinstance(self, QtGui.QTreeView) and self.header().isVisible():
@@ -430,10 +419,8 @@ class DragDropMixin(QtCore.QObject):
 		painter = QtGui.QPainter(pixmap)
 		r = pixmap.rect()
 
-		#// paints a midget of icon2 onto icon1
-		#icon2 = icon2.scaled(QSize(12,12),Qt::KeepAspectRatio, Qt::SmoothTransformation);
 		if len(slected)>1:
-			#painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+			##painter.setCompositionMode(painter.CompositionMode_DestinationIn)
 			painter.fillRect(pixmap.rect(), QtGui.QColor(188, 188, 188, 200))
 			textRect = QtCore.QRect(r.x()+3, r.y(), r.width(), r.height()-2)
 			painter.drawText(textRect,
@@ -528,7 +515,6 @@ class DragDropMixin(QtCore.QObject):
 
 
 	def dragMoveEvent(self, event):
-		#if event.mimeData().hasFormat('application/qgrid_dragdrop'):
 		if str(event.mimeData().data('dragSource')) == str(id(self)):
 			event.ignore()
 			return
@@ -741,22 +727,6 @@ class ResizeImage_mixin(object):
 		                 and columnWidth or minimumWidth)
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
-##		# gallery shot  hack
-##		if set([(e['entity_type'], e['link_type']) \
-##		        for e in self.CONTROLLER.sourceData()]) == set([('Assetfile', u'Shot')]):
-##			# TODO: store ratio in thumbnail
-##			ratio = 1.7777777
-
-##		# very very cheap hack - passing thumnbnail ratio isnt working properkly everywhere
-##		try:
-##			if self.paXrent().page.page_type in ('Asset', 'User'):
-##				ratio = 1
-##			elif self.paXrent().page.page_type in ('PublishEvent', 'PublishFile'):
-##				ratio = 1
-##		except:
-##			pass
-##		self.CONTROLLER.sourceData()
-
 		rowHeight = int((displayWidth/ratio))
 		if rowHeight < self.gridConfig['delegates']['minimumRowHeight']:
 			rowHeight = self.gridConfig['delegates']['minimumRowHeight']
@@ -801,8 +771,7 @@ class ViewBase(DragDropMixin):
 	__logname = 'qgrid.view.ViewBase'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
-	#_timers = {'getSelected':[0,0,0],
-	#           'selectionChanged':[0,0,0]}
+
 	if 'dark' in qshot._color_scheme():
 		_focusColor = '87,102,124'
 		_noFocusColor = 'rgb(22,22,22)' # transparent
@@ -843,10 +812,6 @@ class ViewBase(DragDropMixin):
 		self._classes = classes or {}
 		self.isEditing = False
 
-##		if qshot.userprefs().get('flick'):
-##			from qshot.qt.gpl.flickcharm.flickcharm import FlickCharm
-##			self.flickCharm = FlickCharm()
-##			self.flickCharm.activateOn(self)
 
 		self.groupBy = groupBy
 		self.sortBy = sortBy
@@ -879,11 +844,6 @@ class ViewBase(DragDropMixin):
 			colorScheme = qshot.qt.darkscheme.DarkScheme(lazy=True)
 			colorScheme.applyViewScheme(self)
 
-##		if qshotConfig.FLICKCHARM:
-##			import qshot.qt.flickcharm.flickcharm as flick
-##			self.flickCharm = flick.FlickCharm()
-##			self.flickCharm.activateOn(self)
-
 	if qshotConfig.SHOW_GRID_FOCUS:
 		def focusInEvent(self, event):
 			self.setStyleSheet('{focused}{header}'.format(**self._styleSheets))
@@ -909,8 +869,8 @@ class ViewBase(DragDropMixin):
 	def _mouseReleaseEvent(self, event): # knut 14 apr removed
 		indexes = self.getSelectedIndexes()
 		selected = [idx.row() for idx in indexes]
-		#print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
-		#print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
+##		print selected != self._selectedRowsOnMouseDown, selected, self._selectedRowsOnMouseDown
+##		print selected != self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT, selected, self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT
 		if selected == self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT:
 			# hmmm, should we call super or will that mess up dragging or what
 			# i think this works, but let's be careful
@@ -926,16 +886,6 @@ class ViewBase(DragDropMixin):
 		if hasattr(self, 'stopDrag'): # if inheriting DragDrop_mixin
 			self.stopDrag()
 		self._super_mouseReleaseEvent(event)
-	"""
-	knut 14 apr removed
-	def _setDragState(self, mouseDown=-1, indexAt=-1, isDragging=-1):
-		if mouseDown != -1:
-			self._drag['mouseDown'] = mouseDown
-		if indexAt != -1:
-			self._drag['indexAt'] = indexAt
-		if isDragging != -1:
-			self._drag['isDragging'] = isDragging
-	"""
 
 
 	def eventFilter(self, widget, event):
@@ -1258,7 +1208,7 @@ class ViewBase(DragDropMixin):
 
 		menu = menus.ViewMenu(
 	                   parent,
-					   self.APP_HACK,
+	                   self.APP_HACK,
 	                   view = self,
 	                   columns = self.columns(),
 	                   gridConfig = self.gridConfig,
@@ -1666,9 +1616,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 			elif col['datatype']=='tags':
 				raise Exception('delegate = delegates.TagDelegate(**args)')
 
-##			elif col['datatype']=='link':
-##				delegate = delegates.LinkItemDelegate(**args)
-
 			elif col['datatype']=='bool':
 				delegate = delegates.CheckBoxDelegate(**args)
 
@@ -1878,7 +1825,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	def wheelEvent(self, event):
 		if QtGui.QApplication.keyboardModifiers() == \
 		   (Qt.ControlModifier | Qt.ShiftModifier):
-			print 'wheelEvent', event.delta()
+##			print 'wheelEvent', event.delta()
 			mouseDirection = ('down','up')[event.delta()>0]
 			thumbColumn = self.resizableImage()
 			currentWidth = self.columnWidth(thumbColumn.num)
