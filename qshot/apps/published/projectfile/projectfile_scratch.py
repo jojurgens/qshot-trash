@@ -21,8 +21,9 @@ def _clean_path(path, path_root):
 		return path[1:]
 	return path
 
-def load_multi(self, entities, loadWhat):
-	db_files = _get_projectfiles2(entities, loadWhat, multi_select=True)
+def load_multi(self, entities, loadWhat, filters):
+	filters = filters or {}
+	db_files = _get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
 	for f in db_files:
 		db_files_by_entity.setdefault(f['asset_id'], {})
@@ -54,20 +55,32 @@ def load_multi(self, entities, loadWhat):
 
 	## cant use context.get_default_paths(), since we may have multiple
 	## entities selected
+	files2 = files[:]
+	del(files)
 	default_paths = get_default_paths(entities)
 	for f in default_paths:
+		if 'step' in filters and f['step'] != filters['step']:
+			continue
 		path_root = f['entity'].project.path_root
 		base_path = _clean_path(f['code'], path_root)
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			#f['id'] = f['code']
-			files.append(f)
+			files2.append(f)
 
 
 	"""HACKY CODE ALERT 1"""
 	# Add entity to each file instance
 	# Gonna do some fancy context stuff with this
 	# This is just soooo hacky
-	for f in files:
+	files3 = []
+	for f in files2:
+		if filters.get('published'):
+			if not f['pub']['exists']:
+				continue
+		if filters.get('exists'):
+			if not f['dev']['exists'] and not f['pub']['exists']:
+				continue
+
 		entity = f['entity']
 		f['step'] = STEPS3['Asset'][f['step']]
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
@@ -82,6 +95,10 @@ def load_multi(self, entities, loadWhat):
 		    'step': {'code': f['step'], 'name': f['step'].capitalize()},
 		    'project': entity['project']
 		}
+		files3.append(f)
+	del(files2)
+	files = files3
+	del(files3)
 
 	"""HACKY CODE ALERT 2"""
 	# If
@@ -116,9 +133,9 @@ def load_multi(self, entities, loadWhat):
 
 
 def load(self, entity, context, loadWhat='latest_workFiles',
-         multiSelection=False, steps=None):
+         multiSelection=False, filters=None):
 	if self.APP._gui_settings['multi_select']:
-		return load_multi(self, entity, loadWhat)
+		return load_multi(self, entity, loadWhat, filters)
 	else:
 		entity = entity[0]
 
@@ -132,7 +149,8 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 	if not entity:
 		return []
 
-	all_files = _get_projectfiles(entity, loadWhat, multi_select=False)
+	all_files = _get_projectfiles(entity, loadWhat,
+	                              multi_select=False, filters=filters)
 	#for f in all_files:
 	#	print f['code'],f['path_base']
 
@@ -222,10 +240,10 @@ def get_default_paths(entities):
 	return paths
 
 
-def _get_projectfiles(entities, loadWhat, multi_select):
+def _get_projectfiles(entities, loadWhat, multi_select, filters=None):
 	# get all projectfiles linked to given asset
 	query = Prf.query()
-
+	filters = filters or {} # filter hack @9e4901
 	# The default query gives us all the projectfiles on given asset - filter by
 	# workfile, release or public
 	if 'workfiles' in loadWhat:
@@ -260,8 +278,9 @@ def _get_projectfiles(entities, loadWhat, multi_select):
 	return all_files
 
 
-def _get_projectfiles2(entities, loadWhat, multi_select):
+def _get_projectfiles2(entities, loadWhat, filters, multi_select):
 	# get all projectfiles linked to given asset
+	filters = filters or {}
 	entities_by_id = dict((int(x.id),x) for x in entities)
 	query = Prf.query(Prf,
 	                  Asset.code.label('asset_path_root'),
@@ -270,12 +289,17 @@ def _get_projectfiles2(entities, loadWhat, multi_select):
 	                  Asset.id.label('asset_id'))\
 	    .join((Asset, Prf.assets))\
 	    .filter(Prf.assets.any(id=entities_by_id.keys()))
+
+	# filter hack @9e4901
+	if 'step' in filters:
+		query = query.filter(Prf.step==filters['step'])
 	querystr = api.format_query(query)
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 	    .replace(']))',')))')
 	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
 
 	# execute the query
+	print querystr
 	all_files = api.db.execute(querystr)
 	print 'Result: %i files\n' % len(all_files)
 	entities = dict((x.id,x) for x in entities)
@@ -398,6 +422,7 @@ def summaryCell_setCelldata(self):
 
 def _html(data, filedata, card):
 	data['card'] = '<br>' if card else ''
+##	data['full_path'] = data['full_path'].replace('/','\\')
 	if card and data['warnings']:
 		data['warnings'] = '<br>' + data['warnings'].replace(' - Dev','Dev')\
 		                                            .replace(' - Pub','Pub')

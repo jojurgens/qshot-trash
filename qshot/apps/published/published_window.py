@@ -225,8 +225,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
-
 		self._log.debug('')
+		self._multiLoad_entitities_refactor = entities
 		if entities:
 			if len(entities)==1:
 				self.currentEntity = self.APP.find_one('Asset', id=entities[0]['id'])
@@ -267,7 +267,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
-		self.loadFileList([self.currentEntity])
+		# filter hack @9e4901
+		# todo: Maybe just filter displayed stuff,not dofull reload,
+		# but this is less work at this point
+		self.loadFileList(self._multiLoad_entitities_refactor)
 
 
 	def _onFileListDoubleClick(self, view, index):
