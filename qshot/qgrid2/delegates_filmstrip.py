@@ -304,7 +304,8 @@ if 1:
 				if centerImageOffset < 0:
 					centerImageOffset = 0
 
-			# i dont think offsetting with bordeX is correct; maybe image is squashed - fix later
+			# Comment from 2014: 
+			# I don't think offsetting with bordeX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 						            y + borderY,
 						            w - borderX2, h)

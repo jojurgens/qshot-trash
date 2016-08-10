@@ -188,7 +188,9 @@ class ViewManager(object):
 		l.addItem(QtGui.QSpacerItem(1, 2, QtGui.QSizePolicy.Expanding,
 		                            QtGui.QSizePolicy.Minimum))
 
-		self.bottomLabel = QtGui.QLabel('satan pupp')
+		# bottom bar for grids - not in use, except on Task page (I think)
+		self.bottomLabel = QtGui.QLabel('')
+		if self.bottomLabel:
 		self.bottomLabel.setOpenExternalLinks(False)
 		self.bottomLabel.setStyleSheet('color: rgb(180,180,180);')
 		l.addWidget(self.bottomLabel)
@@ -211,9 +213,10 @@ class ViewManager(object):
 		if which==self.which:
 			if which=='gridView':#and self.currentView!=self.gridView:
 				# bug: this isnt always set - at least not in shot details.set_values
-				# NOOOOO i dont  think it was a bug anyway, jsut me being stupid. test later
+				# Or maybe it wasn't a bug anyway, just me being stupid.
+				# 2016-08-10 - i have NO idea what this means
 				self.currentView = self.gridView
-			elif which in ('boxView', 'cardView'):# and self.currentView!=self.boxView:
+			elif which in ('boxView', 'cardView'):
 				self.currentView = self.boxView
 			return
 

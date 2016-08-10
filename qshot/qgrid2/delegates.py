@@ -171,9 +171,7 @@ class HtmlDelegate(BaseDelegate):
 		if hasattr(self, 'textDocument_class'):
 			self._doc = self.textDocument_class()
 		else:
-			self._doc = QtGui.QTextDocument(self) # QTextDocument WrapAtWordBoundaryOrAnywhere
-##			QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
-##			self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
+			self._doc = QtGui.QTextDocument(self)
 
 		self._doc.setDefaultFont(option.font)
 
@@ -188,7 +186,7 @@ class HtmlDelegate(BaseDelegate):
 			self._doc.setTextWidth(width)
 
 		if cell.get('textColor'):
-			print Exception('Cannot use textColor with html and wordwrap')
+			raise Exception('Cannot use textColor with html and wordwrap')
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
@@ -886,38 +884,23 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
 
-
-		imageColumnKey = [c.code for c in index.model().COLUMNS
-		                  if c['datatype'] in ('image','filmstrip')]
-		img = item.getRowCellValue(imageColumnKey[0], eager=True)
-
-# oh no fuckbrain - downport to 2.6
+##		imageColumnKey = [c.code for c in index.model().COLUMNS
+##		                  if c['datatype'] in ('image','filmstrip')]
+##		img = (item.getRowCellValue(imageColumnKey[0], eager=True)
+##		       if imageColumnKey else None)
+##
+### oh no fuckbrain - downport to 2.6
+####		if not img or img == 'deferred':
+####			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+####			return
 ##		if not img or img == 'deferred':
-##			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-##			return
-		if not img or img == 'deferred':
-			img = {'thumbnail_path': ''}
-
-		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''
-##		if isinstance(img, dict):
-##			# moviedrop bug
-##			if 'thumbnail_path' not in img and 'thumbnail' in img:
-##				img = img['thumbnail']['path']
+##			img = ''
 ##			else:
-		img = img['thumbnail_path']
-		if '%' in img:
-			img = img % self.getThumbnailSize(self.imageWidth)
+##			img = img['thumbnail_path']
+##		if '%' in img:
+##			img = img % self.getThumbnailSize(self.imageWidth)
 
-##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
-##			painter.fillRect(option.rect, backgroundColor)
-##			self.drawGrid(painter, option, index, drawTopGridLine)
-##			if self.gridXConfig['gradiated']:
-##				self.drawGradient(painter, option, index)
-		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-
-
-
-		if 1:
+		self.paintBackground(painter, option, index, cell)
 
 			self._TIMING['total'] += time.time()-tm_total
 			tm_paint = time.time()
@@ -1020,13 +1003,9 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		if not doc:
 			doc = QtGui.QTextDocument(self)
 
-##		if data['entity_type'] == 'Note':
-##			doc.setTextWidth(180)
-##			doc.setTextHeight(textHeight)
-##		else:
-##		textOption = QtGui.QTextOption()
-##		textOption.setWrapMode(QtGui.QTextOption.WordWrap)
-##		doc.setDefaultTextOption(textOption)
+		import delegates_scratch as scratch
+		html, data = scratch.getCardHtml(self, rowSourceData, doc)
+
 		doc.setTextWidth(textWidth)
 		return doc, html
 

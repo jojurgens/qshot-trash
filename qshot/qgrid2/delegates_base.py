@@ -172,20 +172,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			TIMING['drawGrid'][0] += 1
 			TIMING['drawGrid'][1] += time.time()-tm
 
-
-	def paint(self, painter, option, index): # hmm.. always overridden
-		""" draw the delegate and the grid """
-		# http://stackoverflow.com/questions/7175333/howto-create-delegate-for-qtreewidget
-####		if self.gridXConfig['parentIsGrouped']:
-####			data = index.internalPointer()
-##			if hasattr(dark_scheme, 'isGroupingRow') and data.isGroupingRow:
-##				# Todo: Delegate bug if NEW row; we get TreeItem, probably expected Row
-##				QtGui.QItemDelegate.paint(self, painter, option, index)
-##				return
-
-		QtGui.QStyledItemDelegate.paint(self, painter, option, index)
-		self.drawGrid(painter, option, index)
-
 	#---------------------------------------------------------------------------
 
 	def __editing(self): pass
@@ -475,13 +461,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
-		#painter.save()
 		if TIMING:
 			tm = time.time()
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+
 
 	def getColors(self, painter, option, index, cell):
 		'''Get background color and text color.
