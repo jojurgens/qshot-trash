@@ -771,6 +771,7 @@ def _demo(standalone=False):
 	#import qshot.configg.gui
 	#qshot.configg.gui.SCHEME = 'light'
 	from controller import Controller
+	from qshot.gui.datatypes.thumbnail import FilmStripColumn
 	ty,co,sta,nm,ar,ste,et = 'type', 'code', 'status', 'name', 'artist', 'step', 'entity_type'
 	DATA = [
 	    {ty: 'Set',  co: 'Kitchen',       ar: 'Bobby',  sta: 'Final',      ste: 'Design'},
@@ -795,6 +796,8 @@ def _demo(standalone=False):
 		#row['SORT_FIELD'] = i
 		row['id'] = i
 		row['entity_type'] = 'Drit'
+		row['thumbnail'] = ''
+
 
 	grid = Controller(None,
 		              lazy = False,
@@ -802,6 +805,7 @@ def _demo(standalone=False):
 	                  #grouping_NEW_CONFIG = 'a',
 		              app_id_REFACTOR_2015 = ['gsgsdhw', 'gs2gsdhw'],
 		              columnConfig = [{'code': ' ',  'nicename':'...'},
+	                                  FilmStripColumn(width=20),
 	                                  {'code': 'id', 'nicename':'ID', 'psrivate':True},
 	                                  {'code': ty,   'nicename':'Type'},
 	                                  {'code': et,   'nicename':'Entity Type'},
@@ -810,6 +814,7 @@ def _demo(standalone=False):
 	                                  {'code': ar,   'nicename':'Artist'},
 	                                  {'code': ste,  'nicename':'Step'}])
 	grid.load(DATA)
+	grid.setViewLayout('cardView')
 	grid.VIEW.closeEvent = lambda x: grid.settingsSave()
 
 	dialog = QtGui.QDialog(None)
@@ -823,7 +828,7 @@ def _demo(standalone=False):
 	# ModelTest doesnt work w grouping
 	m.ModelTest(grid.model())
 
-	l.addWidget(grid.gridView)
+	l.addLayout(grid.mainLayout)
 	l.addWidget(butt)
 
 	import qshot.qt.darkscheme

@@ -751,10 +751,15 @@ class FilmStripDelegate(_FilmStripMixin):
 			return self.paintGroupRow(painter, option, index, cell)
 
 		# draw grid
-		self.paintBackground(painter, option, index, cell)
+		#self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+		# We only realy need to paint the background for kwjkkdjkwjdkj
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		painter.fillRect(option.rect, backgroundColor)
 
 		# draw image etc
 		self._paintFilmStrip(painter, option, index)
+		self.drawGrid(painter, option, index,
+		              drawTopGridLine=False, drawBottomLine=True)
 
 
 ##	def sizeHint(self, option, index):
@@ -991,6 +996,22 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 ##			if self.isUnderCursor(index) and img or img != 'Loading...':
 ##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
+	def paintBackground(self, painter, option, index, cell,
+	                    drawTopGridLine=False, drawBottomLine=False,
+	                    gridColor = None, hoverColor = None):
+		#painter.save()
+		if TIMING:
+			tm = time.time()
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		painter.setBrush(backgroundColor)
+##		if self.isUnderCursor(index):
+##			gridColor = QtGui.QColor('lightBlue')
+		gridColor = QtGui.QColor(40,40,40)
+		pen = QtGui.QPen(gridColor)
+		pen.setWidthF(0.8)
+		painter.setPen(pen)
+		painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
+		painter.drawRoundedRect(option.rect, 5.0, 5.0)
 
 	def _getCardHtml(self, textWidth, rowSourceData, doc):
 		import delegates_scratch as scratch

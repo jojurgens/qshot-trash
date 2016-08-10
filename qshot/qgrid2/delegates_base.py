@@ -127,7 +127,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			return self._cachedColors
 
 
-	def drawGrid(self, painter, option, index, drawTopGridLine=False):
+	def drawGrid(self, painter, option, index, drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
 		if QtGui.qt5:
 			return
@@ -139,20 +139,19 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		painter.setBrush(Qt.NoBrush)
 
 		pen = QtGui.QPen(self.cachedColors()['gridLines'].qcolor)
+		pen.setWidthF(0.8)
 		painter.setPen(pen)
+
 		#painter.setPen(self._gridPen)
 
 		# draw the lines
 		lines = []
 		rect = option.rect
 
-		SOLAN = False
-		if SOLAN:
-			rect = QtCore.QRect(rect.x(), rect.y()+2,
-			                    rect.width()-2, rect.height()-4)
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:
-			lines.append(QtCore.QLine(rect.right(), rect.y(), rect.right(), rect.bottom()))
+			lines.append(QtCore.QLine(rect.right(), rect.y(),
+			                          rect.right(), rect.bottom()))
 
 		# determine if this line should be drawn to the 0 mark
 		x = rect.x()
@@ -163,10 +162,9 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			lines.append(QtCore.QLine(x, rect.y(), x, rect.bottom()))
 
 		# add the bottom line
-		self.delegateConfig['showBottomBorder'] = SOLAN
-		if (self.delegateConfig['showBottomBorder']):
+		if drawBottomLine:
 			lines.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
-		if drawTopGridLine or SOLAN:
+		if drawTopGridLine:
 			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
 
 		painter.drawLines(lines)

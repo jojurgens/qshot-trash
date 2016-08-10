@@ -124,14 +124,14 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
-		def Skremmefitte(*X):
+		def Skremmefitte(*x):
 			import scratch
 			reload(scratch)
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
 
 
-		qth.makeAction(self, 'Skremmefitte', Skremmefitte),
+		qth.makeAction(self, 'Skremmefitte', lambda: Skremmefitte),
 
 		if hasattr(self.VIEW, 'groupBy'):
 			is_grouped = self.VIEW.groupBy not in ('', None)
