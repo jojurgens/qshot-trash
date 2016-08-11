@@ -677,6 +677,10 @@ class TreeModel(TreeModelCore):
 
 
 	def sort(self, numcol, order=None, _initial_sort=False):
+		if numcol != self.modelSortConfig['num']:
+			print "numcol != self.modelSortConfig['num']"
+		if order != self.modelSortConfig['direction']:
+			print "numcol != self.modelSortConfig['direction']"
 		if not self.store.mainStore:
 			# model not ready yet
 			return
@@ -713,7 +717,8 @@ class TreeModel(TreeModelCore):
 ####-				for item in group.childItems:
 ##				self._doSort(group, numcol, order, is_summary_column)
 ##		else:
-		self.store.sort(self.rootItem, numcol, order, is_summary_column)
+		self.store.sort(self.rootItem, numcol, order, is_summary_column,
+		                sortConfigRefactoring=self.modelSortConfig)
 
 		if not _initial_sort:
 			# saves grid selection etc

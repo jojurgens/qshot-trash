@@ -64,24 +64,25 @@ class RowStore(object):
 		return items
 
 
-	def sort(self, parent, numcol, direction, is_summary_column=False):
+	def sort(self, parent, numcol, direction, is_summary_column=False, sortConfigRefactoring=None):
 		items = parent.childItems # recurse here
 		sortedItems = {}
 		column = self.columns.get(numcol)
 
 		for i, item in enumerate(items): # i,item = 0, items[0]
 			row = item.rowObject # list of row's Cell instances
+			cell = row.rowGetCell(numcol, eager=True)
 			# todo: sort value getter function
 			if is_summary_column:
-				raise Exception('is_summary_column')# task sort TODO: improve this
-				if self.modelSortConfig.get('taskSort') in (None, 'status'):
-					value = row[numcol].get_sort_value('status', '')
+				if not sortConfigRefactoring:
+					raise Exception('is_summary_column')
+				# task sort TODO: improve this
+				if sortConfigRefactoring.get('taskSort') in (None, 'status'):
+					value = cell.get_sort_value('status', '')
 				else:
-					value = row[numcol].get_sort_value('assignees', '')
+					value = cell.get_sort_value('assignees', '')
 			else:
-				cell = row.rowGetCell(numcol, eager=True)
 				value = cell.get('value_sort', cell.value)
-				#print value, row[numcol]['value'], row[numcol]['value_display']
 
 				if column['name'] == 'version_latest' and value is None: # hach hack hack
 					raise Exception("value = ''")
@@ -127,8 +128,10 @@ class RowStore(object):
 		sortedList = []
 		sortedList_None = []
 
+		if sortConfigRefactoring and column['datatype'] not in('task','task2'):
+			print "sortConfigRefactoring and column['datatype'] not in('task','task2')"
 		if column['datatype'] in('task','task2')\
-		   and self.modelSortConfig.get('taskSort')=='status':
+		   and sortConfigRefactoring.get('taskSort')=='status':
 			# hacky status sorting
 			for i, (key, num) in enumerate(keys):
 				if key in config_tasks.STATUSES.keys():
@@ -339,7 +342,7 @@ class GroupingStore(object):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > _getGroupValue"""
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
-			groupValue = row[colName][attr]
+			groupValue = row.rowGetCell(colName, eager=True)[attr]
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 2.12
 		else:
@@ -359,7 +362,8 @@ class GroupingStore(object):
 			if colConfig.datatype == 'datetime':
 				groupValue = groupValue.split(' ')[0]
 				SET_GROUP_VALUE = 5.1
-			groupValue = groupValue.lower()
+			if groupValue:
+				groupValue = groupValue.lower()
 			SET_GROUP_VALUE = 5.2
 			# get the value to sort current group level by
 			groupSortValue = row.rowGetCell(GROUP_COLNAME).get('value_sort')  or groupValue
