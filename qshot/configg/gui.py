@@ -69,11 +69,6 @@ grids = {
                        'Take': 1.7777777,
                        'Movie': 1.7777777,
                        'Cut': 1.7777777}
-##    'dropFileTypes': {
-##        qshot.ASSETFILE: ['image'],
-##        'Asset': ['image','movie','scene','folder'],
-##        'Sequence': ['image','movie','scene','folder'],
-##    }
 }
 
 permissions = sdict(

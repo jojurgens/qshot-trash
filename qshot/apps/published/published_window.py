@@ -69,14 +69,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
-def refresh():
-	##reload(actions)
-	##reload(context)
-	reload(sidebar) # super fail
-	reload(toolbar)
-	reload(winscratch)
-	##reload(publish_scratch)
-
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
@@ -100,7 +92,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.setWindowTitle('QLoad 2 - ' + version)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
-		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
+		# http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
 		self.widget = qtw.qWidget(self, 'centralWidget')
 		self.setCentralWidget(self.widget)

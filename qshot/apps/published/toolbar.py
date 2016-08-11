@@ -134,7 +134,7 @@ class ToolBar(QtGui.QToolBar):
 				                                qicons.actions.undo_grey_16.QIcon,
 				                                flat=True, fixedSize=(20,20),
 				                                parentLayout=self,
-				                                clicked=lambda: self.signal_command2.emit('restart'))
+				                                clicked=lambda: self.signal_command.emit('restart'))
 
 			self.debugButton =  qtw.PushButton(self, '',
 				                               qicons.icons.firebug_16.QIcon,

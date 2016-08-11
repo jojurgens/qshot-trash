@@ -68,10 +68,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.headerButtons = _HeaderButtons(self)
 
 		self._setup_login_button()
-		#self._setup_buttons_stylesheet()
-		#self._setupHeaderButtons()
-		#self._setupHeaderButtonsMenu()
-
 		self._add_projectMenu()
 		self._add_toolMenuButton()
 		self._setup_chrome()
@@ -210,10 +206,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.window_closeButton.hide()
 		self.window_minimizeButton.hide()
 		self.window_maximizeButton.hide()
-
-		lay = self.buttonLayout = QtGui.QHBoxLayout()
-		lay.setMargin(0)
-		self.horizontalLayout_3.insertLayout(1, lay)
+##		lay = self.buttonLayout = QtGui.QHBoxLayout()
+##		lay.setMargin(0)
+##		lay.setContentsMargins(0,0,0,0)
+##		self.horizontalLayout_3.insertLayout(1, lay)
+		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',

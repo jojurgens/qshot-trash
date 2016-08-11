@@ -25,8 +25,6 @@ for k,v in _view_IcOnS.items():
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
-
-#import qshot.qt.darkscheme as scheme
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
@@ -35,7 +33,6 @@ class BaseMenu(QtGui.QMenu):
 		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
-
 
 
 class ViewMenu(BaseMenu):

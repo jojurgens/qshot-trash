@@ -159,7 +159,7 @@ class SideBar(stateful.StatefulScrollArea):
 				filters.update({
 				    'url': True,
 					'custom_search_filter': True,
-				    'text_search': self.custom_search.text().strip()})
+				    'text_search': self.customSearch.text()})
 				return filters
 			else:
 				key, value = self.customSearch.text().split(':')
@@ -689,9 +689,9 @@ class CustomSearchWidget(QtGui.QWidget):
 
 		CONFIG._set_tooltip(self.checkBox, 'shot_sidebar 02w2js')
 		self.lineEdit = qtwidgets.LineEdit(self,
-		                                        readOnly=True,
-		                                        visible=False,
-		                                        styleSheet='color:yellow')
+		                                   readOnly=True,
+		                                   visible=False,
+		                                   styleSheet='color:yellow')
 		CONFIG._set_tooltip([self.checkBox,self.lineEdit],
 		                    'shot_sidebar 02w2js')
 
@@ -722,6 +722,9 @@ class CustomSearchWidget(QtGui.QWidget):
 		QtGui.QApplication.processEvents() # 2015-02-01
 		self.parent()._emit_filters_changed()
 		self.hide()
+		
+	def text(self):
+		return self.lineEdit.text().strip()
 
 	def text(self):
 		return self.lineEdit.text().strip()
