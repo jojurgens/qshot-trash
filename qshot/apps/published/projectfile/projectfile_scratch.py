@@ -21,7 +21,7 @@ def _clean_path(path, path_root):
 		return path[1:]
 	return path
 
-def load_multi(self, entities, loadWhat, filters):
+def load(self, entities, loadWhat, filters):
 	filters = filters or {}
 	db_files = _get_projectfiles2(entities, loadWhat, filters, multi_select=True)
 	db_files_by_entity = {}
@@ -33,28 +33,9 @@ def load_multi(self, entities, loadWhat, filters):
 	files = db_files
 
 	dict((f['path_base'],f) for f in db_files)
-	#entities = dict((x['id'],x) for x in entities)
-	#db_files_by_relpath = dict((f['path_base'],f) for f in db_files)
 
-	#db_files
-##	# order files into dict by category (workfile, release, public). We will be
-##	# displaying only some of these categories, depending on ``loadWhat``
-##	files_by_category = {'workfile':[],'release':[],'public':[]}
-##	for f in all_files:
-##		files_by_category.setdefault(f['category'], [])
-##		files_by_category[f['category']].append(f)
-##
-##	if loadWhat ==  'all_workFiles':
-##		files = [f for f in files_by_category['workfile']]
-##	elif loadWhat == 'latest_workfiles':
-##		files = _get_latest_files(files_by_category['workfile'])
-##	else:
-##		files = all_files
-##	del(all_files, loadWhat)
-
-
-	## cant use context.get_default_paths(), since we may have multiple
-	## entities selected
+	# Can't use context.get_default_paths(), since we may have multiple
+	# entities selected
 	files2 = files[:]
 	del(files)
 	default_paths = get_default_paths(entities)
@@ -101,21 +82,9 @@ def load_multi(self, entities, loadWhat, filters):
 	del(files3)
 
 	"""HACKY CODE ALERT 2"""
-	# If
-	# Gonna do some fancy context stuff with this
-	# This is just soooo hacky
-##	for f in files:
 
-	# Check file exists/date in thread
-##		if not f['file_exists']:
-##			#print 'update_filedata', f['full_path']
-##			api.publish.update_filedata(f, f['full_path'])
-##			if f['file_exists']:
-##				print 'Found unregistered file', f['full_path']
+	# TODO: Check file exists/date in thread if not filtering by fil exists/published
 
-	## scan_files(self.widget, context, files[:])#[f['full_path'] for f in files])
-	#[f['full_path'] for f in files]
-	#files = sorted(files,key=lambda x: (fx['step'].weight)
 	for f in files:
 		f['code'] = '%s/%04d' % (f['entity']['code'].lower(),
 		                       f['step'].weight)
@@ -132,7 +101,67 @@ def load_multi(self, entities, loadWhat, filters):
 	return files
 
 
-def load(self, entity, context, loadWhat='latest_workFiles',
+def _get_projectfiles2(entities, loadWhat, filters, multi_select):
+	""" Get all database records for projectfiles linked to given assets"""
+	filters = filters or {}
+	entities_by_id = dict((int(x.id),x) for x in entities)
+	query = Prf.query(Prf,
+	                  Asset.code.label('asset_path_root'),
+	                  Asset.code.label('asset_path_base'),
+	                  Asset.code.label('assetname'),
+	                  Asset.id.label('asset_id'))\
+	    .join((Asset, Prf.assets))\
+	    .filter(Prf.assets.any(id=entities_by_id.keys()))
+
+	# filter hack @9e4901
+	if 'step' in filters:
+		query = query.filter(Prf.step==filters['step'])
+	querystr = api.format_query(query)
+	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
+	    .replace(']))',')))')
+	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
+
+	# execute the query
+	all_files = api.db.execute(querystr)
+	print 'Result: %i files\n' % len(all_files)
+	entities = dict((x.id,x) for x in entities)
+	for f in all_files:
+		f['HORE'] = 'siduejhde39'
+		f['entity'] = entities[f['asset_id']]
+		f['entity_type'] = 'ProjectFile'
+
+		# fuck me, what a hack - faen3812
+		# set file_exists, file_created, etc for dev file
+		f['dev'] = qshot.api.publish.get_fucking_filedata(f['code'])
+
+		# same for published file
+		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
+		f['pub'] = qshot.api.publish.get_fucking_filedata(mb)
+
+		# HACK HACK HACK @faen3812
+		# This shit is done on default (none existing) paths as well
+	return all_files
+
+
+def get_default_paths(entities):
+	"""Same as ``Context.get_default_paths()``"""
+	paths = []
+	for entity in entities:
+		if entity.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			entity_paths = asspth.get_all(entity.project, entity,
+			                              flatten=True, qshot_gui_hack=True)
+			for x in entity_paths:
+				if x['master']:
+					x['entity'] = entity
+					paths.append(x)
+		else:
+			raise NotImplementedError(entity.entity_type)
+	return paths
+
+
+
+def __old_load(self, entity, context, loadWhat='latest_workFiles',
          multiSelection=False, filters=None):
 	if self.APP._gui_settings['multi_select']:
 		return load_multi(self, entity, loadWhat, filters)
@@ -149,7 +178,7 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 	if not entity:
 		return []
 
-	all_files = _get_projectfiles(entity, loadWhat,
+	all_files = __old_load__get_projectfiles(entity, loadWhat,
 	                              multi_select=False, filters=filters)
 	#for f in all_files:
 	#	print f['code'],f['path_base']
@@ -222,25 +251,7 @@ def load(self, entity, context, loadWhat='latest_workFiles',
 	return files
 
 
-def get_default_paths(entities):
-	"""Same as ``Context.get_default_paths()``"""
-	#self._log.debug('')
-	paths = []
-	for entity in entities:
-		if entity.entity_type=='Asset':
-			import qshot.projectpaths.assetpath as asspth
-			entity_paths = asspth.get_all(entity.project, entity,
-			                       flatten=True, qshot_gui_hack=True)
-			for x in entity_paths:
-				if x['master']:
-					x['entity'] = entity
-					paths.append(x)
-		else:
-			raise NotImplementedError(entity.entity_type)
-	return paths
-
-
-def _get_projectfiles(entities, loadWhat, multi_select, filters=None):
+def __old_load__get_projectfiles(entities, loadWhat, multi_select, filters=None):
 	# get all projectfiles linked to given asset
 	query = Prf.query()
 	filters = filters or {} # filter hack @9e4901
@@ -278,51 +289,6 @@ def _get_projectfiles(entities, loadWhat, multi_select, filters=None):
 	return all_files
 
 
-def _get_projectfiles2(entities, loadWhat, filters, multi_select):
-	# get all projectfiles linked to given asset
-	filters = filters or {}
-	entities_by_id = dict((int(x.id),x) for x in entities)
-	query = Prf.query(Prf,
-	                  Asset.code.label('asset_path_root'),
-	                  Asset.code.label('asset_path_base'),
-	                  Asset.code.label('assetname'),
-	                  Asset.id.label('asset_id'))\
-	    .join((Asset, Prf.assets))\
-	    .filter(Prf.assets.any(id=entities_by_id.keys()))
-
-	# filter hack @9e4901
-	if 'step' in filters:
-		query = query.filter(Prf.step==filters['step'])
-	querystr = api.format_query(query)
-	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
-	    .replace(']))',')))')
-	#.join((Department, Group.departments)).filter(Department.name == 'R&D')
-
-	# execute the query
-	print querystr
-	all_files = api.db.execute(querystr)
-	print 'Result: %i files\n' % len(all_files)
-	entities = dict((x.id,x) for x in entities)
-	for f in all_files:
-		f['HORE'] = 'siduejhde39'
-		f['entity'] = entities[f['asset_id']]
-		f['entity_type'] = 'ProjectFile'
-
-		# fuck me, what a hack - faen3812
-		# set file_exists, file_created, etc for dev file
-		#data[-1]['file_type'] = f.ext[1:]
-		f['dev'] = qshot.api.publish.get_fucking_filedata(f['code'])
-
-		# same for published file
-		mb = f['code'].replace('/dev/','/').replace('.ma','.mb')
-		f['pub'] = qshot.api.publish.get_fucking_filedata(mb)
-
-
-		# HACK HACK HACK @faen3812
-		# This shit is done on default (none existing) paths as well
-
-
-	return all_files
 
 ##		query = Prf.query().join(Asset.id)
 ##		ids = [x['id'] for x in entities]
