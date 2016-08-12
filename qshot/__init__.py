@@ -573,7 +573,7 @@ def _get_app_from_parent(parent):
 			if not APP:
 				raise RuntimeError('APP')
 			return APP
-		if not upstairs:
+		if upstairs is None:
 			return None
 		upstairs = upstairs.parent()
 		i += 1

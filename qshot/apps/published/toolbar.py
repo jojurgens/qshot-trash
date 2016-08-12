@@ -2,10 +2,12 @@
 import sys
 from qshot import odict
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qtwidgets as qtw
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.lib.spyder.icon_manager as ima
 import qshot.gui.misc
+import qshot.lib.debug
 from actions import _ACTIONS, _tooltip
 MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
@@ -114,16 +116,14 @@ class ToolBar(QtGui.QToolBar):
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 
-##		import qshot.apps.qtray.launcher as launcher
-##		self.launcher = None
-##		self._qlaunchButton = launcher.qlaunchButton(self)
-##		self.addWidget(self._qlaunchButton)
+		import qshot.apps.qtray.launcher as launcher
+		self.launcher = None
+		self._qlaunchButton = launcher.qlaunchButton(self)
+		self.addWidget(self._qlaunchButton)
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
-		if 'qshot-dev' in __file__:
-			import qshot.lib.debug
-			import qshot.qt.qtwidgets as qtw
+		if qshot.USERNAME in ('jo','joju'):
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			self.addWidget(self.reloadButton)
 

@@ -1439,6 +1439,8 @@ class ExploreTab(_base):
 		tm = time.time()
 		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
+		self.APP = qshot._get_app_from_parent(parent)
+
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in config_page
 
