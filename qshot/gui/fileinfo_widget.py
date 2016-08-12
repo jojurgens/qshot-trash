@@ -25,7 +25,8 @@ ADRESSBAR = False
 
 
 IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
-TEXTFILES = '.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv .log .nfo .xml'.split(' ')
+TEXTFILES = ('.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv'
+             ' .log .nfo .xml .obj .mtl .xgen').split(' ')
 MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
 SHOW_MOV = True
 class FileInfoWidget(QtGui.QWidget):
@@ -159,12 +160,22 @@ class FileInfoWidget(QtGui.QWidget):
 		mscene = scene.MayaScene(path)
 		tm = time.time()
 		cameras = mscene.getCameras()
+		print 'read cameras',round(time.time()-tm, 3); tm = time.time()
 		#shots = mscene.readShots()
+
 		references = mscene.getReferences()
+		print 'read references',round(time.time()-tm, 3); tm = time.time()
+
 		framerange = mscene.getRange()
+		print 'read framerange',round(time.time()-tm, 3); tm = time.time()
+
 		fileinfo = mscene.getFileInfo()
+		print 'read fileinfo',round(time.time()-tm, 3); tm = time.time()
+
 		requires = mscene.getRequires()
 		requires.sort()
+		print 'read requires',round(time.time()-tm, 3); tm = time.time()
+
 		eqdict = {'ai':[],'mia':[],'mib':[],'other':[]}
 ##		fett = ['ai', 'mia', 'mib', 'other']
 ##		for req in requires:
@@ -260,10 +271,11 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
 
 		fileinfo['range timeline'] = fileinfo['range animation'] = 'error'
-		if framerange['min'] is not None and framerange['max'] is not None:
-			fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
-		if framerange['min'] is not None and framerange['max'] is not None:
-			fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
+		if framerange:
+			if framerange['min'] is not None and framerange['max'] is not None:
+				fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
+			if framerange['min'] is not None and framerange['max'] is not None:
+				fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
 		references = sdict(dict((k, v['path']) for k,v in references.items()))
 		cameras = sdict(dict((x[0], x[1]) for x in cameras))
 
