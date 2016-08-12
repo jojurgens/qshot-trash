@@ -41,6 +41,7 @@ import menus
 import delegates
 from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS
 from model import TreeModel
+import methods
 
 CHECKBOX_BETA = False
 KEYPRESS = True
@@ -1017,11 +1018,7 @@ class ViewBase(DragDropMixin):
 	def __getRows(): pass
 
 	def getIndexes(self):
-		indexes = []
-		for row in range(self.model().rowCount()):
-			index = self.model().index(row, 1)
-			indexes.append(index)
-		return indexes
+		return methods.getViewIndexes(self)
 
 	def getItems(self):
 		#_DEBUG('getItems() > [r.internalPointer() for r in self.getIndexes()]')
