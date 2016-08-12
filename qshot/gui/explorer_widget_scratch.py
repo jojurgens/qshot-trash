@@ -105,6 +105,7 @@ if 1:
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
 		return self.chdir(path, False)
 
+
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', caller=''):
 		DEBUG(what)
@@ -195,14 +196,99 @@ if 1:
 
 		getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
 	                           projectpaths, change_shot, step, caller)
+		do_set_folder_refactoring(self, getpaths.shotpath)
+		set_shotpath_debugdata(self, getpaths)
+
+		if not set_dir:
+			return False
+
+		if what=='movie_shotdir':
+			self.treewidget.set_name_filters('*comp.mov')
+		else:
+			self.treewidget.set_name_filters('')
+
+		if change_shot:
+			self.toolbar.set_shot_enabled(shotname not in (None,''))
+			if self.toolbar.buttons:
+				self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+		if (projectname or self.projectname) in ('pelle','pelle2') \
+	       and (seqname or (self.seqname and not change_shot)):
+			# if project.sequence_based
+			self.toolbar.buttons['animdir'].setEnabled(True)
+
+			#self.show_message('%s/%s' % (what, self.what))
+		return getpaths.shotpath
 
 
-		if self.popup:
-			self.popup.hide()
 
-		# DO IT!
-		set_dir = self.chdir(getpaths.shotpath)
+	def do_set_folder_refactoring(self, dirpath, select_file='',
+	                              show_warning=True, show_create_dir=True,
+	                              warning_text = ''):
+		print 'do_set_folder_refactoring', dirpath
+		self.requested_path = dirpath = Path(dirpath)
+		self.requested_path_exists = True
+		self.nearest_parent = ''
+		self.nearest_parent_exists = False
 
+		if not dirpath.exists():
+			self.requested_path_exists = False
+			self.nearest_parent = dirpath
+			# walk up to nearest existing
+			i = 0
+			while i < 20:
+				i += 1
+				self.nearest_parent = self.nearest_parent.parent
+				if self.nearest_parent.exists():
+					self.nearest_parent_exists = True
+					break
+
+		if self.requested_path_exists:
+			set_dir = self.chdir(self.requested_path)
+		elif self.nearest_parent_exists:
+			set_dir = self.chdir(self.nearest_parent)
+			if show_warning:
+				if not warning_text:
+					warning_text = ('  Missing folder: <b>%s</b>  '
+						            '(Showing nearest existing parent)') % self.requested_path
+					if show_create_dir:
+						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
+				self.show_message(warning_text, timeout=4000)
+		else:
+			print OSError(self.requested_path)
+			set_dir = self.chdir('N:/elias')
+
+		if self.requested_path_exists and select_file:
+			select_file = Path(select_file)
+			if select_file.exists():
+				tree = self.treewidget
+				model = tree.model()
+				for i in range(model.rowCount()):
+					index = model.index(i, 0)
+					print index.data(), '-', select_file
+
+##				import qshot.qgrid2.methods as methods
+##				indexes = methods.getViewIndexes(self.treewidget)
+##				items = [x.internalPointer() for x in indexes]
+##				items
+
+
+##			# merge this with similar in self.chdir
+##			self.show_message((u'  Missing folder: <b>{0}</b> '
+##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.shotpath), timeout=4000)
+##
+##			self.show_message(u'<b>  Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(getpaths.shotpath), timeout=4000)
+##			#self.hide_widgets(showHideWidgets)
+##			self.set_url_field(dirpath)
+##			set_dir = False
+##		elif not dirpath_exists and nearest_existing_parent:
+##			# DO IT!
+##			set_dir = self.chdir(nearest_existing_parent)
+##
+##			self.show_message((u'  Missing folder: <b>{0}</b> '
+##		                       u' (Showing nearest existing parent)'
+##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
+
+	def set_shotpath_debugdata(self, getpaths):
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
 		debugdata.update({'len_data': len(data), 'change_shot': change_shot,
@@ -224,25 +310,6 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 		self.load_debug_tab(debug_message)
 		print debug_message
 		# ----------------------------------------------------------------------
-		if not set_dir:
-			return False
-
-		if what=='movie_shotdir':
-			self.treewidget.set_name_filters('*comp.mov')
-		else:
-			self.treewidget.set_name_filters('')
-
-		if change_shot:
-			self.toolbar.set_shot_enabled(shotname not in (None,''))
-			if self.toolbar.buttons:
-				self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
-		if (projectname or self.projectname) in ('pelle','pelle2') \
-	       and (seqname or (self.seqname and not change_shot)):
-			# if project.sequence_based
-			self.toolbar.buttons['animdir'].setEnabled(True)
-
-			#self.show_message('%s/%s' % (what, self.what))
-		return getpaths.shotpath
 
 
 FUCKTHISHITSUCKS_what = []
@@ -338,26 +405,13 @@ class GetShotPath(object):
 			if VATT == 'shot_dir':
 				VATT = 'shotdir'
 
-##		tm1 = time.time()-tm
-##		tm = time.time()
-##		#try:
-##		# temp hackshitfuck
 		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
+			# use dbconfig for this: Whether shit is seq or shot based
 			path = prpaths.get('shotdir')+'/anim'
+			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():
+				path = prpaths.get('seqdir')+'/anim'
 		else:
 			path = prpaths.get(VATT)
-
-		if projectname == 'solan':
-			if self.what == 'plate':
-				path = path + '/plate'
-			elif self.what == 'grExports':
-				path = (r'GREXPORTS HAS BEEN DELETED'
-					    r'\vfx\solan\footage\%s\shots\%s\plate'%(self.seqname, self.shotname))
-			elif self.what == 'grShots':
-				path = (r'N:\solan_askim\grShots'
-					    r'\%s\%s'%(self.seqname, self.shotname))
-			elif self.what == 'movie_shotdir':
-				path = FEATURE+'editorial/reel/assets'
 
 		if 'solan2' in self.projectname:
 			path = Path(FEATURE+'solan2_animatic2/footage/%s/anim'%shotname)
