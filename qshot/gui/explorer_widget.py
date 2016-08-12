@@ -217,18 +217,25 @@ class ExplorerWidget(QtGui.QWidget):
 		                          QtGui.QSizePolicy.Expanding)
 		vlayout.addWidget(self.spacer)
 
-		self.sub_panel = QtGui.QTabWidget(self)
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-	                                                       SUBTAB_ARGS['app_id'])
-		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
-		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
-#		self.tab_debug.hide()
-		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
-		self.sub_panel.addTab(self.tab_svn, 'Svn')
-		self.sub_panel.addTab(self.tab_debug, 'Debug')
+# deprecated tabs in sidepanel
+##		self.sub_panel = QtGui.QTabWidget(self)
+##		self.sub_panel.setTabPosition(QtGui.QTabWidget.East)
+##
+##		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
+##	                                                       SUBTAB_ARGS['app_id'])
+##		self.tab_svn = None # fileinfo_widget.SvnTab(self.sub_panel)
+##		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
+###		self.tab_debug.hide()
+##		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
+##		#self.sub_panel.addTab(self.tab_svn, 'Svn')
+##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
+
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, SUBTAB_ARGS['app_id'])
+		self.sub_panel = None
+		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
-		splitter.addWidget(self.sub_panel)
+		splitter.addWidget(self.tab_fileinfo)
 
 ##		self.show_widgets
 ##		self.spacer.show()
@@ -254,14 +261,21 @@ class ExplorerWidget(QtGui.QWidget):
 	def on_selection_changed(self, paths):
 		self.__debug('')
 		if paths:
-			if self.sub_panel.currentIndex() == 0:
-				ok = self.tab_fileinfo.load(paths[0])
+			if self.sub_panel:
+				# Removed the tabs - only have self.tab_fileinfo now. Just keeping this in case I change my mind
+				if self.sub_panel.currentIndex() == 0:
+					ok = self.tab_fileinfo.load(paths[0])
+				elif self.tab_svn:
+					self.tab_svn.load(paths[0])
 			else:
-				self.tab_svn.load(paths[0])
+				self.tab_fileinfo.load(paths[0])
 
-	def set_url_field(self, path):
+	def set_url_field(self, path, blockSignals=None):
 		self.__debug('')
+		if blockSignals:
+			self.toolbar.adress_field.blockSignals(True)
 		self.toolbar.adress_field.setText(path)
+		self.toolbar.adress_field.blockSignals(False)
 
 	def load_debug_tab(self, text):
 		self.tab_debug.load(text)
@@ -304,13 +318,15 @@ class ExplorerWidget(QtGui.QWidget):
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
-		#return
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
 		self.toolbar.hide()
 		self.treewidget.hide()
-		self.sub_panel.hide()
+		if self.sub_panel:
+			self.sub_panel.hide()
+		else:
+			self.tab_fileinfo.hide()
 		self.spacer.show()
 
 	def show_widgets(self, yes_really_do_it_hack=True):
@@ -319,7 +335,10 @@ class ExplorerWidget(QtGui.QWidget):
 		self.__debug('')
 		self.toolbar.show()
 		self.treewidget.show()
-		self.sub_panel.show()
+		if self.sub_panel:
+			self.sub_panel.show()
+		else:
+			self.tab_fileinfo.show()
 		self.spacer.hide()
 
 	def chdir(self, path, showHideWidgets=True):

@@ -32,6 +32,8 @@ class FileInfoWidget(QtGui.QWidget):
 	def __init__(self, parent, app_id):
 		super(FileInfoWidget, self).__init__(parent)
 		self.main_layout = QtGui.QVBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		self.main_layout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout)
 
 		self.treewidget = InfoTreeWidget(self)

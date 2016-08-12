@@ -441,12 +441,11 @@ proj.file-list = [loc('../database_config.py'),
                   loc('../qshot_command.py'),
                   loc('../_qshot_core.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
-        'oject',
-        (u'solan2',
-         '')),
-                      loc('../external/pyobfuscate.py'): ('project',
+proj.launch-config = {loc('../external/pyobfuscate.py'): ('project',
         (u'"C:\\qvisten_pipeline\\qshot-dev\\qshot\\gui\\pages\\entity_page.py"',
+         '')),
+                      loc('entities/version/purge_frames.py'): ('project',
+        (u'purge 45569',
          '')),
                       loc('freeze/freeze.py'): ('project',
         (u'build',
@@ -457,6 +456,10 @@ proj.launch-config = {loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
          '')),
                       loc('sm/footage/move_takes.py'): ('project',
         (u'hakkebakke q009.0_s009.0',
+         '')),
+                      loc('sql/_maintenance/thumbnail_maintenance.py'): ('pr'\
+        'oject',
+        (u'solan2',
          '')),
                       loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
         'roject',
