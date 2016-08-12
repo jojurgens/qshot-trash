@@ -1,6 +1,6 @@
 __all__ = ['PlayblastGui', 'getBlastShots', 'getFileInfo', 'setFileInfo']
 
-import sys
+import sys, time
 if 'maya' in sys.executable:
 	import pymel.all as p
 else:
@@ -10,6 +10,10 @@ import qshot
 import qshot.programs.maya.playblast as plb
 import apps.maya.gui.widgets as wdg
 import qshot.programs.maya.commands as qcm
+
+reload(plb)
+reload(wdg)
+reload(qcm)
 
 import qshot.loggers as loggers
 LOG = loggers.register_logger(loggers.get_logname(__file__))
@@ -47,6 +51,52 @@ def setFileInfo(key, value):
 	info[key] = value
 	return info
 
+
+class PlayblastSettings(object):
+
+	RENDER_QUALITY = {
+		        'Default Quality': 'base_OpenGL_Renderer',
+		        'High Quality':    'hwRender_OpenGL_Renderer',
+		        'ViewPort 2.0':    'viewport20'}
+	"""
+	shots            = shots,
+	step             = step,
+	smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
+	textures         = [0,1][p.checkBox(self.cb_textures, q=1, v=1)],
+	lights           = p.checkBox(self.cb_lights, q=1, v=1),
+	quality          = self.getQuality(),
+	test             = p.checkBox(self.cb_test, q=1, v=1),
+	loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),
+	unloadReferences = p.checkBox(self.cb_unloadRefs, q=1, v=1),
+	hud              = p.checkBox(self.cb_hud, q=1, v=1),
+	movie            = p.checkBox(self.cb_rvio, q=1, v=1),
+	rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
+	rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
+	updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
+	updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
+	head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
+	tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],
+	"""
+	def __init__(self):
+		self.__dict__ = {
+			'quality': self.getRenderQuality()[0],
+			'step': getFileInfo('step', 'Test'),
+			'smoothing': True, # make saveable
+			'textures': getFileInfo('displayTextures', 1),
+			#getFileInfo('displayTextures', 1)
+			'lights': getFileInfo('displayLights', 'default'),
+			'loadReferences': True,
+			'unloadReferences': True}
+
+	@classmethod
+	def getRenderQuality(cls):
+		saved = getFileInfo('quality')
+		if not saved:
+			saved = 'ViewPort 2.0'
+		return cls.RENDER_QUALITY[saved], saved
+
+
+
 class PlayblastGui():
 	__log = LOG
 
@@ -56,7 +106,7 @@ class PlayblastGui():
 		w = 120
 
 		self.saved_settings = {
-		    'step':           getFileInfo('step', 'Test'),
+		    'step':            getFileInfo('step', 'Test'),
 		    'renderer':        getFileInfo('renderer', 'ViewPort 2.0'),
 		    'displayTextures': getFileInfo('displayTextures', 1),
 		    'displayLights':   getFileInfo('displayLights', 'default'),
@@ -134,7 +184,7 @@ class PlayblastGui():
 
 				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=False)
 				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=False, vis=0)
-				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=False)
+				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=True)
 				self.cb_test    = p.checkBox(l='Test Mode', v=False,
 				                             ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
@@ -200,7 +250,6 @@ class PlayblastGui():
 		return quality[self.opmn_quality.getValue().strip()]
 
 
-
 	def go(self, selectedOnly=False):
 		shots = getBlastShots(selectedOnly=selectedOnly)
 		if selectedOnly and not shots:
@@ -217,7 +266,9 @@ class PlayblastGui():
 			                b='Sorry')
 			return
 
+		TEST_SETTINGS_REFACTOR = PlayblastSettings()
 		reload(plb)
+
 		args = dict(
 				shots            = shots,
 				step             = step,

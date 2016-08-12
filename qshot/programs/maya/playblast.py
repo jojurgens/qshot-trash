@@ -14,6 +14,7 @@ IMFORMAT = (8,'jpg')
 
 import os, sys, time
 import socket
+from random import randint
 def ppformat(x):
 	from pprint import pformat
 	print pformat(x)
@@ -35,8 +36,15 @@ from qshot.config import FEATURE, COMMERCIAL
 import qshot.programs.maya.hud as qhud
 import qshot.programs.maya.commands as commands
 import qshot.programs.maya.playblast_qube as playblast_qube
-import qshot.projectpaths as prp
+import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
+
+#if qshot.USERNAME in ('jo','joju'):
+reload(qhud)
+reload(commands)
+reload(playblast_qube)
+reload(prp)
+reload(resolve_path)
 
 PUBLISH = False
 NUM_FRAMES = 0
@@ -50,23 +58,23 @@ class PlayBlast(object):
 	__log = LOG
 
 	def __init__(self,
-	             shots=None,
-	             seqname='',
-	             smoothing=True,
-	             textures=True,
-	             lights=False,
-	             quality='base',
-	             hud=True,
-	             loadReferences=True,
-	             unloadReferences=True,
-	             selectedOnly=False,
-	             step = None,
-	             test=False,
-	             movie=False,
-	             rvPlay=False,
-	             rvPlayAfter=False,
-	             updateQshot=True,
-	             updateThumbnails=True,
+	             shots = None,
+	             seqname = '',
+	             smoothing = True,
+	             textures = True,
+	             lights = False,
+	             quality = 'base',
+	             hud = True,
+	             loadReferences = True,
+	             unloadReferences = True,
+	             selectedOnly = False,
+	             step  =  None,
+	             test = False,
+	             movie = False,
+	             rvPlay = False,
+	             rvPlayAfter = False,
+	             updateQshot = True,
+	             updateThumbnails = True,
 	             head = 0,
 	             tail = 0,
 	             **swallow):
@@ -80,7 +88,6 @@ class PlayBlast(object):
 
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
-		from random import randint
 		self.rvpush_tag = str(randint(1000, 9999))
 
 		if self.projectname == 'amnesty_international':
@@ -97,16 +104,14 @@ class PlayBlast(object):
 		# get shots from sequencer or use passed
 		if not shots:
 			raise ValueError('No shots specified')
+
 		self.shots = shots
-
 		self.blasts = []
-
-
 		self.config = {
 		    'seqname':          seqname,
 		    'step':             self.step,
 
-		    #'projectname':      self.projectname,
+		    'projectname':      self.projectname,
 		    'smoothing':        smoothing,
 		    'textures':         textures,
 		    'lights':           lights,
@@ -124,7 +129,7 @@ class PlayBlast(object):
 		    'tail':             tail or 0,
 		}
 
-		# temp hack - set version number on each shot node
+		# compatibility hack - set version number on each shot node if it hasn't been set
 		shots = p.sequenceManager(listShots=True)
 		for s in shots:# s = shots[0]; s.select()
 			if not 'version' in [a.split('.')[-1] for a in s.listAttr()]:
@@ -144,7 +149,7 @@ class PlayBlast(object):
 
 	def run(self, blast=True, rvio=True, mov=True, jpg=True, applyRenderSetup=True):
 		self.__log.info('Playblast.run()')
-		currentSelection = m.ls(sl=1)
+		currentSelection = m.ls(sl=1) # restore selection after blasting
 		currentTimeRange = (p.playbackOptions(q=True, ast=True), p.playbackOptions(q=True, aet=True),
 				            p.playbackOptions(q=True, min=True), p.playbackOptions(q=True, min=True))
 
@@ -155,7 +160,7 @@ class PlayBlast(object):
 				return
 		self.panel = getBlastPanel()
 		self.runConfig = {
-		    'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg}
+		    'blast':blast, 'rvio':rvio, 'mov':mov, 'jpg':jpg} # this is used if resubmitting blast - I think
 
 		if applyRenderSetup:
 			blastSetup(self.panel, **self.config)
@@ -295,27 +300,40 @@ class PlayBlast(object):
 	def getBlastCommand(self, start, end, output, imgformat):
 		self.__log.debug('start=%s, end=%s, output=%s, imgformat=%s' % (start, end, output, imgformat))
 		padding = [4,5][self.projectname!='rulletrappen']
-		x, y = 1280, 720
-
-		return ('''
+		#x, y = 1280, 720
+		# -wh %(x)s %(y)s
+		"""
+		playblast  -format image
+		           -filename "q016"
+					-sequenceTime 0
+					-clearCache 1
+					-viewer 1
+					-showOrnaments 1
+					-fp 4 -percent 50 -compression "jpg"
+					-quality 70 -widthHeight 1440 778;
+		"""
+		resolution = '%i %i' % (p.SCENE.defaultResolution.width.get(),
+		                        p.SCENE.defaultResolution.height.get())
+		command =  ('''
 		playblast
-		    -format iff
+		    -format image
+		    -filename "%(output)s"
+			-sequenceTime 0
+		    -clearCache 1
+			-viewer 0
 			-startTime %(start)s
 			-endTime %(end)s
 			-useTraxSounds
-			-sequenceTime 0
 			-forceOverwrite
-		    -filename "%(output)s"
-		    -clearCache 1
 		    -showOrnaments 1
 			-percent 100
-			-wh %(x)s %(y)s
 			-offScreen
-			-viewer 0
 			-fp %(padding)s
 		    -quality 100
+		    -widthHeight %(resolution)s
 		    -compression "%(imgformat)s";
 		''' % locals())
+		return command
 
 
 	def updateQshot(self, projectname, shotName):
@@ -326,7 +344,7 @@ class PlayBlast(object):
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
-		if qshot.USERNAME=='jo':
+		if qshot.USERNAME in ('jo','joju'):
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			reload(scan_folders4)
 			scan_folders4.scan_shot(projectname, shotName, self.step,
@@ -443,6 +461,10 @@ class PlayBlast(object):
 		p.deleteUI(window)
 		blastRestore()
 
+# temp hack - yhis hould be hooked up with db and probably be set somewhere else - DBCONFIG
+RESOLUTIONS = {'knerten4': (1980,1080),
+               'elias':(1440,778),
+               'default': (1280,720)}
 
 def blastSetup(panel=None,
                imageFormat=IMAGEFORMAT,
@@ -452,9 +474,21 @@ def blastSetup(panel=None,
                textures=False,
                lights=False,
                loadReferences=True,
-               resolution = None,
+               resolution = None, projectname='',
                **swallow):
-	'''Prepare scene for blasting - hide stuff, set layer visibility, smoothing, etc'''
+	'''Prepare scene for blasting
+
+	 * Set huds
+	 * output format (jpeg or png)
+	 * blast resolution
+	 * shading (smoothShading, textures)
+	 * OpenGL quality
+	 * Only polys and nurbs visible in view
+	 * sceneState.hideDisplayTypes()
+	 * sceneState.setLayersHigh()
+	 * sceneState.turnOffCameraDisplay()
+	 * reference.loadAllReferences(filePrompt=False)
+	 '''
 	LOG.debug('')
 	p.select(cl=True)
 	panel = panel or getBlastPanel()
@@ -475,10 +509,12 @@ def blastSetup(panel=None,
 	imageFormat = {'png': 32, 'jpeg': 8}[imageFormat]
 	p.SCENE.defaultRenderGlobals.imageFormat.set(imageFormat)
 
-	# set blast res
-	resolution = resolution or (1332, 720) # make config
-	p.SCENE.defaultResolution.width.set(resolution[0])
-	p.SCENE.defaultResolution.height.set(resolution[1])
+##	resolution = RESOLUTIONS.get(projectname)#, RESOLUTIONS['DEFAULT'])
+##	if 'elias' in p.sceneName().lower(): resolution =
+##	resolution = resolution or (1332, 720) # make config
+	if projectname in RESOLUTIONS:
+		p.SCENE.defaultResolution.width.set(RESOLUTIONS[projectname][0])
+		p.SCENE.defaultResolution.height.set(RESOLUTIONS[projectname][1])
 
 	# set shading
 	p.modelEditor(panel, e=1,
