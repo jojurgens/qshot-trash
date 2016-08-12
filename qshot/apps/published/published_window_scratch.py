@@ -4,18 +4,29 @@ from qshot import Path
 import qshot.sql.model as m
 MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
 
+
+def setExplorerWidgetPath(panel, context, itemData):
+	if not itemData:
+		panel.hide_widgets()
+	else:
+		path = Path(context.filepath)
+		requested = parent = path.parent
+		select_file = path
+		warning = ''
+		if not parent.exists() and parent.endswith('/dev'):
+			parent = parent.parent
+			select_file = path.replace('/dev/','/').replace('.ma','.mb')
+			if not parent.exists():
+				warning = 'Showing nearest existing parent folder'
+
+		panel.do_set_folder_refactoring(parent, select_file,
+		                                warning_text=warning)
+		panel.show_widgets()
+
 if 1:
 	def _onFileListClicked(self, view, itemData):
 		self._log.debug('')
 		publishPage, panel = None, None
-
-		if self.panelVisible('explorer'):
-			panel = self.getPanel('explorer')
-			if not itemData:
-				panel.hide_widgets()
-			else:
-				panel.chdir(Path(self.context.filepath).parent)
-				panel.show_widgets()
 
 		if self.panelVisible('publishEvents'):
 			panel = self.getTab('publishEvents')
