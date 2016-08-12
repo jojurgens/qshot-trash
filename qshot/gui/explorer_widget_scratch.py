@@ -367,8 +367,6 @@ class GetShotPath(object):
 				self.what = 'compdir'
 			else:
 				self.what = 'shotdir'
-##		if step in ('layout', 'block', 'anim'):
-##				VATT = 'animdir'
 
 		wwhat = VATT
 		if change_shot:

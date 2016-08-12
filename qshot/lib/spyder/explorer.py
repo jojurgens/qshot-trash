@@ -579,22 +579,29 @@ class DirView(QTreeView):
 
         return actions
 
-    def create_folder_manage_actions(self, fnames):
+    def create_folder_manage_actions(self, fnames, console_commands=True):
         """Return folder management actions"""
         actions = []
         if os.name == 'nt':
             _title = _("Open command prompt here")
         else:
             _title = _("Open terminal here")
-        action = create_action(self, _title, icon=ima.icon('cmdprompt'),
+
+        action = create_action(self, 'Open Folder', icon=ima.icon('folder'),
                                triggered=lambda:
-                               self.open_terminal(fnames))
+                               self.open(fnames))
+
         actions.append(action)
-        _title = _("Open Python console here")
-        action = create_action(self, _title, icon=ima.icon('python'),
-                               triggered=lambda:
-                               self.open_interpreter(fnames))
-        actions.append(action)
+        if console_commands:
+            action = create_action(self, _title, icon=ima.icon('cmdprompt'),
+                                   triggered=lambda:
+                                   self.open_terminal(fnames))
+            actions.append(action)
+            _title = _("Open Python console here")
+            action = create_action(self, _title, icon=ima.icon('python'),
+                                   triggered=lambda:
+                                   self.open_interpreter(fnames))
+            actions.append(action)
         return actions
 
     def create_context_menu_actions(self):
@@ -726,30 +733,38 @@ class DirView(QTreeView):
             return
 
         for fname in fnames:
-            ext = osp.splitext(fname)[1]
-            if osp.isfile(fname) and ext in self.valid_types:
-                self.parent_widget.sig_open_file.emit(fname)
-            else:
-                self.open_outside_spyder([fname])
+            os.startfile(fname)
 
-    def open_outside_spyder(self, fnames):
-        """Open file outside Spyder with the appropriate application
-        If this does not work, opening unknown file in Spyder, as text file"""
-        for path in sorted(fnames):
-            path = file_uri(path)
-            ok = programs.start_file(path)
-            if not ok:
-                self.parent_widget.edit.emit(path)
+##            ext = osp.splitext(fname)[1]
+##            if osp.isdir(fname):
+##                self.parent_widget.sig_open_file.emit(fname)
+##            elif ext in self.valid_types:
+##                #if osp.isfile(fname) and ext in self.valid_types:
+##                self.parent_widget.sig_open_file.emit(fname)
+####            else:
+####                self.open_outside_spyder([fname])
+####
+####    def open_outside_spyder(self, fnames):
+####        """Open file outside Spyder with the appropriate application
+####        If this does not work, opening unknown file in Spyder, as text file"""
+####        for path in sorted(fnames):
+####            path = file_uri(path)
+####            ok = programs.start_file(path)
+####            if not ok:
+####                self.parent_widget.edit.emit(path)
 
     def open_terminal(self, fnames):
         """Open terminal"""
         for path in sorted(fnames):
-            self.parent_widget.open_terminal.emit(path)
+            os.chdir(path)
+            os.system("start cmd")
+            #self.parent_widget.open_terminal.emit(path)
 
     def open_interpreter(self, fnames):
         """Open interpreter"""
         for path in sorted(fnames):
-            self.parent_widget.open_interpreter.emit(path)
+            os.chdir(path)
+            os.system(r"start c:\python27\python.exe")
 
     def run(self, fnames=None):
         """Run Python scripts"""
