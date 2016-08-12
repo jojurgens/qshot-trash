@@ -48,21 +48,6 @@ This will use ``sip`` or ``shiboken``, depending on which Qt
 version has been chosen. It will return ``None`` when used in standalone
 Maya, so the same code can run in standalone Python.
 """
-
-# Hiero Python 2.6.5
-# Hiero Pyside 1.0.9
-# Hiero Qt     4.7.2
-
-# Maya 2014 - PySide 1.1.1
-# Maya 2014 - Qt     4.8.2
-
-# Maya 2012 - Python 2.6.4
-# Maya 2012 - PyQt   4.8.3
-# Maya 2012 - Qt     4.7.1
-
-# Rv Qt 4.8
-
-
 import os, sys
 import __main__
 import qshot

@@ -136,6 +136,18 @@ import compiler
 from types import UnboundMethodType, FunctionType, ClassType
 import linecache
 
+# jj hack
+def ignore_hack(module):
+    modname = module.__name__
+    modfile = module.__file__
+    if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
+        return True
+
+    return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),
+                modname.startswith('pymel.'),
+                modname.startswith('maya.'),
+                ])
+
 
 #############################################################################
 # Public functions
@@ -211,15 +223,8 @@ class Refresher(object):
         all_functions, all_classes = filter_functions_and_classes(objects)
 
         for module in modules:
-            modname = module.__name__
-            if 'entities.version.model' in modname\
-               or 'sql.base' in modname\
-               or modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb')\
-               or modname.startswith('pymel.')\
-               or modname.startswith('maya.')\
-               or 'sql.model' in modname:
+            if ignore_hack(module):
                 continue
-
             # 3. Find classes and functions that need to be updated.
             #    Note: This causes a reload of the module.
             updated_functions, updated_classes = \

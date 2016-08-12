@@ -43,29 +43,32 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self._addThumbnailMenu()
 			self.addSeparator()
 
-		if not file_exists:
+		if not data['dev']['exists']:
 			self.createAction('integrator_create_file', self.single)
-		else:
-			if data['id'] is None:
-				self.createAction('register_existing_file', self.single)
-				self.addSeparator()
 
+		if data['id'] is None:
+			self.createAction('register_existing_file', self.single)
+			self.addSeparator()
+
+		if data['dev']['exists']:
 			self.createAction('integrator_launch_file')
 
-			if MAYA:
-				for name, enabled, label in (
-				    ['integrator_open_file', True, ''],
-				    ['integrator_import_file', not is_current_file, ''],
-				    #['integrator_reference_file', not is_current_file],
-				    ['integrator_reference_default', not is_current_file,  'Reference rig.mb'],
-				    ['integrator_reference_workfile', not is_current_file, ''],
-				    ['integrator_reference_pubfile', not is_current_file, 'Reference Public File (mb)'],
-				    ['','','']):
-					if not name:
-						self.addSeparator()
-					else:
-						self.createAction(name, enabled, label)
+		#if MAYA:
+		dev_exists = data['dev']['exists']
+		pub_exists = data['pub']['exists']
+		for name, enabled, label in (
+	        ['integrator_open_file',          dev_exists, ''],
+	        ['integrator_import_file',        not is_current_file and pub_exists, ''],
+	        #['integrator_reference_file',    not is_current_file],
+	        ['integrator_reference_default',  not is_current_file and pub_exists,  'Reference rig.mb'],
+	        ['integrator_reference_workfile', not is_current_file and dev_exists, ''],
+	        ['integrator_reference_pubfile',  not is_current_file and pub_exists, 'Reference Public File (mb)'],
+	        ['','','']):
+			if not name:
 				self.addSeparator()
+			else:
+				self.createAction(name, enabled, label)
+			self.addSeparator()
 
 
 		qth.makeAction(self, 'Open Parent Folder',

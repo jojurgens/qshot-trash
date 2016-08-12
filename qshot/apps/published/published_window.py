@@ -127,7 +127,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
 		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
@@ -281,6 +281,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListClicked(self, view, itemData):
 		reload(winscratch)
 		winscratch._onFileListClicked(self, view, itemData)
+		if self.panelVisible('explorer'):
+			panel = self.getPanel('explorer')
+			winscratch.setExplorerWidgetPath(panel, self.context, itemData)
 
 
 	def _onPublishEventSelected(self, view, rowdata):

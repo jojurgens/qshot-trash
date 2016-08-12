@@ -13,7 +13,7 @@ class ProjectFile_TabConfig(TabConfig):
 
 	def _tabConfig(self):
 		self.TABS.append([TABNAMES['explore'], self._addExploreTab])
-		self.TABS.append(['cocksucker', self._addChildFilesTab])
+##		self.TABS.append(['cocksucker', self._addChildFilesTab])
 		self.TABS.append(['eventlog', self._addLogTab])
 ##		self.TABS.append(['publishEvents', self._addPublishEventTab])
 
@@ -145,4 +145,6 @@ class LogTab(EntityTab):
 	def load(self, data):
 		if qshot.QGRID1:
 			import qshot.qgrid.scratch as scratch
-			scratch.injectRow(self.content.grid, data)
+		else:
+			import qshot.qgrid2.scratch as scratch
+		scratch.injectRow(self.content.grid, data)
