@@ -350,7 +350,27 @@ class ExplorerWidget(QtGui.QWidget):
 		scratch.do_set_folder_refactoring(self, filepath, select_file,
 		                                  show_warning, show_create_dir, warning_text)
 
-	def chdir(self, path, showHideWidgets=True):
+	def _go_up_to_existing_parent(self, dirpath):
+		print 'do_set_folder_refactoring', dirpath
+		self.requested_path = dirpath = Path(dirpath)
+		self.requested_path_exists = True
+		self.nearest_parent = ''
+		self.nearest_parent_exists = False
+
+		if not dirpath.exists():
+			self.requested_path_exists = False
+			self.nearest_parent = dirpath
+			# walk up to nearest existing
+			i = 0
+			while i < 20:
+				i += 1
+				self.nearest_parent = self.nearest_parent.parent
+				if self.nearest_parent.exists():
+					self.nearest_parent_exists = True
+					break
+		return self.nearest_parent
+
+	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
 		if not path:
 			self.__debug('CHDIR abort - no path')
 			return False
@@ -363,10 +383,20 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 		if not os.path.exists(path):
-			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
-			self.hide_widgets(showHideWidgets)
-			self.set_url_field(path)
-			return False
+			if go_up_to_existing_parent:
+				path = self._go_up_to_existing_parent(path)
+				if not path:
+					self.window().APP.hidePopupThing()
+				self.set_url_field(path, blockSignals=True)
+				warning_text = ('  Missing folder: <b>%s</b><br>'
+			                    '(Showing nearest existing parent)') % self.requested_path
+				self.show_message(warning_text, timeout=4000)
+
+			else:
+				self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+				self.hide_widgets(showHideWidgets)
+				self.set_url_field(path)
+				return False
 		else:
 			self.window().APP.hidePopupThing()
 
