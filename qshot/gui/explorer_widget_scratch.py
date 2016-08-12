@@ -93,7 +93,9 @@ if 1:
 		if not data[0]['path_root']:
 			self.show_message('Project root folder not defined', timeout=2000)
 		else:
-			return self.chdir(data[0]['path_root'], False)
+			return self.chdir(data[0]['path_root'],
+			                  showHideWidgets=False,
+			                  go_up_to_existing_parent=False)
 
 
 	def set_asset(self, what, dev, data, step=''):
@@ -102,7 +104,8 @@ if 1:
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
 		print path
 		path = cmd.FileBrowser.get_assetpath(what, dev, data, step)
-		return self.chdir(path, False)
+		return self.chdir(path, showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', caller=''):
@@ -111,7 +114,8 @@ if 1:
 		if d['path_root']:
 			return self.chdir(d['path_root'], False)
 		path = '%s/footage/%s' % (d['project']['path_root'], d['code'])
-		return self.chdir(path, False)
+		return self.chdir(path, showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 	def set_take(self, what, data, step='', caller='', **swallow):
 		DEBUG(what)
@@ -137,12 +141,14 @@ if 1:
 		    'x2': paths['exposure_dir_x'] % 2,
 		    'x3': paths['exposure_dir_x'] % 3})
 		what = what or 'take_dir'
-		return self.chdir(paths[what], False)
+		return self.chdir(paths[what], showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 	def set_assetfile(self, what, data, step=''):
 		DEBUG(what)
 		path = Path(data[0]['path_origin']).parent
-		return self.chdir(path, False)
+		return self.chdir(path, showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 	def set_version(self, what, data):
 		DEBUG(what)
@@ -151,14 +157,16 @@ if 1:
 			path = '%s/%s' % (data[0]['path_root'], data[0]['path_base'])
 			path = Path(path).parent
 			#if path.exists():
-			return self.chdir(path, False)
+			return self.chdir(path, showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 	def set_movie(self, what, data):# 2.4 only
 		DEBUG(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		#self.s
-		return self.chdir(Path(path).parent, False)
+		return self.chdir(Path(path).parent, showHideWidgets=False,
+		                  go_up_to_existing_parent=True)
 
 		#index = self.treewidget.get_index(path) # fix this later, gater
 
@@ -244,9 +252,13 @@ if 1:
 					break
 
 		if self.requested_path_exists:
-			set_dir = self.chdir(self.requested_path)
+			set_dir = self.chdir(self.requested_path,
+			                    showHideWidgets=False,
+			                    go_up_to_existing_parent=False)
 		elif self.nearest_parent_exists:
-			set_dir = self.chdir(self.nearest_parent)
+			set_dir = self.chdir(self.nearest_parent,
+			                    showHideWidgets=False,
+			                    go_up_to_existing_parent=False)
 			if show_warning:
 				if not warning_text:
 					warning_text = ('  Missing folder: <b>%s</b><br>'
@@ -256,7 +268,9 @@ if 1:
 				self.show_message(warning_text, timeout=4000)
 		else:
 			print OSError(self.requested_path)
-			set_dir = self.chdir('N:/elias')
+			set_dir = self.chdir('N:/elias',
+			                    showHideWidgets=False,
+			                    go_up_to_existing_parent=False)
 
 		if self.requested_path_exists and select_file:
 			select_file = Path(select_file)
