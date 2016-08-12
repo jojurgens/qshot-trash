@@ -719,12 +719,21 @@ def _override__create_context_menu_actions(self):
 	_log('')
 	actions = []
 	fnames = self.get_selected_filenames()
-	new_actions = self.create_file_new_actions(fnames)
+#	new_actions = self.create_file_new_actions(fnames)
 
 	if actions:
 		actions.append(None)
-	if fnames:
+	if not fnames:
+		actions += self.create_folder_manage_actions([self.history[-1]])
+	elif os.path.isdir(fnames[0]):
+		actions += self.create_folder_manage_actions([fnames[0]],
+		                                             console_commands=False)
+	else:
 		actions += _override_create_file_manage_actions(self, fnames)
+
+#	else:
+#		actions += _override_create_file_manage_actions(self, fnames)
+
 	if actions:
 		actions.append(None)
 	return actions
@@ -736,53 +745,62 @@ def _override_create_file_manage_actions(self, fnames):
 	actions = []
 
 	if 'maya' in sys.executable.lower():
-		import qshot.programs.maya.maya_overrides as maya_overrides
+		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
+		import qshot.programs.maya.scene as mscene
+		import qshot.entities.asset.asset_actions as asset_actions
 		#maya_overrides.explorer_contextMenu(self, names)
-		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+
 		maya_open = ex.create_action(self,'Open',
-				                     enabled = is_mayafile,
-				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = isMayaFile,
+				                     icon = fileTypeIcon,
+				                     triggered = lambda *x: mscene.openFile(fnames[0]))
+
+		maya_reference = ex.create_action(self,'Import',
+				                          enabled = isMayaFile,
+				                          icon = fileTypeIcon,
+				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+
 		maya_reference = ex.create_action(self,'Create Reference',
-				                          enabled = is_mayafile,
-				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
+				                          enabled = isMayaFile,
+				                          icon = fileTypeIcon,
+				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+
 		maya_launch = ex.create_action(self,'Open in New Maya',
-				                       enabled = is_mayafile,
-				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
+				                       icon = fileTypeIcon,
+				                       triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
-	# SCM support is quite limited for now, so we are enabling the SCM
-	# related actions only when a single file/folder is selected:
-	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
-	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
-		if 'maya' not in sys.executable.lower():
-			try:
-				svn = Svn()
-				is_svn = svn.client.is_svn(fnames[0])
-
-				is_added = svn.client.is_added(fnames[0])
-				commit = ex.create_action(self, "Svn Commit",
-					                      icon=qicons.subversion.comitted12.getQIcon(),
-					                      enabled = is_svn,
-					                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
-
-				add = ex.create_action(self, "Svn Add",
-					                   icon=qicons.subversion.added12.getQIcon(),
-					                   enabled = not is_svn,
-					                   triggered=lambda f=fnames[0]: tortoise_svn('add', f))
-
-				log = ex.create_action(self, "Svn - Show Log",
-					                   icon=qicons.subversion.log.getQIcon(),
-					                   enabled = is_svn,
-					                   triggered=lambda f=fnames[0]: tortoise_svn('log', f))
-
-				actions += [None, commit, add, log]
-			except ImportError:
-				# Doesn'n matter - we're phasing out Svn anyway
-				pass
+##	# SCM support is quite limited for now, so we are enabling the SCM
+##	# related actions only when a single file/folder is selected:
+##	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
+##	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
+##		if 'maya' not in sys.executable.lower():
+##			try:
+##				svn = Svn()
+##				is_svn = svn.client.is_svn(fnames[0])
+##
+##				is_added = svn.client.is_added(fnames[0])
+##				commit = ex.create_action(self, "Svn Commit",
+##					                      icon=qicons.subversion.comitted12.getQIcon(),
+##					                      enabled = is_svn,
+##					                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
+##
+##				add = ex.create_action(self, "Svn Add",
+##					                   icon=qicons.subversion.added12.getQIcon(),
+##					                   enabled = not is_svn,
+##					                   triggered=lambda f=fnames[0]: tortoise_svn('add', f))
+##
+##				log = ex.create_action(self, "Svn - Show Log",
+##					                   icon=qicons.subversion.log.getQIcon(),
+##					                   enabled = is_svn,
+##					                   triggered=lambda f=fnames[0]: tortoise_svn('log', f))
+##
+##				actions += [None, commit, add, log]
+##			except ImportError:
+##				# Doesn'n matter - we're phasing out Svn anyway
+##				pass
 
 	actions += [
 		None,

@@ -167,53 +167,129 @@ if 1:
 		if projectpaths:
 			raise Exception('projectpaths fuck you')
 		if projectname in ('solan2','hakkebakke'):
-			return set_shot_solan2(self, what, data, projectname, seqname, shotname,
+			path = set_shot_solan2(self, what, data, projectname, seqname, shotname,
 			                       projectpaths, change_shot, step, caller)
-
-		if not what:
-			what = self.what
-		elif what != self.what:
-			# ugly legacy stuff - should have spent a bit more time on this back in
-			# the day
-			# I think self.what remembers what folders to select - like if you click
-			# a button in Explorer toolbar, this is called with a specific what,
-			# whereas rest of the time, when called by clikcing shit in grid, we
-			# reuse self.what. Which is probably stupid and we should just query the
-			# gui each time
-			print "self.what:'%s', what:'%s'" % (self.what, what)
-			self.what = what
-
-		# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
-		if not projectname:
-			projectname = data[0]['projectname']
-		if not seqname:
-			seqname = data[0]['seqname']
-		if not shotname:
-			# oh but VATT the fuck
-			shotname = data[0]['code']
-
-		getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
-	                           projectpaths, change_shot, step, caller)
-
-		if not getpaths.shotpath.exists():
-			# merge this with similar in self.chdir
-			self.show_message((u'  Missing folder: <b>{0}</b> '
-		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.shotpath), timeout=4000)
-
-			self.show_message(u'<b>  Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(getpaths.shotpath), timeout=4000)
-			#self.hide_widgets(showHideWidgets)
-			self.set_url_field(getpaths.shotpath)
-			set_dir = False
+			do_set_folder_refactoring(self, path)
+			return path
 		else:
-			# DO IT!
-			set_dir = self.chdir(getpaths.shotpath)
+			if not what:
+				what = self.what
+			elif what != self.what:
+				# ugly legacy stuff - should have spent a bit more time on this back in
+				# the day
+				# I think self.what remembers what folders to select - like if you click
+				# a button in Explorer toolbar, this is called with a specific what,
+				# whereas rest of the time, when called by clikcing shit in grid, we
+				# reuse self.what. Which is probably stupid and we should just query the
+				# gui each time
+				print "self.what:'%s', what:'%s'" % (self.what, what)
+				self.what = what
 
-			if not getpaths.requested_path_exists:
-				self.show_message((u'  Missing folder: <b>{0}</b> '
-				                   u' (Showing nearest existing parent)'
-				                   u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
+			# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
+			if not projectname:
+				projectname = data[0]['projectname']
+			if not seqname:
+				seqname = data[0]['seqname']
+			if not shotname:
+				# oh but VATT the fuck
+				shotname = data[0]['code']
+
+			getpaths = GetShotPath(self.what, what, data, projectname, seqname, shotname,
+				                   projectpaths, change_shot, step, caller)
+			do_set_folder_refactoring(self, getpaths.shotpath)
+			if self.tab_debug:
+				set_shotpath_debugdata(self, getpaths, data, change_shot, caller)
+
+			if change_shot:
+				self.toolbar.set_shot_enabled(shotname not in (None,''))
+				if self.toolbar.buttons:
+					self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
+			if (projectname or self.projectname) in ('pelle','pelle2') \
+			   and (seqname or (self.seqname and not change_shot)):
+				# if project.sequence_based
+				self.toolbar.buttons['animdir'].setEnabled(True)
+
+##		if not set_dir:
+##			return False
+
+##		if what=='movie_shotdir':
+##			self.treewidget.set_name_filters('*comp.mov')
+##		else:
+##			self.treewidget.set_name_filters('')
+##
+##			#self.show_message('%s/%s' % (what, self.what))
+			return getpaths.shotpath
 
 
+
+	def do_set_folder_refactoring(self, dirpath, select_file='',
+	                              show_warning=True, show_create_dir=True,
+	                              warning_text = ''):
+		print 'do_set_folder_refactoring', dirpath
+		self.requested_path = dirpath = Path(dirpath)
+		self.requested_path_exists = True
+		self.nearest_parent = ''
+		self.nearest_parent_exists = False
+
+		if not dirpath.exists():
+			self.requested_path_exists = False
+			self.nearest_parent = dirpath
+			# walk up to nearest existing
+			i = 0
+			while i < 20:
+				i += 1
+				self.nearest_parent = self.nearest_parent.parent
+				if self.nearest_parent.exists():
+					self.nearest_parent_exists = True
+					break
+
+		if self.requested_path_exists:
+			set_dir = self.chdir(self.requested_path)
+		elif self.nearest_parent_exists:
+			set_dir = self.chdir(self.nearest_parent)
+			if show_warning:
+				if not warning_text:
+					warning_text = ('  Missing folder: <b>%s</b><br>'
+						            '(Showing nearest existing parent)') % self.requested_path
+					if show_create_dir:
+						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
+				self.show_message(warning_text, timeout=4000)
+		else:
+			print OSError(self.requested_path)
+			set_dir = self.chdir('N:/elias')
+
+		if self.requested_path_exists and select_file:
+			select_file = Path(select_file)
+			if select_file.exists():
+				tree = self.treewidget
+				model = tree.model()
+				for i in range(model.rowCount()):
+					index = model.index(i, 0)
+					print index.data(), '-', select_file
+
+##				import qshot.qgrid2.methods as methods
+##				indexes = methods.getViewIndexes(self.treewidget)
+##				items = [x.internalPointer() for x in indexes]
+##				items
+
+
+##			# merge this with similar in self.chdir
+##			self.show_message((u'  Missing folder: <b>{0}</b> '
+##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.shotpath), timeout=4000)
+##
+##			self.show_message(u'<b>  Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(getpaths.shotpath), timeout=4000)
+##			#self.hide_widgets(showHideWidgets)
+##			self.set_url_field(dirpath)
+##			set_dir = False
+##		elif not dirpath_exists and nearest_existing_parent:
+##			# DO IT!
+##			set_dir = self.chdir(nearest_existing_parent)
+##
+##			self.show_message((u'  Missing folder: <b>{0}</b> '
+##		                       u' (Showing nearest existing parent)'
+##		                       u' - <a href="{0}">Create Folder</a>').format(getpaths.requested_path), timeout=4000)
+
+	def set_shotpath_debugdata(self, getpaths, data, change_shot, caller):
 		# debugga bugga --------------------------------------------------------
 		debugdata = getpaths.__dict__.copy()
 		debugdata.update({'len_data': len(data), 'change_shot': change_shot,
@@ -235,25 +311,6 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 		self.load_debug_tab(debug_message)
 		print debug_message
 		# ----------------------------------------------------------------------
-		if not set_dir:
-			return False
-
-		if what=='movie_shotdir':
-			self.treewidget.set_name_filters('*comp.mov')
-		else:
-			self.treewidget.set_name_filters('')
-
-		if change_shot:
-			self.toolbar.set_shot_enabled(shotname not in (None,''))
-			if self.toolbar.buttons:
-				self.toolbar.setCheckState(self.toolbar.buttons[getpaths.whawhawhat], True)
-		if (projectname or self.projectname) in ('pelle','pelle2') \
-	       and (seqname or (self.seqname and not change_shot)):
-			# if project.sequence_based
-			self.toolbar.buttons['animdir'].setEnabled(True)
-
-			#self.show_message('%s/%s' % (what, self.what))
-		return getpaths.shotpath
 
 
 FUCKTHISHITSUCKS_what = []
@@ -368,19 +425,6 @@ class GetShotPath(object):
 		elif step=='vfx':
 			path = prpaths.get('shotdir')+'/vfx'
 
-
-		self.requested_path = path
-		self.requested_path_exists = True
-		if not path.exists():
-			self.requested_path_exists = False
-			# walk up to nearest existing
-			i = 0
-			while i < 20:
-				i += 1
-				path = path.parent
-				if path.exists():
-					break
-
 		self.whawhawhat = VATT
 		self.projectpaths = prpaths
 		self.shotpath = path
@@ -435,6 +479,7 @@ if 1:
 		# self.projectpaths = prpaths
 		self.shotpath = path
 		self.VATT = VATT
+		return path
 
-		if path:
-			return self.chdir(path, False)
+##		if path:
+##			return self.chdir(path, False)
