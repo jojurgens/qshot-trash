@@ -539,20 +539,20 @@ class StatusBarContents(object):
 ##		                 'satan')
 
 	def build(self):
-		class LabelWithMenu(QtGui.QLabel):
-			def contextMenuEvent(self, event):
-				import qshot.qt.qthelpers as qth
-				menu = QtGui.QMenu(self)
-				action = qth.makeAction(menu, 'Move window', self.move_window)
-				menu.exec_(event.globalPos())
+		class MoveWindowMenu(QtGui.QMenu):
+			"""Header kept being forced outside the screen on Sylvia's tiny computer, so did this"""
+			def __init__(self, parent):
+				super(MoveWindowMenu, self).__init__(parent)
+				qth.makeAction(self, 'Move window', self.move_window)
 
 			def move_window(self, *x):
-				window = self.parent().parent()
-				window.move(50,50)
-				window.resize(666,666)
+				self.parent().move(50,50)
+				self.parent().resize(666,666)
 
+		self.infoLabel = qshot.qt.widgets.LabelWithMenu(self.daddy)
+		self.infoLabel.infoLabelMenu = MoveWindowMenu(self.daddy)
+		self.infoLabel.setMenu(self.infoLabel.infoLabelMenu)
 
-		self.infoLabel = LabelWithMenu(self.daddy)
 		self.infoLabel.setMinimumWidth(70)
 		self.infoLabel.setStyleSheet('border: 0px solid transparent; padding:2px; margin-right:5px')
 		self.infoLabel.setAlignment(Qt.AlignRight)
