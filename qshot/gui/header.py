@@ -51,6 +51,14 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def parent(self):
 		return self._parent
 
+	def _afterShow(self):
+		if self._shown:
+			raise Exception('Header._afterShow called twice')
+		self._shown = True
+		self.noteCountLabel.setup(self.APP)
+		if _OPTIONS['note_count_thread']:
+			self.noteCountLabel.noteCountThread.start()
+
 	def setActive(self, state):
 		self._active = state
 		if not state:
@@ -92,12 +100,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
 		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
 
-		try:
-			self.noteCountLabel.setup(self._parent)
-			if _OPTIONS['note_count_thread']:
-				self.noteCountLabel.noteCountThread.startOrRun()
-		except:
-			self.noteCountLabel.setText('?')
+		#self._setup_noteCountLabel()
 
 		# if the ui file contains the url and link buttons, hide them
 		if hasattr(self, 'url_frame'):
@@ -741,6 +744,95 @@ class UrlMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
+
+class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
+
+	def setup(self, MEGA):
+		self.APP = MEGA
+		self._noteCount = None,None
+		sleep_seconds = self.APP.dbconfig.get_default_gonna_refactor('NoteCountThread-sleep', default=10)
+		self.noteCountThread = NoteCountThread(self, sleep_seconds)
+		self.noteCountThread.got_count.connect(self.setCount)
+
+		self.menu = QtGui.QMenu(self)
+		qth.makeAction(self.menu, 'Refresh', self.refresh)
+		self.setMenu(self.menu)
+
+	def refresh(self):
+		import qshot.entities.note.page.note_page_scratch
+		all_notes, new_notes = scratch.get_user_note_count()
+		self.setCount(all_notes, new_notes)
+
+	def setCount(self, all_notes, new_notes):
+		if all_notes:
+			ARGS = all_notes[:], new_notes[:]
+
+		count_all, count_new = len(all_notes), len(new_notes)
+		self._noteCount = count_all, count_new
+
+		if not count_all and not count_new:
+			self.hide()
+			return
+
+		if self._noteCount != (None, None) \
+		   and count_new > self._noteCount[1]:
+			self.mainWindow.show_info_popup('You have received a new note', 10000)
+			currentPage = self.mainWindow.currentPage()
+			if currentPage.page_type == 'Note':
+				currentPage.load()
+
+		if count_new:
+##			self.setPixmap(qicons.qshot.note_yellow_10.getQPixmap())
+			self.setText('%i' % count_new)
+			self.setStyleSheet("""border-radius: 5px;
+			                      background: red;
+			                      border: 1px solid rgb(88,88,88,222);
+			                      color: white;
+			                      font-weight: bold;
+			                      font-size: 11px;
+			                      margin-left: 4px;
+			                      margin-bottom: 9px;
+			                      padding: 2px""")
+			self.show()
+
+		elif all_notes:
+			count_notes = [n for n in all_notes if n['type'] == 'todo']
+			if count_notes:
+				self.setText('%i'%len(count_notes))
+				self.setStyleSheet("""border-radius: 5px;
+			                          background: grey;
+				                      border: 1px solid rgb(88,88,88,222);
+				                      color: white;
+				                      font-size: 10px;
+				                      margin-left: 4px;
+				                      margin-bottom: 9px;
+				                      padding: 2px""")
+				self.show()
+
+	def markAsRead(self):
+		# Called from, note_toolbar (hacky)
+		import qshot.entities.note.page.note_page_scratch as scratch
+		all_notes, new_notes = scratch.get_user_note_count(mark_as_read=True)
+		self.set_note_count(all_notes, new_notes)
+
+
+
+class NoteCountThread(QtCore.QThread):
+	got_count = QtCore.pyqtSignal(list, list)
+	def __init__(self, parent, sleep_seconds):
+		super(NoteCountThread, self).__init__(parent)
+		self.sleep_seconds = 1
+
+	def run(self):
+		# Do not execute queries here, just tell the main thread to do stuff?
+		while 1:
+			import qshot.entities.note.page.note_page_scratch
+			all_notes, new_notes = \
+				qshot.entities.note.page.note_page_scratch.get_user_note_count()
+			print 'got it', len(all_notes), len(new_notes)
+			self.got_count.emit(all_notes, new_notes)
+			time.sleep(self.sleep_seconds)
+
 
 
 def setup_restart_button(parent, APP):

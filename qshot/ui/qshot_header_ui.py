@@ -767,7 +767,15 @@ class Ui_MainWindow(object):
 
 		self.buttonGroup.addButton(self.pageLink_Note)
 		self.horizontalLayout_7.addWidget(self.pageLink_Note)
-		self.noteCountLabel = QtGui.QLabel(self.top_navBar_scrollAreaWidgetContents)
+		
+		
+		
+		
+		
+		
+		
+		import qshot.gui.header
+		self.noteCountLabel = qshot.gui.header.NoteCountLabel(self.top_navBar_scrollAreaWidgetContents)
 		self.noteCountLabel.setMinimumSize(QtCore.QSize(0, 24))
 		self.noteCountLabel.setMaximumSize(QtCore.QSize(16777215, 23))
 		self.noteCountLabel.setStyleSheet(_fromUtf8("border-radius: 5px;\n"
