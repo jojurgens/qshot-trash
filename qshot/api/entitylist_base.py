@@ -117,48 +117,6 @@ class _basebase(object):
 
 		return other_side
 
-
-	def _is_one_to_many(self, attr_on_parent, raise_on_error=False):
-		import qshot.sql.util.introspect as introspect
-		from sqlalchemy import inspect
-		from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
-
-		attr = getattr(m.TABLES[self.entity_type], attr_on_parent, None)
-		if not attr:
-			if raise_on_error:
-				raise SchemaError("Found no property named '%s' on table '%s'" \
-		                          % (attr_on_parent, self.entity_type))
-			return False
-
-		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
-
-		if not isinstance(prop, RelationshipProperty):
-			if raise_on_error:
-				raise SchemaError(str(attr)+' is not a RelationshipProperty')
-			return False
-
-		relation_type = introspect.get_relationship_type(m.TABLES[self.entity_type],
-		                                                          attr_on_parent)
-		if relation_type == 'm2o':
-			if raise_on_error:
-				raise SchemaError(("'%s' is on the 'many' side of a"
-				                   " one-to-many relationship") % (prop))
-			return False
-		elif relation_type == 'm2m':
-			if raise_on_error:
-				raise SchemaError(("'%s' is a 'many to many' relationship") % (prop))
-			return False
-		elif relation_type == 'one':
-			# this doesn't count as an error
-			#if raise_on_error:
-			#	print SchemaError(("'%s' has no backref") % (prop))
-			return False
-		elif relation_type != 'o2m':
-			if raise_on_error:
-				raise SchemaError(("%s: no idea, man") % (prop))
-			return False
-		return True
-
 	def _fetch_many_other_side(self, link_type, return_class,
 	                           relation_column='', connection=None):
 		"""

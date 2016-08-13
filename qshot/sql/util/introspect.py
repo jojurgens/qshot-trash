@@ -345,6 +345,49 @@ def get_relationship_type(table, colname, return_all=False):
 	else:
 		return propdata['type']
 
+
+def is_one_to_many(table_name, attr_on_parent, raise_on_error=False):
+	"""Assert that given table/column is one to many."""
+	# unittest: Test_api_Entity__fetch_one_to_many.test_assert_is_one_to_many
+
+	attr = getattr(m.TABLES[table_name], attr_on_parent, None)
+	if not attr:
+		if raise_on_error:
+			raise SchemaError("Found no property named '%s' on table '%s'" \
+		                      % (attr_on_parent, table_name))
+		return False
+
+	prop = class_mapper(m.TABLES[table_name])\
+	    .get_property(attr_on_parent)
+
+	if not isinstance(prop, RelationshipProperty):
+		if raise_on_error:
+			raise SchemaError(str(attr)+' is not a RelationshipProperty')
+		return False
+
+	relation_type = get_relationship_type(m.TABLES[table_name],
+	                                      attr_on_parent)
+	if relation_type == 'm2o':
+		if raise_on_error:
+			raise SchemaError(("'%s' is on the 'many' side of a"
+			                   " one-to-many relationship") % (prop))
+		return False
+	elif relation_type == 'm2m':
+		if raise_on_error:
+			raise SchemaError(("'%s' is a 'many to many' relationship") % (prop))
+		return False
+	elif relation_type == 'one':
+		# this doesn't count as an error
+		#if raise_on_error:
+		#	print SchemaError(("'%s' has no backref") % (prop))
+		return False
+	elif relation_type != 'o2m':
+		if raise_on_error:
+			raise SchemaError(("%s: no idea, man") % (prop))
+		return False
+	return True
+
+
 ##	for name, prp in properties.items():
 ##		print name, 'prp.secondary', prp.primaryjoin
 ##	property
