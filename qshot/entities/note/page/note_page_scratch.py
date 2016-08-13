@@ -48,13 +48,11 @@ def equals_or_like(shitbang, value):
 
 
 
-def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
+def load(filters, columns=COLUMNS, scoped_session=False,
          print_=False, cheap_editorial_hack=False, *args, **kwargs):
-	filters = filters or {}
-	if widget and not filters:
-		filters = filters or widget.sidebar.getSidebarFilters('load')
-	if not widget: # 2016-01-14
-		filters.update(kwargs)
+	if not isinstance(filters, dict):
+		raise TypeError(filters)
+	filters.update(kwargs)
 
 ##	if filters.get('conditions'):
 ##		ids = filters['conditions']['conditions'][0][2]
@@ -170,46 +168,58 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 
 ##	if not scoped_session and 'jxj' in __file__:
 ##		print '\n'+query
-	result = _do_query(widget, query, scoped_session)
+	#result = _do_query(widget, query, scoped_session)
 
-	#if not scoped_session and not result and filters['project']=='solan':
-	return result
-
-"""
-SELECT COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._thumbnail AS `Note__thumbnail`, `Note`.code AS `Note_code`, `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`, `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`, `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`, `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`, `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`, `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`  FROM `Task`
-INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`
-INNER JOIN `Note` ON `Note`.id = `x_Note_Task_1`.`Note_id`
-LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
-LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
-WHERE `Note`.retired = 0
-	AND `task`.usernames='alvaro' AND Task.status NOT IN ('fin','omt','wtg')
-	AND (Note.closed = 0 OR Note.closed IS NULL)
-	AND Project_1.status = 'active'
-GROUP BY Note.id"""
-
-def _do_query(widget, query_string, scoped_session):
-	result = db.execute(query_string,
-	                    query_name = 'q::note_page_scratch.load')
-##	print '-'*80
-##	print query
-##	print 'filters:', filters
-##	print 'Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1))
-##	print '-'*80
+	result = db.execute(query, query_name = 'q::note_page_scratch.load')
 
 	for rec in result:
 		for k,v in rec.items():
 			rec[k.replace('Note_','')] = rec.pop(k)
 		rec['entity_type'] = 'Note'
-	if widget:
-		widget.GRID._afterLoad(result, caller='note_page_scratch.load')
 	return result
+
+####	result = NoteCount(result)
+####	result._query = query
+##
+##	#if not scoped_session and not result and filters['project']=='solan':
+##	return result
+##
+####import UserList
+####class NoteCount(UserList):
+####	pass
+##
+##"""
+##SELECT COUNT(Reply_1.id) AS reply_count, `Note`.id AS `Note_id`, `Note`._thumbnail AS `Note__thumbnail`, `Note`.code AS `Note_code`, `Note`.created_by_str AS `Note_created_by_str`, `Note`.updated_by_str AS `Note_updated_by_str`, `Note`.created_at AS `Note_created_at`, `Note`.updated_at AS `Note_updated_at`, `Note`.retired AS `Note_retired`, `Note`.projectname AS `Note_projectname`, `Note`.author AS `Note_author`, `Note`.status AS `Note_status`, `Note`.closed AS `Note_closed`, `Note`.type AS `Note_type`, `Note`.linked_entity_type AS `Note_linked_entity_type`, `Note`.link_code AS `Note_link_code`, `Note`.step AS `Note_step`, `Note`.subject AS `Note_subject`, `Note`.content AS `Note_content`, `Note`.attachment AS `Note_attachment`, `Note`.updated_by_id AS `Note_updated_by_id`, `Note`.created_by_id AS `Note_created_by_id`, `Note`.project_id AS `Note_project_id`  FROM `Task`
+##INNER JOIN `x_Note_Task` AS `x_Note_Task_1` ON `Task`.id = `x_Note_Task_1`.`Task_id`
+##INNER JOIN `Note` ON `Note`.id = `x_Note_Task_1`.`Note_id`
+##LEFT OUTER JOIN `Reply` AS `Reply_1` ON `Note`.id = `Reply_1`.note_id
+##LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id
+##WHERE `Note`.retired = 0
+##	AND `task`.usernames='alvaro' AND Task.status NOT IN ('fin','omt','wtg')
+##	AND (Note.closed = 0 OR Note.closed IS NULL)
+##	AND Project_1.status = 'active'
+##GROUP BY Note.id"""
+##
+##def _do_query(widget, query_string, scoped_session):
+##	result = db.execute(query_string,
+##	                    query_name = 'q::note_page_scratch.load')
+####	print '-'*80
+####	print query
+####	print 'filters:', filters
+####	print 'Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1))
+####	print '-'*80
+##
+##	for rec in result:
+##		for k,v in rec.items():
+##			rec[k.replace('Note_','')] = rec.pop(k)
+##		rec['entity_type'] = 'Note'
+##	return result
 
 
 
 
 def get_user_note_count(mark_as_read=False):
-	notes = load(None,
-				 {'active_projects': True,
+	notes = load({'active_projects': True,
 	              'author': False,
 	              'all': False,
 	              'tasks': True,
@@ -225,11 +235,8 @@ def get_user_note_count(mark_as_read=False):
 		                      print_query=CONFIG2.print_calls['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
-	if not user_record: # OmniPaln set user bug
+	if not user_record:
 		return [], []
-
-##	if not user_record:
-##		return [],[]
 
 	if mark_as_read:
 		value = str(note_ids)
@@ -264,7 +271,7 @@ def get_user_note_count(mark_as_read=False):
 if __name__=='__main__':
 	qshot.LoggedInUser.set_user('carl')
 	count = get_user_note_count()
-	notes = load(None, id=14785)
+	notes = load({}, id=14785)
 	notes
 ##				 {'active_projects': True,
 ##	              'author': False,

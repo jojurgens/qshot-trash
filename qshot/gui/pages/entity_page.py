@@ -106,12 +106,15 @@ class LoadManager(object):
 
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
+			filters = kwargs.pop('filters', None)
+			if not filters:
+				warnings.warn('LoadManager not getting Note filters')
+				filters = self.page.sidebar.getSidebarFilters('load')
 			import qshot.entities.note.page.note_page_scratch as skratsj
-			skratsj.load(self.page, *args, **kwargs)
-			h.setStyleSheet('')
-			return
-
-		self.load(MEGALOAD=self.loadId, *args, **kwargs)
+			result = skratsj.load(filters, **kwargs)
+			self.page.GRID._afterLoad(result, caller='note_page_scratch.load')
+		else:
+			self.load(MEGALOAD=self.loadId, *args, **kwargs)
 		h.setStyleSheet('')
 
 	def load(self, filters=None, clear=True, force=False, inject=None,

@@ -44,7 +44,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.button_mark_as_read.setText('  Mark All as Read  ')
 
 		self.button_mark_as_read.clicked.connect(
-		    lambda *x: self.topLevelWidget().gui.mark_notes_as_read()
+		    lambda *x: self.mark_notes_as_read.emit()
 		)
 
 		self.mainLayout.addWidget(self.button_mark_as_read)
