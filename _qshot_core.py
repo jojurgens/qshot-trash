@@ -122,6 +122,9 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
+		import qshot.api.config as api_config
+		self.dbconfig = api_config.Config()
+
 		if MAYA and not widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()

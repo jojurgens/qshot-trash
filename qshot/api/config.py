@@ -3,6 +3,7 @@ import qshot
 import db as db
 import _base as api_base
 import qshot.sql.model as m
+import qshot._config as CONFIG
 
 
 class Config(object):
@@ -20,8 +21,10 @@ class Config(object):
 			self._do_ding_dong(res)
 		self.all = result
 
-##		for k, v in self.config.items():
-##			setattr(self, k, v)
+##	#self.projects['default'] = self.projects.get(CONFIG.default_projects['default']['code']
+##	if not self.projects['default']:
+##		self.projects['default'] = self.projects.get(default_project,
+##		                                             self.projects.values()[0])
 
 	def __getitem__(self, code):
 		return getattr(self, code)
@@ -45,8 +48,11 @@ class Config(object):
 	def update(self, entry, **values):
 		entry
 
+	def get_default_gonna_refactor(self, code, default=qshot.NULL, value_only=True):
+		return self.get('', code, default, value_only)
+
 	#@classmethod
-	def get(self, projectname_or_code, code=None, default=qshot.NULL, value_only=True):
+	def get(self, projectname_or_code='', code=None, default=qshot.NULL, value_only=True):
 		if projectname_or_code and not code:
 			code = projectname_or_code
 			projectname = None
@@ -63,15 +69,19 @@ class Config(object):
 				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
 
 
-		if not projectname \
-		   and code not in self.config \
-		   and code in self.projects['default']:
-			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
+##		if not projectname \
+##		   and code not in self.config \
+##		   and code in self.projects['default']:
+##			raise qshot.ArgumentError("Must specify project, or 'default' as project name")
 
+		value = qshot.NULL
 		if projectname:
 			value = self.projects[projectname].get(code, default)
+		elif code in self.config:
+			value = self.config.get(code)
 		else:
-			value = self.config.get(code, default)
+			if default is not qshot.NULL:
+				return default
 
 		if value==qshot.NULL:
 			raise KeyError(code)
