@@ -105,6 +105,8 @@ class UserError(Exception):
 	pass
 class QueryError(Exception):
 	pass
+class SchemaError(Exception):
+	pass
 class FindOneError(Exception):
 	pass
 class FUCK_THIS_SHIT(Exception):

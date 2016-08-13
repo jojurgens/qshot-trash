@@ -3,6 +3,7 @@ import qshot.sql.model as m
 from sqlalchemy import inspect
 import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
+from qshot import SchemaError
 
 
 def get_column_metadata(class_, colname, detailed=True):
@@ -195,7 +196,7 @@ mapped_table = mapper.mapped_table
 # to a composed selectable.
 local_table = mapper.local_table
 """
-def table(schema):
+def print_table(schema):
 	from qshot.lib.prettytable import PrettyTable
 	headers = 'name type default length info uselist collection many_to_many primaryjoin nullable'.split(' ')
 	tbl = PrettyTable(headers)

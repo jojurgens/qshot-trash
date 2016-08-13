@@ -1,6 +1,6 @@
 import os, time
 import pprint
-from qshot import Path
+from qshot import Path, SchemaError
 from qshot.lib.dicts import sdict
 from qshot.programs.shotgun.api import Shotgun
 
@@ -151,9 +151,6 @@ ignore = {
         'sg_angle_end'
     ]
 }
-
-class SchemaError(Exception):
-	pass
 
 class Schema(sdict):
 	__shared_state__ = {}

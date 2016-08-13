@@ -6,15 +6,14 @@ import db as _db
 from find import find as _find
 from find import find_one as _find_one
 import cache as api_cache
+import qshot.config_tasks as config_tasks
+
 from qshot.sql import TABLES_JOIN
 import qshot.sql.model as m
 import qshot.sql.helpers as _sqh
 from qshot.sql.schema import SCHEMA
-import qshot.config_tasks as config_tasks
-
-class SchemaError(Exception):
-	pass
-
+from sqlalchemy.orm import class_mapper
+import qshot.sql.util.introspect as introspect
 
 DEFAULT_EXPIRE = False
 AUTO_EXECUTE = True
@@ -25,9 +24,6 @@ class _basebase(object):
 	@property
 	def _table(self):
 		return m.TABLES[self.entity_type]
-##	@property
-##	def _schema(self):
-##		return m.TABLES[self.entity_type].get_column_info()
 
 	_projectcache = None
 	@property
@@ -39,12 +35,12 @@ class _basebase(object):
 	#  2016.06-m2m
 	def _fetch_one_to_many(self, link_type,
 	                       filters_not_implemented = None,
-	                      relation_column = '',
-	                      set_attribute = True,
-	                      set_backref = True,
-	                      backref_attr_on_parent = '',
-	                      #backref_attr_on_child = '',
-	                      order_by = ''):
+	                       relation_column = '',
+	                       set_attribute = True,
+	                       set_backref = True,
+	                       backref_attr_on_parent = '',
+	                       #backref_attr_on_child = '',
+	                       order_by = ''):
 		"""
 		** ``backref_attr_on_parent``**
 		The column on this side that we are fetching linked entities for. This is
@@ -104,10 +100,10 @@ class _basebase(object):
 				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
 				import _base
 
-				merge = {'parents': self,
-					     'children': other_side,
-				         'attr_on_parent': None,
-				         'attr_on_child': None,
+				merge = {'parents':        self,
+			             'children':       other_side,
+			             'attr_on_parent': None,
+			             'attr_on_child':  None,
 			             'match_on':       args['relation_column']}
 
 				if args['set_attribute']:
@@ -208,13 +204,13 @@ class _basebase(object):
 		print '    _fetch_many_to_many() - %s in %s sec' % (other_type, round(time.time()-TM, 3))
 		return all_linked_entities
 
-
 	def _get_project(self, only_if_single=True):
 		projects = [x.project for x in self] \
 		    if isinstance(self, EntityList) else [self.project]
 		if only_if_single and len(set(projects)) > 1:
 			return None
 		return projects[0]
+
 
 class Entity(_basebase):
 
