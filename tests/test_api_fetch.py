@@ -15,6 +15,7 @@ import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
 import qshot.sql.session
+from qshot import SchemaError
 
 from qshot.lib.helpers import assert_raises, run_test
 
@@ -40,121 +41,104 @@ class _fetchtst(unittest.TestCase):
 		_setup_testdata.takes_with_versions(SESSION['data'], commit=True)
 
 
-class Test_api__fetch_one_to_many(_fetchtst):
+
+def _test_assert_is_one_to_many(obj):
+	"""
+	# todo: This should raise an exception earlier, since there is no backref
+	# eg `Shot.created_by` is a relationship, but there is no `User.shot_id`
+	# on the other side
+
+	shot._fetch_one_to_many('User', backref_attr_on_parent = 'created_by')
+	assert_raises(qshot.SchemaError,
+		  shot._fetch_one_to_many, 'User',
+		  backref_attr_on_parent = 'created_by',
+		  error_message=("'Shot.assets' is a 'many to many' relationship"))
+
+	"""
+
+	# ensure that we get exception when trying to fetch on none-o2m columns
+	# This uses qshot.sql.inspect.is_one_to_many(), so should be considered
+	# test for that as well
+
+	err = assert_raises(qshot.SchemaError,
+                        obj._fetch_one_to_many, 'code',
+                        error_message_match = 'Found no property named*on table*')
+
+
+	err = assert_raises(qshot.SchemaError,
+                        obj._fetch_one_to_many, 'Sequence',
+                        backref_attr_on_parent = 'boom_bada_bing',
+                        error_message=("Found no property named 'boom_bada_bing'"
+                                       " on table 'Shot'"))
+
+	err = assert_raises(qshot.SchemaError,
+                        obj._fetch_one_to_many, 'Sequence',
+                        backref_attr_on_parent = 'sequence',
+                        error_message=("'Shot.sequence' is on the 'many' side of"
+                                       " a one-to-many relationship"))
+
+	assert_raises(qshot.SchemaError,
+                  obj._fetch_one_to_many, 'Asset',
+                  error_message=("'Shot.assets' is a 'many to many' relationship"))
+
+
+class Test_api_Entity__fetch_one_to_many(_fetchtst):
+	#  2016.06-m2m
+
 	def test_1assert_is_one_to_many(self):
+		shotlist = api.find('Shot',
+		                    project = self.data['project'],
+		                    seqname = self.data['seq1'].code)
+		_test_assert_is_one_to_many( shotlist[0])
 
-		shots = api.find('Shot',
-		                  project = self.data['project'],
-		                  seqname = self.data['seq1'].code)
-		shot = shots[0]
 
-		assert_raises(api.SchemaError,
-		              shot._fetch_one_to_many, 'code',
-		              error_message_match = 'Found no property named*on table*')
-		#shot._fetch_one_to_many('Sequence')
 
-		assert_raises(api.SchemaError,
-		              shot._fetch_one_to_many, 'Sequence',
-		              backref_attr_on_parent = 'boom_bada_bing',
-		              error_message=("Found no property named 'boom_bada_bing'"
-		                             " on table 'Shot'"))
+class Test_api_EntityList__fetch_one_to_many(_fetchtst):
+	def test_1assert_is_one_to_many(self):
+		shotlist = api.find('Shot',
+		                    project = self.data['project'],
+		                    seqname = self.data['seq1'].code)
+		_test_assert_is_one_to_many(shotlist)
 
-		assert_raises(api.SchemaError,
-		              shot._fetch_one_to_many, 'Sequence',
-		              backref_attr_on_parent = 'sequence',
-		              error_message=("'Shot.sequence' is on the 'many' side of"
-		                             " a one-to-many relationship"))
-
-		assert_raises(api.SchemaError,
-		              shot._fetch_one_to_many, 'Asset',
-		              error_message=("'Shot.assets' is a 'many to many' relationship"))
-
-##		shot._fetch_one_to_many('User',backref_attr_on_parent = 'created_by')
-##		assert_raises(api.SchemaError,
-##		              shot._fetch_one_to_many, 'User',
-##		              backref_attr_on_parent = 'created_by',
-##		              error_message=("'Shot.assets' is a 'many to many' relationship"))
-
-		#shot._fetch_one_to_many('Version')
-
-	def test_Entity__fetch_one_to_many(self):
-		shots = api.find('Shot',
-		                  project = self.data['project'],
-		                  seqname = self.data['seq1'].code)
-		shot = shots[0]
-		shot._fetch_one_to_many('Sequence', backref_attr_on_parent='sequence')
-		shot._fetch_one_to_many('Version')
-
-	def test_EntityList_fetch_one_to_many(self):
+	def test_fetch_one_to_many(self):
+		#  same test for Entity, but
 		expect = ['seq1_shot1_anim1_t1_shoot',
 		          'seq1_shot1_anim1_t1_denoise',
 		          'seq1_shot1_anim1_t2_shoot',
 		          'seq1_shot1_anim2_t1_shoot',
 		          'seq1_shot1_anim2_t1_denoise',
 		          'seq1_shot1_anim2_t1_cleanup',
-		          'seq1_shot1_clean1_t1_shoot']
+		          'seq1_shot1_clean1_t1_shoot',
+		          'seq1_shot2_anim1_t1_shoot',
+		          'seq1_shot2_clean1_t1_shoot']
 
-		[u'seq1_shot1_anim1_t1_denoise',
-		 u'seq1_shot1_anim1_t1_shoot',
-		 u'seq1_shot1_anim1_t2_shoot',
-		 u'seq1_shot1_anim2_t1_cleanup',
-		 u'seq1_shot1_anim2_t1_denoise',
-		 u'seq1_shot1_anim2_t1_shoot',
-		 u'seq1_shot1_clean1_t1_shoot']
-		# get shots, then versions connected to shots in ShotList
-		# This will use ShotList._fetch_one_to_many_1(), which puts
+		# Get shots, then versions connected to shots in ShotList
+		# This will use ShotList._fetch_one_to_many(), which puts
 		# backref to the parent shot on each version
-		shots1 = api.find('Shot',
-		                  project = self.data['project'],
-		                  seqname = self.data['seq1'].code)
-		"""
-		SELECT Version.id, Version.code, Version.created_by_str, Version.updated_by_str, Version.created_at, Version.updated_at, Version.retired, Version.projectname, Version.name, Version.shotname, Version.seqname, Version.step, Version.master, Version.layer, Version.status, Version.current, Version.source_in, Version.source_out, Version.length, Version.rotate, Version.path_root, Version.path_base, Version._thumbnail, Version.movie_path, Version.audio, Version.audio_offset, Version.oldest, Version.newest, Version.days, Version.age_difference, Version.size, Version.comment, Version._filetypes, Version._id_passes, Version._render_passes, Version._errors, Version.missing_frameranges, Version.updated_by_id, Version.created_by_id, Version.project_id, Version.shot_id, Version.sequence_id, Version.take_id
-		FROM Version
-		WHERE (Version.retired != 1 OR Version.retired IS NULL)
-		AND Version.shot_id IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
-		ORDER BY newest
+		shots = api.find('Shot',
+		                 project = self.data['project'],
+		                 seqname = self.data['seq1'].code)
 
-		"""
-		versions = shots1._fetch_one_to_many('Version')
-		assert sorted([id(v) for v in versions]) \
-		       == sorted([id(v) for v in shots1[0]._versions])
-
+		versions = shots._fetch_one_to_many('Version')
+		assert all([hasattr(s, '_versions') for s in shots])
 		assert [v.code for v in versions] == expect
-		assert all([v._shot for v in versions])
+		assert len(versions)==9
 
-		assert all([hasattr(s, '_versions') for s in shots1])
-		assert sorted([id(v) for v in versions]) == \
-		       sorted([id(v) for v in shots1[0]._versions])
+		shot1_shot2_ids = ([id(v) for v in shots[0]._versions] \
+		                   + [id(v) for v in shots[1]._versions])
+		assert sorted([id(v) for v in versions]) == sorted(shot1_shot2_ids)
 
-##		# Get shots
-##		shots2 = api.find('Shot', project=self.data['project'])
-##		# what the FUCK is difference between
-##		#   _fetch_one_to_many_1 / _DEPR_fetch_one2many_SHOTLIST_REFACTOR
-##		#   _fetch_one_to_many
-##		#   _fetch_one_to_many
-##
-##		versions2 = shots2._fetch_one_to_many('Version')
-##
-##		assert [v.code for v in versions2] == expect
-##		assert all([v._shot for v in versions1])
-##
-##		# _fetch_one_to_many() has no backref
-##		assert not any([getattr(s, '_versions', None) for s in shots2])
-##
-##		shots2
-####		assert [v.code for v in shots2[0]._versions] == expect
-####		assert [v._shot == shots2[0] for v in versions2]
-##
-##		self.startSession()
-##
-##		shots3 = api.find('Shot', project=self.data['project'])
-##		versions3 = shots3.fetch_versions()
-##		assert [v.code for v in versions3] == expect
-##		assert [v.code for v in shots3[0]._versions] == expect
-##		assert [v._shot == shots3[0] for v in versions3]
-##
-##		shots3
-##
+		versions_shot_1 = api.find('Shot', project = self.data['project'],
+		                           code = shots[0].code)\
+		                           ._fetch_one_to_many('Version')
+		versions_shot_2 = api.find('Shot', project = self.data['project'],
+		                           code = shots[1].code)\
+		                           ._fetch_one_to_many('Version')
+
+		assert [v.code for v in versions_shot_1] == expect[:-2]
+		assert [v.code for v in versions_shot_2] == expect[-2:]
+
+
 
 class test_Api_Take_fetch(_fetchtst):
 	def test_takelist_versions(self):
@@ -293,11 +277,33 @@ class test_Api_Task_fetch(_fetchtst):
 			assert '_tasks' not in parent # task hasnt been added parent._tasks
 
 
+def run_with_coverage(func):
+	def wrapper(*args, **kw):
+		import coverage
+		from qshot import Path
+		cov_dir = Path(__file__).parent / 'coverage'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
 
+		res = func(*args, **kw)
+
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print cov_dir
+		Path(cov_dir).startfile()
+
+		return res
+	return wrapper
+
+#@run_with_coverage
 def run():
-	run_test(Test_api__fetch_one_to_many)
+	run_test(Test_api_Entity__fetch_one_to_many)
+	run_test(Test_api_EntityList__fetch_one_to_many)
 	run_test(test_Api_Take_fetch)
 	run_test(test_Api_Task_fetch)
 
 if __name__=='__main__':
+
 	run()

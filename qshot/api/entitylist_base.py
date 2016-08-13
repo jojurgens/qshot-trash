@@ -36,7 +36,9 @@ class _basebase(object):
 			self._projectcache = api_cache.ProjectCache()
 		return self._projectcache
 
+	#  2016.06-m2m
 	def _fetch_one_to_many(self, link_type,
+	                       filters_not_implemented = None,
 	                      relation_column = '',
 	                      set_attribute = True,
 	                      set_backref = True,
@@ -44,77 +46,77 @@ class _basebase(object):
 	                      #backref_attr_on_child = '',
 	                      order_by = ''):
 		"""
-		TODO: Merge this with Entity.fetch_children()
-		"""
-		attr_on_parent = (backref_attr_on_parent \
-	                      or link_type.lower()+'s')
+		** ``backref_attr_on_parent``**
+		The column on this side that we are fetching linked entities for. This is
+		set automatically to ``{link_type}s`` when not specified by user. For
+		example, when calling ``ShotEntity._fetch_one_to_many('Task')``,
+		it is set to ``tasks``."""
+		# TODO: Merge this with Entity.fetch_children()
+		assert isinstance(link_type, str), TypeError('link_type')
+		assert filters_not_implemented is None, TypeError('filters_not_implemented')
+		if isinstance(self, EntityList) and self._raw == []:
+			raise Exception('this %s is empty' % self.__class__.__name__)
 
+		args = locals().copy()
+		del(link_type, filters_not_implemented, relation_column, set_attribute,
+		    set_backref, backref_attr_on_parent, order_by, args['self'])
 
-		self._is_one_to_many(attr_on_parent, raise_on_error=True)
-		from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
+		# attr_on_parent - eg self=Shot, args['link_type']='Versioons' > Shot.tasks
+		# Should use inspection for this
+		attr_on_parent = (args['backref_attr_on_parent'] \
+	                      or args['link_type'].lower()+'s')
+
+		# assert that the requested column is in fact a o2m column
+		introspect.is_one_to_many(self.entity_type, attr_on_parent, raise_on_error=True)
 		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
 
-		attr_on_child  = prop.back_populates
+		if not args['order_by']:
+			args['order_by'] = {'Version': 'newest',
+		                        'Movie': 'file_date',}.get(args['link_type'], 'code')
 
-		is_entitylist = isinstance(self, EntityList)
-		if not order_by:
-			order_by = {'Version': 'newest',
-			            'Movie': 'file_date',}.get(link_type, 'code')
+		if not args['relation_column']:
+			args['relation_column'] = self.entity_type.lower()+'_id' # shot_id
+		this_side_ids = [x.id for x in self] if isinstance(self, EntityList) else [self.id]
 
-		if isinstance(self, EntityList) and self._raw == []:
-			raise Exception('this booger is empty')
-
-		if not relation_column:
-			relation_column = self.entity_type.lower()+'_id' # shot_id
-		this_side_ids = [x.id for x in self] if is_entitylist else [self.id]
-
-		# Pass project as well, so that we can use project specific model
-		# settings (deferred columns etc)
+		# Pass project as well, so that we can use project specific model settings
+		# (deferred columns etc). Fo EntityLists, we only do this if all members of
+		# EntityList belong to same project
 		project = self._get_project(only_if_single=True)
+		find_args = {'entity_type':  args['link_type'],
+	                 'magic':        args['filters_not_implemented'],
+	                 'fancyfilters': [[args['relation_column'], 'is', this_side_ids]],
+	                 'query_magic':  {'project': project},
+	                 'order_by':     args['order_by'],
+	                 'query_name':   'q::_fetch_one_to_many'}
+		other_side = _find(**find_args)
 
-		other_side = _find(link_type,
-		                   [[relation_column, 'is', this_side_ids]],
-		                   query_magic = {'project': project},
-		                   order_by = order_by,
-		                   query_name='q::_fetch_one_to_many')
-
-		if not is_entitylist:
+		if isinstance(self, Entity):
 			# This is used when fetching from Entity, not EntityList
-			if set_attribute:
+			if args['set_attribute']:
 				self.set_relationship_attr(attr_on_parent, other_side)
-			if set_backref:
+			if args['set_backref']:
 				for oth in other_side:
 					oth.set_relationship_attr(prop.back_populates, self)
 		else:
-			if set_attribute or set_backref:
+			if args['set_attribute'] or args['set_backref']:
 				# Merge sequence and shots, so that each shot has a sequence entry,
 				# and each sequence has shots entry
 				# >>> merge_parents_children(one_list, one_key, many_list, many_key, match_on)
 				import _base
-##				attr_on_parent = (backref_attr_on_parent \
-##					              or other_side.entity_type.lower()+'s')
-##				attr_on_child = (backref_attr_on_child \
-##					             or self.entity_type.lower())
 
 				merge = {'parents': self,
 					     'children': other_side,
 				         'attr_on_parent': None,
 				         'attr_on_child': None,
-				         'match_on': relation_column}
-				if set_attribute:
+			             'match_on':       args['relation_column']}
+
+				if args['set_attribute']:
 					merge['attr_on_parent'] = attr_on_parent
-				if set_backref:
+
+				if args['set_backref']:
+					# If attr_on_parent is `Shot.tasks`, for example, attr_on_child is `Task.shots`
 					merge['attr_on_child'] = prop.back_populates
-
-##			dict(parents = self,
-##			             attr_on_parent = (backref_attr_on_parent \
-##			                               or other_side.entity_type.lower()+'s'),
-##			             children = other_side,
-##			             attr_on_child = (backref_attr_on_child \
-##			                              or self.entity_type.lower()),
-##			             match_on = relation_column)
 			_base.merge_parents_children(**merge)
-
 		return other_side
 
 	def _fetch_many_other_side(self, link_type, return_class,
