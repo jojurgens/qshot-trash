@@ -1076,6 +1076,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.signal_request_reload.emit(note_id)
 		self.setCursor(Qt.ArrowCursor)
 
+
 	def save_annotated_image(self, scribbleWindow, attachment):
 		"""Renamed from NOTEEDIT_save_annotated_image"""
 		self._log.debug('')
