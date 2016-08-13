@@ -1,6 +1,7 @@
 import time, os, sys
 import socket as _socket
 from qshot.configg.gui import look
+from _default_projects import default_projects
 #IS_DEV = _socket.gethostname().lower() in ('knut', 'stasjon70')
 
 

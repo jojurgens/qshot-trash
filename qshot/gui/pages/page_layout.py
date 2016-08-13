@@ -456,13 +456,15 @@ def spacer(layout, width, height):
 
 
 class SearchIconButton(QtGui.QPushButton):
+
+
 	def __init__(self, parent):
 		super(SearchIconButton, self).__init__(parent)
 		self.setMaximumWidth(16)
 		self.setMaximumHeight(16)
 		self.setFlat(True)
 		self.setIcon(qicons.actions.search.getQIcon())
-		self.menu = UrlMenu(self)
+		self.menu = _UrlMenu(self)
 		self.setMenu(self.menu)
 		self.setStyleSheet("""
                 QPushButton::menu-indicator {
@@ -472,17 +474,16 @@ class SearchIconButton(QtGui.QPushButton):
                     left: 116px;
                 }""")
 
-
-class UrlMenu(QtGui.QMenu):
+class _UrlMenu(QtGui.QMenu):
 	copyLink_all = QtCore.Signal()
 	copyLink_selected = QtCore.Signal()
 	pasteLink = QtCore.Signal()
 	def __init__(self, parent):
-		super(UrlMenu, self).__init__(parent)
-		import qshot.qt.qthelpers as qth
+		super(_UrlMenu, self).__init__(parent)
 		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
 		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
 		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
+
 
 
 

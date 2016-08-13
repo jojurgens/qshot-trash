@@ -274,14 +274,11 @@ class QshotWindow(qtwindow.MainWindow):
 			del(self.BUILDING_WINDOW)
 		SPLASH.hide()
 
-##		if hasattr(self.gui.noteCountLabel, '_noteCount') \
-##		   and self.gui.noteCountLabel._noteCount[1]:
-##			warnings.warn("self.show_info_popup('You have %i unread notes'%self.gui.noteCountLabel._noteCount[1], 9000)")
-
 		## Repaint the window in order to show it before load starts -
 		## QtGui.QApplication may cause crashing
-		## self.repaint()
-		QtGui.QApplication.processEvents() # ok (crash?)
+		self.repaint()
+		#QtGui.QApplication.processEvents() # ok (crash?)
+		self.gui._afterShow()
 
 		page = self.currentPage()
 		if hasattr(page, '_initialLoad'):

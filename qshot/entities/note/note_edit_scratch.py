@@ -394,6 +394,7 @@ def NOTEEDIT_save_note(self,
 ##		field_with_focus = 'content'
 
 	import qshot
+	DEBUG = []
 	if self._note_values.get('id'):
 		# update existing note
 		creating_new = False

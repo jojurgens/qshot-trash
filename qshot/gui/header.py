@@ -1,10 +1,11 @@
 import os, sys, time
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt, __version__
+from qshot.qt import QtCore, QtGui, Qt, __version__, NoCrashThread
 import qshot.ui.qshot_header_ui as qshot_ui
 import qshot.configg.colors.dark as dark_colors
 import qshot.configg.colors.dark_stylesheet as dark_stylesheet
+import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.gui.misc as misc
@@ -42,7 +43,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._parent = parent
 		self.APP = MEGA
 		isinstance(self.APP, qshot.application.QshotApp)
-		self = self
+		self._shown = False
 		self._active = True
 		self.launcher = None
 
@@ -125,7 +126,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		else:
 			self._parent.show_error('Lost in space',
 			                        'The registered project folder could not be found:\n%s' % root)
-
 
 
 	def __set_note_count(self, all_notes=None, new_notes=None):
@@ -734,16 +734,6 @@ class _PagesMenu(QtGui.QMenu):
 
 
 
-class UrlMenu(QtGui.QMenu):
-	copyLink_all = QtCore.Signal()
-	copyLink_selected = QtCore.Signal()
-	pasteLink = QtCore.Signal()
-	def __init__(self, parent):
-		super(UrlMenu, self).__init__(parent)
-		import qshot.qt.qthelpers as qth
-		qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
-		qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
-		qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 
