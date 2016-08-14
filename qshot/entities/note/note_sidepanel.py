@@ -20,6 +20,12 @@ import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
+QGROUPS = False
+if QGROUPS:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
+else:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
@@ -61,17 +67,17 @@ class NoteEngineSomething(object):
 			# fottland request 2014-09-18
 			# show ALL notes when selecting a task
 			find_by_ent = api_note.find_notes_by_linked_entity
-			notes = find_by_ent(link_type, linked_entity,
-			                    caller=caller,
-			                    extract=True)
-##			                    replies=True)
+			if qshot.QSHOT_3:
+				notes = find_by_ent(link_type, linked_entity, caller=caller)
+			else:
+				notes = find_by_ent(link_type, linked_entity, caller=caller, extract=True)
 
 ##		elif linked_entity['entity_type'] == 'Note':
 ##			# hacky. Suppose we're on the note page
 ##			notes = [linked_entity]
 ##
 ##		else:
-##			if _note.BETA3:
+##			if qshot.QSHOT_3:
 ##				notes = self._find_qshot3(link_type, linked_entity,
 ##				                          caller = 'NoteWidget.load_notes',
 ##				                          replies = replies)
@@ -79,7 +85,7 @@ class NoteEngineSomething(object):
 ##				notes = self._find_qshot2(link_type, linked_entity,
 ##				                          'NoteWidget.load_notes')
 
-		if not _note.BETA3 and notes and not isinstance(notes[0], dict):
+		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
 
@@ -158,7 +164,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		# Populate the StepCombo
 		self.edit_area.fillStepCombo(linked_entity)
-		self.edit_area.gui.xx_label_enity.setText('ASSWIPE'+linked_entity['entity_type'])
+		self.edit_area.gui.xx_label_enity.setText(linked_entity['entity_type'])
 		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 		if not self.linked_entity:
@@ -413,7 +419,7 @@ class NoteWidget(note_widgets._NoteWidget):
 				        'fiskeFett': 3242342,
 				        'junior': True}
 				    )
-		if _note.BETA3:
+		if qshot.QSHOT_3:
 			args['app_id_REFACTOR_2015'] = qshot.__id__
 		else:
 			args['app_id'] = qshot.__id__
@@ -588,14 +594,19 @@ class NoteGrid(grid.Grid):
 		super(NoteGrid, self).__init__(*args, **kwargs)
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
+	def add_view(self):
+		super(NoteGrid, self).add_view()
+		# doesnt work:
+		v = self.view2()
+		v.verticalScrollBar().setSingleStep(1);
+		self.view2().setVerticalScrollMode(
+		    QtGui.QAbstractItemView.ScrollPerPixel)
+
 	def load_notes(self, notes, select_row=True):
 		"""Renamed from grid_load"""
 		self._log.debug('')
-##		if filter_hack:
-##			self.HACK__UNFILTERED_NOTES = notes
 
 		closed_notes_count = 0
-##		self.CONTROLLER.DATA.___HACK_SHOW_CLOSED_NOTES = self.HACK_SHOW_CLOSED_NOTES
 
 		filtered_notes = []
 		for i, note in enumerate(notes):

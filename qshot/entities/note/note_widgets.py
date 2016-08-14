@@ -248,7 +248,8 @@ class DroppableFrame(QtGui.QFrame):
 			print pprint.pformat(sourcedata)
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
-		self.setStyleSheet('border: 1px solid transparent')
+		if self._highlightWhenDragging:
+			self.setStyleSheet('border: 1px solid transparent')
 		self.repaint()
 		super(self.__class__, self).dropEvent(e)
 
@@ -751,3 +752,24 @@ def show_popup_message2(parent, what, lines, timeout=4000, move_to=None):#, move
 
 	popup.showMessage('<br>'.join(lines), timeout=timeout)
 	return popup
+
+
+class _widgetOrQGroup_GROUP(QtGui.QGroupBox):
+	def __init__(self, parent, name='', contentsMargin=False):
+		super(_widgetOrQGroup_GROUP, self).__init__(parent)
+		if name:
+			self.setTitle(name)
+			self.setObjectName(name)
+		if contentsMargin:
+			self.setContentsMargins(*contentsMargin)
+
+class _widgetOrQGroup_WIDGET(QtGui.QWidget):
+	def __init__(self, parent, name='', contentsMargin=False):
+		super(_widgetOrQGroup_WIDGET, self).__init__(parent)
+		if name:
+			self.setObjectName(name)
+		if contentsMargin:
+			self.setContentsMargins(*contentsMargin)
+
+	def setTitle(self, x):
+		pass

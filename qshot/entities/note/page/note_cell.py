@@ -2,12 +2,17 @@
 
 import os, time
 from qshot.qt import QtCore,QtGui,Qt
-Qc,Qg = QtCore, QtGui
+from qshot.qt.QtGui import QColor, QPen
+from qshot.qt.color import Color2
+import qshot.configg.gui as config_gui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
-import qshot.entities.qgrid
 import qshot.config_tasks as config_tasks
+if qshot.QSHOT_3:
+	import qshot.entities.qgrid_entities as qgrid_entities
+else:
+	import qshot.entities.qgrid as qgrid_entities
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
@@ -76,7 +81,6 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 			self.value_display = '<font color=grey>%s<br>%s</font>' % (author, datestr)
 		else:
 			self.value_display = '%s<br><font color=grey>%s</font>' % (author, datestr)
-
 		self.value_sort = datestr
 
 		self._time = time.time()-tm
@@ -93,7 +97,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-from qshot.qt.color import Color2
+
 class ContentCell(qshot.qgrid.data.Cell):
 	grey = Color2('grey')
 	_lazy = True
@@ -137,7 +141,6 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:
 			self._pixmaps[str(icon)] = icon.getQPixmap()
@@ -146,6 +149,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 
 #-------------------------------------------------------------------------------
+
 class EntityCell(qshot.qgrid.data.Cell):
 	_pixmaps = {}
 	_icons = {
@@ -191,23 +195,41 @@ class ProjectEntityCell(EntityCell):
 		self.value_sort = u'{projectname} {link_code})'.format(**d)
 		return self.value_display
 
-class ProjectEntityDelegate(qshot.entities.qgrid.IconTextDelegate):
+class ProjectEntityDelegate(qgrid_entities.IconTextDelegate):
 	pass
+
 class AllShitCell(NoteIconCell):
 	pass
 
-class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
+class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
+	extraSpace = 10
+	extraSpaceLeft = 2
+	extraSpaceRight = 2
+	grey = 180
+	greyDark = 150
 	_icons = _ICONS
+
 	def __init__(self, *args, **kwargs):
 		super(AllShitDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
+		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
 		self._steps = {}
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
+
+		self.subjectFont = QtGui.QFont()
+		self.subjectFont.setWeight(75)
+		self.subjectFont.setBold(True)
+		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
+		self.subjectPens = [QPen(self.cachedColors('fontColor')),
+		                    QPen(self.cachedColors('veryDimmed'))]
+
+		self.authorPen = QPen(QColor(170,170,170))
+		self.authorDarkPen = QPen(QColor(170,170,170))
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
@@ -215,109 +237,203 @@ class AllShitDelegate(qshot.entities.qgrid.IconTextDelegate):
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		cell = item.itemData[index.column()]
+		if qshot.QSHOT_3:
+			cell = item.getRowCell(index.column(), eager=True)
+		else:
+			cell = item.itemData[index.column()]
 		rowdata = item._sourceData_
-		kuk = cell.value_display
 
-		self.paintBackground(painter, option, index)
+		self.paintBackground(painter, option, index, cell)
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-		x += 3
+		x += 3 + self.extraSpaceLeft
 		y += 3
+		if self.extraSpace and not self.compact:
+			y += (self.extraSpace / 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
-		grey = 180
-		if rowdata['closed']:
-			grey = 150
 
-		# STEP
-		link_type = rowdata['linked_entity_type']
-		step = rowdata['step']
-		if not step and rowdata['author'] \
-		   and rowdata['author'].lower() in ('unit','morten.s','janne'):
-			# solan hack
-			step = 'shoot'
-		if link_type:
-			stepIcon = self._steps[link_type].get(step)
-			if stepIcon:
-				painter.drawPixmap(x,y, stepIcon)
+		# paint step icon
+		step = self._paintStepIcon(painter, rowdata, y, x)
 
-		noteType = rowdata['type']
-		if noteType:
-			painter.drawPixmap(r-16,y, self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 17
-		else:
-			rightIconOffset = 0
-		painter.save()
+		# paint type icon
+		rightIconOffset = self._paintTypeIcon(painter, rowdata, y, r)
 
-		if rowdata['closed']:
-			painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+		# paint subject text
+		rightTextOffset, rightTextStart = \
+		    self._drawSubjectText(painter, rowdata, r, x, y, align, rightIconOffset, step)
 
-		# SUBJECT
-		font = Qg.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		painter.setFont(font)
+		# paint content text
+		if rowdata['content'] and not self.compact:
+			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
+			painter.drawText(x, y+16, w, 16, align, content)
 
-		subject = rowdata['subject']
-		if subject:
-			subject = subject.capitalize()
-		elif rowdata['step']:
-			subject = rowdata['step'].capitalize()
-
-		fontMetrics = QtGui.QFontMetrics(font)
-		rightTextOffset = fontMetrics.width(rowdata['author'])
-		rightTextStart = r-rightTextOffset-rightIconOffset
-
-##		painter.drawText(x+18, y, rightTextStart-25, 20,
-##	                     align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
-		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
-		painter.drawText(x + iconWidth, y,
-		                 rightTextStart-25, 20, align,
-		                 subject)
-##		                 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
-
-		painter.restore()
-		painter.save()
-
-		# AUTHOR
-		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+		# paint author text
+		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
 		if not rowdata['closed']:
 			painter.restore()
 
-		if rowdata['content']:
-			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
-			painter.drawText(x, y+16, w, 16, align, content)
-
 		if rowdata['closed']:
 			painter.restore()
+
+	def _paintStepIcon(self, painter, rowdata, y, x):
+		link_type = rowdata['linked_entity_type']
+		step = rowdata['step']
+		if not step and rowdata['author'] \
+	       and rowdata['author'].lower() in ('unit','morten.s','janne'):
+			# solan hack
+			step = 'shoot'
+		if link_type:
+			stepIcon = self._steps[link_type].get(step)
+			if stepIcon:
+				painter.drawPixmap(x,y, stepIcon)
+		return step
+
+	def _paintTypeIcon(self, painter, rowdata, y, r):
+		noteType = rowdata['type']
+		if noteType:
+			painter.drawPixmap(r-16-self.extraSpaceRight, y,
+		                       self._icons['type'][noteType].QPixmap)#.getQPixmap()
+			rightIconOffset = 17 + self.extraSpaceRight
+		else:
+			rightIconOffset = 0
+		painter.save()
+		return rightIconOffset
+
+	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
+		subject = rowdata['subject']
+		if subject:
+			subject = subject.capitalize()
+		elif rowdata['step']:
+			subject = rowdata['step'].capitalize()
+
+		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
+		rightTextStart = r-rightTextOffset-rightIconOffset
+
+		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
+
+		painter.setFont(self.subjectFont)
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+
+		painter.drawText(x + iconWidth, y,
+	                     rightTextStart-25, 20, align,
+	                     subject)
+
+		# remove bold font, reapply color
+		painter.restore()
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+		painter.save()
+		return rightTextOffset, rightTextStart
 
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
-		#	return Qc.QSize(1, 18)
-		return Qc.QSize(1, 38)
+		#	return QtCore.QSize(1, 18)
+		if self.compact:
+			return QtCore.QSize(1, 25)
+		return QtCore.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
-		if QtGui.qt5:
+		if QtGui.qt5 or self.compact:
 			return
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
 
-		# draw the lines
+		x=150
+		pen = QPen(QColor(x,x,x))
+		pen.setWidthF(0.4)
+		painter.setPen(pen)
+
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		#lines.append(Qc.QLine(x, y, x, b))
-		lines.append(Qc.QLine(x, b, r, b))
-		#lines.append(Qc.QLine(x, y, r, y))
-		#lines.append(Qc.QLine(r, y, r, b))
+		lines.append(QtCore.QLine(x, b, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()
+
+
+	def getColors(self, painter, option, index, cell, *x, **xx):
+		columnCode = cell._columnConfig['code']
+		fontColor = self.cachedColors()['fontColor']
+
+		HOVER = self.delegateConfig['hoverRows']\
+		    and (option.state & QtGui.QStyle.State_MouseOver)\
+		    and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
+
+		if self.delegateConfig['highlightSelectedRow']\
+		     and (option.state & QtGui.QStyle.State_Selected):
+			if index.row() % 2==0:
+				backgroundColor = self.cachedColors()['rowSelectedDark']
+				if HOVER:
+					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
+			else:
+				backgroundColor = self.cachedColors()['rowSelected']
+				if HOVER:
+					backgroundColor = self.cachedColors()['rowSelected_hover']
+
+			self.__colorWhere = 2
+
+		elif HOVER:
+			if index.row() % 2==0:
+				backgroundColor = self.cachedColors()['rowHover']
+			else:
+				backgroundColor = self.cachedColors()['rowHover']
+			self.__colorWhere = 8
+
+		else:
+			# default colors
+			if index.row()%2==0:
+				# dark/light are wrong!
+				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
+				backgroundColor = self.cachedColors('note:rowLight')  # 57
+				return fontColor, QtGui.QBrush(QColor(70,70,70))
+				self.__colorWhere = 9
+			else:
+				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
+				backgroundColor = self.cachedColors('note:rowDark')  # 65
+				return fontColor, QtGui.QBrush(QColor(65,65,65))
+				self.__colorWhere = 10
+
+		return fontColor, backgroundColor.qbrush
+	
+	def cachedColors(self, color=''):
+		gridColors = config_gui.look['colors']['grid']
+		if not hasattr(self, '_cachedColors'):
+			self._cachedColors = {
+			    'rowSelected':     Color2(gridColors['rowSelected']),
+			    'rowHover':        Color2(gridColors['rowHover']),
+			    'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
+			    'font_QColor':     Color2(gridColors['text']).qcolor,
+			    'textDimmed':      QtGui.QColor(175,175,175),
+
+			    'rowLightRefactor': Color2(gridColors['rowLight']),
+			    'rowDarkRefactor':  Color2(gridColors['rowDark']),
+
+			    'note:rowLight': Color2(gridColors['rowLight']),
+			    'note:rowDark':  Color2(gridColors['rowDark']),
+
+			    'gridLines':        Color2(gridColors['gridLines']),
+			    'textDimmed':       QtGui.QColor(175,175,175),
+			    'veryDimmed':       QtGui.QColor(140,140,140)
+			}
+			# hard coded hack to use lighter hover and selection colors if light gui
+			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
+				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
+				self._cachedColors['rowSelected'] = Color2(gridColors['light:rowSelected'])
+
+			self._cachedColors['rowSelectedDark']       = self._cachedColors['rowSelected'].hsvChange(200, 0, 10)
+			self._cachedColors['rowSelected_hover']     = self._cachedColors['rowSelected'].hsvChange(0, 10, 23)
+			self._cachedColors['rowSelectedDark_hover'] = self._cachedColors['rowSelectedDark'].hsvChange(0, 10, 23)
+			self._cachedColors['rowVerticalSelect']     = self._cachedColors['rowSelected'].hsvChange(0, 20, 0)
+			self._cachedColors['rowVerticalSelectDark'] = self._cachedColors['rowSelected'].hsvChange(0, 20, 10)
+
+		if color:
+			return self._cachedColors[color]
+		else:
+			return self._cachedColors
