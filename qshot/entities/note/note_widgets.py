@@ -176,14 +176,15 @@ class ButtonMenu(QtGui.QMenu):
 class DroppableFrame(QtGui.QFrame):
 	receivedDrop = QtCore.pyqtSignal(str)
 	requestResize = QtCore.pyqtSignal()
+	_highlightWhenDragging = False
 
 	_log = register_logger(_LOGNAME+'.')
 	_log.debug2 = _log.debug if _note.LOTSALOG_AND_THEN_SOME else lambda x: x
 
 	def __init__(self,parent):
 		super(DroppableFrame, self).__init__(parent)
-		#note_widget.gui.note_picture.resizeThumbnail()
-
+		if self._highlightWhenDragging:
+			self.setStyleSheet('DroppableFrame{border: 1px solid rgb(171,77,77);background-color:blue}')
 
 	def dragEnterEvent(self, e):
 		self._log.debug2('')
@@ -195,12 +196,17 @@ class DroppableFrame(QtGui.QFrame):
 		elif mime.hasUrls():
 			url = mime.urls()[0].toLocalFile().lower()
 			if url.split('.')[-1] in 'jpg jpeg png gif tga tif tiff exr dpx'.split(' '):
+				if self._highlightWhenDragging:
+					self.setStyleSheet('QFrame{border: 1px solid rgb(77,77,77);}')
 				e.accept()
 		super(self.__class__, self).dragEnterEvent(e)
 
 	def dragLeaveEvent(self, e):
 		self._log.debug2('')
 		e.accept()
+		if self._highlightWhenDragging:
+			self.setStyleSheet('QFrame{border: 1px solid transparent;}')
+		self.repaint()
 		super(self.__class__, self).dragLeaveEvent(e)
 
 	def dropEvent(self, e):
@@ -219,6 +225,8 @@ class DroppableFrame(QtGui.QFrame):
 			print pprint.pformat(sourcedata)
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
+		self.setStyleSheet('border: 1px solid transparent')
+		self.repaint()
 		super(self.__class__, self).dropEvent(e)
 
 	def resizeEvent(self, event):

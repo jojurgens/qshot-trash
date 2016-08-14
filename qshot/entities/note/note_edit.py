@@ -121,6 +121,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				box.resizeThumbnail()
 		gui._row4_noteTextWidgets.requestResize.connect(
 		    lambda: resizeThumbnailBanana())
+		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
+		gui._row4_noteTextWidgets.hideEvent = \
+		    lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
 		# Call self._onEditingStuff when editing existing note
 		for textEdit in [gui.f_subject_edit, gui.f_content_edit]:
