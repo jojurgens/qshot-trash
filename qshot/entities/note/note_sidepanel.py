@@ -393,6 +393,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.addWidget(self.widgets['edit_area'])
 			self.splitter.setStretchFactor(1,100)
 
+
 	def _build_header(self): # gui
 		self._log.debug('')
 		self.headerWidget = NotePanelHeader(self)
@@ -700,6 +701,7 @@ if __name__=='__main__':
 
 
 	demoWidget = NoteDemo()
+	demoWidget.resize(600,900)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
 	demoWidget.show()

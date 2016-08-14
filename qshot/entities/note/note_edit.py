@@ -30,6 +30,7 @@ import qshot.entities.note._base_classes as _base_classes
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
+
 def _hideEvent_(class_, slef, event):
 	# Silly debug hack
 	if class_ is None:
@@ -75,7 +76,22 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
 		self._emailThreads = []
+		self.build()
+		self._connectSignals()
 
+	def _connectSignals(self):
+		gui = self.gui
+		gui.button_save_edited_note.clicked.connect(
+		    lambda *x: self.save_note(set_focus_to_grid=True))
+		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
+		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
+		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
+		gui.button_reply_save.clicked[bool].connect(self.saveReply)
+##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
+		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
+		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
+
+	def build(self):
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
@@ -86,9 +102,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		for i in range(5):
 			self._addAttachmentButton(i+1)
-
-		gui._row4_noteTextWidgets.receivedDrop.connect(self._on_received_drop)
-		gui._row4_noteTextWidgets.hideEvent = lambda e: _hideEvent_(None, gui._row4_noteTextWidgets, e)
 
 		# Set up button menus (status, type, step, to)
 		ty, prj = self.config_page['page_type'], self.config_page['projectname']
@@ -105,16 +118,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
 		self._addCopyPasteButton()
-
-		gui.button_save_edited_note.clicked.connect(
-		    lambda *x: self.save_note(set_focus_to_grid=True))
-		gui.button_save_new_note.clicked.connect(  lambda *x: self.save_note(creating_new=True))
-		gui.button_cancel_edit_note.clicked.connect(lambda *x: self.cancelWriting())
-		gui.button_cancel.clicked.connect(lambda *x: self.cancelWriting())
-		gui.button_reply_save.clicked[bool].connect(self.save_reply)
-##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
-		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
-		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
 		def resizeThumbnailBanana():
 			for box in self.picture_boxes:
@@ -144,11 +147,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
 		gui.button_reload = self.APP.build_reload_button()
-		gui._scrollAreaWidgetContents3.layout().addWidget(gui.button_reload)
+		gui._scrollAreaWidgetContents3.layout().insertWidget(0, gui.button_reload)
 
 		gui.button_wing = self.APP.build_wing_button()
-		gui._scrollAreaWidgetContents3.layout().addWidget(gui.button_wing)
+		gui._scrollAreaWidgetContents3.layout().insertWidget(1, gui.button_wing)
 
+		# make dicts of all widgets in gui
 		self.widgets = {}
 		not_widgets = {}
 		for name,widget in gui.__dict__.items():
@@ -321,10 +325,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		else:
 ##			isEditing = False
 		if note_or_reply.lower()=='note':
-		if self.isEditing():
-			self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
-		else:
-			self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
+			if self.isEditing():
+				self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
+			else:
+				self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
 		else:# self.gui.add_reply_textedit.hasFocus():
 			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
 
@@ -614,6 +618,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
+				box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 				lay = self.gui._row7_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
