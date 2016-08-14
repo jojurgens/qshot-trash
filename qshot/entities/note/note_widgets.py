@@ -248,7 +248,7 @@ class DroppableFrame(QtGui.QFrame):
 			print pprint.pformat(sourcedata)
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
-		if shame._highlightWhenDragging:
+		if self._highlightWhenDragging:
 			self.setStyleSheet('border: 1px solid transparent')
 		self.repaint()
 		super(self.__class__, self).dropEvent(e)

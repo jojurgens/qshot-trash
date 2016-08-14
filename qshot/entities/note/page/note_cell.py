@@ -2,15 +2,16 @@
 
 import os, time
 from qshot.qt import QtCore,QtGui,Qt
-from qshot.qt.QtGui import QColor
-qshot.BETA_26
-Qc,Qg = QtCore, QtGui
+from qshot.qt.QtGui import QColor, QPen
 from qshot.qt.color import Color2
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
-import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
+if qshot.QSHOT_3:
+	import qshot.entities.qgrid_entities as qgrid_entities
+else:
+	import qshot.entities.qgrid as qgrid_entities
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
@@ -219,15 +220,15 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
 
-		self.subjectFont = Qg.QFont()
+		self.subjectFont = QtGui.QFont()
 		self.subjectFont.setWeight(75)
 		self.subjectFont.setBold(True)
 		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
-		self.subjectPens = [QtGui.QPen(self.cachedColors('fontColor')),
-		                    QtGui.QPen(self.cachedColors('veryDimmed'))]
+		self.subjectPens = [QPen(self.cachedColors('fontColor')),
+		                    QPen(self.cachedColors('veryDimmed'))]
 
-		self.authorPen = QtGui.QPen(QtGui.QColor(170,170,170))
-		self.authorDarkPen = QtGui.QPen(QtGui.QColor(170,170,170))
+		self.authorPen = QPen(QColor(170,170,170))
+		self.authorDarkPen = QPen(QColor(170,170,170))
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
@@ -235,8 +236,10 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		if qshot.BETA_3:
+		if qshot.QSHOT_3:
 			cell = item.getRowCell(index.column(), eager=True)
+		else:
+			cell = item.itemData[index.column()]
 		rowdata = item._sourceData_
 
 		self.paintBackground(painter, option, index, cell)
@@ -322,17 +325,17 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		# remove bold font, reapply color
 		painter.restore()
 		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
+		painter.setPen(QPen(self.cachedColors('fontColor')))
 		painter.save()
 		return rightTextOffset, rightTextStart
 
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
-		#	return Qc.QSize(1, 18)
+		#	return QtCore.QSize(1, 18)
 		if self.compact:
-			return Qc.QSize(1, 25)
-		return Qc.QSize(1, 38 + self.extraSpace)
+			return QtCore.QSize(1, 25)
+		return QtCore.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if QtGui.qt5 or self.compact:
@@ -342,14 +345,14 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.setBrush(Qt.NoBrush)
 
 		x=150
-		pen = QtGui.QPen(QtGui.QColor(x,x,x))
+		pen = QPen(QColor(x,x,x))
 		pen.setWidthF(0.4)
 		painter.setPen(pen)
 
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		lines.append(Qc.QLine(x, b, r, b))
+		lines.append(QtCore.QLine(x, b, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()
@@ -389,12 +392,12 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 				# dark/light are wrong!
 				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
 				backgroundColor = self.cachedColors('note:rowLight')  # 57
-				return fontColor, QtGui.QBrush(QtGui.QColor(70,70,70))
+				return fontColor, QtGui.QBrush(QColor(70,70,70))
 				self.__colorWhere = 9
 			else:
 				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
 				backgroundColor = self.cachedColors('note:rowDark')  # 65
-				return fontColor, QtGui.QBrush(QtGui.QColor(65,65,65))
+				return fontColor, QtGui.QBrush(QColor(65,65,65))
 				self.__colorWhere = 10
 
 		return fontColor, backgroundColor.qbrush

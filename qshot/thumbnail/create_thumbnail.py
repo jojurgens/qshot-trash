@@ -50,7 +50,11 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 	TODO: Fix æøå issues
 	"""
 	if not entity_type:
-		entity_type = entity['entity_type']
+		if isinstance(entity, m.Base):
+			entity_type = entity.__tablename__
+		else:
+			entity_type = entity['entity_type']
+
 	if save_to_database:
 		if entity:
 			entity = api.resolve_one(entity_type, entity)
@@ -98,6 +102,7 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 		raise qshot.ArgumentError('Missing source path')
 
 	source = Path(source)
+	# bug: shame.thumbnail_path_2015 fails if save_to_database=False and entity_id not given
 	thumbpaths = shame.thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	if not target:
 		target = thumbpaths['path'] % target_width

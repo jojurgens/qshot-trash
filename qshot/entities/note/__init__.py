@@ -1,5 +1,3 @@
- # note branch
- 
 DISABLE_INACTIVE_PROJECTS = False
 ENABLE_DISABLE_FORM = True
 SET_NOTE_STATUS = False

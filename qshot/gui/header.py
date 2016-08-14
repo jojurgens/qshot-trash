@@ -808,7 +808,7 @@ class NoteCountThread(QtCore.QThread):
 	got_count = QtCore.pyqtSignal(list, list)
 	def __init__(self, parent, sleep_seconds):
 		super(NoteCountThread, self).__init__(parent)
-		self.sleep_seconds = 1
+		self.sleep_seconds = sleep_seconds
 
 	def run(self):
 		# Do not execute queries here, just tell the main thread to do stuff?
@@ -816,7 +816,7 @@ class NoteCountThread(QtCore.QThread):
 			import qshot.entities.note.page.note_page_scratch
 			all_notes, new_notes = \
 				qshot.entities.note.page.note_page_scratch.get_user_note_count()
-			print 'got it', len(all_notes), len(new_notes)
+			#print 'got it', len(all_notes), len(new_notes)
 			self.got_count.emit(all_notes, new_notes)
 			time.sleep(self.sleep_seconds)
 

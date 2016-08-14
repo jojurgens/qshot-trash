@@ -49,7 +49,6 @@ if LOG_TO_FILE:
 # ==============================================================================
 
 # enable beta features
-
 BETA_26 = {
     'note_email':    False,
     'filestructure':  USERNAME in ('jo','joju','raymond','frode'),

@@ -12,6 +12,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 BASE = 55
 WINDOW = 65
 TEXT = 220
+VERY_DARK = False
 
 _NOISY = False
 
@@ -35,9 +36,9 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': BASE,
+        'base': [33,33,35] if VERY_DARK else BASE,
 
-        'window': WINDOW,
+        'window': [42,42,45] if VERY_DARK else WINDOW,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
@@ -64,11 +65,8 @@ look = sdict(**{
         'highlight': (57,81,114),# same as grid.rowSelectedBlue
 
         'viewHighlight': (72,78,94),# focus border on grids
-        'viewBackground': 60,# QTreeView,part with no rows
+        'viewBackground': 45 if VERY_DARK else 60,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
-
-        # a few specific colors used by the stylesheet
-        #'scrollBarHandle':
 
         'grid': {
             # colors must be tuples or string - if it's just a single int, Qt named colors will be used
@@ -81,6 +79,9 @@ look = sdict(**{
 	        'rowHover':    (36,50,87),
 	        'hoverCells':  (62,76,52),
 
+            'note:rowLight': (255,251,209),
+            'note:rowDark':  (218,234,254),
+
             'light:rowHover': (255,251,209),
             'light:rowSelected': (218,234,254),
 
@@ -90,11 +91,10 @@ look = sdict(**{
 
 
         'accordion':{
-            'show_border': _NOISY,
-            'border_color': 11,# w:200
-
-            'fill_header':    True,
-            'headerColor':     (50,50,50),# w (136,201,134)
+            'show_border':     _NOISY,
+            'border_color':    11,
+            'fill_header':     True,
+            'headerColor':     (22,22,22) if VERY_DARK else (50,50,50),# w (136,201,134)
             'borderColor':     (58,58,58),# w (136,201,134)
             'textColor':       (200,200,200),# w (93,174,90)
             'highlightColor':  (110,192,255),
@@ -148,7 +148,8 @@ look = sdict(**{
             background-color: rgb(245, 245, 245);
             border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': 'background-color: rgb(23,23,23);',# 185
+        'header_subBar': ('background-color: rgb(1,1,12);' if VERY_DARK
+                          else 'background-color: rgb(23,23,23);' ),
 
         'header_buttons': '''
             QPushButton{
@@ -240,6 +241,25 @@ look = sdict(**{
                  }"""][_no_chrome_combo]
     },
 })
+if VERY_DARK:
+		look['colors']['grid'].update({
+		# colors must be tuples or string - if it's just a single int, Qt named colors will be used
+		'gridLines':   (BASE,BASE,BASE),
+		'gridLines':   (BASE,BASE,BASE),
+		'rowLight':    (50,50,50),
+		'rowDark':     (45,45,45),
+		'text':        (TEXT, TEXT, TEXT),
+		'rowSelected': (1,1,1),
+		'rowSelectedBlue': (1,1,1),
+		'rowHover':    (36,50,87),
+		'hoverCells':  (62,76,52),
+
+		'light:rowHover': (255,251,209),
+		'light:rowSelected': (218,234,254),
+
+		# This is set by the interactive color editor gui, to force updating the delegates' cached colors:
+		'colors_updated_by_gui': False,
+		})
 
 PRETTY_BLUE = 4
 if PRETTY_BLUE==1:
