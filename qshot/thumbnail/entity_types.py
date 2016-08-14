@@ -31,7 +31,8 @@ def create_note_thumbnail(note, path):
 			_traceback()
 			raise Exception('Received call from unknown function')
 
-	thumb = crthumb.create(note,
+	thumb = crthumb.create(entity = note,
+	                       entity_id = note.id,
 	                       source = path,
 	                       fit = 'none',
 	                       error_callback = lambda *x: _error_message(widget, *x),

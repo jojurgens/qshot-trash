@@ -47,7 +47,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('hack',          '.',         'str',    False,   {'width':15, 'hidden':True, 'private':True}),
 			('id',            '',          'id',     False,   {'hidden':  True}),
 
-		    FilmStripColumn(width=43),
+		    FilmStripColumn(width=43, hidden=junior),
 
 			('type',          '',          'str',    False,   {'cellClass': note_cell.NoteIconCell,
 		                                                       'cellDelegateClass': qgrid_entities.IconTextDelegate,

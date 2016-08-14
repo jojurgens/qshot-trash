@@ -20,6 +20,12 @@ import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
+QGROUPS = False
+if QGROUPS:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
+else:
+	_widgetOrQGroup = note_widgets._widgetOrQGroup_WIDGET
+
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
@@ -391,8 +397,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.setStretchFactor(1,100)
 
 
-	def __build_3_0(self): # gui
-		self.__debug('')
+	def __build(self): # gui
+		self._log.debug('')
 		self.headerWidget = NotePanelHeader(self)
 		self.GRID = self._build_grid()
 
@@ -422,6 +428,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		cb.clicked[bool].connect(self.toggleShowClosedNotes)
 		cb.setFocusPolicy(Qt.NoFocus)
 		cb.hide()
+
 		if REDESIGN:
 			checkBoxLayout = QtGui.QHBoxLayout()
 			checkBoxLayout.setContentsMargins(0,5,0,0)
@@ -522,7 +529,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.GRID.HACK_ON_LOAD_CALLBACK = self._grid_on_load_callback_hack
 
 		self.GRID.add_view()
-		#self.GRID.view().header().hide()
+		self.GRID.view().header().hide()
 		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)

@@ -210,12 +210,10 @@ class LoadManager(object):
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible
-		import qshot.entities.note.note_sidepanel_scratch as note_sidepanel_scratch
-		if CONFIG.debug['reload_notes']:
-			reload(note_sidepanel_scratch)#
+		# temp hack 2016-08-14
+		notePanel = self.page.notePanel()
 		if not sourcedata:
-			self.page.notePanel().clearNotes()
-##			note_sidepanel_scratch.PANEL_clear(self.page.notePanel())
+			notePanel.clearNotes()
 			return
 
 		self.__log.info('call load on NotePanel')
@@ -231,8 +229,8 @@ class LoadManager(object):
 				sourcedata['linked_entity'] = {
 				    'entity_type': 'Asset',
 				    'id': sourcedata['asset_id']}
-					
-		self.page.note_widget.load(self.page.page_type, sourcedata) #  note branch
+
+		notePanel.load(self.page.page_type, sourcedata) #  note branch
 
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
