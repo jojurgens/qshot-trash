@@ -2,7 +2,10 @@
 
 import os, time
 from qshot.qt import QtCore,QtGui,Qt
+from qshot.qt.QtGui import QColor
+qshot.BETA_26
 Qc,Qg = QtCore, QtGui
+from qshot.qt.color import Color2
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
@@ -76,7 +79,6 @@ class AuthorDateSummary(qshot.qgrid.data.Cell):
 			self.value_display = '<font color=grey>%s<br>%s</font>' % (author, datestr)
 		else:
 			self.value_display = '%s<br><font color=grey>%s</font>' % (author, datestr)
-
 		self.value_sort = datestr
 
 		self._time = time.time()-tm
@@ -93,7 +95,7 @@ class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-from qshot.qt.color import Color2
+
 class ContentCell(qshot.qgrid.data.Cell):
 	grey = Color2('grey')
 	_lazy = True
@@ -137,7 +139,6 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 		return self.value_display
 	setGridDatax = set_data
 
-
 	def PIXMAP(self, icon):
 		if str(icon) not in self._pixmaps:
 			self._pixmaps[str(icon)] = icon.getQPixmap()
@@ -146,6 +147,7 @@ class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
 
 
 #-------------------------------------------------------------------------------
+
 class EntityCell(qshot.qgrid.data.Cell):
 	_pixmaps = {}
 	_icons = {
@@ -193,6 +195,7 @@ class ProjectEntityCell(EntityCell):
 
 class ProjectEntityDelegate(qgrid_entities.IconTextDelegate):
 	pass
+
 class AllShitCell(NoteIconCell):
 	pass
 
@@ -204,16 +207,17 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	grey = 180
 	greyDark = 150
 	_icons = _ICONS
+
 	def __init__(self, *args, **kwargs):
 		super(AllShitDelegate, self).__init__(*args, **kwargs)
 		if not self._icons:
 			self.__class__._icons = qicons.noteIcons()
+		self.compact = False
 		self.delegateConfig['showColumnBorders'] = True
 		self._steps = {}
 		for etype in ('Shot','Sequence','Asset'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
-
 
 		self.subjectFont = Qg.QFont()
 		self.subjectFont.setWeight(75)
@@ -222,15 +226,18 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		self.subjectPens = [QtGui.QPen(self.cachedColors('fontColor')),
 		                    QtGui.QPen(self.cachedColors('veryDimmed'))]
 
+		self.authorPen = QtGui.QPen(QtGui.QColor(170,170,170))
+		self.authorDarkPen = QtGui.QPen(QtGui.QColor(170,170,170))
+
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
 		item = index.internalPointer()#.itemData[index.column()]
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		cell = item.getRowCell(index.column(), eager=True)
+		if qshot.BETA_3:
+			cell = item.getRowCell(index.column(), eager=True)
 		rowdata = item._sourceData_
-		#kuk = cell.value_display
 
 		self.paintBackground(painter, option, index, cell)
 
@@ -238,72 +245,28 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
 		x += 3 + self.extraSpaceLeft
 		y += 3
-		if self.extraSpace:
+		if self.extraSpace and not self.compact:
 			y += (self.extraSpace / 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
-		grey = self.greyDark if rowdata['closed'] else self.grey
 
-		# STEP
-		link_type = rowdata['linked_entity_type']
-		step = rowdata['step']
-		if not step and rowdata['author'] \
-		   and rowdata['author'].lower() in ('unit','morten.s','janne'):
-			# solan hack
-			step = 'shoot'
-		if link_type:
-			stepIcon = self._steps[link_type].get(step)
-			if stepIcon:
-				painter.drawPixmap(x,y, stepIcon)
+		# paint step icon
+		step = self._paintStepIcon(painter, rowdata, y, x)
 
-		noteType = rowdata['type']
-		if noteType:
-			painter.drawPixmap(r-16-self.extraSpaceRight, y,
-			                   self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 17 + self.extraSpaceRight
-		else:
-			rightIconOffset = 0
-		painter.save()
+		# paint type icon
+		rightIconOffset = self._paintTypeIcon(painter, rowdata, y, r)
 
-		subject = rowdata['subject']
-		if subject:
-			subject = subject.capitalize()
-		elif rowdata['step']:
-			subject = rowdata['step'].capitalize()
+		# paint subject text
+		rightTextOffset, rightTextStart = \
+		    self._drawSubjectText(painter, rowdata, r, x, y, align, rightIconOffset, step)
 
-		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
-		rightTextStart = r-rightTextOffset-rightIconOffset
-
-##		painter.drawText(x+18, y, rightTextStart-25, 20,
-##	                     align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
-		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
-
-		# draw subject
-		textColor = (self.cachedColors('veryDimmed') if rowdata['closed']
-			         else self.cachedColors('fontColor'))
-
-		painter.setFont(self.subjectFont)
-		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
-
-		painter.drawText(x + iconWidth, y,
-		                 rightTextStart-25, 20, align,
-		                 subject)
-##		                 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
-
-		# remove bold font, reapply color
-		painter.restore()
-		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
-		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
-		painter.save()
-
-		if rowdata['content']:
+		# paint content text
+		if rowdata['content'] and not self.compact:
 			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
 			painter.drawText(x, y+16, w, 16, align, content)
 
-
-		# AUTHOR
-		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+		# paint author text
+		painter.setPen(self.authorDarkPen if rowdata['closed'] else self.authorPen)
 		painter.drawText(rightTextStart, y,
 		                 rightTextOffset-2, 20,
 		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
@@ -313,36 +276,80 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		if rowdata['closed']:
 			painter.restore()
 
+	def _paintStepIcon(self, painter, rowdata, y, x):
+		link_type = rowdata['linked_entity_type']
+		step = rowdata['step']
+		if not step and rowdata['author'] \
+	       and rowdata['author'].lower() in ('unit','morten.s','janne'):
+			# solan hack
+			step = 'shoot'
+		if link_type:
+			stepIcon = self._steps[link_type].get(step)
+			if stepIcon:
+				painter.drawPixmap(x,y, stepIcon)
+		return step
+
+	def _paintTypeIcon(self, painter, rowdata, y, r):
+		noteType = rowdata['type']
+		if noteType:
+			painter.drawPixmap(r-16-self.extraSpaceRight, y,
+		                       self._icons['type'][noteType].QPixmap)#.getQPixmap()
+			rightIconOffset = 17 + self.extraSpaceRight
+		else:
+			rightIconOffset = 0
+		painter.save()
+		return rightIconOffset
+
+	def _drawSubjectText(self, painter, rowdata, r, x, y, align, rightIconOffset, step):
+		subject = rowdata['subject']
+		if subject:
+			subject = subject.capitalize()
+		elif rowdata['step']:
+			subject = rowdata['step'].capitalize()
+
+		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
+		rightTextStart = r-rightTextOffset-rightIconOffset
+
+		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
+
+		painter.setFont(self.subjectFont)
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+
+		painter.drawText(x + iconWidth, y,
+	                     rightTextStart-25, 20, align,
+	                     subject)
+
+		# remove bold font, reapply color
+		painter.restore()
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
+		painter.save()
+		return rightTextOffset, rightTextStart
+
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
 		#	return Qc.QSize(1, 18)
+		if self.compact:
+			return Qc.QSize(1, 25)
 		return Qc.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
-		if QtGui.qt5:
+		if QtGui.qt5 or self.compact:
 			return
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-##		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
-##		painter.setPen(Qg.QColor(99,99,99))
-##		x = 40
-##		painter.setPen(Qg.QColor(33,33,33))
 
 		x=150
-		pen = QtGui.QPen(QtGui .QColor(x,x,x))
+		pen = QtGui.QPen(QtGui.QColor(x,x,x))
 		pen.setWidthF(0.4)
 		painter.setPen(pen)
 
-		# draw the lines
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		#lines.append(Qc.QLine(x, y, x, b))
 		lines.append(Qc.QLine(x, b, r, b))
-		#lines.append(Qc.QLine(x, y, r, y))
-		#lines.append(Qc.QLine(r, y, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()
