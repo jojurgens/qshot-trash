@@ -82,8 +82,6 @@ class Ui_Form(object):
 		self.horizontalLayout_7 = QtGui.QHBoxLayout()
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
-		spacerItem1 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem1)
 		self.f_content = AutoSizeTextEdit(Form)
 		self.f_content.setMaximumSize(QtCore.QSize(16777215, 24))
 		font = QtGui.QFont()

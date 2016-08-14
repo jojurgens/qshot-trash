@@ -455,7 +455,20 @@ class Ui_Form(object):
 
 		self._horizontalLayout_5.addWidget(self.button_close_note)
 		self._verticalLayout_7.addWidget(self._row6_toolsEditClose)
-		self._row7_replyBoxes = QtGui.QWidget(self._scrollAreaWidgetContents)
+		self.widget = QtGui.QWidget(self._scrollAreaWidgetContents)
+		self.widget.setMinimumSize(QtCore.QSize(0, 66))
+		self.widget.setObjectName(_fromUtf8("widget"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.widget)
+		self.horizontalLayout.setMargin(0)
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		spacerItem7 = QtGui.QSpacerItem(20, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem7)
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		self._row7_replyBoxes = QtGui.QWidget(self.widget)
 		self._row7_replyBoxes.setObjectName(_fromUtf8("_row7_replyBoxes"))
 
 		self._verticalLayout = QtGui.QVBoxLayout(self._row7_replyBoxes)
@@ -467,8 +480,8 @@ class Ui_Form(object):
 		self._replyBoxes_placeholder.setObjectName(_fromUtf8("_replyBoxes_placeholder"))
 
 		self._verticalLayout.addWidget(self._replyBoxes_placeholder)
-		self._verticalLayout_7.addWidget(self._row7_replyBoxes)
-		self._row8_writeReply = _NoteWidget(self._scrollAreaWidgetContents)
+		self.verticalLayout.addWidget(self._row7_replyBoxes)
+		self._row8_writeReply = _NoteWidget(self.widget)
 		self._row8_writeReply.setObjectName(_fromUtf8("_row8_writeReply"))
 
 		self._verticalLayout_6 = QtGui.QVBoxLayout(self._row8_writeReply)
@@ -487,7 +500,7 @@ class Ui_Form(object):
 
 		self._verticalLayout_5 = QtGui.QVBoxLayout(self._frame_add_reply)
 		self._verticalLayout_5.setSpacing(5)
-		self._verticalLayout_5.setContentsMargins(5, 5, 0, 5)
+		self._verticalLayout_5.setContentsMargins(0, 5, 0, 5)
 		self._verticalLayout_5.setObjectName(_fromUtf8("_verticalLayout_5"))
 
 		self.add_reply_textedit = AutoSizeTextEdit(self._frame_add_reply)
@@ -521,8 +534,8 @@ class Ui_Form(object):
 		self.xx_lineEdit_6.setObjectName(_fromUtf8("xx_lineEdit_6"))
 
 		self._horizontalLayout_6.addWidget(self.xx_lineEdit_6)
-		spacerItem7 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_6.addItem(spacerItem7)
+		spacerItem8 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_6.addItem(spacerItem8)
 		self.button_reply_cancel = _NoteButton(self._replySaveCancel_buttonRow)
 		self.button_reply_cancel.setEnabled(True)
 		self.button_reply_cancel.setMinimumSize(QtCore.QSize(66, 25))
@@ -554,13 +567,15 @@ class Ui_Form(object):
 
 		self._horizontalLayout_6.addWidget(self.button_reply_save)
 		self._verticalLayout_6.addWidget(self._replySaveCancel_buttonRow)
-		self._verticalLayout_7.addWidget(self._row8_writeReply)
-		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self._verticalLayout_7.addItem(spacerItem8)
+		self.verticalLayout.addWidget(self._row8_writeReply)
+		self.horizontalLayout.addLayout(self.verticalLayout)
+		self._verticalLayout_7.addWidget(self.widget)
 		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem9)
-		spacerItem10 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem10 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self._verticalLayout_7.addItem(spacerItem10)
+		spacerItem11 = QtGui.QSpacerItem(20, 60, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self._verticalLayout_7.addItem(spacerItem11)
 		self._scrollArea.setWidget(self._scrollAreaWidgetContents)
 		self._verticalLayout_8.addWidget(self._scrollArea)
 		self._verticalLayout_9.addWidget(self._mainWidget)
@@ -647,8 +662,8 @@ class Ui_Form(object):
 
 		self._horizontalLayout_10.addWidget(self.combo_to)
 		self._horizontalLayout_21.addLayout(self._horizontalLayout_10)
-		spacerItem11 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_21.addItem(spacerItem11)
+		spacerItem12 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_21.addItem(spacerItem12)
 		self._verticalLayout_9.addLayout(self._horizontalLayout_21)
 		self._widgetBottom = QtGui.QScrollArea(Form)
 		self._widgetBottom.setMaximumSize(QtCore.QSize(16777215, 22))
@@ -684,8 +699,8 @@ class Ui_Form(object):
 		self.xx_label_dirty.setObjectName(_fromUtf8("xx_label_dirty"))
 
 		self._horizontalLayout_4.addWidget(self.xx_label_dirty)
-		spacerItem12 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self._horizontalLayout_4.addItem(spacerItem12)
+		spacerItem13 = QtGui.QSpacerItem(60, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self._horizontalLayout_4.addItem(spacerItem13)
 		self.button_to = QtGui.QPushButton(self._scrollAreaWidgetContents3)
 		self.button_to.setMinimumSize(QtCore.QSize(20, 0))
 		self.button_to.setMaximumSize(QtCore.QSize(20, 15))
