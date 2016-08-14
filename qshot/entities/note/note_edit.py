@@ -129,7 +129,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		for textEdit in [gui.f_subject_edit, gui.f_content_edit]:
 			textEdit.CREATING_NOTE_HACK = False
 			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
-			textEdit.textChanged.connect(lambda: self._onEditingStuff())
+			textEdit.textChanged.connect(lambda: self._onEditingStuff('note'))
+		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('reply'))
+		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 		for typ in ('info','sticky','todo'):
 			icon = QtGui.QIcon()
@@ -304,7 +306,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		vis.set_create_note_mode(self, state, hide_reply_boxes)
 
 
-	def _onEditingStuff(self):
+	def _onEditingStuff(self, note_or_reply):
 		"""	This is *usually* called when user edits an existing note, but it may
 		also be called when user selects another note while previous note has
 		unsaved changes - or when user has been editing note, but value is reset
@@ -318,10 +320,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			isEditing = True
 ##		else:
 ##			isEditing = False
+		if note_or_reply.lower()=='note':
 		if self.isEditing():
 			self.set_create_note_mode('edit_note', 'NoteEditArea._onEditingStuff 1')
 		else:
 			self.set_create_note_mode('read_note', 'NoteEditArea._onEditingStuff 2')
+		else:# self.gui.add_reply_textedit.hasFocus():
+			self.set_create_note_mode('add_reply', 'NoteEditArea._onEditingStuff 3')
 
 
 
@@ -685,8 +690,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""Renamed from scratch.add_reply"""
 		self._log.debug('')
 		self.set_mode('add_reply', True)
-		self.gui.add_reply_textedit.setPlainText('')
-		self.verticalScrollBar().setSliderPosition(scroll.maximum())
+		self.gui.add_reply_textedit.setFocus(True)
+		scroll = self.gui._scrollArea.verticalScrollBar()
+		scroll.setSliderPosition(scroll.maximum())
 
 
 	def cancel_add_reply(self):
@@ -928,8 +934,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				#	print repr(err),'02e02i92'
 
 
-	def save_reply(self):
-		"""Renamed from NOTEEDIT_save_reply"""
+	def saveReply(self):
+		"""Renamed from NOTEEDIT_saveReply"""
 		self._log.info('')
 		self.set_mode('view', False)
 		current_node_id = self._note_values['id']
@@ -938,8 +944,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			#raise Exception('fisk i farta')
 			return
 
+		self.gui.add_reply_textedit.setText('')
+		self.DADDY.set_focus_to_grid()
+
 		def do_save(note_id, reply_text):
-			"""Renamed from DATA_save_reply"""
+			"""Renamed from DATA_saveReply"""
 			reply = m.Reply(code = str(dt.datetime.now()),
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
@@ -955,16 +964,14 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		# dont think this does anything
 		self.signal_reply_saved.emit(self._note_values['id'],
-				                     reply_id, 'NOTEEDIT_save_reply')
+				                     reply_id, 'NOTEEDIT_saveReply')
 
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
 
 		self.send_reply_mail(reply_text, reply_id)
 
-
-		if _note.SET_FOCUS_NOTE_GRID:
-			self.DADDY.set_focus_to_grid()
+		#if _note.SET_FOCUS_NOTE_GRID:
 
 	def send_reply_mail(self, reply_text, reply_id):
 		self._log.info('')

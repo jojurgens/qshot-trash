@@ -61,7 +61,9 @@ if 1:
 		gui._row6_toolsEditClose.setVisible(state in ('read_note','add_reply'))
 		#gui._row4_noteTextWidgets.setVisible('read_note' in state)# or state=='create_note')
 		gui._row5_saveCancel_editNote.setVisible('edit_note' in state)
-		gui._replySaveCancel_buttonRow.setVisible(state=='add_reply')
+
+		reply = state=='add_reply' or gui.add_reply_textedit.isDirty()
+		gui._replySaveCancel_buttonRow.setVisible(reply)
 
 		# deprecated stuff
 		for k in ('_label_to','combo_to','button_reopen_note','button_reply_add',

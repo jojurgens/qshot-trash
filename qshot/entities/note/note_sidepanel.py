@@ -460,7 +460,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			if self.box.isEditing() or self.box.isCreating():
 				self.box.save_note()
 			elif self.box.is_writing_reply():
-				self.box.save_reply()
+				self.box.saveReply()
 			else:
 				print 'Nothing to save'
 		if hotkey=='Ctrl+N':
