@@ -198,6 +198,11 @@ class AllShitCell(NoteIconCell):
 
 class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
+	extraSpace = 10
+	extraSpaceLeft = 2
+	extraSpaceRight = 2
+	grey = 180
+	greyDark = 150
 	_icons = _ICONS
 	def __init__(self, *args, **kwargs):
 		super(AllShitDelegate, self).__init__(*args, **kwargs)
@@ -214,8 +219,8 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		self.subjectFont.setWeight(75)
 		self.subjectFont.setBold(True)
 		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
-		self.subjectPens = [QtGui.QPen(self.cachedColors('veryDimmed')),
-		                    QtGui.QPen(self.cachedColors('fontColor'))]
+		self.subjectPens = [QtGui.QPen(self.cachedColors('fontColor')),
+		                    QtGui.QPen(self.cachedColors('veryDimmed'))]
 
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
@@ -231,13 +236,13 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 
 		rect = option.rect
 		x,y,w,r,b = rect.x(), rect.y(), rect.width(), rect.right(), rect.bottom()
-		x += 3
+		x += 3 + self.extraSpaceLeft
 		y += 3
+		if self.extraSpace:
+			y += (self.extraSpace / 2)
 
 		align = Qt.AlignLeft|Qt.AlignTop
-		grey = 180
-		if rowdata['closed']:
-			grey = 150
+		grey = self.greyDark if rowdata['closed'] else self.grey
 
 		# STEP
 		link_type = rowdata['linked_entity_type']
@@ -253,25 +258,12 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 
 		noteType = rowdata['type']
 		if noteType:
-			painter.drawPixmap(r-16,y, self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 17
+			painter.drawPixmap(r-16-self.extraSpaceRight, y,
+			                   self._icons['type'][noteType].QPixmap)#.getQPixmap()
+			rightIconOffset = 17 + self.extraSpaceRight
 		else:
 			rightIconOffset = 0
 		painter.save()
-
-##		if rowdata['closed']:
-##			#painter.setPen(QtGui.QPen(self.cachedColors('veryDimmed')))
-##			textColor = self.cachedColors('veryDimmed')
-##		else:
-##			#painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
-##			textColor = self.cachedColors('fontColor')
-
-##		# SUBJECT
-##		font = Qg.QFont()
-##		font.setWeight(75)
-##		font.setBold(True)
-
-
 
 		subject = rowdata['subject']
 		if subject:
@@ -287,8 +279,12 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
 
 		# draw subject
+		textColor = (self.cachedColors('veryDimmed') if rowdata['closed']
+			         else self.cachedColors('fontColor'))
+
 		painter.setFont(self.subjectFont)
 		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
 
 		painter.drawText(x + iconWidth, y,
 		                 rightTextStart-25, 20, align,
@@ -298,6 +294,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		# remove bold font, reapply color
 		painter.restore()
 		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+		painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
 		painter.save()
 
 		if rowdata['content']:
@@ -320,7 +317,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
 		#	return Qc.QSize(1, 18)
-		return Qc.QSize(1, 38)
+		return Qc.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if QtGui.qt5:
@@ -328,7 +325,15 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
+##		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
+##		painter.setPen(Qg.QColor(99,99,99))
+##		x = 40
+##		painter.setPen(Qg.QColor(33,33,33))
+
+		x=150
+		pen = QtGui.QPen(QtGui .QColor(x,x,x))
+		pen.setWidthF(0.4)
+		painter.setPen(pen)
 
 		# draw the lines
 		lines = []
@@ -341,3 +346,48 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 
 		painter.drawLines(lines)
 		painter.restore()
+
+
+	def getColors(self, painter, option, index, cell):
+		columnCode = cell._columnConfig['code']
+		fontColor = self.cachedColors()['fontColor']
+
+		HOVER = self.delegateConfig['hoverRows']\
+		    and (option.state & QtGui.QStyle.State_MouseOver)\
+		    and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)
+
+		if self.delegateConfig['highlightSelectedRow']\
+		     and (option.state & QtGui.QStyle.State_Selected):
+			if index.row() % 2==0:
+				backgroundColor = self.cachedColors()['rowSelectedDark']
+				if HOVER:
+					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
+			else:
+				backgroundColor = self.cachedColors()['rowSelected']
+				if HOVER:
+					backgroundColor = self.cachedColors()['rowSelected_hover']
+
+			self.__colorWhere = 2
+
+		elif HOVER:
+			if index.row() % 2==0:
+				backgroundColor = self.cachedColors()['rowHover']
+			else:
+				backgroundColor = self.cachedColors()['rowHover']
+			self.__colorWhere = 8
+
+		else:
+			# default colors
+			if index.row()%2==0:
+				# dark/light are wrong!
+				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
+				backgroundColor = self.cachedColors('note:rowLight')  # 57
+				return fontColor, QtGui.QBrush(QtGui.QColor(70,70,70))
+				self.__colorWhere = 9
+			else:
+				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
+				backgroundColor = self.cachedColors('note:rowDark')  # 65
+				return fontColor, QtGui.QBrush(QtGui.QColor(65,65,65))
+				self.__colorWhere = 10
+
+		return fontColor, backgroundColor.qbrush

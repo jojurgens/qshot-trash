@@ -694,6 +694,11 @@ class NoteGrid(grid.Grid):
 		super(NoteGrid, self).__init__(*args, **kwargs)
 		kwargs['gridConfig']['focusShit'] = False # 3.0
 
+	def add_view(self):
+		super(NoteGrid, self).add_view()
+		self.view2().setVerticalScrollMode(
+		    QtGui.QAbstractItemView.ScrollPerPixel) # doesnt work?
+
 	def load_notes(self, notes, select_row=True):
 		"""Renamed from grid_load"""
 		self._log.debug('')

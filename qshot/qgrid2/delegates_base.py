@@ -106,6 +106,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 				  'rowLightRefactor': Color2(gridColors['rowLight']),
 				  'rowDarkRefactor':  Color2(gridColors['rowDark']),
+
+				  'note:rowLight': Color2(gridColors['rowLight']),
+				  'note:rowDark':  Color2(gridColors['rowDark']),
+
 				  'gridLines':        Color2(gridColors['gridLines']),
 				  'textDimmed':       QtGui.QColor(175,175,175),
 				  'veryDimmed':       QtGui.QColor(140,140,140)
