@@ -160,7 +160,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.widgets[name] = widget
 			else:
 				not_widgets[name] = widget
-		not_widgets
+
+		# set colors
+		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
 	def __copypaste(): pass

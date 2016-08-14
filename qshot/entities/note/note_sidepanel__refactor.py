@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.entities.note as _note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note._base_classes as base
 
@@ -41,6 +42,9 @@ class NewNoteBox(QtGui.QFrame):
 ##		#self.setSizePolicy(QtGui.QSizePolicy.Expanding,
 ##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
+
+		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 	def reset(self, enableTotle=None, caller=None):
 		self._log.debug('caller=%s'%caller)

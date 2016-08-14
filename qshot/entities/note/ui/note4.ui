@@ -110,7 +110,7 @@
                  <size>
                   <width>40</width>
                   <height>20</height>
-                 </size>padding
+                 </size>
                 </property>
                </spacer>
               </item>
@@ -298,27 +298,10 @@
                 <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
                 <string>Save</string>
@@ -349,27 +332,10 @@
                 <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
                 <string>Cancel</string>
@@ -608,7 +574,7 @@
             </property>
             <property name="styleSheet">
              <string notr="true">background-color: rgb(60, 60, 60);
-border: 1px solid rgb(50,50,50);</string>
+border: 1px solid rgb(45,45,45);</string>
             </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
@@ -802,28 +768,10 @@ border: 1px solid rgb(50,50,50);</string>
                   <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                  </property>
                  <property name="text">
                   <string/>
@@ -858,27 +806,10 @@ border: 1px solid rgb(50,50,50);</string>
                   <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                  </property>
                  <property name="text">
                   <string>Save</string>
@@ -909,27 +840,10 @@ border: 1px solid rgb(50,50,50);</string>
                   <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                  </property>
                  <property name="text">
                   <string>Cancel</string>
@@ -994,34 +908,15 @@ border: 1px solid rgb(50,50,50);</string>
                 <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }
+QPushButton:hover{ background-color:  rgb(99,99,99);}
+QPushButton:pressed {background-color: rgb(121,121,121);}
 QPushButton::menu-indicator {
-                    image: url(:ice.png);
+                    image: url(:nada.png);
                     subcontrol-origin: padding;
                     subcontrol-position: right bottom;
-                    left: 6px;
-                }</string>
+                    left: 6px;}</string>
                </property>
                <property name="text">
                 <string/>
@@ -1056,28 +951,10 @@ QPushButton::menu-indicator {
                 <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
                 <string/>
@@ -1095,7 +972,7 @@ QPushButton::menu-indicator {
               <widget class="_NoteButton" name="button_close_note">
                <property name="minimumSize">
                 <size>
-                 <width>82</width>
+                 <width>67</width>
                  <height>25</height>
                 </size>
                </property>
@@ -1106,28 +983,10 @@ QPushButton::menu-indicator {
                 <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                </property>
                <property name="text">
                 <string>Close Note</string>
@@ -1166,13 +1025,6 @@ QPushButton::menu-indicator {
               <number>0</number>
              </property>
              <item>
-              <widget class="_NoteLabel" name="_label_reply">
-               <property name="text">
-                <string>Reply:</string>
-               </property>
-              </widget>
-             </item>
-             <item>
               <widget class="_NoteWidget" name="_frame_add_reply" native="true">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
@@ -1182,13 +1034,22 @@ QPushButton::menu-indicator {
                </property>
                <property name="styleSheet">
                 <string notr="true">background-color: rgb(60, 60, 60);
-border: 1px solid rgb(50,50,50);</string>
+border: 1px solid rgb(45,45,45);</string>
                </property>
                <layout class="QVBoxLayout" name="_verticalLayout_5">
                 <property name="spacing">
                  <number>5</number>
                 </property>
-                <property name="margin">
+                <property name="leftMargin">
+                 <number>5</number>
+                </property>
+                <property name="topMargin">
+                 <number>5</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
                  <number>5</number>
                 </property>
                 <item>
@@ -1239,6 +1100,12 @@ border: 1px solid rgb(50,50,50);</string>
              </item>
              <item>
               <widget class="QWidget" name="_replySaveCancel_buttonRow" native="true">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>25</height>
+                </size>
+               </property>
                <layout class="QHBoxLayout" name="_horizontalLayout_6">
                 <property name="margin">
                  <number>0</number>
@@ -1273,7 +1140,7 @@ border: 1px solid rgb(50,50,50);</string>
                   </property>
                   <property name="minimumSize">
                    <size>
-                    <width>82</width>
+                    <width>66</width>
                     <height>25</height>
                    </size>
                   </property>
@@ -1290,28 +1157,10 @@ border: 1px solid rgb(50,50,50);</string>
                    <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                   </property>
                   <property name="text">
                    <string>Cancel</string>
@@ -1325,7 +1174,7 @@ border: 1px solid rgb(50,50,50);</string>
                  <widget class="_NoteButton" name="button_reply_save">
                   <property name="minimumSize">
                    <size>
-                    <width>82</width>
+                    <width>66</width>
                     <height>25</height>
                    </size>
                   </property>
@@ -1336,28 +1185,10 @@ border: 1px solid rgb(50,50,50);</string>
                    <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
-     min-width: 80px;
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                   </property>
                   <property name="text">
                    <string>Save</string>
@@ -1445,27 +1276,10 @@ border: 1px solid rgb(50,50,50);</string>
           <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
          </property>
          <property name="text">
           <string>Open Note</string>
@@ -1490,27 +1304,10 @@ border: 1px solid rgb(50,50,50);</string>
           <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
          </property>
          <property name="text">
           <string>Reply</string>
@@ -1541,27 +1338,10 @@ border: 1px solid rgb(50,50,50);</string>
           <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
          </property>
          <property name="text">
           <string>Revert</string>
@@ -1586,27 +1366,10 @@ border: 1px solid rgb(50,50,50);</string>
           <string notr="true">QPushButton {
      border: 1px solid rgb(54,54,54);
      border-radius: 6px;
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));
+     background-color: rgb(77,77,77);
  }
-
- QPushButton:hover {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));
- }
-
- QPushButton:pressed {
-     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,
-                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));
- }
-/*
- QPushButton:flat {
-     border: none;  no border for a flat push button
- }
-*/
- QPushButton:default {
-     border-color: navy; /* make the default button prominent */
- }</string>
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
          </property>
          <property name="text">
           <string>Add Note</string>

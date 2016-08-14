@@ -10,6 +10,9 @@ import qshot as _qshot
 BETA3 = _qshot.__version__.startswith('3')
 
 
+INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
+                       'border: 1px solid rgb(50,50,50);')
+
 """
 
 class NoteWidget:

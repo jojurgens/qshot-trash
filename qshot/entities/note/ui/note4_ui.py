@@ -129,27 +129,10 @@ class Ui_Form(object):
 		self.button_save_new_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_save_new_note.setFlat(True)
 		self.button_save_new_note.setObjectName(_fromUtf8("button_save_new_note"))
 
@@ -161,27 +144,10 @@ class Ui_Form(object):
 		self.button_cancel.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_cancel.setFlat(True)
 		self.button_cancel.setObjectName(_fromUtf8("button_cancel"))
 
@@ -282,7 +248,7 @@ class Ui_Form(object):
 		self._row4_noteTextWidgets.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self._row4_noteTextWidgets.setAcceptDrops(True)
 		self._row4_noteTextWidgets.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);\n"
-"border: 1px solid rgb(50,50,50);"))
+"border: 1px solid rgb(45,45,45);"))
 		self._row4_noteTextWidgets.setFrameShape(QtGui.QFrame.NoFrame)
 		self._row4_noteTextWidgets.setFrameShadow(QtGui.QFrame.Plain)
 		self._row4_noteTextWidgets.setObjectName(_fromUtf8("_row4_noteTextWidgets"))
@@ -375,28 +341,10 @@ class Ui_Form(object):
 		self.button_screenGrab_2.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_screenGrab_2.setText(_fromUtf8(""))
 		icon6 = QtGui.QIcon()
 		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -412,27 +360,10 @@ class Ui_Form(object):
 		self.button_save_edited_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(88,88,88), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_save_edited_note.setFlat(True)
 		self.button_save_edited_note.setObjectName(_fromUtf8("button_save_edited_note"))
 
@@ -444,27 +375,10 @@ class Ui_Form(object):
 		self.button_cancel_edit_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_cancel_edit_note.setFlat(True)
 		self.button_cancel_edit_note.setObjectName(_fromUtf8("button_cancel_edit_note"))
 
@@ -492,34 +406,15 @@ class Ui_Form(object):
 		self.button_toolsMenu.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }\n"
+"QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+"QPushButton:pressed {background-color: rgb(121,121,121);}\n"
 "QPushButton::menu-indicator {\n"
-"                    image: url(:ice.png);\n"
+"                    image: url(:nada.png);\n"
 "                    subcontrol-origin: padding;\n"
 "                    subcontrol-position: right bottom;\n"
-"                    left: 6px;\n"
-"                }"))
+"                    left: 6px;}"))
 		self.button_toolsMenu.setText(_fromUtf8(""))
 		icon7 = QtGui.QIcon()
 		icon7.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/hammer_wrench.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
@@ -535,28 +430,10 @@ class Ui_Form(object):
 		self.button_screenGrab.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_screenGrab.setText(_fromUtf8(""))
 		self.button_screenGrab.setIcon(icon6)
 		self.button_screenGrab.setFlat(True)
@@ -564,33 +441,15 @@ class Ui_Form(object):
 
 		self._horizontalLayout_5.addWidget(self.button_screenGrab)
 		self.button_close_note = _NoteButton(self._row6_toolsEditClose)
-		self.button_close_note.setMinimumSize(QtCore.QSize(82, 25))
+		self.button_close_note.setMinimumSize(QtCore.QSize(67, 25))
 		self.button_close_note.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_close_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-"     min-width: 80px;\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_close_note.setFlat(True)
 		self.button_close_note.setObjectName(_fromUtf8("button_close_note"))
 
@@ -616,10 +475,6 @@ class Ui_Form(object):
 		self._verticalLayout_6.setContentsMargins(0, -1, 0, -1)
 		self._verticalLayout_6.setObjectName(_fromUtf8("_verticalLayout_6"))
 
-		self._label_reply = _NoteLabel(self._row8_writeReply)
-		self._label_reply.setObjectName(_fromUtf8("_label_reply"))
-
-		self._verticalLayout_6.addWidget(self._label_reply)
 		self._frame_add_reply = _NoteWidget(self._row8_writeReply)
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		sizePolicy.setHorizontalStretch(0)
@@ -627,12 +482,12 @@ class Ui_Form(object):
 		sizePolicy.setHeightForWidth(self._frame_add_reply.sizePolicy().hasHeightForWidth())
 		self._frame_add_reply.setSizePolicy(sizePolicy)
 		self._frame_add_reply.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);\n"
-"border: 1px solid rgb(50,50,50);"))
+"border: 1px solid rgb(45,45,45);"))
 		self._frame_add_reply.setObjectName(_fromUtf8("_frame_add_reply"))
 
 		self._verticalLayout_5 = QtGui.QVBoxLayout(self._frame_add_reply)
 		self._verticalLayout_5.setSpacing(5)
-		self._verticalLayout_5.setMargin(5)
+		self._verticalLayout_5.setContentsMargins(5, 5, 0, 5)
 		self._verticalLayout_5.setObjectName(_fromUtf8("_verticalLayout_5"))
 
 		self.add_reply_textedit = AutoSizeTextEdit(self._frame_add_reply)
@@ -654,6 +509,7 @@ class Ui_Form(object):
 		self._verticalLayout_5.addWidget(self.add_reply_textedit)
 		self._verticalLayout_6.addWidget(self._frame_add_reply)
 		self._replySaveCancel_buttonRow = QtGui.QWidget(self._row8_writeReply)
+		self._replySaveCancel_buttonRow.setMinimumSize(QtCore.QSize(0, 25))
 		self._replySaveCancel_buttonRow.setObjectName(_fromUtf8("_replySaveCancel_buttonRow"))
 
 		self._horizontalLayout_6 = QtGui.QHBoxLayout(self._replySaveCancel_buttonRow)
@@ -669,66 +525,30 @@ class Ui_Form(object):
 		self._horizontalLayout_6.addItem(spacerItem7)
 		self.button_reply_cancel = _NoteButton(self._replySaveCancel_buttonRow)
 		self.button_reply_cancel.setEnabled(True)
-		self.button_reply_cancel.setMinimumSize(QtCore.QSize(82, 25))
+		self.button_reply_cancel.setMinimumSize(QtCore.QSize(66, 25))
 		self.button_reply_cancel.setMaximumSize(QtCore.QSize(62, 16777215))
 		self.button_reply_cancel.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_reply_cancel.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-"     min-width: 80px;\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_reply_cancel.setFlat(True)
 		self.button_reply_cancel.setObjectName(_fromUtf8("button_reply_cancel"))
 
 		self._horizontalLayout_6.addWidget(self.button_reply_cancel)
 		self.button_reply_save = _NoteButton(self._replySaveCancel_buttonRow)
-		self.button_reply_save.setMinimumSize(QtCore.QSize(82, 25))
+		self.button_reply_save.setMinimumSize(QtCore.QSize(66, 25))
 		self.button_reply_save.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_reply_save.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
-"     min-width: 80px;\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_reply_save.setFlat(True)
 		self.button_reply_save.setObjectName(_fromUtf8("button_reply_save"))
 
@@ -762,27 +582,10 @@ class Ui_Form(object):
 		self.button_reopen_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_reopen_note.setFlat(True)
 		self.button_reopen_note.setObjectName(_fromUtf8("button_reopen_note"))
 
@@ -793,27 +596,10 @@ class Ui_Form(object):
 		self.button_reply_add.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_reply_add.setFlat(True)
 		self.button_reply_add.setObjectName(_fromUtf8("button_reply_add"))
 
@@ -825,27 +611,10 @@ class Ui_Form(object):
 		self.button_revert.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_revert.setFlat(True)
 		self.button_revert.setObjectName(_fromUtf8("button_revert"))
 
@@ -856,27 +625,10 @@ class Ui_Form(object):
 		self.button_add_note.setStyleSheet(_fromUtf8("QPushButton {\n"
 "     border: 1px solid rgb(54,54,54);\n"
 "     border-radius: 6px;\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(77,77,77), stop: 1 rgb(77,77,77));\n"
+"     background-color: rgb(77,77,77);\n"
 " }\n"
-"\n"
-" QPushButton:hover {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(99,99,99), stop: 1 rgb(77,77,77));\n"
-" }\n"
-"\n"
-" QPushButton:pressed {\n"
-"     background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,\n"
-"                                       stop: 0 rgb(120,120,120), stop: 1 rgb(99,99,99));\n"
-" }\n"
-"/*\n"
-" QPushButton:flat {\n"
-"     border: none;  no border for a flat push button\n"
-" }\n"
-"*/\n"
-" QPushButton:default {\n"
-"     border-color: navy; /* make the default button prominent */\n"
-" }"))
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
 		self.button_add_note.setFlat(True)
 		self.button_add_note.setObjectName(_fromUtf8("button_add_note"))
 
@@ -1004,7 +756,6 @@ class Ui_Form(object):
 		self.xx_lineEdit_5.setText(_translate("Form", "_row6_toolsEditClose", None))
 		self.button_close_note.setText(_translate("Form", "Close Note", None))
 		self._replyBoxes_placeholder.setText(_translate("Form", "replyBoxes", None))
-		self._label_reply.setText(_translate("Form", "Reply:", None))
 		self.xx_lineEdit_6.setText(_translate("Form", "_row6_replies", None))
 		self.button_reply_cancel.setText(_translate("Form", "Cancel", None))
 		self.button_reply_save.setText(_translate("Form", "Save", None))
