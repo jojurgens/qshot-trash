@@ -314,8 +314,8 @@ class Base(object):
 	_get_session = classmethod(_get_session)
 
 	@classmethod
-	def _replace_sessions(cls, caller=''):
-		return sqh.replace_sessions('Base._replace_sessions')
+	def _replace_sessions(cls, caller, exception):
+		return sqh.replace_sessions(caller, exception)
 
 	class _Session(property):
 		def __get__(self, cls, owner):
@@ -350,7 +350,7 @@ class Base(object):
 				   and EXCEPTION_CALLBACK:
 					EXCEPTION_CALLBACK('commit', err)
 				if auto_reconnect:
-					cls._replace_sessions('commit')
+					cls._replace_sessions('commit', err)
 			# no point actually committing, since it's a new session
 
 
@@ -484,9 +484,9 @@ class Base(object):
 				# by session.is_active
 				try:
 					cls._SESSION[0].execute('SHOW PROCESSLIST')
-				except:
+				except Exception as err:
 					# Create new session. No point committing, since it's - you know - new
-					cls._replace_sessions('query')
+					cls._replace_sessions('query', err)
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session

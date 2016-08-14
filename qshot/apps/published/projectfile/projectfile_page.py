@@ -41,7 +41,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._loadArguments_hack = (parentEntities, context)
 		reload(projectfile_scratch)
 		filters = self.toolBar.getFilters()
-		files = projectfile_scratch.load(self, parentEntities, context, **filters)
+		# filter hack @9e4901
+		files = projectfile_scratch.load(self, parentEntities, context,
+		                                 filters=filters)
 
 		#self.GRID.LOADER._beforeLoad(maintain_selection=True)
 		self.GRID.LOADER._afterLoad(files,

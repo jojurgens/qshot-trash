@@ -814,13 +814,6 @@ class TabConfig(object):
 			self.daddy.addLazyTab(page.EditDataWidget,
 						          'Edit', 'Edit',
 						          qicons2.actions.edit_document.getQIcon())
-		else:
-			class CockWidget(QtGui.QWidget):
-				def __init__(self, parent, *x, **xx):
-					super(CockWidget, self).__init__(parent)
-			self.daddy.addLazyTab(CockWidget,
-						          'AnalSverd', 'AnalSverd',
-						          qicons2.icons.bug.getQIcon())
 
 	def _addMovieTab(self):
 		# Not lazy enough - shouldnt need to import module yet
@@ -1446,6 +1439,8 @@ class ExploreTab(_base):
 		tm = time.time()
 		self._WIDGETNAMEX = config_page['name']+'/ExploreTab'
 		super(ExploreTab, self).__init__(parent)
+		self.APP = qshot._get_app_from_parent(parent)
+
 		for k in ('projectname', 'app_id', 'config_global'):
 			assert k in config_page
 

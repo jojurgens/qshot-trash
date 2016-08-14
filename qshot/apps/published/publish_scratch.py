@@ -32,7 +32,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		QtCore.QTimer.singleShot(2000, lambda: self.window.setCursor(Qt.ArrowCursor))
 
 	if args.get('entities'):
-		assert args['entities'][0]['code'] == self.context.filepath
+		assert args['entities'][0]['full_path'] == self.context.filepath
 
 	if operation=='integrator_create_thumbnail':
 		screenGrab(self, args['entities'])

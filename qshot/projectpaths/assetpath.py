@@ -595,8 +595,9 @@ def assetdir(project, asset, step='', db=True):
 	"""
 	tm = time.time()
 	project, asset = _resolve(project, asset)
-	if 'qshot-dev' in __file__:
-		print 'Resolved in %s sec: %s, %s' % (round(time.time()-tm, 3), project, asset)
+	#if 'qshot-dev' in __file__:
+	#	qshot.PRINT('Resolved assetpath in %s sec: %s, %s' % (round(time.time()-tm, 3), project, asset),
+	#	            'Resolved in %s sec')
 	ARGS = dict(projectname = project['code'],
 	            project_type = project['project_type'],
 	            projectdir = project['path_root'],
@@ -640,7 +641,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				flat.extend(x)
 			else:
 				flat.append(x)
-		#return sorted(flat)
+		# HACK HACK HACK - this all must be reorganized
 		if qshot_gui_hack:
 			data = []
 			for i, f in enumerate(flat):
@@ -664,10 +665,16 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    #'date':        f_date,
 				    #'file_type':   '',
 				    'obj':         f})
-				if f.isfile:
-					data[-1]['file_type'] = f.ext[1:]
-					qshot.api.publish.update_filedata(data[-1], f)
-
+				if f.isfile: 
+					# fuck me, what a hack - faen3812
+					# set file_exists, file_created, etc for dev file
+					#data[-1]['file_type'] = f.ext[1:]
+					data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
+					
+					# same for published file
+					f = f.replace('/dev/','/').replace('.ma','.mb')
+					data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
+					
 			return data
 		return flat
 	else:

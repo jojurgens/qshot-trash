@@ -51,12 +51,6 @@ if 1:
 				              columnConfig = first.columnConfig,
 				              show_task_history = show_task_history)
 			else:
-##				class_ = first.columnConfig.cellContextMenu
-##				import qshot.entities.task.page.task_menu as task_menu
-##				if QCONFIG.debug['reload_task_contextMenu']:
-##					reload(task_menu)
-##				menu = task_menu.TaskSummaryMenu(self, position, selected,
-##				                                 columnConfig=first.columnConfig)
 				menu = first.columnConfig.cellContextMenu(self, position, selected,
 				                                          columnConfig=first.columnConfig)
 
@@ -87,11 +81,6 @@ if 1:
 
 		# signals (passed up to parent)
 		self.emit_signal(self.showingContextMenu, menu)
-
-##		# signalsexecuted from view
-##		if hasattr(menu, 'sig_emitDoubleClicked'):
-##			menu.sig_emitDoubleClicked.connect(self.onDoubleClicked)
-
 		menu.exec_(globalPosition)
 
 

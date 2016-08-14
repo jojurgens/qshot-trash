@@ -127,7 +127,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			return self._cachedColors
 
 
-	def drawGrid(self, painter, option, index, drawTopGridLine=False):
+	def drawGrid(self, painter, option, index, drawTopGridLine=False, drawBottomLine=False):
 		""" draw grid lines for this item """
 		if QtGui.qt5:
 			return
@@ -139,20 +139,19 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		painter.setBrush(Qt.NoBrush)
 
 		pen = QtGui.QPen(self.cachedColors()['gridLines'].qcolor)
+		pen.setWidthF(0.8)
 		painter.setPen(pen)
+
 		#painter.setPen(self._gridPen)
 
 		# draw the lines
 		lines = []
 		rect = option.rect
 
-		SOLAN = False
-		if SOLAN:
-			rect = QtCore.QRect(rect.x(), rect.y()+2,
-			                    rect.width()-2, rect.height()-4)
 		# add the column line
 		if self.delegateConfig['showColumnBorders']:
-			lines.append(QtCore.QLine(rect.right(), rect.y(), rect.right(), rect.bottom()))
+			lines.append(QtCore.QLine(rect.right(), rect.y(),
+			                          rect.right(), rect.bottom()))
 
 		# determine if this line should be drawn to the 0 mark
 		x = rect.x()
@@ -163,30 +162,15 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 			lines.append(QtCore.QLine(x, rect.y(), x, rect.bottom()))
 
 		# add the bottom line
-		self.delegateConfig['showBottomBorder'] = SOLAN
-		if (self.delegateConfig['showBottomBorder']):
+		if drawBottomLine:
 			lines.append(QtCore.QLine(x, rect.bottom(), rect.right(), rect.bottom()))
-		if drawTopGridLine or SOLAN:
+		if drawTopGridLine:
 			lines.append(QtCore.QLine(x, rect.y(), rect.right(), rect.y()))
 
 		painter.drawLines(lines)
 		if TIMING:
 			TIMING['drawGrid'][0] += 1
 			TIMING['drawGrid'][1] += time.time()-tm
-
-
-	def paint(self, painter, option, index): # hmm.. always overridden
-		""" draw the delegate and the grid """
-		# http://stackoverflow.com/questions/7175333/howto-create-delegate-for-qtreewidget
-####		if self.gridXConfig['parentIsGrouped']:
-####			data = index.internalPointer()
-##			if hasattr(dark_scheme, 'isGroupingRow') and data.isGroupingRow:
-##				# Todo: Delegate bug if NEW row; we get TreeItem, probably expected Row
-##				QtGui.QItemDelegate.paint(self, painter, option, index)
-##				return
-
-		QtGui.QStyledItemDelegate.paint(self, painter, option, index)
-		self.drawGrid(painter, option, index)
 
 	#---------------------------------------------------------------------------
 
@@ -477,13 +461,12 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 
 	def paintBackground(self, painter, option, index, cell, drawTopGridLine=False):
-		#painter.save()
 		if TIMING:
 			tm = time.time()
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
-
 		painter.fillRect(option.rect, backgroundColor)
 		self.drawGrid(painter, option, index, drawTopGridLine)
+
 
 	def getColors(self, painter, option, index, cell):
 		'''Get background color and text color.
@@ -638,7 +621,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		elif HOVER:
 			# todo: id HtmlBoxDelegate
 			if 'HtmlBoxDelegate' in str(self):
-				backgroundColor = QtGui.QBrush(QtGui.QColor(60, 60, 60))
+				backgroundColor = QtGui.QBrush(QtGui.QColor(69, 69, 69))
 				return fontColor, backgroundColor
 			else:
 				if index.row() % 2==0:
@@ -664,7 +647,8 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 
 		else:
 			# default colors
-			if self.delegateConfig['alternatingRowColors']:
+			if self.delegateConfig['alternatingRowColors']\
+			   and 'HtmlBoxDelegate' not in str(self):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!

@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 __all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
-           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
+           'CompleterDelegate', 'DataError', 'DateDelegate',
            'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
            'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
            'Qt', 'SpinBoxDelegate', 'ViewError']
@@ -171,9 +171,7 @@ class HtmlDelegate(BaseDelegate):
 		if hasattr(self, 'textDocument_class'):
 			self._doc = self.textDocument_class()
 		else:
-			self._doc = QtGui.QTextDocument(self) # QTextDocument WrapAtWordBoundaryOrAnywhere
-##			QtGui.QTextDocument.setDefaultTextOption(QtGui.QTextOption. )
-##			self._doc.setWordWrapMode(Qt.QTextOption.WrapAtWordBoundaryOrAnywhere)
+			self._doc = QtGui.QTextDocument(self)
 
 		self._doc.setDefaultFont(option.font)
 
@@ -182,32 +180,23 @@ class HtmlDelegate(BaseDelegate):
 		if not self.columnSingle['wordwrap']:
 			self._doc.setTextWidth(999)
 		elif height < self._minimumWrapHeight:
-##			text = text.split('\n')[0].split('<br>')[0]
 			self._doc.setTextWidth(999)
 		else:
 			self._doc.setTextWidth(width)
 
 		if cell.get('textColor'):
-			print Exception('Cannot use textColor with html and wordwrap')
+			raise Exception('Cannot use textColor with html and wordwrap')
 
 		if 'dialogue' in self.columnSingle['code']:
 			text = '<span style="color:rgb(245,240,197)">'+text+'</span>'
 			self._doc.setHtml(text)
 		elif self.columnSingle['html']:
-##			if guiConfig.PRETTY_BLUE:
-##				text = '<font color=blue>'+text+'</font>'
 			self._doc.setHtml(text)
 		else:
-##			 how to set stupid color
-##			self._doc.firstBlock().blockFormat().setForeground(QtGui.QBrush(Qt.green,Qt.SolidPattern))
-##			painter.setBrush(QtGui.QBrush(Qt.green,Qt.SolidPattern));
-##			painter.setPen(QtGui.QColor(Qt.red))
-##			painter.setPen(fontColor.toRgb())
 			self._doc.setPlainText(text)
 
 		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 		painter.save()
-##		painter.setPen(fontColor.toRgb()) # does this work? - todo: cache this or dont set rgb or whatever
 		painter.translate(option.rect.topLeft())#, option.rect.top());
 		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
 		dl = self._doc.documentLayout()
@@ -278,60 +267,9 @@ class HtmlDelegate(BaseDelegate):
 			TIMING['HtmlDelegate-calls'] += 1
 			TIMING['HtmlDelegate'][colName] += TM
 
-"""
-
 	def createEditor(self, parent, option, index):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
-##	def createEditor(self, parent, option, index):
-##		if not self.editable:
-##			return
-##		if not self.columnSingle.lineBreaks:
-##			return super(HtmlDelegate, self).createEditor(parent, option, index)
-####		if self._height < self._minimumWrapHeight:
-####			self._editor = QtGui.QPlainTextDocumentLayout(parent)
-####			self._editorType = 'QtGui.QLineEdit'
-####		else:
-##		self._editor = QtGui.QPlainTextEdit(parent)
-##		self._editor.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-##		self._editor.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-##		self._editor.setCenterOnScroll(True)
-##		self._editor.selectAll()
-##		self._editorType = 'QPlainTextEdit'
-##
-##
-##		return self._editor
-##
-##	def setEditorData(self, editor, index):
-##		if not self.columnSingle.lineBreaks:
-##			return super(HtmlDelegate, self).setEditorData(editor, index)
-##
-##		value = index.model().data(index, QtCore.Qt.EditRole)
-##
-##		if value is None:
-##			value = ''
-##
-##		if self._editorType == 'QPlainTextEdit':
-##			editor.setPlainText(value)
-##		else:
-##			editor.setText(value)
-##
-##		#cursor = QtGui.QTextCursor(self._editor)
-##		cursor = self._editor.textCursor()
-##		editor.selectAll()
-##		#cursor.movePosition(QtGui.QTextCursor.Start);
-##		#cursor.movePosition(QtGui.QTextCursor.EndOfLine, QtGui.QTextCursor.KeepAnchor);
-####		pos = cursor.position()
-##		#cursor.setPosition(1);
-####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor);
-####		editor.selectAll()
-####		cursor.setPosition(0);
-####		self.setTextCursor(cursor);
-####		prinxt 'len(value)',len(value)
-####		editor.selectAll()
-####		cursor.setPosition(0)
-####		cursor.setPosition(len(value), QtGui.QTextCursor.KeepAnchor)
-"""
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
@@ -751,10 +689,15 @@ class FilmStripDelegate(_FilmStripMixin):
 			return self.paintGroupRow(painter, option, index, cell)
 
 		# draw grid
-		self.paintBackground(painter, option, index, cell)
+		#self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+		# We only realy need to paint the background for kwjkkdjkwjdkj
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		painter.fillRect(option.rect, backgroundColor)
 
 		# draw image etc
 		self._paintFilmStrip(painter, option, index)
+		self.drawGrid(painter, option, index,
+		              drawTopGridLine=False, drawBottomLine=True)
 
 
 ##	def sizeHint(self, option, index):
@@ -831,8 +774,6 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def __init__(self, parent, delegateConfig=None, imageWidth=200, imageHeight=None,
 	             thumbnailRatio = None, **kwargs):
 		super(HtmlBoxDelegate, self).__init__(parent,  **kwargs)
-		#BaseDelegate.__init__(self, parent,  **kwargs)
-		#_FilmStripMixin.__init__(self)
 		self.delegateConfig = delegateConfig
 
 		self.setDimensions(imageWidth)
@@ -843,7 +784,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		transparent = qicons.gui.transparent
 		self._icons = {'status':      {None: transparent, '':transparent},
 		               'project_type':{None: transparent, '':transparent},  # project specific
-		               'technique':   {None: transparent, '':transparent},    # project specific
+		               'technique':   {None: transparent, '':transparent},  # project specific
 		               'transparent': transparent,
 		               'black_1pix':  qicons2.gui.black_1pix}
 
@@ -881,123 +822,65 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
 
-# fastgrid----------------------------------------------------------------------
-		imageColumnKey = [c.code for c in index.model().COLUMNS
-		                  if c['datatype'] in ('image','filmstrip')]
-		img = item.getRowCellValue(imageColumnKey[0], eager=True)
-
-		if not img or img == 'deferred':
-			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-			return
-
-		#img = item.itemGetCell(imageColumns[0]['name'])['value'] or ''
-##		if isinstance(img, dict):
-##			# moviedrop bug
-##			if 'thumbnail_path' not in img and 'thumbnail' in img:
-##				img = img['thumbnail']['path']
-##			else:
-		img = img['thumbnail_path']
-		if '%' in img:
-			img = img % self.getThumbnailSize(self.imageWidth)
-
-##			fontColor, backgroundColor = self.getColors(painter, option, index, data,
-##			painter.fillRect(option.rect, backgroundColor)
-##			self.drawGrid(painter, option, index, drawTopGridLine)
-##			if self.gridXConfig['gradiated']:
-##				self.drawGradient(painter, option, index)
-		self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-# /end fastgrid-----------------------------------------------------------------
-
-
-		if 1:
-
-			self._TIMING['total'] += time.time()-tm_total
-			tm_paint = time.time()
-
-			# do paint
-			delegates_filmstrip._paintFilmStrip(self, painter, option, index)
-
-			self._TIMING['total+paint'] += time.time()-tm_total
-			self._TIMING['paint'] += time.time()-tm_paint
-
-			if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
-				print 'PAINT:'
-				print '        total', round(self._TIMING['total'], 3)
-				print '        paint', round(self._TIMING['paint'], 3)
-				print '  total+paint', round(self._TIMING['total+paint'], 3)
-		"""
-##				if self.isUnderCursor(index):
-##					if 'jsj' in __file__:
-##						sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-##						if sourcedata:
-##							self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
-##						return
-##					else:
-##						# dear me, this is so full of old dirt
-##						try:
-##							sourcedata = self.UGLY_FILMSTRIP_HACK(index, item, imageColumns)
-##							if sourcedata:
-##								self._paintFilmStrip(painter, option, index, sourcedata, isHtmlBox=True)
-##							return
-##						except Exception as err:
-##							#prinxt 'HtmlBoxDelegate.paint() - ',err
-##							pass # Doesnt use FilmStrip. Fix later
+##		imageColumnKey = [c.code for c in index.model().COLUMNS
+##		                  if c['datatype'] in ('image','filmstrip')]
+##		img = (item.getRowCellValue(imageColumnKey[0], eager=True)
+##		       if imageColumnKey else None)
 ##
-##			# draw thumbnail\
-##			import scratch as scratch
-##			if 'jsj' in __file__:
-##				relo ad(scratch)
-##			scratch.doRemainingThing(**locals())
-"""
+### oh no fuckbrain - downport to 2.6
+####		if not img or img == 'deferred':
+####			self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
+####			return
+##		if not img or img == 'deferred':
+##			img = ''
+##		else:
+##			img = img['thumbnail_path']
+##		if '%' in img:
+##			img = img % self.getThumbnailSize(self.imageWidth)
+
+		self.paintBackground(painter, option, index, cell)
+
+		self._TIMING['total'] += time.time()-tm_total
+		tm_paint = time.time()
+
+		# do paint
+		delegates_filmstrip._paintFilmStrip(self, painter, option, index)
+
+		self._TIMING['total+paint'] += time.time()-tm_total
+		self._TIMING['paint'] += time.time()-tm_paint
+
+		if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
+			print 'PAINT:'
+			print '        total', round(self._TIMING['total'], 3)
+			print '        paint', round(self._TIMING['paint'], 3)
+			print '  total+paint', round(self._TIMING['total+paint'], 3)
 
 
-##	def UGLY_FILMSTRIP_HACK(self, index, item, imageColumns):
-##		data = item.getRowCell(index)
-##		if imageColumns[0].code in data._rowSourceData:
-##			sourcedata = data._rowSourceData[imageColumns[0].code]
-##
-##		elif '_thumbnail' in data._rowSourceData: # hmmm
-##			sourcedata = data._rowSourceData['_thumbnail']
-##
-##		elif 'path_thumbnail' in data._rowSourceData:
-##			if data._rowSourceData['path_thumbnail']:
-##				# ugly butt hack OH MY GOD
-##				path, sizes = data._rowSourceData['path_thumbnail'].split('|')
-##				sizes = sizes.split(',')
-##				data._rowSourceData['_thumbnail'] = {
-##					'source': data._rowSourceData['path_thumbnail_source'],
-##				    'path':  path,
-##				    'sizes': map(int, sizes)}
-##				sourcedata = data._rowSourceData['_thumbnail']
-##
-##		if isinstance(sourcedata, basestring):
-##			# CLEAN UP - HtmlBox jadda jadda
-##			import datetime
-##			from qshot import Path
-##			sourcedata = eval(sourcedata)
-##
-##			sourcedata['filmstrip'] = dict((k.replace('filmstrip_',''), v) \
-##		                              for k,v in sourcedata.items() if k.startswith('filmstrip_'))
-##			sourcedata['thumbnail'] = dict((k.replace('thumbnail_',''), v) \
-##		                              for k,v in sourcedata.items() if k.startswith('thumbnail_'))
-##
-##			data._rowSourceData[imageColumns[0].code] = sourcedata
-##		elif isinstance(sourcedata, data.Cell):
-##			return self.value
-##		return sourcedata
+	def paintBackground(self, painter, option, index, cell,
+	                    drawTopGridLine=False, drawBottomLine=False,
+	                    gridColor = None, hoverColor = None):
+		#painter.save()
+		if TIMING:
+			tm = time.time()
+		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
+		painter.setBrush(backgroundColor)
+##		if self.isUnderCursor(index):
+##			gridColor = QtGui.QColor('lightBlue')
+		gridColor = QtGui.QColor(40,40,40)
+		pen = QtGui.QPen(gridColor)
+		pen.setWidthF(0.8)
+		painter.setPen(pen)
+		painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
+		painter.drawRoundedRect(option.rect, 5.0, 5.0)
 
-##			if self.isUnderCursor(index) and img or img != 'Loading...':
-##				self._paintFilmStrip(painter, option, index, data[1], isHtmlBox=True)
-
-	def _getCardHtml(self, item, doc):
-		import delegates_scratch as scratch
-		html, data = scratch.getCardHtml(self, item.sourceData(), doc)
-
+	def _getCardHtml(self, textWidth, rowSourceData, doc):
 		if not doc:
 			doc = QtGui.QTextDocument(self)
 
-		if data['entity_type'] == 'Note':
-			doc.setTextWidth(180)
+		import delegates_scratch as scratch
+		html, data = scratch.getCardHtml(self, rowSourceData, doc)
+
+		doc.setTextWidth(textWidth)
 		return doc, html
 
 
@@ -1020,9 +903,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	            </tr>
 	        </table>''' % {'url': url,
 		                   'text': self.getText(item, doc)}
-##		item.get('name', item.get('code', {})).get('value', '')}
 		return html
-
 
 
 	def getText(self, item, doc):
@@ -1125,7 +1006,6 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			return QtCore.QSize(width, height)
 
 		if self.imageWidth < 80:
-##			FIXME self.gridXConfig['showColumnBorders'] = False
 			return QtCore.QSize(self.totalWidth-4 + addWidth,
 			                    self.totalHeight - 24 + addHeight)
 
@@ -1140,6 +1020,8 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		                    self.totalHeight + addHeight)
 
 
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 
 class CheckBoxDelegate(ImageDelegate):
@@ -1167,60 +1049,6 @@ class CheckBoxDelegate(ImageDelegate):
 			return self.sizeHint_groupRow(option, index)
 
 		return QtCore.QSize(1, 20)
-
-
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-
-
-class EntityDelegate(HtmlDelegate):
-	def paint(self, painter, option, index):
-		item, cell = self.getData(index)
-		if item.isGroupingRow:
-			return self.paintGroupRow(painter, option, index, cell)
-
-		entitylist = cell['_cell']
-
-		self.paintBackground(painter, option, index, cell)
-
-		if not entitylist or entitylist == 'no data':
-			return
-
-		rect = option.rect
-		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
-
-		doc = QtGui.QTextDocument(self)
-
-		html = []
-
-##		for e in entitylist:
-##			key = 'name' in e and 'name' or 'code'
-##			if 'status' in e:
-##				img = status_icons.get(e['status'])
-##				if img:
-##					url = 'file:///' + img
-##					pixmap = QtGui.QPixmap(img) # cache this!!!
-##					doc.addResource(QtGui.QTextDocument.ImageResource,
-##					                QtCore.QUrl(url), pixmap)
-##
-##					html.append('<img src="%s">%s</img>' % (url, e[key]))
-##				else:
-##					html.append(e[key])
-##			else:
-##				html.append(e[key])
-
-
-		doc.setHtml(', '.join(html))
-		doc.setTextWidth(option.rect.width())
-		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-
-		painter.save()
-		painter.translate(option.rect.topLeft());
-		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
-		dl = doc.documentLayout()
-		dl.draw(painter, ctx)
-		painter.restore()
 
 
 
@@ -1501,84 +1329,6 @@ class ComboDelegate(BaseDelegate):
 		self.parent().model().setData(self.index, value, QtCore.Qt.EditRole)
 
 
-
-
-class FuckDolly(QtGui.QComboBox):
-	fuckYeah = QtCore.Signal(str)
-	def __init__(self, parent):
-		super(FuckDolly, self).__init__(parent)
-		self.setEditable(True)
-		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
-		self.currentIndexChanged.connect(lambda *x: self.close())
-		self.setStyleSheet("""
-	    QComboBox  {
-	        border: 1px solid transparent;
-	        border-radius: 3px;
-	        padding: 1px 1px 1px 1px;
-	        min-width: 50px;
-	        height: 20px;
-	    }
-	    QComboBox::drop-down  {
-	                subcontrol-origin: padding;
-	                subcontrol-position: top right;
-	                width: 15px;
-	                height:15px
-	            }
-
-	    """)
-
-	def close(self):
-		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""
-		super(FuckDolly, self).close()
-		self.fuckYeah.emit(self.lineEdit().text())
-
-
-	def showEvent(self, event):
-		super(FuckDolly, self).showEvent(event)
-		self.setFocus()
-		self.lineEdit().selectAll()
-
-##	def closeEvent(self, event):
-##		self.deleteLater()
-##		super(FuckDolly, self).closeEvent(event)
-
-	def keyReleaseEvent(self, e):
-		"""Closes if the user hits escape"""
-		if e.key() == QtCore.Qt.Key_Escape:
-			self.close()
-			self.hide()
-		if e.key() == QtCore.Qt.Key_Tab:
-			print 'TAB', self.lineEdit().text()
-			self.close()
-		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
-			print 'ENTER', self.lineEdit().text()
-			self.close()
-
-	def event(self, event):
-		"""Make tab trigger returnPressed
-
-		Also emit signals for the up/down arrows, and escape.
-		"""
-
-		is_keypress = event.type() == QtCore.QEvent.KeyPress
-
-		if is_keypress and event.key() == QtCore.Qt.Key_Tab:
-			# Can't access tab key in keyPressedEvent
-			self.fuckYeah.emit(self.lineEdit().text())
-			return True
-
-		elif is_keypress and event.key() == QtCore.Qt.Key_Escape:
-			print 'ESCAPE'
-			self.hide()
-			return True
-
-		else:
-			return super(FuckDolly, self).event(event)
-
-
-
-
-
 def show_message(widget, text, timeout=2000):
 	'''Display overlay messages. Debug only'''
 	assert widget is not None
@@ -1597,9 +1347,7 @@ DELEGATES = {
     'FilmStripDelegate': FilmStripDelegate,
     'HtmlBoxDelegate': HtmlBoxDelegate,
     'CheckBoxDelegate': CheckBoxDelegate,
-    'EntityDelegate': EntityDelegate,
     'ProgressBarDelegate': ProgressBarDelegate,
     'CompleterDelegate': CompleterDelegate,
     'ComboDelegate': ComboDelegate,
-    'FuckDolly': FuckDolly
 }

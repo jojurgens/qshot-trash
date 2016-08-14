@@ -442,7 +442,7 @@ class Application(object):
 			if closable:
 				message += '<a href="X"><img src=":/icons/close.png"></a>'
 
-		if underMouse or point:
+		if underMouse or point is not None:
 			parent = parent or window
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)

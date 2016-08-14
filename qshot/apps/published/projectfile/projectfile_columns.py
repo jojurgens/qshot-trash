@@ -33,22 +33,23 @@ class PublishFileSummaryCell(qgrid_data.Cell):
 		return projectfile_scratch.summaryCell_setCelldata(self)
 
 
-
 class ColumnConfig(fstruct_columns.ColumnConfig):
 
 	def getConfig(self, **x):
 		columnConfig = [
 			('hack',           '.',      'str',   False,  {'width':15, 'hidden':True, 'private':True}),
-			('id',             '',       'id',    False,  {'width':15, 'hidden':False}),
+			('id',             '',       'id',    False,  {'width':15, 'hidden': not 'qshot-2dev' in __file__}),
 		    qshot.gui.datatypes.thumbnail.FilmStripColumn(width=128),
 			('summary',        '',       'str',   False,  {'width':350,
 		                                                   'html': True,
 		                                                   'wordwrap': True,
 		                                                   'cellClass': PublishFileSummaryCell}),
-			('code',           'Path',   'str',   False,  {'width':350,
+			('full_path',       'Path',   'str',   False,  {'width':350,
 		                                                   'html': True,
 		                                                   'hidden': True,
 		                                                   'wordwrap': True}),
+			('code',            '',       'str',   False,  {'hidden': True,
+		                                                    'private': not 'qshot-dev' in __file__}),
 
 			('published',      '',       'bool',  False,  {'hidden': True}),
 			('name',           '',       'str',   False,  {'hidden': True}),
@@ -59,12 +60,33 @@ class ColumnConfig(fstruct_columns.ColumnConfig):
 			('link_code',      'Link',   'str',   False,  {'hidden': True}),
 			('step',           '',       'str',   False,  {'hidden': True}),
 		    ('tagstr',         '',       'str',   False,  {'hidden': True}),
-		    ('file_created',   '',       'str',   False,  {'hidden': True}),
-		    ('file_modified',  '',       'str',   False,  {'hidden': True}),
-		    ('file_exists',    '',       'bool',  False,  {'hidden': True}),
-		    ('file_last_seen', '',       'str',   False,  {'hidden': True}),
-		    ('file_size_mb',   'Size Mb','str',   False,  {'hidden': True}),
-		    ('file_ext',       '',       'str',   False,  {'hidden': True}),
+
+		    ('asset_id',   '',        'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
+		    ('asset_name',  '',        'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
+		    ('asset_type',    '',        'str',  False,  {'hidden': True, 'columnGroup':'Asset'}),
+		    ('asset_path_root', '',        'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
+		    ('asset_path_ref',   '', 'str',   False,  {'hidden': True, 'columnGroup':'Asset'}),
+
+		    ('file_created',   '',        'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
+		    ('file_modified',  '',        'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
+		    ('file_exists',    '',        'bool',  False,  {'hidden': True, 'columnGroup':'File Data'}),
+		    ('file_last_seen', '',        'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
+		    ('file_size_mb',   'File Size Mb', 'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
+		    ('file_ext',       '',        'str',   False,  {'hidden': True, 'columnGroup':'File Data'}),
+
+		    ('dev_created',   '',        'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
+		    ('dev_modified',  '',        'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
+		    ('dev_exists',    '',        'bool',  False,  {'hidden': True, 'columnGroup':'Dev File'}),
+		    ('dev_last_seen', '',        'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
+		    ('dev_size_mb',   'Dev Size Mb', 'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
+		    ('dev_ext',       '',        'str',   False,  {'hidden': True, 'columnGroup':'Dev File'}),
+
+		    ('pub_created',   '',        'str',   False,  {'hidden': True, 'columnGroup':'Pub File'}),
+		    ('pub_modified',  '',        'str',   False,  {'hidden': True, 'columnGroup':'Pub File'}),
+		    ('pub_exists',    '',        'bool',  False,  {'hidden': True, 'columnGroup':'Pub File'}),
+		    ('pub_last_seen', '',        'str',   False,  {'hidden': True, 'columnGroup':'Pub File'}),
+		    ('pub_size_mb',   'Pub Size Mb', 'str',   False,  {'hidden': True, 'columnGroup':'Pub File'}),
+		    ('pub_ext',       '',        'str',   False,  {'hidden': True, 'columnGroup':'Pub File'}),
 		    ('comments',       '',       'str',   False,  {'hidden': True})
 		]
 		return columnConfig

@@ -198,7 +198,7 @@ class SceneOperation(object):
 			# each reference, and we just change what ``context`` is set to.
 			files = context.get_default_paths('public', 'rig')
 			assert len(files)==1
-			filepath = files[0]['code']
+			filepath = files[0]['full_path']
 			operation = 'integrator_reference_pubfile'
 
 		filepath = Path(filepath)

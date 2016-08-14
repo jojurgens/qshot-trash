@@ -17,31 +17,42 @@ class ToolBar(ToolBar):
 	def add_items(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
+##		if 'qshot-dev' in __file__:
+##			self.searchLine = ClearableLineEdit(self)
+##			self.searchLine.setDelay(0.1)
+##			self.searchLine.setPlaceholderText('')
+##			self.searchLine.setMaximumWidth(220)
+##			self.searchLine.textEditedDelayed.connect(self._emitChanged)
+##			lay.addWidget(self.searchLine)
 
-		if 'qshot-devxxxx' in __file__:
-			self.searchLine = ClearableLineEdit(self)
-			self.searchLine.setDelay(0.1)
-			self.searchLine.setPlaceholderText('')
-			self.searchLine.setMaximumWidth(220)
-			self.searchLine.textEditedDelayed.connect(self._emitChanged)
-			#self.searchLine.setEnabled(False)
-			#self.searchLine.hide()
-			lay.addWidget(self.searchLine)
+		lay.addWidget(QtGui.QLabel('  Step: '))
+		self.stepCombo = QtGui.QComboBox(self)
+		lay.addWidget(self.stepCombo)
+		for step in ['','model','look','shapes','rig']:
+			self.stepCombo.addItem(step)
+		self.stepCombo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 
-			lay.addWidget(QtGui.QLabel('  Show: '))
-			self.combo = QtGui.QComboBox(self)
-			for code, label in (['latest_workFiles', 'Latest WorkFiles' ],
-				                ['all_workFiles',    'All WorkFiles'    ],
-				                ['all_releases',     'All Releases'     ],
-				                ['latest_releases',  'Latest Releases'  ],
-				                ['public',           'Public'           ]):
-				self.combo.addItem(label)
+		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
+		self.hideMissing.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		lay.addWidget(QtGui.QLabel(' '))
+		lay.addWidget(self.hideMissing)
 
-			lay.addWidget(self.combo)
-			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
-			self.combo.hide()
+		self.hideUnpublished = QtGui.QCheckBox('Hide Unpublished',self)
+		self.hideUnpublished.clicked.connect(lambda *x: self.filters_changed.emit({}))
+		lay.addWidget(QtGui.QLabel(' '))
+		lay.addWidget(self.hideUnpublished)
 
-		if 'qshot-dev' in __file__:
+##		lay.addWidget(QtGui.QLabel('  Show: '))
+##		self.showCombo = QtGui.QComboBox(self)
+##		for code, label in (['latest_workFiles', 'Assets with no files' ],
+##	                        ['all_workFiles',    'Only assets with Dev files'],
+##	                        ['all_releases',     'Only published assets with publisheded ub File Only'],):
+##			self.showCombo.addItem(label)
+##		lay.addWidget(self.showCombo)
+##			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+##			self.combo.hide()
+
+		if 'qshot-dev2' in __file__:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			lay.addWidget(self.reloadButton)
 
@@ -78,7 +89,14 @@ class ToolBar(ToolBar):
 
 
 	def getFilters(self):
-		return {}
+		ff = {
+		    'exists': self.hideMissing.isChecked(),
+		    'published': self.hideUnpublished.isChecked()
+		}
+		step = self.stepCombo.currentText()
+		if step:
+			ff['step'] = step
+		return ff
 
 
 	def _emitChanged(self, *x):

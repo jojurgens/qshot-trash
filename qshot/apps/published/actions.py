@@ -354,7 +354,10 @@ class _SnapShot_Register_base(Command):
 	def _show_thumbnail_dialog(self):
 		self.__log.debug('')
 		if not MAYA:
-			self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+			self._do_it('', '')
+			# dev branch:
+			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
+		
 		else:
 			# TODO: should only show thumbnail dialog if registering curently open file
 			if not self.APP.THINGS['screenGrabDialog']:

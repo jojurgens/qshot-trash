@@ -457,13 +457,13 @@ class EntityPage_Gui(object):
 
 
 	def _onSidebarTextSearch(self):
-		filters = sidebar.getSidebarFilters('_build_sidebar')
+		filters = self.sidebar.getSidebarFilters('_build_sidebar')
 		filters.pop('uid', None)
 		if filters == {'custom_search_filter': False, 'text_search': u''}:
 			self.clear()
 			return
 		else:
-			sidebar._emit_filters_changed()
+			self.sidebar._emit_filters_changed()
 
 
 	def _build_details_tab(self):

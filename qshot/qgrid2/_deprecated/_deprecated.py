@@ -1244,3 +1244,135 @@ class Model:
 
 
 		return None
+	
+	
+
+
+
+
+# ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+
+
+class EntityDelegate(HtmlDelegate):
+	def paint(self, painter, option, index):
+		item, cell = self.getData(index)
+		if item.isGroupingRow:
+			return self.paintGroupRow(painter, option, index, cell)
+
+		entitylist = cell['_cell']
+
+		self.paintBackground(painter, option, index, cell)
+
+		if not entitylist or entitylist == 'no data':
+			return
+
+		rect = option.rect
+		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
+
+		doc = QtGui.QTextDocument(self)
+
+		html = []
+
+##		for e in entitylist:
+##			key = 'name' in e and 'name' or 'code'
+##			if 'status' in e:
+##				img = status_icons.get(e['status'])
+##				if img:
+##					url = 'file:///' + img
+##					pixmap = QtGui.QPixmap(img) # cache this!!!
+##					doc.addResource(QtGui.QTextDocument.ImageResource,
+##					                QtCore.QUrl(url), pixmap)
+##
+##					html.append('<img src="%s">%s</img>' % (url, e[key]))
+##				else:
+##					html.append(e[key])
+##			else:
+##				html.append(e[key])
+
+
+		doc.setHtml(', '.join(html))
+		doc.setTextWidth(option.rect.width())
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+
+		painter.save()
+		painter.translate(option.rect.topLeft());
+		painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+		dl = doc.documentLayout()
+		dl.draw(painter, ctx)
+		painter.restore()
+
+
+
+class FuckDolly(QtGui.QComboBox):
+	fuckYeah = QtCore.Signal(str)
+	def __init__(self, parent):
+		super(FuckDolly, self).__init__(parent)
+		self.setEditable(True)
+		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
+		self.currentIndexChanged.connect(lambda *x: self.close())
+		self.setStyleSheet("""
+	    QComboBox  {
+	        border: 1px solid transparent;
+	        border-radius: 3px;
+	        padding: 1px 1px 1px 1px;
+	        min-width: 50px;
+	        height: 20px;
+	    }
+	    QComboBox::drop-down  {
+	                subcontrol-origin: padding;
+	                subcontrol-position: top right;
+	                width: 15px;
+	                height:15px
+	            }
+
+	    """)
+
+	def close(self):
+		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""
+		super(FuckDolly, self).close()
+		self.fuckYeah.emit(self.lineEdit().text())
+
+
+	def showEvent(self, event):
+		super(FuckDolly, self).showEvent(event)
+		self.setFocus()
+		self.lineEdit().selectAll()
+
+##	def closeEvent(self, event):
+##		self.deleteLater()
+##		super(FuckDolly, self).closeEvent(event)
+
+	def keyReleaseEvent(self, e):
+		"""Closes if the user hits escape"""
+		if e.key() == QtCore.Qt.Key_Escape:
+			self.close()
+			self.hide()
+		if e.key() == QtCore.Qt.Key_Tab:
+			print 'TAB', self.lineEdit().text()
+			self.close()
+		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
+			print 'ENTER', self.lineEdit().text()
+			self.close()
+
+	def event(self, event):
+		"""Make tab trigger returnPressed
+
+		Also emit signals for the up/down arrows, and escape.
+		"""
+
+		is_keypress = event.type() == QtCore.QEvent.KeyPress
+
+		if is_keypress and event.key() == QtCore.Qt.Key_Tab:
+			# Can't access tab key in keyPressedEvent
+			self.fuckYeah.emit(self.lineEdit().text())
+			return True
+
+		elif is_keypress and event.key() == QtCore.Qt.Key_Escape:
+			print 'ESCAPE'
+			self.hide()
+			return True
+
+		else:
+			return super(FuckDolly, self).event(event)
+

@@ -1,4 +1,5 @@
-import time
+import os,sys,time
+sys.path.insert(0, os.path.dirname(__file__))
 tm = time.time()
 from qshot import Path
 

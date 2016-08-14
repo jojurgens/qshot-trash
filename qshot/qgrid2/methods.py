@@ -32,3 +32,11 @@ def selectRows(self, indexes, blockSignals=True):#, qgrid=False):
 
 ##	if qgrid and not blockSignals:
 ##		self.signal_selectio.emit(self.getSelected()) # rows may be different
+
+
+def getViewIndexes(view):
+	indexes = []
+	for row in range(view.model().rowCount()):
+		index = view.model().index(row, 1)
+		indexes.append(index)
+	return indexes

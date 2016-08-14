@@ -6,6 +6,7 @@ import warnings
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
+import qshot.icons2 as qicons
 from qshot.qt.color import Color2 # temp backw compatible hack
 
 from _import_modules import *
@@ -205,8 +206,6 @@ class Cell(DictMixin):
 	def __getattr__(self, key):
 		if key=='value_display':
 			self.setCellData()
-			#if 'value_display' not in self.__dict__:
-			#	raise Exception("self.setCellData() did not set the 'value_display' attribute")
 			self.requestRefreshCallback()
 			if 'value_display' in self.__dict__:
 				return self.value_display
@@ -242,10 +241,34 @@ class Cell(DictMixin):
 
 		self._cellTime = time.time()-tm
 
+
 	def cachedPixmap(self, image):
 		if str(image) not in self._pixmaps:
 			self._pixmaps[str(image)] = image.getQPixmap()
 		return self._pixmaps[str(image)]
+
+	def placeHolderThumbnail(self):
+		rowData = self._rowSourceData
+		if rowData.get('entity_type') == 'ProjectFile':
+			thumbnail = {'date': '2016-04-26 17:12:24',
+		                 'fit': '16:9',
+		                 'origin': 'bofaa_boffa.png',
+		                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+		                 'sizes': [(320, 180)],
+		                 'source': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+		                 'source_date': '2016-04-26 17:12:19',
+		                 'source_dimensions': (1679, 944),
+		                 'source_filesize': 126.8}
+
+			if not rowData['dev_exists'] and not rowData['pub_exists']:
+				thumbnail = {'imageHeight': 135,
+			                 'path': 'S:/pipeline/qshot_storage2/animando/misc/placeholders/x.png',
+			                 'sizes': [64, 128, 240, 320, 512, 720]}
+		else:
+			thumbnail = {'imageHeight': 135,
+		                 'path': qicons.gui.transparent,
+		                 'sizes': [64, 128, 240, 320, 512, 720]}
+		return thumbnail
 
 
 	def inject(self, value, model=None, highlight=False):
@@ -297,14 +320,6 @@ class Cell(DictMixin):
 
 	def validate(self, value):
 		return True, value, ''
-
-
-##	def highlight(self, settings=None):
-##		self.foregroundColor = Color2((71,127,83))
-##		def restore_color():
-##			self.foregroundColor = None
-##			#model.layoutChanged.emit()
-##		QtCore.QTimer.singleShot(500, restore_color)
 
 
 
@@ -406,7 +421,6 @@ class DisplayData(QtCore.QObject):
 
 
 	def highlightRows(self, rows, milliseconds=1500):
-		#return
 		self.__debug('')
 		def setHighlight(onOff):
 			highlighted = False
@@ -415,17 +429,17 @@ class DisplayData(QtCore.QObject):
 				# note passes indexes
 				if isinstance(row, QtCore.QModelIndex) and row.isValid():
 					raise Exception("item = row.internalPointer()")
-					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-						if not getattr(item, 'itemData', None):
-							print item, 'has no itemData'
-							continue
-						for cell in item.itemData:
-							if isinstance(cell, Cell):
-								if onOff:
-									highlighted = True
-									cell.foregroundColor = Color2((191,110,41))
-								else:
-									cell.foregroundColor = None
+##					if item: # CRASHED here when doing row.internalPointer().itemData!!!
+##						if not getattr(item, 'itemData', None):
+##							print item, 'has no itemData'
+##							continue
+##						for cell in item.itemData:
+##							if isinstance(cell, Cell):
+##								if onOff:
+##									highlighted = True
+##									cell.foregroundColor = Color2((191,110,41))
+##								else:
+##									cell.foregroundColor = None
 				else:
 					# project creating passes lord knows what
 					# note passes indexes
@@ -438,17 +452,13 @@ class DisplayData(QtCore.QObject):
 							else:
 								cell.foregroundColor = None
 			return highlighted
-		#try:
+
 		highlighted = setHighlight(True)
-		#except:
-		#	return
 		if highlighted:
 			def restore_color():
 				setHighlight(False)
 				# todo 2015-11-09: should Data class really have signals?
-				self.emitLayoutChanged.emit() # sho
-				#if callable(callback):
-				#	callback()
+				self.emitLayoutChanged.emit()
 			QtCore.QTimer.singleShot(milliseconds, restore_color)
 
 
@@ -472,8 +482,6 @@ class DisplayData(QtCore.QObject):
 
 	def setRowData(self, i, rowdata):
 		TM = tm = time.time()
-##		SPEEDY_GONZALES = (qshotConfig.FASTGRID
-##		                   and self._dataLength > qshotConfig.FASTGRID_minimum)
 
 		row = rowdata#.copy()
 ####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
@@ -490,27 +498,19 @@ class DisplayData(QtCore.QObject):
 			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
-			if 1: ##SPEEDY_GONZALES:
-# fastgrid----------------------------------------------------------------------
-				row.__dict__[cn] = PLACEHOLDER
-				row._lazyColumns[cn] = {'class': cellClass,
-								        'rowNum': i,
-								        'key': cn,
 
-								        'rowSourceData': rowdata, # not a copy
-								        '_columnConfig': columnConfig,
-								        'columnConfig': columnConfig,
-								        'requestRefreshCallback': self.requestRefreshCallback,
-								        'gridConfig': self.gridConfig,
-								        'sourceData':  self.sourceData,
-								        'controller': self.controller}
-				row.LAZY.append(row._lazyColumns[cn])
-##			else:
-##				row[cn] = cellClass(i, cn, rowdata, columnConfig,
-##				                    gridConfig = self.gridConfig,
-##				                    requestRefreshCallback = self.requestRefreshCallback,
-##				                    sourceData = self.sourceData,
-##				                    controller = self.controller)
+			row.__dict__[cn] = PLACEHOLDER
+			row._lazyColumns[cn] = {'class': cellClass,
+		                            'rowNum': i,
+		                            'key': cn,
+		                            'rowSourceData': rowdata, # not a copy
+		                            '_columnConfig': columnConfig,
+		                            'columnConfig': columnConfig,
+		                            'requestRefreshCallback': self.requestRefreshCallback,
+		                            'gridConfig': self.gridConfig,
+		                            'sourceData':  self.sourceData,
+		                            'controller': self.controller}
+			row.LAZY.append(row._lazyColumns[cn])
 
 			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
 			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
@@ -525,7 +525,6 @@ class DisplayData(QtCore.QObject):
 				if isinstance(v, Cell):
 					# no idea about this
 					raise Exception('original source data has been modified')
-# / end fastgrid------------------------------------------------------------------
 
 		self.ROW_TIME += time.time()-TM
 		TIMING['row total'] += time.time()-TM

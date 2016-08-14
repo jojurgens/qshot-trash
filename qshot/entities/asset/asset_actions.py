@@ -374,7 +374,7 @@ def _explorerInsideMaya_open_Command(self, fnames):
 		from qshot.qt import QtGui
 		question = QtGui.QMessageBox.question(self,
                         'Load Maya File' + ['','2323d'][CONFIG.LOCATE],
-				        'Maya MB files should never be altered. Do you want to reference it into the current scene instead?',
+				        'Maya MB files should never be altered.\nDo you want to reference it into the current scene instead?',
 		                QtGui.QMessageBox.No | QtGui.QMessageBox.Yes,
 		                QtGui.QMessageBox.Yes)
 		if question==QtGui.QMessageBox.Yes:
@@ -461,6 +461,7 @@ def explorer_load(operation, files):
 	print "explorer_load('%s', %s)" % (operation, files)
 	for path in [files[0]]:
 		path = Path(path)
+		pathstr = unicode(path).replace('\\','/')
 		if path.filetype == 'image':
 			import apps.maya.tools.texPlate as texPlate
 			reload(texPlate)
@@ -484,7 +485,14 @@ def explorer_load(operation, files):
 					       '-mergeNamespacesOnClash false '
 					       '-namespace "{namespace}" '
 					       '-options "{options}" '
-					       '"{path}"').format(**locals())
+					       '"{pathstr}"').format(**locals())
+
+			elif operation=='import':
+				import pymel.core as pc
+				pc.importFile(str(filepath),
+					          namespace=namespace,
+					          ignoreVersion=True)
+
 			else:
 				import qshot.programs.maya.scene as scene
 				save = scene.savePrompt()
@@ -493,7 +501,7 @@ def explorer_load(operation, files):
 				command = ('file -f '
 				           '-options "{options}" '
 				           '-typ "{fileType}" '
-				           '-o "{path}"').format(**locals())
+				           '-o "{pathstr}"').format(**locals())
 			import pymel.all as p
 			p.mel.eval(command)
 			print '-' * 80

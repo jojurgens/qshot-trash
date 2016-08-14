@@ -4,6 +4,34 @@ doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta17 
+MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
+
+* 3.0_beta:
+  EXPLORER merge from 2.6.2: chdir() always go to nearest parent
+  EXPLORER contextMenu - maya commands; Open Folder; console commands
+  MAUA: Fix playblast resolution BUG; cleaning
+  EXPLORER - Maya load commands; added Import
+  EXPLORER: setExplorerWidgetPath() - improved setting folder in Explorer; jump up from dev to pub if no dev
+  QGRID: methods.getViewIndexes()
+  Much faster Maya ascii reading (only first 1000 lines)
+  QLOAD: Rename load_multi() to load(); deprecating old load()
+  QGRID: More sort fixing, cleaning. Task.status osrting is broken (empty items show first)
+  QGRID: Pass sortConfig to Store - kind'a fixed Task sorting
+  QGRID: Taking out the trash (stuff that's been commeneted out since Jan 2015)
+  Removed EntityDelegate, FuckDolly delegate
+  QGRID: Improve painting grid/box/card border lines
+  MAYA: Added iImport Audi commands; switch shot audio
+  QGRID: Card html textWidth, wordWrap
+  QLOAD FILTERS
+  Cleanup/fix card view, box html
+  QGRID: cell.placeHolderThumbnail() - fix card view when no thumbnail (downport this to 2.6)
+  SQL replace session - rollbar report; fixes
+  QLOAD @faen3812 HACK - get file data for both dev and pub; use pub if dev doesn't exist
+  3.0 beta - qload Spyder Form test
+  PUBLISH 3.0-beta15c - scan_versions thumbnail fail
+  PUBLISH 3.0-beta15b hotfix
+  QLOAD: Register files directly without dialog when outside Maya (merge from dev branch)
+  
 MERGED NOTE REFACTOR BRANCH - Qshot 3.0 b 17x
   Reply boxes left offset
   GUI: AutoSizeTextEdit plasceHolder text
@@ -63,6 +91,69 @@ MERGED NOTE REFACTOR BRANCH - Qshot 3.0 b 17x
   REFACTOR XXXX - moved all of note_edit_scratch.py into note_edit.py
 
 
+
+3.0-beta16
+------------------------------
+Sync with 2.6.1n
+
+* TRIPLETEX GIGA REFACTOR
+* Import edl stuff
+* IPython
+* Stylesheet & colors
+* QLOAD: Doing multi-load
+
+**MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
+
+**QLOAD**
+ - Doing multi load
+ - Register files directly without dialog when outside Maya
+
+**SQL MAINTENANCE**
+ - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
+ - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
+ - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
+
+**API**
+ - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+ - dont pass column names with underscore to `set_relationship_attr()`
+ - Clean return from `sb._update_declarative()`
+
+**SQL**
+ * Added `Task.master_task`
+ * Fix EventLog record in separate file
+ * Raise exceptions on session commits if dev
+ * dont try/except and model reconnect when commit() fails (should be debug config)
+ * qshot.ASSETFILE - replace all use of 'Assetfile'
+    
+**GUI**
+ * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
+ * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
+ * toolbar DebugMenu	 
+ * Clean/bugfix SideBar SeqList
+ * Cleanup header buttons; LinkMenu
+ * Removed SolanAnimaticTab
+ * Restored memoryInfo to statusBar
+ * ProjectPage bugfixes; updated reloading/injecting grid
+ * **EntityPage_Gui PANE:**
+   - added `_paneContainers()`, `_paneContainer()`
+   - `hidePane()`, `showPane()`, `paneVisible()` 
+   - `hasPane()`, `togglePane()`
+ * **COLORS/STYLESHEET:**
+  - Cleaning grid colors, make settable by gui
+  - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
+
+**MISC**
+ * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+ * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
+ * Refactor/clean set_seq_tasks
+ * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
+ * qrender.submit.renderargs sys.path hack
+ * removed thumbnail.all; deprecated thumbnail.thumb_hacks
+ * scan_folders4.scan_shot() fix thumbnail
+ * thumbnail refresh/seq thumbs works
+ * warnings cleanup
+ 
+ 
 3.0-beta15 - 2016-06-30 
 ---------------------------
 *2.6.1 is current release - sync with 2.6.2*

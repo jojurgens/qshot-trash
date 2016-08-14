@@ -125,7 +125,6 @@ class ColumnConfig(object):
 		    'datatype': datatype,
 		    'editable': editable,
 		    'width':    defaultWidths.get(code, 50)
-		    #'tooltip':  config.get('tooltip', tooltips.get(code, ''))
 		}
 		if code in self.args.get('hideColumns2016', []):
 			if 'hidden' in kwargs:
@@ -341,9 +340,6 @@ class Column(DictMixin):
 
 	    'font': {}
 	}
-	"""
-	"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"  "C:\qvisten_pipeline\knutvigsen_q111.rv"    -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 8   -v  -o "C:\qvisten_pipeline\knutvigsen_q111.mov"
-	"""
 	_defaults = {}
 	def __init__(self,
 	             code = None,
@@ -640,43 +636,3 @@ class ColumnList(DictMixin):
 			if name==colName:
 				return i
 		raise ColumnError("No column named %s found" % colName)
-
-
-
-##	def getColumnsFromModel(self):
-##		self.__debug('')
-##		if not self.DATA.ROWS:
-##			return []
-##		modelColumns = sorted(self.DATA.ROWS[0].keys())
-##		columns = {}
-##		for c in modelColumns:
-##			columns[c] = {
-##				'name': c,
-##				'type': type(c)
-##			}
-##		return columns
-##	def _typeName(self, value):
-##		self.__debug('')
-##		return str(type(value)).split("'")[1].split("'")[0]
-##
-##	def guessType(self, name):
-##		self.__debug('')
-##		if not self.DATA:
-##			return None
-##		rows = self.DATA.ROWS
-##		for row in rows:
-##			if row[name]['value'] is None:
-##				continue
-##			if isinstance(row[name]['value'], list):
-##				return list
-##			elif isinstance(row[name]['value'], tuple):
-##				return tuple
-##			elif isinstance(row[name]['value'], dict):
-##				return dict
-##			elif isinstance(row[name]['value'], unicode):
-##				return unicode
-##			elif isinstance(row[name]['value'], int):
-##				return int
-##			elif isinstance(row[name]['value'], float):
-##				return float
-##		return str

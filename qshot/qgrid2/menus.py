@@ -25,8 +25,6 @@ for k,v in _view_IcOnS.items():
 _icons = os.path.dirname(__file__) + '/ui/icons/'
 
 
-
-#import qshot.qt.darkscheme as scheme
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
@@ -35,19 +33,6 @@ class BaseMenu(QtGui.QMenu):
 		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)
 		self.setSeparatorsCollapsible(True)
-		#palette = QtGui.QPalette()
-
-		# get current palette's background color
-		#scheme.applyMenuPalette(self)
-##		try:
-##			bg = self.palette().background().color()
-##			brush = QtGui.QBrush(QtGui.QColor(1,256,bg.blue()))
-##			brush.setStyle(Qt.SolidPattern)
-##			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-##			self.setPalette(palette)
-##		except Exception as err:
-##			print 'pyside error',393931, err
-
 
 
 class ViewMenu(BaseMenu):
@@ -103,10 +88,6 @@ class ViewMenu(BaseMenu):
 			self.sig_showHideColumn.emit(*args)
 		elif what=='setGrouping':
 			self.sig_setGrouping.emit(*args)
-##		elif what=='setTaskGrouping':
-##			self.sig_setTaskGrouping.emit(*args)
-##		elif what=='sortTaskColumn':
-##			self.sig_sortTaskColumn.emit(*args)
 		elif what=='setGroupingOff':
 			self.sig_setGroupingOff.emit(*args)
 		elif what=='expandGroups':
@@ -124,14 +105,14 @@ class ViewMenu(BaseMenu):
 		columnConfig = clicked_column_name and self.COLUMNS[clicked_column_name] or {}
 		icons = _view_IcOnS
 
-		def Skremmefitte(*X):
+		def Skremmefitte(*x):
 			import scratch
 			reload(scratch)
 			dlg = scratch.GroupingDialog(self, self.VIEW)
 			dlg.show()
 
 
-		qth.makeAction(self, 'Skremmefitte', Skremmefitte),
+		qth.makeAction(self, 'Test', lambda: Skremmefitte),
 
 		if hasattr(self.VIEW, 'groupBy'):
 			is_grouped = self.VIEW.groupBy not in ('', None)

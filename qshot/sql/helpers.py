@@ -49,7 +49,7 @@ def execute(query_str, as_dict=True, scoped_session=False,
 			if scoped_session:
 				raise type(err), err, sys.exc_info()[2]
 			else:
-				session = replace_sessions('sqh.execute')
+				session = replace_sessions('sqh.execute',err)
 
 	result = session.execute(query_str)
 ##	except Exception as err:
@@ -92,18 +92,31 @@ def execute(query_str, as_dict=True, scoped_session=False,
 
 	return result
 
-def replace_sessions(caller=''):
+def replace_sessions(caller='', exception=None):
 	if os.getenv('QSHOT_SQLITE'):
 		return
+	errorlogger = qshot.get_rollbar()
 	tm = time.time()
 	import session
 	from base import Base
 	import events
 	#assert Base._SESSION[0] is session.SESSION
 	#assert events.EventLog._SESSION is session.EVENTLOG_SESSION
-	print session.SESSION, session.EVENTLOG_SESSION
+	_sessions = [session.SESSION, session.EVENTLOG_SESSION]
 
-	session.SESSION.close_all()
+	# hmm, se closing the session may fail as well?
+	try:
+		session.SESSION.close_all()
+	except:
+		# hmm, so closing the session may fail as well?
+		try:
+			session.SESSION.close_all()
+		except exception as err:
+			errorlogger.report_message('sql close sessions error: %s' % repr(err),
+					                   'warning',
+					                   extra_data = qshot.get_environment())
+		
+	
 	reload(session)
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
@@ -111,7 +124,17 @@ def replace_sessions(caller=''):
 		Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
-		                                    session.SESSION, session.EVENTLOG_SESSION)
+	                                    session.SESSION, session.EVENTLOG_SESSION)	
+	
+	if exception:
+		message = 'sql reconnect: %s' % repr(exception)
+	else:
+		message = 'sql reconnect' % repr(exception)
+		
+	errorlogger.report_message('sql reconnect: %s' % repr(exception),
+                               'warning',
+                               extra_data = qshot.get_environment())
+	
 	return session.SESSION
 
 

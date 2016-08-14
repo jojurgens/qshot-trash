@@ -141,11 +141,14 @@ look = sdict(**{
     'documentMode': not _NOISY,
     'style': 'Plastique',
     'stylesheets': {
+##        'header': '''
+##            background-color: rgb(240,240,240);
+##            border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
         'header': '''
-            background-color: rgb(240,240,240);
+            background-color: rgb(245, 245, 245);
             border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': 'background-color: rgb(43,43,43);',# 185
+        'header_subBar': 'background-color: rgb(23,23,23);',# 185
 
         'header_buttons': '''
             QPushButton{

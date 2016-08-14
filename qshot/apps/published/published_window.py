@@ -69,14 +69,6 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
-def refresh():
-	##reload(actions)
-	##reload(context)
-	reload(sidebar) # super fail
-	reload(toolbar)
-	reload(winscratch)
-	##reload(publish_scratch)
-
 
 class PublishedWindow(qshot.qt.window.MainWindow):
 	_log = loggers.register_logger(_LOGNAME+'.PublishedWindow')
@@ -100,7 +92,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.setWindowTitle('QLoad 2 - ' + version)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)
-		#http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
+		# http://icons.iconarchive.com/icons/designbolts/thin-download/512/Download-Button-icon.png
 
 		self.widget = qtw.qWidget(self, 'centralWidget')
 		self.setCentralWidget(self.widget)
@@ -135,7 +127,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
 		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
@@ -225,8 +217,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
 		loads the FileList and subtabs"""
-
 		self._log.debug('')
+		self._multiLoad_entitities_refactor = entities
 		if entities:
 			if len(entities)==1:
 				self.currentEntity = self.APP.find_one('Asset', id=entities[0]['id'])
@@ -267,7 +259,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
-		self.loadFileList([self.currentEntity])
+		# filter hack @9e4901
+		# todo: Maybe just filter displayed stuff,not dofull reload,
+		# but this is less work at this point
+		self.loadFileList(self._multiLoad_entitities_refactor)
 
 
 	def _onFileListDoubleClick(self, view, index):
@@ -286,6 +281,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListClicked(self, view, itemData):
 		reload(winscratch)
 		winscratch._onFileListClicked(self, view, itemData)
+		if self.panelVisible('explorer'):
+			panel = self.getPanel('explorer')
+			winscratch.setExplorerWidgetPath(panel, self.context, itemData)
 
 
 	def _onPublishEventSelected(self, view, rowdata):

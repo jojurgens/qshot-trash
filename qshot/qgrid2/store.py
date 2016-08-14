@@ -64,102 +64,118 @@ class RowStore(object):
 		return items
 
 
-	def sort(self, parent, numcol, direction, is_summary_column=False):
-		items = parent.childItems # recurse here
-		sortedItems = {}
-		column = self.columns.get(numcol)
+	def sort(self, parent, numcol, direction, is_summary_column=False,
+	         sortConfigRefactoring=None):
+		args = locals().copy()
+		del(args['self'])
+		column = self.columns.get(args['numcol'])
 
-		for i, item in enumerate(items): # i,item = 0, items[0]
-			row = item.rowObject # list of row's Cell instances
-			# todo: sort value getter function
-			if is_summary_column:
-				raise Exception('is_summary_column')# task sort TODO: improve this
-				if self.modelSortConfig.get('taskSort') in (None, 'status'):
-					value = row[numcol].get_sort_value('status', '')
+		def _sortRows(args, column):
+			""" First sort the items by adding them to sortDict.
+			This is keyed by sortValue and row number"""
+			items = args['parent'].childItems # recurse here
+			sortDict = {}
+			for i, item in enumerate(items): # i,item = 0, items[0]
+				row = item.rowObject # list of row's Cell instances
+				cell = row.rowGetCell(args['numcol'], eager=True)
+				# todo: sort value getter function
+				if args['is_summary_column']:
+					if not args['sortConfigRefactoring']:
+						raise Exception('is_summary_column and not sortConfigRefactoring')
+					# task sort TODO: improve this
+					if args['sortConfigRefactoring'].get('taskSort') in (None, 'status'):
+						value = cell.get_sort_value('status', '')
+					else:
+						value = cell.get_sort_value('assignees', '')
 				else:
-					value = row[numcol].get_sort_value('assignees', '')
-			else:
-				cell = row.rowGetCell(numcol, eager=True)
-				value = cell.get('value_sort', cell.value)
-				#print value, row[numcol]['value'], row[numcol]['value_display']
+					value = cell.get('value_sort', cell.value)
 
-				if column['name'] == 'version_latest' and value is None: # hach hack hack
-					raise Exception("value = ''")
+					if column['name'] == 'version_latest' and value is None: # hach hack hack
+						raise Exception("value = ''")
 
-			# todo: list of ok datatypes, html fields need datatype too
-			if isinstance(value, basestring):
-				# sort strings lowercase
-				value = value.lower()
-			elif value in ([],{},()):
-				value = ''
-			elif isinstance(value, (list, tuple)):
-				raise Exception('SORT VALUE IS LIST')
-			elif isinstance(value, dict):
-				if 'FilmStripCell' in str(row[numcol]):
-					# breakpoint
-					# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
-					# not called yet. At least known to happen when loading MANY versions
-					value = row[numcol].friendly_sort_hack()
-				else:
-					try:
-						raise Exception('SORT VALUE IS DICT IS DICT')
-					except:
-						value = 'faen i helvete'
-			elif isinstance(value, (dt.date, dt.datetime)):
-				# Just convert date and datetime to str - which is a pretty ugly hack,
-				# but otherwise we just get problems if mixing date and datetime,
-				# or if some of the values are None
-				value = str(value)
-			elif value is None:
-				pass
-			elif not isinstance(value, (type(None), int, long, float)):
-				#value = unicode(value)
-				raise TypeError('Cannot sort row of type %s' \
-				                % str(type(value)).split("'")[1])
+				# todo: list of ok datatypes, html fields need datatype too
+				if isinstance(value, basestring):
+					# sort strings lowercase
+					value = value.lower()
+				elif value in ([],{},()):
+					value = ''
+				elif isinstance(value, (list, tuple)):
+					raise Exception('SORT VALUE IS LIST')
+				elif isinstance(value, dict):
+					if 'FilmStripCell' in str(row[args['numcol']]):
+						# breakpoint
+						# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
+						# not called yet. At least known to happen when loading MANY versions
+						value = row[args['numcol']].friendly_sort_hack()
+					else:
+						try:
+							raise Exception('SORT VALUE IS DICT IS DICT')
+						except:
+							value = 'faen i helvete'
+				elif isinstance(value, (dt.date, dt.datetime)):
+					# Just convert date and datetime to str - which is a pretty ugly hack,
+					# but otherwise we just get problems if mixing date and datetime,
+					# or if some of the values are None
+					value = str(value)
+				elif value is None:
+					pass
+				elif not isinstance(value, (type(None), int, long, float)):
+					#value = unicode(value)
+					raise TypeError('Cannot sort row of type %s' \
+						            % str(type(value)).split("'")[1])
 
-			sortedItems[value, i] = item
+				sortDict[value, i] = item
+			return sortDict
+		sortDict = _sortRows(args, column)
 
-		keys = sorted(sortedItems.keys())
-
-		if direction == Qt.DescendingOrder:
+		keys = sorted(sortDict.keys())
+		if args['direction'] == Qt.DescendingOrder:
 			keys.reverse()
 
+		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
 		sortedList = []
 		sortedList_None = []
 
+		if args['sortConfigRefactoring'] and column['datatype'] not in('task','task2'):
+			print "args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')"
+
 		if column['datatype'] in('task','task2')\
-		   and self.modelSortConfig.get('taskSort')=='status':
-			# hacky status sorting
-			for i, (key, num) in enumerate(keys):
-				if key in config_tasks.STATUSES.keys():
-					keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
-				else:
-					keys[i] = ((666, key, num))
+		   and args['sortConfigRefactoring'].get('taskSort')=='status':
+			# TASK STATUS OSRTING IS BROKEN (empty statuses show first)
+			def taskStatusSort(keys, sortedList, sortedList_None):
+				"""Sort Task statuses by weight"""
+				# hacky status sorting
+				for i, (key, num) in enumerate(keys):
+					if key in config_tasks.STATUSES.keys():
+						keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
+					else:
+						keys[i] = ((666, key, num))
 
-			keys = sorted(keys)
-			if direction == Qt.DescendingOrder:
-				keys.reverse()
+				keys = sorted(keys)
+				if args['direction'] == Qt.DescendingOrder:
+					keys.reverse()
 
-			for k in keys:
-				if k[1] in (None, ''):
-					# push rows with no value to bottom
-					sortedList_None.append(sortedItems[(k[1],k[2])])
-				else:
-					sortedList.append(sortedItems[(k[1],k[2])])
+				for k in keys:
+					if k[1] in (None, ''):
+						# push rows with no value to bottom
+						sortedList_None.append(sortDict[(k[1],k[2])])
+					else:
+						sortedList.append(sortDict[(k[1],k[2])])
+			taskStatusSort(keys, sortedList, sortedList_None)
 
 		else:
 			for k in keys:
 				if k[0] in (None, ''):
 					# push rows with value to bottom
-					sortedList_None.append(sortedItems[k])
+					sortedList_None.append(sortDict[k])
 				else:
-					sortedList.append(sortedItems[k])
+					sortedList.append(sortDict[k])
 
 		sortedList.extend(sortedList_None)
 
 		#-----------------------------------------------------------------------
-		# Overwrite the parent's existing childItems with the sorted list
-		parent.childItems = sortedList
+		# Overwrite the args['parent']'s existing childItems with the sorted list
+		args['parent'].childItems = sortedList
 
 
 
@@ -339,7 +355,7 @@ class GroupingStore(object):
 		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > _getGroupValue"""
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
-			groupValue = row[colName][attr]
+			groupValue = row.rowGetCell(colName, eager=True)[attr]
 			groupSortValue = groupValue
 			SET_GROUP_VALUE = 2.12
 		else:
@@ -359,7 +375,8 @@ class GroupingStore(object):
 			if colConfig.datatype == 'datetime':
 				groupValue = groupValue.split(' ')[0]
 				SET_GROUP_VALUE = 5.1
-			groupValue = groupValue.lower()
+			if groupValue:
+				groupValue = groupValue.lower()
 			SET_GROUP_VALUE = 5.2
 			# get the value to sort current group level by
 			groupSortValue = row.rowGetCell(GROUP_COLNAME).get('value_sort')  or groupValue

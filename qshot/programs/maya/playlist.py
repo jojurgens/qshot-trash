@@ -99,11 +99,41 @@ def timeline_popup(which, shot, popup, widget):
 
 	p.menuItem(l='Select shot node', c=lambda *x: p.select(shot))
 	p.menuItem(l='Select audio node', c=lambda *x: selectAudio(shot))
+
+
+	def connectShotToAudio(audioNode):
+		print 'connectShotToAudio', shot, audioNode
+		for conn in p.listConnections(shot.startFrame, plugs=True):
+			p.disconnectAttr(shot.startFrame, conn)
+		p.connectAttr(shot.startFrame, audioNode.offset, force=True)
+		qmc.setShot(shot)
+
+
+	def listAudioNodes(audioMenu):
+		p.menu(audioMenu, e=True, deleteAllItems=True)
+		for aud in sorted(p.ls(type='audio')):
+			p.menuItem(aud.name(), c=lambda x, a=aud: connectShotToAudio(a))
+
+	def importConnect(*x):
+		paths = p.fileDialog2(fileFilter='*.wav', dialogStyle=2, fileMode=1)
+		node = p.importFile(paths[0], returnNewNodes=True)
+		if node:
+			from qshot import Path
+			node[0].rename(Path(paths[0]).stem.replace('.0',''))
+			connectShotToAudio(node[0])
+
+
 	p.menuItem(d=1)
 	p.menuItem(l='Set timeline start frame (%s)' % start,
 	           c=lambda x: setTimelineStart(start))
 	p.menuItem(l='Set timeline end frame (%s)' % end,
 	           c=lambda x: setTimelineEnd(end))
+	p.menuItem(d=1)
+	p.menuItem(l='Import/connect audio to shot', c=importConnect)
+	audioMenu = p.menuItem(l='Connect shot to audio', sm=True)
+	p.menuItem(audioMenu, e=True, pmc=lambda *x: listAudioNodes(audioMenu))
+
+
 ##	p.menuItem(d=1)
 ##	p.menuItem(l='Connect this shot to selected audio', c=lambda *x: connectAudio(shot))
 ##	#p.menuItem(l='Connect selected shot to selected audio', c=connectSelected)

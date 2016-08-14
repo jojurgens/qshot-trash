@@ -21,30 +21,35 @@ def mayaFileErrors(func):
 
 
 @mayaFileErrors
-def readCameras(path):
+def readCameras(path, max_lines=1000):
 	cameras = []
 	i = 0
 	for line in open(path):
+		i += 1
 		if line.startswith('createNode camera'):
 			# createNode camera -n "s00Shape4" -p "s004";
 
 			l = line.strip().replace('"','')[:-1].split(' ')
 			cameras.append((l[-1], l[-3]))
-			if i==1000:
-				return cameras
+		if i==max_lines:
+			return cameras
 	return cameras
 
 @mayaFileErrors
 def readRange(path):
+	i = 0
 	for line in open(path):
+		i += 1
 		if '-type "string" "playbackOptions -min' in line:
 			#line = '	setAttr ".b" -type "string" "playbackOptions -min 222 -max 333 -ast 111 -aet 444 ";'
 			plb = line.strip().split('"')[-2].split(' ')
 			return sdict(min=int(plb[2]), max=int(plb[4]), ast=int(plb[6]), aet=int(plb[8]))
+		if i==1000:
+			return {}
 	return sdict(min=None, max=None, ast=None, aet=None)
 
 @mayaFileErrors
-def readReferences(path):
+def readReferences(path, max_lines=1000):
 	import scene # avoid circular import
 	refs = {}
 	FILE = open(path, 'r')
@@ -55,6 +60,7 @@ def readReferences(path):
 		# Maya 2016 or 2015 (not sure which)
 		def _readReferences_olderMayaVersions(path):
 			refs = {}
+			i = 0
 			for line in open(path):
 				if line.startswith('requires'):
 					break
@@ -68,9 +74,13 @@ def readReferences(path):
 							'referenceNode': f[-2],
 							'path': scene.MayaScene(f[-1])}
 						refs[f[4]]['loaded'] = '-dr' in line
+				if i > max_lines:
+					break
+				i += 1
 			return refs
 		return _readReferences_olderMayaVersions(path)
 
+	i = 0
 	while line:
 		line = line.replace('\n','').replace('\r','')
 		if line.startswith('requires'):
@@ -89,6 +99,9 @@ def readReferences(path):
 					line = FILE.readline()
 				refs[f[4]]['path'] = scene.MayaScene(line.split('"')[-2])
 		line = FILE.readline()
+		if i > max_lines:
+			break
+		i += 1
 	FILE.close()
 	return refs
 
@@ -113,9 +126,10 @@ def readNodes(path):
 	return nodes
 
 @mayaFileErrors
-def readRequires(path):
+def readRequires(path, max_lines=1000):
 	things = []
 	requiresLine = False
+	i = 0
 	for line in open(path):
 		if 'requires maya ' in line:
 			continue
@@ -129,6 +143,9 @@ def readRequires(path):
 			things.extend(words)
 		if requiresLine and line.endswith(';'):
 			requiresLine = False
+		if i > max_lines:
+			break
+		i += 1
 	return things
 
 _attrs_shot = (('startFrame', 'sf', 'float'),
