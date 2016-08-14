@@ -87,6 +87,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
+
 	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
@@ -94,22 +95,44 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		super(AutoSizeTextEdit, self).__init__(parent)
 		self._log.debug('')
 		self.setAcceptDrops(True)
+		self._placeholderText = ''
 
-	def setText(self, text):
+	def setText(self, text, blockSignals=False):
+		if blockSignals:
+			self.blockSignals(True)
 		super(AutoSizeTextEdit, self).setText(text)
 		self._log.debug2('')
+		self.blockSignals(False)
 		self.updateGeometry()
+
+	def isDirty(self):
+		return self.toPlainText() and self.toPlainText() != self._placeholderText
+
+	def placeholderText(self):
+		return self._placeholderText
+
+	def setPlaceholderText(self, text):
+		self._placeholderText = text
+		if not self.toPlainText():
+			self.setText(text, True)
+			#if not self.toPlainText() or self.toPlainText()==text:
+			self.setStyleSheet('color:grey')
 
 	def focusInEvent(self, event):
 		self._log.debug2("setStyleSheet('border: 1px solid grey')")
 		self.setBorder(True)
+		if self._placeholderText and self.toPlainText()==self._placeholderText:
+			self.setStyleSheet('')
+			self.setText('')
 		super(AutoSizeTextEdit, self).focusInEvent(event)
 
 	def focusOutEvent(self, event):
 		self._log.debug2('')
 		if not self.__dict__.get('CREATING_NOTE_HACK'):
 			self.setBorder(False)
-		super(AutoSizeTextEdit, self).focusInEvent(event)
+		if self._placeholderText and not self.toPlainText():
+			self.setPlaceholderText(self._placeholderText)
+		super(AutoSizeTextEdit, self).focusOutEvent(event)
 
 	def setBorder(self, visible):
 		if visible:
