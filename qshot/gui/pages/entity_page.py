@@ -231,10 +231,9 @@ class LoadManager(object):
 				sourcedata['linked_entity'] = {
 				    'entity_type': 'Asset',
 				    'id': sourcedata['asset_id']}
+					
+		self.page.note_widget.load(self.page.page_type, sourcedata) #  note branch
 
-		note_sidepanel_scratch.PANEL_load_notes(self.page.notePanel(),
-		                                        self.page.page_type,
-		                                        sourcedata)
 	def loadCutInfo(self, sourcedata):
 		self.__log.info('loadCutInfo')
 		self._loadlog('loadCutInfo')

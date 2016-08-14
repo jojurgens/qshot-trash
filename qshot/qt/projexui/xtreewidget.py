@@ -42,7 +42,7 @@ tm = time.time()
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 
 
-def assetList(parent, projectname):
+def assetList(parent, projectname, cached=False):
 
 	widget = xtree.XTreeWidget(parent)
 	#isinstance(widget, XTreeWidget)
@@ -59,19 +59,27 @@ def assetList(parent, projectname):
 	widget.setFilteredColumns([1])
 
 
-	loadAssetList(widget, projectname)
+	loadAssetList(widget, projectname, cached)
 	#root = QtGui.QTreeWidgetItem(widget, ["root"])
 	return widget
 
-def loadAssetList(widget, projectname):
+def loadAssetList(widget, projectname, cached=False):
 	import qshot.sql.helpers as sqh
+	from qshot import Path
+	cachefile = Path(Path(__file__).parent, '_cache/pisspink.pcl')
 	widget.clear()
-	project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
-		                  " AND code='%s'")  % projectname)
-	project = project[0]
-	assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
-		                  " AND projectname='%s'"
-	                      " AND type != 'Char subasset'")  % projectname)
+	if cached and cachefile.exists():
+		data = cachefile.read(pickle=True)
+		project, assets = data['project'],data['assets']
+	else:
+		project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
+			                  " AND code='%s'")  % projectname)
+		project = project[0]
+		assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
+			                  " AND projectname='%s'"
+			                  " AND type != 'Char subasset'")  % projectname)
+		if cached:
+			cachefile.write({'project':project, 'assets': assets}, pickle=True)
 	assetlist = {}
 	for x in assets:
 		typ = x['type'].capitalize()

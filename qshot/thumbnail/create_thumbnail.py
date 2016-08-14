@@ -139,6 +139,9 @@ def create(entity=None, projectname='', entity_type='', entity_id=None,
 			target    = target.format('jpg')
 
 
+	# refactoring fitting
+	if entity_type=='Note':
+		fit = 'match_source'
 	args = {'source':        source,
 	        'target':        target,
 	        'fit':           fit,
@@ -275,8 +278,18 @@ def __convert_image(source, target, fit='16:9',
 		flagstring = ''
 		#fit = fit or 'width'
 ##		crop = ''
+		if fit=='match_source':
+			if source_width==source_height:
+				args['size'] = '320x320'
+				args['extent'] = '320x320'
+			elif source_width > source_height:
+				flagstring = ' -thumbnail 320x'
+			else:
+				flagstring = ' -thumbnail x320'
+			image.convert(source, target, define = 'jpeg:size=720x720', flagstring = flagstring, overwrite = True, prnt=False)
+			return target
 
-		if fit == '16:9':# or fit == 'width':
+		elif fit == '16:9':# or fit == 'width':
 			if fit == '16:9':
 				x['w'], x['h'] = target_width, int(target_width/1.777777)
 			else:

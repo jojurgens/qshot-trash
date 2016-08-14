@@ -176,7 +176,7 @@ class SendMailThread(NoCrashThread):
 		self.running = True
 
 		gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-		text = MIMEText(self.data, 'plain')
+		text = MIMEText(self.data, 'plain', _charset='utf-8') # note branch
 
 		self.sendingMail.emit()
 		message = Message(to = self.recipient,

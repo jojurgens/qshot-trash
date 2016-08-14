@@ -223,7 +223,8 @@ def adjust_horizontal_panel(note_widget):
 	leftLayout.addWidget(note_widget.openCloseButtons)
 
 if __name__=='__main__':
-	import datetime
+	import time
+	tm = time.time()
 	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
 		           'gridConfig': {'enableDragXXX': True,
 		                          'initialView': '',
@@ -249,8 +250,8 @@ if __name__=='__main__':
 		applyScheme(note_widget)
 		note_widget.show()
 
-		sidepanel_scratch.PANEL_load_notes(note_widget, 'Shot', SHOT)
-		note_widget.GRID.load(NOTES)
+		note_widget.load('Shot', SHOT)
+		note_widget.GRID.load_notes(NOTES)
 
 		if horizontal:
 			note_widget.GRID.load(SHOT['notes'])
@@ -263,4 +264,5 @@ if __name__=='__main__':
 
 	build_bitch(False, 1500)
 	#build_bitch(True, 800)
+	print 'BUILD', round(time.time()-tm, 3)
 	app.exec_()

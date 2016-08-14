@@ -1,30 +1,12 @@
 import sys, time
-import datetime as dt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-import qshot.config as CONFIG
-from qshot import Path
-import qshot.entities.user.find as find
-import qshot.entities.asset.asset_menus as asset_menus
 import qshot.gui.menus
 import qshot.api as api
 
 import qshot.loggers
 _LOGNAME = qshot.loggers.get_logname(__file__)
-
-SHOW_EXTRA_SHIT = True
-
-"""
-asset actions refactor
-def file_operations_menu(self, parent_menu=None, task_specific=True):
-	import qshot.programs.maya.maya_overrides as maya_overrides
-	maya_overrides.file_operations_menu(self, parent_menu)
-"""
-
-
-# removed
-##def sm_comp_actions(parent_menu_entity_type, menu, data):
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
@@ -38,8 +20,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_first(self):
 		slected = self.selectedEntities()
-		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
-		import qshot.entities.note.note_widgets_scratch as note_widgets_scratch
 
 		import qshot.gui.widgets as entity_widgets
 		self.stepMenu = entity_widgets.EntityMenu(self)
@@ -48,7 +28,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.stepMenu.signal_entitymenu_saved.connect(
 		    lambda *x: self.signal__reload_data.emit())
 
-		note_widgets_scratch.STEP_MENU_GRID_refresh(self.stepMenu, slected)
+		STEP_MENU_GRID_refresh(self.stepMenu, slected)
 
 		if any([x['closed'] in (None,False,0) for x in slected]):
 			qth.makeAction(self, 'Close Selected',
@@ -123,3 +103,29 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		for note in notes:
 			note.closed = True
 		Note.commit()
+
+
+
+
+def STEP_MENU_GRID_refresh(menu, notes):
+	menu.clear()
+	if not all([x['projectname'] == notes[0]['projectname']
+	            for x in notes])\
+	   or not all([x['linked_entity_type'] == notes[0]['linked_entity_type']
+	               for x in notes]):
+		qth.makeAction(menu, ('Can only set step when all selected notes '
+		                      'belong to same project and to same entity '
+		                      'type (Shot or Asset, etc)'))
+		return
+	note = notes[0]
+	if 'project' in note:
+		projectname = note['project']['code']
+	else:
+		projectname = note['projectname']
+
+	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
+
+	menu.add_items(steps, 'name', first_empty=False)
+	menu.signal_entitymenu_changed.connect(
+	    lambda step: set_step_multi(menu, notes, step))
+	return menu

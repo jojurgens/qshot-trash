@@ -43,7 +43,7 @@ def create(subject        = '',
 	:param str step:
 	:param str type: Required. *todo, sticky, comment* or *ticket*
 	:param mixed project: Required if ``type`` isn't ticket. If not specified,
-			               this will be taken from the passed shot, asset or task.
+			              this will be taken from the passed shot, asset or task.
 	:param mixed shot:
 	:param mixed asset:
 	:param mixed tasks: Only one task currently supported.

@@ -1,18 +1,32 @@
 # -*- coding: utf-8-*-
-import time
-import qshot
+
+import os, time
 from qshot.qt import QtCore,QtGui,Qt
+Qc,Qg = QtCore, QtGui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
+import qshot.qgrid.data
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.config_tasks as config_tasks
-if qshot.QGRID1:
-	import qshot.qgrid.data as qgrid_data
-else:
-	import qshot.qgrid2.data as qgrid_data
 
 _ICONS = qicons.noteIcons()
 _iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
+_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
+_ICONS = {
+    'type': {
+        'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
+        'comment': qicons.Icon(_iconpath+'/info.png'),
+        'todo':    qicons.Icon(_iconpath+'/todo.png')
+    },
+    'status': {
+        'unread': qicons.shotgun.rdy,
+        'read': qicons.shotgun.fin,
+        'ip': qicons.shotgun.ip,
+        'rev': qicons.shotgun.rev,
+        'apr': qicons.shotgun.apr,
+        'closed': qicons.shotgun.omt
+    }
+}
 _ICONS2 = {
     'type': [
         ('sticky',  'Sticky', qicons.Icon(_iconpath+'/sticky.png')),
@@ -30,21 +44,22 @@ _ICONS2 = {
     ]
 }
 
-class DateCell(qgrid_data.Cell): # from TaskCodeCell
-
-	def setCellData(self):
+class DateCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	_lazy = True
+	def set_data(self):
 		tm = time.time()
 		self.value_display = ''
 		if self.value:
 			d = self.value
 			self.value_display = '%s\n%s' % (d.strftime('%b %d'), h.time_ago(d))
 
-		self._cellTime = time.time()-tm
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
-
-class AuthorDateSummary(qgrid_data.Cell):
-
-	def setCellData(self):
+class AuthorDateSummary(qshot.qgrid.data.Cell):
+	_lazy = True
+	def set_data(self):
 		tm = time.time()
 
 		author = self._rowSourceData['author'] or ''
@@ -52,31 +67,57 @@ class AuthorDateSummary(qgrid_data.Cell):
 		d = self._rowSourceData['created_at']
 		if d:
 			try:
-				datestr = '<font color=grey>%s\n%s</font>'\
-				    % (d.strftime('%b %d'), h.time_ago(d))
+				datestr = '%s<br>%s' % (d.strftime('%b %d'), h.time_ago(d))
 			except:
 				pass
 		#self.value = d.strftime('%b %d')
-		self.value_display = '%s<br>%s' % (author, datestr.replace('\n','<br>'))
+
+		if self._rowSourceData['closed']:
+			self.value_display = '<font color=grey>%s<br>%s</font>' % (author, datestr)
+		else:
+			self.value_display = '%s<br><font color=grey>%s</font>' % (author, datestr)
+
 		self.value_sort = datestr
-		self._cellTime = time.time()-tm
 
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
 
-class ReplyCell(qgrid_data.Cell): # from TaskCodeCell
-
-	def setCellData(self):
+class ReplyCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	_lazy = True
+	def set_data(self):
 		tm = time.time()
 		self.value_display = ['',str(self.value)+' '][self.value not in (None,0)]
-		self._cellTime = time.time()-tm
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+from qshot.qt.color import Color2
+class ContentCell(qshot.qgrid.data.Cell):
+	grey = Color2('grey')
+	_lazy = True
+	def set_data(self):
+##		super(ContentCell, self).set_data()
+##		if self._rowSourceData['closed']:
+##			self.textColor = self.grey
+		tm = time.time()
+		if self._rowSourceData['content']:
+			if self._rowSourceData['closed']:
+				self.value_display = '<font color=grey>%s</font>' \
+				    % self._rowSourceData['content']
+			else:
+				self.value_display = self._rowSourceData['content']
+		else:
+			self.value_display = ''
+
+		self._time = time.time()-tm
+		return self.value_display
+##	setGridDatax = set_data
 
 
-class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
-	_icons = _ICONS
-##	def __init__(self, *args, **kwargs):
-##		if not self._icons:
-##			self.__class__._icons = qicons.noteIcons()
-
-	def setCellData(self):
+class NoteIconCell(qshot.qgrid.data.Cell): # from TaskCodeCell
+	def set_data(self):
 		tm = time.time()
 
 		code = self._columnConfig.code
@@ -84,64 +125,76 @@ class NoteIconCell(qgrid_data.Cell): # from TaskCodeCell
 		self.value =  self.value_sort = self.value_display = data or ''
 		img = None
 		if code=='status' and self._rowSourceData['closed']:
-			img = self._icons['status']['closed']
+			img = _ICONS['status']['closed']
 		elif self.value:
 			if code=='status' and self.value != 'todo':
 				pass # no status on sticky and comment (for now)
-			img = self._icons[code].get(self.value)
+			img = _ICONS[code].get(self.value)
 		if img:
-			self.pixmap = self.cachedPixmap(img)
+			self.pixmap = self.PIXMAP(img)
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+
+	def PIXMAP(self, icon):
+		if str(icon) not in self._pixmaps:
+			self._pixmaps[str(icon)] = icon.getQPixmap()
+		return self._pixmaps[str(icon)]
 
 
 
 #-------------------------------------------------------------------------------
-class EntityCell(qgrid_data.Cell): # move up class
-	_icons = _ICONS
+class EntityCell(qshot.qgrid.data.Cell):
+	_pixmaps = {}
+	_icons = {
+        'Asset':    qicons.shotgun.Asset,
+        'Shot':     qicons.shotgun.Shot,
+        'Sequence': qicons.shotgun.Sequence,
+        'Version':  qicons.qshot.Version
+    }
 
-	def setCellData(self):
+	def set_data(self):
 		tm = time.time()
 
-		link_code =  self._rowSourceData['link_code']
-		link_type = self._rowSourceData['linked_entity_type']
+		link_code, link_type =  self._rowSourceData['link_code'], self._rowSourceData['linked_entity_type']
 		data = self._rowSourceData.get(self._columnConfig.code)
 		self.value = '%s/%s' % (link_code, link_type)
 		self.value_sort = link_code#'%s/%s' % (link_code, link_type)
 		self.value_display = link_code
 
-		img = self._icons['entity_types'].get(link_type)
+		img = self._icons.get(link_type)
 		if img:
-			self.pixmap = self.cachedPixmap(img)
+			self.pixmap = self.PIXMAP(img)
 		else:
 			self.pixmap = ''
 
-		self._cellTime = time.time()-tm
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data
+
+	def PIXMAP(self, icon):
+		if str(icon) not in self._pixmaps:
+			self._pixmaps[str(icon)] = icon.getQPixmap()
+		return self._pixmaps[str(icon)]
 
 
 
 class ProjectEntityCell(EntityCell):
-	def setCellData(self):
-		tm = time.time()
-		super(ProjectEntityCell, self).setCellData()
-		d = self._rowSourceData
-		#link_cod = d['link_code'] or ''
-		self.value_display = '{link_code}\n({projectname})'.format(**d)
-		self.value_sort = '{projectname} {link_code})'.format(**d)
-		self._cellTime = time.time()-tm
-
-
-class ProjectEntityCell(EntityCell):
-	def setCellData(self):
-		super(ProjectEntityCell, self).setCellData()
-		tm = time.time()
+	_lazy = True
+	def set_data(self):
+		super(ProjectEntityCell, self).set_data()
 		d = self._rowSourceData
 		#link_cod = d['link_code'] or ''
 		self.value_display = u'{link_code}\n({projectname})'.format(**d)
 		self.value_sort = u'{projectname} {link_code})'.format(**d)
-		self._cellTime = time.time()-tm
+		return self.value_display
 
+class ProjectEntityDelegate(qgrid_entities.IconTextDelegate):
+	pass
 class AllShitCell(NoteIconCell):
 	pass
-
 
 class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	gridColor = 50
@@ -156,13 +209,23 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps3(etype, ''))
 
+
+		self.subjectFont = Qg.QFont()
+		self.subjectFont.setWeight(75)
+		self.subjectFont.setBold(True)
+		self.subjectFontMetrics = QtGui.QFontMetrics(self.subjectFont)
+		self.subjectPens = [QtGui.QPen(self.cachedColors('veryDimmed')),
+		                    QtGui.QPen(self.cachedColors('fontColor'))]
+
 	def paint(self, painter, option, index):
 		'''Derived from ``camelot.view.controls.delegates.imagedelegate``'''
-		item, cell = self.getData(index)
+		item = index.internalPointer()#.itemData[index.column()]
 		if item.isGroupingRow: # This must be at beginning of all paint methods, if they call super
 			return self.paintGroupRow(painter, option, index)
 
-		rowdata = item.itemRowSourceData
+		cell = item.getRowCell(index.column(), eager=True)
+		rowdata = item._sourceData_
+		#kuk = cell.value_display
 
 		self.paintBackground(painter, option, index, cell)
 
@@ -189,48 +252,66 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 				painter.drawPixmap(x,y, stepIcon)
 
 		noteType = rowdata['type']
-		if noteType not in ('todo',None,''):
+		if noteType:
 			painter.drawPixmap(r-16,y, self._icons['type'][noteType].QPixmap)#.getQPixmap()
-			rightIconOffset = 15
+			rightIconOffset = 17
 		else:
 			rightIconOffset = 0
 		painter.save()
 
-		if rowdata['closed']:
-			painter.setPen(QtGui.QPen(QtGui.QColor(grey,grey,grey)))
+##		if rowdata['closed']:
+##			#painter.setPen(QtGui.QPen(self.cachedColors('veryDimmed')))
+##			textColor = self.cachedColors('veryDimmed')
+##		else:
+##			#painter.setPen(QtGui.QPen(self.cachedColors('fontColor')))
+##			textColor = self.cachedColors('fontColor')
 
-		# SUBJECT
-		font = QtGui.QFont()
-		font.setWeight(75)
-		font.setBold(True)
-		painter.setFont(font)
+##		# SUBJECT
+##		font = Qg.QFont()
+##		font.setWeight(75)
+##		font.setBold(True)
+
+
+
 		subject = rowdata['subject']
 		if subject:
 			subject = subject.capitalize()
 		elif rowdata['step']:
 			subject = rowdata['step'].capitalize()
 
-		if rowdata['author']=='Raymond':
-			rightTextOffset = 80
-		else:
-			rightTextOffset = 50
+		rightTextOffset = self.subjectFontMetrics.width(rowdata['author'])
+		rightTextStart = r-rightTextOffset-rightIconOffset
 
-		if step=='shoot':
-			# solan hack
-			painter.drawText(x+20, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
-		else:
-			painter.drawText(x+18, y, w-rightTextOffset-rightIconOffset, 20, align, subject)
+##		painter.drawText(x+18, y, rightTextStart-25, 20,
+##	                     align, 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
+		iconWidth = 20 if step=='shoot' else 18 # hack - camera icon too wide
 
+		# draw subject
+		painter.setFont(self.subjectFont)
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
+
+		painter.drawText(x + iconWidth, y,
+		                 rightTextStart-25, 20, align,
+		                 subject)
+##		                 'w:%s r:%s txof:%s icof:%s' % (w, r, rightTextOffset, rightIconOffset))
+
+		# remove bold font, reapply color
 		painter.restore()
+		painter.setPen(self.subjectPens[rowdata['closed'] or 0])
 		painter.save()
 
+		if rowdata['content']:
+			content = rowdata['content'].replace('\n', ' - ').replace('  ', ' ')
+			painter.drawText(x, y+16, w, 16, align, content)
+
+
 		# AUTHOR
-		painter.setPen(QtGui.QPen(QtGui.QColor(grey,grey,grey)))
-		painter.drawText(r-rightTextOffset, y, rightTextOffset-2-rightIconOffset, 20, Qt.AlignRight|Qt.AlignTop, rowdata['author'])
+		painter.setPen(QtGui.QPen(Qg.QColor(grey,grey,grey)))
+		painter.drawText(rightTextStart, y,
+		                 rightTextOffset-2, 20,
+		                 Qt.AlignRight|Qt.AlignTop, rowdata['author'])
 		if not rowdata['closed']:
 			painter.restore()
-
-		painter.drawText(x, y+16, w, 16, align, rowdata['content'])
 
 		if rowdata['closed']:
 			painter.restore()
@@ -238,8 +319,8 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	def sizeHint(self, option, index):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
-		#	return QtCore.QSize(1, 18)
-		return QtCore.QSize(1, 38)
+		#	return Qc.QSize(1, 18)
+		return Qc.QSize(1, 38)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if QtGui.qt5:
@@ -247,39 +328,16 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		painter.save()
 		data = index.model().data(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
-		painter.setPen(QtGui.QColor(self.gridColor,self.gridColor,self.gridColor))
+		painter.setPen(Qg.QColor(self.gridColor,self.gridColor,self.gridColor))
 
 		# draw the lines
 		lines = []
 		rect = option.rect
 		x,y,r,b = rect.x(),rect.y(),rect.right(),rect.bottom()
-		#lines.append(QtCore.QLine(x, y, x, b))
-		lines.append(QtCore.QLine(x, b, r, b))
-		#lines.append(QtCore.QLine(x, y, r, y))
-		#lines.append(QtCore.QLine(r, y, r, b))
+		#lines.append(Qc.QLine(x, y, x, b))
+		lines.append(Qc.QLine(x, b, r, b))
+		#lines.append(Qc.QLine(x, y, r, y))
+		#lines.append(Qc.QLine(r, y, r, b))
 
 		painter.drawLines(lines)
 		painter.restore()
-
-
-
-
-##_iconpath = os.path.dirname(os.path.dirname(__file__))+'/ui'
-##_ICONS = {
-##    'type': {
-##        'sticky':  qicons.Icon(_iconpath+'/sticky.png'),
-##        'comment': qicons.Icon(_iconpath+'/info.png'),
-##        'todo':    qicons.Icon(_iconpath+'/todo.png')
-##    },
-##    'status': {
-##        'unread': qicons.shotgun.rdy,
-##        'read': qicons.shotgun.fin,
-##        'ip': qicons.shotgun.ip,
-##        'rev': qicons.shotgun.rev,
-##        'apr': qicons.shotgun.apr,
-##        'closed': qicons.shotgun.omt
-##    }
-##}
-
-
-

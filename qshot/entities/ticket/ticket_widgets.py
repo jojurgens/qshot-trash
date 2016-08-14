@@ -4,7 +4,6 @@ import qshot.entities.user.find as user_find
 import qshot.entities.note.note_widgets_scratch as widget_scratch
 
 import qshot.config as CONFIG
-RELOAD = CONFIG.debug['reload_notes']
 
 class PlainTextEdit(QtGui.QPlainTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
@@ -110,12 +109,10 @@ class MenuButton(QtGui.QMenu):
 			qth.makeAction(self, 'm-4456')
 
 	def on_changed(self, code):
-		if RELOAD:reload(widget_scratch)
 		kwargs = {self.what: code} # step, type, status
 		#if self.what=='status':
 
 		import qshot.entities.note.note_edit_scratch as note_edit_scratch
-		if RELOAD: reload(note_edit_scratch)
 		note_edit_scratch.NOTEEDIT_save_note(self.parent(), **kwargs)
 
 		if self.what=='step':

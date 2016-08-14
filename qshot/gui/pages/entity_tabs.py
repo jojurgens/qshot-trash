@@ -914,7 +914,7 @@ class NoteTab(EntityTab):
 			config_page = self.parent_page_config
 
 		import qshot.entities.note.note_sidepanel as note_sidepanel
-		noteWidget = note_sidepanel.NoteWidget(self, config_page)
+		noteWidget = note_sidepanel.NoteWidget(self, config_page, self.APP)
 ##		_loggers.timing('Build', 'note widget', tm)
 
 		#if CONFIG2.note_space:
