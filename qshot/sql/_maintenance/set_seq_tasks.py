@@ -15,7 +15,7 @@ import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
 from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity, Task
-
+dry_run = False
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
@@ -453,20 +453,20 @@ def _get_usernames(seq_stepdata):
 	return usernames
 
 
-def run(projectname, seqname=None):
+def run(projectname, seqname=None, dry_run=False):
 	import time
 	tm = time.time()
 	TASKS = find_tasks(projectname, seqname)
 	do_the_shit(TASKS, commit=False)
-	if CHANGES and not dry_run:
-		seqcount = set([x[0].split('_')[0] for x in CHANGES])
-		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-		                    name = 'Auto update %s sequence tasks' % projectname,
-		                    project_id = 408,
-		                    projectname = projectname,
-		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
-		                    data = CHANGES)
-		activity.add_to_session()
+##	if CHANGES and not dry_run:
+##		seqcount = set([x[0].split('_')[0] for x in CHANGES])
+##		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
+##		                    name = 'Auto update %s sequence tasks' % projectname,
+##		                    project_id = 408,
+##		                    projectname = projectname,
+##		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
+##		                    data = CHANGES)
+##		activity.add_to_session()
 
 	Sequence.commit()
 	print 'Ran in %s sec' % round(time.time()-tm, 3)
