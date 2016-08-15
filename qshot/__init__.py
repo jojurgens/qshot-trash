@@ -273,10 +273,13 @@ def playblast():
 
 
 def qshot(*args, **kwargs):
-	reload(startup)
 	startup.startup()
 	import qshot.gui.main
 	return gui.main.main(*args, **kwargs)
+
+def qload(*x):
+	import apps.published.application
+	apps.published.application.launch_in_maya()
 
 def wing():
 	import os, sys

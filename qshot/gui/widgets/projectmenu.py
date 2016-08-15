@@ -165,6 +165,7 @@ class ProjectMenu(QtGui.QMenu):
 			slef.hide()
 
 		omnbar.somethingSelected.connect(lambda x: shitSelected(self, x))
+		omnbar.hide()
 		return omnbar
 
 

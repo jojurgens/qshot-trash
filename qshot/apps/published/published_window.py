@@ -154,7 +154,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
 		if not orientation:
-			orientation = 1 # default vertical
+			orientation = 2 # default vertical
 		if orientation==2:
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)
