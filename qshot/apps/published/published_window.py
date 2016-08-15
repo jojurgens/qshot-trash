@@ -128,7 +128,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.fileList.widget)
 
 		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
