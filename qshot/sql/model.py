@@ -901,7 +901,8 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 
 	def set_thumbnail(self, attachment=None):
-		import qshot.sql.maintenance as maint
+		def equal(ent1, ent2):
+			return ent1.thumbnail.get('thumbnail_created_at') == ent2.get('thumbnail_created_at')
 		n = self
 		attachment = attachment or n.attachment
 		if attachment:
@@ -915,16 +916,16 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			except:
 				pass
 		elif n.tasks:
-			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
+			if not equal(n, n.tasks[0]):
 				n._thumbnail = n.tasks[0]._thumbnail
-				return
-		# Shots dont have thumbnails at the moment
-		if n.shots and '_thumbnail' in Shot.columns():
-			if n._thumbnail != n.shots[0]._thumbnail:
-				n._thumbnail = n.shots[0]._thumbnail
-		elif n.assets:
-			if n._thumbnail != n.assets[0]._thumbnail:
-				n._thumbnail = n.assets[0]._thumbnail
+		else:
+			# Shots dont have thumbnails at the moment
+			if n.shots and '_thumbnail' in Shot.columns():
+				if n._thumbnail != n.shots[0]._thumbnail:
+					n._thumbnail = n.shots[0]._thumbnail
+			elif n.assets:
+				if n.assets[0]._thumbnail and not equal(n, n.assets[0]):
+					n._thumbnail = n.assets[0]._thumbnail
 
 
 

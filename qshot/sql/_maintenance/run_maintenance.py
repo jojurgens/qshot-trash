@@ -25,7 +25,7 @@ LOG = Path(r'S:\pipeline\qscripts\logs\maintenance\log.txt')\
 ##	return time.time()
 
 COMMANDS = [
-    'refresh_takes_in_progress',
+    #'refresh_takes_in_progress',
     'task_set_thumbnail_asset',
     'task_set_thumbnail_shot',
     'cleanup_task_users',
@@ -61,20 +61,21 @@ if __name__=='__main__':
 		LOG.write('\n%s - %s'  % (now, ' '.join(what)), append=True)
 
 	TM = time.time()
-	if 'task_set_thumbnail_asset' in what or what==['all']:
-		#LOG.write('task_set_thumbnail_asset')
-		maint.task_set_thumbnail_asset(events=False)
+##	if 'task_set_thumbnail_asset' in what or what==['all']:
+##		#LOG.write('task_set_thumbnail_asset')
+##		maint.task_set_thumbnail_asset(events=False)
+##
+##	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
+##		#LOG.write('task_set_thumbnail_shot')
+##		projectname = ''
+##		if len(what)==2:
+##			projectname = what[1]
+##		maint.task_set_thumbnail_shot(projectname, events=False, printt=True)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
-	if 'task_set_thumbnail_shot' in what or what==['all']: # q092.0_s005.5
-		#LOG.write('task_set_thumbnail_shot')
-		projectname = ''
-		if len(what)==2:
-			projectname = what[1]
-		maint.task_set_thumbnail_shot(projectname, events=False)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
-
-	if 'cleanup_task_users' in what or what==['all']: # ok
-		#LOG.write('cleanup_task_users')
-		maint.cleanup_task_users(events=True)
+	# heavy!
+##	if 'cleanup_task_users' in what or what==['all']: # ok
+##		#LOG.write('cleanup_task_users')
+##		maint.cleanup_task_users(events=True, print_=True)
 
 	if 'cleanup_projectname' in what or what==['all']:
 		#LOG.write('cleanup_projectname')
@@ -84,9 +85,9 @@ if __name__=='__main__':
 		#LOG.write('task_set_note_count')
 		maint.task_set_note_count(events=True)
 
-	if 'solan_puppet_count' in what or what==['all']:
-		#LOG.write('solan_puppet_count')
-		maint.solan_puppet_count()
+##	if 'solan_puppet_count' in what or what==['all']:
+##		#LOG.write('solan_puppet_count')
+##		maint.solan_puppet_count()
 
 	if 'update_sequence_summaries' in what:# or what==['all']:
 		projectname = what[1]

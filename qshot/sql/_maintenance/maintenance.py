@@ -85,7 +85,7 @@ SKIP_PROJECTS = ('knutsen solan2 pelle2 rulletrappen solan knerten_02 knerten_03
                  'pelle2_animatic1 stratos_madcon fjordland_alver coop_bygg_truck kutoppen test_project '
                  'coop_bygg_container kongsberg hunderfossen_felleskjopet hydro_seeds slipphaminn '
                  'jotun matrevolusjon elkjop_2010_jul pombar_2010_watermonster boblemix aukrust_maaneferd'
-                 'aukrust_maaneferd atkins_2012_advantage').split(' ')
+                 'aukrust_maaneferd atkins_2012_advantage pelle1_kill ').split(' ')
 
 _SKIP_PROJECTS2 = ''.join(["'%s',"%x for x in SKIP_PROJECTS])[:-1]
 
@@ -112,7 +112,7 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 	                    joinedload=['users'])
 	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
 	users = m.User.find(precommit=False)
-	users = dict((usr.shortname, usr) for usr in users)
+	users = dict((usr.shortname.lower(), usr) for usr in users)
 
 	def prent(x):
 		if print_:
@@ -120,18 +120,21 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 
 	changed = []
 	errors = []
-	for t in tasks:
-		if t.users:
+	for i, t in enumerate(tasks):
+		if t.usernames and ',' in t.usernames:
+			continue
+		if t.users: # if t.usernames.lower()=='ola.haldor'
 			if t.usernames != t.users[0].shortname:
-				if ',' in t.usernames:
-					continue
-				if t.usernames and ',' not in t.usernames:
-					if t.usernames not in users:
+				if t.usernames.lower() == t.users[0].shortname.lower():
+					t.usernames = t.users[0].shortname # (u'ola.haldor', u'Ola.Haldor')
+				elif t.usernames:
+					if t.usernames.lower() not in users:
 						prent('UNKNOWN username: %s %s' % (t.projectname, t.usernames))
 						errors.append(t)
 					else:
-						prent('MISMATCH: %s %s %s - was %s'\
-						      % (t.projectname, t.usernames, users.get(t.usernames).shortname, t.users))
+						if t.usernames.lower() != t.users[0].shortname.lower():
+							prent('MISMATCH: %s %s %s - was %s'\
+								  % (t.projectname, t.usernames, users.get(t.usernames).shortname, t.users))
 						user_records = users.get(t.usernames)
 						if user_records and t.users != [user_records]:
 							t.users = [user_records]
@@ -144,20 +147,22 @@ def cleanup_task_users(commit=True, events=False, print_=False):
 		elif t.usernames:
 			if 'Day' in t.usernames or t.step=='shoot':
 				continue
-			try:
-				user = USERS.get(t.usernames)
-				if user:
-					print 'ORPHAN', t.projectname, t, t.usernames, USERS.get(t.usernames).shortname, '- was', t.users
-				else:
-					print 'ORPHAN', t.projectname, t, t.usernames, 'User record not found'
-			except:
-				print 'ORPHAN', t, t.usernames, USERS.get(t.usernames, 'NADA'), '- was', t.users
+			user = users.get(t.usernames.lower())
 
+			if user:
+				qshot.PRINT("FIX %s/%s - usernames:'%s' user:%s - was %s"
+			                % (t.projectname, t, t.usernames, user, t.users))
+			else:
+				qshot.PRINT("SKIP %s/%s - usrnames:'%s' - User record not found"
+			                % (t.projectname, t, t.usernames))
 
-			user_records = users.get(t.usernames)
-			if user_records and t.users != [user_records]:
-				t.users = [user_records]
-			elif t.users != []:
+##					print 'SKIP', t.projectname, t, (u"'%s'" % t.usernames), 'User record not found'
+##			#except:
+##			#	print 'FIX', t, (u"'%s'" % t.usernames), user, '- was', t.users
+
+			if user and t.users != [user]:
+				t.users = [user]
+			elif not user and t.users != []:
 				t.users = []
 			changed.append(t)
 
@@ -210,7 +215,7 @@ def cleanup_projectname(events=False, commit=True):
 
 
 
-#@timing
+@timing
 def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precommit=True):
 	qshot.sql.events.NO_EVENTS2 = not events
 	# when user sets note step, tasks are passed. When running maintenance,
@@ -269,10 +274,11 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 
 
 def project_tasks_query(projectname, precommit=True):
-	projects_query = '''SELECT Project.project_type, Project.name, Project.code, Project.id, COUNT(Task.id) AS task_count, Project.status
-	FROM Task
-	INNER JOIN Project ON Task.project_id = Project.id
-	GROUP BY Project.name ORDER BY Project.name'''
+	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
+	                  '\nCOUNT(Task.id) AS task_count, Project.status'
+	                  '\nFROM Task'
+	                  '\nINNER JOIN Project ON Task.project_id = Project.id'
+	                  '\nGROUP BY Project.name ORDER BY Project.name')
 	if projectname:
 		projects_query = projects_query.replace('GROUP BY',
 		                        "WHERE projectname='%s'\n\tGROUP BY"%projectname)
@@ -304,7 +310,7 @@ def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 
 	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
-	                      m.Asset.projectname!='knutsen',
+	                      #m.Asset.projectname!='knutsen',
 	                      #m.Asset.code == 'fish_box',
 	                      joinedload=['tasks'],
 	                      precommit=False)
@@ -373,13 +379,23 @@ def task_set_thumbnail_shot(projectname = '',
 
 	def eval_thumbstr(text):
 		if text:
-			thumb = eval(text)
+			try:
+				thumb = eval(text)
+			except:
+				return {}
 			for k, v in thumb.items():
 				if isinstance(v, Path):
 					v = str(v.normpath())
 			return thumb
+##				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+##				if task_thumb and version_thumb:
+##					for k in task_thumb.keys():
+##						if task_thumb[k] != version_thumb[k]:
+##							print 'mismatch',task['code'], k
 
 	CHANGES = []
+	NO_THUMBNAILS = []
+
 	for shot in shots:
 		if not shot['tasks']:
 			continue
@@ -394,26 +410,23 @@ def task_set_thumbnail_shot(projectname = '',
 			if step=='vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-##			task_thumb = eval_thumbstr(task['_thumbnail'])
-			task_thumb = task['_thumbnail']
+			task_thumb = eval_thumbstr(task['_thumbnail'])
 
 			if step in version_by_step:
-##				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
-##				if task_thumb and version_thumb:
-##					for k in task_thumb.keys():
-##						if task_thumb[k] != version_thumb[k]:
-##							print 'mismatch',task['code'], k
-				version_thumb = version_by_step[step]['_thumbnail']
-				if version_thumb and task_thumb != version_thumb:
+				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+
+
+				if not (task_thumb and version_thumb)\
+				   or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):
 					CHANGES.append({'id': task['id'],
 					                '__code': task['code'],
 					                '__projectname': task['projectname'],
-					                #'__hello': 'a',
-					                #'__record': task,
-					                #'_thumbnail_old': task['_thumbnail'],
-					                '_thumbnail': version_thumb})
+##					                '__hello': 'a',
+##					                '__record': task,
+##					                '_thumbnail_old': task['_thumbnail'],
+					                '_thumbnail': str(version_thumb)})
 					if printt:
-						print 'Set version thumbnail on', api_find.repr_(task)
+						print 'Set version thumbnail on', api.repr_(task)
 
 ##			elif SHOT_HAS_THUMBNAIL and shot['_thumbnail']:
 ##				shot_thumb = eval_thumbstr(shot['_thumbnail'])
@@ -435,10 +448,8 @@ def task_set_thumbnail_shot(projectname = '',
 ##					if printt:
 ##						print 'Set shot thumbnail on', api_find.repr_(task)
 			elif printt:
-				try:
-					print 'NO THUMBNAIL', api_find.repr_(task)
-				except:
-					print 'NO THUMBNAIL', 'unicode error'
+				print 'NO THUMBNAIL', api.repr_(task)
+				NO_THUMBNAILS.append(task.id)
 	print 'LEN CHANGES 2',len(CHANGES)
 
 ##	from qshot import Path
@@ -446,7 +457,7 @@ def task_set_thumbnail_shot(projectname = '',
 ##	f = Path(__file__).parent / 'task_set_thumbnail_shot.py'
 ##	f.write(pprint.pformat(CHANGES))
 
-	if CHANGES and declarative or commit or execute_raw_sql:
+	if CHANGES and (declarative or commit or execute_raw_sql):
 		update('Task', CHANGES,
 		       declarative = declarative,
 		       execute_raw_sql = execute_raw_sql,
@@ -458,7 +469,7 @@ def task_set_thumbnail_shot(projectname = '',
 
 
 
-#@timing
+@timing
 def note_set_thumbnail(notes=None,
                        projectname='',
                        skip_projects=None,
@@ -1051,7 +1062,7 @@ def _update_raw(changes, columns, table, commit):
 			                                          column=k, value=value,
 			                                          id=change['id'])
 			statements.append(statement)
-	print '\n'.join(statements)
+	#print '\n'.join(statements)
 	if commit:
 		for statement in statements:
 			db.execute(statement)
