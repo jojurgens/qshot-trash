@@ -399,6 +399,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.splitter.addWidget(self.widgets['edit_area'])
 			self.splitter.setStretchFactor(1,100)
 
+		self.GRID._setupMenus(self.box)
+
 
 	def _build_header(self): # gui
 		self._log.debug('')
@@ -602,6 +604,12 @@ class NoteGrid(grid.Grid):
 		self.view2().setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
 
+	def _setupMenus(self, box):
+		#self.menu_status = note_widgets.ButtonMenu(box, 'status', None, 'Task', 'knutsen')
+		self.menuParent = box
+		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
+		self.menu_step   = None
+		#self.menu_to     = note_widgets.ButtonMenu(box, 'to',     None, 'Task', 'knutsen')
 	def load_notes(self, notes, select_row=True):
 		"""Renamed from grid_load"""
 		self._log.debug('')

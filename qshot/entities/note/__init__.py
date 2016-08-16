@@ -13,6 +13,28 @@ BETA3 = _qshot.__version__.startswith('3')
 INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
                        'border: 1px solid rgb(50,50,50);')
 
+
+def onShitClicked(self, event):
+	v = self.view2()
+	x,y = event.x(), event.y()
+	print x,y
+	localPos = v.mapFromGlobal(event.pos())
+	pos = v.viewport().mapToGlobal(event.pos())
+	if v.width()-x < 40:
+		self.menu_type.exec_(pos)
+	elif x < 40:
+		print 'is fuck 2', v.width(), x, v.width()-x
+		data = v.underCursor['data']._rowSourceData
+
+		import qshot.qt
+		import qshot.entities.note.note_widgets as note_widgets
+		if self.menu_step and not qshot.qt.isdeleted(self.menu_step):
+			self.menu_step.deleteLater()
+		self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
+		                                         page_type=data['linked_entity_type'],
+		                                         projectname=data['projectname'])
+		self.menu_step.exec_(pos)
+
 """
 
 class NoteWidget:
