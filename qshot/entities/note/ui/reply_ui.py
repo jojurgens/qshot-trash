@@ -83,7 +83,7 @@ class Ui_Form(object):
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
 		self.f_content = AutoSizeTextEdit(Form)
-		self.f_content.setMaximumSize(QtCore.QSize(16777215, 24))
+		#self.f_content.setMaximumSize(QtCore.QSize(16777215, 24))
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("Segoe UI"))
 		font.setPointSize(9)

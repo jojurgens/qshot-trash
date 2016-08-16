@@ -136,6 +136,8 @@ class DragDropMixin(QtCore.QObject):
 		'''Start drag and drop operation.'''
 		# # PySide fix: slots are overridden on QTreeView/QListView classes, which call this
 
+		self.mousePressed.emit(event)
+
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
 		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
@@ -1392,6 +1394,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	restoreDefaults = QtCore.pyqtSignal()
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -1971,6 +1974,7 @@ class ListView(QtGui.QListView, ViewBase):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
 	signal_requestResize = QtCore.pyqtSignal(int)
+	mousePressed = QtCore.pyqtSignal(object)
 
 
 	__logname = 'qgrid.view.ListView'

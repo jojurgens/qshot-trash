@@ -4,6 +4,7 @@ import os, time
 from qshot.qt import QtCore,QtGui,Qt
 from qshot.qt.QtGui import QColor, QPen
 from qshot.qt.color import Color2
+import qshot.configg.gui as config_gui
 import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.qgrid.data
@@ -335,6 +336,15 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		#	return QtCore.QSize(1, 18)
 		if self.compact:
 			return QtCore.QSize(1, 25)
+
+		if qshot.QSHOT_3:
+			internalPointer
+		else:
+			item = index.internalPointer()
+		if item._sourceData_['content']:
+			return QtCore.QSize(1, 38 + self.extraSpace)
+		else:
+			return Qc.QSize(1, 38)
 		return QtCore.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):

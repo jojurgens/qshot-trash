@@ -11,6 +11,7 @@ _LOGNAME = get_logname(__file__)
 class NewNoteBox(QtGui.QFrame):
 	_defaultHeight = 40
 	subjectEdited = QtCore.Signal(unicode)
+	enterKeyPressed = QtCore.Signal()
 	_log = register_logger(_LOGNAME+'.NewNoteBox')
 
 	def __init__(self, parent, oldTitleEdit, oldContentWidget):
@@ -36,6 +37,9 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_content.setObjectName('f_content')
 		lay.addWidget(self.f_subject)
 		lay.addWidget(self.f_content)
+
+		self.f_subject.enterKeyPressed.connect(self.enterKeyPressed)
+		self.f_content.enterKeyPressed.connect(self.enterKeyPressed)
 
 		self.setContentsMargins(0,0,10,10)
 		lay.setContentsMargins(0,0,0,0)
@@ -106,6 +110,7 @@ class NewNoteBox(QtGui.QFrame):
 
 class NewNoteLineEdit(QtGui.QLineEdit):
 	startedEditing = QtCore.Signal()
+	enterKeyPressed = QtCore.Signal()
 	_log = register_logger(_LOGNAME+'.NewNoteLineEdit')
 
 	def __init__(self, parent):
@@ -163,6 +168,13 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.setStyleSheet('border: 1px solid grey')
 			if noteWidget.edit_area.popups['subject_length_warning']:
 				noteWidget.edit_area.popups['subject_length_warning'].hide()
+
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == QtCore.QEvent.KeyPress \
+		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+			self.enterKeyPressed.emit()
+		super(NewNoteLineEdit, self).keyPressEvent(event)
 
 
 
