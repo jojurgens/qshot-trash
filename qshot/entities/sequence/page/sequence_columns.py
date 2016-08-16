@@ -52,6 +52,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('location',       '',         'str',      True   , {'wordwrap': True, 'hidden': KNUTSEN}),
 ##		    ('int_ext',        'Int/Ext',  'str',      True   , {}),
 		    ('time_of_day',    '',         'str',      True   , {'hidden': KNUTSEN}),
+		    ('water',          '',         'str',      True   , {'hidden': 'elias' not in projectname,
+		                                                         'private':'elias' not in projectname,}),
+		    ('mood',           '',         'str',      True   , {'hidden': 'elias' not in projectname}),
 		    ('char_names',    ['Chars','Puppets'][projectname=='solan2'],
 		                                   'str',      False  , {'hidden': 'solan2' not in projectname}),
 
