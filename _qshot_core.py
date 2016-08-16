@@ -10,7 +10,7 @@ import warnings
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
+QT_VERSION = 'PySide'
 
 if sys.executable.lower().endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py

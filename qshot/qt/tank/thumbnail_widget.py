@@ -342,7 +342,7 @@ def main(parent, callback=None,
 	win.setWindowTitle('Screengrab')
 	win.resize(22,22)
 	win.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png").getQIcon())
-	thumbWidget = ThumbnailWidget()
+	thumbWidget = ThumbnailWidget(parent)
 	thumbWidget.setMinimumWidth(320)
 	thumbWidget.setMinimumHeight(320)
 	thumbWidget.setMaximumWidth(320)

@@ -154,6 +154,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_wing = self.APP.build_wing_button()
 		gui._scrollAreaWidgetContents3.layout().insertWidget(1, gui.button_wing)
 
+		fuckyouButt = QtGui.QPushButton('x')
+		fuckyouButt.setFixedSize(16,16)
+		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
+		def fuckyou():
+			self.DADDY.headerWidget.hide()
+			self.parent().parent().parent().tocWidget.hide()
+			fuckyouButt.hide()
+		fuckyouButt.clicked.connect(fuckyou)
+
+
 		# make dicts of all widgets in gui
 		self.widgets = {}
 		not_widgets = {}
@@ -1166,7 +1176,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			slef._on_received_drop(path)
 
 		import qshot.qt.tank.thumbnail_widget as tankthumb
-		self.tankthumb = tankthumb.main(None,
+		self.tankthumb = tankthumb.main(self,
 				                        callback=lambda what, path: callback(self, what, path),
 				                        noteButton=True)
 

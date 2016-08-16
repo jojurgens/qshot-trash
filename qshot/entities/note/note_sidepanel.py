@@ -3,9 +3,9 @@
 import time, sys, warnings
 from datetime import datetime
 
+from qshot.qt import QtCore, QtGui, Qt
 import qshot
 from qshot import sdict
-from qshot.qt import QtCore, QtGui, Qt
 from qshot.sql.model import Note
 import qshot.api.note as api_note
 import qshot.config as CONFIG
@@ -709,7 +709,7 @@ class NoteGrid(grid.Grid):
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
-		v.mousePressed.connect(self.onShitClicked)
+		#v.mousePressed.connect(self.onShitClicked)
 
 	def _setupMenus(self, box):
 		#self.menu_status = note_widgets.ButtonMenu(box, 'status', None, 'Task', 'knutsen')
@@ -772,7 +772,6 @@ class NoteGrid(grid.Grid):
 from qshot.qt.darkscheme import applyScheme
 from qshot.application import QshotApp
 
-qapp = QtGui.QApplication([])
 class NoteDemoDialog(QtGui.QDialog):
 	def __init__(self, parent=None):
 		super(NoteDemoDialog, self).__init__(parent)
@@ -819,7 +818,7 @@ class NoteDemo(QtGui.QWidget):
 
 	def addToc(self):
 		import qshot.qt.projexui.xtreewidget as xtreewidget
-		self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+		self.tocWidget = widget = xtreewidget.assetList(self, 'knutsen', cached=True)
 		widget.setMinimumWidth(150)
 		widget.setMaximumWidth(200)
 		widget.itemClicked.connect(self.onTocClicked)
@@ -841,7 +840,8 @@ class NoteDemo(QtGui.QWidget):
 
 
 if __name__=='__main__':
-	demoWidget = NoteDemoDialog()
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	demoWidget = NoteDemo(None)
 	demoWidget.resize(600,900)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)

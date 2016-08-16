@@ -12,7 +12,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 BASE = 55
 WINDOW = 65
 TEXT = 220
-VERY_DARK = False
+VERY_DARK = True
 
 _NOISY = False
 
@@ -20,6 +20,8 @@ a,b,c = 220,180,240
 
 _no_chrome_combo = False
 
+import qshot.lib.debug
+qshot.lib.debug.wing()
 
 def css_color(color):
 	if isinstance(color, (int,long)):
@@ -36,13 +38,14 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        'base': [33,33,35] if VERY_DARK else BASE,
+        # shotgun: 'base': [33,33,35] if VERY_DARK else BASE, 
+        'base': 27 if VERY_DARK else BASE,
 
-        'window': [42,42,45] if VERY_DARK else WINDOW,
+        'window': 50 if VERY_DARK else WINDOW,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
-        # color for buttons.
+        # color for buttons. 
         'button': 80,
 
         'text':         TEXT,

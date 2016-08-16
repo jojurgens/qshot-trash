@@ -337,14 +337,11 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		if self.compact:
 			return QtCore.QSize(1, 25)
 
-		if qshot.QSHOT_3:
-			internalPointer
-		else:
-			item = index.internalPointer()
+		item = index.internalPointer()
 		if item._sourceData_['content']:
 			return QtCore.QSize(1, 38 + self.extraSpace)
 		else:
-			return Qc.QSize(1, 38)
+			return QtCore.QSize(1, 38)
 		return QtCore.QSize(1, 38 + self.extraSpace)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
