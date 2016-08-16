@@ -1345,6 +1345,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	restoreDefaults = QtCore.pyqtSignal()
 
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
+	mousePressed = QtCore.pyqtSignal(object)
 
 	__logname = 'qgrid.view.TreeView'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -1945,6 +1946,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def mousePressEvent(self, event):
 		"""http://doc.qt.io/qt-4.8/qwidget.html#mousePressEvent"""
+		self.mousePressed.emit(event)
 		self._mousePressEvent(event)
 
 	def _super_mousePressEvent(self, event):
@@ -2006,6 +2008,7 @@ class ListView(QtGui.QListView, ViewBase):
 	showingContextMenu = QtCore.pyqtSignal(object)
 	receivedDropShit = QtCore.pyqtSignal(object, object, list)
 	signal_requestResize = QtCore.pyqtSignal(int)
+	mousePressed = QtCore.pyqtSignal(object)
 
 
 	__logname = 'qgrid.view.ListView'
