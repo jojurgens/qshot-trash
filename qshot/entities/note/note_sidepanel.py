@@ -432,6 +432,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.GRID.add_view()
 		self.GRID.view().header().hide()
+		self.GRID.view().setUniformRowHeights(False)
 		#self.GRID.view().setStyleSheet('border: 1px solid rgb({0},{0},{0});'.format(50))
 		self.GRID.CONTROLLER.gridView.setSelectionMode(
 			QtGui.QAbstractItemView.SingleSelection)

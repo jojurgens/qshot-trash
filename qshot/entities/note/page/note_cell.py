@@ -333,9 +333,13 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		#requiredHeight = 35 * self.parent().model().rowCount() - 2
 		#if self.parent().height() < requiredHeight:
 		#	return QtCore.QSize(1, 18)
+		item = index.internalPointer()
 		if self.compact:
 			return QtCore.QSize(1, 25)
-		return QtCore.QSize(1, 38 + self.extraSpace)
+		if item._sourceData_['content']:
+			return QtCore.QSize(1, 38 + self.extraSpace)
+		else:
+			return QtCore.QSize(1, 30)
 
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		if QtGui.qt5 or self.compact:
@@ -401,7 +405,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 				self.__colorWhere = 10
 
 		return fontColor, backgroundColor.qbrush
-	
+
 	def cachedColors(self, color=''):
 		gridColors = config_gui.look['colors']['grid']
 		if not hasattr(self, '_cachedColors'):
