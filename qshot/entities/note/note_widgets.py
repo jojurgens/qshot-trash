@@ -18,6 +18,7 @@ REMOVE_ANNOTATION = True
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 
 class NoteSubjectLineEdit(QtGui.QLineEdit):
+	enterKeyPressed = QtCore.Signal()
 	_log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
@@ -84,9 +85,17 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		else:
 			self.setStyleSheet('border: 1px solid transparent')
 
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == QtCore.QEvent.KeyPress \
+		   and event.key() in (Qt.Key_Enter, Qt.Key_Return):
+			self.enterKeyPressed.emit()
+		super(NoteSubjectLineEdit, self).keyPressEvent(event)
+
 
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
+	enterKeyPressed = QtCore.Signal()
 
 	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -139,6 +148,14 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 			self.setStyleSheet('border: 1px solid grey')
 		else:
 			self.setStyleSheet('border: 1px solid transparent')
+
+	def keyPressEvent(self, event):
+		keyPress = QtCore.QEvent.KeyPress
+		if event.type() == QtCore.QEvent.KeyPress \
+		   and event.key() in (Qt.Key_Enter, Qt.Key_Return)\
+		   and QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
+			self.enterKeyPressed.emit()
+		super(AutoSizeTextEdit, self).keyPressEvent(event)
 
 
 class ButtonMenu(QtGui.QMenu):
