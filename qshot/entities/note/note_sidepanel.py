@@ -666,78 +666,78 @@ class NoteGrid(grid.Grid):
 
 
 
+from qshot.qt.darkscheme import applyScheme
+from qshot.application import QshotApp
+
+qapp = QtGui.QApplication([])
+class NoteDemoDialog(QtGui.QDialog):
+	def __init__(self, parent=None):
+		super(NoteDemoDialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.gui = NoteDemo(self)
+		lay.addWidget(self.gui)
+		#self.setWidget(self.gui)
+
+
+class NoteDemo(QtGui.QWidget):
+	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
+                   'gridConfig': {'enableDragXXX': True,
+                                  'initialView': '',
+                                  'thumbnailRatio': 1.7777777699999999},
+                   'name': 'Shot',
+                   'page_type': 'Shot',
+                   'projectname': 'knutsen'
+                   }
+	def __init__(self, parent):
+		super(NoteDemo, self).__init__(parent)
+		self.APP = QshotApp(widget=self)
+		self.addToc()
+		self.addNoteWidget()
+
+		lay = QtGui.QHBoxLayout(self)
+		lay.addWidget(self.tocWidget)
+		lay.addWidget(self.noteWidget)
+		self.APP.restoreSettings()
+		self.setWindowTitle('Note Browser')
+		self.setWindowIcon(qicons2.qshot.note_blue2_cc.QIcon)
+
+		for hotkey, callback in [
+	        ('Ctrl+S',      'Save Note'),
+	        ('Ctrl+N',      'Create Note'),
+	        ('Ctrl+K',      'Close Note'),
+	        ('Ctrl+R',      'Reply'),
+	        ('Ctrl+G',      'Focus Grid'),
+	        ('Ctrl+E',      'Focus Subject Line')]:
+			action = QtGui.QAction(self)
+			action.setShortcut(hotkey)
+			action.triggered.connect(lambda x, k=hotkey:
+		                             self.noteWidget._on_hotkey_pressed(k))
+			self.addAction(action)
+
+	def addToc(self):
+		import qshot.qt.projexui.xtreewidget as xtreewidget
+		self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+		widget.setMinimumWidth(150)
+		widget.setMaximumWidth(200)
+		widget.itemClicked.connect(self.onTocClicked)
+
+	def addNoteWidget(self):
+		widget = self.noteWidget = NoteWidget(self,
+	                                          MEGA = self.APP,
+	                                          config_page = self.config_page,
+	                                          DEMO = False)
+
+	def onTocClicked(self, item, colnum):
+		print item.text(colnum)
+		entity = item.data(0, 0)
+		self.noteWidget.load(entity['entity_type'], entity)
+
+	#def closeEvent(self, event):
+	#	self
+
+
 
 if __name__=='__main__':
-	from qshot.qt.darkscheme import applyScheme
-	from qshot.application import QshotApp
-
-	qapp = QtGui.QApplication([])
-	class NoteDemoDialog(QtGui.QDialog):
-		def __init__(self, parent=None):
-			super(NoteDemoDialog, self).__init__(parent)
-			lay = QtGui.QVBoxLayout(self)
-			self.gui = NoteDemo(self)
-			lay.addWidget(self.gui)
-			#self.setWidget(self.gui)
-
-
-	class NoteDemo(QtGui.QWidget):
-		config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-			           'gridConfig': {'enableDragXXX': True,
-			                          'initialView': '',
-			                          'thumbnailRatio': 1.7777777699999999},
-			           'name': 'Shot',
-			           'page_type': 'Shot',
-			           'projectname': 'knutsen'
-		               }
-		def __init__(self, parent):
-			super(NoteDemo, self).__init__(parent)
-			self.APP = QshotApp(widget=self)
-			self.addToc()
-			self.addNoteWidget()
-
-			lay = QtGui.QHBoxLayout(self)
-			lay.addWidget(self.tocWidget)
-			lay.addWidget(self.noteWidget)
-			self.APP.restoreSettings()
-			self.setWindowTitle('Note Browser')
-			self.setWindowIcon(qicons2.qshot.note_blue2_cc.QIcon)
-
-			for hotkey, callback in [
-			    ('Ctrl+S',      'Save Note'),
-			    ('Ctrl+N',      'Create Note'),
-			    ('Ctrl+K',      'Close Note'),
-			    ('Ctrl+R',      'Reply'),
-			    ('Ctrl+G',      'Focus Grid'),
-			    ('Ctrl+E',      'Focus Subject Line')]:
-				action = QtGui.QAction(self)
-				action.setShortcut(hotkey)
-				action.triggered.connect(lambda x, k=hotkey:
-				                         self.noteWidget._on_hotkey_pressed(k))
-				self.addAction(action)
-
-		def addToc(self):
-			import qshot.qt.projexui.xtreewidget as xtreewidget
-			self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
-			widget.setMinimumWidth(150)
-			widget.setMaximumWidth(200)
-			widget.itemClicked.connect(self.onTocClicked)
-
-		def addNoteWidget(self):
-			widget = self.noteWidget = NoteWidget(self,
-			                                      MEGA = self.APP,
-			                                      config_page = self.config_page,
-			                                      DEMO = False)
-
-		def onTocClicked(self, item, colnum):
-			print item.text(colnum)
-			entity = item.data(0, 0)
-			self.noteWidget.load(entity['entity_type'], entity)
-
-		#def closeEvent(self, event):
-		#	self
-
-
 	demoWidget = NoteDemoDialog()
 	demoWidget.resize(600,900)
 	qth.addWidgetToolTips(demoWidget)

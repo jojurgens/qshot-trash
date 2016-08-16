@@ -133,7 +133,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			textEdit.CREATING_NOTE_HACK = False
 			#textEdit.textChanged.connect(lambda *x: self._set_dirty())
 			textEdit.textChanged.connect(lambda: self._onEditingStuff('note'))
+			textEdit.enterKeyPressed.connect(lambda: self.save_note(creating_new=False))
 		gui.add_reply_textedit.textChanged.connect(lambda: self._onEditingStuff('reply'))
+		gui.add_reply_textedit.enterKeyPressed.connect(lambda: self.saveReply())
 		gui.add_reply_textedit.setPlaceholderText('Add Reply')
 
 		for typ in ('info','sticky','todo'):
@@ -580,9 +582,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.gui.button_status.setVisible(note['type'] == 'todo')
 # Dec 2, 2015
 ##		if icon_step:
-##			self.gui.button_step.setIcon(icon_step.getQIcon())
+##			self.gui.button _step.setIcon(icon_step.getQIcon())
 ##		else:
-##			self.gui.button_step.setIcon(QtGui.QIcon())
+##			self.gui.button _step.setIcon(QtGui.QIcon())
 		self._refresh_step_menu(note)
 
 		if note.get('replies'):
@@ -659,7 +661,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def _refresh_step_menu(self, note):
-		"""Renamed from STEP_MENU_refresh"""
 		##	entity_ = note['step']
 		if not note:
 			# User probably cancelled writing new note
@@ -916,16 +917,17 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		note_widgets.show_popup_message(self, 'step',
 				                        'Pipeline step not set')
 		def highlightStepButton():
-			self.gui.button_step.setFlat(True)
-			self.gui.button_step.setStyleSheet('')
-			self.gui.button_step.parent().setStyleSheet('')
+			menu = self.gui.button_step
+			menu.setFlat(True)
+			menu.setStyleSheet('')
+			menu.parent().setStyleSheet('')
 
 
-			# cant get highlight to show on stepButton. Verry annoying
-##			self.gui.button_step.setIcon(qicons.balls.red.QIcon)
-##			self.gui.button_step.parent().setStyleSheet('background-color:darkMagenta;')
-			self.gui.button_step.setFlat(False)
-			self.gui.button_step.setStyleSheet(('background-color: rgb(1,222,0);'
+			# can't get highlight to show on stepButton. Verry annoying
+##			menu.setIcon(qicons.balls.red.QIcon)
+##			menu.parent().setStyleSheet('background-color:darkMagenta;')
+			menu.setFlat(False)
+			menu.setStyleSheet(('background-color: rgb(1,222,0);'
 						                        'border: 1px solid red;'))
 			QtCore.QTimer.singleShot(1000, highlightStepButton)
 
