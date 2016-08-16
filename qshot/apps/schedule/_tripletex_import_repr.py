@@ -1,4 +1,5 @@
 import datetime as dt
+import warnings
 import qshot
 
 def repr_tripletext_reader(self):
@@ -27,31 +28,31 @@ def repr_tripletext_reader(self):
 
 
 class ReaderRowsPreview(object):
-	"""Generates HTML table showing all Tripletex rows that contain Qshot tasks. 
+	"""Generates HTML table showing all Tripletex rows that contain Qshot tasks.
 
 	This can called with a number of filtering arguments, to limit which rows
 	are shown. For example:
-	
-	 ``reader.rows(entity='stella', user='randi')``  
-	 ``reader.rows(entity=['stella',hagbart'], user='randi')``  
-	 ``reader.rows(min_date='2016-07-01')``  
+
+	 ``reader.rows(entity='stella', user='randi')``
+	 ``reader.rows(entity=['stella',hagbart'], user='randi')``
+	 ``reader.rows(min_date='2016-07-01')``
 	 ``reader.rows(step='model', week=25, min_hours=4)``
-	 
+
 	 ``reader.rows(entity = ['elias_lunvik','kula'],
 	            step = ['rig','shapes'],
 	            user = 'frode',
 	            min_date = '2016-06-01',
 	            max_date = '2016-06-30',
 	            order_by='entity')``
-	  
+
 	``order_by`` specifies how to sort the table. Possible values are *'entity'*
 	(the linked entity's name), *'date_newest'* to sort by date with the
 	newest first, and *'date_oldest'* to sort by date with the oldest first.
 	The default is date_newest.
-	
+
 	The following filters are supported: ::
-	
-	
+
+
 	  | Argument      | Type       | Comment                                                         |
 	  |---------------|------------|-----------------------------------------------------------------|
 	  | ``entity``    | str/list   | Asset or sequence name(s)                                       |
@@ -84,6 +85,9 @@ class ReaderRowsPreview(object):
 		return self.html()
 
 	def html(self):
+		"""TODO
+		| `days`        | int        | Number of days to show, counting backwards from today. NOT IMPLEMENTED. |
+		"""
 		def compare(match, value):
 			if isinstance(match, basestring):
 				return value.lower() == match.lower()
@@ -118,6 +122,15 @@ class ReaderRowsPreview(object):
 					continue
 				if ff['max_hours'] and task_hours > ff['max_hours']:
 					continue
+
+##				if ff['days']:
+##					if any([ff[x] for x in ('week','min_date', 'max_date', 'date')]):
+##						warnings.warn("The week, min_date, max_date and date arguments can't be used when days is specified.")
+##					if isinstance(task.date, basestring):
+##						task.date = dt.datetime.strptime(task.date, '%Y-%m-%d')
+##						today = dt.datetime.now()
+
+##					continue
 				if ff['week'] and int(timelog_entry['uke']) != int(ff['week']):
 					continue
 
@@ -160,7 +173,7 @@ class ReaderRowsPreview(object):
 								except:
 									unicode_hell.append('#')
 							entry.append(u''.join(unicode_hell))
-								
+
 ##						if timelog_entry._warning:
 ##							entry[-1] += u'<font color=red>%s</font>' % timelog_entry._warning
 					elif k=='line':

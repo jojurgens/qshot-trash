@@ -224,7 +224,8 @@ class TripletexReader(object):
 		 self._task_timelogs) = [], [], [], [], []
 
 		for i, row in enumerate(self._rows):
-			if [row[USER], row[DATE]] in IGNORE:
+			if [row[USER], row[DATE]] in IGNORE\
+			   or 'qshot:ignore' in row[COMMENT].lower():
 ##				print 'ignoring', [row[USER], row[DATE], row[COMMENT]]
 				self.logentries_ignored.append(row)
 			elif not row[COMMENT]:
@@ -403,10 +404,16 @@ class TripletexReader(object):
 
 	def rows(self, order_by='date_newest',
 	         step=None, user=None, entity='', link_type='', unresolved=False,
-	         min_hours=None, max_hours=None, hours=None,
-	         min_date=None, max_date=None, date=None, week=None):
+	         min_hours=None, max_hours=None, hours=None, days=None,
+	         min_date=None, max_date=None, date=None, week=None, this_week=False):
 		filters = locals().copy()
 		del(filters['self'])
+		if filters.pop('this_week'):
+			if filters['week']:
+				warnings.warn("'week' argument is ignored when 'this week' is True")
+			y,w,dow = dt.datetime.now().isocalendar() # DOW = day of week
+			filters['week'] = w
+
 		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
 
 
@@ -458,7 +465,7 @@ class TimeLogEntry(sdict):
 
 	def _parse_comment(self, all_tasks, task_linked_entities):
 		# First clean up commas - they're used as separators, but users may
-		# accidentally use commas for decimals instead of dot. 
+		# accidentally use commas for decimals instead of dot.
 		commas =  self[COMMENT].strip().split(',')
 		if len(commas)==1:
 			comment = commas[0]
@@ -466,7 +473,7 @@ class TimeLogEntry(sdict):
 			comment = []
 			for i, chunk in enumerate(commas):
 				if not chunk:
-					pass 
+					pass
 				elif i==len(commas)-1:
 					comment.append(chunk)
 				elif chunk[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
@@ -502,7 +509,7 @@ class TimeLogEntry(sdict):
 ##		# Hhack to highlight unresolved words in Ipython table
 ##		# I'm so sorry for this being ugly
 ##		"""
-##		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix 
+##		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
 ##		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
 ##		"""
 		self._wordstring = self._highlight_comment_words()
@@ -544,7 +551,7 @@ class TimeLogEntry(sdict):
 		# Hhack to highlight unresolved words in Ipython table
 		# I'm so sorry for this being ugly
 		"""
-		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix 
+		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
 		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
 		"""
 		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
@@ -803,10 +810,11 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	else:
 		print 'No changes to save'
 
-	if UPDATES and commit:
+	if commit:
 		date = Path(csv_path).modified().datetime
 		activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 		                      name = 'Tripletex update task',
+		                      group= 'tripletex_update',
 		                      project_id = db_tasks[0].project_id,
 		                      projectname = db_tasks[0].projectname,
 		                      text = ('Exported from Tripletex %s - %i changes.'
@@ -815,7 +823,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		                      data = {'source': csv_path,
 		                              'source_date': date,
 		                              'changes': updates_text})
-		#activity.add_to_session()
+		activity.add_to_session()
 
 		result = db.batch_update2(UPDATES)
 		activity.commit()
@@ -864,10 +872,9 @@ def copy_seq_to_shot(projectname, commit=True):
 if __name__=='__main__':
 	import time
 	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-	rows = reader.rows(user='ola.haldor', date='2016-07-29')
+	rows = reader.rows(days=1, week=2)
 	rows_html = rows.html()
-	
-##	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
+	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
 	copy_seq_to_shot('elias')
 
 ##	reader.get_task('q002.0_layout')._repr_html_()
