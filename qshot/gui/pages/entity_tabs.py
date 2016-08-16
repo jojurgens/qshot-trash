@@ -163,7 +163,13 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._tabConfig = self._getTabConfig()
 		self._buidLazyTabs()
 
-	def _mouseReleasedJJhack(self, pos):
+	def _onTabMouseClick(self, pos):
+		"""If panel is hidden - or almost hidden (only tabs visible) - expand it
+		when tabs are clicked"""
+		self.expandPanel()
+
+	def expandPanel(self, size=None):
+		size = size or 300
 		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
 			if self.width() < 40:
 				self.__debug('expand subTabs')

@@ -99,6 +99,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(1000, 600)
 		self.restoreSettings()
 		self.build()
+		self._setupHotkeys()
 
 
 	def __build(self): pass
@@ -127,8 +128,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		#self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+##		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+##		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -151,16 +152,18 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			                                'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self)
 
+		# set toolbar orientation to saved or default (on the left, icons only)
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
 		if not orientation:
-			orientation = 2 # default vertical
+			orientation = 1 # default vertical
 		if orientation==2:
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)
 		else:
 			self.addToolBar(self._toolBar)
 			self._toolBar._onOrientationChanged(1)
+
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
 		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
@@ -186,6 +189,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 					lambda *x: self._onAssetListClicked(bar.assetList, *x))
 		self._log.debug('_buildSidebar done')
 		return bar
+
+	def _setupHotkeys(self):
+		def showExplorer():
+			self.fileList.sub_tabs.expandPanel(200)
+		qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
 
 
 	def __data_loading(self):pass
