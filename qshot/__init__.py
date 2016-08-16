@@ -611,7 +611,13 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			if error_text:
 				print error_text
 			else:
-				print 'unicode print error'
+				fuckthis = []
+				for x in text:
+					fuckthis.append(str(x))
+				try:
+					print ''.join(fuckthis)	
+				except:
+					print 'unicode error'	
 
 	if flush:
 		try:

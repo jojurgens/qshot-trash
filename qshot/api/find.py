@@ -363,8 +363,19 @@ def _do_query(entity_type, QUERY_ARGS, ARGS):
 
 
 def repr_(entity):
-	print "%s(code='%s', id=%s)" \
-	      % (entity['entity_type'], entity['code'][:20], entity['id'])
+	text = u"%s(code='%s', id=%s)" \
+			  % (entity['entity_type'], entity['code'][:20], entity['id'])
+	return text
+##	try:
+##		print text
+##	except:
+##		unicode_hell = []
+##		for x in text:
+##			try:
+##				unicode_hell.append(unicode(x))
+##			except:
+##				unicode_hell.append('#')
+##	return ''.join(unicode_hell)
 
 
 

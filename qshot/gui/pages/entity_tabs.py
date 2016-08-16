@@ -114,14 +114,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		self._WIDGETNAMEX = self.config_page['name'] + '/SubTabs'
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 		self.LOAD_ID = None
-
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if qshot.MEGA and not MEGA:
-			raise RuntimeError('MEGA')
-		if MEGA and not qshot.MEGA:
-			raise RuntimeError('MEGA')
 		self.APP = MEGA
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
 		self._stopMotion = self.config_page['project'].get('technique') == 'Stop Motion'
 

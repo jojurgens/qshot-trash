@@ -4,6 +4,7 @@ The ``secret`` argument is just a hack that helps us quickly search for
 occurrences of a method call, and to make sure we don't have calls coming from
 places we don't know ahbout"""
 import datetime as dt
+import warnings
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
@@ -137,7 +138,7 @@ class RowStore(object):
 		sortedList_None = []
 
 		if args['sortConfigRefactoring'] and column['datatype'] not in('task','task2'):
-			print "args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')"
+			warnings.warn("args['sortConfigRefactoring'] and column['datatype'] not in('task','task2')")
 
 		if column['datatype'] in('task','task2')\
 		   and args['sortConfigRefactoring'].get('taskSort')=='status':

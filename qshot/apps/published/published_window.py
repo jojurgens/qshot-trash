@@ -78,6 +78,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
+
+		self.DICT = self.__dict__
 		self.config_global = main_config.GuiConfig(self, APP=APP)
 		self.APP = APP
 		self._app_id_refactor = APP.__id__
@@ -109,6 +111,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Build the gui"""
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
+		layout.setContentsMargins(0,0,0,15)
 
 		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
 		layout.addWidget(self.sidebar)
@@ -122,10 +125,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      MEGA = self.APP,
 		                                      gridConfig = {'tiss': 'promp'})
 		self.fileList.build()
+		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
-		self.fileList.widget.signal_command.connect(lambda *x: self.APP.execute_command(*x))
-
-		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
+		self.fileList.widget.signal_command.connect(
+		    lambda *x: self.APP.execute_command(*x))
+		self.fileList.widget.signal_view_doubleclicked.connect(
+		    self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
 ##		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
@@ -143,6 +148,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if qshot.STANDALONE and qshot.SCHEME!='light':
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(self)
+
 		self._log.debug('build done')
 
 

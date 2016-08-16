@@ -36,6 +36,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		#if not QtGui.qt5:
 		self.omnibar = self._build_omnibar()
+		self.omnibar.hide()
 		wac=QtGui.QWidgetAction(self)
 		wac.setDefaultWidget(self.omnibar)
 		self.addAction(wac)

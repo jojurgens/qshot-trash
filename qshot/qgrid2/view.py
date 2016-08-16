@@ -1880,7 +1880,6 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		model.ii['i'] = 0
 		model.ii['getItem'] = 0
 		model.MOUSE_PRESSED = True
-		print '\n\n\n\nMOUSEPRESS'
 		super(TreeView, self).mousePressEvent(event)
 
 	def mouseReleaseEvent(self, event):
