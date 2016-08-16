@@ -4,6 +4,7 @@ import os,sys,imp,time
 import datetime as dt
 from random import randint
 import pprint
+import warnings
 
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -53,6 +54,7 @@ class ImportSequence(object):
 	def __init__(self, project='', sequence='', import_dir = '',
 	             custom_edit_name = False,
 	             cut_range = None,
+	             path_movie = None,
 	             **swallow):
 		for k in ('projectname','seqname'):
 			if k in swallow:
@@ -74,9 +76,11 @@ class ImportSequence(object):
 		self.sequence = None
 		self.result = None
 		self.shots = []
+		self.path_overrides = {'mov': path_movie}
 
 		self.paths = EditPaths(project, sequence, import_dir,
-		                       custom_edit_name=custom_edit_name)
+		                       custom_edit_name=custom_edit_name,
+		                       path_overrides=self.path_overrides)
 
 		self.cuts = edl.EditList(self.paths['edl'])
 		if self.cuts[0].edit_in.frame > 0:
@@ -331,7 +335,9 @@ class EditPaths(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, projectname, seqname, import_dir,
-                 custom_edit_name=False):
+                 custom_edit_name = False,
+	             path_overrides = None):
+		self.path_overrides = path_overrides or {}
 		#self._args = locals().copy()
 		#self._args.pop('self')
 
@@ -339,7 +345,7 @@ class EditPaths(sdict):
 		if not import_dir.parent.endswith('editorial/qshot_import'):
 			raise Exception('import_dir is not located in editorial/qshot_import')
 
-		files = Path(import_dir).files()
+		files = import_dir.files()
 		files = {'edl':[], 'xml':[], 'mov':[], 'wav':[], 'prproj':[]}
 		for f in Path(import_dir).files():
 			ext = f.ext2
@@ -347,8 +353,18 @@ class EditPaths(sdict):
 				files[ext].append(f)
 
 		for ext, f in files.items():
-			if ext != 'prproj' and not f:
+			if ext in path_overrides:
+				if '/' in path_overrides[ext] or '\\' in path_overrides[ext]:
+					files[ext] = path_overrides[ext]
+				else:
+					files[ext] = import_dir / path_overrides[ext]
+			elif ext != 'prproj' and not f:
 				raise Exception('Cannot find %s' % ext)
+			elif ext == 'mov' and len(f) > 1:
+				print("ERROR\nToo many mov files in %s.\n"
+				      "Please specify `path_movie` when calling `ImportSequence`.\n"
+				      "For example `ImportSequence(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
+				raise Exception('Too many mov files in folder %s`' % import_dir)
 			elif ext != 'prproj' and len(f) > 1:
 				raise Exception('Too many %s files' % ext)
 			else:
@@ -567,7 +583,8 @@ class ExportAudio(object):
 			return html
 
 
-	def __init__(self, project, sequence, shots, import_dir, custom_edit_name=False):
+	def __init__(self, project, sequence, shots, import_dir, custom_edit_name=False,
+	             path_movie='', path_audio=''):
 		self.result = None
 		if isinstance(project, basestring):
 			self.project = Project.find_one(Project.code==project)
@@ -582,7 +599,9 @@ class ExportAudio(object):
 
 		self.import_dir = import_dir
 		self.paths = EditPaths(self.project.code, self.sequence.code,
-		                       import_dir, custom_edit_name=False)
+		                       import_dir, custom_edit_name=False,
+		                       path_overrides = {'mov': path_movie,
+		                                         'wav': path_audio})
 
 
 	def _repr_html_(self, data=None):
