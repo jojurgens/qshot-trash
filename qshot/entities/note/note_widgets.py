@@ -207,10 +207,12 @@ class ButtonMenu(QtGui.QMenu):
 
 		if self.what=='step':
 			values_by_code = dict((s.code,s) for s in self.values)
-			self.button.setIcon(values_by_code[code].icon.getQIcon())
+			if self.button:
+				self.button.setIcon(values_by_code[code].icon.getQIcon())
 		else:
 			values_by_code = dict((i[0],i) for i in _ICONS2[self.what])
-			self.button.setIcon(values_by_code[code][2].getQIcon())
+			if self.button:
+				self.button.setIcon(values_by_code[code][2].getQIcon())
 
 
 class DroppableFrame(QtGui.QFrame):

@@ -590,6 +590,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 		layout.addWidget(self.tearoffButton)
 
 
+import qshot.config as qshotConfig
 class NoteGrid(grid.Grid):
 	_log = register_logger(_LOGNAME+'.NoteGrid')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -603,8 +604,9 @@ class NoteGrid(grid.Grid):
 		# doesnt work:
 		v = self.view2()
 		v.verticalScrollBar().setSingleStep(1);
-		self.view2().setVerticalScrollMode(
+		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
+		v.mousePressed.connect(self.onShitClicked)
 
 	def _setupMenus(self, box):
 		#self.menu_status = note_widgets.ButtonMenu(box, 'status', None, 'Task', 'knutsen')
@@ -612,6 +614,7 @@ class NoteGrid(grid.Grid):
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
 		#self.menu_to     = note_widgets.ButtonMenu(box, 'to',     None, 'Task', 'knutsen')
+
 	def load_notes(self, notes, select_row=True):
 		"""Renamed from grid_load"""
 		self._log.debug('')
@@ -657,14 +660,28 @@ class NoteGrid(grid.Grid):
 		view.selectRows([rows[-1]], blockSignals=isGrouping)
 		return rows[-1]
 
+	def onShitClicked(self, event):
+		reload(_note)
+		_note.onShitClicked(self, event)
+
+
+
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
 	from qshot.application import QshotApp
 
 	qapp = QtGui.QApplication([])
+	class NoteDemoDialog(QtGui.QDialog):
+		def __init__(self, parent=None):
+			super(NoteDemoDialog, self).__init__(parent)
+			lay = QtGui.QVBoxLayout(self)
+			self.gui = NoteDemo(self)
+			lay.addWidget(self.gui)
+			#self.setWidget(self.gui)
 
-	class NoteDemo(QtGui.QDialog):
+
+	class NoteDemo(QtGui.QWidget):
 		config_page = {'app_id': ('qScripts', 'qShot_2.3'),
 			           'gridConfig': {'enableDragXXX': True,
 			                          'initialView': '',
@@ -673,8 +690,8 @@ if __name__=='__main__':
 			           'page_type': 'Shot',
 			           'projectname': 'knutsen'
 		               }
-		def __init__(self):
-			super(NoteDemo, self).__init__(	None)
+		def __init__(self, parent):
+			super(NoteDemo, self).__init__(parent)
 			self.APP = QshotApp(widget=self)
 			self.addToc()
 			self.addNoteWidget()
@@ -721,7 +738,7 @@ if __name__=='__main__':
 		#	self
 
 
-	demoWidget = NoteDemo()
+	demoWidget = NoteDemoDialog()
 	demoWidget.resize(600,900)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)
