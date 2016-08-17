@@ -97,7 +97,7 @@ if SCHEME == 'darker':
 elif SCHEME == 'hiero':
 	from qshot.configg.colors.hiero import *
 	import qshot.configg.colors.hiero as scheme
-elif SCHEME in ('dark', 'darker'):
+elif SCHEME in ('dark', 'darker', 'darkest'):
 	from qshot.configg.colors.dark import *
 	import qshot.configg.colors.dark as scheme
 elif SCHEME == 'tooDark':

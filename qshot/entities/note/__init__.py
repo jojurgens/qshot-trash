@@ -9,9 +9,13 @@ SET_FOCUS_NOTE_GRID = False
 import qshot as _qshot
 BETA3 = _qshot.__version__.startswith('3')
 
-
-INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
-                       'border: 1px solid rgb(50,50,50);')
+import qshot.configg.colors.dark as dark
+if dark.VERY_DARK:
+	INPUT_WIDGETS_STYLE = ('background-color: rgb(37, 37, 37);'
+                           'border: 1px solid rgb(25,25,25);')
+else:
+	INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
+		                   'border: 1px solid rgb(50,50,50);')
 
 
 def onShitClicked(self, event):

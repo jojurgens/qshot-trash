@@ -541,12 +541,16 @@ class Application(object):
 	def restoreSettings(self): # note branch
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
-		settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
-		if 'main_window' in settings:
-			if hasattr(self.window, 'restoreGeometry'):
-				self.window.restoreGeometry(settings['main_window']['geometry'])
-			else:
-				warnings.warn('restoreSettings not implemented')
+		try:
+			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
+			if 'main_window' in settings:
+				if hasattr(self.window, 'restoreGeometry'):
+					self.window.restoreGeometry(settings['main_window']['geometry'])
+				else:
+					warnings.warn('restoreSettings not implemented')
+		except Exception as err:
+			warnings.warn(repr(err))
+			
 
 
 	def _startup_get_project(self, projectname):

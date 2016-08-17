@@ -9,10 +9,10 @@ SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
 
-BASE = 55
-WINDOW = 65
+VERY_DARK = qshot.SCHEME=='darkest'
+BASE =  37 if VERY_DARK else 55
+WINDOW = 50 if VERY_DARK else 65
 TEXT = 220
-VERY_DARK = True
 
 _NOISY = False
 
@@ -39,13 +39,14 @@ look = sdict(**{
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
         # shotgun: 'base': [33,33,35] if VERY_DARK else BASE, 
-        'base': 27 if VERY_DARK else BASE,
+        'base': BASE,
 
-        'window': 50 if VERY_DARK else WINDOW,
+        'window': WINDOW,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
         # color for buttons. 
+        # eg 
         'button': 80,
 
         'text':         TEXT,

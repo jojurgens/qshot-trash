@@ -184,6 +184,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
+
 	def __copypaste(): pass
 
 	def _addCopyPasteButton(self):

@@ -366,6 +366,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 
 
 	def getColors(self, painter, option, index, cell):
+		from qshot.configg.colors.dark import VERY_DARK
 		columnCode = cell._columnConfig['code']
 		fontColor = self.cachedColors()['fontColor']
 
@@ -399,12 +400,18 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 				# dark/light are wrong!
 				backgroundColor = self.cachedColors('rowDarkRefactor')  # 57
 				backgroundColor = self.cachedColors('note:rowLight')  # 57
-				return fontColor, QtGui.QBrush(QColor(70,70,70))
+				if VERY_DARK:
+					return fontColor, QtGui.QBrush(QColor(45,45,45))
+				else:
+					return fontColor, QtGui.QBrush(QColor(70,70,70))
 				self.__colorWhere = 9
 			else:
 				backgroundColor = self.cachedColors('rowLightRefactor')  # 65
 				backgroundColor = self.cachedColors('note:rowDark')  # 65
-				return fontColor, QtGui.QBrush(QColor(65,65,65))
+				if VERY_DARK:
+					return fontColor, QtGui.QBrush(QColor(50,50,50))
+				else:
+					return fontColor, QtGui.QBrush(QColor(65,65,65))
 				self.__colorWhere = 10
 
 		return fontColor, backgroundColor.qbrush
