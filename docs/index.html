@@ -72,6 +72,9 @@ $(document).ready(function() {
     $('#showmenu2').click(function() {
             $('.menu2').slideToggle("fast");
     });
+    $('#showmenu3').click(function() {
+            $('.menu3').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -114,26 +117,128 @@ FISK FJERT KUK
 <h1>Qshot 2.6.2</h1>
 <p><strong>August</strong> 18<br>
 </p>
-<p>Numerous improvements to the Explorer tab. Added a folder browse button (not available to Grini yet)</p>
-<p><strong> <br>
-</strong></p>
+<p>Numerous improvements to the Explorer tab. </p>
+<p>Added a folder browse button (not available to Grini yet)</p>
+<p>QLoad</p>
 <ul>
-  <ul>
-    <li>Auto-set anim1 takes to <em>Main</em>.</li>
-    <li>Improved the <em>Refresh Take Data</em> command.</li>
-    <li>Improved creating thumbnails of takes when <em>Refresh Take Data</em> is run</li>
-    <li>Fixed the <em>Open in DragonFrame</em> right click command in the shot page, so that it works with takes that only exist on Smunits, not the server</li>
-  </ul>
+  <li>Show multiple assets simultaneously</li>
+  <li>Filter by step, existing files, published only</li>
+  <li>Use the Explorer tab to reference, import and open Maya scenes</li>
+  <li></li>
+  <li>A lot of behind the scens improvements:</li>
+  <li>Import Elias animatic</li>
+  <li>Importing data from Tripletex, including shots and parsing user comments for hour entries</li>
+  <li>Maya playblast bugfixes and improvements</li>
+  <li>Ability to import shot audio in Maya</li>
+  <li>Web interface for Tripletex and animatic import</li>
+  <li></li>
 </ul>
-<p><strong>2.6.1b - May 27<br>
-</strong></p>
-<ul>
-  <ul>
-    <li>Added filters to the Version page for searching by render date and file types.</li>
-    <li>Added resubmit comp renders command to the shotlist (Hakkebakke only for now)</li>
-    <li>BugFixes</li>
-  </ul>
-</ul>
+<div id="showmenu3" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+    Show complete list of changes</i></div>
+<div class="menu3" style="display: none;">
+
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
+
+* ACTIVITY panel - still testing; hidden from most users
+* SmCuts tab for Elias audio.
+  - Not fully implemented. Next movie
+  - ColumnConfig add hidden to config definition
+* ProjectMenu cleanup - `ProjectMenu_SeqList`
+* ProcessWidget fixes
+* qshot.sql.events_record - event cleaning; EventLog._set_ids_names()
+* App.orphan_widgets()
+* sql.model.TABLE_IDS
+* Compile QLaunch with cx_freeze
+* Excellent new FolderMenu & FolderButtonMenu
+* Explorer Panel:
+    Go to parent when requested path does not exist; improved contextmenu; etc
+    chdir() always go to nearest parent
+    Hide sidePanel tabs - only show FileInfo
+    Downport App.showPopupThing() - used by ExplorerWidget
+    bugfix shot folder loading - commercials seq/shot based anim dir
+* Maya read_ascii - Only read first 1000 lines (much faster) 
+
+* Hotfixes:
+    - elias steps: Added animatic, removed stbrd_1, edit_1
+    - Bloody qshot.PRINT() error made thumbnails fail
+    - Trying to fix duplicate column names
+    - Rv huh? Fps error on Knutsen
+    - Fetch Task.status_changed for shot/asset page tasks
+    - Cleanup task_summary, works w new Tripletex format; added Task.status_changed
+    - Shotcards weekly overview print: Fixed æøå error; join extra_layers to string
+    - User/login menu improved - show local users on top, separate task and none-task users
+    - Goddamn asset type completer - better, but gets hidden in bottom of view
+    - Removed redundant emit_filters_changed() methods from sidebar subclasses - 
+      main SideBar calls setAccordionButton
+    - Deleted old files in qshot/work folder
+    - Moved thumbnail maintenance scripts
+    - Deleted annoying Django submodule
+    - scandir benchmarks - better printing
+
+3.0-beta16 - Sync with 2.6.1n
+
+  * TRIPLETEX GIGA REFACTOR
+  * Import edl stuff
+  * IPython
+  * Stylesheet & colors
+  * QLOAD: Doing multi-load
+  
+  **MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
+  
+  **QLOAD**
+   - Doing multi load
+   - Register files directly without dialog when outside Maya
+  
+  **SQL MAINTENANCE**
+   - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
+   - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
+   - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
+  
+  **API**
+   - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+   - dont pass column names with underscore to `set_relationship_attr()`
+   - Clean return from `sb._update_declarative()`
+  
+  **SQL**
+   * Added `Task.master_task`
+   * Fix EventLog record in separate file
+   * Raise exceptions on session commits if dev
+   * dont try/except and model reconnect when commit() fails (should be debug config)
+   * qshot.ASSETFILE - replace all use of 'Assetfile'
+      
+  **GUI**
+   * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
+   * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
+   * toolbar DebugMenu	 
+   * Clean/bugfix SideBar SeqList
+   * Cleanup header buttons; LinkMenu
+   * Removed SolanAnimaticTab
+   * Restored memoryInfo to statusBar
+   * ProjectPage bugfixes; updated reloading/injecting grid
+   * **EntityPage_Gui PANE:**
+     - added `_paneContainers()`, `_paneContainer()`
+     - `hidePane()`, `showPane()`, `paneVisible()` 
+     - `hasPane()`, `togglePane()`
+   * **COLORS/STYLESHEET:**
+    - Cleaning grid colors, make settable by gui
+    - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
+  
+  **MISC**
+   * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+   * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
+   * Refactor/clean set_seq_tasks
+   * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
+   * qrender.submit.renderargs sys.path hack
+   * removed thumbnail.all; deprecated thumbnail.thumb_hacks
+   * scan_folders4.scan_shot() fix thumbnail
+   * thumbnail refresh/seq thumbs works
+   * warnings cleanup
+
+</pre>
+</div>
+
+<!-- ------------------------------------------------------------------------ -->
 
 
 <h1>Qshot 2.6.1</h1>
@@ -164,6 +269,52 @@ FISK FJERT KUK
 <div class="menu2" style="display: none;">
 
 <pre style="background-color:rgb(51,51,51); font-size:11px" >
+2.6.1n - 2016-08-05
+* july hotfixes
+
+2.6.1m - 2016-07-05
+* helpers.list_unique always preserve order
+* Save Rv session files in qshot_storage2/animando
+* Trying to fix duplicate column names
+* Added User.employee_id column
+
+2.6.1k - 2016-06-28
+* Yet another hacky Rv playback fix, for Elias animatic
+
+2.6.1j - 2016-06-20
+* Show bid_days on Olsenbanden 
+
+2.6.1i - 2016-06-20
+* Solan 3 details config (asset combos)
+
+2.6.1h - 2016-06-15 
+* Sync with 3.0-beta14b
+* Change from Python26 to Python27
+
+2.6.1g - 2016-06-15
+* Sync with 3.0-beta14 
+* Georg's TripleTex magic
+* Add QPuters to QLaunch
+
+2.6.1f - 2016-06-09
+* Elias tasks statuses; hakke textless
+* Old RollBar hack came back to bite me in the ass
+* Open thumbnail command works on Take page
+* kongsberg thumbnails
+
+2.6.1e - 2016-06-08
+* Rename asset validator had a really BIG bug
+* add _debug_info() to lots of classes (RollBar)
+* Fixed ThumbnailMenu.signal_set_dirty
+* Dont try to do Rv playback on asset tasks; fix No step warning
+* DJV play movie
+
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
+
 2.6.1c - 2016-06-01
 * Scan take cleaning, making nice, better gui messages
 * HOTFIX: repaired take_actions.check_conform() 

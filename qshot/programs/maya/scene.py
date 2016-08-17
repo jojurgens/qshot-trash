@@ -1,7 +1,7 @@
 import time, sys
 from qshot import Path
 from qshot import sdict
-import qshot.apps.maya.scene.read_ascii as read_ascii
+import qshot.apps.maya.read_ascii as read_ascii
 mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
