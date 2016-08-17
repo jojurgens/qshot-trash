@@ -1,0 +1,46 @@
+QCheckBox {
+    spacing: 5px;
+    margin-right: 3px;
+    margin-bottom: 4px;
+
+}
+/*QLabel { qproperty-alignment: AlignBottom; }*/
+
+QCheckBox::indicator {
+    width: 13px;
+    height: 13px;
+}
+QCheckBox::indicator:unchecked {
+    image: url(:/icons/checkBox/unchecked.png);}
+QCheckBox::indicator:unchecked:hover {
+    image: url(:/icons/checkBox/unchecked_hover.png);}
+QCheckBox::indicator:unchecked:pressed {
+    image: url(:/icons/checkBox/unchecked_hover.png);}
+QCheckBox::indicator:checked {
+    image: url(:/icons/checkBox/checked.png);}
+QCheckBox::indicator:checked:hover {
+    image: url(:/icons/checkBox/checked_hover.png);}
+QCheckBox::indicator:checked:pressed {
+    image: url(:/icons/checkBox/checked_hover.png);}
+QCheckBox::indicator:indeterminate:hover {
+    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+QCheckBox::indicator:indeterminate:pressed {
+    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+
+
+QAbstractItemView::indicator:unchecked {
+    image: url(:/icons/checkBox/unchecked.png);}
+QAbstractItemView::indicator:unchecked:hover {
+    image: url(:/icons/checkBox/unchecked_hover.png);}
+QAbstractItemView::indicator:unchecked:pressed {
+    image: url(:/icons/checkBox/unchecked_hover.png);}
+QAbstractItemView::indicator:checked {
+    image: url(:/icons/checkBox/checked.png);}
+QAbstractItemView::indicator:checked:hover {
+    image: url(:/icons/checkBox/checked_hover.png);}
+QAbstractItemView::indicator:checked:pressed {
+    image: url(:/icons/checkBox/checked_hover.png);}
+QAbstractItemView::indicator:indeterminate:hover {
+    image: url(:/icons/checkBox/checked-checkbox-16.png);}
+QAbstractItemView::indicator:indeterminate:pressed {
+    image: url(:/icons/checkBox/checked-checkbox-16.png);}

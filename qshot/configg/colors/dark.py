@@ -20,9 +20,6 @@ a,b,c = 220,180,240
 
 _no_chrome_combo = False
 
-import qshot.lib.debug
-qshot.lib.debug.wing()
-
 def css_color(color):
 	if isinstance(color, (int,long)):
 		return 'rgb(%s,%s,%s)' % (color,color,color)
@@ -288,17 +285,16 @@ def _copy_look_dict():
 	return lookcopy
 
 
-
-def ding_dong_diddle(data):
+def _cleanup_rgb_values(data):
 	for k,v in data.items():
 		if isinstance(v,bool):
 			continue
 		elif isinstance(v,int):
 			data[k] = (v,v,v)
 		elif isinstance(v,dict):
-			data[k] = ding_dong_diddle(v)
+			data[k] = _cleanup_rgb_values(v)
 	return data
-
+look = _cleanup_rgb_values(look)
 
 DARKSTYLE = True
 
@@ -306,7 +302,8 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 	import dark_stylesheet as css
 	if reload_css:
 		reload(css)
-
+	#import qshot
+	#qshot.wing()
 	# qrc is imported inside this function, instead of the module,
 	# because we dont want to import Qt when the color config modules are
 	# imported at startup
@@ -330,7 +327,10 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
-		                                           css.QSPLITTER)
+
+		                                           css.QSPLITTER +\
+		                                           css.SHOTGUN)
+
 #		if not qshot.QT_VERSION == 'PyQt5':
 		stylesheet += css.DARK_COMBO
 		c = look.colors

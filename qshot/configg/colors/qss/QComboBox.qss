@@ -1,0 +1,99 @@
+QComboBox
+{
+    /*selection-background-color: #3d8ec9;*/
+    background-color: rgb(80, 80, 80);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+    /*min-width: 75px;*/
+}
+/*
+QComboBox,QAbstractSpinBox,QLineEdit,QTextEdit,QPlainTextEdit,QAbstractView,QTreeView
+{
+    border: 1px solid rgb(60,60,60);
+    color: silver;
+}
+
+QComboBox:hover,QAbstractSpinBox:hover,QLineEdit:hover,QTextEdit:hover,QPlainTextEdit:hover,QAbstractView:hover,QTreeView:hover
+{
+    border: 1px solid #78879b;
+    color: silver;
+}
+
+QComboBox:on
+{
+    background-color: #626873;
+    padding-top: 3px;
+    padding-left: 4px;
+    selection-background-color: #4a4a4a;
+}
+*/
+QComboBox:on
+{
+    background-color: rgb(85, 85, 85);
+}
+/*
+QComboBox QAbstractItemView
+{
+    background-color: rgb(50,50,50);
+    border-radius: 2px;
+    border: 1px solid #444;
+    selection-background-color: #3d8ec9;
+}
+
+QComboBox:editable{
+    background-color: rgb(55,55,55);
+}
+*/
+
+QComboBox:editable{
+    background-color: [BASE];
+}
+
+QComboBox:disabled{
+    background-color: rgb(55,55,55);
+}
+
+QComboBox::drop-down:editable
+{
+    background-color: rgb(80, 80, 80);
+}
+
+
+QComboBox::drop-down
+{
+/*background-color: rgb(75,75,75);*/
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+
+    border-left: 1px solid rgb(60, 60, 60);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled
+{
+
+    border-left: 1px solid rgb(45,45,45);
+}
+
+
+QComboBox::down-arrow
+{
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox QLineEdit
+{
+    background-color: #EE82EE;
+}
+
+
+QComboBox::down-arrow:on, QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus
+{
+    image: url(:/qss_icons/rc/down_arrow.png);
+}

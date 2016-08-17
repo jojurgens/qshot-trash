@@ -1,0 +1,58 @@
+QHeaderView
+{
+    border-bottom: 1px red;
+    border-radius: 2px;
+    margin: 0px;
+    padding: 0px;
+}
+
+QHeaderView::section  {
+    background-color: [QHEADER_BGCOLOR]; /*#3A3939*/
+    color: [QHEADER_TEXTCOLOR];
+    padding: 4px;
+    border: 1px solid #282828; /*#6c6c6c;*/
+    border-top: 0px solid transparent; /*#6c6c6c;*/
+    border-radius: 0px;
+    text-align: center;
+}
+QHeaderView::section:hover  {
+    background-color: rgb(85,85,85);
+}
+
+QHeaderView::section::vertical::first, QHeaderView::section::vertical::only-one
+{
+   /* border-top: 1px solid yellow;#6c6c6c;*/
+    border-left: 1px solid #282828;/*#6c6c6c;*/
+}
+
+QHeaderView::section::vertical
+{
+    border-top: green;
+}
+
+QHeaderView::section::horizontal::first, QHeaderView::section::horizontal::only-one
+{
+    border-left: 1px solid #282828;/*#6c6c6c;*/
+}
+
+QHeaderView::section::horizontal
+{
+    border-left: pink;
+}
+
+
+QHeaderView::section:checked
+ {
+
+    color: white;
+    background-color: #5A5959;
+ }
+
+ /* style the sort indicator */
+QHeaderView::down-arrow {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}
+
+QHeaderView::up-arrow {
+    image: url(:/qss_icons/rc/up_arrow.png);
+}
