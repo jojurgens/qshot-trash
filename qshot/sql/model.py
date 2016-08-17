@@ -529,6 +529,10 @@ class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	path_root      = sq.Column(sq.Unicode(256), nullable=True) # defer
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
+	# project specific stuff
+	water          = sq.Column(sq.String(256)) # elias
+	mood           = sq.Column(sq.String(256)) # elias
+
 	@sq.orm.validates('audio', 'path_root')
 	def _validate_sequence(self, key, value):
 		return value.replace('\\','/').replace('"','')

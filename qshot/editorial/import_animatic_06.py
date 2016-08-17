@@ -4,6 +4,7 @@ import os,sys,imp,time
 import datetime as dt
 from random import randint
 import pprint
+import warnings
 
 x = os.path.dirname(__file__)
 while os.path.basename(x) != 'qshot':
@@ -53,6 +54,7 @@ class ImportSequence(object):
 	def __init__(self, project='', sequence='', import_dir = '',
 	             custom_edit_name = False,
 	             cut_range = None,
+	             path_movie = '',
 	             **swallow):
 		for k in ('projectname','seqname'):
 			if k in swallow:
@@ -74,9 +76,11 @@ class ImportSequence(object):
 		self.sequence = None
 		self.result = None
 		self.shots = []
+		self.path_overrides = {'mov': path_movie}
 
 		self.paths = EditPaths(project, sequence, import_dir,
-		                       custom_edit_name=custom_edit_name)
+		                       custom_edit_name=custom_edit_name,
+		                       path_overrides=self.path_overrides)
 
 		self.cuts = edl.EditList(self.paths['edl'])
 		if self.cuts[0].edit_in.frame > 0:
@@ -331,7 +335,13 @@ class EditPaths(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, projectname, seqname, import_dir,
-                 custom_edit_name=False):
+                 custom_edit_name = False,
+	             path_overrides = None,
+	             version = 1):
+		if custom_edit_name and version:
+			raise qshot.ArgumentError('Cannot pass both `custom_edit_name` and `version`')
+		self.path_overrides = path_overrides = (path_overrides or {})
+		self.version = version
 		#self._args = locals().copy()
 		#self._args.pop('self')
 
@@ -339,7 +349,7 @@ class EditPaths(sdict):
 		if not import_dir.parent.endswith('editorial/qshot_import'):
 			raise Exception('import_dir is not located in editorial/qshot_import')
 
-		files = Path(import_dir).files()
+		files = import_dir.files()
 		files = {'edl':[], 'xml':[], 'mov':[], 'wav':[], 'prproj':[]}
 		for f in Path(import_dir).files():
 			ext = f.ext2
@@ -347,8 +357,18 @@ class EditPaths(sdict):
 				files[ext].append(f)
 
 		for ext, f in files.items():
-			if ext != 'prproj' and not f:
+			if path_overrides.get(ext):
+				if '/' in path_overrides[ext] or '\\' in path_overrides[ext]:
+					files[ext] = path_overrides[ext]
+				else:
+					files[ext] = import_dir / path_overrides[ext]
+			elif ext != 'prproj' and not f:
 				raise Exception('Cannot find %s' % ext)
+			elif ext == 'mov' and len(f) > 1:
+				print("ERROR\nToo many mov files in %s.\n"
+				      "Please specify `path_movie` when calling `ImportSequence`.\n"
+				      "For example `ImportSequence(path_movie='my_snazzy.movie')\n"+('-'*80)) % import_dir
+				raise Exception('Too many mov files in folder %s`' % import_dir)
 			elif ext != 'prproj' and len(f) > 1:
 				raise Exception('Too many %s files' % ext)
 			else:
@@ -371,6 +391,10 @@ class EditPaths(sdict):
 
 		if custom_edit_name:
 			paths['edit_version'] = custom_edit_name
+		elif isinstance(version, basestring):
+			paths['edit_version'] = version
+		elif isinstance(version, (int,long)):
+			paths['edit_version'] = 'v%03d' % version
 		else:
 			edit_version = import_dir.split('_')[-1]
 			if edit_version.startswith('v') and all([x.isdigit() for x in edit_version[1:]]):
@@ -549,25 +573,8 @@ class ChangePreview(sdict):
 
 
 class ExportAudio(object):
-
-	class _Result(object):
-		def __init__(self, data):
-			self.data = data
-
-		def _repr_html_(self):
-			import jinja2
-			headers = ['id','shotname','start','end','fps','offset_sec',
-				       'result','result_message','audio_shot']
-
-			#data = data or self.result
-			data = [[row[k] for k in headers] for row in self.data]
-
-			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
-			html = html.render(headers=headers, rows=data)
-			return html
-
-
-	def __init__(self, project, sequence, shots, import_dir, custom_edit_name=False):
+	def __init__(self, project, sequence, shots, import_dir, custom_edit_name=False,
+	             path_movie='', path_audio='', path_edl='', version = None):
 		self.result = None
 		if isinstance(project, basestring):
 			self.project = Project.find_one(Project.code==project)
@@ -582,13 +589,18 @@ class ExportAudio(object):
 
 		self.import_dir = import_dir
 		self.paths = EditPaths(self.project.code, self.sequence.code,
-		                       import_dir, custom_edit_name=False)
+		                       import_dir,
+		                       custom_edit_name=False,
+		                       path_overrides = {'mov': path_movie,
+		                                         'wav': path_audio,
+		                                         'edl': path_edl},
+		                       version = version)
 
 
 	def _repr_html_(self, data=None):
 		if not self.result:
 			return repr(self)
-		return self._Result(self.result)._repr_html_()
+		return self._AudioExportResult(self.result)._repr_html_()
 
 
 	def preview(self):
@@ -598,7 +610,7 @@ class ExportAudio(object):
 		return result
 
 
-	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1):
+	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
 		self.result = []
 		for s in self.shots: # s= se
 			args = {'shotname':      s.code,
@@ -613,13 +625,15 @@ class ExportAudio(object):
 			        'skip_existing': skip_existing,
 			        'dry_run':       dry_run,
 			        'print_':        False}
+
 			if verbosity==1:
-				print 'Export', args['audio_shot']
+				print ('Export "{audio_shot}" - {start}-{end}'
+				       ' (length: {length_audio})- offset_sec: {offset_sec}').format(**args)
 			elif verbosity==2:
 				args['print_'] = True
 				print '-'*100
 				print '\nEXPORTING',s.code
-				print 'start-end: {start}-{end} (length: {length_audio})- offset_sec: {offset_sec} - {audio_shot}'.format(**args)
+				print '{start}-{end} (length: {length_audio})- offset_sec: {offset_sec}'.format(**args)
 				args['print_'] = True
 
 			export_result = self.export_shot(**args)
@@ -627,12 +641,14 @@ class ExportAudio(object):
 
 			if dry_run:
 				export_result['id'] = None
-			else:
+			elif save_db:
 				result_db = export_audio._create_audiofile_db_record(s, export_result,
 				                                                     commit=True)
 				export_result['id'] = result_db.id
 			self.result.append(export_result)
-		return self._Result(self.result)
+		if dry_run:
+			print 'WARNING: `dry_run` is True. Nothing has been changed'
+		return self._AudioExportResult(self.result)
 
 
 	def export_shot(self, shotname, audio_seq='', audio_shot='',
@@ -643,6 +659,22 @@ class ExportAudio(object):
 		del(args['self'])
 		reload(export_audio)
 		return export_audio.export_single_shot_audio(**args)
+
+	class _AudioExportResult(object):
+		def __init__(self, data):
+			self.data = data
+
+		def _repr_html_(self):
+			import jinja2
+			headers = ['id','shotname','start','end','fps','offset_sec',
+		               'result','result_message','audio_shot']
+
+			#data = data or self.result
+			data = [[row[k] for k in headers] for row in self.data]
+
+			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
+			html = html.render(headers=headers, rows=data)
+			return html
 
 
 
@@ -663,11 +695,18 @@ def _extract_shotdata(shots, strip_thumbnails=False):
 
 
 if __name__=='__main__':
-	importer = ImportSequence('elias', 'q041.0',
-	                          r'N:\elias\editorial\qshot_import\q041.0_animatic1_v001')
-	importer.analyze()
-	importer.paths._repr_html_()
-	importer.execute(dry_run=False)
+
+	audio_export = ExportAudio('elias', 'q023.0', shots=None,
+	                       import_dir = r'N:\elias\editorial\qshot_import\q023.0_animatic1_v001',
+	                       path_edl = 'q023.0_animatic1_v002.edl',
+	                       version = 2)
+	audio_export.execute(dry_run=False)
+
+##	importer = ImportSequence('elias', 'q041.0',
+##	                          r'N:\elias\editorial\qshot_import\q041.0_animatic1_v001')
+##	importer.analyze()
+##	importer.paths._repr_html_()
+##	importer.execute(dry_run=False)
 
 
 ##if __name__=='__main__':

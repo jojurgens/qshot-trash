@@ -785,7 +785,7 @@ class _TabWidget(QtGui.QTabWidget):
         # We explicitly pass the parent to the tab bar ctor to work round a bug
         # in PyQt v4.2 and earlier.
         TAB_BAR = _DragableTabBar(self._root, self)
-        TAB_BAR.mouseReleased.connect(lambda x: self._root._mouseReleasedJJhack(x))
+        TAB_BAR.mouseReleased.connect(lambda x: self._root._onTabMouseClick(x))
         self.setTabBar(TAB_BAR)
 
         self.setTabsClosable(CLOSABLE)

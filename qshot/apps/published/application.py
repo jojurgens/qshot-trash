@@ -36,7 +36,7 @@ _LOGNAME = loggers.get_logname(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(_qshot_core.Application):
-	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-QLoad_beta3'
 	__version__ = __version__
 	_log = loggers.register_logger(_LOGNAME+'.APP')
 
@@ -195,6 +195,43 @@ class PublishApp(_qshot_core.Application):
 def screenGrab(APP, entities):
 	reload(actions)
 	actions.screenGrab(APP, entities)
+
+def _launch_parented_single_instance(parent):
+	import time, sys, weakref
+	print 'import qshot; qshot.qload()'
+	import qshot
+	if not parent and 'maya' in sys.executable:
+		import qshot.qt
+		parent = qshot.qt.mayaWindow
+
+	if not hasattr(parent, '_qload2_app'):
+		tm = tm_total = time.time()
+		qshot.NO_SPLASHSCREEN = True
+
+		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
+			print r"WARNING: Adding r'C:\qvisten_pipeline\python\py27-x64' to sys.path"
+			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
+
+		import _qshot_core
+		splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+
+		import qshot.apps.published.application as pub_app
+		print 'QLOAD imports',round(time.time()-tm, 3)
+		tm = time.time()
+
+		app = pub_app.PublishApp()
+		app.show()
+
+		splashscreen.hide()
+		splashscreen.deleteLater()
+		parent._qload2_app = weakref.proxy(app)
+
+		print 'QLOAD build',round(time.time()-tm, 3)
+		print 'QLOAD total',round(time.time()-tm_total, 3)
+	else:
+		parent._qload2_app.show()
+	return parent._qload2_app
 
 
 if __name__=='__main__':

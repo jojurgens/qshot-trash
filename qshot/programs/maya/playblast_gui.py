@@ -27,7 +27,7 @@ def refresh():
 	reload(qcm)
 	reload(wdg)
 
-def getFileInfo(key, default=None):
+def getFileInfo(key, default=''):
 	info = p.FileInfo()
 	if info.has_key(key):
 		value = info.get(key)
@@ -90,9 +90,7 @@ class PlayblastSettings(object):
 
 	@classmethod
 	def getRenderQuality(cls):
-		saved = getFileInfo('quality')
-		if not saved:
-			saved = 'ViewPort 2.0'
+		saved = getFileInfo('quality', 'ViewPort 2.0')
 		return cls.RENDER_QUALITY[saved], saved
 
 
@@ -280,7 +278,7 @@ class PlayblastGui():
 				loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),
 				unloadReferences = p.checkBox(self.cb_unloadRefs, q=1, v=1),
 				hud              = p.checkBox(self.cb_hud, q=1, v=1),
-		        movie            = p.checkBox(self.cb_rvio, q=1, v=1),
+		        movie            = p.checkBox(self.cb_rvio, q=1, v=0),
 		        rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
 		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
 		        updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],

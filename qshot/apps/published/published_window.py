@@ -78,6 +78,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
 		set_windows_app_id('PublishedWindow')
+
+		self.DICT = self.__dict__
 		self.config_global = main_config.GuiConfig(self, APP=APP)
 		self.APP = APP
 		self._app_id_refactor = APP.__id__
@@ -99,6 +101,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.resize(1000, 600)
 		self.restoreSettings()
 		self.build()
+		self._setupHotkeys()
 
 
 	def __build(self): pass
@@ -108,6 +111,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Build the gui"""
 		self._log.debug('build start')
 		layout = qtw.qHBoxLayout(self.widget, 'mainLayout')
+		layout.setContentsMargins(0,0,0,15)
 
 		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
 		layout.addWidget(self.sidebar)
@@ -121,14 +125,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		                                      MEGA = self.APP,
 		                                      gridConfig = {'tiss': 'promp'})
 		self.fileList.build()
+		#self.fileList.widget.setContentsMargins(0,0,0,22)
 
-		self.fileList.widget.signal_command.connect(lambda *x: self.APP.execute_command(*x))
-
-		self.fileList.widget.signal_view_doubleclicked.connect(self._onFileListDoubleClick)
+		self.fileList.widget.signal_command.connect(
+		    lambda *x: self.APP.execute_command(*x))
+		self.fileList.widget.signal_view_doubleclicked.connect(
+		    self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		#self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+##		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+##		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -142,6 +148,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if qshot.STANDALONE and qshot.SCHEME!='light':
 			import qshot.qt.darkscheme as dar
 			dar.applyScheme(self)
+
 		self._log.debug('build done')
 
 
@@ -151,6 +158,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			                                'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self)
 
+		# set toolbar orientation to saved or default (on the left, icons only)
 		orientation = QtCore.QSettings(*self._app_id_refactor)\
 		    .value('mainWindow_toolBar_orientation')
 		if not orientation:
@@ -161,6 +169,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.addToolBar(self._toolBar)
 			self._toolBar._onOrientationChanged(1)
+
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
 		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
@@ -186,6 +195,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 					lambda *x: self._onAssetListClicked(bar.assetList, *x))
 		self._log.debug('_buildSidebar done')
 		return bar
+
+	def _setupHotkeys(self):
+		def showExplorer():
+			self.fileList.sub_tabs.expandPanel(200)
+		qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
 
 
 	def __data_loading(self):pass

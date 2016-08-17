@@ -133,7 +133,7 @@ SEQ_PER_DAY = {'layout': 40}
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
-ROUND = 1
+ROUND = 2
 IGNORE = [
     ['Frode Mohrsen','2016-01-21'],
     ['Frode Mohrsen','2016-01-25'],
@@ -144,6 +144,7 @@ IGNORE = [
     ['Frode Mohrsen','2016-02-01'],
     ['Frode Mohrsen','2016-02-02'],
     ['Frode Mohrsen','2016-03-17'],]
+DIGITS = list('0123456789,.')
 
 if RAW_INPUT:
 	print 'Running Tripletex Sync'
@@ -222,8 +223,9 @@ class TripletexReader(object):
 		 self.logentries_ignored,
 		 self._task_timelogs) = [], [], [], [], []
 
-		for row in self._rows:
-			if [row[USER], row[DATE]] in IGNORE:
+		for i, row in enumerate(self._rows):
+			if [row[USER], row[DATE]] in IGNORE\
+			   or 'qshot:ignore' in row[COMMENT].lower():
 ##				print 'ignoring', [row[USER], row[DATE], row[COMMENT]]
 				self.logentries_ignored.append(row)
 			elif not row[COMMENT]:
@@ -235,7 +237,7 @@ class TripletexReader(object):
 			else:
 				logentry = TimeLogEntry(self._import_steps, self._tasks_by_name,
 								        self._entities,
-								        self._users, row)
+								        self._users, row, i+2)
 				del(row)
 				if not logentry._step: # row that may match a qshot task, but not with one of the steps we're importing
 					self.logentries_no_step.append(logentry)
@@ -402,16 +404,22 @@ class TripletexReader(object):
 
 	def rows(self, order_by='date_newest',
 	         step=None, user=None, entity='', link_type='', unresolved=False,
-	         min_hours=None, max_hours=None, hours=None,
-	         min_date=None, max_date=None, date=None, week=None):
+	         min_hours=None, max_hours=None, hours=None, days=None,
+	         min_date=None, max_date=None, date=None, week=None, this_week=False):
 		filters = locals().copy()
 		del(filters['self'])
-		return _tripletex_import_repr.LKKLKLK(self.logentries_resolved, **filters)
+		if filters.pop('this_week'):
+			if filters['week']:
+				warnings.warn("'week' argument is ignored when 'this week' is True")
+			y,w,dow = dt.datetime.now().isocalendar() # DOW = day of week
+			filters['week'] = w
+
+		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
 
 
 class TimeLogEntry(sdict):
 
-	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data):
+	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
 		self._step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
@@ -419,16 +427,22 @@ class TimeLogEntry(sdict):
 		self._no_task_found = []
 		self._import_steps = import_steps
 		self._words = []
+		self._row_number = row_number
+		self._warning = ''
 
-		data[HOURS] = float(data[HOURS].replace(',','.'))
+		#data[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
+		# cast data to float or int where applicable
+		data_updates = {}
 		for k,v in data.items():
-			if k==HOURS:
-				continue
-			elif v and all([x.isdigit() for x in v]):
-				data[k] = int(v)
-			elif v and all([x in list('01234567890,.') for x in list(v)]):
-				#print 'FLOAT', k, v, float(v.replace(',','.'))
-				data[k] = float(v.replace(',','.'))
+			#if k==HOURS:
+			#	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
+			if v and all([x.isdigit() for x in v]): # cast to int
+				data_updates[k] = int(v)
+			elif v and all([x in DIGITS for x in list(v)]): # cast to float
+				# floats may be written as 1.0 or 1,0 - so we're checking for both
+				data_updates[k] = float(v.replace(',','.'))
+		data.update(data_updates)
+		del(data_updates)
 
 		self.__dict__.update(data)
 		self.data = data
@@ -464,6 +478,9 @@ class TimeLogEntry(sdict):
 					comment.append(chunk)
 				elif chunk[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
 					comment.append(chunk+'.')
+				elif chunk.strip()[-1].isdigit() and commas[i+1] and commas[i+1][0].isdigit():
+					# should we strip?
+					comment.append(chunk+'.')
 				else:
 					comment.append(chunk+',')
 
@@ -489,8 +506,54 @@ class TimeLogEntry(sdict):
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
+##		# Hhack to highlight unresolved words in Ipython table
+##		# I'm so sorry for this being ugly
+##		"""
+##		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
+##		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
+##		"""
+		self._wordstring = self._highlight_comment_words()
+
+		# Hook up tasks
+		self._tasks = []
+		for entity, hours in entities_hours.items():
+			if hours:
+				if not all([x in DIGITS for x in hours]):
+##					print (u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
+##					       % (self._row_number, self[USER], self.dato, self[COMMENT]))
+##					self._warning = u'Failed to extract hours - got %s' % hours
+					hours = None
+				else:
+					hours = float(hours)
+			else:
+				hours = None
+			task_code = entity + '_' + self._step
+			if task_code not in all_tasks.keys():
+				self._no_task_found.append([entity, hours])
+				self._warning = 'No matching task'
+				try:
+					print '\nWARNING line %i - No matching task: %s %s, %s - "%s"'\
+					      % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT])
+				except:
+					print '\nWARNING line %i - No matching task: %s - "%s"' \
+					      % (self._row_number, self.dato, self[COMMENT])
+				continue
+
+			self._tasks.append({'entity': entity,
+			                    'hours': hours,
+			                    'step': self._step,
+			                    'date': self.data[DATE]})
+			if task_code in all_tasks.keys():
+				self._tasks[-1].update(all_tasks[task_code])
+		self
+
+	def _highlight_comment_words(self):
 		# Hhack to highlight unresolved words in Ipython table
 		# I'm so sorry for this being ugly
+		"""
+		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
+		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
+		"""
 		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
 		for x in self._words_unresolved:
 			#if x in ('model','uv'):
@@ -500,30 +563,7 @@ class TimeLogEntry(sdict):
 					fy_faen[i] = '<font color=red>%s</font>' % x
 		self._wordstring = self[COMMENT] + '<br>' + ' '.join(fy_faen)
 		self._wordstring = ' '.join(fy_faen)
-
-		# Hook up tasks
-		self._tasks = []
-		for entity, hours in entities_hours.items():
-			if hours:
-				hours = float(hours)
-			else:
-				hours = None
-			task_code = entity + '_' + self._step
-			if task_code not in all_tasks.keys():
-				self._no_task_found.append([entity, hours])
-				try:
-					print 'No matching task: %s %s, %s - "%s"' % (self[NAME], self[USER], self.dato, self[COMMENT])
-				except:
-					print 'No matching task: %s - "%s"' % (self.dato, self[COMMENT])
-				continue
-
-			self._tasks.append({'entity': entity,
-			                    'hours': hours,
-			                    'step': self._step,
-			                    'date': self.data[DATE]})
-			if task_code in all_tasks.keys():
-				self._tasks[-1].update(all_tasks[task_code])
-
+		return self._wordstring
 
 	def _set_row_step_etype(self, steps):
 		# eg 'ASSET: 02 Model'
@@ -770,10 +810,11 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	else:
 		print 'No changes to save'
 
-	if UPDATES and commit:
+	if commit:
 		date = Path(csv_path).modified().datetime
 		activity = m.Activity(code = 'tripletex_update_task_'+date.strftime('%Y-%m-%d_%H.%M.%S'),
 		                      name = 'Tripletex update task',
+		                      group= 'tripletex_update',
 		                      project_id = db_tasks[0].project_id,
 		                      projectname = db_tasks[0].projectname,
 		                      text = ('Exported from Tripletex %s - %i changes.'
@@ -782,7 +823,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		                      data = {'source': csv_path,
 		                              'source_date': date,
 		                              'changes': updates_text})
-		#activity.add_to_session()
+		activity.add_to_session()
 
 		result = db.batch_update2(UPDATES)
 		activity.commit()
@@ -830,9 +871,10 @@ def copy_seq_to_shot(projectname, commit=True):
 
 if __name__=='__main__':
 	import time
-	#reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-	#reader.rows(entity_type='Sequence')
-##	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
+	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
+	rows = reader.rows(days=1, week=2)
+	rows_html = rows.html()
+	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
 	copy_seq_to_shot('elias')
 
 ##	reader.get_task('q002.0_layout')._repr_html_()

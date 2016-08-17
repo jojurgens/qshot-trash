@@ -5,6 +5,8 @@ places we don't know ahbout"""
 
 import time
 import datetime as dt
+import warnings
+
 from _import_modules import *
 import _import_modules as QGRID_CONFIG
 import qshot
@@ -678,9 +680,9 @@ class TreeModel(TreeModelCore):
 
 	def sort(self, numcol, order=None, _initial_sort=False):
 		if numcol != self.modelSortConfig['num']:
-			print "numcol != self.modelSortConfig['num']"
+			warnings.warn("numcol != self.modelSortConfig['num']")
 		if order != self.modelSortConfig['direction']:
-			print "numcol != self.modelSortConfig['direction']"
+			warnings.warn("numcol != self.modelSortConfig['direction']")
 		if not self.store.mainStore:
 			# model not ready yet
 			return

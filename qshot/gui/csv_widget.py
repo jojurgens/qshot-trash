@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 #-*- coding:utf-8 -*-
 import csv
+csv.register_dialect('google', delimiter='\t', quotechar='"')
 
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -29,19 +30,20 @@ class MyWindow(QtGui.QWidget):
         self.layoutVertical.addWidget(self.pushButtonLoad)
         self.layoutVertical.addWidget(self.pushButtonWrite)
 
-        self.loadShotgunCsv(fileName)
+        #self.loadShotgunCsv(fileName)
+        self.loadCsv(fileName)
 
     def loadCsv(self, fileName):
         with open(fileName, "rb") as fileInput:
-            rows = [x for x in csv.reader(fileInput)]
-            headers = rows[0][0].split('\t')
+            rows = [x for x in csv.reader(fileInput, dialect='google')]
+            headers = rows[0]#[0].split('\t')
             rows = rows[1:]
 
             self.table.setColumnCount(len(headers))
             self.table.setRowCount(len(rows))
 
             for rownum, rowdata in enumerate(rows):
-                rowdata = rowdata[0].split('\t')
+                rowdata = rowdata
                 for colnum, entry in enumerate(rowdata):
                     newitem = QtGui.QTableWidgetItem(entry)
                     self.table.setItem(rownum, colnum, newitem)
@@ -53,6 +55,8 @@ class MyWindow(QtGui.QWidget):
                 #self.table.setHeaderData(i, Qt.Horizontal, name)
                 if self.entity_type == 'Asset':
                     self.table.setCellWidget(0, i, assetCombo(self))
+                elif self.entity_type == 'Sequence':
+                    self.table.setCellWidget(0, i, seqCombo(self))
                 else:
                     self.table.setCellWidget(0, i, takeCombo(self))
             self.headers = headers
@@ -139,6 +143,24 @@ def assetCombo(parent):
         # combo.itemData(0,Qt.UserRole)
     return combo
 
+def seqCombo(parent):
+    columns = [('ignore', 'Don\'t Import'),
+               ('code', 'Name'),
+               ('title', 'Title'),
+               ('location', 'Location'),
+               ('time_of_day', 'Time of day'),
+               ('description', 'Description'),
+               #('animatable', 'Animatable'),
+               #('track_shots', 'Track Shots'),
+               ('mood', 'Mood'),
+               ('water', 'Water'),]
+    combo = QtGui.QComboBox(parent)
+    for code,name in columns:
+        #item = QtGui.QStandardItem(name)
+        combo.addItem(name, code)
+        # combo.itemData(0,Qt.UserRole)
+    return combo
+
 def takeCombo(parent):
     import qshot.entities.take.page.take_columns as take_columns
     columns = take_columns.ColumnConfig()
@@ -178,7 +200,8 @@ street	set			outside house
     qapp = QtGui.QApplication(sys.argv)
     qapp.setApplicationName('MyWindow')
 
-    main = MyWindow('Take', r"C:\Users\joju\Downloads\knerten4_takes.csv")
+    main = MyWindow('Sequence',
+                    r"c:\qvisten_pipeline\qshot-dev\qshot\apps\csv_import\elias_seq.csv")
     from qshot.qt.darkscheme import applyScheme
     applyScheme(main)
     main.resize(1300,900)

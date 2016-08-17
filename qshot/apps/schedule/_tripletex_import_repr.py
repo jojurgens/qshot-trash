@@ -1,4 +1,5 @@
 import datetime as dt
+import warnings
 import qshot
 
 def repr_tripletext_reader(self):
@@ -26,9 +27,48 @@ def repr_tripletext_reader(self):
 	return qshot._ipython.property_list(data, columns)
 
 
-class LKKLKLK(object):
-	columns = ['uke',  'dato', 'date_pretty', '_user', '_step', 'total_hours', '_task', 'task_hours', '_wordstring']
-	headers = ['<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
+class ReaderRowsPreview(object):
+	"""Generates HTML table showing all Tripletex rows that contain Qshot tasks.
+
+	This can called with a number of filtering arguments, to limit which rows
+	are shown. For example:
+
+	 ``reader.rows(entity='stella', user='randi')``
+	 ``reader.rows(entity=['stella',hagbart'], user='randi')``
+	 ``reader.rows(min_date='2016-07-01')``
+	 ``reader.rows(step='model', week=25, min_hours=4)``
+
+	 ``reader.rows(entity = ['elias_lunvik','kula'],
+	            step = ['rig','shapes'],
+	            user = 'frode',
+	            min_date = '2016-06-01',
+	            max_date = '2016-06-30',
+	            order_by='entity')``
+
+	``order_by`` specifies how to sort the table. Possible values are *'entity'*
+	(the linked entity's name), *'date_newest'* to sort by date with the
+	newest first, and *'date_oldest'* to sort by date with the oldest first.
+	The default is date_newest.
+
+	The following filters are supported: ::
+
+
+	  | Argument      | Type       | Comment                                                         |
+	  |---------------|------------|-----------------------------------------------------------------|
+	  | ``entity``    | str/list   | Asset or sequence name(s)                                       |
+	  | ``step``      | str/list   | For example *'model'*, or *['model','rig']*                     |
+	  | ``link_type`` | str        | *'Asset'* or *'Sequence'*                                       |
+	  | ``unresolved``| bool       | All rows with unknown words in comment                          |
+	  | ``user``      | str        | The Qshot username (usually the first name)                     |
+	  | ``min_hours`` | float      | Minimum number of hours worked (rounded off to nearest integer) |
+	  | ``max_hours`` | float      | Maximum number of hours worked (rounded off to nearest integer) |
+	  | ``week``      | int        | Calendar week number                                            |
+	  | ``date``      | str        | For example ``'2016-05-35'``                                    |
+	  | ``min_date``  | str        | For example ``'2016-05-35'``                                    |
+	  | ``max_date``  | str        | For example ``'2016-05-35'``                                    |
+	"""
+	columns = ['line', 'uke',  'dato', 'date_pretty', '_user', '_step', 'total_hours', '_task', 'task_hours', '_wordstring']
+	headers = ['Csv<br>Line', '<br>Week', '<br>Date', 'Date<br>Pretty', '<br>User',  '<br>Step', 'Total<br>Hours',   '<br>Task', 'Task<br>Hours', '<br>Tripletex Comment']
 
 	def __init__(self, data, order_by='date_newest', **filters):
 		self.data = data
@@ -42,16 +82,23 @@ class LKKLKLK(object):
 
 
 	def _repr_html_(self):
+		return self.html()
+
+	def html(self):
+		"""TODO
+		| `days`        | int        | Number of days to show, counting backwards from today. NOT IMPLEMENTED. |
+		"""
 		def compare(match, value):
 			if isinstance(match, basestring):
 				return value.lower() == match.lower()
 			else:
 				return any([x.lower() == value.lower() for x in match])
+
 		from tripletex_import2 import HOURS, ROUND
 		ff = self.filters
 		rows = []
+
 		for timelog_entry in self.data:
-			#for task in task_ti
 			entities = [x['entity'] for x in timelog_entry._task_entries]
 			for task in timelog_entry._task_entries:
 
@@ -75,6 +122,15 @@ class LKKLKLK(object):
 					continue
 				if ff['max_hours'] and task_hours > ff['max_hours']:
 					continue
+
+##				if ff['days']:
+##					if any([ff[x] for x in ('week','min_date', 'max_date', 'date')]):
+##						warnings.warn("The week, min_date, max_date and date arguments can't be used when days is specified.")
+##					if isinstance(task.date, basestring):
+##						task.date = dt.datetime.strptime(task.date, '%Y-%m-%d')
+##						today = dt.datetime.now()
+
+##					continue
 				if ff['week'] and int(timelog_entry['uke']) != int(ff['week']):
 					continue
 
@@ -87,7 +143,7 @@ class LKKLKLK(object):
 					if ff['date'] and date != ff['date']:
 						continue
 
-				entry = []
+				entry = [] # biold the entry that will be used in html output
 				for k in self.columns:
 ##					if k=='unresolved':
 ##						entry.append(len(timelog_entry._words_unresolved))
@@ -104,6 +160,24 @@ class LKKLKLK(object):
 						entry.append(timelog_entry['_user']['shortname'])
 					elif k=='entities':
 						entry.append(', '.join(entities))
+					elif k=='_wordstring':
+##						html highlighting of comment is shit, skip for now
+##						entry.append(unicode(timelog_entry['_wordstring']) + '<br>' + timelog_entry['kommentar'])
+						try:
+							entry.append(unicode(timelog_entry['kommentar']))
+						except:
+							unicode_hell = []
+							for x in timelog_entry['kommentar']:
+								try:
+									unicode_hell.append(unicode(x))
+								except:
+									unicode_hell.append('#')
+							entry.append(u''.join(unicode_hell))
+
+##						if timelog_entry._warning:
+##							entry[-1] += u'<font color=red>%s</font>' % timelog_entry._warning
+					elif k=='line':
+						entry.append(timelog_entry._row_number)
 					else:
 						try:
 							entry.append(unicode(timelog_entry[k]))
@@ -111,9 +185,11 @@ class LKKLKLK(object):
 							entry.append('<font color=lightgrey>&aelig;&oslash;&aring; display error</font>')
 				entry = dict(zip(self.columns, entry))
 				rows.append(entry)
+
 		rows_by_date = dict(((x['_user'],x['dato']),[]) for x in rows)
 		for row in rows:
 			rows_by_date[(row['_user'],row['dato'])].append(row)
+
 		rows2 = []
 		colors = ['success','info','warning','danger']
 		i = 0

@@ -375,7 +375,8 @@ def _init_events(): # huh?
 				validation errors. Other areas in which the event is invoked include
 				transaction begin and end, result row fetching, cursor creation."""
 				print 'SESSION invalidate'
-				"OperationalError(1241, 'Operand should contain 1 column(s)')"
+				# OperationalError(1241, 'Operand should contain 1 column(s)')
+				# OperationalError('(OperationalError) (1054, "Unknown column \'asset_id\' in \'field list\'
 				if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 					print 'CONNECTION ERROR'
 
