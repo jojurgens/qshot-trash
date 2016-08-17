@@ -1,10 +1,8 @@
 import time
 import qshot
-import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.reader2 as read
 import qshot.gui.pages.entity_grid_load  as entity_grid_load1
 import qshot.gui.pages.entity_grid_load2 as entity_grid_load2
 import qshot.gui.pages.entity_grid_inject as entity_grid_inject
@@ -152,6 +150,7 @@ class Grid(entity_grid_inject.GridInject):
 						return
 
 		# sloppy coding - sometimes we get a list and sometimes just one entity
+		import qshot.api as api # lazy import
 		if isinstance(rowdata, api.Entity):
 			rowdata = [rowdata]
 

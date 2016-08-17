@@ -6,15 +6,15 @@ from qshot.qt import QtCore
 from qshot.loggers import register_logger, get_logname
 _LOGNAME = get_logname(__file__)
 from qshot.lib.dicts import DictMixin
-import qshot.api.cache as api_cache
 
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
 
 class GuiConfig(object):
 	__shared_state = {}
-	__debug = register_logger(_LOGNAME+'.Config').debug
-	projects = api_cache.ProjectCache()
+	__debug = register_logger(_LOGNAME+'.Config').debug	
+	#import qshot.api.cache as api_cache
+	#projects = api_cache.ProjectCache()
 
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,

@@ -17,14 +17,12 @@ import qshot.qt.qthelpers as qth
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 import qshot.icons2 as qicons
 
-import qshot.api as api
 import qshot.config_tasks
 import qshot.lib.helpers as h
 import qshot.configg.gui as gui_config
 import qshot.gui.menus
 import qshot.gui.toolbar3 as toolbar
 import qshot.qt.widgets.stateful
-import qshot.api.cache as api_cache
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages._stuff as _stuff
 import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -673,8 +671,9 @@ class EntityPage(object):
 	def set_task_value(self, args):
 		"""Usually called from taskmenu"""
 		self.__log.debug('')
+		import qshot.api.task as api_task # lazy import
 		self.widget.setCursor(Qt.BusyCursor)
-		import qshot.api.task as api_task
+		
 		saved_tasks = api_task.create_or_update(args['step'],
 		                                        args['entities'],
 		                                        return_entities = True,
@@ -693,11 +692,12 @@ class EntityPage(object):
 
 	def set_task_multiple_values(self, column, step, entities, values):
 		self.widget.setCursor(Qt.BusyCursor)
+		import qshot.api.task as api_task # lazy import
 		assert isinstance(values, dict)
 
 		for k, v in values.items():
 			values[str(k)] = v
-		api.task.create_or_update(column, step, entities, **values)
+		api_task.create_or_update(column, step, entities, **values)
 
 		self.reloadGrid('set_task_multiple_values', busyCursor=False)
 		self.widget.setCursor(Qt.ArrowCursor)

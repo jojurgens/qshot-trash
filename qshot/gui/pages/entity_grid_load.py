@@ -4,8 +4,6 @@ import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.reader2 as read
-import qshot.reader_new as read3
 import qshot.lib.helpers as h
 from qshot.gui.splashscreen import SPLASH
 
@@ -119,6 +117,7 @@ class GridLoader(object):
 	def _loadProgressively(self, entity_type, filters, emit_selection_changed=False,
 	                       caller='', loadObject=None, load_secret=''):
 		self._log.debug("LOAD PROGRESSIVE")
+		import qshot.reader2 as read # lazy import
 		parent = self.parent
 
 		INSTALOAD_VERSIONS = False
@@ -299,6 +298,8 @@ class GridLoader(object):
 		parent = self.parent
 		self._loadlog('')
 		tm = time.time()
+		import qshot.reader_new as read3 # lazy import
+		
 		columns = read3.LOAD_COLUMNS['Version']['main']
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,

@@ -3,7 +3,6 @@ import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-import qshot.entities.user.find as user_find
 import qshot.icons2 as qicons
 import qshot.entities.note as _note
 from qshot.entities.note.page.note_cell import _ICONS2
@@ -183,13 +182,15 @@ class ButtonMenu(QtGui.QMenu):
 				qth.makeAction(self, step.name, callback, step.icon.getQIcon())
 
 		elif what=='to':
-			def callbackarooni(id):
-				print "ButtonMenu 'to' callback", id
-
-			users = user_find.CachedQueries()
-			for usr in users.active:
-				qth.makeAction(self, usr['shortname'],
-				               lambda u=usr: callbackarooni(u['id']))
+			pass
+# puth this in thread, if we gonna use it at all
+##			def callbackarooni(id):
+##				print "ButtonMenu 'to' callback", id
+##			import qshot.entities.user.find as user_find # lazy import
+##			users = user_find.CachedQueries()
+##			for usr in users.active:
+##				qth.makeAction(self, usr['shortname'],
+##				               lambda u=usr: callbackarooni(u['id']))
 
 		else:
 			self.values =_ICONS2[what]

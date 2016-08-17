@@ -4,7 +4,6 @@ import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.entities.user.find as user_find
 
 class SelectUserButton(QtGui.QPushButton):
 	signal_userSelected = QtCore.Signal(object)
@@ -51,6 +50,7 @@ class LoginButton(SelectUserButton):
 
 
 def get_active_users_by_location():
+	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 	oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external','animando')]
 	grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']

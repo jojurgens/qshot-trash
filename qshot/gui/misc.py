@@ -6,7 +6,6 @@ import _qshot_core
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 from qshot.lib.qpath import Path
-import qshot.api.db as db
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.gui.actions as actions
@@ -665,6 +664,7 @@ def show_database_queries(parent):
 	return db_widget
 
 def test_database_connection(parent):
+	import qshot.api.db as db # lazy import
 	import database_config
 	if database_config.DATABASE=='sqlite':
 		return True
@@ -805,6 +805,7 @@ class Message(QtGui.QDialog):
 
 
 def SHOW_HISTORY_FUCK_YEAH(parent, entity_type, entity_id, standalone=False, column=''):
+	import qshot.api.db as db # lazy import
 	if standalone:
 		qapp = QtGui.QApplication([])
 	if qshot.QGRID1:

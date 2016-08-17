@@ -9,7 +9,6 @@ QtCore, QtGui = Qc, Qu
 import qshot
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
-import qshot.api.config as config_api
 import qshot.help as qhelp
 from qshot.qt.qthelpers import makeAction
 import qshot.config as CONFIG
@@ -22,8 +21,6 @@ _LOGNAME = get_logname(__file__)
 
 
 class ViewContextMenu(QtGui.QMenu):
-	DBCONFIG = config_api.Config()
-
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal__reload_data = QtCore.pyqtSignal()

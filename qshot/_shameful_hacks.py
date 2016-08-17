@@ -1,5 +1,4 @@
 import qshot
-import qshot.sql.model as m
 from qshot import Path
 import qshot.lib.helpers as h
 
@@ -15,6 +14,7 @@ def is_local(f):
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
+	import qshot.sql.model as m # lazy import
 	storage = qshot.storage(projectname)
 
 	assert entity_type in m.TABLES.keys()
@@ -52,6 +52,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
+	import qshot.sql.model as m # lazy import
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()

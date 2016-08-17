@@ -265,7 +265,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 ##	global STATUS_TOTAL_TIME
 	tm = time.time()
 	#print 'get_statuses', caller
-	from qshot.sql.model import TABLES
+##	from qshot.sql.model import TABLES
 ##	if entity_type not in TABLES.keys():
 ##		raise qshot.ArgumentError('entity_type')
 

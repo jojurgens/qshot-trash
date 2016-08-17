@@ -2,12 +2,10 @@ import sys, time
 import datetime as dt
 import qshot
 from qshot import Path
-import qshot.api as api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.api.db as db
 import qshot.gui.menus
 if qshot.QGRID1:
 	import qshot.qgrid.menus as qgrid_menus
@@ -79,6 +77,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def jump_to_shotlist(self, *x):
+		import qshot.api.db as db # lazy import
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
 		query = ('SELECT sequence_id from Shot '
 		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
@@ -308,7 +307,8 @@ class _TaskSummaryMenu_base(object):
 
 
 	def _add_users(self, show_clear=True):
-		import qshot.entities.user.find as user_find
+		import qshot.api as api # lazy import
+		import qshot.entities.user.find as user_find # lazy import
 		task_users = api.task.get_users_per_step(self.link_type, self.projectname, self.step)
 
 		task_user_ids = [u['id'] for u in task_users]

@@ -2,7 +2,6 @@
 
 import time
 import qshot
-import qshot.api.entitylist as entitylist
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import get_logname, register_logger
 import qshot.config as CONFIG
@@ -63,6 +62,7 @@ class GridInject(object):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
+		import qshot.api.entitylist as entitylist # lazy import
 		self.__log.debug('')
 
 		#import copy

@@ -8,23 +8,19 @@ import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
-import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as _note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.entities.note.page.note_cell as note_cell
-import qshot.entities.user.find as user_find
 import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.dialogs as qt_dialogs
-import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
-import qshot.thumbnail_party as thumbnail_party
 import qshot.entities.note._base_classes as _base_classes
 
 from qshot.loggers import get_logname, register_logger
@@ -258,6 +254,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def paste_note(self):
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
+
 		def do_it():
 			from qshot import Path, DEBUG
 			debughack = []
@@ -727,6 +725,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	              set_focus_to_grid = None,
 	              set_focus_to_new_note = True):
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
 		DEBUG = []
 		DEBUG_LOCALS = locals()
 
@@ -955,6 +954,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def saveReply(self):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
+
 		self.set_mode('view', False)
 		current_node_id = self._note_values['id']
 		reply_text = self.gui.add_reply_textedit.toPlainText()
@@ -967,6 +968,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		def do_save(note_id, reply_text):
 			"""Renamed from DATA_saveReply"""
+			import qshot.sql.model as m # lazy import
 			reply = m.Reply(code = str(dt.datetime.now()),
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
@@ -1075,6 +1077,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _on_received_drop(self, path):
 		"""Renamed from DATA_save_dropped_attachment"""
 		self._log.debug('')
+		import qshot.thumbnail_party as thumbnail_party # lazy import
+
 		if not self._note_values or not self._note_values['id']:
 			QtGui.QMessageBox.information(self, 'Note not saved',
 						                  'Notes must be saved before images can be added to them',
@@ -1154,6 +1158,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def delete_attachment(self, attachment):
 		self._log.info('')
+		import qshot.api.note as api_note
+
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
@@ -1163,6 +1169,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
+		import qshot.api.note as api_note
+
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)

@@ -4,7 +4,6 @@ import time
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.loggers import register_logger, get_logname
 import qshot.icons2 as qicons
-import qshot.api.cache as api_cache
 import qshot.qt.qthelpers as qth
 import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
@@ -25,6 +24,8 @@ class ProjectMenu(QtGui.QMenu):
 	def __init__(self, parent, button=None):
 		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
+		import qshot.api.cache as api_cache # lazy import
+
 		self.setObjectName('ProjectMenu')
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
@@ -105,6 +106,7 @@ class ProjectMenu(QtGui.QMenu):
 
 	def findProject(self, projectname): # 3.0 only
 		try:
+			import qshot.api.cache as api_cache # lazy import
 			return api_cache.ProjectCache().get(projectname)
 		except:
 			# probably unittesting and given project doesnt exist. Or it's been

@@ -5,11 +5,10 @@ import qshot.application
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.reader2 as read
-import qshot.reader_new as read3
+#import qshot.reader2 as read
+#import qshot.reader_new as read3
 import qshot.lib.helpers as h
 import entity_grid_load
-import qshot.api as api
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 else:
@@ -59,6 +58,7 @@ class DataLoader(_base_class):
 		self._running = False
 
 	def do_dingdang(self):
+		import qshot.api as api # lazy import
 		options = self._load_options
 		load_id = self._load_id
 

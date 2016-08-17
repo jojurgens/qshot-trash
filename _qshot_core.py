@@ -10,7 +10,7 @@ import warnings
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PySide'
+QT_VERSION = 'PyQt4'
 
 if sys.executable.lower().endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
@@ -124,8 +124,8 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
-		import qshot.api.config as api_config
-		self.dbconfig = api_config.Config()
+##		import qshot.api.config as api_config
+##		self.dbconfig = api_config.Config()
 
 		if MAYA and not widget:
 			from qshot.qt import mayaWindow
@@ -667,7 +667,6 @@ class Application(object):
 class ApiConnector(object):
 	data_source = 'api'
 	def __init__(self, app):
-		import qshot.api
 		self.app = app
 		self._registry_find = []
 		self._registry_set_value = []
