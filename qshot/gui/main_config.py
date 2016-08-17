@@ -15,7 +15,15 @@ class GuiConfig(object):
 	__debug = register_logger(_LOGNAME+'.Config').debug	
 	#import qshot.api.cache as api_cache
 	#projects = api_cache.ProjectCache()
-
+	_projects = None
+	
+	@property
+	def projects(self):
+		if not self._projects:
+			import qshot.api.cache as api_cache # lazy import
+			self.__class__._projects = api_cache.ProjectCache()
+		return self._projects
+	
 	_defaults = {
 	    'initial_page':  CONFIG.default_page,
 	    'initial_project': CONFIG.default_projects['default'],

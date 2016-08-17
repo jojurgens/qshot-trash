@@ -10,9 +10,8 @@ import _base as base
 Note = m.Note
 from qshot import Path
 
-_logger = base.register_logger(base.get_logname(__file__))
-DEBUG = _logger.debug
-CRITICAL = _logger.critical
+LOG = base.register_logger(base.get_logname(__file__))
+LOG.debug = LOG.debug
 
 
 def create(subject        = '',
@@ -60,8 +59,7 @@ def create(subject        = '',
 	instance, hash dict, code or database id.
 
 	'''
-
-	CRITICAL('create NOTE')
+	LOG.info('create NOTE')
 	if assets and shots:
 		raise Exception(u'cannot link to åssets and shøts at the same time')
 
@@ -74,7 +72,7 @@ def create(subject        = '',
 	import qshot.lib.helpers as h
 	code = subject and h.str_safe(subject) or h.str_safe(content)
 	code = code[:255]
-	DEBUG("set code: '%s'"%code)
+	LOG.debug("set code: '%s'"%code)
 
 
 	links = []
@@ -353,7 +351,7 @@ def find_notes_by_linked_entity(link_type, parent_entity,
                                 caller='', return_query=False):
 	import note as api_note
 	'''Helper function to find notes by the ProjectEntities or tasks that they're linked to'''
-	#LOG(str(locals()))
+	LOG.info(str(locals()))
 	if link_type=='Cut':
 		# Cut page displays Shot notes
 		link_type = 'Shot'
@@ -404,6 +402,10 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	notes = connection.execute(query, entity_type='Note',
 	                           query_name = 'q::find_notes_by_linked_entity')
 	notes = NoteList(notes)
+	
+	# fetch replies linked to the notes we got. The Note panel needs this in order 
+	# to display the replies. We *could* fetch it on mouseclick, but it might be
+	# useful for displaying new replies in gui etc
 	notes.fetch_replies(connection)
 	connection.close()
 	return notes

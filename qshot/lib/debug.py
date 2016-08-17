@@ -25,6 +25,7 @@ def wing(ignore_errors=True):
 			sys.path.append(pth)
 		import wingdbstub
 		wingdbstub.Ensure()
+		print "Wing'a Ding Ding", __file__
 	except Exception as err:
 		if not ignore_errors:
 			raise(err)

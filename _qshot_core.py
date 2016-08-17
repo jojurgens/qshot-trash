@@ -10,7 +10,7 @@ import warnings
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-QT_VERSION = 'PyQt4'
+QT_VERSION = 'PySide'
 
 if sys.executable.lower().endswith('rv.exe'): # os.name!
 	import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
@@ -139,6 +139,7 @@ class Application(object):
 		self.APP_WIDGETS = {}
 		self.window = None
 		self._styled_widgets = {}
+		self._dbconfig = None
 
 		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
@@ -153,6 +154,13 @@ class Application(object):
 			widget.closeEvent = lambda ev: widgetCloseEvent(self, ev)
 
 
+	@property
+	def dbconfig(self):
+		if not self._dbconfig:
+			import qshot.api.config as api_config
+			self._dbconfig = api_config.Config()
+		return self._dbconfig
+	
 	def _install_commands(self):
 		"""Implement in subclass"""
 		self._commands = Commands()

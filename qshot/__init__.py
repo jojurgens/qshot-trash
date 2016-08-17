@@ -283,21 +283,8 @@ def qload(*x):
 	apps.published.application.launch_in_maya()
 
 def wing():
-	import os, sys
-	if os.path.exists(r'C:\Program Files (x86)\Wing IDE 5.1'):
-		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.1')
-	else:
-		sys.path.append(r'C:\Program Files (x86)\Wing IDE 5.0')
-	try:
-		import wingdbstub
-		wingdbstub.kEmbedded = 1
-
-		Ensure = wingdbstub.Ensure
-		Ensure()
-		print "Wing'a Ding Ding", __file__
-	except Exception as err:
-		print 'Connecting to WingIde failed:'
-		print repr(err)
+	import qshot.lib.debug
+	qshot.lib.debug.wing()
 
 
 def moviedrop(startfile=True):
@@ -627,7 +614,6 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 			print('Print error: ' + repr(err))
 
 
-
-if __name__=='__main__':
-	print get_environment()['text']
-	find('Asset', projectname='knutsen', code='amanda')
+##if __name__=='__main__':
+##	print get_environment()['text']
+##	find('Asset', projectname='knutsen', code='amanda')

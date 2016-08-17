@@ -3,11 +3,11 @@
 import time, sys, warnings
 from datetime import datetime
 
-from qshot.qt import QtCore, QtGui, Qt
+
+import _imports
 import qshot
+from qshot.qt import QtCore, QtGui, Qt
 from qshot import sdict
-from qshot.sql.model import Note
-import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
@@ -20,7 +20,9 @@ import qshot.entities.note.note_sidepanel__refactor as fuckfactor
 
 BUTTONS_BOTTOM = ['button_screenGrab', 'button_toolsMenu']
 
-QGROUPS = False
+# If QGROUPS is True, uses QGroupwWidget instead of just QWidget, to make
+# identitifying each part of the gui easier while designing the gui
+QGROUPS = True
 if QGROUPS:
 	_widgetOrQGroup = note_widgets._widgetOrQGroup_GROUP
 else:
@@ -41,16 +43,8 @@ class NoteEngineSomething(object):
 	def __init__(self, app):
 		self.app = app
 
-##	def _find_qshot2(link_type, linked_entity, caller):
-##		return api_note.find_notes_by_linked_entity(link_type, linked_entity,
-##		                                            caller, extract=True)
-##
-##	def _find_qshot3(link_type, linked_entity, caller, replies):
-##		return api_note.find_notes_by(link_type, linked_entity,
-##				                      caller = caller,
-##				                      replies = replies)
-
 	def find_one(self, note_id, joinedload=None):
+		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
@@ -58,38 +52,32 @@ class NoteEngineSomething(object):
 		if replies is True:
 			warnings.warn('find_notes_by_linked_entity not implememnted argument: replies')
 		link_type = linked_entity['entity_type']
+
 		if linked_entity['entity_type'] == 'Note':
 			# hacky. Suppose we're on the note page
 			notes = [linked_entity]
 		else:
-			#self._log.debug2('')
 			#if link_type=='Task':
-			# fottland request 2014-09-18
-			# show ALL notes when selecting a task
+			# fottland request 2014-09-18 - show ALL notes when selecting a task
+			import qshot.api.note as api_note
 			find_by_ent = api_note.find_notes_by_linked_entity
 			if qshot.QSHOT_3:
-				notes = find_by_ent(link_type, linked_entity, caller=caller)
+				notes = find_by_ent(linked_entity['entity_type'], linked_entity,
+				                    caller=caller, replies=replies)
 			else:
-				notes = find_by_ent(link_type, linked_entity, caller=caller, extract=True)
+				notes = find_by_ent(linked_entity['entity_type'], linked_entity,
+				                    caller=caller, extract=True)
 
 ##		elif linked_entity['entity_type'] == 'Note':
 ##			# hacky. Suppose we're on the note page
 ##			notes = [linked_entity]
-##
-##		else:
-##			if qshot.QSHOT_3:
-##				notes = self._find_qshot3(link_type, linked_entity,
-##				                          caller = 'NoteWidget.load_notes',
-##				                          replies = replies)
-##			else:
-##				notes = self._find_qshot2(link_type, linked_entity,
-##				                          'NoteWidget.load_notes')
 
 		if not qshot.QSHOT_3 and notes and not isinstance(notes[0], dict):
 			raise TypeError('notes should be dict')
 		return notes
 
 	def open_note(self, note):
+		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
 		note = Note.find_one(Note.id==note_id)
 		note.closed = False
@@ -97,6 +85,7 @@ class NoteEngineSomething(object):
 		return note.extract()
 
 	def close_note(self, note):
+		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
 		note = Note.find_one(Note.id==note_id)
 		note.closed = True

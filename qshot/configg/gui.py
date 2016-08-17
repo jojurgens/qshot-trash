@@ -70,7 +70,7 @@ grids = {
                        'Movie': 1.7777777,
                        'Cut': 1.7777777}
 }
-
+# dbconfig
 permissions = sdict(
     edit = sdict(**{
         'Task.code': qshot.USERNAME in ('jo','joju','sylvia','georg','hege')
@@ -109,8 +109,8 @@ elif SCHEME == 'motif':
 	from qshot.configg.colors.motif import *
 	import qshot.configg.colors.motif as scheme
 
-look = scheme.ding_dong_diddle(scheme.look)
-COLORS = look.colors
+look = scheme.look
+COLORS = scheme.look.colors
 
 blueButton = """QPushButton {
 	padding: 4px;
