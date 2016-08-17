@@ -357,7 +357,7 @@ class EditPaths(sdict):
 				files[ext].append(f)
 
 		for ext, f in files.items():
-			if ext in path_overrides:
+			if path_overrides.get(ext):
 				if '/' in path_overrides[ext] or '\\' in path_overrides[ext]:
 					files[ext] = path_overrides[ext]
 				else:
@@ -394,7 +394,7 @@ class EditPaths(sdict):
 		elif isinstance(version, basestring):
 			paths['edit_version'] = version
 		elif isinstance(version, (int,long)):
-			paths['edit_version'] = 'v%03d' % version			
+			paths['edit_version'] = 'v%03d' % version
 		else:
 			edit_version = import_dir.split('_')[-1]
 			if edit_version.startswith('v') and all([x.isdigit() for x in edit_version[1:]]):
@@ -589,7 +589,7 @@ class ExportAudio(object):
 
 		self.import_dir = import_dir
 		self.paths = EditPaths(self.project.code, self.sequence.code,
-		                       import_dir, 
+		                       import_dir,
 		                       custom_edit_name=False,
 		                       path_overrides = {'mov': path_movie,
 		                                         'wav': path_audio,
@@ -610,7 +610,7 @@ class ExportAudio(object):
 		return result
 
 
-	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1):
+	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
 		self.result = []
 		for s in self.shots: # s= se
 			args = {'shotname':      s.code,
@@ -641,7 +641,7 @@ class ExportAudio(object):
 
 			if dry_run:
 				export_result['id'] = None
-			else:
+			elif save_db:
 				result_db = export_audio._create_audiofile_db_record(s, export_result,
 				                                                     commit=True)
 				export_result['id'] = result_db.id

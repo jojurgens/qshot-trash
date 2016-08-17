@@ -171,6 +171,11 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 	# rv has a bug with extracting very short audio, so enforce minimum length
 	if end < MINIMUM_AUDIO_LENGTH:
 		end = MINIMUM_AUDIO_LENGTH
+	audio_seq = Path(audio_seq)
+	if not audio_seq.exists():
+		raise OSError('%s does not exist'%audio_seq)
+	if audio_seq.ext.lower() != '.wav':
+		raise OSError('%s is no a wav file'%audio_seq)
 
 	ARGS = {'rvio':         RVIO,
             'fps':          fps,
@@ -220,6 +225,9 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 		audio_shot.parent.mkdir()
 		if print_:
 			print '\n',ARGS['rv_command']
+
+		# **********************************************************************
+		# DO RVIO EXPORT
 		pr = subprocess.Popen(ARGS['rv_command'],
 			                  stdout=subprocess.PIPE,
 			                  stderr=subprocess.STDOUT,
@@ -230,6 +238,7 @@ def export_single_shot_audio(audio_seq='', audio_shot='',
 		if print_:
 			print ARGS['output'][0], '\nErrors:', ARGS['output'][1]
 			print ARGS['result_message']
+		# **********************************************************************
 
 ##	if callback:
 ##		callback('Info', 'Exported ' + Path(audio_shot).name)
