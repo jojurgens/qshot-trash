@@ -966,11 +966,11 @@ class Reply(_b.EntityBase, DeclarativeBase):
 
 Note.replies = sq.orm.relationship(cap('Reply'),
                                    back_populates = 'note',
-                                   lazy=False)
+                                   lazy=True)
 Reply.note = sq.orm.relationship(cap('Note'),
                                  back_populates='replies',
                                  primaryjoin='Reply.note_id==Note.id',
-                                 lazy=False)
+                                 lazy=True)
 Reply.note_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Note.id')))
 
 
