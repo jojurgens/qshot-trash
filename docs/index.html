@@ -111,6 +111,31 @@ FISK FJERT KUK
   <a href="hotkeys.html">Hotkeys</a>
 <!-- end top links-->
 </p>
+<h1>Qshot 2.6.2</h1>
+<p><strong>August</strong> 18<br>
+</p>
+<p>Numerous improvements to the Explorer tab. Added a folder browse button (not available to Grini yet)</p>
+<p><strong> <br>
+</strong></p>
+<ul>
+  <ul>
+    <li>Auto-set anim1 takes to <em>Main</em>.</li>
+    <li>Improved the <em>Refresh Take Data</em> command.</li>
+    <li>Improved creating thumbnails of takes when <em>Refresh Take Data</em> is run</li>
+    <li>Fixed the <em>Open in DragonFrame</em> right click command in the shot page, so that it works with takes that only exist on Smunits, not the server</li>
+  </ul>
+</ul>
+<p><strong>2.6.1b - May 27<br>
+</strong></p>
+<ul>
+  <ul>
+    <li>Added filters to the Version page for searching by render date and file types.</li>
+    <li>Added resubmit comp renders command to the shotlist (Hakkebakke only for now)</li>
+    <li>BugFixes</li>
+  </ul>
+</ul>
+
+
 <h1>Qshot 2.6.1</h1>
 <p><strong>2.6.1c - May 27</strong><br>
   Several Hakkebakke improvements:<strong> <br>
@@ -1350,11 +1375,11 @@ A few bug fixes on the Quicktime exporter.</p>
     <td width="387" valign=top>The Notes page has been improved. It gives you an overview of all your notes. You can edit and reply to existing notes, and mark notes as read. <br />
       <br />
       New notes can't be created on the Notes page. You must select the actual asset, shot, task etc, that you want to create the note on.<br /></td>
-    <td width="369" valign="top"><p><img src="images/notes_new_design.png" width="329" height="212" /></p></td>
+    <td width="369" valign="top"><p><img src="images/2.0/notes_new_design.png" width="329" height="212" /></p></td>
   </tr>
 </table>
-<p><img src="images/notes_unread.png" width="83" height="41" / style="padding-right:15px" />The qShot header will show the number of unread notes that you have. Once you've actually read the notes, click <em>Mark All as Read</em> in the Notes page. The count is refreshed once a minute, so it may take some time before ut updates once you've closed a note</p>
-<p><img src="images/notes_open_todo.PNG" width="83" height="41" style="padding-right:15px"/>When you have no unread notes, qShot will show the number of open <img src="icons/todo.png" width="16" height="16" /> todo notes that you have.</p>
+<p><img src="images/2.0/notes_unread.png" width="83" height="41" / style="padding-right:15px" />The qShot header will show the number of unread notes that you have. Once you've actually read the notes, click <em>Mark All as Read</em> in the Notes page. The count is refreshed once a minute, so it may take some time before ut updates once you've closed a note</p>
+<p><img src="images/2.0/notes_open_todo.PNG" width="83" height="41" style="padding-right:15px"/>When you have no unread notes, qShot will show the number of open <img src="icons/todo.png" width="16" height="16" /> todo notes that you have.</p>
 <ul>
   <li>The count reflects the number of  notes that exist on  tasks that you have been assigned.</li>
   <li> It ignores unclosed notes on tasks that are final, so the moment a task is done, any open notes on it disapper from the default Note page view.</li>
@@ -1363,19 +1388,19 @@ A few bug fixes on the Quicktime exporter.</p>
 <p>&nbsp;</p>
 <h3><strong>Gallery</strong></h3>
 <p><strong>Drag'n Drop</strong></p>
-<p><img src="images/gallery_dragDrop_movie_imseq.png" width="780" height="260" /></p>
+<p><img src="images/2.0/gallery_dragDrop_movie_imseq.png" width="780" height="260" /></p>
 <p>You can now add Quicktime movies to galleries. Just drop a movie into the Gallery tab to add it to an asset or task. You can also drop pdf, doc and txt.</p>
 <p>You can add image sequences by dropping any image from it into qShot. Then right click the thumbnail that appears and select <em>Show as Image Sequence</em>.</p>
 <p>To play stuff from the Gallery, double click the thumbnail. The space bar command currently only works with the main shit list.<br />
   <br />
   You can also drag and drop images directly from web pages - though this won't work if the image is also a link to another page. If so, right click in the browser and select <em>Open image in new tab</em>, then drag that image into qShot. </p>
-<p><img src="images/google_images.png" width="179" height="40" align=left style="padding-right:15px"/> For Google Image Search, first click the image, then click <em>View Image</em>, and <em>then</em> drag the picture that pops up in a new tab into qShot.<br />
+<p><img src="images/2.0/google_images.png" width="179" height="40" align=left style="padding-right:15px"/> For Google Image Search, first click the image, then click <em>View Image</em>, and <em>then</em> drag the picture that pops up in a new tab into qShot.<br />
   <br />
 </p>
 <p> Note that you can also drag images <em>from </em>the Gallery by using the middle mouse button or holding down <em>alt </em>while dragging. You can drop images on assets in the Asset list (for thumbnail use), or drag it to a Windows folder in order to save a copy of the file.</p>
 <p>&nbsp;</p>
 <p><strong>Gallery Status</strong></p>
-<p><img src="images/gallery_statuses.png" width="623" height="232" /></p>
+<p><img src="images/2.0/gallery_statuses.png" width="623" height="232" /></p>
 <p>&nbsp;</p>
 <p>The following statuses are used on Gallery items.</p>
 <ul>
@@ -1387,12 +1412,12 @@ A few bug fixes on the Quicktime exporter.</p>
 </ul>
 <p>&nbsp;</p>
 <p><strong>Gallery Page</strong></p>
-<p><img src="images/gallery_page.png" width="400" height="227" /></p>
+<p><img src="images/2.0/gallery_page.png" width="400" height="227" /></p>
 <p>Each project now has its own Gallery page that shows all Gallery images for the assets belonging to the project.</p>
 <h3>Tasks Status Overview</h3>
 <table>
   <tr>
-    <td width="479" height="218"  valign="top"><img src="images/taskStatus.png" width="446" height="174" /></td>
+    <td width="479" height="218"  valign="top"><img src="images/2.0/taskStatus.png" width="446" height="174" /></td>
     <td width="277" valign="top">The Task Status window that we used on Pelle has been updated for qShot 2. This gives you a total overview of the status for all task types and all statuses on a project.<br /></td>
   </tr>
 </table>
@@ -1414,7 +1439,7 @@ A few bug fixes on the Quicktime exporter.</p>
 <p>The Estimated Days field can be used to help georg when setting up OmniPlan schedules. But ta;lk to Jo or Georg befior you use it.</p>
 <table>
   <tr>
-    <td width="260" valign="top"><img src="images/dateEditor.png" width="246" height="214" /></td>
+    <td width="260" valign="top"><img src="images/2.0/dateEditor.png" width="246" height="214" /></td>
     <td width="496" valign="top">Also added a tiny box for setting the start date and deadlines on tasks. This should only be used by project managers or supervisors, and not at all on projects that are scheduled through OmniPlan (currently <em>Rulletrappen</em> and <em>Knutsen</em>)</td>
   </tr>
 </table>
@@ -1432,12 +1457,12 @@ A few bug fixes on the Quicktime exporter.</p>
   <img src="images/show_all_tasks.png" width="600" height="146" vspace="15" /><br />
   <font size=-1> Left: Default display. Right: Show All Tasks turned on.</font></p>-->
 <h3>Project Overview</h3>
-<p><img src="images/overview_page.png" alt="" width="200" height="155" /><br />
+<p><img src="images/2.0/overview_page.png" alt="" width="200" height="155" /><br />
   <br />
   The Overview page for each project has been made prettier, with a fancy banner image for each project. Talk to Jo if you want to add a header to a new project.</p>
 <p>Whenever you have particularly nice images, feel free to add it to the Project Gallery on this page. That way, by the end of each project, we'll have a nice collection of images, which may help when picking material for promotion and such in the future.</p>
 <h3><span>Shot Details</span></h3>
-<p><img src="images/shot_details.png" width="600" height="377" /></p>
+<p><img src="images/2.0/shot_details.png" width="600" height="377" /></p>
 <p>The shot details tab provides an overview for each individual shot. You can watch a Quicktime of the shot (where available) and set Task artists and statuses. <br />
   <br />
   This page is still a work in progress - but the plan is to make this a single place to gather all relevant info about every shot. It will eventally be available as a standalone window inside Maya and Nuke as well.</p>
@@ -1447,14 +1472,14 @@ A few bug fixes on the Quicktime exporter.</p>
 <h3>Other improvements</h3>
 <table>
   <tr>
-    <td width="249" valign="top"><img src="images/verticalHighlight.png" width="224" height="156" /></td>
+    <td width="249" valign="top"><img src="images/2.0/verticalHighlight.png" width="224" height="156" /></td>
     <td width="476" valign="top">It is now possible to highlight a single column vertically. Just hold down control while clicking its header. Control-click again to remove the highlight.</td>
   </tr>
 </table>
 <p>&nbsp;</p>
 <table width="742">
   <tr>
-    <td width="247" valign="top"><img src="images/task_clear_filters.png" width="216" height="196" style="padding-right:15px" align=left /></td>
+    <td width="247" valign="top"><img src="images/2.0/task_clear_filters.png" width="216" height="196" style="padding-right:15px" align=left /></td>
     <td width="483" valign="top">Whenever you have Task filters enabled, the filter box' header turns blue to indicate that it is in use, and a <em>Clear Filters</em> button appears at the bottom of the sidebar. You can click that button to turn off all filters, or click the x in each filter box header to turn off the filters for that one box<br>
       <br>
       Also, the Task page now remembers the filters you had applied when qShot starts, so that you don't have to press the same buttons every time. Saving filter presets and bookmarking tasks will be coming soon.
@@ -1492,19 +1517,19 @@ A few bug fixes on the Quicktime exporter.</p>
 <h3> Gallery</h3>
 <p>Also made a lot of updates to the Gallery tabs. The Gallery for each asset is now visible in the Task page as well.<br />
   <br />
-  <img src="images/gallery_contextmenu.PNG" width="445" height="297" /><br />
+  <img src="images/2.0/gallery_contextmenu.PNG" width="445" height="297" /><br />
   You can set type tags on each image, so that qShot can filter what images are displayed. When adding images to the Gallery on the Task page, the type is automatically set to the step of the selected task.</p>
 <p>The gallery images are copied by qShot to the server, so you can add images from your local machine as well</p>
 <p>&nbsp;</p>
 <h3>Misc</h3>
 <table>
   <tr>
-    <td width="213"><img src="images/playback_step.png" width="193" height="122" hspace="10" align="left" /></td>
+    <td width="213"><img src="images/2.0/playback_step.png" width="193" height="122" hspace="10" align="left" /></td>
     <td width="651" valign="bottom"><p>You can select which render version to play in the Shotlist using the Pipeline step menu. If you set it to <em>Render</em>, for example, qShot will play those shots that have renders, and skip those that don't have any.</p>
       <p>Please note that the code that figures out <em>what</em> to play is far from finished. qShot will simply play the render that comes last alphabetically, so if you use creative naming schemes, you're on your own.</p></td>
   </tr>
 </table>
-<p><img src="images/shotlength.png" width="267" height="32" hspace="10" align="left" /> <br />
+<p><img src="images/2.0/shotlength.png" width="267" height="32" hspace="10" align="left" /> <br />
   The shotlist now shows the complete length of all the shots or the selected ones. If cut lengths haven't been set on each shot yet, these numbers will not be precises.</p>
 <p><img src="../icons/icons/film/play_smallArrow_darktheme_12.png" width="16" height="12" /> Added Rv playback to the Sequence page. Please note that this may not work on all projects, and usually not on sequences with more than 24 shots</p>
 
