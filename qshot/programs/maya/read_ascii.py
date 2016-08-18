@@ -34,6 +34,58 @@ def readCameras(path, max_lines=1000):
 		if i==max_lines:
 			return cameras
 	return cameras
+##
+##@mayaFileErrors
+##def readCameras2(path, max_lines=1000):
+##	# aspect: setAttr ".cap" -type "double2" 122 456 ;
+##	# focal: setAttr ".fl" 3566;
+##	cameras = []
+##	i = 0
+##	for line in open(path):
+##		i += 1
+##		if line.startswith('createNode camera'):
+##			# createNode camera -n "s00Shape4" -p "s004";
+##
+##			l = line.strip().replace('"','')[:-1].split(' ')
+##			cameras.append((l[-1], l[-3]))
+##		if i==max_lines:
+##			return cameras
+##	return cameras
+##
+##if __name__=='__main__':
+##	readCameras2
+
+@mayaFileErrors
+def readCameras(path, max_lines=1000):
+	# aspect: setAttr ".cap" -type "double2" 122 456 ;
+	# focal: setAttr ".fl" 3566;
+	cameras = {}
+	i = 0
+	got_cam = False
+	for line in open(path):
+		i += 1
+		if line.startswith('createNode camera'):
+			# createNode camera -n "s00Shape4" -p "s004";
+			l = line.strip().replace('"','')[:-1].split(' ')
+			got_cam = l[-1]
+			cameras[got_cam] = {'transform': l[-1],
+			                    'shape': l[-3],
+			                    'focalLength': None,
+			                    'aspectRatio': None}
+		elif got_cam:
+			line = line.split(';')[0].strip()
+			if '".cap"' in line:
+				w,h = map(float, line.split(' ')[-2:])
+				cameras[got_cam]['aspectRatio'] = round(w / h, 2)
+			elif '".fl"' in line:
+				cameras[got_cam]['focalLength'] = float(line.split(' ')[-1])
+			elif line.startswith('createNode'):
+				got_cam = None
+
+		if i==max_lines:
+			return cameras
+	return cameras
+
 
 @mayaFileErrors
 def readRange(path):

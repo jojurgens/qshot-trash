@@ -161,6 +161,12 @@ class FileInfoWidget(QtGui.QWidget):
 		mscene = scene.MayaScene(path)
 		tm = time.time()
 		cameras = mscene.getCameras()
+		cameras2 = qshot.sdict()
+		for name, data in cameras.items():
+			camstr = []
+			for k in sorted(data.keys()):
+				camstr.append('%s: %s' % (k, data[k]))
+			cameras2[name] = ' - '.join(camstr)
 		#shots = mscene.readShots()
 		references = mscene.getReferences()
 		framerange = mscene.getRange()
@@ -175,7 +181,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 		print 'READ MAYA SCENE', time.time()-tm
 
-		self.treewidget.fill_maya(fileinfo, framerange, cameras, references, requires)
+		self.treewidget.fill_maya(fileinfo, framerange, cameras2, references, requires)
 
 		self.treewidget.show()
 		self.text.hide()
@@ -262,12 +268,11 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 		                if k not in ('osv', 'application', '_file', '_initing', 'cutIdentifier')))
 
 		fileinfo['range timeline'] = fileinfo['range animation'] = 'error'
-		if framerange['min'] is not None and framerange['max'] is not None:
+		if framerange.get('min') is not None and framerange.get('max') is not None:
 			fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
-		if framerange['min'] is not None and framerange['max'] is not None:
 			fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
 		references = sdict(dict((k, v['path']) for k,v in references.items()))
-		cameras = sdict(dict((x[0], x[1]) for x in cameras))
+		##cameras = sdict(dict((x[0], x[1]) for x in cameras))
 
 		if ROTFYLLING:
 			rootitem = QtGui.QTreeWidgetItem (self);
