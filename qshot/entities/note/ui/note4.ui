@@ -49,7 +49,7 @@
            <x>0</x>
            <y>0</y>
            <width>403</width>
-           <height>846</height>
+           <height>818</height>
           </rect>
          </property>
          <layout class="QVBoxLayout" name="_verticalLayout_7">
@@ -969,6 +969,34 @@ QPushButton::menu-indicator {
               </widget>
              </item>
              <item>
+              <widget class="_NoteButton" name="button_reopen_note">
+               <property name="minimumSize">
+                <size>
+                 <width>67</width>
+                 <height>25</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">QPushButton {
+     border: 1px solid rgb(54,54,54);
+     border-radius: 6px;
+     background-color: rgb(77,77,77);
+ }
+ QPushButton:hover{ background-color:  rgb(99,99,99);}
+ QPushButton:pressed {background-color: rgb(121,121,121);}</string>
+               </property>
+               <property name="text">
+                <string>Open Note</string>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
               <widget class="_NoteButton" name="button_close_note">
                <property name="minimumSize">
                 <size>
@@ -1300,34 +1328,6 @@ border: 1px solid rgb(45,45,45);</string>
      <item>
       <layout class="QHBoxLayout" name="_horizontalLayout_9">
        <item>
-        <widget class="_NoteButton" name="button_reopen_note">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>25</height>
-          </size>
-         </property>
-         <property name="focusPolicy">
-          <enum>Qt::NoFocus</enum>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">QPushButton {
-     border: 1px solid rgb(54,54,54);
-     border-radius: 6px;
-     background-color: rgb(77,77,77);
- }
- QPushButton:hover{ background-color:  rgb(99,99,99);}
- QPushButton:pressed {background-color: rgb(121,121,121);}</string>
-         </property>
-         <property name="text">
-          <string>Open Note</string>
-         </property>
-         <property name="flat">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="_NoteButton" name="button_reply_add">
          <property name="minimumSize">
           <size>
@@ -1446,6 +1446,74 @@ border: 1px solid rgb(45,45,45);</string>
         <size>
          <width>40</width>
          <height>13</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <widget class="_NoteLabel" name="xx_label_enity">
+       <property name="styleSheet">
+        <string notr="true">color:lightgrey</string>
+       </property>
+       <property name="text">
+        <string>entity:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteLabel" name="f_entity_id">
+       <property name="text">
+        <string>0000</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteLabel" name="xx_label_task">
+       <property name="styleSheet">
+        <string notr="true">color:lightgrey</string>
+       </property>
+       <property name="text">
+        <string>task:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteLabel" name="f_task_id">
+       <property name="text">
+        <string>0000</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteLabel" name="xx_label_note">
+       <property name="styleSheet">
+        <string notr="true">color:lightgrey</string>
+       </property>
+       <property name="text">
+        <string>note:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="_NoteLabel" name="f_note_id">
+       <property name="text">
+        <string>0000</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer_3">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
         </size>
        </property>
       </spacer>
@@ -1583,57 +1651,6 @@ border: 1px solid rgb(45,45,45);</string>
          </property>
          <property name="flat">
           <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="xx_label_enity">
-         <property name="styleSheet">
-          <string notr="true">color:lightgrey</string>
-         </property>
-         <property name="text">
-          <string>entity:</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="f_entity_id">
-         <property name="text">
-          <string>0000</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="xx_label_task">
-         <property name="styleSheet">
-          <string notr="true">color:lightgrey</string>
-         </property>
-         <property name="text">
-          <string>task:</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="f_task_id">
-         <property name="text">
-          <string>0000</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="xx_label_note">
-         <property name="styleSheet">
-          <string notr="true">color:lightgrey</string>
-         </property>
-         <property name="text">
-          <string>note:</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="_NoteLabel" name="f_note_id">
-         <property name="text">
-          <string>0000</string>
          </property>
         </widget>
        </item>

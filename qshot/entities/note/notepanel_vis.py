@@ -80,3 +80,14 @@ if 1:
 			for w in (gui.f_subject_edit, gui.f_content_edit):
 				if not w.hasFocus():
 					w.setBorder(False)
+		# toggle Open/Close Note buttons
+		if state in ('read_note', 'edit_note', 'add_reply'):
+			if not self._note_values:
+				# some kind'a bug with opening/closing notes happening here
+				pass
+			else:
+				self.gui.button_close_note.setVisible(not self._note_values['closed'])
+				self.gui.button_reopen_note.setVisible(self._note_values['closed'] is True)
+		else:
+			self.gui.button_close_note.hide()
+			self.gui.button_reopen_note.hide()

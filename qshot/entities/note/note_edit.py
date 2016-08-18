@@ -89,6 +89,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_reply_save.clicked[bool].connect(self.saveReply)
 ##		gui.button_reply_add.clicked[bool].connect(self.add_reply)
 		gui.button_reply_cancel.clicked[bool].connect(self.cancel_add_reply)
+		gui.button_close_note.clicked[bool].connect(self.DADDY.closeNote)
+		gui.button_reopen_note.clicked[bool].connect(self.DADDY.openNote)
 		gui.button_screenGrab.clicked[bool].connect(self.screenGrab)
 
 	def build(self):
@@ -540,9 +542,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		else:
 			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
-
-		self._note_values = note
-		self._last_shown_note_values = note
 
 		for k, v in note.items():
 			if k=='created_at' and isinstance(v, dt.datetime):

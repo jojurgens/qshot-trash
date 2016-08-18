@@ -250,7 +250,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.edit_area.add_note()
 
 
-	def closeNote(self): # 2.5/3.0 sync 2015-09-03
+	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		note = self.box._note_values
 		self.APP.notes.close_note(note)
@@ -289,16 +289,15 @@ class NoteWidget(note_widgets._NoteWidget):
 		NoteWidget.toggleShowClosedNotes()
 		noteEditArea.signal_request_reload signal
 		"""
-		self._log.debug('')
-		# This reloads entire NoteGrid, which might be overkill - close_note(),
+		# Eh sometimes passing current_note_id and sometimes not. Partly using it
+		# for reselecting not, and partly for something else. Gotta claen
+
+		# This reloads entire NoteGrid, which might be overkill - closeNote(),
 		# for example already does a db request for the note that is being saved.
 		# but reloading everything helps us know for sure that everything is
 		# correct, so leave it for now.
-		if caller not in ('NoteWidget.closeNote','NoteWidget.',
-				          'NoteWidget.toggleShowClosedNotes'):
-			caller # debug
+		self._log.info('reloadNotes %s'%current_note_id)
 
-		LOG('')
 		# This is called after saving
 		if self.config_page['page_type']=='Note':
 			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
@@ -331,14 +330,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		                                                   self.linked_entity,
 		                                                   caller='PANEL_reload_all',
 		                                                   replies=True)
-		self.GRID.load_notes(notes, select_row=False)#, filter_hack=True)
-
-		# 2014-10-03 - bugfix: reload form after attaching or replying
-		if self.GRID.ENTITY_LIST2:
-			notes = [n for n in self.GRID.ENTITY_LIST2 if n['id']==current_note_id]
-			if notes:
-				self.box.load_note_in_form(notes[0])
-
+		self.clearNotes()
+		self.GRID.load_notes(notes, selectRows=current_note_id)
+		# todo: What if reloading after closing notes and closed notes aren't
+		# visible. Select next in list?
 
 	def clearNotes(self, caller=''):
 		self._log.debug('')
@@ -443,16 +438,6 @@ class NoteWidget(note_widgets._NoteWidget):
 				self._after_parent_grid_selection_changed_DATA)
 		self.widgets['grid'] = self.GRID
 		return self.GRID
-
-
-##	def _build_open_close_buttons(self): # gui
-##		self._log.debug2('')
-##		self.openCloseButtons = OpenCloseButtons(self)
-##		self.openCloseButtons.build()
-##		self.widgets.update({
-##			'button_add_note': self.openCloseButtons.button_add_note,
-##			'button_close_note': self.openCloseButtons.button_close_note,
-##			'button_reopen_note': self.openCloseButtons.button_reopen_note})
 
 
 	def _build_editbox(self): # gui
@@ -615,22 +600,20 @@ class NoteGrid(grid.Grid):
 		self.menu_step   = None
 		#self.menu_to     = note_widgets.ButtonMenu(box, 'to',     None, 'Task', 'knutsen')
 
-	def load_notes(self, notes, select_row=True):
+	def load_notes(self, notes, selectDefaultRow=True, selectRows=None):#, blockSignals=False
 		"""Renamed from grid_load"""
 		self._log.debug('')
 
 		closed_notes_count = 0
-
 		filtered_notes = []
 		for i, note in enumerate(notes):
 			# very very hacky!
+			# cant remember what it's for - 2016-08-19
 			if note['closed']:
 				closed_notes_count += 1
 				if not self.HACK_SHOW_CLOSED_NOTES:
 					continue
 			filtered_notes.append(note)
-##			if isinstance(notes[i]['created_at'], dt.datetime):
-##				notes[i]['created_at'] = notes[i]['created_at'].strftime('%b %d')
 
 		self.HACK_ON_LOAD_CALLBACK(closed_notes_count)
 		self.ENTITY_LIST2 = filtered_notes
@@ -640,9 +623,9 @@ class NoteGrid(grid.Grid):
 			self.CONTROLLER.clear()
 			return
 
-		#view = self.view2()
-		#rows = view.getRows(indexes=True)
-		if select_row:
+		if selectRows:
+			self.select_rows_by_id(selectRows, emit_selection_changed=True)
+		elif selectDefaultRow:
 			self.select_default_row()
 
 	def select_default_row(self):
