@@ -134,7 +134,9 @@ class CachedShots(object):
 				if isinstance(v, Path):
 					shot[k] = str(v)
 			if shot.get('audioNode'):
-				shot['audioNode'] = shot['audioNode'].name()
+				# hmm, yap bug on knerten4
+				if isinstance(shot['audioNode'], p.PyNode):
+					shot['audioNode'] = shot['audioNode'].name()
 			writedata[code] = shot
 
 		self.path.write('from qshot import Path\nSHOTS = %s' % pformat(writedata.values()))

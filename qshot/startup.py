@@ -369,7 +369,7 @@ def _update_session_info(column, value):
 
 
 def check_drive_mapping(mainWindow): # qvisten specific
-	if not os.path.exists('S:/2pipeline'):
+	if not os.path.exists('S:/pipeline'):
 		from qshot.qt import QtGui
 		QtGui.QMessageBox.critical(mainWindow, 'Error',
 		            ('Could not connect to the S drive.<br><br>'

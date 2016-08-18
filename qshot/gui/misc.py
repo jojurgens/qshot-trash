@@ -19,7 +19,7 @@ _LOG = register_logger(_LOGNAME).debug
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	_NEW_BALOOBA = True
 	if _NEW_BALOOBA:
-		project = rows[0]['sourcedata']['project']['ID']
+		project = rows[0]['sourcedata']['project']
 		shots = []
 		for row in rows:
 			shots.append({'id': row['sourcedata']['id'],
