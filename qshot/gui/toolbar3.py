@@ -1,4 +1,4 @@
-import os
+import os,time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -77,6 +77,7 @@ class ToolBar(QtGui.QToolBar):
 		self.setContentsMargins(0,0,0,0)
 		self.add_items_first()
 		self.add_items()
+		self.add_items_last()
 		self.add_spacer(1,1,True)
 		self.add_view_buttons()
 
@@ -107,6 +108,9 @@ class ToolBar(QtGui.QToolBar):
 		self._add_create_button()
 		self._add_edit_button()
 		self._add_open_dir_button()
+
+	def add_items_last(self):
+		pass
 
 	def pageIsSubtab(self):
 		return hasattr(self.toolbarParentPage, 'HACKSHIT_EntityTab')
@@ -266,6 +270,45 @@ class ToolBar(QtGui.QToolBar):
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
 
+
+class TripleTexLabel(QtGui.QPushButton):
+
+	class TripletexThread(QtCore.QThread):
+		got_date = QtCore.Signal(str)
+		def run(self):
+			import qshot.lib.helpers as h
+			import qshot.api.db as db
+			while 1:
+				trip = db.execute("SELECT id,`code`,created_at FROM Activity"
+					              " WHERE `code` LIKE 'tripletex_update_task%'"
+				                  " ORDER BY id DESC LIMIT 1")
+				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
+				self.got_date.emit('Synced '+date)
+				time.sleep(600)
+
+	def __init__(self, parent):
+		super(TripleTexLabel, self).__init__(parent)
+		self.setText('')
+		self.setIcon(qicons.logos.tripletex.QIcon)
+		self.setFixedHeight(20)
+		self.setFlat(True)
+		#self.hide()
+
+		self.thread = self.TripletexThread(self)
+		self.thread.start()
+		self.thread.got_date.connect(lambda x: self.setText(x))
+
+	def setText(self, text):
+		if qshot.LOCATION != 'grini':
+			super(TripleTexLabel, self).setText(text)
+
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = TripleTexLabel(None)
+	widget.show()
+	app.exec_()
 
 def make_iconbutton(owner, layout, text, iconPath, signal=None,
                     flat=True, iconWidth=16, iconHeight=16, enabled=True, tooltip='',

@@ -21,6 +21,10 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 			self.createButton.setStatusTip(('Create custom tasks that are NOT linked '
 			                                'to a specific shot or asset'))
 
+	def add_items_last(self):
+		self.tripLabel = tb3.TripleTexLabel(self)
+		self.addWidget(self.tripLabel)
+
 ##		if self.project['code'] in ('knutsen','rulletrappen'):
 ##			b = self.status_gui_button = widgets.FlatHoverButt(self, 'Status Summary',
 ##		                                                   tip='Show task status summary',
