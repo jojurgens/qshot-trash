@@ -398,7 +398,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		entity_name = entity.code,
 		entity_id = entity.id,
 		projectname = projectname,
-	    project_id = getattr(entity, 'project_id'),
+	    project_id = getattr(entity, 'project_id', None), # Retired has no project_id?
 		attribute_name = attribute_name,
 		old_value = old_value,
 		new_value = new_value,

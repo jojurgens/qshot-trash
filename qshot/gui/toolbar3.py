@@ -1,4 +1,4 @@
-import os,time
+import os, time
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -274,33 +274,42 @@ class ToolBar(QtGui.QToolBar):
 class TripleTexLabel(QtGui.QPushButton):
 
 	class TripletexThread(QtCore.QThread):
-		got_date = QtCore.Signal(str)
+		got_date = QtCore.Signal(str, unicode)
 		def run(self):
 			import qshot.lib.helpers as h
 			import qshot.api.db as db
 			while 1:
-				trip = db.execute("SELECT id,`code`,created_at FROM Activity"
+				trip = db.execute("SELECT * FROM Activity"
 					              " WHERE `code` LIKE 'tripletex_update_task%'"
 				                  " ORDER BY id DESC LIMIT 1")
+				import cPickle
+				data = cPickle.loads(trip[0]['data'])
+				changes = []
+				for line in data['changes']:
+					splat = line.split(':')
+					changes.append('<b>%s:</b> %s' % (splat[0],splat[1]))
+				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:%s' \
+				        % (data['source'], data['source_date'], '<br>'.join(changes)))
 				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
-				self.got_date.emit('Synced '+date)
+				
+				self.got_date.emit('Synced '+date, text)
 				time.sleep(600)
 
 	def __init__(self, parent):
 		super(TripleTexLabel, self).__init__(parent)
 		self.setText('')
-		self.setIcon(qicons.logos.tripletex.QIcon)
 		self.setFixedHeight(20)
 		self.setFlat(True)
 		#self.hide()
 
 		self.thread = self.TripletexThread(self)
 		self.thread.start()
-		self.thread.got_date.connect(lambda x: self.setText(x))
+		self.thread.got_date.connect(lambda *x: self.update(*x))
 
-	def setText(self, text):
-		if qshot.LOCATION != 'grini':
-			super(TripleTexLabel, self).setText(text)
+	def update(self, title, tooltip):
+		self.setIcon(qicons.logos.tripletex.QIcon)
+		self.setText(title)
+		self.setToolTip(tooltip)
 
 
 

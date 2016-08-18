@@ -1,4 +1,4 @@
-mport published_tab
+import published_tab
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.gui.widgets as widgets
