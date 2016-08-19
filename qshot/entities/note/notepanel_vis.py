@@ -80,6 +80,7 @@ if 1:
 			for w in (gui.f_subject_edit, gui.f_content_edit):
 				if not w.hasFocus():
 					w.setBorder(False)
+
 		# toggle Open/Close Note buttons
 		if state in ('read_note', 'edit_note', 'add_reply'):
 			if not self._note_values:

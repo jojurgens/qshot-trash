@@ -458,8 +458,12 @@ TABWIDGET_STYLESHIT2 = TABWIDGET_STYLESHIT_single_tab
 
 
 def default_stylesheet():
+	import qshot
 	import qshot.ui.icons_gui.gui_qrc
-	return APPLICATION_STYLESHEET + CHECKBOX
+	if qshot.EXECUTABLE=='rv':
+		return APPLICATION_STYLESHEET + CHECKBOX + 'QWidget{background-color: #2B2B2B;}'
+	else:
+		return APPLICATION_STYLESHEET + CHECKBOX
 	# note that this is defined in a function,not in main namespace,because we
 	# dont; want to import qt just yet
 	import qshot.ui.icons_gui.gui_qrc

@@ -41,16 +41,8 @@ class NoteEngineSomething(object):
 	def __init__(self, app):
 		self.app = app
 
-##	def _find_qshot2(link_type, linked_entity, caller):
-##		return api_note.find_notes_by_linked_entity(link_type, linked_entity,
-##		                                            caller, extract=True)
-##
-##	def _find_qshot3(link_type, linked_entity, caller, replies):
-##		return api_note.find_notes_by(link_type, linked_entity,
-##				                      caller = caller,
-##				                      replies = replies)
-
 	def find_one(self, note_id, joinedload=None):
+		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
@@ -90,6 +82,7 @@ class NoteEngineSomething(object):
 		return notes
 
 	def open_note(self, note):
+		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
 		note = Note.find_one(Note.id==note_id)
 		note.closed = False
@@ -97,6 +90,7 @@ class NoteEngineSomething(object):
 		return note.extract()
 
 	def close_note(self, note):
+		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
 		note = Note.find_one(Note.id==note_id)
 		note.closed = True
@@ -652,7 +646,6 @@ class NoteGrid(grid.Grid):
 from qshot.qt.darkscheme import applyScheme
 from qshot.application import QshotApp
 
-qapp = QtGui.QApplication([])
 class NoteDemoDialog(QtGui.QDialog):
 	def __init__(self, parent=None):
 		super(NoteDemoDialog, self).__init__(parent)
@@ -686,7 +679,7 @@ class NoteDemo(QtGui.QWidget):
 
 		for hotkey, callback in [
 	        ('Ctrl+S',      'Save Note'),
-	        ('Ctrl+N',      'Create Note'),
+		    ('Ctrl+N',      'Create Note'),
 	        ('Ctrl+K',      'Close Note'),
 	        ('Ctrl+R',      'Reply'),
 	        ('Ctrl+G',      'Focus Grid'),
@@ -721,7 +714,8 @@ class NoteDemo(QtGui.QWidget):
 
 
 if __name__=='__main__':
-	demoWidget = NoteDemoDialog()
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	demoWidget = NoteDemo(None)
 	demoWidget.resize(600,900)
 	qth.addWidgetToolTips(demoWidget)
 	applyScheme(demoWidget)

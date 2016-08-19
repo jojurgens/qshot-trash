@@ -11,7 +11,7 @@ import database_config
 QT_VERSION = 'PyQt4'
 if sys.version.startswith('2.6') and QT_VERSION=='PySide':
 	raise NotImplementedError('PySide cannot be used with Python 2.6')
-if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke')]):
+if any([x in sys.executable.lower() for x in ('maya', 'hiero', 'nuke', 'rv')]):
 	QT_VERSION = 'PySide'
 MAYA = 'maya' in sys.executable.lower()
 

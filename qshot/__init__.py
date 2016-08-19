@@ -295,7 +295,9 @@ def qshot():
 		_sys.path.insert(0, r'C:\Python27\Lib\site-packages')
 	import qshot.gui.main
 	gui.main.main()
-
+def wing():
+	import qshot.lib.debug
+	qshot.lib.debug.wing()
 
 def moviedrop(startfile=True):
 	import qshot.apps.export_movie.gui as gui

@@ -8,23 +8,19 @@ import qshot
 from qshot import Path
 from qshot.qt import QtCore, QtGui, Qt
 import qshot._shameful_hacks as shame
-import qshot.api.note as api_note
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
 import qshot.entities.note as _note
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.entities.note.note_scratch as note_scratch
 import qshot.entities.note.page.note_cell as note_cell
-import qshot.entities.user.find as user_find
 import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.dialogs as qt_dialogs
-import qshot.sql.model as m
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
-import qshot.thumbnail_party as thumbnail_party
 import qshot.entities.note._base_classes as _base_classes
 
 from qshot.loggers import get_logname, register_logger
@@ -156,6 +152,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.button_wing = self.APP.build_wing_button()
 		gui._scrollAreaWidgetContents3.layout().insertWidget(1, gui.button_wing)
 
+		fuckyouButt = QtGui.QPushButton('x')
+		fuckyouButt.setFixedSize(16,16)
+		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
+		def fuckyou():
+			self.DADDY.headerWidget.hide()
+			self.parent().parent().parent().tocWidget.hide()
+			fuckyouButt.hide()
+		fuckyouButt.clicked.connect(fuckyou)
+
+
 		# make dicts of all widgets in gui
 		self.widgets = {}
 		not_widgets = {}
@@ -174,6 +180,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# set colors
 		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+
 
 
 	def __copypaste(): pass
@@ -249,6 +256,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def paste_note(self):
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
+
 		def do_it():
 			from qshot import Path, DEBUG
 			debughack = []
@@ -533,6 +542,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			note = self.APP.notes.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
+
+		self._note_values = note
+		self._last_shown_note_values = note
+
 # Dec 2, 2015
 ##		self.check_for_unsaved_changes()
 
@@ -715,6 +728,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	              set_focus_to_grid = None,
 	              set_focus_to_new_note = True):
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
 		DEBUG = []
 		DEBUG_LOCALS = locals()
 
@@ -943,6 +957,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def saveReply(self):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self._log.info('')
+		import qshot.sql.model as m # lazy import
+
 		self.set_mode('view', False)
 		current_node_id = self._note_values['id']
 		reply_text = self.gui.add_reply_textedit.toPlainText()
@@ -955,6 +971,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		def do_save(note_id, reply_text):
 			"""Renamed from DATA_saveReply"""
+			import qshot.sql.model as m # lazy import
 			reply = m.Reply(code = str(dt.datetime.now()),
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
@@ -1063,6 +1080,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _on_received_drop(self, path):
 		"""Renamed from DATA_save_dropped_attachment"""
 		self._log.debug('')
+		import qshot.thumbnail_party as thumbnail_party # lazy import
+
 		if not self._note_values or not self._note_values['id']:
 			QtGui.QMessageBox.information(self, 'Note not saved',
 						                  'Notes must be saved before images can be added to them',
@@ -1142,6 +1161,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def delete_attachment(self, attachment):
 		self._log.info('')
+		import qshot.api.note as api_note
+
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, delete=True)
@@ -1151,6 +1172,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def revert_annotations(self, attachment):
 		self._log.info('')
+		import qshot.api.note as api_note
+
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
 		api_note.modify_attachments(note_id, attachment, remove_annotations=True)
@@ -1165,7 +1188,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			slef._on_received_drop(path)
 
 		import qshot.qt.tank.thumbnail_widget as tankthumb
-		self.tankthumb = tankthumb.main(None,
+		self.tankthumb = tankthumb.main(self,
 				                        callback=lambda what, path: callback(self, what, path),
 				                        noteButton=True)
 
