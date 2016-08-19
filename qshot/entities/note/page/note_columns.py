@@ -51,12 +51,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('all_the_shit','Summary', 'str', False,          {'cellClass': note_cell.AllShitCell,
 		                                                       'cellDelegateClass': note_cell.AllShitDelegate,
 		                                                       'hidden': True}),
-		    ('project_entity','Project/Entity', 'str',False,      {'cellClass': note_cell.ProjectEntityCell,
+		    ('project_entity','Project/Entity', 'str',False,  {'cellClass': note_cell.ProjectEntityCell,
 		                                                       'cellDelegateClass': note_cell.ProjectEntityDelegate,
 		                                                       'hidden': showHide('project_entity')}),
-		    ('author_date',   'Auth/Date',    'str',False,   {'html': True,
+		    ('author_date',   'Auth/Date',    'str',  False,   {'html': True,
 		                                                      'cellClass': note_cell.AuthorDateSummary,
-		                                                      'hidden': showHide('author_date')}),
+		                                                      'hidden': True}), #showHide('author_date')}),
 
 		    ('projectname',   'Project',   'str',    False,   {'hidden': True}),
 
@@ -68,7 +68,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##			('tasks',      '',    'str',    False,    {'hidden':True}),
 
 		    task_columns.TaskStepColumn(gridConfig=666, width=(20,20)[junior]),
-		    ('author',        '',          'str',    False,    {'hidden': not junior}),
+		    ('author',        '',          'str',    False,    {}),
+			('created_at',    'Date',      'str',    False,    {'cellClass': note_cell.DateCell}),
 
 			('status',        '',          'str',    False,    {'hidden': True,
 		                                                        'cellClass': note_cell.NoteIconCell,
@@ -77,8 +78,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('closed',        '',          'bool',    False,    {'hidden': True}),
 		    ('reply_count',   'Replies',   'int',    False,    {'hidden': True,
 		                                                        'cellClass': note_cell.ReplyCell}),
-			('created_at',    'Date',      'str',    False,    {'cellClass': note_cell.DateCell,
-		                                                        'hidden': not junior}),
 
 			('subject',       '',          'str',    True,    {}),
 			('content',       '',          'str',    True,    {'wordwrap': True,

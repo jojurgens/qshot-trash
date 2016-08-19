@@ -734,7 +734,8 @@ class Controller(QtCore.QObject):
 		else:
 			qsettings = self._qsettings()
 			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-
+			if self._name=='HACK SHIT-Note/HACK SHIT' and '2.6.2 hack' not in settings:
+				settings = {}
 		# set defaults if first load
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
@@ -791,7 +792,10 @@ class Controller(QtCore.QObject):
 					qsettings.setValue('selected',       slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
+
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
+		if self._name=='HACK SHIT-Note/HACK SHIT':
+			qsettings.setValue('2.6.2 hack', 'fuck you')
 		qsettings.endGroup()
 
 
