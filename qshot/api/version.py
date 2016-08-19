@@ -2,6 +2,7 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot
 from qshot.api._base import m, sqh
 import qshot.api.query as api_query
+from qshot.config import default_projects
 
 def find(conditions = None,
          project = None,
@@ -24,7 +25,7 @@ def find(conditions = None,
 			ARGS[k] = -1
 
 	#sequences = sequences or kwargs.pop('seqnames', [])
-	if ARGS['project']=='HACK SHIT':
+	if ARGS['project']==default_projects['no_project']['code']:
 		ARGS['project'] = None
 	queryset = api_query.QuerySet('Version',
 	                           project     = ARGS['project'],

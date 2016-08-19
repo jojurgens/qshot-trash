@@ -31,8 +31,7 @@ ELIAS_TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are sam
                     )
 
 ELIAS_PIPELINE_STEPS = _(
-    steps = _(Asset    = ('animatic',
-                          'design',
+    steps = _(Asset    = ('design',
                           'model',
                           'texture',
                           'look',
@@ -40,7 +39,7 @@ ELIAS_PIPELINE_STEPS = _(
                           'shapes',
                           'setdress',
                           'rig'),
-              Shot     = ('animatic',
+              Shot     = ('editorial',
                           'layout',
                           'block',
                           'anim',

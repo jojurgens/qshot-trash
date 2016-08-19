@@ -25,6 +25,7 @@ import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 from qshot.api._base import resolve
+from qshot.config import default_projects
 
 import qshot.config as CONFIG
 from qshot.config import FEATURE, COMMERCIAL
@@ -787,7 +788,7 @@ class CreateShots(CreateEntity):
 
 
 def show_dialog(parent, entity_type, project=None, sequence=None):
-	if project=='HACK SHIT':
+	if project==default_projects['no_project']['code']:
 		project = None
 	if entity_type == 'User':
 		dialog = CreateUsers(parent)
