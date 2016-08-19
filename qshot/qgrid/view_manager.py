@@ -357,6 +357,8 @@ class ViewManager(object):
 			return
 
 		# goddamn bug
+		if isinstance(ids, (int,long)):
+			ids = [ids]
 		ids = map(int, ids)
 
 		indexes, items = [], []
@@ -368,6 +370,8 @@ class ViewManager(object):
 			if id in ids:
 				indexes.append(index)
 				items.append(item)
+		if not indexes:
+			return []
 
 		# OFF FOR NOW
 		highlight = 0
@@ -379,6 +383,7 @@ class ViewManager(object):
 
 		view.clearSelection(blockSignals=True)
 		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		return indexes
 
 
 ##import menus
