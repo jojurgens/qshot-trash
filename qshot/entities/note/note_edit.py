@@ -3,6 +3,7 @@
 import os
 import datetime as dt
 from datetime import datetime
+import weakref
 
 import qshot
 from qshot import Path
@@ -71,8 +72,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.DICT = self.__dict__
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
-		self._emailThreads = []
 		self.build()
+		self._emailer = Emailer(self)
 		self._connectSignals()
 
 	def _connectSignals(self):
@@ -106,12 +107,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui.menu_status = note_widgets.ButtonMenu(self, 'status', gui.button_status, ty, prj)
 		self.gui.menu_type   = note_widgets.ButtonMenu(self, 'type',   gui.button_type, ty, prj)
 		self.gui.menu_step   = note_widgets.ButtonMenu(self, 'step',   gui.button_step, ty, prj)
-		self.gui.menu_to     = note_widgets.ButtonMenu(self, 'to',     gui.button_to, ty, prj)
+		#self.gui.menu_to     = note_widgets.ButtonMenu(self, 'to',     gui.button_to, ty, prj)
 
 		gui.button_status.setMenu(self.gui.menu_status)
 		gui.button_type.setMenu(self.gui.menu_type)
 		gui.button_step.setMenu(self.gui.menu_step)
-		gui.button_to.setMenu(self.gui.menu_to)
+		#gui.button_to.setMenu(self.gui.menu_to)
 		gui.button_to.setIcon(qicons.qshot.User.getQIcon())
 		gui.button_screenGrab.setIcon(qicons.film.camera_negative.getQIcon())
 
@@ -510,6 +511,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def load_note_in_form(self, note, caller=''):
 		"""Renamed from NOTEEDIT_load_note_in_form"""
 		self._log.info('')
+		self.gui._row7_sendMail.hide()
 # Dec 2, 2015
 ##		self.gui._row4_noteTextWidgets.setStyleSheet('border: solid 1px red; background-color:yellow')
 ##		self.gui.noteAttachmentsWidget.setStyleSheet('border: solid 1px blue; background-color:pink')
@@ -633,7 +635,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
 				box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-				lay = self.gui._row7_replyBoxes.layout()
+				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
 
@@ -907,7 +909,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			if self.config_page['page_type']=='Note':
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
-		self.DADDY.GRID.load_notes(current_notes, select_row=False)
+		self.DADDY.GRID.load_notes(current_notes, selectRows=False)
 		if not self.JUST_SHUT_THE_FUCK_UP:
 			self.DADDY.GRID.select_rows_by_id([note.id])
 
@@ -1214,7 +1216,57 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		return errlog
 
 
+class Emailer(object):
+	def __init__(self, parent):
+		self.parent = parent
+		self.gui = parent.gui
+		self.mailWidget = self.gui._row7_sendMail
+		self.emailThreads = []
+
+		self.mailWidget.hide()
+		self.gui.spinnerWidgetParent.hide()
+
+		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
+		self.gui.button_send_mail.clicked.connect(self.sendMail)
+
+	def showMailWidget(self):
+		self.mailWidget.show()
+
+		recipients = ['jo@qvisten.no']
+		import qshot.api.mail as mail
+		from qshot.api._base import resolve_one_entity
+
+		note = resolve_one_entity('Note', self.parent._note_values)
+		recipients = {}
+		for t in note.tasks:
+			recipients.update(dict((usr.id,usr) for usr in t.users))
+		recipients = sorted(recipients.values(), key=lambda x: x.shortname)
+		names = [usr.shortname for usr in recipients if usr.email]
+		self.gui.email_recipients.setValue(names)
+		#mail.send_note_mail(self._note_values)
+
+	def sendMail(self):
+		self.gui.spinnerWidgetParent.show()
+		self.gui.spinnerWidget.startAnimation()
+		self.mailWidget.hide()
+
+		recipients = self.gui.email_recipients.getValue()
+		import qshot.api.mail as mail
+		obj = mail.send_note_mail(self.parent._note_values,
+		                          recipients,
+		                          qt_widget = self.parent,
+	                              callback=lambda *x: self._onMailSent(obj))
+		self.emailThreads.append(weakref.proxy(obj))
+
+	def _onMailSent(self, obj):
+		self.gui.spinnerWidgetParent.hide()
+		#obj.thread.deleteLater()
+
 def _equal(a,b):
 	a = a or ''
 	b = b or ''
 	return a==b
+
+if __name__=='__main__':
+	import qshot.entities.note.note_sidepanel as panel
+	panel._demo()

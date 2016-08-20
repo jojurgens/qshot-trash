@@ -5,6 +5,7 @@ import datetime
 import time
 import sys
 import qshot
+from qshot import Path
 
 
 ##	from qshot.apps.bug_report.bug_report_scratch import SendMailThread
@@ -12,11 +13,10 @@ import qshot
 ##	widget.send_mail_thread.start()
 from qshot.api._base import resolve
 # os.system(r'rv -play "S:\pipeline\qube\temp\rv_jo\2016-01-16\13\baa4a9e1-bc4f-11e5-957e-d4bed993c8ff.rv"  -encodeURL')
-class MailBase(object):
+class Email(object):
 	_users = None
-	def __init__(self, note, qt_widget=None):
+	def __init__(self, qt_widget=None):
 		self.qt_widget = qt_widget
-		self.note = resolve('Note', note)#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
 
 	@property
 	def users(self):
@@ -26,7 +26,7 @@ class MailBase(object):
 			                             for usr in find_user.CachedQueries().users)
 		return self._users
 
-	def send(self, mail_data=None):
+	def send(self, mail_data=None, qthread=False, callback=None):
 		mail_data = mail_data or self.mail_data
 		from qshot.lib.gmail import GMail, Message
 		from email.mime.text import MIMEText
@@ -35,125 +35,101 @@ class MailBase(object):
 		#text = MIMEText(data['text'], 'plain')
 
 		mail_data.update(
-		    {'to': 'jojurgens@gmail.com, jo@qvisten.no',
+		    {'to': 'jo@qvisten.no',
 		     #'subject': mail_data['subject'],
 		     #text = mail_data['text'],
 			 'html': mail_data['text'],
-		     'attachments': None,
+		     #'attachments': None,
 			 'sender':('%s/Qshot <qshotmail@gmail.com>'
 		               % mail_data['sender'])})
 
-		self.thread = send_qthread_mail(self.qt_widget, mail_data)
+		if qthread:
+			self.thread = QtMailThread().send_mail(self.qt_widget, mail_data)
+			if callback:
+				self.thread.mailSent.connect(callback)
+		else:
+			self.gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+			self.text = MIMEText(self.mail_data['text'], 'plain', _charset='utf8')
+			self.message = Message(**mail_data)
+			self.gmail.send(self.message)
+			if callback:
+				callback(self)
 
+class NoteMail(Email):
+	def __init__(self, note, recipients=None, qt_widget=None):
+		super(NoteMail, self).__init__(qt_widget)
 
-def send_qthread_mail(parent, mail_data):
-	from qshot.qt import QtCore,QtGui,Qt
-	from qshot.lib.gmail import GMail, Message
-	from email.mime.text import MIMEText
-
-	class SendMailThread(QtCore.QThread):
-		sendingMail = QtCore.pyqtSignal()
-		mailSent = QtCore.pyqtSignal()
-
-		def __init__(self, parent, mail_data):
-			super(SendMailThread, self).__init__(parent)
-			self.mail_data = mail_data.copy()
-			self.running = False
-
-		def run(self):
-			self.running = True
-
-			gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-			text = MIMEText(self.mail_data['text'], 'plain', charset='utf8')
-
-			self.sendingMail.emit()
-			message = Message(**mail_data)
-			gmail.send(message)
-			self.done = True
-			self.mailSent.emit()
-			self.running = False
-	thread = SendMailThread(parent, mail_data)
-	#if not hasattr(parent, '_threads'):
-
-	thread.start()
-	return thread
-
-
-class ReplyMail(MailBase):
-	""" Send a message to Note author when someone replies to note"""
-	def __init__(self, reply, qt_widget):
-		self.reply = resolve('Reply', reply)
-		super(ReplyMail, self).__init__(self.reply.note, qt_widget)
-
-		self.older_replies = [x for x in self.note.replies if x.id != self.reply.id]
-		self.recipients = self.get_recipients()
-
-		self.data = self._collect_data(self.reply.id)
+		self.note = resolve('Note', note)
+		#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
+		self.recipients = recipients or self.get_recipients()
+		self.recipients = []
+		self.data = self._collect_data(None, False)
 		self.mail_data = self._create_mail(self.data)
 
+		self.note = resolve('Note', note)#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
+
+	def get_recipients(self):
+		return [{'email':'jo@qvisten.no'}]
 
 	def subject(self, data):
-		text = "{0}'s note on {1} {2} - '{3}' ({4})"\
+		text = u"{0}'s note on {1} {2} - '{3}' (id: {4})"\
 			.format(data['author'],
 			        data['linked_entity_type'],
 			        data['link_code'],
-			        data['subject'],
+			        data['subject'] or '',
 			        data['id'])
 		return text
-
 
 	def body(self, data):
 		import mail_templates as tmpl
 		reload(tmpl)
-		data['previous_reply'] = ''
-		if data['previous_reply_id']:
-			data['previous_reply'] = tmpl.PREVIOUS_REPLY.format(**data)
-
-		text = tmpl.REPLY_TEMPLATE.format(**data)
+		text = tmpl.NOTE_TEMPLATE.format(**data)
 		return text, text
 
-	def get_recipients(self):
-		self.note_author = self.users.get(self.note.author)
-		self.reply_author = self.users.get(self.reply.author)
-
-		# mail should go to original note author - but maybe not if reply is
-		# written by original Note author
-		recipients = [self.users.get(x.author) for x in self.note.replies]
-##		recipients = [usr for usr in reply_users
-##		              if usr not in (self.note_author, self.reply_author)]
-		recipients.append(self.note_author)
-
-##		if self.note_author != self.reply_author:
-##			recipients.append(self.note_author)
-
-		cleaned_recipients = []
-		for usr in recipients:
-			if usr != (self.reply_author) and usr not in cleaned_recipients:
-				cleaned_recipients.append(usr)
-		return cleaned_recipients
-
-
-	def _collect_data(self, reply_id):
-		if not self.note_author:
-			return
+	def _collect_data(self, reply_id, reply=False):
+		if reply and not self.note_author:
+			raise Exception('Dont know who wrote this note')
 		#self.note_author_mail = 'jojurgens@gmail.com'
 		#self.note_author_mail = 'jo@qvisten.no'
 
 		data = self.note.extract()
 		#reply = note.replies[-1].extract()
-		recipient_addresses = [usr['email'] for usr in self.recipients if usr['email']]
+		recipient_addresses = [usr['email']
+		                       for usr in self.recipients if usr['email']]
+
+
+		data['attachments'] = []
+
+		if self.note.attachment:
+			note_attachments = eval(self.note.attachment)
+			for attach in note_attachments:
+				attach_source = Path(attach[-1]['thumbnail_source'])
+				if attach_source.exists() and attach_source.size_kb() < 10000:
+					data['attachments'].append(attach_source.str)
+				else:
+					data['attachments'].append(attach[-1]['thumbnail_path'])
+
+		task_thumbnail = self._attach_task_thumbnail()
+		if task_thumbnail:
+			data['attachments'].append(task_thumbnail)
+
+##		except:
+##			pass
+
 		data.update({
 		    'created_at':    data['created_at'].strftime('%A, %b %d - %H:%M'),
 		    'random':        time.time(),
 		    'recipient':     ','.join(recipient_addresses),
-		    'reply_author':  self.reply.author,
-		    'reply_code':    self.reply.code,
-		    'reply_content': self.reply.content,
-		    'reply_created_at': self.reply.created_at.strftime('%A, %b %d - %H:%M'),
-		    'reply_id':      self.reply.id,
-		    'previous_reply_id': None,
 		    'task_html':     ''
 		})
+
+		if reply:
+			data.update({'reply_author':  self.reply.author,
+				         'reply_code':    self.reply.code,
+				         'reply_content': self.reply.content,
+				         'reply_created_at': self.reply.created_at.strftime('%A, %b %d - %H:%M'),
+				         'reply_id':      self.reply.id,
+				         'previous_reply_id': None,})
 
 		if self.note.tasks:
 			data.update({
@@ -184,6 +160,22 @@ class ReplyMail(MailBase):
 		return data
 
 
+
+	def _attach_task_thumbnail(self):
+		if self.note.tasks:
+			thumbnail = self.note.tasks[0].thumbnail
+			thumbpath = ''
+			if '%' in thumbnail['thumbnail_path']:
+				sizes = thumbnail['thumbnail_sizes'][::-1]
+				for i in sizes:
+					thumbpath = thumbnail['thumbnail_path'] % i
+					if Path(thumbpath).exists():
+						break
+			elif Path(thumbnail['thumbnail_path']).exists():
+				thumbpath = thumbnail['thumbnail_path']
+
+			return thumbpath
+
 	def _create_mail(self, data):
 		#note_author_mail = 'jo@qvisten.no,jojurgens@gmail.com,steven@qvisten.no,georg@qvisten.no,raymond@qvisten.no,it@qvisten.no'
 		note_author_mail = 'jo@qvisten.no'
@@ -192,11 +184,11 @@ class ReplyMail(MailBase):
 
 		mail = {
 			'to':         note_author_mail,
-			'sender':     self.reply_author['name'],
+			'sender':     self.note['author'],
 			'subject':    subject,
 			'text':       body_text,
 			'html':       body_html,
-		    'attachments': None,
+		    'attachments': data['attachments'],
 			#'data':       body
 		}
 		pprint.pprint(mail)
@@ -204,12 +196,124 @@ class ReplyMail(MailBase):
 
 
 
-def send_message_when_reply_added(reply_id, qt_widget=None):
+class ReplyMail(NoteMail):
+	""" Send a message to Note author when someone replies to note"""
+	def __init__(self, reply, qt_widget):
+		self.reply = resolve('Reply', reply)
+		super(ReplyMail, self).__init__(self.reply.note, qt_widget)
+		self.recipients = self.get_recipients()
+		#self.older_replies = [x for x in self.note.replies if x.id != self.reply.id]
+
+	def body(self, data):
+		import mail_templates as tmpl
+		reload(tmpl)
+		data['previous_reply'] = ''
+		if data['previous_reply_id']:
+			data['previous_reply'] = tmpl.PREVIOUS_REPLY.format(**data)
+
+		text = tmpl.REPLY_TEMPLATE.format(**data)
+		return text, text
+
+	def get_recipients(self):
+		self.note_author = self.users.get(self.note.author)
+		self.reply_author = self.users.get(self.reply.author)
+		if self.note_author == self.reply_author:
+			return []
+		# Author replied to self
+
+		# mail should go to original note author - but maybe not if reply is
+		# written by original Note author
+		recipients = [self.users.get(x.author) for x in self.note.replies]
+##		recipients = [usr for usr in reply_users
+##		              if usr not in (self.note_author, self.reply_author)]
+		recipients.append(self.note_author)
+
+##		if self.note_author != self.reply_author:
+##			recipients.append(self.note_author)
+
+		cleaned_recipients = []
+		for usr in recipients:
+			if usr != (self.reply_author) and usr not in cleaned_recipients:
+				cleaned_recipients.append(usr)
+		#return cleaned_recipients
+		return [{'email':'jo@qvisten.no'}]
+
+
+	def _collect_data(self, reply_id):
+		return super(ReplyMail, self)._collect_data(reply_id, reply=True)
+
+
+
+def send_mail_when_reply_added(reply_id, qt_widget=None):
 	tm = time.time()
 	mail = ReplyMail(reply_id, qt_widget)
 	mail.send()
-	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
 	return mail
+
+
+def send_note_mail(note_id, recipients=None, callback=None, qt_widget=None):
+	tm = time.time()
+	mail = NoteMail(note_id, recipients, qt_widget)
+	mail.send(qthread=True, callback=callback)
+	return mail
+
+
+class QtMailThread(object):
+	"""Wraps QThread class, so that we don't have to import Qt in order to
+	import this module"""
+	_qthread = None
+
+	def send_mail(self, parent, mail_data):
+		thread = self.qthread(parent, mail_data)
+		thread.start()
+		return thread
+
+	@property
+	def qthread(self):
+		if not self.__class__._qthread:
+			from qshot.qt import QtCore,QtGui,Qt
+			from qshot.lib.gmail import GMail, Message
+			from email.mime.text import MIMEText
+
+			class SendMailThread(QtCore.QThread):
+				sendingMail = QtCore.pyqtSignal()
+				mailSent = QtCore.pyqtSignal()
+
+				def __init__(self, parent, mail_data):
+					super(SendMailThread, self).__init__(parent)
+					self.mail_data = mail_data.copy()
+					self.running = False
+
+				def run(self):
+					from qshot.lib.gmail import GMail, Message
+					from email.mime.text import MIMEText
+					self.running = True
+					data = self.mail_data
+
+					#data['attachments'] = r'E:\sync\OneDrive\Pictures\10918997_10152575975685950_5222002616019952204_n.jpg'
+					if data.get('attachments'):
+						from email.mime.image import MIMEImage
+						if isinstance(data['attachments'], basestring):
+							data['attachments'] = [data['attachments']]
+						for i, attach in enumerate(data['attachments']):
+							fp = open(attach, 'rb')
+							subtype = Path(attach).ext[1:]
+							img = MIMEImage(fp.read(), _subtype=subtype)
+							fp.close()
+							data['attachments'][i] = img
+
+					gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+					#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
+
+					self.sendingMail.emit()
+					message = Message(**data)
+					self.result = gmail.send(message)
+					self.done = True
+					self.mailSent.emit()
+					self.running = False
+			self.__class__._qthread = SendMailThread
+		return self.__class__._qthread
+
 
 if __name__=='__main__':
 	NOTE = {'attachment': None,
@@ -276,11 +380,14 @@ if __name__=='__main__':
 	        'reply_created_at': datetime.datetime(2016, 1, 14, 21, 55, 35),
 	        'reply_id': 749}
 
-##	from qshot.qt import QtGui
-##	app = QtGui.QApplication([])
-##	widget = QtGui.QWidget()
-	try:
-		reply_added_message(sys.argv[1])
-	except:
-		reply_added_message(421)
-	print 'Did dingdang'
+####	from qshot.qt import QtGui
+####	app = QtGui.QApplication([])
+####	widget = QtGui.QWidget()
+##	try:
+##		send_mail_when_reply_added(sys.argv[1])
+##	except:
+##		send_mail_when_reply_added(421)
+##	print 'Did dingdang'
+
+if __name__=='__main__':
+	send_note_mail(13685)

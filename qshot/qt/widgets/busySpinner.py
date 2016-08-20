@@ -390,7 +390,7 @@ class Spinner(busySpinner.Busy_Indicator_Widget):
 ##		self._label.setText(str(count))
 """
 if __name__=='__main__':
-    from qtlib.window2 import launch
+    from qshot.qt.launch import launch
     launch(Busy_QEdit, startAnimation=True, gradient=False, dark=True, sysexit=False)
     launch(Busy_Indicator_Widget, startAnimation=True, dark=True, sysexit=False)
 ##    app = QApplication([])

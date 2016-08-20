@@ -712,8 +712,7 @@ class NoteDemo(QtGui.QWidget):
 	#	self
 
 
-
-if __name__=='__main__':
+def _demo():
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	demoWidget = NoteDemo(None)
 	demoWidget.resize(600,900)
@@ -721,3 +720,6 @@ if __name__=='__main__':
 	applyScheme(demoWidget)
 	demoWidget.show()
 	qapp.exec_()
+
+if __name__=='__main__':
+	_demo()
