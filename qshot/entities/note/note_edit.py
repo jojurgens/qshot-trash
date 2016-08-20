@@ -2,6 +2,7 @@
 # -*- coding: utf-8-*-
 
 from datetime import datetime
+import weakref
 
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -70,7 +71,7 @@ class NoteEditArea(QtGui.QScrollArea):
 ##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
-		self._emailThreads = []
+		self._emailer = Emailer(self)
 
 		if CONFIG.NOTE_HORIZONTAL:
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
@@ -497,3 +498,53 @@ class NoteEditArea(QtGui.QScrollArea):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
+class Emailer(object):
+	def __init__(self, parent):
+		self.parent = parent
+		self.gui = parent.gui
+		self.mailWidget = self.gui._row7_sendMail
+		self.emailThreads = []
+
+		self.mailWidget.hide()
+		self.gui.spinnerWidgetParent.hide()
+
+		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
+		self.gui.button_send_mail.clicked.connect(self.sendMail)
+
+	def showMailWidget(self):
+		self.mailWidget.show()
+
+		recipients = ['jo@qvisten.no']
+		import qshot.api.mail as mail
+		from qshot.api._base import resolve_one_entity
+
+		note = resolve_one_entity('Note', self.parent._note_values)
+		recipients = {}
+		for t in note.tasks:
+			recipients.update(dict((usr.id,usr) for usr in t.users))
+		recipients = sorted(recipients.values(), key=lambda x: x.shortname)
+		names = [usr.shortname for usr in recipients if usr.email]
+		self.gui.email_recipients.setValue(names)
+		#mail.send_note_mail(self._note_values)
+
+	def sendMail(self):
+		self.gui.spinnerWidgetParent.show()
+		self.gui.spinnerWidget.startAnimation()
+		self.mailWidget.hide()
+
+		recipients = self.gui.email_recipients.getValue()
+		import qshot.api.mail as mail
+		obj = mail.send_note_mail(self.parent._note_values,
+		                          recipients,
+		                          qt_widget = self.parent,
+	                              callback=lambda *x: self._onMailSent(obj))
+		self.emailThreads.append(weakref.proxy(obj))
+
+	def _onMailSent(self, obj):
+		self.gui.spinnerWidgetParent.hide()
+		#obj.thread.deleteLater()
+
+
+if __name__=='__main__':
+	import qshot.entities.note.note_sidepanel as panel
+	panel._demo()
