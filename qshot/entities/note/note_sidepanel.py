@@ -626,86 +626,79 @@ class NoteGrid(grid.Grid):
 		sidepanel_scratch.grid_load(self, notes, select_row=select_row)
 
 
-if __name__=='__main__':
-	import datetime
+
+from qshot.qt.darkscheme import applyScheme
+from qshot.application import QshotApp
+
+class NoteDemoDialog(QtGui.QDialog):
+	def __init__(self, parent=None):
+		super(NoteDemoDialog, self).__init__(parent)
+		lay = QtGui.QVBoxLayout(self)
+		self.gui = NoteDemo(self)
+		lay.addWidget(self.gui)
+		#self.setWidget(self.gui)
+
+
+class NoteDemo(QtGui.QWidget):
 	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-		           'gridConfig': {'enableDragXXX': True,
-		                          'initialView': '',
-		                          'thumbnailRatio': 1.7777777699999999},
+	               'gridConfig': {'enableDragXXX': True,
+	                              'initialView': '',
+	                              'thumbnailRatio': 1.7777777699999999},
 	               'name': 'Shot',
 	               'page_type': 'Shot',
-	               'projectname': 'knutsen',
-##	               'viewLayout_box': 1,
-##	               'viewLayout_card': 1
+	               'projectname': 'knutsen'
 	               }
-	PROJECT = {
-		'entity_type': 'Project',
-		'code': 'big_buck_bunny',
-		'name': 'Big Buck Bunny',
-	    'status':'active',
-		'id': 98}
-	SHOT = {
-		'code':'08_a-team_003',
-		'entity_type': 'Shot',
-		'id': 1759,
-		'project': PROJECT}
-	NOTES = [{
-		'attachment': None,
-		'author': u'Ove',
-		'closed': False,
-		'code': u'Make it snappier and add some sauce',
-		'content': u'Saepe eveniet ut et voluptates repudiandae sint et molestiae',
-		'created_at': datetime.datetime(2013, 4, 19, 17, 4, 42),
-		'entity_type': 'Note',
-		'projectname': 'Bobby Boob',
-		'id': 1,
-		'link_code': u'08_a-team_003',
-		'linked_entity_type': u'Shot',
-		'project': PROJECT,
-		'shots': [SHOT],
-		'status': None,
-		'step': u'anim',
-		'subject': u'Flicker in render',
-		'type': u'sticky',
-		'replies': [{
-		    'author': u'Jo',
-		    'code': u'2014-01-04 16:59:48.008000',
-		    'content': u'reply 1',
-		    'created_at': datetime.datetime(2014, 1, 4, 16, 59, 48),
-		    'entity_type': 'Reply',
-		    'id': 1,
-		    'note_id': 1,
-		    'status': None}],
-		},{
-		    'attachment': None,
-		    'author': u'Jo',
-		    'closed': False,
-		    'code': u'whatever',
-		    'content': u'hei sveis :)\nveldig fint shot. har sett på preview filen som lå i mappen. hvis dette er siste versjon -> har du mulighet til å fikse følgende?\n# 0000\ndeformeringen av munnen er litt voldsom\n\n#0008\nunderleppen ser litt voldsom ut\n\n#0067\nmouthshapen er veldig stor\n\ndet er bare å komme og snakke med meg hvis noe er uklart.',
-		    'created_at': datetime.datetime(2013, 10, 4, 13, 40, 11),
-		    'entity_type': 'Note',
-	        'projectname': 'Bobby Boob',
-		    'id': 2,
-		    'link_code': u'08_a-team_003',
-		    'linked_entity_type': u'Shot',
-		    'project': PROJECT,
-		    'shots': [SHOT],
-		    'status': u'unread',
-		    'step': u'anim',
-		    'subject': u'Lipsync',
-		    'type': u'todo',
-		    'replies': []
-		}]
-	SHOT['notes'] = NOTES
-	SHOT['notes'] = NOTES
+	def __init__(self, parent):
+		super(NoteDemo, self).__init__(parent)
+		self.APP = QshotApp(widget=self)
+		self.addToc()
+		self.addNoteWidget()
 
-	from qshot.qt.launch import launch
-	from qshot.qt.darkscheme import applyScheme
+		lay = QtGui.QHBoxLayout(self)
+		lay.addWidget(self.tocWidget)
+		lay.addWidget(self.noteWidget)
+		self.setWindowTitle('Note Browser')
+		self.setWindowIcon(qicons2.qshot.note_blue2_cc.QIcon)
 
-	app = QtGui.QApplication([])
-	note_widget = NoteWidget(parent=None, config_page=config_page, DEMO=False)
-	note_widget.resize(400, 800)
-	note_widget.setWindowTitle('Notes')
-	applyScheme(note_widget)
-	note_widget.show()
-	app.exec_()
+		for hotkey, callback in [
+		    ('Ctrl+S',      'Save Note'),
+		    ('Ctrl+N',      'Create Note'),
+		    ('Ctrl+K',      'Close Note'),
+		    ('Ctrl+R',      'Reply'),
+		    ('Ctrl+G',      'Focus Grid'),
+		    ('Ctrl+E',      'Focus Subject Line')]:
+			action = QtGui.QAction(self)
+			action.setShortcut(hotkey)
+			action.triggered.connect(lambda x, k=hotkey:
+			                         self.noteWidget._on_hotkey_pressed(k))
+			self.addAction(action)
+
+	def addToc(self):
+		import qshot.qt.projexui.xtreewidget as xtreewidget
+		self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+		widget.setMinimumWidth(150)
+		widget.setMaximumWidth(200)
+		widget.itemClicked.connect(self.onTocClicked)
+
+	def addNoteWidget(self):
+		widget = self.noteWidget = NoteWidget(self,
+		                                      config_page = self.config_page,
+		                                      DEMO = False)
+
+	def onTocClicked(self, item, colnum):
+		print item.text(colnum)
+		entity = item.data(0, 0)
+		sidepanel_scratch.PANEL_load_notes(self.noteWidget, 'Asset', entity)
+
+
+def _demo():
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	demoWidget = NoteDemo(None)
+	demoWidget.resize(600,900)
+	qth.addWidgetToolTips(demoWidget)
+	applyScheme(demoWidget)
+	demoWidget.show()
+	qapp.exec_()
+
+if __name__=='__main__':
+	_demo()
