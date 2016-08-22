@@ -548,6 +548,33 @@ class Ui_ScrollArea(object):
 		self.button_screenGrab.setObjectName(_fromUtf8("button_screenGrab"))
 
 		self.horizontalLayout_5.addWidget(self.button_screenGrab)
+		self.button_show_mail = QtGui.QPushButton(self.noteCreateButtonsWidget)
+		self.button_show_mail.setMinimumSize(QtCore.QSize(35, 25))
+		self.button_show_mail.setMaximumSize(QtCore.QSize(35, 16777215))
+		self.button_show_mail.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.button_show_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
+"     border: 1px solid rgb(54,54,54);\n"
+"     border-radius: 6px;\n"
+"     background-color: rgb(77,77,77);\n"
+" }\n"
+"QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+"QPushButton:pressed {background-color: rgb(121,121,121);}\n"
+"QPushButton:pressed {background-color: rgb(141,141,141);}\n"
+"QPushButton::menu-indicator {\n"
+"                    image: url(:nada.png);\n"
+"                    subcontrol-origin: padding;\n"
+"                    subcontrol-position: right bottom;\n"
+"                    left: 6px;}"))
+		self.button_show_mail.setText(_fromUtf8(""))
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/mail.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_show_mail.setIcon(icon9)
+		self.button_show_mail.setCheckable(False)
+		self.button_show_mail.setChecked(False)
+		self.button_show_mail.setFlat(True)
+		self.button_show_mail.setObjectName(_fromUtf8("button_show_mail"))
+
+		self.horizontalLayout_5.addWidget(self.button_show_mail)
 		self.button_reply_add = QtGui.QPushButton(self.noteCreateButtonsWidget)
 		self.button_reply_add.setMinimumSize(QtCore.QSize(82, 25))
 		self.button_reply_add.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -581,6 +608,57 @@ class Ui_ScrollArea(object):
 
 		self.horizontalLayout_5.addWidget(self.button_reply_add)
 		self.verticalLayout_3.addWidget(self.noteCreateButtonsWidget)
+		self._row7_sendMail = QtGui.QWidget(self.scrollAreaWidgetContents)
+		self._row7_sendMail.setObjectName(_fromUtf8("_row7_sendMail"))
+
+		self.verticalLayout_5 = QtGui.QVBoxLayout(self._row7_sendMail)
+		self.verticalLayout_5.setContentsMargins(0, 0, 0, -1)
+		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
+
+		self.horizontalLayout_7 = QtGui.QHBoxLayout()
+		self.horizontalLayout_7.setMargin(0)
+		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.label_3 = QtGui.QLabel(self._row7_sendMail)
+		self.label_3.setObjectName(_fromUtf8("label_3"))
+
+		self.horizontalLayout_7.addWidget(self.label_3)
+		self.email_recipients = UserTagWidget(self._row7_sendMail)
+		self.email_recipients.setMinimumSize(QtCore.QSize(0, 26))
+		self.email_recipients.setMaximumSize(QtCore.QSize(16777215, 26))
+		self.email_recipients.setObjectName(_fromUtf8("email_recipients"))
+
+		self.horizontalLayout_7.addWidget(self.email_recipients)
+		self.button_send_mail = QtGui.QPushButton(self._row7_sendMail)
+		self.button_send_mail.setMinimumSize(QtCore.QSize(52, 25))
+		self.button_send_mail.setMaximumSize(QtCore.QSize(16777215, 25))
+		self.button_send_mail.setStyleSheet(_fromUtf8("QPushButton {\n"
+"     border: 1px solid rgb(54,54,54);\n"
+"     border-radius: 6px;\n"
+"     background-color: rgb(77,77,77);\n"
+" }\n"
+" QPushButton:hover{ background-color:  rgb(99,99,99);}\n"
+" QPushButton:pressed {background-color: rgb(121,121,121);}"))
+		self.button_send_mail.setObjectName(_fromUtf8("button_send_mail"))
+
+		self.horizontalLayout_7.addWidget(self.button_send_mail)
+		self.verticalLayout_5.addLayout(self.horizontalLayout_7)
+		self.spinnerWidgetParent = QtGui.QWidget(self._row7_sendMail)
+		self.spinnerWidgetParent.setObjectName(_fromUtf8("spinnerWidgetParent"))
+
+		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.spinnerWidgetParent)
+		self.horizontalLayout_8.setSpacing(0)
+		self.horizontalLayout_8.setMargin(0)
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+
+		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem7)
+		self.spinnerWidget = Busy_Indicator_Widget(self.spinnerWidgetParent)
+		self.spinnerWidget.setObjectName(_fromUtf8("spinnerWidget"))
+
+		self.horizontalLayout_8.addWidget(self.spinnerWidget)
+		self.verticalLayout_5.addWidget(self.spinnerWidgetParent)
+		self.verticalLayout_3.addWidget(self._row7_sendMail)
 		self.reply_label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		self.reply_label.setObjectName(_fromUtf8("reply_label"))
 
@@ -630,8 +708,8 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_6.setMargin(0)
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		spacerItem7 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_6.addItem(spacerItem7)
+		spacerItem8 = QtGui.QSpacerItem(40, 13, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem8)
 		self.button_reply_cancel = QtGui.QPushButton(self.replySaveButtonsWidget)
 		self.button_reply_cancel.setEnabled(True)
 		self.button_reply_cancel.setMinimumSize(QtCore.QSize(82, 25))
@@ -707,8 +785,8 @@ class Ui_ScrollArea(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.verticalLayout_3.addWidget(self.putWidgetShitHere)
-		spacerItem8 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_3.addItem(spacerItem8)
+		spacerItem9 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem9)
 		self.label = QtGui.QLabel(self.scrollAreaWidgetContents)
 		self.label.setStyleSheet(_fromUtf8("color:grey"))
 		self.label.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
@@ -744,14 +822,18 @@ class Ui_ScrollArea(object):
 		self.button_revert.setText(_translate("ScrollArea", "Revert", None))
 		self.button_save.setText(_translate("ScrollArea", "Save", None))
 		self.button_reply_add.setText(_translate("ScrollArea", "Add Reply", None))
+		self.label_3.setText(_translate("ScrollArea", "To:", None))
+		self.button_send_mail.setText(_translate("ScrollArea", "Send", None))
 		self.reply_label.setText(_translate("ScrollArea", "Reply:", None))
 		self.button_reply_cancel.setText(_translate("ScrollArea", "Cancel", None))
 		self.button_reply_save.setText(_translate("ScrollArea", "Save", None))
 		self.label.setText(_translate("ScrollArea", "Tip: Type the step first in the subject line to set", None))
 		self.label_2.setText(_translate("ScrollArea", "<html><head/><body><p>the pipeline step. For example <span style=\" font-style:italic;\">anim: Fix walk</span></p></body></html>", None))
 
+from qshot.gui.widgets.userWidgets import UserTagWidget
 from qshot.gui.widgets import EntityCombo
-from qshot.entities.note.note_widgets import PlainTextEdit, DroppableFrame, ThumbnailButton
+from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+from qshot.entities.note.note_widgets import DroppableFrame, ThumbnailButton, PlainTextEdit
 
 if __name__ == "__main__":
 	import sys

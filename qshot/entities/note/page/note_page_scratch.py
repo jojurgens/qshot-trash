@@ -169,7 +169,7 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 		#import qshot.sql.helpers as sqh
 		#sqh.print_query(query)
 		print query
-	print '\n' + query
+##	print '\n' + query
 
 
 	tm = time.time()
@@ -210,7 +210,7 @@ GROUP BY Note.id""".format(**args)
 	for extra in extra_result:
 		if extra['id'] not in result_ids:
 			result.append(extra)
-	print '\n' + custom_query
+##	print '\n' + custom_query
 	return result
 
 def _do_query(widget, query_string, scoped_session):
@@ -289,7 +289,6 @@ def get_user_note_count(mark_as_read=False):
 	if previous_read:
 		previous_read = eval(previous_read)
 		new_notes = [n for n in notes if n['id'] not in previous_read]
-		1
 	else:
 		new_notes = note_ids
 

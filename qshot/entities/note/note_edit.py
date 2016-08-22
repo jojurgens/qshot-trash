@@ -71,7 +71,6 @@ class NoteEditArea(QtGui.QScrollArea):
 ##		self.popup_subject_length = None
 		self.JUST_SHUT_THE_FUCK_UP = False
 		self.linked_entity = None
-		self._emailer = Emailer(self)
 
 		if CONFIG.NOTE_HORIZONTAL:
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
@@ -97,6 +96,8 @@ class NoteEditArea(QtGui.QScrollArea):
 
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
 		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
+
+		self._emailer = Emailer(self)
 
 		gui.frame_edit_note.hide()
 		gui.frame_add_reply.hide()
@@ -498,6 +499,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		if detailed:
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
+
 class Emailer(object):
 	def __init__(self, parent):
 		self.parent = parent
