@@ -14,6 +14,7 @@ recipient={recipient}</div><br>
 
 NOTE_TEMPLATE = u"""
 <!-- main content -->
+{comment}
 <b>{subject}</b>
 <p>{content}</p>
 

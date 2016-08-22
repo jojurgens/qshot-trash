@@ -56,14 +56,13 @@ class Email(object):
 				callback(self)
 
 class NoteMail(Email):
-	def __init__(self, note, recipients=None, qt_widget=None):
+	def __init__(self, note, recipients=None, qt_widget=None, comment=''):
 		super(NoteMail, self).__init__(qt_widget)
 
 		self.note = resolve('Note', note)
 		#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
 		self.recipients = recipients or self.get_recipients()
-		self.recipients = []
-		self.data = self._collect_data(None, False)
+		self.data = self._collect_data(None, False, comment)
 		self.mail_data = self._create_mail(self.data)
 
 		self.note = resolve('Note', note)#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
@@ -86,13 +85,17 @@ class NoteMail(Email):
 		text = tmpl.NOTE_TEMPLATE.format(**data)
 		return text, text
 
-	def _collect_data(self, reply_id, reply=False):
+	def _collect_data(self, reply_id, reply=False, comment=''):
 		if reply and not self.note_author:
 			raise Exception('Dont know who wrote this note')
-		#self.note_author_mail = 'jojurgens@gmail.com'
-		#self.note_author_mail = 'jo@qvisten.no'
 
 		data = self.note.extract()
+		if data['subject'] is None:
+			data['subject'] = ''
+		if data['content'] is None:
+			data['content'] = ''
+		data['comment'] = ('<i>%s</i><br><br>' % comment) if comment else ''
+
 		#reply = note.replies[-1].extract()
 		recipient_addresses = [usr['email']
 		                       for usr in self.recipients if usr['email']]
@@ -177,14 +180,14 @@ class NoteMail(Email):
 			return thumbpath
 
 	def _create_mail(self, data):
-		#note_author_mail = 'jo@qvisten.no,jojurgens@gmail.com,steven@qvisten.no,georg@qvisten.no,raymond@qvisten.no,it@qvisten.no'
-		note_author_mail = 'jo@qvisten.no'
 		subject = self.subject(data)
 		body_text, body_html = self.body(data)
 
 		mail = {
-			'to':         note_author_mail,
-			'sender':     self.note['author'],
+			'to':         self.recipients,
+			#@'sender2':     '<%s> %s' % (qshot.LoggedInUser.user.shortname.capitalize(),
+		    #@                          qshot.LoggedInUser.user.email),
+		    'sender': '"Carl Corneil/Qshot" <carl@qvisten.no>',
 			'subject':    subject,
 			'text':       body_text,
 			'html':       body_html,
@@ -251,9 +254,9 @@ def send_mail_when_reply_added(reply_id, qt_widget=None):
 	return mail
 
 
-def send_note_mail(note_id, recipients=None, callback=None, qt_widget=None):
+def send_note_mail(note_id, recipients=None, callback=None, qt_widget=None, comment=''):
 	tm = time.time()
-	mail = NoteMail(note_id, recipients, qt_widget)
+	mail = NoteMail(note_id, recipients, qt_widget, comment=comment)
 	mail.send(qthread=True, callback=callback)
 	return mail
 

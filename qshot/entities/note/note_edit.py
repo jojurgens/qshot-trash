@@ -76,7 +76,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
+			import qshot.entities.note.ui.note3_ui as ui # avoid cirtcular
 			self.gui = gui = ui.Ui_ScrollArea()
 		gui.setupUi(box)
 		box.gui = gui
@@ -97,7 +97,6 @@ class NoteEditArea(QtGui.QScrollArea):
 		gui.frame_edit_note.receivedDrop.connect(self._on_received_drop)
 		gui.frame_edit_note.hideEvent = lambda e: _hideEvent_(None, gui.frame_edit_note, e)
 
-		self._emailer = Emailer(self)
 
 		gui.frame_edit_note.hide()
 		gui.frame_add_reply.hide()
@@ -156,6 +155,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		    lambda x,y: scratch.shitty_height_hack(self))
 
 		self._monkeypatch(self.gui.f_content, self.gui.f_subject)
+		self._emailer = Emailer(self)
 
 		import os
 		here = os.path.dirname(__file__)
@@ -504,11 +504,11 @@ class Emailer(object):
 	def __init__(self, parent):
 		self.parent = parent
 		self.gui = parent.gui
+		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.mailWidget = self.gui._row7_sendMail
 		self.emailThreads = []
 
 		self.mailWidget.hide()
-		self.gui.spinnerWidgetParent.hide()
 
 		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
 		self.gui.button_send_mail.clicked.connect(self.sendMail)
@@ -517,7 +517,7 @@ class Emailer(object):
 		self.mailWidget.show()
 		self.mailWidget.setEnabled(True)
 
-		recipients = ['jo@qvisten.no']
+##		'recipients' = ['jo@qvisten.no']
 		import qshot.api.mail as mail
 		from qshot.api._base import resolve_one_entity
 
@@ -531,22 +531,34 @@ class Emailer(object):
 		#mail.send_note_mail(self._note_values)
 
 	def sendMail(self):
-		self.gui.spinnerWidgetParent.show()
-		self.gui.spinnerWidget.startAnimation()
-		self.mailWidget.setDisabled(True)
+		self._sendingMail(True)
+		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
 
 		recipients = self.gui.email_recipients.getValue()
+		comment = self.gui.email_comment.text()
 		import qshot.api.mail as mail
 		obj = mail.send_note_mail(self.parent._note_values,
 		                          recipients,
 		                          qt_widget = self.parent,
-	                              callback=lambda *x: self._onMailSent(obj))
+	                              callback=lambda *x: self._onMailSent(obj),
+		                          comment=comment)
 		self.emailThreads.append(weakref.proxy(obj))
+
+	def _sendingMail(self, state):
+		for widget in ('label_email_to', 'email_recipients', 'email_comment',
+		               'button_send_mail'):
+			getattr(self.gui, widget).setDisabled(state)
+		if state:
+			self.gui.spinnerWidget.show()
+			self.gui.spinnerWidget.startAnimation()
+		else:
+			self.gui.spinnerWidget.hide()
+			self.gui.spinnerWidget.stopAnimation()
 
 	def _onMailSent(self, obj):
 		self.mailWidget.hide()
-		self.gui.spinnerWidgetParent.hide()
-		#obj.thread.deleteLater()
+		self.gui.email_comment.setText('')
+		self._sendingMail(False)
 
 
 if __name__=='__main__':
