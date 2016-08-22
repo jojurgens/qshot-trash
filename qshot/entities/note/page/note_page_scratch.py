@@ -286,11 +286,14 @@ def get_user_note_count(mark_as_read=False):
 
 	previous_read = user_record[0]['_read_notes']
 
-	if previous_read:
-		previous_read = eval(previous_read)
-		new_notes = [n for n in notes if n['id'] not in previous_read]
-	else:
-		new_notes = note_ids
+	try:
+		if previous_read:
+			previous_read = eval(previous_read)
+			new_notes = [n for n in notes if n['id'] not in previous_read]
+		else:
+			new_notes = note_ids
+	except:
+		new_notes = []
 
 	return notes, new_notes
 

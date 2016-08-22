@@ -35,7 +35,8 @@ class Email(object):
 		#text = MIMEText(data['text'], 'plain')
 
 		mail_data.update(
-		    {'to': 'jo@qvisten.no',
+		    {'to': ','.join(['"JoHo Jo" <jo@qvisten.no>',
+		                     '"Sugah Daddy" <jojurgens@gmail.com>']),
 		     #'subject': mail_data['subject'],
 		     #text = mail_data['text'],
 			 'html': mail_data['text'],
@@ -65,7 +66,7 @@ class NoteMail(Email):
 		self.data = self._collect_data(None, False, comment)
 		self.mail_data = self._create_mail(self.data)
 
-		self.note = resolve('Note', note)#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
+		#self.note = resolve('Note', note)#Note.find_one(Note.id==self.reply.note_id, joinedload=['replies'])
 
 	def get_recipients(self):
 		return [{'email':'jo@qvisten.no'}]
@@ -187,7 +188,7 @@ class NoteMail(Email):
 			'to':         self.recipients,
 			#@'sender2':     '<%s> %s' % (qshot.LoggedInUser.user.shortname.capitalize(),
 		    #@                          qshot.LoggedInUser.user.email),
-		    'sender': '"Carl Corneil/Qshot" <carl@qvisten.no>',
+		    'sender': '"FleskeBolla/Qshot" <carl@qvisten.no>',
 			'subject':    subject,
 			'text':       body_text,
 			'html':       body_html,
