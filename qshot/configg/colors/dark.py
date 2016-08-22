@@ -12,6 +12,13 @@ TRUE_IRIS_BLUE = (3,180,204)
 VERY_DARK = qshot.SCHEME=='darkest'
 BASE =  37 if VERY_DARK else 55
 WINDOW = 50 if VERY_DARK else 65
+
+GRID_ROW_LIGHT = (55,55,55) if VERY_DARK else (WINDOW,WINDOW,WINDOW)
+GRID_ROW_DARK  = (50,50,50) if VERY_DARK else (WINDOW-8,WINDOW-8,WINDOW-8)
+GRID_LINES     = (48,48,48) if VERY_DARK else (WINDOW-8,WINDOW-8,WINDOW-8)
+##BASE =  52 if VERY_DARK else 55
+##WINDOW = 55 if VERY_DARK else 65
+
 TEXT = 220
 
 _NOISY = False
@@ -35,15 +42,15 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        # shotgun: 'base': [33,33,35] if VERY_DARK else BASE, 
+        # shotgun: 'base': [33,33,35] if VERY_DARK else BASE,
         'base': BASE,
 
         'window': WINDOW,
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
-        # color for buttons. 
-        # eg 
+        # color for buttons.
+        # eg
         'button': 80,
 
         'text':         TEXT,
@@ -71,9 +78,10 @@ look = sdict(**{
 
         'grid': {
             # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-            'gridLines':   (BASE,BASE,BASE),
-	        'rowLight':    (WINDOW,WINDOW,WINDOW),
-	        'rowDark':     (WINDOW-8,WINDOW-8,WINDOW-8),
+            'gridLines':   GRID_LINES,
+	        'rowLight':    GRID_ROW_LIGHT,
+	        'rowDark':     GRID_ROW_DARK,
+
             'text':        (TEXT, TEXT, TEXT),
 	        'rowSelected': (1,1,1),
 	        'rowSelectedBlue': (1,1,1),
@@ -95,7 +103,7 @@ look = sdict(**{
             'show_border':     _NOISY,
             'border_color':    11,
             'fill_header':     True,
-            'headerColor':     (22,22,22) if VERY_DARK else (50,50,50),# w (136,201,134)
+            'headerColor':     (33,33,33) if VERY_DARK else (50,50,50),# w (136,201,134)
             'borderColor':     (58,58,58),# w (136,201,134)
             'textColor':       (200,200,200),# w (93,174,90)
             'highlightColor':  (110,192,255),
@@ -245,10 +253,9 @@ look = sdict(**{
 if VERY_DARK:
 		look['colors']['grid'].update({
 		# colors must be tuples or string - if it's just a single int, Qt named colors will be used
-		'gridLines':   (BASE,BASE,BASE),
-		'gridLines':   (BASE,BASE,BASE),
-		'rowLight':    (50,50,50),
-		'rowDark':     (45,45,45),
+##		'gridLines':   GRID_LINES,
+##		'rowLight':    GRID_ROW_LIGHT,
+##		'rowDark':     GRID_ROW_DARK,
 		'text':        (TEXT, TEXT, TEXT),
 		'rowSelected': (1,1,1),
 		'rowSelectedBlue': (1,1,1),
