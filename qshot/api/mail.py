@@ -162,7 +162,7 @@ class NoteMail(Email):
 
 
 	def _attach_task_thumbnail(self):
-		if self.note.tasks:
+		if self.note.tasks and self.note.tasks[0].thumbnail:
 			thumbnail = self.note.tasks[0].thumbnail
 			thumbpath = ''
 			if '%' in thumbnail['thumbnail_path']:

@@ -258,11 +258,11 @@ class PlayList(sdict):
 		args['outres'] = self.set_maximum_size(args)
 
 
-		if shot.get('rvio_overlay'):
-			self.add_overlay(shot)
-
-##		if 'solans2' in shot['source']:
-##			self.add_overlay__solan(shot)
+##		if shot.get('rvio_overlay'):
+##			self.add_overlay(shot)
+##
+####		if 'solans2' in shot['source']:
+####			self.add_overlay__solan(shot)
 
 		cmd = ('"%(executable)s" %(source)s '
 		       ' -outfps %(outfps)s '
@@ -278,12 +278,18 @@ class PlayList(sdict):
 		cmd = RvioCommand(cmd, args)
 		return cmd
 
+
 	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
 			widest, tallest = 0, 0
 			INPUT = self.args['INPUT']
 			for s in INPUT:
-				if isinstance(s, dict) and 'info' in s: # huh, info_ I think this is from MovieDrop
+				if isinstance(s, dict) and 'info' in s:
+					if not isinstance(s['info'], dict):
+						print 'info attribute should be dict'
+						continue
+					# info is passed when this is called from, MovieDrop
+					# It contains width, height of image)
 					image_width, image_height = s['info']['width'], s['info']['height']
 					if image_width > widest:
 						widest = image_width

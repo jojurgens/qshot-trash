@@ -219,6 +219,24 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
+		"""This from some stash: Not sure what
+		
+		if value:
+			# new style asset combo - 2.5.3: setComboValue bugfix
+			try:
+				value = value.get('name', value['code'])
+			except Exception as err:
+				print 938928938,repr(err)
+			qth.setComboValue(self.combo,
+				              value,
+				              blockSignals,
+				              addMissing = False)
+		else:
+			# Set combo to None - we'll just assume first item is empty
+			qth.setComboValue(self.combo, 0,
+				              blockSignals,
+				              addMissing = False)
+		"""
 		if isinstance(value, dict):
 			# newstyle asset combo - 2.5.3: setComboValue bugfix
 			qth.setComboValue(self.combo,

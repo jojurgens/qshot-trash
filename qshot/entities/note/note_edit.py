@@ -515,6 +515,7 @@ class Emailer(object):
 
 	def showMailWidget(self):
 		self.mailWidget.show()
+		self.mailWidget.setEnabled(True)
 
 		recipients = ['jo@qvisten.no']
 		import qshot.api.mail as mail
@@ -532,7 +533,7 @@ class Emailer(object):
 	def sendMail(self):
 		self.gui.spinnerWidgetParent.show()
 		self.gui.spinnerWidget.startAnimation()
-		self.mailWidget.hide()
+		self.mailWidget.setDisabled(True)
 
 		recipients = self.gui.email_recipients.getValue()
 		import qshot.api.mail as mail
@@ -543,6 +544,7 @@ class Emailer(object):
 		self.emailThreads.append(weakref.proxy(obj))
 
 	def _onMailSent(self, obj):
+		self.mailWidget.hide()
 		self.gui.spinnerWidgetParent.hide()
 		#obj.thread.deleteLater()
 
