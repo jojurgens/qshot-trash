@@ -349,7 +349,7 @@ class ViewManager(object):
 		self.currentView.selectRows(*args, **kwargs)
 
 	def selectRowsById(self, ids, emit_selection_changed=False,
-	                   highlight=0, highlightColor=None):
+	                   highlight=0, highlightColor=None, limit=666):
 		self.__debug('maintain selection: %s'%ids)
 		view = self.currentView
 		if not ids:
@@ -378,7 +378,8 @@ class ViewManager(object):
 					                   duration=highlight)
 
 		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=not emit_selection_changed)
+		if limit is None or indexes <= limit:
+			view.selectRows(indexes, blockSignals=not emit_selection_changed)
 
 
 ##import menus
