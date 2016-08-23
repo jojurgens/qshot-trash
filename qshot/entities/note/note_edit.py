@@ -76,7 +76,7 @@ class NoteEditArea(QtGui.QScrollArea):
 			import qshot.entities.note.ui.noteEditor_horizontal_ui as ui
 			self.gui = gui = ui.Ui_Form()
 		else:
-			import qshot.entities.note.ui.note3_ui as ui # avoid cirtcular
+			import qshot.entities.note.ui.note2_ui as ui # avoid cirtcular
 			self.gui = gui = ui.Ui_ScrollArea()
 		gui.setupUi(box)
 		box.gui = gui
@@ -376,6 +376,7 @@ class NoteEditArea(QtGui.QScrollArea):
 		if RELOAD:reload(scratch)
 		## always clear before loading next note, so we can save any changes in time
 		##scratch.NOTEEDIT_clear(self)
+		self.gui._row7_sendMail.hide()
 		scratch.NOTEEDIT_load_note_in_form(self, note)
 
 	def load_replies(self, replies):
@@ -509,6 +510,7 @@ class Emailer(object):
 		self.emailThreads = []
 
 		self.mailWidget.hide()
+		self.gui.spinnerWidget.hide()
 
 		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
 		self.gui.button_send_mail.clicked.connect(self.sendMail)
@@ -517,8 +519,6 @@ class Emailer(object):
 		self.mailWidget.show()
 		self.mailWidget.setEnabled(True)
 
-##		'recipients' = ['jo@qvisten.no']
-		import qshot.api.mail as mail
 		from qshot.api._base import resolve_one_entity
 
 		note = resolve_one_entity('Note', self.parent._note_values)
@@ -531,12 +531,14 @@ class Emailer(object):
 		#mail.send_note_mail(self._note_values)
 
 	def sendMail(self):
+		import qshot.api.mail as mail
+		reload(mail)
+
 		self._sendingMail(True)
 		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
 
 		recipients = self.gui.email_recipients.getValue()
 		comment = self.gui.email_comment.text()
-		import qshot.api.mail as mail
 		obj = mail.send_note_mail(self.parent._note_values,
 		                          recipients,
 		                          qt_widget = self.parent,
