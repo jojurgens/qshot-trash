@@ -140,9 +140,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 	def get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
+import qshot.api.config2 as api_config2
+DBCONFIG = api_config2.Config2()
 
-
-DBCONFIG = qshot.dbconfig()
 class ProjectStatusColumn(qgrid_columns.Column):
 	_icon_class = qicons.ProjectStatusIcons
 	_defaults = {

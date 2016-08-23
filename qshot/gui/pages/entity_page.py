@@ -673,7 +673,7 @@ class EntityPage(object):
 		self.__log.debug('')
 		import qshot.api.task as api_task # lazy import
 		self.widget.setCursor(Qt.BusyCursor)
-		
+
 		saved_tasks = api_task.create_or_update(args['step'],
 		                                        args['entities'],
 		                                        return_entities = True,
@@ -1460,7 +1460,7 @@ class EntityPage(object):
 	def cmd_create(self):
 		self.__log.debug('')
 		def after_save(records):
-			new_ids = [r.id for r in records]
+			new_ids = [r['id'] for r in records]
 			# Just reloading won't work in some cases, so make a new filter whereby we
 			# load all currently loaded rows, plus the entity that was just created
 			load_ids = [x['id'] for x in self.ENTITY_LIST2]

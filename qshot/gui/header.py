@@ -737,7 +737,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 	def setup(self, MEGA):
 		self.APP = MEGA
 		self._noteCount = None,None
-		sleep_seconds = self.APP.dbconfig.get_default_gonna_refactor('NoteCountThread-sleep', default=10)
+		sleep_seconds = self.APP.dbconfig.get('NoteCountThread-sleep')
 		self.noteCountThread = NoteCountThread(self, sleep_seconds)
 		self.noteCountThread.got_count.connect(self.setCount)
 

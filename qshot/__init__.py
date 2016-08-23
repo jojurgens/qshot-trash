@@ -260,10 +260,6 @@ _rv_path_hack()
 # ------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
-def dbconfig():
-	import qshot.api.config as api_config
-	return api_config.Config()
-
 def playlist():
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
@@ -316,14 +312,6 @@ def find_one(*args, **kwargs):
 def _color_scheme():
 	import qshot.configg.gui as gnfgui
 	return gnfgui.SCHEME
-
-SETTINGS = None
-def userprefs(username=''): # nooooo
-	global SETTINGS
-	if not SETTINGS:
-		import qshot.api.config as _api_config
-		SETTINGS = _api_config.Config()
-	return SETTINGS.get_userprefs(username)
 
 def _pprintTooltip(widget, data, hello):
 	import pprint
@@ -603,9 +591,9 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 				for x in text:
 					fuckthis.append(str(x))
 				try:
-					print ''.join(fuckthis)	
+					print ''.join(fuckthis)
 				except:
-					print 'unicode error'	
+					print 'unicode error'
 
 	if flush:
 		try:

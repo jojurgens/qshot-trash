@@ -66,7 +66,7 @@ import requests
 import activity
 import asset
 import cache
-import config
+import config2
 import gallery
 import movie
 import note

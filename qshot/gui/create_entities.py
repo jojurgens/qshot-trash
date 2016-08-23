@@ -294,14 +294,14 @@ class CreateConfig(CreateEntity):
 	import qshot.ui.create.create_config_ui as ui_file
 
 	def _create_entities(self, **kwargs):
-		conf = api.config.Config().add(**kwargs)
+		import qshot.api.config2 as api_config2
+		conf = api_config2.Config2().add(**kwargs)
 		return [conf]
 
 
 class CreateUsers(CreateEntity):
 	entity_type = 'User'
 	ui_file = create_user_ui
-	#import qshot.api.config as _api_config
 
 	def _create_entities(self, firstname, lastname, **kwargs):
 		try:

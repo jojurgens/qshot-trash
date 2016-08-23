@@ -124,9 +124,6 @@ class Application(object):
 			self.engine = Engine(errorlogger=errorlogger)
 		self.engine._applications.append(self)
 
-##		import qshot.api.config as api_config
-##		self.dbconfig = api_config.Config()
-
 		if MAYA and not widget:
 			from qshot.qt import mayaWindow
 			self._parent_widget = mayaWindow()
@@ -157,10 +154,10 @@ class Application(object):
 	@property
 	def dbconfig(self):
 		if not self._dbconfig:
-			import qshot.api.config as api_config
-			self._dbconfig = api_config.Config()
+			import qshot.api.config2 as api_config2
+			self._dbconfig = api_config2.Config2()
 		return self._dbconfig
-	
+
 	def _install_commands(self):
 		"""Implement in subclass"""
 		self._commands = Commands()
@@ -561,7 +558,7 @@ class Application(object):
 					warnings.warn('restoreSettings not implemented')
 		except Exception as err:
 			warnings.warn(repr(err))
-			
+
 
 
 	def _startup_get_project(self, projectname):
