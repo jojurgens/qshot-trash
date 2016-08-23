@@ -168,7 +168,7 @@ def create(
 		if v:
 			if not hasattr(NOTE, k):
 				continue
-			if getattr(NOTE, k) is not None:
+			if getattr(NOTE, k) not in (None,''):
 				continue
 			setattr(NOTE, k, v)
 
