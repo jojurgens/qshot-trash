@@ -54,8 +54,13 @@ def purge_version(action, version):
 	if action == 'move':
 		dest = source.replace('N:/', 'R:/moved/N/').replace('n:/', 'R:/moved/N/')
 	else:
-		dest = source.replace('N:/', 'R:/purgatory/N/').replace('n:/', 'R:/purgatory/N/')
-		dest = source.replace('N:/', 'N:/.purgatory/').replace('n:/', 'N:/purgatory/')
+		dest = source.replace('N:/', 'R:/purgatory/N/')\
+		             .replace('n:/', 'R:/purgatory/N/')\
+		             .replace('P:/', 'R:/purgatory/P/')\
+		             .replace('p:/', 'R:/purgatory/P/')\
+		             .replace('G:/', 'R:/purgatory/G/')\
+		             .replace('g:/', 'R:/purgatory/G/') # idiot
+		#dest = source.replace('N:/', 'N:/.purgatory/').replace('n:/', 'R:/purgatory/')
 
 ##	# hahaha, such a joke
 	if 'R:/purgatory/N/knutsen/R:/' in dest:
@@ -121,8 +126,14 @@ def purge_version(action, version):
 
 	activity = m.Activity(code = actioned+'_version_%i' % version.id,
 		                  name = name,
+	                      group = 'version_purge',
 		                  project_id = version.project_id,
 		                  projectname = version.projectname,
+	                      entity_code = version.code,
+	                      entity_id = version.id,
+	                      shotname = version.shotname,
+	                      shot_code = version.shotname,
+	                      shot_id = version.shot_id,
 		                  text = text,
 		                  data = {'sourcedir': str(sourcedir),
 		                          'destdir': str(destdir),
@@ -133,11 +144,11 @@ def purge_version(action, version):
 	activity.add_to_session()
 	if action=='move':
 		version.status = 'moved'
-		version.path_root = 'R:/moved/N/knutsen'
+		#version.path_root = 'R:/moved/N/knutsen'
 		version.path_base = dest
 	else:
 		version.status = 'purged'
-		version.path_root = 'R:/purgatory/N/knutsen'
+		#version.path_root = 'R:/purgatory/N/knutsen'
 
 	version.path_base = dest#.replace(version.path_root,'')
 	version.commit()

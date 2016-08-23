@@ -3,7 +3,7 @@ import os as _os
 tm = time.time()
 from dicts import sdict as _sdict
 from qpath import Path
-_ROOT = Path(__file__).up(4) + '/icons/'
+_ROOT = r'C:/qvisten_pipeline/qshot-dev/icons/'
 
 class Icon(Path):
 	__cached_pixmaps__ = {}

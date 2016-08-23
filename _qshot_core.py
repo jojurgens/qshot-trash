@@ -421,6 +421,7 @@ class Application(object):
 				self.THINGS['popupThing'].hide()
 				self.THINGS['popupThing'].deleteLater()
 
+
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
 	                   closable=False, undoable=False, undo_callback=None, *x, **xx):
@@ -454,7 +455,7 @@ class Application(object):
 			parent = parent or window
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
-			if point:
+			if point is not None:
 				point = parent.mapFromGlobal(point)
 				popup.updatePosition(point=point)
 			else:
@@ -475,6 +476,8 @@ class Application(object):
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
 			popup.linkActivated.connect(undo_callback)
 		return popup
+
+
 
 	def setBusyCursor(self, restore=None):
 		"""Set the cursor to BusyCursor on App's window. Optionally run a timer

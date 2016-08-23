@@ -50,6 +50,7 @@ def create_if(project, shot, code, commit=True, data=None):
 		                    entity_code = take.code,
 		                    entity_type = 'Take',
 		                    entity_id = take.id,
+		                    group = 'take_created',
 		                    text = text,
 		                    data = data)
 		activity.created_by_str = username

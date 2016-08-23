@@ -1525,7 +1525,7 @@ class _FileExplorerTest(QWidget):
         self.label3 = QLabel()
         hlayout3.addWidget(self.label3)
         self.explorer.sig_option_changed.connect(
-           lambda x, y: self.label3.setText('option_changed: %r, %r' % (x, y)))
+			lambda x, y: self.label3.setText('option_changed: %r, %r' % (x, y)))
         self.explorer.open_parent_dir.connect(
             lambda: self.explorer.listwidget.refresh('..'))
 

@@ -321,7 +321,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
-				page = self.add_page(CONFIG.default_projects['no_project'], page_type)
+				page = self.add_page({'code': 'HACK SHIT'}, page_type)
 			else:
 				page = self.pages[page_type]
 		else:

@@ -21,12 +21,6 @@ The default estimate of how long each step on each sequence
 should take. This is calculated automatically by Qshot based
 on various mathematical rules.
 
-<b>Estimated Days:</b>
-The actual amount of time a sequence step has been given by the
-scheduling monkey (usually done in Microsoft Project). This will
-decrease as less and less time remains. The number is updated
-irregularly, so the column is hidden by default.
-
 <b>Worked Days:</b>
 The number of days that has been spent on a task step on <i>all</i>
  shots in a sequence. These numbers are extracted from Tripletex,
@@ -37,6 +31,12 @@ The number of days that remain on a task step on <i>all</i> shots in a
 sequence. This is calculated by subtracting the number of <i>Worked</i>
 days from the <i>Default</i> Days.
 """
+
+##<b>Estimated Days:</b>
+##The actual amount of time a sequence step has been given by the
+##scheduling monkey (usually done in Microsoft Project). This will
+##decrease as less and less time remains. The number is updated
+##irregularly, so the column is hidden by default.
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 

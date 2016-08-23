@@ -519,7 +519,6 @@ class ExportMovieWindow(MainWindow):
 				return (u'<font color=red>ÆØÅ error</font>', {})
 			else:
 				return (u'<font color=red>Error: %s</font>'%str(error), {})
-		print 'YEAH'
 
 		if isinstance(info, basestring):
 			return ('READ ERROR: '+info, {})
@@ -861,7 +860,8 @@ class ExportMovieWindow(MainWindow):
 		for s in shots:
 			entry = {} #  'audio_offset_seconds',
 			for k in ('audio', 'audio_offset_frames', 'output_dir', 'output_name',
-			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence'):
+			          'cut_in', 'cut_out', 'edit_in', 'edit_out', 'image_sequence',
+			          'info'):
 				entry[k] = s.get(k)
 
 			# PROJECT OVERRIDE - cheap solan hack fuck

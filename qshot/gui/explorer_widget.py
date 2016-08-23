@@ -321,7 +321,6 @@ class ExplorerWidget(QtGui.QWidget):
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
-		#return
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')

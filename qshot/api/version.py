@@ -3,6 +3,7 @@ from sqlalchemy.sql.expression import _BinaryExpression
 from qshot import Path as _Path
 import qshot.config_tasks as _config_tasks
 
+from qshot.config import default_projects
 __all__ = ['get_path', 'sort_by_step']
 
 def get_path(version, fullres=False,

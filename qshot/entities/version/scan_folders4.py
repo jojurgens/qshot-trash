@@ -917,6 +917,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 if __name__=='__main__':
 	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
+	# olsenbanden_2016 comp 'q004.0_s005.0
 	PRINT('scan_shot start', flush=True)
 	scan_shot(*sys.argv[1:])
 	#  C:/Python2x/python.exe "c:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"

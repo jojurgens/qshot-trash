@@ -463,11 +463,11 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 		if not whole_shitbang:
 			PRINT(('    Frame %i (%i/%i) - %s sec (%s)'
 			       % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem)),
-	      what = 'create_thumbnails_detailed')
+	              what = 'create_thumbnails_detailed')
 
 	PRINT(('    Exctracted %i movie frames in %s sec'
 	       % (len(frames), round(time.time()-TM, 3))),
-	      what = 'create_thumbnails_detailed')
+	       what = 'create_thumbnails_detailed')
 	return result
 
 

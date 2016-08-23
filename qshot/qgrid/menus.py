@@ -30,7 +30,7 @@ _icons = os.path.dirname(__file__) + '/ui/icons/'
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
-	def __init__(self, parent, APP_HACK):
+	def __init__(self, parent, APP_HACK=None):
 		super(BaseMenu, self).__init__(parent)
 		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)

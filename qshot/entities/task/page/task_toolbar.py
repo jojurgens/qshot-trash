@@ -25,6 +25,11 @@ class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
 		self.playback_menu_button.setDisabled(True)
 
 
+	def add_items_last(self):
+		self.tripLabel = tb3.TripleTexLabel(self)
+		self.addWidget(self.tripLabel)
+
+
 	def gridLoaded(self, sourceRows):
 		etype = [x['link_type'] for x in sourceRows]
 		isAsset = not sourceRows or list(set(etype)) == ['Asset']

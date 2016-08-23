@@ -299,6 +299,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		if cut['audio']:
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
+
 	return OPTIONS, playback_shots
 
 

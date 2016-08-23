@@ -233,91 +233,32 @@ class ScreenplayTab(QtGui.QWidget):
 		text = [x.sourcedata['screenplay'] for x in rows]
 		self.textEdit.setPlainText('\n\n'.join(text))
 
-class ActivityTab(QtGui.QWidget):
-	def __init__(self, parent, addTabCallback):
-		super(ActivityTab, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		from qshot.qt import QtWebKit
-		self.textEdit = QtWebKit.QWebView(self)
-		#self.textEdit.setAcceptRichText(True)
-		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		#self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
-
-		lab = QtGui.QLabel('History')
-		lab.setStyleSheet('font-size:14px;font-weight:bold')
-		lay.addWidget(lab)
-		lay.addWidget(self.textEdit)
-##		if addTabCallback:
-##			butt = QtGui.QPushButton('Duplicate tab')
-##			butt.clicked.connect(addTabCallback)
-##			lay.addWidget(butt)
-
-##	def parentPageSelectionChanged(self, view, rows):
-##		#import qshot.gui.pages.entity_page_SCRATCH as bab
-##		#reload(bab)
-##		self.load(view, rows)
-
-	def load(self, view, rows):
-		if not self.isVisible():
-			return
-		#print page, widget, view, rows
-		if not rows:
-			self.clear()
-			return
-		ids = [x.sourcedata['id'] for x in rows]
-
-		import qshot.api.activity as api_activity
-		reload(api_activity)
-		html = api_activity.get_html('Shot', ids)
-		self.textEdit.setHtml(html)
-
-	def clear(self):
-		self.textEdit.setHtml('')
-
-
-
-def addActivityTab(page, TAB):
+def addActivityTab(page, TAB, showDuplicateButton=True):
 	def addTab(*x):
-		widget = ActivityTab(TAB, addTab)
+		import qshot.apps.activity.activity_gui as gui
+		reload(gui)
+		if showDuplicateButton:
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
+		else:
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
+
 		TAB.addTab(widget,
-			       qicons.icons.history.QIcon, 'History')
+	               qicons.icons.history.QIcon, 'Activity')
+		if showDuplicateButton:
+			if not hasattr(TAB, 'INITIAL_TAB_COUNT'):
+				TAB.INITIAL_TAB_COUNT = TAB.count()
+			if TAB.count() > TAB.INITIAL_TAB_COUNT:
+				TAB.setCurrentIndex(TAB.count()-1)
 
 		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-		    lambda view, rows: widget.load(view, rows))
+	        lambda view, rows: widget.load(view, rows))
 		return widget
 	addTab()
-
-##if CONFIG.ASSTOOL_TEST:
-##	class AssToolTab(QtGui.QWidget):
-##		def __init__(self, parent, addTabCallback):
-##			super(AssToolTab, self).__init__(parent)
-##			lay = QtGui.QVBoxLayout(self)
-##
-##			lab = QtGui.QLabel('Asset Commands')
-##			lab.setStyleSheet('font-size:14px;font-weight:bold')
-##			lay.addWidget(lab)
-##
-##			lay.addWidget(QtGui.QPushButton('Open Asset Folder'))
-##			lay.addWidget(QtGui.QPushButton('Create Shitbang'))
-##			lay.addWidget(QtGui.QPushButton('Fuck Yeah'))
-##
-##			if addTabCallback:
-##				butt = QtGui.QPushButton('Duplicate tab')
-##				butt.clicked.connect(addTabCallback)
-##				lay.addWidget(butt)
-##
-##
-##	def addAssToolTab(page, TAB):
-##		def addTab(*x):
-##			widget = AssToolTab(TAB, addTab)
-##			TAB.addTab(widget,
-##				       qicons.apps.dragon_head16.QIcon, 'Commands')
-##
-##			page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-##				lambda view, rows: widget.load(view, rows))
-##			return widget
-##		addTab()
 
 
 
@@ -337,6 +278,7 @@ if __name__=='__main__':
 				        shot_id = shot.id,
 				        version_name = version.code,
 				        version_id = version.id,
+			            group = 'version_created',
 				        text = '')
 			activity.created_by_str = version.created_by_str
 			activity.created_at = version.created_at
@@ -349,6 +291,7 @@ if __name__=='__main__':
 		            entity_name = shot.code,
                     shotname = shot.code,
                     shot_id = shot.id,
+		            group = 'shot_created',
                     text = '')
 		activity.created_by_str = shot.created_by_str
 		activity.created_at = shot.created_at

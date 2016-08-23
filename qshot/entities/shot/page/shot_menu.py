@@ -46,15 +46,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Load All Shots in Sequence",
 	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_right_12,
+	                    icon = qicons2.arrow.thin_down_12,
 		                tooltip = qhelp.shot_load_all_shots_in_seq)
+
 		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
-			self.addSeparator()
+		self.addSeparator()
 
 		self.setup_version_actions()
+		self.addSeparator()
 		self.setup_path_actions()
 		self.addSeparator()
 
@@ -73,11 +75,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		           tooltip = qhelp.delete_shot,
 		                enabled=qshot.LOCATION!='external')
 
+
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
 	                    qicons2.actions.search,
 		                enabled=qshot.LOCATION!='external')
+
 
 	def addActions_editShot(self):
 		editMenu = QtGui.QMenu(self)
@@ -103,32 +107,32 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		return editMenu
 
 
-
 	def load_siblings(self, *x):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-	def open_version_folders(self, versions): # 58ej31 - this function exists in two places
-		# todo: move to cmd_open_dir?
-		if len(versions)>10:
-			self.signal_show_message.emit('warn', 'Too many folders selected',
-		                                  'Can\'t open more than 10 folders at a time')
-			return
 
-		missing = []
-		for version in versions:
-			pth = Path(version['path_root'],
-		               version['path_base']).parent
-			if pth.exists():
-				pth.startfile()
-			else:
-				missing.append(pth)
-			if missing:
-				missing = sorted(set(missing))
-				s = ['','s'][len(missing)>1]
-				self.signal_show_message.emit('warn', 'Not found',
-				                              'Could not find folder%s:\n%s' \
-				                             % (s, '\n'.join(missing)))
+##	def open_version_folders(self, versions): # 58ej31 - this function exists in two places
+##		# todo: move to cmd_open_dir?
+##		if len(versions)>10:
+##			self.signal_show_message.emit('warn', 'Too many folders selected',
+##		                                  'Can\'t open more than 10 folders at a time')
+##			return
+##
+##		missing = []
+##		for version in versions:
+##			pth = Path(version['path_root'],
+##		               version['path_base']).parent
+##			if pth.exists():
+##				pth.startfile()
+##			else:
+##				missing.append(pth)
+##			if missing:
+##				missing = sorted(set(missing))
+##				s = ['','s'][len(missing)>1]
+##				self.signal_show_message.emit('warn', 'Not found',
+##				                              'Could not find folder%s:\n%s' \
+##				                             % (s, '\n'.join(missing)))
 
 
 	def search_for_takes_hacky(self):
@@ -148,72 +152,30 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def scan_versions(self):
 		import qshot.gui.misc
 		qshot.gui.misc.scan_versions(self.selected)
-##		self.signal_show_message.emit('info', 'Searching',
-##	                    ('Searching for renders. \n'
-##	                     'Refresh the shotlist when the command window closes'))
 
 
 	def setup_path_actions(self):
 		self.__debug('')
-		import qshot.projectpaths.projectpaths as prp
-
 		d = self.first['sourcedata']
-		if d['projectname']=='solan2':
+		if d['project']['technique'] == 'Stop Motion':
 			return
+		projectpaths = self._projectpaths_from_selection()
 
-##		self.folderMenu = FolderMenu(self)
-##		shotOpenAction = self.folderMenu._open_shotfolder_action()
-##		self.addAction(shotOpenAction)
-##		self.addMenu(self.folderMenu)
+		self.folderMenu = FolderMenu(self, projectpaths)
+		#shotOpenAction = self.folderMenu._open_shotfolder_action()
+		#self.addAction(shotOpenAction)
+		self.addMenu(self.folderMenu)
+		self.setup_quicktime_actions()
 		self.addSeparator()
-		#self.setup_folder_actions()
-##		self.setup_quicktime_actions()
-##		if 'maya' in sys.executable:
-##			#self.setup_nuke_actions()
-##			self.setup_maya_actions()
-##		else:
-##			#self.setup_maya_actions()
-##			self.setup_nuke_actions()
-
-##		else:
-##			import qshot.solan.solan_projectpaths as prp
-##			projectpaths = prp.SolanProjectPaths(seqname=d['seqname'],
-##						                         shotname=shotname)
-##
-##			compdir = projectpaths.get('compdir')
-##			self.make_folder_action('Comp',
-##						            lambda x: self.open_dir(compdir, False))
-##
-##			if d['image_sequence'] and 'comp' in d['image_sequence']: # ugly hack
-##				comp_output = d['image_sequence']
-##			else:
-##				comp_output = projectpaths.get('image_sequence_comp').parent
-##
-##			self.make_folder_action('Comp output',
-##						            lambda x: self.open_dir(comp_output))
 
 
-
-##	def setup_quicktime_actions(self):
-##		self.__debug('')
-##		folders_submenu = QtGui.QMenu(self)
-##		folders_submenu.setTitle('Quicktime')
-##		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
-##		self.addAction(folders_submenu.menuAction())
-##		getpath = self.projectpaths.get
-##
-##		for name, key, path in (
-##	        ('Shot Anim movie',  'movie_shot_anim',   getpath('movie_shot',step='block')),
-##	        ('Shot Render movie','movie_shot_render', getpath('movie_shot',step='light')),
-##	        ('Shot Comp movie ', 'movie_shot_comp',   getpath('movie_shot',step='comp')),
-##	        ('','',''),
-##	        ('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
-##	        ('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
-##	        ('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))):
-##			if name == '':
-##				folders_submenu.addSeparator()
-##			else:
-##				makeAction(folders_submenu, name, lambda x, pth=path: os.startfile(pth), icon=qicons2.filetypes.mov, enabled=path.exists())
+	def setup_quicktime_actions(self):
+		self.__debug('')
+		folders_submenu = QuicktimeMenu(self, self.projectpaths)
+		folders_submenu.setTitle('Quicktime')
+		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
+		self.addAction(folders_submenu.menuAction())
+		#getpath = self.projectpaths.get
 ##
 ##	def setup_maya_actions(self):
 ##		self.__debug('')
@@ -294,18 +256,38 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			Path().tempfile(suffix='.bat').write(cmd).startfile()
 
 
+	def _projectpaths_from_selection(self):
+##		d = self.first['sourcedata']
+##		import qshot.projectpaths.projectpaths as projectpaths
+##		self.projectpaths = projectpaths.ProjectPaths(d['projectname'],
+##		                                              d['seqname'], d['code'],
+##		                                              shotdir=d['path_root'])
+		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
+		return self.projectpaths
 
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):
-	def __init__(self, parent):
+	_icons = {
+	    'current_version': qicons.folders.folder_imseq,
+	    'output_anim':     qicons.folders.folder_imseq,
+	    'output_render':   qicons.folders.folder_imseq,
+	    'output_comp':     qicons.folders.folder_imseq,
+	    'animdir':         qicons.folders.folder_maya,
+	    'lightdir':        qicons.folders.folder_maya,
+	    'compdir':         qicons.folders.folder_nuke,
+	    'default':         qicons.filetype_folder_open
+ }
+
+	def __init__(self, parent, projectpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
 		self.setIcon(qicons2.filetype_folder_open.getQIcon())
 
-		d = parent.first['sourcedata']
-		self.projectpaths = self._ProjectPaths(d['projectname'],
-		                                       d['seqname'], d['code'],
-		                                       shotdir=d['path_root'])
+##		d = parent.first['sourcedata']
+		self.projectpaths = projectpaths
+##		self._ProjectPaths(d['projectname'],
+##		                                       d['seqname'], d['code'],
+##		                                       shotdir=d['path_root'])
 
 	def _open_shotfolder_action(self):
 		ff = self.make_folder_action3
@@ -314,37 +296,47 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		return ff(self, 'Open Main Shot Folder', shotfolder,
 		          enabled = Path(shotfolder).exists())
 
-	def setup_folder_actions(self):
+	def setup_folder_actions(self, slected=None, shotSelected=True):
 		#self.__debug('')
+		[self.removeAction(ac) for ac in self.actions()]
 		ff = self.make_folder_action3
-		d = self.parent().first['sourcedata']
+		#d = self.parent().first['sourcedata']
 
-##		shotfolder = d['path_root'] or self.projectpaths.get('shotdir')
-##		ff(self, 'Open Main Shot Folder', shotfolder, enabled = Path(shotfolder).exists())
-##
-##		folders_submenu = self
-##		self.addAction(folders_submenu.menuAction())
+		for name, key, path, enable in (
+		    ('Open Sequence Folder', 'seqdir',          '', True),
+		    ('Open Shot Folder',     'shotdir',         '', shotSelected),
+		    ('Open Current Version', 'current_version', '', shotSelected),
+		    ('','','',''),
+		    ('Open Anim Folder',     'animdir',         '', True),
+		    ('Open Light Folder',    'lightdir',        '', shotSelected),
+		    ('Open Comp Folder',     'compdir',         '', shotSelected),
+		    ('','','',''),
+	        ('Playblast Output',     'output_anim',     '', shotSelected),
+	        ('Render Output',        'output_render',   '', shotSelected),
+	        ('Comp Output ',         'output_comp',     '', shotSelected)
+		    ):
+			if not name:
+				self.addSeparator()
+				continue
+			if key=='current_version':
+				if shotSelected:
+					try:
+						versions = [row['sourcedata']['version_latest'] \
+							        for row in self.parent().selected
+							        if row['sourcedata']['version_latest']]
+					except:
+						# FolderButtonMenu hack 38201
+						versions = [x['version_latest']  for x in slected
+							        if x['version_latest']]
 
-##		animdir = self.projectpaths.get('animdir')
-##		ff(folders_submenu, 'Open Anim Folder', animdir, enabled=animdir.exists())
-##
-##		compdir = self.projectpaths.get('compdir')
-##		ff(folders_submenu, 'Open Comp Folder', animdir, enabled=compdir.exists())
 
-		for name, key, path in (
-		    ('Open Anim Folder', 'animdir', ''),
-		    ('Open Comp Folder', 'compdir', ''),
-	        ('Playblast Output', 'output_anim', 'XXXblast_dir'),
-	        ('Render Output', 'output_render', 'XXXrend_dir'),
-	        ('Comp Output ', 'output_comp', 'XXXcomp_dir')):
-			path = path or self.projectpaths.get(key)
-			ff(self, name, path, enabled=Path(path).exists())
-
-		versions = [row['sourcedata']['version_latest'] \
-	                for row in self.parent().selected if row['sourcedata']['version_latest']]
-
-		shot_actions._action_open_version_folders(self, versions,
-		                                          'Open Current Version')
+					shot_actions._action_open_version_folders(self, versions,
+						                                      'Open Current Version')
+			else:
+				path = path or self.projectpaths.get(key)
+				ff(self, name, path,
+				   icon = self._icons.get(key, self._icons['default']),
+				   enabled = enable and Path(path).exists())
 
 		if CONFIG.debug['show_menu_labels']:
 			makeAction(self, 'm-98986')
@@ -352,3 +344,90 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def showEvent(self, event):
 		self.setup_folder_actions()
 		super(FolderMenu, self).showEvent(event)
+
+
+
+class QuicktimeMenu(QtGui.QMenu):
+	def __init__(self, parent, projectpaths):
+		super(QuicktimeMenu, self).__init__(parent)
+		self.projectpaths = projectpaths
+
+	def setupActions(self):
+		[self.removeAction(ac) for ac in self.actions()]
+		getpath = self.projectpaths.get
+		for name, key, path in (
+	        ('Movie Folder',  'editdir',   getpath('movie_shot', step='block').parent.parent),
+	        ('','',''),
+	        ('Shot Anim movie',  'movie_shot_anim',   getpath('movie_shot',step='block')),
+	        ('Shot Render movie','movie_shot_render', getpath('movie_shot',step='light')),
+	        ('Shot Comp movie ', 'movie_shot_comp',   getpath('movie_shot',step='comp')),
+	        #('','',''),
+	        #('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
+	        #('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
+	        #('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
+	        ):
+			if name == '':
+				self.addSeparator()
+			else:
+				callback = os.startfile if key=='editdir' else self.startfile
+				makeAction(self, name,
+			               lambda x, pth=path, cb=callback: cb(pth),
+			               icon = (qicons.filetype_folder_open
+			                       if key=='editdir' else qicons2.filetypes.mov),
+			               enabled=path.exists())
+
+	def showEvent(self, event):
+		self.setupActions()
+		super(QuicktimeMenu, self).showEvent(event)
+
+	def startfile(self, filepath):
+
+		# todo: pref for which app
+		import subprocess
+		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
+		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
+		subprocess.Popen(command)
+
+##	def openfolder(self, filepath):
+##		# todo: pref for which app
+##		import subprocess
+##		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
+##		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
+##		subprocess.Popen(command)
+
+
+class FolderButtonMenu(FolderMenu):
+	def __init__(self, parent):
+		QtGui.QMenu.__init__(self, parent)
+		self.APP = qshot._get_app_from_parent(parent)
+		self.quickTimeMenu = QuicktimeMenu(self, None)
+
+	def showEvent(self, event):
+		QtGui.QMenu.showEvent(self, event)
+		#super(FolderButtonMenu, self).showEvent(event)
+		slected = self.APP.page().selectedEntities()
+		shotSelected = True
+		if not slected:
+			# This makes the button work with FIRST shot, which of course is pretty stupid
+			shotSelected = False
+			slected = sorted(self.APP.page().ENTITY_LIST2,
+			                 key=lambda x: x['code'])
+		self.projectpaths = _projectpaths_from_selected(slected[0])
+		self.setup_folder_actions(slected, shotSelected)
+
+		self.addSeparator()
+		self.quickTimeMenu.projectpaths = self.projectpaths
+		self.quickTimeMenu.setupActions()
+		for ac in self.quickTimeMenu.actions():
+			#shotOpenAction = self.folderMenu._open_shotfolder_action()
+			self.addAction(ac)
+
+
+
+def _projectpaths_from_selected(entity):
+	import qshot.projectpaths.projectpaths as projectpaths
+	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
+                                                  entity['seqname'],
+	                                              entity['code'],
+                                                  shotdir=entity['path_root'])
+	return 	projectpaths

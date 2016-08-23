@@ -191,7 +191,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	_read_notes     = sq.Column(sq.String(777), nullable=True)
+	_read_notes     = sq.Column(sq.String(6666), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
@@ -812,15 +812,15 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Note')
 
-	author         = sq.Column(sq.String(64), nullable=True)
-	status         = sq.Column(sq.String(16), nullable=True)
-	closed         = sq.Column(sq.Boolean, nullable=True)
-	type           = sq.Column(sq.String(16), nullable=True)
-	linked_entity_type = sq.Column(sq.String(16), nullable=True)
-	link_code      = sq.Column(sq.String(256), nullable=True)
-	step           = sq.Column(sq.String(16), nullable=True)
-	subject        = sq.Column(sq.String(256), nullable=True)
-	content        = sq.Column(sq.String(4444), nullable=True)
+	author         = sq.Column(sq.String(64),     default='')
+	status         = sq.Column(sq.String(16),     default='')
+	closed         = sq.Column(sq.Boolean,        default=0)
+	type           = sq.Column(sq.String(16),     default='')
+	linked_entity_type = sq.Column(sq.String(16), default='')
+	link_code      = sq.Column(sq.String(256),    nullable=True)
+	step           = sq.Column(sq.String(16),     default='')
+	subject        = sq.Column(sq.String(256),    nullable=True)
+	content        = sq.Column(sq.String(4444),   nullable=True)
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 

@@ -129,7 +129,7 @@ CONFIG = _(
                         'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'look', 'rig', 'wtg', 'rdy', 'ip', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
+             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
         ),
         solan2 = _(

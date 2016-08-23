@@ -48,7 +48,7 @@ def get_qknobs(node):
 
 	return knobs
 
-
+# DEPRECATED:
 def get_layer(qReadNode, **kwargs):
 	print '[qread] - get_layer(%s, **%s)' % (qReadNode.name(), kwargs)
 	if NUKE_SKIP_QREAD:

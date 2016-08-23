@@ -893,7 +893,10 @@ class Controller(QtCore.QObject):
 					qsettings.setValue('selected', slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
+
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
+		if self._name=='HACK SHIT-Note/HACK SHIT':
+			qsettings.setValue('2.6.2 hack', 'fuck you')
 		qsettings.endGroup()
 
 

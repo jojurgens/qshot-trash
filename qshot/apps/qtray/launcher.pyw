@@ -1,56 +1,41 @@
-import os, sys, time, subprocess, socket
+import os, sys, time, subprocess
+import socket
+import __main__
 TM = time.time()
 # ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
+# set sys.path
+import imp
+x = os.path.dirname(__file__)
+while os.path.basename(x) != 'qshot':
+	x = os.path.dirname(x)
+imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
 import qshot
 from qshot import PYTHON, PYTHONW
 import qshot.icons2 as qicons
+import qshot.icons2 as qicons2
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 
-def _get_maya_versions():
-	try:
-		import imp
-		x = imp.load_module('qtray_maya_versions',
-		                    *imp.find_module('qtray_maya_versions',
-		                                     [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
-		MAYA_VERSIONS = x.MAYA_VERSIONS
-
-	except:
-		MAYA_VERSIONS = [
-		    ['Maya 2016',      r"S:\pipeline\programfiles\maya2016_current.bat"],
-		    ['separator',      'separator'],
-		    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
-		    #['Odd Qscripts 2', r'N:\Odd\maya2016_odd_qs2.bat'],
-		    ['separator',      'separator'],
-		    ['Olsenbanden',    r"P:\olsenbanden_2016\maya2016_olsen.bat"],
-		    ['separator',      'separator'],
-		    ['Elias',          r'N:\elias\maya2016_elias.bat'],
-		    ['Elias Beta',     r'N:\elias\maya2016_elias_beta.bat'],
-		    #['Elias Qscripts 2',r'N:\elias\maya2016_elias_qs2.bat'],
-		    ['separator',      'separator'],
-		    #['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsber_kda.bat'],
-		    ['separator',      'separator'],
-		    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
-		    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
-		    ['separator',      'separator'],
-		    ['Maya 2014',      r"S:\pipeline\programfiles\maya2014_current.bat"],
-		    ['Qscripts Beta',  r"s:\pipeline\programfiles\maya2016_beta.bat"],
-		    ['No Scripts',     r"s:\pipeline\programfiles\maya2016_no_scripts.bat"]]
-	return MAYA_VERSIONS
-
 import qshot.apps.qtray.ui.launcher_ui as ui
 
+POPUPWIDGET = (__name__!='__main__' 
+               and not getattr(__main__, 'CX_FREEZE', False))
+POPUP_MAXIMUM_WINDOW_HEIGHT = 300
 
+if POPUPWIDGET:
+	import qshot.qt.projexui.xpopupwidget as xpopupwidget
+	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
+		pass
+else:
+	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
+		pass
+	
+	
 PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
 if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
@@ -60,6 +45,7 @@ if os.path.exists('c:/python27/qvisten_pythons/qtake.exe'):
 QSHOT = qshot.ROOT
 OMNIBAR = False
 NUKE_BAT = r'\\qfile01\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
+
 
 PROGRAMS  = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
@@ -189,26 +175,17 @@ PROGRAMS  = {
     }
 }
 
-POPUPWIDGET = True
-POPUP_MAXIMUM_WINDOW_HEIGHT = 300
-
-if __name__=='__main__':
-	POPUPWIDGET = False
-
-if POPUPWIDGET:
-	import qshot.qt.projexui.xpopupwidget as xpopupwidget
-	class _base(xpopupwidget.XPopupWidget):#, ui.Ui_MainWindow):
-		pass
-else:
-	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
-		pass
-
 class QLaunch(_base):
-	def __init__(self, parent, standalone=POPUPWIDGET, solan=True, moveStuffLala=True):
+	def __init__(self, parent=None, standalone=POPUPWIDGET, 
+	             solan=True, moveStuffLala=True, cx_freeze=False):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
 		self._moveStuffLala = moveStuffLala
+		self._cx_freeze = cx_freeze
+		if cx_freeze:
+			global POPUPWIDGET
+			POPUPWIDGET = False
 
 		self.platform = 'win'
 		if POPUPWIDGET:
@@ -248,8 +225,12 @@ class QLaunch(_base):
 			self.gui.b_tearoff.hide()
 			self.gui.b_close.hide()
 			set_windows_app_id('QLaunch')
-
-		self.gui.l_qlaunch.setToolTip('<font color=black><b>%s</b><br><br>%s' % (__file__, '<br>'.join(sys.path)))
+			
+		self.gui.l_qlaunch.setToolTip(('<font color=black>'
+		                               '<b>Executable:</b> %s<br><br>'
+		                               '<b>Script:</b> %s<br><br>'
+		                               '%s')\
+		                              % (sys.executable, __file__, '<br>'.join(sys.path)))
 
 		self.setContentsMargins(0,0,0,0)
 		self.gui.centralwidget.setContentsMargins(0,0,0,0)
@@ -489,12 +470,15 @@ class QLaunch(_base):
 		super(QLaunch, self).show()
 		QtGui.QApplication.processEvents() # ok
 		w,h = self.width(), self.height()
-		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
-		print 'widthh/height    ', w,h
-		#chrome_w = [20, 2][POPUPWIDGET]
-		#chrome_h = [40, 0][POPUPWIDGET]
-		self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
-		          availableGeometry.height() - h - [40,1][POPUPWIDGET])
+##		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
+##		print 'widthh/height    ', w,h
+##		#chrome_w = [20, 2][POPUPWIDGET]
+##		#chrome_h = [40, 0][POPUPWIDGET]
+		if self._cx_freeze:
+			self.move(0, availableGeometry.height() - h - 40)			
+		else:
+			self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
+				      availableGeometry.height() - h - [40,1][POPUPWIDGET])
 		self.raise_()
 		self.setFocus()
 
@@ -507,7 +491,7 @@ class QLaunch(_base):
 		self.omnibar.somethingSelected.connect(self._on_shot_selected)
 		#omnibar_widget.setupCompletion(loader1)
 		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
-		self.gui.widget_2.layout().insertWidget(2, Separator(self))
+		self.gui.widget_2.layout().insertWidget(2, Separator())
 ##		else:
 ##			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
 ##				getattr(self, x).hide()
@@ -519,7 +503,7 @@ class QLaunch(_base):
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
-			if POPUPWIDGET:
+			if POPUPWIDGET or CX_FREEZE:
 				pass
 			self.hide()
 		else:
@@ -531,19 +515,22 @@ class QLaunch(_base):
 		#func = globals().get('launch_'+what)
 		#if func:
 		#	func(what, self)
-		if POPUPWIDGET: self.hide()
+		if POPUPWIDGET: 
+			self.hide()
 
 	def _launch_qsubmit(self, *x):
 		if 'qshot-dev' in __file__:
 			startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_page.py")
 		else:
 			startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
-		if POPUPWIDGET: self.hide()
+		if POPUPWIDGET: 
+			self.hide()
 
 	def _launch_qwiki(self, *x):
 		import webbrowser
 		webbrowser.open_new_tab('http://qwiki')
-		if POPUPWIDGET: self.hide()
+		if POPUPWIDGET:
+			self.hide()
 
 
 def startfile(path, widget=None, write_bat=False):
@@ -577,7 +564,8 @@ def launch_qube(version, widget=None):
 		startfile(stuff.PATHS['qube_artistview'], widget)
 	else:
 		startfile(stuff.PATHS['qube_wranglerview'], widget)
-	if POPUPWIDGET: widget.hide()
+	if POPUPWIDGET: 
+		widget.hide()
 
 
 def launch_something(what, version, widget):
@@ -603,26 +591,18 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
-		def fuckThisShit():
-			import qshot.apps.published.published_window as pub
-			self.fuckWindow = pub.PublishedWindow(parent, None)
-			self.fuckWindow.show()
-
-		qth.makeAction(self, 'QLoad 2',
-		               lambda *x: os.startfile(r"c:\qvisten_pipeline\qshot-dev\qshot\apps\published\published_window.py"),
-		               icon=qicons.qshot.load4)
+		qth.makeAction(self, 'Tripletex Sync',
+		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
+		               icon=qicons2.logos.tripletex_16)
 
 		qth.makeAction(self, 'QConfig',
-		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.pyw"),
-		               icon=qicons.actions.config_dark)
-
+		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
+		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'QPuters',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\computer\page\computer_page.py"),
-		               icon=qicons.actions.config_dark)
-
+		               icon=qicons2.actions.config_dark)
 		qth.makeAction(self, 'Restore Qshot defaults', self._qshot_restore,
 		               icon = qicons.film.clapper_red)
-
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
 		self.addMenu(self._qtrayMenu.menus['Programs'])
@@ -652,11 +632,11 @@ class ToolsMenu(QtGui.QMenu):
 
 	def _qshot_restore(self, *x):
 		self._restore_reply = QtGui.QMessageBox.question(self,
-			                                'Restore Setting',
-			                                ('This will restore all of Qshot\'s default settings setttings. \n'
-			                                 'You should only use this if Qshot crashes during startup.\n'
-			                                 'Do you want to continue?'),
-			                                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		                                                 'Restore Setting',
+		                                                 ('This will restore all of Qshot\'s default settings setttings. \n'
+		                                                  'You should only use this if Qshot crashes during startup.\n'
+		                                                  'Do you want to continue?'),
+		                                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 		if self._restore_reply==QtGui.QMessageBox.Yes:
 			import qshot.gui.main
 			import subprocess
@@ -673,78 +653,49 @@ class MayaMenu(QtGui.QMenu):
 		self.clear()
 		self.parent()._setup_maya_menu()
 		super(MayaMenu, self).showEvent(event)
+		
+		
 
-
-
-def qlaunchButton(parent):
-	qtrayIcon = qicons.qvistenIcons.qvistenGreen
-	qtrayIcon = qicons.qvistenIcons.qvisten_bw
-	#qtrayIcon = qicons.launcher.launch
-	qtrayIcon = qicons.qvistenIcons.qvisten_bw
-	qlaunchButton = QtGui.QPushButton()
-	qlaunchButton.setIcon(qtrayIcon.getQIcon())
-	qlaunchButton.setFlat(True)
-	qlaunchButton.resize(30, 36)
-	qlaunchButton.setToolTip('Show Qlaunch')
-	qlaunchButton.setStatusTip('Show Qlaunch')
-	qlaunchButton.setStyleSheet('color:rgb(100,100,100)')
-	qlaunchButton.clicked.connect(lambda *x: buildParentedLauncher(parent, qlaunchButton))
-	return qlaunchButton
-
-
-def buildParentedLauncher(parent, button):
-	"""Build a QLaunch widget as child of another widget, for example Qshot window"""
-	top = button.topLevelWidget()
-	if not parent.launcher:
-		launch = parent.launcher = QLaunch(top)#, moveStuffLala=False)
-		launch.setAnchor(launch.Anchor.TopCenter)
-		launch.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
-		launch.setStyleSheet("background-color:rgb(55,55,55)")
-		launch.gui.widget.setStyleSheet("background-color:rgb(35,35,35)")
-	else:
-		launch = parent.launcher
-	if launch.isVisible():
-		launch.hide()
-		return
-
-	launch.show()
-	availableGeometry = QtGui.QDesktopWidget().availableGeometry()
-
-	pos = button.pos()
-##	pos = QtGui.QCursor().pos()
-	pos = top.mapToGlobal(pos)
-##	print 'BUTT POS', pos
-##	#pos = launch.mapFromGlobal(pos)
-##	#pos = top
-##	print 'MOVE POS', pos
-##	#pos = QtCore.QPoint((pos.x()-launch.width()/2) + 3,
-##	#                    pos.y())#+383
-	if availableGeometry.height() - pos.y() > launch.height()-50:
-		# position below
-		pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
-		                    pos.y() + 20)
-		launch.setAnchor(xpopupwidget.XPopupWidget.Anchor.TopCenter)
-
-	else:
-		# position above
-		pos = QtCore.QPoint((pos.x()-launch.width()/2) + 15,
-		                    pos.y() - launch.height())#+383
-		launch.setAnchor(xpopupwidget.XPopupWidget.Anchor.BottomCenter)
-
-	parent.launcher.move(pos)
+def _get_maya_versions():
 	try:
-		# if in Qshot window
-		parent.parent().config_global.save()
+		import imp
+		x = imp.load_module('qtray_maya_versions',
+		                    *imp.find_module('qtray_maya_versions',
+		                                     [r'S:\pipeline\qscripts\qscripts_current\qscripts']))
+		MAYA_VERSIONS = x.MAYA_VERSIONS
+
 	except:
-		pass
-	return launch
+		MAYA_VERSIONS = [
+		    ['Maya 2016',      r"S:\pipeline\programfiles\maya2016_current.bat"],
+		    ['separator',      'separator'],
+		    ['Odd',            r'N:\Odd\maya2016_odd.bat'],
+		    #['Odd Qscripts 2', r'N:\Odd\maya2016_odd_qs2.bat'],
+		    ['separator',      'separator'],
+		    ['Olsenbanden',    r"P:\olsenbanden_2016\maya2016_olsen.bat"],
+		    ['separator',      'separator'],
+		    ['Elias',          r'N:\elias\maya2016_elias.bat'],
+		    ['Elias Beta',     r'N:\elias\maya2016_elias_beta.bat'],
+		    #['Elias Qscripts 2',r'N:\elias\maya2016_elias_qs2.bat'],
+		    ['separator',      'separator'],
+		    #['Kongsberg KDA',  r'P:\kongsberg_kda\maya2016_kongsber_kda.bat'],
+		    ['separator',      'separator'],
+		    ['Knutsen',        r'N:\knutsen\maya2014_Knutsen.bat'],
+		    ['Knutsen/Arnold', r'N:\knutsen\maya2014_Knutsen_with_License.bat'],
+		    ['separator',      'separator'],
+		    ['Maya 2014',      r"S:\pipeline\programfiles\maya2014_current.bat"],
+		    ['Qscripts Beta',  r"s:\pipeline\programfiles\maya2016_beta.bat"],
+		    ['No Scripts',     r"s:\pipeline\programfiles\maya2016_no_scripts.bat"]]
+	return MAYA_VERSIONS
 
-
-if __name__ == "__main__":
+def main(cx_freeze=False):
 	import sys
-	qapp = QtGui.QApplication(sys.argv)
-	window = QLaunch(None)
+	app = QtGui.QApplication(sys.argv)
+	window = QLaunch(cx_freeze=cx_freeze)
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
-	print 'Loaded QLaunch in %s secs' % round(time.time()-TM, 3)
-	sys.exit(qapp.exec_())
+	print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
+	app.exec_()
+	sys.exit(0)
+	
+if __name__ == "__main__":
+	main()

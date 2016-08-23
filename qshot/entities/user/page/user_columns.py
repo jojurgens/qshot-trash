@@ -29,13 +29,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('email',         '',            'str',   True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),
 			('phone',         '',             'str',  True,     {'multiEdit':True}),
+			#('shotgun_status','',             'str',  True,     {'hidden': not IS_DEV}),
+			#('tag_str',       'Tags',         'str',  True,     {'wordwrap':True}),
 			('active',        '',             'bool',  True,    None),
-		    ('long_gone',     '',             'bool',  True,    None),
-		    ('intern',     '',                'bool',  True,    None),
-			('assign_tasks',  '',             'bool',  True,    {}),
-		    #('superuser',     '',             'bool',  True,    {'hidden':True}),
-		    #('poweruser',     '',             'bool',  True,    {'hidden':True}),
-		    ('location',      '',             'str',  True,     None),
+		    ('long_gone',     '',             'bool',  True,    {}),
+		    ('assign_tasks',  '',             'bool',  True,    {}),
+		    ('location',      '',             'str',  True,     {}),
 		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]

@@ -6,7 +6,7 @@ By default, LOGGING is set to False, in which case we just use an empty lambda
 in place of log.debug, log.warn, etc. This saves us several function calls on
 each call to the logging system.
 """
-import time, sys, os, socket
+import time, sys, os, socket, types
 import qshot
 
 

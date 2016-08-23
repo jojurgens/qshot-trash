@@ -355,7 +355,7 @@ class ViewManager(object):
 
 
 	def selectRowsById(self, ids, emit_selection_changed=False,
-	                   highlight=0, highlightColor=None):
+	                   highlight=0, highlightColor=None, limit=666):
 		self.selectRowsByKey('id', ids, emit_selection_changed,
 		                     highlight, highlightColor)
 
@@ -391,7 +391,9 @@ class ViewManager(object):
 					                   duration=highlight, blockSignals=True)
 
 		view.clearSelection(blockSignals=True)
-		view.selectRows(indexes, blockSignals=blockSignals)
+		
+		if limit is None or indexes <= limit:
+			view.selectRows(indexes, blockSignals=blockSignals)
 
 
 	def selectAll(self):

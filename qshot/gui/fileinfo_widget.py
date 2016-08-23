@@ -33,6 +33,8 @@ class FileInfoWidget(QtGui.QWidget):
 	def __init__(self, parent, app_id):
 		super(FileInfoWidget, self).__init__(parent)
 		self.main_layout = QtGui.QVBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		self.main_layout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout)
 
 		self.treewidget = InfoTreeWidget(self)
@@ -156,11 +158,16 @@ class FileInfoWidget(QtGui.QWidget):
 
 
 	def set_maya_info(self, path):
-		from qshot.programs.maya import scene
+		import qshot.programs.maya.scene as scene
 		mscene = scene.MayaScene(path)
 		tm = time.time()
 		cameras = mscene.getCameras()
-		print 'read cameras',round(time.time()-tm, 3); tm = time.time()
+		cameras2 = qshot.sdict()
+		for name, data in cameras.items():
+			camstr = []
+			for k in sorted(data.keys()):
+				camstr.append('%s: %s' % (k, data[k]))
+			cameras2[name] = ' - '.join(camstr)
 		#shots = mscene.readShots()
 
 		references = mscene.getReferences()
@@ -184,7 +191,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 		print 'READ MAYA SCENE', time.time()-tm
 
-		self.treewidget.fill_maya(fileinfo, framerange, cameras, references, requires)
+		self.treewidget.fill_maya(fileinfo, framerange, cameras2, references, requires)
 
 		self.treewidget.show()
 		self.text.hide()
@@ -272,12 +279,11 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 
 		fileinfo['range timeline'] = fileinfo['range animation'] = 'error'
 		if framerange:
-			if framerange['min'] is not None and framerange['max'] is not None:
+			if framerange.get('min') is not None and framerange.get('max') is not None:
 				fileinfo['range timeline'] = '%i-%i' % (framerange['min'], framerange['max'])
-			if framerange['min'] is not None and framerange['max'] is not None:
 				fileinfo['range animation'] = '%i-%i' % (framerange['ast'], framerange['aet'])
 		references = sdict(dict((k, v['path']) for k,v in references.items()))
-		cameras = sdict(dict((x[0], x[1]) for x in cameras))
+		##cameras = sdict(dict((x[0], x[1]) for x in cameras))
 
 		if ROTFYLLING:
 			rootitem = QtGui.QTreeWidgetItem (self);

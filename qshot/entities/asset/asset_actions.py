@@ -416,7 +416,7 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 		if not masterfile.exists():
 			QtGui.QMessageBox.critical(self.parent(),
 			                'Error' + ['',' d231'][CONFIG.LOCATE],
-			                "The default master file - %s - could not be found"%masterfile,
+			                "The default dev file - %s - could not be found"%masterfile,
 			        QtGui.QMessageBox.Ok)
 		else:
 
@@ -459,7 +459,7 @@ def taskmenu_asset_commands__doThatShit(self, operation, selectedRows=None):
 
 def explorer_load(operation, files):
 	print "explorer_load('%s', %s)" % (operation, files)
-	for path in [files[0]]:
+	for path in [files[0]]: # load image unto poly plane - only when inside Maya
 		path = Path(path)
 		pathstr = unicode(path).replace('\\','/')
 		if path.filetype == 'image':

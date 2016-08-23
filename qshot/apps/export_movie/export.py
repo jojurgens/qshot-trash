@@ -109,6 +109,7 @@ class ExportMovies(object):
 
 	def get_commands(self):
 		self.__debug('')
+		reload(rv)
 
 		commands = []
 		rv_options = dict((k,v) for k, v in self.args_rv.items() if v!=-1)
@@ -130,7 +131,6 @@ class ExportMovies(object):
 				output = os.path.join(s['output_dir'], s['output_name'])
 
 				#Path(s['output_dir']).mkdir() # just to be on the safe side
-
 				RV = rv.Rv(INPUT=[s],
 				           rvio_overlay=self.args['OVERLAY'],
 				           **rv_options)
