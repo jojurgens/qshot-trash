@@ -61,10 +61,10 @@ class Email(object):
 		    'attachments': data['attachments'],
 		}
 
-		mail['to'] = ','.join(['"Qshot" <qshotmail@gmail.com>',
-		                       '"TerjeTorsk" <jo@qvisten.no>',
-		                       '"SugahDaddy" <jojurgens@gmail.com>',
-		                       '"FuckFace" <jojurgens@hotmail.com>'])
+##		mail['to'] = ','.join(['"Qshot" <qshotmail@gmail.com>',
+##		                       '"HerrBolle" <jo@qvisten.no>',
+##		                       '"SugahDaddy" <jojurgens@gmail.com>',
+##		                       '"TerjeTorsk" <jojurgens@hotmail.com>'])
 		pprint.pprint(mail)
 		return mail
 

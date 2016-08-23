@@ -1,5 +1,5 @@
-2.6.2-b1
-2.6.2-b1
+2.6.2
+2.6.2
 doc:2.6
 released:2016-05-27
 
@@ -7,7 +7,8 @@ released:2016-05-27
 
 2.6.2
 
-* ACTIVITY panel - still testing; hidden from most users
+* Note email
+* Activity panel - still testing; hidden from most users
 * SmCuts tab for Elias audio.
   - Not fully implemented. Next movie
   - ColumnConfig add hidden to config definition
@@ -24,7 +25,10 @@ released:2016-05-27
     Hide sidePanel tabs - only show FileInfo
     Downport App.showPopupThing() - used by ExplorerWidget
     bugfix shot folder loading - commercials seq/shot based anim dir
-* Maya read_ascii - Only read first 1000 lines (much faster) 
+* Maya read_ascii
+  - Only read first 1000 lines (much faster) 
+  - extract more camera data (aspectRatio, focalLength)
+* TripleTex label in toolbar
 
 * Hotfixes:
     - elias steps: Added animatic, removed stbrd_1, edit_1
@@ -42,6 +46,9 @@ released:2016-05-27
     - Moved thumbnail maintenance scripts
     - Deleted annoying Django submodule
     - scandir benchmarks - better printing
+    - Qgrid 
+      - selectRowsById(limit=666)
+      - Finally fixed filmstrip drag in box view (you eeeeediot)
 
 3.0-beta16 - Sync with 2.6.1n
 
@@ -71,11 +78,12 @@ released:2016-05-27
    * Added `Task.master_task`
    * Fix EventLog record in separate file
    * Raise exceptions on session commits if dev
-   * dont try/except and model reconnect when commit() fails (should be debug config)
+   * dont try/except and model reconnect when commit() fails
    * qshot.ASSETFILE - replace all use of 'Assetfile'
       
   **GUI**
-   * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
+   * Deprecated show_info_popup methods and signals;
+     added Application.showPopupThing()
    * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
    * toolbar DebugMenu	 
    * Clean/bugfix SideBar SeqList
@@ -92,10 +100,12 @@ released:2016-05-27
     - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
   
   **MISC**
-   * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+   * Logging: Cleanup warnings; 
+     deprecated self.__critical,error,warn, remove self.__signal									  
    * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
    * Refactor/clean set_seq_tasks
-   * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
+   * SeqListBox returne dict, not ProjectEntity
+     probably fixes lots of preference saving errors - added CachedEntity._ID
    * qrender.submit.renderargs sys.path hack
    * removed thumbnail.all; deprecated thumbnail.thumb_hacks
    * scan_folders4.scan_shot() fix thumbnail

@@ -291,7 +291,7 @@ class TripleTexLabel(QtGui.QPushButton):
 				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:%s' \
 				        % (data['source'], data['source_date'], '<br>'.join(changes)))
 				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
-				
+
 				self.got_date.emit('Synced '+date, text)
 				time.sleep(600)
 
@@ -307,7 +307,7 @@ class TripleTexLabel(QtGui.QPushButton):
 		self.thread.got_date.connect(lambda *x: self.update(*x))
 
 	def update(self, title, tooltip):
-		self.setIcon(qicons.logos.tripletex.QIcon)
+		self.setIcon(qicons.logos.tripletex_16.QIcon)
 		self.setText(title)
 		self.setToolTip(tooltip)
 
