@@ -78,6 +78,11 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if not scoped_session:
 		LOG('LOAD NOTES (vanilla sql)')
 
+	id_search = None
+	if filters['text_search'] and all([x.isdigit() for x in filters['text_search']]):
+		id_search = int(filters['text_search'])
+		filters.update({'active_projects':False, 'text_search':'',
+		                'sent':False, 'all':False, 'tasks':False})
 
 	query_select = 'SELECT %s\n' % columns
 
@@ -99,49 +104,52 @@ def load(widget, filters=None, columns=COLUMNS, scoped_session=False,
 	if filters['active_projects'] or qshot.LOCATION=='animando':
 		query_select += 'LEFT OUTER JOIN `Project` AS `Project_1` ON `Project_1`.id = `Note`.project_id\n'
 
-	query = query_select + 'WHERE `Note`.retired = 0\n'
 
-	if filters['id']:
-		if isinstance(filters['id'], (list, tuple)):
-			query += ' AND Note.id IN (%s) ' % ','.join(map(str, filters['id']))
-		else:
-			query += ' AND Note.id = %s ' % filters['id']
+	if id_search:
+		query = query_select + ' WHERE Note.id = %s ' % id_search
+	else:
+		query = query_select + 'WHERE `Note`.retired = 0\n'
+		if filters['id']:
+			if isinstance(filters['id'], (list, tuple)):
+				query += ' AND Note.id IN (%s) ' % ','.join(map(str, filters['id']))
+			else:
+				query += ' AND Note.id = %s ' % filters['id']
 
-	#if not filters['all']:
-		#if filters['author'] and filters['tasks']:
-		#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
+		#if not filters['all']:
+			#if filters['author'] and filters['tasks']:
+			#	query += "AND ((`task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')) OR Note.author='%s')\n" % (user,user)
 
-	if filters['sent']:
-		#query += "AND Note.author='%s')\n" % user
-		query += equals_or_like('Note.author', user)
-	elif filters['author']:
-		query += equals_or_like('Note.author', filters['author'])
+		if filters['sent']:
+			#query += "AND Note.author='%s')\n" % user
+			query += equals_or_like('Note.author', user)
+		elif filters['author']:
+			query += equals_or_like('Note.author', filters['author'])
 
-	elif filters['tasks']:
-		query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
+		elif filters['tasks']:
+			query += "\tAND `task`.usernames='%s' AND Task.status NOT IN ('fin','omt','wtg')\n" % user
 
-	if filters['link_code']:
-		query += equals_or_like('Note.link_code', filters['link_code'])
+		if filters['link_code']:
+			query += equals_or_like('Note.link_code', filters['link_code'])
 
-	if filters['subject']:
-		query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
+		if filters['subject']:
+			query += "\tAND (`note`.subject LIKE '%{0}%' OR `note`.content LIKE '%{0}%')\n".format(filters['subject'])
 
-	if filters['step']:
-		query += equals_or_like('Note.step', filters['step'])
+		if filters['step']:
+			query += equals_or_like('Note.step', filters['step'])
 
-	if filters['project']:
-		query += equals_or_like('Note.projectname', filters['project'])
+		if filters['project']:
+			query += equals_or_like('Note.projectname', filters['project'])
 
-	if filters['type'] == 'info':
-		query += "\tAND `note`.type IN ('info','comment')\n"
-	elif filters['type'] not in ('', 'all', None):
-		query += "\tAND `note`.type='%s'\n" % filters['type']
+		if filters['type'] == 'info':
+			query += "\tAND `note`.type IN ('info','comment')\n"
+		elif filters['type'] not in ('', 'all', None):
+			query += "\tAND `note`.type='%s'\n" % filters['type']
 
-	if not filters['closed']:
-		query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
+		if not filters['closed']:
+			query += '\tAND (Note.closed = 0 OR Note.closed IS NULL)\n'
 
-	if filters['active_projects']:
-		query += "\tAND Project_1.status = 'active'\n"
+		if filters['active_projects']:
+			query += "\tAND Project_1.status = 'active'\n"
 
 	if qshot.LOCATION == 'animando':
 		query += "\tAND Project_1.tag_str = 'animando'\n"
