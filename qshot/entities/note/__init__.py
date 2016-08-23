@@ -10,7 +10,7 @@ import qshot as _qshot
 BETA3 = _qshot.__version__.startswith('3')
 
 import qshot.configg.colors.dark as dark
-if dark.VERY_DARK:
+if dark.DARKEST:
 	INPUT_WIDGETS_STYLE = ('background-color: rgb(37, 37, 37);'
                            'border: 1px solid rgb(25,25,25);')
 else:

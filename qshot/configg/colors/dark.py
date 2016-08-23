@@ -9,17 +9,28 @@ SLATE_GRAY_BLUISH = (159,182,205)
 TRUE_IRIS_BLUE = (3,180,204)
 
 
-VERY_DARK = qshot.SCHEME=='darkest'
-BASE =  37 if VERY_DARK else 55
-WINDOW = 50 if VERY_DARK else 65
+DARKEST = qshot.SCHEME=='darkest'
+_WINDOW = 65
 
-GRID_ROW_LIGHT = (55,55,55) if VERY_DARK else (WINDOW,WINDOW,WINDOW)
-GRID_ROW_DARK  = (50,50,50) if VERY_DARK else (WINDOW-8,WINDOW-8,WINDOW-8)
-GRID_LINES     = (48,48,48) if VERY_DARK else (WINDOW-8,WINDOW-8,WINDOW-8)
-##BASE =  52 if VERY_DARK else 55
-##WINDOW = 55 if VERY_DARK else 65
+_COLORS = {
+    'base': 55,
+    'window': _WINDOW,
+    'text': 220,
+    'gridRowLight': (_WINDOW,  _WINDOW,  _WINDOW),
+    'gridRowDark':  (_WINDOW-8,_WINDOW-8,_WINDOW-8),
+    'gridRowLines': (_WINDOW-8,_WINDOW-8,_WINDOW-8)
+}
 
-TEXT = 220
+if DARKEST:
+	_COLORS.update({
+	    'base': 37,
+	    'window': 55,
+	    'gridRowLight':(55,55,55),
+	    'gridRowDark': (50,50,50),
+	    'gridRowLines': (48,48,48)
+	})
+
+_COLORS['text'] = 220
 
 _NOISY = False
 
@@ -42,10 +53,10 @@ look = sdict(**{
         # Base: Used mostly as the background color for text
         # entry widgets,but can also be used for other painting - such as the
         # background of combobox drop down lists and toolbar handles.
-        # shotgun: 'base': [33,33,35] if VERY_DARK else BASE,
-        'base': BASE,
+        # shotgun: 'base': [33,33,35] if DARKEST else _COLORS['base'],
+        'base': _COLORS['base'],
 
-        'window': WINDOW,
+        'window': _COLORS['window'],
 
         # Button: The general button background color. This background can be
         # different from Window as some styles require a different background
@@ -53,8 +64,8 @@ look = sdict(**{
         # eg
         'button': 80,
 
-        'text':         TEXT,
-        'textNegative': [220,20][TEXT>150],
+        'text':         _COLORS['text'],
+        'textNegative': [220,20][_COLORS['text']>150],
 
 		# WindowText
 		# Text color on labels,tab titles,pulldown/scrollbar arrows
@@ -73,16 +84,16 @@ look = sdict(**{
         'highlight': (57,81,114),# same as grid.rowSelectedBlue
 
         'viewHighlight': (72,78,94),# focus border on grids
-        'viewBackground': 45 if VERY_DARK else 60,# QTreeView, the part with no rows
+        'viewBackground': 45 if DARKEST else 60,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
         'grid': {
             # colors must be tuples or string - if it's just a single int, Qt named colors will be used
-            'gridLines':   GRID_LINES,
-	        'rowLight':    GRID_ROW_LIGHT,
-	        'rowDark':     GRID_ROW_DARK,
+            'gridLines':   _COLORS['gridRowLines'],
+	        'rowLight':    _COLORS['gridRowLight'],
+	        'rowDark':     _COLORS['gridRowDark'],
 
-            'text':        (TEXT, TEXT, TEXT),
+            'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
 	        'rowSelected': (1,1,1),
 	        'rowSelectedBlue': (1,1,1),
 	        'rowHover':    (36,50,87),
@@ -103,7 +114,7 @@ look = sdict(**{
             'show_border':     _NOISY,
             'border_color':    11,
             'fill_header':     True,
-            'headerColor':     (33,33,33) if VERY_DARK else (50,50,50),# w (136,201,134)
+            'headerColor':     (33,33,33) if DARKEST else (50,50,50),# w (136,201,134)
             'borderColor':     (58,58,58),# w (136,201,134)
             'textColor':       (200,200,200),# w (93,174,90)
             'highlightColor':  (110,192,255),
@@ -113,7 +124,7 @@ look = sdict(**{
         'taskSummary': {
             'gridBackground': (54,64,53),
             'textGrey': (175,175,175),
-            'text': TEXT
+            'text': _COLORS['text']
         },
 
         'task_status': dict(
@@ -157,7 +168,7 @@ look = sdict(**{
             background-color: rgb(245, 245, 245);
             border-bottom-color: rgb(0,0,0);'''.format(a=a,b=b),
 
-        'header_subBar': ('background-color: rgb(1,1,12);' if VERY_DARK
+        'header_subBar': ('background-color: rgb(1,1,12);' if DARKEST
                           else 'background-color: rgb(23,23,23);' ),
 
         'header_buttons': '''
@@ -194,7 +205,7 @@ look = sdict(**{
                 }
                 QMenu::item:selected {
                     color: orange;
-                }""" % css_color(BASE),
+                }""" % css_color(_COLORS['base']),
 
         'tooltip': ('QToolTip { color: black; '
                     'background-color: rgb(245,234,178); '
@@ -234,7 +245,7 @@ look = sdict(**{
                 QPushButton:checked {
                     background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
                                                       stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
-                }""".replace('BASE', css_color(BASE)),
+                }""".replace('BASE', css_color(_COLORS['base'])),
 
         'noChromeCombo': ['',"""
                 QComboBox {
@@ -250,13 +261,13 @@ look = sdict(**{
                  }"""][_no_chrome_combo]
     },
 })
-if VERY_DARK:
+if DARKEST:
 		look['colors']['grid'].update({
 		# colors must be tuples or string - if it's just a single int, Qt named colors will be used
-##		'gridLines':   GRID_LINES,
-##		'rowLight':    GRID_ROW_LIGHT,
-##		'rowDark':     GRID_ROW_DARK,
-		'text':        (TEXT, TEXT, TEXT),
+##		'gridLines':   _COLORS['gridRowLines'],
+##		'rowLight':    _COLORS['gridRowLight'],
+##		'rowDark':     _COLORS['gridRowDark'],
+		'text':        (_COLORS['text'], _COLORS['text'], _COLORS['text']),
 		'rowSelected': (1,1,1),
 		'rowSelectedBlue': (1,1,1),
 		'rowHover':    (36,50,87),
