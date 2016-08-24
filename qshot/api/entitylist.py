@@ -165,6 +165,12 @@ class UserList(EntityList):
 	entity_type = 'User'
 	# __entity_class__ = UserEntity
 
+class ConfigEntity(Entity):
+	entity_type = 'Config'
+
+class ConfigList(EntityList):
+	entity_type = 'Config'
+
 
 class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	entity_type = 'Asset'
@@ -719,8 +725,9 @@ class NoteList(EntityList):
 def __ENTITY_TYPES(): pass
 
 ENTITY_TYPES = {
-    'Project':  [ProjectList,  ProjectEntity],
-    'User':     [UserList,     UserEntity],
+	'Project':  [ProjectList,  ProjectEntity],
+	'User':     [UserList,     UserEntity],
+	'Config':   [ConfigList,     ConfigEntity],
     'Asset':    [AssetList,    AssetEntity],
     'Sequence': [SequenceList, SequenceEntity],
     'Shot':     [ShotList,     ShotEntity],
@@ -734,7 +741,7 @@ ENTITY_TYPES = {
 
 def dict_to_entity(entity_type, data):
 	if not isinstance(data, dict):
-		raise TypeError("Which part of the word 'dict' are you striggling with?")
+		raise TypeError("Which part of the term 'dict' are you struggling with?")
 	klass = ENTITY_TYPES[entity_type][1]
 	entity = klass(data)
 	return entity

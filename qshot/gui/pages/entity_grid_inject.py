@@ -58,7 +58,7 @@ class GridInject(object):
 ##		self.view2().selectRows(new_rows)
 
 
-	def insertGridRows(self, rows, scrollTo=True, highlight=None, selectRows=True):#, selectRows=False, highlight=0):
+	def insertGridRows(self, rows, scrollTo=True, highlight=0, selectRows=True):#, selectRows=False, highlight=0):
 		# This really belongs to Controller, but various issues with grid having to
 		# have loaded first and so on
 		# Only used by ConfigPage, ProjectPage at this point
@@ -75,7 +75,7 @@ class GridInject(object):
 			raise TypeError('Elements of rows have different types')
 
 		if any([isinstance(x, dict) for x in rows]):
-			# hmmm... not sure at all here we should cast to Entity, bit do it here for now
+			# hmmm... not sure at all here we should cast to Entity, but do it here for now
 			rows = [entitylist.dict_to_entity(x['entity_type'], x) for x in rows]
 
 		ids = [x['id'] for x in rows]

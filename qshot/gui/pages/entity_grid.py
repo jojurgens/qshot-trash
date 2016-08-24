@@ -213,6 +213,8 @@ class Grid(entity_grid_inject.GridInject):
 		# todo: Have a Controller.ensureVisible() method
 		for index in self.view2().getIndexes(): # index = self.view2().getIndexes()[0]
 			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
 			id = item.getRowCellValue('id')
 			if id==ids[0]:
 				scrollToIndex = index

@@ -172,7 +172,7 @@ class GridLoader(object):
 		if self._instaLoadTasks():
 			tm = time.time()
 			self._log.debug('fetch tasks right away; sorting by '+\
-			             self.parent.model().modelSortConfig['name'].split(':')[-1])
+			                self.parent.model().modelSortConfig['name'].split(':')[-1])
 			tasks = read._fetch_linked_tasks(entity_type, entity_list,
 			                                 caller='_loadProgressively (instaLoadTasks)')
 			if qshot.QGRID2:
@@ -430,8 +430,9 @@ class GridLoader(object):
 
 		self.load(filters, caller=caller, force=True, clear=clear,
 		          clear_subtabs=False, select_rows=select_rows,
-		          load_secret = load_secret,
-		          emit_selection_changed=emit_selection_changed, limit=limit)
+		          emit_selection_changed = emit_selection_changed,
+		          limit = limit,
+		          load_secret = load_secret)
 		if busyCursor:
 			grid.view2().setCursor(Qt.ArrowCursor)
 
@@ -520,7 +521,7 @@ class GridLoader(object):
 		if inject and self.entityList: # huh wtf, extend?
 			self.entityList.extend(entitylist)
 		else:
-			self.parent.ENTITY_LIST2 = entitylist
+			grid.ENTITY_LIST2 = entitylist
 		tm, xx, message = PRTIME('update entList', self.pageType,
 		                         'Grid._afterLoad - update entity_list', tm)
 		self._loadlog(message)

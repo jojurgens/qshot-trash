@@ -63,6 +63,8 @@ class Row(DictMixin):
 		return self.__dict__.get(key, default)
 
 	def rowGetCell(self, key, eager=False, caller=''):
+		if isinstance(self, GroupingRow):
+			raise TypeError('GroupingRow') # bug 392021
 		if isinstance(key, QtCore.QModelIndex):
 			key = key.column()
 		if isinstance(key, int):
