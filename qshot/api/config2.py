@@ -55,6 +55,17 @@ class Config2(object):
 	#@classmethod
 	HACK = object()
 
+	def get_projects_with(self, code, value=qshot.NULL):
+		found = []
+		# self.projects['elias']['sequence_has_tasks']['value']
+		for projectname, configs in self.projects.items():
+			if code in configs.keys():
+				if value is qshot.NULL:
+					found.append(projectname)
+				elif configs[code]['value'] == value:
+					found.append(projectname)
+		return found
+
 	def get(self, projectname_or_code='', code=None,
 	        third_argument_hack = HACK,
 	        default = qshot.NULL,
@@ -93,6 +104,8 @@ class Config2(object):
 			value = self.projects[projectname].get(code, default)
 		elif code in self.config:
 			value = self.config.get(code)
+		elif code in self.projects['-default']:
+			value = self.projects['-default'].get(code)
 		else:
 			if default is not qshot.NULL:
 				return default

@@ -14,6 +14,11 @@ there are Tattered Ruins of that Map, inhabited by Animals and Beggars; in
 all the Land there is no other Relic of the Disciplines of Geography.
 """
 __all__ = ['main','QshotWindow']
+"""
+dbconfig todo
+sequence_has_tasks
+"""
+
 import os, sys, time
 import warnings
 TOTAL_TIME = time.time()

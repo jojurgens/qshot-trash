@@ -40,7 +40,7 @@ class CreateEntity(qtwindow.MainWindow):
 	after_save = QtCore.pyqtSignal(list)
 	shotgun_submit_done = QtCore.pyqtSignal()
 
-	def __new__(cls, parent, project=None, sequence=None, standalone=False):
+	def __new__(cls, parent, project=None, sequence=None, standalone=False, **whatever):
 		# dont remeber why we're using __new__
 
 		windowIcon = [qicons.qshot, qicons.maya_logo]['maya' in sys.executable]
@@ -50,12 +50,25 @@ class CreateEntity(qtwindow.MainWindow):
 
 		return qtwindow.MainWindow.__new__(cls)
 
-	def __init__(self, parent, project=None, standalone=False):
+	def __init__(self, parent, project=None, standalone=False, app=None):
+		self.APP = app
 		self.project = api.resolve('Project', project) if project else None
 		self._app_id = ('qScripts','Create%s_%s' \
 		                % (self.entity_type, qshot.__version__))
 		self.popup = None
 		super(CreateEntity, self).__init__(parent)
+
+	def get_config(self, code):
+		import qshot.api.config2 as api_config2
+		reload(api_config2)
+		self._dbconfig = api_config2.Config2()
+		return self._dbconfig.get(code)
+##		if not self.APP:
+##			import qshot.api.config2 as api_config
+##			self._dbconfig = api_config.Config2()
+##			return self._dbconfig.get(code)
+##		else:
+##			return self.APP.dbconfig.get(code)
 
 
 	def setupUi(self, parent=None):
@@ -341,8 +354,8 @@ class CreateAsset(CreateEntity):
 	entity_type = 'Asset'
 	ui_file = create_asset_ui
 
-	def __init__(self, parent, project, standalone=False):
-		super(CreateAsset, self).__init__(parent, project)
+	def __init__(self, parent, project, standalone=False, app=None):
+		super(CreateAsset, self).__init__(parent, project, app=app)
 
 
 		#self.resize(370,250)
@@ -375,7 +388,9 @@ class CreateAsset(CreateEntity):
 		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
 		types = [x['value'].capitalize() for x in types]
 		self.gui.f_type.clear()
-		for default in ('Char','Prop','Set','Setdress','Vehicle'): # dbconfig
+
+		ass_defaults = self.get_config('asset_types')
+		for default in ass_defaults:
 			if default.lower() not in [x.lower() for x in types]:
 				types.append(default)
 		types.sort()
@@ -773,7 +788,7 @@ class CreateShots(CreateEntity):
 
 
 
-def show_dialog(parent, entity_type, project=None, sequence=None):
+def show_dialog(parent, entity_type, project=None, sequence=None, app=None):
 	if project==default_projects['no_project']['code']:
 		project = None
 	if entity_type == 'User':
@@ -783,7 +798,7 @@ def show_dialog(parent, entity_type, project=None, sequence=None):
 		dialog = CreateTask(parent, project)
 		dialog.show()
 	if entity_type == 'Asset':
-		dialog = CreateAsset(parent, project)
+		dialog = CreateAsset(parent, project, app=app)
 		dialog.show()
 	if entity_type == 'Sequence':
 		dialog = CreateSequence(parent, project)

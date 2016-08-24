@@ -108,6 +108,7 @@ class Grid(entity_grid_inject.GridInject):
 ##			self.CONTROLLER.signal_reload_no_limit_for_fucks_sake.connect(
 ##			    lambda *x: self.reload())
 
+					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
 
 	def _on_data_edited(self, column, rowdata, value, bugfixwhore=None,
