@@ -89,10 +89,13 @@ class Application(object):
 
 	@property
 	def dbconfig(self):
-		if not self._dbconfig:
-			import qshot.api.config2 as api_config2
-			self._dbconfig = api_config2.Config2()
-		return self._dbconfig
+		import qshot.api.config2 as api_config2
+		reload(api_config2)
+		return api_config2.Config2()
+##		if not self._dbconfig:
+##			import qshot.api.config2 as api_config2
+##			self._dbconfig = api_config2.Config2()
+##		return self._dbconfig
 
 
 	def _install_commands(self):

@@ -62,7 +62,6 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters):
 # QUERY CONDITION
 
 
-##from qshot.api.config import *
 
 """
 api suggestions

@@ -610,7 +610,7 @@ def find_shots(conditions = None,
 		    'tasks': 'deferred_load',
 		    #'thumbnail': 'deferred'
 		})
-		if data['projectname'] not in ('kongsberg_uae','elias'):#dbconfig
+		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
 			data['thumbnail'] = 'deferred'
 			try:
 				if sequences:

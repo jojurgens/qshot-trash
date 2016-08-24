@@ -2,6 +2,11 @@
 # 2.6
 __all__ = ['main','QshotWindow']
 
+"""
+dbconfig todo
+sequence_has_tasks
+"""
+
 import os, sys, time
 TOTAL_TIME = time.time()
 print(sys.executable)
