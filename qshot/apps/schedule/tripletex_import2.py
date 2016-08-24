@@ -129,7 +129,7 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
-SEQ_PER_DAY = {'layout': 40}
+SEC_PER_DAY = {'layout': 40}
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
@@ -268,21 +268,12 @@ class TripletexReader(object):
 		if not self.logentries_resolved:
 			print 'No relevant Tripletex entries found in csv. Aborting'
 			return
-
-		if any([x._critical_errors for x in self._task_timelogs]):
-			errors = []
-			for x in self._task_timelogs:
-				errors.extend(x._critical_errors)
-			errors = sorted(set(errors))
-			print '\nCRITICAL ERRORS:'
-			print '\n'.join(errors)
-			print ('No changes made. Please make sure that the user%s exists in '
-			       'Qshot and the employee id has been set.') % ['','s'][len(x._critical_errors)>1]
+		
+		if self._critical_errors():
 			return
 
 		tasks = self._make_summary()
 		self.tasks = TaskList(tasks)
-
 
 
 	def _get_tasks_from_db(self, entity_type_DEPRECATED, projectname): # bad mofo hack
@@ -385,7 +376,9 @@ class TripletexReader(object):
 		print 'IGNORED:    %i' % len(self.logentries_no_step)
 
 
-	def get_task(self, code):
+	def get_task(self, code):		
+		if self._critical_errors():
+			return
 		tasks = dict((x.code, x) for x in self.tasks)
 		return tasks[code]
 
@@ -405,7 +398,9 @@ class TripletexReader(object):
 	def rows(self, order_by='date_newest',
 	         step=None, user=None, entity='', link_type='', unresolved=False,
 	         min_hours=None, max_hours=None, hours=None, days=None,
-	         min_date=None, max_date=None, date=None, week=None, this_week=False):
+	         min_date=None, max_date=None, date=None, week=None, this_week=False):		
+		if self._critical_errors():
+			return
 		filters = locals().copy()
 		del(filters['self'])
 		if filters.pop('this_week'):
@@ -415,6 +410,21 @@ class TripletexReader(object):
 			filters['week'] = w
 
 		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
+
+	def _critical_errors(self):
+		if any([x._critical_errors for x in self._task_timelogs]):
+			errors = []
+			for x in self._task_timelogs:
+				errors.extend(x._critical_errors)
+			errors = sorted(set(errors))
+			print '*'*100
+			print '\nCRITICAL ERRORS:'
+			print '\n'.join(errors)
+			print (u'No changes made. Please make sure that the user%s exists in '
+			       u'Qshot and the employee id has been set.\n') % ['','s'][len(x._critical_errors)>1]
+			print '*'*100
+			return True
+		return False
 
 
 class TimeLogEntry(sdict):
@@ -687,7 +697,9 @@ class TaskList(UserList):
 		return TaskList(tasks)
 
 
-def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
+
+
+def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False, print_changes=True):
 	"""
 	Extract the relevant  the Tripletex entry for each shot's sequence. Each entry shows all
 	the hours worked and all the artists for each step on the sequence, and is
@@ -702,7 +714,31 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
 
-	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
+	UPDATES = {} 
+	BATCH_UPDATES = {}
+	updates_text = []
+	def GODDAMN_PRINTING(x):
+		print x
+	
+	def ADD_BATCH(entity, column, value):
+		# just set value straight away on entity
+		# We might want to use db.batch_update() later after the NEXT refactor
+		BATCH_UPDATES.setdefault((entity.entity_type, entity.id), 
+	                             {'entity_type': entity.entity_type, 
+	                              'id': entity.id,
+	                              '__record': entity,
+	                              '__entity_code': entity.code,
+	                              '__old_values':{},
+	                              '__text': []})
+		entry = BATCH_UPDATES[(entity.entity_type, entity.id)]
+		entry[column] = value
+		if column != '_metadata':
+			entry['__old_values'][column] = getattr(entity, column)
+			entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
+		                           .format(code = entity.code+':', 
+		                                   column = column,
+		                                   old = getattr(entity, column),
+		                                   new = value))	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
 ##	# Fetch shots and tasks from database.
@@ -713,14 +749,23 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 	task_ids = [x['id'] for x in task_entries]
 	task_entries = dict((x['id'],x) for x in task_entries)
 	db_tasks = m.Task.find(m.Task.id.in_(task_ids),
-	                       joinedload=['asset', 'sequence'])
+	                       joinedload=['asset', 'sequence'],
+	                       precommit=False)
+
+		
+	# Do separate query to fetch shots with tasks, to avoid a million subquerys
+	# Todo 1: Use Sqlalchemy eagerload through Task.sequence.shots
+	# Todo 2: Rewrite this to use Qshot api
+	seq_ids = list(set([x.sequence_id for x in db_tasks if x.sequence_id]))
+	seqs_with_shot = m.Sequence.find(m.Sequence.id.in_(seq_ids),
+	                                 joinedload=['shots'],
+	                                 precommit=False)
 	#dict((x.id, x) for x in m.Task.find(m.Task.id.in_(task_ids)))
 
-	UPDATES = {}
-	updates_text = []
 	for dbtask in db_tasks: # ttask = tripletex_data.tasks[0]
 		txtask = task_entries.get(dbtask.id)
 		if txtask:
+			#GODDAMN_PRINTING(txtask)
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 						          'id': dbtask.id}
 ##			tasksum = task['metadata']
@@ -733,6 +778,7 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
 								    .format(dbtask.code+':', dbtask.worked, worked))
 				UPDATES[dbtask.id]['worked'] = worked
+				ADD_BATCH(dbtask, 'worked', worked)
 				dbtask.worked = worked
 
 ##			# On tasks that have no worked days, we should still have bid_days
@@ -743,27 +789,48 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 ##				dbtask # breakpoint 2016-06-01
 ##				continue
 
-			if dbtask.link_type=='Sequence' and not dbtask.bid_days:
-				dbtask
+			bid_days = None	
+			if dbtask.link_type=='Sequence':
+				# Just set seq bid_days right away if needed and fuck all,
+				# since seq length may have changed since last time
 				seq = dbtask.sequence
-				seq.cut_duration = sum([s.cut_duration for s in seq.shots])
-				dbtask.bid_days = seq.cut_duration / 24 / SEQ_PER_DAY['layout']
+				seq_length = sum([s.cut_duration for s in seq.shots 
+				                  if s.cut_duration and not s.retired])
+				if seq_length != seq.cut_duration:
+##					print 'seq length', seq_length, seq.cut_duration
+##					updates_text.append("{0:<20} Set 'cut_duration' to {1}" \
+##						                .format(seq.code+':', seq_length))
+##					GODDAMN_PRINTING(updates_text[-1])
+					ADD_BATCH(seq, 'cut_duration', seq_length)
+##					seq.cut_duration = seq_length
 
-			if dbtask.bid_days and dbtask.worked:
+				bid_days = seq_length / 24 / SEC_PER_DAY['layout']
+##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
+##			                        .format(dbtask.code+':', remaining))
+##				GODDAMN_PRINTING(updates_text[-1])
+				if dbtask.bid_days != bid_days:
+					ADD_BATCH(dbtask, 'bid_days', bid_days)
+##				dbtask.bid_days = bid_days
+
+			if bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
 				# logged days and subtracting it from the bid days. If the number
 				# of days exceed the bid days, it means the task is overdue and
 				# it will be marked as such in the gui
-				remaining = round(dbtask.bid_days - dbtask.worked, ROUND)
+				remaining = round(bid_days - dbtask.worked, ROUND)
 
 				if dbtask.remaining != remaining:
-					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
-										.format(dbtask.code+':', dbtask.remaining, remaining))
+##					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
+##										.format(dbtask.code+':', dbtask.remaining, remaining))
+##					#GODDAMN_PRINTING('<Task %s>.remaining = %s' % (dbtask.code, )
+##					GODDAMN_PRINTING(updates_text[-1])
+					ADD_BATCH(dbtask, 'remaining', remaining)
 					UPDATES[dbtask.id]['remaining'] = remaining
 
 			metadata = {'total_hours': txtask['total_hours'],
 						'days': txtask['days'],
 						'summary': txtask['summary']}
+			ADD_BATCH(dbtask, '_metadata', str(metadata))
 			dbtask._metadata = str(metadata)
 
 		else:
@@ -789,26 +856,30 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 
 
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
+	
 
-	if UPDATES:
-		print 'CHANGES:' if commit else 'PREVIEW:'
-		print '\n'.join(updates_text)
-##		text = []
-##		for k in sorted(changes.keys()):
-##			print '{0:<15} {1}'.format(k, changes[k])
-##		print '-'*50
+	updates_text = []
+	for key in sorted(BATCH_UPDATES.keys()):
+		for x in BATCH_UPDATES[key]['__text']:
+			updates_text.append(x)
+
+	if not UPDATES:
+		print '\n' + '-'*80
+		print 'No changes to save'
+		if raw_input_:
+			raw_input('Press Enter to quit')
+			sys.exit(0)
+		elif print_changes:
+			print 'No changes to save'
+			return False
+	else:
+		if print_changes:
+			print 'CHANGES:' if commit else 'PREVIEW:'
+			print '\n'.join(updates_text)
 		if raw_input_:
 			print '\n' + '-'*80
 			raw_input('\nPress Enter to submit changes to database')
-	elif raw_input_:
-		print '\n' + '-'*80
-		print('\nNO CHANGES.')
-		for i in (5,4,3,2,1):
-			print '.'*i
-			time.sleep(1)
-		sys.exit(0)
-	else:
-		print 'No changes to save'
+
 
 	if commit:
 		date = Path(csv_path).modified().datetime
@@ -825,11 +896,20 @@ def update_db_tasks(task_entries, commit=False, csv_path='', raw_input_=False):
 		                              'changes': updates_text})
 		activity.add_to_session()
 
-		result = db.batch_update2(UPDATES)
+##		result = db.batch_update2(UPDATES)
+		print '\n' + '-'*80	
+		print 'Updating database...\n'
+		for key, entry in BATCH_UPDATES.items():			
+			for k, v in entry.items():
+				if k not in ('entity_type','id') and not k.startswith('__'):
+					#if k!='_metadata':
+					#	print '%s.%s = %s' % (entry['__record'], k, v)
+					setattr(entry['__record'], k, v)
+
 		activity.commit()
 	else:
 		result = None
-	return UPDATES, result
+	return BATCH_UPDATES
 
 def copy_seq_to_shot(projectname, commit=True):
 	if not commit:
@@ -855,6 +935,7 @@ def copy_seq_to_shot(projectname, commit=True):
 			UPDATES.append({'entity_type': 'Task',
 			                'id':        shottask.id,
 			                'bid_days':  seqtasks[0].bid_days,
+			                '_metadata':  seqtasks[0]._metadata,
 			                'worked':    seqtasks[0].worked,
 			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
@@ -868,19 +949,36 @@ def copy_seq_to_shot(projectname, commit=True):
 ##	for seq in seqs:
 ##		for t in shot
 
+"""
+sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout exceeded; try restarting transaction') 'UPDATE `Sequence` SET updated_by_str=%s, updated_at=%s, cut_duration=%s WHERE `Sequence`.id = %s' ('jo', datetime.datetime(2016, 8, 25, 1, 12, 46, 654000), 1363L, 2863L)
+"""
 
 if __name__=='__main__':
 	import time
-	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-	rows = reader.rows(days=1, week=2)
-	rows_html = rows.html()
-	updates, result = update_db_tasks(reader.tasks, True, reader._csv_path)
-	copy_seq_to_shot('elias')
+	if 1:
+		reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
+		
+		updates = update_db_tasks(reader.tasks, 
+		                                  commit = True, 
+		                                  csv_path = reader._csv_path,
+		                                  raw_input_= False,
+		                                  print_changes = True)
+##		if updates:
+		# todo: pass changed sequences to this function
+		copy_seq_to_shot('elias')
+		
+"""
 
-##	reader.get_task('q002.0_layout')._repr_html_()
-##	preview = reader.rows()
-##	preview._repr_html_()
-##	reader.tasks[0]._repr_html_()
-##	reader.tasks._repr_html_()
-##	reader.tasks.changes()
-	# update_db_tasks(reader)
+
+
+"""
+
+
+##	except Exception as err:
+##		print repr(err)
+##		raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
+##		import time
+##		time.sleep(2)
+##		print 'I said I was sorry, okay?'
+##		time.sleep(2)
+##		sys.exit(0)
