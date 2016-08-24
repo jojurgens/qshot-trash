@@ -402,6 +402,9 @@ class Entity(_basebase):
 		self.__dict__.update(data)
 
 	def get(self, key, default=None):
+		# oh man, this is cheap and ugly hack
+		if key == 'tasks' and 'tasks' not in self.__dict__:# and hasattr(self, 'tasks') and callable(self.tasks):
+			key = '_tasks'
 		return self.__dict__.get(key, default)
 
 

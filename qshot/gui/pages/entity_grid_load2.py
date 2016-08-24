@@ -38,14 +38,19 @@ class DataLoader(_base_class):
 		self._entity_type = entity_type
 		self._project_id = project_id
 		self._projectname = projectname
+		self._load_id = time.time()
+
 		if filters:
 			filters = deepcopy(filters)
 		if conditions:
 			conditions = deepcopy(conditions)
+		if load_options:
+			load_options = deepcopy(load_options)
+
 		self._filters = filters
 		self._conditions = conditions
 		self._load_options = load_options or {}
-		self._load_id = time.time()
+
 		loc = locals().copy()
 		del(loc['self'])
 		self._calls.append(loc)
@@ -86,6 +91,15 @@ class DataLoader(_base_class):
 ##		                                     reader_call_balooba=options.get('reader_call_balooba'))
 
 		self._running = False
+		insta_load_tasks = False
+		if self._entity_type=='Sequence':
+			# just trying this task loading thing
+			projectname = list(set([x.projectname for x in entities]))
+			if projectname[0] in ('elias','odd','hakkebakke','solan2'):
+				insta_load_tasks = True
+		if insta_load_tasks:
+			tasks = entities.tasks
+
 		self.received_data.emit(entities, self._load_options)
 
 	if not THREAD:
@@ -174,11 +188,11 @@ class GridLoader(entity_grid_load.GridLoader):
 		else:
 			conditions = None
 
-		self.loader.pushLoad(entity_type = self.pageType,
-		                     project_id = self.project['id'],
-		                     projectname = self.project['code'],
-		                     filters = filters,
-		                     conditions = conditions,
+		self.loader.pushLoad(entity_type  = self.pageType,
+		                     project_id   = self.project['id'],
+		                     projectname  = self.project['code'],
+		                     filters      = filters,
+		                     conditions   = conditions,
 		                     load_options = {'caller': caller,
 		                                     'select_rows': select_rows,
 		                                     'emit_selection_changed': emit_selection_changed,
