@@ -303,7 +303,7 @@ class Entity(_basebase):
 
 		elif key not in meta['extra_shitbang'] \
 		     and key not in ('_fuckers','PATH','_inject_debug_data'):
-			self._UnKn0Wn_bOogErs.append((key, value))
+			self._UnKn0Wn_bOogErs.append((key, value)) # bug d89381
 
 	def _setattr(self, key, value):
 		self.__dict__[key] = value

@@ -17,7 +17,8 @@ def create(code    = '',
            assert_unique = True,
            commit = True,
            **kwargs):
-	'''Create an Asset record. The ``project`` and ``code`` arguments are required.
+	"""
+	Create an Asset record. The ``project`` and ``code`` arguments are required.
 
 	This only sets the main asset data and links to a project. Thumbnails,
 	tasks, shots, notes etc must be added to the new asset afterwards.
@@ -33,7 +34,7 @@ def create(code    = '',
 	   Traceback (most recent call last):
 	   ...
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
-	'''
+	"""
 	CRITICAL('create ASSET')
 
 	args = kwargs.copy()

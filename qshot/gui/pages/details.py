@@ -464,7 +464,7 @@ QPushButton::menu-indicator {
 
 
 
-	# --------------------------------------------------------------------------
+	#---------------------------------------------------------------------------
 
 	def __load_grid(): pass
 
@@ -491,20 +491,18 @@ QPushButton::menu-indicator {
 		self.GRID.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
 		# scroll to row
-		"""
-		view = self.GRID.views().boxView
-		for index in view.getRows(indexes=True):
-			item = index.internalPointer()
-			id = item.get('id')['value']
-			if id == currentRows[0]['id']:
-				#view.selectRows([index], blockSignals=True)
-				view.setCurrentIndex(index)
-				view.visualRect(index).y()
-				#if index not in view.visibleIndexes():
-				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
-				view.setAutoScroll(True)
-				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
-		"""
+##		view = self.GRID.views().boxView
+##		for index in view.getRows(indexes=True):
+##			item = index.internalPointer()
+##			id = item.get('id')['value']
+##			if id == currentRows[0]['id']:
+##				#view.selectRows([index], blockSignals=True)
+##				view.setCurrentIndex(index)
+##				view.visualRect(index).y()
+##				#if index not in view.visibleIndexes():
+##				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
+##				view.setAutoScroll(True)
+##				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
 
 
 	def select_rows_like_daddy(self):
@@ -530,9 +528,9 @@ QPushButton::menu-indicator {
 			self.GRID.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
-		"""Called when Controller.signal_delayedLoad is emitted - for example when
-		shot.assets have been fetched, in which case we'll fill the Puppet, Set
-		and Prop widgets."""
+		# Called when Controller.signal_delayedLoad is emitted - for example when
+		# shot.assets have been fetched, in which case we'll fill the Puppet, Set
+		# and Prop widgets.
 		if self.current_entity:
 			currentEntityAssets = data.get(self.current_entity['id'], [])
 			scratch.setValue_assetBoxes(self, currentEntityAssets)
@@ -1074,50 +1072,50 @@ class Form(_FormBase):
 		self.__debug('Connect edited signals on widgets to self.set_dirty')
 		shame._obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY)
 		"""
-		for name, widget in self.widgets().items():
-			if 'thumbnail' in name:
-				continue
-			hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
-
-			if hotkey:
-				def focusBunny(widget):
-					widget.setFocus()
-				action = QtGui.QAction(DADDY)
-				action.setShortcut(hotkey)
-				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-				DADDY.addAction(action)
-
-			if isinstance(widget, details_widgets.ComboBox):
-				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
-				# Use this for all editable combos
-				# do we need editFinished or does it emit currentIndexChanged
-				widget.valueChanged.connect(
-			        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
-
-			elif isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged[str].connect(
-			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
-
-			elif isinstance(widget, (details_widgets.CompletionTextEdit,
-			                         details_widgets.LineEdit)):
-				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
-
-			elif isinstance(widget, (QtGui.QCheckBox)):
-				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
-
-			elif isinstance(widget, details_widgets.TagWidget):
-				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
-
-			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-			                    % (name, str(widget)))
-
-		for rb, value in [(self.gui.rb_dialogueUnknown, None),
-	                  (self.gui.rb_dialogueNo, False),
-	                  (self.gui.rb_dialogueYes, True)]:
-			rb.clicked.connect(lambda w=rb, v=value, *x:
-		                           scratch.save(DADDY, w, 'has_dialogue', v))
+##		for name, widget in self.widgets().items():
+##			if 'thumbnail' in name:
+##				continue
+##			hotkey = self.pconfig.CONFIG.get(name,self.pconfig.CONFIG.get('f_'+name, {})).get('hotkey')
+##
+##			if hotkey:
+##				def focusBunny(widget):
+##					widget.setFocus()
+##				action = QtGui.QAction(DADDY)
+##				action.setShortcut(hotkey)
+##				action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
+##				DADDY.addAction(action)
+##
+##			if isinstance(widget, details_widgets.ComboBox):
+##				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+##				# Use this for all editable combos
+##				# do we need editFinished or does it emit currentIndexChanged
+##				widget.valueChanged.connect(
+##			        lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+##
+##			elif isinstance(widget, QtGui.QComboBox):
+##				widget.currentIndexChanged[str].connect(
+##			        lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+##
+##			elif isinstance(widget, (details_widgets.CompletionTextEdit,
+##			                         details_widgets.LineEdit)):
+##				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
+##				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
+##
+##			elif isinstance(widget, (QtGui.QCheckBox)):
+##				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+##
+##			elif isinstance(widget, details_widgets.TagWidget):
+##				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+##
+##			else:
+##				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+##			                    % (name, str(widget)))
+##
+##		for rb, value in [(self.gui.rb_dialogueUnknown, None),
+##	                  (self.gui.rb_dialogueNo, False),
+##	                  (self.gui.rb_dialogueYes, True)]:
+##			rb.clicked.connect(lambda w=rb, v=value, *x:
+##		                           scratch.save(DADDY, w, 'has_dialogue', v))
 		"""
 
 
