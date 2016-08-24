@@ -77,6 +77,7 @@ class Application(object):
 		self.APP_WIDGETS = {}
 		self.window = None
 		self._styled_widgets = {}
+		self._dbconfig = None
 
 		self.window = None
 
@@ -85,6 +86,13 @@ class Application(object):
 		self.context = None
 		self.cache = Cache(self)
 		self._install_commands()
+
+	@property
+	def dbconfig(self):
+		if not self._dbconfig:
+			import qshot.api.config2 as api_config2
+			self._dbconfig = api_config2.Config2()
+		return self._dbconfig
 
 
 	def _install_commands(self):
