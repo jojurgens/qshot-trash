@@ -199,13 +199,22 @@ class Entity(_basebase):
 		#self.__dict__['_schema'] = SCHEMA[self.entity_type]
 
 		schema = SCHEMA[self.entity_type]
+
+		# Some ugly stuff that is used for the time being to raise exceptions
+		# when the api is accessed in wrong way. Will be improved or removed
 		self.__dict__['_KoLuMnS'] = dict((k, schema.get(k, None))
 		                                 for k in data.keys())
 		self.__dict__['_UnKn0Wn_bOogErs'] = []
+
+		# self.NAME is just a helper property
 		if hasattr(self, 'projectname'):
 			self.__dict__['NAME'] = '%s (%s/%s)' % (self.projectname, self.code, self.id)
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
+
+		# Compatibility hack so we dont have to check if something is an Entity 
+		# or SqlAlchemy record all the time:
+		self.__dict__['__tablename__'] = self.entity_type 
 
 		if not hasattr(self, '_meta'):
 			self.__class__._meta = {}
