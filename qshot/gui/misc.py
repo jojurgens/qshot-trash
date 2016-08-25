@@ -222,33 +222,33 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self.__debug('')
 		settings = self.get_settings()
-		import socket
-		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
-			qth.makeAction(self, 'Qshot Junior',
-				           self.show_junior,
-			               checkable=True,)
-			self.addSeparator()
+##		import socket
+##		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
+##			qth.makeAction(self, 'Qshot Junior',
+##				           self.show_junior,
+##			               checkable=True,)
+##			self.addSeparator()
 
-		if 'qshot-dev' in __file__:
-			qth.makeAction(self, 'Show Shell',
-				           lambda: self.APP.execute_command('show_shell'),
-			               qicons2.icons.command_prompt_16)
-
-			qth.makeAction(self, 'Show Log Window',
-			               lambda: self.APP.execute_command('show_logwindow'),
-			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
-
-			qth.makeAction(self, 'DictEditor',
-			               self.show_dicteditor,
-			               qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
-
-			def api_docs():
-				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-			qth.makeAction(self, 'Api Docs...',
-			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
-			               qicons2.icons.kukmerke)
-
-			self.addSeparator()
+##		if 'qshot-dev' in __file__:
+##			qth.makeAction(self, 'Show Shell',
+##				           lambda: self.APP.execute_command('show_shell'),
+##			               qicons2.icons.command_prompt_16)
+##
+##			qth.makeAction(self, 'Show Log Window',
+##			               lambda: self.APP.execute_command('show_logwindow'),
+##			               qshot.ROOT_EXTERNAL+ '/logview/atagar.com__section_devLog.png')
+##
+##			qth.makeAction(self, 'DictEditor',
+##			               self.show_dicteditor,
+##			               qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
+##
+##			def api_docs():
+##				sys.path.insert(1, qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+##			qth.makeAction(self, 'Api Docs...',
+##			               lambda *x: os.startfile(r'"%s/spyderlib-py26/spyderlib/widgets/pydocgui.pyw"' % qshot.ROOT_EXTERNAL),
+##			               qicons2.icons.kukmerke)
+##
+##			self.addSeparator()
 
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
@@ -256,6 +256,12 @@ class ConfigMenu(QtGui.QMenu):
 
 		def run_script(what):
 			pyfile = qshot.ROOT + what
+			print 'RUN SCRIPT', pyfile
+			os.startfile(pyfile)
+
+		def run_beta_script(what):
+			root = 'C:\\qvisten_pipeline\\qshot_beta\qshot\\'
+			pyfile = root + what
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
@@ -269,15 +275,13 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 		self.addMenu(history)
-		qth.makeAction(history, 'Show Task History (Odd)',
-		               lambda *x: self.signal_show_task_history.emit('odd'))
-		qth.makeAction(history, 'Show Task History (Hakkebakke)',
-		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
-		history.addSeparator()
-		qth.makeAction(history, 'Show Editorial History (Odd)',
-		               lambda *x: self.signal_show_editorial_history.emit('odd'))
-		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',
-		               lambda *x: self.signal_show_editorial_history.emit('hakkebakke'))
+		for prj in ('elias','hakkebakke','odd'): # dbconfig
+			qth.makeAction(history, '%s Task History' % prj.capitalize(),
+				           lambda x, p=prj: self.signal_show_task_history.emit(p))
+			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
+				           lambda x, p=prj: self.signal_show_editorial_history.emit(p))
+			history.addSeparator()
+
 
 ##		self.addSeparator()
 ##		apps = QtGui.QMenu(self)
@@ -313,8 +317,9 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(schedule, 'Set Bid Days',
 		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
 		               icon=qicons.view.calendar)
+
 		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
+		               lambda *x: run_beta_script('/apps/schedule/tripletex_import2.py'),
 		               icon=qicons.logos.tripletex_16)
 
 
@@ -345,7 +350,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: self.APP.restart(exit=False),
+				    lambda *x: self.APP.restart(exit=True),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 
