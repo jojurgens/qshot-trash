@@ -52,7 +52,9 @@ class SetupScene(object):
 		shots    = seq.shots
 		return project, seq, shots
 
-	def import_shot_audio(self, audio_version):
+	def import_shot_audio(self, audio_version, delete_audio=False):
+		if delete_audio:
+			p.delete(p.ls(type='audio'))
 		for shotName, shotdata in self.shots.items():
 			audio_path = ('N:/%s/footage/%s/audio/%s_v%03d.wav'
 			                  % (self.projectname, self.db_seq.code, shotName, audio_version))

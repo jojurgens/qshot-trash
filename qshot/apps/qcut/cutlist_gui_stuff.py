@@ -78,6 +78,14 @@ class ToolbarTop(QtGui.QToolBar):
 				                   CONFIG.icons3+'/logos/Maya_2010_App_Icon_48.png',
 				                   self.owner.cmd_createShots),
 
+			'mayaCreate': makeButt(self, 'Import\nAudio ',
+				                   None,
+				                   self.owner.cmd_importAudio),
+
+			'mayaCreate': makeButt(self, 'Final\nShit ',
+				                   None,
+				                   self.owner.cmd_finalShit),
+
 ##			'separator1': self.addSeparator(),
 ##			'renameShots': makeButt(self, 'Rename\nShots  ',
 ##				                    CONFIG.icons3 + '/icons/rename__bulkrenameutility.png',
