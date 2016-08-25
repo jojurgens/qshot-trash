@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
-__all__ = ['create', 'set_step', 'attach_image', 'modify_attachments',
-           'find_notes_by_linked_entity']
+
+__all__ = ['NoteList', 'attach_image', 'create', 'find_notes_by_linked_entity',
+           'modify_attachments', 'set_step']
+
 import sys
 import qshot
 import qshot.config as CONFIG
@@ -402,8 +404,8 @@ def find_notes_by_linked_entity(link_type, parent_entity,
 	notes = connection.execute(query, entity_type='Note',
 	                           query_name = 'q::find_notes_by_linked_entity')
 	notes = NoteList(notes)
-	
-	# fetch replies linked to the notes we got. The Note panel needs this in order 
+
+	# fetch replies linked to the notes we got. The Note panel needs this in order
 	# to display the replies. We *could* fetch it on mouseclick, but it might be
 	# useful for displaying new replies in gui etc
 	notes.fetch_replies(connection)

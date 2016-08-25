@@ -101,8 +101,8 @@ def getCardHtml(self, data, doc=None):
 			else:
 				data['asset'] = ''
 
-			if data['entity_type']=='Version':
-				data['shotname'] = data['shot']['code']
+##			if data['entity_type']=='Version':
+##				data['shotname'] = data['shot']['code']
 
 			if  data['entity_type']=='Shot':
 				if data['title']:

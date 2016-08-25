@@ -1,3 +1,10 @@
+__all__ = ['AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
+           'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
+           'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
+           'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',
+           'UserList', 'VersionEntity', 'VersionList', 'dict_to_entity']
+__all__.append('ENTITY_TYPES')
+
 import time
 import qshot
 from entitylist_base import EntityList, Entity
@@ -5,14 +12,6 @@ import _all as _api
 import _base
 import db as _db
 import qshot.entities.version.model as vmodel
-
-__all__ = ('AssetEntity AssetList ENTITY_TYPES Entity EntityList GalleryEntity GalleryList '
-           'MovieEntity MovieList NoteEntity NoteList ProjectEntity ProjectList '
-           'SequenceEntity SequenceList ShotEntity ShotList TakeEntity TakeList '
-           'TaskEntity TaskList UserEntity UserList VersionEntity VersionList').split(' ')
-# import entitylist as xx; print ' '.join([x for x in dir(xx) if any([x.startswith(c) for c in list('ABCDEFGHIHJKLMNOPQRSTUVWXYZ')])])
-
-
 
 def __mixins(): pass
 

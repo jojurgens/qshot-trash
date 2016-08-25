@@ -1,7 +1,9 @@
 # -*- coding: utf-8-*-
 
-___all__ = [ 'TABLE' , 'add_master_version_to_shot' , 'create' , 'find' , 'get_next_shotnumber' ,
-            'shot_searchstring' ]
+__all__ = ['apply_audio', 'create', 'find', 'get_next_shotnumber', 'linked_master_versions',
+           'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
+           'test_split_seq_shot', 'test_wildcard_text']
+
 import time
 import qshot
 import qshot.config as CONFIG

@@ -515,6 +515,12 @@ class FilterBox(Box):
 
 	def showEvent(self, event):
 		self._debug('')
+		"""
+		TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
+			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
+			Supported signatures:
+			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
+		"""
 		super(FilterBox, self).showEvent(event)
 		self._built = True
 
@@ -722,7 +728,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		QtGui.QApplication.processEvents() # 2015-02-01
 		self.parent()._emit_filters_changed()
 		self.hide()
-		
+
 	def text(self):
 		return self.lineEdit.text().strip()
 

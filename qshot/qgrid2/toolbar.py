@@ -396,16 +396,16 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
 
-	buttons['setviewLayout_box'].setStyleSheet((
-		'border-left: 1px solid transparent; '
-		'border-right: 1px solid transparent; '
-		'border-radius: 0px;'))
+##	buttons['setviewLayout_box'].setStyleSheet((
+##		                   'border-left: 1px solid transparent; '
+##	                       'border-right: 1px solid transparent; '
+##	                       'border-radius: 0px;'))
 	buttons['setView_grid'].setChecked(True)
 
-	buttong = QtGui.QButtonGroup(slef)
+	buttonGroup = QtGui.QButtonGroup(slef)
 	for i, butt in enumerate(
 		['setView_grid', 'setviewLayout_box', 'setView_cards']):
-		buttong.addButton(buttons[butt])
+		buttonGroup.addButton(buttons[butt])
 		radius = (
 			'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
 			'',
@@ -413,6 +413,16 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[butt].setStyleSheet(config_gui.look['stylesheets']['viewButtons'] % radius)
 
 	return buttons
+
+# qss fail
+##	cssRadius = (
+##	    'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
+##	    '',
+##	    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')
+##	for i, butt in enumerate(['setView_grid', 'setviewLayout_box', 'setView_cards']):
+##		buttonGroup.addButton(buttons[butt])
+##		style = buttons[butt].styleSheet()
+##		buttons[butt].setStyleSheet(cssRadius[i])
 
 
 def _advancedGroupingButtons(toolbar):

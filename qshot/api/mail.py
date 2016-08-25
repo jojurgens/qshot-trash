@@ -1,5 +1,7 @@
 # -*- coding: utf-8-*-
-print 2929
+__all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_mail_when_reply_added', 'send_note_mail']
+
+
 import pprint
 import datetime
 import time
@@ -74,7 +76,7 @@ class Email(object):
 		from email.mime.text import MIMEText
 
 		if qthread:
-			self.thread = QtMailThread().send_mail(self.qt_widget, mail_data)
+			self.thread = _QtMailThread().send_mail(self.qt_widget, mail_data)
 			if callback:
 				self.thread.mailSent.connect(callback)
 		else:
@@ -277,7 +279,7 @@ def send_note_mail(note_id, recipients=None, callback=None, qt_widget=None, comm
 	return mail
 
 
-class QtMailThread(object):
+class _QtMailThread(object):
 	"""Wraps QThread class, so that we don't have to import Qt in order to
 	import this module"""
 	_qthread = None

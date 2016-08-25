@@ -1,3 +1,7 @@
+__all__ = ['ConnectionWrapper', 'batch_update', 'batch_update2', 'connect',
+           'duplicate', 'execute', 'execute_update']
+
+
 import time, sys
 import datetime as dt
 import warnings
@@ -11,8 +15,6 @@ import qshot._config.debugging as dbg
 PRINT_TIMING = dbg.print_sql_timing
 import qshot.loggers as loggers
 
-__all__= ['ConnectionWrapper', 'connect', 'execute', 'batch_update', 'batch_update2',
-          'execute_update']
 
 def PRINT(text, do_it=PRINT_TIMING):
 	if not isinstance(do_it, bool):

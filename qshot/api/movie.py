@@ -1,3 +1,5 @@
+__all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
+
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -6,8 +8,6 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 # ------------------------------------------------------------------------------
-
-__all__ = ['create_or_update','set_movie_info','find_outdated_movies']
 
 import datetime as dt
 NOW = dt.datetime.now()

@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-
 __all__ = ['find', 'create', 'check_unc'] # not extract_video_thumbnail, copy_source
 
 # fail rb16 rb25

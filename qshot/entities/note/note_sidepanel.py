@@ -4,7 +4,6 @@ import time, sys, warnings
 from datetime import datetime
 
 
-import _imports
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import sdict

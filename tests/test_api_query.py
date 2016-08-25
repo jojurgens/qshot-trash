@@ -92,18 +92,18 @@ class Test_ManyToOne(unittest.TestCase):
 		self.__dict__.update(records)
 		super(Test_ManyToOne, self).__init__(x)
 
-	def test_one_to_many_function(self):
-		expression1 = query_condition.one_to_many(m.Shot, 'sequence', 'is',
+	def test__one_to_many_function(self):
+		expression1 = query_condition._one_to_many(m.Shot, 'sequence', 'is',
 		                                          [{'entity_type': 'Sequence', 'id': self.seq1.id}])
 		assert str(expression1) == '"Shot".sequence_id = :sequence_id_1'
 		assert expression1.right.value == self.seq1.id
 
-		expression2 = query_condition.one_to_many(m.Shot, 'sequence', 'is',
+		expression2 = query_condition._one_to_many(m.Shot, 'sequence', 'is',
 		                                          {'entity_type': 'Sequence', 'id': self.seq1.id})
 		assert str(expression2) == '"Shot".sequence_id = :sequence_id_1'
 		assert expression2.right.value == self.seq1.id
 
-		expression3 = query_condition.one_to_many(m.Shot, 'sequence', 'is', self.seq1.id)
+		expression3 = query_condition._one_to_many(m.Shot, 'sequence', 'is', self.seq1.id)
 		assert str(expression2) == '"Shot".sequence_id = :sequence_id_1'
 		assert expression2.right.value == self.seq1.id
 

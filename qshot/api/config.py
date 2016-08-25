@@ -1,3 +1,5 @@
+__all__ = ['Config2']
+
 import os, time
 import qshot
 import db as db

@@ -97,6 +97,37 @@ def show_stacktrace(parent, err,
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
+##def literal_eval(node_or_string):
+##	"""
+##	Safely evaluate an expression node or a string containing a Python
+##	expression.  The string or node provided may only consist of the following
+##	Python literal structures: strings, numbers, tuples, lists, dicts, booleans,
+##	and None.
+##	"""
+
+def list_callable(filename, public_only=False, print_names=False, all_string=False):
+	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""
+	import ast
+	import sys
+	def top_level_functions(body):
+		return (f for f in body
+		        if isinstance(f, ast.FunctionDef) or isinstance(f, ast.ClassDef))
+
+	def parse_ast(filename):
+		with open(filename, "rt") as file:
+			return ast.parse(file.read(), filename=filename)
+
+	tree = parse_ast(filename)
+	result = []
+	for func in top_level_functions(tree.body):
+		if public_only is False or not func.name.startswith('_'):
+			result.append((func.name,func))
+	if print_names:
+		if all_string:
+			print '__all__ = %s' % sorted([o[0] for o in result])
+		else:
+			print sorted([o[0] for o in result])
+	return result
 
 
 ##IMPORTS = []
@@ -130,22 +161,32 @@ def show_stacktrace(parent, err,
 ##  for import_time, name, caller in sorted(IMPORTS):
 ##    print round(import_time, 3), name, caller
 
+##if __name__=='__main__':
+##	for f in list_pyfiles():
+##		text = f.read()
+##		has_log = False
+##		debug_lines = []
+##		for i, line in enumerate(f.lines()):
+##			starts = ['self.__debug','self.__info','self._debug','self.__log']
+##			linex = line.strip()
+##			if any([linex.startswith(x) for x in starts]):
+##				has_log = True
+##				if not linex.endswith(')'):
+##					debug_lines.append([i, linex])
+##		if debug_lines:
+##			print f
+##			for lineno, text in debug_lines:
+##				print lineno, text
+##			print '-'*100
+
+
 if __name__=='__main__':
-	for f in list_pyfiles():
-		text = f.read()
-		has_log = False
-		debug_lines = []
-		for i, line in enumerate(f.lines()):
-			starts = ['self.__debug','self.__info','self._debug','self.__log']
-			linex = line.strip()
-			if any([linex.startswith(x) for x in starts]):
-				has_log = True
-				if not linex.endswith(')'):
-					debug_lines.append([i, linex])
-		if debug_lines:
-			print f
-			for lineno, text in debug_lines:
-				print lineno, text
-			print '-'*100
+	list_callable(r"c:\qvisten_pipeline\qshot_beta\qshot\api\entitylist.py", True, True, True)
 
-
+##if __name__=='__main__':
+##	from inspect import getmembers, isfunction, isclass
+##	import activity as mod
+##	print [o[0] for o in getmembers(mod) if (isfunction(o[1] or isclass(o[1])) and not o[0].startswith('_'))]
+####	import qshot.lib.helpers as h
+####	print sorted([k for k,x in globals().items()
+####	              if not k.startswith('_') and callable(x) and k not in ('Path','ProjectCache')])

@@ -63,6 +63,12 @@ class LazyWidget(__LazyWidgetBase):
 		self._whatsThisShit = whatsThisShit
 
 	def showEvent(self, event):
+		"""
+		TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
+			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
+			Supported signatures:
+			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
+		"""
 		super(LazyWidget, self).showEvent(event)
 		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
 			self.build()

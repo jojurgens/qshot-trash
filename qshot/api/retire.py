@@ -1,4 +1,10 @@
 # -*- coding: utf-8-*-
+__all__ = ['DELETES',
+           'purge_shots', 'restore_shots', 'restore_take', 'retire', 'retire_asset',
+           'retire_assetfile', 'retire_message', 'retire_note', 'retire_sequence',
+           'retire_shot', 'retire_take', 'retire_task', 'retire_version']
+
+
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -52,7 +58,7 @@ config = {
 }
 
 DELETES = []
-def prnt(rec):
+def _prnt(rec):
 	#if rec.__tablename__=='Task':
 	try:
 		print 'Delete ' + unicode_hack(rec.__repr__())
@@ -164,7 +170,7 @@ def retire_asset(rec, commit=True):
 	                         'shots':  [x.id for x in rec.shots],
 	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	_retire_children(rec)
 	# GOD DAMN YOU, Jo Jurgens - this will delete a bunch of shots
@@ -197,7 +203,7 @@ def retire_assetfile(rec, commit=True):
 	                         'sequence':  rec.sequence_id,
 	                         'shot':  rec.shot_id})
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	#for children in
 	_unlink_parents(rec)
@@ -224,7 +230,7 @@ def retire_sequence(rec, commit=True):
 	                         'environment': qshot.get_environment()
 	                         })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	for s in rec.shots[:]:
 		retire_shot(s, False)
@@ -250,7 +256,7 @@ def retire_shot(rec, commit=True):
 	                         'project_id': rec.project_id,
 	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	seqname = rec.seqname
 	seq = rec.sequence
@@ -321,7 +327,7 @@ def retire_task(rec, commit=True):
 	                         'project_id': rec.project_id,
 	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
@@ -358,7 +364,7 @@ def retire_note(rec, commit=True):
 	                         'project_id': rec.project_id,
 	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	rec.code =  rec.code+'(RETIRED)'
 	rec.author =  ''
@@ -385,7 +391,7 @@ def retire_version(rec, commit=True):
 	                         'project_id': rec.project_id,
 	                         'environment': qshot.get_environment() })
 	retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	if '(RETIRED)' not in rec.code:
 		rec.code =  rec.code+'(RETIRED)'
@@ -413,7 +419,7 @@ def retire_take(rec, commit=True, totally=True):
 		                        'project_id': rec.project_id,
 		                        'environment': qshot.get_environment() })
 		retire.add_to_session()
-	prnt(rec)
+	_prnt(rec)
 
 	_unlink_parents(rec)
 	_retire_children(rec)

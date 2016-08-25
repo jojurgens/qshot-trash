@@ -1,7 +1,7 @@
 import time
 import qshot
 from qshot import Path
-from query_condition import m, do_condition, tag_hack, date, any_or_none
+from query_condition import m, do_condition, tag_hack, date, _any_or_none
 
 def test_like_queries():
 	# test all variations of contains, startswith, endswith (LIKE, NOT LIKE)
@@ -167,12 +167,12 @@ def test_any_or_none():
 	from entitylist import ShotEntity
 	from qshot.lib.helpers import assert_raises, run_test
 
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', None)
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '')
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '- None')
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', '- All')
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', ['x',None])
-	assert_raises(qshot.FilterError, any_or_none, m.Shot.code, 'is', ['x',''])
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', None)
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', '')
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', '- None')
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', '- All')
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', ['x',None])
+	assert_raises(qshot.FilterError, _any_or_none, m.Shot.code, 'is', ['x',''])
 
 	TM = tm = time.time()
 	q1 = find('Shot', ['code','is','$NULL'])

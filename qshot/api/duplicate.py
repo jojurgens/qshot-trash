@@ -1,3 +1,5 @@
+__all__ = ['duplicate_sequence', 'duplicate_shot', 'duplicate_version']
+
 import qshot.sql.model as m
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True

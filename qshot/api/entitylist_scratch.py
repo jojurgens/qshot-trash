@@ -53,7 +53,7 @@ if 1:
 		return TAKES
 
 
-	def fetch_takes(self):
+	def _fetch_takes(self):
 		#oh_for_fucks_sake = db.e
 ##		tm = time.time()
 		this_by_id = dict((s.id,s) for s in self)

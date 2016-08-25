@@ -1,4 +1,8 @@
 # -*- coding: utf-8-*-
+__all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', '_is_m2o', 'like',
+           '_m2m_query_hack', '_one_to_many', '_print_clean', 'shotdata_get_filters', 'tag_hack']
+
+
 import qshot
 import datetime as dt
 import sqlalchemy
@@ -9,10 +13,6 @@ from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
 from _base import Keywords as kw
 import query as api_query
-
-__all__ = ['any_or_none', 'date', 'do_condition', 'execute',
-           'm2m_query_hack', 'relational_clause', 'shotdata_get_filters', 'tag_hack']
-#import qshot.api.query_condition as xx; print [x for x in dir(xx) if not x.startswith('_')]
 
 
 def _get_and_or(condition):
@@ -45,7 +45,7 @@ def do_condition(E, condition):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
-	clean_cond = print_clean(condition, False)
+	clean_cond = _print_clean(condition, False)
 
 	if isinstance(condition, dict):
 		condition.pop('hello', None)
@@ -87,8 +87,8 @@ def do_condition(E, condition):
 
 		# eg attr='usernames', comparison='is', value=['Jo']
 		attr, comparison, value = condition
-		if is_m2o(E, attr):
-			return one_to_many(E, attr, comparison, value)
+		if _is_m2o(E, attr):
+			return _one_to_many(E, attr, comparison, value)
 
 		# make sure comparision argument is named correctly
 		comparison = _check_comparision_argument(comparison)
@@ -110,7 +110,7 @@ def do_condition(E, condition):
 					value = ('light','render')
 
 
-		any_or_none_predicate = any_or_none(attr, comparison, value)
+		any_or_none_predicate = _any_or_none(attr, comparison, value)
 		if any_or_none_predicate is not None:
 			return any_or_none_predicate
 
@@ -122,7 +122,7 @@ def do_condition(E, condition):
 		if str(attr) != 'Shot.takes'\
 		   and str(attr.property.columns[0].type) == 'DATETIME':
 			if E.__tablename__ != 'Version':
-				return date(attr, comparison, value)
+				return _date(attr, comparison, value)
 
 		if isinstance(value, (list,tuple)) and len(value) == 1:
 			value = value[0]
@@ -313,7 +313,7 @@ def like(field, operator, value): # contains, startswith, endswith
 ##	if 'mysql':
 ##		return column.equals(value)
 
-def any_or_none(field, comparison, value):
+def _any_or_none(field, comparison, value):
 	errormessage = ("Invalid operator '%s' for filtering by NULL/empty strings. "
 	                "Only 'is' and 'is_not' are supported.") % comparison
 	if value in (None,'','- None','None','NONE','NULL','- All','- Any'):
@@ -376,13 +376,12 @@ def any_or_none(field, comparison, value):
 
 ##	format_query(q._queryset.query, pretty=False)
 ##
-##	ka3 = any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
+##	ka3 = _any_or_none(m.Shot.code, 'is', ['gaga', '$NULL'])
 ##	#ka3.clauses[0].right.element.clauses[0].value
 
-	1
 
 
-def date(field, comparison, value):
+def _date(field, comparison, value):
 	"""Old hack used on SOME queries, but NOT on Version."""
 	# temp Assetfile: only search by full date
 	date = str(value) # for printing
@@ -403,13 +402,13 @@ def date(field, comparison, value):
 if __name__=='__main__':
 	import datetime
 	field = m.Shot.created_at
-	d = datetime.date(2015, 6, 12)
+	d = datetime._date(2015, 6, 12)
 	dt= datetime.datetime(2015, 6, 12, 12, 22, 31)
-	d1 = date(field, 'is', d)
-	d2 = date(field, 'is', dt)
+	d1 = _date(field, 'is', d)
+	d2 = _date(field, 'is', dt)
 	assert str(d1), d1.right.value == ('"Shot".created_at = :created_at_1', '2015-06-12')
 	assert str(d2), d2.right.value == ('"Shot".created_at = :created_at_1','2015-06-12 12:22:31')
-	d2 = date(field, 'is', dt)
+	d2 = _date(field, 'is', dt)
 	d
 
 def tag_hack(field, comparison, value):
@@ -456,7 +455,7 @@ def tag_hack(field, comparison, value):
 ##	print id(x)
 
 
-def print_clean(cond, prettyprint=True):
+def _print_clean(cond, prettyprint=True):
 	def clean(c):
 		if isinstance(c, dict):
 			c.pop('_hello',None)
@@ -473,7 +472,7 @@ def print_clean(cond, prettyprint=True):
 		print pprint.pformat(cond)
 	return cond
 
-def is_m2o(table, column):
+def _is_m2o(table, column):
 	"""Returns True if table.column is on the many side of a one to many
 	relationship. For example, testing Sequence.shots will return False,
 	while Shot.sequence is True"""
@@ -486,7 +485,7 @@ def is_m2o(table, column):
 	column = getattr(table, column)
 	return schema.get('collection') and not schema.get('uselist')
 
-def one_to_many(table, colname, operator, value):
+def _one_to_many(table, colname, operator, value):
 	# cheap hacking - figure out a way to know if we should do a join or just filter by id
 	# Doing this with Version is unstable
 	# SELECT id,projectname,CODE FROM VERSION WHERE sequence_id IS NULL AND shot_id IS NOT NULL
@@ -664,7 +663,7 @@ class DateQuery(api_query.QuerySet):
 		#import calendar
 		year = year or date.today().year
 		month = month or date.today().month
-		start_date = date(year, month, 1)
+		start_date = _date(year, month, 1)
 
 		#from datetime import date
 		if offset != 0:
@@ -694,7 +693,7 @@ class DateQuery(api_query.QuerySet):
 		'''Returns the first and last date in week. Use ``offset`` to get week
 		relative to the current one. Default is current week.'''
 		def get_week_days(year, week):
-			d = date(year,1,1)
+			d = _date(year,1,1)
 			if(d.weekday()>3):
 				d = d+timedelta(7-d.weekday())
 			else:
@@ -779,7 +778,7 @@ def shotdata_get_filters(self, caller):
 		if entries \
 		   and caller == 'SideBar.getSidebarFilters':
 			# should have and/or toggle here
-			entries = m2m_query_hack(entries, self._project_id)
+			entries = _m2m_query_hack(entries, self._project_id)
 
 		searchText = self.textSearch.text()
 		if searchText:
@@ -812,7 +811,7 @@ def shotdata_get_filters(self, caller):
 
 
 from qshot.api.db import execute
-def m2m_query_hack(filters, project_id, previous_result=None):
+def _m2m_query_hack(filters, project_id, previous_result=None):
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
 	shots_exclude = []

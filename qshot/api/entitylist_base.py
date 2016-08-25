@@ -1,3 +1,5 @@
+__all__ = ['Entity','EntityList']
+
 import time, sys
 from UserList import UserList
 import warnings
@@ -15,9 +17,9 @@ from qshot.sql.schema import SCHEMA
 from sqlalchemy.orm import class_mapper
 import qshot.sql.util.introspect as introspect
 
-DEFAULT_EXPIRE = False
-AUTO_EXECUTE = True
-MAX_REPR_LIST_LENGTH = 20
+_DEFAULT_EXPIRE = False
+_AUTO_EXECUTE = True
+_MAX_REPR_LIST_LENGTH = 20
 
 class _basebase(object):
 	_call_counter = 0
@@ -478,7 +480,7 @@ class Entity(_basebase):
 
 class _List_BaseClass(object):
 	def __repr__(self):
-		return self.repr(MAX_REPR_LIST_LENGTH)
+		return self.repr(_MAX_REPR_LIST_LENGTH)
 ##		if not self._raw:
 ##			return '<%s at %s> (query not executed)'\
 ##			       % (self.__class__.__name__,
@@ -574,7 +576,7 @@ class EntityList(_List_BaseClass, _basebase):
 	             load_id = None,
 	             extract_thumbnails = None,
 	             _timing = None,
-	             auto_execute = AUTO_EXECUTE,
+	             auto_execute = _AUTO_EXECUTE,
 	             empty = False):
 		if empty:
 			self._records, self._raw = [], []
@@ -779,7 +781,7 @@ class EntityList(_List_BaseClass, _basebase):
 
 	def __execute(): pass
 
-	def execute(self, expire=DEFAULT_EXPIRE, query_name='',
+	def execute(self, expire=_DEFAULT_EXPIRE, query_name='',
 	            session=None, connection=None, map_to_entity=True):
 		"""
 		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.

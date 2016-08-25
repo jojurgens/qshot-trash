@@ -1,4 +1,4 @@
-__all__ = ['fancyfind', 'find', 'find_one', 'repr_']
+__all__ = ['find', 'find_one', 'repr_']
 
 import time
 import datetime as _dt
@@ -19,10 +19,6 @@ __debug    = _loggers.register_logger(_loggers.get_logname(__file__)).debug
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True
-
-def fancyfind(*args, **kwargs):
-	kwargs.setdefault('caller', 'fancyfind')
-	return find(*args, **kwargs)
 
 
 def find_one(entity_type, *args, **kwargs):

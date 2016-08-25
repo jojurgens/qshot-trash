@@ -1,6 +1,5 @@
 # 3.0
 __all__ = ['QuerySet']
-
 import os, time
 import pprint
 import datetime as dt
@@ -673,42 +672,42 @@ COLUMNS = {
     'Version.movie_path':   m.Version.movie_path
 }
 
-if __name__=='__main__':
-	# seriously, does this make any difference at all
-	# it must have done, since I've obviously struggled with it
-	# but can't remember
-	ARGS = {'entity_type': 'Shot',
-	        'goddamn_linked_task_cocksucker': False,
-	        'exclude_omitted': True,
-	        'joinedload': [],
-	        'qq_linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
-	                                                           ['step', 'is', 'anim'],
-	                                                           ['projectname', 'is', u'big_buck_bunny'],
-	                                                           ['link_type', 'is', 'Shot']],
-	                                            'operator': 'and'}],
-	                            'operator': 'all'}},
-	        'project': u'big_buck_bunny'}
-	query1_no_join_grouped = QuerySet(**ARGS)
-	query1_no_join_grouped = query1_no_join_grouped.query.all()
-
-	ARGS['goddamn_linked_task_cocksucker'] = True
-	query2_no_join_noGroup = QuerySet(**ARGS)
-	query2_no_join_noGroup = query2_no_join_noGroup.query.all()
-
-	ARGS.update({'goddamn_linked_task_cocksucker': False,
-	             'joined': ['tasks']})
-	query3_w_join_noGroup = QuerySet(**ARGS)
-	query3_w_join_noGroup = query3_w_join_noGroup.query.all()
-
-
-	ARGS.update({'goddamn_linked_task_cocksucker': True,
-	             'joined': ['tasks']})
-	query4_w_join_grouped = QuerySet(**ARGS)
-	query4_w_join_grouped = query4_w_join_grouped.query.all()
-
-	print 'query1_no_join_grouped %s/%s' % (len(query1_no_join_grouped), len(query1_no_join_grouped[0].tasks))
-	print 'query2_no_join_noGroup %s/%s' % (len(query2_no_join_noGroup), len(query2_no_join_noGroup[0].tasks))
-	print 'query3_w_join_noGroup %s/%s ' % (len(query3_w_join_noGroup), len(query3_w_join_noGroup[0].tasks))
-	print 'query4_w_join_grouped %s/%s ' % (len(query4_w_join_grouped), len(query4_w_join_grouped[0].tasks))
-
-	query4_w_join_grouped
+##if __name__=='__main__':
+##	# seriously, does this make any difference at all
+##	# it must have done, since I've obviously struggled with it
+##	# but can't remember
+##	ARGS = {'entity_type': 'Shot',
+##	        'goddamn_linked_task_cocksucker': False,
+##	        'exclude_omitted': True,
+##	        'joinedload': [],
+##	        'qq_linked': {'Task': {'conditions': [{'conditions': [['status', 'is', ['apr']],
+##	                                                           ['step', 'is', 'anim'],
+##	                                                           ['projectname', 'is', u'big_buck_bunny'],
+##	                                                           ['link_type', 'is', 'Shot']],
+##	                                            'operator': 'and'}],
+##	                            'operator': 'all'}},
+##	        'project': u'big_buck_bunny'}
+##	query1_no_join_grouped = QuerySet(**ARGS)
+##	query1_no_join_grouped = query1_no_join_grouped.query.all()
+##
+##	ARGS['goddamn_linked_task_cocksucker'] = True
+##	query2_no_join_noGroup = QuerySet(**ARGS)
+##	query2_no_join_noGroup = query2_no_join_noGroup.query.all()
+##
+##	ARGS.update({'goddamn_linked_task_cocksucker': False,
+##	             'joined': ['tasks']})
+##	query3_w_join_noGroup = QuerySet(**ARGS)
+##	query3_w_join_noGroup = query3_w_join_noGroup.query.all()
+##
+##
+##	ARGS.update({'goddamn_linked_task_cocksucker': True,
+##	             'joined': ['tasks']})
+##	query4_w_join_grouped = QuerySet(**ARGS)
+##	query4_w_join_grouped = query4_w_join_grouped.query.all()
+##
+##	print 'query1_no_join_grouped %s/%s' % (len(query1_no_join_grouped), len(query1_no_join_grouped[0].tasks))
+##	print 'query2_no_join_noGroup %s/%s' % (len(query2_no_join_noGroup), len(query2_no_join_noGroup[0].tasks))
+##	print 'query3_w_join_noGroup %s/%s ' % (len(query3_w_join_noGroup), len(query3_w_join_noGroup[0].tasks))
+##	print 'query4_w_join_grouped %s/%s ' % (len(query4_w_join_grouped), len(query4_w_join_grouped[0].tasks))
+##
+##	query4_w_join_grouped

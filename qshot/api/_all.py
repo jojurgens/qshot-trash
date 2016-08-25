@@ -55,6 +55,7 @@ import qshot.config_tasks as _config_tasks
 from find import *
 #tm = _print_time('find', tm)
 
+from entitylist_base import Entity, EntityList
 import entitylist
 from entitylist import *
 #tm = _print_time('entitylist', tm)

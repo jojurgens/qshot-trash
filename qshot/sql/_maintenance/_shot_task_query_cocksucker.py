@@ -63,14 +63,14 @@ def task_set_thumbnail_shot2(projectname='', commit=True, events=False, printt=F
 	#qshot.sql.events.NO_EVENTS2 = not events
 	projects_query, projects, project_ids = project_tasks_query(projectname)
 
-	shots = api_find.fancyfind('Shot', project_id=project_ids)
+	shots = api.find('Shot', project_id=project_ids)
 	print 'QUERY 2:\n%s\n\n' % sqh.format_query(shots._queryset.query)
 	shots = shots.execute()
 
 
-	tasks = api_find.fancyfind('Task',  m.Task.shot_id != None,
+	tasks = api.find('Task',  m.Task.shot_id != None,
 	                           project_id=project_ids).execute()
-	versions = api_find.fancyfind('Version',  m.Version.shot_id != None,
+	versions = api.find('Version',  m.Version.shot_id != None,
 	                              project_id=project_ids).execute()
 	shots_by_id = dict((s['id'],s) for s in shots)
 
@@ -139,7 +139,7 @@ def task_set_thumbnail_shot2(projectname='', commit=True, events=False, printt=F
 ##	projects_query, projects, project_ids = project_tasks_query('')
 ##	shots1 = m.Shot.find(m.Shot.project_id.in_(project_ids))
 ##	shots2 = m.Shot.find(m.Shot.project_id.in_(project_ids), joinedload=['versions', 'tasks'])
-##	shots3 = api_find.fancyfind('Shot', m.Shot.project_id.in_(project_ids))
+##	shots3 = api.find('Shot', m.Shot.project_id.in_(project_ids))
 
 ##	shits = m.Shot.find(m.Shot.id.in_([17468L, 17396L, 17404L, 23846L, 23848L]))
 ##	task_ids__from_shots = []

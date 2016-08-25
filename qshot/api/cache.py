@@ -1,3 +1,5 @@
+__all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache', 'TagCache']
+
 import time
 import qshot
 import qshot.config as CONFIG
@@ -270,7 +272,7 @@ class ProjectCache(object):
 			else:
 				raise TypeError('code_or_id is CachedEntity, but not Project')
 
-		from qshot.api import Entity
+		from entitylist import Entity
 		# hmm, so should we actually return Entity, or CachedEntity
 		if isinstance(code_or_id, Entity):
 			if code_or_id.entity_type=='Project':

@@ -1,3 +1,5 @@
+__all__ = ['get_html']
+
 import time
 import datetime as dt
 import cPickle
@@ -47,21 +49,21 @@ ACTIONS = {
         'icon': qicons.film.camera_negative},
 
 
-'version_purge':     {'name': 'Purged Version {entity_code}',
-                      'text': ('Moved from <i>{data[sourcedir]}</i>'
-                               '<br>to <i>{data[destdir]}</i>'),
-                      'icon': qicons.actions.kill,
-                      },
+    'version_purge':     {'name': 'Purged Version {entity_code}',
+                          'text': ('Moved from <i>{data[sourcedir]}</i>'
+                                   '<br>to <i>{data[destdir]}</i>'),
+                          'icon': qicons.actions.kill,
+                          },
 
 
-'shot_created': {
-        'name':    'Created Shot',
-        'group':   'shot_created',
-        'code':    'created shot {projectname}/{code} ({id})',
-        'text':    ('Length: {cut_duration} - '
-                    'Cut: {cut_in}-{cut_out} - '
-                    'Edit: {edit_in}-{edit_out}'),
-        'icon': qicons.shotgun.Shot},
+    'shot_created': {
+            'name':    'Created Shot',
+            'group':   'shot_created',
+            'code':    'created shot {projectname}/{code} ({id})',
+            'text':    ('Length: {cut_duration} - '
+                        'Cut: {cut_in}-{cut_out} - '
+                        'Edit: {edit_in}-{edit_out}'),
+            'icon': qicons.shotgun.Shot},
 
     'shot_renamed': {
         'name': 'Renamed Shot',
@@ -82,22 +84,22 @@ ACTIONS = {
         'show_thumbnail': True,
         'icon': qicons.shotgun.Version},
 
-'take_created':{
+    'take_created':{
     'icon': qicons.film.camera_negative},
-'xsheet_create':     {'icon': qicons.filetypes.csv},
-'audio_create':      {'icon': qicons.filetypes.wav},
-'maya_scene_setup':  {'icon': qicons.filetypes.ma},
-'version_move':      {'icon': qicons.actions.move_files},
+    'xsheet_create':     {'icon': qicons.filetypes.csv},
+    'audio_create':      {'icon': qicons.filetypes.wav},
+    'maya_scene_setup':  {'icon': qicons.filetypes.ma},
+    'version_move':      {'icon': qicons.actions.move_files},
 
-'take_create':       {'icon': qicons.film.camera_negative},
-# editorial_change_shot_length
-# import_shots
-# maya_create_reference
-# schedule_week
-# sequence_tasks_update
-# task_status
-# version_created
-# version_move
+    'take_create':       {'icon': qicons.film.camera_negative},
+    # editorial_change_shot_length
+    # import_shots
+    # maya_create_reference
+    # schedule_week
+    # sequence_tasks_update
+    # task_status
+    # version_created
+    # version_move
 }
 """
 UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
@@ -621,7 +623,7 @@ def get_html(entity_type, ids, options=None):
 				x['thumbnail'] = ''
 
 		x['datestr'] =x['created_at'].strftime
-		x['prettyday'] = nice_day_lalala(x['created_at'])
+		x['prettyday'] = _nice_day_lalala(x['created_at'])
 
 		# Refactoring this so that eventually all activity types use templates;
 		# not whatever is set on the record for `name` and `text`
@@ -674,7 +676,7 @@ def _unpickle(x):
 		except:
 			x['data'] = None
 
-def nice_day_lalala(day):
+def _nice_day_lalala(day):
 	import datetime as dt
 	from qshot.lib.helpers import time_ago
 	def is_this_week(day):
@@ -912,51 +914,48 @@ def task_status_ASSET(projectname=''):
 		activity.commit()
 	return new_records
 
-
-
-
-if __name__=='__main__':
-	PROJECT = ''
-	DRY_RUN = False
-
-	result = {}
-##	tm = time.time()
-##	PROJECT = 'elias'
-##	result['task_status'] = task_status()
-##	print "task_status(): %s sec - %i entries" \
-##          % (round(time.time()-tm, 3), len(result['task_status']))
-##
-
-	tm = time.time()
-	result['task_status_asset'] = task_status_ASSET()
-	print "task_status_asset(): %s sec - %i entries" \
-          % (round(time.time()-tm, 3), len(result['task_status_asset']))
-	tm = time.time()
-
-##	tm = time.time()
-##	for project in ['hakkebakke']:
-##		result['take_shoot'] = take_shoot(project)
-##		print "take_shoot('%s'): %s sec - %i entries" \
-##			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+##if __name__=='__main__':
 ##	PROJECT = ''
+##	DRY_RUN = False
+##
+##	result = {}
+####	tm = time.time()
+####	PROJECT = 'elias'
+####	result['task_status'] = task_status()
+####	print "task_status(): %s sec - %i entries" \
+####          % (round(time.time()-tm, 3), len(result['task_status']))
+####
 ##
 ##	tm = time.time()
-##	result['shot_created'] = shot_created(PROJECT)
-##	print "shot_created('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+##	result['task_status_asset'] = task_status_ASSET()
+##	print "task_status_asset(): %s sec - %i entries" \
+##          % (round(time.time()-tm, 3), len(result['task_status_asset']))
 ##	tm = time.time()
 ##
-##	result['version_created'] = version_created(PROJECT)
-##	print "version_created('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
-##	tm = time.time()
-##
-##	result['shot_renamed'] = shot_renamed(PROJECT)
-##	print "shot_renamed('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
-##	tm = time.time()
-##
-##	result['shot_length_changed'] = shot_length_changed(PROJECT)
-##	print "shot_length_changed('%s'): %s sec - %i entries" \
-##          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
-##	tm = time.time()
+####	tm = time.time()
+####	for project in ['hakkebakke']:
+####		result['take_shoot'] = take_shoot(project)
+####		print "take_shoot('%s'): %s sec - %i entries" \
+####			  % (project, round(time.time()-tm, 3), len(result['take_shoot']))
+####	PROJECT = ''
+####
+####	tm = time.time()
+####	result['shot_created'] = shot_created(PROJECT)
+####	print "shot_created('%s'): %s sec - %i entries" \
+####          % (PROJECT, round(time.time()-tm, 3), len(result['shot_created']))
+####	tm = time.time()
+####
+####	result['version_created'] = version_created(PROJECT)
+####	print "version_created('%s'): %s sec - %i entries" \
+####          % (PROJECT, round(time.time()-tm, 3), len(result['version_created']))
+####	tm = time.time()
+####
+####	result['shot_renamed'] = shot_renamed(PROJECT)
+####	print "shot_renamed('%s'): %s sec - %i entries" \
+####          % (PROJECT, round(time.time()-tm, 3), len(result['shot_renamed']))
+####	tm = time.time()
+####
+####	result['shot_length_changed'] = shot_length_changed(PROJECT)
+####	print "shot_length_changed('%s'): %s sec - %i entries" \
+####          % (PROJECT, round(time.time()-tm, 3), len(result['shot_length_changed']))
+####	tm = time.time()

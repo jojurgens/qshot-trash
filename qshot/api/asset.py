@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+__all__ = ['AssetCache', 'batch_create', 'create']
+
 import time
 import qshot
 import qshot.config as CONFIG
@@ -130,20 +132,12 @@ def batch_create(project, xassets, assert_unique = True,
 	return db_assets
 
 
-def columns():
-	"""Deprecated"""
-	raise DeprecationWarning('api.asset.columns')
-	from sqlalchemy.orm import RelationshipProperty
-	columns = {}
-	for n,c in m.Asset.columns().items():
-		columns[n] = c.columns[0].type
-	return columns
-
-
 class AssetCache(object):
-	'''Holds various asset data. Fetches data the first time it is requested, then
+	"""
+	Holds various asset data. Fetches data the first time it is requested, then
 	caches it and returns the cached data upon subsequent requets. Call each method
-	with ``refresh=True``, or use Use ``AssetCache.clear()`` to refresh the data.'''
+	with ``refresh=True``, or use Use ``AssetCache.clear()`` to refresh the data.
+	"""
 
 	__shared_state__ = {'_subtypes': None,
 	                    '_techniques': None,
@@ -162,8 +156,10 @@ class AssetCache(object):
 ##		self._assets = {}
 
 	def get_assets_in_project(self, projectname):  # unittest 237239
-		"""Get code, type and id of all assets belonging to given project. Project
-		may be passed as name or id"""
+		"""
+		Get code, type and id of all assets belonging to given project. Project
+		may be passed as name or id
+		"""
 		if isinstance(projectname, (int,long)):
 			projectname = db.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
 
