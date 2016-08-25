@@ -164,7 +164,10 @@ class CutList(object):
 			shots = self._getShots(shotdata_translated)
 			self.shots = shots
 
-			cache.write(shots, pickle=True)
+			try:
+				cache.write(shots, pickle=True)
+			except Exception as err:
+				print repr(err)
 
 		return self.shots
 
