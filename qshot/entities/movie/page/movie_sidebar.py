@@ -3,6 +3,7 @@ import qshot.gui.pages.sidebar as sidebar
 from qshot.entities.shot.page.shot_sidebar import *
 import qshot.config_tasks as cnf_tasks
 from qshot.lib.dicts import odict
+import qshot.loggers as loggers
 
 import qshot.config as CONFIG
 

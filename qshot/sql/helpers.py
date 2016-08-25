@@ -1,7 +1,8 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 # FAEN
-__all__ = [ 'execute' , 'format_query' , 'print_query' , 'setup_many_to_many' , 'setup_one_to_many' , 'whore' ]
+__all__ = ['equals_or_in', 'execute', 'find_by_id', 'format_query', 'print_query',
+           'replace_sessions', 'setup_many_to_many', 'setup_one_to_many']
 
 import time, sys, os
 import qshot
@@ -115,8 +116,8 @@ def replace_sessions(caller='', exception=None):
 			errorlogger.report_message('sql close sessions error: %s' % repr(err),
 					                   'warning',
 					                   extra_data = qshot.get_environment())
-		
-	
+
+
 	reload(session)
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
@@ -124,17 +125,17 @@ def replace_sessions(caller='', exception=None):
 		Base._SESSION = [session.SESSION]
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
-	                                    session.SESSION, session.EVENTLOG_SESSION)	
-	
+	                                    session.SESSION, session.EVENTLOG_SESSION)
+
 	if exception:
 		message = 'sql reconnect: %s' % repr(exception)
 	else:
 		message = 'sql reconnect' % repr(exception)
-		
+
 	errorlogger.report_message('sql reconnect: %s' % repr(exception),
                                'warning',
                                extra_data = qshot.get_environment())
-	
+
 	return session.SESSION
 
 

@@ -25,7 +25,8 @@ and less cluttered.
 __all__ = ['FILELIST', 'FileOperations', 'Path', 'PathMissing', 'PathStr',
            'PathWalkWarning', 'ReadWrite', 'Stat', 'TimeFloat', 'WalkList',
            'fakk', 'orendorff_path', 'path2str', 'test_mkfile', 'FILETYPES_IMAGE',
-           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
+           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT', '_handleException']
+
 
 import time
 import os

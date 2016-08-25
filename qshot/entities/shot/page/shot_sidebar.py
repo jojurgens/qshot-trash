@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-##__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
-##           'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
-##           'DateEdit', 'LinkLabel', 'QuickFilterButton', 'Separator', 'SideBar']
+__all__ = ['SideBar']
+
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -110,7 +109,7 @@ class SideBar(sidebar.SideBar):
 			collapsed = code in ('sm_vfx','sm_shoot')
 
 		if code == 'quickfilters':
-			box = Box_SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
+			box = _Box_SmQuickFilters(self, 'solan2_quickfilters', self.config_page)
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			#box.signal_box_changed_2015.connect(self._change_task_status)
 
@@ -118,15 +117,15 @@ class SideBar(sidebar.SideBar):
 			import qshot.gui.pages.sidebar_seqlist as sb
 			box = sb.Box_SeqList(self, 'seqlist', self.config_page)
 		elif code == 'knutsen_box':
-			box = Box_Knutsen(self, 'knutsen_box', self.config_page)
+			box = _Box_Knutsen(self, 'knutsen_box', self.config_page)
 		elif code == 'sm_offline': # merge june
-			box = Box_SolanOffline(self, 'sm_offline', self.config_page)
+			box = _Box_SolanOffline(self, 'sm_offline', self.config_page)
 		elif code == 'sm_misc':
-			box = Box_SmShotData(self, 'sm_misc', self.config_page)
+			box = _Box_SmShotData(self, 'sm_misc', self.config_page)
 		elif code == 'sm_shoot':
-			box = Box_SmShoot(self, 'sm_shoot', self.config_page)
+			box = _Box_SmShoot(self, 'sm_shoot', self.config_page)
 		elif code == 'sm_vfx':
-			box = Box_SmVfx(self, 'sm_vfx', self.config_page)
+			box = _Box_SmVfx(self, 'sm_vfx', self.config_page)
 		elif code=='tasks':
 			box = sidebar.Box_TaskFilters(self, self.page_type,
 			                              self._projectname,
@@ -177,8 +176,8 @@ class SideBar(sidebar.SideBar):
 
 
 
-class Box_Knutsen(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Knutsen')
+class _Box_Knutsen(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_Knutsen')
 	what = 'Knutsen TAGS'
 	def _setRows(self):
 		weeks = [str(i) for i in range(1, 15)]
@@ -188,13 +187,13 @@ class Box_Knutsen(sidebar_box2.Box_FilterRows):
 		                      ['is','is_not'], qshot.KNUTSEN_FIX_SHOT)]
 
 
-class Box_SolanOffline(sidebar_box2.Box_FilterRows):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SolanOffline')
+class _Box_SolanOffline(sidebar_box2.Box_FilterRows):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SolanOffline')
 	_settings_name = 'sm_offline'
 
 ##	def build(self):
 ##		self._debug('')
-##		super(Box_SolanOffline, self).build()
+##		super(_Box_SolanOffline, self).build()
 ##
 ##		# Misc search combos
 ##		for entry in self.():
@@ -224,13 +223,13 @@ class Box_SolanOffline(sidebar_box2.Box_FilterRows):
 		return self._add_any_none_to_entries(entries)
 
 
-class Box_SmShoot(sidebar_box2.Box_FilterRows):
+class _Box_SmShoot(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmShoot')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShoot')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
+		super(_Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
 
 	def _setRows(self): #
 		weeks = [str(i) for i in range(1, 15)]
@@ -274,13 +273,13 @@ class Box_SmShoot(sidebar_box2.Box_FilterRows):
 		entries =  [
 				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
 """
-class Box_SmShotData(sidebar_box2.Box_FilterRows):
+class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmShotData')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmShotData')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
+		super(_Box_SmShotData, self).__init__(parent, name, config_page, **kwargs)
 		self._project_id = parent.config_page['project']['id']
 
 
@@ -298,7 +297,7 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		self.mainLayout.addWidget(Separator(self))
 
 		# Misc search combos
-		super(Box_SmShotData, self).build()
+		super(_Box_SmShotData, self).build()
 
 
 	def _buildTextSearchWidget(self):
@@ -362,34 +361,34 @@ class Box_SmShotData(sidebar_box2.Box_FilterRows):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		# Get the ClearableCombo values
-		values = super(Box_SmShotData, self).getGuiValues()
+		values = super(_Box_SmShotData, self).getGuiValues()
 
 		# get additional values for textSearch, textSearchColumns, tagstr
 		import qshot.gui.pages.sidebar_filters as sbf
-		return sbf.Box_SmShotData__getGuiValues(self, values)
+		return sbf._Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf.Box_SmShotData__getCondition(self, caller)
+		return sbf._Box_SmShotData__getCondition(self, caller)
 
 	def saveBoxSettings(self, caller=''):
-		super(Box_SmShotData, self).saveBoxSettings(caller)
+		super(_Box_SmShotData, self).saveBoxSettings(caller)
 
 	def applyBoxSettings(self, blockSignals=True):
-		super(Box_SmShotData, self).applyBoxSettings(blockSignals)
+		super(_Box_SmShotData, self).applyBoxSettings(blockSignals)
 
 
-class Box_SmVfx(sidebar_box2.Box2):
+class _Box_SmVfx(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmVfx')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmVfx')
 
 	def __init__(self, parent, name, config_page, **kwargs):
 		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
-		super(Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
+		super(_Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
 
 	def build(self):
 		self._debug2('')
-		super(Box_SmVfx, self).build()
+		super(_Box_SmVfx, self).build()
 		import qshot.ui.sm.search_vfx_box_ui as ui
 
 		Frame = q.QWidget()
@@ -441,7 +440,7 @@ class Box_SmVfx(sidebar_box2.Box2):
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf.Box_SmVfx__getCondition(self, caller)
+		return sbf._Box_SmVfx__getCondition(self, caller)
 
 
 	def operator(self):
@@ -481,10 +480,10 @@ class Box_SmVfx(sidebar_box2.Box2):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf.Box_SmVfx__getGuiValues(self)
+		return sbf._Box_SmVfx__getGuiValues(self)
 
 
-	def applyBoxSettings(self, blockSignals=True): # Box_SmVfx
+	def applyBoxSettings(self, blockSignals=True): # _Box_SmVfx
 		statefulWidgets = self.statefulWidgets
 		settings = QtCore.QSettings(*qshot.__id__)\
 		    .value('widgets///'+self.objectName(), {})
@@ -507,12 +506,12 @@ class Box_SmVfx(sidebar_box2.Box2):
 
 
 import qshot.qt.qthelpers as qth
-class Box_SmQuickFilters(sidebar_box2.Box2):
+class _Box_SmQuickFilters(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_SmQuickFilters')
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmQuickFilters')
 
 	def __init__(self, *args, **kwargs):
-		super(Box_SmQuickFilters, self).__init__(*args, **kwargs)
+		super(_Box_SmQuickFilters, self).__init__(*args, **kwargs)
 		self.date_filter = None
 		self.status = []
 
@@ -629,7 +628,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 			label.setText()
 		self.signal_box_changed_2015.emit(object)
 
-	def hasFilters(self): # Box_SmQuickFilters
+	def hasFilters(self): # _Box_SmQuickFilters
 		return False
 
 	def __load_and_filters(): pass
@@ -671,7 +670,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 	def __settings(): pass
 
 	#@qshot.catch_errors
-	def saveBoxSettings(self, caller=''): # Box_SmQuickFilters
+	def saveBoxSettings(self, caller=''): # _Box_SmQuickFilters
 		return
 		values = {}
 		if self.date_filter:
@@ -690,7 +689,7 @@ class Box_SmQuickFilters(sidebar_box2.Box2):
 
 
 	@qshot.catch_errors
-	def applyBoxSettings(self): # Box_SmQuickFilters
+	def applyBoxSettings(self): # _Box_SmQuickFilters
 		# This is called from sidebar after everything has been built, since we
 		# need the taskfilters box to exist
 		return

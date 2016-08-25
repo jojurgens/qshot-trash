@@ -1,3 +1,6 @@
+__all__ = ['PlayList', 'Rv', 'get_playlist_from_tasks', 'kill']
+
+
 import sys, os
 from random import randint
 
@@ -137,7 +140,7 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 
 
 # used by task playback - BROKEN
-def DO_VERSION_BANG(e, proxy=True):
+def _task_get_version(e, proxy=True):
 	if e['audio']:
 		audio = e['audio']
 		audio_offset = e['audio_offset']
@@ -177,7 +180,7 @@ IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 
 
-class RvioCommand(unicode):
+class _RvioCommand(unicode):
 	def __new__(self, text, args):
 		return unicode.__new__(self, text)
 	def __init__(self, cmd, args):
@@ -288,7 +291,7 @@ class PlayList(sdict):
 		       ' -v '
 		       ' -o "%(output)s"') % args
 
-		cmd = RvioCommand(cmd, args)
+		cmd = _RvioCommand(cmd, args)
 		return cmd
 
 
@@ -1052,9 +1055,6 @@ def _hq_take_hack(rv_options, entry):
 def kill(self):
 	'''Kill all running instances of RV Solo.'''
 	os.system("taskkill /im rv.exe /f")
-
-def compare(first, second):
-	print ':LHHG'
 
 """
 if __name__=='__main__':

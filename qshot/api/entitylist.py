@@ -1,4 +1,6 @@
-__all__ = ['AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
+__all__ = ['ENTITY_TYPES', '_get_class',
+
+           'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
            'GalleryList', 'MovieEntity', 'MovieList', 'NoteEntity', 'NoteList',
            'ProjectEntity', 'ProjectList', 'SequenceEntity', 'SequenceList', 'ShotEntity',
            'ShotList', 'TakeEntity', 'TakeList', 'TaskEntity', 'TaskList', 'UserEntity',

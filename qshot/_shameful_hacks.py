@@ -104,17 +104,33 @@ def _obfuscate_MainWindow_initSlots_setPage(self, typ, button):
 	button.clicked[bool].connect(callback)
 
 
-def _obfuscate_headerButton_contextMenu(self):
-	def contextMenuEvent(entity_type, event, button):
-		self._page_switch_menu.ENTITY_TYPE = entity_type
-		self._page_switch_menu.exec_(event.globalPos())
+##def _obfuscate_headerButton_contextMenu(self):
+##	def contextMenuEvent(entity_type, event, button):
+##		self._page_switch_menu.ENTITY_TYPE = entity_type
+##		self._page_switch_menu.exec_(event.globalPos())
+##
+##	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
+##	              'Version', qshot.ASSETFILE, 'Take', 'Movie'):
+##		button = getattr(self, 'pageLink_'+thing)
+##		button.contextMenuEvent = \
+##	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
 
-	for thing in ('Overview', 'Asset', 'Sequence', 'Shot',
-	              'Version', qshot.ASSETFILE, 'Take', 'Movie'):
-		button = getattr(self, 'pageLink_'+thing)
-		button.contextMenuEvent = \
-	        lambda event, et=thing,  b=button: contextMenuEvent(et, event, button)
+def _obfuscate_headerButton_contextMenu(self, header):
 
+	def _setupHeaderButtonMenu(self, code, button):
+		button.contextMenuEvent = lambda event, et=code,  b=button: \
+		    self.contextMenuEvent(et, event, button)
+
+	self._buttons = {}
+	import qshot.gui.main_pages as mp
+
+	for pageType in mp.PageManager.pages.keys():
+		button = getattr(header, 'pageLink_'+pageType, None)
+		if button:
+			self._buttons[pageType] = button
+			button.clicked[bool].connect(lambda x, t=pageType: \
+			                             self._mainWindow.setPage(t))
+			_setupHeaderButtonMenu(self, pageType, button)
 
 def _obfuscate_ShotSidebar__accordionClearSelection(self, box, code):
 	self.accordions[code].clear_selection.connect(

@@ -1,3 +1,7 @@
+__all__ = ['_after_grid_selection_changed_DATA', '_on_received_drop',
+           'DragonTab', 'EntityPage_mainWidget', 'ScreenplayTab', 'addActivityTab',
+           'addDragonframeTab', 'addScreenplayTab']
+
 
 """This contains various methods that are used by entity_page.py. We put
 them here, so we can just reload this module instead of having to restart
@@ -239,11 +243,11 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 		import qshot.apps.activity.activity_gui as gui
 		reload(gui)
 		if showDuplicateButton:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
 			                         config_page=page.config_page,
 			                         app=page.APP)
 		else:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
 			                         config_page=page.config_page,
 			                         app=page.APP)
 

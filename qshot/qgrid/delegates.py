@@ -1,10 +1,10 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-__all__ = ['BaseDelegate', 'CheckBoxDelegate', 'Color2', 'ColumnError', 'ComboDelegate',
-           'CompleterDelegate', 'DataError', 'DateDelegate', 'EntityDelegate',
-           'FilmStripDelegate', 'FuckDolly', 'GridDelegate', 'GuiError', 'HtmlBoxDelegate',
-           'HtmlDelegate', 'ImageDelegate', 'ModelError', 'ProgressBarDelegate',
-           'Qt', 'SpinBoxDelegate', 'ViewError']
+__all__ = ['TIMING',
+           'CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'DateDelegate', 'EntityDelegate',
+           'FilmStripDelegate', 'HtmlBoxDelegate', 'HtmlDelegate', 'ImageDelegate',
+           'PixmapThread', 'ProgressBarDelegate', 'SpinBoxDelegate', 'show_message']
+
 
 '''
 http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
@@ -1400,7 +1400,7 @@ class ComboDelegate(BaseDelegate):
 		self.index = index
 
 ##		import qshot.qt.qthelpers as qth
-		combo = self.widget = FuckDolly(parent)
+		combo = self.widget = _FuckDolly(parent)
 
 		entries = [x for x in self.listGetter(parent, option, index) if x!='']
 		value = index.internalPointer().itemData[index.column()]['value']
@@ -1482,10 +1482,10 @@ class ComboDelegate(BaseDelegate):
 
 
 
-class FuckDolly(QtGui.QComboBox):
+class _FuckDolly(QtGui.QComboBox):
 	fuckYeah = QtCore.Signal(str)
 	def __init__(self, parent):
-		super(FuckDolly, self).__init__(parent)
+		super(_FuckDolly, self).__init__(parent)
 		self.setEditable(True)
 		self.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignTop)
 		self.currentIndexChanged.connect(lambda *x: self.close())
@@ -1508,18 +1508,18 @@ class FuckDolly(QtGui.QComboBox):
 
 	def close(self):
 		"""Can be closed by TreeView.clickEvent, or self.keyReleaseEvent"""
-		super(FuckDolly, self).close()
+		super(_FuckDolly, self).close()
 		self.fuckYeah.emit(self.lineEdit().text())
 
 
 	def showEvent(self, event):
-		super(FuckDolly, self).showEvent(event)
+		super(_FuckDolly, self).showEvent(event)
 		self.setFocus()
 		self.lineEdit().selectAll()
 
 ##	def closeEvent(self, event):
 ##		self.deleteLater()
-##		super(FuckDolly, self).closeEvent(event)
+##		super(_FuckDolly, self).closeEvent(event)
 
 	def keyReleaseEvent(self, e):
 		"""Closes if the user hits escape"""
@@ -1552,7 +1552,7 @@ class FuckDolly(QtGui.QComboBox):
 			return True
 
 		else:
-			return super(FuckDolly, self).event(event)
+			return super(_FuckDolly, self).event(event)
 
 
 ##tm = time.time()
@@ -1581,5 +1581,5 @@ DELEGATES = {
     'ProgressBarDelegate': ProgressBarDelegate,
     'CompleterDelegate': CompleterDelegate,
     'ComboDelegate': ComboDelegate,
-    'FuckDolly': FuckDolly
+    '_FuckDolly': _FuckDolly
 }

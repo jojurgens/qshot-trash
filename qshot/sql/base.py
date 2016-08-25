@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
-__all__ = ['ArgumentError', 'Base', 'DeclarativeBase', 'ERROR', 'EntityBase',
-           'ProjectLink_mixin', 'SequenceLink_mixin', 'ShotLink_mixin',
-           'extract_thumbnail', 'RequiredFieldMissing']
+__all__ = ['Base', 'EntityBase', 'ProjectLink_mixin', 'RequiredFieldMissing',
+           'SequenceLink_mixin', 'ShotLink_mixin', 'extract_thumbnail']
+
 
 import time
 import datetime as dt
@@ -989,7 +989,7 @@ class ShotLink_mixin(object):
 		#events.set(self, shot.id, self.shot_id, 'shot_id')
 		return shot
 
-class ShitbangColumns(object):
+class _ShitbangColumns(object):
 	"""
 	ALTER TABLE `qshot3`.`task`
 	ADD COLUMN `str1`  VARCHAR(256) NULL AFTER `remaining`,

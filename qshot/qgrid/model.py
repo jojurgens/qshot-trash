@@ -1,6 +1,5 @@
-__all__ = [ 'Column' , 'ColumnConfig' , 'ColumnError' , 'ColumnList' , 'DataError' ,
-            'DictMixin' , 'GuiError' , 'ModelError' , 'TreeItem' , 'TreeModel' ,
-            'TreeModelCore' , 'ViewError' ]
+__all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
+
 
 import time
 import datetime as dt
@@ -62,7 +61,7 @@ TIMING2 = {
     'TreeModel.setupModelData': [0,0],
 }
 
-def timing2(func):
+def _timing2(func):
 	def print_line(timing, count, what):
 		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
 	def do_print():
@@ -177,7 +176,7 @@ class TreeItem(object):
 				return None
 		return self.itemData[colNum]
 
-	@timing2
+	@_timing2
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
@@ -233,7 +232,7 @@ class TreeItem(object):
 			self.childItems.insert(position, item)
 
 
-	@timing2
+	@_timing2
 	def parent(self):
 		return self.parentItem
 
@@ -270,7 +269,7 @@ class GroupItem(TreeItem): # GROUPING
 		self.ID = 'group "%s"' % self.value
 
 
-class TreeModelCore(QtCore.QAbstractItemModel):
+class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -284,7 +283,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
 	# most data() functionality removed in grouping branch
-	@timing2
+	@_timing2
 	def data(self, index, role):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
@@ -431,7 +430,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 
 	def flags(self, index):
-		# self.log4(c='TreeModelCore', a='index=%s' % index)
+		# self.log4(c='_TreeModelCore', a='index=%s' % index)
 		#tm = time.time() if TIMING else None
 
 		if qshot.loggers.annoying_logging['Model.flags']:
@@ -481,7 +480,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	def __THA_SHIT(): pass
 
 
-	@timing2
+	@_timing2
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		tm = time.time() if TIMING else None
 
@@ -574,7 +573,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		_timing('index5', tm) if TIMING else None
 		return index
 
-	@timing2
+	@_timing2
 	def parent(self, index):
 		# Original Qt:
 		#def parent(self, index):
@@ -619,7 +618,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 				message = 'WTF - childItem type: %s %s %s' \
 					% (type(childItem), id(childItem), childItem)
 				self.__critical(message)
-				print 'TreeModelCore.parent', message
+				print '_TreeModelCore.parent', message
 				_timing('parent', tm) if TIMING else None
 				return QtCore.QModelIndex()
 			if REDUCE_METHOD_CALLS_assertions:
@@ -652,7 +651,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not parentItem:
 			if qsconfig.debugging.printInvalidParentItem and not qgrid_config.MODELTEST:
-				print 'TreeModelCore.parent() - invalid parentItem'
+				print '_TreeModelCore.parent() - invalid parentItem'
 			if __logging: nag('%i d - invalid parentItem' % count)
 			_timing('parent', tm) if TIMING else None
 			return QtCore.QModelIndex()
@@ -680,7 +679,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-	@timing2
+	@_timing2
 	def getItem(self, index, caller=''):
 		""" Original Qt: ::
 
@@ -723,7 +722,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		self.endRemoveRows()
 		return success
 
-	@timing2
+	@_timing2
 	def rowCount(self, parent=None): # qt unchanged
 		'''Number of rows. This DOES NOT count expanded rows, gotta fix???
 
@@ -765,7 +764,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return count
 
 
-	@timing2
+	@_timing2
 	def columnCount(self, parent=None):
 		'''Returns the number of columns for the children of the given parent.'''
 		# Where's this comment from?
@@ -782,13 +781,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 #if qshot.PYSIDE_CRASH:
 _____________________KEEP_ALIVE__XxX__FUCK_YOU___________ = []
 
-class TreeModel(TreeModelCore):
+class TreeModel(_TreeModelCore):
 	"""
 	The qGrid model is divided into two classes:
 
-	* ``TreeModelCore`` - inherits ``QAbstractItemModel`` and implements standard
+	* ``_TreeModelCore`` - inherits ``QAbstractItemModel`` and implements standard
 	  methods such as ``data, setData, flags, index, rowCount`` etc.
-	* ``TreeModel`` - inherits ``TreeModelCore`` and implements methods that
+	* ``TreeModel`` - inherits ``_TreeModelCore`` and implements methods that
 	   are custom to qgrid; including methods for setting, sorting and grouping
 	   the data.
 
@@ -900,7 +899,7 @@ class TreeModel(TreeModelCore):
 			print 'Model.setGrouping() - sort error'
 
 
-	@timing2
+	@_timing2
 	def setupModelData(self, caller=''):#, data, parent):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '

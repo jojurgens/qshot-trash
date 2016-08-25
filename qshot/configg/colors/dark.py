@@ -345,12 +345,10 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\
 		                                           css.QHEADER +\
-
 		                                           css.QSPLITTER +\
 		                                           css.SHOTGUN)
 
 #		if not qshot.QT_VERSION == 'PyQt5':
-		stylesheet += css.DARK_COMBO
 		c = look.colors
 		c_base = c.base
 		base            = css_color(c_base)

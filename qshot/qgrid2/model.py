@@ -1,3 +1,5 @@
+__all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
+
 """
 The ``secret`` argument is just a hack that helps us quickly search for
 occurrences of a method call, and to make sure we don't have calls coming from
@@ -62,7 +64,7 @@ TIMING2 = {
     'TreeModel.setupModelData': [0,0],
 }
 
-def timing2(func):
+def _timing2(func):
 	def print_line(timing, count, what):
 		print what.ljust(20, '.') + str(count).rjust(6),'/', round(timing, 4)
 	def do_print():
@@ -158,7 +160,7 @@ class TreeItem(object):
 			return None
 		return self.itemData[colNum]
 
-	#@timing2
+	#@_timing2
 	def child(self, row): # qt unchanged
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
@@ -218,7 +220,7 @@ class TreeItem(object):
 			item
 		self.childItems.append(item)
 
-	#@timing2
+	#@_timing2
 	def parent(self):
 		return self.parentItem
 
@@ -256,7 +258,7 @@ class GroupItem(TreeItem): # GROUPING
 		#self.ID = 'group "%s"' % self.value
 
 
-class TreeModelCore(QtCore.QAbstractItemModel):
+class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	__logname = 'qgrid.TreeModel'
 	__debug   = qshot.loggers.register_logger(__logname).debug
@@ -268,7 +270,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
 	# most data() functionality removed in grouping branch
-	#@timing2
+	#@_timing2
 	def data(self, index, role):
 		if role not in (Qt.DisplayRole,
 				        Qt.EditRole,
@@ -440,7 +442,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 	def __THA_SHIT(): pass
 
-	#@timing2
+	#@_timing2
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
 			raise exception('invalid 1') #return QtCore.QModelIndex()
@@ -492,7 +494,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 
-	#@timing2
+	#@_timing2
 	def parent(self, index):
 		if not index.isValid():
 			return QtCore.QModelIndex()
@@ -512,13 +514,13 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not parentItem:
 			if qsconfig.debugging.printInvalidParentItem and not qgrid_config.MODELTEST:
-				print 'TreeModelCore.parent() - invalid parentItem'
+				print '_TreeModelCore.parent() - invalid parentItem'
 
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
 	PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-	#@timing2
+	#@_timing2
 	def getItem(self, index, caller=''):
 		SHITTING = True # crashes less when storing first few items, but still crashes
 		ii['getItem'] += 1
@@ -556,14 +558,14 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		return parentItem.childCount()
 
 
-	#@timing2
+	#@_timing2
 	def columnCount(self, parent=None):
 		return self.rootItem.columnCount()
 
 
 
 
-class TreeModel(TreeModelCore):
+class TreeModel(_TreeModelCore):
 	__logname = 'qgrid.Model'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
@@ -647,7 +649,7 @@ class TreeModel(TreeModelCore):
 ##- 			print 'Model.setGrouping() - sort error'
 
 
-	#@timing2
+	#@_timing2
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '

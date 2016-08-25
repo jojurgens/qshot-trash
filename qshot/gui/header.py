@@ -648,35 +648,29 @@ class Linkmenu(QtGui.QMenu):
 		qth.makeAction(self, 'missing Assets', icon=qicons.shotgun.Asset)
 
 
-class _HeaderButtons(object):
 
-	class __ProjectMenuHackbang(projectmenu.ProjectMenu):
-		signal_select_shit = QtCore.pyqtSignal(object, str)
-		def _on_project_selected(self, project, icon):
-			name = project['name'].replace('&','&&')
-			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+
+class _ProjectMenuHackbang(projectmenu.ProjectMenu):
+	signal_select_shit = QtCore.pyqtSignal(object, str)
+	def _on_project_selected(self, project, icon):
+		name = project['name'].replace('&','&&')
+		self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+
+class _HeaderButtons(object):
 
 	def __init__(self, header):
 		self._header = header
 		self._mainWindow = header._parent
 
-		self._buttons = {}
-		import qshot.gui.main_pages as mp
-		mp.PageManager.pages.keys()
-		for pageType in mp.PageManager.pages.keys():
-			button = getattr(header, 'pageLink_'+pageType, None)
-			if button:
-				self._buttons[pageType] = button
-				button.clicked[bool].connect(lambda x, t=pageType: \
-				                              self._mainWindow.setPage(t))
-				self._setupHeaderButtonMenu(pageType, button)
+		import qshot._shameful_hacks
+		qshot._shameful_hacks._obfuscate_headerButton_contextMenu(self, header)
 
 		self.__dict__.update(self._buttons)
 
 		self._setupProjectMenu()
 
 	def _setupProjectMenu(self):
-		self._projectMenu = self.__ProjectMenuHackbang(self._header.centralwidget, None)
+		self._projectMenu = _ProjectMenuHackbang(self._header.centralwidget, None)
 		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
 
 	def _setupPageButtonMenu(self):
@@ -685,16 +679,13 @@ class _HeaderButtons(object):
 		self._header.pageLink_Pages.setMinimumWidth(63)
 		self._header.pageButtonMenu = menu
 
-	def _setupHeaderButtonMenu(self, code, button):
-		button.contextMenuEvent = lambda event, et=code,  b=button: \
-		                                     self.contextMenuEvent(et, event, button)
-
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)
 
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
+
 
 
 class _PagesMenu(QtGui.QMenu):

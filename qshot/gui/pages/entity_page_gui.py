@@ -1,4 +1,4 @@
-__all__ = [ 'LoadManager' , 'LazyWidget' , 'EntityPage_Gui' ]
+__all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time
 import warnings

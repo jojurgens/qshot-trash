@@ -1,5 +1,5 @@
 # 3.0
-__all__ = ['QuerySet']
+__all__ = ['QuerySet','validate_fancyfilters']
 import os, time
 import pprint
 import datetime as dt

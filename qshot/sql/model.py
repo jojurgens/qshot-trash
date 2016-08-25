@@ -1,12 +1,10 @@
 # -*- coding: utf-8-*-
-__all__ = ['AND', 'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Base',
-           'Config',  'DeclarativeBase', 'Media', 'Movie', 'NOT',
-           'Note', 'OR', 'Playlist', 'Playlistentry', 'Project', 'Recipient',
-           'Reply',  'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup',
-           'TABLES', 'TASKABLE_ENTITIES', 'Take', 'Task', 'User', 'Version',
-           'Versionfiles', 'commit']
-
-
+__all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBase', 'Base',
+           'func',
+           'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Computer', 'Config', 'Media',
+           'Movie', 'Note', 'Playlist', 'Playlistentry', 'Project', 'ProjectFile',
+           'PublishEvent', 'Recipient', 'Reply', 'Retired', 'Scene', 'Sequence', 'Shot',
+           'Shotgroup', 'Take', 'Task', 'User', 'Versionfiles', 'commit']
 
 
 """

@@ -14,10 +14,7 @@ Multi columns sorting
 Grouping in ListView (thumbnail mode)
 Card view
 '''
-__all__ = [ 'ColumnError' , 'DataError' , 'DragDropMixin' , 'GroupingMixin' , 'GuiError' ,
- 'ListView' , 'MSG' , 'ModelError' , 'POINT' , 'Path' , 'Property' , 'ResizeImage_mixin' ,
- 'SIGNAL' , 'SLOT' , 'Signal' , 'Slot' , 'TreeModel' , 'TreeView' , 'TreeViewHeader' ,
- 'ViewBase' , 'ViewError' ]
+__all__ = ['TreeView','ListView']
 
 
 import os, time
@@ -56,9 +53,9 @@ def _DEBUG(text):
 		tits(text)
 # ==============================================================================
 
-class GroupingMixin(object):
+class _GroupingMixin(object):
 
-	__logname = 'qgrid.view.GroupingMixin'
+	__logname = 'qgrid.view._GroupingMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
 	def setGrouping(self, columnName=None, secretArgument=None):#, refreshModel=True):
@@ -128,9 +125,9 @@ class GroupingMixin(object):
 
 # ==============================================================================
 
-class DragDropMixin(QtCore.QObject):
+class _DragDropMixin(QtCore.QObject):
 
-	__logname = 'qgrid.view.DragDropMixin'
+	__logname = 'qgrid.view._DragDropMixin'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
 	def _mousePressEvent(self, event):
@@ -139,7 +136,7 @@ class DragDropMixin(QtCore.QObject):
 
 		indexAt = self.indexAt(event.pos())
 		itemAt = indexAt.internalPointer()
-		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mousePressEvent')
+		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mousePressEvent')
 		self._selectedRowsOnMouseDown_NOT_ON_DRAG_DAMNIT = [idx.row() for idx in selectedIndexes]
 
 		if self.isDraggable(event, indexAt, itemAt):
@@ -241,7 +238,7 @@ class DragDropMixin(QtCore.QObject):
 		if self._resizingColumns:
 			self._updateThumbnailSize()
 
-		selectedIndexes = self.getSelectedIndexes('DragDropMixin._mouseMoveEvent')
+		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
 		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 
@@ -252,7 +249,7 @@ class DragDropMixin(QtCore.QObject):
 		DRAG_ACTION = None
 		indexAt = self._drag['indexAt']
 
-		selectedIndexes = self.getSelectedIndexes('DragDropMixin._startDragging')
+		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._startDragging')
 		if indexAt.row() not in [x.row() for x in selectedIndexes]:
 			print 'SELECT DRAG ROW', indexAt.row()
 			itemAt = indexAt.internalPointer()
@@ -650,9 +647,9 @@ class DragDropMixin(QtCore.QObject):
 # ==============================================================================
 
 
-class ResizeImage_mixin(object):
+class _ResizeImage_mixin(object):
 
-	__logname = 'qgrid.view.ResizeImage_mixin'
+	__logname = 'qgrid.view._ResizeImage_mixin'
 	__info     = qshot.loggers.register_logger(__logname).info
 	__debug   = qshot.loggers.register_logger(__logname).debug
 	__nag     = __debug
@@ -766,10 +763,10 @@ class ResizeImage_mixin(object):
 
 # ==============================================================================
 
-class ViewBase(DragDropMixin):
+class _ViewBase(_DragDropMixin):
 	_last_under_mouse = [None]
 
-	__logname = 'qgrid.view.ViewBase'
+	__logname = 'qgrid.view._ViewBase'
 	__debug   = qshot.loggers.register_logger(__logname).debug
 
 
@@ -981,7 +978,7 @@ class ViewBase(DragDropMixin):
 			self.signal_selectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
 			#_DEBUG('_emit_ON_selectionChanged() > self.getSelectedIndexes()')
-			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ON_selectionChanged')
+			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ON_selectionChanged')
 			#_DEBUG('_emit_ON_selectionChanged() > self.signal_selectionChanged_INDEXES.emit(self, selected)')
 			self.signal_selectionChanged_INDEXES.emit(self, selectedIndexes)
 		self.__debug('_emit_ON_selectionChanged done')
@@ -997,7 +994,7 @@ class ViewBase(DragDropMixin):
 			self.signal_afterSelectionChanged_DATA.emit(self, selected)
 		if qshotConfig.EMIT_INDEXES:
 			#_DEBUG('_emit_AFTER_selectionChanged() > self.getSelectedIndexes()')
-			selectedIndexes = self.getSelectedIndexes('ViewBase._emit_AFTER_selectionChanged')
+			selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_AFTER_selectionChanged')
 			#_DEBUG('_emit_AFTER_selectionChanged() > self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)')
 			self.signal_afterSelectionChanged_INDEXES.emit(self, selectedIndexes)
 
@@ -1005,7 +1002,7 @@ class ViewBase(DragDropMixin):
 		if not SIGNALS:
 			return
 		self.__debug('')
-		selectedIndexes = self.getSelectedIndexes('ViewBase._emit_ALL_selectionChanged')
+		selectedIndexes = self.getSelectedIndexes('_ViewBase._emit_ALL_selectionChanged')
 
 		if qshotConfig.EMIT_DATA:
 			selected = self.getSelected()
@@ -1258,11 +1255,11 @@ class ViewBase(DragDropMixin):
 
 _CUSTOM_HEADER = False
 _DOUBLE_HEADER = False
-class TreeViewHeader(QtGui.QHeaderView):
+class _TreeViewHeader(QtGui.QHeaderView):
 	signal_clickedSection = QtCore.pyqtSignal(int, str)
 
 	def __init__(self, *x):
-		super(TreeViewHeader, self).__init__(*x)
+		super(_TreeViewHeader, self).__init__(*x)
 		if not QtGui.qt5:
 			self.setMovable(True)
 		self.setStretchLastSection(True)
@@ -1272,7 +1269,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 		modifiers = int(event.modifiers())# QApplication.keyboardModifiers()
 		if modifiers != Qt.ControlModifier \
 		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
-			super(TreeViewHeader, self).mousePressEvent(event)
+			super(_TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
 		if SIGNALS:
 			self.signal_clickedSection.emit(indexAt,
@@ -1325,7 +1322,7 @@ class TreeViewHeader(QtGui.QHeaderView):
 # ==============================================================================
 
 
-class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
+class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	if qshotConfig.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
 		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
@@ -1379,7 +1376,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 		del(loc['self'])
 
 		QtGui.QTreeView.__init__(self, parent)
-		ViewBase.__init__(self, **loc)
+		_ViewBase.__init__(self, **loc)
 
 		self.__debug('')
 		self.APP_HACK = app or qshot._get_app_from_parent(parent)
@@ -1441,7 +1438,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def _build_setupHeader(self):
-		header = TreeViewHeader(Qt.Horizontal, self)
+		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
 		header.signal_clickedSection.connect(self._onHeaderClicked)
 		self._setupHeaderMenu()
@@ -1556,7 +1553,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 	def clearSelection(self, blockSignals=False):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#clearSelection"""
-		# this must be set on both classes. Putting it on ViewBase didnt work. Investigate.
+		# this must be set on both classes. Putting it on _ViewBase didnt work. Investigate.
 		super(TreeView, self).clearSelection()
 		if not blockSignals:
 			self._emit_ALL_selectionChanged()
@@ -1867,7 +1864,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 	# --------------------------------------------------------------------------
 	def __super(): pass
 	# Various slots that exist on both views. Most of these are implemented on
-	# ViewBase or DragDrop_mixin, but we still have to override the actual slots
+	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 
@@ -1919,7 +1916,7 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 # ==============================================================================
 
 
-class ListView(QtGui.QListView, ViewBase):
+class ListView(QtGui.QListView, _ViewBase):
 	if qshotConfig.EMIT_DATA:
 		signal_selectionChanged_DATA         = QtCore.pyqtSignal(object, list)
 		signal_afterSelectionChanged_DATA    = QtCore.pyqtSignal(object, list)
@@ -1955,7 +1952,7 @@ class ListView(QtGui.QListView, ViewBase):
 		loc = locals().copy()
 		del(loc['self'])
 		QtGui.QListView.__init__(self, parent)
-		ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
+		_ViewBase.__init__(self, groupBy=None, sortBy=None, **loc)
 		self.APP_HACK = qshot._get_app_from_parent(parent)
 
 		self._selectedRowsOnMouseDown = []
@@ -2033,7 +2030,7 @@ class ListView(QtGui.QListView, ViewBase):
 	# --------------------------------------------------------------------------
 	def __super(): pass
 	# Various slots that exist on both views. Most of these are implemented on
-	# ViewBase or DragDrop_mixin, but we still have to override the actual slots
+	# _ViewBase or DragDrop_mixin, but we still have to override the actual slots
 	# on the QTreeView/QList View classes, as they won't work in stupid PySide
 	# otherwise.
 

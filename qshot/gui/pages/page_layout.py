@@ -1,4 +1,7 @@
 # -*- coding: utf-8-*-
+__all__ = ['PageLayout', 'SearchIconButton', 'SidebarWidget', 'spacer']
+
+
 import sys
 import qshot
 from qshot.qt import Qt, QtGui, QtCore
@@ -288,7 +291,7 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 	return lab
 
 
-class AssetDetails(object): # is this in use?
+class _AssetDetails(object): # is this in use?
 	def __init__(self, parent):
 		self.widget = QtGui.QScrollArea(parent)
 
@@ -298,7 +301,7 @@ class AssetDetails(object): # is this in use?
 
 	def load(self, data):
 		import qshot.gui.scratch as scratch
-		scratch.AssetDetails__load(self, data)
+		scratch._AssetDetails__load(self, data)
 
 
 class SidebarWidget(qtw.qWidget):
