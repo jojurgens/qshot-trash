@@ -365,11 +365,11 @@ class _Box_SmShotData(sidebar_box2.Box_FilterRows):
 
 		# get additional values for textSearch, textSearchColumns, tagstr
 		import qshot.gui.pages.sidebar_filters as sbf
-		return sbf._Box_SmShotData__getGuiValues(self, values)
+		return sbf.Box_SmShotData__getGuiValues(self, values)
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf._Box_SmShotData__getCondition(self, caller)
+		return sbf.Box_SmShotData__getCondition(self, caller)
 
 	def saveBoxSettings(self, caller=''):
 		super(_Box_SmShotData, self).saveBoxSettings(caller)
@@ -440,7 +440,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 	def getCondition(self, caller='?'):
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf._Box_SmVfx__getCondition(self, caller)
+		return sbf.Box_SmVfx__getCondition(self, caller)
 
 
 	def operator(self):
@@ -480,7 +480,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		import qshot.gui.pages.sidebar_filters as sbf; reload(sbf)
-		return sbf._Box_SmVfx__getGuiValues(self)
+		return sbf.Box_SmVfx__getGuiValues(self)
 
 
 	def applyBoxSettings(self, blockSignals=True): # _Box_SmVfx

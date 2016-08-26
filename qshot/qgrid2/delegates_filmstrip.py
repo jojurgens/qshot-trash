@@ -54,7 +54,7 @@ class _PixmapThread(QtCore.QThread):
 						self.LOADED[key] = False
 					else:
 						self.loadedPixmap.emit(pathTemplate, thumbSize, row, col)
-						if CONFIG.THUMBNAIL_QIMAGE:
+						if QCONFIG.THUMBNAIL_QIMAGE:
 							#if '%' in pathTemplate:
 							self.LOADED[key] = pixmap
 							#else:
@@ -445,7 +445,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 	def _get_html__infoBox(self, img, item, doc):
 		import delegates_scratch as scratch
-		if CONFIG.debug['reload_paint_thumbnail']:
+		if QCONFIG.debug['reload_paint_thumbnail']:
 			reload(scratch)#
 		return scratch.paint_info_fucker(self, img, item, doc)
 

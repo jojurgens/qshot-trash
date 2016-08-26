@@ -10,7 +10,13 @@ http://www.qtcentre.org/threads/16364-row-height-with-QTreeView-and-delegates
 I'm not sure if there is a better way of doing this, but your
 MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
-are not returning the editor to the view.
+are not returning the editor to the view
+
+FILMSTRIP FIX
+import qshot . config as QCONFIG
+
+import qshot.config as CONFIG
+
 '''
 import time
 tm = time.time()
@@ -20,7 +26,6 @@ from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtGui import QPixmap
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.configg.gui as guiConfig
 

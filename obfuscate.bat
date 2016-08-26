@@ -61,6 +61,7 @@ C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\programs\rv\rv.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\qgrid2\delegates.py
+C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\qgrid2\delegates_filmstrip.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\qgrid2\model.py
 C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k -a C:\qvisten_pipeline\qshot-dev\qshot\qgrid2\view.py
 REM C:\qvisten_pipeline\qshot-dev\external\pyobfuscate-k -a .py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\details.py

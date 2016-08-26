@@ -116,10 +116,10 @@ class ToolBar(QtGui.QToolBar):
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 
-		import qshot.apps.qtray.launcher as launcher
-		self.launcher = None
-		self._qlaunchButton = launcher.qlaunchButton(self)
-		self.addWidget(self._qlaunchButton)
+##		import qshot.apps.qtray.launcher as launcher
+##		self.launcher = None
+##		self._qlaunchButton = launcher.qlaunchButton(self)
+##		self.addWidget(self._qlaunchButton)
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 

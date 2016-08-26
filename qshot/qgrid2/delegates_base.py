@@ -37,6 +37,7 @@ TIMING = {
         'BaseDelegate.getColors': [0, 0]
     }
 
+
 class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
 	Provides a simple way to draw grids for trees
@@ -78,7 +79,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
 		self._gridPen.setColor(self.cachedColors()['gridLines'].qcolor)
 
-		self.destroyed.connect(self.aboutToBeDestroyed)
+		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
@@ -303,10 +304,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.__debug('')
 		editor.setGeometry(option.rect)
 
-class EditDelegate_mixin(object):
-	pass
 
-class BaseDelegate(GridDelegate, EditDelegate_mixin):
+class BaseDelegate(GridDelegate):
 	def getData(self, index, cellOnly=False):
 # fastgrid----------------------------------------------------------------------
 		"""Equivalent to
@@ -497,79 +496,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 		self.__colorWhere = 0
 		columnCode = cell._columnConfig['code']
 
-		if 'yet_another_color_config' in cell._columnConfig:
-			# how many ways is this done now?
-			color = cell._columnConfig['yet_another_color_config']
-			if color and columnCode not in self.cachedColors():
-				self.cachedColors().update({
-				    columnCode: True,
-					'rowLightRefactor':        color,
-					'rowDarkRefactor':         color.hsvChange(0, 0, -5),
-##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-		elif columnCode.startswith('sched_')\
-		   or columnCode.startswith('shoot_')\
-		   or columnCode == 'comp_week'\
-		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
-			_solan = Color2((69, 67, 100))
-			if 'Shot>sm_schedule' not in self.cachedColors():
-				self.cachedColors().update({
-				    'Shot>sm_schedule': True,
-					'rowLight':        _solan,
-					'rowDark':         _solan.hsvChange(0, 0, -5),
-##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
-					'rowHover':        _solan.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
-			if 'Shot>editorial' not in self.cachedColors():
-				color = Color2((72,63,77))
-				self.cachedColors().update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.columnGroup == 'Version'\
-		     or cell._columnConfig.code=='version_latest'\
-		     and qsconfig.VERSIONS_IN_SHOTLIST:
-			if 'Shot>Version' not in self.cachedColors():
-				color = Color2((48,64,63))
-				color = Color2((56,64,63))
-				color = Color2((54,62,67))
-				self.cachedColors().update({
-				    'Shot>editorial': True,
-					'rowLight':        color,
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-				})
-
-		elif cell._columnConfig.datatype == 'task':
-			if 'task' not in self.cachedColors():
-				import qshot.configg.gui
-				colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
-
-##				color = Color2((69,92,67))
-##				color = Color2((54,64,53))
-				color = Color2(colorConfig)
-
-				self.cachedColors().update({
-					'rowLight':        color,
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowDark':         color.hsvChange(0, 0, -5),
-					'rowHover':        color.hsvChange(0, 15, -10)
-##			        'rowSelected':     color.hsvChange(0, 15, 0),
-##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
-##			        'rowHover':        color.hsvChange(0, 15, -10),
-				})
+		_shitty_color_hacks(cell, columnCode, self)
 
 
 		if columnCode in ('xsheet_created','audio_created')\
@@ -787,4 +714,80 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 	def sizeHint_groupRow(self, option, index): # deprecate - use super calls
 ##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
+
+
+def _shitty_color_hacks(cell, columnCode, self):
+	if 'yet_another_color_config' in cell._columnConfig:
+		# how many ways is this done now?
+		color = cell._columnConfig['yet_another_color_config']
+		if color and columnCode not in self.cachedColors():
+			self.cachedColors().update({
+			    columnCode: True,
+				'rowLightRefactor':        color,
+				'rowDarkRefactor':         color.hsvChange(0, 0, -5),
+##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
+				'rowHover':        color.hsvChange(0, 15, -10)
+			})
+	elif columnCode.startswith('sched_')\
+	   or columnCode.startswith('shoot_')\
+	   or columnCode == 'comp_week'\
+	   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
+		_solan = Color2((69, 67, 100))
+		if 'Shot>sm_schedule' not in self.cachedColors():
+			self.cachedColors().update({
+			    'Shot>sm_schedule': True,
+				'rowLight':        _solan,
+				'rowDark':         _solan.hsvChange(0, 0, -5),
+##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
+				'rowHover':        _solan.hsvChange(0, 15, -10)
+			})
+
+	elif cell._columnConfig.columnGroup in ('Editorial', 'Reel Cut Data'):
+		if 'Shot>editorial' not in self.cachedColors():
+			color = Color2((72,63,77))
+			self.cachedColors().update({
+			    'Shot>editorial': True,
+				'rowLight':        color,
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
+				'rowDark':         color.hsvChange(0, 0, -5),
+				'rowHover':        color.hsvChange(0, 15, -10)
+			})
+
+	elif cell._columnConfig.columnGroup == 'Version'\
+	     or cell._columnConfig.code=='version_latest'\
+	     and qsconfig.VERSIONS_IN_SHOTLIST:
+		if 'Shot>Version' not in self.cachedColors():
+			color = Color2((48,64,63))
+			color = Color2((56,64,63))
+			color = Color2((54,62,67))
+			self.cachedColors().update({
+			    'Shot>editorial': True,
+				'rowLight':        color,
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##			        'rowSelectedDark': color.hsvChange(0, 15, 10),
+				'rowDark':         color.hsvChange(0, 0, -5),
+				'rowHover':        color.hsvChange(0, 15, -10)
+			})
+
+	elif cell._columnConfig.datatype == 'task':
+		if 'task' not in self.cachedColors():
+			import qshot.configg.gui
+			colorConfig = qshot.configg.gui.look['colors']['taskSummary']['gridBackground']
+
+##				color = Color2((69,92,67))
+##				color = Color2((54,64,53))
+			color = Color2(colorConfig)
+
+			self.cachedColors().update({
+				'rowLight':        color,
+				'rowDark':         color.hsvChange(0, 0, -5),
+				'rowDark':         color.hsvChange(0, 0, -5),
+				'rowHover':        color.hsvChange(0, 15, -10)
+##			        'rowSelected':     color.hsvChange(0, 15, 0),
+##	##		        'rowSelectedDark': color.hsvChange(0, 15, 10),
+##			        'rowHover':        color.hsvChange(0, 15, -10),
+			})
 
