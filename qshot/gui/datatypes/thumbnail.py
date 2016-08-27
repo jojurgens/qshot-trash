@@ -12,6 +12,16 @@ else:
 	import qshot.qgrid2.data as qgrid_data
 
 
+
+class ImageColumn(qgrid_columns.Column):
+	_defaults = {
+	    'datatype':   'filmstrip',
+	    'code':       'thumbnail',
+	    'name':       'thumbnail',
+	    'nicename':   'Thumbnail',
+	    'FANCY_NEW':  True
+	}
+
 class FilmStripColumn(qgrid_columns.Column):
 	_defaults = {
 	    'datatype':   'filmstrip',
@@ -57,7 +67,11 @@ class FilmStripCell(qgrid_data.Cell):
 		if TIMING:
 			TIMING['count'] += 1
 			TIMING['calls'] += 1
-		value = self._row_sourcedata.get('_thumbnail')
+		if '_thumbnail' in self._row_sourcedata:
+			# Qshot hack
+			value = self._row_sourcedata.get('_thumbnail')
+		else:
+			value = self._row_sourcedata['thumbnail']
 		#if value=='deferred':
 		#	return None
 
@@ -134,6 +148,18 @@ class FilmStripCell(qgrid_data.Cell):
 
 ThumbnailCell = FilmStripCell
 
+
+class ImageCell(qgrid_data.Cell):
+	# Show an image, which is passed simply as a path to the source image,
+	# uinstead of using the whole Qshot humbnail system
+
+	def setCellData(self):
+		tm = time.time()
+		value = self._row_sourcedata['thumbnail']
+		self.value = {'thumbnail': {'path': value, 'sizes':[720]}}
+		self.value_display = value
+		self._cellTime = time.time()-tm
+
 ##class TaskFilmStripCell(ThumbnailCell):
 ##	_lazySetData = False # todo - doesnt work with ImageDelegate
 ##
@@ -172,3 +198,4 @@ ThumbnailCell = FilmStripCell
 
 ThumbnailColumn._defaults['cellClass'] = ThumbnailCell
 FilmStripColumn._defaults['cellClass'] = FilmStripCell
+ImageColumn._defaults['cellClass'] = ImageCell
