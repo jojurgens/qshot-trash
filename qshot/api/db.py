@@ -131,6 +131,7 @@ def _update_raw(entity_type, changes):
 
 def _update_declarative(entity_type, changes, events, commit):
 	"""Perform given changes, using qshot.sql.model."""
+	# Todo: Option to pass actual SqlAlchemy records, when we've already fetched those fron the original script
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
 	import _base as api

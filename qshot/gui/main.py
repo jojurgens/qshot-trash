@@ -980,7 +980,13 @@ class PageLoader(object):
 
 class QshotGuiApp(qshot.application.QshotApp):
 	def build_gui(self):
-		self.window = QshotWindow(None, self, **self.gui_args)
+		if 'maya' in sys.executable:
+			from qshot.qt import mayaWindow
+			parent = mayaWindow()
+		else:
+			parent = None
+		self.window = QshotWindow(parent, self, **self.gui_args)
+
 
 def main():
 	app = QshotGuiApp()

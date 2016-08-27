@@ -202,6 +202,54 @@ class CutListController(object):
 		print 'cmd_createShots', self.xmlFile
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
 
+	def cmd_createShots(self):
+		print 'cmd_createShots', self.xmlFile
+		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
+
+	def cmd_importAudio(self):	
+		import qshot
+		import pymel.all as p
+		import qshot.programs.maya.commands as qmc
+		import qshot.programs.maya.sequencer_setup as sequencer_setup
+		import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
+		import database_config as dbc
+		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+				                                    dbc.mysql_port, dbc.mysql_user)
+		
+		seq = p.sceneName().name
+		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
+		seq = seq[:6]
+		reload(setup_maya_scene_01)
+		setup = setup_maya_scene_01.SetupScene('elias',seq)
+		setup.import_shot_audio(audio_version=1, delete_audio=False)	
+
+	def cmd_finalShit(self):	
+		import qshot
+		import pymel.all as p
+		import qshot.programs.maya.commands as qmc
+		import qshot.programs.maya.sequencer_setup as sequencer_setup
+		import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
+		import database_config as dbc
+		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+				                                    dbc.mysql_port, dbc.mysql_user)
+		
+		seq = p.sceneName().name
+		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
+		seq = seq[:6]
+		reload(setup_maya_scene_01)
+		setup = setup_maya_scene_01.SetupScene('elias',seq)
+
+		setup.add_qshot_info()
+		setup.save_activity()
+		
+		import qshot.programs.maya.publish_shots as pub
+		published = pub.mayaPublish()
+		
+		configDir = p.sceneName().parent.parent / '.config'
+		for f in configDir.files():
+			f.remove()
+		configDir.rmdir()
+
 
 	def cmd_rename_shots(self, seqname):
 		self._log.info('cmd_rename_shots')
