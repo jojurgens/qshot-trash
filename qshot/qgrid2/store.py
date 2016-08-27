@@ -266,83 +266,11 @@ class GroupingStore(object):
 	def setupGrouping(self, caller='GroupingStore'):
 ##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
 		parents = [self.rootItem]
+		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
 
-		all_groups = {}
-		for item in self.mainStore.items:
-			# Fill `all_groups` with one entry per group, keyed by hierarchy -
-			# eg '|project-bunny',  '|project-bunny|type-prop'.
-			# each entry contains all its children (both group and items),
-			# keyed by their object id
-
-			# eg:
-			#
-			# {'|group-a': {'children': {96610896: <model.TreeItem object at 0x05C22A50>,
-	#                            96610928: <model.TreeItem object at 0x05C22A70>,
-			# 						     ...},
-			# 			    'groupLevel': 0,
-			# 			    'hasChildGroups': False,
-			# 			    'key': '|group-a',
-			# 			    'parent': None,
-			# 			    'value': 'a'},
-			#  '|group-b': {'children': {96611024: <model.TreeItem object at 0x05C22AD0>,
-			#                            ...},
-			#               'groupLevel': 0,
-			#               'hasChildGroups': False,
-			#               'key': '|group-b',
-			#               'parent': None,
-			#               'value': 'b'},}
-			#
-			self._flatGroupList_createEntry(0, item, all_groups, caller=caller)
-
-		topGroups = [g for g in all_groups.values() if g['groupLevel']==0]
+		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
 			self._make_groupItems_and_add_children(group, self.rootItem, caller)
-
-
-	def _flatGroupList_createEntry(self, level, item, all_groups, parentGroupKey='', caller=''):
-		"""
-		setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive)"""
-		GROUP_COLNAME = self.modelGroupBy2[level]['column']
-		if isinstance(GROUP_COLNAME, dict):
-			warnings.warn('GROUP_COLNAME is dict')
-			GROUP_COLNAME = GROUP_COLNAME['column']
-
-		groupValue, groupSortValue = \
-			self._flatGroupList_getGroupValue(GROUP_COLNAME, item.rowObject)
-
-		groping = self.modelGroupBy2
-		hasChildGroups = len(self.modelGroupBy2) > level+1
-
-		key = '%s|%s-%s' % (parentGroupKey, GROUP_COLNAME, groupValue)
-		#else:
-		#	key = parentGroupKey
-		if key not in all_groups:
-			all_groups[key] = {
-				#'columnName': GROUP_COLNAME,
-				#'config': self.modelGroupBy2[level],
-				'groupLevel': level,
-				'hasChildGroups': hasChildGroups,
-				'value': groupValue,
-				#'sortValue': groupSortValue,
-				'children': {},
-				'parent': None,
-				'key': key,
-				'debug': {'hello': 'je393j3',
-						  'group_columnName': GROUP_COLNAME,
-						  'groupValue':groupValue,
-						  'groupSortValue': groupSortValue
-
-						  }
-			}
-		if hasChildGroups:
-			childKey, entry = self._flatGroupList_createEntry(level+1, item, all_groups,
-						                                      parentGroupKey=key,
-						                                      caller='_flatGroupList_createEntry recurse >')
-			all_groups[key]['children'][childKey] = entry
-		else:
-			all_groups[key]['children'][id(item)] = item
-
-		return key, all_groups[key]
 
 
 	def _make_groupItems_and_add_children(self, groupEntry, parentItem, caller):
@@ -385,51 +313,6 @@ class GroupingStore(object):
 			for c in groupItem.childItems:
 				c.groupLevel = groupItem.groupLevel + 1
 				c.setParent(groupItem)
-
-
-	def _flatGroupList_getGroupValue(self, GROUP_COLNAME, row):
-		""" setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive) > _flatGroupList_getGroupValue"""
-		if 'task:' in GROUP_COLNAME:
-			colName, attr = GROUP_COLNAME.split('/')
-			groupValue = row.rowGetCell(colName, eager=True)[attr]
-			groupSortValue = groupValue
-			SET_GROUP_VALUE = 2.12
-		else:
-			# OTHER GROUPING
-			colConfig = self.COLUMNS[GROUP_COLNAME]
-
-			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
-			groupCell = row.rowGetCell(GROUP_COLNAME, eager=True)
-
-			groupValue = (groupCell.get('value_grouping')\
-						  or groupCell.value_display)
-
-			if groupValue == '[e413-x2]':
-				row.replacePlaceHolderCell(GROUP_COLNAME)
-				raise Exception('[e413-x2]')
-
-			if colConfig.datatype == 'datetime':
-				groupValue = groupValue.split(' ')[0]
-				SET_GROUP_VALUE = 5.1
-			if groupValue:
-				groupValue = groupValue.lower()
-			SET_GROUP_VALUE = 5.2
-			# get the value to sort current group level by
-			groupSortValue = row.rowGetCell(GROUP_COLNAME).get('value_sort')  or groupValue
-			if colConfig.datatype == 'int':
-				if groupSortValue:
-					try:
-						groupSortValue = '%09d' % int(groupSortValue)
-					except:
-						print 'groupSortValue int fail'
-				else:
-					groupSortValue = 'zzzzzzz'
-
-		if not groupValue:
-			groupValue = 'none'
-			SET_GROUP_VALUE = 7
-		return groupValue, groupSortValue
-
 
 	def setupModelData_addGroupRow(self,
 		                           groupKey,
@@ -478,12 +361,12 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-##-			        'value_sort': groupSortValue,
-'editable': False,
-'font': {'bold': True},
-'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
-'textColor': None,
-'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
+			    # 'value_sort': groupSortValue,
+			    'editable': False,
+			    'font': {'bold': True},
+			    'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
+			    'textColor': None,
+			    'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
 			}
 
 		import data
@@ -500,6 +383,131 @@ class GroupingStore(object):
 		parent = item
 		return parent
 
+
+
+class _FlatGroupList(object):
+	def __init__(self, items, modelGroupBy2, columns):
+		#self._items = items
+		self._modelGroupBy2 = modelGroupBy2
+		self._columns = columns
+		self.groups = {}
+
+		for item in items:
+			self._createGroupEntry(0, item, '')
+
+	def _createGroupEntry(self, level, item, parentGroupKey):
+		#for item in self._items:
+		if 1:
+			# Fill `self.groups` with one entry per group, keyed by hierarchy -
+			# eg '|project-bunny',  '|project-bunny|type-prop'.
+			# each entry contains all its children (both group and items),
+			# keyed by their object id
+
+			# eg:
+			#
+			# {'|group-a': {'children': {96610896: <model.TreeItem object at 0x05C22A50>,
+			#                            96610928: <model.TreeItem object at 0x05C22A70>,
+			# 						     ...},
+			# 			    'groupLevel': 0,
+			# 			    'hasChildGroups': False,
+			# 			    'key': '|group-a',
+			# 			    'parent': None,
+			# 			    'value': 'a'},
+			#  '|group-b': {'children': {96611024: <model.TreeItem object at 0x05C22AD0>,
+			#                            ...},
+			#               'groupLevel': 0,
+			#               'hasChildGroups': False,
+			#               'key': '|group-b',
+			#               'parent': None,
+			#               'value': 'b'},}
+			#
+			"""
+			setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive)"""
+			GROUP_COLNAME = self._modelGroupBy2[level]['column']
+			if isinstance(GROUP_COLNAME, dict):
+				warnings.warn('GROUP_COLNAME is dict')
+				GROUP_COLNAME = GROUP_COLNAME['column']
+
+			groupValue, groupSortValue = \
+				self.getGroupValue(GROUP_COLNAME, item.rowObject)
+
+			groping = self._modelGroupBy2
+			hasChildGroups = len(self._modelGroupBy2) > level+1
+
+			key = '%s|%s-%s' % (parentGroupKey, GROUP_COLNAME, groupValue)
+			#else:
+			#	key = parentGroupKey
+			if key not in self.groups:
+				self.groups[key] = {
+					#'columnName': GROUP_COLNAME,
+					#'config': self._modelGroupBy2[level],
+					'groupLevel': level,
+					'hasChildGroups': hasChildGroups,
+					'value': groupValue,
+					#'sortValue': groupSortValue,
+					'children': {},
+					'parent': None,
+					'key': key,
+					'debug': {'hello': 'je393j3',
+					          'group_columnName': GROUP_COLNAME,
+					          'groupValue':groupValue,
+					          'groupSortValue': groupSortValue
+
+					          }
+				}
+			if hasChildGroups:
+				childKey, entry = self._flatGroupList_createEntry(level+1, item, self.groups,
+					                                              parentGroupKey=key,
+					                                              caller='_flatGroupList_createEntry recurse >')
+				self.groups[key]['children'][childKey] = entry
+			else:
+				self.groups[key]['children'][id(item)] = item
+
+##			return key, self.groups[key]
+
+
+	def getGroupValue(self, GROUP_COLNAME, row):
+		""" setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive) > getGroupValue"""
+		if 'task:' in GROUP_COLNAME:
+			colName, attr = GROUP_COLNAME.split('/')
+			groupValue = row.rowGetCell(colName, eager=True)[attr]
+			groupSortValue = groupValue
+			SET_GROUP_VALUE = 2.12
+		else:
+			# OTHER GROUPING
+			colConfig = self._columns[GROUP_COLNAME]
+
+			# Lazy cell may not have been been evaluated yet. Eager load it if needed.
+			groupCell = row.rowGetCell(GROUP_COLNAME, eager=True)
+
+			groupValue = (groupCell.get('value_grouping')\
+			              or groupCell.value_display)
+
+			if groupValue == '[e413-x2]':
+				row.replacePlaceHolderCell(GROUP_COLNAME)
+				raise Exception('[e413-x2]')
+
+			if colConfig.datatype == 'datetime':
+				groupValue = groupValue.split(' ')[0]
+				SET_GROUP_VALUE = 5.1
+			if groupValue:
+				groupValue = groupValue.lower()
+			SET_GROUP_VALUE = 5.2
+			# get the value to sort current group level by
+			groupSortValue = row.rowGetCell(GROUP_COLNAME).get('value_sort')  or groupValue
+			if colConfig.datatype == 'int':
+				if groupSortValue:
+					try:
+						groupSortValue = '%09d' % int(groupSortValue)
+					except:
+						print 'groupSortValue int fail'
+				else:
+					groupSortValue = 'zzzzzzz'
+
+		if not groupValue:
+			groupValue = 'none'
+			SET_GROUP_VALUE = 7
+		return groupValue, groupSortValue
 
 if __name__=='__main__':
 	from model import _demo
