@@ -95,7 +95,7 @@ class DataLoader(_base_class):
 		if self._entity_type=='Sequence':
 			# just trying this task loading thing
 			projectname = list(set([x.projectname for x in entities]))
-			if projectname[0] in ('elias','odd','hakkebakke','solan2'):
+			if projectname and projectname[0] in ('elias','odd','hakkebakke','solan2'):
 				insta_load_tasks = True
 		if insta_load_tasks:
 			tasks = entities.tasks

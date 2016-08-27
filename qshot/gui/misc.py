@@ -1029,30 +1029,32 @@ def runPageTest(window):
 		#	pass
 		if page.sub_tabs:
 			view = page.GRID.view2()
-			try: # 2.6 new
-				# attempt to make SubTab visible by setting QSplitter sizes
-				splitter = page.GUI.page_layout.centerSplitter
-				hSplitSize = splitter.sizes()
-				if hSplitSize[1] == 0:
-					splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
-					QtGui.QApplication.processEvents()
-			except:
-				pass
-			try:
-				# attempt to make RightTab visible by setting QSplitter sizes
-				splitter = page.GUI.page_layout.splitter_main_vertical
-				vSplitSize = splitter.sizes()
+			#try: # 2.6 new
+			# attempt to make SubTab visible by setting QSplitter sizes
+			splitter = page.GUI.page_layout.centerSplitter
+			hSplitSize = splitter.sizes()
+			if hSplitSize[1] < 40:
+				splitter.setSizes([hSplitSize[0]/2,hSplitSize[0]/2])
 				QtGui.QApplication.processEvents()
-				if vSplitSize[1] == 0:
-					splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
-					QtGui.QApplication.processEvents()
-			except:
-				pass
+##			except:
+##				pass
+##			try:
+			# attempt to make RightTab visible by setting QSplitter sizes
+			splitter = page.GUI.page_layout.splitter_main_vertical
+			vSplitSize = splitter.sizes()
+			QtGui.QApplication.processEvents()
+			if vSplitSize[1] < 40:
+				splitter.setSizes([vSplitSize[0]/2,vSplitSize[0]/2])
+				QtGui.QApplication.processEvents()
+##			except:
+##				pass
 
+			# todo: Fix load when tab is first shown
 			for i, tab in enumerate(page.sub_tabs.tabs.values()):
 				page.sub_tabs.setCurrentWidget(tab)
 				QtGui.QApplication.processEvents() # ok
-				time.sleep(0.3)
+				view.clearSelection()
+				view.selectRows(0)
 
 	def testProject():
 		page = window.setPage('Project')
@@ -1065,7 +1067,11 @@ def runPageTest(window):
 	testProject()
 	setPage('User')
 	setPage('Task')
-	setPage('Note')
+	try:
+		setPage('Note')
+	except Exception as err:
+		print 'QTEST NOTE PAGE FAIL'
+		print repr(err)
 
 	#page = window.setPage('Asset')
 	def testAsset():

@@ -528,11 +528,14 @@ def _resolve(project, asset, connection=None):
 	except:
 		resolved_project = None
 
-	try:
-		assert all([x in asset for x in ('code','id','type')])
-		resolved_asset = asset
-	except:
-		resolved_asset = None
+	if isinstance(asset, (int,long,basestring)):
+	    resolved_asset = None
+	else:
+		try:
+			assert all([x in asset for x in ('code','id','type')])
+			resolved_asset = asset
+		except:
+			resolved_asset = None
 
 	if resolved_project and resolved_asset:
 		return resolved_project, resolved_asset
@@ -665,16 +668,16 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 				    #'date':        f_date,
 				    #'file_type':   '',
 				    'obj':         f})
-				if f.isfile: 
+				if f.isfile:
 					# fuck me, what a hack - faen3812
 					# set file_exists, file_created, etc for dev file
 					#data[-1]['file_type'] = f.ext[1:]
 					data[-1]['dev'] = qshot.api.publish.get_fucking_filedata(f)
-					
+
 					# same for published file
 					f = f.replace('/dev/','/').replace('.ma','.mb')
 					data[-1]['pub'] = qshot.api.publish.get_fucking_filedata(f)
-					
+
 			return data
 		return flat
 	else:

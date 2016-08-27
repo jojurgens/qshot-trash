@@ -377,7 +377,10 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
-			self.mainLayout.addWidget(self.note_edit_0_frame)
+			try:
+				self.mainLayout.addWidget(self.note_edit_0_frame)
+			except:
+				print 'NOTE FAIL self.note_edit_0_frame'
 		else:
 			self.splitter = note_widgets._Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView

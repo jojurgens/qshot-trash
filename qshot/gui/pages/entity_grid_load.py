@@ -299,7 +299,7 @@ class GridLoader(object):
 		self._loadlog('')
 		tm = time.time()
 		import qshot.reader_new as read3 # lazy import
-		
+
 		columns = read3.LOAD_COLUMNS['Version']['main']
 		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
 		                                            inject = False,
@@ -473,7 +473,7 @@ class GridLoader(object):
 
 		nonetype = type(None)
 		from qshot.api import EntityList
-		assert isinstance(entitylist, (list, nonetype, EntityList))
+		assert isinstance(entitylist, (list, nonetype)) or 'api.entitylist' in entitylist.__class__
 		assert isinstance(inject, bool)
 		assert LOAD_ID_deprecated is None
 		assert isinstance(emit_selection_changed, bool)

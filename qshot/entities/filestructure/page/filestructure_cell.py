@@ -68,6 +68,7 @@ class ProjectFilesIconCell(qgrid_data.Cell):
 
 
 def _delegate_getColors(data, fontColor, backgroundColor):
+	return
 	rowData = data._rowSourceData
 	if rowData['entity_type'] == 'ProjectFile':
 		if not rowData['file_exists']:

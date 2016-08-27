@@ -515,14 +515,17 @@ class FilterBox(Box):
 
 	def showEvent(self, event):
 		self._debug('')
-		"""
-		TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
-			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
-			Supported signatures:
-			PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
-		"""
-		super(FilterBox, self).showEvent(event)
 		self._built = True
+		# PySide keeps doing this silly thing:
+		# TypeError: 'PySide.QtGui.QWidget.showEvent' called with wrong argument types:
+		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QResizeEvent)
+		# 	Supported signatures:
+		# 	PySide.QtGui.QWidget.showEvent(PySide.QtGui.QShowEvent)
+		# Probably doesnt matter
+		try:
+			super(FilterBox, self).showEvent(event)
+		except TypeError as err:
+			print repr(err)
 
 	def hideEvent(self, event):
 		self._debug('')
