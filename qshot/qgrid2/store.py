@@ -13,10 +13,11 @@ import qshot.config as qsconfig
 import model as qgrid_model
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
-
+class DepracationCheck(Exception):
+	"""If this is raised, it means soomething is till in use"""
 
 class RowStore(object):
-	def __init__(self, items, displayData, rootItem, columns):
+	def __init__(self, items, displayData, rootItem, columns, caller):
 		"""
 		:param items: I think this is supposed to be used when initing child
 		              stores - probably not implemented yet.
@@ -24,6 +25,11 @@ class RowStore(object):
 		:param rootItem: ``model.RootItem``
 		:param columns: ``columns.ColumnList``
 		"""
+		if items:
+			# items: pass existing items and reuse them instead of creating
+			# from scratch all the time. Not implemented, I think
+			raise DepracationCheck('gottit')
+
 		self.displayData = displayData
 		self.items = []
 		#self.rootItem = rootItem
@@ -33,8 +39,8 @@ class RowStore(object):
 		if not items:
 			self.items = self.createItems()
 		else:
-			raise Exception('hey, this has happened')
-			self.items = items
+			raise DepracationCheck('hey, this has happened')
+			#self.items = items
 		try:
 			self.items_by_id = dict((x._sourceData_['id'], x) for x in self.items)
 		except:
@@ -42,7 +48,7 @@ class RowStore(object):
 
 
 	def createItems(self):
-		items = []
+		items = [] # create treeItems from displayData
 		isGroupingRow = False
 		for rowObject in self.displayData:
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData, secret='93jdk')
@@ -56,7 +62,7 @@ class RowStore(object):
 
 			item.isGroupingRow = isGroupingRow
 			if isGroupingRow:
-				item.groupSortValue = groupSortValue
+				raise DepracationCheck('well what the fuck')#item.groupSortValue = groupSortValue
 
 			item.rowObject = rowObject
 			item.itemRowSourceData = rowObject._rowSourceData
@@ -66,7 +72,7 @@ class RowStore(object):
 
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
-	         sortConfigRefactoring=None):
+		     sortConfigRefactoring=None):
 		args = locals().copy()
 		del(args['self'])
 		column = self.columns.get(args['numcol'])
@@ -123,7 +129,7 @@ class RowStore(object):
 				elif not isinstance(value, (type(None), int, long, float)):
 					#value = unicode(value)
 					raise TypeError('Cannot sort row of type %s' \
-						            % str(type(value)).split("'")[1])
+									% str(type(value)).split("'")[1])
 
 				sortDict[value, i] = item
 			return sortDict
@@ -233,7 +239,7 @@ class GroupingStore(object):
 
 
 	def load(self):
-		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS)
+		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS, 'GroupingStore.load')
 
 		if not self.modelGroupBy2:
 			self.setupNoGrouping()
@@ -244,7 +250,7 @@ class GroupingStore(object):
 
 	def sort(self, *args, **kwargs):
 		if not self.mainStore:
-			return
+			raise DepracationCheck('not self.mainStore')
 		if self.modelGroupBy2:
 			return
 		self.mainStore.sort(*args, **kwargs)
@@ -263,27 +269,47 @@ class GroupingStore(object):
 
 		all_groups = {}
 		for item in self.mainStore.items:
-			# Fill all_groups with one entry per group, keyed by hierarchy -
+			# Fill `all_groups` with one entry per group, keyed by hierarchy -
 			# eg '|project-bunny',  '|project-bunny|type-prop'.
 			# each entry contains all its children (both group and items),
 			# keyed by their object id
-			# Does this suck?
-			self._createGroupEntry(0, item, all_groups, caller=caller)
+
+			# eg:
+			#
+			# {'|group-a': {'children': {96610896: <model.TreeItem object at 0x05C22A50>,
+	#                            96610928: <model.TreeItem object at 0x05C22A70>,
+			# 						     ...},
+			# 			    'groupLevel': 0,
+			# 			    'hasChildGroups': False,
+			# 			    'key': '|group-a',
+			# 			    'parent': None,
+			# 			    'value': 'a'},
+			#  '|group-b': {'children': {96611024: <model.TreeItem object at 0x05C22AD0>,
+			#                            ...},
+			#               'groupLevel': 0,
+			#               'hasChildGroups': False,
+			#               'key': '|group-b',
+			#               'parent': None,
+			#               'value': 'b'},}
+			#
+			self._flatGroupList_createEntry(0, item, all_groups, caller=caller)
 
 		topGroups = [g for g in all_groups.values() if g['groupLevel']==0]
 		for group in topGroups:#[g for g in groups.values()]:# if g['groupLevel']==0]:
 			self._make_groupItems_and_add_children(group, self.rootItem, caller)
 
 
-	def _createGroupEntry(self, level, item, all_groups, parentGroupKey='', caller=''):
+	def _flatGroupList_createEntry(self, level, item, all_groups, parentGroupKey='', caller=''):
 		"""
-		setupModelData > GROUP_ROWS > _createGroupEntry (recursive)"""
+		setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive)"""
 		GROUP_COLNAME = self.modelGroupBy2[level]['column']
 		if isinstance(GROUP_COLNAME, dict):
-			print 'GROUP_COLNAME is dict'
+			warnings.warn('GROUP_COLNAME is dict')
 			GROUP_COLNAME = GROUP_COLNAME['column']
+
 		groupValue, groupSortValue = \
-		    self._getGroupValue(GROUP_COLNAME, item.rowObject)
+			self._flatGroupList_getGroupValue(GROUP_COLNAME, item.rowObject)
+
 		groping = self.modelGroupBy2
 		hasChildGroups = len(self.modelGroupBy2) > level+1
 
@@ -292,20 +318,26 @@ class GroupingStore(object):
 		#	key = parentGroupKey
 		if key not in all_groups:
 			all_groups[key] = {
-			    #'columnName': GROUP_COLNAME,
-			    #'config': self.modelGroupBy2[level],
-			    'groupLevel': level,
-			    'hasChildGroups': hasChildGroups,
-			    'value': groupValue,
-			    #'sortValue': groupSortValue,
-			    'children': {},
-			    'parent': None,
-			    'key': key
+				#'columnName': GROUP_COLNAME,
+				#'config': self.modelGroupBy2[level],
+				'groupLevel': level,
+				'hasChildGroups': hasChildGroups,
+				'value': groupValue,
+				#'sortValue': groupSortValue,
+				'children': {},
+				'parent': None,
+				'key': key,
+				'debug': {'hello': 'je393j3',
+						  'group_columnName': GROUP_COLNAME,
+						  'groupValue':groupValue,
+						  'groupSortValue': groupSortValue
+
+						  }
 			}
 		if hasChildGroups:
-			childKey, entry = self._createGroupEntry(level+1, item, all_groups,
-			                                         parentGroupKey=key,
-			                                         caller='_createGroupEntry recurse >')
+			childKey, entry = self._flatGroupList_createEntry(level+1, item, all_groups,
+						                                      parentGroupKey=key,
+						                                      caller='_flatGroupList_createEntry recurse >')
 			all_groups[key]['children'][childKey] = entry
 		else:
 			all_groups[key]['children'][id(item)] = item
@@ -314,15 +346,15 @@ class GroupingStore(object):
 
 
 	def _make_groupItems_and_add_children(self, groupEntry, parentItem, caller):
-		ARGS = dict(groupKey = groupEntry['key'],
-		            groupValue = groupEntry['value'],
-		            groupSortValue = 'code',#groupEntry['sortValue'],
-		            count = len(groupEntry['children']),
-		            columnNames = self.COLUMNS.getColumnNames(),
-		            parents = parentItem,
-		            caller = caller + ' > _make_groupItems_and_add_children',
-		            childItems = groupEntry['children'].values(),
-		            groupLevel = groupEntry['groupLevel'])
+		ARGS = dict(groupKey        = groupEntry['key'],
+				    groupValue      = groupEntry['value'],
+				    groupSortValue  = 'code',# implement this
+				    count           = len(groupEntry['children']),
+				    columnNames     = self.COLUMNS.getColumnNames(),
+				    parents         = parentItem,
+				    caller          = caller + ' > _make_groupItems_and_add_children',
+				    childItems      = groupEntry['children'].values(),
+				    groupLevel      = groupEntry['groupLevel'])
 
 		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
 		groupItem = self.setupModelData_addGroupRow(**ARGS)
@@ -332,28 +364,31 @@ class GroupingStore(object):
 		if groupEntry['hasChildGroups']:
 			for group2 in groupEntry['children'].values():
 				recursedGroupItem = \
-				    self._make_groupItems_and_add_children(group2,
-				                                           parentItem=groupItem,
-				                                           caller='_make_groupItems_and_add_children recurse >')
+					self._make_groupItems_and_add_children(group2,
+								                           parentItem=groupItem,
+								                           caller='_make_groupItems_and_add_children recurse >')
 		else:
-##-			print id(groupItem), [c.get('task:comp').value['status'] for c in groupEntry['children'].values()]
-			children = groupEntry['children'].values()
-			try:
-				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
-			except:
-				#print '_make_groupItems_and_add_children: sort fail'
-				children_sorted = children
+			# 2016-08-27 - old sorting her, totally broken so deprecated
+##			##-			print id(groupItem), [c.get('task:comp').value['status'] for c in groupEntry['children'].values()]
+##			children = groupEntry['children'].values()
+##			try:
+##				children_sorted = sorted(children, key = lambda c: c.getSortValue('code'))
+##			except:
+##				#print '_make_groupItems_and_add_children: sort fail'
+##				children_sorted = children
+##
+##			#children_sorted = [children[0].getSortValue('code'])
+##			for c in children_sorted: # sort here?
+##				groupItem.appendChild(c)# = groupEntry['children'].values()
 
-			#children_sorted = [children[0].getSortValue('code'])
-			for c in children_sorted: # sort here?
-				groupItem.appendChild(c)# = groupEntry['children'].values()
+			groupItem.childItems = groupEntry['children'].values()
 			for c in groupItem.childItems:
 				c.groupLevel = groupItem.groupLevel + 1
 				c.setParent(groupItem)
 
 
-	def _getGroupValue(self, GROUP_COLNAME, row):
-		""" setupModelData > GROUP_ROWS > _createGroupEntry (recursive) > _getGroupValue"""
+	def _flatGroupList_getGroupValue(self, GROUP_COLNAME, row):
+		""" setupModelData > GROUP_ROWS > _flatGroupList_createEntry (recursive) > _flatGroupList_getGroupValue"""
 		if 'task:' in GROUP_COLNAME:
 			colName, attr = GROUP_COLNAME.split('/')
 			groupValue = row.rowGetCell(colName, eager=True)[attr]
@@ -367,7 +402,7 @@ class GroupingStore(object):
 			groupCell = row.rowGetCell(GROUP_COLNAME, eager=True)
 
 			groupValue = (groupCell.get('value_grouping')\
-			              or groupCell.value_display)
+						  or groupCell.value_display)
 
 			if groupValue == '[e413-x2]':
 				row.replacePlaceHolderCell(GROUP_COLNAME)
@@ -397,15 +432,15 @@ class GroupingStore(object):
 
 
 	def setupModelData_addGroupRow(self,
-	                               groupKey,
-	                               groupValue,
-	                               groupSortValue,
-	                               count,
-	                               columnNames,
-	                               parents,
-	                               childItems,
-	                               groupLevel,
-	                               caller):
+		                           groupKey,
+		                           groupValue,
+		                           groupSortValue,
+		                           count,
+		                           columnNames,
+		                           parents,
+		                           childItems,
+		                           groupLevel,
+		                           caller):
 		GROUP_COLNAME = self.modelGroupBy2[groupLevel]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
@@ -435,28 +470,28 @@ class GroupingStore(object):
 			path = [x.split('-')[0] for x in groupKey.split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in groupKey.split('|') if x]).replace('>','.').replace('@','>')
 			groupCellData = {
-		            'isGroupingRow': True,
-		            'name': groupText,
-			        # mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
-			        # todo: implement ALL data thats found on normal rows
-			        '_column': {'datatype': None, 'singleClick':False},
-		            'value': groupText,
-		            'value_display': groupText,
-		            'value_edit': groupText,
+				'isGroupingRow': True,
+				'name': groupText,
+				# mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
+				# todo: implement ALL data thats found on normal rows
+				'_column': {'datatype': None, 'singleClick':False},
+				'value': groupText,
+				'value_display': groupText,
+				'value_edit': groupText,
 ##-			        'value_sort': groupSortValue,
-		            'editable': False,
-		            'font': {'bold': True},
-		            'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
-		            'textColor': None,
-		            'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
-		    }
+'editable': False,
+'font': {'bold': True},
+'tooltip': '<b>%s:</b>: %s' % (path, groupValue),
+'textColor': None,
+'align': None# _QVariant(Qt.AlignLeft | Qt.AlignVCenter)
+			}
 
 		import data
 		groupRowObject = data.GroupingRow(groupCellData)
 		item = qgrid_model.GroupItem(groupRowObject,
-		                             isGroupingRow=True,
-		                             groupLevel=groupLevel,
-		                             secret='93jdk')
+				                     isGroupingRow=True,
+				                     groupLevel=groupLevel,
+				                     secret='93jdk')
 		item.groupSortValue = groupSortValue
 		item.groupKey = groupKey
 		item.rowObject = groupRowObject
