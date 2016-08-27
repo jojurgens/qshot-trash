@@ -1,6 +1,7 @@
 __all__ = ['FilmStripDelegate', 'ImageDelegate', 'HtmlBoxDelegate']
 
 import time
+ttime = time.time
 from socket import gethostname
 HOSTNAME = gethostname().lower()
 
@@ -13,6 +14,50 @@ from qshot.config_tasks import STATUSES
 import qshot.loggers
 from delegates_base import BaseDelegate, GridDelegate
 
+
+
+"""
+_paintFilmStrip timing
+	ITERS = 1000
+	tm = ttime()
+	for i in range(ITERS):
+			x = index.internalPointer().itemData[index.column()]
+			#index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.internalPointer().itemData[index.column()]'
+	# 0.051
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.model().data(index, Qt.DisplayRole)
+	print round(ttime()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
+
+	tm = ttime()
+	for i in range(ITERS):
+		index.column()
+	print round(ttime()-tm, 3), 'index.column()'
+
+	tm = ttime()
+	for i in range(ITERS):
+		self.getData(index, False)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	tm = ttime()
+	for i in range(ITERS):
+			self.getData(index, True)
+	print round(ttime()-tm, 3), 'self.getData()'
+
+	0.001 index.internalPointer().itemData[index.column()]
+	0.001 self.getData()
+	0.008 index.model().data(index, Qt.DisplayRole)
+	0.0 index.column()
+	0.016 self.getData() # all
+	0.001 self.getData()
+"""
 
 class _PixmapThread(QtCore.QThread):
 	PENDING = []
@@ -322,7 +367,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 			return self.paintGroupRow(painter, option, index, cell)
 
 		self._TIMING['calls'] += 1
-		tm_total = time.time()
+		tm_total = ttime()
 
 ##		imageColumnKey = [c.code for c in index.model().COLUMNS
 ##		                  if c['datatype'] in ('image','filmstrip')]
@@ -342,14 +387,14 @@ class HtmlBoxDelegate(_FilmStripMixin):
 
 		self.paintBackground(painter, option, index, cell)
 
-		self._TIMING['total'] += time.time()-tm_total
-		tm_paint = time.time()
+		self._TIMING['total'] += ttime()-tm_total
+		tm_paint = ttime()
 
 		# do paint
 		_paintFilmStrip(self, painter, option, index)
 
-		self._TIMING['total+paint'] += time.time()-tm_total
-		self._TIMING['paint'] += time.time()-tm_paint
+		self._TIMING['total+paint'] += ttime()-tm_total
+		self._TIMING['paint'] += ttime()-tm_paint
 
 		if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
 			print 'PAINT:'
@@ -363,7 +408,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	                    gridColor = None, hoverColor = None):
 		#painter.save()
 		if TIMING:
-			tm = time.time()
+			tm = ttime()
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.setBrush(backgroundColor)
 ##		if self.isUnderCursor(index):
@@ -470,7 +515,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 	def sizeHint(self, option, index):
 		if not index.isValid():
 			# New bug - seen this happening with the hacky first column while grouping
-			print 'sizeHint: invalid index (maybe hackColumn)',index.row(),index.column(), time.time()
+			print 'sizeHint: invalid index (maybe hackColumn)',index.row(),index.column(), ttime()
 			return QtCore.QSize(-666, -666)
 		item = index.internalPointer()
 		if item.isGroupingRow:
@@ -673,7 +718,7 @@ def _useThreading(self):
 	if TCNF['scrollWheel']:
 		view = self.parent()
 		if view._wheelEventHappened:
-			when = time.time()-view._wheelEventHappened
+			when = ttime()-view._wheelEventHappened
 			if when < 0.5 and len(view.CONTROLLER.DATA)>20:
 				return True
 			else:
@@ -687,7 +732,7 @@ if 1:
 		if TCNF['testImage']:
 			return  QtGui.QImage(TEST_IMAGE) # haaa haaa haaa - see above
 		if ___t:
-			tm = time.time()
+			tm = ttime()
 
 		# path template is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (path_template, thumbOrigWidth)
@@ -733,8 +778,8 @@ if 1:
 			else:
 				img = QtImageClass(TRANSPARENT)
 
-		if ___t:
-			TIMING_PIXMAPS['init_pixmap'] += time.time()-tm
+##		if ___t:
+##			TIMING_PIXMAPS['init_pixmap'] += ttime()-tm
 		return img
 
 
@@ -747,65 +792,18 @@ if 1:
 		                filmstrip=None,
 		                parentIsWidget=False,
 		                showQuicktimeIcon=False):
-
-		"""
-		ITERS = 1000
-		tm = time.time()
-		for i in range(ITERS):
-				x = index.internalPointer().itemData[index.column()]
-				#index.model().data(index, Qt.DisplayRole)
-		print round(time.time()-tm, 3), 'index.internalPointer().itemData[index.column()]'
-		# 0.051
-
-		tm = time.time()
-		for i in range(ITERS):
-			self.getData(index, True)
-		print round(time.time()-tm, 3), 'self.getData()'
-
-		tm = time.time()
-		for i in range(ITERS):
-			index.model().data(index, Qt.DisplayRole)
-		print round(time.time()-tm, 3), 'index.model().data(index, Qt.DisplayRole)'
-
-		tm = time.time()
-		for i in range(ITERS):
-			index.column()
-		print round(time.time()-tm, 3), 'index.column()'
-
-		tm = time.time()
-		for i in range(ITERS):
-			self.getData(index, False)
-		print round(time.time()-tm, 3), 'self.getData()'
-
-		tm = time.time()
-		for i in range(ITERS):
-				self.getData(index, True)
-		print round(time.time()-tm, 3), 'self.getData()'
-
-		0.001 index.internalPointer().itemData[index.column()]
-		0.001 self.getData()
-		0.008 index.model().data(index, Qt.DisplayRole)
-		0.0 index.column()
-		0.016 self.getData() # all
-		0.001 self.getData()
-		"""
-
-		if ___t:
-			tm_total = time.time()
-			tm_ix_in_dt = time.time()
-			TIMING['calls_paintFilmStrip'] += 1
-
-		RECT = option.rect
-		if SOLAN:
-			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
-						        RECT.width()-20, RECT.height()-20)
+		_times = {}
+##		if ___t:
+##			tm_total = ttime()
+##			_times['tm_ix_in_dt'] = ttime()
+##			TIMING['calls_paintFilmStrip'] += 1
+		if entity_type:
+			raise Exception('oh, so it IS passed')
 
 		if parentIsWidget:
 			VIEW_TYPE = None
 			rowSourceData = {'entity_type': entity_type}
 		else:
-			if entity_type:
-				raise Exception('oh, so it is passed')
 			# Get item and cell from index, and the thumbnail entry from the
 			# original sourcedata. If no thumbnail specified, or deferred load,
 			# return transparent.png
@@ -813,22 +811,26 @@ if 1:
 			VIEW_TYPE = self.parent().CONTROLLER.viewManager.currentViewType # ugly
 			self.viewType = VIEW_TYPE
 
-			if ___t and _TIMING2:
-				_TIMING2['index>item>data'].append(time.time()-tm_ix_in_dt)
-				del(tm_ix_in_dt)
-		"""else: # huh
-			VIEW_TYPE = None
-			entity_type = None"""
+##			if ___t and _TIMING2:
+##				_TIMING2['index>item>data'].append(ttime()-_times['tm_ix_in_dt'])
+##		"""else: # huh
+##				VIEW_TYPE = None
+##				entity_type = None"""
 
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)
 		is_thumbnail = not is_filmstrip
 
 		#-----------------------------------------------------------------------
-		if ___t:
-			tm_a = time.time()
+##		if ___t:
+##			_times['tm_a'] = ttime()
+
+		RECT = option.rect
+		if SOLAN:
+			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
+				                RECT.width()-20, RECT.height()-20)
 
 		if is_filmstrip:
-##			if TCNF['testScaling']:global TCNF['single'];TCNF['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
+##			# if TCNF['testScaling']:global TCNF['single'];TCNF['single'] = False;pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth = \
 				_get_filmstrip_ShizeSHIT(self, RECT, filmstrip)
 
@@ -840,14 +842,14 @@ if 1:
 			pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight =\
 				_get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail)
 
-			if ___t:
-				TIMING['A'] += time.time() - tm_a
+##			if ___t:
+##				TIMING['A'] += ttime() - _times['tm_a']
 		else:
 			pixmap = None
 		#-----------------------------------------------------------------------
 
-		if ___t:
-			tm_b = time.time()
+##		if ___t:
+##			_times['tm_b'] = ttime()
 
 		# Decide border (how much space around thumbnail in cell). This varies
 		# depending on whether this is grid, box or card view
@@ -876,14 +878,14 @@ if 1:
 				imageHeight = 123
 
 		try:
-			origFactor = float(thumbOrigWidth)/float(thumbOrigHeight)
-			finalFactor =  float(rectWidth)/float(imageHeight)
+			origFactor  = float(thumbOrigWidth)/float(thumbOrigHeight)
+			finalFactor = float(rectWidth)/float(imageHeight)
 		except:
 			# UGLY UGLY UGLY - none standard aspect ratios hack
 			origFactor = finalFactor = 1
-		if ___t:
-			TIMING['B'] += time.time()-tm_b
-			tm_scale = time.time()
+##		if ___t:
+##			TIMING['B'] += ttime()-_times['tm_b']
+##			_times['tm_scale'] = ttime()
 
 		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
 			pixmap = QtImageClass(TEST_IMAGE) # deprecate
@@ -893,22 +895,23 @@ if 1:
 		if TCNF['scale']:
 			# scale the image to fit inside area
 			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
-						          scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
-						          thumbOrigHeight)
+				                  scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
+				                  thumbOrigHeight)
 
 
-		if ___t:
-			TIMING['scale'] += time.time()-tm_scale
+##		if ___t:
+##			TIMING['scale'] += ttime()-_times['tm_scale']
 		painter.save()
 
 		x,y,w,h = RECT.x(), RECT.y(), RECT.width(), RECT.height()
 		if pixmap:
-			if ___t:
-				tm_c = time.time()
+##			if ___t:
+##				_times['tm_c'] = ttime()
+
 			pixmap_width = pixmap.width()
-			if ___t:
-				TIMING['pixmap_width'] += time.time() - tm_c
-				tm_c = time.time()
+##			if ___t:
+##				TIMING['pixmap_width'] += ttime() - _times['tm_c']
+##				_times['tm_c'] = ttime()
 
 			if thumbOrigWidth == thumbOrigHeight:
 				# square thumbnail
@@ -926,17 +929,17 @@ if 1:
 			# Comment from 2014:
 			# I don't think offsetting with bordeX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
-						            y + borderY,
-						            w - borderX2, h)
+				                    y + borderY,
+				                    w - borderX2, h)
 
 			imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
-						             y + borderY,
-						             pixmap_width - borderX2,
-						             imageHeight)
+				                     y + borderY,
+				                     pixmap_width - borderX2,
+				                     imageHeight)
 			painter.setClipRect(clipRect)
-			if ___t:
-				TIMING['C'] += time.time() - tm_c
-				tm_c = time.time()
+##			if ___t:
+##				TIMING['C'] += ttime() - _times['tm_c']
+##				_times['tm_c'] = ttime()
 
 			if QIMAGE:
 				if isinstance(pixmap, QtGui.QPixmap):
@@ -946,15 +949,15 @@ if 1:
 					painter.drawImage(imageRect, pixmap)
 			else:
 				painter.drawPixmap(imageRect, pixmap)
-			if ___t:
-				TIMING['drawPixmap'] += time.time() - tm_c
-				tm_c = time.time()
+##			if ___t:
+##				TIMING['drawPixmap'] += ttime() - _times['tm_c']
+##				_times['tm_c'] = ttime()
 
-		if TCNF['tooltip']:
-			loc = locals().copy()
-			del(loc['self'], loc['option'])
-			self._drawDebugTooltip(option, **loc)
-			del(loc)
+		##if TCNF['tooltip']:
+		##	loc = locals().copy()
+		##	del(loc['self'], loc['option'])
+		##	self._drawDebugTooltip(option, **loc)
+		##	del(loc)
 
 		if is_filmstrip and DRAW_FILMSTRIP_DATA:
 			_draw_filmstrip_data(self, painter, x, y, locals().copy())
@@ -968,7 +971,7 @@ if 1:
 
 		if VIEW_TYPE=='boxView' and _paintWhat(self, 'text', w):
 			_thumbBox_paintText(self, painter, option, index,
-						       imageHeight, borderX1, borderX2)
+				                imageHeight, borderX1, borderX2)
 		elif VIEW_TYPE=='cardView':
 			textWidth = clipRect.width() - imageRect.width() - 10
 			doc, HTML = self._getCardHtml(textWidth, rowSourceData, doc=None)
@@ -978,6 +981,7 @@ if 1:
 				#cardRect = QtCore.QRect
 				clipRect.setHeight(clipRect.height()-10)
 				painter.setClipRect(clipRect)
+
 			# position the QTextDocument
 			painter.translate(QtCore.QPoint(x+rectWidth+10, y))
 
@@ -985,23 +989,23 @@ if 1:
 			doc.documentLayout().draw(painter, ctx)
 
 		"""if index:
-			if VIEW_TYPE=='boxView' \
-			   and rowSourceData.get('entity_type') == 'Shot'\
-			   and QCONFIG.NEW_STYLE_STATUSES:
-				if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-					reload(qshot.scratch)
-				qshot.scratch.draw_progress_bar(painter,
-				                                item.get('status'),
-				                                66,
-				                                x, y, w, -1, RECT)"""
+				if VIEW_TYPE=='boxView' \
+				   and rowSourceData.get('entity_type') == 'Shot'\
+				   and QCONFIG.NEW_STYLE_STATUSES:
+					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
+						reload(qshot.scratch)
+					qshot.scratch.draw_progress_bar(painter,
+													item.get('status'),
+													66,
+													x, y, w, -1, RECT)"""
 		painter.restore()
 
 		if index:
 			self.drawGrid(painter, option, index)
 
-		if ___t:
-			TIMING['C'] += time.time() - tm_c
-			TIMING['total'] += time.time() - tm_total
+##		if ___t:
+##			TIMING['C'] += ttime() - _times['tm_c']
+##			TIMING['total'] += ttime() - tm_total
 
 
 	def _getData(index):
@@ -1009,7 +1013,7 @@ if 1:
 		Get item and cell from index, and the thumbnail entry from the original
 		sourcedata. If no thumbnail specified, or deferred load, return
 		transparent.png"""
-		tm = time.time()
+		tm = ttime()
 		if not index.isValid():
 			return None, None, None,None,None
 		item = index.internalPointer()
@@ -1028,8 +1032,8 @@ if 1:
 			filmstrip = cell.value.get('filmstrip', {})
 			thumbnail = cell.value.get('thumbnail', {})
 
-		if _TIMING2:
-			_TIMING2['index>item>data2'].append(time.time()-tm)
+##		if _TIMING2:
+##			_TIMING2['index>item>data2'].append(ttime()-tm)
 		return item, cell, rowSourceData, filmstrip, thumbnail
 
 
@@ -1038,20 +1042,20 @@ if 1:
 
 		if is_thumbnail and int(origFactor) != int(finalFactor):
 			if TCNF['single']:
-				if ___t:
-					tm = time.time()
+##				if ___t:
+##					tm = ttime()
 				pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 								       *TCNF['quality'])
-				if ___t:
-					TIMING_PIXMAPS['scale_1'] += time.time()-tm
+##				if ___t:
+##					TIMING_PIXMAPS['scale_1'] += ttime()-tm
 			else:
-				if ___t:
-					tm = time.time()
+##				if ___t:
+##					tm = ttime()
 				pixmap = pixmap.scaled(thumbOrigWidth*12, imageHeight*2)\
 					.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
 							*TCNF['quality'])
-				if ___t:
-					TIMING_PIXMAPS['scale_2'] += time.time()-tm
+##				if ___t:
+##					TIMING_PIXMAPS['scale_2'] += ttime()-tm
 
 		elif thumbnail:
 			pixmap = _scaleThumbnail(pixmap, rectWidth, imageHeight, thumbOrigWidth, thumbOrigHeight)
@@ -1066,62 +1070,62 @@ if 1:
 			scaledImageWidth = scaledImageHeight
 
 		if TCNF['single']:
-			if ___t:
-				tm = time.time()
+##			if ___t:
+##				tm = ttime()
 
 			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
 						           *TCNF['quality'])
-			if ___t:
-				TIMING_PIXMAPS['scale_1'] += time.time()-tm
+##			if ___t:
+##				TIMING_PIXMAPS['scale_1'] += ttime()-tm
 		else:
 			# First scale up image to twice the desired size, then scale it down to target size
 			# This gives better quality, but is slower
-			if ___t:
-				tm = time.time()
+##			if ___t:
+##				tm = ttime()
 			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
 				.scaled(scaledImageWidth, scaledImageHeight,
 						*TCNF['quality'])
-			if ___t:
-				TIMING_PIXMAPS['scale_2'] += time.time()-tm
+##			if ___t:
+##				TIMING_PIXMAPS['scale_2'] += ttime()-tm
 		return pixmap
 
 
-	# SPEED TEST
-	def _scalePixmap__SPEEDTEST(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
-		                        thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
-
-		if is_thumbnail and int(origFactor) != int(finalFactor):
-
-			tm = time.time()
-			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-						           *TCNF['quality'])
-			TIMING_PIXMAPS['scale_1'] += time.time()-tm
-
-			tm = time.time()
-			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
-				.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
-						*TCNF['quality'])
-			TIMING_PIXMAPS['scale_2'] += time.time()-tm
-
-		elif thumbnail:
-			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
-			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
-			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
-				# square thumb
-				scaledImageWidth = scaledImageHeight
-
-			tm = time.time()
-			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
-						           *TCNF['quality'])
-			TIMING_PIXMAPS['scale_1'] += time.time()-tm
-
-
-			tm = time.time()
-			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
-				.scaled(scaledImageWidth, scaledImageHeight,
-						*TCNF['quality'])
-			TIMING_PIXMAPS['scale_2'] += time.time()-tm
-		return pixmap
+# SPEED TEST
+##	def _scalePixmap__SPEEDTEST(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor, scaleFactor,
+##		                        thumbOrigWidth, rectWidth, imageHeight, thumbOrigHeight):
+##
+##		if is_thumbnail and int(origFactor) != int(finalFactor):
+##
+##			tm = ttime()
+##			pixmap = pixmap.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+##						           *TCNF['quality'])
+##			TIMING_PIXMAPS['scale_1'] += ttime()-tm
+##
+##			tm = ttime()
+##			pixmap = pixmap.scaled(thumbOrigWidth*2, imageHeight*2)\
+##				.scaled(int(thumbOrigWidth/scaleFactor), imageHeight,
+##						*TCNF['quality'])
+##			TIMING_PIXMAPS['scale_2'] += ttime()-tm
+##
+##		elif thumbnail:
+##			# prinxts QPixmap::scaled: Pixmap is a null pixmap if file missing
+##			scaledImageWidth, scaledImageHeight = rectWidth, imageHeight
+##			if thumbOrigWidth and thumbOrigWidth == thumbOrigHeight:
+##				# square thumb
+##				scaledImageWidth = scaledImageHeight
+##
+##			tm = ttime()
+##			pixmap = pixmap.scaled(scaledImageWidth, scaledImageHeight,
+##						           *TCNF['quality'])
+##			TIMING_PIXMAPS['scale_1'] += ttime()-tm
+##
+##
+##			tm = ttime()
+##			pixmap = pixmap.scaled(scaledImageWidth*2, scaledImageHeight*2)\
+##				.scaled(scaledImageWidth, scaledImageHeight,
+##						*TCNF['quality'])
+##			TIMING_PIXMAPS['scale_2'] += ttime()-tm
+##		return pixmap
 
 
 	def _get_filmstrip_ShizeSHIT(self, RECT, filmstrip):
@@ -1156,8 +1160,8 @@ if 1:
 
 
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
-		if ___t:
-			tm = time.time()
+##		if ___t:
+##			tm = ttime()
 		thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
 
 		# end of thumbnail size getting
@@ -1169,9 +1173,9 @@ if 1:
 		if thumbnail_path:
 			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
 
-			if ___t:
-				TIMING['get_thumbnail_size'] += time.time() - tm
-				tm = time.time()
+##			if ___t:
+##				TIMING['get_thumbnail_size'] += ttime() - tm
+##				tm = ttime()
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
@@ -1185,8 +1189,8 @@ if 1:
 
 		imageHeight = thumbOrigHeight / scaleFactor
 
-		if ___t:
-			TIMING['get_thumbnail_size'] += time.time() - tm
+##		if ___t:
+##			TIMING['get_thumbnail_size'] += ttime() - tm
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 
