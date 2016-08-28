@@ -81,7 +81,7 @@ class _GroupingMixin(object):
 		self.setGrouping('task:%s/%s'%(step, what))
 
 
-	def setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
+	def _setGroupingOff(self, groupingHACK=False, setModelShit=True, secretArgument=None):
 		self.setGroupingOff2(groupingHACK, setModelShit, secretArgument) # breakpoint 2014-10-02
 
 	def setGroupingOff2(self, groupingHACK=False, setModelShit=True, secretArgument=None):
@@ -431,9 +431,11 @@ class _DragDropMixin(QtCore.QObject):
 
 
 	def isInDragArea(self, indexAt, itemAt=None):#, event):
-		"""The DragArea is the part of the row that can be clicked in order to
+		"""
+		The DragArea is the part of the row that can be clicked in order to
 		initiate dragging a row. By default, this is the top 20 pixels of the
-		thumbnail cell."""
+		thumbnail cell.
+		"""
 		if isinstance(self, QtGui.QTreeView):
 			itemAt = itemAt or indexAt.internalPointer()
 			if not itemAt:
@@ -1212,8 +1214,9 @@ class _ViewBase(_DragDropMixin):
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
-		menu.sig_showHideMultipleColumns.connect(
-		    lambda *x: self.showHideColumns(*x))
+		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
+		menu.sig_setGlobalGridOption.connect(lambda *x: self.setGlobalGridOption(*x))
+
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
 
 		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
@@ -1323,6 +1326,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
+	__all_instances = []
 	if qshotConfig.EMIT_DATA:
 		signal_selectionChanged_DATA              = QtCore.pyqtSignal(object, list) # emits self.getSelected()> items/selection data
 		signal_afterSelectionChanged_DATA         = QtCore.pyqtSignal(object, list)
@@ -1371,7 +1375,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	             objectName = '',
 		         #acceptDrops = False
 		         ):
-
+		self.__all_instances.append(self)
 		loc = locals().copy()
 		del(loc['self'])
 
@@ -1390,7 +1394,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		self._build_setDelegates()
 		self._build_setupHeader()
-		self._build_setDefaults()
+##		self._build_setDefaults()
 
 		if groupBy:
 			self.spanAll()
@@ -1408,9 +1412,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.ACTIVE_ITEM = None
 
 
-	def _build_setDefaults(self):
-		self.__debug('')
-		model = self.model()
+##	def _build_setDefaults(self):
+##		self.__debug('')
+##		model = self.model()
 
 		model.setting_sortingEnabled = True
 		self.setSortingEnabled(True)
@@ -1424,8 +1428,8 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		#self.setIndentation(0)
 
-		self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
-
+		# Use QtGui.QAbstractItemView.CurrentChanged for single click editing
+		self._setEditTriggers()
 		self.setExpandsOnDoubleClick(True)
 		self.setHorizontalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
 		self.setUniformRowHeights(True)
@@ -1435,6 +1439,34 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.setSelectionBehavior(QtGui.QAbstractItemView.SelectRows)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.setRootIsDecorated(False)
+
+	# GRID SETTINGS
+	def setGlobalGridOption(self, what, value):
+		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+		if not self.__all_instances:
+			# probably due to code reload while debugging
+			self.__all_instances.append(self)
+		for view in self.__all_instances:
+			if what=='singleClickEdit':
+				settings['singleClickEdit'] = value
+				view._setEditTriggers()
+
+	def _setEditTriggers(self):
+		"""
+		NoEditTriggers	No editing possible.
+		CurrentChanged	Editing start whenever current item changes.
+		DoubleClicked	Editing starts when an item is double clicked.
+		SelectedClicked	Editing starts when clicking on an already selected item.
+		EditKeyPressed	Editing starts when the platform edit key has been pressed over an item.
+		AnyKeyPressed	Editing starts when any key is pressed over an item.
+		AllEditTriggers	Editing starts for all above actions.
+		"""
+		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+		singleClick = settings.get('singleClickEdit', False)
+		if singleClick:
+			self.setEditTriggers(QtGui.QAbstractItemView.CurrentChanged)
+		else:
+			self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
 
 	def _build_setupHeader(self):
@@ -1703,7 +1735,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		col = self.columns().findOne('step', step)
 		model = self.model()
 		model.modelSortConfig['taskSort'] = what
-		self.header().setSortIndicator(col['num'], 0)
+		self.header().setSortIndicator(col['num'], Qt.SortOrder.AscendingOrder)
 
 
 	def _setupHeaderMenu(self):

@@ -41,6 +41,7 @@ class ViewMenu(BaseMenu):
 
 	By default, shows up when right clicking the view header.
 	'''
+	sig_setGlobalGridOption      = QtCore.Signal(str, dict)
 	sig_setViewLayout_grid = QtCore.pyqtSignal()
 	sig_setViewLayout_box = QtCore.pyqtSignal()
 	sig_setViewLayout_card = QtCore.pyqtSignal()
@@ -213,14 +214,29 @@ class ViewMenu(BaseMenu):
 
 			self.addSeparator()
 
+
+		# GRID SETTINGS
+		actionGroup_click = QtGui.QActionGroup(self, enabled=True)
+		actionGroup_click.setExclusive(True)
+		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+		ac1 = qth.makeAction(self, 'Single Click to Edit',
+		                     lambda: self.sig_setGlobalGridOption.emit('singleClickEdit', True),
+		                     actionGroup = actionGroup_click,
+		                     checkable = True,
+		                     checked = settings.get('singleClickEdit', False))
+		ac2 = qth.makeAction(self, 'Double Click to Edit',
+		                     lambda: self.sig_setGlobalGridOption.emit('singleClickEdit', False),
+		                     actionGroup = actionGroup_click,
+		                     checkable = True,
+		                     checked = not settings.get('singleClickEdit', True))
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
 
-		if QCONFIG.debug['show_menu_labels']:
-			qth.makeAction(self, 'm-7133')
 
-		if 'qshot-dev' in __file__:
+		if 'qshot-devXXX' in __file__:
+			if QCONFIG.debug['show_menu_labels']:
+				qth.makeAction(self, 'm-7133')
 			qth.makeAction(self, 'debug',
 			           lambda *x: self.parent().parent().CONTROLLER._debugarooni())
 
@@ -229,10 +245,10 @@ class ViewMenu(BaseMenu):
 			menu.setTearOffEnabled(True)
 			self.addAction(menu.menuAction())
 
-		menu = TaskDisplayMenu(self)
-		menu.setTitle('Task Display')
-		menu.setTearOffEnabled(True)
-		self.addAction(menu.menuAction())
+			menu = TaskDisplayMenu(self)
+			menu.setTitle('Task Display')
+			menu.setTearOffEnabled(True)
+			self.addAction(menu.menuAction())
 
 		qth.makeAction(self, "Drag'n Drop...",
 		           lambda: self.showDragnDropOptions(),
