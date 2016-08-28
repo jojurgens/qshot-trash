@@ -8,6 +8,7 @@ QGRID_ENTITY = True
 SIGCMD_FROM_VIEW = True # 2015-11-28
 COMMAND_HISTORY = []
 SCHEME = 'darkest'
+STORE_REFACTOR = True
 import os as _os
 import sys as _sys
 

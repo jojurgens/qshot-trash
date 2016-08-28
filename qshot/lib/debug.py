@@ -181,7 +181,7 @@ def list_callable(filename, public_only=False, print_names=False, all_string=Fal
 
 
 if __name__=='__main__':
-	list_callable(r"c:\qvisten_pipeline\qshot_beta\qshot\api\entitylist.py", True, True, True)
+	list_callable(r"c:\qvisten_pipeline\qshot-dev\qshot\qgrid2\model.py", True, True, True)
 
 ##if __name__=='__main__':
 ##	from inspect import getmembers, isfunction, isclass

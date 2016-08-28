@@ -100,7 +100,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if not hasattr(self, '_cachedColors') or gridColors['colors_updated_by_gui']:
 			self._cachedColors = {
 				  'rowSelected':     Color2(gridColors['rowSelected']),
-				  'rowHover':        Color2(gridColors['rowHover']),
+				  #'rowHover':        Color2(gridColors['rowHover']),
+				  'rowHover':        Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
 				  'font_QColor':     Color2(gridColors['text']).qcolor,
 				  'textDimmed':      QtGui.QColor(175,175,175),
@@ -183,6 +184,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	def createEditor(self, parent, option, index):
 		self.__debug('')
+		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			return
@@ -232,6 +234,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				horizontalAlign|QtCore.Qt.AlignTop|QtCore.Qt.AlignTrailing)
 
 		self.parent().isEditing = True # must be included in all createEditor methods
+		print 'EDIT:',round(time.time()-tm, 3)
 		return self.eeditor
 	"""
 		#if getattr(option, 'version')option.version != 5:

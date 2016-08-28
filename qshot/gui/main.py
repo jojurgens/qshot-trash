@@ -642,11 +642,11 @@ class QshotWindow(qtwindow.MainWindow):
 		The same signal is picked up by EntityPage._on_grid_selection_changed_DATA"""
 		self._log.debug('')
 		self.statusbar_contents.set_info('', page) #
-		url = self.APP.copy_link(setClipboard=False)
-		if len(url)>160:
-			self.gui.url.setText(url[:150]+'...')
-		else:
-			self.gui.url.setText(url)
+##		url = self.APP.copy_link(setClipboard=False)
+##		if len(url)>160:
+##			self.gui.url.setText(url[:150]+'...')
+##		else:
+##			self.gui.url.setText(url)
 
 	def on_after_selection_changed_DATA(self, page, view, selected):
 		self

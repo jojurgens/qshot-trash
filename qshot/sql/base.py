@@ -463,7 +463,7 @@ class Base(object):
 			raise TypeError("Can't pass filter arguments to query.")
 
 		if cls._SESSION and not cls._SESSION[0].is_active:
-			cls._replace_sessions('query')
+			cls._replace_sessions('query', exception=None)
 
 		if cls._SESSION \
 		   and not kwargs.get('scoped'):

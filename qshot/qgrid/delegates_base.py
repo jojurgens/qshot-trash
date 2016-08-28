@@ -117,6 +117,18 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self._CACHED_COLORS['rowSelectedDark_hover'] = self._CACHED_COLORS['rowSelectedDark'].hsvChange(0, 10, 23)
 
 
+	def cachedColors(self, color=''):
+		if color=='font_QColor':
+			return QtGui.QColor(222,222,222)
+		try:
+			if color:
+				return self._CACHED_COLORS[color]
+			else:
+				return self._CACHED_COLORS
+		except:
+			return
+
+
 	def drawGrid(self, painter, option, index, drawTopGridLine=False):
 		""" draw grid lines for this item """
 		if QtGui.qt5:

@@ -5,5 +5,5 @@ printSaveSettings = True
 print_sql_timing = False
 
 showBunny = True
-show_box_saveRestoreButtons = True
+sidebarBoxes_saveRestoreButtons = False
 

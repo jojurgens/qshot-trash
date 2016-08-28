@@ -182,6 +182,7 @@ class LoadManager(object):
 		                                             thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
+		return
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
 		if not rows:
@@ -192,7 +193,7 @@ class LoadManager(object):
 		self.setLoadId('loadSubtabs')
 		#self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 
-		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
+##		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
 
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]

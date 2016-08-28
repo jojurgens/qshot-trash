@@ -55,7 +55,7 @@ class Box2(q.QFrame):
 		pass
 
 	def _buildDebugBar(self):
-		if not CONFIG.debugging.show_box_saveRestoreButtons:
+		if not CONFIG.debugging.sidebarBoxes_saveRestoreButtons:
 			return
 		self.debugWidget = sbwidgets.DebugWidget(self)
 		self.mainLayout.addWidget(self.debugWidget)
@@ -193,9 +193,7 @@ class Box_FilterRows(Box2):
 			else:
 				self._buildComboWidget(entry)
 		self._debug2('Box_FilterRows.build DONE')
-
-		if CONFIG.debugging.show_box_saveRestoreButtons:
-			self._buildDebugBar()
+		self._buildDebugBar()
 
 
 	def _addRow(self, code, label, values=None, operator=None, widgetType='combo',

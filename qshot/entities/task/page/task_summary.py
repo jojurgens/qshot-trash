@@ -230,7 +230,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if not self._colors['grey']:
 			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
 			self._colors['grey']          = QtGui.QColor(*grey).toRgb()
-			self._colors['font_QColor']    = self.cachedColors('font_QColor').toRgb()
+			self._colors['font_QColor']    = QtGui.QColor(222,222,222).toRgb()
 			self._colors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
 			self._colors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
 
