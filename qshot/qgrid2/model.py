@@ -103,11 +103,31 @@ class TreeItem(object):
 			raise Exception('secret')
 		self.parentItem = parent
 		self.itemData = rowObject
-		self.childItems = []
 		self.DATA = displayData
 		self.rowObject = rowObject
 		isinstance(self.rowObject, qgrid_data.Row)
 		self.isGroupingRow = isGroupingRow
+
+		if qshot.STORE_REFACTOR:
+			self._store = None
+		else:
+			self.childItems = []
+
+
+	if qshot.STORE_REFACTOR:
+		@property
+		def childItems(self):
+			if self._store:
+				return self._store.items
+			return []
+
+		def setStore(self, store):
+			self._store = store
+			for item in store.items:
+				item.parentItem = self
+
+		def store(self):
+			return self._store
 
 	def setData(self, column, value):
 		# self.log3(loc=locals())
@@ -196,18 +216,19 @@ class TreeItem(object):
 	def columnCount(self): # qt unchanged
 		return len(self.itemData)
 
-	# 2016 - FastGrid branch has insertChildren method here
-	def insertItem(self, item, parent=None, position=None):
-		# 2016-01-02 - we DONT use standard TreeItem.insertChildren method
-		if position is None:
-			position = parent.childCount()
-		if position < 0 or position > len(self.childItems):
-			return False
+	if not qshot.STORE_REFACTOR:
+		# 2016 - FastGrid branch has insertChildren method here
+		def insertItem(self, item, parent=None, position=None):
+			# 2016-01-02 - we DONT use standard TreeItem.insertChildren method
+			if position is None:
+				position = parent.childCount()
+			if position < 0 or position > len(self.childItems):
+				return False
 
-		self.childItems.insert(position, item)
-		if parent:
-			item.parentItem = parent
-		return item
+			self.childItems.insert(position, item)
+			if parent:
+				item.parentItem = parent
+			return item
 
 
 	def appendChild(self, item):
@@ -497,7 +518,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return QtCore.QModelIndex()
 
 		parentItem = childItem.parent()
-
+		if qshot.STORE_REFACTOR and not parentItem:
+			parentItem # store refactor
 		if parentItem == self.rootItem:
 			# make sure that a top level index has a parent that is an invalid
 			# QModelIndex (or did I mean *valid*?)
@@ -619,7 +641,11 @@ class TreeModel(_TreeModelCore):
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
 		self.removeRows(0, self.rowCount())
-		self.rootItem.childItems = []
+		if qshot.STORE_REFACTOR:
+			if self.rootItem._store:
+				self.rootItem._store.clear()
+		else:
+			self.rootItem.childItems = []
 
 		if emitLayoutChanged and SIGNALS:
 			self.layoutChanged.emit()
@@ -644,7 +670,11 @@ class TreeModel(_TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-		import store # avoid circular
+		if qshot.STORE_REFACTOR:
+			import store2 as store
+		else:
+			import store
+
 		reload(store)
 		self.store = store.GroupingStore(self.DATA, self.rootItem,
 	                                     self.modelGroupBy2, self.COLUMNS)
@@ -918,12 +948,12 @@ def _demo(standalone=False):
 	butt = QtGui.QPushButton('Reload')
 	butt.clicked.connect(lambda: grid.load(DATA))
 
-	import _ModelTest as m
-	# ModelTest doesnt work w grouping
-	m.ModelTest(grid.model())
+##	import _ModelTest as m
+##	# ModelTest doesnt work w grouping
+##	m.ModelTest(grid.model())
 
 	# Set grouping AFTER installing ModelTest
-	grid.setGroupingNEW('group')
+	#grid.setGroupingNEW('group')
 
 	l.addLayout(grid.mainLayout)
 	l.addWidget(butt)

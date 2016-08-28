@@ -11,8 +11,12 @@ import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
+from UserList import UserList
+import UserString
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
+
+
 class DepracationCheck(Exception):
 	"""If this is raised, it means soomething is till in use"""
 
@@ -31,7 +35,7 @@ class RowStore(object):
 			raise DepracationCheck('gottit')
 
 		self.displayData = displayData
-		self.items = []
+		self.data = self.items = []
 		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
