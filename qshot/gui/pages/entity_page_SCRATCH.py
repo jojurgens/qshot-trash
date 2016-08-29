@@ -2,8 +2,8 @@
 them here, so we can just reload this module instead of having to restart
 Qshot all the time."""
 
-__all__ = [ 'addDragonframeTab' , 'addHistoryTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
- 'HistoryTab' , 'nice_day_lalala' , 'set_load_id' ,
+__all__ = [ 'addDragonframeTab' , 'addActivityTab' , 'DragonTab' , 'EntityPage_mainWidget' ,
+ 'ActivityTab' , 'set_load_id' ,
  '_after_grid_selection_changed_DATA' ]
 
 import sys, os, time, datetime
@@ -214,209 +214,32 @@ class ScreenplayTab(QtGui.QWidget):
 		text = [x.sourcedata['screenplay'] for x in rows]
 		self.textEdit.setPlainText('\n\n'.join(text))
 
-class HistoryTab(QtGui.QWidget):
-	def __init__(self, parent, addTabCallback):
-		super(HistoryTab, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		from qshot.qt import QtWebKit
-		self.textEdit = QtWebKit.QWebView(self)
-		#self.textEdit.setAcceptRichText(True)
-		#self.textEdit.setStyleSheet('font: 9pt "courier";')
-		#self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
 
-
-		lab = QtGui.QLabel('History')
-		lab.setStyleSheet('font-size:14px;font-weight:bold')
-		lay.addWidget(lab)
-		lay.addWidget(self.textEdit)
-##		if addTabCallback:
-##			butt = QtGui.QPushButton('Duplicate tab')
-##			butt.clicked.connect(addTabCallback)
-##			lay.addWidget(butt)
-
-##	def parentPageSelectionChanged(self, view, rows):
-##		#import qshot.gui.pages.entity_page_SCRATCH as bab
-##		#reload(bab)
-##		self.load(view, rows)
-
-	def load(self, view, rows):
-		if not self.isVisible():
-			return
-		#print page, widget, view, rows
-		if not rows:
-			self.clear()
-			return
-		import qshot.api.db as db
-		shot_ids = [x.sourcedata['id'] for x in rows]
-		query = (('SELECT _thumbnail, name, entity_code, text, created_by_str, created_at, data, shotname '
-		         'FROM Activity WHERE shot_id IN (%s) ORDER BY created_at DESC')\
-		         % ','.join(map(str, shot_ids)))
-		result = db.execute(query)
-		#{shotname} - <font color=#b7b7bb>{created_by_str}, {created_at} ({time_ago}):</font><br>
-
-		entry_html_thumbnail = """
-			{typethumb} <font color=#B3CFFF><b>{name}</b></font> {event_thumb}  <br>
-			<table style="color:rgb(230,230,230); font-family:arial; font-size:11px">
-			    <tr> <td valign=top>
-			       {thumbnail}
-			    </td><td>
-			       <b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-			       {text}
-			    </td></tr></table>
-			<br>"""
-		entry_html = """
-			{typethumb} <font color=#B3CFFF><b>{name}</b></font> {event_thumb}  <br>
-			<b>{shotname---entity_name}</b> - <font color=#b7b7bb>{created_by_str} - {prettyday}</font><br>
-			{text}
-			<!--<hr style="background-color:grey">-->
-			<br><br>"""
-
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                ('<br><font color=grey>{created_at}/{id}</font><br><br>'))
-##		if 'qshot-dev' in __file__:
-##			entry_html = entry_html.replace('<hr style="color:grey">',
-##			                                (''))
-		html = []
-		import cPickle
-		from qshot import Path
-		import datetime
-		for x in result:
-			if x['name'] == 'Created Version (shoot)':
-				continue
-			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				thumbnail = ''
-				if x['_thumbnail']:
-					thumbnail = eval(x['_thumbnail'])
-					x['thumbnail'] = '<img src="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
-				else:
-					x['thumbnail'] = ''
-##				else:
-##					if x['name'] == 'Exported audio':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/audio-file.png" width=35 height=35>'
-##					elif x['name'] == 'Created Xsheet':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/spreadsheet.png" width=35 height=35>'
-##					elif x['name'] == 'Renamed Shot':
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/rename.png" width=35 height=35>'
-##					elif x['name'].startswith('Created Take:'):
-##						x['thumbnail'] = '<img src="file:///C:/qvisten_pipeline/qshot-dev/icons/activity/camera.png" width=35 height=35>'
-##
-##					else:
-##						x['thumbnail'] = ''
-
-			name = x['name'].lower()
-			if 'shot' in name:
-				x['typethumb'] = qicons.shotgun.Shot
-			elif 'take' in name:
-				x['typethumb'] = qicons.film.camera_negative
-			elif 'xsheet' in name:
-				x['typethumb'] = qicons.filetypes.csv
-			elif 'audio' in name:
-				x['typethumb'] = qicons.filetypes.wav
-			elif 'version' in name:
-				x['typethumb'] = qicons.shotgun.Version
-			else:
-				x['typethumb'] = ''
-			if x['typethumb']:
-				x['typethumb'] = '<img src="%s">' % x['typethumb']
-
-##			if 'Created' in x['name'] and 'xsheet' not in name and 'audio' not in name:
-##				x['event_thumb'] = '<img src="%s">' % qicons.icons.star.url
-##			else:
-			x['event_thumb'] = ''
-
-			if x['entity_code']:
-				x['shotname---entity_name'] = x['entity_code']
-			else:
-				x['shotname---entity_name'] = x['shotname']
-
-			if x['text']:
-				x['text'] = x['text'].replace('\n','<br>')
-				if x['data']:
-					x['data'] = cPickle.loads(x['data'])
-					x['text'] = x['text'].format(**x['data'])
-			else:
-				x['text'] = ''
-
-			#x['time_ago'] = time_ago(x['created_at'])
-			x['datestr'] =x['created_at'].strftime
-			x['prettyday'] = nice_day_lalala(x['created_at'])
-
-			if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-				html.append(entry_html_thumbnail.format(**x))
-			else:
-				html.append(entry_html.format(**x))
-
-		header = '<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">'
-		self.textEdit.setHtml(header + '\n'.join(html))
-
-	def clear(self):
-		self.textEdit.setText('')
-
-def nice_day_lalala(day):
-	import datetime as dt
-	from qshot.lib.helpers import time_ago
-	def is_this_week(day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-	def is_last_week(day):
-		return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
-
-	date = '%i' % int(day.strftime('%d'))
-	ago = time_ago(day)
-	timeofday = day.strftime('%H:%M')
-
-	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap
-		return 'Today, %s (%s)' % (timeofday, ago)
-
-	if is_this_week(day):
-		return day.strftime('%A - %H:%M')
-	elif is_last_week(day):
-		return day.strftime('%A last week')# - %H:%M
-	else:
-		return day.strftime('%B') + ' %s (%s)' % (date, time_ago(day)) # timeofday,
-
-
-def addHistoryTab(page, TAB):
+def addActivityTab(page, TAB, showDuplicateButton=True):
 	def addTab(*x):
-		widget = HistoryTab(TAB, addTab)
+		import qshot.apps.activity.activity_gui as gui
+		reload(gui)
+		if showDuplicateButton:
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
+		else:
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			                         config_page=page.config_page,
+			                         app=page.APP)
+
 		TAB.addTab(widget,
-			       qicons.icons.history.QIcon, 'History')
+	               qicons.icons.history.QIcon, 'Activity')
+		if showDuplicateButton:
+			if not hasattr(TAB, 'INITIAL_TAB_COUNT'):
+				TAB.INITIAL_TAB_COUNT = TAB.count()
+			if TAB.count() > TAB.INITIAL_TAB_COUNT:
+				TAB.setCurrentIndex(TAB.count()-1)
 
 		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-		    lambda view, rows: widget.load(view, rows))
+	        lambda view, rows: widget.load(view, rows))
 		return widget
 	addTab()
-
-##if CONFIG.ASSTOOL_TEST:
-##	class AssToolTab(QtGui.QWidget):
-##		def __init__(self, parent, addTabCallback):
-##			super(AssToolTab, self).__init__(parent)
-##			lay = QtGui.QVBoxLayout(self)
-##
-##			lab = QtGui.QLabel('Asset Commands')
-##			lab.setStyleSheet('font-size:14px;font-weight:bold')
-##			lay.addWidget(lab)
-##
-##			lay.addWidget(QtGui.QPushButton('Open Asset Folder'))
-##			lay.addWidget(QtGui.QPushButton('Create Shitbang'))
-##			lay.addWidget(QtGui.QPushButton('Fuck Yeah'))
-##
-##			if addTabCallback:
-##				butt = QtGui.QPushButton('Duplicate tab')
-##				butt.clicked.connect(addTabCallback)
-##				lay.addWidget(butt)
-##
-##
-##	def addAssToolTab(page, TAB):
-##		def addTab(*x):
-##			widget = AssToolTab(TAB, addTab)
-##			TAB.addTab(widget,
-##				       qicons.apps.dragon_head16.QIcon, 'Commands')
-##
-##			page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-##				lambda view, rows: widget.load(view, rows))
-##			return widget
-##		addTab()
 
 
 
@@ -436,6 +259,7 @@ if __name__=='__main__':
 				        shot_id = shot.id,
 				        version_name = version.code,
 				        version_id = version.id,
+			            group = 'version_created',
 				        text = '')
 			activity.created_by_str = version.created_by_str
 			activity.created_at = version.created_at
@@ -448,6 +272,7 @@ if __name__=='__main__':
 		            entity_name = shot.code,
                     shotname = shot.code,
                     shot_id = shot.id,
+		            group = 'shot_created',
                     text = '')
 		activity.created_by_str = shot.created_by_str
 		activity.created_at = shot.created_at

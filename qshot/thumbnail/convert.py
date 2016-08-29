@@ -174,7 +174,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 
 	if not source.exists():
 		err = OSError('Source file does not exist: '+source)
-		if errors=='strict':
+		if error_handling=='strict':
 			raise err
 		else:
 			if errors=='warn':

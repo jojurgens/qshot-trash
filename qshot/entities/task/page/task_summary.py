@@ -347,7 +347,8 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
 		elif PAINT_DAYS_REMAINING\
-		   and status not in ('wtg','omt',''):
+		   and (status not in ('wtg','omt','') \
+		        or task['projectname']=='olsenbanden_2016'):
 			self._paint_days_remaining(painter, option, task, r)
 
 		#painter.restore()

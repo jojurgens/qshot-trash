@@ -179,13 +179,9 @@ class Grid(entity_grid_inject.GridInject,
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				# @project_config.has_tasks
-				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen', 'solan2','hakkebakke','odd',
-				                        'kongsberg_kda', 'solan2_animatic3',
-				                        'kutoppen', 'pelle2', 'pelle2_animatic1',
-				                        'slipphaminn','knerten4'): # dbconfig
-					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
+				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+				if self.projectname in seq_has_tasks: # dbconfig
+					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
@@ -634,7 +630,7 @@ class Grid(entity_grid_inject.GridInject,
 			column_code = column['code'] # save tag from Details bug
 		else:
 			column_code = column['code']
-			
+
 		# ASSET VALIDATE HACK
 		if self.page_type=='Asset' and column_code == 'code':
 			if value == rowdata[column_code]:

@@ -8,7 +8,7 @@ import os, sys, time
 
 def __lists():pass
 
-def list_unique(data, preserve_order=False, idfun=None):
+def list_unique(data, preserve_order=True, idfun=None):
 	'''Remove duplicate entries from list.
 
 	http://www.peterbe.com/plog/uniqifiers-benchmark'''
@@ -413,7 +413,7 @@ class TimeFloat(float):
 			formatting = frm
 		return time.strftime(formatting, self.time)
 
-def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None):
+def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None, show_hours_today=''):
 	"""
 	Get a datetime object or an Epoch timestamp and return a
 	pretty string like *'an hour ago', 'Yesterday', '3 months ago',
@@ -455,6 +455,10 @@ def time_ago(when, suffix='ago', shitFuck_on_one=True, now=None):
 		if second_diff < 7200:
 			return plural(( second_diff / 3600 ), 'hour') + suffix
 
+	if day_diff == 0:
+		if show_hours_today:
+			return time_pretty(diff, m=False)+' ago'
+		return "Today"
 	if day_diff == 1:
 		return "Yesterday"
 	if day_diff < [14,7][shitFuck_on_one]:

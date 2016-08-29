@@ -492,7 +492,7 @@ def _fetch_linked_tasks(entity_type, entity_list, steps='', columns='', inject=F
 	if not columns:
 		columns = ('id, code, projectname, step, status, usernames, %s, _metadata, '
 		           'start_date, due_date, duration_str, duration, bid_days, '
-		           '_note_count, worked, remaining') % link_id_column
+		           '_note_count, worked, remaining, status_changed') % link_id_column
 	query = ('SELECT {columns} '
 	         'FROM `Task` '
 	         'WHERE retired = 0 '
@@ -610,7 +610,7 @@ def find_shots(conditions = None,
 		    'tasks': 'deferred_load',
 		    #'thumbnail': 'deferred'
 		})
-		if data['projectname'] not in ('kongsberg_uae','elias'):#dbconfig
+		if data['projectname'] not in ('kongsberg_uae','elias'):# dbconfig
 			data['thumbnail'] = 'deferred'
 			try:
 				if sequences:

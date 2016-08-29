@@ -5,6 +5,7 @@ from qshot.qt.QtCore import Qt
 import qshot.config as QCONFIG
 import qshot.configg.gui as guiConfig
 import config as qgrid_config
+import qshot.lib.helpers as h
 import view as _view
 import view_manager
 import model as _model
@@ -733,21 +734,14 @@ class Controller(QtCore.QObject):
 		else:
 			qsettings = self._qsettings()
 			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-
+			if self._name=='HACK SHIT-Note/HACK SHIT' and '2.6.2 hack' not in settings:
+				settings = {}
 		# set defaults if first load
-		settings['columnsHidden']   = settings.get('columnsHidden', [])
-		settings['columnsVisible']  = settings.get('columnsVisible', [])
 
-##		if self._name=='HACK SHIT-Task/HACK SHIT'\
-##		   and 'code' not in settings['columnsVisible']:
-##			settings
+		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
+		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
+		#if self._name=='elias-Shot/elias'
 
-		if self._name=='elias-Shot/elias'\
-		   and 'location' not in settings['columnsVisible']:
-			# goodamn elias hack
-			settings['columnsHidden']   = []
-			settings['columnsVisible']  = []
-			
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
@@ -798,7 +792,10 @@ class Controller(QtCore.QObject):
 					qsettings.setValue('selected',       slected)
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
+
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
+		if self._name=='HACK SHIT-Note/HACK SHIT':
+			qsettings.setValue('2.6.2 hack', 'fuck you')
 		qsettings.endGroup()
 
 

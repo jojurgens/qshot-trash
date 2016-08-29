@@ -77,7 +77,7 @@ class ColumnConfig(object):
 					                              hidden=True,
 					                              auditing=True,
 					                              columnGroup='Auditing')
-			self.columns.append(entry)
+				self.columns.append(entry)
 
 
 	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,

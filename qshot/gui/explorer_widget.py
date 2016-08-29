@@ -168,10 +168,10 @@ class ExplorerWidget(QtGui.QWidget):
 	             objectName = ''):
 		super(ExplorerWidget, self).__init__(parent)
 		self.__debug('')
+		self.APP = qshot._get_app_from_parent(parent)
 		self.DICT = self.__dict__
 		self.setWindowTitle('suppestua')
 		self.setObjectName(objectName)
-		self.popup = None
 		projectname = projectname_HACK
 		self.projectname, self.seqname, self.shotname, self.what = '','','',''
 		self.projectpaths = None
@@ -217,18 +217,26 @@ class ExplorerWidget(QtGui.QWidget):
 		                          QtGui.QSizePolicy.Expanding)
 		vlayout.addWidget(self.spacer)
 
-		self.sub_panel = QtGui.QTabWidget(self)
-		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
-	                                                       SUBTAB_ARGS['app_id'])
-		self.tab_svn = fileinfo_widget.SvnTab(self.sub_panel)
-		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
-#		self.tab_debug.hide()
-		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
-		self.sub_panel.addTab(self.tab_svn, 'Svn')
-		self.sub_panel.addTab(self.tab_debug, 'Debug')
+# deprecated tabs in sidepanel
+##		self.sub_panel = QtGui.QTabWidget(self)
+##		self.sub_panel.setTabPosition(QtGui.QTabWidget.East)
+##
+##		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self.sub_panel,
+##	                                                       SUBTAB_ARGS['app_id'])
+##		self.tab_svn = None # fileinfo_widget.SvnTab(self.sub_panel)
+##		self.tab_debug = fileinfo_widget.DebugTab(self.sub_panel)
+###		self.tab_debug.hide()
+##		self.sub_panel.addTab(self.tab_fileinfo, ' File Info ')
+##		#self.sub_panel.addTab(self.tab_svn, 'Svn')
+##		self.sub_panel.addTab(self.tab_debug, 'Debug')
 
+
+		self.tab_fileinfo = fileinfo_widget.FileInfoWidget(self, SUBTAB_ARGS['app_id'])
+		self.sub_panel = None
+		self.tab_debug = None
 		splitter.addWidget(self.treewidget)
-		splitter.addWidget(self.sub_panel)
+		splitter.addWidget(self.tab_fileinfo)
+
 ##		self.show_widgets
 ##		self.spacer.show()
 
@@ -241,18 +249,33 @@ class ExplorerWidget(QtGui.QWidget):
 		splitter.setContentsMargins(0,0,0,0)
 		self.setContentsMargins(0,9,0,0)
 
+		import qshot.configg.gui
+
+##		self.warningLabel = QtGui.QLabel(r'Missing Folder: c:\qvisten_pipeline\qshot-dev\qshot\gui\explorer_widget_scratch.py')
+##		self.warningLabel.setStyleSheet('background-color:rgb(245,234,178);color:black;margin-left:10px')
+##		self.warningLabel.setFixedHeight(30)
+##		self.warningLabel.hide()
+##		vlayout.insertWidget(1, self.warningLabel)
+
 
 	def on_selection_changed(self, paths):
 		self.__debug('')
 		if paths:
-			if self.sub_panel.currentIndex() == 0:
-				ok = self.tab_fileinfo.load(paths[0])
+			if self.sub_panel:
+				# Removed the tabs - only have self.tab_fileinfo now. Just keeping this in case I change my mind
+				if self.sub_panel.currentIndex() == 0:
+					ok = self.tab_fileinfo.load(paths[0])
+				elif self.tab_svn:
+					self.tab_svn.load(paths[0])
 			else:
-				self.tab_svn.load(paths[0])
+				self.tab_fileinfo.load(paths[0])
 
-	def set_url_field(self, path):
+	def set_url_field(self, path, blockSignals=None):
 		self.__debug('')
+		if blockSignals:
+			self.toolbar.adress_field.blockSignals(True)
 		self.toolbar.adress_field.setText(path)
+		self.toolbar.adress_field.blockSignals(False)
 
 	def load_debug_tab(self, text):
 		self.tab_debug.load(text)
@@ -295,13 +318,15 @@ class ExplorerWidget(QtGui.QWidget):
 		# removed fix_stupid_buttons() in 2.4 from here - some kind of shit_dir fix
 
 	def hide_widgets(self, yes_really_do_it_hack=True):
-		#return
 		if not yes_really_do_it_hack:
 			return
 		self.__debug('')
 		self.toolbar.hide()
 		self.treewidget.hide()
-		self.sub_panel.hide()
+		if self.sub_panel:
+			self.sub_panel.hide()
+		else:
+			self.tab_fileinfo.hide()
 		self.spacer.show()
 
 	def show_widgets(self, yes_really_do_it_hack=True):
@@ -310,10 +335,38 @@ class ExplorerWidget(QtGui.QWidget):
 		self.__debug('')
 		self.toolbar.show()
 		self.treewidget.show()
-		self.sub_panel.show()
+		if self.sub_panel:
+			self.sub_panel.show()
+		else:
+			self.tab_fileinfo.show()
 		self.spacer.hide()
 
-	def chdir(self, path, showHideWidgets=True):
+	def do_set_folder_refactoring(self, filepath, select_file='', show_warning=True,
+	                              show_create_dir=True, warning_text=''):
+		scratch.do_set_folder_refactoring(self, filepath, select_file,
+		                                  show_warning, show_create_dir, warning_text)
+
+	def _go_up_to_existing_parent(self, dirpath):
+		print 'do_set_folder_refactoring', dirpath
+		self.requested_path = dirpath = Path(dirpath)
+		self.requested_path_exists = True
+		self.nearest_parent = ''
+		self.nearest_parent_exists = False
+
+		if not dirpath.exists():
+			self.requested_path_exists = False
+			self.nearest_parent = dirpath
+			# walk up to nearest existing
+			i = 0
+			while i < 20:
+				i += 1
+				self.nearest_parent = self.nearest_parent.parent
+				if self.nearest_parent.exists():
+					self.nearest_parent_exists = True
+					break
+		return self.nearest_parent
+
+	def chdir(self, path, showHideWidgets=True, go_up_to_existing_parent=None):
 		if not path:
 			self.__debug('CHDIR abort - no path')
 			return False
@@ -326,12 +379,22 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 		if not os.path.exists(path):
-			self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
-			self.hide_widgets(showHideWidgets)
-			self.set_url_field(path)
-			return False
-		elif self.popup:
-			self.popup.hide()
+			if go_up_to_existing_parent:
+				path = self._go_up_to_existing_parent(path)
+				if not path:
+					self.window().APP.hidePopupThing()
+				self.set_url_field(path, blockSignals=True)
+				warning_text = ('  Missing folder: <b>%s</b><br>'
+			                    '(Showing nearest existing parent)') % self.requested_path
+				self.show_message(warning_text, timeout=4000)
+
+			else:
+				self.show_message(u'<b>Missing folder:</b> {0} -  <a href="{0}">Create</a>'.format(path), timeout=4000)
+				self.hide_widgets(showHideWidgets)
+				self.set_url_field(path)
+				return False
+		else:
+			self.window().APP.hidePopupThing()
 
 		try:
 			self.treewidget.chdir(path)
@@ -355,22 +418,35 @@ class ExplorerWidget(QtGui.QWidget):
 			return False
 
 
-	def show_message(self, text='Folder not found - showing nearest existing parent', timeout=1000):
+	def show_message(self, text='Shit ass', timeout=1000, closable=True):
 		self.__debug(text)
-		from qshot.qt.gpl.message import PopupMessageWidget
-		if self.popup:
-			self.popup.hide()
-		self.popup = PopupMessageWidget(self)
-		self.popup.showMessage(text, timeout=timeout)
-		pos_x = (self.width()/2)-(self.popup.width()/2)
-		self.popup.updatePosition(QtCore.QPoint(pos_x, 50))
+		self.APP.hidePopupThing()
 
-		self.popup.linkClicked.connect(self._on_link_clicked)
+		popup = self.APP.showPopupThing(text,
+		                                point=QtCore.QPoint(0,0),
+		                                closable=True)
+		popup.linkClicked.connect(self._on_link_clicked)
+
+		# goddamnit, this was hard:
+		pos_x = (self.width()/2)-(popup.width()/2)
+		globalPoint = self.mapToGlobal(QtCore.QPoint(pos_x, 30))
+		windowPoint = self.window().mapFromGlobal(globalPoint)
+		popup.updatePosition(windowPoint)
+
+
 
 	def _on_link_clicked(self, link):
 		self.__debug(link)
-		Path(link).mkdir()
-		self.popup.hide()
+		self.APP.hidePopupThing()
+		if link=='x':
+			return
+
+		try:
+			Path(link).mkdir()
+		except Exception as err:
+			self.show_message(unicode(err))
+			return
+
 		args = self._shitfuck_args
 		args.update(args.pop('kwargs'))
 		args.pop('self')
@@ -605,10 +681,8 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 		import qshot.config_tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
-		if projectname in ('solan2','hakkebakke'):
-			return [('Design', 'design'),
-			        ('pedri_PtoQ', 'P to Q'),
-			        ('pedri_QtoP', 'Q to P')]
+		if self.SUBTAB_ARGS['project']['technique'] == 'Stop Motion':
+			return []
 		else:
 			steps = config_tasks.get_steps3('Asset', projectname)
 			names_codes.extend([(x.name, x.code) for x in steps
@@ -697,12 +771,21 @@ def _override__create_context_menu_actions(self):
 	_log('')
 	actions = []
 	fnames = self.get_selected_filenames()
-	new_actions = self.create_file_new_actions(fnames)
+#	new_actions = self.create_file_new_actions(fnames)
 
 	if actions:
 		actions.append(None)
-	if fnames:
+	if not fnames:
+		actions += self.create_folder_manage_actions([self.history[-1]])
+	elif os.path.isdir(fnames[0]):
+		actions += self.create_folder_manage_actions([fnames[0]],
+		                                             console_commands=False)
+	else:
 		actions += _override_create_file_manage_actions(self, fnames)
+
+#	else:
+#		actions += _override_create_file_manage_actions(self, fnames)
+
 	if actions:
 		actions.append(None)
 	return actions
@@ -714,53 +797,69 @@ def _override_create_file_manage_actions(self, fnames):
 	actions = []
 
 	if 'maya' in sys.executable.lower():
-		import qshot.programs.maya.maya_overrides as maya_overrides
+		fileTypeIcon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon()
+		import qshot.programs.maya.scene as mscene
+		import qshot.entities.asset.asset_actions as asset_actions
 		#maya_overrides.explorer_contextMenu(self, names)
-		is_mayafile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
+
 		maya_open = ex.create_action(self,'Open',
-				                     enabled = is_mayafile,
-				                     icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                     triggered = lambda *x: maya_overrides.explorer_load('open', fnames))
+				                     enabled = isMayaFile,
+				                     icon = fileTypeIcon,
+				                     triggered = lambda *x: mscene.openFile(fnames[0]))
+
+		maya_reference = ex.create_action(self,'Import',
+				                          enabled = isMayaFile,
+				                          icon = fileTypeIcon,
+				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+
 		maya_reference = ex.create_action(self,'Create Reference',
-				                          enabled = is_mayafile,
-				                          icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                          triggered = lambda *x: maya_overrides.explorer_load('reference', fnames))
+				                          enabled = isMayaFile,
+				                          icon = fileTypeIcon,
+				                          triggered = lambda *x: asset_actions.explorer_load('reference', fnames))
+
 		maya_launch = ex.create_action(self,'Open in New Maya',
-				                       enabled = is_mayafile,
-				                       icon = [qicons.filetypes.ma,qicons.filetypes.mb][fnames[0].endswith('.mb')].getQIcon(),
-				                       triggered = lambda *x: maya_overrides.explorer_load('launch', fnames))
+				                       icon = fileTypeIcon,
+				                       triggered = lambda *x: asset_actions.explorer_load('launch', fnames))
 		actions.extend([maya_open, maya_reference, maya_launch])
 	actions += [None]
 
-	# SCM support is quite limited for now, so we are enabling the SCM
-	# related actions only when a single file/folder is selected:
-	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
-	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
-		if 'maya' not in sys.executable.lower():
-			svn = Svn()
-			is_svn = svn.client.is_svn(fnames[0])
-
-			is_added = svn.client.is_added(fnames[0])
-			commit = ex.create_action(self, "Svn Commit",
-						              icon=qicons.subversion.comitted12.getQIcon(),
-						              enabled = is_svn,
-						              triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
-
-			add = ex.create_action(self, "Svn Add",
-						           icon=qicons.subversion.added12.getQIcon(),
-						           enabled = not is_svn,
-						           triggered=lambda f=fnames[0]: tortoise_svn('add', f))
-
-			log = ex.create_action(self, "Svn - Show Log",
-						           icon=qicons.subversion.log.getQIcon(),
-						           enabled = is_svn,
-						           triggered=lambda f=fnames[0]: tortoise_svn('log', f))
-
-			actions += [None, commit, add, log]
+##	# SCM support is quite limited for now, so we are enabling the SCM
+##	# related actions only when a single file/folder is selected:
+##	dirname = fnames[0] if ex.osp.isdir(fnames[0]) else ex.osp.dirname(fnames[0])
+##	if len(fnames) == 1 and ex.scm.is_scm_repository(dirname):
+##		if 'maya' not in sys.executable.lower():
+##			try:
+##				svn = Svn()
+##				is_svn = svn.client.is_svn(fnames[0])
+##
+##				is_added = svn.client.is_added(fnames[0])
+##				commit = ex.create_action(self, "Svn Commit",
+##					                      icon=qicons.subversion.comitted12.getQIcon(),
+##					                      enabled = is_svn,
+##					                      triggered=lambda f=fnames[0]: tortoise_svn('commit', f))
+##
+##				add = ex.create_action(self, "Svn Add",
+##					                   icon=qicons.subversion.added12.getQIcon(),
+##					                   enabled = not is_svn,
+##					                   triggered=lambda f=fnames[0]: tortoise_svn('add', f))
+##
+##				log = ex.create_action(self, "Svn - Show Log",
+##					                   icon=qicons.subversion.log.getQIcon(),
+##					                   enabled = is_svn,
+##					                   triggered=lambda f=fnames[0]: tortoise_svn('log', f))
+##
+##				actions += [None, commit, add, log]
+##			except ImportError:
+##				# Doesn'n matter - we're phasing out Svn anyway
+##				pass
 
 	actions += [
 		None,
-		ex.create_action(self, "Copy Path to Clipboard", triggered=copy_path(fnames))
+		ex.create_action(self, "Show in Windows",
+	                     triggered=lambda x, fn=fnames: selectfiles(fn)),
+		ex.create_action(self, "Copy Path to Clipboard",
+	                     triggered=lambda x, fn=fnames: copy_path(fn))
 	]
 	return actions
 
@@ -777,11 +876,15 @@ def tortoise_svn(operation, path):
 	#print process.communicate()
 	#print 1
 
+def selectfiles(fnames):
+	for f in fnames:
+		Path(f).selectfile()
 
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
 	_log(unicode(filenames))
+
 
 def maya_filecommand(action, path, save=True):
 	_log('%s %s'  %(action, path))

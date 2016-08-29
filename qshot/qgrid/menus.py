@@ -29,7 +29,7 @@ import qshot.qt.darkscheme as scheme
 class BaseMenu(QtGui.QMenu):
 	'''Menu with modified palette, where disabled actions only have dimmed text,
 	 not dark background'''
-	def __init__(self, parent, APP_HACK):
+	def __init__(self, parent, APP_HACK=None):
 		super(BaseMenu, self).__init__(parent)
 		self.APP_HACK = APP_HACK
 		self.setTearOffEnabled(True)
@@ -456,7 +456,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal__reload_data = QtCore.pyqtSignal()
 
-	def __init__(self, parent, MEGA):
+	def __init__(self, parent, MEGA, *x, *xx):
 		super(ViewContextMenu, self).__init__(parent)
 		self._debug('')
 		self.DICT = self.__dict__

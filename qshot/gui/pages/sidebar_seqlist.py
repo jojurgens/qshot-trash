@@ -199,6 +199,7 @@ class SeqListWidget(QtGui.QListWidget):
 	             order_by = 'name',
 	             select = None,
 	             height = None):
+		assert parent is not None
 		self.__debug('')
 		super(SeqListWidget, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -287,6 +288,10 @@ class SeqListWidget(QtGui.QListWidget):
 
 
 	def fetchSequences(self, step='', order_by='', show_omit=False):
+		if not self.config_page.get('projectname')\
+		   and not self.config_page.get('project'):
+			self.sequences = []
+			return []
 		step = step.lower() or self.step
 		order_by = order_by.lower() or self.order_by
 		self.sequences = qr.get_seqnames(self.config_page['projectname'],
@@ -432,6 +437,14 @@ class SeqListWidget(QtGui.QListWidget):
 		os.system(command)
 		self.reload()
 
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = SeqListWidget(None, config_page={'projectname': 'elias',
+	                                          'page_type':'Sequence'})
+	widget.show()
+	app.exec_()
 
 
 if __name__ == '__main__':

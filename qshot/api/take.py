@@ -16,11 +16,11 @@ def create_if(project, shot, code, commit=True, data=None):
 		take = Take(code, project)
 		take.add_to_session()
 		created = True
-	take.NEW = created 
+	take.NEW = created
 
 	import socket, os
 	hostname = socket.gethostname().capitalize()
-	
+
 	if created:
 		# goddamnit
 		take.machine = hostname
@@ -51,6 +51,7 @@ def create_if(project, shot, code, commit=True, data=None):
 		                    entity_code = take.code,
 		                    entity_type = 'Take',
 		                    entity_id = take.id,
+		                    group = 'take_created',
 		                    text = text,
 		                    data = data)
 		activity.created_by_str = username

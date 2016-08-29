@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 """
 http://stackoverflow.com/questions/22069321/realtime-output-from-a-subprogram-to-stdout-of-a-pyqt-widget
 
@@ -9,19 +11,9 @@ http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only
 
 import sys, time
 
-if __name__ == '__main__':
-	if len(sys.argv)>1:
-		from sys import stderr, stdout
-		for i in range(5):
-			print sys.argv[1], i
-			#stdout.flush()
-			time.sleep(0.1)
-		print '-'*80
-		#stdout.flush()
-		sys.exit(0)
-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
+GET_STDOUT = False
 
 class ProcessWidget(QtGui.QWidget):
 	finished = QtCore.Signal()
@@ -85,6 +77,7 @@ class ProcessWidget(QtGui.QWidget):
 
 		self.runButton = QtGui.QPushButton('Start')
 		self.runButton.setStyleSheet(self._buttonStyleSheet)
+		self.runButton.setFixedWidth(100)
 		if showStartButton:
 			self.runButton.clicked.connect(
 			    lambda: self.run(self.commands.pop(0)))
@@ -155,29 +148,47 @@ class ProcessWidget(QtGui.QWidget):
 		self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
 		if isinstance(command, basestring):
 			command = [command]
+
+		if num > 1:
+			self.addLine(self.output, '<br><br><br><br>', True)
+		self.addLine(self.output, ('</font><font color=red>"%s" %s </font>'
+		                           % (self._executable, ' '.join(command))), True)
+		self.addLine(self.output, '<font color=black><br>', True)
+
+# ------------------------------------------------------------------------------
+		# DO IT!
 		self.process.start(self._executable, command)
+		# DID IT
+# ------------------------------------------------------------------------------
 
 
 	def handleOutput(self):
 		text = self.process.readAll()
 		if not text:
 			text = self.process.readAllStandardError()
+		self.addLine(self.output, text)
 
-		cursor = self.output.textCursor()
-		cursor.movePosition(cursor.End)
-		cursor.insertText(str(text).replace('[SCAN_VERSIONS]',''))
-		self.output.ensureCursorVisible()
-
-		if self._showReport and str(text).strip().startswith('[SCAN_VERSIONS]'):
-			lines = [x for x in str(text).strip().split('\n')
+		if self._showReport and unicode(text).strip().startswith('[SCAN_VERSIONS]'):
+			lines = [x for x in unicode(text).strip().split('\n')
 			         if x.startswith('[SCAN_VERSIONS]')]
 			for line in lines:
-				cursor = self.report.textCursor()
-				cursor.movePosition(cursor.End)
-				cursor.insertText(line.strip().replace('[SCAN_VERSIONS]','') + '\n')
-				self.report.ensureCursorVisible()
+				self.addLine(self.report, line.strip())
+##				cursor = self.report.textCursor()
+##				cursor.movePosition(cursor.End)
+##				cursor.insertText(line.strip().replace('[SCAN_VERSIONS]','') + '\n')
+##				self.report.ensureCursorVisible()
 
 		QtGui.QApplication.processEvents()
+
+	def addLine(self, widget, text, html=False):
+		cursor = widget.textCursor()
+		cursor.movePosition(cursor.End)
+		if html:
+			cursor.insertHtml(text)
+		else:
+			cursor.insertText(unicode(text).replace('[SCAN_VERSIONS]',''))
+
+		widget.ensureCursorVisible()
 
 
 	def commandDone(self):
@@ -192,10 +203,39 @@ class ProcessWidget(QtGui.QWidget):
 
 
 if __name__ == '__main__':
-	commands = [[__file__, x] for x in list('abcdefg')]
+	if len(sys.argv)>1:
+		print '"' + '" "'.join(sys.argv)+'"'
+		from sys import stderr, stdout
+		for i in range(5):
+			#print sys.argv[1:], i
+			for y in range(5):
+				print '   processing',y
+				stdout.flush()
+				time.sleep(0.1)
+		print '-'*80
+		#stdout.flush()
+		sys.exit(0)
+	else:
+		commands = []# [[__file__, x] for x in list('abcdefg')]
+		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
+		#ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
+		#	             r"\ffmpeg.exe")
+		source = ffmpegdir + '\\faen.mp3'
+		dest   = ffmpegdir + '\\faen_%04d.wav'
+		command = (u' -ss %i -t %i -i "%s" "%s"')
+		offset = 0
+		for i in range(10):
+			commands.append(['-y',                     # overwrite
+			                 '-ss', '%i'%i,            # start
+			                 '-t', '%i' % (offset+10), # end
+			                 '-i', source,             # source file
+			                 dest%offset])             # output file
+			offset += 10
+			print ffmpegdir+'\\ffmpeg.exe', ' '.join(commands[-1])
 
-	app = QtGui.QApplication([])
-	ui = ProcessWidget(None, commands)
-	ui.resize(700,600)
-	ui.show()
-	sys.exit(app.exec_())
+		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
+		app = QtGui.QApplication([])
+		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
+		ui.resize(700,600)
+		ui.show()
+		sys.exit(app.exec_())

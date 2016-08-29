@@ -1,6 +1,8 @@
 import time, sys
 from qshot import Path
-from qshot.lib.dicts import sdict
+from qshot import sdict
+import qshot.programs.maya.read_ascii as read_ascii
+mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
 	import pymel.all as p
@@ -195,29 +197,29 @@ class MayaScene(Path):
 		5 seconds for a 100 mb file)!'''
 		if self.isOpen() and not self._isRead(read): # hmmmm
 			return m.ls()
-		return readNodes(self)
+		return read_ascii.readNodes(self)
 
 	def getReferences(self):
 		'''Returns all references in scene by reading Maya Ascii as text.
 		Can be run from outside Maya.'''
-		return readReferences(self)
+		return read_ascii.readReferences(self)
 
 	def getRange(self):
-		return readRange(self)
+		return read_ascii.readRange(self)
 
 	def getCameras(self):
 		'''Returns cameras in scene by reading Maya Ascii file as text.
 		Can be run from outside Maya.'''
-		return readCameras(self)
+		return read_ascii.readCameras(self)
 
 	def getFileInfo(self):
 		return FileInfoRead(self)
 
 	def getShots(self):
-		return readShots(self)
+		return read_ascii.readShots(self)
 
 	def getRequires(self):
-		return []
+		return read_ascii.readRequires(self)
 
 ##	def getCameras(self):
 ##		'''Returns cameras in scene by reading Maya Ascii file as text.
@@ -439,6 +441,7 @@ class FileInfo(object):
 		return shot['id']
 
 
+"""
 @mayaFileErrors
 def readCameras(self):
 	cameras = []
@@ -590,7 +593,7 @@ def readShots(self):
 
 
 	return sorted(shots.values(), key=lambda x: x['startFrame'])
-
+"""
 
 
 

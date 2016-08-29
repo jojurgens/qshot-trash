@@ -1,4 +1,5 @@
 import subprocess
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -18,17 +19,19 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		super(ToolBar, self).add_items()
+		self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+
 		self.buttons = {}
 
 		def button(parent, text, signal, icon, tip, parentLayout):
-			b = QtGui.QPushButton(parent)
+			b = QtGui.QAction(parent)
 			b.setText(text)
-			b.clicked[bool].connect(signal)
+			b.triggered[bool].connect(signal)
 			b.setToolTip(tip)
 			b.setStatusTip(tip)
 			b.setIcon(icon.getQIcon())
-			parentLayout.addWidget(b)
-			b.setStyleSheet(qgui.buttonStyle())
+			parentLayout.addAction(b)
+			#b.setStyleSheet(qgui.buttonStyle())
 			return b
 
 		bts = self.buttons
@@ -55,7 +58,7 @@ class ToolBar(tb3.ToolBar):
 		                               'Open Audio Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
 
-		bts['open_audiodir']  = button(self, 'Open X-Sheet Folder',
+		bts['open_xsheetdir']  = button(self, 'Open X-Sheet Folder',
 		                               self._open_xsheets_dir, qicons2.folder_open,
 		                               'Open X-Sheet Folder', self)
 		self.addWidget(QtGui.QLabel(' '))
@@ -102,51 +105,62 @@ class ToolBar(tb3.ToolBar):
 	# ACTIONS
 
 	def _export_audio(self, *x):
-		self.setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(5000, lambda: self.setCursor(Qt.ArrowCursor))
-		dractions.ExportAudio(self)
-		self.setCursor(Qt.ArrowCursor)
+		if hasattr(qshot, 'QWAV_HACK'):
+			self.signal_command2.emit('export_audio')
+		else:
+			self.setCursor(Qt.BusyCursor)
+			QtCore.QTimer.singleShot(5000, lambda: self.setCursor(Qt.ArrowCursor))
+			dractions.ExportAudio(self)
+			self.setCursor(Qt.ArrowCursor)
 
 	def _create_xsheets(self, *x):
-		self.setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(2000, lambda: self.setCursor(Qt.ArrowCursor))
-		dractions.CreateXsheet(self)
-		self.setCursor(Qt.ArrowCursor)
+		if hasattr(qshot, 'QWAV_HACK'):
+			self.signal_command2.emit('create_xsheets')
+		else:
+			self.setCursor(Qt.BusyCursor)
+			QtCore.QTimer.singleShot(2000, lambda: self.setCursor(Qt.ArrowCursor))
+			dractions.CreateXsheet(self)
+			self.setCursor(Qt.ArrowCursor)
 
 	def _open_audiodir(self, *x):
-		# goodadadadamamam
-		import qshot.sql.model as m
-		seq = m.Sequence.find_one(m.Sequence.projectname=='hakkebakke',
-		                          m.Sequence.code==self.SEQNAME)
-		seq_audio = Path(seq.audio) if seq.audio else None
-		if not seq_audio:
-			QtGui.QMessageBox.warning(self, 'Unknown sequence audio',
-			                          'The path to the sequence audio has not been entered. Please edit the ',
-			                          QtGui.QMessageBox.Ok)
+		if hasattr(qshot, 'QWAV_HACK'):
+			self.signal_command2.emit('open_audiodir')
+		else:
+			import qshot.sql.model as m
+			seq = m.Sequence.find_one(m.Sequence.projectname=='hakkebakke',
+				                      m.Sequence.code==self.SEQNAME)
+			seq_audio = Path(seq.audio) if seq.audio else None
+			if not seq_audio:
+				QtGui.QMessageBox.warning(self, 'Unknown sequence audio',
+					                      'The path to the sequence audio has not been entered. Please edit the ',
+					                      QtGui.QMessageBox.Ok)
 
-			# hohom, that command is pretty far away:
-			grid = self.mainWindow().currentPage().GRID.CONTROLLER.viewManager.gridView
-			grid.showColumn('audio')
-			grid.showColumn('seq_grouping')
-			grid.gridConfig['delegates']['verticalHighlight']=='audio'
-			grid.model().layoutChanged.emit()
-			return
+				# hohom, that command is pretty far away:
+				grid = self.mainWindow().currentPage().GRID.CONTROLLER.viewManager.gridView
+				grid.showColumn('audio')
+				grid.showColumn('seq_grouping')
+				grid.gridConfig['delegates']['verticalHighlight']=='audio'
+				grid.model().layoutChanged.emit()
+				return
 
-		paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
-		if seq_audio and seq_audio.parent.exists():
-			seq_audio.parent.startfile()
+			paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
+			if seq_audio and seq_audio.parent.exists():
+				seq_audio.parent.startfile()
 
-		audio_shot_dir = paths['audio_dir'] / 'shots'
-		if paths['audio_dir'] != seq_audio.parent\
-		   and audio_shot_dir.exists():
-				paths['audio_dir'].startfile()
+			audio_shot_dir = paths['audio_dir'] / 'shots'
+			if paths['audio_dir'] != seq_audio.parent\
+			   and audio_shot_dir.exists():
+					paths['audio_dir'].startfile()
 
 	def _open_xsheets_dir(self, *x):
-		paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
-		xdir = paths['xsheet_root']
-		if not xdir.exists():
-			QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
-			                           QtGui.QMessageBox.Ok)
-			return
-		xdir.startfile()
+		if hasattr(qshot, 'QWAV_HACK'):
+			self.signal_command2.emit('open_xsheet_dir')
+		else:
+			paths = take_paths.get_paths('hakkebakke', self.SEQNAME)
+			xdir = paths['xsheet_root']
+			if not xdir.exists():
+				QtGui.QMessageBox.critical(self, 'Error',  'Could not find '+xdir,
+					                       QtGui.QMessageBox.Ok)
+				return
+			xdir.startfile()
 

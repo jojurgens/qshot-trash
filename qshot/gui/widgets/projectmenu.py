@@ -14,20 +14,22 @@ import qshot.qt.omnibar.constants as constants
 import qshot.config as CONFIG
 
 _LOGNAME = get_logname(__file__)
+_HACK_NAME_OVERRIDES = {
+                'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
+                'pelle2': u'Pelle Politibil 2: på Sporet',
+                'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
+                'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
 class ProjectMenu(QtGui.QMenu):
 	project_menu_changed = QtCore.pyqtSignal(dict)
 	__debug = register_logger(_LOGNAME+'.ProjectMenu').debug
 
 
-	_HACK_NAME_OVERRIDES = {
-                    'Pelle Politibil 1': u'Pelle Politibil 1: går i vannet',
-                    'pelle2': u'Pelle Politibil 2: på Sporet',
-                    'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
-                    'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 
-	def __init__(self, parent, owner, button=None):
+	def __init__(self, parent, button=None):
+		assert parent is not None
 		super(ProjectMenu, self).__init__(parent)
+		self.setObjectName('ProjectMenu')
 		self.setTearOffEnabled(True)
 		self.DICT = self.__dict__
 		self.button = button
@@ -95,7 +97,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		def add_action(self, parent, prj):
 			name = prj['name'] or prj['code']
-			name = self._HACK_NAME_OVERRIDES.get(name, name)
+			name = _HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
 			icon = self._get_icon(prj)
 
@@ -143,9 +145,10 @@ class ProjectMenu(QtGui.QMenu):
 		self.project_menu_changed.emit(project)
 
 	def set_project(self, project,  blockSignals=True):
+		self._project = project
 		if self.button:
 			name = project['name']
-			name = self._HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+			name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
 
 			self.button.setText(name+' ')
 			icon = self._get_icon(project)
@@ -158,8 +161,8 @@ class ProjectMenu(QtGui.QMenu):
 		import qshot.qt.omnibar.loader as loader
 		import qshot.qt.omnibar.constants as constants
 
-		loader = DataLoader()
-		omnibar = omnibar.Omnibar(self, loader, autoClose=False)
+		self._omniBarLoader = DataLoader()
+		omnibar = omnibar.Omnibar(self, self._omniBarLoader, autoClose=False)
 		omnibar._view.setMinimumWidth(250)
 		omnibar._view.setMaximumHeight(600)
 
@@ -235,6 +238,50 @@ class ProjectMenuButton(QtGui.QPushButton):
 
 	def getValue(self):
 		return self.menu.project()
+
+
+class ProjectMenuButton2(QtGui.QPushButton):
+	"""Same as above, but uses signal from ProjectMenu to change button text"""
+	changed = QtCore.pyqtSignal(object)
+
+	def __init__(self, parent):
+		assert parent is not None
+		super(ProjectMenuButton2, self).__init__(parent)
+		self.setObjectName('ProjectMenuButton2')
+		self.setText('Select Project')
+
+		self.menu = ProjectMenu(self, self)
+		self.setMenu(self.menu)
+		self.menu.project_menu_changed.connect(self.onChanged)
+		self.menu.project_menu_changed.connect(self.onChanged)
+
+	def setProject(self, project, blockSignals=False):
+		self.menu.set_project(project)
+		name = project['name']
+		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')
+
+		self.setText(name+' ')
+		icon = self.menu._get_icon(project)
+		if icon:
+			self.setIcon(icon.getQIcon())
+		#project = self.menu.set_project(project)
+		if not blockSignals:
+			self.onChanged(project)
+		return project
+
+	def project(self):
+		return self.menu.project()
+
+	def findProject(self):
+		return self.menu.findProject()
+
+	def getValue(self):
+		return self.menu.project()
+
+	def onChanged(self, project):
+		self.setText(project.get('name', project['code']))
+		self.changed.emit(project)
+
 
 
 def _demo():

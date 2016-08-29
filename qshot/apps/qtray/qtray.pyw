@@ -69,8 +69,9 @@ class Menu(object):
 								import qshot.gui.main
 								# todo: This makes qtray exit
 								import subprocess
-								subprocess.Popen('c:/python26/python.exe "%s" clear_settings'\
-								                 % qshot.gui.main.__file__.replace('.pyc','.py'))
+								subprocess.Popen('%s "%s" clear_settings'\
+								                 % (qhot.PYTHON,
+								                    qshot.gui.main.__file__.replace('.pyc','.py')))
 
 						self.menuItem(menu, item['label'],
 							          qshot_restore,
@@ -172,15 +173,13 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.show()
 
 		icon = QtGui.QSystemTrayIcon.MessageIcon(1)
-		message = ('You are using the beta version of qTray.\n'
-		           'You should always use the release version (green icon),\n'
-		           'unless you have been told otherwise')
+		message = ('You are using the beta version of QTray.'
+		           ' You should always use the release version (green icon),'
+		           ' unless you have been told otherwise')
 		if 'qshot-dev' in __file__.lower():
-			self.showMessage('Qtray', message, icon, 100)
-		elif 'qshot-dev' in __file__:
-			self.showMessage('Qtray', message, icon, 100)
+			self.showMessage('Annoying message', message, icon, 100)
 		elif 'beta' in __file__:
-			self.showMessage('Qtray', message, icon, 100)
+			self.showMessage('Annoying message', message, icon, 100)
 
 
 		self.menu = QtGui.QMenu()
@@ -294,6 +293,7 @@ class VersionCheckThread(QtCore.QThread):
 				current_version = text[0].split("'")[1].strip()
 			if __version__ != current_version:
 				self.showUpdateWarning.emit()
+				break
 			time.sleep(600)
 
 def main():

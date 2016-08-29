@@ -195,14 +195,19 @@ class EntityPage_Gui(object):
 			           qicons.apps.quicktime_grey.getQIcon(),
 			           'Movie')
 
-		if self.projectname in ('solan2','hakkebakke')\
-		   and self.page_type=='Shot'\
-		   and 'qshot-dev' in __file__:
-			SCRATCH.addDragonframeTab(self, TAB)
+##		if self.projectname in ('solan2','hakkebakke')\
+##		   and self.page_type=='Shot'\
+##		   and 'qshot-dev' in __file__:
+##			SCRATCH.addDragonframeTab(self, TAB)
 
 ##		if self.projectname =='hakkebakke'\
 ##		   and self.page_type=='Shot':
-##			SCRATCH.addHistoryTab(self, TAB)
+
+
+
+
+# ACTIVITY TAB
+##		SCRATCH.addActivityTab(self, TAB)
 
 		if self.projectname =='odd'\
 		   and self.page_type=='Asset'\

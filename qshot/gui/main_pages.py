@@ -26,6 +26,7 @@ import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 import qshot.config as CONFIG
 import qshot.configg.gui as config_gui
+from qshot.config import default_projects
 
 SPLASH.showMessage('qshot.gui.pages.entity_page')
 import qshot.gui.pages.entity_page
@@ -127,7 +128,7 @@ class PageManager(QtGui.QWidget):
 
 		# single pages (top bar, not project specific)
 		if etype in ('Help', 'Project', 'MyTasks', 'User', 'Note', 'Ticket'):
-			page = self.pages[etype] = self.add_entity_page(etype, {'code': 'HACK SHIT'})
+			page = self.pages[etype] = self.add_entity_page(etype, default_projects['no_project'])
 		else:
 			if etype=='emptyWidget':
 				return
@@ -344,7 +345,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in ('Help', 'Project', 'User', 'MyTasks', 'Note', 'Ticket'):
 			if not self.pages[page_type]:
-				page = self.add_page({'code': 'HACK SHIT'}, page_type)
+				page = self.add_page(default_projects['no_project'], page_type)
 			else:
 				page = self.pages[page_type]
 		else:

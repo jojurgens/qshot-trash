@@ -2,6 +2,11 @@
 # 2.6
 __all__ = ['main','QshotWindow']
 
+"""
+dbconfig todo
+sequence_has_tasks
+"""
+
 import os, sys, time
 TOTAL_TIME = time.time()
 print(sys.executable)
@@ -342,7 +347,7 @@ class QshotWindow(qtwindow.MainWindow):
 		def _toggle_project(*x):
 			self.__debug('')
 			default = CONFIG.default_projects['hakkebakke']
-			alternate = CONFIG.default_projects['odd']
+			alternate = CONFIG.default_projects['elias']
 			if self.project['code'] not in (default['code'],alternate['code']):
 				self.set_project(default)
 			elif self.projectname==alternate['code']:
@@ -725,10 +730,10 @@ class QshotWindow(qtwindow.MainWindow):
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
 
-		if underMouse or point:
+		if underMouse or point is not None: # Qpoint evaluates to None
 			popup = pop.PopupMessageWidget(self)
 			popup.showMessage(message, timeout=timeout)
-			if point:
+			if point is not None:
 				point = self.mapFromGlobal(point)
 				popup.updatePosition(point=point)
 			else:

@@ -269,7 +269,26 @@ class PushButton(q.QPushButton, _Base):
 		if clicked:
 			self.clicked[bool].connect(clicked)
 
-##class PushButtton(q.QPushButton, _Base):
+
+class FlatHoverButt2(PushButton):
+	def __init__(self, parent, **kwargs):
+		kwargs['flat'] = True
+		kwargs['debugColor'] = 'lightGreen'
+		super(FlatHoverButt2, self).__init__(parent, **kwargs)
+		self.setMouseTracking(True)
+		self.setFocusPolicy(Qt.NoFocus)
+
+	def enterEvent(self, e):
+		super(FlatHoverButt2, self).enterEvent(e)
+		#self.setFlat(False)
+		self.setStyleSheet('background-color: rgb(70,70,70); color: silver;')
+
+	def leaveEvent(self, e):
+		super(FlatHoverButt2, self).leaveEvent(e)
+		self.setStyleSheet('')
+		#self.setFlat(False)
+
+
 ##	def __init__(self, parent=None, label=None,
 ##	             minimumWidth=None, minimumHeight=None,
 ##	             maximumWidth=None, maximumHeight=None,

@@ -1,0 +1,415 @@
+import time
+import os as _os
+tm = time.time()
+from dicts import sdict as _sdict
+from qpath import Path
+_ROOT = r'C:/qvisten_pipeline/qshot-dev/icons/'
+
+class Icon(Path):
+	__cached_pixmaps__ = {}
+	__cached_icons__ = {}
+	__cached_images__ = {}
+
+	def getQIcon(self):
+		from PyQt4.QtGui import QIcon
+		icon = QIcon()
+		icon.addPixmap(QPixmap(self), QIcon.Normal, QIcon.Off)
+		icon.path = self
+		return icon
+
+	def getQPixmap(self):
+		if self not in self.__cached_pixmaps__:
+			from PyQt4.QtGui import QPixmap
+			pixmap = QPixmap(self)
+			pixmap.path = self
+			self.__cached_pixmaps__[self] = pixmap
+		return self.__cached_pixmaps__[self]
+
+	def getQImage(self):
+		if self not in self.__cached_images__:
+			from PyQt4.QtGui import QImage
+			image = QImage(self)
+			image.path = self
+			self.__cached_images__[self] = image
+		return self.__cached_images__[self]
+
+	def getQIcon(self, disabled=None):
+		if self not in self.__cached_icons__:
+			from PyQt4.QtGui import QImage, QIcon
+			icon = QIcon()
+			icon.addPixmap(self.getQPixmap(), QIcon.Normal, QIcon.Off)
+			if disabled:
+				ico =  self.__class__(disabled).getQPixmap()
+				icon.addPixmap(ico, QIcon.Disabled, QIcon.Off)
+			self.__cached_icons__[self] = icon
+		return self.__cached_icons__[self]
+
+	@property
+	def url(self):
+		return 'file:///'+self.fslash.str
+
+	@property
+	def QUrl(self):
+		from PyQt4.QtCore import QUrl
+		return QUrl(self.url)
+
+
+	@property
+	def QIcon(self):
+		return self.getQIcon()
+
+	@property
+	def QPixmap(self):
+		return self.getQPixmap()
+
+_MISSING_ICONS = []
+
+class _Icons(_sdict):
+	def __init__(self, path):
+		for ic in [ic for ic in _os.listdir(path) 
+		           if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
+			key = ic.split('.')[0]
+			value = _os.path.join(path, ic)
+			setattr(self, key, Icon(value))
+
+	def __getattr__(self, k):
+		if k.startswith('.'):
+			k = k[1:]
+		if k not in _MISSING_ICONS:
+			_MISSING_ICONS.append(k)
+		return Icon(ICONS + 'gui/grey_16.png')
+
+ICONS = Icon(_ROOT)
+
+filetypes         = _Icons(ICONS + 'fileicons/ext/')
+fileicons         = _Icons(ICONS + 'fileicons/')
+filetypes.folder  = ICONS + 'fileicons/folder.gif'
+filetypes.folders = _Icons(ICONS + 'fileicons/folders/')
+filetypes.tree    = ICONS + 'fileicons/tree.png'
+folders           = _Icons(ICONS + 'fileicons/folders/')
+
+
+apps    = _Icons(ICONS + 'applications/')
+subversion = _Icons(ICONS + 'applications/subversion')
+arrow   = _Icons(ICONS + 'icons/arrow/')
+gui     = _Icons(ICONS + 'gui/')
+icons   = _Icons(ICONS + 'icons/')
+view    = _Icons(ICONS + 'icons/view/')
+launcher= _Icons(ICONS + 'launcher/')
+logos   = _Icons(ICONS + 'logos/')
+actions = _Icons(ICONS + 'icons/actions/')
+balls   = _Icons(ICONS + 'icons/ball/')
+tasks   = _Icons(ICONS + 'icons/tasks/')
+film    = _Icons(ICONS + 'icons/film/')
+nuke    = _Icons(ICONS + 'nuke/')
+#maya    = _Icons(ICONS + 'maya/')
+qvisten = _Icons(ICONS + 'icons/qvisten')
+
+
+# ------------------------------------------------------------------------------
+
+class Shotgun(_Icons):
+	def __init__(self, rootpath=ICONS + 'shotgun/'):
+		for subdir in ('entities', 'status'):
+			path = rootpath+subdir
+			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
+				key = ic.split('.')[0].replace('icon_','')
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
+		self.logo = ICONS + 'shotgun/shotgun_logo.png'
+		self.logo = ICONS + 'shotgun/shotgun_logo.png'
+
+	def status(self, what):
+		return getattr(self, what, '')
+
+shotgun = Shotgun()
+shotgun.Sequence_dark = ICONS + 'shotgun/entities_dark/icon_Sequence.png'
+
+
+class Qshot(_Icons):
+	def __init__(self, rootpath=ICONS + 'qshot/'):
+		for subdir in ('entities', 'status', 'step', 'solan'):
+			path = rootpath+subdir
+			for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png')]:
+				key = ic.split('.')[0]
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
+		self.logo = ICONS + 'icons/film/clapper.png'
+
+qshot = Qshot()
+
+class StatusIcons(_Icons):
+	def __init__(self, rootpath=ICONS + 'shotgun/status'):
+		for ic in [ic for ic in _os.listdir(rootpath) if ic.endswith('.png')]:
+			key = ic.split('.')[0].replace('icon_','')
+			value = _os.path.join(rootpath, ic)
+			setattr(self, key, Icon(value))
+		self.tcheck = qshot.techCheck
+		self.tfix = qshot.techFix
+		self.ign = shotgun.omt
+		self.vwd = qshot.green_check12
+
+# ------------------------------------------------------------------------------
+
+
+
+balls = _sdict()
+for _color in ('blue', 'green', 'grey', 'greyDark', 'red', 'yellow'):
+	balls[_color] = ICONS + 'icons/ball/%s.png' % _color
+del(_color)
+
+filetype_jpg   = ICONS + 'fileicons/img_jpg_16.png'
+filetype_xml   = ICONS + 'fileicons/excel_csv__postcodeaddresslist.png'
+
+shotgun_logo  = ICONS + 'shotgun/shotgun_logo.png'
+maya_logo     = ICONS + 'fileicons/maya_2011_16.png'
+view_grouping = ICONS + 'icons/view/icon-attribute-grouping.png'
+filetype_folder_open = ICONS + 'icons/folder_open_16.png' #!
+
+folder_open   = ICONS + 'icons/folder_open_16.png' #!
+folder_open   = ICONS + 'icons/actions/nounproject_folder_open.png'
+
+executable    = ICONS + 'applications/executable.png'
+
+#film1   = ICONS + 'icons/film/dryicons.com--coquette-part-3-icons-set--film.png'
+#clapper = ICONS + 'icons/film/clapper_blue.png'
+firebug = ICONS + 'icons/firebug_16.png'
+
+app_qube =         ICONS + 'applications/executable.png'
+app_djv =          ICONS + 'applications/djv.png'
+app_executable =   ICONS + 'applications/executable.png'
+app_faststone =    ICONS + 'applications/faststone_photo_resizer.png'
+app_maya =         ICONS + 'applications/maya.png'
+app_nuke14 =       ICONS + 'applications/nuke14.png'
+app_nuke32 =       ICONS + 'applications/nuke32.png'
+app_photoshop =    ICONS + 'applications/photoshop.png'
+app_qube =         ICONS + 'applications/qube.png'
+app_spacesniffer = ICONS + 'applications/spacesniffer.png'
+app_virtualdub =   ICONS + 'applications/virtualdub.png'
+app_vlc =          ICONS + 'applications/vlc.png'
+app_wingIDE =      ICONS + 'applications/wingIDE.png'
+
+
+# qvisten icons
+qvisten_logo = ICONS + 'logos/qvisten-32.png'
+qvistenYellow = ICONS + 'icons/qvisten/qvistenYellow.png'
+qvistenGreen  = ICONS + 'icons/qvisten/qvistenGreen.png'
+qvistenRed    = ICONS + 'icons/qvisten/qvistenRed.png'
+qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
+
+# package logos
+qshot_logo =  ICONS + 'icons/film/clapper_blue.png'
+qRender =     actions.render
+qrender =     actions.render
+healthCheck = ICONS + 'icons/medicine.png'
+sg_project =  ICONS + 'shotgun/entities/icon_Project.png'
+
+
+
+def icon(pth):
+	from PyQt4.QtGui import QIcon, QPixmap
+	icon = QIcon()
+	if pth:
+		icon.addPixmap(QPixmap(pth), QIcon.Normal, QIcon.Off)
+	return icon
+
+
+def get_qvisten_icon():
+	pth = __file__.lower()
+	if 'c:' in pth and 'qvisten_pipeline' not in pth:
+		systray_icon = qvistenIcons.qvistenBlue
+	elif 'beta' in pth:
+		systray_icon = qvistenIcons.qvistenYellow
+	else:
+		systray_icon = qvistenIcons.qvistenGreen
+	if 'jj' in pth or '_dev' in pth:
+		systray_icon = qvistenIcons.qvistenRed
+	return systray_icon
+
+
+class ProjectTypeIcons(_Icons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/project_type'
+
+	def __init__(self):
+		if not self.__dict__:
+			self.__dict__ = self.__shared_state__
+
+		for ic in Path(self._icon_path).files('*.png'):
+			setattr(self, ic.stem, Icon(ic))
+
+class ProjectTechniqueIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/technique'
+
+class ProjectStatusIcons(ProjectTypeIcons):
+	__shared_state__ = {}
+	_icon_path = _ROOT + '/qshot/project/status'
+
+
+
+def noteIcons():
+	_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
+	icons = {
+		    'type': {
+		        'bug':     gui.transparent,
+		        'sticky':  Icon(_iconpath+'/sticky.png'),
+		        'comment': Icon(_iconpath+'/info.png'),
+		        'todo':    Icon(_iconpath+'/todo.png')
+		    },
+		    'status': {
+		        'unread': shotgun.rdy,
+		        'read':   shotgun.fin,
+		        'ip':     shotgun.ip,
+		        'rev':    shotgun.rev,
+		        'apr':    shotgun.apr,
+		        'closed': shotgun.omt
+		    },
+	        'entity_types': {
+	            'Asset':    shotgun.Asset,
+	            'Shot':     shotgun.Shot,
+	            'Sequence': qshot.Sequence,
+	            'Version':  qshot.Version
+	        }
+
+		}
+	return icons
+
+def getProjectIcon(type, what):
+	"""Returns project specific icons for type, status and technique"""
+	if what is None:
+		return
+	if type=='project_type' and str(what).lower()=='test':
+		return getProjectIcon('status','test')
+	if type in ('type', 'project_type'):
+		icons = ProjectTypeIcons()
+	elif type=='status':
+		icons = ProjectStatusIcons()
+	elif type=='technique':
+		icons = ProjectTechniqueIcons()
+	else:
+		raise ValueError('Unknown type: '+type)
+
+	name = what.lower().replace(' ','_').replace('/','_')
+	return icons.get(name)
+
+
+"""
+Note: Step/status icons are kind of a mess: there are far too many ways to get them
+ - step_status_config.get_step_icon() lists ALL step types and returns qshot.Icon instances
+ - info.task_rows() generates qrc resources on the fly
+ - icons.getStatusIcon() returns urls for existing qrc icons
+"""
+class Resources(object):
+	"""Lists all available qrc resources"""
+	__shared_state = {}
+	__warnings = []
+	def __init__(self):
+		if not self.__shared_state:
+			self._init()
+		self.__dict__ = self.__shared_state
+
+	@classmethod
+	def _init(cls):
+		from PyQt4 import QtCore
+		if not cls.__shared_state:
+			it = QtCore.QDirIterator(':', QtCore.QDirIterator.Subdirectories)
+			while it.hasNext():
+				if it.next():
+					cls.__shared_state[_os.path.splitext(it.fileName())[0]] = it.filePath()
+
+	@classmethod
+	def all(cls):
+		cls._init()
+		return cls.__shared_state
+
+	@classmethod
+	def refresh(cls):
+		cls.__shared_state.clear()
+		cls.__warnings = []
+		cls._init()
+
+	@classmethod
+	def exists(cls, name):
+		cls._init()
+		if name not in cls.__shared_state:
+			if name not in cls.__warnings:
+				print "Missing qrc resource: '%s'" % name
+				cls.__warnings.append(name)
+			return False
+		return True
+
+##if __name__=='__main__':
+##	res = Resources.all()
+##	res
+
+def getStatusIcon(status, html=False):
+	"""Return Qt resource or html compatible url path to status icon"""
+	# this function was originally info.get_status_icon() and/or
+	# task_summary._get_status_icon() - but it all got messed up between branches
+	from qshot.config_tasks import STATUSES
+	if status in (None,'', 'None'):
+		status_icon = ''
+	else:
+		if html:
+			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
+		else:
+			Resources.exists(status)
+##				from PyQt4 import QtGui
+##				doc = QtGui.QTextDocument()
+##				doc.addResource
+##				doc.addResource(QtGui.QTextDocument.ImageResource,
+##				                shotgun.Sequence_dark.QUrl,
+##				                shotgun.Sequence_dark.QPixmap)
+##				doc.deleteLater()
+
+			status_icon = '<img src=":/status/%s">' % status
+	return status_icon
+
+def getStepIcon(step, html=False):
+	"""Return Qt resource or html compatible url path to status icon"""
+	# this function was originally info.get_step_icon() and/or
+	# task_summary._get_step_icon() - but it all got messed up between branches
+	if step in (None,'', 'None'):
+		step_icon = ''
+	else:
+		if html:
+			step = STEPS3['Shot'].get(step)
+			if step:
+				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
+			else:
+				step_icon = ''
+		else:
+			step_icon = '<img src=":/step/%s">' % step
+	return step_icon
+
+"""
+def _get_status_icon(status, webpage=False):
+	# For status icons, use standard html path if standalone webpage;
+	# and Qt resource if inside Qshot
+	if status in (None,'', 'None'):
+		status_icon = ''
+	else:
+		if webpage:
+			status_icon = '<img src="%s">' % STATUSES.get(status).icon.url.replace('\\','/')
+		else:
+			status_icon = '<img src=":/status/%s">' % status
+	return status_icon
+
+
+def _get_step_icon(step, webpage=False):
+	# For step icons, use standard html path if standalone webpage;
+	# and Qt resource if inside Qshot
+	if step in (None,'', 'None'):
+		step_icon = ''
+	else:
+		if webpage:
+			step = STEPS3['Shot'].get(step)
+			if step:
+				step_icon = '<img src="%s">' % step.icon.url.replace('\\','/')
+			else:
+				step_icon = ''
+		else:
+			step_icon = '<img src=":/step/%s">' % step
+	return step_icon
+"""

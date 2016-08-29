@@ -27,6 +27,11 @@ To export audio for individual shots: ::
 						   callback = export_callback)
 
 """
+
+# ...
+# NEWER VERSION OF THIS SCRIPT IN C:\qvisten_pipeline\qshot-dev\qshot\editorial\export_audio.py
+# ...
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp

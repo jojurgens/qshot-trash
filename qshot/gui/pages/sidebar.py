@@ -782,7 +782,7 @@ def _demo(sidebar_class, config_page, launch=True, **kwargs):
 			self.sidebar.mainLayout.insertWidget(0, self.sidebar.SEARCH_FIELD_UGLY_HACK)
 
 			import qshot.lib.debug
-			button = qshot.lib.debug.build_reload_button()
+			button = qshot.lib.debug.build_reload_button(self)
 			self.sidebar.mainLayout.insertWidget(0, button)
 
 			if config_page['page_type'] == 'Shot':

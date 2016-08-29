@@ -10,6 +10,7 @@ import qshot.api.activity
 import qshot.api.asset as asset
 import qshot.api.cache as cache
 import qshot.api.config as config
+import qshot.api.config2 as config2
 import qshot.api.db as db
 import qshot.api.find as find
 import qshot.api.gallery as gallery

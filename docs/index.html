@@ -72,6 +72,9 @@ $(document).ready(function() {
     $('#showmenu2').click(function() {
             $('.menu2').slideToggle("fast");
     });
+    $('#showmenu3').click(function() {
+            $('.menu3').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -94,7 +97,7 @@ FISK FJERT KUK
 </div-->
 <br><br>
 
-<strong><font size="+4">Qshot </font><font size="+1"> 2.6.1</font></strong>
+<strong><font size="+4">Qshot </font><font size="+1"> 2.6.2</font></strong>
 <hr style="
     border: 0;
     height: 0;
@@ -111,6 +114,167 @@ FISK FJERT KUK
   <a href="hotkeys.html">Hotkeys</a>
 <!-- end top links-->
 </p>
+<h1>Qshot 2.6.2</h1>
+<p><strong>August</strong> 29<br>
+</p>
+<h3>Send Notes by Mail</h3>
+<p><img src="images/2.6/note_email.png" width="600" height="303"></p>
+<p>Just press the little <img src="../icons/icons/actions/mail.png" width="16" height="16"> email button below the note, and off you go!</p>
+<p>While notes are very useful in that conversations about a specific asset, shot or task is tied to that particular item for all to see, they fall short when you need to be sure that someone gets a message right away. However, when you use email instead, that information is only available to whoever gets the mail, so that weeks or months later, no one can any longer remember what was said, and new people that are assigned work on the same asset or shot, do not have access to what may be very important information.</p>
+<p>So from now on, whenever you need to communicate anything about a production item, it is highly reccomended that you do so by writing a note, and then forward it by mail to anyone who needs to see it.</p>
+<p>.<img src="images/2.6/note_id_1.png" width="150" height="41">  <img src="images/2.6/note_id_2.png" width="108" height="40"><br>
+To locate a note in Qshot, copy the id number that will be included in each mail. Then go to the Note page in Qshot, and paste the number in the text search field.</p>
+<p><img src="images/2.6/gmail_reply_all.PNG" width="101" height="58"   style="padding-right:15px;"  align=left>This new feature is still being tested, so it is not yet possible to reply back to Qshot. However, when replying, do keep <em>qshot@qvisten.no</em> on the recipient list. That way replies <em>will</em> eventually be added to Qshot once this has been implemented. </p>
+<p>The default reply is to who ever sent the mail from Qshot, which may not be the same person as wrote the original note.</p>
+<h3>Explorer</h3>
+<p>Numerous improvements to the Explorer panel. </p>
+<p><img src="images/2.6/fileExplorer.jpg" width="726" height="257"></p>
+<ul>
+  
+    <li> Whenever you select a shot or asset that doesn't exist on disk, the Explorer will move up to the nearest existing parent folder. It will also offer to create the folder for you.</li>
+    <li> Improved and speeded up the Explorer Preview panel, which shows previews or info for several file types - including Nuke, and Maya .ma files.</li>
+</ul> 
+  <p><img src="images/2.6/fileBrowserButton.png" width="198" height="160" style="padding-right:15px;"  align=left> <img src="images/2.6/fileBrowserMenu.png" width="355" height="86"></p>
+  <p>Also added a Folder Browse button, as well as right click menu. This is only for shots on 3d productions at the moment, but will be added for other pages - and for stop motion - soon.</p>
+  <h3>QLoad</h3>
+  <p>A whole bunch of improvements - including...</p>
+  <table width="682" styl2e="border: 1px solid #666;">
+    <tr style="border: 1px solid #666;">
+      <td width="254" style="border: 1px solid #666;"><img src="images/2.6/qload_multi.jpg" width="255" height="171"></td>
+      <td width="412" style="border: 1px solid #666;">Select multiple assets to show at the same time</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #666;"><img src="images/2.6/qload_filter.jpg" width="252" height="89"></td>
+      <td style="border: 1px solid #666;">Filter which assets are shown.</td>
+    </tr>
+    <tr style="border: 1px solid #666;">
+      <td style="border: 1px solid #666;"><img src="images/2.6/qload_fileBrowser.jpg" width="252" height="130"></td>
+      <td style="border: 1px solid #666;">Use the FileBrowser for loading files.</td>
+    </tr>
+  </table>
+  <p>&nbsp;</p>
+<h3>Behind the scenes</h3>
+<ul>
+  <li>Import animatic improvements  </li>
+  <li>Mega upgrade on Tripletex import, including shots, and parsing user comments for hour entries</li>
+  <li>Added a little label on </li>
+  <li>Maya playblast bug fixes and improvements (no more 1280 blasts)</li>
+  <li>Ability to import shot audio in Maya</li>
+  <li>Web interface for Tripletex and animatic import</li>
+</ul>
+<div id="showmenu3" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14"> 
+    Show complete list of changes</i></div>
+<div class="menu3" style="display: none;">
+
+<pre style="background-color:rgb(51,51,51); font-size:11px" >
+
+* ACTIVITY panel - still testing; hidden from most users
+* SmCuts tab for Elias audio.
+  - Not fully implemented. Next movie
+  - ColumnConfig add hidden to config definition
+* ProjectMenu cleanup - `ProjectMenu_SeqList`
+* ProcessWidget fixes
+* qshot.sql.events_record - event cleaning; EventLog._set_ids_names()
+* App.orphan_widgets()
+* sql.model.TABLE_IDS
+* Compile QLaunch with cx_freeze
+* Excellent new FolderMenu & FolderButtonMenu
+* Explorer Panel:
+    Go to parent when requested path does not exist; improved contextmenu; etc
+    chdir() always go to nearest parent
+    Hide sidePanel tabs - only show FileInfo
+    Downport App.showPopupThing() - used by ExplorerWidget
+    bugfix shot folder loading - commercials seq/shot based anim dir
+* Maya read_ascii - Only read first 1000 lines (much faster) 
+
+* Hotfixes:
+    - Tripletex commands in Tools menu, QLaunch
+    - Config2 get_projects_with() - seq_has_tasks
+    - backported api.config2.Config2()
+    - Pass APP to CreateEntity, CreateAsset - use dbconfig
+    - HAKKE: Cleanup duplicate shoot versions
+    - elias steps: Added animatic, removed stbrd_1, edit_1
+    - Bloody qshot.PRINT() error made thumbnails fail
+    - Trying to fix duplicate column names
+    - Rv huh? Fps error on Knutsen
+    - Fetch Task.status_changed for shot/asset page tasks
+    - Cleanup task_summary, works w new Tripletex format; added Task.status_changed
+    - Shotcards weekly overview print: Fixed æøå error; join extra_layers to string
+    - User/login menu improved - show local users on top, separate task and none-task users
+    - Goddamn asset type completer - better, but gets hidden in bottom of view
+    - Removed redundant emit_filters_changed() methods from sidebar subclasses - 
+      main SideBar calls setAccordionButton
+    - Deleted old files in qshot/work folder
+    - Moved thumbnail maintenance scripts
+    - Deleted annoying Django submodule
+    - scandir benchmarks - better printing
+
+3.0-beta16 - Sync with 2.6.1n
+
+  * TRIPLETEX GIGA REFACTOR
+  * Import edl stuff
+  * IPython
+  * Stylesheet & colors
+  * QLOAD: Doing multi-load
+  
+  **MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
+  
+  **QLOAD**
+   - Doing multi load
+   - Register files directly without dialog when outside Maya
+  
+  **SQL MAINTENANCE**
+   - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
+   - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
+   - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
+  
+  **API**
+   - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+   - dont pass column names with underscore to `set_relationship_attr()`
+   - Clean return from `sb._update_declarative()`
+  
+  **SQL**
+   * Added `Task.master_task`
+   * Fix EventLog record in separate file
+   * Raise exceptions on session commits if dev
+   * dont try/except and model reconnect when commit() fails (should be debug config)
+   * qshot.ASSETFILE - replace all use of 'Assetfile'
+      
+  **GUI**
+   * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
+   * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
+   * toolbar DebugMenu	 
+   * Clean/bugfix SideBar SeqList
+   * Cleanup header buttons; LinkMenu
+   * Removed SolanAnimaticTab
+   * Restored memoryInfo to statusBar
+   * ProjectPage bugfixes; updated reloading/injecting grid
+   * **EntityPage_Gui PANE:**
+     - added `_paneContainers()`, `_paneContainer()`
+     - `hidePane()`, `showPane()`, `paneVisible()` 
+     - `hasPane()`, `togglePane()`
+   * **COLORS/STYLESHEET:**
+    - Cleaning grid colors, make settable by gui
+    - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
+  
+  **MISC**
+   * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
+   * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
+   * Refactor/clean set_seq_tasks
+   * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
+   * qrender.submit.renderargs sys.path hack
+   * removed thumbnail.all; deprecated thumbnail.thumb_hacks
+   * scan_folders4.scan_shot() fix thumbnail
+   * thumbnail refresh/seq thumbs works
+   * warnings cleanup
+
+</pre>
+</div>
+
+<!-- ------------------------------------------------------------------------ -->
+
+
 <h1>Qshot 2.6.1</h1>
 <p><strong>2.6.1c - May 27</strong><br>
   Several Hakkebakke improvements:<strong> <br>
@@ -139,6 +303,52 @@ FISK FJERT KUK
 <div class="menu2" style="display: none;">
 
 <pre style="background-color:rgb(51,51,51); font-size:11px" >
+2.6.1n - 2016-08-05
+* july hotfixes
+
+2.6.1m - 2016-07-05
+* helpers.list_unique always preserve order
+* Save Rv session files in qshot_storage2/animando
+* Trying to fix duplicate column names
+* Added User.employee_id column
+
+2.6.1k - 2016-06-28
+* Yet another hacky Rv playback fix, for Elias animatic
+
+2.6.1j - 2016-06-20
+* Show bid_days on Olsenbanden 
+
+2.6.1i - 2016-06-20
+* Solan 3 details config (asset combos)
+
+2.6.1h - 2016-06-15 
+* Sync with 3.0-beta14b
+* Change from Python26 to Python27
+
+2.6.1g - 2016-06-15
+* Sync with 3.0-beta14 
+* Georg's TripleTex magic
+* Add QPuters to QLaunch
+
+2.6.1f - 2016-06-09
+* Elias tasks statuses; hakke textless
+* Old RollBar hack came back to bite me in the ass
+* Open thumbnail command works on Take page
+* kongsberg thumbnails
+
+2.6.1e - 2016-06-08
+* Rename asset validator had a really BIG bug
+* add _debug_info() to lots of classes (RollBar)
+* Fixed ThumbnailMenu.signal_set_dirty
+* Dont try to do Rv playback on asset tasks; fix No step warning
+* DJV play movie
+
+2.6.1d - 2016-06-02
+* Undefer Shot.cut_data only on Solan2 shots
+* Empty step menu in Note panel on custom tasks  
+* Avoid annoying rename asset warning when not doing anything
+* Task.custom_task column
+
 2.6.1c - 2016-06-01
 * Scan take cleaning, making nice, better gui messages
 * HOTFIX: repaired take_actions.check_conform() 
@@ -193,14 +403,14 @@ FISK FJERT KUK
 <p><strong>May 12<br>
 </strong>Please read the release notes. Lots of exciting stuff for everyone!</p>
 <h3>Qload 2</h3>
-<p><img src="images/qload_beta.png" width="713" height="458"></p>
+<p><img src="images/2.6/qload_beta_1.png" width="713" height="458"></p>
 <p>We proudly present the funky new Qshot file manager. This tool will be used for loading and saving files, database tracking of all production files, and a lot more. It will replace Subversion for version management. We will begin using it now for assets on Elias - but eventually it will work with both shots and assets - in Maya, Nuke and other programs. It is stll in beta, so not everyone will be getting it right away</p>
 <h3>Custom Tasks</h3>
-<p> <img src="images/custom_tasks.png" width="300" height="159"   style="padding-right:15px;"  align=left> Qshot now supports tasks that are NOT linked to a specific shot or asset. These work just as normal tasks, in that they can be assigned to a specific user, can have statuses, and one can write notes on them. </p>
-<p><img src="images/task_type_filters.png" width="150" height="36"   style="padding-left:15px;"  align=right>Custom Tasks show up in the Task page, as long as the <em>All</em> or <em>Other</em> filters are enabled.<br>
+<p> <img src="images/2.6/custom_tasks.png" width="300" height="159"   style="padding-right:15px;"  align=left> Qshot now supports tasks that are NOT linked to a specific shot or asset. These work just as normal tasks, in that they can be assigned to a specific user, can have statuses, and one can write notes on them. </p>
+<p><img src="images/2.6/task_type_filters.png" width="150" height="36"   style="padding-left:15px;"  align=right>Custom Tasks show up in the Task page, as long as the <em>All</em> or <em>Other</em> filters are enabled.<br>
 </p>
 <h3><strong>Shot search</strong></h3>
-<p> <strong><img src="images/shot_search_multi.png" alt="" width="278" height="36"  align=left style="padding-right:15px;"></strong>You can search for multiple shots, assets etc at the same time, by entering a a list of names separated by spaces, commas or line breaks.</p>
+<p> <strong><img src="images/2.6/shot_search_multi.png" alt="" width="278" height="36"  align=left style="padding-right:15px;"></strong>You can search for multiple shots, assets etc at the same time, by entering a a list of names separated by spaces, commas or line breaks.</p>
 <p>Qshot already lets you  search for shots by using shorter version of the shot names. This has been expanded to also work with versions, takes and tasks. So now you can search for items using search text like this:</p>
 
   <ul>
@@ -212,7 +422,7 @@ FISK FJERT KUK
 
 <p>With all of these variations - and many others - Qshot will search for shots named <em>q004.0_s008.0</em>, or takes, versions or tasks whose name starts with that shotname.</p>
 <h3><strong>Notes: Auto set step</strong></h3>
-<p><img src="images/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in 
+<p><img src="images/2.6/note_auto_step.png" alt="" width="226" height="90"  align=right  style="padding-left:15px;"> If you type the name of the pipeline step first in 
   the subject line for a note, Qshot will automatically set that as the step on the note. </p>
 <ul>
   <li>You can't type <em>only</em> the name of the step - the subject line needs to actually contain something. Otherwise we'll just end up with a million notes with the subject <em>anim</em>.</li>
@@ -1350,11 +1560,11 @@ A few bug fixes on the Quicktime exporter.</p>
     <td width="387" valign=top>The Notes page has been improved. It gives you an overview of all your notes. You can edit and reply to existing notes, and mark notes as read. <br />
       <br />
       New notes can't be created on the Notes page. You must select the actual asset, shot, task etc, that you want to create the note on.<br /></td>
-    <td width="369" valign="top"><p><img src="images/notes_new_design.png" width="329" height="212" /></p></td>
+    <td width="369" valign="top"><p><img src="images/2.0/notes_new_design.png" width="329" height="212" /></p></td>
   </tr>
 </table>
-<p><img src="images/notes_unread.png" width="83" height="41" / style="padding-right:15px" />The qShot header will show the number of unread notes that you have. Once you've actually read the notes, click <em>Mark All as Read</em> in the Notes page. The count is refreshed once a minute, so it may take some time before ut updates once you've closed a note</p>
-<p><img src="images/notes_open_todo.PNG" width="83" height="41" style="padding-right:15px"/>When you have no unread notes, qShot will show the number of open <img src="icons/todo.png" width="16" height="16" /> todo notes that you have.</p>
+<p><img src="images/2.0/notes_unread.png" width="83" height="41" / style="padding-right:15px" />The qShot header will show the number of unread notes that you have. Once you've actually read the notes, click <em>Mark All as Read</em> in the Notes page. The count is refreshed once a minute, so it may take some time before ut updates once you've closed a note</p>
+<p><img src="images/2.0/notes_open_todo.PNG" width="83" height="41" style="padding-right:15px"/>When you have no unread notes, qShot will show the number of open <img src="icons/todo.png" width="16" height="16" /> todo notes that you have.</p>
 <ul>
   <li>The count reflects the number of  notes that exist on  tasks that you have been assigned.</li>
   <li> It ignores unclosed notes on tasks that are final, so the moment a task is done, any open notes on it disapper from the default Note page view.</li>
@@ -1363,19 +1573,19 @@ A few bug fixes on the Quicktime exporter.</p>
 <p>&nbsp;</p>
 <h3><strong>Gallery</strong></h3>
 <p><strong>Drag'n Drop</strong></p>
-<p><img src="images/gallery_dragDrop_movie_imseq.png" width="780" height="260" /></p>
+<p><img src="images/2.0/gallery_dragDrop_movie_imseq.png" width="780" height="260" /></p>
 <p>You can now add Quicktime movies to galleries. Just drop a movie into the Gallery tab to add it to an asset or task. You can also drop pdf, doc and txt.</p>
 <p>You can add image sequences by dropping any image from it into qShot. Then right click the thumbnail that appears and select <em>Show as Image Sequence</em>.</p>
 <p>To play stuff from the Gallery, double click the thumbnail. The space bar command currently only works with the main shit list.<br />
   <br />
   You can also drag and drop images directly from web pages - though this won't work if the image is also a link to another page. If so, right click in the browser and select <em>Open image in new tab</em>, then drag that image into qShot. </p>
-<p><img src="images/google_images.png" width="179" height="40" align=left style="padding-right:15px"/> For Google Image Search, first click the image, then click <em>View Image</em>, and <em>then</em> drag the picture that pops up in a new tab into qShot.<br />
+<p><img src="images/2.0/google_images.png" width="179" height="40" align=left style="padding-right:15px"/> For Google Image Search, first click the image, then click <em>View Image</em>, and <em>then</em> drag the picture that pops up in a new tab into qShot.<br />
   <br />
 </p>
 <p> Note that you can also drag images <em>from </em>the Gallery by using the middle mouse button or holding down <em>alt </em>while dragging. You can drop images on assets in the Asset list (for thumbnail use), or drag it to a Windows folder in order to save a copy of the file.</p>
 <p>&nbsp;</p>
 <p><strong>Gallery Status</strong></p>
-<p><img src="images/gallery_statuses.png" width="623" height="232" /></p>
+<p><img src="images/2.0/gallery_statuses.png" width="623" height="232" /></p>
 <p>&nbsp;</p>
 <p>The following statuses are used on Gallery items.</p>
 <ul>
@@ -1387,12 +1597,12 @@ A few bug fixes on the Quicktime exporter.</p>
 </ul>
 <p>&nbsp;</p>
 <p><strong>Gallery Page</strong></p>
-<p><img src="images/gallery_page.png" width="400" height="227" /></p>
+<p><img src="images/2.0/gallery_page.png" width="400" height="227" /></p>
 <p>Each project now has its own Gallery page that shows all Gallery images for the assets belonging to the project.</p>
 <h3>Tasks Status Overview</h3>
 <table>
   <tr>
-    <td width="479" height="218"  valign="top"><img src="images/taskStatus.png" width="446" height="174" /></td>
+    <td width="479" height="218"  valign="top"><img src="images/2.0/taskStatus.png" width="446" height="174" /></td>
     <td width="277" valign="top">The Task Status window that we used on Pelle has been updated for qShot 2. This gives you a total overview of the status for all task types and all statuses on a project.<br /></td>
   </tr>
 </table>
@@ -1414,7 +1624,7 @@ A few bug fixes on the Quicktime exporter.</p>
 <p>The Estimated Days field can be used to help georg when setting up OmniPlan schedules. But ta;lk to Jo or Georg befior you use it.</p>
 <table>
   <tr>
-    <td width="260" valign="top"><img src="images/dateEditor.png" width="246" height="214" /></td>
+    <td width="260" valign="top"><img src="images/2.0/dateEditor.png" width="246" height="214" /></td>
     <td width="496" valign="top">Also added a tiny box for setting the start date and deadlines on tasks. This should only be used by project managers or supervisors, and not at all on projects that are scheduled through OmniPlan (currently <em>Rulletrappen</em> and <em>Knutsen</em>)</td>
   </tr>
 </table>
@@ -1432,12 +1642,12 @@ A few bug fixes on the Quicktime exporter.</p>
   <img src="images/show_all_tasks.png" width="600" height="146" vspace="15" /><br />
   <font size=-1> Left: Default display. Right: Show All Tasks turned on.</font></p>-->
 <h3>Project Overview</h3>
-<p><img src="images/overview_page.png" alt="" width="200" height="155" /><br />
+<p><img src="images/2.0/overview_page.png" alt="" width="200" height="155" /><br />
   <br />
   The Overview page for each project has been made prettier, with a fancy banner image for each project. Talk to Jo if you want to add a header to a new project.</p>
 <p>Whenever you have particularly nice images, feel free to add it to the Project Gallery on this page. That way, by the end of each project, we'll have a nice collection of images, which may help when picking material for promotion and such in the future.</p>
 <h3><span>Shot Details</span></h3>
-<p><img src="images/shot_details.png" width="600" height="377" /></p>
+<p><img src="images/2.0/shot_details.png" width="600" height="377" /></p>
 <p>The shot details tab provides an overview for each individual shot. You can watch a Quicktime of the shot (where available) and set Task artists and statuses. <br />
   <br />
   This page is still a work in progress - but the plan is to make this a single place to gather all relevant info about every shot. It will eventally be available as a standalone window inside Maya and Nuke as well.</p>
@@ -1447,14 +1657,14 @@ A few bug fixes on the Quicktime exporter.</p>
 <h3>Other improvements</h3>
 <table>
   <tr>
-    <td width="249" valign="top"><img src="images/verticalHighlight.png" width="224" height="156" /></td>
+    <td width="249" valign="top"><img src="images/2.0/verticalHighlight.png" width="224" height="156" /></td>
     <td width="476" valign="top">It is now possible to highlight a single column vertically. Just hold down control while clicking its header. Control-click again to remove the highlight.</td>
   </tr>
 </table>
 <p>&nbsp;</p>
 <table width="742">
   <tr>
-    <td width="247" valign="top"><img src="images/task_clear_filters.png" width="216" height="196" style="padding-right:15px" align=left /></td>
+    <td width="247" valign="top"><img src="images/2.0/task_clear_filters.png" width="216" height="196" style="padding-right:15px" align=left /></td>
     <td width="483" valign="top">Whenever you have Task filters enabled, the filter box' header turns blue to indicate that it is in use, and a <em>Clear Filters</em> button appears at the bottom of the sidebar. You can click that button to turn off all filters, or click the x in each filter box header to turn off the filters for that one box<br>
       <br>
       Also, the Task page now remembers the filters you had applied when qShot starts, so that you don't have to press the same buttons every time. Saving filter presets and bookmarking tasks will be coming soon.
@@ -1492,19 +1702,19 @@ A few bug fixes on the Quicktime exporter.</p>
 <h3> Gallery</h3>
 <p>Also made a lot of updates to the Gallery tabs. The Gallery for each asset is now visible in the Task page as well.<br />
   <br />
-  <img src="images/gallery_contextmenu.PNG" width="445" height="297" /><br />
+  <img src="images/2.0/gallery_contextmenu.PNG" width="445" height="297" /><br />
   You can set type tags on each image, so that qShot can filter what images are displayed. When adding images to the Gallery on the Task page, the type is automatically set to the step of the selected task.</p>
 <p>The gallery images are copied by qShot to the server, so you can add images from your local machine as well</p>
 <p>&nbsp;</p>
 <h3>Misc</h3>
 <table>
   <tr>
-    <td width="213"><img src="images/playback_step.png" width="193" height="122" hspace="10" align="left" /></td>
+    <td width="213"><img src="images/2.0/playback_step.png" width="193" height="122" hspace="10" align="left" /></td>
     <td width="651" valign="bottom"><p>You can select which render version to play in the Shotlist using the Pipeline step menu. If you set it to <em>Render</em>, for example, qShot will play those shots that have renders, and skip those that don't have any.</p>
       <p>Please note that the code that figures out <em>what</em> to play is far from finished. qShot will simply play the render that comes last alphabetically, so if you use creative naming schemes, you're on your own.</p></td>
   </tr>
 </table>
-<p><img src="images/shotlength.png" width="267" height="32" hspace="10" align="left" /> <br />
+<p><img src="images/2.0/shotlength.png" width="267" height="32" hspace="10" align="left" /> <br />
   The shotlist now shows the complete length of all the shots or the selected ones. If cut lengths haven't been set on each shot yet, these numbers will not be precises.</p>
 <p><img src="../icons/icons/film/play_smallArrow_darktheme_12.png" width="16" height="12" /> Added Rv playback to the Sequence page. Please note that this may not work on all projects, and usually not on sequences with more than 24 shots</p>
 

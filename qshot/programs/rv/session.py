@@ -184,7 +184,7 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 def _session_path():
 	import os, uuid, datetime
 	now = datetime.datetime.now()
-	tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
+	tempdirpath = r'S:\pipeline\qshot_storage2\animando\rv\rv_%s\%s\%s' \
 	    % (os.getenv('USER', os.getenv('USERNAME')),
 	       now.strftime('%Y-%m-%d'), now.strftime('%H'))
 
@@ -275,6 +275,10 @@ def _do_cut(cut, options, i, rvio=False):
 	if 'kongsberg' in cut['source'].lower()\
 	   or 'olsenbanden' in cut['source'].lower():
 		cut['fps'] = 25
+	elif cut['fps'] is None:
+		cut['fps'] = 24 # wasnt this supposed to have been fixed
+
+
 
 ##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
 ##		cut['audio'] = ''

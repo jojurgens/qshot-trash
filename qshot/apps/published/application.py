@@ -1,0 +1,195 @@
+# -*- coding: utf-8-*-
+import os,sys,time
+import datetime as dt
+import weakref
+_TM = time.time()
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+# ------------------------------------------------------------------------------
+
+import qshot
+qshot.NO_SPLASHSCREEN = True
+import _qshot_core
+from qshot.apps.published import __version__
+
+def _show_splashscreen():
+	x,y,z, qapp = _qshot_core._init_qt()
+	del(x,y,z)
+	_splashscreen  = _qshot_core._show_splashscreen('qshot_loader.jpg')
+	return qapp, _splashscreen
+
+if __name__=='__main__':
+	qapp, _splashscreen = _show_splashscreen()
+
+import published_window
+import context
+import actions
+import publish_scratch
+import qshot.loggers as loggers
+_LOGNAME = loggers.get_logname(__file__)
+
+MAYA = 'maya' in sys.executable
+
+class PublishApp(_qshot_core.Application):
+	__id__ = qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
+	__version__ = __version__
+	_log = loggers.register_logger(_LOGNAME+'.APP')
+
+	def __init__(self, *args, **kwargs):
+		super(PublishApp, self).__init__(*args, **kwargs)
+		self.THINGS.update({'screenGrabDialog': []})
+
+	def build_gui(self):
+		self._log.debug('')
+		self.window = published_window.PublishedWindow(self._parent_widget, self)
+		self._install_commands()
+		self.window._closed.connect(self.shutdown)
+		self.window.show()
+
+
+	def _install_commands(self):
+		self._log.debug('')
+		# delay adding commands until we have the gui
+		if not self.window:
+			return
+		self._commands = actions.CommandManager(self.window, self)
+		self._commands.something_happened.connect(
+		    lambda *x: self._something_happened(*x))
+
+
+	def set_project(self, project):
+		self._log.debug('')
+		if project is self.project:
+			# bug: projectButton.changed is emitted twice
+			return
+		self.window.logEntry('set_project',
+		                     {'context': '%s/%s' % (project['code'],project['id'])})
+		super(PublishApp, self).set_project(project)
+		self._log.info(str(project))
+		self.window.sidebar.assetList.load(project['code'])
+
+
+	def execute_command(self, operation, args=None):
+		self._log.info(operation)
+		self.window.logEntry('execute '+operation, args)
+		if operation == 'integrator_publish':
+			self.show_qpublish()
+			return
+		if operation in self._commands._commands\
+		   or operation.startswith('register'):
+			if not self.context:
+				self.show_warning('Nothing selected')
+				return
+			return super(PublishApp, self).execute_command(operation,
+			                                               {'filepath': self.context.filepath,
+			                                                'context': self.context})
+		if operation in ('integrator_open_file', 'integrator_import_file',
+		                 'integrator_reference_file', 'integrator_launch_file',
+		                 'integrator_create_file', 'register_existing_file'):
+			raise FloatingPointError('sdjskjdksjkdjskjd')
+
+		print 'reload',publish_scratch
+		reload(publish_scratch)
+		publish_scratch.APP_execute_command(self, operation, args, _qshot_core.Application)
+
+
+	def show_qpublish(self):
+		import qpublish.qpublish as qp
+		reload (qp)
+		widget = qp.QPublish()
+		widget.update_publish_plugin_list()
+		widget.show()
+		self.THINGS.setdefault('qpublish', [])
+		self.THINGS['qpublish'].append(weakref.proxy(widget))
+		return widget
+
+
+	def __slots(self): pass
+
+	def _something_happened(self, operation, data):
+		self._log.debug(operation)
+		# hackbang because of silly scratch module
+		if operation == 'log':
+			self.window.logEntry(data.pop('operation'), data)
+			return
+		self.window.logEntry(operation, data)
+		if operation in ('integrator_create_file',
+		                 'register_workfile',
+		                 'register_existing_file',
+		                 'integrator_save_snapshot',
+		                 'integrator_create_thumbnail'):
+			# may get two reloads on integrator_create_file/register_workfile
+			self.window.fileList.reloadGrid(highlight=1000)
+
+
+	def assets_created(self, records):
+		self._log.debug('')
+		self.window.assetList.load(self.project['code'])
+
+
+	def _death_murder_kill(self, files=False, records=False):
+		self._log.debug('')
+		import database_config
+		if records and database_config.mysql_hostname not in ('localhost','stasjon70'):
+			self.show_error('Not using test database')
+			return
+		if files and self.project['code'] != 'qshot_test_project':
+			self.show_error('Only on Qshot Test Project')
+			return
+
+		reply = self.show_question(("This will delete EVERYTHING!\n"
+		                            "If you fuck up, you can go shoot yourself"),
+		                           'Are you serious?', default_yes=False)
+		if reply:
+			if records:
+				import qshot.api
+				import qshot.sql.session
+				qshot.sql.session.SESSION.close_all()
+				for table in ('x_publishevent_projectfile', 'x_projectfile_self', 'x_asset_projectfile',
+				              'x_asset_publishevent', 'projectfile','publishevent',):
+					print  'TRUNCATE TABLE `qshot4.%s`;' % table
+					qshot.api.execute('TRUNCATE TABLE `%s`;' % table, _kdowbfpo2bfol='ejdieje0wjeo')
+			if files:
+				for f in Path(r'S:\pipeline\test_projects\qshot_test_project\asset').walk():
+					try:
+						f.remove()
+						print 'Deleted', f
+					except:
+						print 'Not deleted:',f
+
+
+	def reload(self, **args):
+		if args['what'] == 'filelist':
+			self.window.fileList.reloadGrid(highlight=1000)
+
+	def restart(self, pyw='qshot-dev' not in __file__, **swallow):
+		self._log.debug('')
+		self.setBusyCursor()
+		#QtCore.QTimer.singleShot(1000, lambda: window.setCursor(Qt.ArrowCursor))
+		#QtGui.QApplication.processEvents() # ok
+		self.window.settingsWrite()
+		if pyw:
+			pyfile = qshot.ROOT_PACKAGE + "/qshot_loader.pyw"
+		else:
+			pyfile = __file__.replace('.pyc','.py')
+		os.startfile(pyfile)
+		sys.exit(0)
+
+
+def screenGrab(APP, entities):
+	reload(actions)
+	actions.screenGrab(APP, entities)
+
+
+if __name__=='__main__':
+	app = PublishApp()
+	app.show()
+	if _splashscreen:
+		_splashscreen.hide()
+		_splashscreen.deleteLater()
+	print 'Showed Publish window in %s seconds' % round(time.time()-_TM, 3)
+	app.exec_()

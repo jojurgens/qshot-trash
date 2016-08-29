@@ -21,9 +21,9 @@ class QshotApp(_qshot_core.Application):
 		self.id = self.__id__
 		super(QshotApp, self).__init__(app, widget, projectname, errorlogger)
 
-		self.THINGS = {'BatchGuiApp':[],
-			           'tagCombo': {},
-			           'tagListWidget': {}}
+		self.THINGS.update({'BatchGuiApp':[],
+		                    'tagCombo': {},
+		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
 		self.api = ApiConnector(self)
 
@@ -78,9 +78,10 @@ class QshotApp(_qshot_core.Application):
 
 
 	def scan_movies(self, project=None, entities=None, page=None, **xx):
+		import qshot
 		entities = entities or self.selectedEntities(page)
 		project = project or entities[0]['project']
-		cmd = ('C:/Python26/python.exe ' + _qshot.ROOT + '/api/movie.py ' \
+		cmd = (qshot.PYTHON + ' ' + _qshot.ROOT + '/api/movie.py ' \
 		       + project['code'])
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)

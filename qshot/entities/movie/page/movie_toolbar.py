@@ -26,7 +26,7 @@ class ToolBar(ToolBar):
 
 ##	def scan_movies(self, commandOnly=False):
 ##		from qshot import Path
-##		cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
+##		cmd = 'C:/Python2x/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
 ##		if commandOnly:
 ##			return cmd
 ##		bat = Path().tempfile(suffix='.bat').write(cmd)
@@ -38,7 +38,7 @@ class ToolBar(ToolBar):
 ##
 ##	def convert_quicktimes(self, *x):
 ##		from qshot import Path
-##		cmd = (r'C:\Python26\python.exe '
+##		cmd = (r'C:\Python2x\python.exe '
 ##		       r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
 ##		       % self.config_page['projectname']
 ##		bat = Path().tempfile(suffix='.bat').write(cmd)

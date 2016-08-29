@@ -36,7 +36,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    {}),
 		    ('assign_tasks',  '',             'bool',  True,    {}),
-		    ('location',      '',             'str',  True,    {}),
+		    ('location',      '',             'str',  True,     {}),
+		    ('employee_id',   '',             'int',  True,     {'hidden':True}),
 		    ('info',          '',             'str',  True,     {'wordwrap':True})
 		]
 

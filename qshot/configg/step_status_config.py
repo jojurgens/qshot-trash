@@ -83,6 +83,8 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
 _TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
 _TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
+_TASK_STATUS_SOLAN.comp.insert(2, 'urg')
+
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.default.insert(-3, 'wish')
@@ -129,7 +131,7 @@ CONFIG = _(
                         'test', 'purge', 'purged', 'moved'],
              Asset = ['design', 'model', 'look', 'rig', 'ip', 'omt', 'hld','fin'],
              Movie = ['missing', 'new', 'in_edit', 'omt'],
-             Sequence = ['wtg', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
+             Sequence = ['wtg', 'rdy', 'ip', 'rev', 'apr', 'wish', 'fin','hld','paused','omt'],
              sm_crop = ['wtg', 'rdy', 'rej', 'ip', 'use_cleanup', 'deflickered','autocrop', 'omt', 'hld', 'unknown', 'apr', 'fin']
         ),
         solan2 = _(

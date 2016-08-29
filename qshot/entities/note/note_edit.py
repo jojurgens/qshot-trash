@@ -1217,25 +1217,24 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			errlog.update(self.DADDY._debug_info(detailed=False))
 		return errlog
 
-
 class Emailer(object):
 	def __init__(self, parent):
 		self.parent = parent
 		self.gui = parent.gui
+		self.gui.button_show_mail.setIcon(qicons.actions.mail.QIcon)
 		self.mailWidget = self.gui._row7_sendMail
 		self.emailThreads = []
 
 		self.mailWidget.hide()
-		self.gui.spinnerWidgetParent.hide()
+		self.gui.spinnerWidget.hide()
 
 		self.gui.button_show_mail.clicked.connect(self.showMailWidget)
 		self.gui.button_send_mail.clicked.connect(self.sendMail)
 
 	def showMailWidget(self):
 		self.mailWidget.show()
+		self.mailWidget.setEnabled(True)
 
-		recipients = ['jo@qvisten.no']
-		import qshot.api.mail as mail
 		from qshot.api._base import resolve_one_entity
 
 		note = resolve_one_entity('Note', self.parent._note_values)
@@ -1248,23 +1247,36 @@ class Emailer(object):
 		#mail.send_note_mail(self._note_values)
 
 	def sendMail(self):
-		self.gui.spinnerWidgetParent.show()
-		self.gui.spinnerWidget.startAnimation()
-		self.mailWidget.hide()
+		import qshot.api.mail as mail
+		reload(mail)
+
+		self._sendingMail(True)
+		self._restoreTimer = QtCore.QTimer.singleShot(5000, lambda: self._sendingMail(False))
 
 		recipients = self.gui.email_recipients.getValue()
-		import qshot.api.mail as mail
+		comment = self.gui.email_comment.text()
 		obj = mail.send_note_mail(self.parent._note_values,
 		                          recipients,
 		                          qt_widget = self.parent,
-	                              callback=lambda *x: self._onMailSent(obj))
+	                              callback=lambda *x: self._onMailSent(obj),
+		                          comment=comment)
 		self.emailThreads.append(weakref.proxy(obj))
 
-	def _onMailSent(self, obj):
-		self.gui.spinnerWidgetParent.hide()
-		#obj.thread.deleteLater()
+	def _sendingMail(self, state):
+		for widget in ('label_email_to', 'email_recipients', 'email_comment',
+		               'button_send_mail'):
+			getattr(self.gui, widget).setDisabled(state)
+		if state:
+			self.gui.spinnerWidget.show()
+			self.gui.spinnerWidget.startAnimation()
+		else:
+			self.gui.spinnerWidget.hide()
+			self.gui.spinnerWidget.stopAnimation()
 
-def _equal(a,b):
+	def _onMailSent(self, obj):
+		self.mailWidget.hide()
+		self.gui.email_comment.setText('')
+		self._sendingMail(False)
 	a = a or ''
 	b = b or ''
 	return a==b

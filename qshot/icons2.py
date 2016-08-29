@@ -4,7 +4,9 @@ tm = time.time()
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 _ROOT = Path(__file__).up(2) + '/icons/'
-
+if not _os.path.exists(_ROOT):
+	_ROOT = Path(__file__).up(3) + '/icons/' # cxfreeze
+	
 class Icon(Path):
 	__cached_pixmaps__ = {}
 	__cached_icons__ = {}

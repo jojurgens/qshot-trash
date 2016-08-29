@@ -15,7 +15,7 @@ import qshot.sql.events
 
 import qshot.api.find as api_find
 import qshot.sql.model as m
-
+PRINT = True
 
 LINKED = {'Task': {'conditions': [{'conditions': [
                                          ['status', 'is', ['ip', 'apr', 'fin', 'hld', 'omt']],
@@ -25,12 +25,18 @@ LINKED = {'Task': {'conditions': [{'conditions': [
                           'operator': 'and'}],
           'operator': 'all'}}
 
+IDENTICAL = []
 def take_set_shoot_dates(take):
 	"""extract start and end of take shooting based on age of files"""
-	versions = [v for v in take.versions if v.step=='shoot']
+	versions = [v for v in take.versions if v.step=='shoot' and not v.retired]
+	if not versions:
+		PRINT('    take %s has no versions' % take.code)
+		return None, None
 	if len(versions)!=1:
+		PRINT('    take %s has more than one shoot version' % take.code)
 ##		print take, versions
 		return None, None
+
 ##	shoot_oldest = sorted(shoot_versions, key=lambda v: v.oldest)
 ##	shoot_newest = sorted(shoot_versions, key=lambda v: v.oldest)
 	if take.started != versions[0].oldest:
@@ -49,6 +55,9 @@ def strf(date):
 		return ''
 	return date.strftime(STRF)
 
+def PRINT(text):
+	print text
+
 def main():
 	TM = time.time()
 	shots = api_find.find('Shot',
@@ -58,11 +67,15 @@ def main():
 	                      goddamn_linked_task_cocksucker = True,
 		                  joinedload=['takes','tasks'])
 
-	print 'Checking %i shots' % len(shots['records'])
+	PRINT('Checking %i shots' % len(shots['records']))
 	for shot in shots['records']:
+		PRINT('\n%s\nDO SHOT %s' % (('-'*100),'%s' % shot.code))
+
 		all_tasks = shot.tasks
 		shoot_task = [t for t in shot.tasks if t.step=='shoot']
 		if not shoot_task:
+			if print_:
+				PRINT('   No shoot task - skipping')
 			continue
 
 		shoot_task = shoot_task[0]
@@ -71,37 +84,42 @@ def main():
 		takes = api_find.find('Take', ['shots>Shot.id', 'is', [shot.id]],
 			                  joinedload=['versions'],
 			                  precommit=False)
+		if not takes['records']:
+			PRINT('    No takes - skip')
+			continue
+
 		if len(shot.takes) != len(takes['records']):
-			print 'takes mismatch'
+			PRINT('    takes mismatch')
 
 		for take in takes['records']:
 			start, end = take_set_shoot_dates(take)
 			if (start, end) != (None,None):
 				take_dates.append((start, take))
 				take_dates.append((end, take))
+
 		take_dates = sorted(take_dates)
 		if take_dates:
-##			print 'shot.code, len(shot.takes)
+			PRINT('    %s - %i takes (%s)'  % (shot.code, len(shot.takes), [t.code for t in shot.takes]))
 			if strf(shot.shoot_started) != strf(take_dates[0][0]):
-##				print '   oldest  ',  strf(take_dates[0][0]), take_dates[0][1].code
-##				print '   started ', strf(shot.shoot_started)
+##				print '   - oldest  ',  strf(take_dates[0][0]), take_dates[0][1].code
+##				print '   - started ', strf(shot.shoot_started)
 				shot.shoot_started = take_dates[0][0]
-				print 'Set Shot.shoot_started:  %s > %s' % (shot, shot.shoot_started)
+				PRINT('    Set Shot.shoot_started:  %s > %s' % (shot, shot.shoot_started))
 
 			if shoot_task.status in ('fin','apr') \
 				        and strf(shot.shoot_finished) != strf(take_dates[-1][0]):
 ##				print '   newest  ',  strf(take_dates[-1][0]), take_dates[-1][1].code
 ##				print '   finished', strf(shot.shoot_finished)
 				shot.shoot_finished = take_dates[-1][0]
-				print 'Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished)
+				PRINT('    Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished))
 			elif shoot_task.status in ('rdy','ip','hld') and shot.shoot_finished is not None:
 				shot.shoot_finished = None
-				print 'Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished)
+				PRINT('    Set Shot.shoot_finished: %s > %s' % (shot, shot.shoot_finished))
 ##			else: print 'Same end date: %s - %s/%s' % (shot, strf(shot.shoot_finished), strf(take_dates[-1][0]))
 ##			print '-'*80
 
 	shots['records'][0].commit()
-	print 'hey diddle diddle', round(time.time()-TM, 3)
+	PRINT('hey diddle diddle - %s sec' % round(time.time()-TM, 3))
 
 if __name__=='__main__':
 	main()

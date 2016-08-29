@@ -146,6 +146,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
 	login         = sq.Column(sq.String(256), nullable=True)
+	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
 	active        = sq.Column(sq.Boolean, default=1)
 	assign_tasks  = sq.Column(sq.Boolean, default=1)
@@ -157,7 +158,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	location      = sq.Column(sq.String(64), nullable=True)
 	phone         = sq.Column(sq.String(16), nullable=True)
 	long_gone     = sq.Column(sq.Boolean, default=0)
-	_read_notes     = sq.Column(sq.String(777), nullable=True)
+	_read_notes     = sq.Column(sq.String(6666), nullable=True)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048))
 
 
@@ -797,15 +798,15 @@ class Audiofile(_b.EntityBase, DeclarativeBase):
 class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Note')
 
-	author         = sq.Column(sq.String(64), nullable=True)
-	status         = sq.Column(sq.String(16), nullable=True)
-	closed         = sq.Column(sq.Boolean, nullable=True)
-	type           = sq.Column(sq.String(16), nullable=True)
-	linked_entity_type = sq.Column(sq.String(16), nullable=True)
-	link_code      = sq.Column(sq.String(256), nullable=True)
-	step           = sq.Column(sq.String(16), nullable=True)
-	subject        = sq.Column(sq.String(256), nullable=True)
-	content        = sq.Column(sq.String(4444), nullable=True)
+	author         = sq.Column(sq.String(64),     default='')
+	status         = sq.Column(sq.String(16),     default='')
+	closed         = sq.Column(sq.Boolean,        default=0)
+	type           = sq.Column(sq.String(16),     default='')
+	linked_entity_type = sq.Column(sq.String(16), default='')
+	link_code      = sq.Column(sq.String(256),    nullable=True)
+	step           = sq.Column(sq.String(16),     default='')
+	subject        = sq.Column(sq.String(256),    nullable=True)
+	content        = sq.Column(sq.String(4444),   nullable=True)
 	attachment     = sq.Column(sq.Text)
 	_thumbnail     = sq.Column(sq.VARCHAR(2048), info={'no_events': True})
 	if _INCLUDE_DEPRECATED:
@@ -1336,19 +1337,20 @@ class Retired(_b.EntityBase, DeclarativeBase):
 class Activity(_b.EntityBase, DeclarativeBase):
 	__tablename__ = 'activity'
 	_thumbnail  = sq.Column(sq.String(2048), default='', info={'no_events': True})
-	code        = sq.Column(sq.String(2048),default='', info={'no_events': True})
-	name        = sq.Column(sq.String(2048),default='', info={'no_events': True})
+	code        = sq.Column(sq.String(2048), default='', info={'no_events': True})
+	name        = sq.Column(sq.String(2048), default='', info={'no_events': True})
 
-	projectname = sq.Column(sq.String(64),  default='', info={'no_events': True})
-	project_id  = sq.Column(sq.Integer,                 info={'no_events': True})
+	projectname = sq.Column(sq.String(64),   default='', info={'no_events': True})
+	project_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 
-	entity_type = sq.Column(sq.String(16),              info={'no_events': True})
-	entity_code = sq.Column(sq.String(256), default='', info={'no_events': True})
-	entity_id   = sq.Column(sq.Integer,                 info={'no_events': True})
+	entity_type = sq.Column(sq.String(16),               info={'no_events': True})
+	entity_code = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	sequence_code= sq.Column(sq.String(64), default='')
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
-	shotname    = sq.Column(sq.String(64),  default='', info={'no_events': True})
+	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
 	shot_id     = sq.Column(sq.Integer,                 info={'no_events': True})
 	take_code   = sq.Column(sq.String(64),  default='', info={'no_events': True})
 	take_id     = sq.Column(sq.Integer,                 info={'no_events': True})
@@ -1540,25 +1542,54 @@ TABLES = {
     'User': User,
     'Asset': Asset,
     'Assetfile': Assetfile,
-##    'Element': Element,
-    'Note': Note,
-    'Reply': Reply,
-    'Recipient': Recipient,
+    'Config':     Config,
+    'Computer':   Computer,
     'Sequence': Sequence,
     'Scene': Scene,
     'Shot': Shot,
+    'Shotgroup':  Shotgroup,
     'Audiofile': Audiofile,
+    'Note':       Note,
+    'Recipient':  Recipient,
+    'Reply':      Reply,
     'Playlist': Playlist,
     'Playlistentry': Playlistentry,
-    'Shotgroup': Shotgroup,
+    'Take':       Take,
     'Task': Task,
-##    'Tag': Tag,
-    'Media': Media,
     'Movie': Movie,
+    'Media':      Media,
     'Version': Version,
-    'Take': Take
+    'Versionfiles': Versionfiles,
+    'Retired':    Retired,
+    'Activity':   Activity,
 }
 
+TABLE_IDS = {
+    'Project':        1,
+    'User':           2,
+    'Asset':          3,
+    'Assetfile':      4,
+    'Config':         5,
+    'Computer':       6,
+    'Sequence':       7,
+    'Scene':          8,
+    'Shot':           9,
+    'Shotgroup':     10,
+    'Note':          11,
+    'Recipient':     12,
+    'Reply':         13,
+    'Playlist':      14,
+    'Playlistentry': 15,
+    'Take':          16,
+    'Task':          17,
+    'Audiofile':     18,
+    'Movie':         19,
+    'Media':         20,
+    'Version':       21,
+    'Versionfiles':  22,
+    'Retired':       23,
+    'Activity':      24,
+}
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 

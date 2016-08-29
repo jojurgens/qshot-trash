@@ -18,7 +18,7 @@ DO_SCAN = True
 DO_THUMBNAILS = True
 REFRESH_THUMBNAIL = False
 """
-C:/python26/python.exe "C:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
+C:/python2x/python.exe "C:/qvisten_pipeline/qshot-dev/qshot/entities/version/scan_folders_command_4.py"
 solan2 comp ALL
 
 
@@ -80,13 +80,13 @@ def go_baby(projects, steps=None, shotnames=None,
 ##import subprocess
 ##def scan_movies(self, *x):
 ##	from qshot import Path
-##	cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
+##	cmd = 'C:/Python2x/python.exe ' + qshot.ROOT + '/api/movie.py ' + self.config_page['projectname']
 ##	process = subprocess.Popen(cmd)
 ##	process.communicate()
 ##
 ##def convert_quicktimes(self, *x):
 ##	from qshot import Path
-##	cmd = (r'C:\Python26\python.exe '
+##	cmd = (r'C:\Python2x\python.exe '
 ##           r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
 ##        % self.config_page['projectname']
 ##	bat = Path().tempfile(suffix='.bat').write(cmd)
@@ -108,12 +108,12 @@ if __name__=='__main__':
 ##			import subprocess
 ##			from qshot import Path
 ##
-##			cmd = 'C:/Python26/python.exe ' + qshot.ROOT + '/api/movie.py solan2'
+##			cmd = 'C:/Python2x/python.exe ' + qshot.ROOT + '/api/movie.py solan2'
 ##			process = subprocess.Popen(cmd)
 ##			process.communicate()
 ##			print 'UPDATED MOVIES'
 ##
-##			cmd = (r'C:\Python26\python.exe '
+##			cmd = (r'C:\Python2x\python.exe '
 ##				   r'c:\qvisten_pipeline\qshot_beta_schmeta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py knutsen')
 ##			process = subprocess.Popen(cmd)
 ##			process.communicate()
@@ -140,7 +140,7 @@ if __name__=='__main__':
 ##			print ' FAILWHALE!', stderr
 ##	#process.communicate()
 
-##	cmd = (r'C:\Python26\python.exe '
+##	cmd = (r'C:\Python2x\python.exe '
 ##		   r'c:\qvisten_pipeline\qshot_beta_schmeta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py knutsen')
 ##	#process = subprocess.Popen(cmd)
 ##	#process.communicate()

@@ -1441,7 +1441,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 				asscol.refresh_sidebar_after_adding_new_asset_type(self)
 
 		import qshot.gui.create_entities as cr
-		gui = cr.show_dialog(self.widget, self.page_type, project=self.projectname)
+		gui = cr.show_dialog(self.widget, self.page_type,
+		                     project=self.projectname, app=self.APP)
 		gui.after_save.connect(after_save)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
