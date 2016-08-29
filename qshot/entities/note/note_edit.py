@@ -358,7 +358,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if self.config_page['page_type'] == 'Ticket':
 			return
 
-		projectname = entity['project']['code']
+		projectname = entity['projectname']
 		entity_type = entity['entity_type']
 		if entity_type=='Cut':
 			entity_type = 'Shot'
@@ -547,7 +547,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._note_values = note
 		self._last_shown_note_values = note
-
 # Dec 2, 2015
 ##		self.check_for_unsaved_changes()
 
@@ -558,6 +557,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.gui.f_note_id.setText(str(note['id'])) # QtGui.QApplication.processEvents()
 		self.set_create_note_mode('read_note', caller='NoteEditArea.load_note_in_form 1') # uh
 
+		# set imput widgets text
 		for k, v in note.items():
 			if k=='created_at' and isinstance(v, dt.datetime):
 				v = v.strftime('%a, %b %d')
@@ -569,7 +569,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				field = self.gui.f_content_edit
 			if field:
 				qth.setValue(field, v, blockSignals=True)
-
+		# set ste[p/type button icons
 		icon_type, icon_status, icon_step = None, None, None
 		if note:
 			icon_type = note_cell._ICONS['type'].get(note['type'])
@@ -601,11 +601,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.gui.button _step.setIcon(QtGui.QIcon())
 		self._refresh_step_menu(note)
 
-		if note.get('replies'):
-			self.load_replies(note['replies'])
-		else:
-			for box in self.reply_boxes:
-				box.hide()
+##		#if note.get('replies'):
+		self.load_replies(note.get('replies',[]))
+##		else:
+##			for box in self.reply_boxes:
+##				box.hide()
 
 		self.gui.f_subject_edit.CREATING_NOTE_HACK = False
 
@@ -614,10 +614,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def load_replies(self, replies):
 		"""Renamed from NOTEEDIT_load_replies"""
-		if not replies:
-			self._log.debug('no replies;cancel load_replies()')
-			#self.set_mode('replies', False)
-			return
+##		if not replies:
+##			self._log.debug('no replies;cancel load_replies()')
+##			#self.set_mode('replies', False)
+##			return
 		self._log.info('')
 ##		self.set_mode('replies', True)
 
@@ -639,10 +639,12 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
 
+		# first hide and clear reply boxes
 		for box in self.reply_boxes:
-			#box.hide()
+			box.hide()
 			box.gui.f_content.setPlainText('')
-##
+
+		# then show those that we need and fill
 		for i, reply in enumerate(replies):
 			self.reply_boxes[i].show()
 			gui = self.reply_boxes[i].gui

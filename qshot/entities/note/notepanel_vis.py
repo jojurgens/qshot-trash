@@ -7,6 +7,7 @@ if 1:
 		"""Renamed from scratch.set_create_note_mode"""
 		#self.__debug('')
 		panel, gui = self.parent().parent(), self.gui
+		isNotePage = self.config_page['page_type']=='Note'
 
 		# validate state and set combo
 		if isinstance(state, bool):
@@ -18,7 +19,7 @@ if 1:
 			raise qshot.ArgumentError('state=%s' % state)
 		qth.setComboValue(gui.combo_state, state, True)
 
-		self.DADDY.newNoteBox.setVisible(state!='no_entity')
+		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
 		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity'):

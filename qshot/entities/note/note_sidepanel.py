@@ -192,9 +192,9 @@ class NoteWidget(note_widgets._NoteWidget):
 			name = '_'.join(linked_entity['code'].split('_')[:-1])
 			label.setText("Notes on %s \n'%s'" \
 			              % (linked_entity['linked_entity']['entity_type'], name))
-		elif link_type == 'Note':
+		elif link_type == 'Note' and linked_entity:
 			label.setText("Notes on %s \n'%s'" % (linked_entity['linked_entity_type'],
-			                                      linked_entity['link_code']))
+		                                          linked_entity['link_code']))
 		elif not linked_entity:
 			label.setText('fuck you, bitch')
 		elif linked_entity['entity_type'] == 'Cut':
@@ -292,19 +292,20 @@ class NoteWidget(note_widgets._NoteWidget):
 		# correct, so leave it for now.
 		self._log.info('reloadNotes %s'%current_note_id)
 
-		# This is called after saving
-		if self.config_page['page_type']=='Note':
-			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
-			# select same same row; so that saved note is loaded in form.
-			# Original comment here said reload 'after saving Reply' - no idea what
-			# that means
-			import qshot.sql.model as m
-			current_note = Note.find_one(Note.id==current_note_id,
-						                 joinedload=['replies'])
-			self.GRID.load([current_note.extract()])
-			# removed 2.3.9 2015-09-01:
-			## self.GRID.select_rows_by_id([current_note_id])
-			return
+##		# This is called after saving
+##		if self.config_page['page_type']=='Note':
+##			# When in NoteWidget on Note page, reload hidden Note SidePanel grid and
+##			# select same same row; so that saved note is loaded in form.
+##			# Original comment here said reload 'after saving Reply' - no idea what
+##			# that means
+##			import qshot.sql.model as m
+##			current_note = Note.find_one(Note.id==current_note_id,
+##						                 joinedload=['replies'])
+##			#self.GRID.load([current_note.extract()])
+##			self.GRID.load_notes(notes, selectRows=current_note_id)
+##			# removed 2.3.9 2015-09-01:
+##			## self.GRID.select_rows_by_id([current_note_id])
+##			return
 
 		# just fetch all notes again
 		# tightly coupled hackshit
@@ -378,7 +379,7 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
-			self.mainLayout.addWidget(self.note_edit_0_frame)
+			self.mainLayout.addWidget(self.edit_area)
 		else:
 			self.splitter = note_widgets._Splitter(self)
 			self.splitter.GRID = self.GRID.CONTROLLER.gridView
@@ -500,12 +501,14 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _grid_on_load_callback_hack(self, closed_notes_count):
 		self._log.debug('')
-		self.show_closed_notes_checkBox.setText(
-			'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
+		if hasattr(self, 'show_closed_notes_checkBox'):
+			# closed notes checkBox is not visible in Note page's panel
+			self.show_closed_notes_checkBox.setText(
+				'Show %i closed note%s' % (closed_notes_count, ['','s'][closed_notes_count>1]))
 
-		# Make sure the Show closed notes checkBox is visible.
-		# It was being hidden by showhide_all() when all notes are closed
-		self.show_closed_notes_checkBox.setVisible(True)
+			# Make sure the Show closed notes checkBox is visible.
+			# It was being hidden by showhide_all() when all notes are closed
+			self.show_closed_notes_checkBox.setVisible(True)
 
 	def __state(): pass
 

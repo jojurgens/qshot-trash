@@ -115,7 +115,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		self.updateGeometry()
 
 	def isDirty(self):
-		return self.toPlainText() and self.toPlainText() != self._placeholderText
+		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
 
 	def placeholderText(self):
 		return self._placeholderText
