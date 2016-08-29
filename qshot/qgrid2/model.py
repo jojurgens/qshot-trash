@@ -670,11 +670,7 @@ class TreeModel(_TreeModelCore):
 	def setupModelData(self, caller=''):
 		self.__debug('')
 		caller += 'Mod.setupModelData > '
-		if qshot.STORE_REFACTOR:
-			import store2 as store
-		else:
-			import store
-
+		import store
 		reload(store)
 		self.store = store.GroupingStore(self.DATA, self.rootItem,
 	                                     self.modelGroupBy2, self.COLUMNS)
@@ -953,7 +949,7 @@ def _demo(standalone=False):
 ##	m.ModelTest(grid.model())
 
 	# Set grouping AFTER installing ModelTest
-	#grid.setGroupingNEW('group')
+	grid.setGroupingNEW('group')
 
 	l.addLayout(grid.mainLayout)
 	l.addWidget(butt)

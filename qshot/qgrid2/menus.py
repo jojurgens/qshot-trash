@@ -216,9 +216,10 @@ class ViewMenu(BaseMenu):
 
 
 		# GRID SETTINGS
+		settings = (self.APP_HACK.global_config.savedQsettings.get('qgrid',{})\
+		            if self.APP_HACK else {})
 		actionGroup_click = QtGui.QActionGroup(self, enabled=True)
 		actionGroup_click.setExclusive(True)
-		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
 		ac1 = qth.makeAction(self, 'Single Click to Edit',
 		                     lambda: self.sig_setGlobalGridOption.emit('singleClickEdit', True),
 		                     actionGroup = actionGroup_click,

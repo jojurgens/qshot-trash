@@ -414,7 +414,8 @@ class Controller(QtCore.QObject):
 			sortBy = self.getSort(),
 			groupBy = self.grouping(),
 			gridConfig = self.gridConfig, # merge
-		    objectName = self._name
+		    objectName = self._name,
+		    MEGA = self.APP
 		)
 		if self.savedSettings.get('currentView'):
 			args['initialView'] = self.savedSettings['currentView']

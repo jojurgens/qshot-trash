@@ -146,7 +146,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		# store the arguments to each call to self.load(), so that we can
 		# auto load the correct content whenever user changes tab
-		self._last_load_data = {}
+		self._lastLoadData = {}
 		self.currentChanged.connect(self._on_current_changed)
 
 		tm = time.time()
@@ -256,8 +256,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		"""Load data after switching tabs."""
 		# TODO 2015-02-23: This isn't actually needed once initial load is done
 		# TODO 2015-02-23: Fix when expanding previously hidden subtabs
-		if self._last_load_data:
-			self.load(**self._last_load_data)
+		if self._lastLoadData:
+			self.load(**self._lastLoadData)
 
 
 	def LOAD(self, func, *args, **kwargs):
@@ -267,8 +267,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def load(self, data, projectname='', seqname='', what='', caller=''):
 		self.__debug('len(data)=%s, projectname=%s, seqname=%s, what=%s' \
 				     % (len(data), projectname, seqname, what))
-		self._last_load_data = {'data':data, 'projectname':projectname,
-				                'seqname':seqname, 'what':what}
+		self._lastLoadData = {'data':data, 'projectname':projectname,
+		                      'seqname':seqname, 'what':what}
 
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
