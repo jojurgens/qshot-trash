@@ -400,10 +400,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def __gui_state(): pass
 
-	def set_mode(self, what, state):
-		"""Renamed from NOTEEDIT_set_mode"""
-		self
-
 	def isCreating(self):
 		self._log.debug('')
 		if self.DADDY.newNoteBox.f_subject.text() != ''\
@@ -615,13 +611,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def load_replies(self, replies):
-		"""Renamed from NOTEEDIT_load_replies"""
-##		if not replies:
-##			self._log.debug('no replies;cancel load_replies()')
-##			#self.set_mode('replies', False)
-##			return
 		self._log.info('')
-##		self.set_mode('replies', True)
 
 		# -------------------------------------------------------------
 		def _add_replybox(self):
@@ -713,7 +703,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def add_reply(self):
 		"""Renamed from scratch.add_reply"""
 		self._log.debug('')
-		self.set_mode('add_reply', True)
 		self.gui.add_reply_textedit.setFocus(True)
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
