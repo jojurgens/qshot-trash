@@ -970,9 +970,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self._log.info('')
 		import qshot.sql.model as m # lazy import
+		self.DADDY.setBusy(True)
 		self.setUpdatesEnabled(False)
 
-		self.set_mode('view', False)
 		current_node_id = self._note_values['id']
 		reply_text = self.gui.add_reply_textedit.toPlainText()
 		if not reply_text:
@@ -1002,8 +1002,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.signal_reply_saved.emit(self._note_values['id'],
 				                     reply_id, 'NOTEEDIT_saveReply')
 
+		# this isnt working properly
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
+
 		self.setUpdatesEnabled(True)
 
 		self.send_reply_mail(reply_text, reply_id)

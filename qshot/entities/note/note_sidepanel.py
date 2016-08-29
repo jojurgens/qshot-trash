@@ -273,10 +273,12 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def openNote(self): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
+		self.setUpdatesEnabled(False)
 		note = self.box._note_values
 		self.APP.notes.open_note(note)
 		self.reloadNotes(note['id'], 'NoteWidget.openNote')
 		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
+		self.setUpdatesEnabled(True)
 
 
 	def reloadNotes(self, current_note_id=None, caller=''): # 2.5/3.0 sync 2015-09-03
@@ -332,8 +334,20 @@ class NoteWidget(note_widgets._NoteWidget):
 		                                                   replies=True)
 		self.clearNotes()
 		self.GRID.load_notes(notes, selectRows=current_note_id)
+		self.setBusy(False)
+
 		# todo: What if reloading after closing notes and closed notes aren't
 		# visible. Select next in list?
+
+	def setBusy(self, state):
+		if state:
+			self.setUpdatesEnabled(False)
+			self.setCursor(Qt.BusyCursor)
+			QtCore.QTimer.singleShot(1000, lambda: self.setBusy(False))
+		else:
+			self.setUpdatesEnabled(True)
+			self.setCursor(Qt.ArrowCursor)
+
 
 	def clearNotes(self, caller=''):
 		self._log.debug('')
