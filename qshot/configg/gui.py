@@ -112,6 +112,10 @@ elif SCHEME == 'motif':
 look = scheme.look
 COLORS = scheme.look.colors
 
+layoutPrefs = {
+    'accordionItemMargins': (10,6,10,15) # ltrb - 6 6 6 6
+}
+
 blueButton = """QPushButton {
 	padding: 4px;
     padding-left:4px;

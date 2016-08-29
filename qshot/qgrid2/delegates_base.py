@@ -47,6 +47,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 	'''
 	__debug = register_logger(_LOGNAME+'GridDelegate').debug
 	_pixmapCache = QtGui.QPixmapCache
+	_cachedColors = {}
+
 	def __init__(self, parent,
 	             columnSingle = None,
 	             delegateConfig = None,
@@ -95,10 +97,33 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		except Exception as err:
 			print 'GridDelegate.aboutToBeDestroyed() -', err
 
+	gridColors2016 = {'colors_updated_by_gui': False,
+	                  'gridLines': (47, 47, 47),
+	                  'groupRowBackground': (33, 33, 33),
+	                  'groupRowLine': (72, 100, 178),
+	                  'hoverCells': (62, 76, 52),
+	                  'light:rowHover': (255, 251, 209),
+	                  'light:rowSelected': (218, 234, 254),
+	                  'note:rowDark': (218, 234, 254),
+	                  'note:rowLight': (255, 251, 209),
+	                  'rowDark':  (47, 47, 47),
+	                  'rowLight': (53, 53, 53),
+	                  'rowHover': (36, 50, 87),
+	                  'rowSelected': '#394a68',
+	                  'rowSelectedBlue': (1, 1, 1),
+	                  'text': (220, 220, 220)}
+	#gridColors2016 = {}
 	def cachedColors(self, color=''):
-		gridColors = config_gui.look['colors']['grid']
-		if not hasattr(self, '_cachedColors') or gridColors['colors_updated_by_gui']:
-			self._cachedColors = {
+		if self.gridColors2016:
+			gridColors = self.gridColors2016
+		else:
+			gridColors = config_gui.look['colors']['grid']
+
+		#self.__class__._cachedColors = {}
+		if not self._cachedColors or gridColors['colors_updated_by_gui']:
+			#reload(config_gui)
+			gridColors = config_gui.look['colors']['grid']
+			self.__class__._cachedColors.update({
 				  'rowSelected':     Color2(gridColors['rowSelected']),
 				  #'rowHover':        Color2(gridColors['rowHover']),
 				  'rowHover':        Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
@@ -107,6 +132,10 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				  'textDimmed':      QtGui.QColor(175,175,175),
 
 				  'rowLightRefactor': Color2(gridColors['rowLight']),
+
+				  'groupRowBackground': Color2(gridColors['groupRowBackground']).qcolor,
+				  'groupRowLine': Color2(gridColors['groupRowLine']).qcolor,
+
 				  'rowDarkRefactor':  Color2(gridColors['rowDark']),
 
 				  'note:rowLight': Color2(gridColors['rowLight']),
@@ -115,7 +144,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				  'gridLines':        Color2(gridColors['gridLines']),
 				  'textDimmed':       QtGui.QColor(175,175,175),
 				  'veryDimmed':       QtGui.QColor(140,140,140)
-				}
+				})
 			# hard coded hack to use lighter hover and selection colors if light gui
 			if gridColors['rowDark'][0] > 150 or gridColors['rowDark'][0] > 150:
 				self._cachedColors['rowHover'] = Color2(gridColors['light:rowHover'])
@@ -622,13 +651,6 @@ class BaseDelegate(GridDelegate):
 	_groupRow_textOffset_top = 10
 	_groupRow_height = 35
 
-	if qshot.SCHEME == 'light':
-		_groupRow_color = (200,200,200)
-		_groupRow_lineColor = (172,200,178)
-	else:
-		_groupRow_color = (45,45,45)
-		_groupRow_lineColor = (72,100,178)
-
 	def paintGroupRow(self, painter, option, index, cell):
 		""" painter(painter: QPainter, option QStyleOptionViewItem,
 		            index: QModelIndex) -> None
@@ -646,7 +668,7 @@ class BaseDelegate(GridDelegate):
 			    option.rect.width(), option.rect.height()
 
 			darkRect = QtCore.QRect(x, y+10, w, h-10)
-			painter.fillRect(darkRect, QtGui.QColor(*self._groupRow_color))
+			painter.fillRect(darkRect, self.cachedColors('groupRowBackground'))
 
 			self._doc = QtGui.QTextDocument(self) # resuse?
 			self._doc.setTextWidth(w)
@@ -657,7 +679,7 @@ class BaseDelegate(GridDelegate):
 			text = model.data(index, QtCore.Qt.DisplayRole)
 			self._doc.setHtml(text)
 
-			pen = QtGui.QPen(QtGui.QColor(*self._groupRow_lineColor)) # light if light theme
+			pen = QtGui.QPen(self.cachedColors('groupRowLine')) # light if light theme
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			#painter.drawLine(x, h-1, w, h-1)

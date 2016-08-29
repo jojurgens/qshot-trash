@@ -38,7 +38,7 @@ from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.configg.gui as config_gui
 import qshot.icons2 as qicons
 WHITE = config_gui.SCHEME=='light'
-from qshot.configg.gui import look
+from qshot.configg.gui import look, layoutPrefs
 COLORS = look['colors']['accordion']
 
 LOGALOT = False
@@ -66,7 +66,7 @@ class AccordionItem(QGroupBox):
 
 		# create the layout
 		layout = QVBoxLayout()
-		layout.setContentsMargins( 6, 6, 6, 6 )
+		layout.setContentsMargins(*layoutPrefs['accordionItemMargins'])
 		layout.setSpacing( 0 )
 		layout.addWidget( widget )
 

@@ -10,25 +10,32 @@ TRUE_IRIS_BLUE = (3,180,204)
 
 
 DARKEST = qshot.SCHEME=='darkest'
+_BASE = 55
 _WINDOW = 65
 
+if DARKEST:
+	_BASE = 40
+	_WINDOW = 55
+
 _COLORS = {
-    'base': 55,
+    'base': _BASE,
     'window': _WINDOW,
     'text': 220,
     'gridRowLight': (_WINDOW,  _WINDOW,  _WINDOW),
-    'gridRowDark':  (_WINDOW-8,_WINDOW-8,_WINDOW-8),
-    'gridRowLines': (_WINDOW-8,_WINDOW-8,_WINDOW-8)
+    'gridRowDark':  (_WINDOW-5,_WINDOW-5,_WINDOW-5),
+    'gridRowLines': (_WINDOW-8,_WINDOW-8,_WINDOW-8),
+    #'viewBackground': _BASE,
+    #'groupHeader': (_BASE, _BASE, _BASE+5)
 }
 
-if DARKEST:
-	_COLORS.update({
-	    'base': 37,
-	    'window': 55,
-	    'gridRowLight':(55,55,55),
-	    'gridRowDark': (50,50,50),
-	    'gridRowLines': (48,48,48)
-	})
+##if DARKEST:
+##	_COLORS.update({
+##	    'base': 40,
+##	    'window': 55,
+##	    'gridRowLight':(55,55,55),
+##	    'gridRowDark': (50,50,50),
+##	    'gridRowLines': (48,48,48)
+##	})
 
 _COLORS['text'] = 220
 
@@ -84,7 +91,7 @@ look = sdict(**{
         'highlight': (57,81,114),# same as grid.rowSelectedBlue
 
         'viewHighlight': (72,78,94),# focus border on grids
-        'viewBackground': 45 if DARKEST else 60,# QTreeView, the part with no rows
+        'viewBackground': 47,# QTreeView, the part with no rows
         'viewButtonText': (222,1,1),# not in use
 
         'grid': {
@@ -99,6 +106,10 @@ look = sdict(**{
 	        'rowHover':    (36,50,87),
 	        'hoverCells':  (62,76,52),
 
+            #'groupRowBackground': (35,40,45),
+            'groupRowBackground': (33,33,33),
+            'groupRowLine': (72,100,178), #(110,192,255),
+
             'note:rowLight': (255,251,209),
             'note:rowDark':  (218,234,254),
 
@@ -109,15 +120,14 @@ look = sdict(**{
             'colors_updated_by_gui': False,
 	    },
 
-
         'accordion':{
             'show_border':     _NOISY,
             'border_color':    11,
             'fill_header':     True,
             'headerColor':     (33,33,33) if DARKEST else (50,50,50),# w (136,201,134)
+            'highlightColor':  (110,192,255),
             'borderColor':     (58,58,58),# w (136,201,134)
             'textColor':       (200,200,200),# w (93,174,90)
-            'highlightColor':  (110,192,255),
             'textColor_disabled': (150, 150, 150),
         },
 
@@ -362,6 +372,7 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False):
 				               .replace('[QHEADER_COLOR]',    css_color(c.button))\
 				               .replace('[QHEADER_TEXTCOLOR]',css_color(c.text))\
 		                       .replace('[DARK_TAB_LINE]',   dark_tab_line)
+		#stylesheet += 'QWidget { background-color: rgb(55,55,55);}'
 		return stylesheet
 	else:
 		return css.APPLICATION_STYLESHEET + css.TABWIDGET_STYLESHIT

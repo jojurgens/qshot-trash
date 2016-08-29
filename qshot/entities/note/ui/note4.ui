@@ -572,10 +572,6 @@
             <property name="acceptDrops">
              <bool>true</bool>
             </property>
-            <property name="styleSheet">
-             <string notr="true">background-color: rgb(60, 60, 60);
-border: 1px solid rgb(45,45,45);</string>
-            </property>
             <property name="frameShape">
              <enum>QFrame::NoFrame</enum>
             </property>
@@ -812,7 +808,7 @@ border: 1px solid rgb(45,45,45);</string>
  QPushButton:pressed {background-color: rgb(121,121,121);}</string>
                  </property>
                  <property name="text">
-                  <string>Save</string>
+                  <string>Fuck</string>
                  </property>
                  <property name="flat">
                   <bool>true</bool>
@@ -1064,10 +1060,6 @@ QPushButton::menu-indicator {
                       <horstretch>0</horstretch>
                       <verstretch>0</verstretch>
                      </sizepolicy>
-                    </property>
-                    <property name="styleSheet">
-                     <string notr="true">background-color: rgb(60, 60, 60);
-border: 1px solid rgb(45,45,45);</string>
                     </property>
                     <layout class="QVBoxLayout" name="_verticalLayout_5">
                      <property name="spacing">
@@ -1540,7 +1532,7 @@ border: 1px solid rgb(45,45,45);</string>
           <string notr="true">color: rgb(173, 173, 173);</string>
          </property>
          <property name="text">
-          <string>cunt</string>
+          <string>piss</string>
          </property>
         </widget>
        </item>
