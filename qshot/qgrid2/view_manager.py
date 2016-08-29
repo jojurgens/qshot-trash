@@ -27,6 +27,7 @@ class ViewManager(object):
 	             setupLayout = True,
 	             initialView = 'gridView',
 	             objectName = '',
+	             MEGA = None,
 	             **kwargs):
 		self.__debug('')
 		#assert parent is not None # oh but why
@@ -35,6 +36,7 @@ class ViewManager(object):
 		self._parent = parent
 		self.classes = classes
 		self.controller = controller
+		self.APP = MEGA
 
 		self.gridConfig = gridConfig
 
@@ -63,7 +65,8 @@ class ViewManager(object):
 			'classes': self.classes,
 			'model': self.controller.MODEL,
 		    'gridConfig': self.gridConfig,
-		    'objectName': self._objectName
+		    'objectName': self._objectName,
+		    'MEGA': self.APP
 			}
 		self.gridView = self.classes['View'](**args)
 

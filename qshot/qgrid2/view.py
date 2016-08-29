@@ -1362,7 +1362,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		         classes = None,
 		         model = None,
 
-		         app = None,
+		         MEGA = None,
 		         groupBy = None,
 		         sortBy=None,
 
@@ -1383,7 +1383,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		_ViewBase.__init__(self, **loc)
 
 		self.__debug('')
-		self.APP_HACK = app or qshot._get_app_from_parent(parent)
+		self.APP_HACK = MEGA or qshot._get_app_from_parent(parent)
 		self.DELEGATE_WITH_EDITOR = None
 
 		self.setModel(model)
@@ -1461,8 +1461,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		AnyKeyPressed	Editing starts when any key is pressed over an item.
 		AllEditTriggers	Editing starts for all above actions.
 		"""
-		settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
-		singleClick = settings.get('singleClickEdit', False)
+		if self.APP_HACK:
+			settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
+			singleClick = settings.get('singleClickEdit', False)
+		else:
+			singleClick = False
 		if singleClick:
 			self.setEditTriggers(QtGui.QAbstractItemView.CurrentChanged)
 		else:
