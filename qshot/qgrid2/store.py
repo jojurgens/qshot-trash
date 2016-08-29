@@ -11,44 +11,41 @@ import qshot.loggers
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
-from UserList import UserList
-import UserString
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
-
-
 class DepracationCheck(Exception):
 	"""If this is raised, it means soomething is till in use"""
 
 class RowStore(object):
-	def __init__(self, items, displayData, rootItem, columns, caller):
+	def __init__(self, items, displayData, columns):
 		"""
 		:param items: I think this is supposed to be used when initing child
 		              stores - probably not implemented yet.
 		:param displayData: ``data.DisplayData`` instance
-		:param rootItem: ``model.RootItem``
 		:param columns: ``columns.ColumnList``
 		"""
-		if items:
-			# items: pass existing items and reuse them instead of creating
-			# from scratch all the time. Not implemented, I think
-			raise DepracationCheck('gottit')
-
 		self.displayData = displayData
-		self.data = self.items = []
 		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
 
-		if not items:
-			self.items = self.createItems()
+		if items:
+			# items: pass existing items and reuse them instead of creating
+			# from scratch all the time. Not implemented, I think
+			#raise DepracationCheck('gottit')
+			self.items = items
 		else:
-			raise DepracationCheck('hey, this has happened')
-			#self.items = items
+			self.items = self.createItems()
 		try:
 			self.items_by_id = dict((x._sourceData_['id'], x) for x in self.items)
 		except:
 			self.items_by_id = 'ERROR'
+
+	def clear(self):
+		self.items[:] = []
+
+		def __len__(self):
+			return len(self.data)
 
 
 	def createItems(self):
@@ -186,7 +183,11 @@ class RowStore(object):
 
 		#-----------------------------------------------------------------------
 		# Overwrite the args['parent']'s existing childItems with the sorted list
-		args['parent'].childItems = sortedList
+		#args['parent'].childItems = self # refactor hack
+		if qshot.STORE_REFACTOR:
+			self.items = sortedList # refactor
+		else:
+			args['parent'].childItems = sortedList
 
 
 
@@ -209,7 +210,7 @@ class SimpleStore(object):
 			self.load()
 
 	def load(self):
-		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS)
+		self.mainStore = RowStore(None, self.DATA, self.COLUMNS)
 
 		for i, item in enumerate(self.mainStore.items):
 			# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
@@ -243,10 +244,15 @@ class GroupingStore(object):
 
 
 	def load(self):
-		self.mainStore = RowStore(None, self.DATA, self.rootItem, self.COLUMNS, 'GroupingStore.load')
+		self.mainStore = RowStore(None, self.DATA, self.COLUMNS)
 
 		if not self.modelGroupBy2:
-			self.setupNoGrouping()
+			if qshot.STORE_REFACTOR:
+				self.rootItem.setStore(self.mainStore)
+			else:
+				for i, item in enumerate(self.mainStore.items):
+					# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
+					self.rootItem.insertItem(item, self.rootItem, position=i)
 		else:
 			self.setupGrouping()
 		self
@@ -261,10 +267,13 @@ class GroupingStore(object):
 		return True
 
 
-	def setupNoGrouping(self):
-		for i, item in enumerate(self.mainStore.items):
-			# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
-			self.rootItem.insertItem(item, self.rootItem, position=i)
+##	def setupNoGrouping(self):
+##		if qshot.STORE_REFACTOR:
+##			for item in self.mainStore.items:
+##				item.parentItem = self.rootItem
+##			for i, item in enumerate(self.mainStore.items):
+##				# 2016-01-02 - we DON'T use standard TreeItem.insertChildren method
+##				self.rootItem.insertItem(item, self.rootItem, position=i)
 
 
 	def setupGrouping(self, caller='GroupingStore'):
@@ -313,10 +322,16 @@ class GroupingStore(object):
 ##			for c in children_sorted: # sort here?
 ##				groupItem.appendChild(c)# = groupEntry['children'].values()
 
-			groupItem.childItems = groupEntry['children'].values()
-			for c in groupItem.childItems:
+			if qshot.STORE_REFACTOR:
+				store_hack = RowStore(groupEntry['children'].values(), None, self.COLUMNS)
+				groupItem.setStore(store_hack)
+			else:
+				groupItem.childItems = groupEntry['children'].values()
+
+			for c in groupItem.childItems: # store_hack.items
 				c.groupLevel = groupItem.groupLevel + 1
-				c.setParent(groupItem)
+				if not qshot.STORE_REFACTOR:
+					c.setParent(groupItem)
 
 	def setupModelData_addGroupRow(self,
 		                           groupKey,
