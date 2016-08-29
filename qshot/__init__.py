@@ -16,7 +16,7 @@ import sys as _sys
 def __QSHOT_VERSION(): pass
 
 import qshot.startup as _startup
-from qshot.startup import (LoggedInUser, get_environment,
+from qshot.startup import (LoggedInUser, get_environment, setup_ipython,
                            USERNAME, HOSTNAME, EXECUTABLE, STANDALONE,
                            _SESSION, ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            NO_SPLASHSCREEN, DEV, LOCATION, setup_ipython)

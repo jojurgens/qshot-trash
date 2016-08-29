@@ -153,6 +153,7 @@ if RAW_INPUT:
 #-------------------------------------------------------------------------------
 
 if __name__=='__main__':
+	print __file__
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
@@ -187,7 +188,7 @@ if __name__=='__main__':
 		print '-'*50
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(dupes)
-		raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
+		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete them manually from Qshot.\nPress Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
@@ -271,6 +272,7 @@ class TripletexReader(object):
 		
 		if self._critical_errors():
 			return
+		self._warnings()
 
 		tasks = self._make_summary()
 		self.tasks = TaskList(tasks)
@@ -411,6 +413,19 @@ class TripletexReader(object):
 
 		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
 
+	def _warnings(self):
+		warns = []
+		for x in self.logentries_resolved:
+			if x._warnings:
+				warns.extend(x._warnings)
+		if warns:		
+##			print '*'*100
+##			print '\nWARNINGS:'
+##			print '\n'.join(warns)
+##			print '*'*100
+			warnings.warn('None-critical errors - some tasks may not be imported correctly. Please see the script output for details')
+
+
 	def _critical_errors(self):
 		if any([x._critical_errors for x in self._task_timelogs]):
 			errors = []
@@ -431,6 +446,7 @@ class TimeLogEntry(sdict):
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
+		self._warnings = []
 		self._step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		self._tasks_unresolved = []
@@ -504,7 +520,19 @@ class TimeLogEntry(sdict):
 		self._words_unresolved = []
 		for w in words:
 			if ':' in w:
-				entity, hours = [x.strip() for x in w.lower().split(':')]
+				splat = [x.strip() for x in w.lower().split(':')]
+				if len(splat)==2:
+					entity, hours = splat
+				else:
+					print '*'*80
+					print 'WARNING'
+					print u"    Failed to parse comment entry '%s' in line %s. The comment will be ignored." % (x, self._row_number)
+					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
+					print "    User comment: '%s'",self[COMMENT].strip()
+					#print '   ',splat
+					entity, hours = w, None
+					self._warnings.append(u"Failed to parse comment entry '%s' in line %s" % (x, self._row_number))
+					print '*'*80
 			else:
 				entity, hours = w, None
 			if entity.endswith(self._step):
@@ -830,7 +858,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
 ##				GODDAMN_PRINTING(updates_text[-1])
-				if round(dbtask.bid_days, 4) != round(bid_days, 4):
+				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
 					ADD_BATCH(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
 					
@@ -998,6 +1026,7 @@ def main():
 
 if __name__=='__main__':
 	import time
+	main()
 	try:
 		main()
 	except Exception as err:

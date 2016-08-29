@@ -1,5 +1,5 @@
-3.0-beta16b
-3.0-beta16b
+3.0-beta16c
+3.0-beta16c
 doc:3.0-beta11
 released:2025-xx-xx
 
