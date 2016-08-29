@@ -621,7 +621,7 @@ class NoteGrid(grid.Grid):
 			return
 
 		if selectRows:
-			self.select_rows_by_id(selectRows, emit_selection_changed=True)
+			self.select_rows_by_id(selectRows, emit_selection_changed=True, highlight=1000)
 		elif selectDefaultRow:
 			self.select_default_row()
 

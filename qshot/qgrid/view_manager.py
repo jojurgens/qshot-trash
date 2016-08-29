@@ -374,7 +374,7 @@ class ViewManager(object):
 			return []
 
 		# OFF FOR NOW
-		highlight = 0
+		#highlight = 0
 		if highlight:
 			for it in items:
 				for cell in it.itemData:
@@ -382,7 +382,7 @@ class ViewManager(object):
 					                   duration=highlight)
 
 		view.clearSelection(blockSignals=True)
-		if limit is None or indexes <= limit:
+		if limit is None or len(indexes) <= limit:
 			view.selectRows(indexes, blockSignals=not emit_selection_changed)
 		return indexes
 
