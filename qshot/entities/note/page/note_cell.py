@@ -366,6 +366,10 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		columnCode = cell._columnConfig['code']
 		fontColor = self.cachedColors()['fontColor']
 
+		if cell.highlighted:
+			backgroundBrush = QtGui.QBrush(QtGui.QColor(*cell.highlight_color))
+			return fontColor, backgroundBrush
+
 		HOVER = self.delegateConfig['hoverRows']\
 		    and (option.state & QtGui.QStyle.State_MouseOver)\
 		    and not (isinstance(cell.value, dict) and 'filmstrip' in cell.value)

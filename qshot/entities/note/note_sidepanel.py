@@ -30,6 +30,8 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 LOG = register_logger(get_logname(__file__)).debug
 
+DEBUG_COLORS = False
+
 def qvBoxLayout(parent, objectName):
 	lay = QtGui.QVBoxLayout(parent)
 	lay.setObjectName(objectName)
@@ -110,7 +112,9 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __init__(self, parent, config_page, MEGA, DEMO=False):
 		self._log.info('')
 		super(NoteWidget, self).__init__(parent)
-		self.setObjectName('NoteWidget')
+		self.name = config_page['name']+'/NoteWidget'
+		self.setObjectName(self.name+'-kwu78')
+
 		assert MEGA not in (None, False, True)
 		self.APP = MEGA
 
@@ -122,7 +126,8 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.config_page = config_page
 
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
-		if qgui.note_space:
+		#if qgui.note_space:
+		self.setContentsMargins(0,0,0,0)
 			self.mainLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.mainLayout)
 		self.build()
@@ -342,20 +347,28 @@ class NoteWidget(note_widgets._NoteWidget):
 	def build(self): # gui
 		self._log.debug('')
 		self.headerWidget = NotePanelHeader(self)
+		if DEBUG_COLORS:
+			self.headerWidget.setStyleSheet('background:pink')
+			self.setStyleSheet('background:grey')
+			self.headerWidget.setStyleSheet('background:yellow')
+
 		self.GRID = self._build_grid()
 
 		if self.config_page['page_type'] != 'Note':
 			splitterTopFrame = note_widgets._NoteWidget(self)
-			splitterTopFrame.setObjectName('splitterTopFrame')
+			splitterTopFrame.setObjectName(self.name+'/splitterTopFrame-2393h')
 			splitterTopLayout = qvBoxLayout(None, 'splitterTopLayout')
 			splitterTopFrame.setLayout(splitterTopLayout)
 			splitterTopLayout.addWidget(self.headerWidget)
 			splitterTopLayout.addWidget(self.GRID.CONTROLLER.gridView)
-			#splitterTopFrame.setStyleSheet('background-color:orange')
+			splitterTopFrame.setContentsMargins(0,0,0,0)
+			splitterTopLayout.setContentsMargins(0,0,0,0)
+			if DEBUG_COLORS:
+				splitterTopFrame.setStyleSheet('background-color:orange')
 
 			cb = self.show_closed_notes_checkBox = \
 				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
-			cb.setObjectName('show_closed_notes_checkBox')
+			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
 			splitterTopLayout.addWidget(cb)
 			cb._alwaysHide = self.config_page['page_type'] == 'Note'
 			cb.clicked[bool].connect(self.toggleShowClosedNotes)
@@ -368,12 +381,11 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.newNoteBox = fuckfactor.NewNoteBox(self, None, None)
 		self.newNoteBox.enterKeyPressed.connect(lambda: self.box.save_note(creating_new=True))
 		self.newNoteBox.subjectEdited.connect(lambda x: self.edit_area._setStepFromSubject(x))
-		self.newNoteBox.setObjectName('NewNoteBox')
+		self.newNoteBox.setObjectName(self.name+'/NewNoteBox-2d92n')
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
 		self.widgets.update({
-				'button_add_note': self.box.gui.button_add_note,
 				'button_close_note': self.box.gui.button_close_note,
 				'button_reopen_note': self.box.gui.button_reopen_note})
 
@@ -550,7 +562,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 
 		layout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
-		#layout.setContentsMargins(0,0,0,0)
+		layout.setContentsMargins(0,0,0,0)
 
 		self.titleLabel = note_widgets.EllideLabel(self)
 		self.titleLabel.setText('')

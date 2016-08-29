@@ -55,7 +55,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.DICT = self.__dict__
 		del(MEGA, config_page, parent, daddy, DEMO, widgets)
 
-##		self.setStyleSheet('background-color:darkgreen')
 		self.popups = {'step': None,
 		               'subject_length_warning': None}
 
@@ -94,6 +93,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		import qshot.entities.note.ui.note4_ui as ui # avoid circular
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
+		self.setContentsMargins(0,0,0,0)
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()

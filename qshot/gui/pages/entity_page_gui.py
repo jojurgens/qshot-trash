@@ -173,19 +173,16 @@ class EntityPage_Gui(object):
 
 		if config.get('has_notes'):
 			notewidget = self._build_note_panel()
-			if CONFIG2.note_space:
-				notewidget.setContentsMargins(5,0,5,5) # ltrb
-			else:
-				notewidget.setContentsMargins(5,5,5,5) # ltrb
+##			if CONFIG2.note_space:
+##				notewidget.setContentsMargins(5,0,5,5) # ltrb
+##			else:
+##				notewidget.setContentsMargins(5,5,5,5) # ltrb
 
 			layout.insertWidget(0, notewidget.headerWidget)
-##			notewidget.self.headerWidget.setFixedHeight(27)
-##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
+			notewidget.setContentsMargins(0,0,10,0)
+			notewidget.headerWidget.setContentsMargins(10,0,35,0)
 
-			TAB.addTab(notewidget,
-			           qicons.qshot.Note.getQIcon(),
-			           'Notes')
-
+			TAB.addTab(notewidget, qicons.qshot.Note.getQIcon(), 'Notes')
 			notewidget.headerWidget.tearoffButton.clicked.connect(TAB.tearOff)
 
 		if config['has_movie'] and not hasattr(self, 'HACKSHIT_EntityTab'):

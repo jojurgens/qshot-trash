@@ -317,6 +317,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		"""Make NoteWidget tearoffable"""
 		self.__log.debug('')
 		sillyHackFrame = QtGui.QWidget(self.widget)
+		#sillyHackFrame.setStyleSheet('background:green')
 		pg._layout_right.addWidget(sillyHackFrame)
 		layout = QtGui.QVBoxLayout(sillyHackFrame)
 		sillyHackFrame.setContentsMargins(0,0,0,0)
@@ -329,6 +330,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		                           paintTearoffButton=False)
 		TAB.setTabPosition(QtGui.QTabWidget.East)
 		TAB.setDocumentMode(config2.look['documentMode'])
+		TAB.setContentsMargins(0,0,0,0)
 		CONFIG._set_tooltip(TAB, 'right side QTabWidget 023302')
 		layout.addWidget(TAB)
 
