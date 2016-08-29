@@ -265,6 +265,10 @@ class ConfigMenu(QtGui.QMenu):
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
 
+		def run_ipython():
+			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
+			os.startfile('jupyter.bat')
+
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
@@ -274,7 +278,6 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		self.addMenu(history)
 		for prj in ('elias','hakkebakke','odd'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           lambda x, p=prj: self.signal_show_task_history.emit(p))
@@ -301,28 +304,37 @@ class ConfigMenu(QtGui.QMenu):
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
-		self.addMenu(schedule)
 
-		qth.makeAction(schedule, 'Microsoft Project Sync...',
-		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-		               icon=qicons.apps.msproject)
-		schedule.addSeparator()
-		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv)
-		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
-		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv)
-		schedule.addSeparator()
-		qth.makeAction(schedule, 'Set Bid Days',
-		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar)
 
 		qth.makeAction(schedule, 'Tripletex Sync',
 		               lambda *x: run_beta_script('/apps/schedule/tripletex_import2.py'),
 		               icon=qicons.logos.tripletex_16)
+		qth.makeAction(schedule, 'Tripletex Jupyter',
+		               lambda *x: run_ipython(),
+		               icon=qicons.logos.tripletex_16)
+
+		qth.makeAction(schedule, 'Microsoft Project Sync...',
+		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
+		               icon=qicons.apps.msproject,
+		               enabled=False)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
+		               icon=qicons.filetypes.csv,
+		               enabled=False)
+		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
+		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
+		               icon=qicons.filetypes.csv,
+		               enabled=False)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Set Bid Days',
+		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
+		               icon=qicons.view.calendar,
+		               enabled=False)
 
 
+		self.addMenu(schedule)
+		self.addMenu(history)
 		self.add_debug_menu()
 		self.addSeparator()
 
