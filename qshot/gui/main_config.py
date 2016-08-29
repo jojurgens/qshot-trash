@@ -1,4 +1,5 @@
 import os, time, sys
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
@@ -131,9 +132,30 @@ class GuiConfig(object):
 	def __getitem__(self, key):
 		return self.savedQsettings.get(key)
 
+	def _fixStupidSettings(self):
+		# Damnit - settings are saved with different ids:
+		#  self.app_id - ('qScripts', 'qShot_3.0-beta17x')
+		#  qshot.__id__ - ['qshot', '3.0']
+		# just screw this, fix later
+
+		qsettings1 = QtCore.QSettings(*self.app_id)
+		qsettings2 = QtCore.QSettings(*qshot.__id__)
+		settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
+		settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
+
+		if any ([isinstance(x, QtCore.QVariant) for x in settings1.values()]):
+			warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
+			qsettings1.clear()
+		if any ([isinstance(x, QtCore.QVariant) for x in settings2.values()]):
+			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
+			qsettings2.clear()
+
+
 	def get_saved_settings(self):
 		tm = time.time()
 		self.__debug('')
+		if qshot.QT_VERSION=='PyQt4':
+			self._fixStupidSettings()
 		exe = sys.executable.lower()
 
 		settings = {}
@@ -188,6 +210,7 @@ class GuiConfig(object):
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_project', None)
 			settings.pop('initial_page', None)
+
 
 		self.savedQsettings = settings
 

@@ -573,7 +573,10 @@ class Application(object):
 		qsettings = QtCore.QSettings(*self.__id__)
 		if not projectname:
 			if qsettings.value('app'):
-				projectname = qsettings.value('app')['projectname']
+				try:
+					projectname = qsettings.value('app')['projectname']
+				except TypeError: # PySide QVariant
+					projectname = ''
 
 		self.project = None
 		if isinstance(projectname, basestring):
