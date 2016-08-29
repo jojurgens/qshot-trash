@@ -611,6 +611,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._load_images(note)
 
+		self.setUpdatesEnabled(True)
+
 
 	def load_replies(self, replies):
 		"""Renamed from NOTEEDIT_load_replies"""
@@ -862,6 +864,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##		if not refresh:
 ##			return
 
+
+		self.setUpdatesEnabled(False)
 		self._reload_grid_after_save(creating_new, note, step)
 		DEBUG.append(16)
 
@@ -878,6 +882,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.DADDY.set_focus_to_grid()
 
 
+		self.setUpdatesEnabled(True)
 		DEBUG.append(17)
 
 
@@ -911,9 +916,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			if self.config_page['page_type']=='Note':
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
-		self.DADDY.GRID.load_notes(current_notes, selectRows=False)
-		if not self.JUST_SHUT_THE_FUCK_UP:
-			self.DADDY.GRID.select_rows_by_id([note.id])
+		self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
+##		if not self.JUST_SHUT_THE_FUCK_UP:
+##			self.DADDY.GRID.select_rows_by_id([note.id])
 
 		if creating_new and not note.step:
 			self._highlightStepNotSet(note)
@@ -926,7 +931,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				self.popups['step'].hide()
 				self.popups['step'].deleteLater()
 				self.popups['step'] = None
-		self.load_note_in_form(note.extract())
+
+		# no need, this is done when self.DADDY.GRID.load_notes selects
+		# a note and signal is emitted:
+		##self.load_note_in_form(note.extract())
 
 
 	def _highlightStepNotSet(self, note):
@@ -962,6 +970,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		"""Renamed from NOTEEDIT_saveReply"""
 		self._log.info('')
 		import qshot.sql.model as m # lazy import
+		self.setUpdatesEnabled(False)
 
 		self.set_mode('view', False)
 		current_node_id = self._note_values['id']
@@ -995,6 +1004,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
+		self.setUpdatesEnabled(True)
 
 		self.send_reply_mail(reply_text, reply_id)
 

@@ -50,19 +50,32 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
-	def reset(self, enableTotle=None, caller=None):
+
+	def reset(self, enable=None, caller=None):
 		self._log.debug('caller=%s'%caller)
 		if self._disableReset:
 			return
-		if enableTotle is None:
-			enableTotle = self.notePanel.linked_entity is not None
-		if self.f_content.isVisible():
 			f_subject = self.f_subject
-			f_subject.setText('')
-			f_subject._currentValue = ''
-			f_subject.setEnabled(enableTotle)
-			f_subject.setPlaceholderText(['','Write Note...'][enableTotle])
-			f_subject.setStyleSheet('')
+
+		enable = enable or self.notePanel.linked_entity is not None
+		#if enableTotle is not None:
+		#	raise Exception('ok, so now we know')
+		#if entity:
+		self.f_subject.setText('')
+		self.f_subject._currentValue = ''
+		self.f_subject.setEnabled(enable)
+		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
+		self.f_subject.setStyleSheet('')
+
+##		if enableTotle is None:
+##			enableTotle = self.notePanel.linked_entity is not None
+##		if self.f_content.isVisible():
+##			f_subject = self.f_subject
+##			f_subject.setText('')
+##			f_subject._currentValue = ''
+##			f_subject.setEnabled(enableTotle)
+##			f_subject.setPlaceholderText(['','Write Note...'][enableTotle])
+##			f_subject.setStyleSheet('')
 
 			self.f_content.hide()
 			self.f_content.setPlainText('')
