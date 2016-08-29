@@ -342,14 +342,6 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 		return layout, TAB
 
-	# def build(self):
-
-
-	# def _build_sidebar_details_form(self):
-
-
-	# def _build_details_tab(self):
-
 
 	def _on_switch_tabs(self, tabnum):
 		self.__log.debug('')

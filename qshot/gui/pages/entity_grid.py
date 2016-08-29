@@ -538,7 +538,8 @@ class Grid(entity_grid_inject.GridInject,
 ##			self.DADDY.widget.signal_data_loaded.emit(self.ENTITY_LIST2)
 ####		#tm, xx = self._print_timing('3 - Grid._afterLoad - called controller.updateView', tm)
 
-
+		#QtGui.QApplication.processEvents()
+		#print 'QtGui.QApplication.processEvents() 39ejhdiowej'
 		if self._selected_rows:
 			self.__debug('Grid._afterLoad > CONTROLLER.updateView DONE')
 			self.select_rows_by_id(self._selected_rows,

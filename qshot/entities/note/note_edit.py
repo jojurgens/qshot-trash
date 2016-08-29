@@ -1277,6 +1277,8 @@ class Emailer(object):
 		self.mailWidget.hide()
 		self.gui.email_comment.setText('')
 		self._sendingMail(False)
+
+def _equal(a,b):
 	a = a or ''
 	b = b or ''
 	return a==b

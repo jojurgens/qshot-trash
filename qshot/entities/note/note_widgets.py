@@ -390,7 +390,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		except TypeError:
 			pretty_date = attached[0].get('thumbnail_source_date')
 			age = ''
-			# <b>Source:</b>
+
 		tooltip = ('{thumbnail_origin}<br>'
 		           '{pretty_date} ({age})')\
 		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
@@ -441,7 +441,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		    'result': (max_width, max_height)
 		}
 	##	print max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path']
-
 
 	def enterEvent(self, event):
 		self._log.debug2('')
@@ -627,32 +626,6 @@ class CreateNoteDialog(QtGui.QDialog):
 		super(CreateNoteDialog, self).accept()
 
 
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = create_note_dialog()
-	widget.show()
-	app.exec_()
-
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-	widget = QtGui.QWidget()
-	lay = QtGui.QVBoxLayout(widget)
-	text = AutoSizeTextEdit(None)
-
-	butt = QtGui.QPushButton('ButtonMenu')
-	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
-	butt.setMenu(menu)
-
-	frame = DroppableFrame(None)
-
-	lay.addWidget(text)
-	lay.addWidget(butt)
-	lay.addWidget(frame)
-
-	widget.show()
-	app.exec_()
-
-
 class ClosedNotesCheckBox(QtGui.QCheckBox):
 	def show(self):
 		if self._alwaysHide:
@@ -685,6 +658,7 @@ class _NoteScrollArea(QtGui.QScrollArea):
 	def setVisible(self, state):
 		super(_NoteScrollArea, self).setVisible(state)
 
+
 class _NoteWidget(QtGui.QWidget):
 	def show(self):
 		super(_NoteWidget, self).show()
@@ -703,6 +677,7 @@ class _NoteWidget(QtGui.QWidget):
 			size = QtCore.QSize(size.width(), size.height()+50)
 		super(_NoteWidget, self).setMinimumSize(size)
 
+
 class _NoteButton(QtGui.QPushButton):
 	def show(self):
 		super(_NoteButton, self).show()
@@ -710,6 +685,7 @@ class _NoteButton(QtGui.QPushButton):
 		super(_NoteButton, self).hide()
 	def setVisible(self, state):
 		super(_NoteButton, self).setVisible(state)
+
 
 class _NoteRadioButton(QtGui.QRadioButton):
 	def show(self):
@@ -719,6 +695,7 @@ class _NoteRadioButton(QtGui.QRadioButton):
 	def setVisible(self, state):
 		super(_NoteRadioButton, self).setVisible(state)
 
+
 class _NoteComboBox(QtGui.QComboBox):
 	def show(self):
 		super(_NoteComboBox, self).show()
@@ -726,6 +703,7 @@ class _NoteComboBox(QtGui.QComboBox):
 		super(_NoteComboBox, self).hide()
 	def setVisible(self, state):
 		super(_NoteComboBox, self).setVisible(state)
+
 
 class _NoteLabel(QtGui.QLabel):
 	def show(self):
@@ -795,3 +773,29 @@ class _widgetOrQGroup_WIDGET(QtGui.QWidget):
 
 	def setTitle(self, x):
 		pass
+
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = create_note_dialog()
+	widget.show()
+	app.exec_()
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = QtGui.QWidget()
+	lay = QtGui.QVBoxLayout(widget)
+	text = AutoSizeTextEdit(None)
+
+	butt = QtGui.QPushButton('ButtonMenu')
+	menu = ButtonMenu(None, 'status', butt, 'Shot', 'knutsen')
+	butt.setMenu(menu)
+
+	frame = DroppableFrame(None)
+
+	lay.addWidget(text)
+	lay.addWidget(butt)
+	lay.addWidget(frame)
+
+	widget.show()
+	app.exec_()
