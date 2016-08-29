@@ -114,18 +114,21 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 		self.blockSignals(False)
 		self.updateGeometry()
 
+	def clear(self):
+		self.setPlaceholderText(self._placeholderText, force=True)
+
 	def isDirty(self):
 		return self.toPlainText() != '' and self.toPlainText() != self._placeholderText
 
 	def placeholderText(self):
 		return self._placeholderText
 
-	def setPlaceholderText(self, text):
+	def setPlaceholderText(self, text, force=False):
 		self._placeholderText = text
-		if not self.toPlainText():
+		if force or not self.toPlainText():
+			self.setStyleSheet('color:grey')
 			self.setText(text, True)
 			#if not self.toPlainText() or self.toPlainText()==text:
-			self.setStyleSheet('color:grey')
 
 	def focusInEvent(self, event):
 		self._log.debug2("setStyleSheet('border: 1px solid grey')")

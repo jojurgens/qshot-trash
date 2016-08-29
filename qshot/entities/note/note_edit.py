@@ -718,12 +718,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		scroll = self.gui._scrollArea.verticalScrollBar()
 		scroll.setSliderPosition(scroll.maximum())
 
-
-	def cancel_add_reply(self):
-		"""Renamed from NOTEEDIT_reply_cancel"""
-		self._log.debug('')
-		self.set_mode('view', False)
-
 	def __save(): pass
 
 	def save_note(self,
@@ -1011,6 +1005,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.send_reply_mail(reply_text, reply_id)
 
 		#if _note.SET_FOCUS_NOTE_GRID:
+
+	def cancel_add_reply(self):
+		self.gui.add_reply_textedit.setText('')
+		self.set_create_note_mode(False, 'cancel_add_reply')
+		self.DADDY.GRID.view2().setFocus()
 
 	def send_reply_mail(self, reply_text, reply_id):
 		self._log.info('')
