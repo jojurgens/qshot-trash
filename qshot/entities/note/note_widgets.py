@@ -638,6 +638,24 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 		else:
 			super(ClosedNotesCheckBox, self).setVisible(state)
 
+	def hideHack(self, state):
+		if state:
+			self.setStyleSheet('QCheckBox::indicator{image: url(:/x.png);}')
+			self.setText('')
+			self.setFixedWidth(0)
+		else:
+			self.setStyleSheet('')
+			self.setFixedWidth(120)
+
+	def setText(self, text):
+		if text.startswith('Show 0'):
+			self.hideHack(True)
+		else:
+			self.hideHack(False)
+			super(ClosedNotesCheckBox, self).setText(text)
+
+
+
 
 class _Splitter(QtGui.QSplitter):
 	def createHandle(self):

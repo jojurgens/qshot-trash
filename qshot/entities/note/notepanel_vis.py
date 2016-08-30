@@ -35,7 +35,10 @@ if 1:
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
-		if state not in ('no_notes', 'no_entity'):
+		if state in ('no_notes', 'no_entity'):
+			self.DADDY.show_closed_notes_checkBox.hideHack(True)
+		else:
+			self.DADDY.show_closed_notes_checkBox.hideHack(False)
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
@@ -67,9 +70,11 @@ if 1:
 		gui._replySaveCancel_buttonRow.setVisible(reply)
 
 		# deprecated stuff
-		for k in ('_label_to','combo_to','button_reopen_note','button_reply_add',
-		          'button_add_note','button_revert'):
-			gui.__dict__[k].hide()
+		for k in ( 'button_reopen_note',):
+			if hasattr(gui, k):
+				getattr(gui,k).hide()
+			else:
+				print 'gone::',k
 
 		# hide ugly debug lineEdits
 		for k,v in gui.__dict__.items():
