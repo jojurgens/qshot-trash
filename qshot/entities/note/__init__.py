@@ -21,7 +21,6 @@ else:
 def onShitClicked(self, event):
 	v = self.view2()
 	x,y = event.x(), event.y()
-	print x,y
 	localPos = v.mapFromGlobal(event.pos())
 	pos = v.viewport().mapToGlobal(event.pos())
 	if v.width()-x < 40:

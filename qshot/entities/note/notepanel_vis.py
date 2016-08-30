@@ -7,6 +7,7 @@ if 1:
 		"""Renamed from scratch.set_create_note_mode"""
 		#self.__debug('')
 		panel, gui = self.parent().parent(), self.gui
+		isNotePage = self.config_page['page_type']=='Note'
 
 		# validate state and set combo
 		if isinstance(state, bool):
@@ -18,7 +19,7 @@ if 1:
 			raise qshot.ArgumentError('state=%s' % state)
 		qth.setComboValue(gui.combo_state, state, True)
 
-		self.DADDY.newNoteBox.setVisible(state!='no_entity')
+		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
 		# no entity loaded, or entity has no notes
 		if state in ('no_notes', 'no_entity'):
@@ -34,7 +35,10 @@ if 1:
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
-		if state not in ('no_notes', 'no_entity'):
+		if state in ('no_notes', 'no_entity'):
+			self.DADDY.show_closed_notes_checkBox.hideHack(True)
+		else:
+			self.DADDY.show_closed_notes_checkBox.hideHack(False)
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
@@ -49,6 +53,8 @@ if 1:
 		if state=='create_note':
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
+			self.gui.f_subject_edit.setText('', blockSignals=True)
+			self.gui.f_content_edit.setText('', blockSignals=True)
 		elif hasattr(self.DADDY, 'newNoteBox'):
 			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 
@@ -66,9 +72,11 @@ if 1:
 		gui._replySaveCancel_buttonRow.setVisible(reply)
 
 		# deprecated stuff
-		for k in ('_label_to','combo_to','button_reopen_note','button_reply_add',
-		          'button_add_note','button_revert'):
-			gui.__dict__[k].hide()
+		for k in ( 'button_reopen_note',):
+			if hasattr(gui, k):
+				getattr(gui,k).hide()
+			else:
+				print 'gone::',k
 
 		# hide ugly debug lineEdits
 		for k,v in gui.__dict__.items():
@@ -80,3 +88,15 @@ if 1:
 			for w in (gui.f_subject_edit, gui.f_content_edit):
 				if not w.hasFocus():
 					w.setBorder(False)
+
+		# toggle Open/Close Note buttons
+		if state in ('read_note', 'edit_note', 'add_reply'):
+			if not self._note_values:
+				# some kind'a bug with opening/closing notes happening here
+				pass
+			else:
+				self.gui.button_close_note.setVisible(not self._note_values['closed'])
+				self.gui.button_reopen_note.setVisible(self._note_values['closed'] is True)
+		else:
+			self.gui.button_close_note.hide()
+			self.gui.button_reopen_note.hide()
