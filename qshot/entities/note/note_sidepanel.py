@@ -128,7 +128,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.mainLayout = qvBoxLayout(self, 'mainLayout')
 		#if qgui.note_space:
 		self.setContentsMargins(0,0,0,0)
-			self.mainLayout.setContentsMargins(0,0,0,0)
+		self.mainLayout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.mainLayout)
 		self.build()
 
@@ -151,7 +151,8 @@ class NoteWidget(note_widgets._NoteWidget):
 				or self.width()==0):
 			LOG('note sidepanel hidden; cancel load')
 			return
-		# show warning if unsaved changes, and save bfore this kethod continues.
+
+		# show warning if unsaved changes, and save before this method continues.
 		self.box.check_for_unsaved_changes()
 
 		# Now start the actual loading
@@ -180,14 +181,6 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(linked_entity['id']))
-
-##	def setEntity(self, linked_entity):
-##		self._log.info('setEntity %s' % linked_entity)
-##		self.linked_entity = linked_entity
-##		self.box.linked_entity = linked_entity
-##		self.edit_area.fillStepCombo(linked_entity)
-##		self.edit_area.gui.xx_label_enity.setText(linked_entity['entity_type'])
-##		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
 
 	def _setHeaderTitle(self, link_type, linked_entity):
 		self._log.debug2('')
@@ -380,6 +373,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			if DEBUG_COLORS:
 				splitterTopFrame.setStyleSheet('background-color:orange')
 
+			self.show_closed_notes_checkBox = note_widgets
 			cb = self.show_closed_notes_checkBox = \
 				note_widgets.ClosedNotesCheckBox('Show Closed Notes')
 			cb.setObjectName(self.name+'/show_closed_notes_checkBox-292n')
@@ -546,17 +540,10 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _on_reply_saved(self, note_id, reply_id, caller=''):
 		self._log.debug('')
 		self.reloadNotes(note_id, caller='signal_reply_saved')
-##		self._after_parent_grid_selection_changed()
 
-	#if _note.SET_FOCUS_NOTE_GRID:
 	def set_focus_to_grid(self):
 		self._log.debug('')
 		self.GRID.CONTROLLER.VIEW.setFocus()
-
-##	def setCreateNoteMode(self, onOff, caller):
-##		if self.REDES2IGN:
-##			self._log.debug('')
-##			self.newNoteBox.setEditingEnabled(caller)
 
 	def _debug_info(self, detailed=True):
 		errlog = {
@@ -617,11 +604,9 @@ class NoteGrid(grid.Grid):
 		v.mousePressed.connect(self.onShitClicked)
 
 	def _setupMenus(self, box):
-		#self.menu_status = note_widgets.ButtonMenu(box, 'status', None, 'Task', 'knutsen')
 		self.menuParent = box
 		self.menu_type   = note_widgets.ButtonMenu(box, 'type',   None, 'Task', 'knutsen')
 		self.menu_step   = None
-		#self.menu_to     = note_widgets.ButtonMenu(box, 'to',     None, 'Task', 'knutsen')
 
 	def load_notes(self, notes, selectDefaultRow=True, selectRows=None):#, blockSignals=False
 		"""Renamed from grid_load"""
@@ -657,11 +642,11 @@ class NoteGrid(grid.Grid):
 		rows = view.getRows(indexes=True)
 		if not rows:
 			return None
-		#activeRows = [row for row in rows \
-		#              if not rows[0].internalPointer().getCell('closed').get('value')]
-		#if activeRows:
-		# this will emit the signal that will then clear the grid
-		# when grouping is on. Obscure shit
+##		#activeRows = [row for row in rows \
+##		#              if not rows[0].internalPointer().getCell('closed').get('value')]
+##		#if activeRows:
+##		# this will emit the signal that will then clear the grid
+##		# when grouping is on. Obscure shit
 		isGrouping = view.CONTROLLER.gridConfig['grouping_NEW_CONFIG'] is not None
 		view.selectRows([rows[-1]], blockSignals=isGrouping)
 		return rows[-1]
@@ -736,9 +721,6 @@ class NoteDemo(QtGui.QWidget):
 		print item.text(colnum)
 		entity = item.data(0, 0)
 		self.noteWidget.load(entity['entity_type'], entity)
-
-	#def closeEvent(self, event):
-	#	self
 
 
 def _demo():

@@ -20,7 +20,6 @@ class NewNoteBox(QtGui.QFrame):
 		self.DICT = self.__dict__
 		self.notePanel = parent
 		self._disableReset = False
-		#self.setStyleSheet('background-color:pink')
 		self.oldTitleEdit = oldTitleEdit
 		self.oldContentWidget = oldContentWidget
 
@@ -28,9 +27,8 @@ class NewNoteBox(QtGui.QFrame):
 		self.setLayout(lay)
 
 		self.f_subject = NewNoteLineEdit(self)
-		#self.f_subject.startedEditing.connect(self.startedEditing)
 		self.f_content = note_widgets.AutoSizeTextEdit(self)
-##		self.f_content.hide()
+
 		self.f_subject.textEdited.connect(self.startedEditing)
 		self.f_subject.textEdited.connect(lambda x: self.subjectEdited.emit(x))
 		self.f_subject.setObjectName('f_subject')
@@ -55,32 +53,20 @@ class NewNoteBox(QtGui.QFrame):
 		self._log.debug('caller=%s'%caller)
 		if self._disableReset:
 			return
-			f_subject = self.f_subject
+		f_subject = self.f_subject
 
 		enable = enable or self.notePanel.linked_entity is not None
-		#if enableTotle is not None:
-		#	raise Exception('ok, so now we know')
-		#if entity:
+
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
 		self.f_subject.setEnabled(enable)
 		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
 		self.f_subject.setStyleSheet('')
 
-##		if enableTotle is None:
-##			enableTotle = self.notePanel.linked_entity is not None
-##		if self.f_content.isVisible():
-##			f_subject = self.f_subject
-##			f_subject.setText('')
-##			f_subject._currentValue = ''
-##			f_subject.setEnabled(enableTotle)
-##			f_subject.setPlaceholderText(['','Write Note...'][enableTotle])
-##			f_subject.setStyleSheet('')
-
-			self.f_content.hide()
-			self.f_content.setPlainText('')
-			self.setMinimumHeight(self._defaultHeight)
-			self.setMaximumHeight(self._defaultHeight)
+		self.f_content.hide()
+		self.f_content.setPlainText('')
+		self.setMinimumHeight(self._defaultHeight)
+		self.setMaximumHeight(self._defaultHeight)
 
 	def setEditingEnabled(self, caller):
 		self._log.debug('caller=%s'%caller)
@@ -190,45 +176,6 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 		super(NewNoteLineEdit, self).keyPressEvent(event)
 
 
-
-##class BottomWidget(QtGui.QWidget):
-##	def __init__(self, parent):
-##		super(BottomWidget, self).__init__(parent)
-##		self._noteWidget = parent
-##
-##		from qshot.qt.widgets import separator
-##
-##		vLayout = QtGui.QVBoxLayout(self)
-##		hLayout1 = QtGui.QHBoxLayout()
-##		hLayout2 = QtGui.QHBoxLayout()
-##
-##		vLayout.addWidget(separator.Separator(self))
-##		hLayout1.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
-##	                                       QtGui.QSizePolicy.Minimum))
-##		hLayout2.addItem(QtGui.QSpacerItem(137, 1, QtGui.QSizePolicy.Expanding,
-##	                                       QtGui.QSizePolicy.Minimum))
-##		vLayout.addLayout(hLayout1)
-##		vLayout.addLayout(hLayout2)
-##		self.mainLayout = hLayout1
-##
-##		#hLayout1.addWidget(QtGui.QPushButton('cock'))
-##		#hLayout1.addWidget(QtGui.QPushButton('faen'))
-##		self.labels = []
-##		for x in ("Task id:", "   Note id"):
-##			self.labels.append(QtGui.QLabel(self))
-##			self.labels[-1].setText(x)
-##			self.labels.append(QtGui.QLabel(self))
-##			self.labels[-1].setText(x)
-##		for lab in self.labels:
-##			lab.setEnabled(False)
-##			hLayout2.addWidget(lab)
-##		self.f_task_id = self.labels[1]
-##		self.f_note_id = self.labels[3]
-##
-##	def insertButton(self, button):
-##		self.mainLayout.addWidget(button)
-
-
 import qshot.entities.note.ui.reply_ui as reply_ui
 class ReplyWidget(QtGui.QWidget):
 	_log = register_logger(_LOGNAME+'.ReplyWidget')
@@ -239,11 +186,8 @@ class ReplyWidget(QtGui.QWidget):
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
-##		self.setStyleSheet('background-color:darkgreen;border: 1px solid red')
-		#self.gui._row8_writeReply.children()[0].addWidget(replybox)
-		#self.reply_boxes.append(replybox)
 
-##		Form = self # fuck you
+##		Form = self
 ##		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
 ##		sizePolicy.setHorizontalStretch(0)
 ##		sizePolicy.setVerticalStretch(0)
@@ -260,17 +204,3 @@ class ReplyWidget(QtGui.QWidget):
 		replybox.gui.label_2.hide()
 		replybox.gui.f_note_id.hide()
 		replybox.gui.f_id.hide()
-
-		#		for box in self.reply_boxes:
-		#box.hide()
-		#box = self
-		#box.gui.f_content_edit.setPlainText('')
-
-##		#for i, reply in enumerate(replies):
-##		#self.reply_boxes[i].show()
-##		gui = self.reply_boxes[i].gui
-##		gui.f_author.setText(reply['author']+'   ')
-##		gui.f_created_at.setText(reply['created_at'].strftime('%b %d'))
-##		gui.f_note_id.setText(str(reply['note_id']))
-##		gui.f_id.setText(str(reply['id']))
-##		gui.f_content_edit.setPlainText(reply['content'])
