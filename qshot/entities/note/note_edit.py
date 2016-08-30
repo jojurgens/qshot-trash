@@ -430,6 +430,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 						                       QtGui.QMessageBox.Yes)
 			if reply==QtGui.QMessageBox.Yes:
+				self.DADDY.setBusy(True) # this not working?
 				self.JUST_SHUT_THE_FUCK_UP = True
 				def resetShutUp():
 					self.JUST_SHUT_THE_FUCK_UP = False
@@ -441,6 +442,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				# so just clear selection and force user to reselect whatever note he just selected
 				self.clearNoteEdit()
 				self.JUST_SHUT_THE_FUCK_UP = False
+				self.DADDY.setBusy(False)
 				return True
 			else:
 				self.DADDY.newNoteBox.cancelEdit('editBox.check_for_unsaved_changes')
@@ -820,6 +822,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 		self.setUpdatesEnabled(False)
+		self.JUST_SHUT_THE_FUCK_UP = True
 		self._reload_grid_after_save(creating_new, note, step)
 		DEBUG.append(16)
 
@@ -836,6 +839,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			self.DADDY.set_focus_to_grid()
 
 		self.setUpdatesEnabled(True)
+		self.JUST_SHUT_THE_FUCK_UP = False
 		DEBUG.append(17)
 
 
@@ -869,6 +873,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			if self.config_page['page_type']=='Note':
 ##				self.signal_request_parentgrid_reload.emit(note.id)
 ##			else:
+		self.DADDY.newNoteBox.reset()
 		self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
 ##		if not self.JUST_SHUT_THE_FUCK_UP:
 ##			self.DADDY.GRID.select_rows_by_id([note.id])

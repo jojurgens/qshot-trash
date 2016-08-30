@@ -53,6 +53,8 @@ if 1:
 		if state=='create_note':
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
+			self.gui.f_subject_edit.setText('', blockSignals=True)
+			self.gui.f_content_edit.setText('', blockSignals=True)
 		elif hasattr(self.DADDY, 'newNoteBox'):
 			self.DADDY.newNoteBox.reset(caller='set_create_note_mode 1')
 

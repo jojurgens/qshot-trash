@@ -30,10 +30,13 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 		self.textChanged.connect(self.onTextChanged)
 		self._noteLengthWarning = None
 
-	def setText(self, text):
+	def setText(self, text, blockSignals=False):
 		self._log.debug2(text)
 		self._text = text
+		if blockSignals:
+			self.blockSignals(True)
 		super(NoteSubjectLineEdit, self).setText(text)
+		self.blockSignals(False)
 
 	def onTextChanged(self, text):
 		"""Checks subject text length. Sets widget border"""
@@ -632,6 +635,7 @@ class ClosedNotesCheckBox(QtGui.QCheckBox):
 			super(ClosedNotesCheckBox, self).setVisible(False)
 		else:
 			super(ClosedNotesCheckBox, self).show()
+
 	def setVisible(self, state):
 		if self._alwaysHide:
 			super(ClosedNotesCheckBox, self).setVisible(False)
