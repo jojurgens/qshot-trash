@@ -129,7 +129,7 @@ class LoadManager(object):
 		self.page.movie_view.load(sourcedata)# 2.37 load refactor
 
 	def _debug_info(self):
-		return {'ERRLOG': 'not implemented'}
+		return {'-page': self.page._debug_info()}
 
 
 _DEFAULT_CLASSES = {
@@ -1457,13 +1457,13 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.page_layout.search_lineedit_UGLY.setFocus()
 
 	def _debug_info(self, detailed=True):
-		errlog = {'ERRLOG: pageType':    self.page_type,
-		          'ERRLOG: projectname': self.projectname,
-		          'ERRLOG: is_subtab':   self.isSubTab()}
+		errlog = {'-pageType':    self.page_type,
+		          '-projectname': self.projectname,
+		          '-is_subtab':   self.isSubTab()}
 		if detailed:
-			errlog.update({'ERRLOG:current_filters': self.GRID._current_filters,
-			               'ERRLOG:entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
-			               'ERRLOG:selected': [x['id'] for x in self.selectedEntities()]})
+			errlog.update({'-current_filters': self.GRID._current_filters,
+			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
 
