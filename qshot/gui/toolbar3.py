@@ -285,7 +285,7 @@ class TripleTexLabel(QtGui.QPushButton):
 				for line in data['changes']:
 					splat = line.split(':')
 					changes.append('<b>%s:</b> %s' % (splat[0],splat[1]))
-				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:%s' \
+				text = ('%s<br>Saved %s<br><br>Last changes imported from Tripletex:<br>%s' \
 				        % (data['source'], data['source_date'], '<br>'.join(changes)))
 				date = h.time_ago(trip[0]['created_at'], show_hours_today=True)
 

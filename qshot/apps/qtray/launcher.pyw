@@ -23,7 +23,7 @@ import qshot.apps.qtray.stuff as stuff
 
 import qshot.apps.qtray.ui.launcher_ui as ui
 
-POPUPWIDGET = (__name__!='__main__' 
+POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 300
 
@@ -34,8 +34,8 @@ if POPUPWIDGET:
 else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
-	
-	
+
+
 PY_QSHOT = PY_QTRAY = PY_QTAKE = PYTHONW
 if os.path.exists('c:/python27/qvisten_pythons/qshot.exe'):
 	PY_QSHOT = 'c:/python27/qvisten_pythons/qshot.exe'
@@ -176,7 +176,7 @@ PROGRAMS  = {
 }
 
 class QLaunch(_base):
-	def __init__(self, parent=None, standalone=POPUPWIDGET, 
+	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False):
 		super(QLaunch, self).__init__(parent)
 		self.layout().setMargin(0)
@@ -225,7 +225,7 @@ class QLaunch(_base):
 			self.gui.b_tearoff.hide()
 			self.gui.b_close.hide()
 			set_windows_app_id('QLaunch')
-			
+
 		self.gui.l_qlaunch.setToolTip(('<font color=black>'
 		                               '<b>Executable:</b> %s<br><br>'
 		                               '<b>Script:</b> %s<br><br>'
@@ -475,7 +475,7 @@ class QLaunch(_base):
 ##		#chrome_w = [20, 2][POPUPWIDGET]
 ##		#chrome_h = [40, 0][POPUPWIDGET]
 		if self._cx_freeze:
-			self.move(0, availableGeometry.height() - h - 40)			
+			self.move(0, availableGeometry.height() - h - 40)
 		else:
 			self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
 				      availableGeometry.height() - h - [40,1][POPUPWIDGET])
@@ -515,7 +515,7 @@ class QLaunch(_base):
 		#func = globals().get('launch_'+what)
 		#if func:
 		#	func(what, self)
-		if POPUPWIDGET: 
+		if POPUPWIDGET:
 			self.hide()
 
 	def _launch_qsubmit(self, *x):
@@ -523,7 +523,7 @@ class QLaunch(_base):
 			startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_page.py")
 		else:
 			startfile(r'C:/qvisten_pipeline/qscripts/qscripts/packages/qrender/qrender_2_1_2/qrender/gui/_launch_rendersubmit.pyw')
-		if POPUPWIDGET: 
+		if POPUPWIDGET:
 			self.hide()
 
 	def _launch_qwiki(self, *x):
@@ -564,7 +564,7 @@ def launch_qube(version, widget=None):
 		startfile(stuff.PATHS['qube_artistview'], widget)
 	else:
 		startfile(stuff.PATHS['qube_wranglerview'], widget)
-	if POPUPWIDGET: 
+	if POPUPWIDGET:
 		widget.hide()
 
 
@@ -591,9 +591,20 @@ class ToolsMenu(QtGui.QMenu):
 		#self.addAction(acs['Environment Setup'])
 		#self.addAction(acs['Render HealthCheck'])
 		#self.addAction(acs['Create Project'])
+
+		self.addSeparator()
 		qth.makeAction(self, 'Tripletex Sync',
 		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
 		               icon=qicons2.logos.tripletex_16)
+
+		def run_ipython(*x):
+			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
+			os.startfile('jupyter.bat')
+		qth.makeAction(self, 'Tripletex Jupyter',
+		               run_ipython,
+		               icon=qicons2.logos.tripletex_16)
+		self.addSeparator()
+
 
 		qth.makeAction(self, 'QConfig',
 		               lambda *x: os.startfile("C:\qvisten_pipeline\qshot_beta\qshot\entities\config\page\config_page.py"),
@@ -653,8 +664,8 @@ class MayaMenu(QtGui.QMenu):
 		self.clear()
 		self.parent()._setup_maya_menu()
 		super(MayaMenu, self).showEvent(event)
-		
-		
+
+
 
 def _get_maya_versions():
 	try:
@@ -696,6 +707,6 @@ def main(cx_freeze=False):
 	print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	app.exec_()
 	sys.exit(0)
-	
+
 if __name__ == "__main__":
 	main()

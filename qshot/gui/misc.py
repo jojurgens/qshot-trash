@@ -219,6 +219,7 @@ class ConfigMenu(QtGui.QMenu):
 	def add_items(self):
 		self.__debug('')
 		settings = self.get_settings()
+		"""
 		import socket
 		if socket.gethostname().lower() in ('stasjon70','knut','virtuell01'):
 			qth.makeAction(self, 'Qshot Junior',
@@ -240,7 +241,7 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Switch CSS',
 						   lambda: self.switchCSS())
 			self.addSeparator()
-
+		"""
 		def _show_editorial_history(*x):
 			import qshot.gui.history as history
 			self.editorial_history_window = history.show_history('Editorial', standalone=False)
@@ -249,6 +250,16 @@ class ConfigMenu(QtGui.QMenu):
 			pyfile = qshot.ROOT + what
 			print 'RUN SCRIPT', pyfile
 			os.startfile(pyfile)
+
+		def run_beta_script(what):
+			root = 'C:\\qvisten_pipeline\\qshot_beta\qshot\\'
+			pyfile = root + what
+			print 'RUN SCRIPT', pyfile
+			os.startfile(pyfile)
+
+		def run_ipython():
+			os.chdir('C:\\qvisten_pipeline\\qshot_beta\qshot\\apps\\schedule')
+			os.startfile('jupyter.bat')
 
 
 		# TaskStatus
@@ -259,16 +270,13 @@ class ConfigMenu(QtGui.QMenu):
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
-		self.addMenu(history)
-		qth.makeAction(history, 'Show Task History (Odd)',
-		               lambda *x: self.signal_show_task_history.emit('odd'))
-		qth.makeAction(history, 'Show Task History (Hakkebakke)',
-		               lambda *x: self.signal_show_task_history.emit('hakkebakke'))
-		history.addSeparator()
-		qth.makeAction(history, 'Show Editorial History (Odd)',
-		               lambda *x: self.signal_show_editorial_history.emit('odd'))
-		qth.makeAction(history, 'Show Editorial History (Hakkebakke)',
-		               lambda *x: self.signal_show_editorial_history.emit('hakkebakke'))
+		for prj in ('elias','hakkebakke','odd'): # dbconfig
+			qth.makeAction(history, '%s Task History' % prj.capitalize(),
+				           lambda x, p=prj: self.signal_show_task_history.emit(p))
+			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
+				           lambda x, p=prj: self.signal_show_editorial_history.emit(p))
+			history.addSeparator()
+
 
 ##		self.addSeparator()
 ##		apps = QtGui.QMenu(self)
@@ -288,27 +296,37 @@ class ConfigMenu(QtGui.QMenu):
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
 		schedule.setTearOffEnabled(True)
-		self.addMenu(schedule)
+
+
+		qth.makeAction(schedule, 'Tripletex Sync',
+		               lambda *x: run_beta_script('/apps/schedule/tripletex_import2.py'),
+		               icon=qicons.logos.tripletex_16)
+		qth.makeAction(schedule, 'Tripletex Jupyter',
+		               lambda *x: run_ipython(),
+		               icon=qicons.logos.tripletex_16)
 
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
 		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
-		               icon=qicons.apps.msproject)
+		               icon=qicons.apps.msproject,
+		               enabled=False)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons.filetypes.csv,
+		               enabled=False)
 		qth.makeAction(schedule, 'Export Shots to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_shot_csv.py'),
-		               icon=qicons.filetypes.csv)
+		               icon=qicons.filetypes.csv,
+		               enabled=False)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Set Bid Days',
 		               lambda *x: run_script('/apps/schedule/set_bid_days.py'),
-		               icon=qicons.view.calendar)
-		qth.makeAction(schedule, 'Tripletex Sync',
-		               lambda *x: run_script('/apps/schedule/tripletex_hours.py'),
-		               icon=qicons.logos.tripletex_16)
+		               icon=qicons.view.calendar,
+		               enabled=False)
 
 
+		self.addMenu(schedule)
+		self.addMenu(history)
 		self.add_debug_menu()
 		self.addSeparator()
 
@@ -336,7 +354,7 @@ class ConfigMenu(QtGui.QMenu):
 
 		qth.makeAction(self,
 				    'Restart Qshot',
-				    lambda *x: self.APP.restart(exit=False),
+				    lambda *x: self.APP.restart(exit=True),
 				    qicons.actions.undo_grey_16)
 		self.addSeparator()
 

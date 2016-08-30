@@ -324,6 +324,11 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 * TripleTex label in toolbar
 
 * Hotfixes:
+    - Tripletex commands in Tools menu, QLaunch
+    - Config2 get_projects_with() - seq_has_tasks
+    - backported api.config2.Config2()
+    - Pass APP to CreateEntity, CreateAsset - use dbconfig
+    - HAKKE: Cleanup duplicate shoot versions
     - elias steps: Added animatic, removed stbrd_1, edit_1
     - Bloody qshot.PRINT() error made thumbnails fail
     - Trying to fix duplicate column names
