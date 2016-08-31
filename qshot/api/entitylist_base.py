@@ -188,22 +188,48 @@ class _basebase(object):
 		#------------------ I HAVE NO IDEA WHAT I DID THIS FOR -----------------
 
 		# 2016-03-16 - Im sure this can be removed, but keep it for a while just in case
+		# 2016-08-31 - Well, I am getting an error here, so should figure that out first
 		TAKES = []
+		WHAT_THE_FUCK = []
 		y,x,u = 0,0,0
 		linked_by_id = dict((t.id, t) for t in all_linked_entities)
-		for rel in relations:
+		for rel in relations: # relations is pairs of id from m2m relational table
 			x += 1
 			this_id, other_id = rel[rel_here_id], rel[rel_there_id]
 			if other_id in linked_by_id:
 				TAKES.append(linked_by_id[other_id])
 				here_backref_list = getattr(this_by_id[this_id], '_'+here_backref) # eg Asset.shots
 				here_backref_list.append(linked_by_id[other_id])
+			else:
+				WHAT_THE_FUCK.append(rel)
 
-		# 2016-03-16:
-		# This method was returning TAKES - ie a list of entities, not EntityList
-		# I have no idea why it was done that way -  of course we should return EntityList
+		# Getting m2ms just by querying the relational table is stupid if there
+		# are cases where one side is retired.
+		# This happens when running set_sm_animator_dop() on solan2
 		if len(TAKES) != len(all_linked_entities):
-			raise _qshot.QueryError("I have no idea what Im doing")
+			if WHAT_THE_FUCK==[{'Shot_id': 22056L, 'Take_id': 2706L}]:
+				pass
+##				#import qshot.sql.model as m
+##				shots = m.Shot.query_include_retired()\
+##					.filter(m.Shot.id.in_([x['Shot_id'] for x in WHAT_THE_FUCK])).all()
+##				takes = m.Take.query_include_retired()\
+##					.filter(m.Take.id.in_([x['Take_id'] for x in WHAT_THE_FUCK])).all()
+##				#[x.retired for x in shots]
+##				assert all([x.retired for x in takes])
+##
+##				for t in takes:
+##					t.shots = []
+##				m.commit()
+##
+##				"""
+##				for t in takes:
+##				print t, t.retired, t.shots
+##
+##				Take(code='q200.0_s013.0_test_t1', id=3344) True [Shot(code='q200.0_s013.0', id=23949)]
+##				Take(code='q126.0_s001.0_clean1_t1(RETIRED)', id=3519) True [Shot(code='q126.0_s001.0', id=23256)]
+##				"""
+			else:
+				raise _qshot.QueryError("I have no idea what Im doing")
 
 		print '    _fetch_many_to_many() - %s in %s sec' % (other_type, round(time.time()-TM, 3))
 		return all_linked_entities
@@ -239,9 +265,9 @@ class Entity(_basebase):
 		else:
 			self.__dict__['NAME'] = '%s %s/%s' % (self.entity_type, self.code, self.id)
 
-		# Compatibility hack so we dont have to check if something is an Entity 
+		# Compatibility hack so we dont have to check if something is an Entity
 		# or SqlAlchemy record all the time:
-		self.__dict__['__tablename__'] = self.entity_type 
+		self.__dict__['__tablename__'] = self.entity_type
 
 		if not hasattr(self, '_meta'):
 			self.__class__._meta = {}
