@@ -348,7 +348,8 @@ def after_commit(session):
 	for event in pending_events['remove_many2many']:
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		_set_ids_names(event, entity)
+		# remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
+		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
 
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}
@@ -356,7 +357,16 @@ def after_commit(session):
 	#events['create'] = []
 	EventLog.commit()
 
+"""
 
+def _set_ids_names(event, entity):
+	event.entity_id   = entity.id
+	event.entity_name = entity.code
+	if hasattr(entity, 'projectname'):
+		event.projectname = entity.projectname
+	if hasattr(entity, 'project_id'):
+		event.project_id = entity.project_id
+"""
 ##def eventlog_entry(entity, attribute_name, event_type, old_value,  new_value, meta=None):
 ##	#entity = entity.__tablename__
 ##	entity_type = entity.__tablename__
