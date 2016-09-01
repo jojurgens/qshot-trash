@@ -313,6 +313,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		#self.__debug('')
 		[self.removeAction(ac) for ac in self.actions()]
 		ff = self.make_folder_action3
+		slected = slected or self.selectedEntities()
 		stop_motion = slected[0]['project']['technique']=='Stop Motion'
 		#d = self.parent().first['sourcedata']
 
@@ -376,6 +377,14 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def showEvent(self, event):
 		self.setup_folder_actions()
 		super(FolderMenu, self).showEvent(event)
+
+	def selectedEntities(self):
+		return self.parent().selectedEntities()
+
+	def _debug_info(self):
+		return {
+		    '-parent': self.parent(),
+		    '-entities': self.selectedEntities()}
 
 
 
@@ -447,8 +456,11 @@ class QuicktimeMenu(QtGui.QMenu):
 					action.setToolTip(path)
 
 	def showEvent(self, event):
-		self.setupActions()
+		self.setupActions(self.selectedEntities())
 		super(QuicktimeMenu, self).showEvent(event)
+
+	def selectedEntities(self):
+		return self.parent().selectedEntities()
 
 	def startfile(self, filepath):
 		# todo: pref for which app
@@ -456,6 +468,11 @@ class QuicktimeMenu(QtGui.QMenu):
 		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
 		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
 		subprocess.Popen(command)
+
+	def _debug_info(self):
+		return {
+		    'parent': self.parent(),
+		    'entities': self.selectedEntities()}
 
 ##	def openfolder(self, filepath):
 ##		# todo: pref for which app
