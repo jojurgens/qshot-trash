@@ -85,16 +85,36 @@ def _test_assert_is_one_to_many(obj):
 class Test_api_Entity__fetch_one_to_many(_fetchtst):
 	#  2016.06-m2m
 
-	def test_1assert_is_one_to_many(self):
+	def test_assert_is_one_to_many(self):
 		shotlist = api.find('Shot',
 		                    project = self.data['project'],
 		                    seqname = self.data['seq1'].code)
-		_test_assert_is_one_to_many( shotlist[0])
+		_test_assert_is_one_to_many(shotlist[0])
 
+	def test_1fetch_one_to_many(self):
+		#  same test for Entity, but
+		expect = ['seq1_shot1_anim1_t1_shoot',
+		          'seq1_shot1_anim1_t1_denoise',
+		          'seq1_shot1_anim1_t2_shoot',
+		          'seq1_shot1_anim2_t1_shoot',
+		          'seq1_shot1_anim2_t1_denoise',
+		          'seq1_shot1_anim2_t1_cleanup',
+		          'seq1_shot1_clean1_t1_shoot']
+
+		# Get shots, then versions connected to shots in ShotList
+		# This will use ShotList._fetch_one_to_many(), which puts
+		# backref to the parent shot on each version
+		shot = api.find_one('Shot', id=self.data['shots1'][0].id)
+
+		versions = shot._fetch_one_to_many('Version')
+		assert hasattr(shot, '_versions')
+
+		assert [v.code for v in versions] == expect
+		assert len(versions)==7
 
 
 class Test_api_EntityList__fetch_one_to_many(_fetchtst):
-	def test_1assert_is_one_to_many(self):
+	def test_assert_is_one_to_many(self):
 		shotlist = api.find('Shot',
 		                    project = self.data['project'],
 		                    seqname = self.data['seq1'].code)

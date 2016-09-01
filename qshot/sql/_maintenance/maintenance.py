@@ -102,17 +102,32 @@ def timing(func):
 	return wrapper
 
 @timing
-def cleanup_task_users(commit=True, events=False, print_=False):
+def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	tm = time.time()
-	tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
-	                     #m.Task.usernames != None,
-	                     #m.Task.usernames != '',
-	                    joinedload=['users'])
-	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+	if projectname:
+		tasks = m.Task.find(m.Task.projectname==projectname,
+			                 #m.Task.usernames != None,
+			                 #m.Task.usernames != '',
+			                joinedload=['users'])
+		task2  = api.find('Task', [['projectname','is',projectname]])
+	else:
+		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
+			                 #m.Task.usernames != None,
+			                 #m.Task.usernames != '',
+			                joinedload=['users'])
+		task2  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
+##	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
+
+	task2._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=True)
 	users = m.User.find(precommit=False)
 	users = dict((usr.shortname.lower(), usr) for usr in users)
 
+	users2 = api.find('User')
+
+	assert len(task2) == len(tasks)
+	assert len(users2) == len(users)
+	usrs = task2.users
 	def prent(x):
 		if print_:
 			print x
@@ -924,10 +939,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	#while 1:
-	sm_set_hakke_shoot_week(in_progress_only=False)
-	#time.sleep(300)
-	set_solan_animator_dop()
+	cleanup_task_users('elias')
 	#note_set_thumbnail(projectname='solan2')
 	#note_set_thumbnail(projectname='knutsen')
 	#note_set_thumbnail(skip_projects=['knutsen','solan2'])

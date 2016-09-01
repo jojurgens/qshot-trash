@@ -690,6 +690,12 @@ class TaskList(EntityList):
 		then by status weight"""
 		raise NotImplementedError
 
+	@property
+	def users(self):
+		return getattr(self, '_users', self._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=True))
+
+
+
 class NoteEntity(Entity):
 	entity_type = 'Note'
 
