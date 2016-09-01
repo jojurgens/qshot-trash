@@ -52,6 +52,15 @@ default_projects = {
         'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
 
+    'qshot_test_project': {
+        'code': 'qshot_test_project',
+        'id': 943,
+        'name': 'Qshot Test Project',
+        'technique': '3d',
+        'project_type': 'Commercial',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
     'elias': {
         'code': 'elias',
         'id': 1001,
