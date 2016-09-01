@@ -1,4 +1,5 @@
 import sys
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
@@ -75,12 +76,37 @@ def taskmenu_asset_commands(self, parent_menu=None):
 
 
 def assetmenu_file_operations(self):
+	if self.first.columnConfig.code == 'path_root':
+		qth.makeAction(self,
+		               'Fix Folder Paths',
+		               lambda *x: fixPaths(self, self.selectedEntities()),
+		               icon = qicons2.filetypes.folder)
+
 	qth.makeAction(self,
 	               'Open Asset Folder',
 	               lambda *x: assact.openAssetFolders(self),
 	               icon = qicons2.filetypes.folder)
+
 	if 'maya' in sys.executable.lower():
 		qth.makeAction(self,
 			           'Create Reference',
 			           lambda *x: assact.taskmenu_asset_commands__doThatShit(self, 'reference'),
 			           icon = qicons2.filetypes.mb)
+
+def fixPaths(parent, entities):
+	#if not hasattr(parent, 'fixFilePathWidget'):
+	from qshot.gui.widgets.filepath_widgets import FixAssetPathDialog as Dialog
+	def getSelected():
+		return [x.sourcedata for x in parent.parent().getSelected()]
+
+	parent.fixFilePathWidget = Dialog(parent,
+	                                  get_entities_function=getSelected)
+	parent.fixFilePathWidget.show()
+	parent.fixFilePathWidget.signal_result.connect(
+	    lambda updates: on_made_path_changes(parent, entities, updates))
+
+def on_made_path_changes(parent, entities, updates):
+	app = qshot._get_app_from_parent(parent)
+	grid = app.page().GRID
+	updates2 = dict((x['id'], x['path_root']) for x in updates)
+	grid.inject_column('path_root', updates2)
