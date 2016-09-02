@@ -603,7 +603,7 @@ class NoteGrid(grid.Grid):
 		v.verticalScrollBar().setSingleStep(1);
 		v.setVerticalScrollMode(
 		    QtGui.QAbstractItemView.ScrollPerPixel)
-		v.mousePressed.connect(self.onShitClicked)
+		#v.mousePressed.connect(self.onShitClicked)
 
 	def _setupMenus(self, box):
 		self.menuParent = box

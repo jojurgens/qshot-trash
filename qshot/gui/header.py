@@ -17,7 +17,7 @@ import qshot.apps.qtray._launcher
 from qshot import Path
 import _qshot_core
 
-extra_header_shit = False#@ 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
+extra_header_shit = 'qshot-dev' in __file__ or qshot.USERNAME in ('jo','joju')
 
 _OPTIONS = {
     'button_duplicate':  False,
@@ -668,6 +668,7 @@ class _HeaderButtons(object):
 		self.__dict__.update(self._buttons)
 
 		self._setupProjectMenu()
+		self._setupPageButtonMenu()
 
 	def _setupProjectMenu(self):
 		self._projectMenu = _ProjectMenuHackbang(self._header.centralwidget, None)
@@ -719,8 +720,6 @@ class _PagesMenu(QtGui.QMenu):
 	def setPage(self, pageType, project):
 		self._header._parent.setPage(pageType, project, caller='PagesMenu')
 		self._header.pageLink_Pages.setChecked(True)
-
-
 
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
