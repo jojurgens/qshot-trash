@@ -64,51 +64,22 @@ class QuerySet(object):
 		self._query_name = query_name or caller
 		query_magic = query_magic or {}
 
-		for x in ('linked', 'column_names', 'group_by'):
-				if x in kwargs:
-					raise qshot.QueryRefactor(x)
-		if secret_argument != 'this comes from find.do_query':
-			raise qshot.QueryRefactor('QuerySet')
+		_debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
+		                                 entity_type, conditions, fancyfilters, columns)
 
-		# query_name is used for debug and refactor, to identify all usae of this class
-		if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',
-		                                               'q::GridLoader.load')])\
-		   and query_name not in ('q::reader2.load_takes',
-		                          'q::reader2.load_takes>versions',
-		                          'q::user.LoadManager.load',
-		                          'q::task.sidebar.BuildBoxQuery',
-		                          'q::entgridload2.DataLoader',
-		                          'q::reader.add_master_version_to_shot'):
-			if qshot.WARNINGS['api']:
-				print 'Warning: missing query_name argument (%s)' % entity_type
-
-		if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
-			RAISE_DEBUG('conditions/fancyfilters')
-
-		columns = columns or []
 		if columns:
-			if query_name not in ('q::task.sidebar.BuildBoxQuery',
-			                      'q::reader.add_master_version_to_shot',
-			                      'q::reader2.load_takes>versions'):
-				# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
-				# add_master_version_to_shot - the main version columns
-				RAISE_DEBUG('columns')
 			if not isinstance(columns, (list, tuple)):
 				columns = [columns]
 			for i,c in enumerate(columns):
 				if isinstance(c, basestring):
 					columns[i] = COLUMNS[c]
+		else:
+			columns = []
 
-		#if not conditions:
-		#	conditions = {}
 		if conditions:
 			# The condition list may be modified by the QuerySet class - to remove
 			# hacky StopMotion arguments, for example - so deepcopy it to preserve the original
 			conditions = deepcopy(conditions)
-			if not isinstance(conditions, (list, tuple, dict)):
-				raise TypeError('conditions (expected list or dict)')
-			if fancyfilters:
-				raise Exception('Cannot pass both types of conditions')
 
 		self.args = locals().copy()
 		self.args['include_ids'] = []
@@ -160,7 +131,6 @@ class QuerySet(object):
 		                                  query_magic.get('project', project))
 
 		# **********************************************************************
-
 		# DO INITIAL QUERY
 		self.query = CLS.query(*columns,
 		                       defer = defer,
@@ -216,7 +186,6 @@ class QuerySet(object):
 				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
 					solan_cond = conditions['conditions']#.pop(i)
 					import scratch as scratch
-					reload(scratch)
 					if linked and linked.get('Task',{})\
 					                    .get('operator_above_hackyschmack') is not None:
 						query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
@@ -238,6 +207,7 @@ class QuerySet(object):
 						cond['conditions'] = 'RELATIONAL CONDITION HACK'
 		except:
 			pass
+
 		if conditions:
 			# 9786976 Any relational clauses have already been removed from condition dict.
 			# If there are *no* other conditions, ``do_condition`` will return None, instead
@@ -537,6 +507,7 @@ class QuerySet(object):
 				print 'Warning: Project not specified in query'
 
 
+
 def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
                                    SOLAN_TASK_HACK=None,
                                    goddamn_linked_task_cocksucker=False):
@@ -640,6 +611,45 @@ def validate_fancyfilters(fancyfilters):# move to find
 	if not isinstance(fancyfilters, list):
 		raise TypeError('fancyfilters argument must be a list')
 	return fancyfilters
+
+
+def _debug_query_arguments_stupidity(kwargs, secret_argument, query_name,
+                                     entity_type, conditions, fancyfilters, columns):
+	for x in ('linked', 'column_names', 'group_by'):
+			if x in kwargs:
+				raise qshot.QueryRefactor(x)
+	if secret_argument != 'this comes from find.do_query':
+		raise qshot.QueryRefactor('QuerySet')
+
+	# query_name is used for debug and refactor, to identify all usae of this class
+	if not any([query_name.startswith(x) for x in ('q::GridLoader._loadProgressively',
+	                                               'q::GridLoader.load')])\
+	   and query_name not in ('q::reader2.load_takes',
+	                          'q::reader2.load_takes>versions',
+	                          'q::user.LoadManager.load',
+	                          'q::task.sidebar.BuildBoxQuery',
+	                          'q::entgridload2.DataLoader',
+	                          'q::reader.add_master_version_to_shot'):
+		if qshot.WARNINGS['api']:
+			print 'Warning: missing query_name argument (%s)' % entity_type
+
+	if conditions in (qshot.NO_VALUE, -1) or fancyfilters in (qshot.NO_VALUE, -1):
+		RAISE_DEBUG('conditions/fancyfilters')
+
+	if columns:
+		if query_name not in ('q::task.sidebar.BuildBoxQuery',
+	                          'q::reader.add_master_version_to_shot',
+	                          'q::reader2.load_takes>versions'):
+			# BuildBoxQuery example: [m.func.count(m.Task.status), m.Task.status]
+			# add_master_version_to_shot - the main version columns
+			RAISE_DEBUG('columns')
+
+	if conditions:
+		if not isinstance(conditions, (list, tuple, dict)):
+			raise TypeError('conditions (expected list or dict)')
+		if fancyfilters:
+			raise Exception('Cannot pass both types of conditions')
+
 
 
 COLUMNS = {
