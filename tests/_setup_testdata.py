@@ -44,39 +44,71 @@ def project_seq_shots(commit=True, num_shots=5):
 	if commit:
 		project.commit()
 
-	return {
+
+
+	data = {
 	    'project': project,
 	    'seq1': seq1,
 	    'seq2': seq2,
 	    'shots1': shots1,
 	    'shots2': shots2}
+	create_users(data)
+	return data
+
+def create_users(data, commit=False):
+	if 'users' not in data:
+		usr1 = m.User('Frank', shortname='frank')
+		usr2 = m.User('Ollie', shortname='ollie')
+		usr1.add_to_session()
+		usr2.add_to_session()
+		data['users'] = {'frank': usr1,
+		                 'ollie': usr2}
+	return data
+
 
 def shots_with_tasks(data, commit=True):
 	data = data or project_seq_shots(commit=False)
 	data['tasks'] = {}
-	for shot, step, status in [(data['shots1'][0], 'anim', 'fin'),
-	                           (data['shots1'][0], 'light','fin'),
-	                           (data['shots1'][0], 'comp', 'ip'),
+	frank, ollie = data['users']['frank'], data['users']['ollie']
+	for shot, step, status, user in [(data['shots1'][0], 'anim',   'fin', frank),
+	                                 (data['shots1'][0], 'light',  'fin', frank),
+	                                 (data['shots1'][0], 'comp',   'ip',  ollie),
 
-	                           (data['shots1'][1], 'layout', 'fin'),
-	                           (data['shots1'][1], 'anim', 'fin'),
-	                           (data['shots1'][1], 'light','rdy'),
-	                           (data['shots1'][1], 'comp', 'wtg'),
+	                                 (data['shots1'][1], 'layout', 'fin', frank),
+	                                 (data['shots1'][1], 'anim',   'fin', frank),
+	                                 (data['shots1'][1], 'light',  'rdy', frank),
+	                                 (data['shots1'][1], 'comp',   'wtg', frank),
 
-	                           (data['shots1'][1], 'layout', 'fin'),
-	                           (data['shots1'][2], 'anim', 'ip'),
-	                           (data['shots1'][2], 'light','wtg'),
-	                           (data['shots1'][2], 'comp', 'wtg')]:
+	                                 (data['shots1'][1], 'layout', 'fin', ollie),
+	                                 (data['shots1'][2], 'anim',   'ip',  ollie),
+	                                 (data['shots1'][2], 'light',  'wtg', ollie),
+	                                 (data['shots1'][2], 'comp',   'wtg', frank)]:
 		# data['shots1'][3/4] has no tasks!
 		taskname = shot.code+'_'+step
 		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
-		                                     shot=shot, project=data['project'])
+		                                 shot=shot, project=data['project'],
+		                                 users = [user],
+		                                 usernames=user.shortname)
 	if commit:
 		m.Project.commit()
 	return data
 
+[u'billy_design',
+ u'billy_model',
+ u'bobby_design',
+ u'bobby_model',
+ u'seq1_shot1_anim',
+ u'seq1_shot1_light',
+ u'seq1_shot2_anim',
+ u'seq1_shot2_comp',
+ u'seq1_shot2_layout',
+ u'seq1_shot2_light',
+ u'seq1_shot3_comp']
+
+
 def assets_with_tasks(data, commit=True):
 	data = data or project_seq_shots(commit=False)
+	frank, ollie = data['users']['frank'], data['users']['ollie']
 	data['assets'] = {
 	    'billy':   m.Asset('billy',type='char', project=data['project']),
 	    'bobby':   m.Asset('bobby',type='char', project=data['project']),
@@ -89,24 +121,32 @@ def assets_with_tasks(data, commit=True):
 	    'house'  : m.Asset('house'  ,type='prop', project=data['project']),
 	    'kitchen': m.Asset('kitchen',type='prop', project=data['project'])}
 
-	for ass, step, status in [(data['assets']['billy'], 'design', 'fin'),
-	                          (data['assets']['billy'], 'model',  'fin'),
-	                          (data['assets']['billy'], 'rig',    'ip'),
+	for ass, step, status, user in [(data['assets']['billy'], 'design', 'fin', frank),
+	                                (data['assets']['billy'], 'model',  'fin', frank),
+	                                (data['assets']['billy'], 'rig',    'ip',  ollie),
 
-	                          (data['assets']['bobby'], 'design', 'fin'),
-	                          (data['assets']['bobby'], 'model',  'fin'),
-	                          (data['assets']['billy'], 'rig',    'ip'),
+	                                (data['assets']['bobby'], 'design', 'fin', frank),
+	                                (data['assets']['bobby'], 'model',  'fin', frank),
+	                                (data['assets']['billy'], 'rig',    'ip',  ollie),
 
-	                          (data['assets']['house'], 'design', 'fin'),
-	                          (data['assets']['house'], 'model',  'ip'),
-	                          (data['assets']['house'], 'rig',    'omt')]:
+	                                (data['assets']['house'], 'design', 'fin', ollie),
+	                                (data['assets']['house'], 'model',  'ip',  ollie),
+	                                (data['assets']['house'], 'rig',    'omt', frank)]:
 		taskname = ass.code+'_'+step
 		data['tasks'][taskname] = m.Task(taskname, step=step, status=status,
-		                                 asset=ass, project=data['project'])
+		                                 asset=ass, project=data['project'],
+		                                 users = [user],
+		                                 usernames=user.shortname)
 
 	if commit:
 		m.Asset.commit()
 
+def assign_assets_to_shots(data):
+	a, shots1, shots2 = data['assets'],data['shots1'],data['shots2']
+	shots1[0].assets = [a['benny'], a['bobby'], a['bottle'],a['chair']]
+	shots1[1].assets = [a['billy'], a['bobby'],]
+	shots1[2].assets = [a['benny'], a['billy'], a['bobby'], a['bottle']]
+	shots1[3].assets = [a['billy'], a['bobby'], a['chair']]
 
 
 def takes_with_versions(data, commit=False):
