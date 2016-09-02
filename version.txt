@@ -1,11 +1,20 @@
 2.6.2
-2.6.2
+2.6.2b
 doc:2.6
 released:2016-05-27
 
 ==================================================
 
-2.6.2
+2.6.2 
+
+2.6.2b
+* Funky asset path replace gui
+* FolderMenu for stop motion
+* Bugfixes: 
+  - Subtabs/Gallery page in Project page
+  - Quicktime menu; added selectedEntities() methods to FolderMenu classes
+  - Qvisten Asset/char, MayaRig, Blender demo pages etc
+
 
 * Note email
 * Activity panel - still testing; hidden from most users
