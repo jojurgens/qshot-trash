@@ -82,6 +82,7 @@ def _test_assert_is_one_to_many(obj):
                   error_message=("'Shot.assets' is a 'many to many' relationship"))
 
 
+
 class Test_api_Entity__fetch_one_to_many(_fetchtst):
 	#  2016.06-m2m
 
@@ -157,6 +158,61 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 
 		assert [v.code for v in versions_shot_1] == expect[:-2]
 		assert [v.code for v in versions_shot_2] == expect[-2:]
+
+
+
+class Test_api_fetch_many_to_many(_fetchtst):
+
+##	def test_assert_is_many_to_many(self):
+##		shotlist = api.find('Shot',
+##		                    project = self.data['project'],
+##		                    seqname = self.data['seq1'].code)
+##		_test_assert_is_one_to_many(shotlist)
+
+	def test_fetch_one_to_many(self):
+		tasks = api.find('Task', project = self.data['project'])
+		users = tasks.users
+		assert sorted([x.shortname for x in users]) == ['frank','ollie']
+
+		task = api.find_one('Task', code='billy_design')
+		task_user = task._fetch_many_to_many('User')
+		assert len(task_user) == 1
+		assert task_user[0].shortname=='frank'
+
+		# repeat for single Entity
+		frank = users[0]
+		frank_tasks = frank._fetch_many_to_many('Task')
+		assert sorted([x.code for x in frank_tasks]) == ['billy_design',
+		                                                 'billy_model',
+		                                                 'bobby_design',
+		                                                 'bobby_model',
+		                                                 'house_rig',
+		                                                 'seq1_shot1_anim',
+		                                                 'seq1_shot1_light',
+		                                                 'seq1_shot2_anim',
+		                                                 'seq1_shot2_comp',
+		                                                 'seq1_shot2_layout',
+		                                                 'seq1_shot2_light',
+		                                                 'seq1_shot3_comp']
+
+		_setup_testdata.assign_assets_to_shots(self.data)
+		shots = api.find('Shot')
+		shots_dict = dict((x.code, x) for x in shots)
+
+		assets = shots._fetch_many_to_many('Asset')
+		assets_dict = dict((x.code, x) for x in assets)
+
+		assert sorted([x.code for x in assets]) == ['benny', 'billy', 'bobby',
+		                                            'bottle', 'chair']
+
+		shot_assets = shots_dict['seq1_shot1']._fetch_many_to_many('Asset')
+		assert sorted([x.code for x in shot_assets]) == [u'benny', u'bobby', u'bottle', u'chair']
+
+		shot_assets = shots_dict['seq1_shot2']._fetch_many_to_many('Asset')
+		assert sorted([x.code for x in shot_assets]) == [u'billy', u'bobby']
+
+		asset_shots = assets_dict['benny']._fetch_many_to_many('Shot')
+		assert sorted([x.code for x in asset_shots]) == [u'seq1_shot1', u'seq1_shot3']
 
 
 
@@ -319,11 +375,11 @@ def run_with_coverage(func):
 
 #@run_with_coverage
 def run():
+	run_test(Test_api_fetch_many_to_many)
 	run_test(Test_api_Entity__fetch_one_to_many)
 	run_test(Test_api_EntityList__fetch_one_to_many)
 	run_test(test_Api_Take_fetch)
 	run_test(test_Api_Task_fetch)
 
 if __name__=='__main__':
-
 	run()
