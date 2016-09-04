@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', '_is_m2o', 'like',
-           '_m2m_query_hack', '_one_to_many', '_print_clean', 'shotdata_get_filters', 'tag_hack']
+           '_m2m_query_hack', '_one_to_many', '_print_clean', 'shotdata_get_filters',
+           'tag_hack', 'get_days_in_week']
 
 
 import qshot
@@ -76,27 +77,35 @@ def do_condition(E, condition):
 			return None
 
 		more_conditions = []
-		condition.setdefault('refactor', [])
 		for cond in condition['conditions']:
 			# Recurse each entry, but skip hack conditions
-			if (isinstance(cond, dict)\
-			    and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
-			   or (isinstance(cond, list)\
-			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
-			            or '>#>' in cond[0])): # join2
+			if (isinstance(cond, dict) and cond['conditions'] == 'RELATIONAL CONDITION HACK'):
+				cond
+# deprecated
+##			elif isinstance(cond, list) and cond[0] == 'SOLAN_QUCKLINK_HACK':
+##				cond
+			elif isinstance(cond, list) and '>#>' in cond[0]: # join2
 				# 9786976 -relational condition removed
 				# Cheap hacks galore
-				continue
-
-			# No filthy hacks - go on
-			if isinstance(cond, list):
-				condition['refactor'].append(SingleCondition(cond))
-				more_conditions.append(do_condition(E, condition['refactor'][-1]))
+				cond
 			else:
-				more_conditions.append(do_condition(E, cond))
+				condition.setdefault('refactor', [])
 
+				# No filthy hacks - go on
+				if isinstance(cond, list):
+					condition['refactor'].append(SingleCondition(cond))
+					append_condition = do_single_clause(E, condition['refactor'][-1])
+				else:
+					append_condition = do_condition(E, cond)
+
+				if append_condition is not None:
+					more_conditions.append(append_condition)
+
+		if any([x is None for x in more_conditions]):
+			raise qshot.QueryError('predicate is None')
 		if more_conditions is None or more_conditions == []:
 			return None
+
 
 		if len(more_conditions)==1:
 			# it was only a single condition
@@ -107,7 +116,7 @@ def do_condition(E, condition):
 			thing  = and_or(*more_conditions)
 		return thing
 
-	else:
+def do_single_clause(E, condition):
 		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
 		returned as a BinaryExpression"""
 		clause = None
@@ -623,11 +632,11 @@ class DateQuery(api_query.QuerySet):
 
 		if custom:
 			if custom=='Previous Week':
-				days = self.get_days_in_week(offset=-1)
+				days = get_days_in_week(offset=-1)
 			elif custom=='This Week':
-				days = self.get_days_in_week()
+				days = get_days_in_week()
 			elif custom=='Next Week':
-				days = self.get_days_in_week(offset=1)
+				days = get_days_in_week(offset=1)
 			elif custom=='Previous Month':
 				days = self.get_days_in_month(offset=-1)
 			elif custom=='This Month':
@@ -718,22 +727,23 @@ class DateQuery(api_query.QuerySet):
 		return (1, last_day)
 
 
-	def get_days_in_week(year=None, week=None, offset=0):
-		'''Returns the first and last date in week. Use ``offset`` to get week
-		relative to the current one. Default is current week.'''
-		def get_week_days(year, week):
-			d = _date(year,1,1)
-			if(d.weekday()>3):
-				d = d+timedelta(7-d.weekday())
-			else:
-				d = d - timedelta(d.weekday())
-			dlt = timedelta(days = (week-1)*7)
-			days = [d + dlt]
-			return d + dlt,  d + dlt + timedelta(days=6)
+def get_days_in_week(year=None, week=None, offset=0):
+	'''Returns the first and last date in week. Use ``offset`` to get week
+	relative to the current one. Default is current week.'''
+	import datetime as dt
+	def get_week_days(year, week):
+		d = dt.date(year,1,1)
+		if(d.weekday()>3):
+			d = d + dt.timedelta(7 - d.weekday())
+		else:
+			d = d - dt.timedelta(d.weekday())
+		dlt = dt.timedelta(days = (week-1)*7)
+		days = [d + dlt]
+		return d + dlt,  d + dlt + dt.timedelta(days=6)
 
-		year = year or date.today().isocalendar()[0]
-		week = week or date.today().isocalendar()[1]
-		return get_week_days(year, week+offset)
+	year = year or dt.date.today().isocalendar()[0]
+	week = week or dt.date.today().isocalendar()[1]
+	return get_week_days(year, week+offset)
 
 
 
