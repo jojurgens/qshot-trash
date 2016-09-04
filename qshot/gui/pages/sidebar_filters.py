@@ -1,7 +1,11 @@
+"""
+Most fiter getting methods are gathered up in this file, to make debugging easier
+"""
 import qshot
 import qshot.qt.qthelpers as qth
 import qshot.qt.QtGui as q
 import qshot.api.query_condition as query_condition
+
 if 1:
 
 	def getSidebarFilters(self, caller):
@@ -150,11 +154,49 @@ if 1:
 		                        'value': qth.getComboValue(self.f_tagstr)}
 		return values
 
+
 	def Box_SmShotData__getCondition(self, caller='?'):
-		# Hugo's query - from 2,5,3
-		import qshot.api.query_condition as qcond
-		reload(qcond)
-		return qcond.shotdata_get_filters(self, caller)
+		import qshot.qt.qthelpers as qth
+		import qshot.api.query_condition as query_condition
+		guiValues = self.getGuiValues()
+		entries = []
+		for k in ('sm_prop_anim','sm_puppet','location'):
+			if guiValues[k]['value']:
+				entries.append(guiValues[k])
+		if entries \
+	       and caller == 'SideBar.getSidebarFilters':
+			# should have and/or toggle here
+			entries = query_condition._m2m_query_hack(entries, self._project_id)
+
+		searchText = self.textSearch.text()
+		if searchText:
+			name = qth.getValue(self.textSearchColumns)
+			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
+
+			if searchText=='/':
+				entries.append([code, 'is', '$NULL']) # i3ww-a21
+			elif searchText=='*':
+				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
+			else:
+				entries.append([code, 'contains', searchText])
+
+		if qth.getComboValue(self.f_tagstr):
+			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
+		if entries:
+			filters = {
+		        'operator': 'all',
+		        'hello': 'Box_SmShotData.filters',
+		        'conditions': entries
+		    }
+		else:
+			filters = {}
+
+		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+			print 'Box_SmShotData.filters:'
+			import pprint
+			pprint.pprint(filters)
+		return filters
+
 	#---------------------------------------------------------------------------
 	# VFX
 	def Box_SmVfx__getGuiValues(self):
@@ -173,6 +215,7 @@ if 1:
 		    'clauses':     values # conditions
 		}
 		return data
+
 
 	def Box_SmVfx__getFiltersSHITBANG(self, caller='?'):
 		fittebjelke = self.getGuiValues()

@@ -30,6 +30,22 @@ def _get_and_or(condition):
 	and_or = (OR, AND)[condition['operator'] == kw.all_]
 	return and_or
 
+class NestedCondition(object):
+	def __init__(self, condition):
+		self.operator = condition['operator']
+		self.conditions = condition['conditions']
+
+class SingleCondition(object):
+	def __init__(self, condition):
+		self.column = condition[0]
+		self.operator = condition[1]
+		self.value = condition[2]
+
+	def __repr__(self):
+		if isinstance(self.value, basestring):
+			return "<`%s` %s '%s'>" % (self.column, self.operator, self.value)
+		else:
+			return "<`%s` %s %s>" % (self.column, self.operator, self.value)
 
 def do_condition(E, condition):
 	"""
@@ -45,33 +61,43 @@ def do_condition(E, condition):
 
 	The latter only occurs when this function is called recursively by itself.
 	"""
+	COND = []
 	clean_cond = _print_clean(condition, False)
 
 	if isinstance(condition, dict):
 		condition.pop('hello', None)
 	#print '-----', condition
+
 	if isinstance(condition, dict):
 		"""If dict, this is a complete ENTRY -
-		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively to go through all child conditions"""
-		more_conditions = []
+		eg {'operator': 'and', 'conditions':[...]}. Call this function recursively
+		to go through all child conditions"""
 		if condition['conditions'] is None:
 			return None
+
+		more_conditions = []
+		condition.setdefault('refactor', [])
 		for cond in condition['conditions']:
-			# recurse each entry
-			# What a magnificent collection of cheap hacks:
+			# Recurse each entry, but skip hack conditions
 			if (isinstance(cond, dict)\
 			    and cond['conditions'] == 'RELATIONAL CONDITION HACK')\
 			   or (isinstance(cond, list)\
 			       and (cond[0] == 'SOLAN_QUCKLINK_HACK'\
 			            or '>#>' in cond[0])): # join2
 				# 9786976 -relational condition removed
+				# Cheap hacks galore
 				continue
 
 			# No filthy hacks - go on
-			more_conditions.append(do_condition(E, cond))
+			if isinstance(cond, list):
+				condition['refactor'].append(SingleCondition(cond))
+				more_conditions.append(do_condition(E, condition['refactor'][-1]))
+			else:
+				more_conditions.append(do_condition(E, cond))
 
 		if more_conditions is None or more_conditions == []:
 			return None
+
 		if len(more_conditions)==1:
 			# it was only a single condition
 			thing = more_conditions[0]
@@ -80,13 +106,19 @@ def do_condition(E, condition):
 			and_or = _get_and_or(condition)
 			thing  = and_or(*more_conditions)
 		return thing
+
 	else:
 		"""Single PREDICATE - for example ['usernames', 'is', [u'Jo']; this is
 		returned as a BinaryExpression"""
 		clause = None
 
 		# eg attr='usernames', comparison='is', value=['Jo']
-		attr, comparison, value = condition
+		if isinstance(condition, SingleCondition):
+			attr, comparison, value = condition.column, condition.operator, condition.value
+		else:
+			raise Exception('sdklskdlksldks')
+			attr, comparison, value = condition
+
 		if _is_m2o(E, attr):
 			return _one_to_many(E, attr, comparison, value)
 
@@ -496,8 +528,7 @@ def _one_to_many(table, colname, operator, value):
                 'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
                 'relationship': {'back_populates': 'shots',
                                  'backref': 'shots',
-                                 'primaryjoin': [['Shot',
-                                                  'sequence_id'],
+                                 'primaryjoin': [['Shot', 'sequence_id'],
                                                  ['Sequence', 'id']],
                                  'secondary': None},
                 'type': 'RelationshipProperty'},
@@ -510,10 +541,8 @@ def _one_to_many(table, colname, operator, value):
                 'primaryjoin': ['Shot.sequence_id', 'Sequence.id'],
                 'relationship': {'back_populates': 'sequence',
                                  'backref': None,
-                                 'primaryjoin': [['Sequence',
-                                                  'id'],
-                                                 ['Shot',
-                                                  'sequence_id']],
+                                 'primaryjoin': [['Sequence', 'id'],
+                                                 ['Shot', 'sequence_id']],
                                  'secondary': None},
                 'type': 'RelationshipProperty',
 
@@ -766,88 +795,45 @@ class DateQuery(api_query.QuerySet):
 			return {}
 """
 
-def shotdata_get_filters(self, caller):
-	print '-shotdata_get_filters', caller
-	import qshot.qt.qthelpers as qth
-	if 1:
-		guiValues = self.getGuiValues()
-		entries = []
-		for k in ('sm_prop_anim','sm_puppet','location'):
-			if guiValues[k]['value']:
-				entries.append(guiValues[k])
-		if entries \
-		   and caller == 'SideBar.getSidebarFilters':
-			# should have and/or toggle here
-			entries = _m2m_query_hack(entries, self._project_id)
-
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchColumns)
-			code = [c for n,c in self.dconfig.TEXTSEARCH_COLUMNS if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is', '$NULL']) # i3ww-a21
-			elif searchText=='*':
-				entries.append([code, 'is_not', '$NULL']) # i3ww-a21
-			else:
-				entries.append([code, 'contains', searchText])
-
-		if qth.getComboValue(self.f_tagstr):
-			entries.append(['tagstr', 'contains', qth.getComboValue(self.f_tagstr)])
-		if entries:
-			filters = {
-				'operator': 'all',
-				'hello': 'Box_SmShotData.filters',
-				'conditions': entries
-			}
-		else:
-			filters = {}
-
-		if filters and caller not in ('has_filters','save_settings>setToolTip'):
-			print 'Box_SmShotData.filters:'
-			import pprint
-			pprint.pprint(filters)
-		return filters
-
 
 from qshot.api.db import execute
 def _m2m_query_hack(filters, project_id, previous_result=None):
+	# only used by Box_SmShotData__getCondition
 	#asset_ids = [x['id'] for x in filters[0][2] if isinstance(x, dict)]
 	shots_include = []
 	shots_exclude = []
 	exlude_ids_bye_bye = []
 	filter_count = 0
 
-	if qshot.__version__.startswith('3'):
-		"""
-		2.5 and 3.0 use different format for filters - convert to 2.5 format
+	"""
+	2.5 and 3.0 use different format for filters - convert to 2.5 format
 
-		2.5 examples:
-		[['assets', 'contains',
-		    [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
-		     {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
+	2.5 examples:
+	[['assets', 'contains',
+		[{u'code': u'BearFather', u'id': 5083, u'type': u'Char'},
+		 {u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]]]
 
-		   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
-			['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
-		"""
-		compat = [['assets','contains',[]],
-		          ['assets','not_contains',[]]]
-		for entry in filters:
-			if entry['operator'] == 'is':
-				if isinstance(entry['value'], list):
-					compat[0][2].extend(entry['value'])
-				else:
-					compat[0][2].append(entry['value'])
+	   [['assets', 'contains',     [{u'code': u'Bakery ext', u'id': 5102, u'type': u'Set'}]],
+		['assets', 'not_contains', [{u'code': u'BearFather', u'id': 5083, u'type': u'Char'}]]]
+	"""
+	compat = [['assets','contains',[]],
+              ['assets','not_contains',[]]]
+	for entry in filters:
+		if entry['operator'] == 'is':
+			if isinstance(entry['value'], list):
+				compat[0][2].extend(entry['value'])
 			else:
-				if isinstance(entry['value'], list):
-					compat[1][2].extend(entry['value'])
-				else:
-					compat[1][2].append(entry['value'])
-		filters = []
-		if compat[0][2]:
-			filters.append(compat[0])
-		if compat[1][2]:
-			filters.append(compat[1])
+				compat[0][2].append(entry['value'])
+		else:
+			if isinstance(entry['value'], list):
+				compat[1][2].extend(entry['value'])
+			else:
+				compat[1][2].append(entry['value'])
+	filters = []
+	if compat[0][2]:
+		filters.append(compat[0])
+	if compat[1][2]:
+		filters.append(compat[1])
 
 	print filters
 
