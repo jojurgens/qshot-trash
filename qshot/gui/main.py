@@ -424,6 +424,8 @@ class QshotWindow(qtwindow.MainWindow):
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
+			if hasattr(self, '_imageViewer') and self._imageViewer.isVisible():
+				self._imageViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
 
