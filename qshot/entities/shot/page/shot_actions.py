@@ -31,7 +31,10 @@ class open_takefolder(qshot.Command):
 
 
 	def get_paths(self):
-		entity = self.parent.first.sourcedata
+		if 'shots' in self.args:
+			entity = self.args['shots'][0]
+		else:
+			entity = self.parent.first.sourcedata
 
 		if entity['entity_type'] == 'Shot':
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
@@ -219,7 +222,7 @@ def _create_take_action(menu):
 	                qicons.apps.dragon_framefolder_16)
 
 	qth.makeAction(menu, 'Open Current Version Folder',
-	               lambda: menu.open_version_folders(versions),
+	               lambda: open_version_folders(menu, versions),
 	               qicons2.filetype_folder_open,
 	               enabled=len(versions))
 	menu.addSeparator()

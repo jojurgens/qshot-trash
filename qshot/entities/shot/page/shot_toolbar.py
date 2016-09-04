@@ -67,6 +67,7 @@ class ToolBar(tb3.ToolBar,
 			# actually, the below code is sm only
 			super(ToolBar, self).add_items_first()
 			return
+
 		if self.config_page['name'] == 'MovieDrop':
 			return
 
@@ -147,6 +148,8 @@ class ToolBar(tb3.ToolBar,
 
 		self.toolbutton.setMenu(EntityCommandsMenu(self))
 
+		if STOP_MOTION and self.config_page['page_type'] == 'Shot':
+			self._add_open_dir_button()
 
 ##		self._add_create_button()
 ##		self._add_edit_button()

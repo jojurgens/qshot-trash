@@ -300,6 +300,15 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 2.6.2
 
+2.6.2b
+* Funky asset path replace gui
+* FolderMenu for stop motion
+* Bugfixes:
+  - Subtabs/Gallery page in Project page
+  - Quicktime menu; added selectedEntities() methods to FolderMenu classes
+  - Qvisten Asset/char, MayaRig, Blender demo pages etc
+
+
 * Note email
 * Activity panel - still testing; hidden from most users
 * SmCuts tab for Elias audio.
@@ -319,7 +328,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
     Downport App.showPopupThing() - used by ExplorerWidget
     bugfix shot folder loading - commercials seq/shot based anim dir
 * Maya read_ascii
-  - Only read first 1000 lines (much faster) 
+  - Only read first 1000 lines (much faster)
   - extract more camera data (aspectRatio, focalLength)
 * TripleTex label in toolbar
 
@@ -338,13 +347,13 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
     - Shotcards weekly overview print: Fixed זרו error; join extra_layers to string
     - User/login menu improved - show local users on top, separate task and none-task users
     - Goddamn asset type completer - better, but gets hidden in bottom of view
-    - Removed redundant emit_filters_changed() methods from sidebar subclasses - 
+    - Removed redundant emit_filters_changed() methods from sidebar subclasses -
       main SideBar calls setAccordionButton
     - Deleted old files in qshot/work folder
     - Moved thumbnail maintenance scripts
     - Deleted annoying Django submodule
     - scandir benchmarks - better printing
-    - Qgrid 
+    - Qgrid
       - selectRowsById(limit=666)
       - Finally fixed filmstrip drag in box view (you eeeeediot)
 
@@ -355,35 +364,35 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
   * IPython
   * Stylesheet & colors
   * QLOAD: Doing multi-load
-  
+
   **MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
-  
+
   **QLOAD**
    - Doing multi load
    - Register files directly without dialog when outside Maya
-  
+
   **SQL MAINTENANCE**
    - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
    - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
    - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
-  
+
   **API**
-   - Clean `merge_parents_children()`, `set_relationship_attr()`; 
+   - Clean `merge_parents_children()`, `set_relationship_attr()`;
    - dont pass column names with underscore to `set_relationship_attr()`
    - Clean return from `sb._update_declarative()`
-  
+
   **SQL**
    * Added `Task.master_task`
    * Fix EventLog record in separate file
    * Raise exceptions on session commits if dev
    * dont try/except and model reconnect when commit() fails
    * qshot.ASSETFILE - replace all use of 'Assetfile'
-      
+
   **GUI**
    * Deprecated show_info_popup methods and signals;
      added Application.showPopupThing()
    * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
-   * toolbar DebugMenu	 
+   * toolbar DebugMenu
    * Clean/bugfix SideBar SeqList
    * Cleanup header buttons; LinkMenu
    * Removed SolanAnimaticTab
@@ -391,15 +400,15 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
    * ProjectPage bugfixes; updated reloading/injecting grid
    * **EntityPage_Gui PANE:**
      - added `_paneContainers()`, `_paneContainer()`
-     - `hidePane()`, `showPane()`, `paneVisible()` 
+     - `hidePane()`, `showPane()`, `paneVisible()`
      - `hasPane()`, `togglePane()`
    * **COLORS/STYLESHEET:**
     - Cleaning grid colors, make settable by gui
     - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
-  
+
   **MISC**
-   * Logging: Cleanup warnings; 
-     deprecated self.__critical,error,warn, remove self.__signal									  
+   * Logging: Cleanup warnings;
+     deprecated self.__critical,error,warn, remove self.__signal
    * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
    * Refactor/clean set_seq_tasks
    * SeqListBox returne dict, not ProjectEntity
@@ -425,17 +434,17 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 * Yet another hacky Rv playback fix, for Elias animatic
 
 2.6.1j - 2016-06-20
-* Show bid_days on Olsenbanden 
+* Show bid_days on Olsenbanden
 
 2.6.1i - 2016-06-20
 * Solan 3 details config (asset combos)
 
-2.6.1h - 2016-06-15 
+2.6.1h - 2016-06-15
 * Sync with 3.0-beta14b
 * Change from Python26 to Python27
 
 2.6.1g - 2016-06-15
-* Sync with 3.0-beta14 
+* Sync with 3.0-beta14
 * Georg's TripleTex magic
 * Add QPuters to QLaunch
 
@@ -454,13 +463,13 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 2.6.1d - 2016-06-02
 * Undefer Shot.cut_data only on Solan2 shots
-* Empty step menu in Note panel on custom tasks  
+* Empty step menu in Note panel on custom tasks
 * Avoid annoying rename asset warning when not doing anything
 * Task.custom_task column
 
 2.6.1c - 2016-06-01
 * Scan take cleaning, making nice, better gui messages
-* HOTFIX: repaired take_actions.check_conform() 
+* HOTFIX: repaired take_actions.check_conform()
 * Major cleanup/bugfix creating thumbnails on takes
   (scan_takedir > _create_shot_thumbnail())
 * Auto set Take.main; fix validator
@@ -468,10 +477,10 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
   so that it works with takes that only exist on Smunits, not the server
 
 2.6.1b - 2016-05-30
-* Fixed ShotCards weekly overview print: 
+* Fixed ShotCards weekly overview print:
   - Fixed זרו error
   - join extra_layers to string
-* Refactor/cleanup: 
+* Refactor/cleanup:
   - Moved date cells
   - pretty_date functions to ONE module: qshot.entities.prettydate
 * Bugfixes
@@ -482,7 +491,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
   - Hakkebakke resubmit comp renders
   - Hakkebakke dpx/exr fixes, resubmit
   - Submit qube, which Nuke version - added Nuke 10 to submit
-* Implementing scandir. Insanely faster than os.walk 
+* Implementing scandir. Insanely faster than os.walk
 * User page: Add 'assign_tasks' filter
 * User/login menu refactor and improvements:
    - Show local users on top
@@ -495,7 +504,7 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 * sm.scan_scene - no events
 * api.duplicate (solan1 textless)
 * api resolve user takes dict
-* Cleanup/refactor login menu - 
+* Cleanup/refactor login menu -
 * Taking out the trash:
   - qshot.gui.widgets
   - removed a bunch of stupid classes/commented out code
@@ -523,9 +532,9 @@ Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
 
 # 2.6 - 2016-05-19
 
-* Version sidebar: 
+* Version sidebar:
   - Date and filetype search (beta users only)
-  - Fixed Versions filter by Task. 
+  - Fixed Versions filter by Task.
 * Fixed Qtake ui import custom widget errors
 * API query: smaller_or_equal, smaller, larger, larger_or_equal operators
 * API query: HACK!!! Cast datetime objects to string (sqh.format_query() may fail on datetime)
@@ -598,16 +607,16 @@ This is the first Animando/Elias Qshot version
   - Still kind'a ccrappy with readonly cells
 
 **VERSIONS**
-  - Cleanup/bugfix 
+  - Cleanup/bugfix
   - Version.master set layer and master correctly on comp renders
   - Purge Version files works w Odd
   - 2.6 VERSIONS: Cleanup set layer, set main
   - Scan Versions gui: Show cancel button; added qshot.PYTHONW
 
-**QGRID:** 
-  - Dont emit layoutChanged() on mouseMove unless over filmstrip. 
+**QGRID:**
+  - Dont emit layoutChanged() on mouseMove unless over filmstrip.
     Fixes annoying disappearing values on bottom row
-  - Removed shitty piece of code that made Gallery INSANELY slow. 
+  - Removed shitty piece of code that made Gallery INSANELY slow.
     Still slooooow though
   - Mega clean Grid._on_data_edited()
 

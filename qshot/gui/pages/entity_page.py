@@ -244,6 +244,10 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
+		
+
+	def _debug_info(self):
+		return {'-page': self.page._debug_info()}
 
 
 	def onControllerLoaded(self, sourcedata):
@@ -1505,13 +1509,13 @@ class EntityPage(object):
 					return panel
 
 	def _debug_info(self, detailed=True):
-		errlog = {'ERRLOG: pageType':    self.pageType,
-		          'ERRLOG: projectname': self.projectname,
-		          'ERRLOG: is_subtab':   self.isSubTab()}
+		errlog = {'-pageType':    self.page_type,
+		          '-projectname': self.projectname,
+		          '-is_subtab':   self.isSubTab()}
 		if detailed:
-			errlog.update({'ERRLOG:current_filters': self.GRID._current_filters,
-			               'ERRLOG:entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
-			               'ERRLOG:selected': [x['id'] for x in self.selectedEntities()]})
+			errlog.update({'-current_filters': self.GRID._current_filters,
+			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
+			               '-selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog
 
 

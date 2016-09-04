@@ -133,6 +133,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			self.details.clear()
 
+		super(Page, self)._afterSelectionChanged_DATA(view, rows,
+		                                              thisSuckerIsCalledByDetailsTab)
+
+
 	def _startfile(self, what):
 		self.__log.debug(what)
 		rows = self.view2().getSelected()

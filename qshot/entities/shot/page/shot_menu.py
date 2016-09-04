@@ -272,12 +272,21 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	    'output_anim':     qicons.folders.folder_imseq,
 	    'output_render':   qicons.folders.folder_imseq,
 	    'output_comp':     qicons.folders.folder_imseq,
+	    'platedir':        qicons.folders.folder_imseq,
 	    'animdir':         qicons.folders.folder_maya,
 	    'lightdir':        qicons.folders.folder_maya,
 	    'compdir':         qicons.folders.folder_nuke,
+	    'takedir':         qicons.apps.dragon_framefolder_16,
 	    'default':         qicons.filetype_folder_open
- }
+	}
 
+	"""
+
+	qth.makeAction(menu, 'Open Dragon Project Folder',
+	                lambda *x: open_takefolder(menu),
+	                qicons.apps.dragon_framefolder_16)
+
+	"""
 	def __init__(self, parent, projectpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
@@ -300,21 +309,35 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		#self.__debug('')
 		[self.removeAction(ac) for ac in self.actions()]
 		ff = self.make_folder_action3
+		slected = slected or self.selectedEntities()
+		stop_motion = slected[0]['project']['technique']=='Stop Motion'
 		#d = self.parent().first['sourcedata']
 
-		for name, key, path, enable in (
+		actions = [
 		    ('Open Sequence Folder', 'seqdir',          '', True),
 		    ('Open Shot Folder',     'shotdir',         '', shotSelected),
 		    ('Open Current Version', 'current_version', '', shotSelected),
-		    ('','','',''),
-		    ('Open Anim Folder',     'animdir',         '', True),
-		    ('Open Light Folder',    'lightdir',        '', shotSelected),
-		    ('Open Comp Folder',     'compdir',         '', shotSelected),
-		    ('','','',''),
-	        ('Playblast Output',     'output_anim',     '', shotSelected),
-	        ('Render Output',        'output_render',   '', shotSelected),
-	        ('Comp Output ',         'output_comp',     '', shotSelected)
-		    ):
+		    ('','','',''),]
+
+		if stop_motion:
+			actions.extend([
+			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('','','',''),
+			    ('Open Take Folder',     'takedir',         '', shotSelected),
+			    ('Open Plate Folder',    'platedir',        '', shotSelected),
+			    ('Comp Output ',         'output_comp',     '', shotSelected)])
+		else:
+			actions.extend([
+			    ('Open Anim Folder',     'animdir',         '', True),
+			    ('Open Light Folder',    'lightdir',        '', shotSelected),
+			    ('Open Comp Folder',     'compdir',         '', shotSelected),
+			    ('','','',''),
+			    ('Playblast Output',     'output_anim',     '', shotSelected),
+			    ('Render Output',        'output_render',   '', shotSelected),
+			    ('Comp Output ',         'output_comp',     '', shotSelected)
+		    ])
+
+		for name, key, path, enable in actions:
 			if not name:
 				self.addSeparator()
 				continue
@@ -332,6 +355,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 
 					shot_actions._action_open_version_folders(self, versions,
 						                                      'Open Current Version')
+			elif key=='takedir':
+				def open_takedir_command():
+					shot_actions.open_takefolder(self, shots=slected)
+				makeAction(self, name,
+				           callback = lambda: open_takedir_command(),
+				           icon = self._icons.get('takedir', self._icons['default']),)
 			else:
 				path = path or self.projectpaths.get(key)
 				ff(self, name, path,
@@ -345,48 +374,101 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		self.setup_folder_actions()
 		super(FolderMenu, self).showEvent(event)
 
+	def selectedEntities(self):
+		return self.parent().selectedEntities()
+
+	def _debug_info(self):
+		return {
+		    '-parent': self.parent(),
+		    '-entities': self.selectedEntities()}
+
 
 
 class QuicktimeMenu(QtGui.QMenu):
 	def __init__(self, parent, projectpaths):
 		super(QuicktimeMenu, self).__init__(parent)
 		self.projectpaths = projectpaths
+		self.DICT = self.__dict__
 
-	def setupActions(self):
+	def setupActions(self, slected):
 		[self.removeAction(ac) for ac in self.actions()]
 		getpath = self.projectpaths.get
-		for name, key, path in (
+		stop_motion = slected[0]['project']['technique']=='Stop Motion'
+		actions = [
 	        ('Movie Folder',  'editdir',   getpath('movie_shot', step='block').parent.parent),
-	        ('','',''),
-	        ('Shot Anim movie',  'movie_shot_anim',   getpath('movie_shot',step='block')),
-	        ('Shot Render movie','movie_shot_render', getpath('movie_shot',step='light')),
-	        ('Shot Comp movie ', 'movie_shot_comp',   getpath('movie_shot',step='comp')),
-	        #('','',''),
-	        #('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
-	        #('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
-	        #('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
-	        ):
+	        ]
+		if slected[0]['projectname']=='elias':
+			# dbconfig
+			actions.append(['Animatic Folder',  'animaticdir',
+				            Path('N:/elias/editorial/qshot_import/%s_animatic1_v001' % slected[0]['seqname'])])
+
+		if stop_motion:
+			actions.extend([
+			    ('','',''),
+			    ('Shot Denoise movie ',  'movie_shot_denoise',      getpath('movie_shot', step='denoise')),
+			    ('Shot Cleanup movie ',  'movie_shot_cleanup',      getpath('movie_shot', step='cleanup')),
+			    ('Shot Comp movie ',     'movie_shot_comp',         getpath('movie_shot', step='comp')),
+			    ('','',''),
+			    ('Shot Denoise movie folder', 'moviedir_shot_denoise',   getpath('movie_shot', step='denoise')),
+			    ('Shot Cleanup movie folder', 'moviedir_shot_cleanup',   getpath('movie_shot', step='cleanup')),
+			    ('Shot Comp movie folder',    'moviedir_shot_comp',      getpath('movie_shot', step='comp'))])
+		else:
+			actions.extend([
+			    ('','',''),
+		        ('Shot Layout movie',  'movie_shot_layout', getpath('movie_shot',step='layout')),
+		        ('Shot Block movie',   'movie_shot_block',  getpath('movie_shot',step='block')),
+		        ('Shot Anim movie',    'movie_shot_anim',   getpath('movie_shot',step='anim')),
+		        ('Shot Render movie',  'movie_shot_render', getpath('movie_shot',step='light')),
+		        ('Shot Comp movie ',   'movie_shot_comp',   getpath('movie_shot',step='comp')),
+			    ('','',''),
+		        ('Shot Layout movie folder', 'moviedir_shot_layout', getpath('movie_shot',step='layout')),
+		        ('Shot Block movie folder',  'moviedir_shot_block',  getpath('movie_shot',step='block')),
+		        ('Shot Anim movie folder',   'moviedir_shot_anim',   getpath('movie_shot',step='anim')),
+		        ('Shot Render movie folder', 'moviedir_shot_render', getpath('movie_shot',step='light')),
+		        ('Shot Comp movie movie',    'moviedir_shot_comp',   getpath('movie_shot',step='comp')),
+			    #('','',''),
+			    #('Seq Anim movie',  'movie_seq_anim',   getpath('movie_sequence',step='block')),
+			    #('Seq Render movie','movie_seq_render', getpath('movie_sequence',step='light')),
+			    #('Seq Comp movie ', 'movie_seq_comp',   getpath('movie_sequence',step='comp'))
+			    ])
+		for name, key, path in actions:
 			if name == '':
 				self.addSeparator()
 			else:
-				callback = os.startfile if key=='editdir' else self.startfile
-				makeAction(self, name,
-			               lambda x, pth=path, cb=callback: cb(pth),
-			               icon = (qicons.filetype_folder_open
-			                       if key=='editdir' else qicons2.filetypes.mov),
-			               enabled=path.exists())
+				if 'moviedir' in key:
+					action = makeAction(self, name,
+					                    lambda x, pth=path: pth.selectfile(),
+					                    icon = qicons.filetype_folder_open,
+					                    enabled=path.exists())
+					action.setToolTip(path.parent.str)
+				else:
+					callback = os.startfile if key in ('editdir', 'animaticdir') else self.startfile
+					action = makeAction(self, name,
+					                    lambda x, pth=path, cb=callback: cb(pth),
+					                    icon = (qicons.filetype_folder_open
+					                            if key in ('editdir','animaticdir')\
+					                            else qicons2.filetypes.mov),
+					                    enabled=path.exists())
+					action.setToolTip(path)
 
 	def showEvent(self, event):
-		self.setupActions()
+		self.setupActions(self.selectedEntities())
 		super(QuicktimeMenu, self).showEvent(event)
 
-	def startfile(self, filepath):
+	def selectedEntities(self):
+		return self.parent().selectedEntities()
 
+	def startfile(self, filepath):
 		# todo: pref for which app
 		import subprocess
 		command = (r'"C:\Program Files\VideoLAN\VLC\vlc.exe"'
 		           r' --loop --no-video-title-show "%s"') % os.path.normpath(filepath)
 		subprocess.Popen(command)
+
+	def _debug_info(self):
+		return {
+		    'parent': self.parent(),
+		    'entities': self.selectedEntities()}
 
 ##	def openfolder(self, filepath):
 ##		# todo: pref for which app
@@ -417,10 +499,20 @@ class FolderButtonMenu(FolderMenu):
 
 		self.addSeparator()
 		self.quickTimeMenu.projectpaths = self.projectpaths
-		self.quickTimeMenu.setupActions()
+		self.quickTimeMenu.setupActions(slected)
 		for ac in self.quickTimeMenu.actions():
 			#shotOpenAction = self.folderMenu._open_shotfolder_action()
 			self.addAction(ac)
+
+	def _debug_info(self):
+		selected = self.APP.page().selectedEntities()
+		return {'-selected_entities': [(x['id'],x['code']) for x in selected],
+		        '-project': selected[0]['projectname'],
+		        '-page': self.APP.page()._debug_info()}
+
+
+class SmFolderButtonMenu(FolderButtonMenu):
+	pass
 
 
 

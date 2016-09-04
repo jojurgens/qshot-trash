@@ -186,15 +186,20 @@ class ToolBar(QtGui.QToolBar):
 
 
 	def _add_open_dir_button(self, force=False):
+		# Todo: Perhaps have our own class for FolderButton, that is passed
+		# entitytype, project etc and selects which menu to show
 		if force or self.config_page['page_type'] in config_gui.pages['has_open_dir']:
 			butt = qtw.FlatHoverButt2(self,
 			                          tip = 'Open folder(s) - Control+O',
 			                          icon=qicons.actions.nounproject_folder_open.getQIcon())
 			#butt.clicked[bool].connect(self.signal_open_dir)
+
 			if self.config_page['page_type']=='Shot':
-				#and self.config_page['project']['technique'] != 'Stop Motion':
 				import qshot.entities.shot.page.shot_menu as shot_menu
-				self.folderMenu = shot_menu.FolderButtonMenu(self, )
+				if self.config_page['project']['technique'] == 'Stop Motion':
+					self.folderMenu = shot_menu.SmFolderButtonMenu(self)
+				else:
+					self.folderMenu = shot_menu.FolderButtonMenu(self)
 				butt.setMenu(self.folderMenu)
 				butt.setFixedWidth(50)
 			else:

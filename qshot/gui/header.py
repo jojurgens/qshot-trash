@@ -688,6 +688,31 @@ class _HeaderButtons(object):
 		self._projectMenu.exec_(event.globalPos())
 
 
+"""
+		# 2.6.2
+		def setSpecialPage(project, page):
+			self._parent.set_page(project, page, set_project=True)
+
+		prj = default_projects
+		qth.makeAction(MENU, 'Qvisten Assets',
+	               lambda: setSpecialPage(prj['qvisten_assets'], 'Asset'))
+		qth.makeAction(MENU, 'Qvisten Characters',
+		               lambda: setSpecialPage(prj['qvisten_characters'], 'Asset'))
+		qth.makeAction(MENU, 'Maya Rigs',
+		               lambda: setSpecialPage(prj['mayarigs'], 'Asset'))
+		qth.makeAction(MENU, 'Blender Assets',
+		               lambda: setSpecialPage(prj['assetlib_demo'], 'Asset'))
+		MENU.addSeparator()
+		qth.makeAction(MENU, 'Qshot Test Project',
+		               lambda: setSpecialPage(prj['qshot_test_project'], 'Asset'))
+		MENU.addSeparator()
+
+		qth.makeAction(MENU, 'Bug Reports',
+	                   lambda: setSpecialPage(None, 'Ticket'))
+
+		qth.makeAction(MENU, 'Help',
+		               lambda: setSpecialPage(None, 'Help'))
+"""
 
 class _PagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
