@@ -797,13 +797,13 @@ if 1:
 ##			tm_total = ttime()
 ##			_times['tm_ix_in_dt'] = ttime()
 ##			TIMING['calls_paintFilmStrip'] += 1
-		if entity_type:
-			raise Exception('oh, so it IS passed')
 
 		if parentIsWidget:
 			VIEW_TYPE = None
 			rowSourceData = {'entity_type': entity_type}
 		else:
+			if entity_type:
+				raise Exception('entity_type shouldnt be passed here')
 			# Get item and cell from index, and the thumbnail entry from the
 			# original sourcedata. If no thumbnail specified, or deferred load,
 			# return transparent.png

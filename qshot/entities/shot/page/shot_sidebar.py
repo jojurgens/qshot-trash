@@ -505,7 +505,6 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 
 
-import qshot.qt.qthelpers as qth
 class _Box_SmQuickFilters(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar._Box_SmQuickFilters')
@@ -561,6 +560,7 @@ class _Box_SmQuickFilters(sidebar_box2.Box2):
 		for k in self.status_buttons.keys():
 			if self.status_buttons[k].isChecked():
 				self.status.append(k)
+		self.signal_box_changed_2015.emit(self.status)
 
 
 	def _build_labels(self):
