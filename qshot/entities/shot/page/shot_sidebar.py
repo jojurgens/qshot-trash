@@ -2,20 +2,9 @@
 
 __all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
            'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
-           'DateEdit', 'LinkLabel', 'QuickFilterButton', 'Separator', 'SideBar']
+           'DateEdit',  'Separator', 'SideBar']
 
 import os, sys, time
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.accordion as accordion
@@ -99,7 +88,9 @@ class SideBar(sidebar.SideBar):
 			collapsed = code in ('sm_vfx','sm_shoot_more')
 
 		if code == 'quickfilters':
-			box = Box_SmQuickFilters(self, 'solan2_quickfilters')
+			# 2016-09-04 moved quicksearch
+			import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
+			box = quicksearch.Box_SmQuickFilters(self, 'solan2_quickfilters')
 ##			box.signal_change_task_status.connect(self._change_task_status)
 			box.signal_box_changed_2015.connect(self._change_task_status)
 
@@ -152,7 +143,9 @@ class SideBar(sidebar.SideBar):
 
 	def _change_task_status(self, status, blockSignals=False):
 		self.__debug('')
-		scratch.quickFilters_change_task_status(self, status, blockSignals)
+		# 2016-09-04 moved quicksearch
+		import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
+		quicksearch._sidebar_setTaskStatus(self, status, blockSignals)
 
 
 	def _change_task_status2(self, steps_statuses,
@@ -194,6 +187,10 @@ class SideBar(sidebar.SideBar):
 			if linked_tasks \
 			   and 'quickfilters' in self.boxes \
 			   and self.boxes['quickfilters'].has_status_filters():
+				# 2016-09-04 moved quicksearch
+				import qshot.entities.shot.page.shot_sidebar_sm_quicksearch as quicksearch
+				quicksearch._sidebar_get_quickfilters(self, linked_tasks)
+				"""
 				# hacky business - need to use 'any' operator if user has
 				# selected shoot AND clean/comp buttons
 				# Todo: Disable TaskBox while QuickFilters are active
@@ -208,6 +205,7 @@ class SideBar(sidebar.SideBar):
 					linked_tasks['operator'] = 'any'
 				else:
 					linked_tasks['operator'] = 'all'
+				"""
 
 
 ##				import pprint
@@ -633,8 +631,9 @@ class Box_SmShotData(Box_FilterRows):
 		row.label.setMaximumWidth(50)
 
 		APP = qshot._get_app_from_parent(self.parent())
-		APP.register_widget('Shot', project_id,
-		                    'tagCombo', row.widget)
+		if APP:
+			APP.register_widget('Shot', project_id,
+			                    'tagCombo', row.widget)
 
 	@qshot.catch_errors
 	def save_settings(self):
@@ -843,48 +842,6 @@ class Box_SmVfx(sidebar_box2.Box):
 			raise ArithmeticError('wasnt supposed to happen')
 
 
-class LinkLabel(QtGui.QLabel):
-	linkColor = 'rgb(200,200,200)'
-	def __init__(self, parent, url, text, width):
-		super(LinkLabel, self).__init__(parent)
-		self._selected = False
-		#self.setAttribute(Qt.WA_Hover)
-		self.setMouseTracking(True)
-		#self.linkActivated.connect(self.magickLINKSclickeddd)
-		self._url = url
-		self._text = text
-		self._currentColor = None
-		self.setText()
-		self.setMaximumWidth(width)
-		#self.setFlat(True)
-
-	def setText(self, color=None):
-		if self._url == 'clear':
-			color = 'yellow'
-		elif self._currentColor:
-			color = self._currentColor
-		else:
-			color = color or self.linkColor
-		#decoration = ('decoration:none','')[color=='lightBlue']
-		super(LinkLabel, self).setText('<a href="%s" style="color:%s;">%s</a>' \
-				                       % (self._url,color,self._text))# background-color:blue
-
-	def mousePressEvent(self,event):
-		super(LinkLabel, self).mousePressEvent(event)
-		self._currentColor = 'orange'
-		self.setText()
-
-	def enterEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText('lightBlue')
-
-	def leaveEvent(self,event):
-		super(LinkLabel, self).enterEvent(event)
-		self.setText()
-
-	def setActive(self, state):
-		self._currentColor = 'orange'
-		self.setText()
 
 
 class DateEdit(QtGui.QDateEdit):
@@ -919,249 +876,8 @@ class DateEdit(QtGui.QDateEdit):
 			self.setStyleSheet(['color:grey;font-weight:bold',''][state])
 		self._isEnabled = state
 
-class QuickFilterButton(QtGui.QPushButton):
-	signal_clicked = QtCore.Signal()
-	signal_toggle = QtCore.Signal(str)
-	def __init__(self, parent, what, label, icon):
-		super(QuickFilterButton, self).__init__(parent)
-		self.what = what
-		self.setStyleSheet("""QPushButton {
-				                    padding-top: 4px;
-				                    padding-bottom: 4px;
-				                    padding-left: 5px;
-				                    /*padding-right: 1px;*/
-				                    background: rgb(85,85,85);
-				                    color: #FFF;
-				                    border: solid 1px #20538D;
-				                    border-radius: 4px;
-				                 }
-				                QPushButton::hover {
-				                    background: rgb(99,99,99);
-				                 }
-				                QPushButton::checked {
-				                    background: green;
-				                    color: white;
-				                 }""")
-		self.setIcon(icon)
-		self.setCheckable(True)
-		self.setText(label)
-		self.clicked.connect(self.onClicked)
-		self.setFocusPolicy(Qt.NoFocus)
-
-	def onClicked(self, *x):
-		if QtGui.QApplication.keyboardModifiers() == Qt.ShiftModifier:
-			self.signal_clicked.emit()
-		else:
-			self.signal_toggle.emit(self.what)
 
 
-
-
-class Box_SmQuickFilters(sidebar_box2.Box):
-##	signal_change_task_status = QtCore.Signal(list, bool)
-
-	def __init__(self, *args, **kwargs):
-		super(Box_SmQuickFilters, self).__init__(*args, **kwargs)
-		self.date_filter = None
-		self.status = []
-		self._WIDGETNAMEX = 'solan_quickfilters'
-		self.DICT = self.__dict__
-
-
-	def build(self):
-		self.setMaximumWidth(230)
-		vert = self.mainLayout
-
-		labelLayout = self._build_labels()
-		vert.addLayout(labelLayout)
-		vert.addItem(QtGui.QSpacerItem(1, 5, QtGui.QSizePolicy.Minimum,
-				                       QtGui.QSizePolicy.Fixed))
-
-		firstRow = QtGui.QHBoxLayout()
-		secondRow = QtGui.QHBoxLayout()
-		vert.addLayout(firstRow)
-		vert.addLayout(secondRow)
-
-		def statusFilterButton(layout, label, what, icon):
-			b = QuickFilterButton(self, what, label, icon)
-			b.signal_clicked.connect(lambda *x: self._on_status_buttons_clicked())
-			b.signal_toggle.connect(lambda wat: self._on_status_buttons_clicked(toggle=True, what=wat))
-			layout.addWidget(b)
-			return b
-
-		self.status_buttons = {
-			'shoot_wtg': statusFilterButton(firstRow, 'Not shot ', 'shoot_wtg',  qicons2.gui.transparent.getQIcon()),
-			'shoot_ip':  statusFilterButton(firstRow, 'Shooting ', 'shoot_ip',   qicons2.shotgun.ip.getQIcon()),
-			'shoot_fin': statusFilterButton(firstRow, 'Apr/Fin ',  'shoot_fin',  qicons2.qshot.sg_task.getQIcon()),
-			'clean_ip':  statusFilterButton(secondRow, 'Clean ',   'clean_ip',   qicons2.tasks.cleanup_12.getQIcon()),
-			'comp_ip':   statusFilterButton(secondRow, 'Comp ',    'comp_ip',    qicons2.tasks.comp_12.getQIcon()),
-			'fin':       statusFilterButton(secondRow, 'Done ',    'fin',        qicons2.shotgun.fin.getQIcon())
-		}
-
-
-	def _build_labels(self):
-		vertLayout = QtGui.QVBoxLayout()
-		hoLayout1 = QtGui.QHBoxLayout()
-		hoLayout1.setContentsMargins(0,0,0,0) # ltrb
-
-		hoLayout2 = QtGui.QHBoxLayout()
-		hoLayout2.setContentsMargins(0,0,0,0) # ltrb
-		vertLayout.addLayout(hoLayout1)
-		vertLayout.addLayout(hoLayout2)
-		self.labels = {}
-		import datetime as dt
-		today = dt.datetime.now().strftime('%A').lower()
-
-		for code, name in [('monday','Monday'),
-				           ('tuesday','Tuesday'),
-				           ('wednesday','Wed'),
-				           ('thursday','Thursday'),
-				           ('friday','Friday')]:
-			label = LinkLabel(self, code, name, 45)
-			self.labels[code] = label
-			hoLayout1.addWidget(label)
-			label.linkActivated.connect(self.on_label_clicked)
-			if code == 'friday':
-				label.setAlignment(Qt.AlignRight)
-			else:
-				hoLayout1.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-								                    QtGui.QSizePolicy.Minimum))
-			if code == today:
-				label.setStyleSheet('font-weight: bold')
-				label.today = True
-			else:
-				label.today = False
-
-		for code, name in [('prev_week','Previous Week'),
-				           ('this_week','This Week'),
-				           ('next_week','Next Week')]:
-			label = LinkLabel(self, code, name, 70)
-			self.labels[code] = label
-			hoLayout2.addWidget(label)
-			if code == 'this_week':
-				label.setAlignment(Qt.AlignCenter)
-			elif code == 'next_week':
-				label.setAlignment(Qt.AlignRight)
-			if code != 'next_week':
-				hoLayout2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-								                    QtGui.QSizePolicy.Minimum))
-			label.linkActivated.connect(self.on_label_clicked)
-			label.today = False
-
-		return vertLayout
-
-
-	def _on_status_buttons_clicked(self, blockSignals=False, toggle=False, what='', processEvents=True):
-		self.clearDateFilters()
-		if toggle:
-			for k, butt in self.status_buttons.items():
-				butt.blockSignals(True)
-				butt.setChecked(k==what)
-				butt.blockSignals(False)
-			if processEvents:
-				QtGui.QApplication.processEvents()
-			self._on_status_buttons_clicked()
-			return
-
-		self.status = []
-		for k in self.status_buttons.keys():
-			if self.status_buttons[k].isChecked():
-				self.status.append(k)
-
-
-		if not blockSignals:
-			self.onChanged()
-
-
-	def on_label_clicked(self, url):
-		self.clearStatusFilters()
-
-		if self.date_filter == url:
-			# disable filter when user clicks same label second time
-			url = None
-		self.date_filter = url
-		for code, label in self.labels.items():
-			if code == url:
-				label._currentColor = 'orange'
-			else:
-				label._currentColor = None
-			label.setText()
-		self.signal_box_changed_2015.emit(object)
-
-
-	def get_filters(self, caller='?'):
-		filters = []
-		if self.date_filter:
-			filters.append(['SOLAN_QUCKLINK_HACK', 'is', self.date_filter])
-##		if self.status:
-##			filters.append(['SOLAN_STATUS_HACK', 'is', self.status])
-		return filters
-
-
-	def has_filters(self):
-		return len(self.get_filters('has_filters')) > 0 or len(self.status) > 0
-
-	def has_status_filters(self):
-		return any([b.isChecked() for b in self.status_buttons.values()])
-
-
-	def clear_selection(self, blockSignals=False, clearDateFilters=True):
-		self.clearStatusFilters()
-		self.clearDateFilters()
-		if not blockSignals:
-			self.onChanged()
-
-	def clearStatusFilters(self, blockSignals=True):
-		self.status = []
-		for k, butt in self.status_buttons.items():
-			butt.blockSignals(True)
-			butt.setChecked(False)
-			butt.blockSignals(False)
-		if not blockSignals:
-			self.onChanged()
-
-	def clearDateFilters(self, blockSignals=True):
-		self.date_filter = None
-		for l in self.labels.values():
-			l._currentColor = None
-			l.setText()
-
-		if not blockSignals:
-			self.onChanged()
-
-
-	@qshot.catch_errors
-	def save_settings(self):
-		values = {}
-		if self.date_filter:
-			values['date'] = self.date_filter
-		if self.status:
-			values['status'] = self.status
-
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		qsettings.setValue('widgets///solan_quickLinks', values)
-
-	def get_saved_settings(self):
-		qsettings = QtCore.QSettings(*qshot.__id__)
-		return qsettings.value('widgets///solan_quickLinks', {})
-
-
-	@qshot.catch_errors
-	def apply_settings(self):
-		# This is called from sidebar after everything has been built, since we
-		# need the taskfilters box to exist
-		settings = self.get_saved_settings()
-		statuses = settings.get('status', [])
-		for status in statuses:
-			for k, butt in self.status_buttons.items():
-				butt.blockSignals(True)
-				butt.setChecked(k in statuses)
-				butt.blockSignals(False)
-			#self._on_status_buttons_clicked() # you fuckmonkey
-		#settings['date']
-		if 'date' in settings:
-			self.labels[settings['date']].setActive(True)
-			self.date_filter = settings['date']
 
 if __name__ == '__main__':
 	print sorted([x for x in globals().copy()\
