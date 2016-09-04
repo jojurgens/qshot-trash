@@ -180,18 +180,28 @@ class QuerySet(object):
 		if conditions in (qshot.NO_VALUE, -1):
 			raise Exception('no_value break')
 
-		# SOLAN TASK HACK
-		if entity_type=='Shot' and conditions and conditions['conditions']:
-			for i, c in enumerate(conditions['conditions']):
-				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
-					solan_cond = conditions['conditions']#.pop(i)
-					import scratch as scratch
-					if linked and linked.get('Task',{})\
-					                    .get('operator_above_hackyschmack') is not None:
-						query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
-						self.query = self.query.union(query_2)
-					else:
-						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
+##		# SM TASK HACK
+##		if entity_type=='Shot' and conditions:
+##			if not conditions['conditions']:
+##				raise qshot.FilterError('conditions')
+##			import query_helpers
+##			reload(query_helpers)
+##			sm_quick = query_helpers.get_sm_quickfilters(conditions)
+##			if sm_quick:
+##				self.query = query_helpers.do_sm_quicksearch_query(sm_quick, self.query,
+##				                                                   qq_linked, QUERY_BF_LINKED_HACKKK)
+##				print 'SM HACK FUCK'
+##				self.print_query()
+####			for i, c in enumerate(conditions['conditions']):
+####				if isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
+####					solan_cond = conditions['conditions']#.pop(i)
+####					import scratch as scratch
+####					if linked and linked.get('Task',{})\
+####					                    .get('operator_above_hackyschmack') is not None:
+####						query_2 =  scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
+####						self.query = self.query.union(query_2)
+####					else:
+####						self.query = scratch.solan_quicklink(QUERY_BF_LINKED_HACKKK, c)
 
 		# ----------------------------------------------------------------------
 		import query_condition as query_condition
@@ -582,10 +592,11 @@ def _find_shots_by_task__NEW_STYLE(entity_type, shot_query, task_filters,
 ##		for alias in aliases[:-1]:
 ##			shot_query = shot_query.group_by(alias.id)
 
-	solan_task_hack = None
-	for c in task_filters['conditions'][0]['conditions']:
-		if c[0] == 'SOLAN_QUCKLINK_HACK':
-			solan_task_hack = c[0][2]
+# deprecated
+##	solan_task_hack = None
+##	for c in task_filters['conditions'][0]['conditions']:
+##		if c[0] == 'SOLAN_QUCKLINK_HACK':
+##			solan_task_hack = c[0][2]
 	return shot_query
 
 

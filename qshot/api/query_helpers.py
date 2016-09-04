@@ -1,8 +1,111 @@
 import time
 import re
+import qshot
 import qshot.sql.model as m
 from scratch import *
 
+##def get_sm_quickfilters(conditions):
+##	if isinstance(conditions, dict):
+##		return get_sm_quickfilters(conditions['conditions'])
+##	#elif isinstance(conditions, list) and isinstance(conditions[0], dict):
+##	else:
+##		for i, c in enumerate(conditions):
+##			if isinstance(c, dict):
+##				return get_sm_quickfilters(c['conditions'])
+##			elif isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
+##				return c
+##
+##def do_sm_quicksearch_query(singleclause, query, qq_linked, QUERY_BF_LINKED_HACKKK):
+##	import scratch as scratch
+##	if qq_linked and qq_linked.get('Task',{})\
+##	                            .get('operator_above_hackyschmack') is not None:
+##		query_2 =  this_is_such_a_hack(QUERY_BF_LINKED_HACKKK, singleclause)
+##		query = query.union(query_2)
+##	else:
+##		query = this_is_such_a_hack(QUERY_BF_LINKED_HACKKK, singleclause)
+##	return query
+
+
+##def this_is_such_a_hack(shot_query, condition):
+##	import datetime as dt
+##	from query_condition import get_days_in_week
+##
+##	what = condition[2]
+##	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
+##		monday = get_days_in_week()[0]
+##		days_in_week = {}
+##		for i in range(7):
+##			d = monday + dt.timedelta(i)
+##			days_in_week[d.strftime('%A').lower()] = d
+##			days_in_week[d.strftime('%a').lower()] = d
+##		shot_query = shot_query.filter(m.Shot.sched_date == days_in_week[what].strftime('%Y-%m-%d'))
+##		return shot_query
+##
+##	if what=='today':
+##		today = dt.datetime.now().strftime('%Y-%m-%d')
+##		shot_query = shot_query.filter(m.Shot.sched_date== today)
+##
+##	elif what=='tomorrow':
+##		tomorrow = dt.date.today() + dt.timedelta(days=1)
+##		shot_query = shot_query.filter(m.Shot.sched_date == tomorrow.strftime('%Y-%m-%d'))
+##
+##	elif what in ('prev_week','previous_week'):
+##		days = get_days_in_week(offset=-1)
+##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+##
+##	elif what=='this_week':
+##		days = get_days_in_week()
+##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+##
+##	elif what=='next_week':
+##		days = get_days_in_week(offset=1)
+##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
+##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
+##	return shot_query
+
+
+
+
+def date_condition(column, clause):
+	"""Takes a column name and a string containing a week day, previous_week,
+	this_week or next_week - and constructs a condition for date queries"""
+	import datetime as dt
+	from query_condition import get_days_in_week
+
+	what = clause
+	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
+		monday = get_days_in_week()[0]
+		days_in_week = {}
+		for i in range(7):
+			d = monday + dt.timedelta(i)
+			days_in_week[d.strftime('%A').lower()] = d
+			days_in_week[d.strftime('%a').lower()] = d
+		condition = ['sched_date', 'is', days_in_week[what].strftime('%Y-%m-%d')]
+
+	elif what=='today':
+		today = dt.datetime.now().strftime('%Y-%m-%d')
+		condition = ['sched_date', 'is', today.strftime('%Y-%m-%d')]
+
+	elif what=='tomorrow':
+		tomorrow = dt.date.today() + dt.timedelta(days=1)
+		condition = ['sched_date', 'is', tomorrow.strftime('%Y-%m-%d')]
+
+	elif what in ('prev_week','previous_week', 'this_week', 'next_week'):
+		if what in ('prev_week','previous_week'):
+			days = get_days_in_week(offset=-1)
+		elif what=='this_week':
+			days = get_days_in_week()
+		else:
+			days = get_days_in_week(offset=1)
+
+		condition = {'operator': 'all',
+		             'conditions': [['sched_date', 'larger_or_equal', days[0].strftime('%Y-%m-%d')],
+		                            ['sched_date', 'smaller_or_equal', days[1].strftime('%Y-%m-%d')]]}
+	else:
+		raise qshot.FilterError("Unknown date argument: '%s'")
+	return condition
 
 def __check_records(records):
 	if not records:

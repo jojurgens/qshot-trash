@@ -49,7 +49,6 @@ class SideBar(sidebar.SideBar):
 		self._stopMotion = kwargs['config_page']['project']['technique'] == 'Stop Motion'
 		super(SideBar, self).__init__(*args, **kwargs)
 		self._debug('')
-		self.SOLAN_QUCKLINK_HACK = None
 		self._debug2('shot_sidebar.SideBar.__init__ DONE')
 
 	def _addItems(self, seqlist_height=120):
