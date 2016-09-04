@@ -130,6 +130,8 @@ class QuerySet(object):
 		defer, undefer = self._defer_hack(entity_type,
 		                                  query_magic.get('project', project))
 
+
+
 		# **********************************************************************
 		# DO INITIAL QUERY
 		self.query = CLS.query(*columns,
@@ -140,8 +142,8 @@ class QuerySet(object):
 		                       precommit = precommit)
 		# **********************************************************************
 
-		# ADD STUFF TO QUERY
 
+		# ADD STUFF TO QUERY
 		if custom_filters: # this shoulda be done with conditions
 			if custom_filters.get('with_thumbnail'):
 				self.query = self.query.filter(CLS._thumbnail != None)
@@ -157,8 +159,6 @@ class QuerySet(object):
 ##		import qshot.api.scratch as api_scratch
 ##		reload(api_scratch)
 ##		api_scratch.do_goddamn_project_shit(project, conditions)
-
-		QUERY_BF_LINKED_HACKKK = self.query # huh?
 
 		if qq_linked:
 			self.add_linked(qq_linked, goddamn_linked_task_cocksucker)
@@ -180,12 +180,7 @@ class QuerySet(object):
 		if conditions in (qshot.NO_VALUE, -1):
 			raise Exception('no_value break')
 
-##		# SM TASK HACK
-##		if entity_type=='Shot' and conditions:
-##			if not conditions['conditions']:
-##				raise qshot.FilterError('conditions')
-##			import query_helpers
-##			reload(query_helpers)
+# removed 2016-09-04 SOLAN_QUCKLINK_HACK
 ##			sm_quick = query_helpers.get_sm_quickfilters(conditions)
 ##			if sm_quick:
 ##				self.query = query_helpers.do_sm_quicksearch_query(sm_quick, self.query,
@@ -205,19 +200,21 @@ class QuerySet(object):
 
 		# ----------------------------------------------------------------------
 		import query_condition as query_condition
-		reload(query_condition)
+
 		try:
 			if conditions not in (None, qshot.NO_VALUE, {}, -1):
 				for cond in conditions['conditions']:
-					# hack bang bang
-					if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
-						self.query = query_condition.relational_clause(entity_type,
-						                                               self.query,
-						                                               cond['conditions'][0])
-						# 9786976
-						cond['conditions'] = 'RELATIONAL CONDITION HACK'
+					if isinstance(cond, dict):
+						# hack bang bang
+						if cond['conditions'][0][0] == 'assets' and entity_type=='Shot':
+							self.query = query_condition.relational_clause(entity_type,
+								                                           self.query,
+								                                           cond['conditions'][0])
+							# 9786976
+							cond['conditions'] = 'RELATIONAL CONDITION HACK'
 		except:
-			pass
+			if 'RELATIONAL CONDITION HACK' in unicode(conditions):
+				raise qshot.FilterError('RELATIONAL CONDITION HACK')
 
 		if conditions:
 			# 9786976 Any relational clauses have already been removed from condition dict.

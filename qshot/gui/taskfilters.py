@@ -251,7 +251,7 @@ class TaskFilters(QtGui.QWidget):
 	def applySettings(self, settings=None): # TaskFilters
 		#self.clear_selection(True)
 		settings = settings or self.getSettings()
-		if 'clause_operator' in settings:
+		if 'clause_operator' in settings and hasattr(self._MatchOptions, 'setClauseOperator'):
 			self._MatchOptions.setClauseOperator(settings['clause_operator'])
 		if 'group_operator' in settings:
 			self._MatchOptions.setGroupOperator(settings['group_operator'])

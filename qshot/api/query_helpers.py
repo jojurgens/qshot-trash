@@ -4,67 +4,78 @@ import qshot
 import qshot.sql.model as m
 from scratch import *
 
-##def get_sm_quickfilters(conditions):
-##	if isinstance(conditions, dict):
-##		return get_sm_quickfilters(conditions['conditions'])
-##	#elif isinstance(conditions, list) and isinstance(conditions[0], dict):
-##	else:
-##		for i, c in enumerate(conditions):
-##			if isinstance(c, dict):
-##				return get_sm_quickfilters(c['conditions'])
-##			elif isinstance(c, list) and c[0] == 'SOLAN_QUCKLINK_HACK':
-##				return c
-##
-##def do_sm_quicksearch_query(singleclause, query, qq_linked, QUERY_BF_LINKED_HACKKK):
-##	import scratch as scratch
-##	if qq_linked and qq_linked.get('Task',{})\
-##	                            .get('operator_above_hackyschmack') is not None:
-##		query_2 =  this_is_such_a_hack(QUERY_BF_LINKED_HACKKK, singleclause)
-##		query = query.union(query_2)
-##	else:
-##		query = this_is_such_a_hack(QUERY_BF_LINKED_HACKKK, singleclause)
-##	return query
+"""
+additional_filter_presets = [
+    {
+        "preset_name": "LATEST",
+        "latest_by":   "ENTITIES_CREATED_AT"
+    }
+]
+filters = [['code', 'is', 'ABC']]
+result = sg.find('Version', filters = filters, additional_filter_presets = additional_filter_presets)
 
 
-##def this_is_such_a_hack(shot_query, condition):
-##	import datetime as dt
-##	from query_condition import get_days_in_week
-##
-##	what = condition[2]
-##	if what in ('monday','tuesday','wed','wednesday','thursday','friday','saturday','sunday'):
-##		monday = get_days_in_week()[0]
-##		days_in_week = {}
-##		for i in range(7):
-##			d = monday + dt.timedelta(i)
-##			days_in_week[d.strftime('%A').lower()] = d
-##			days_in_week[d.strftime('%a').lower()] = d
-##		shot_query = shot_query.filter(m.Shot.sched_date == days_in_week[what].strftime('%Y-%m-%d'))
-##		return shot_query
-##
-##	if what=='today':
-##		today = dt.datetime.now().strftime('%Y-%m-%d')
-##		shot_query = shot_query.filter(m.Shot.sched_date== today)
-##
-##	elif what=='tomorrow':
-##		tomorrow = dt.date.today() + dt.timedelta(days=1)
-##		shot_query = shot_query.filter(m.Shot.sched_date == tomorrow.strftime('%Y-%m-%d'))
-##
-##	elif what in ('prev_week','previous_week'):
-##		days = get_days_in_week(offset=-1)
-##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
-##
-##	elif what=='this_week':
-##		days = get_days_in_week()
-##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
-##
-##	elif what=='next_week':
-##		days = get_days_in_week(offset=1)
-##		shot_query = shot_query.filter(m.Shot.sched_date >= days[0].strftime('%Y-%m-%d'),
-##		                               m.Shot.sched_date <= days[1].strftime('%Y-%m-%d'))
-##	return shot_query
+additional_filter_presets = [
+    {
+        "preset_name": "CUT_SHOT_VERSIONS",
+        "cut_id":       1
+    }
+]
+result = sg.find('Version', additional_filter_presets = additional_filter_presets)
 
+
+
+Entity Type Preset Name       Preset Parameters   Allowed Preset Parameter Values
+----------- -----------       -----------------   -------------------------------
+Cut         LATEST            [string] latest_by  'REVISION_NUMBER':
+                                                    Returns the cuts that have the
+                                                    highest revision number.
+                                                    This is typically used with a query
+                                                    filter that returns cuts with the
+                                                    same value for a given field
+                                                    (e.g. code field). This preset
+                                                    therefore allows to get
+                                                    the Cut of that set that has
+                                                    the highest revision_number value.
+
+Version     CUT_SHOT_VERSIONS [int] cut_id        Valid Cut entity id.
+                                                    Returns all Version entities
+                                                    associated to the Shot entity
+                                                    associated to the CutItems
+                                                    of the given Cut.
+                                                    This basically allows to find all
+                                                    Versions associated to the given
+                                                    Cut, via its CutItems.
+
+            LATEST            [string] latest_by  'ENTITIES_CREATED_AT':
+                                                    When dealing with multiple
+                                                    Versions associated to a group
+                                                    of entities, returns only the
+                                                    last Version created for each
+                                                    entity.
+                                                    For example, when dealing with a
+                                                    set of Shots, this preset allows
+                                                    to find the latest Version created
+                                                    for each of these Shots.
+
+                                                  'BY_PIPELINE_STEP_NUMBER_AND_ENTITIES_CREATED_AT':
+                                                    When dealing with multiple versions
+                                                    associated to the same entity *and*
+                                                    to Tasks, returns the Version
+                                                    associated to the Task with highest
+                                                    step.list_order.
+                                                    If multiple Versions are found for
+                                                    that step.list_order, only the
+                                                    latest Version is returned.
+                                                    This allows to isolate the Version
+                                                    entity that is the farthest along
+                                                    in the pipeline for a given entity.
+                                                    For example, when dealing with a Shot
+                                                    with multiple Versions, this preset
+                                                    will return the Version associated
+                                                    to the Task with the highest
+                                                    step.list_order value.
+"""
 
 
 
@@ -106,6 +117,7 @@ def date_condition(column, clause):
 	else:
 		raise qshot.FilterError("Unknown date argument: '%s'")
 	return condition
+
 
 def __check_records(records):
 	if not records:

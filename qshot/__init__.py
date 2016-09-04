@@ -116,7 +116,7 @@ class QueryRefactor(Exception):
 
 
 _DIE_ON_ALL = 'qshot-dev' in __file__
-
+_DIE_ON_ALL = True
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		try:
@@ -130,6 +130,7 @@ def catch_errors(func):
 	return wrapper
 
 _DIE_ON_ALL2 = 'qshot-dev' in __file__
+_DIE_ON_ALL2 = True
 def swallow(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL2:
