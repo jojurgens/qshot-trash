@@ -58,10 +58,6 @@ if 1:
 			if code in ('tasks', ):
 				continue
 
-			if code=='quickfilters':
-				print 'skip quickfilters'
-				continue
-
 			conditions = box.getCondition('SideBar.getSidebarFilters')
 			if conditions:
 				filters['conditions']['conditions'].append(conditions)
