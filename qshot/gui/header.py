@@ -13,6 +13,7 @@ import qshot.icons2 as qicons2
 import qshot._shameful_hacks as shame
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
+from qshot._config._default_projects import default_projects
 ##import qshot.gui.misc as misc
 from qshot.gui.main import *
 import _qshot_core
@@ -77,33 +78,29 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		MENU = QtGui.QMenu(self.centralwidget)
 		import qshot.qt.qthelpers as qth
 
+		# 2.6.2
+		def setSpecialPage(project, page):
+			self._parent.set_page(project, page, set_project=True)
+
+		prj = default_projects
 		qth.makeAction(MENU, 'Qvisten Assets',
-	               lambda: self._parent.set_page({'code':'Qvisten',
-	                                              'id': 0,
-	                                              'project_type': None,
-	                                              'name':'Qvisten'}, 'Asset'))
+	               lambda: setSpecialPage(prj['qvisten_assets'], 'Asset'))
 		qth.makeAction(MENU, 'Qvisten Characters',
-		               lambda: self._parent.set_page({'code':'Qvisten Characters',
-		                                              'id': -1,
-		                                              'project_type': None,
-		                                              'name':'Qvisten Characters'}, 'Asset'))
+		               lambda: setSpecialPage(prj['qvisten_characters'], 'Asset'))
 		qth.makeAction(MENU, 'Maya Rigs',
-		               lambda: self._parent.set_page({'code':'mayarigs',
-		                                              'id': 966,
-		                                              'project_type': None,
-		                                              'name':'Maya Rigs'}, 'Asset'))
+		               lambda: setSpecialPage(prj['mayarigs'], 'Asset'))
 		qth.makeAction(MENU, 'Blender Assets',
-		               lambda: self._parent.set_page({'code':'assetlib_demo',
-		                                              'id': 834,
-		                                              'project_type': None,
-		                                              'name':'Blender Assets'}, 'Asset'))
+		               lambda: setSpecialPage(prj['assetlib_demo'], 'Asset'))
+		MENU.addSeparator()
+		qth.makeAction(MENU, 'Qshot Test Project',
+		               lambda: setSpecialPage(prj['qshot_test_project'], 'Asset'))
 		MENU.addSeparator()
 
 		qth.makeAction(MENU, 'Bug Reports',
-	                   lambda: self._parent.set_page(None, 'Ticket'))
+	                   lambda: setSpecialPage(None, 'Ticket'))
 
 		qth.makeAction(MENU, 'Help',
-		               lambda: self._parent.set_page(None, 'Help'))
+		               lambda: setSpecialPage(None, 'Help'))
 
 		self.pageLink_Pages.setMenu(MENU)
 		self.pageLink_Pages.setMinimumWidth(63)

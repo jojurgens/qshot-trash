@@ -180,7 +180,9 @@ class QuerySet(object):
 			self.add_expressions(*expressions)
 
 		if project and entity_type!='Assetfile' \
-		   and project not in ('Qvisten Assets','Qvisten Characters', 'All'):
+		   and project not in ('Qvisten Assets','qvisten_assets',
+		                       'Qvisten Characters', 'qvisten_characters',
+		                       'All'):
 			self.add_project(project)
 
 		self._stupid_qvisten_assets_hack(project)
@@ -525,20 +527,23 @@ class QuerySet(object):
 		return sqh.execute(sqh.format_query(self.query))
 
 	def _stupid_qvisten_assets_hack(self, project):
-		if project=='Qvisten Assets':
+		if project in ('Qvisten Assets', 'qvisten_assets'):
 			self.query = self.query\
 		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_IGNORE)),
 		                m.Asset.tagstr!='char',
 		                m.Asset.tagstr.notlike('char#%'),
 		                m.Asset.tagstr.notlike('%#char#%'),
 		                m.Asset.tagstr.notlike('%#char'))
-		elif project=='Qvisten Characters':
+		elif project in ('Qvisten Characters', 'qvisten_characters'):
 			self.query = self.query\
 		        .filter(m.not_(m.Asset.projectname.in_(api_init._ASSETLIB_CHAR_IGNORE)),
 		                m.OR(m.Asset.tagstr=='char',
 		                      m.Asset.tagstr.like('char#%'),
 		                      m.Asset.tagstr.like('%#char#%'),
 		                      m.Asset.tagstr.like('%#char')))
+		print 'QVISTEN ASSET HACK'
+		self.print_query()
+		self
 ##	q = query.query.join(Take.shots).filter(Shot.id.in_())
 
 

@@ -151,7 +151,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _taskpage_bugfix(self):
-		"""Dropping on Gallery panel in Task page is broken - and in diffenernt 
+		"""Dropping on Gallery panel in Task page is broken - and in diffenent
 		ways too in 2x and 3. Not sure how it used to work"""
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
@@ -283,7 +283,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		import qshot.qt.imageviewer as imageviewer
 		self.__debug('load %i images in ImageViewer' % len(images))
-		imageviewer.load(None, self, images, startAt)
+		imageviewer.load(self, self, images, startAt)
 
 ##	def _load_imageViewer(self, images, startAt):
 ##		if not self.imageViewer:
