@@ -215,6 +215,7 @@ def do_condition(E, condition):
 			elif comparison in ('smaller_or_equal', '<='):
 				clause = field.__le__(value)
 			elif comparison in ('smaller','<'):
+				# todo api.movie Movie.info_date < Movie.file_date
 				clause = field.__lt__(value)
 			elif comparison in ('larger_or_equal', '>='):
 				clause = field.__ge__(value)
