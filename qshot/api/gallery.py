@@ -327,7 +327,7 @@ def folder_hierarchy(conditions, flat=True):
 				else:
 					hierch_level.setdefault(token, {})
 					hierch_level = hierch_level[token]
-
+		return hierarchy
 	return by_path
 
 def check_unc(f):
