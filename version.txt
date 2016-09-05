@@ -1,11 +1,15 @@
 2.6.2
-2.6.2b
+2.6.2c
 doc:2.6
 released:2016-05-27
 
 ==================================================
 
 2.6.2 
+
+2.6.2c
+* Restore animatic as step on Elias
+* Hide Playlist header button 
 
 2.6.2b
 * Funky asset path replace gui

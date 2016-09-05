@@ -421,7 +421,7 @@ def _get_usernames(stepdata):
 			morten = True
 		elif usr.lower()=='janne':
 			janne = True
-		else:
+		elif usr:
 			usernames.append(usr)
 	usernames = ', '.join(sorted(set(usernames)))
 	if morten and janne:

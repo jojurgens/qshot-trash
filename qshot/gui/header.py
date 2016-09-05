@@ -202,6 +202,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	def show_takes(self, state):
 		self.pageLink_Take.setVisible(state)
 		self.pageLinkSep_Take.setVisible(state)
+		self.pageLink_Playlist.setVisible(False)
+		self.pageLinkSep_Playlist.setVisible(False) # I'm lazy
 
 
 	def _setup_login_button(self):
