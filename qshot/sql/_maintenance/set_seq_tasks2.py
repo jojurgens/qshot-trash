@@ -78,8 +78,7 @@ def find_tasks(projectname, seqname=None):
 	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
 	                           precommit=False)\
 	                           .filter(Sequence.projectname==projectname)
-	query_shot = Shot.query(joinedload=['sequence', 'tasks'],
-	                        precommit=False)\
+	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
 	                       .filter(Shot.projectname==projectname)
 	if seqname:
 		query_seq  = query_seq.filter(Sequence.code==seqname)
@@ -136,7 +135,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	if not TASKS:
 		print 'Warning: No tasks'
 		return
-	_table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	_debug_data = []
 
 	for seqname in sorted(TASKS.keys()):
@@ -227,14 +226,14 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				old_value = getattr(seqtask, k)
 				if k in ['status', 'usernames']\
 				   and old_value!=new_value:
-					_table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+					_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 				if old_value != new_value:
 					if not dry_run:
 						setattr(seqtask, k, new_value)
 					changelist_entry[k] = (old_value, new_value)
 				del(k,old_value,new_value)
 
-			if changelist_entry:
+			if changelist_entry and changelist_entry.keys() != ['_metadata']:
 				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
 			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
 			                                  if k!='_metadata')
@@ -247,7 +246,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			seq.status = SET_SEQ_STATUS
 
 	if CHANGES:
-		print(_table)
+		print(_ptable)
 
 	if commit and not dry_run:
 		Sequence.commit()
@@ -329,7 +328,7 @@ def start_due_shit(step, status_count):
 	# not sure why this returns tuples of first and last entry for each
 	due = sorted([x for x in step['due'] if x])
 	if not due:
-		due = {'first':None,'last':None}
+		due = {'first': None,'last': None}
 	else:
 		due = {'first':due[0],'last':due[-1]}
 ##	elif len(due)==1:

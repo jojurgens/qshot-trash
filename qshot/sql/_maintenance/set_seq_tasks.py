@@ -15,6 +15,7 @@ import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
 from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 from qshot.sql.model import Sequence, Shot, Activity, Task
+import qshot.lib.prettytable as pretty
 dry_run = False
 """
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
@@ -118,8 +119,7 @@ def find_tasks(projectname, seqname=None):
 
 CHANGES = {}
 def do_the_shit(TASKS, commit=False, dry_run=False):
-	import qshot.lib.prettytable as pretty
-	table = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	_debug_data = []
 
 	for q in sorted(TASKS.keys()):
@@ -183,7 +183,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				old_value = getattr(seqtask, k)
 				if k in ['status', 'usernames']\
 				   and old_value!=new_value:
-					table.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+					_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
 				if old_value != new_value:
 					if not dry_run:
 						setattr(seqtask, k, new_value)
@@ -199,7 +199,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			seq.status = get_sequence_status(all_shot_statuses, projectname)
 
 	if CHANGES:
-		print(table)
+		print(_ptable)
 
 	if commit and not dry_run:
 		Sequence.commit()
@@ -424,14 +424,16 @@ def get_seqtask_data(seq_stepdata):
 	##				lowest_step = status_sorted[0][0]
 	return status_count, status_sorted, lowest_step
 
+
 def _get_usernames(seq_stepdata):
 	usernames = []
 
-	# solan hack - put the cinematograpohers at the end of shoot task users
+	# stop motion hack: put the cinematographers at the end of shoot task users
 	morten, janne = False, False
 	usernamess = []
 	for x in [x for x in seq_stepdata['users'] if x]:
 		usernamess.extend(x.split(','))
+
 	usernames = []
 	for usr in usernamess:
 		usr = usr.strip()
@@ -441,8 +443,9 @@ def _get_usernames(seq_stepdata):
 			morten = True
 		elif usr.lower()=='janne':
 			janne = True
-		else:
+		elif usr:
 			usernames.append(usr)
+
 	usernames = ', '.join(sorted(set(usernames)))
 	if morten and janne:
 		usernames += ' - Morten, Janne'
