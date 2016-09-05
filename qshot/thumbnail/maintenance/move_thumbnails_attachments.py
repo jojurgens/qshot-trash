@@ -1,10 +1,12 @@
 import qshot.sql.model as m
 from qshot import Path
 import datetime
-import qshot.sql._maintenance.move_thumbnails as movthumb
+import move_thumbnails as movthumb
 import qshot._shameful_hacks as shame
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
+
+DRY_RUN = False
 
 def move_assetfile_attachments(projectname=''):
 	if projectname:
@@ -18,6 +20,7 @@ def move_assetfile_attachments(projectname=''):
 		thumbnails[rec.id] = rec.thumbnail
 
 	changed = []
+	count = 0
 	for i, rec in enumerate(records):
 		# look for old cache
 		old_dir = Path('S:/pipeline/qshot_storage/attachments/%s/%i' % ('Assetfile',rec.id))
@@ -30,37 +33,35 @@ def move_assetfile_attachments(projectname=''):
 ##                    old_dir.startfile()#.copy_to(old_dir)
 ##                    old_dir
 			for f in files:
-				f.copy_to(new_dir)
+				print str(count).ljust(3), rec.projectname, 'COPY', f, '>>', new_dir
+				count += 1
+				if not DRY_RUN:
+					f.copy_to(new_dir)
 
 			if '/qshot_storage/' in rec.path:
-				rec.path = Path(new_dir, Path(rec.path).name)
-				print rec.path
+				if not DRY_RUN:
+					rec.path = Path(new_dir, Path(rec.path).name)
+				print '    SET ', rec.path
 				changed.append(rec)
 			elif '/qshot_storage2/' not in rec.path:
 				rec.path # probably too big
 
-		if i % 100 == 0 and changed:
+		if i % 100 == 0 and changed and not DRY_RUN:
 			m.Assetfile.commit()
 
-	if changed:
+	if changed and not DRY_RUN:
 		m.Assetfile.commit()
 
 
 
 def move_note_attachments(projectname): # 8131
+	query = m.Note.query().filter(m.Note.type != 'bug',
+	                              m.OR(m.Note.attachment.like('%qshot_storage/thumbnail_source%'),
+	                                   m.Note.attachment.like('%qshot_storage/thumbnails/%'),
+	                                   m.Note.attachment.like('%qshot_storage2/attachments/None/Note%')))
 	if projectname:
-		records = m.Note.find(m.Note.projectname==projectname,
-		                      m.Note.type != 'bug',
-		                      m.OR(m.Note.attachment.like('%qshot_storage/thumbna2il_source%'),
-		                           m.Note.attachment.like('%qshot_storage/thumbna2ils/%'),
-		                           m.Note.attachment.like('%qshot_storage2/attachments/None/Note%')))
-		records = [x for x in records if x.attachment]
-	else:
-		records = m.Note.find(m.Note.type != 'bug',
-		                      m.OR(m.Note.attachment.like('%qshot_storage/thumbnail_source%'),
-		                           m.Note.attachment.like('%qshot_storage/thumbnails/%'),
-		                           m.Note.attachment.like('%qshot_storage2/attachments/None/Note%')))
-		records = [x for x in records if x.attachment]
+		query = query.filter(m.Note.projectname==projectname)
+	records = [x for x in query.all() if x.attachment]
 
 	attachments = {}
 	for note in records:
@@ -73,19 +74,19 @@ def move_note_attachments(projectname): # 8131
 		attachments = eval(note.attachment)
 		changes = []
 		for i, attach in enumerate(attachments):
-			for version in attach:
-				if 'qshot_storage2' in version['thumbnail_path']\
-				   and 'qshot_storage2' in version['thumbnail_source']\
-				   and ('qshot_storage/' in version['thumbnail_origin']\
-				        or 'c:' in version['thumbnail_origin'].lower()):
+			for attach_vrsn in attach:
+				if 'qshot_storage2' in attach_vrsn['thumbnail_path']\
+				   and 'qshot_storage2' in attach_vrsn['thumbnail_source']\
+				   and ('qshot_storage/' in attach_vrsn['thumbnail_origin']\
+				        or 'c:' in attach_vrsn['thumbnail_origin'].lower()):
 					continue
 
-				print note, i, 'thumbnail_path:  ', version['thumbnail_path']
-				print note, i, 'thumbnail_source:', version['thumbnail_source']
-				print note, i, 'thumbnail_origin:', version['thumbnail_origin']
+				print note, i, 'thumbnail_path:  ', attach_vrsn['thumbnail_path']
+				print note, i, 'thumbnail_source:', attach_vrsn['thumbnail_source']
+				print note, i, 'thumbnail_origin:', attach_vrsn['thumbnail_origin']
 
-				old_thumbnail = Path(version['thumbnail_path'])
-				old_cache     = Path(version['thumbnail_source'])
+				old_thumbnail = Path(attach_vrsn['thumbnail_path'])
+				old_cache     = Path(attach_vrsn['thumbnail_source'])
 
 				paths = shame.thumbnail_path_2015('Note', note.projectname, note.id, old_cache)
 
@@ -96,8 +97,8 @@ def move_note_attachments(projectname): # 8131
 				if 'qshot_storage/' in new_thumbnail:
 					new_thumbnail = new_thumbnail.replace('qshot_storage/', 'qshot_storage2/')
 ##					if new_thumbnail.exists():
-##						version['thumbnail_path']    = str(new_thumbnail)
-##						version['thumbnail']['path'] = str(new_thumbnail)
+##						attach_vrsn['thumbnail_path']    = str(new_thumbnail)
+##						attach_vrsn['thumbnail']['path'] = str(new_thumbnail)
 ##						moved_thumbnail = True
 ##						FUCK_DIDDLE_DIDDLE.append(note)
 
@@ -110,13 +111,13 @@ def move_note_attachments(projectname): # 8131
 					if not new_thumbnail_exists:
 						old_thumbnail.copy(new_thumbnail)
 						moved_thumbnail = True
-						version['thumbnail_path']    = str(new_thumbnail)
-						version['thumbnail']['path'] = str(new_thumbnail)
+						attach_vrsn['thumbnail_path']    = str(new_thumbnail)
+						attach_vrsn['thumbnail']['path'] = str(new_thumbnail)
 					else:
-						if version['thumbnail_path'] != str(new_thumbnail):
+						if attach_vrsn['thumbnail_path'] != str(new_thumbnail):
 							moved_thumbnail = True
-							version['thumbnail_path']    = str(new_thumbnail)
-							version['thumbnail']['path'] = str(new_thumbnail)
+							attach_vrsn['thumbnail_path']    = str(new_thumbnail)
+							attach_vrsn['thumbnail']['path'] = str(new_thumbnail)
 				else:
 					print note, 'MISSING THUMBNAIL', note, old_thumbnail
 
@@ -125,10 +126,10 @@ def move_note_attachments(projectname): # 8131
 					if not new_cache.exists():
 						old_cache.copy(new_cache)
 						moved_cache = True
-						version['thumbnail_source']  = str(new_cache)
+						attach_vrsn['thumbnail_source']  = str(new_cache)
 					else:
-						if version['thumbnail_source'] != str(new_cache):
-							version['thumbnail_source']  = str(new_cache)
+						if attach_vrsn['thumbnail_source'] != str(new_cache):
+							attach_vrsn['thumbnail_source']  = str(new_cache)
 							moved_cache = True
 				else:
 					print note, 'MISSING CACHE', note, old_cache
@@ -153,9 +154,8 @@ def move_note_attachments(projectname): # 8131
 	m.Note.commit()
 
 if __name__=='__main__':
-	move_note_attachments('')
-	move_assetfile_attachments('odd')
-	move_assetfile_attachments('hakkebakke')
+	#move_note_attachments('')
+	move_assetfile_attachments()
 	#move_note_attachments('hakkebakke')
 	#move_note_attachments('odd')
 ####	#move_assetfile_attachments('knutsen')

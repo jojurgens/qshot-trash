@@ -50,6 +50,7 @@ def move_thumbnail(entity, commit=False):
 
 	##target_dir_thumbnails = NEW_THUMBNAILS % (entity.projectname, entity.entity_type) # eg 'S:/pipeline/qshot_storage2/thumbnails/solan2/Version'
 	##target_dir_sourcefiles = NEW_THUMBNAIL_SOURCE % (entity.projectname, entity.entity_type)
+
 	thumbpaths = shame.thumbnail_path_2015(entity.entity_type, entity.projectname,
 	                                       123456789, 'HAXCK', 'HAXCK')
 	target_dir_thumbnails  = thumbpaths['path'].split('/123456789')[0]
@@ -207,8 +208,8 @@ def move_thumbnails(entity_type, projectname=''):
 		if projectname:
 			query = query.filter(table.projectname==projectname,
 			                     table.retired==0)
-		if 'elias' not in projectname and entity_type not in ('Project', 'FLESK'):
-			query = query.filter(table.projectname.notlike('ko@ngsberg%'))
+		if 'elias' not in projectname and entity_type not in ('Project', 'User'):
+			query = query.filter(table.projectname.notlike('kongsberg%'))
 		if 'elias' not in projectname:
 			query = query.filter(m.or_(table._thumbnail.like('%qshot_storage/%'),
 			                           table._thumbnail.like('%qshot_storage2/thumbnails/Assetfile%')))
@@ -232,13 +233,17 @@ def move_thumbnails(entity_type, projectname=''):
 	if not DRY_RUN:
 		table.commit()
 
-DRY_RUN = False
+DRY_RUN = True
 if __name__=='__main__':
-	for pname in ['elias_filmkam', 'elias_island']:
-		for etype in ('Asset', qshot.ASSETFILE):
-			print '-'*150
-			print etype, pname
-			move_thumbnails(etype, pname)
+	# Do not have projectname: 'Project','User',
+	#for etype in ('Asset', qshot.ASSETFILE, 'Sequence', 'Version'):
+	for etype in ('PublishEvent', 'ProjectFile'):
+		move_thumbnails(etype, '')
+##	for pname in ['odd', 'elias','hakkebakke','solan3']:
+##		for etype in ('Asset', qshot.ASSETFILE, 'Sequence', 'Version'):
+##			print '-'*150
+##			print etype, pname
+##			move_thumbnails(etype, pname)
 ##	move_thumbnails('User')#, 'big_buck_bunny')
 ####	for pname in ['elias', 'odd', 'hakkebakke']:#,'knutsen','solan2']:
 ##	for pname in ['odd']:

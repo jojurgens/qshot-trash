@@ -253,7 +253,6 @@ def get_seqnames(project, title=True, status=True, task_status='',
 if __name__=='__main__':
 	get_seqnames('hakkebakke', task_status = 'ip')
 
-
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks
 def _fetch_linked_tasks(link_type,
@@ -271,6 +270,7 @@ def _fetch_linked_tasks(link_type,
 		return {}
 	if caller not in ('_TaskMixin.fetch_tasks',
 	                  'Grid._loadProgressively',
+	                  'conform.load_edl._load_tasks',
 	                  '_loadProgressively (instaLoadTasks)'):
 		caller # breakpoint 2015-04-27
 
@@ -317,16 +317,17 @@ def _fetch_linked_tasks(link_type,
 		status = ''
 
 	query = ('SELECT {columns} '
-	         ' FROM `Task`'
-	         ' WHERE retired = 0'
-	         ' {step}'
-	         ' {status}'
-	         ' AND {link_id_column} IN ({ids}) ORDER BY code').format(
+	         '\n FROM `Task`'
+	         '\n WHERE retired = 0'
+	         '\n {step}'
+	         '\n {status}'
+	         '\n AND {link_id_column} IN ({ids}) ORDER BY code').format(
 	             columns = columns,
 	             step = step,
 	             status = status,
 	             link_id_column = link_id_column,
 	             ids = ','.join(map(str, ids)))
+	query = query.replace('\n \n','\n')
 	tm = time.time()
 	tasks = db.execute(query,
 	                   query_name = 'q::reader._fetch_linked_tasks #348239')
