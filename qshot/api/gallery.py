@@ -264,6 +264,63 @@ def create(entity, dropped,
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
 
+
+def folder_hierarchy(conditions, flat=True):
+	class CaseSensitivitySucks(unicode):
+		def __new__(class_, text, tokens, full_path):
+			low = text.lower()
+			return unicode.__new__(class_, low)
+
+		def __init__(self, text, tokens, full_path):
+			self.text = text
+			self.lowercase = text.lower()
+			self.tokens = tokens
+			self.full_path = full_path
+
+	files = find(conditions, show_latest_version=False,
+	             query_name='api.gallery.folder_hierarchy')
+	if flat:
+		by_path = {}
+		for f in files:
+			folder = Path(f.path_origin).parent
+			by_path.setdefault(folder, [])
+			c[folder].append(f)
+		return by_path
+	else:
+		hierarchy = {' Unknown':[]}
+		DEBUG_BOOGER = []
+		DEBUG_FUCKER = []
+		for f in files:
+			all_tokens = []
+			if not f.path_origin:
+				hierarchy[' Unknown'].append(f)
+				DEBUG_BOOGER.append(f)
+				continue
+			path_components = Path(f.path_origin).splitall()
+			hierarchy.setdefault(path_components[0], {})
+			hierch_level = hierarchy[path_components[0].capitalize()] # should only capitalize drive letters
+			all_tokens = [path_components[0]]
+			for i, token in enumerate(path_components[1:]):
+				all_tokens = all_tokens[:]
+				all_tokens.append(token)
+				token = CaseSensitivitySucks(token, all_tokens, f.path_origin)
+				##if i==len(path_components)-3:
+				##	hierch_level.setdefault(token, '"files)
+				##	hierch_level = hierch_level[token]
+				#if i==len(path_components)-1:
+				#	hierch_level
+				if i==len(path_components)-2:
+					hierch_level.setdefault(':files', [])
+					hierch_level[':files'].append(f)
+					hierch_level[':files'].append(token)
+					DEBUG_BOOGER.append(f)
+					DEBUG_FUCKER.append(token)
+				else:
+					hierch_level.setdefault(token, {})
+					hierch_level = hierch_level[token]
+
+	return by_path
+
 def check_unc(f):
 	if f.startswith('//'):
 		f = f.replace('\\','/')
@@ -541,3 +598,11 @@ if __name__=='__main__':
 	           start_time=start_time,
 	           refresh=True)
 	_log(1, 'Done', 1, start_time)
+
+
+if __name__=='__main__':
+	hier = folder_hierarchy([['projectname','is','elias']], False)
+	hier2 = {}
+	for folder, entries in hier.items():
+		hier2[('%03d'%len(entries), folder)] = entries
+	hier
