@@ -12,6 +12,8 @@ _INCLUDE_DEPRECATED = False
 PUBLISH_TABLE = False
 import os, time, sys
 import datetime
+import datetime as dt
+import warnings
 # ------------------------------------------------------------------------------
 import qshot
 # Make sure that *our* version of SqlALchemy is imported
@@ -19,7 +21,6 @@ if 'sqlalchemy' not in sys.path[0]:
 	sys.path.insert(0, qshot.ROOT_EXTERNAL + '/sqlalchemy')
 # ------------------------------------------------------------------------------
 
-import datetime as dt
 from qshot.lib.helpers import str_safe as _str_safe
 import qshot.lib.qpath as _qpath
 
@@ -67,13 +68,13 @@ class Project(_b.EntityBase, DeclarativeBase):
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
-	due         = sq.Column(sq.Date,          default='')
+	due         = sq.Column(sq.Date)# default can't be '' because SqLite will fail
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
 	fps         = sq.Column(sq.Integer,       default=0)
 	shortname   = sq.Column(sq.String(256),   default='')    #lc
-	start_date  = sq.Column(sq.Date,          default='')
-	due_date    = sq.Column(sq.Date,          default='')
+	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	due_date    = sq.Column(sq.Date) # default can't be '' because SqLite will fail
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
@@ -815,6 +816,7 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		priority   = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 
 
+	# hm, shouldnt thumbnail be set when setting shots, assets, etc as well?
 	@sq.orm.validates('linked_entity_type', 'step', 'attachment')
 	def _validate_set_thumbnail(self, key, value):
 		if not hasattr(self, 'DONT_SET_THUMBNAIL'):
@@ -823,6 +825,25 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			else:
 				self.set_thumbnail()
 		return value
+
+	@sq.orm.validates('takes')
+	def _validate_takes(self, key, take):
+		# NOT TESTED: Having more than one take assigned to Note.
+		if self.shots:
+			warnings.warn('Note already has shots assigned')
+		if take.shots:
+			self.shots.extend(take.shots)
+			self.linked_entity_type = 'Shot'
+			self.link_code =  take.shots[0].code
+		else:
+			self.linked_entity_type = 'Take'
+			self.link_code =  take.code
+
+		if take.versions:
+			# Todo: Should maybe use corresponding version step, like shoot version if this is a shoot note
+			versions_by_date = sorted([v for v in take.versions], key=lambda x: x.newest)
+			self._thumbnail = versions_by_date[-1]._thumbnail
+		return take
 
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
@@ -880,7 +901,12 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 						      Task.step == step,
 			                  precommit = False)
 		else:
-			raise Exception('not implemented')
+			#raise Exception('not implemented')
+			self.step = step
+			del(self.DONT_SET_THUMBNAIL)
+			self.set_thumbnail()
+			return
+
 		if not linked_ids:
 			raise Exception('linked')
 
@@ -906,12 +932,12 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 					return
 			except:
 				pass
-		elif n.tasks:
-			if n._thumbnail and n._thumbnail != n.tasks[0]._thumbnail:
-				n._thumbnail = n.tasks[0]._thumbnail
-				return
-		if n.shots:
-			if n._thumbnail != n.shots[0]._thumbnail:
+		elif n.tasks and n.tasks[0]._thumbnail:
+			n._thumbnail = n.tasks[0]._thumbnail
+		elif n.shots:
+			if n.versions:
+				n._thumbnail = n.versions[0]._thumbnail
+			elif n.shots[0]._thumbnail:
 				n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
@@ -1408,15 +1434,16 @@ x_Shot_Take      = sqh.setup_many_to_many(Shot,     Take,     lazy='select')
 
 ##x_Note_Project    = sqh.setup_many_to_many(Tag,      Project,  lazy='select')
 ##x_Note_Recipient  = sqh.setup_many_to_many(Note,      Recipient, lazy='subquery')
-x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,    lazy='select')
-x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence, lazy='select')
-x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,    lazy='select')
-x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,     lazy='select')
-##x_Note_Element    = sqh.setup_many_to_many(Note,      Element,  lazy='select')
+x_Note_Asset      = sqh.setup_many_to_many(Note,      Asset,     lazy='select')
+x_Note_Sequence   = sqh.setup_many_to_many(Note,      Sequence,  lazy='select')
+x_Note_Scene      = sqh.setup_many_to_many(Note,      Scene,     lazy='select')
+x_Note_Shot       = sqh.setup_many_to_many(Note,      Shot,      lazy='select')
+x_Note_Take       = sqh.setup_many_to_many(Note,      Take,      lazy='select')
+x_Note_Version    = sqh.setup_many_to_many(Note,      Version,   lazy='select')
 x_Note_Playlist   = sqh.setup_many_to_many(Note,      Playlist,  lazy='select')
-x_Note_Version    = sqh.setup_many_to_many(Note,      Version,  lazy='select')
-#x_Note_Take       = sqh.setup_many_to_many(Note,      Take,     lazy='select')
-x_Note_Task       = sqh.setup_many_to_many(Note,      Task,     lazy='select')
+x_Note_Movie      = sqh.setup_many_to_many(Note,      Movie,     lazy='select')
+x_Note_Assetfile  = sqh.setup_many_to_many(Note,      Assetfile, lazy='select')
+x_Note_Task       = sqh.setup_many_to_many(Note,      Task,      lazy='select')
 
 if PUBLISH_TABLE:
 	#x_Asset_Pevent    = sqh.setup_many_to_many(Asset,    PublishEvent,   second_attr='publish_events', lazy='select')
@@ -1592,6 +1619,16 @@ TABLE_IDS = {
 }
 
 _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
+##_TABLES_WITH_NOTES = [Asset,
+##                      Sequence,
+##                      Scene,
+##                      Shot,
+##                      Take,
+##                      Version,
+##                      Playlist,
+##                      Movie,
+##                      Assetfile,
+##                      Task,]
 
 
 # ------------------------------------------------------------------------------

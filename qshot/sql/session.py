@@ -85,6 +85,22 @@ To install a custom callback: ::
 Yes, yes, I'm sure there's a better way
 
 
+
+CREATE TABLE `x_Note_Assetfile` (
+	`Note_id` INTEGER,
+	`Assetfile_id` INTEGER,
+	FOREIGN KEY(`Note_id`) REFERENCES `Note` (id),
+	FOREIGN KEY(`Assetfile_id`) REFERENCES `Assetfile` (id)
+)
+
+CREATE TABLE `x_Note_Movie` (
+	`Note_id` INTEGER,
+	`Movie_id` INTEGER,
+	FOREIGN KEY(`Note_id`) REFERENCES `Note` (id),
+	FOREIGN KEY(`Movie_id`) REFERENCES `Movie` (id)
+)
+
+
 """
 
 if 0 and 'qshot-dev' in __file__:

@@ -8,6 +8,7 @@ import qshot.sql.model as m
 import qshot.api._base as base
 Note = m.Note
 from qshot import Path
+import qshot.lib.helpers as h
 
 _logger = base.register_logger(base.get_logname(__file__))
 DEBUG = _logger.debug
@@ -24,10 +25,17 @@ def create(
         closed         = False,
         type           = '',
         step           = '',
+
         project        = None,
         assets         = None,
+        sequences      = None,
         shots          = None,
+        takes          = None,
+        versions       = None,
+        movies         = None,
+        assetfiles     = None,
         tasks          = None,
+
         ticket         = False,
 
         auto_create_tasks = False, # project, shot, asset, task
@@ -57,7 +65,6 @@ def create(
 
 	Linked entities (project, shot or asset, tasks) may be passed as SqlAlchemy
 	instance, hash dict, code or database id.
-
 	'''
 
 	CRITICAL('create NOTE')
@@ -70,7 +77,6 @@ def create(
 	if not subject and not content:
 		raise ValueError('Subject and content fields are empty')
 
-	import qshot.lib.helpers as h
 	code = subject and h.str_safe(subject) or h.str_safe(content)
 	code = code[:255]
 	DEBUG("set code: '%s'"%code)
@@ -78,87 +84,113 @@ def create(
 
 	links = []
 	# get database records for passed entities (may be list of ints or dicts)
-	assets = base.resolve_entities('Asset', assets, project)
-	shots  = base.resolve_entities('Shot',  shots, project)
-	tasks  = base.resolve_entities('Task',  tasks, project)
-	project = base.resolve_entity('Project', project)
-
+	project    = base.resolve_entity('Project', project)
+	linked = dict(
+	    assets     = base.resolve_entities('Asset', assets, project),
+	    sequences  = base.resolve_entities('Sequence',  sequences, project),
+	    shots      = base.resolve_entities('Shot',  shots, project),
+	    takes      = base.resolve_entities('Take',  takes, project),
+	    versions   = base.resolve_entities('Version', versions, project),
+	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
+	del(assets, sequences, shots, takes, versions, assetfiles)
+	tasks = base.resolve_entities('Task',  tasks, project)
 	#if type=='sticky':
 	#	_check_sticky_count(assets, shots, tasks)
 
-	for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
-		if len(things)>1:
-			raise NotImplementedError(
-			    'Notes can be linked to one %s only for the time being'%name)
+	#for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
+	for typ, entries in linked.items():
+		if len(entries)>1:
+			raise qshot.SchemaError(
+			    'Notes can be only be linked to one %s' % typ.lower()[:-1])
 
+	# Set Shot or Asset based on what task is linked to
+	# This should probably be a model validator
 	if tasks and tasks[0].link_type!='stupid_tasknote_hack'\
-	   and not assets and not shots:
+	   and not linked['assets'] and not linked['shots']:
 		# try to figure out shot or asset based on what the task is linked to
 		if len(tasks)==1:
-			linked = tasks[0].get_linked()
-			if linked and linked.entity_type=='Shot':
-				shots = [linked]
-			elif linked and linked.entity_type=='Asset':
-				assets = [linked]
+			task_parent = tasks[0].get_linked()
+			if task_parent and task_parent.entity_type=='Shot':
+				linked['shots'] = [task_parent]
+			elif task_parent and task_parent.entity_type=='Asset':
+				linked['assets'] = [task_parent]
 			else:
-				raise ValueError('Unable to resolve linked entity')
+				raise TypeError('Unable to resolve linked entity on task')
 
-	if not any([ticket, assets, shots, tasks]):
-		if CONFIG.IS_DEV:
-			raise ValueError(u'Note must be linked to an asset or a shot')
-		else:
-			print ValueError(u'Note must be linked to an asset or a shot')
-##	if assets:
-##		linked = NOTE.assets = assets
+	if not any([len(x) for x in linked.values()]):#, linked['assets'], sequences, linked['shots'], tasks]):
+		raise qshot.SchemaError(u'Notes must be linked to an entity')
+
+# todo: Which type of links to allow - eg both shot and asset
+##	if sum([len(x) for x in linked.values()]) != 1:
+##		raise qshot.SchemaError('Notes can only be linked to a single entity')
+
+##	if linked['assets']:
+##		linked = NOTE.linked['assets'] = linked['assets']
 ##		NOTE.linked_entity_type = 'Asset'
-##		NOTE.link_code = ','.join([x.code for x in assets])
-##	elif shots:
-##		linked = NOTE.shots = shots
+##		NOTE.link_code = ','.join([x.code for x in linked['assets']])
+##	elif linked['shots']:
+##		linked = NOTE.linked['shots'] = linked['shots']
 ##		NOTE.linked_entity_type = 'Shot'
 
 	NOTE = m.Note(code=code)
+	LINKS = []
 
 	if tasks and tasks[0].link_type=='stupid_tasknote_hack':
 		NOTE.link_code = tasks[0]['code']
 		NOTE.tasks = tasks
 	elif not ticket:
-		if assets:
-			linked = NOTE.assets = assets
-			#NOTE.linked_entity_type = 'Asset'
-			#NOTE.link_code = ','.join([x.code for x in assets])
-		elif shots:
-			linked = NOTE.shots = shots
-			#NOTE.linked_entity_type = 'Shot'
-		else:
-			raise ValueError(u'Note must be linked to an asset or a shot')
+		for attr, entries in linked.items():
+			if entries:
+				if not hasattr(m.Note, attr):
+					raise qshot.SchemaError('Note has no attribute %s' % attr)
+				setattr(NOTE, attr, entries)
 
-	#if not ticket:
-		NOTE.link_code = ','.join([x.code for x in linked])
-		NOTE.linked_entity_type = linked[0]['entity_type']
+				# This may have been set by takes validator?
+				if not NOTE.link_code:
+					NOTE.link_code = ','.join([x.code for x in entries])
+					NOTE.linked_entity_type = ','.join(sorted(set([x.entity_type for x in entries])))
+				LINKS = entries
 
-		# SET PROJECT
-		if not project:
-			if len(linked) != 1:
-				raise ValueError(('Can only auto set project when Note is linked '
-					              'to a single entity'))
-			project = linked[0].project
-		elif project != linked[0].project:
-			raise Exception('project mismatch')
-		NOTE.project = project
+				# SET PROJECT
+				if project:
+					NOTE.project = project
+					if project != entries[0].project:
+						raise Exception('project mismatch')
+				else:
+					if len(entries) != 1:
+						raise ValueError(('Can only auto set project when Note is linked '
+								          'to a single entity'))
+					NOTE.project = entries[0].project
 
+
+
+##		if linked['assets']:
+##			linked = NOTE.linked['assets'] = linked['assets']
+##			#NOTE.linked_entity_type = 'Asset'
+##			#NOTE.link_code = ','.join([x.code for x in linked['assets']])
+##		elif linked['shots']:
+##			linked = NOTE.linked['shots'] = linked['shots']
+##			#NOTE.linked_entity_type = 'Shot'
+##		else:
+##			raise ValueError(u'Note must be linked to an asset or a shot')
+
+##	#if not ticket:
+##		NOTE.link_code = ','.join([x.code for x in linked])
+##		NOTE.linked_entity_type = linked[0]['entity_type']
 
 		# if tasks arent passed BUT step is, auto link to corresponding task
-		# lots of issues here once we start suipporting multople tasks per step
-		if not tasks and step:
-			NOTE.set_task_step(step, auto_create_tasks)
-		elif tasks:
-			if tasks[0]['projectname']=='solan': # oh but what the feck
-				NOTE.tasks = tasks
-				NOTE.step = step
-			else:
-				NOTE.link_tasks_to_note(tasks)
-				if all([t.step==tasks[0].step for t in tasks]):
-					NOTE.step = tasks[0].step
+		# lots of issues here once we start supporting multiple tasks per step
+		if all([x.entity_type in ('Shot', 'Asset') for x in LINKS]):
+			if not tasks and step:
+				NOTE.set_task_step(step, auto_create_tasks)
+			elif tasks:
+				if tasks[0]['projectname']=='solan': # oh but what the feck
+					NOTE.tasks = tasks
+					NOTE.step = step
+				else:
+					NOTE.link_tasks_to_note(tasks)
+					if all([t.step==tasks[0].step for t in tasks]):
+						NOTE.step = tasks[0].step
 
 	if isinstance(author, m.User):
 		NOTE.author = author.shortname # temphack
@@ -176,6 +208,7 @@ def create(
 		NOTE.commit()
 
 	return NOTE
+
 
 def _check_sticky_count(assets, shots, tasks, error_callback=None):
 	if tasks:
