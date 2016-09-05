@@ -4,7 +4,25 @@ import qshot.lib.edl.EDL as edl
 import qconfig.naming as naming
 from qshot.sql.helpers import execute
 import qshot.config as CONFIG
+from UserList import UserList
+import qshot.reader2 as read2
+import qshot.reader_new as read3
 
+
+
+
+##def load(projectname, edlpath,
+##         filters=None,
+##         load_versions=True,
+##         load_tasks=False,
+##         fallback=None,
+##         step=None,
+##         use_proxy=True):
+##	args = locals()
+##	return QshotEdl(**args)
+##
+##class QshotEdl(UserList):
+##	def __init__(s)
 
 def load(projectname, edlpath,
          filters=None,
@@ -13,6 +31,7 @@ def load(projectname, edlpath,
          fallback=None,
          step=None,
          use_proxy=True):
+	"""Reads an edl and connects it to Qshot data"""
 	tm = time.time()
 	cutlist = edl.EditList(edlpath)
 	#cutlist = cutlist[:20]
@@ -42,28 +61,31 @@ def load(projectname, edlpath,
 		s['project_id']  = CONFIG.default_projects[projectname]['id']
 		s['project']     = CONFIG.default_projects[projectname]
 
-	import qshot.reader2 as read2
-	import qshot.reader_new as read3
 
 	tm = time.time()
-	versions = read3.add_master_version_to_shot(shots, step, inject=True,
-	                                            inject_thumbnail=False)
+	versions = read2.add_master_version_to_shot(shots, step, inject=True,
+	                                            inject_thumbnail=False,
+	                                            execute_db=True)
 	print 'Version query: %s sec, %i versions' % (round(time.time()-tm, 3),len(versions))
 
-	if step == 'date':
-		# improve this after knutsen trailer
-		# add earlier step versions to shots with no version
-		no_comp = [s for s in shots if not s['version_latest']]
-		render_versions = read3.add_master_version_to_shot(no_comp, 'render', inject=True,
-			                                               inject_thumbnail=False)
-		no_render = [s for s in shots if not s['version_latest']]
-		anim_versions = read3.add_master_version_to_shot(no_comp, 'anim', inject=True,
-			                                               inject_thumbnail=False)
+##	if step == 'date':
+##		# improve this after knutsen trailer
+##		# add earlier step versions to shots with no version
+##		no_comp = [s for s in shots if not s['version_latest']]
+##		render_versions = read2.add_master_version_to_shot(no_comp, 'render', inject=True,
+##			                                               inject_thumbnail=False)
+##		no_render = [s for s in shots if not s['version_latest']]
+##		anim_versions = read2.add_master_version_to_shot(no_comp, 'anim', inject=True,
+##			                                               inject_thumbnail=False)
 
-	try:
-		shots = _load_tasks(load_tasks, read2, shots)
-	except:
-		print 'Loading tasks failed'
+	if load_tasks:
+##		try:
+		shots = _load_tasks(shots)
+	else:
+		for s in shots:
+			s['tasks'] = None
+##		except:
+##			print 'Loading tasks failed'
 
 	shots = dict((x['code'], x) for x in shots)
 	conformLength = 0
@@ -72,11 +94,11 @@ def load(projectname, edlpath,
 	for cut in cutlist: # cut = cutlist[0]
 		clipname = cut.clip_name
 		shot = shots.get(cut.SHOTNAME, {})
-		version = shot.get('version_latest')
+		version = shot.get('version_latest') or {}
 		entry = {
 			'id': cut.number,
 			'thumbnail': shot.get('thumbnail'),
-			'_thumbnail': shot.get('version_latest',{}).get('_thumbnail'),
+			'_thumbnail': version.get('_thumbnail'),
 			#'clip_name': '%04d - %s' % (cut.number, cut.clip_name),
 			'code': '%04d - %s' % (cut.number, clipname),
 			'entity_type': 'Cut',
@@ -117,7 +139,7 @@ def load(projectname, edlpath,
 		if shot:
 			entry.update({
 			    'shot': shot,
-			    'tasks': shot['tasks'],
+			    'tasks': shot.get('tasks'),
 			    'qshot_in': shot['cut_in'],
 			    'qshot_out': shot['cut_out'],
 			    'qshot_length': shot['cut_duration'],
@@ -126,7 +148,7 @@ def load(projectname, edlpath,
 		if version:
 			# HAKKEBAKKE: Consolidate filetypes, padding, head tail and just redo all of this
 			filetype = None
-			for typ in ('jpg','jpeg','png','dpx','exr'):
+			for typ in ('jpg','jpeg','png','dpx','exr','tif','tiff','mov'):
 				if not filetype and typ in version['_filetypes']:
 					filetype = typ
 			if not filetype:
@@ -158,15 +180,15 @@ def load(projectname, edlpath,
 			    'length_version': version['length'],
 			    'errors':      version['_errors'],
 			    'rendered':    version['newest'],
-			    'version_age': version['age'],
+			    'version_age': "version['age']",
 			    'version_latest': version,
 			    'step':        version['step'],
 			})
 
 
-		for k in ('step version '
-		          'qshot_in qshot_out qshot_out qshot_length shot_title'
-		          'version_in version_out length_version errors rendered').split(' '):
+		for k in ['errors', 'footage', 'length_version', 'movie', 'qshot_in',
+				  'qshot_length', 'qshot_out', 'rendered', 'shot_titleversion_in',
+				  'step', 'version', 'version_age', 'version_in', 'version_latest', 'version_out']:
 			if k not in entry:
 				entry[k] = None
 
@@ -197,24 +219,19 @@ def load(projectname, edlpath,
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)
 	return data
 
-def _load_tasks(load_tasks, read2, shots):
-	if load_tasks:
-		tm = time.time()
-		tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
-			                              steps = ['shoot','anim','light','render','comp', 'offline'],
-			                              columns = ('id, code, projectname, step, status, '
-			                                         'usernames, shot_id'),
-		                                  caller='load_edl')
-		print 'Task query:',round(time.time()-tm, 3)
+def _load_tasks(shots):
+	tm = time.time()
+	tasks = read2._fetch_linked_tasks('Shot', shots, inject=True,
+                                      steps = ['shoot','anim','light','cleanup','render','comp', 'offline'],
+                                      columns = ('id, code, projectname, step, status, '
+                                                 'usernames, shot_id'))
+	print 'Task query:',round(time.time()-tm, 3)
 
-		for x, tasks in tasks.items():
-			for t in tasks:
-				for k in ('_metadata start_date due_date duration_str duration '
-					      'bid_days _note_count worked remaining').split(' '):
-					t[k] = None
-	else:
-		for s in shots:
-			s['tasks'] = None
+	for x, tasks in tasks.items():
+		for t in tasks:
+			for k in ('_metadata start_date due_date duration_str duration '
+		              'bid_days _note_count worked remaining').split(' '):
+				t[k] = None
 	return shots
 
 """

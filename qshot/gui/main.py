@@ -580,10 +580,6 @@ class QshotWindow(qtwindow.MainWindow):
 		if hasattr(self, 'url_field'):
 			self.url_field.setText('p=%s'%project['id'])
 
-		if self.projectname=='solan':
-			self.gui.pageLink_Take.show()
-			self.gui.pageLinkSep_Take.show()
-
 		self.signal_project_changed.emit(project)
 	setProject = set_project
 
