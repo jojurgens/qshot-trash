@@ -60,7 +60,7 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		super(Editor2, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
-		self.APP = qshot._get_app_from_parent(parent)
+		self.APP = APP or qshot._get_app_from_parent(parent)
 
 		self.tagCreated.connect(self._emitValueChanged)
 		self.tagRemoved.connect(self._emitValueChanged)
@@ -107,10 +107,11 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		if pasteButton:
 			pasteButton.clicked.connect(lambda *x: self.paste())
 
-	def setCompleter(self):
+	def setCompleter(self, completer=None):
 		# SmAssetCompleter(words, parent, column, pconfig)
 		# AssetCompleter(words, parent, APP, entity_type = '', project_id = None, column = '')
-		completer = self._completerClass(None, self, self.APP, **self._completer_arguments)
+		if completer is None:
+			completer = self._completerClass(None, self, self.APP, **self._completer_arguments)
 		super(Editor2, self).setCompleter(completer)
 		return
 

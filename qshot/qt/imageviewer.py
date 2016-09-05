@@ -13,25 +13,16 @@ from __future__ import print_function
 from __future__ import unicode_literals
 from future_builtins import *
 
-### This is only needed for Python v2 but is harmless for Python v3.
-##import sip
-##sip.setapi('QDate', 2)
-##sip.setapi('QTime', 2)
-##sip.setapi('QDateTime', 2)
-##sip.setapi('QUrl', 2)
-##sip.setapi('QTextStream', 2)
-##sip.setapi('QVariant', 2)
-##sip.setapi('QString', 2)
-
 # ====================================================================
 
 import os
 import platform
 import sys
 
+import qshot
 from qshot.qt import QtCore, QtGui, Qt
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
-
+PARENT_TO_MAIN_WINDOW = True
 # ====================================================================
 
 class SynchableGraphicsView(QtGui.QGraphicsView):
@@ -167,7 +158,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 ####            super(SynchableGraphicsView, self).wheelEvent(wheelEvent)
 
 	def wheelEvent(self, wheelEvent):
-		print(wheelEvent.delta())
+		#print(wheelEvent.delta())
 		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
 
 	def mousePressEvent(self, event):
@@ -319,7 +310,7 @@ class SynchableGraphicsView(QtGui.QGraphicsView):
 class ImageViewer(QtGui.QFrame):
 	"""Image Viewer than can pan & zoom images (|QPixmap|\ s)."""
 
-	def __init__(self, parent, pixmap=None, name=None):
+	def __init__(self, parent, pixmap=None, name=None, parentedToMainWindow=False):
 		""":param pixmap: |QPixmap| to display
 		:type pixmap: |QPixmap| or None
 		:param name: name associated with this ImageViewer
@@ -327,6 +318,7 @@ class ImageViewer(QtGui.QFrame):
 		# 1.5 1 82, 2.5
 		super(ImageViewer, self).__init__(parent)
 		self.setContentsMargins(0,0,0,0)
+		self._parentedToMainWindow = parentedToMainWindow
 
 		self.SCALED = False
 
@@ -634,7 +626,7 @@ class ImageViewer(QtGui.QFrame):
 
 		:param bool anchorToMouse: ``True`` when zooming is done by dragging
 		                    across the mouse cursor across the image"""
-		#print('scaleImage', factor)
+##		print('scaleImage', factor)
 		if not self._pixmapItem.pixmap():
 			return
 		self.SCALED = True
@@ -655,9 +647,9 @@ class ImageViewer(QtGui.QFrame):
 			self.zoomFactor = factor
 		self._view.checkTransformChanged()
 		if anchorToMouse:
-	##		# Translate back
+			# Translate back
 			self._view.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
-			print (-target_viewport_pos.x(),-target_viewport_pos.y())
+##			print (-target_viewport_pos.x(),-target_viewport_pos.y())
 
 	def dumpTransform(self):
 		"""Dump view transform to stdout."""
@@ -747,17 +739,25 @@ class ImageViewer(QtGui.QFrame):
 			triggered=self.toggleFullscreen
 		)
 
-		self.actions['maximiseOff'] = QtGui.QAction(
-			"&Zoom To...", self,
-			shortcut="Esc",
-			triggered=lambda: self.toggleFullscreen(True)
-		)
+		if not self._parentedToMainWindow:
+			self.actions['maximiseOff'] = QtGui.QAction(
+			    "&Zoom To...", self,
+			    shortcut="Esc",
+			    triggered=lambda: self.toggleFullscreen(True)
+			)
 
 		for ac in self.actions.values():
 			self.addAction(ac)
 
 	def toggleFullscreen(self, escape=False):
-		if escape and self.parent().closeOnEscapePressed:
+		if self._parentedToMainWindow:
+			app = qshot._get_app_from_parent(self)
+			if app.window.isFullScreen():
+				app.window.showNormal()
+			else:
+				app.window.showFullScreen()
+
+		elif escape and self.parent().closeOnEscapePressed:
 			self.parent().close() # hacky
 			return
 		if self.parent().isFullScreen() or escape:
@@ -775,9 +775,17 @@ class ImageViewer(QtGui.QFrame):
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
-	def __init__(self, parent, viewer):
+	def __init__(self, parent, viewer, mainWindow):
 		super(ToolBar, self).__init__(parent)
 		self.setMaximumHeight(30)
+		if mainWindow:
+			butt = QtGui.QPushButton('Return to Qshot (esc) ')
+			import qshot.icons2 as qicons
+			import qshot.configg.gui
+			butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
+			butt.clicked.connect(lambda: parent._restoreMainWindow())
+			butt.setStyleSheet(qshot.configg.gui.blueButton)
+			self.addWidget(butt)
 		qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
 		qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
 		self.addSeparator()
@@ -791,17 +799,20 @@ class ToolBar(QtGui.QToolBar):
 		self.addSeparator()
 		qth.makeAction(self, 'FullScreen', viewer.toggleFullscreen, None, 'Shortcut: Enter')
 
+
 class MainWindow(QtGui.QWidget):
 	"""Sample qapp to test the :class:`ImageViewer` class."""
 	closed = QtCore.pyqtSignal()
 
 	def __init__(self, parent, images, startAt=0,
+	             mainWindow = None,
 	             closeOnEscapePressed=False,
 	             launchNewOnDoubleClick=False,
 	             app_id=None):
 		""":param QPixmap pixmap: |QPixmap| to display"""
 		self.images = images
 		self._app_id = app_id
+		self._mainWindow = mainWindow
 		self.currentImage = startAt
 		self.closeOnEscapePressed = closeOnEscapePressed
 
@@ -813,8 +824,9 @@ class MainWindow(QtGui.QWidget):
 
 		self.readSettings()
 
-		self._imageViewer = ImageViewer(self, self.images[startAt], "View 1")
-		self.toolbar = ToolBar(self, self._imageViewer)
+		self._imageViewer = ImageViewer(self, self.images[startAt], "View 1",
+		                                parentedToMainWindow=mainWindow is not None)
+		self.toolbar = ToolBar(self, self._imageViewer, mainWindow)
 
 		self.setWindowTitle(os.path.basename(self.images[startAt]))
 		layout.addWidget(self.toolbar)
@@ -836,7 +848,24 @@ class MainWindow(QtGui.QWidget):
 		self._imageViewer.enableHandDrag(True)
 
 	# ------------------------------------------------------------------
+	def _attachToMainWindow(self):
+		self._mainWindow.centralWidget().layout().addWidget(self)
+		self._showInMainWindow()
 
+	def _restoreMainWindow(self):
+		window = self._mainWindow
+		window.setUpdatesEnabled(False)
+		if window.isFullScreen():
+			window.showNormal()
+		window.pages.widget.show()
+		window.gui.widget.show()
+		self.hide()
+		window.setUpdatesEnabled(True)
+
+	def _showInMainWindow(self):
+		self._mainWindow.pages.widget.hide()
+		self._mainWindow.gui.widget.hide()
+		self.show()
 
 	def setImage(self, path): # hmm
 		self._imageViewer.pixmap = QtGui.QPixmap(path)
@@ -1082,25 +1111,47 @@ class MainWindow(QtGui.QWidget):
 
 
 
+if PARENT_TO_MAIN_WINDOW:
+	def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+		app = qshot._get_app_from_parent(parent)
+		window = app.window
+		if not hasattr(window, '_imageViewer'):
+			imageViewer = MainWindow(window, images, startAt,
+			                         mainWindow = window,
+			                         closeOnEscapePressed=closeOnEscapePressed,
+			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
+			imageViewer._attachToMainWindow()
+			window._imageViewer = imageViewer
+		else:
+			imageViewer = window._imageViewer
+			#self.imageViewer.jumpTo(startAt)
+			imageViewer.images = images
+			imageViewer.startAt = startAt
+			imageViewer.jumpTo(startAt)
+			imageViewer.raise_()
+			imageViewer._imageViewer.fitToWindow(force=True)
+			imageViewer._showInMainWindow()
 
-def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
-	if not owner.imageViewer:
-		#import qshot.qt.imageviewer as imageviewer
+		return imageViewer
+else:
+	def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+		if not owner.imageViewer:
+			#import qshot.qt.imageviewer as imageviewer
 
-		owner.imageViewer = MainWindow(parent, images, startAt,
-		                                closeOnEscapePressed=closeOnEscapePressed,
-		                                launchNewOnDoubleClick=launchNewOnDoubleClick)
-		owner.imageViewer.resize(1000, 800)
-		owner.imageViewer.show()
-	else:
-		#self.imageViewer.jumpTo(startAt)
-		owner.imageViewer.images = images
-		owner.imageViewer.startAt = startAt
-		owner.imageViewer.jumpTo(startAt)
-		owner.imageViewer.raise_()
-		owner.imageViewer._imageViewer.fitToWindow(force=True)
-		owner.imageViewer.show()
-	return owner.imageViewer
+			owner.imageViewer = MainWindow(None, images, startAt,
+			                               closeOnEscapePressed=closeOnEscapePressed,
+			                               launchNewOnDoubleClick=launchNewOnDoubleClick)
+			owner.imageViewer.resize(1000, 800)
+			owner.imageViewer.show()
+		else:
+			#self.imageViewer.jumpTo(startAt)
+			owner.imageViewer.images = images
+			owner.imageViewer.startAt = startAt
+			owner.imageViewer.jumpTo(startAt)
+			owner.imageViewer.raise_()
+			owner.imageViewer._imageViewer.fitToWindow(force=True)
+			owner.imageViewer.show()
+		return owner.imageViewer
 
 
 if __name__ == '__main__':

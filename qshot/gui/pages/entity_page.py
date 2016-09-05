@@ -244,7 +244,7 @@ class LoadManager(object):
 
 	def loadWhatever(self, sourcedata):
 		pass
-		
+
 
 	def _debug_info(self):
 		return {'-page': self.page._debug_info()}
@@ -432,6 +432,7 @@ class EntityPage(object):
 			panels.update(self.GUI.sub_tabs.tabs)
 		if self.GUI.tab_details:
 			panels['tab_details'] = self.GUI.tab_details
+		return panels
 
 	def __signal(): pass
 

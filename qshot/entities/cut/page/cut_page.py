@@ -24,7 +24,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
 import qshot.gui.pages.entity_page_gui as entity_page_gui
-from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
+import qshot.entities.cut.page.cut_toolbar as cut_toolbar
+#from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 _LOGNAME = get_logname(__file__)
@@ -117,7 +118,7 @@ class Page(shot_page.Page):
 				                     caller = 'filterData',
 				                     emit_selection_changed = False)
 		self.GUI.pathWidget.setText(self.currentEdl)
-		self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
+		#self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -131,8 +132,10 @@ class Page(shot_page.Page):
 			self.clear()
 			return
 		reload(load_edl)
-		data = load_edl.load(self.projectname,
-		                     self.currentEdl,
+		#data = load_edl.load(self.projectname,
+		#                     self.currentEdl,
+		data = load_edl.load('hakkebakke',
+		                     r'g:\hakkebakke\editorial\publish\reel\2016-08-18_hakkebakke_v068-jo_test.edl',
 		                     load_tasks = True,
 		                     step = self.currentStep())
 		self.GRID._afterLoad(data,
@@ -141,6 +144,8 @@ class Page(shot_page.Page):
 		self._orig_data = self.ENTITY_LIST2
 		self.GUI.pathWidget.setText(self.currentEdl)
 
+	def reloadGrid(self, *args, **kwargs):
+		self.load()
 
 	def get_info(self, length_key=''):
 		return super(Page, self).get_info('length_edit')
@@ -168,15 +173,16 @@ class Page(shot_page.Page):
 		#super(EntityPage_Gui, self)._afterBuild()
 		# this really belongs to, EntityPage_Gui, but just keep it here to make a few things easier
 		gui = self.GUI
-		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
+		tagWidget = TagEditPanel(self.widget, self.config_page,
+		                         'Shot Tags', MEGA=self.APP)
 		injectWidget_notePanel(self, tagWidget)
 		tagWidget.hide()
 
-		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self._app_id)
+		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
 		gui.filterBar.filters_changed.connect(self.filterData) # emit something
 
 		layout = gui.page_layout.grid_mainLayout
-		layout.insertWidget(0, sep.Separator(active=70))
+		layout.insertWidget(0, sep.Separator(self.widget, active=70))
 		layout.insertWidget(0, gui.filterBar)
 		layout.setMargin(0)
 		layout.setSpacing(5)
@@ -249,12 +255,11 @@ def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 
 
 class TagEditPanel(QtGui.QWidget):
-	from qshot.gui.pages.details_widgets \
-		 import TagWidget as _TagWidget, DictionaryCompleter as _DictionaryCompleter
-	def __init__(self, parent, config_page,
-		         label='',
-		         fixedHeight=70):
+	from qshot.gui.tagEditor2 import TagEditor as _TagWidget
+	from qshot.gui.tagEditor2 import TagCompleter as _DictionaryCompleter
+	def __init__(self, parent, config_page, label='', fixedHeight=70, MEGA=None):
 		super(TagEditPanel, self).__init__(parent)
+		self.APP = MEGA
 		lay = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		lay.setContentsMargins(0,0,0,0)
@@ -264,19 +269,20 @@ class TagEditPanel(QtGui.QWidget):
 			self.label = QtGui.QLabel('Shot Tags')
 			lay.addWidget(self.label)
 ##		self.setTitle('Shot Tags')
+		# 2.6.3 - broken
+		tagWidget = self._TagWidget(self, self.APP)
+		lay.addWidget(tagWidget)
 
-##		tagWidget = self._TagWidget()
-##		lay.addWidget(tagWidget)
-##
-##		# tags completer
-##		import qshot.api.cache as api_cache
-##		project_id = 409 # self.DADDY.config_page['project']['id']
-##		tags = api_cache.Tags.get('Shot', project_id)
-##
-##		tagWidget.setCompleter(
-##			self._DictionaryCompleter(tags, self))
-##		tagWidget.minimumCompletionLength = 1
-##		self.widget = tagWidget
+		# tags completer
+		import qshot.api.cache as api_cache
+		project_id = 409 # self.DADDY.config_page['project']['id']
+		tags = api_cache.Tags.get('Shot', project_id)
+
+		tagWidget.setCompleter(
+			self._DictionaryCompleter(tags, self, MEGA, 'Shot'))
+		# words, parent, APP, entity_type
+		tagWidget.minimumCompletionLength = 1
+		self.widget = tagWidget
 
 # not in use
 def injectWidget_rightSidebar(page, widget, tab=None, insert=None, separator=True):
@@ -297,32 +303,29 @@ def injectWidget_notePanel(page, widget, separator=True):
 
 
 class CutListWindow(QtGui.QMainWindow):
-	def __init__(self):
+	def __init__(self, app):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
+		self.APP = app
 		tm = time.time()
-		self.DICT = self.__dict__
-		self._app_id = ('qshot', 'CutListWindow3b')
-		self.config_global = main_config.Config(self,
-		                                        standalone=True,
-		                                        app_id=self._app_id)
+		self.config_global = main_config.GuiConfig(self, APP=app)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
-		self.setWindowTitle('Qshot Conform (%s)' % qshot.__detailed_version__)
-		self.setWindowIcon(qicons.launcher.conform_blue.QIcon)
+		self.setWindowTitle('Qshot Conform - %s' % qshot.__detailed_version__)
+		self.setWindowIcon(qicons.qshot.cut.QIcon)
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
 
 		#import qshot.qt.darkscheme as scheme
 		#scheme.applyScheme(self)
 
 	def build(self):
-		ARGS = {
-		    'app_id': qshot.__id__,
-		    'config_global': self.config_global}
+		from qshot._config._default_projects import default_projects
 
 		tm = TM = time.time()
-		self.page = Page(None, projectname='knutsen',
-		                 project=CONFIG.default_projects['knutsen'],
-		                 **ARGS)
+		self.page = Page(None,
+		                 projectname='hakkebakke',
+		                 project=default_projects['hakkebakke'],
+		                 MEGA = self.APP,
+		                 config_global = self.config_global)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
 		self.setCentralWidget(self.page.widget)
@@ -340,11 +343,20 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		notePanel = self.page.notePanel()
-		if notePanel:
-			tabWidget = notePanel.parent().parent()
-			widget    = notePanel.parent().parent().parent().parent()
-			splitter  = notePanel.parent().parent().parent().parent().parent()
+		#self.page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
+		super(CutListWindow, self).show()
+		#self.page.sidePane.parent().setMaximumWidth(2300)
+		#self.page.sidebar_right_tabwidget.setMaximumWidth(1300)
+
+		# 3.0
+		try:
+			notePanel = self.page.notePanel()
+			if notePanel:
+				tabWidget = notePanel.parent().parent()
+				widget    = notePanel.parent().parent().parent().parent()
+				splitter  = notePanel.parent().parent().parent().parent().parent()
+		except:
+			print '3.0 fail notePanel'
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
@@ -367,6 +379,8 @@ class CutListWindow(QtGui.QMainWindow):
 
 	@qshot.swallow
 	def restoreSettings(self):
+		print 'restoreSettings() disabled'
+		return
 		#self.config_global.restore()
 		tabWidget = self.page.notePanel().parent().parent().parent().parent()
 		splitter  = tabWidget.parent().parent()
@@ -434,11 +448,11 @@ def cutlistWindow(SPLASH=None):
 	tm_build = time.time()
 	#
 	tm_build = time.time()
-	gui = CutListWindow()
-	import qshot.qt.darkscheme as scheme
-	scheme.applyScheme(gui, applyNewStyleSheet_yesReally=True)
+
+	app = ConformApp(app=None, widget=None, projectname='', errorlogger='')
+	gui = CutListWindow(app=app)
 	#gui.show()
-	QtGui.QApplication.processEvents() # ok
+	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()
@@ -454,7 +468,60 @@ def cutlistWindow(SPLASH=None):
 	print 'Total      ', round(time.time()-TM_TOTAL, 3)
 	return gui
 
+
+
+import _qshot_core
+class ConformApp(_qshot_core.Application):
+	__id__ = ('qshot', 'ConformApp')
+##	def __init__(self, app, widget, project, what,
+##	             seqs=None, shots=None):
+##		self._initial_args = {'project':project,
+##		                      'WHAT': what,
+##		                      'seqs': seqs,
+##		                      'shots': shots}
+##		super(BatchGuiApp, self).__init__(app, widget)
+##		self.__dict__.update(self._initial_args)
+##		del(self._initial_args)
+##		#isinstance(self, _qshot_core.Application)
+##
+##
+##	def build_gui(self):
+##		self.qapplication()
+##		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
+##		                     seqs=self.seqs, shots=self.shots)
+##		self.window.accepted.connect(self.run)
+##
+##	def compile_command(self):
+##		values = self.window.getValues()
+##		if self.WHAT=='export_movie_dialog':
+##			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
+##			commands = [[pyscript, str(values)]]
+##			return commands
+##		else:
+##			import qshot.entities.version.scan_folders_command_4 as cmd
+##			commands = cmd.scan_versions_command(self.shots, values['steps'],
+##			                                     self.project['code'], execute=False)
+##			return commands
+##
+##	def _validate_command(self):
+##		if self.WHAT=='export_movie_dialog':
+##			if self.window.outputSettings.path().lower().startswith('c:'):
+##				return self.show_question(('Your output folder appears to be on your local C drive. '
+##				                           'This will probably not work, as the movie conversion will '
+##				                           'be run on the renderfarm.\nAre you sure you want to continue?'))
+##		return True
+##
+##	def run(self):
+##		commands = self.compile_command()
+##		if not self._validate_command():
+##			return
+##
+##		self.window.processWidget.setCommands(commands)
+##		self.window.processWidget.run()
+####		self.window.info.show()
+
 if __name__=='__main__':
-	qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # PySide huh?
-	cutlistWindow()
+	qapp = QtGui.QApplication([])
+	#app.processEvents()
+	gui = cutlistWindow()
 	sys.exit(qapp.exec_())

@@ -188,6 +188,10 @@ def get_tooltip(version):
 	    .replace('<font color=#C0C0C0>','')
 
 
+	if 'filetypes' not in data:
+		data['filetypes'] = data['_filetypes'].split(',') if data['_filetypes'] else ''
+	if 'render_passes' not in data:
+		data['render_passes'] = data['_render_passes'].split(',') if data['_render_passes'] else ''
 	data.update({
 	    'title_width': 100,
 	    'td':  '<td>',

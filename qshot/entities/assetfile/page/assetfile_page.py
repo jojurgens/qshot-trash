@@ -326,7 +326,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		import qshot.qt.imageviewer as imageviewer
 		self.__log.debug('load %i images in ImageViewer' % len(images))
-		imageviewer.load(None, self, images, startAt)
+		imageviewer.load(self, self, images, startAt)
 
 ##	def _load_imageViewer(self, images, startAt):
 ##		if not self.imageViewer:
