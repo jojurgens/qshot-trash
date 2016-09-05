@@ -253,7 +253,8 @@ def get_shots_in_sequences(sequences, versions=False, tasks=False, step='', asse
 
 
 
-def add_master_version_to_shot(entities, step='date', inject=False, inject_thumbnail=None):
+def add_master_version_to_shot(entities, step='date', inject=False,
+                               inject_thumbnail=None, execute_db=False):
 	if inject_thumbnail is None:
 		inject_thumbnail = inject
 	if isinstance(step, basestring) and '{' in step:
@@ -307,7 +308,7 @@ def add_master_version_to_shot(entities, step='date', inject=False, inject_thumb
 
 	if step in ('light','render'): # 2016-05-12
 		query = query.filter(m.Version.step.in_(('light','render')))
-	elif step not in ('date','status','step'):
+	elif step not in ('date','status','step', '', None):
 		query = query.filter(m.Version.step==step)
 ##	raw = sqh.execute(sqh.format_query(versions))
 ##	if PRINT:
@@ -316,11 +317,17 @@ def add_master_version_to_shot(entities, step='date', inject=False, inject_thumb
 	if PRINT:
 		sqh.print_query(query)
 	tmq = time.time()
-	versions = query.all()
+	if execute_db:
+		query_str = sqh.format_query(query)
+		versions = sqh.execute(query_str)
+	else:
+		versions = query.all()
 	tmq = round(time.time()-tmq, 4)
 	if PRINT:
 		print 'VERSION QUERY  ',tmq
 
+	if not step:
+		step = 'date'
 	# figure out which version is the latest if step==date/step
 	if step in ('date','step'):#'status',
 		versions_by_shot = dict((v['shot_id'], []) for v in versions)
@@ -355,7 +362,9 @@ def add_master_version_to_shot(entities, step='date', inject=False, inject_thumb
 					versions.append(sorted(by_step)[-1][-1])
 				except:
 					print 'ERROR *(#*#*(EJHNDHEDHG'
-	versions = [v.extract(extract_thumbnails=False) for v in versions]
+
+	if not execute_db:
+		versions = [v.extract(extract_thumbnails=False) for v in versions]
 
 ##		elif step == 'status':
 ##			from qshot.config_tasks import STATUSES

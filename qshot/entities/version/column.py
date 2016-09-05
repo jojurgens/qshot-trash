@@ -127,7 +127,7 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		if VERSION=='deferred_load':
 			return ''
 
-		if VERSION in (None, []):
+		if VERSION in (None, [], {}):
 			self.value, self.value_sort,  self.value_display = None, '',''
 			return
 		#print VERSION['code']

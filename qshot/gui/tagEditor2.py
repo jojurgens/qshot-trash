@@ -101,10 +101,11 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		if pasteButton:
 			pasteButton.clicked.connect(lambda *x: self.paste())
 
-	def setCompleter(self):
+	def setCompleter(self, completer=None):
 		# SmAssetCompleter(words, parent, column, pconfig)
 		# AssetCompleter(words, parent, APP, entity_type = '', project_id = None, column = '')
-		completer = self._completerClass(None, self, self.APP, **self._completer_arguments)
+		if completer is None:
+			completer = self._completerClass(None, self, self.APP, **self._completer_arguments)
 		super(Editor2, self).setCompleter(completer)
 		return
 
