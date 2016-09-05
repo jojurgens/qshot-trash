@@ -310,22 +310,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 		else:
 			path = os.path.normpath(os.path.join(project_root, self.path_base))
 
+		splitext = os.path.splitext(path)[0] + '.'
 		if fullres:
 			if 'dpx' in self._filetypes:
-				return path[:-2]+'dpx'
+				return splitext+'dpx'
 			if 'exr' in self._filetypes:
-				return path[:-2]+'exr'
+				return splitext+'exr'
 
 		elif 'jpg' in self._filetypes:
-			return path[:-2]+'jpg'
+			return splitext + 'jpg'
 		elif 'jpeg' in self._filetypes:
-			return path[:-2]+'jpeg'
+			return splitext + 'jpeg'
 		elif 'png' in self._filetypes:
-			return path[:-2]+'png'
+			return splitext + 'png'
 		elif self._filetypes:
 			# couldnt find any proxy image format; just use whatever is there
 			# todo: what if there are several fullres formats - exr AND dpx
-			return path[:-2]+self.filetypes[0]
+			return splitext + self.filetypes[0]
 
 		return ''
 
