@@ -3,12 +3,11 @@ __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 import sys
 import qshot
 from qshot.lib.qpath import Path
+import qshot.thumbnail
 from qshot.thumbnail.config_thumbnail import IMAGEMAGICK
 from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
-
-ERROR_HANDLING = 'report'
 class ImageMagickError(Exception):
 	pass
 
@@ -21,7 +20,7 @@ def convert_thumbnail(source, target,
                       fill=None,
                       crop=False,
                       rotate=0,
-                      error_handling=ERROR_HANDLING):
+                      error_handling=qshot.thumbnail.ERROR_HANDLING):
 	LOG('convert_thumbnail: %s, %s, %s' % (source, target, fit))
 	qshot.PRINT(("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
 	             "{source_height}, {target_width}, {target_height}, fill={fill}, "
@@ -143,7 +142,7 @@ def convert_thumbnail(source, target,
 
 def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
                         prnt=True, overwrite=False, overwrite_older=True,
-                        error_handling=ERROR_HANDLING, mogrify=False,
+                        error_handling=qshot.thumbnail.ERROR_HANDLING, mogrify=False,
                         all_layers=False, **flags):
 	'''
 	ImageMagick front end
@@ -177,6 +176,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 
 	if not source.exists():
 		err = OSError('Source file does not exist: '+source)
+		qshot.thumbnail._ERRORS['thumbnail source missing'].append(locals())
 		if error_handling=='strict':
 			raise err
 		else:
@@ -225,8 +225,8 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		stderr = 'Output file too small'
 
 	if stderr:
+		qshot.thumbnail._ERRORS['ImageMagickError'].append([stderr, locals()])
 		if error_handling=='report':
-			import qshot
 			rollbar = qshot.get_rollbar()
 			try:
 				raise ImageMagickError(stderr)

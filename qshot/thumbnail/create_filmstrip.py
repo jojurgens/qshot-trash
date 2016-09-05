@@ -4,7 +4,7 @@ __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
 import os, sys, subprocess, time, datetime
 import qshot
 from qshot import Path
-#import qshot.config as CONFIG
+import qshot.thumbnail
 import qconfig.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
@@ -31,7 +31,8 @@ class CreateThumbnailFilmstrip(object):
 	             commit = True,
 	             entity_type='Version',
 	             fit = '', # MERGE
-	             lazy = False
+	             lazy = False,
+	             error_handling = qshot.thumbnail.ERROR_HANDLING
 	             ):
 		# make sure this class has same arguments as create_version_thumbnails()
 		self.__dict__ = locals().copy()
@@ -288,16 +289,24 @@ class CreateThumbnailFilmstrip(object):
 					source = x
 					break
 		if not source:
+			qshot.thumbnail._ERRORS['filmstrip source missing'].append(self)
 			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
 			# folder contains v001 png but v002 exr
-			try:
+			if self.error_handling == 'report':
+				try:
+					raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+				except:
+					for k,v in self._extract_error_data(locals()).items():
+						locals()[k] = v
+					del(k);del(v)
+					rollbar = qshot.get_rollbar()
+					rollbar.report_exc_info(sys.exc_info())
+			elif self.error_handling=='strict':
 				raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
-			except:
-				for k,v in self._extract_error_data(locals()).items():
-					locals()[k] = v
-				del(k);del(v)
-				rollbar = qshot.get_rollbar()
-				rollbar.report_exc_info(sys.exc_info())
+			else:
+				print 'FilmStrip source missing: %s' % source
+
+
 			return
 		return source
 

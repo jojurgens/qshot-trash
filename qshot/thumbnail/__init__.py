@@ -1,3 +1,12 @@
+# This is used while debugging batch convert jobs
+_ERRORS = {
+    'filmstrip source missing': [],
+    'thumbnail source missing': [],
+    'ImageMagickError': []
+}
+
+ERROR_HANDLING = 'ignore' # 'report', 'strict, 'ignore'
+
 """
 High quality porn for everyone - no, not you, Raymond!
 
