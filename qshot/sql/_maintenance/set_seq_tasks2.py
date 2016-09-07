@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+import time
 import datetime as dt
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -17,12 +17,13 @@ q9 approval
 q15 approval
 
 """
-
+import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
 from qshot.config_tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
-from qshot.sql.model import Sequence, Shot, Activity, Task
+import qshot.sql.model as m
+#from qshot.sql.model import Sequence, Shot, Activity, Task
 import qshot.lib.prettytable as pretty
 
 """
@@ -30,34 +31,6 @@ SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence
 """
 
 
-def fix_retired_tasks(entities):
-	fuckdirty = False
-	for x in entities:
-		#tasks.extend(s.tasks)
-		for t in x.tasks:
-			if t.retired:
-				if t._metadata:
-					metadata = eval(t._metadata)
-				else:
-					metadata = {}
-				metadata.update({'retire_error': {'link_type': t.link_type,
-				                                  'project':   t.project_id,
-				                                  'asset':     t.asset_id,
-				                                  'sequence':  t.sequence_id,
-				                                  'shot':      t.shot_id,
-				                                  'notes':     [x.id for x in t.notes]}})
-				print t
-				print metadata
-				print
-				t.project = None
-				t.shot = None
-				t.asset = None
-				t.sequence = None
-				if t.notes:
-					t.notes = []
-					print 'task has notes:', [x.id for x in t.notes]
-				fuckdirty = True
-	return fuckdirty
 
 
 
@@ -74,29 +47,36 @@ def fix_retired_tasks(entities):
 ##			print(u'Duplicate code: %s' % key)
 ##		ttasks[key] = t
 
+
 def find_tasks(projectname, seqname=None):
-	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
-	                           precommit=False)\
-	                           .filter(Sequence.projectname==projectname)
-	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-	                       .filter(Shot.projectname==projectname)
-	if seqname:
-		query_seq  = query_seq.filter(Sequence.code==seqname)
-		query_shot = query_shot.filter(Shot.seqname==seqname)
+	seqs = api.find('Sequence', projectname=projectname)
+	tm = time.time()
+	seqs = api.find('Sequence', projectname=projectname)
+	len(seqs)
+	print '\nseqs2 timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f}'.format(**seqs._timing)
+	print '      total: %s sec, %i seqs' % (round(time.time()-tm, 3), len(seqs))
+	shots = seqs.shots
+	len(shots)
+	shots._timing['pikk'] = shots._timing['execute']['time_total'] + shots._timing['init entities']
+	print '\nshots2 timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing)
+	print '       total', round(time.time()-tm, 3)
+	shots2_tasks = shots.tasks
+	print 'API QUERY', round(time.time()-tm, 3)
 
-	seqs = query_seq.all()
-	shots = query_shot.all()
-
-	if fix_retired_tasks(seqs):
-		Sequence.commit()
-		seqs = query_seq.all()
-
-	if fix_retired_tasks(shots):
-		Shot.commit()
-		shots = query_shot.all()
-		fistfuck_diddle_diddle = fix_retired_tasks(shots)
-		if fistfuck_diddle_diddle:
-			raise Exception('fistfuck_diddle_diddle')
+##	tm = time.time()
+##	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
+##	                           precommit=False)\
+##	                           .filter(Sequence.projectname==projectname)
+##	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
+##	                       .filter(Shot.projectname==projectname)
+##	if seqname:
+##		query_seq  = query_seq.filter(Sequence.code==seqname)
+##		query_shot = query_shot.filter(Shot.seqname==seqname)
+##
+##	seqs_records = query_seq.all()
+##	shots_records = query_shot.all()
+##	print 'ALCH QUERY', round(time.time()-tm, 3)
+##	#raise Exception ('sdlksldk')
 
 	TASKS = {}
 	all_tasks = []
@@ -152,7 +132,6 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 ##					comp_statuses.append(status.code)
 ##		WISH = 'wish' in comp_statuses
 		all_shot_statuses = []
-##		_debug_data = []
 		seq = seqtasks_all.values()[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
@@ -185,7 +164,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			     # all users that have worked on any step-tasks in seq
 			     'usernames': _get_usernames(seq_stepdata),
 			     # bid_days and duration are the same for every shot
-			     # (assuming that scheduling is seq baseed)
+			     # (assuming that scheduling is seq based)
 			     'bid_days':  seq_stepdata['_bid_days'],
 			     'duration':  seq_stepdata['_duration'],
 			}
@@ -234,7 +213,14 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				del(k,old_value,new_value)
 
 			if changelist_entry and changelist_entry.keys() != ['_metadata']:
-				CHANGES[(seqtask.code, int(seqtask.id))] = changelist_entry
+				CHANGES[(seqtask.code, int(seqtask.id))] = {'entity_type':'Task',
+				                                            'id': seqtask.id,
+				                                            '__code': seqtask.code}
+				for k, v in changelist_entry.items():
+					CHANGES[(seqtask.code, int(seqtask.id))][k] = v[1]
+
+				#CHANGES[(seqtask.code, int(seqtask.id))].update(changelist_entry)
+				#CHANGES
 			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
 			                                  if k!='_metadata')
 
@@ -248,8 +234,9 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	if CHANGES:
 		print(_ptable)
 
-	if commit and not dry_run:
-		Sequence.commit()
+	if CHANGES and commit and not dry_run:
+		#Sequence.commit()
+		api.batch_update2(CHANGES.values())
 
 	changes = CHANGES
 	return locals()
@@ -477,18 +464,18 @@ def run(projectname, seqname=None):
 	tm = time.time()
 
 	TASKS = find_tasks(projectname, seqname)
-	do_the_shit(TASKS, commit=False)
-	if CHANGES:
-		seqcount = set([x[0].split('_')[0] for x in CHANGES])
-		activity = Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-		                    name = 'Auto update %s sequence tasks' % projectname,
-		                    project_id = 408,
-		                    projectname = projectname,
-		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
-		                    data = CHANGES)
-		activity.add_to_session()
+	do_the_shit(TASKS, commit=True)
+##	if CHANGES:
+##		seqcount = set([x[0].split('_')[0] for x in CHANGES])
+##		activity = m.Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
+##		                    name = 'Auto update %s sequence tasks' % projectname,
+##		                    project_id = 408,
+##		                    projectname = projectname,
+##		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
+##		                    data = CHANGES)
+##		activity.add_to_session()
 
-	Sequence.commit()
+	m.commit()
 	print 'Ran in %s sec' % round(time.time()-tm, 3)
 
 
@@ -528,7 +515,27 @@ def run(projectname, seqname=None):
 
 if __name__=='__main__':
 	#import sys
-	#run(sys.argv[1])
-	run('odd','q001.0')
+	run('elias')
 
 
+"""
+NO TASK FOR Animatic 1 layout
+NO TASK FOR Animatic 1 stbrd_1
+No tasks on sequence q006.0
+NO TASK FOR q013.0 edit_1
+NO TASK FOR q014.8 edit_1
+NO TASK FOR q028.0 layout
+NO TASK FOR q029.5 layout
+NO TASK FOR q033.0 layout
+NO TASK FOR q042.5 layout
+No tasks on sequence q701.0
+No tasks on sequence q903.0
++---------------+-----------+-------+------+---------+
+|   Task code   |   Column  |  Same | Old  |   New   |
++---------------+-----------+-------+------+---------+
+| q027.0_layout |   status  | False | rdy  |   rev   |
+| q029.0_layout |   status  | False | wtg  |    ip   |
+| q029.0_layout | usernames | False | Will | William |
+| q070.0_layout |   status  | False | rdy  |   apr   |
++---------------+-----------+-------+------+---------+
+"""

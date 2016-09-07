@@ -122,10 +122,10 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
 	_debug_data = []
 
-	for q in sorted(TASKS.keys()):
-		seqtasks_all = TASKS[q]
+	for seqname in sorted(TASKS.keys()):
+		seqtasks_all = TASKS[seqname]
 		if not seqtasks_all:
-			print 'No tasks on sequence', q
+			print 'No tasks on sequence', seqname
 			continue
 		wish = False
 # 2015-11-27
@@ -164,7 +164,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				_debug_data[-1]['seq_task'] = seqtask
 			else:
 				_debug_data[-1]['seq_task'] = None
-				print 'NO TASK FOR', q, step_code
+				print 'NO TASK FOR', seqtask, step_code
 				continue
 			usernames = _get_usernames(seq_stepdata)
 
