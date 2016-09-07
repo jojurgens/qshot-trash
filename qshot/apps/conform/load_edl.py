@@ -25,12 +25,12 @@ import qshot.reader_new as read3
 ##	def __init__(s)
 
 def load(projectname, edlpath,
-         filters=None,
-         load_versions=True,
-         load_tasks=False,
-         fallback=None,
-         step=None,
-         use_proxy=True):
+         filters = None,
+         load_versions = True,
+         load_tasks = False,
+         fallback = None,
+         step = None,
+         use_proxy = True):
 	"""Reads an edl and connects it to Qshot data"""
 	tm = time.time()
 	cutlist = edl.EditList(edlpath)
@@ -104,17 +104,15 @@ def load(projectname, edlpath,
 			'sched_date': shot.get('sched_date'),
 			'shoot_week': shot.get('shoot_week'),
 
-			'seqname':     cut.SEQNAME,
-			'shotname':    cut.SHOTNAME,
-		    'project':     CONFIG.default_projects[projectname],
-		    'projectname': projectname,
-			'layer': 'None',
-		    'tasks': [],
-		    'shot': shot,
-			#'step': 'None',
-			#'version': 'None',
-		    'snip_head': '',
-		    'snip_tail': '',
+			'seqname':            cut.SEQNAME,
+			'shotname':           cut.SHOTNAME,
+		    'project':            CONFIG.default_projects[projectname],
+		    'projectname':        projectname,
+			'layer':              'None',
+		    'tasks':              [],
+		    'shot':               shot,
+		    'snip_head':          '',
+		    'snip_tail':          '',
 
 			'edit_in':            int(cut.edit_in),
 			'edit_out':           int(cut.edit_out)-ONE,
@@ -125,15 +123,23 @@ def load(projectname, edlpath,
 			'edit_source_in_tc':  str(cut.source_in),
 			'edit_source_out_tc': str(cut.source_out-ONE),
 			'length_edit':        cut.edit_length,
-
-		    'version_latest': {},
-		    'step': 'none'
+			'edit_length':        int(cut.edit_out - cut.edit_in),
+			'edit_source_length': int(cut.source_out - cut.source_in),
+		    'version_latest':     version,
+		    'step':              'none'
 		}
 
 		if clipname.startswith('q'):
-			entry.update({
-				'step': clipname.split('_')[2],
-				'version': clipname.split('_')[-1].split('.')[0]})
+			try:
+				entry['step'] = clipname.split('_')[2]
+			except:
+				entry['step'] = 'ERROR'
+			try:
+				entry['version'] = clipname.split('_')[-1].split('.')[0]
+				entry['edl_source_version'] = clipname.split('_')[-1].split('.')[0]
+			except:
+				entry['version'] = 'ERROR'
+				entry['edl_source_version'] = 'ERROR'
 
 		if shot:
 			entry.update({

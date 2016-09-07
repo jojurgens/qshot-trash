@@ -24,47 +24,52 @@ import qshot.programs.hiero as hhiero
 try:
 	import hiero
 	import hiero.core as hc
+	project = hc.newProject()
 except:
 	import qshot.programs.hiero._dummy_hiero as hc
 
 CLIPS = hhiero.CLIPS
-def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=True):
-	tm = time.time()
-	#project = None
-	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
-	#name = 'knutsen_reel_01'
-	#project, sequence, subBin = hiero.selectedItems
-##	project = project or hc.newProject()
-##	clipsBin = project.clipsBin() # help(project.clipsBin)
-##
-	subBin = project.bins()[0]
-##	clipsBin.addItem(subBin)
-##
-##	# create the sequence
-##	sequence = sequence or hc.Sequence(name)
-##	clipsBin.addItem(hc.BinItem(sequence))
+PRINT_CODE = False
 
-	compTrack = hc.VideoTrack('comp')
-	sequence.addTrack(compTrack)
-	renderTrack, miscTrack = None, None
-##	renderTrack = hc.VideoTrack('render')
-##	miscTrack = hc.VideoTrack('misc')
-##	sequence.addTrack(renderTrack)
-##	sequence.addTrack(miscTrack)
-##	print project, subBin, sequence
+def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False, steps=None):
+	tm = time.time()
+	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
+	#project, sequence, subBin = hiero.selectedItems
+
+	project = hc.newProject()
+	bin1 = hc.Bin("Bin 1")
+	clipsBin = project.clipsBin()
+	clipsBin.addItem(bin1)
+
+	#if isinstance(sequence, basestring):
+	sequence = hc.Sequence(sequence)
+	clipsBin.addItem(hc.BinItem(sequence))
+	tracks = {}
+	for step in steps:
+		tracks[step] = hc.VideoTrack(step)
+		#compTrack = hc.VideoTrack('comp')
+		#cleanupTrack = hc.VideoTrack('cleanup')
+		#denoiseTrack = hc.VideoTrack('denoise')
+		#sequence.addTrack(compTrack)
+		#sequence.addTrack(cleanupTrack)
+		sequence.addTrack(tracks[step])
+
+
 	for i, cut in enumerate(cutlist):#[20:30]):
 		version = cut['version_latest']
 		if version:
 			footage = version['path_proxy']# + '/' + version['path_base']
 			if not proxy:
 				footage = version['path_proxy'].replace('jpeg','dpx')
-				footage = footage.replace('jpg','dpx')
-			#footage = footage.replace('%s','jpeg')
-##			if 'anim' in footage:
-##				footage
-			print '%i/%i - %s' %  (i+1, len(cutlist), footage)
+				raise Exception("footage = footage.replace('jpg','dpx')")
+			#if PRINT_PROGRESS:
+			prent = '%s\n%s' % ('#' + ('-' * 80),
+			                    '# %i/%i - %s' %  (i+1, len(cutlist), cut['code']))
 
-			mediaSource, clip, trackItem = createClip(cut, footage, subBin, compTrack, renderTrack, miscTrack)
+			mediaSource, clip, trackItem = createClip(cut, footage, bin1, tracks, prent)
+
+
+
 ##			mediaSource = hc.MediaSource(footage)
 ##
 ##			clip = hc.Clip(mediaSource)
@@ -92,47 +97,80 @@ def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=True)
 
 ##	for k in ('project','clipsBin','sequence','track'):
 ##		result[k] = locals()[k]
-	print 'Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
+	print '# Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
-##			if 'anim' in footage:
-##				footage
-def createClip(cut, footage, subBin, compTrack, renderTrack, miscTrack):
-	print cut['code'], footage#if 'anim' in footage:
+
+
+
+def createClip(cut, footage, subBin, tracks, prent=''):
+	#print cut['code'], footage#if 'anim' in footage:
+	track = tracks.get(cut['step'])
+	if not track:
+		return None, None, None
+	print prent
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
 	else:
-		print 1
 		mediaSource = hc.MediaSource(footage)
 		CLIPS[footage] = mediaSource
+	if PRINT_CODE:
+		print "mediaSource = hc.MediaSource(r'%s')" % footage
 
-	print 2
 	clip = hc.Clip(mediaSource)
+	if PRINT_CODE:
+		print "clip = hc.Clip(mediaSource)"
 
-	print 3
 	subBin.addItem(hc.BinItem(clip))
-
-	print 4
-	if cut['step']=='comp':
-		track = compTrack
-	elif cut['step'] in ('render','denoise','cleanup'):
-		track = renderTrack
-	else:
-		track = miscTrack
+	if PRINT_CODE:
+		print "bin1.addItem(hc.BinItem(clip))"
+##	if cut['step']=='comp':
+##		track = compTrack
+##	elif cut['step'] in ('render','cleanup'):
+##		track =  cleanupTrack
+##	else:
+##		track = denoiseTrack
 
 	trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
-	print 5
-	trackItem.setSource(clip)
-	trackItem.setTimelineIn(cut['edit_in'])
-	trackItem.setTimelineOut(cut['edit_out'])
-	if 'anim' in footage:
-		trackItem.setSourceIn(cut['qshot_in'])
-		trackItem.setSourceOut(cut['qshot_out'])
-	else:
-		trackItem.setSourceIn(cut['edit_source_in'])
-		trackItem.setSourceOut(cut['edit_source_out'])
+	if PRINT_CODE:
+		print "trackItem = track.createTrackItem('%s-%i')" % (cut['shotname'],cut['id'])
 
-	print 6
+	trackItem.setSource(clip)
+	if PRINT_CODE:
+		print "trackItem.setSource(clip)"
+
+	trackItem.setTimelineOut(cut['edit_out'])
+	trackItem.setTimelineIn(cut['edit_in'])
+	if PRINT_CODE:
+		print "trackItem.setTimelineIn(%s)" % cut['edit_in']
+		print "trackItem.setTimelineOut(%s)" % cut['edit_out']
+		print "trackItem.setSourceIn(%s)" % cut['edit_source_in']
+		print "trackItem.setSourceOut(%s)" % cut['edit_source_out']
+
+
+##	if 'anim' in footage:
+##		trackItem.setSourceIn(cut['qshot_in'])
+##		trackItem.setSourceOut(cut['qshot_out'])
+##		if PRINT_CODE:
+##			print "trackItem.setSourceIn(%s)" % cut['qshot_in']
+##			print "trackItem.setSourceOut(%s" % cut['qshot_out']
+##	else:
+	trackItem.setSourceIn(cut['edit_source_in'])
+	trackItem.setSourceOut(cut['edit_source_out'])
+	if PRINT_CODE:
+		print "trackItem.setSourceIn(%s)" % cut['edit_source_in']
+		print "trackItem.setSourceOut(%s)" % cut['edit_source_out']
+
 	track.addTrackItem(trackItem)
+	if PRINT_CODE:
+		print "track.addTrackItem(trackItem)\n"
+	cut['edit_length'] = cut['edit_out'] - cut['edit_in']
+	cut['edit_source_length'] = cut['edit_source_out'] - cut['edit_source_in']
+
+	print """
+{code}
+edit in/out:   {edit_in:>6} - {edit_out:>6}  - length: {edit_length}
+source in/out: {edit_source_in:>6} - {edit_source_out:>6}  - length: {edit_source_length}""".format(**cut)
+
 	return mediaSource, clip, trackItem
 
 

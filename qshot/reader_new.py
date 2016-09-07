@@ -84,6 +84,7 @@ def add_master_version_to_shot(entities, step,
 		return []
 	caller += 'reader_new.add_master_version_to_shot >'
 
+	step = step or 'date'
 	if isinstance(step, basestring) and '{' in step:
 		raise qshot.ArgumentError('This is NOT supposed to happen any longer, you shit')
 
