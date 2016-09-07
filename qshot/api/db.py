@@ -162,7 +162,7 @@ def _update_declarative(entity_type, changes, events, commit):
 				raise KeyError('%s is not a column on %s' % colname, kwargs['entity_type'])
 
 			value_orig = getattr(record, colname)
-			if value == value_orig: # Todo 2015-03-24: datetime compare shit
+			if value == value_orig: # Todo 2015-03-24: improve datetime (tz, date vs datetime vs string)
 				result['unchanged'].append({'record': record,
 				                            'column': colname, 'value': value})
 				continue
@@ -289,7 +289,10 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 			if not isinstance(session, MySQLdb.connections.Connection):
 				raise TypeError('connection must be instance of MySQLdb.connections.Connection')
 
-		self._timing = _timing or {}
+		if _timing is None:
+			self._timing = {}
+		else:
+			self._timing = _timing
 		self._auto_close = auto_close
 		self.result = None
 		self.connection = connection
@@ -305,7 +308,8 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 		result = execute(querystring,
 	                     query_name = query_name,
 	                     inject = kwargs,
-	                     cursor = self.cursor())
+	                     cursor = self.cursor(),
+		                 timing=self._timing)
 		if not SQLITE and self._auto_close:
 			self.connection.close()
 			self.connection = None
@@ -409,7 +413,11 @@ def execute(statement,
 			timing['execute'] = time.time() - tm
 			return cursor
 
-	timing = timing or {}
+	if timing is not None:
+		timing['execute'] = {}
+		timing = timing['execute']
+	else:
+		timing = {}
 	timing['time_total'] = time.time()
 
 	if query_name in (None,'','api.find'): # figure out the query name - this is useful for debug purposes but not important
@@ -481,19 +489,17 @@ def execute(statement,
 					res[k] = v
 		if record_class:
 			result = map(record_class, result)
-		timing['time_total'] = time.time() - timing['time_total']
-		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
-		return list(result)
+		result = list(result)
 
 	elif operation == 'insert':
-		timing['time_total'] = time.time() - timing['time_total']
-		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
-		return cursor.lastrowid
+		result = cursor.lastrowid
 
 	else:
-		timing['time_total'] = time.time() - timing['time_total']
-		loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
-		return cursor.rowcount
+		result = cursor.rowcount
+
+	timing['time_total'] = time.time() - timing['time_total']
+	loggers.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
+	return result
 
 def _get_operation(statement, _kdowbfpo2bfol):
 	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""

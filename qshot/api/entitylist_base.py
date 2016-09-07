@@ -607,7 +607,7 @@ class EntityList(_List_BaseClass, _basebase):
 		                'initial_args': initial_args,
 		                'auto_execute': auto_execute,
 		                'load_id': load_id}
-		self._timing = _timing or {'execute':0, 'extract':0}
+		self._timing = _timing or {}
 
 		self._records = None
 		self._raw = None
@@ -787,7 +787,7 @@ class EntityList(_List_BaseClass, _basebase):
 	def execute(self, expire=_DEFAULT_EXPIRE, query_name='',
 	            session=None, connection=None, map_to_entity=True):
 		"""
-		Compile a ``QuerySet`` to a standard SQL SELECT statement and execute it.
+		Compile a ``QuerySet`` to a standard Sql SELECT statement and execute it.
 		This is significantly faster than using SqlAlchemy.
 
 		By default, a new connection is opened and closed for each query.
@@ -826,13 +826,14 @@ class EntityList(_List_BaseClass, _basebase):
 
 
 	def _add_some_shit_and_make_nice(self, map_to_entity=True):
+		len(self)
+		self._timing['make nice'] = time.time()
 		#for row in self._raw:
 		for row in self._raw:
 			row['entity_type'] = self.entity_type
-		if self._raw:# and 'project_id' in self._raw[0].keys():
-			# THIS IS GODDAMN FUCKING STUPID
+		if self._raw:
 			import cache as _api_cache
-			tmxx = time.time()
+			tm = time.time()
 			for row in self._raw:
 				if self.entity_type != 'Project'\
 				   and 'project_id' in row:
@@ -842,6 +843,7 @@ class EntityList(_List_BaseClass, _basebase):
 						row['project'] = None
 					if 'projectname' not in row and row['project']:
 						row['projectname'] = row['project']['code']
+			self._timing['projectcache'] = time.time()-tm
 
 ##		if self.entity_type in ['V NO FUCK YOU ersion', 'Task']:
 ##			# this may fail if we're only fetching subset of columns
@@ -850,11 +852,14 @@ class EntityList(_List_BaseClass, _basebase):
 ##			except:# _qshot.FilterError:
 ##				pass
 
+		tm = time.time()
 		if self.__entity_class__ and map_to_entity:
 			for i, x in enumerate(self._raw):
 				if not isinstance(x, self.__entity_class__):
 					self._raw[i] = self.__entity_class__(x)
+		self._timing['init entities'] = round(time.time()-tm, 3)
 
+		tm = time.time()
 		self._by_id = {}
 		self._by_code_ = {}
 		# if we're doing none standard queries, like counting results for use in
@@ -869,6 +874,8 @@ class EntityList(_List_BaseClass, _basebase):
 				# This dict *may* be incomplete, if multiple members have same code
 				# no worries; it's only used for debug (haha)
 				self._by_code_[x['code']] = x
+		self._timing['pissfuck'] = round(time.time()-tm)
+		self._timing['make nice'] = round(time.time()-self._timing['make nice'], 3)
 
 
 	def _inject_data(self, data, raw=True, make_nice=True):
