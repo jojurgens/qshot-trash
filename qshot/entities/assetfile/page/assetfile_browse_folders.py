@@ -165,6 +165,12 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.projectname = projectname
 		widget = self
 		widget.clear()
+		""" remote
+		
+		assets_sorted = fetch_the_shit_this_should_be_merged(projectname)
+		if not assets_sorted:
+			return []
+		"""
 		hierarchy = fetch_the_shit_this_should_be_merged(projectname)
 
 		for asstype in sorted(assets_sorted.keys()):
@@ -281,8 +287,8 @@ def fetch_the_shit_this_should_be_merged(projectname):
 	if USE_CACHE:
 		cache = Path(CACHE_FILE % projectname)
 		try:
-			hierch = cache.read(pickle=True)
-			return hierch
+			assets_sorted = cache.read(pickle=True)
+			return assets_sorted
 		except:
 			pass
 
@@ -293,7 +299,7 @@ def fetch_the_shit_this_should_be_merged(projectname):
 	if USE_CACHE is not False:
 		cache = Path(CACHE_FILE % projectname)
 		cache.write(assets_sorted, pickle=True)
-	return hierch
+	return assets_sorted
 ##
 ##	# add pixmaps to task entity data (hackety splot)
 ##	for typ, assets in assets_sorted.items():
