@@ -6,6 +6,7 @@ SAVED_NEW = []
 import os, sys, time
 import datetime as dt
 import socket
+import warnings
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -45,6 +46,10 @@ TOO_SHORT = []
 
 PRINT(__file__    , flush=False)
 PRINT(sys.argv[1:], flush=True)
+
+def _debug_raise(message):
+	#raise DeprecationWarning(message)
+	warnings.warn(message)
 
 def CODE(projectname, step, shotname, path):
 	path = unicode(path.replace('\\','/'))
@@ -194,22 +199,25 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 # ------------------------------------------------------------------------------
 class SearchShotFolder(object):
+	EMPTY_DIRS = EMPTY_DIRS
+	TOO_SHORT = TOO_SHORT
+
 	def __init__(self, step, shot,
 	             projectdir='',
 	             renderdir='',
 	             path_template='',
 	             subdirs=False,
 	             metadata = None,):
-		self.step = step
-		self.shot = shot
-		self.shotname = shot.code
-		self.project = shot.project
-		self.projectname = shot.project.code
-		self.seqname = shot.seqname
-		self.versions = []
-		self.renderdir = ''
+		self.step          = step
+		self.shot          = shot
+		self.shotname      = shot.code
+		self.project       = shot.project
+		self.projectname   = shot.project.code
+		self.seqname       = shot.seqname
+		self.versions      = []
+		self.renderdir     = ''
 		self.path_template = ''
-		self.subdirs = subdirs
+		self.subdirs       = subdirs
 		self.metadata_qube = metadata
 
 		self.metadata = {'projectname':   self.projectname,
@@ -226,11 +234,12 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if self.shot.path_root:
-				# removed; it's in scan_folders2
-				# breakpoint 2015-12
-				PRINT('NotImplementedError: Shot.path_root')
+				# TODO: Should we have an option to set the root directly on shots?
+				# Only in use on knerten, but expected by shot_menu.setup_path_actions
+				PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
 			else:
 				if not self.path_template:
+					# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 					tpl = qversion.get_path_template(self.projectname,
 					                                 self.seqname,
 					                                 self.shotname,
@@ -238,8 +247,8 @@ class SearchShotFolder(object):
 					                                 projectdir=self.project.path_root)
 					self.path_template = tpl
 				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
-				#if self.step == 'light':
-				#	renderdir = renderdir.replace('output_render','output_light')
+				self.metadata['path_template'] = self.path_template
+				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
@@ -262,67 +271,82 @@ class SearchShotFolder(object):
 
 
 	def find_versions_on_disk(self,
-	                          cut_in = None,
-	                          cut_out = None,
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
-	                          get_size=True,
-	                          prnt=True):
+	                          get_size=True):
 
 		# find children of the main render folder. This ought to be the versions
 		#renderdir, render_subdirs = self.find_versiondirs()+
 		renderdir = self.get_renderdir()
 		if not renderdir:
 			return None
-		render_subdirs = renderdir.dirs()
+		render_subdirs = renderdir.dirs() # where exactly do we do name mathcing - maybe have project hooks
 
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions, self.files = find_versions_on_disk(
-		    self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(self.step,
+		                                                  metadata=self.metadata, **args)
 		return self.versions
 
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 1, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                          render_subdirs,
+                          metadata=None,
+                          minimum_length = 1, # dbconfig
+                          get_dates=True,
+                          get_size=True,
+                          exclude_filetypes=None,
+                          **swallow):
+	""" For example: ::
+
+	  {'exclude_filetypes': None,
+	   'get_dates': True,
+	   'get_size': True,
+	   'metadata': {'cut_in': 1562,
+	  	            'cut_out': 1650,
+	  	            'path_template': '',
+	  	            'projectname': u'hakkebakke',
+	  	            'seqname': u'q001.0',
+	  	            'shotname': u'q001.0_s004.0',
+	  	            'step': 'comp'},
+	   'minimum_length': 1,
+	   'prnt': True, # not in use
+	   'render_subdirs': [Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup'),
+	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001'),
+	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
+	   'step': 'comp'}
+	"""
+	for k in ('cut_in','cut_out','prnt'):
+		if swallow.get(k):
+			_debug_raise('Deprecated argument to find_versions_on_disk: %s' % k)
 
 	if not render_subdirs:
 		return [], []
-
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
-	fileversions = []
 
+	fileversions = []
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		PRINT('\nscanning %i of %i subdirs: %s' \
-		    % (i+1, len(render_subdirs), subdir), flush=True)
+		PRINT('\nscanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
+
 		if not subdir.exists():
 			PRINT('Missing folder: %s' % subdir, flush=True)
 			continue
-		files = subdir.files()
 
+		files = subdir.files()
 		if not files:
-			# Add to list of too short imseqs. This isnt't returned; deal with it yourself
+			# Add to list of empty folders. This isnt't returned - handle it however you like
 			PRINT('empty: '+subdir, flush=True)
 			EMPTY_DIRS.append(subdir)
 			continue
 
 		# extract image sequences from list of files
 		imseqs = qpath_imseq.extract_sequences(files,
-		                                       minimum_length=minimum_length,
-		                                       get_size=get_size,
-		                                       get_date=get_dates,
-		                                       exclude_filetypes=exclude_filetypes)
+		                                       minimum_length = minimum_length,
+		                                       get_size = get_size,
+		                                       get_date = get_dates,
+		                                       exclude_filetypes = exclude_filetypes)
 
 		if not imseqs:
 			#PRINT('no imseqs found (%i files)'  % len(files)flush=)
@@ -330,6 +354,7 @@ def	find_versions_on_disk(step,
 		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
 		if fileversion:
+##			_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
 			message = ('%i files - fullres: %i, proxy: %i' \
 			           % (len(files),
@@ -405,21 +430,32 @@ def extract_filesystem_version(imseqs, step='',
 		version = qversion.FileSystemVersion('CODE', name, imseqs,
 		                                     metadata=metadata)
 
-	if not version.equal_length: # all imseqs inside folder are same length
-		# TODO: Missing frames when length mismatch
-		version.errors.append('#1:Fullres/proxy different length')
-##	if version.missing_frames:
-##		version.errors.append('#1:Missing frame (%i)'%len(version.missing_frames))
-	if version.overshoot and 'animatic' not in step: # imseq longer than length specifiedin metadata
-		version.errors.append('#2:Too many frames')
-
-	# solan/pelle hack
-	for i, e in enumerate(version.errors):
-		if e == '#2:Missing proxy':
-			if version.filetypes==['png']:
-				version.errors[i] = '#5:Missing fullres'
-
 	return version
+
+##def _check_version_errors(version, step):
+##	"""Collect SOME of the errors on the ImSeq instance. This Is a mess"""
+##	if not version.equal_length: # all imseqs inside folder are same length
+##		# TODO: Missing frames when length mismatch
+##		version.errors.append('#1:Fullres/proxy different length')
+##
+####	if version.missing_frames:
+####		version.errors.append('#1:Missing %i frames' % len(version.missing_frames))
+##
+##	# version.overshoot tells us imseq is longer than length specified in metadata,
+##	# but that's just gonna give too many errors due to handles etc, so skip it
+####	if version.overshoot and 'animatic' not in step:
+####		version.errors.append('#2:Too many frames')
+##
+##	if version.metadata['projectname']=='hakkebakke' and step=='comp':
+##		# hakkebakke hack
+##		if 'exr' not in version.filetypes:
+##			version.errors.append('#5:Missing exr')
+##	else:
+##		# solan/pelle hack
+##		for i, e in enumerate(version.errors):
+##			if e == '#2:Missing proxy':
+##				if version.filetypes==['png']:
+##					version.errors[i] = '#5:Missing fullres'
 
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""

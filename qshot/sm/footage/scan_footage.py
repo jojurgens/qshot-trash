@@ -405,8 +405,11 @@ def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
 		step = 'denoise' if 'v001' in versiondir else 'cleanup'
 
 		db_versions = _create_version(project, shot, TAKE, TAKE,
-			                          versiondir,
-			                          step, vrb, st)
+			                          exposure_dir = versiondir,
+			                          step = step,
+		                              verbosity = vrb,
+		                              start_time = st,
+		                              five_k = five_k)
 
 		if not db_versions:
 			return TAKE
@@ -434,13 +437,15 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	import qshot.entities.version.scan_folders4 as scan
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
-	            metadata       = None,
+	            metadata       = {'cut_in': 1,
+	                              'cut_out': TAKE.length_real,
+	                              'projectname': project.code,
+	                              'step': step},
 	            cut_in         = 1,
 	            cut_out        = TAKE.length_real,
 	            minimum_length = 1,
 	            get_dates      = True,
 	            get_size       = True,
-	            prnt           = True,
 	            exclude_filetypes = ['dng','xmp'])
 	# todo 2.3.7 - exclude +300 files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
@@ -486,11 +491,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	if step!='shoot': # only shoot versions should need rotate; the others are auto rotated by Nuke
 		for v in db_versions:
 			v.rotate = 0
-	very_cheap_exposure_hack(db_versions)
+	_set_exposures_as_renderpasses(db_versions)
 	return db_versions
 
 
-def very_cheap_exposure_hack(db_versions):
+def _set_exposures_as_renderpasses(db_versions):
 	changed = False
 	for v in db_versions:
 		frame = v.pathXX() % v.source_in
@@ -509,6 +514,18 @@ def very_cheap_exposure_hack(db_versions):
 			changed = True
 	if changed:
 		db_versions[0].commit()
+
+##def _fix_wrong_5k_name():
+##	from qshot.sql.model import Version
+##	versions = Version.find(Version.projectname=='hakkebakke',
+##	                        Version.code.like('%5k%'))
+##	for v in versions:
+##		if 'plate_5k' not in v.path_base:
+##			print v.path_base
+##			v.code = 	v.code.replace('_5k','')
+##	Version.commit()
+##
+##_fix_wrong_5k_name()
 
 
 def _create_thumbnail(project, TAKE, db_versions, refresh,
