@@ -50,7 +50,8 @@ class FileSystemVersion(object):
 	             metadata = None,
 	             requires_fullres = True,
 	             requires_proxy = True,
-	             requires_one_imseq_per_type=True):
+	             requires_one_imseq_per_type=True,
+	             FASTWALK = False):
 		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
@@ -60,6 +61,7 @@ class FileSystemVersion(object):
 				default = {}
 			self.__dict__[key] = default
 
+		self.FASTWALK     = FASTWALK
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
@@ -94,6 +96,10 @@ class FileSystemVersion(object):
 		    'path_base': os.path.splitext(imq.path_base)[0]+'.%s',
 		    'path_full': imq.path_full
 		})
+		# fucking bugfix - NO DONT DO IT, must be fixed in db first
+##		if self.path_base == '.%s':
+##			self.path_base = ''
+
 		main_imseq = self.imseq()
 		self.start = main_imseq.start
 		self.end   = main_imseq.end
@@ -106,7 +112,11 @@ class FileSystemVersion(object):
 
 	def __repr__(self):
 		try:
-			return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
+			if self.path_base:
+				return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
+			else:
+				path_hack = self.path_full.split('/footage/')[-1]
+				return '<FileSystemVersion "%s" at %s>' % (path_hack, hex(id(self)))
 		except:
 			return super(FileSystemVersion, self).__repr__()
 
@@ -259,12 +269,12 @@ class FileSystemVersion(object):
 		# todo: bounce or copy down to Imseq
 		files = None
 		if self._proxy:# and prefer_proxy:
-			if not isinstance(self._proxy[0].files[0], Path):
-				self._proxy[0].files = map(Path, self._proxy[0].files)
+			#if not isinstance(self._proxy[0].files[0], Path):
+			#	self._proxy[0].files = map(Path, self._proxy[0].files)
 			return self._proxy[0].files
 		elif self._fullres:
-			if not isinstance(self._fullres[0].files[0], Path):
-				self._fullres[0].files = map(Path, self._fullres[0].files)
+			#if not isinstance(self._fullres[0].files[0], Path):
+			#	self._fullres[0].files = map(Path, self._fullres[0].files)
 			return self._fullres[0].files
 		return []
 

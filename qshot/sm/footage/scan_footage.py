@@ -460,10 +460,12 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	          (project, shot, TAKE), verbosity, start_time)
 
 ##	# HQ PROXY DIRTY HACK
-## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
+## no, no - you silly man. Versions only contain ONE path; we'll need to track
+### representations if we gonna do this
+
 	# save versions on current shot
 	five_k_str = '_5k' if five_k else ''
-	args = dict(projectdir = FEATURE+'solan2',
+	args = dict(projectdir = 'N:/solan2', # you such a joke, man
 	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code + '_' + step + five_k_str,
 	            code = TAKE.code + '_' + step + five_k_str,
