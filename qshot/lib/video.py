@@ -106,7 +106,7 @@ class MediaInfo(sdict):
 		rekeyed['codec_name'] = rekeyed.get('codec_id')
 		if rekeyed['codec_name']=='avc1':
 			rekeyed['codec_name'] = 'h264'
-		elif info['Format']=='MPEG-4':
+		elif info.get('Format')=='MPEG-4':
 			rekeyed['codec_name']='MPEG-4'
 
 
@@ -324,7 +324,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 			if image.exists():
 				image.remove()
 			return ''
-	
+
 
 
 

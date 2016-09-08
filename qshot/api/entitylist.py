@@ -118,7 +118,7 @@ class _ShotParentMixin(object):
 		if self.entity_type in ('Project','Sequence','Scene','Version'):
 			if isinstance(self, EntityList):
 				# 2016.06-m2m
-				return self._fetch_one_to_many('Shot', backref=True)
+				return self._fetch_one_to_many('Shot', set_backref=True)
 			else:
 				return self._fetch_children('Shot')
 		else:

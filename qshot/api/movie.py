@@ -183,7 +183,7 @@ def scan_movies(projectname, master_only=None):
 	tm = time.time()
 	previous_commit = 0
 	for i, (shot, step, mov, is_master) in enumerate(MOVIES):
-		shot = db_shots[shot.id]
+		shot = db_shots[shot.id] # todo: Avoid having to fetch ALL shot records etc -
 		movie = create_or_update(shot, step, mov, is_master, commit=False)
 		if movie.NEW:
 			RECORDS_new.append(movie)
@@ -207,7 +207,10 @@ def scan_movies(projectname, master_only=None):
 
 
 def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
+	if not seq.shots:
+		return
 	path_template = seq.shots[0].project.path_root + r"/editorial/sequences/%s/shots"#\{shotname}_{step}_v%03d.mov"
+	path_template
 	seqshots = dict((s.code, s) for s in seq.shots)
 	seqmov_dir = Path(path_template % seq.code)
 	if not seqmov_dir.exists():
@@ -219,7 +222,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 			continue
 		movs = stepdir.movies()
 
-		for mov in movs:
+		for mov in movs: # match movie to shot by partsing the filename
 			shotname = mov.stem[:13]
 			shot = seqshots.get(shotname)
 			if shot:
@@ -239,11 +242,11 @@ def set_movie_info(movies, commit=100):
 		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
-		try:
-			info = video.MediaInfo(movie['path_base'])
-			print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
-		except:
-			continue
+		#try:
+		info = video.MediaInfo(movie['path_base'])
+		print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
+		#except:
+		#	continue
 		movie._info = unicode(info._info)
 		movie.info_date = NOW
 		if isinstance(commit, int):
@@ -446,12 +449,14 @@ if __name__=='__main__':
 			                      Movie.info_date < Movie.file_date),
 			                  Movie.projectname=='solan2')
 		else:
-			#scan_movies(projectname)
+			scan_movies(projectname)
 			movs = Movie.query().filter(or_(Movie._info==None,
 			                                Movie.info_date==None,
 			                                Movie.info_date < Movie.file_date),
-			                            Movie.projectname==projectname)
-			movs = movs.all()
+			                            Movie.projectname==projectname).all()
+##			movs2 = api.find('Movie', [['info', 'is', None],
+##			                           ['info_date', 'smaller', Movie.file_date],
+##			                           )
 ##	else:
 ##		#_batch_update_solan()
 ##		scan_movies()

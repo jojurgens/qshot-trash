@@ -1,4 +1,5 @@
 import sys
+from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt,  set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.loggers as _loggers
@@ -75,7 +76,6 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 	def reject(self):
 		CRASH('ScreenGrabDialog.reject 1')
-		from qshot import Path
 		for f in self._images:
 			try:
 				CRASH('ScreenGrabDialog.reject 2')

@@ -144,6 +144,8 @@ IGNORE = [
     ['Frode Mohrsen','2016-02-01'],
     ['Frode Mohrsen','2016-02-02'],
     ['Frode Mohrsen','2016-03-17'],]
+NAME_CAN_START_WITH = ('asset','seq','sequence','shot','char:','prop:','set:')
+MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 DIGITS = list('0123456789,.')
 
 if RAW_INPUT:
@@ -153,6 +155,7 @@ if RAW_INPUT:
 #-------------------------------------------------------------------------------
 
 if __name__=='__main__':
+	print __file__
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
@@ -187,7 +190,7 @@ if __name__=='__main__':
 		print '-'*50
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(dupes)
-		raw_input('Found duplicate tasks. Please tell Jo immediately. Press Enter to continue')
+		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete them manually from Qshot.\nPress Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
@@ -230,8 +233,7 @@ class TripletexReader(object):
 				self.logentries_ignored.append(row)
 			elif not row[COMMENT]:
 				self.logentries_ignored.append(row)
-			elif not any([row[NAME].lower().startswith(x)
-			              for x in ('asset','seq','sequence','shot')]):
+			elif not any([row[NAME].lower().startswith(x) for x in NAME_CAN_START_WITH]):
 				self.logentries_ignored.append(row)
 				del(row)
 			else:
@@ -268,9 +270,10 @@ class TripletexReader(object):
 		if not self.logentries_resolved:
 			print 'No relevant Tripletex entries found in csv. Aborting'
 			return
-		
+
 		if self._critical_errors():
 			return
+		self._warnings()
 
 		tasks = self._make_summary()
 		self.tasks = TaskList(tasks)
@@ -376,7 +379,7 @@ class TripletexReader(object):
 		print 'IGNORED:    %i' % len(self.logentries_no_step)
 
 
-	def get_task(self, code):		
+	def get_task(self, code):
 		if self._critical_errors():
 			return
 		tasks = dict((x.code, x) for x in self.tasks)
@@ -398,7 +401,7 @@ class TripletexReader(object):
 	def rows(self, order_by='date_newest',
 	         step=None, user=None, entity='', link_type='', unresolved=False,
 	         min_hours=None, max_hours=None, hours=None, days=None,
-	         min_date=None, max_date=None, date=None, week=None, this_week=False):		
+	         min_date=None, max_date=None, date=None, week=None, this_week=False):
 		if self._critical_errors():
 			return
 		filters = locals().copy()
@@ -410,6 +413,19 @@ class TripletexReader(object):
 			filters['week'] = w
 
 		return _tripletex_import_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
+
+	def _warnings(self):
+		warns = []
+		for x in self.logentries_resolved:
+			if x._warnings:
+				warns.extend(x._warnings)
+		if warns:
+##			print '*'*100
+##			print '\nWARNINGS:'
+##			print '\n'.join(warns)
+##			print '*'*100
+			warnings.warn('None-critical errors - some tasks may not be imported correctly. Please see the script output for details')
+
 
 	def _critical_errors(self):
 		if any([x._critical_errors for x in self._task_timelogs]):
@@ -431,6 +447,7 @@ class TimeLogEntry(sdict):
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
+		self._warnings = []
 		self._step = data[NAME].split(' ')[-1].lower()
 		self._entities_unresolved = []
 		self._tasks_unresolved = []
@@ -440,19 +457,8 @@ class TimeLogEntry(sdict):
 		self._row_number = row_number
 		self._warning = ''
 
-		#data[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
 		# cast data to float or int where applicable
-		data_updates = {}
-		for k,v in data.items():
-			#if k==HOURS:
-			#	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
-			if v and all([x.isdigit() for x in v]): # cast to int
-				data_updates[k] = int(v)
-			elif v and all([x in DIGITS for x in list(v)]): # cast to float
-				# floats may be written as 1.0 or 1,0 - so we're checking for both
-				data_updates[k] = float(v.replace(',','.'))
-		data.update(data_updates)
-		del(data_updates)
+		self._cast_to_int_or_float(data)
 
 		self.__dict__.update(data)
 		self.data = data
@@ -504,7 +510,19 @@ class TimeLogEntry(sdict):
 		self._words_unresolved = []
 		for w in words:
 			if ':' in w:
-				entity, hours = [x.strip() for x in w.lower().split(':')]
+				splat = [x.strip() for x in w.lower().split(':')]
+				if len(splat)==2:
+					entity, hours = splat
+				else:
+					print '*'*80
+					print 'WARNING'
+					print u"    Failed to parse comment entry '%s' in line %s. The comment will be ignored." % (x, self._row_number)
+					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
+					print "    User comment: '%s'",self[COMMENT].strip()
+					#print '   ',splat
+					entity, hours = w, None
+					self._warnings.append(u"Failed to parse comment entry '%s' in line %s" % (x, self._row_number))
+					print '*'*80
 			else:
 				entity, hours = w, None
 			if entity.endswith(self._step):
@@ -512,7 +530,7 @@ class TimeLogEntry(sdict):
 			if entity in task_linked_entities:
 				entities_hours[entity] = hours
 				self._words_resolved.append(w)
-			else:#if entity.lower() != self._step:
+			else:##if entity.lower() != self._step:
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
@@ -558,7 +576,7 @@ class TimeLogEntry(sdict):
 		self
 
 	def _highlight_comment_words(self):
-		# Hhack to highlight unresolved words in Ipython table
+		# Hack to highlight unresolved words in Ipython table
 		# I'm so sorry for this being ugly
 		"""
 		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
@@ -566,8 +584,8 @@ class TimeLogEntry(sdict):
 		"""
 		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
 		for x in self._words_unresolved:
-			#if x in ('model','uv'):
-			#	continue
+##			if x in ('model','uv'):
+##				continue
 			for i, w in enumerate(fy_faen):
 				if x==w.replace(',',''):
 					fy_faen[i] = '<font color=red>%s</font>' % x
@@ -579,7 +597,10 @@ class TimeLogEntry(sdict):
 		# eg 'ASSET: 02 Model'
 		words = self[NAME].lower().split(' ')
 		etype = words[0].replace(':','').capitalize()
+		if any([words[0].startswith(x) for x in MAP_NAME_TO_TYPE]):
+			etype = MAP_NAME_TO_TYPE[words[0]]
 		step = words[-1]
+
 		if step in steps\
 		   and etype in ('Asset','Sequence','Seq','Shot'):
 			self._entity_type, self._step =  etype, step
@@ -617,6 +638,20 @@ class TimeLogEntry(sdict):
 			message = ('Could not find matching user for %semployee id %s.') % (username, self.ansattnummer)
 			self._critical_errors.append(message)
 
+	def _cast_to_int_or_float(self, data):
+		data_updates = {}
+		for k,v in data.items():
+			##if k==HOURS:
+			##	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
+			if v and all([x.isdigit() for x in v]): # cast to int
+				data_updates[k] = int(v)
+			elif v and all([x in DIGITS for x in list(v)]): # cast to float
+				# floats may be written as 1.0 or 1,0 - so we're checking for both
+				data_updates[k] = float(v.replace(',','.'))
+		data.update(data_updates)
+		del(data_updates)
+
+
 
 class TaskTimeLog(sdict):
 	def __init__(self, *args, **kwargs):
@@ -640,15 +675,14 @@ class TaskData(sdict):
 			}
 			self.summary.append(user_entry)
 
-			#def _cleanup(self):
 		self.summary = sorted(self.summary, key=lambda x: x['start'])
 
 		for i, day in enumerate(self.days):
-			#day = self.days[i] = day.copy()
+##			day = self.days[i] = day.copy()
 			for k, v in day.items():
 				if k.startswith('_'):
 					del(day[k])
-		#self.data = dict((k,v) for k,v in self.__dict__.items())
+##		self.data = dict((k,v) for k,v in self.__dict__.items())
 
 	def __repr__(self):
 		return _tripletex_import_repr.TaskData_repr(self)
@@ -659,7 +693,6 @@ class TaskData(sdict):
 class TaskList(UserList):
 	def __init__(self, data):
 		self.data = data
-		sdict
 
 	def _repr_html_(self):
 		columns = ['<br>Task Name', 'Qshot<br>id', '<br>Users', 'Total<br>Hours',
@@ -701,7 +734,7 @@ class TaskList(UserList):
 def set_seq_length():
 	seqs = m.Sequence.find(m.Sequence.projectname=='elias', joinedload=['shots'])
 	for seq in seqs:
-		seq_length = sum([s.cut_duration for s in seq.shots 
+		seq_length = sum([s.cut_duration for s in seq.shots
 			              if s.cut_duration and not s.retired])
 		if seq_length != seq.cut_duration:
 			print 'UPDATE Sequence SET cut_duration = %s WHERE id=%s;' % (seq_length, seq.id)
@@ -724,17 +757,17 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
 
-	UPDATES = {} 
+	UPDATES = {}
 	BATCH_UPDATES = {}
 	updates_text = []
 	def GODDAMN_PRINTING(x):
 		print x
-	
+
 	def ADD_BATCH(entity, column, value):
 		# just set value straight away on entity
 		# We might want to use db.batch_update() later after the NEXT refactor
-		BATCH_UPDATES.setdefault((entity.entity_type, entity.id), 
-	                             {'entity_type': entity.entity_type, 
+		BATCH_UPDATES.setdefault((entity.entity_type, entity.id),
+	                             {'entity_type': entity.entity_type,
 	                              'id': entity.id,
 	                              '__record': entity,
 	                              '__entity_code': entity.code,
@@ -745,7 +778,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 		if column != '_metadata':
 			entry['__old_values'][column] = getattr(entity, column)
 			entry['__text'].append("{code:<20} Change '{column}' from {old} to {new}"\
-		                           .format(code = entity.code+':', 
+		                           .format(code = entity.code+':',
 		                                   column = column,
 		                                   old = getattr(entity, column),
 		                                   new = value))	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
@@ -759,7 +792,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 	task_ids = [x['id'] for x in task_entries]
 	task_entries = dict((x['id'],x) for x in task_entries)
 
-	if entity_type=='Asset': 
+	if entity_type=='Asset':
 		db_tasks = m.Task.find(m.Task.id.in_(task_ids),
 		                       m.Task.asset_id != None,
 			                   joinedload=['asset'],
@@ -774,7 +807,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			                   joinedload=['shot','asset'],
 			                   precommit=False)
 
-		
+
 ##		# Do separate query to fetch shots with tasks, to avoid a million subquerys
 ##		# Todo 1: Use Sqlalchemy eagerload through Task.sequence.shots
 ##		# Todo 2: Rewrite this to use Qshot api
@@ -787,11 +820,12 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 	for dbtask in db_tasks: # ttask = tripletex_data.tasks[0]
 		txtask = task_entries.get(dbtask.id)
 		if txtask:
-			#GODDAMN_PRINTING(txtask)
+##			GODDAMN_PRINTING(txtask)
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
+			                      '__code': dbtask.code,
 						          'id': dbtask.id}
 ##			tasksum = task['metadata']
-			
+
 			# total_hours is the sum of all timelog entries per task
 			# which gives us the total number of days worked on it
 			worked = round(txtask['total_hours'] / HOURS_DAY, ROUND)
@@ -811,12 +845,12 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##				dbtask # breakpoint 2016-06-01
 ##				continue
 
-			bid_days = None	
+			bid_days = None
 			if dbtask.link_type=='Sequence':
 				# Just set seq bid_days right away if needed and fuck all,
 				# since seq length may have changed since last time
 				seq = dbtask.sequence
-##				seq_length = sum([s.cut_duration for s in seq.shots 
+##				seq_length = sum([s.cut_duration for s in seq.shots
 ##				                  if s.cut_duration and not s.retired])
 ##				if seq_length != seq.cut_duration:
 ####					print 'seq length', seq_length, seq.cut_duration
@@ -825,15 +859,15 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ####					GODDAMN_PRINTING(updates_text[-1])
 ##					ADD_BATCH(seq, 'cut_duration', seq_length)
 ####					seq.cut_duration = seq_length
-	
+
 				bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
 ##				GODDAMN_PRINTING(updates_text[-1])
-				if round(dbtask.bid_days, 4) != round(bid_days, 4):
+				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
 					ADD_BATCH(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
-					
+
 
 			if bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
@@ -876,10 +910,10 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				if task_code != dbtask.code: # breakpoint 2016-06-01
 					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
-				
-		
+
+
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
-	
+
 
 	updates_text = []
 	for key in sorted(BATCH_UPDATES.keys()):
@@ -922,9 +956,9 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			activity.add_to_session()
 
 ##		result = db.batch_update2(UPDATES)
-		print '\n' + '-'*80	
+		print '\n' + '-'*80
 		print 'Updating database...\n'
-		for key, entry in BATCH_UPDATES.items():			
+		for key, entry in BATCH_UPDATES.items():
 			for k, v in entry.items():
 				if k not in ('entity_type','id',) and not k.startswith('__'):
 					setattr(entry['__record'], k, v)
@@ -972,32 +1006,27 @@ def copy_seq_to_shot(projectname, commit=True):
 		return result
 	return UPDATES
 
-##	for seq in seqs:
-##		for t in shot
-
-"""
-sqlalchemy.exc.OperationalError: (OperationalError) (1205, 'Lock wait timeout exceeded; try restarting transaction') 'UPDATE `Sequence` SET updated_by_str=%s, updated_at=%s, cut_duration=%s WHERE `Sequence`.id = %s' ('jo', datetime.datetime(2016, 8, 25, 1, 12, 46, 654000), 1363L, 2863L)
-"""
 
 RAW_INPUT = True
 def main():
-		set_seq_length()
-		reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
-		
-		updates = update_db_tasks('', reader.tasks, 
-		                          commit = True, 
-		                          csv_path = reader._csv_path,
-		                          raw_input_= RAW_INPUT,
-		                          print_changes = True)
-##		if updates:
-		# todo: pass changed sequences to this function
-		copy_seq_to_shot('elias')
+	set_seq_length()
+	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
 
-		if RAW_INPUT:
-			raw_input('Done')
+	updates = update_db_tasks('', reader.tasks,
+                              commit = True,
+                              csv_path = reader._csv_path,
+                              raw_input_= RAW_INPUT,
+                              print_changes = True)
+##		if updates:
+	# todo: pass changed sequences to this function
+	copy_seq_to_shot('elias')
+
+	if RAW_INPUT:
+		raw_input('Done')
 
 if __name__=='__main__':
 	import time
+	main()
 	try:
 		main()
 	except Exception as err:
