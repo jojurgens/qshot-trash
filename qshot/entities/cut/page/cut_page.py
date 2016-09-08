@@ -75,16 +75,23 @@ class Page(shot_page.Page):
 		pass
 
 	def filterData(self, filters):
+		self.load(filters=None, caller='filterData')
+		return
 		import qshot.entities.cut.page.cut_page as kuk
 		reload(kuk)
 		filtered = kuk.filterData(self, **filters)
 		if filtered is not False:
 			self.GRID._afterLoad(filtered,
-						              caller='filterData',
-						              emit_selection_changed=False)
+			                     caller='filterData',
+			                     emit_selection_changed=False)
 
 	def load(self, filters=None, caller=''):
-		data = load_edl.load('hakkebakke', r'g:\hakkebakke\editorial\publish\reel\2016-08-18_hakkebakke_v068-jo_test.edl', load_tasks=True)
+		projectname, edl = self.filterBar.reel_combo.currentEdl()
+		if not edl:
+			self.clear()
+			return
+		data = load_edl.load(projectname, edl, load_tasks=True)
+
 		self.GRID._afterLoad(data,
 				                  caller='CutPage.load',
 				                  emit_selection_changed=False)
@@ -113,7 +120,7 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-def filterData(page, ok, errors, not_fin, text):
+def filterData(page, ok, errors, not_fin, text, **swallow):
 	from qshot.api.scratch import expand_shotname
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
@@ -207,6 +214,11 @@ def injectWidget_notePanel(page, widget, separator=True):
 
 #import qshot.qt.window2 as qt_window
 class CutListWindow(QtGui.QMainWindow):
+	# hacks for making GuiConfig work
+	project = None
+	_unMaximisedSize = None
+
+
 	def __init__(self, app):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		self.APP = app
@@ -252,6 +264,9 @@ class CutListWindow(QtGui.QMainWindow):
 	def restoreDefaults(self):
 		self.config_global.restore()
 
+	def current_page(self):
+		return self.page
+
 
 def standaloneCutlist():
 	tm_build = time.time()
@@ -260,6 +275,7 @@ def standaloneCutlist():
 
 	app = ConformApp(app=None, widget=None, projectname='', errorlogger='')
 	gui = CutListWindow(app=app)
+	app.window = gui
 	#gui.show()
 	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)
