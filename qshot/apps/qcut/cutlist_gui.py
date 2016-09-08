@@ -221,7 +221,8 @@ class CutListController(object):
 		seq = seq[:6]
 		reload(setup_maya_scene_01)
 		setup = setup_maya_scene_01.SetupScene('elias',seq)
-		setup.import_shot_audio(audio_version=1, delete_audio=False)	
+		setup.import_shot_audio(audio_version=1, delete_audio=True)	
+		setup.add_qshot_info()	
 
 	def cmd_finalShit(self):	
 		import qshot
