@@ -14,7 +14,7 @@ if __name__=='__main__':
 
 # ------------------------------------------------------------------------------
 
-import time
+import os, time
 import qshot
 from qshot.api._base import resolve
 from qshot.sql.model import Assetfile as AF
@@ -267,17 +267,20 @@ def create(entity, dropped,
 	return records, existing_files, message
 
 
-def folder_hierarchy(conditions, flat=True):
-	class CaseSensitivitySucks(unicode):
-		def __new__(class_, text, tokens, full_path):
-			low = text.lower()
-			return unicode.__new__(class_, low)
+class _CaseSensitivitySucks(unicode):
+	def __new__(class_, text, tokens, full_path):
+		low = text.lower()
+		return unicode.__new__(class_, low)
 
-		def __init__(self, text, tokens, full_path):
-			self.text = text
-			self.lowercase = text.lower()
-			self.tokens = tokens
-			self.full_path = full_path
+	def __init__(self, text, tokens, full_path):
+		self.text = text
+		self.lowercase = text.lower()
+		self.tokens = tokens
+		self.path = os.path.join(*tokens)
+		self.full_path = full_path
+
+
+def folder_hierarchy(conditions, flat=True):
 
 	files = find(None, fancyfilters=conditions, show_latest_version=False)
 	if flat:
@@ -304,7 +307,7 @@ def folder_hierarchy(conditions, flat=True):
 			for i, token in enumerate(path_components[1:]):
 				all_tokens = all_tokens[:]
 				all_tokens.append(token)
-				token = CaseSensitivitySucks(token, all_tokens, f['path_origin'])
+				token = _CaseSensitivitySucks(token, all_tokens, f['path_origin'])
 				##if i==len(path_components)-3:
 				##	hierch_level.setdefault(token, '"files)
 				##	hierch_level = hierch_level[token]

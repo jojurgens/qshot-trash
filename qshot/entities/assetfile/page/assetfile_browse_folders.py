@@ -61,20 +61,20 @@ class FolderBrowseWidget(QtGui.QWidget):
 				                                       QtGui.QSizePolicy.Minimum))
 				mainLayout.insertLayout(0, debugButtons)
 
-		if self.APP._gui_settings['sidebar_show_workspace_combo']:
-			self._contextComboWidget = QtGui.QWidget(self)
-			if WITH(self._contextComboWidget):
-				lay = QtGui.QHBoxLayout(self._contextComboWidget)
-				lab = QtGui.QLabel('Work Context')
-
-				combo = QtGui.QComboBox(self)
-				for label in ['Asset','Animate','Light','Comp']:
-					combo.addItem(label)
-				lay.addWidget(lab)
-				lay.addWidget(combo)
-				self._contextComboWidget.setContentsMargins(0,0,5,5)
-				lay.setContentsMargins(0,0,0,0)
-				mainLayout.addWidget(self._contextComboWidget)
+##		if self.APP._gui_settings['sidebar_show_workspace_combo']:
+##			self._contextComboWidget = QtGui.QWidget(self)
+##			if WITH(self._contextComboWidget):
+##				lay = QtGui.QHBoxLayout(self._contextComboWidget)
+##				lab = QtGui.QLabel('Work Context')
+##
+##				combo = QtGui.QComboBox(self)
+##				for label in ['Asset','Animate','Light','Comp']:
+##					combo.addItem(label)
+##				lay.addWidget(lab)
+##				lay.addWidget(combo)
+##				self._contextComboWidget.setContentsMargins(0,0,5,5)
+##				lay.setContentsMargins(0,0,0,0)
+##				mainLayout.addWidget(self._contextComboWidget)
 
 		self.setContentsMargins(10,5,5,0)
 		self.setFixedWidth(250)
@@ -127,6 +127,46 @@ class SearchListWidget(QtGui.QWidget):
 			self.listWidget.saveSettings(qsettings)
 
 
+	def onSelectionChanged(self, *x):
+		self
+
+
+
+def recurse_folders(widget, level, rootItem, entries):
+	if ':files' in entries:
+		return
+		for f in entries[':files']:
+			try:
+				fname = Path(f['path']).name
+			except:
+				fname = f.text
+			fileItem = QtGui.QTreeWidgetItem(rootItem, [fname])
+			#fileItem.setData(0, 0, {'type': 'asset_category', 'data': f})
+	else:
+		widget
+		foldernames = sorted([x for x in entries.keys()])
+		for fname in foldernames:
+			print level, fname
+			stupidHack = tuple(fname.tokens)
+			folderItem = QtGui.QTreeWidgetItem(rootItem)
+			folderItem.setData(0, Qt.DisplayRole, unicode(fname))
+			folderItem.setData(1, Qt.EditRole, stupidHack)
+
+			#folderItem.setData(1, Qt.DisplayRole, unicode(fname))
+			#folderItem.setData(2, Qt.DisplayRole, unicode(fname))
+
+			#folderItem.setData(0, Qt.DisplayRole, unicode(fname))
+			#folderItem.setData(0, Qt.EditRole, stupidHack)
+##			folderItem.setData(level-1, Qt.EditRole, stupidHack)
+##			folderItem.setData(level-1, Qt.EditRole, stupidHack)
+##			folderItem.setData(level, Qt.EditRole, stupidHack)
+			widget.setFirstItemColumnSpanned(folderItem, True)
+
+			fname.children = entries[fname]
+			fname.isfolder = True
+			widget.lazyAssModelHack[stupidHack] = fname
+			recurse_folders(widget, level+1, folderItem, entries[fname])
+
 
 class AssetTocWidget(xtree.XTreeWidget):
 	_log = register_logger(get_logname(__file__)+'.AssetTocWidget')
@@ -139,10 +179,14 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self = self
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		self.setHeaderItem(header)
-		self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
-		self.header().hide()
+		#self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
+		#self.header().hide()
 
-		self.setColumnWidth(0, 30)
+		self.setColumnCount(10)
+		for i in range(10):
+			self.setColumnWidth(i, 7)
+			self.setItemDelegateForColumn(i, QCustomDelegate(self))
+
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
@@ -152,7 +196,6 @@ class AssetTocWidget(xtree.XTreeWidget):
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
-		self.setItemDelegateForColumn(0, QCustomDelegate(self))
 		self.setItemDelegateForColumn(1, QCustomDelegate(self))
 
 	def load(self, projectname):
@@ -166,46 +209,51 @@ class AssetTocWidget(xtree.XTreeWidget):
 		widget = self
 		widget.clear()
 		""" remote
-		
+
 		assets_sorted = fetch_the_shit_this_should_be_merged(projectname)
 		if not assets_sorted:
 			return []
 		"""
 		hierarchy = fetch_the_shit_this_should_be_merged(projectname)
 
-		for asstype in sorted(assets_sorted.keys()):
-			assets = assets_sorted[asstype]
-			typeItem = QtGui.QTreeWidgetItem(widget, [asstype])
-			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
-			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
-			#	assetItem.setData(1, Qt.EditRole, ass)
-			widget.setFirstItemColumnSpanned(typeItem, True)
+		for k in sorted(hierarchy.keys()):
+			if k==' Unknown':
+				continue
+			folderItem = QtGui.QTreeWidgetItem(widget, [k])
+			widget.setFirstItemColumnSpanned(folderItem, True)
+			recurse_folders(self, 1, folderItem, hierarchy[k])
 
-			for ass in assets:
-				stupidHack = ('Asset',ass['id'],ass['code'])
-				assetItem = QtGui.QTreeWidgetItem(typeItem)
-				#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
-				#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
-
-				assetItem.setData(1, Qt.DisplayRole, ass['code'])
-				assetItem.setData(1, Qt.EditRole, stupidHack)
-				self.lazyAssModelHack[stupidHack] = ass
-				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
-# task submenu disabled for now
-##				for task in ass['_tasks']:
-##					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
-##					#name = task['step'].capitalize()
-##					key = ('Task',task['id'])
-##					self.lazyAssModelHack[key] = task
+##			#assets = assets_sorted[asstype]
+##			#typeItem.setData(0, 0, {'type': 'asset_category', 'data': asstype})
+##			#	assetItem.setData(1, Qt.DisplayRole, ass['code'])
+##			#	assetItem.setData(1, Qt.EditRole, ass)
+##			if 0:
+##				for ass in entries[':files']:
+##					stupidHack = ('Asset',ass['id'],ass['code'])
+##					assetItem = QtGui.QTreeWidgetItem(typeItem)
+##					#assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
+##					#assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
 ##
-##					taskItem = QtGui.QTreeWidgetItem(assetItem)
-##					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
-##					taskItem.setData(1, Qt.EditRole, key)
+##					assetItem.setData(1, Qt.DisplayRole, ass['code'])
+##					assetItem.setData(1, Qt.EditRole, stupidHack)
+##					self.lazyAssModelHack[stupidHack] = ass
+##				#assetItem.setData(0, 0, {'type': 'Asset', 'data': ass})
+### task submenu disabled for now
+####				for task in ass['_tasks']:
+####					#name = '%s-%i (%s/%s)' % (task['code'], task['id'],task['usernames'],task['status'])
+####					#name = task['step'].capitalize()
+####					key = ('Task',task['id'])
+####					self.lazyAssModelHack[key] = task
+####
+####					taskItem = QtGui.QTreeWidgetItem(assetItem)
+####					taskItem.setData(1, Qt.DisplayRole, task['step'].capitalize())
+####					taskItem.setData(1, Qt.EditRole, key)
 
-		widget.expandToDepth(0)
-		return assets
+		#widget.expandToDepth(0)
+		return hierarchy
 
 	def selectionChanged(self, *selection):
+		super(AssetTocWidget, self).selectionChanged(*selection)
 		items = self.selectedItems()
 		entities = []
 		for it in items: # it = items[0]
@@ -213,7 +261,8 @@ class AssetTocWidget(xtree.XTreeWidget):
 			if QtGui.PYSIDE:
 				# Strange bug - tuple is transformed to list
 				key = tuple(key)
-			entities.append(self.lazyAssModelHack[key])
+			if key:
+				entities.append(self.lazyAssModelHack[key])
 
 		#print 'onSelectionChanged', len(items), entities
 		self.entitySelectionChanged.emit(entities)
@@ -232,53 +281,54 @@ class QCustomDelegate (QtGui.QItemDelegate):
 		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
 		super(QCustomDelegate, self).paint(painter, option, index)
 
+
 		m = index.model()
 
 		column = index.column()
 		rect = option.rect
 		x,y = rect.x(), rect.y()
-		if column == 0:
-			pass
-			#data = m.data(index, QtCore.Qt.EditRole)
-		elif column == 1:
-			key = index.model().data(index, QtCore.Qt.EditRole)
-			if QtGui.PYSIDE:
-				# Strange bug - tuple is transformed to list
-				key = tuple(key)
+##		if column == 0:
+##			pass
+##			#data = m.data(index, QtCore.Qt.EditRole)
+##		elif column == 1:
+		key = index.model().data(index, QtCore.Qt.EditRole)
+		if QtGui.PYSIDE:
+			# Strange bug - tuple is transformed to list
+			key = tuple(key)
 
 			data = self.parent().lazyAssModelHack[key]
-			# Set status icon on each asset representing the status each asset has.
-			# Todo: Maybe support showing task/step specific icons
-			if data['entity_type'] == 'Asset':
-				status_icon = None
-				if data['status']:
-					status_icon = self.status_icons.get(data['status'].lower())
-				if not status_icon:
-					status_icon = self.status_icons['wtg']
-
-				painter.drawPixmap(x, y, status_icon)      # asset icon
-				painter.drawText(x+20, y+12, data['code']) # text
-
-				# paint just asset icon on left, status  icon on right
-##				painter.drawPixmap(x, y, self.asset_icon) # asset icon
-##				painter.drawPixmap(rect.width(), y, status_icon) # status icon
+##			# Set status icon on each asset representing the status each asset has.
+##			# Todo: Maybe support showing task/step specific icons
+##			if data['entity_type'] == 'Asset':
+##				status_icon = None
+##				if data['status']:
+##					status_icon = self.status_icons.get(data['status'].lower())
+##				if not status_icon:
+##					status_icon = self.status_icons['wtg']
+##
+##				painter.drawPixmap(x, y, status_icon)      # asset icon
 ##				painter.drawText(x+20, y+12, data['code']) # text
-			else:
-				try:
-					pixmap = data['step_icon'].QPixmap
-				except:
-					data['step_icon'].QPixmap
-
-				# paint the step icon
-				painter.drawPixmap(x+16, y, pixmap)
-
+##
+##				# paint just asset icon on left, status  icon on right
+####				painter.drawPixmap(x, y, self.asset_icon) # asset icon
+####				painter.drawPixmap(rect.width(), y, status_icon) # status icon
+####				painter.drawText(x+20, y+12, data['code']) # text
+##			else:
+##				try:
+##					pixmap = data['step_icon'].QPixmap
+##				except:
+##					data['step_icon'].QPixmap
+##
+##				# paint the step icon
+##				painter.drawPixmap(x+16, y, pixmap)
+			if 1:
 				# paint the step text
-				painter.drawText(x+34, y+10, data['step'])
+				painter.drawText(x, y+10, data.text)
 
-				# paint the status icon (to the right)
-				offset = 100
-				if data['status_icon']:
-					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+##				# paint the status icon (to the right)
+##				offset = 100
+##				if data['status_icon']:
+##					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
 
 USE_CACHE = True
 CACHE_FILE = r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\_cache\gallery_folders_%s.pcl'
@@ -287,19 +337,20 @@ def fetch_the_shit_this_should_be_merged(projectname):
 	if USE_CACHE:
 		cache = Path(CACHE_FILE % projectname)
 		try:
-			assets_sorted = cache.read(pickle=True)
-			return assets_sorted
+			hierch = cache.read(pickle=True)
+			return hierch
 		except:
 			pass
 
 	from qshot.api.gallery import folder_hierarchy
 	hierch = folder_hierarchy([['projectname','is','elias']], False)
 
-
 	if USE_CACHE is not False:
-		cache = Path(CACHE_FILE % projectname)
-		cache.write(assets_sorted, pickle=True)
-	return assets_sorted
+		if not isinstance(projectname, basestring):
+			projectname = projectname['code']
+		cache = Path(CACHE_FILE % projectname, 'w')
+		cache.write(hierch, pickle=True)
+	return hierch
 ##
 ##	# add pixmaps to task entity data (hackety splot)
 ##	for typ, assets in assets_sorted.items():
@@ -349,9 +400,10 @@ if __name__=='__main__':
 	PROJECT = {'code': 'elias', 'name':'elias', 'id':1001}
 	class App:
 		project = PROJECT
+		_gui_settings = {'sidebar_show_debug_buttons': True}
 	qapp = QtGui.QApplication([])
 	widget = FolderBrowseWidget(None, App())
-	widget.resize(400, 800)
+	widget.resize(600, 800)
 	widget.folderList.load(PROJECT)
 
 
