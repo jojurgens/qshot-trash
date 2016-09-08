@@ -124,15 +124,23 @@ class FileSystemVersion(object):
 
 		if self.args['requires_fullres'] and not self._fullres:
 			self.errors.append('#2:Missing fullres')
+
 		if self.args['requires_proxy'] and not self._proxy:
 			self.errors.append('#2:Missing proxy')
 
+		if self.metadata.get('projectname')=='hakkebakke' \
+		   and self.metadata.get('step')=='comp':
+			# hakkebakke hack
+			if 'exr' not in self.filetypes:
+				self.errors.append('#5:Missing exr')
 
 		if self.args['requires_one_imseq_per_type']:
-			if len(self._fullres)>1:
-				self.errors.append('#1:More than one fullres image sequence')
-			if len(self._proxy)>1:
-				self.errors.append('#1:More than one proxy image sequence')
+			# hack - dont do this with stop motion, because of X1 X2 X3 takes
+			if self.metadata.get('step') not in ('denoise', 'cleanup'):
+				if len(self._fullres)>1:
+					self.errors.append('#1:More than one fullres image sequence')
+				if len(self._proxy)>1:
+					self.errors.append('#1:More than one proxy image sequence')
 
 		# Compare length only checks first - should check all
 		# But if multiple imseqs, comparing lengths just get hard
@@ -142,7 +150,7 @@ class FileSystemVersion(object):
 				self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
 				                   % (len_fullres, len_proxy))
 
-		# tdodo: assert similar dates on fullres and proxy
+		# tododo: assert similar dates on fullres and proxy
 
 		# don't repeat same error
 		self.errors = sorted(set(self.errors))
@@ -165,7 +173,7 @@ class FileSystemVersion(object):
 			self.size = None
 
 
-	def _is_proxy(self, filetype):
+	def _is_proxy(self, filetype): # extract to function
 		if JPG_ALWAYS_PROXY and filetype in ('jpg', 'jpeg'):
 			return True
 		if filetype in ('jpg', 'jpeg', 'png')\
@@ -208,8 +216,8 @@ class FileSystemVersion(object):
 		missing_ranges = []
 		self.missing_frames = []
 		for imq in self.imseqs:
-			if imq.frameranges['missing_frameranges']:
-				missing_ranges.extend(imq.frameranges['missing_frameranges'])
+			if imq.frameranges['missing_ranges']:
+				missing_ranges.extend(imq.frameranges['missing_ranges'])
 
 		missing_ranges2 = []
 		for r in missing_ranges:
@@ -235,7 +243,7 @@ class FileSystemVersion(object):
 		if shot_start is not None and shot_end is not None:
 			if any([(imq.start < shot_start or imq.end > shot_end)\
 			                      for imq in self.imseqs]):
-				imq
+				imq # breakpoint
 			self.overshoot = any([(imq.start < shot_start or imq.end > shot_end)\
 			                      for imq in self.imseqs])
 

@@ -328,6 +328,7 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 	if not step:
 		step = 'date'
+
 	# figure out which version is the latest if step==date/step
 	if step in ('date','step'):#'status',
 		versions_by_shot = dict((v['shot_id'], []) for v in versions)
@@ -365,6 +366,13 @@ def add_master_version_to_shot(entities, step='date', inject=False,
 
 	if not execute_db:
 		versions = [v.extract(extract_thumbnails=False) for v in versions]
+	else:
+		# Add Version.errors list entry
+		import qshot.entities.version.model as vmodel
+		for v in versions:
+			v['errors'] = vmodel._extract_error_list(v)
+
+
 
 ##		elif step == 'status':
 ##			from qshot.config_tasks import STATUSES
