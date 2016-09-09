@@ -77,8 +77,11 @@ def taskmenu_asset_commands(self, parent_menu=None):
 
 def assetmenu_file_operations(self):
 	if self.first.columnConfig.code == 'path_root':
+		def fixPaths(parent, entities):
+			from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
+			fixPaths_guiCommand(parent, 'Asset', entities)
 		qth.makeAction(self,
-		               'Fix Folder Paths',
+		               'Search/Replace Paths',
 		               lambda *x: fixPaths(self, self.selectedEntities()),
 		               icon = qicons2.filetypes.folder)
 
@@ -92,21 +95,3 @@ def assetmenu_file_operations(self):
 			           'Create Reference',
 			           lambda *x: assact.taskmenu_asset_commands__doThatShit(self, 'reference'),
 			           icon = qicons2.filetypes.mb)
-
-def fixPaths(parent, entities):
-	#if not hasattr(parent, 'fixFilePathWidget'):
-	from qshot.gui.widgets.filepath_widgets import FixAssetPathDialog as Dialog
-	def getSelected():
-		return [x.sourcedata for x in parent.parent().getSelected()]
-
-	parent.fixFilePathWidget = Dialog(parent,
-	                                  get_entities_function=getSelected)
-	parent.fixFilePathWidget.show()
-	parent.fixFilePathWidget.signal_result.connect(
-	    lambda updates: on_made_path_changes(parent, entities, updates))
-
-def on_made_path_changes(parent, entities, updates):
-	app = qshot._get_app_from_parent(parent)
-	grid = app.page().GRID
-	updates2 = dict((x['id'], x['path_root']) for x in updates)
-	grid.inject_column('path_root', updates2)
