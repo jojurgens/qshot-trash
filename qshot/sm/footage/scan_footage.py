@@ -383,13 +383,25 @@ def _read_xml_data(st, vrb, TAKE, takedata, local_shoot=None):
 		return DATA
 
 
+def _scan_platedir_print(printdata):
+	for k in ('take', 'projectname'):
+		if not isinstance(printdata[k], basestring):
+			try:
+				printdata[k] = printdata[k]['code']
+			except:
+				pass
+	print ("scan_platedir(take='{take}', projectname='{projectname}, commit={commit},"
+          " start_time={start_time}, local_shoot={local_shoot})").format(**printdata)
+
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
-                  thumbnail_subprocess=False, five_k=False):
+                  thumbnail_subprocess=False, five_k=False, print_nothing=False):
 	_args = locals().copy()
-	print 'scan_platedir(**%s)' % str(locals())
+	if not print_nothing:
+		_scan_platedir_print(locals().copy())
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
+	# --------------------------------------------------------------------------
 
 	# CREATE TAKE if needed
 	project, shot, TAKE = _resolve_things_REFACTOR(take, projectname, vrb, st)
@@ -476,7 +488,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-	_log_dict(2, args, verbosity)
+	# print a giddamn lot of stuff:
+	#_log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:

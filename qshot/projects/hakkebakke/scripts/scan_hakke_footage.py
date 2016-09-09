@@ -7,7 +7,7 @@ import qshot.entities.version.scan_folders4 as vscan
 #import qshot.reader2 as read2
 #SEQS = read2.get_seqnames('hakkebakke')
 tm = time.time()
-SEQNAMES = ['q001.0']
+SEQNAMES = []
 SHOTNAMES = [] # ['q001.0_s004.0']
 
 if SEQNAMES:
@@ -23,11 +23,15 @@ else:
 	                  joinedload=['takes'])
 
 project = shots[0].project
-for shot in shots:
-	for take in shot.takes:
+for i, shot in enumerate(shots):
+	print '=' * 100
+	print shot
+	for y, take in enumerate(shot.takes):
+		print '-' * 100
+		print '%s (shot %i of %i - take %i of %i)' % (take.code, i+1, len(shots), y+1, len(shot.takes))
 		args = {'projectname': project, 'refresh_thumbnail': None, 'commit': True}
 		smscan.scan_platedir(take, five_k=False, **args)
-		smscan.scan_platedir(take, five_k=True, **args)
+		smscan.scan_platedir(take, five_k=True, print_nothing=True, **args)
 	vscan.scan_shot(project, shot, 'comp')
 
 print 'FINISHED SCAN IN', round(time.time()-tm, 3)
@@ -41,6 +45,43 @@ for k in sorted(vscan.TIMING.keys()):
 
 
 """
+total bitch:
+   FINISHED SCAN IN 567.323 - 9
+
+FINISHED SCAN IN 490.082
+      find_versions_on_disk calls: 2899 -  time:  98.059
+     find_versions_on_disk2 calls: 2899 -  time:  39.362
+           get_subdir_files calls: 2982 -  time:  58.697
+              save_versions calls: 2890 -  time:  56.513
+                  scan_shot calls: 983 -  time: 126.824
+                 set_master calls: 2879 -  time:   0.491
+
+
+FINISHED SCAN IN 495.13 - 8
+               _path_banana calls: 2955 -  time:   0.044
+ extract_filesystem_version calls: 2955 -  time:   0.314
+      find_versions_on_disk calls: 2899 -  time:  92.542
+     find_versions_on_disk2 calls: 2899 -  time:  39.699
+           get_subdir_files calls: 2982 -  time:  52.843
+              save_versions calls: 2890 -  time:  58.549
+                  scan_shot calls: 983 -  time: 125.609
+                 set_master calls: 2879 -  time:   0.448
+
+
+
+
+q001:
+FINISHED SCAN IN 495.13
+               _path_banana calls: 2955 -  time:   0.044
+ extract_filesystem_version calls: 2955 -  time:   0.314
+      find_versions_on_disk calls: 2899 -  time:  92.542
+     find_versions_on_disk2 calls: 2899 -  time:  39.699
+           get_subdir_files calls: 2982 -  time:  52.843
+              save_versions calls: 2890 -  time:  58.549
+                  scan_shot calls: 983 -  time: 125.609
+                 set_master calls: 2879 -  time:   0.448
+
+
 FINISHED SCAN IN 158.988
                _path_banana calls: 110 time:   0.002
  extract_filesystem_version calls: 110 time:   0.026

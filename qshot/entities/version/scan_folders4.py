@@ -351,7 +351,7 @@ def	find_versions_on_disk(step,
 
 	fileversions = []
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		PRINT('\nscanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
+		PRINT('    scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
 
 		if not subdir.exists():
 			PRINT('Missing folder: %s' % subdir, flush=True)
@@ -381,7 +381,7 @@ def	find_versions_on_disk(step,
 		if fileversion:
 ##			_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
-			message = ('%i files - fullres: %i, proxy: %i' \
+			message = ('    - %i files - fullres: %i, proxy: %i' \
 			           % (len(files),
 			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
@@ -413,7 +413,7 @@ def get_subdir_files(subdir):
 		files = subdir.files()
 	return files
 
-@_timing
+##@_timing
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
@@ -558,7 +558,9 @@ if __name__=='__main__':
 
 ##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
 ##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
-@_timing
+
+
+##@_timing
 def _path_banana(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -595,9 +597,9 @@ def save_versions(projectdir,
 	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
 
-	PRINT(u'save_versions(**'+unicode(locals())+')',
-          error_text='save_versions(**UNICODE ERROR)',
-          flush=True)
+##	PRINT(u'save_versions(**'+unicode(locals())+')',
+##          error_text='save_versions(**UNICODE ERROR)',
+##          flush=True)
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -631,17 +633,23 @@ def save_versions(projectdir,
 			if (name,code,layer) == (None, None, None):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
-			db_version = Version(code = code,
-			                     name = name,
-			                     layer = layer,
-			                     step = step,
-			                     project = project,
-			                     sequence = sequence,
-			                     shot = shot,
-			                     take = take)
+			db_version_args = dict(code = code,
+			                       name = name,
+			                       layer = layer,
+			                       step = step,
+			                       project = project,
+			                       sequence = sequence,
+			                       shot = shot,
+			                       take = take)
+			db_version = Version(**db_version_args)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
 			NEW_FUCKSHITTERS.append(db_version)
+
+			print ("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+			       " project='{project.code}', shot='{shot.code}', take={take}").format(**db_version_args)
+			del(db_version_args)
+
 			if commit:
 				Version.session.add(db_version)
 		else:
@@ -703,6 +711,7 @@ def save_versions(projectdir,
 				if value:
 					if db_version[key] != ','.join(value):
 						db_version[key] = value
+						print
 				elif db_version[key] is not None:
 					db_version[key] = None
 			else:
@@ -715,8 +724,9 @@ def save_versions(projectdir,
 
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
-			PRINT('[SCAN_VERSIONS] Updated %s' % db_version, flush=False)
-			PRINT('[SCAN_VERSIONS]     %s' % ', '.join(keys_values), flush=True)
+			if not db_version.__NEW__:
+				PRINT('UPDATED %s' % db_version, flush=False)
+			PRINT('    %s' % ', '.join(keys_values), flush=True)
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -727,8 +737,8 @@ def save_versions(projectdir,
 		Version.session.commit()
 	SAVED_NEW.extend(db_versions_new)
 
-	if db_versions_new:
-		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
+##	if db_versions_new:
+##		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
 
 	return db_versions_new, db_versions_updated
 
@@ -937,6 +947,7 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 MORE_THAN_ONE = []
+
 @_timing
 def scan_shot(project,
               shot,
@@ -948,6 +959,15 @@ def scan_shot(project,
               metadata = None,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
+	printdata = locals().copy()
+	for k in ('project', 'shot'):
+		if not isinstance(printdata[k], basestring):
+			try:
+				printdata[k] = printdata[k]['code']
+			except:
+				pass
+	print ("scan_shot(project='{project}', shot='{shot}, step={step})").format(**printdata)
+	# --------------------------------------------------------------------------
 	tm = time.time()
 
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
@@ -992,11 +1012,11 @@ def scan_shot(project,
 	db_versions_new, db_versions_updated = \
 	    save_versions(project.path_root, versions_on_disk, db_versions,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
-	for v in db_versions_new + db_versions_updated:
-		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
-
-	PRINT('Updated Qshot versions on %s %s in %s seconds' \
-	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
+##	for v in db_versions_new + db_versions_updated:
+##		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
+##
+##	PRINT('Updated Qshot versions on %s %s in %s seconds' \
+##	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
