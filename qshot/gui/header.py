@@ -29,7 +29,7 @@ _OPTIONS = {
     'button_debug':      extra_header_shit,
     'button_reconnect':  extra_header_shit,
     'show_db_warning':   True,
-    'note_count_thread': True,
+    'note_count_thread': False,
     'button_link_1':     True,
     'button_link_2':     False,
 }
@@ -763,6 +763,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		self.menu = QtGui.QMenu(self)
 		qth.makeAction(self.menu, 'Refresh', self.refresh)
 		self.setMenu(self.menu)
+		self.setText('x')
 
 	def refresh(self):
 		import qshot.entities.note.page.note_page_scratch

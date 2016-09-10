@@ -651,6 +651,7 @@ class EntityPage(object):
 
 
 	def get_info(self):
+		tm = time.time()
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
 		count_all = self.length()
@@ -664,7 +665,7 @@ class EntityPage(object):
 			text = '%i/%s %ss' % (count_selected, count_all, what)
 		else:
 			text = '%i %ss' % (count_all, what)
-		self.__log.debug(text)
+		self.__log.debug('Got info in %s sec: %s' % (round(time.time()-tm, 3),text))
 		return text
 
 

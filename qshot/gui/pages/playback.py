@@ -51,10 +51,10 @@ class PlaybackMixin(object):
 				continue
 
 			if hasattr(bar, 'play'):
-				bar.play.connect(lambda: self.play())
+				bar.play.connect(lambda: self.cmd_play())
 
 			if hasattr(bar, 'play_selected'):
-				bar.play_selected.connect(lambda: self.play_selected())
+				bar.play_selected.connect(lambda: self.cmd_play(slectedOnly=True))
 
 			if hasattr(bar, 'play_both_solan_hack'):
 				bar.play_both_solan_hack.connect(lambda: self.play_both_solan_hack())

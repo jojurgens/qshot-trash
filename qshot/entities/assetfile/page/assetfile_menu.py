@@ -1,8 +1,10 @@
+import os
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config_tasks as config_tasks
+import qshot.projectpaths.fix_paths as fix_paths
 import qshot.entities.assetfile.page.assetfile_actions as actions
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 from qshot import Path
@@ -73,6 +75,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Open Cache Folder", lambda x: open_cachefile_parent(self),
 		                icon=qicons.filetypes.folder)
 
+		qth.makeAction(self, 'Search/Replace Paths',
+		               self.fixPaths,
+		               icon = qicons.filetypes.folder)
+
 		self.addSeparator()
 
 		show_in_project_gallery = [x['show_in_project_gallery']
@@ -86,6 +92,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.makeAction("Remove from Qshot", lambda x: actions.retire(self))
 		self.addSeparator()
+
 		#self.makeAction("Fuck your face", lambda x: jhgkhjgkh(self))
 
 		if CONFIG.debug['show_menu_labels']:
@@ -102,6 +109,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 
+	def fixPaths(self):
+		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
+		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
+
 def open_sourcefile_parent(self):
 	open_sourcefile(self, True)
 
@@ -109,6 +120,7 @@ def open_cachefile_parent(self):
 	for row in self.selected:
 		path = Path(row.sourcedata['path']).parent
 		path.startfile()
+
 
 def open_sourcefile(self, parentdir=False):
 	debug('')
@@ -132,6 +144,7 @@ def open_sourcefile(self, parentdir=False):
 		if not row.sourcedata['path_origin']:
 			# only have original file; no cache
 			path = Path(row.sourcedata['path'])
+			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
 			if path != '.' and path.exists():
 				open_files.append(path)
 			else:
@@ -143,6 +156,8 @@ def open_sourcefile(self, parentdir=False):
 		else:
 			# try to use original file, else cache
 			path = Path(row.sourcedata['path_origin'])
+			path = fix_paths.join_projectdir(row.sourcedata['project'], path)
+
 			if path.exists():
 				open_files.append(path)
 			else:
@@ -172,6 +187,9 @@ def open_sourcefile(self, parentdir=False):
 
 	if missing_message:
 		self.show_error.emit('Missing files', missing_message)
+	for f in open_files:
+		if not f.exists():
+			f
 
 	for f in open_files:
 		if f=='.':

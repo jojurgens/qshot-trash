@@ -359,7 +359,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		vbox.addWidget(self.customPath)
 		self._onChecked()
 
-
 	def _onChecked(self, *x):
 		outType = self.outputType()
 		self.customPath.setText('')
@@ -370,7 +369,6 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		elif outType == 'dailies':
 			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
-
 
 	def outputType(self):
 		outType = 'editorial'

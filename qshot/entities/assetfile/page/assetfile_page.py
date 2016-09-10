@@ -1,11 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os
+import subprocess
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.projectpaths.fix_paths as fix_paths
 import qshot.gui.pages.entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
+import qshot.gui.widgets.filepath_widgets as filepath_widgets
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -290,29 +293,29 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__log.info('%i/%i' % (index.row(),index.column()))
+		self.__signal('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
-		if current_selection[0]['format'] == 'document'\
-		   or (current_selection[0]['format']=='movie' \
+		sel = current_selection[0]
+
+		if sel['format'] == 'document'\
+		   or (sel['format']=='movie' \
 		       and self.config_global['playback']['quicktime_in_rv']==False):
-			self.__log.debug('open file')
-			os.startfile(current_selection[0]['path'])
+			self.__debug('open file')
+			os.startfile(sel['path'])
 			return
 
-		if str(current_selection[0]['format']) in ('imseq','movie'):
-			self.__log.debug('start rv')
+		if str(sel['format']) in ('imseq','movie'):
+			self.__debug('start rv')
 			import qconfig.environment as qenv
 			rv = qenv.get_rv()
-			import subprocess
-			path = current_selection[0]['path_origin']
-			if not path:
-				# imseq sorrows;
-				# u'N /knutsen/asset/char/rasputin/output/output_render/V001_turnaround_hair/turnaround-beauty.0001.png')
-				path = current_selection[0]['path']
+
+			path = fix_paths.join_projectdir(sel['project'], sel['path_origin'])
+
 			if Path(path).exists():
 				subprocess.Popen('"%s" "%s"' % (rv, path))
 			else:
-				subprocess.Popen('"%s" "%s"' % (rv, current_selection[0]['path']))
+				filepath_widgets.show_missing_file_warning(self.widget, path, sel['format'])
+				subprocess.Popen('"%s" "%s"' % (rv, sel['path']))
 			return
 
 		images, startAt = [], 0
@@ -320,7 +323,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			img = row['path']
 			if Path(img).filetype != 'image':
 				continue
-			if img==current_selection[0]['path']:
+			if img==sel['path']:
 				startAt = len(images)
 			images.append(img)
 

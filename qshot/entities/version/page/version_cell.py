@@ -340,3 +340,19 @@ class VersionSizeCell(qgrid_data.Cell):
 			self.value_display = pathstr.size_pretty(None, self.value)
 
 		self._cellTime = time.time()-tm
+
+
+class VersionErrorCell(qgrid_data.Cell):
+	def set_data(self):
+		tm = time.time()
+
+		data = self._celldata
+		self.value = data and data or ''
+		self.value_display = ''
+		if self.value:
+			self.value_display = ', '.join(self.value)
+		self.value_sort = self.value_display
+
+		self._time = time.time()-tm
+		return self.value_display
+	setGridDatax = set_data

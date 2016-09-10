@@ -16,84 +16,37 @@ _LOG = register_logger(_LOGNAME).debug
 
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
-	_NEW_BALOOBA = True
-	if _NEW_BALOOBA:
-		project = rows[0]['sourcedata']['project']
-		shots = []
-		for row in rows:
-			shots.append({'id': row['sourcedata']['id'],
-			              'code': row['sourcedata']['code'],
-			              'project': project})
+	project = rows[0]['sourcedata']['project']
+	shots = []
+	for row in rows:
+		shots.append({'id': row['sourcedata']['id'],
+		              'code': row['sourcedata']['code'],
+		              'project': project})
 
-		args = {'project': project,
-			    'shots': shots,
-		        'seqs': None,
-		        'what': 'export_versions_dialog'}
-		pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
+	args = {'project': project,
+		    'shots': shots,
+	        'seqs': None,
+	        'what': 'export_versions_dialog'}
+	pickle = Path().tempfile(suffix='.pcl').write(args, pickle=True)
 ##		# c:\qvisten_pipeline\qshot-dev\qshot\apps\footage\scan_footage_window.pyw
 ##		commands.append(('{python} {root}/apps/footage/scan_footage_window.pyw '
 ##			      ' "{args}"').format(python = qshot.PYTHON,
 ##		                              root = qshot.ROOT,
 ##		                              args = args)
-		command = ('{python} {root}/apps/footage/'
-		           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
-		                                                        root = qshot.ROOT,
-		                                                        pickle = pickle)
-		import subprocess
-		process = subprocess.Popen(command,
-		                           stdin=subprocess.PIPE,
-		                           stdout=subprocess.PIPE,
-		                           stderr=subprocess.STDOUT,
-		                           creationflags=0x08000000)
-	else:
-		args = {'python': qshot.PYTHONW,
-			    'root': qshot.ROOT,
-			    'projectname': rows[0]['sourcedata']['projectname'],
-			    'steps': steps,
-			    'shotnames': ','.join([row['sourcedata']['code'] for row in rows])}
-		if args['projectname'] == 'odd':
-			args['steps'] += ',color2d'
-		if args['projectname'] in ('solan2','hakkebakke'):
-			args['steps'] = 'comp'
-
-		command = ('{python} {root}/entities/version/scan_folders_command_4.py '
-			      ' {projectname} {steps} {shotnames}').format(**args)
-
-		if args['projectname']  in ('solan2','hakkebakke'):
-			command += ('\n{python} {root}/sm/footage/scan_footage.py '
-				       'denoise {projectname} {shotnames} x x').format(**args)
-			command += ('\n{python} {root}/sm/footage/scan_footage.py '
-				       'cleanup {projectname} {shotnames} x x').format(**args)
-
-		bat = Path().tempfile(suffix='.bat').write(command)
-		print command
-		print bat
-		bat.startfile()
+	command = ('{python} {root}/apps/footage/'
+	           'scan_footage_window.pyw "{pickle}"').format(python = qshot.PYTHON,
+	                                                        root = qshot.ROOT,
+	                                                        pickle = pickle)
+	import subprocess
+	process = subprocess.Popen(command,
+	                           stdin=subprocess.PIPE,
+	                           stdout=subprocess.PIPE,
+	                           stderr=subprocess.STDOUT,
+	                           creationflags=0x08000000)
 
 	if qshot.USERNAME in ('jo','joju'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
-
-
-
-##	if project == 'solan2':
-##		shots = [row.sourcedata for row in rows]
-##		#from qshot.api.find import fancyfind
-##		shot_ids = [s['id'] for s in shots]
-##		#shot_records = fancyfind('Shot', id=shot_ids, joinedload=['takes'])
-##		from qshot.sql.model import Shot
-##		shot_records = Shot.find(Shot.id.in_(shot_ids), joinedload=['takes'])
-##		pyfile = qshot.ROOT + r"/programs/dragon/scan_scene.py"
-##		import qshot.programs.dragon.scan_scene as scan
-##		command = []
-##		for shot in shot_records:
-##			for take in shot.takes:
-##				print 'SCAN', take
-##				scan.scan_denoisedir(take)
-##
-##			#  solan2 q002.0_s009.0_anim1_t1 denoise d99739b0-690f-11e4-a720-005056c00008
-##			#command.append(qshot.PYTHON + ' "'+pyfile+'" %s %s %s' % (project, steps, ','.join(shotnames))
-
 
 
 def history_go(self, where): # self.history_current, self.history = -1,[]

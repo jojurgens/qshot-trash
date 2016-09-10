@@ -11,7 +11,7 @@ if __name__=='__main__':
 	startup.startup()
 	del(imp, startup)
 # ------------------------------------------------------------------------------
-import time
+import os, time
 import qshot
 from _base import resolve
 from qshot.sql.model import Assetfile as AF
@@ -32,10 +32,12 @@ LATEST_SHITBANG_VERSION = True
 
 def __qshot_3_0(): pass
 
-def find(filters, show_latest_version=False, query_name='q::api.gallery.find'):
+def find(fancyfilters=None, conditions=None, show_latest_version=False,
+         query_name='q::api.gallery.find'):
 	tm = time.time()
 
-	find = api.find(qshot.ASSETFILE, filters, query_name=query_name)
+	find = api.find(qshot.ASSETFILE, fancyfilters=fancyfilters,
+	                conditions=conditions, query_name=query_name)
 	result = find.execute(True)
 
 	for i, e in enumerate(result):
@@ -274,17 +276,20 @@ def create(entity, dropped,
 	return records, existing_files, message
 
 
-def folder_hierarchy(conditions, flat=True):
-	class CaseSensitivitySucks(unicode):
-		def __new__(class_, text, tokens, full_path):
-			low = text.lower()
-			return unicode.__new__(class_, low)
+class _CaseSensitivitySucks(unicode):
+	def __new__(class_, text, tokens, full_path):
+		low = text.lower()
+		return unicode.__new__(class_, low)
 
-		def __init__(self, text, tokens, full_path):
-			self.text = text
-			self.lowercase = text.lower()
-			self.tokens = tokens
-			self.full_path = full_path
+	def __init__(self, text, tokens, full_path):
+		self.text = text
+		self.lowercase = text.lower()
+		self.tokens = tokens
+		self.path = os.path.join(*tokens)
+		self.full_path = full_path
+
+
+def folder_hierarchy(conditions, flat=True):
 
 	files = find(conditions, show_latest_version=False,
 	             query_name='api.gallery.folder_hierarchy')
@@ -312,7 +317,7 @@ def folder_hierarchy(conditions, flat=True):
 			for i, token in enumerate(path_components[1:]):
 				all_tokens = all_tokens[:]
 				all_tokens.append(token)
-				token = CaseSensitivitySucks(token, all_tokens, f.path_origin)
+				token = _CaseSensitivitySucks(token, all_tokens, f['path_origin'])
 				##if i==len(path_components)-3:
 				##	hierch_level.setdefault(token, '"files)
 				##	hierch_level = hierch_level[token]

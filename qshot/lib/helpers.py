@@ -98,7 +98,7 @@ def group_ranges(numbers):
       >>> group_ranges([1,2,3,6,7,8,11])
       [[1, 2, 3], [6, 7, 8], [11]]
 
-    Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
+	Use ``range_str`` instaed to get a string formatted like this: **1-3,6-8,11**
     """
 	def _group(numbers):
 		from itertools import groupby, count
@@ -106,7 +106,7 @@ def group_ranges(numbers):
 			l = list(iterable)
 			return l
 		ranges = groupby(numbers,
-				         key=lambda n, c=count(): n-next(c))
+			             key=lambda n, c=count(): n-next(c))
 		return as_range, ranges
 
 	as_range, ranges = _group(numbers)
@@ -114,17 +114,20 @@ def group_ranges(numbers):
 
 
 def range_str(*numbers):
-	"""
-    Given a list containing lists of numbers, returns a formatted string.::
-    >>> range_str([1,7], 11,12, [18,19,20])
-    '1, 7, 11-12, 18-20'
-    >>> range_str([1,2,3,4,10,11,12])
-    '1-4, 10-12'
-    >>> range_str(1,4, [2,3], [5, 11,10)
-    '1-5, 10-11'
-    >>> range_str(1,6, [2,3], [5, [11,10]])
-    '1-3, 5-6, 10-11'
-    """
+	'''Given a list containing lists of numbers, returns a formatted string.::
+
+	  >>> range_str(1,2,4,5)
+	  '1-2, 4-5'
+	  >>> range_str([1,7], 8, 11,12, [18,19,20])
+	  '1, 7, 11-12, 18-20'
+	  >>> range_str([1,2,3,4,10,11,12])
+	  '1-4, 10-12'
+	  >>> range_str(1,4, [2,3], [5, 11,10)
+	  '1-5, 10-11'
+	  >>> range_str(1,6, [2,3], [5, [11,10]])
+	  '1-3, 5-6, 10-11'
+
+	'''
 	numbers = flatten(numbers)
 	numbers = sorted(set(numbers))
 	ranges = group_ranges(numbers)

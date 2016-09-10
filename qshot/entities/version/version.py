@@ -50,7 +50,8 @@ class FileSystemVersion(object):
 	             metadata = None,
 	             requires_fullres = True,
 	             requires_proxy = True,
-	             requires_one_imseq_per_type=True):
+	             requires_one_imseq_per_type=True,
+	             FASTWALK = False):
 		####self.__debug(str(locals()))
 
 		for (key, default) in self._defaults.items():
@@ -60,6 +61,7 @@ class FileSystemVersion(object):
 				default = {}
 			self.__dict__[key] = default
 
+		self.FASTWALK     = FASTWALK
 		self.code         = code or imseqs[0].name
 		self.name         = name or self.code
 		self.metadata     = metadata or {}
@@ -94,6 +96,10 @@ class FileSystemVersion(object):
 		    'path_base': os.path.splitext(imq.path_base)[0]+'.%s',
 		    'path_full': imq.path_full
 		})
+		# fucking bugfix - NO DONT DO IT, must be fixed in db first
+##		if self.path_base == '.%s':
+##			self.path_base = ''
+
 		main_imseq = self.imseq()
 		self.start = main_imseq.start
 		self.end   = main_imseq.end
@@ -108,7 +114,11 @@ class FileSystemVersion(object):
 
 	def __repr__(self):
 		try:
-			return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
+			if self.path_base:
+				return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
+			else:
+				path_hack = self.path_full.split('/footage/')[-1]
+				return '<FileSystemVersion "%s" at %s>' % (path_hack, hex(id(self)))
 		except:
 			return super(FileSystemVersion, self).__repr__()
 
@@ -126,15 +136,23 @@ class FileSystemVersion(object):
 
 		if self.args['requires_fullres'] and not self._fullres:
 			self.errors.append('#2:Missing fullres')
+
 		if self.args['requires_proxy'] and not self._proxy:
 			self.errors.append('#2:Missing proxy')
 
+		if self.metadata.get('projectname')=='hakkebakke' \
+		   and self.metadata.get('step')=='comp':
+			# hakkebakke hack
+			if 'exr' not in self.filetypes:
+				self.errors.append('#5:Missing exr')
 
 		if self.args['requires_one_imseq_per_type']:
-			if len(self._fullres)>1:
-				self.errors.append('#1:More than one fullres image sequence')
-			if len(self._proxy)>1:
-				self.errors.append('#1:More than one proxy image sequence')
+			# hack - dont do this with stop motion, because of X1 X2 X3 takes
+			if self.metadata.get('step') not in ('denoise', 'cleanup'):
+				if len(self._fullres)>1:
+					self.errors.append('#1:More than one fullres image sequence')
+				if len(self._proxy)>1:
+					self.errors.append('#1:More than one proxy image sequence')
 
 		# Compare length only checks first - should check all
 		# But if multiple imseqs, comparing lengths just get hard
@@ -144,7 +162,7 @@ class FileSystemVersion(object):
 				self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
 				                   % (len_fullres, len_proxy))
 
-		# tdodo: assert similar dates on fullres and proxy
+		# tododo: assert similar dates on fullres and proxy
 
 		# don't repeat same error
 		self.errors = sorted(set(self.errors))
@@ -167,7 +185,7 @@ class FileSystemVersion(object):
 			self.size = None
 
 
-	def _is_proxy(self, filetype):
+	def _is_proxy(self, filetype): # extract to function
 		if JPG_ALWAYS_PROXY and filetype in ('jpg', 'jpeg'):
 			return True
 		if filetype in ('jpg', 'jpeg', 'png')\
@@ -210,8 +228,8 @@ class FileSystemVersion(object):
 		missing_ranges = []
 		self.missing_frames = []
 		for imq in self.imseqs:
-			if imq.frameranges['missing_frameranges']:
-				missing_ranges.extend(imq.frameranges['missing_frameranges'])
+			if imq.frameranges['missing_ranges']:
+				missing_ranges.extend(imq.frameranges['missing_ranges'])
 
 		missing_ranges2 = []
 		for r in missing_ranges:
@@ -237,7 +255,7 @@ class FileSystemVersion(object):
 		if shot_start is not None and shot_end is not None:
 			if any([(imq.start < shot_start or imq.end > shot_end)\
 			                      for imq in self.imseqs]):
-				imq
+				imq # breakpoint
 			self.overshoot = any([(imq.start < shot_start or imq.end > shot_end)\
 			                      for imq in self.imseqs])
 
@@ -253,12 +271,12 @@ class FileSystemVersion(object):
 		# todo: bounce or copy down to Imseq
 		files = None
 		if self._proxy:# and prefer_proxy:
-			if not isinstance(self._proxy[0].files[0], Path):
-				self._proxy[0].files = map(Path, self._proxy[0].files)
+			#if not isinstance(self._proxy[0].files[0], Path):
+			#	self._proxy[0].files = map(Path, self._proxy[0].files)
 			return self._proxy[0].files
 		elif self._fullres:
-			if not isinstance(self._fullres[0].files[0], Path):
-				self._fullres[0].files = map(Path, self._fullres[0].files)
+			#if not isinstance(self._fullres[0].files[0], Path):
+			#	self._fullres[0].files = map(Path, self._fullres[0].files)
 			return self._fullres[0].files
 		return []
 

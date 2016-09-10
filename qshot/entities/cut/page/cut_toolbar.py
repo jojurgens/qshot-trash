@@ -108,15 +108,8 @@ class ReelCombo(q.QComboBox):
 	def restoreSettings(self):
 		qsettings = QtCore.QSettings(*self.APP.__id__)
 		selectedReel = qsettings.value('ReelComboIndex', None)
-		if selectedReel is None:
-			import socket
-			# grini hack
-			hostname = socket.gethostname()
-			if socket.gethostbyname(hostname).split('.')[1] == '2':
-				selectedReel = 1
-			else:
-				selectedReel = 2
-		self.setCurrentIndex(selectedReel)
+		if selectedReel:
+			self.setCurrentIndex(selectedReel)
 
 
 class _OptionsMenu(q.QMenu):
@@ -147,6 +140,7 @@ class FilterWidget(QtGui.QWidget):
 
 		lay.addWidget(QtGui.QLabel('Select Reel: '))
 		self.reel_combo = ReelCombo(self, self.APP)
+		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
 		lay.addWidget(self.reel_combo)
 
 		self.searchLine = ClearableLineEdit(self)

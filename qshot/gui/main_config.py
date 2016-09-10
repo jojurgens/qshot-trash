@@ -312,6 +312,8 @@ class GuiConfig(object):
 
 
 	def save_pages(self, qsettings):
+		if not hasattr(self._parent, 'pages'):
+			return
 		page_settings = qsettings.value('pages')
 		if not page_settings:
 			page_settings = self.savedQsettings['pages']

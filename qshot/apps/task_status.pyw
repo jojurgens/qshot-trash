@@ -22,7 +22,7 @@ if __name__=='__main__':
 		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'task_status.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
 		_splashscreen.showMessage('Task Status', QtCore.Qt.AlignTop|QtCore.Qt.AlignRight,
-	                             QtCore.Qt.black)
+		                          QtCore.Qt.black)
 		_splashscreen.show()
 	except:
 		pass
@@ -109,8 +109,8 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 		data[step].setdefault(status, {'entities':[], 'frames':0})
 		data[step][status]['entities'].append(row)
 		if entity_type=='Shot' and row['cut_duration']:
-				row['cut_duration'] = int(row['cut_duration'])
-				data[step][status]['frames'] += row['cut_duration']
+			row['cut_duration'] = int(row['cut_duration'])
+			data[step][status]['frames'] += row['cut_duration']
 		found_tasks_on.append((step, row['id']))
 		shots[row['code']] = row
 	print 'shotcount A', round(time.time()-tmx, 3)
@@ -151,7 +151,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 	if entity_type=='Shot':
 		if not total_frames:
 			total_frames = sum([s['cut_duration']
-				                for s in all_records if s['cut_duration']])
+			                    for s in all_records if s['cut_duration']])
 		counts = {}
 		for step, by_status in data.items():
 			frames = sum([x['frames'] for x in by_status.values()])
@@ -260,9 +260,9 @@ class StatusGrid(Controller):
 		Controller.__init__(
 		    self, parent,
 		    name = 'Pelle Shots Status',
-			app_id = app_id,
-			data = self._sourcedata,
-			columnConfig = self.columns()
+		    app_id = app_id,
+		    data = self._sourcedata,
+		    columnConfig = self.columns()
 		)
 
 	def refresh(self, data):
@@ -273,33 +273,33 @@ class StatusGrid(Controller):
 	def columns(self):
 		if self._entity_type=='Shot':
 			columns = [
-				#{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				{'name': 'code',                             'datatype': 'str', 'hidden': True},
-				task_columns.TaskStepColumn3(editable=False, width=70),
-				task_columns.TaskStatusColumn(editable=False, width=110),
-				#{'name': 'Step',   'datatype': 'str', 'width': 120},
-				{'name': 'Percent',                          'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
-				{'name': 'Shots',     'code': 'entities',    'datatype': 'int', 'width': 40},
-				{'name': 'Frames',                           'datatype': 'int', 'width': 46},
-				{'name': 'Duration',                         'datatype': 'str', 'width': 60, 'align': 'right'},
-				{'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
-				{'name': 'Sequences',                        'datatype': 'str', 'width': 80},
-				{'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
-				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
-				#{'name': 'Sequences','datatype': 'str', 'width': 80}
+			    #{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
+			    {'name': 'code',                             'datatype': 'str', 'hidden': True},
+			    task_columns.TaskStepColumn3(editable=False, width=70),
+			    task_columns.TaskStatusColumn(editable=False, width=110),
+			    #{'name': 'Step',   'datatype': 'str', 'width': 120},
+			    {'name': 'Percent',                          'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
+			    {'name': 'Shots',     'code': 'entities',    'datatype': 'int', 'width': 40},
+			    {'name': 'Frames',                           'datatype': 'int', 'width': 46},
+			    {'name': 'Duration',                         'datatype': 'str', 'width': 60, 'align': 'right'},
+			    {'name': 'Shot Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
+			    {'name': 'Sequences',                        'datatype': 'str', 'width': 80},
+			    {'name': 'entity_type',                      'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+			    {'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
+			    #{'name': 'Sequences','datatype': 'str', 'width': 80}
 			]
 		else:
 			columns = [
-				{'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
-				task_columns.TaskStepColumn3(editable=False, width=70),
-				task_columns.TaskStatusColumn(editable=False, width=110),
-				{'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
-				{'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
-				{'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
-				{'name': 'Types',                             'datatype': 'str', 'width': 80},
-				{'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
-				{'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
-				#{'name': 'Sequences','datatype': 'str', 'width': 80},
+			    {'name':' ', 'datatype': 'str',   'width':20, 'groupHack': True},
+			    task_columns.TaskStepColumn3(editable=False, width=70),
+			    task_columns.TaskStatusColumn(editable=False, width=110),
+			    {'name': 'Percent',                           'datatype': 'int', 'width': 100, 'delegate': 'ProgressBar'},
+			    {'name': 'Assets',     'code': 'entities',    'datatype': 'int', 'width': 40},
+			    {'name': 'Asset Ids',  'code': 'entity_ids',  'datatype': 'str', 'hidden': True},
+			    {'name': 'Types',                             'datatype': 'str', 'width': 80},
+			    {'name': 'entity_type',                       'datatype': 'str', 'width': 80, 'private': True, 'hidden':True},
+			    {'name': 'id',                               'datatype': 'str', 'hidden': True, 'priate': True},
+			    #{'name': 'Sequences','datatype': 'str', 'width': 80},
 			]
 
 		for c in columns:
@@ -360,7 +360,7 @@ class StatusGrid(Controller):
 ##					else:
 					try:
 						code = '%02d_%02d' % (step_config[step]['weight'],
-					                          status_config[status]['weight'])
+						                      status_config[status]['weight'])
 					except KeyError:
 						try:
 							code = '%02d_666' % step_config[step]['weight']
@@ -369,12 +369,12 @@ class StatusGrid(Controller):
 
 				row_data = {
 				    'code': code,
-					'step': step,
-					'status': status,
-					'entities': len(entry['entities']),
-					'Percent': int(entry['percent']),
+				    'step': step,
+				    'status': status,
+				    'entities': len(entry['entities']),
+				    'Percent': int(entry['percent']),
 				    'Shot Ids': [e['id'] for e in entry['entities']],
-					'entity_type': self._entity_type,
+				    'entity_type': self._entity_type,
 				}
 				if self._entity_type=='Shot':
 					row_data.update({
@@ -513,7 +513,7 @@ class StatusWidget(QtGui.QWidget):
 		                     parentLayout = fc_layout,
 		                     onChanged = self.refresh)
 		self.assume_length_checkBox.clicked[bool].connect(
-	        lambda x: self.assume_length_spinBox.setEnabled(x))
+		               lambda x: self.assume_length_spinBox.setEnabled(x))
 		self.assume_length_checkBox.clicked[bool].connect(self.refresh)
 		return fc_layout
 
@@ -545,8 +545,8 @@ class StatusWidget(QtGui.QWidget):
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
-				                  'AND retired=0 AND code NOT IN ("q666.0","q667.0","q668.0") '
-				                  'ORDER BY code') % self._projectname)
+			                      'AND retired=0 AND code NOT IN ("q666.0","q667.0","q668.0") '
+			                      'ORDER BY code') % self._projectname)
 			seqs = [Bobby(q['code']) for q in seqs]
 		else:
 			if ignore_asset_types:
@@ -555,7 +555,7 @@ class StatusWidget(QtGui.QWidget):
 				seqs = [Bobby(q['type']) for q in seqs]
 			else:
 				seqs = execute_query(('SELECT code FROM Asset where projectname="%s" '
-					                  'AND retired=0 ORDER BY code') % self._projectname)
+				                      'AND retired=0 ORDER BY code') % self._projectname)
 				seqs = [Bobby(q['code']) for q in seqs]
 
 		combo = combo.IconCheckBoxCombo(self, seqs)
@@ -600,11 +600,11 @@ class StatusWidget(QtGui.QWidget):
 
 		if self._entity_type=='Shot':
 			self.total_count.setText(
-		        'Total: %(total_shots)s shots/%(total_frames)s frames (%(duration)s)'\
-		        % self.data)
+			    'Total: %(total_shots)s shots/%(total_frames)s frames (%(duration)s)'\
+			    % self.data)
 		else:
 			self.total_count.setText(
-		        'Total: %(total_shots)s assets' % self.data)
+			    'Total: %(total_shots)s assets' % self.data)
 
 
 	#def onShow(self):
@@ -614,9 +614,9 @@ class StatusWidget(QtGui.QWidget):
 			text = shotcount(self._entity_type, self._projectname)['text']
 
 			win = Dialog(self, title='Updates', text='\n'.join(text),
-				         buttons=False,
-				         width=500, height=650, font='courier',
-				         horizontalLayout=False)
+			             buttons=False,
+			             width=500, height=650, font='courier',
+			             horizontalLayout=False)
 			win.show()
 			return win
 
@@ -828,6 +828,7 @@ def main(parent=None, show=False):
 	                      defaultWidth=600,
 	                      defaultHeight=800)
 	tabs = [['Asset', 'elias', 'Elias Assets'],
+	        ['Shot',  'elias', 'Elias Shots'],
 	        ['Asset', 'odd', 'Odd Assets'],
 	        ['Shot',  'odd', 'Odd Shots'],
 	        ['Shot',  'hakkebakke',  'Hakke Shots', ]]

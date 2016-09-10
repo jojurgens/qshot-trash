@@ -92,6 +92,19 @@ class Page(shot_page.Page):
 	def set_step(self, x):
 		pass
 
+	# 2.6.3
+	"""
+		def filterData(self, filters):
+		self.load(filters=None, caller='filterData')
+		return
+		import qshot.entities.cut.page.cut_page as kuk
+		reload(kuk)
+		filtered = kuk.filterData(self, **filters)
+		if filtered is not False:
+			self.GRID._afterLoad(filtered,
+			                     caller='filterData',
+			                     emit_selection_changed=False)
+	"""
 	def filterData(self, filters):
 		import qshot.entities.cut.page.cut_page as kuk
 		edl = filters.pop('edl')
@@ -128,19 +141,16 @@ class Page(shot_page.Page):
 
 
 	def load(self, filters=None, caller=''):
-		if not self.currentEdl:
+		# 3.0 self.currentEdl:
+		projectname, edl = self.gui.filterBar.reel_combo.currentEdl()
+		if not edl:
 			self.clear()
 			return
-		reload(load_edl)
-		#data = load_edl.load(self.projectname,
-		#                     self.currentEdl,
-		data = load_edl.load('hakkebakke',
-		                     r'g:\hakkebakke\editorial\publish\reel\2016-08-18_hakkebakke_v068-jo_test.edl',
-		                     load_tasks = True,
-		                     step = self.currentStep())
+		data = load_edl.load(projectname, edl, load_tasks=True)
+
 		self.GRID._afterLoad(data,
-				                  caller = 'CutPage.load',
-				                  emit_selection_changed = False)
+				                  caller='CutPage.load',
+				                  emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2
 		self.GUI.pathWidget.setText(self.currentEdl)
 
@@ -303,6 +313,11 @@ def injectWidget_notePanel(page, widget, separator=True):
 
 
 class CutListWindow(QtGui.QMainWindow):
+	# hacks for making GuiConfig work
+	project = None
+	_unMaximisedSize = None
+
+
 	def __init__(self, app):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
 		self.APP = app
@@ -451,6 +466,7 @@ def cutlistWindow(SPLASH=None):
 
 	app = ConformApp(app=None, widget=None, projectname='', errorlogger='')
 	gui = CutListWindow(app=app)
+	app.window = gui
 	#gui.show()
 	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)

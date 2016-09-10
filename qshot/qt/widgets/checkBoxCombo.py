@@ -484,7 +484,8 @@ class CheckBoxCombo(QComboBox):
 		for it in items:
 			if isinstance(it, basestring):
 				entries = [e for e in self.DATA if e and e.code==it]
-				values.append(entries[0])
+				if entries:
+					values.append(entries[0])
 			else:
 				values.append(it.DATA)
 

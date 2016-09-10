@@ -398,10 +398,13 @@ if sys.platform == 'win32':
         scandir_c = _scandir.scandir
 
     if _scandir is not None:
+        print 'Using scandir_c'
         scandir = scandir_c
     elif ctypes is not None:
+        print 'Using scandir_python'
         scandir = scandir_python
     else:
+        print 'Using scandir_generic'
         scandir = scandir_generic
 
 
@@ -685,3 +688,27 @@ else:
         if isinstance(top, bytes):
             top = top.decode(file_system_encoding)
         return _walk(top, topdown, onerror, followlinks, win32)
+
+if __name__=='__main__':
+    from qshot import Path
+    import time
+    root = r'G:\hakkebakke\footage\q014.3\shots\q014.3_s023.0\plate\anim1_t1\v002'
+    # prime the cache
+    Path(root).files()
+
+    tm = time.time()
+    for i in range(3):
+        fitter = scandir(root)
+        [x.stat() for x in fitter]
+    new_style = time.time()-tm
+    print 'scandir', round(new_style, 3)
+
+    tm = time.time()
+    for i in range(1):
+        files = Path(root).files()
+        for f in files:
+            f.modified()
+            f.size_bytes()
+    old_style = time.time()-tm
+    print 'oldstyle', round(old_style, 3)
+    print round(old_style / new_style, 3), 'as fast'

@@ -7,7 +7,8 @@ import qshot.lib.qpath.pathstr as pathstr
 from qshot.lib.qpath import FILETYPES_IMAGE
 
 import qshot.loggers as loggers
-import qshot.lib.helpers as hlp
+import qshot.lib.helpers as h
+from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
 import qconfig.naming
 import qconfig.environment as qenv
@@ -231,44 +232,10 @@ def padding(files, format=None, errors='strict'):
 
 
 
-def group_ranges(numbers):
-	'''Groups a series of numbers into ranges.::
-
-	  >>> group_ranges([1,2,3,6,7,8,11])
-	  [[1, 2, 3], [6, 7, 8], [11]]
-	'''
-	def _group(numbers):
-		from itertools import groupby, count
-		def as_range(iterable): # not sure how to do this part elegantly
-			l = list(iterable)
-			return l
-		ranges = groupby(numbers,
-			             key=lambda n, c=count(): n-next(c))
-		return as_range, ranges
-
-	as_range, ranges = _group(numbers)
-	return [as_range(g) for _,g in ranges]
-
-
-def range_str(ranges):
-	'''Given a list containing lists of numbers, returns a formatted string.::
-
-	  >>> range_str([(1,2,3,4), 9, (20,25)])
-	  '1-4, 9, 20-25'
-	'''
-	range_strs = []
-	for r in ranges:
-		if isinstance(r, (int,long,float)):
-			r = [r]
-		if len(r)==1:
-			range_strs.append(str(r[0]))
-		else:
-			range_strs.append('{0}-{1}'.format(r[0], r[-1]))
-	return ', '.join(range_strs)
-
 
 def extract_frameranges(files, start=None, end=None):
-	''' Given a list of numbered files, or numbers, returns list of missing amd
+	'''
+	Given a list of numbered files, or numbers, returns list of missing and
 	existing frames - as list of numbers, list of ranges, and nicely formatted
 	strings. If `` start`` and/or ``end`` is given, also returns existing frames
 	*outside* the start/end boundaries. *and* range strings. ::
@@ -276,15 +243,15 @@ def extract_frameranges(files, start=None, end=None):
 	  extract_frameranges((3,4,5,6,7,11,12), start=5, end=15)
 
 	  # result:
-	  {'existing_frameranges': [[5, 6, 7], [11, 12]],
-	  'existing_frameranges_str': '5-7, 11-12',
-	  'existing_frames': [5, 6, 7, 11, 12],
-	  'missing_frameranges': [[8, 9, 10], [13, 14, 15]],
-	  'missing_frameranges_str': '8-10, 13-15',
-	  'missing_frames': [8, 9, 10, 13, 14, 15],
-	  'overshoot_frameranges': [[3, 4]],
-	  'overshoot_frameranges_str': '3-4',
-	  'overshoot_frames': [3, 4]}
+	  {'existing_ranges':       [[5, 6, 7], [11, 12]],
+	   'existing_ranges_str':   '5-7, 11-12',
+	   'existing':              [5, 6, 7, 11, 12],
+	   'missing_ranges':        [[8, 9, 10], [13, 14, 15]],
+	   'missing_ranges_str':    '8-10, 13-15',
+	   'missing':               [8, 9, 10, 13, 14, 15],
+	   'overshoot_ranges':      [[3, 4]],
+	   'overshoot_ranges_str':  '3-4',
+	   'overshoot':             [3, 4]}
 
 	'''
 	framenums = []
@@ -323,18 +290,17 @@ def extract_frameranges(files, start=None, end=None):
 	overshoot_frameranges = group_ranges(overshoot_frames)
 
 	result = {
-	    'missing_frames': missing_frames,
-	    'missing_frameranges': missing_frameranges,
-	    'missing_frameranges_str': range_str(missing_frameranges),
-	    'existing_frames': existing_frames,
-	    'existing_frameranges': existing_frameranges,
-	    'existing_frameranges_str': range_str(existing_frameranges),
-	    'overshoot_frames': overshoot_frames,
-	    'overshoot_frameranges': overshoot_frameranges,
-	    'overshoot_frameranges_str': range_str(overshoot_frameranges),
+	    'missing':              missing_frames,
+	    'missing_ranges':       missing_frameranges,
+	    'missing_ranges_str':   range_str(missing_frameranges),
+	    'existing':             existing_frames,
+	    'existing_ranges':      existing_frameranges,
+	    'existing_ranges_str':  range_str(existing_frameranges),
+	    'overshoot':            overshoot_frames,
+	    'overshoot_ranges':     overshoot_frameranges,
+	    'overshoot_ranges_str': range_str(overshoot_frameranges),
 	}
 	return result
-
 
 
 
@@ -404,9 +370,9 @@ def extract_sequences(files,
 
 	ffiles = []
 	for f in files:
-		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):	
+		if any([f.lower().endswith(x.lower()) for x in FILETYPES_IMAGE]):
 			ffiles.append(f)
-	
+
 	seqs = {}
 	for f in ffiles:
 		# BANNED SUCKERS
