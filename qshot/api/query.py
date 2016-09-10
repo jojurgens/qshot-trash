@@ -272,7 +272,8 @@ class QuerySet(object):
 			self.order_by(*order_by)
 		else:
 			self.order_by(CLS.code)
-		self
+
+
 
 	def FANCY_NEW_QUERY(self, conditions):
 		if conditions not in (None, qshot.NO_VALUE, {}, -1):
@@ -541,11 +542,6 @@ class QuerySet(object):
 		                      m.Asset.tagstr.like('char#%'),
 		                      m.Asset.tagstr.like('%#char#%'),
 		                      m.Asset.tagstr.like('%#char')))
-		print 'QVISTEN ASSET HACK'
-		self.print_query()
-		self
-##	q = query.query.join(Take.shots).filter(Shot.id.in_())
-
 
 
 class DateQuery(QuerySet):
