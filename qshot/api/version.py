@@ -98,7 +98,7 @@ def find(conditions = None,
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
 
-##	queryset.query = q
+	queryset.query = q # some idiot commented out this line
 ##	print 'VERSION QUERY'
 ##	queryset.print_()
 ##	print '-'*80
