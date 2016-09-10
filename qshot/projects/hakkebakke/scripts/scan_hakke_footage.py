@@ -7,8 +7,10 @@ import qshot.entities.version.scan_folders4 as vscan
 #import qshot.reader2 as read2
 #SEQS = read2.get_seqnames('hakkebakke')
 tm = time.time()
+SEQNAMES = ['q001.0']
+SHOTNAMES =  ['q001.0_s004.0']
 SEQNAMES = []
-SHOTNAMES = [] # ['q001.0_s004.0']
+SHOTNAMES =  []
 
 if SEQNAMES:
 	shots = Shot.find(Shot.seqname.in_(SEQNAMES),

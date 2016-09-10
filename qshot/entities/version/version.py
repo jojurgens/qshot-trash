@@ -1,5 +1,9 @@
+from __future__ import division
 import os
+import re
+import datetime as dt
 import qconfig.naming as naming
+from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.imseq
 from qshot.loggers import register_logger
@@ -112,7 +116,7 @@ class FileSystemVersion(object):
 
 	def __repr__(self):
 		try:
-			if self.path_base:
+			if self.path_base not in (None,'','.%s'):
 				return '<FileSystemVersion "%s" at %s>' % (self.path_base, hex(id(self)))
 			else:
 				path_hack = self.path_full.split('/footage/')[-1]
@@ -121,35 +125,53 @@ class FileSystemVersion(object):
 			return super(FileSystemVersion, self).__repr__()
 
 	def _detect_errors(self):
-		if self.missing_frames:
+		if self.missing_frames and self.metadata.get('step') not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
 			miss = len(self.missing_frames)
+			print '    Missing frames', self.path_full
 			self.errors.append('#0:Missing %i frame%s'\
 			                   % (miss, ('','s')[miss>1]))
 			del(miss)
 
-		#MUST_HAVE_FULLRES = True
-		#MUST_HAVE_PROXY = True
-		#ONE_IMSEQ_PER_TYPE = True
+##		#MUST_HAVE_FULLRES = True
+##		#MUST_HAVE_PROXY = True
+##		#ONE_IMSEQ_PER_TYPE = True
+
+		version_numbers = extract_version_number(self.path_full, False)
+		if not isinstance(version_numbers, int):
+			if not version_numbers:
+				print '    Missing version number', self.path_full
+				self.errors.append('#3:Missing version number')
+			elif len(version_numbers) > 1:
+				print '    Version number mismatch', self.path_full
+				self.errors.append('#1:Version number mismatch')
 
 		if self.args['requires_fullres'] and not self._fullres:
+			print '    Missing fullres', self.path_full
 			self.errors.append('#2:Missing fullres')
 
 		if self.args['requires_proxy'] and not self._proxy:
+			print '    Missing proxy', self.path_full
 			self.errors.append('#2:Missing proxy')
 
 		if self.metadata.get('projectname')=='hakkebakke' \
 		   and self.metadata.get('step')=='comp':
 			# hakkebakke hack
 			if 'exr' not in self.filetypes:
+				print '    Missing exr', self.path_full
 				self.errors.append('#5:Missing exr')
+			if 'exr' in self.filetypes and 'dpx' in self.filetypes:
+				print '    Both exr/dpx', self.path_full
+				self.errors.append('#5:Both exr/dpx')
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
-			if self.metadata.get('step') not in ('denoise', 'cleanup'):
+			if self.metadata.get('projectname')!='hakkebakke':
 				if len(self._fullres)>1:
+					print '    More than one fullres image sequence', self.path_full
 					self.errors.append('#1:More than one fullres image sequence')
 				if len(self._proxy)>1:
+					print '    More than one proxy image sequence', self.path_full
 					self.errors.append('#1:More than one proxy image sequence')
 
 		# Compare length only checks first - should check all
@@ -157,13 +179,52 @@ class FileSystemVersion(object):
 		if len(self._fullres)==1 and len(self._proxy)==1:
 			len_fullres, len_proxy = len(self._fullres[0].files), len(self._proxy[0].files)
 			if len_fullres != len_proxy:
+				print '    Fullres/proxy different lengths', self.path_full
 				self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
 				                   % (len_fullres, len_proxy))
 
-		# tododo: assert similar dates on fullres and proxy
+		# check date mismatch
+		# this won't work properly on Hakkebakke due to rerenders
+##		if len(self.imseqs)>1:
+##			frames = {}
+##			for imq in self.imseqs:
+##				for f in imq.files:
+##					if self.metadata.get('projectname')=='hakkebakke'\
+##					   and 'exr' in self.filetypes and 'dpx' in self.filetypes\
+##					   and f.name.endswith('dpx'):
+##						continue
+##					ff = Path(f.path).splitnum()
+##					frames.setdefault(ff[1], [])
+##					frames[ff[1]].append(f)
+##		timediff = {}
+##		max_diff = []
+##		if self.metadata.get('projectname')=='hakkebakke':
+##			for framenum, files in frames.items():
+####				proxy = [x for x in files if x.path.name.endswith('pg')]
+####				hires = [x for x in files if x.path.name.endswith('dpx') or x.path.name.endswith('exr')]
+####				if proxy and hires:
+####					proxy = epoch_to_datetime(proxy[0].stat().st_mtime)
+####					hires = epoch_to_datetime(hires[0].stat().st_mtime)
+##				dates = sorted([epoch_to_datetime(x.stat().st_mtime) for x in files])
+##				dates.reverse()
+##				for d in dates[1:]:
+##					diff = (dates[0] - d).seconds
+##					if diff > 60:
+##						max_diff.append(diff)
+##						timediff[framenum] = [diff,files]
+##		if timediff:
+##			max_diff = sorted(max_diff)
+##			if max_diff[-1] < 3600:
+##				#max_diff = '{0:.1f} min'.format(max_diff[-1]/60)
+##				max_diff = '%i min' % (max_diff[-1]/60)
+##			else:
+##				#max_diff = '{0:.1f} h'.format(max_diff[-1]/60/60)
+##				max_diff = '%i hr' % (max_diff[-1]/60/60)
+##			self.errors.append('#1:Hires/proxy date mismatch (%s)' % max_diff)
 
 		# don't repeat same error
 		self.errors = sorted(set(self.errors))
+
 
 	def _set_date_size_properties(self):
 		# date / size
@@ -308,12 +369,37 @@ class FileSystemVersion(object):
 # ------------------------------------------------------------------------------
 
 
-def is_versionname(name, steps=None):
-	# todo: move steps ONE place
-	steps = steps or ['block','anim','light','render','comp',
-	                  'clean', 'fx', 'cleanup', 'vfx', ]
 
-	splat = name.replace('-','_').split('_')
+def extract_version_number(name, raise_if_not_single_number=True):
+##	# I'm an amateur, should use regex for this
+##	# name = 'n:/name
+##	splits = (os.path.splitext(name)[0].replace('/','@')\
+##	          .replace('\\','@').replace('_','@').split('@'))
+
+	splat = re.split(r'[\W_]+', name)
+	version_numbers = []
+	for token in splat:
+		if token[0]=='v' and [x.isdigit() for x in token[1:]]:
+			version_numbers.append(int(token[1:]))
+
+	if not version_numbers:
+		if raise_if_not_single_number:
+			raise Exception('No version numbers found')
+		else:
+			return []
+
+	version_numbers = list(set(version_numbers))
+	if len(version_numbers) > 1:
+		if raise_if_not_single_number:
+			raise Exception('More than one version number found')
+		else:
+			return version_numbers
+	return version_numbers[0]
+
+##print extract_version_number('x/v001/aa_v001.ping', False)
+##print extract_version_number('x/v001/aa_v002.ping', False)
+
+def is_versionname(name, steps=None):
 
 	def is_version_number(chunk):
 		if not chunk:
@@ -321,6 +407,12 @@ def is_versionname(name, steps=None):
 		if len(chunk)==1:
 			return chunk.isdigit()
 		return chunk[0]=='v' and [x.isdigit() for x in chunk[1:]]
+
+	# todo: move steps ONE place
+	steps = steps or ['block','anim','light','render','comp',
+	                  'clean', 'fx', 'cleanup', 'vfx', ]
+
+	splat = name.replace('-','_').split('_')
 
 	if not len(splat)>2:
 		return False
