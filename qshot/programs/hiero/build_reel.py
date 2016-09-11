@@ -21,6 +21,23 @@ import qshot.programs.hiero as hhiero
 ##hhiero.PROJECT  = hiero.selectedItems
 ##hhiero.SEQUENCE  = hiero.selectedItems
 
+
+"""DENOSIE MASTER FAIL
+q006.0_s023.0
+q008.7_s054.0
+q009.0_s005.0
+q009.7_s073.0
+q017.0_s034.0
+q017.0_s040.0
+q020.4_s044.0
+q020.4_s050.0
+q020.4_s079.5
+q021.0_s004.0
+q021.0_s016.0
+q021.0_s036.0
+q021.0_s046.0
+
+"""
 try:
 	import hiero
 	import hiero.core as hc
@@ -41,62 +58,38 @@ def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False
 	clipsBin = project.clipsBin()
 	clipsBin.addItem(bin1)
 
-	#if isinstance(sequence, basestring):
 	sequence = hc.Sequence(sequence)
 	clipsBin.addItem(hc.BinItem(sequence))
 	tracks = {}
 	for step in steps:
 		tracks[step] = hc.VideoTrack(step)
-		#compTrack = hc.VideoTrack('comp')
-		#cleanupTrack = hc.VideoTrack('cleanup')
-		#denoiseTrack = hc.VideoTrack('denoise')
-		#sequence.addTrack(compTrack)
-		#sequence.addTrack(cleanupTrack)
 		sequence.addTrack(tracks[step])
 
-
-	for i, cut in enumerate(cutlist):#[20:30]):
+	for i, cut in enumerate(cutlist):
 		version = cut['version_latest']
 		if version:
-			footage = version['path_proxy']# + '/' + version['path_base']
-			if not proxy:
-				footage = version['path_proxy'].replace('jpeg','dpx')
-				raise Exception("footage = footage.replace('jpg','dpx')")
-			#if PRINT_PROGRESS:
+			ftypes = version['_filetypes']
+
+			if proxy:
+				if 'jpeg' not in ftypes and 'jpg' not in ftypes:
+					footage = version['path_fullres']
+				else:
+					footage = version['path_proxy']
+			else:
+				footage = version['path_fullres']
+				if 'dpx' in ftypes and 'exr' in ftypes:
+					footage = footage.replace('dpx', 'exr')
+				elif 'dpx' not in ftypes and 'exr' not in ftypes:
+					#footage = version['path_proxy']
+					#print version['shotname']
+					pass
+
+
 			prent = '%s\n%s' % ('#' + ('-' * 80),
 			                    '# %i/%i - %s' %  (i+1, len(cutlist), cut['code']))
 
 			mediaSource, clip, trackItem = createClip(cut, footage, bin1, tracks, prent)
 
-
-
-##			mediaSource = hc.MediaSource(footage)
-##
-##			clip = hc.Clip(mediaSource)
-##			subBin.addItem(hc.BinItem(clip))
-##
-##			trackItem = track.createTrackItem('%s-%i' % (cut['shotname'],cut['id']))
-##			trackItem.setSource(clip)
-##			trackItem.setTimelineIn(cut['edit_in'])
-##			trackItem.setTimelineOut(cut['edit_out'])
-##			trackItem.setSourceIn(cut['edit_source_in'])
-##			trackItem.setSourceOut(cut['edit_source_out'])
-##			track.addTrackItem(trackItem)
-##
-####			result['trackItems'].append(trackItem)
-####			result['clips'].append(clip)
-####			result['mediaSources'].append(mediaSource)
-##
-####			result['qshot_rows'].append({
-####			    'data': copy.deepcopy(cut),
-####			    'trackItem': trackItem,
-####			    'clip': clip,
-####			    'mediaSource': mediaSource})
-##
-##	#sequence.QSHOT = result['qshot_rows']
-
-##	for k in ('project','clipsBin','sequence','track'):
-##		result[k] = locals()[k]
 	print '# Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
 
@@ -107,7 +100,8 @@ def createClip(cut, footage, subBin, tracks, prent=''):
 	track = tracks.get(cut['step'])
 	if not track:
 		return None, None, None
-	print prent
+	if prent:
+		print prent
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
 	else:
