@@ -75,11 +75,9 @@ class Page(shot_page.Page):
 		pass
 
 	def filterData(self, filters):
-		self.load(filters=None, caller='filterData')
-		return
-		import qshot.entities.cut.page.cut_page as kuk
-		reload(kuk)
-		filtered = kuk.filterData(self, **filters)
+		#self.load(filters=None, caller='filterData')
+
+		filtered = filterData(self, **filters)
 		if filtered is not False:
 			self.GRID._afterLoad(filtered,
 			                     caller='filterData',
@@ -111,6 +109,7 @@ class Page(shot_page.Page):
 
 		self.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
 		self.filterBar.filters_changed.connect(self.filterData)
+		self.filterBar.loadEdl.connect(self.load)
 
 		layout = self.page_layout.grid_mainLayout
 		layout.insertWidget(0, sep.Separator())
@@ -121,30 +120,32 @@ class Page(shot_page.Page):
 
 import fnmatch
 def filterData(page, ok, errors, not_fin, text, **swallow):
-	from qshot.api.scratch import expand_shotname
+	if not page._orig_data:
+		return
+	from qshot.api.shot import shot_searchstring
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
-	shotname = expand_shotname(text)
+	shotname = shot_searchstring(text)
+	print shotname
 	if text:
-		for d in page._orig_data:
-			if all([x.isdigit() for x in text]):
-				if len(text) < 3:
-					return False
+		for i, d in enumerate(page._orig_data):
+			if all([x.isdigit() for x in text]) and len(text) > 3:
+				# cant search for edit_in under 999, but doesnt matter for hakkebakke
 				digit = int(text)
-				if d['edit_in'] == digit:
+##				if i>0:
+##					prev_shot = page._orig_data[i-1]
+##					this_shot = d
+##					next_shot = page._orig_data[i+1]
+				if d['edit_in'] <= digit and d['edit_out']>=digit:
 					filtered1.append(d)
-			elif ':' in text:
-				if text in d['edit_in_tc']:
-					filtered1.append(d)
-			elif '*' in text:
-				if text.startswith('q') and not text.endswith('*'):
-					text += '*'
-				if fnmatch.fnmatch(d['shotname'], text):
+##			elif ':' in text:
+##				if text in d['edit_in_tc']:
+##					filtered1.append(d)
+			elif '*' in shotname:
+				if fnmatch.fnmatch(d['shotname'], shotname):
 					filtered1.append(d)
 			elif d['shotname'] == shotname:
-				filtered1.append(d)
-			elif text in d['shotname']:
 				filtered1.append(d)
 
 	if any([ok, errors, not_fin]):
@@ -224,7 +225,6 @@ class CutListWindow(QtGui.QMainWindow):
 		self.APP = app
 		tm = time.time()
 		self.config_global = main_config.Config(self, APP=app)
-		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
 		self.setWindowIcon(qicons.qshot.cut.QIcon)

@@ -31,6 +31,8 @@ class ToolBar(ToolBar):
 			import qshot.gui.misc as misc
 			reloadButtn = self.APP.build_reload_button()
 			layout.addWidget(reloadButtn)
+			wingButtn = self.APP.build_wing_button()
+			layout.addWidget(wingButtn)
 ##		self.play_button = q.QPushButton('Play Selected')
 ##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
 ##		layout.addWidget(self.play_button)
@@ -136,6 +138,7 @@ class _OptionsMenu(q.QMenu):
 
 class FilterWidget(QtGui.QWidget):
 	filters_changed = QtCore.Signal(dict)
+	loadEdl = QtCore.Signal()
 	def __init__(self, parent, MEGA):
 		super(FilterWidget, self).__init__(parent)
 		self.APP = MEGA
@@ -147,17 +150,27 @@ class FilterWidget(QtGui.QWidget):
 
 		lay.addWidget(QtGui.QLabel('Select Reel: '))
 		self.reel_combo = ReelCombo(self, self.APP)
-		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
+		self.reel_combo.signal_reelChanged.connect(self.loadEdl)
 		lay.addWidget(self.reel_combo)
 
 		self.searchLine = ClearableLineEdit()
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('Search...')
 		self.searchLine.setMaximumWidth(180)
-		def addadadad(text):
-			if text not in ('q0','q00','s0','s00'):
-				self.emitChanged()
-		self.searchLine.textEditedDelayed.connect(self.emitChanged)
+		self.searchLine.enterKeyPressed.connect(self.emitChanged)
+		self.searchLine.setToolTip("""
+Search for any cut matching given reel frame number, <br>
+or for shots by name, using wildcards or various shorter forms. <br>
+For example:<br>
+<pre>1 1, 1 2, etc
+q1, s1, q1_s1, q1s1, q1 s1
+q00*
+q00*_s001*
+s*.1
+q02*_s001
+*s001*
+q001*_s001*""")
+
 		lay.addWidget(self.searchLine)
 
 		self.cb_all       = QtGui.QRadioButton('All ')
@@ -173,12 +186,14 @@ class FilterWidget(QtGui.QWidget):
 			cb.setFocusPolicy(Qt.NoFocus)
 			cb.clicked.connect(self.emitChanged)
 
-		lay.addWidget(QtGui.QLabel('Filter This'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Filter That'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
-		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(QtGui.QLabel('Filter This'))
+##		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(QtGui.QLabel('Filter That'))
+##		lay.addWidget(QtGui.QComboBox())
+##		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
+##		lay.addWidget(QtGui.QComboBox())
+
+		qth.createSpacer(lay, 1, 1, True)
 
 	def emitChanged(self, *x):
 		projectname, edl = self.reel_combo.currentEdl()
