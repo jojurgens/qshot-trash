@@ -124,24 +124,24 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('edit_out',        'Edit\nOut',            'int', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),#, clr: blue}),
 		            ('edit_source_in',  'Source\nIn',           'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
 		            ('edit_source_out', 'Source\nOut',          'int', False, {'hidden': False, 'columnGroup': 'Reel Cut Data', 'textColor': frameColor}),
-		            ('conform_source_in','Conform\nSource In',  'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
-		            ('conform_source_out','Conform\nSource Out','str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
-		            ('conform_in',      'Conform\nIn',          'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
-		            ('conform_out',     'Conform\nOut',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+##		            ('conform_source_in','Conform\nSource In',  'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+##		            ('conform_source_out','Conform\nSource Out','str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right'}),
+##		            ('conform_in',      'Conform\nIn',          'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
+##		            ('conform_out',     'Conform\nOut',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':niceness}),
 		            ('snip_head',       'Head\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 		            ('snip_tail',       'Tail\nLength',         'str', False, {'hidden': SOLAN, 'columnGroup': 'Reel Cut Data', 'align': 'right', 'textColor':red}),
 
-		            ('qshot_in',        'Qshot\nIn',            'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_out',       'Qshot\nOut',           'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
-		            ('qshot_length',    'Qshot\nLength',        'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
+##		            ('qshot_in',        'Qshot\nIn',            'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+##		            ('qshot_out',       'Qshot\nOut',           'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': frameColor}),
+##		            ('qshot_length',    'Qshot\nLength',        'int', False, {                 'columnGroup': 'Qshot Cut Data', 'textColor': lengthColor}),
 		            ('version_in',      'Version\nIn',          'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
 		            ('version_out',     'Version\nOut',         'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': frameColor}),
 		            ('length_version',  'Version\nLength',      'int', False, {'hidden': SOLAN, 'columnGroup': 'Version', 'textColor': lengthColor}),
 
-		            ('version_age',     'Version\nAge',         'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('rendered',        '\nVersion\Newest',     'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('footage',         '\nFootage',            'str', False, {'hidden': SOLAN, 'columnGroup':'Version'}),
-		            ('movie',           '\nMovie',              'str', False, {'hidden': False, 'columnGroup':'Version'})]
+		            ('version_age',     'Version\nAge',         'str', False, {'hidden': False, 'columnGroup':'Version'}),
+		            ('rendered',        '\nVersion\nNewest',    'str', False, {'hidden': False, 'columnGroup':'Version'}),
+		            ('footage',         '\nFootage',            'str', False, {'hidden': False, 'columnGroup':'Version'}),
+		            ('movie',           '\nMovie',              'str', False, {'hidden': True,  'columnGroup':'Version'})]
 
 
 		self.args = {
@@ -177,8 +177,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			named[k]['tooltip'] = 'Individual cut in/out (in Premiere), relative to each Quicktime\'s start frame'
 
 
-		for k in 'qshot_in qshot_out qshot_length'.split(' '):
-			named[k]['tooltip'] = 'Qshot frame numbers'
+##		for k in 'qshot_in qshot_out qshot_length'.split(' '):
+##			named[k]['tooltip'] = 'Qshot frame numbers'
 
 		for k in 'version_in version_out length_version'.split(' '):
 			named[k]['tooltip'] = 'Rendered image sequence frame numbers'

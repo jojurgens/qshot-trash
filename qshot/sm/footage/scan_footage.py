@@ -393,6 +393,8 @@ def _scan_platedir_print(printdata):
 	print ("scan_platedir(take='{take}', projectname='{projectname}, commit={commit},"
           " start_time={start_time}, local_shoot={local_shoot})").format(**printdata)
 
+
+
 def scan_platedir(take, projectname='', refresh_thumbnail=True, commit=True,
                   start_time=0, verbosity=3, local_shoot=None,
                   thumbnail_subprocess=False, five_k=False, print_nothing=False):
@@ -459,7 +461,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_dates      = True,
 	            get_size       = True,
 	            exclude_filetypes = ['dng','xmp'])
-	# todo 2.3.7 - exclude +300 files
+
+	# todo 2.3.7 - exclude +300 ImageMagick temp files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
 	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
@@ -470,10 +473,6 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	else:
 		_log1(1, 'Found no versions - project/shot/take: %s/%s/%s' %\
 	          (project, shot, TAKE), verbosity, start_time)
-
-##	# HQ PROXY DIRTY HACK
-## no, no - you silly man. Versions only contain ONE path; we'll need to track
-### representations if we gonna do this
 
 	# save versions on current shot
 	five_k_str = '_5k' if five_k else ''
@@ -489,7 +488,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            take = TAKE,
 	            commit=False)
 	# print a giddamn lot of stuff:
-	#_log_dict(2, args, verbosity)
+	## _log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:

@@ -745,7 +745,7 @@ def save_versions(projectdir,
 @_timing
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
-		return
+		return # project specific hack - odd
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -753,11 +753,6 @@ def set_master(versions, step, take=None, commit=False):
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-##	if 'q666' in versions[0].code:
-##		return
-	# Why THE FUCK did  do this?
-	#if 'q098.0' in versions[0].code:
-	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')

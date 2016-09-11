@@ -505,6 +505,10 @@ class Application(object):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_reload_button(self.window)
 
+	def build_wing_button(self):
+		import qshot.lib.debug
+		return qshot.lib.debug.build_wing_button(self.window)
+
 
 
 class Commands(object):
