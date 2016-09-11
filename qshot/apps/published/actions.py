@@ -357,7 +357,7 @@ class _SnapShot_Register_base(Command):
 			self._do_it('', '')
 			# dev branch:
 			#self._do_it('', 'S:/pipeline/qshot_storage2/animando/placeholders/maya_default_thumbnail_16.9')
-		
+
 		else:
 			# TODO: should only show thumbnail dialog if registering curently open file
 			if not self.APP.THINGS['screenGrabDialog']:
@@ -495,10 +495,17 @@ class RegisterCommand(_SnapShot_Register_base):
 ##		return self.result
 
 
+"""
+C:\qvisten_pipeline\qscripts_local\qscripts\apps\maya-packages\svn_integration\svnSave.mel
+	int $qloadSnapshot = python("import qshot;qshot.snapshot()");
+	if ($qloadSnapshot==123){
+		print "Made Snapshot - cancel SVN commit";
+		return 1;
+	}
+"""
 class SnapShotCommand(_SnapShot_Register_base):
 	__log = _loggers.register_logger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
-
 
 	def execute(self, filepath, context):
 		self.__log.info('%s - %s' % (filepath, context))

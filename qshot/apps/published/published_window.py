@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-"""TODO
+u"""TODO
 
 Project-config for steps
 
@@ -24,7 +24,17 @@ FIXED
 - Det ønskes at registrering av assets skjer "behind the scenes", dette er noe artister burde slippe å tenke på.
 - at create knappen funker, nå ser den ut til å ikke gjøre noe.
 
+Frodo:
+Ingenting som haster, men jeg savner 2 ting, 1: hvis man starter qload, og
+qload vinduet allerede fins, at det popper opp. nå hvis det vinduet liger
+bak 100 andre vinduer, så må man lete til man finner det, hadde vært
+fint om det poppa opp hvis det var minimert, og at det kom til fronten av
+alle vinduene. 2: det at man kan unreffe references, jeg reffer utrolig
+mange ganger fra qload daglig, hadde vært fint om kan kunne høyreklikka
+og unreference i stedet for å finne tak i refference editorn hver gang man
+skal fjerne en refference.
 """
+
 from __init__ import __version__
 import os,sys,time
 import datetime as dt

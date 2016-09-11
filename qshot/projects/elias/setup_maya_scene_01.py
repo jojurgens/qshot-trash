@@ -77,14 +77,23 @@ class SetupScene(object):
 		for shotName, shotData in self.shots.items():
 			shotData['data'] = new_shotdata[shotName]
 
-		p.fileInfo['audio_pipeline'] = 3
+		#p.fileInfo['audio_pipeline'] = 3
+		#self._addInfo('audio_pipeline', 3, 'long')
 
 	def _addInfo(self, key, value, dataType):
+		def addAttr(node, **kwargs):
+			if not p.attributeQuery(key, n=node, ex=True):
+				p.addAttr(node, **kwargs)
+			else:
+				p.setAttr(node+'.'+key, lock=False)
+
+
 		if dataType=='string':
-			p.addAttr(self.qshotNode, ln=key, dt=dataType)
+			addAttr(self.qshotNode, ln=key, dt=dataType)
 		else:
-			p.addAttr(self.qshotNode, ln=key, at=dataType)
+			addAttr(self.qshotNode, ln=key, at=dataType)
 			p.setAttr(self.qshotNode+'.'+key, channelBox=True)
+
 		p.setAttr(self.qshotNode+'.'+key, value)
 		p.setAttr(self.qshotNode+'.'+key, lock=True)
 		p.fileInfo['qs_'+key] = value
@@ -94,7 +103,10 @@ class SetupScene(object):
 		project, seq, shots = self.db_project, self.db_seq, self.db_shots
 		shots_in_scene = [x.shotName.get() for x in qmc.getShotNodes()]
 
-		self.qshotNode = p.createNode('transform', n='_qshot')
+		if p.objExists('_qshot'):
+			self.qshotNode = p.PyNode('_qshot')
+		else:
+			self.qshotNode = p.createNode('transform', n='_qshot')
 
 		self._addInfo('qshot_version_scene_setup',
 		              qshot.__detailed_version__.strip(), 'string')
