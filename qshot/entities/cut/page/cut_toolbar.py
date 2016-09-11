@@ -36,7 +36,12 @@ class ToolBar(ToolBar):
 ##		layout.addWidget(self.play_button)
 ##		self.play_button.clicked.connect(lambda x: self.play.emit())
 
-		if qshot.EXECUTABLE == 'hiero' or 'qshot-dev' in __file__:
+
+		self.add_spacer(20,1,False)
+		self.playQuicktimeCheckBox = q.QCheckBox('Play Quicktime')
+		layout.addWidget(self.playQuicktimeCheckBox)
+
+		if qshot.EXECUTABLE == 'hiero':# or 'qshot-dev' in __file__:
 			self.add_spacer(20,1,False)
 			self.hieroButton = q.QPushButton('Build Reel')
 			self.hieroButton.setIcon(qicons.logos.hiero.getQIcon())

@@ -203,23 +203,23 @@ def load(projectname, edlpath,
 		if not version:
 			data.append(entry)
 			continue
-		if shot['projectname'] != 'solan2':
-			entry['conform_source_in']  = shot['cut_in'] # q002!
-			entry['conform_source_out'] = shot['cut_out'] # q002!
-		else:
-			if entry['step'] == 'animatic':
-				head  = int(entry['snip_head']) if entry['snip_head'] else 0
-				entry['conform_source_in']  = version['source_in'] + head
-				entry['conform_source_out'] = entry['conform_source_in']  + entry['length_edit'] - 1
-			else:
-				# dont forget to add 1 - dragon takes start on 1
-				DRAGON_ONE = 1
-				entry['conform_source_in']  = DRAGON_ONE + int(cut.source_in) # edit_source_in
-				entry['conform_source_out'] = DRAGON_ONE + int(cut.source_out) - 1    # edit_source_out  MINUS ONE
-
-		entry['conform_in'] = conformLength + 1 if conformLength else 0
-		conformLength += (entry['conform_source_out'] - entry['conform_source_in'] )
-		entry['conform_out'] = conformLength
+##		if shot['projectname'] != 'solan2':
+##			entry['conform_source_in']  = shot['cut_in'] # q002!
+##			entry['conform_source_out'] = shot['cut_out'] # q002!
+##		else:
+##			if entry['step'] == 'animatic':
+##				head  = int(entry['snip_head']) if entry['snip_head'] else 0
+##				entry['conform_source_in']  = version['source_in'] + head
+##				entry['conform_source_out'] = entry['conform_source_in']  + entry['length_edit'] - 1
+##			else:
+##				# dont forget to add 1 - dragon takes start on 1
+##				DRAGON_ONE = 1
+##				entry['conform_source_in']  = DRAGON_ONE + int(cut.source_in) # edit_source_in
+##				entry['conform_source_out'] = DRAGON_ONE + int(cut.source_out) - 1    # edit_source_out  MINUS ONE
+##
+##		entry['conform_in'] = conformLength + 1 if conformLength else 0
+##		conformLength += (entry['conform_source_out'] - entry['conform_source_in'] )
+##		entry['conform_out'] = conformLength
 		data.append(entry)
 
 	print 'FINISHED READ EDL IN %s sec' % round(time.time()-tm, 3)

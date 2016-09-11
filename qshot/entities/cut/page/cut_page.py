@@ -8,7 +8,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 import qshot
 qshot.NO_SPLASHSCREEN = True
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, set_windows_app_id
 
 if __name__=='__main__':
 	APP = QtGui.QApplication([])
@@ -228,6 +228,20 @@ class CutListWindow(QtGui.QMainWindow):
 		self.build()
 		self.setWindowTitle('Qshot Conform')
 		self.setWindowIcon(qicons.qshot.cut.QIcon)
+		set_windows_app_id('CutListWindow')
+
+		self._actions = {}
+		self._actions['playSelected'] = QtGui.QAction(self)
+		self._actions['playSelected'].setShortcut("Space")
+		self._actions['playSelected'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=True))
+		self._actions['playAll'] = QtGui.QAction(self)
+		self._actions['playAll'].setShortcut("Ctrl+Space")
+		self._actions['playAll'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=False))
+		self.addAction(self._actions['playSelected'])
+		self.addAction(self._actions['playAll'])
+
 
 	def build(self):
 		from qshot._config._default_projects import default_projects
