@@ -251,6 +251,10 @@ class Application(object):
 			self.build_gui()
 			self.apply_dark_scheme()
 		self.window.show()
+		# maybe do like this:
+		##if self.window.isMinimized():
+		##	self.window.showNormal()
+		##self.window.raise_()
 
 	def qapplication(self):
 		from qshot.qt import QtGui, QtCore, Qt

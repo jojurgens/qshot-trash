@@ -293,11 +293,12 @@ _DECLARATIVE = True
 def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	"""Hack to set version on movie and movie_path on version"""
 	movie_step = step
-##	SOLAN_HACK = step in ('denoise','cleanup')
-##	if SOLAN_HACK: # special solan2 hackety
-##		movie_step = 'comp'
-
 	# This doesn't really make sense on Hakkebakke, because reasons:
+
+	# On Hakkebakke, while no comp exists, we just use the denoise or cleanup
+	# version as source for the comp movie. So do not set the version on
+	# movies to either denoise or cleanup, since we dont know if it's based
+	# on the denoise, cleanup or comp version
 	"""
 	_DECLARATIVE = True
 	def sync_movies_versions(projectname, step=qshot.NO_VALUE):
@@ -333,37 +334,9 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	movie_matched = {}
 	movie_orphans = {}
 
-
-# special solan2 hackety
-##	if SOLAN_HACK:
-##		for v in versions:
-##			if v.code.startswith('q2') or v.code.startswith('q6'):
-##				continue
-##			code = v['code'][:13] + '_comp'
-##			if code in moviedict:
-##				movie_matched[code] = moviedict[code], v
-##			else:
-##				movie_orphans[code] = v
-##	else:
 	if 1:
 		for mov in movies:
 			code = mov['code']
-			if projectname=='solan2':
-				if step == 'animatic':
-					continue
-				elif step == 'shoot':
-					# silly dragon take names discrepancy
-					code = code[:13].replace('-','.') + code[13:].replace('-','_')+'_shoot'
-				elif step == 'denoise':
-					code = mov['shotname'] + '_comp_v001'
-				elif step == 'comp':
-					if mov['shotname'] in [u'q009.0_s013.5', u'q020.0_s002.0',
-					                       u'q043.0_s002.0','q003.0_s001.0']:
-						# v002 v003 shots
-						continue
-					else:
-						code += '_v001'
-
 			if code in versiondict:
 				movie_matched[code] = mov, versiondict[code]
 			else:
@@ -383,15 +356,6 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	updates_version = []
 	for code, (mov, ver) in movie_matched.items():
 		if mov['version_id'] != ver['id']:
-			#if mov['version_id']:
-			#if ver['step']=='comp' and step in ('denoise','cleanup'):
-##			if step in ('denoise','cleanup'):
-##				# On Solan, while no comp exists, we just use the denoise or cleanup
-##				# version as source for the comp movie. So do not set the version on
-##				# movies to either denoise or cleanup, since we dont know if it's based
-##				# on the denoise, cleanup or comp version
-##				pass
-##			else:
 			updates_movie.append({'id': mov['id'],
 			                      'version_id': ver['id']})
 		if ver['movie_path'] != mov['path_base']:
