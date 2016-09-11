@@ -288,6 +288,7 @@ def find_outdated_movies(projectname, step):
 	shits = shots.all()
 
 
+
 _DECLARATIVE = True
 def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 	"""Hack to set version on movie and movie_path on version"""
@@ -295,8 +296,29 @@ def _sync_movies_versions(projectname, step=qshot.NO_VALUE):
 ##	SOLAN_HACK = step in ('denoise','cleanup')
 ##	if SOLAN_HACK: # special solan2 hackety
 ##		movie_step = 'comp'
-	tm = time.time()
 
+	# This doesn't really make sense on Hakkebakke, because reasons:
+	"""
+	_DECLARATIVE = True
+	def sync_movies_versions(projectname, step=qshot.NO_VALUE):
+	    tm = time.time()
+	    versions = api.find('Version', shotname='q001.0_s001.0',
+	                        projectname=projectname, step='comp').execute2()
+	    print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
+	    tm = time.time()
+	    movies   = api.find('Movie', shotname='q001.0_s001.0',
+	                        projectname=projectname, step='comp')
+	    print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
+
+	    #movies_by_code = dict((x['code'], x) for x in movies)
+	    versions_by_shot = dict((v['shotname'], []) for v in versions)
+	    for v in versions:
+	        if v.step in ('cleanup','denoise','comp'):
+	            versions_by_shot[v.shotname].append(v)
+
+	    for mov in movies:
+	        mov.shotname, versions_by_shot[mov.shotname]
+	"""
 	tm = time.time()
 	versions = api.find('Version', projectname=projectname, step=step).execute2()
 	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
