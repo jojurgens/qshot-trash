@@ -28,10 +28,10 @@ def find(conditions = None,
 	if ARGS['project']==default_projects['no_project']['code']:
 		ARGS['project'] = None
 	queryset = api_query.QuerySet('Version',
-	                           project     = ARGS['project'],
-	                           conditions  = ARGS['conditions'],
-	                           text_search = ARGS['text_search'],
-	                           joinedload  = ARGS['joinedload'])
+	                              project     = ARGS['project'],
+	                              conditions  = ARGS['conditions'],
+	                              text_search = ARGS['text_search'],
+	                              joinedload  = ARGS['joinedload'])
 	q = queryset.query
 
 
@@ -98,13 +98,14 @@ def find(conditions = None,
 ##	if binary_expressions:
 ##		q = q.filter(*binary_expressions)
 
-	queryset.query = q
-	print 'VERSION QUERY'
-	queryset.print_()
-	print '-'*80
+	queryset.query = q # some idiot commented out this line
+##	print 'VERSION QUERY'
+##	queryset.print_()
+##	print '-'*80
 
 	if ARGS['extract']:
-		return [t.extract() for t in queryset.all()]
+		versions = queryset.all()
+		return [v.extract() for v in versions]
 	elif ARGS['execute']:
 		return queryset.all()
 	else:

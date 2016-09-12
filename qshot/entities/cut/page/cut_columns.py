@@ -6,8 +6,9 @@ from qshot.gui.datatypes.thumbnail import FilmStripColumn
 from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.entities.version.page.version_cell as version_cell
-import qshot.qgrid.cell
+import qshot.entities.version.column as version_cell
+import qshot.entities.prettydate as prdate
+import qshot.entities.qgrid
 import qshot.qgrid.delegates
 import qshot.config_tasks as config_tasks
 
@@ -99,13 +100,13 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('shot_title',      'Shot\nTitle',        'str', False, {'hidden':not SOLAN}),
 		            ('length_edit',     'Edit\nLength',       'int', False, {'columnGroup': 'Reel Cut Data', 'textColor': lengthColor}),
 		            ('sched_date',    'Shoot\nDate', 'datetime', False,      {'wordwrap': not SOLAN,
-		                                                                     'cellClass':task_cell.TaskDateCell2,
+		                                                                     'cellClass': prdate.TaskDateCell2,
 		                                                                     'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
 		                                                                     'width':80}),
 		            ('shoot_week',      'Week\nShoot',     'int',      False, {'hidden': not SOLAN,
 		                                                                     'private': not SOLAN,
-		                                                                     'cellClass': qshot.qgrid.cell.HideZeroCell}),
+		                                                                     'cellClass': qshot.entities.qgrid.HideZeroCell}),
 		            ('step',            '\nStep',             'str', False, {'hidden':True, 'textColor': stepText}),
 		            ('version',         '\nVersion',          'str', False, {'hidden':True, 'textColor': versionText}),
 
@@ -192,8 +193,6 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 				c.tooltip = str(c)
 
 	def insert_task_columns(self, insert_after): # move to super
-		print 'CutPage Task Columns disabled'
-		return
 		steps = config_tasks.get_steps('Cut', self.projectname)
 		i = [i for i,x in enumerate(self._columns_config) \
 		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]

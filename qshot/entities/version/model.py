@@ -288,13 +288,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 	@property
 	def errors(self):
-		if not self._errors:
-			return []
-		err = sorted(self._errors.split(';;'))
-		for i, e in enumerate(err):
-			if e.startswith('#'):
-				err[i] = e[3:]
-		return err
+		return _extract_error_list(self)
 
 	@property
 	def filetypes(self):
@@ -327,6 +321,16 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			'__i3oi230j':   '2jseikwj',
 			'render_passes':self._render_passes and self._render_passes.split(',') or []})
 		return data
+
+def _extract_error_list(version):
+	if not version['_errors']:
+		return []
+	err = sorted(version['_errors'].split(';;'))
+	for i, e in enumerate(err):
+		if e.startswith('#'):
+			err[i] = e[3:]
+	return err
+
 
 ##		data['filetypes'] = data.pop('filetypes')
 ##		data['errors'] = data.pop('_errors')

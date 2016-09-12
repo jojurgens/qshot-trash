@@ -1,7 +1,9 @@
 from qshot.qt import Qg, Qc, Qt
+from qshot.qt import QtGui, QtCore, Qt
 import qshot
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
+import qshot.lib.helpers as h
 import qshot.gui.pages.sidebar as sidebar
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.pages.sidebar_seqlist as sidebar_seqlist
@@ -98,25 +100,31 @@ class SideBar(shot_sidebar.SideBar):
 		self.accordions['status'] = ADD('status', 'Status', self.boxes['status'], False)
 
 		# ----------------------------------------------------------------------
+
 		# render date
-		if NEW_BOXES:
-			self.boxes['dates'] = task_sidebar_box.DateBox2(self)
-			accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
+		self.boxes['dates'] = task_sidebar_box.DateBox2(self)
+		accordions['dates'] = ADD('dates', 'Dates', boxes['dates'], False)
+
+		# ----------------------------------------------------------------------
+
+		# errors
+		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
+		box = ErrorBox(self, values=errors,
+		                                      objectName = self._WIDGETNAMEX+'/box/errors',)
+		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
+		accordions['errors'] = ADD('errors', 'Errors', box, False)
+		self.boxes['errors'] = box
 
 		# ----------------------------------------------------------------------
 
 		# filetype
-		if NEW_BOXES:
-			filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
-			                  ' AND retired = 0 GROUP BY _filetypes')\
-			                   % self.config_page['project']['id'])
-			filetypes = sqh.execute(filetypes_query)
-			filetypes = sorted([x['_filetypes'] for x in filetypes])
-			self.boxes['filetypes'] = FileTypeBox(self, values=filetypes,
-			                                      objectName = self._WIDGETNAMEX+'/box/filetypes',)
-			accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
+		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
+		self.boxes['filetypes'] = FileTypeBox(self, values=filetypes,
+	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',)
+		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
 
 		# ----------------------------------------------------------------------
+
 		# tasks
 		boxes['tasks'] = sidebar.Box_TaskFilters(self,
 		                                         entity_type = self.page_type,
@@ -124,7 +132,7 @@ class SideBar(shot_sidebar.SideBar):
 		                                         config_page = self.config_page,
 		                                         objectName = self.objectName()+'/TaskFilters')
 		accordions['tasks'] = ADD('tasks', 'Tasks', boxes['tasks'], False)
-		self.accordions['tasks'].setTitle('Shot Tasks')
+		accordions['tasks'].setTitle('Shot Tasks')
 
 
 	def _after_build(self):
@@ -143,6 +151,8 @@ class SideBar(shot_sidebar.SideBar):
 		filters = super(SideBar, self).get_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
+
+		filters['conditions'] = {'operator':'all', 'conditions': []}
 
 		steps = self.boxes['step'].listWidget.selectedItems()
 		# needs to be lowercased; shown capitalized in gui
@@ -166,17 +176,22 @@ class SideBar(shot_sidebar.SideBar):
 			   and self.boxes['status'].hidePurgedCheckbox.isChecked():
 				filters['status'] = 'NOT PURGED'
 
-		if NEW_BOXES:
-			dates = self.boxes['dates'].get_filters()
-			if dates:
-				filters['conditions'] = dates
+		# dates
+		dates = self.boxes['dates'].get_filters()
+		if dates:
+			filters['conditions']['conditions'].append(dates)
 
-			filetypes = self.boxes['filetypes'].get_filters()
-			if filetypes:
-				if 'conditions' in filters:
-					filters['conditions']['conditions'].append(filetypes)
-				else:
-					filters['conditions'] = filetypes
+		# filetypes
+		filetypes = self.boxes['filetypes'].get_filters()
+		if filetypes:
+			filters['conditions']['conditions'].append(filetypes)
+
+		errors = self.boxes['errors'].get_filters()
+		if errors:
+			filters['conditions']['conditions'].append(errors)
+
+		if not filters['conditions']['conditions']:
+			filters.pop('conditions')
 		return filters
 
 
@@ -208,23 +223,53 @@ class FileTypeBox(sidebar.FilterBox):
 		else:
 			return {}
 
-##	def build(self):
-##		super(FileTypeBox, self).build()
-##		self.hidePurgedCheckbox = Qg.QCheckBox('Hide purge/omit')
-##		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-##		self.hidePurgedCheckbox.clicked.connect(
-##		    lambda *x: self.signal_box_changed_2015.emit())
-##
-##	def save_settings(self):
-##		settings = {'hide_purged': self.hidePurgedCheckbox.isChecked()}
-##		super(FileTypeBox, self).save_settings(settings)
-##
-##	def apply_settings(self):
-##		super(FileTypeBox, self).apply_settings()
-##		settings = self.get_saved_settings()
-##		if 'hide_purged' in settings:
-##			qth.setValue(self.hidePurgedCheckbox, settings['hide_purged'], True)
+	@classmethod
+	def fetchValues(self, project_id):
+		filetypes_query = (('SELECT _filetypes FROM Version WHERE project_id=%s'
+	                      ' AND retired = 0 GROUP BY _filetypes')\
+	                       % project_id)
+		filetypes = sqh.execute(filetypes_query)
+		filetypes = sorted([x['_filetypes'] for x in filetypes])
+		return filetypes
 
+
+class ErrorBox(sidebar.FilterBox):
+	def get_filters(self):
+		values = [x.text() for x in self.listWidget.selectedItems()]
+		if values:
+			for i, x in enumerate(values):
+				if x == 'Missing Frames':
+					values[i] = 'Missing%Frames'
+			return {'conditions': [['_errors', 'contains', values]],
+			        'operator': 'any'}
+		else:
+			return {}
+
+	@classmethod
+	def fetchValues(self, project_id):
+		filetypes_query = (('SELECT _errors FROM Version WHERE project_id=%s'
+	                      ' AND _errors IS NOT NULL AND _errors!=""'
+		                  ' GROUP BY _errors')\
+	                       % project_id)
+		result = sqh.execute(filetypes_query)
+
+		errors = []
+		for err in result:
+			errors.extend([x for x in err['_errors'].split(';;') if x])
+		errors = sorted([x[3:] for x in errors])
+		errors_clean = []
+		for err in errors:
+			if 'Fullres/proxy different lengths' in err:
+				err = 'Fullres/proxy different lengths'
+			if err.startswith('Missing ') and (err.endswith(' frames') or err.endswith(' frame')):
+				errors_clean.append('Missing Frames')
+			else:
+				errors_clean.append(err)
+
+		filtervalue = h.list_unique(errors_clean, preserve_order=True)
+		if len(filtervalue)==1:
+			return filtervalue[0]
+		return filtervalue
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',

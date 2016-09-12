@@ -60,7 +60,7 @@ else:
 
 	elif TEST_DB:
 		# Jo's Qvisten machine
-		mysql_hostname = 'stasjon70'
+		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
 		mysql_port = 3306

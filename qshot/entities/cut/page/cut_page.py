@@ -8,7 +8,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 import qshot
 qshot.NO_SPLASHSCREEN = True
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, set_windows_app_id
 
 if __name__=='__main__':
 	APP = QtGui.QApplication([])
@@ -33,7 +33,8 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.separator as sep
 import qshot.apps.conform.load_edl as load_edl
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
-from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
+import qshot.entities.cut.page.cut_toolbar as cut_toolbar
+#from qshot.gui.pages.details_widgets import TagWidget, DictionaryCompleter
 TM_IMPORT = round(time.time()-TM_TOTAL, 3)
 
 
@@ -74,20 +75,30 @@ class Page(shot_page.Page):
 		pass
 
 	def filterData(self, filters):
+		self.load(filters=None, caller='filterData')
+		return
 		import qshot.entities.cut.page.cut_page as kuk
 		reload(kuk)
 		filtered = kuk.filterData(self, **filters)
 		if filtered is not False:
 			self.GRID._afterLoad(filtered,
-						              caller='filterData',
-						              emit_selection_changed=False)
+			                     caller='filterData',
+			                     emit_selection_changed=False)
 
 	def load(self, filters=None, caller=''):
-		data = load_edl.load('x', None, load_tasks=True)
+		projectname, edl = self.filterBar.reel_combo.currentEdl()
+		if not edl:
+			self.clear()
+			return
+		data = load_edl.load(projectname, edl, load_tasks=True)
+
 		self.GRID._afterLoad(data,
 				                  caller='CutPage.load',
 				                  emit_selection_changed=False)
 		self._orig_data = self.ENTITY_LIST2
+
+	def reloadGrid(self, *args, **kwargs):
+		self.load()
 
 	def get_info(self, length_key=''):
 		return super(Page, self).get_info('length_edit')
@@ -95,10 +106,10 @@ class Page(shot_page.Page):
 	def build(self):
 		super(Page, self).build()
 
-		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags')
-		injectWidget_notePanel(self, tagWidget)
+##		tagWidget = TagEditPanel(self.widget, self.config_page, 'Shot Tags', MEGA=self.APP)
+##		injectWidget_rightSidebar(self, tagWidget)
 
-		self.filterBar = FilterWidget(self.widget)
+		self.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
 		self.filterBar.filters_changed.connect(self.filterData)
 
 		layout = self.page_layout.grid_mainLayout
@@ -109,8 +120,8 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-from qshot.api.scratch import expand_shotname
-def filterData(page, ok, errors, not_fin, text):
+def filterData(page, ok, errors, not_fin, text, **swallow):
+	from qshot.api.scratch import expand_shotname
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
@@ -152,68 +163,16 @@ def filterData(page, ok, errors, not_fin, text):
 
 
 
-class FilterWidget(QtGui.QWidget):
-	filters_changed = QtCore.Signal(dict)
-	def __init__(self, parent):
-		super(FilterWidget, self).__init__(parent)
-		self.setContentsMargins(0,0,0,0)
-		lay = QtGui.QHBoxLayout()
-		lay.setContentsMargins(0,0,0,0)
-		self.setLayout(lay)
-		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
-		lay.addWidget(QtGui.QLabel('Select Reel: '))
-		self.reel_combo = QtGui.QComboBox()
-		lay.addWidget(self.reel_combo)
-
-		self.searchLine = ClearableLineEdit()
-		self.searchLine.setDelay(0.1)
-		self.searchLine.setPlaceholderText('Search...')
-		self.searchLine.setMaximumWidth(180)
-		def addadadad(text):
-			if text not in ('q0','q00','s0','s00'):
-				self.emitChanged()
-		self.searchLine.textEditedDelayed.connect(self.emitChanged)
-		lay.addWidget(self.searchLine)
-
-		self.cb_all       = QtGui.QRadioButton('All ')
-		self.cb_ok        = QtGui.QRadioButton('Ok ')
-		self.cb_errors    = QtGui.QRadioButton('Errors ')
-		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
-		self.cb_all.setChecked(True)
-		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-
-		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-			lay.addWidget(cb)
-			#cb.setChecked(True)
-			cb.setFocusPolicy(Qt.NoFocus)
-			cb.clicked.connect(self.emitChanged)
-
-		lay.addWidget(QtGui.QLabel('Filter This'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Filter That'))
-		lay.addWidget(QtGui.QComboBox())
-		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
-		lay.addWidget(QtGui.QComboBox())
-
-	def emitChanged(self, *x):
-		filters = {
-			'ok':      self.cb_ok.isChecked(),
-			'errors':  self.cb_errors.isChecked(),
-			'not_fin': self.cb_not_fin.isChecked(),
-			'text':     self.searchLine.text()
-		}
-		self.filters_changed.emit(filters)
 
 
 
 class TagEditPanel(QtGui.QWidget):
-	from qshot.gui.pages.details_widgets \
-		 import TagWidget as _TagWidget, DictionaryCompleter as _DictionaryCompleter
-	def __init__(self, parent, config_page,
-		         label='',
-		         fixedHeight=70):
+	from qshot.gui.tagEditor2 import TagEditor as _TagWidget
+	from qshot.gui.tagEditor2 import TagCompleter as _DictionaryCompleter
+	def __init__(self, parent, config_page, label='', fixedHeight=70, MEGA=None):
 		super(TagEditPanel, self).__init__(parent)
+		self.APP = MEGA
 		lay = QtGui.QVBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		lay.setContentsMargins(0,0,0,0)
@@ -224,7 +183,7 @@ class TagEditPanel(QtGui.QWidget):
 			lay.addWidget(self.label)
 ##		self.setTitle('Shot Tags')
 
-		tagWidget = self._TagWidget()
+		tagWidget = self._TagWidget(self)
 		lay.addWidget(tagWidget)
 
 		# tags completer
@@ -233,7 +192,8 @@ class TagEditPanel(QtGui.QWidget):
 		tags = api_cache.Tags.get('Shot', project_id)
 
 		tagWidget.setCompleter(
-			self._DictionaryCompleter(tags, self))
+			self._DictionaryCompleter(tags, self, MEGA, 'Shot'))
+		# words, parent, APP, entity_type
 		tagWidget.minimumCompletionLength = 1
 		self.widget = tagWidget
 
@@ -254,27 +214,44 @@ def injectWidget_notePanel(page, widget, separator=True):
 
 #import qshot.qt.window2 as qt_window
 class CutListWindow(QtGui.QMainWindow):
-	def __init__(self):
+	# hacks for making GuiConfig work
+	project = None
+	_unMaximisedSize = None
+
+
+	def __init__(self, app):
 		super(CutListWindow, self).__init__(None)#app_id = qshot.__id__)
+		self.APP = app
 		tm = time.time()
-		self.config_global = main_config.Config(self,
-		                                        standalone=True,
-		                                        app_id=('qshot', 'CutListWindow'))
+		self.config_global = main_config.Config(self, APP=app)
 		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform')
 		self.setWindowIcon(qicons.qshot.cut.QIcon)
+		set_windows_app_id('CutListWindow')
+
+		self._actions = {}
+		self._actions['playSelected'] = QtGui.QAction(self)
+		self._actions['playSelected'].setShortcut("Space")
+		self._actions['playSelected'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=True))
+		self._actions['playAll'] = QtGui.QAction(self)
+		self._actions['playAll'].setShortcut("Ctrl+Space")
+		self._actions['playAll'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=False))
+		self.addAction(self._actions['playSelected'])
+		self.addAction(self._actions['playAll'])
+
 
 	def build(self):
-		ARGS = {
-			#'project': qshot.gui.main._DEFAULT_PROJECTS['knutsen'],
-			'app_id': qshot.__id__,
-			'config_global': self.config_global}
+		from qshot._config._default_projects import default_projects
 
 		tm = TM = time.time()
-		self.page = Page(None, projectname='knutsen',
-		                 project=main_config._DEFAULT_PROJECTS['knutsen'],
-		                 **ARGS)
+		self.page = Page(None,
+		                 projectname='hakkebakke',
+		                 project=default_projects['hakkebakke'],
+		                 MEGA = self.APP,
+		                 config_global = self.config_global)
 		scheme.applyScheme(self.page.widget)
 		self.page.build()
 		#page.widget.show()
@@ -301,11 +278,18 @@ class CutListWindow(QtGui.QMainWindow):
 	def restoreDefaults(self):
 		self.config_global.restore()
 
+	def current_page(self):
+		return self.page
+
+
 def standaloneCutlist():
 	tm_build = time.time()
 	#
 	tm_build = time.time()
-	gui = CutListWindow()
+
+	app = ConformApp(app=None, widget=None, projectname='', errorlogger='')
+	gui = CutListWindow(app=app)
+	app.window = gui
 	#gui.show()
 	QtGui.QApplication.processEvents()
 	tm_build = round(time.time()-TM_TOTAL, 3)
@@ -322,9 +306,60 @@ def standaloneCutlist():
 	print 'Total      ', round(time.time()-TM_TOTAL, 3)
 	return gui
 
+
+
+import _qshot_core
+class ConformApp(_qshot_core.Application):
+	__id__ = ('qshot', 'ConformApp')
+##	def __init__(self, app, widget, project, what,
+##	             seqs=None, shots=None):
+##		self._initial_args = {'project':project,
+##		                      'WHAT': what,
+##		                      'seqs': seqs,
+##		                      'shots': shots}
+##		super(BatchGuiApp, self).__init__(app, widget)
+##		self.__dict__.update(self._initial_args)
+##		del(self._initial_args)
+##		#isinstance(self, _qshot_core.Application)
+##
+##
+##	def build_gui(self):
+##		self.qapplication()
+##		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
+##		                     seqs=self.seqs, shots=self.shots)
+##		self.window.accepted.connect(self.run)
+##
+##	def compile_command(self):
+##		values = self.window.getValues()
+##		if self.WHAT=='export_movie_dialog':
+##			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
+##			commands = [[pyscript, str(values)]]
+##			return commands
+##		else:
+##			import qshot.entities.version.scan_folders_command_4 as cmd
+##			commands = cmd.scan_versions_command(self.shots, values['steps'],
+##			                                     self.project['code'], execute=False)
+##			return commands
+##
+##	def _validate_command(self):
+##		if self.WHAT=='export_movie_dialog':
+##			if self.window.outputSettings.path().lower().startswith('c:'):
+##				return self.show_question(('Your output folder appears to be on your local C drive. '
+##				                           'This will probably not work, as the movie conversion will '
+##				                           'be run on the renderfarm.\nAre you sure you want to continue?'))
+##		return True
+##
+##	def run(self):
+##		commands = self.compile_command()
+##		if not self._validate_command():
+##			return
+##
+##		self.window.processWidget.setCommands(commands)
+##		self.window.processWidget.run()
+####		self.window.info.show()
+
 if __name__=='__main__':
 	#app = QtGui.QApplication([])
 	#app.processEvents()
-
 	gui = standaloneCutlist()
 	sys.exit(APP.exec_())

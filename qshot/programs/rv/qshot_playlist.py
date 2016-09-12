@@ -5,6 +5,7 @@ PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
+                               quicktime_TEMP_HACK2=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""
@@ -254,16 +255,17 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'hello-2sd2': '23-dmk'
 			})
 
-		elif PAGE_TYPE == 'Cut': # 2.3.7 CutPage
+		elif PAGE_TYPE == 'Cut':
 			if e['shotname'] == 'None':
 				continue
+			mov = 'G:\hakkebakke\editorial\sequences\%s\shots\comp\%s_comp.mov' % (e['seqname'],e['shotname'])
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e['version_latest'],
 			    'code':    e['shotname'],
-			    'cut_in':  e['conform_source_in'],
-			    'cut_out': e['conform_source_out'],
-			    'source':  e['version_latest']['path_proxy'],
+			    'cut_in':  e['edit_source_in'],
+			    'cut_out': e['edit_source_out'],
+			    'source':  mov,#e['version_latest']['path_proxy'],
 			    'audio':   '',#e['audio'],
 			    'audio_offset_frames': 0,#e['audio_offset'],
 			    'hello-2sd2': '7879872'

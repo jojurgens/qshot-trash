@@ -240,7 +240,7 @@ CONFIG = _(
                 Sequence = ('animatic', 'shoot', 'cleanup', 'vfx', 'comp'),
                 Shot     = ('animatic', 'xsheet', 'shoot', 'editorial', 'denoise', 'cleanup', 'vfx', 'comp', 'textless'),
                 Asset    = ('design', 'qvisten_build', 'pedri_build'),
-                Cut      = ('light','render', CLEAN, 'comp', 'offline'),
+                Cut      = ('shoot', CLEAN, 'comp', 'offline'),
                 ),
 
             status = _(

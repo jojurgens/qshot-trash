@@ -472,7 +472,8 @@ class EntityPage_Gui(object):
 			                                 config_page = self.config_page,
 			                                 #is_subtab = self.is_subtab,
 			                                 view_controller = self.CONTROLLER,
-			                                 toolbarParentPage = self, # 2016-01-23 # e38378973
+			                                 toolbarParentPage = self, # 2016-01-23 # e38378973,
+			                                 MEGA = self.APP
 			                                 ) # todo: self.classes
 		else:
 			import qshot.gui.toolbar3 as tb3

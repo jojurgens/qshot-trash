@@ -61,13 +61,15 @@ class DetailsForm(details.Details):
 		path = lineEdit.text()
 		if parent:
 			path = os.path.dirname(path)
+		if not os.path.exists(path):
+			path = os.path.join(self.current_entity['path_root'] , path)
 		if os.path.exists(path):
 			if path.startswith('//'):
 				path = path.replace('/','\\')
 			os.startfile(path)
 		else:
 			QtGui.QMessageBox.critical(self, u'Error',
-		                           ('Could not find file/folder.'),
+		                           (u'Could not find file/folder.\n%s'%s),
 			                       QtGui.QMessageBox.Ok)
 
 

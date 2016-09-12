@@ -87,12 +87,18 @@ def get_dates(files=None, epochs=None):
        'last': datetime.datetime(2014, 5, 5, 18, 58, 38),
        'newest': datetime.datetime(2014, 5, 7, 16, 12, 25, 2),
        'oldest': datetime.datetime(2014, 5, 5, 18, 58, 38)}
+
+	This fucntion either takes a list of file paths, or a list of epochs -
+	as returned by ``os.path.getmtime``
     """
 	# epochs = list of file's epochs, as returned by os.path.getmtime
 	if not files and not epochs:
 		raise ValueError('Neither files or epochs specified')
 	elif files and epochs:
 		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
+	if files and not epochs and isinstance(files[0], (int,long)):
+		epochs = files
+		files = None
 
 	datetimes = []
 	epochs = epochs or []
@@ -133,6 +139,54 @@ def get_dates(files=None, epochs=None):
     }
 	return yeah
 
+
+##def get_dates2(files):
+##	"""Similar to ``get_dates``, but uses ``scandir.DirEntry`` instances, which already contain stats``"""
+##
+##	# epochs = list of file's epochs, as returned by os.path.getmtime
+##	if not files and not epochs:
+##		raise ValueError('Neither files or epochs specified')
+##	elif files and epochs:
+##		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
+##
+##	datetimes = []
+##	epochs = epochs or []
+##
+##	#f, d, t = None, None, None
+##	if files:
+##		for f in files:
+##			epochs.append(os.path.getmtime(f))
+##			#datetimes.append(dt.datetime.combine(dt.datetime(*tm[0:3]),
+##			#	                             dt.time(*tm[3:7])))
+####	else:
+####		epochs =
+####		for d in dates:
+####			localtimes.append(time.localtime(d))
+####	#else:
+####	#	raise ValueError('files and dates not spei')
+##	for t in epochs:
+##		datetimes.append(epoch_to_datetime(t))
+##	#del(f, d, t)
+##
+##	datetimes_sorted = sorted(datetimes)
+##	dict_by_day = {}
+##	# number of frames rendered per day
+##	for d in datetimes:
+##		date = str(d).split(' ')[0]
+##		dict_by_day.setdefault(date, 0)
+##		dict_by_day[date] += 1
+##
+##	yeah = {
+##        'oldest': datetimes_sorted[0],
+##        'newest': datetimes_sorted[-1],
+##        'first':  datetimes[0],
+##        'last':   datetimes[-1],
+##        'days':   dict_by_day,
+##	    #'checked':dt.datetime.now(),
+##        'age_difference': datetimes_sorted[-1]-datetimes_sorted[0],
+##	    'datetimes':  datetimes
+##    }
+##	return yeah
 
 def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
              suffix_past='ago', suffix_future='from now'):
