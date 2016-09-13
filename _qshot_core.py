@@ -330,7 +330,7 @@ class Application(object):
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None, *x, **xx):
+	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
 		#self._log.debug('')
 		from qshot.qt import QtCore
@@ -362,8 +362,9 @@ class Application(object):
 			popup = pop.PopupMessageWidget(parent)
 			popup.showMessage(message, timeout=timeout)
 			if point is not None:
-				point = parent.mapFromGlobal(point)
-				popup.updatePosition(point=point)
+				if point is True:
+					point = parent.mapFromGlobal(point)
+					popup.updatePosition(point=point)
 			else:
 				popup.updatePosition(underMouse=True)
 			self.THINGS['popupThing'] = popup

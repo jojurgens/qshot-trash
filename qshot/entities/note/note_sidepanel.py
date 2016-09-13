@@ -393,9 +393,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
-		self.widgets.update({
-				'button_close_note': self.box.gui.button_close_note,
-				'button_reopen_note': self.box.gui.button_reopen_note})
+##		for thing in (self.__dict__, self.box, self.box.gui, self.widgets):
+##			thing.update({
+##			    'newNote_subject': self.newNoteBox.f_subject,
+##				'newNote_content': self.newNoteBox.f_content})
 
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
