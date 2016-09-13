@@ -118,3 +118,6 @@ default_projects = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 }
+
+for x in default_projects.values():
+	x['ID'] = {'code':x['code'],'id':x['id']}

@@ -34,6 +34,9 @@ class open_takefolder(qshot.Command):
 		else:
 			entity = self.parent.first.sourcedata
 
+		if entity['entity_type'] == 'Cut': # CutPage hack 38292
+			entity = entity['shot']
+
 		if entity['entity_type'] == 'Shot':
 			from qshot.api.find import fancyfind
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
@@ -203,6 +206,7 @@ def submit_pushcrop(menu): # 2.37 pushCrop
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
+	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
@@ -227,51 +231,52 @@ def _create_take_action(menu):
 	menu.addSeparator()
 
 
-	qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
+	if is_shot:
+		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 
-	dragonMenu = QtGui.QMenu(menu)
-	if dragonMenu:
-		dragonMenu.setTitle("Dragonframe")
-		dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
-		qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
-			           lambda *x: launch_dragonframe(menu),
-			           qicons.apps.dragon_head16)
-		qth.makeAction(dragonMenu, u'Force Open Shot in DragonFrame',
-			           lambda *x: kill_dragonframe(menu),
-			           qicons.actions.kill)
+		dragonMenu = QtGui.QMenu(menu)
+		if 1:
+			dragonMenu.setTitle("Dragonframe")
+			dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
+			qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
+				           lambda *x: launch_dragonframe(menu),
+				           qicons.apps.dragon_head16)
+			qth.makeAction(dragonMenu, u'Force Open Shot in DragonFrame',
+				           lambda *x: kill_dragonframe(menu),
+				           qicons.actions.kill)
 
-		qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
-			           lambda *x: launch_xsheet(menu),
-			           qicons.qshot.xsheet)
+			qth.makeAction(dragonMenu, 'Open Xsheet in DragonFrame',
+				           lambda *x: launch_xsheet(menu),
+				           qicons.qshot.xsheet)
 
-		qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
-			           lambda *x: launch_xsheet(menu, True),
-			           qicons.actions.kill)
+			qth.makeAction(dragonMenu, u'Force Open Xsheet in DragonFrame',
+				           lambda *x: launch_xsheet(menu, True),
+				           qicons.actions.kill)
 
-		qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
-			           lambda *x: launch_xsheet(menu, None, True),
-			           qicons.qshot.xsheet)
-		menu.addMenu(dragonMenu)
+			qth.makeAction(dragonMenu, u'Open Xsheet in Text Editor',
+				           lambda *x: launch_xsheet(menu, None, True),
+				           qicons.qshot.xsheet)
+			menu.addMenu(dragonMenu)
 
 
-	shootMenu = QtGui.QMenu(menu)
-	if shootMenu:
-		shootMenu.setTitle('Shoot')
-		menu.addMenu(shootMenu)
+		shootMenu = QtGui.QMenu(menu)
+		if 1:
+			shootMenu.setTitle('Shoot')
+			menu.addMenu(shootMenu)
 
-		qth.makeAction(shootMenu, "Rotate",
-		               lambda *x: menu.signal_command.emit('ROTATE:180', {}),
-		               icon = qicons.actions.undo_grey_16)
-		shootMenu.addSeparator()
+			qth.makeAction(shootMenu, "Rotate",
+		                   lambda *x: menu.signal_command.emit('ROTATE:180', {}),
+		                   icon = qicons.actions.undo_grey_16)
+			shootMenu.addSeparator()
 
-		qth.makeAction(shootMenu, 'Approve Shoot',
-		               lambda *x: emit_command('approve_shoot_command'),
-		               qicons.shotgun.apr)
+			qth.makeAction(shootMenu, 'Approve Shoot',
+		                   lambda *x: emit_command('approve_shoot_command'),
+		                   qicons.shotgun.apr)
 
-		qth.makeAction(shootMenu, 'Finish Shoot',
-		                     lambda *x: emit_command('finish_shoot_command'),
-		                     qicons.qshot.sg_task)
-	menu.addSeparator()
+			qth.makeAction(shootMenu, 'Finish Shoot',
+		                         lambda *x: emit_command('finish_shoot_command'),
+		                         qicons.qshot.sg_task)
+		menu.addSeparator()
 
 	#solan_search_for_comp_versions(menu)
 

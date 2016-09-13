@@ -73,7 +73,7 @@ class Window(Qg.QDialog):
 		self.processWidget = process_dialog.ProcessWidget(self,
 		                                                  commands=None,
 		                                                  showProgressBar=False,
-		                                                  showReport=True)
+		                                                  showReport=False)
 		self.processWidget.setSizePolicy(Qg.QSizePolicy.Expanding,
 		                                 Qg.QSizePolicy.Expanding)
 		#self.processWidget.setStyleSheet('background-color:pink')
@@ -359,7 +359,6 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		vbox.addWidget(self.customPath)
 		self._onChecked()
 
-
 	def _onChecked(self, *x):
 		outType = self.outputType()
 		self.customPath.setText('')
@@ -370,7 +369,6 @@ class _OutputSettingsWidget(Qg.QGroupBox):
 		elif outType == 'dailies':
 			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
 			                        % dt.datetime.now().strftime('%Y-%m-%d'))
-
 
 	def outputType(self):
 		outType = 'editorial'

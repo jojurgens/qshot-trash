@@ -238,7 +238,10 @@ if 1:
 				else:
 					value = data[numcol].get_sort_value('assignees', '')
 			else:
-				value = data[numcol].get('value_sort', data[numcol]['value'])
+				# this fails if set_data hasn't run yet:
+				## value = data[numcol].get('value_sort', data[numcol]['value'])
+				# let's assume that value_sort is always set, not sure if it is
+				value = data[numcol].get('value_sort')
 				#print value, data[numcol]['value'], data[numcol]['value_display']
 
 				if column['name'] == 'version_latest' and value is None: # hach hack hack

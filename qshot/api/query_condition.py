@@ -137,6 +137,8 @@ def do_condition(E, condition):
 					clause = field==values[0]
 				elif comparison =='is_not':
 					clause = NOT(field==values[0])
+				elif comparison =='contains':
+					clause = field.like('%'+values[0]+'%')
 				else:
 					raise FilterError("Unsupported comparison operator: '%s'"%comparison)
 

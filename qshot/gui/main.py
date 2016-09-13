@@ -424,6 +424,8 @@ class QshotWindow(qtwindow.MainWindow):
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
+			if hasattr(self, '_imageViewer') and self._imageViewer.isVisible():
+				self._imageViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
 
@@ -437,8 +439,8 @@ class QshotWindow(qtwindow.MainWindow):
 		    ('Ctrl+Space', lambda: self.cmd_play(),     'Play all in Rv'),
 		    ('Space',      lambda: self.cmd_play(True), 'Play selected in Rv'),
 
-		    ('`',      lambda: self._hideThings(),   'Only show shit'),
-		    ('|',      lambda: self._hideThings(),   'Only show shit'), # same as ` on Norwegian keyboards
+		    ('`',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'),
+		    ('|',      lambda: self._hideThings(),   'Toggle showing bottom and right panels'), # same as ` on Norwegian keyboards
 
 		    ('Ctrl+Left',  lambda: hotkey_pressed('Ctrl+Left'),  'Previous Something'),
 		    ('Ctrl+Right', lambda: hotkey_pressed('Ctrl+Right'), 'Next Something'),
@@ -577,10 +579,6 @@ class QshotWindow(qtwindow.MainWindow):
 
 		if hasattr(self, 'url_field'):
 			self.url_field.setText('p=%s'%project['id'])
-
-		if self.projectname=='solan':
-			self.gui.pageLink_Take.show()
-			self.gui.pageLinkSep_Take.show()
 
 		self.signal_project_changed.emit(project)
 	setProject = set_project

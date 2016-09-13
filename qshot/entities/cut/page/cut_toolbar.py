@@ -25,18 +25,19 @@ class ToolBar(ToolBar):
 		self.add_spacer(20,1,False)
 		self.add_play_button(None, self.mainLayout, label='Play All')
 		self.add_play_selected_button(None, self.mainLayout, label='Play Selected')
-		self.add_play_quicktime_button(None, self.mainLayout, label='Play Quicktime')
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc
 			reloadButtn = self.APP.build_reload_button()
 			layout.addWidget(reloadButtn)
-##		self.play_button = q.QPushButton('Play Selected')
-##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
-##		layout.addWidget(self.play_button)
-##		self.play_button.clicked.connect(lambda x: self.play.emit())
+			wingButtn = self.APP.build_wing_button()
+			layout.addWidget(wingButtn)
 
-		if qshot.EXECUTABLE == 'hiero' or 'qshot-dev' in __file__:
+		self.add_spacer(20,1,False)
+		self.playQuicktimeCheckBox = q.QCheckBox('Play Quicktime')
+		layout.addWidget(self.playQuicktimeCheckBox)
+
+		if qshot.EXECUTABLE == 'hiero':# or 'qshot-dev' in __file__:
 			self.add_spacer(20,1,False)
 			self.hieroButton = q.QPushButton('Build Reel')
 			self.hieroButton.setIcon(qicons.logos.hiero.getQIcon())
@@ -79,9 +80,9 @@ class ToolBar(ToolBar):
 
 class ReelCombo(q.QComboBox):
 	signal_reelChanged = QtCore.Signal(str)
-	def __init__(self, parent, app_id=None):
+	def __init__(self, parent, MEGA):
 		super(ReelCombo, self).__init__(parent)
-		self._app_id = app_id
+		self.APP = MEGA
 		self.addItem('')
 		for project, name, edl in cut_page.EDLS:
 			self.addItem(name.replace('_',' '))
@@ -104,21 +105,14 @@ class ReelCombo(q.QComboBox):
 			return [cut_page.EDLS[index-1][0], cut_page.EDLS[index-1][2]]
 
 	def saveSettings(self):
-		qsettings = QtCore.QSettings(*self._app_id)
+		qsettings = QtCore.QSettings(*self.APP.__id__)
 		qsettings.setValue('ReelComboIndex', self.currentIndex())
 
 	def restoreSettings(self):
-		qsettings = QtCore.QSettings(*self._app_id)
+		qsettings = QtCore.QSettings(*self.APP.__id__)
 		selectedReel = qsettings.value('ReelComboIndex', None)
-		if selectedReel is None:
-			import socket
-			# grini hack
-			hostname = socket.gethostname()
-			if socket.gethostbyname(hostname).split('.')[1] == '2':
-				selectedReel = 1
-			else:
-				selectedReel = 2
-		self.setCurrentIndex(selectedReel)
+		if selectedReel:
+			self.setCurrentIndex(selectedReel)
 
 
 class _OptionsMenu(q.QMenu):
@@ -136,52 +130,56 @@ class _OptionsMenu(q.QMenu):
 
 
 
-class FilterWidget(q.QWidget):
+class FilterWidget(QtGui.QWidget):
 	filters_changed = QtCore.Signal(dict)
-	#signal_reelChanged = QtCore.Signal(dict)
-
-	def __init__(self, parent, app_id):
+	loadEdl = QtCore.Signal()
+	def __init__(self, parent, MEGA):
 		super(FilterWidget, self).__init__(parent)
+		self.APP = MEGA
 		self.setContentsMargins(0,0,0,0)
-		lay = q.QHBoxLayout()
+		lay = QtGui.QHBoxLayout()
 		lay.setContentsMargins(0,0,0,0)
 		self.setLayout(lay)
 		#self.filterBar.setStyleSheet('background-color:rgb(50,50,50)')
 
-		lay.addWidget(q.QLabel('Select Reel: '))
-		self.reel_combo = ReelCombo(self, app_id)
-		self.reel_combo.signal_reelChanged.connect(self.emitChanged)
+		lay.addWidget(QtGui.QLabel('Select Reel: '))
+		self.reel_combo = ReelCombo(self, self.APP)
+		self.reel_combo.signal_reelChanged.connect(self.loadEdl)
 		lay.addWidget(self.reel_combo)
 
 		self.searchLine = ClearableLineEdit()
 		self.searchLine.setDelay(0.1)
 		self.searchLine.setPlaceholderText('Search...')
 		self.searchLine.setMaximumWidth(180)
-		def addadadad(text):
-			if text not in ('q0','q00','s0','s00'):
-				self.emitChanged()
-		self.searchLine.textEditedDelayed.connect(self.emitChanged)
+		self.searchLine.enterKeyPressed.connect(self.emitChanged)
+		self.searchLine.setToolTip("""
+Search for any cut matching given reel frame number, <br>
+or for shots by name, using wildcards or various shorter forms. <br>
+For example:<br>
+<pre>1 1, 1 2, etc
+q1, s1, q1_s1, q1s1, q1 s1
+q00*
+q00*_s001*
+s*.1
+q02*_s001
+*s001*
+q001*_s001*""")
+
 		lay.addWidget(self.searchLine)
 
-		self.cb_all       = q.QRadioButton('All ')
-		self.cb_ok        = q.QRadioButton('Ok ')
-		self.cb_errors    = q.QRadioButton('Errors ')
-		self.cb_not_fin   = q.QRadioButton('Not Final ')
-		self.cb_all.setChecked(True)
-		#self.cb_head_tail = q.QCheckBox('Head/Tail ')
-
-		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-			lay.addWidget(cb)
-			#cb.setChecked(True)
-			cb.setFocusPolicy(Qt.NoFocus)
-			cb.clicked.connect(self.emitChanged)
+##		self.cb_all       = QtGui.QRadioButton('All ')
+##		self.cb_ok        = QtGui.QRadioButton('Ok ')
+##		self.cb_errors    = QtGui.QRadioButton('Errors ')
+##		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+##		self.cb_all.setChecked(True)
+##		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+##
+##		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
+##			lay.addWidget(cb)
+##			#cb.setChecked(True)
+##			cb.setFocusPolicy(Qt.NoFocus)
+##			cb.clicked.connect(self.emitChanged)
 		qth.createSpacer(lay, 1, 1, True)
-##		lay.addWidget(q.QLabel('Filter This'))
-##		lay.addWidget(q.QComboBox())
-##		lay.addWidget(q.QLabel('Filter That'))
-##		lay.addWidget(q.QComboBox())
-##		lay.addWidget(q.QLabel('Ding Dong Daddy'))
-##		lay.addWidget(q.QComboBox())
 
 	def emitChanged(self, *x):
 		projectname, edl = self.reel_combo.currentEdl()
@@ -199,13 +197,4 @@ class FilterWidget(q.QWidget):
 			'not_fin': self.cb_not_fin.isChecked(),
 			'text':     self.searchLine.text()
 		}
-
-##	def _emitReelChanged(self, reel):
-##		filters = {
-##		    'reel':    reel,
-##			'ok':      self.cb_ok.isChecked(),
-##			'errors':  self.cb_errors.isChecked(),
-##			'not_fin': self.cb_not_fin.isChecked(),
-##			'text':     self.searchLine.text()
-##		}
-##		self.signal_reelChanged.emit(filters)
+		self.filters_changed.emit(filters)

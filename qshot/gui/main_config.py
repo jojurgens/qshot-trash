@@ -121,6 +121,12 @@ class Config(DictMixin):
 			settings.pop('initial_page', None)
 			settings['last_version_used'] = qshot.__version__.split(' ')[0]
 
+
+
+
+		settings.pop('initial_page', None)
+
+
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 
@@ -253,6 +259,8 @@ class Config(DictMixin):
 
 
 	def save_pages(self, qsettings):
+		if not hasattr(self._parent, 'pages'):
+			return
 		page_settings = qsettings.value('pages')
 		if not page_settings:
 			page_settings = self.pages

@@ -162,6 +162,7 @@ def DO_VERSION_BANG(e, proxy=True):
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
+                               quicktime_TEMP_HACK2=False,
                                PAGE_TYPE=None, STEP=None, OPTIONS=None,
                                STEP_when_called_from_another_script=None):
 	"""Extracts Rv playlist data from a list of Shot or Version entities"""

@@ -734,7 +734,10 @@ class Controller(QtCore.QObject):
 		else:
 			qsettings = self._qsettings()
 			settings = dict((k, qsettings.value(k)) for k in qsettings.allKeys())
-			if self._name=='HACK SHIT-Note/HACK SHIT' and '2.6.2 hack' not in settings:
+			if self._name in ('HACK SHIT-Note/HACK SHIT','hakkebakke-Version/hakkebakke')\
+			   and '2.6.3 hack' not in settings:
+				settings = {}
+			if '-Cut/' in self._name and '2.6.3 hack' not in settings:
 				settings = {}
 		# set defaults if first load
 
@@ -796,6 +799,10 @@ class Controller(QtCore.QObject):
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
 		if self._name=='HACK SHIT-Note/HACK SHIT':
 			qsettings.setValue('2.6.2 hack', 'fuck you')
+
+		if self._name in ('HACK SHIT-Note/HACK SHIT','hakkebakke-Version/hakkebakke')\
+		   or '-Cut/' in self._name:
+			qsettings.setValue('2.6.3 hack', 'fuck you')
 		qsettings.endGroup()
 
 

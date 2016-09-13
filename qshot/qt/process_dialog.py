@@ -151,9 +151,9 @@ class ProcessWidget(QtGui.QWidget):
 
 		if num > 1:
 			self.addLine(self.output, '<br><br><br><br>', True)
-		self.addLine(self.output, ('</font><font color=red>"%s" %s </font>'
+		self.addLine(self.output, ('</font><font color=yellow>"%s" %s </font>'
 		                           % (self._executable, ' '.join(command))), True)
-		self.addLine(self.output, '<font color=black><br>', True)
+		self.addLine(self.output, '<font color=white><br>', True)
 
 # ------------------------------------------------------------------------------
 		# DO IT!
@@ -203,6 +203,7 @@ class ProcessWidget(QtGui.QWidget):
 
 
 if __name__ == '__main__':
+
 	if len(sys.argv)>1:
 		print '"' + '" "'.join(sys.argv)+'"'
 		from sys import stderr, stdout
@@ -216,6 +217,7 @@ if __name__ == '__main__':
 		#stdout.flush()
 		sys.exit(0)
 	else:
+		from qshot.qt.darkscheme import applyScheme
 		commands = []# [[__file__, x] for x in list('abcdefg')]
 		ffmpegdir = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin"
 		#ffmpeg = unicode(r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg\bin")
@@ -236,6 +238,7 @@ if __name__ == '__main__':
 		#commands = [[__file__, '-arg1', x, '-arg2', x+x] for x in list('ABCDEFG')]
 		app = QtGui.QApplication([])
 		ui = ProcessWidget(None, commands, ffmpegdir+'\\ffmpeg.exe')
+		applyScheme(ui)
 		ui.resize(700,600)
 		ui.show()
 		sys.exit(app.exec_())

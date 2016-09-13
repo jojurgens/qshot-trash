@@ -40,7 +40,7 @@ else:
 			TEST_DB = False
 		# =================================================
 	# Jo's home machine
-	if os.getenv('USERDOMAIN', '').lower() == 'kn2ut': # joju at home
+	if os.getenv('USERDOMAIN', '').lower() == 'knut': # joju at home
 		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
@@ -60,7 +60,7 @@ else:
 
 	elif TEST_DB:
 		# Jo's Qvisten machine
-		mysql_hostname = 'stasjon70'
+		mysql_hostname = 'localhost'
 		mysql_user = 'root'
 		mysql_password = 'a'
 		mysql_port = 3306

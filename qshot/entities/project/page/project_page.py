@@ -5,6 +5,7 @@ import qshot.gui.pages.entity_page
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu
 import qshot.lib.qpath.pathstr as pathstr
+import qshot.projectpaths.fix_paths as fix_paths
 #import qshot.entities.project.page.project_toolbar as project_toolbar
 
 from qshot.loggers import register_logger
@@ -159,7 +160,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if len(entities)>20:
 			sdafad21sd = ('files','movies')[what=='movie']
 			QtGui.QMessageBox.warning(self.page_layout.gui.tabWidget_2, u'Warning',
-			    'Opening %i %s may not be such a great idea.' % (len(rows), sdafad21sd),
+			    'Opening %i %s may take a while.' % (len(rows), sdafad21sd),
 			    QtGui.QMessageBox.Ok)
 			return
 
@@ -171,6 +172,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		for entity in entities:
 			thing = Path([entity['path_root'], entity['path_movie']][what=='movie'])
+			thing = fix_paths.join_projectdir(entity['path_root'], thing)
 			if not thing:
 				self.show_error('No %s has been registered for this project'%what, 'Error')
 

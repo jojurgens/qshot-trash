@@ -47,11 +47,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##				            lambda: tits.menu_clear_assets(self),
 ##				            icon = qicons.actions.clear_small)
 ##			self.addSeparator()
-
-		self.makeAction("Load All Shots in Sequence",
-	                    self.load_siblings,
-	                    icon = qicons2.arrow.thin_down_12,
-		                tooltip = qhelp.shot_load_all_shots_in_seq)
+		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
+		if is_shot:
+			self.makeAction("Load All Shots in Sequence",
+			                self.load_siblings,
+			                icon = qicons2.arrow.thin_down_12,
+			                tooltip = qhelp.shot_load_all_shots_in_seq)
 
 		if self.first.sourcedata['project'].get('technique').lower()=='stop motion':
 			self.addSeparator()
@@ -64,20 +65,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.setup_path_actions()
 		self.addSeparator()
 
-		editMenu = self.addActions_editShot()
-		editMenu.addSeparator()
-		if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
-			makeAction(editMenu, "Move to Purgatory",
-				       self.purge,
-				       qicons2.actions.kill,
-				       tooltip = qhelp.purge_shot,
-		                enabled=qshot.LOCATION!='external')
+		if is_shot:
+			editMenu = self.addActions_editShot()
+			editMenu.addSeparator()
+			if self.selectedEntities()[0]['projectname'] == 'hakkebakke':
+				makeAction(editMenu, "Move to Purgatory",
+					       self.purge,
+					       qicons2.actions.kill,
+					       tooltip = qhelp.purge_shot,
+					        enabled=qshot.LOCATION!='external')
 
-		makeAction(editMenu, "Delete Shot",
-		           self.retire,
-		           qicons2.actions.kill,
-		           tooltip = qhelp.delete_shot,
-		                enabled=qshot.LOCATION!='external')
+			makeAction(editMenu, "Delete Shot",
+				       self.retire,
+				       qicons2.actions.kill,
+				       tooltip = qhelp.delete_shot,
+				            enabled=qshot.LOCATION!='external')
 
 
 	def setup_version_actions(self):

@@ -6,6 +6,7 @@ SAVED_NEW = []
 import os, sys, time
 import datetime as dt
 import socket
+import warnings
 
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -21,14 +22,18 @@ if 'maya' not in sys.executable:
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
-NEW_FUCKSHITTERS = []
+FASTWALK = True
+
 import qshot
 from qshot.config import FEATURE, COMMERCIAL
 from qshot.lib.qpath import Path
 from qshot.sql.model import Version
 import qshot.api._base as api
 import qshot.entities.version.version as qversion
-import qshot.lib.qpath.imseq as qpath_imseq
+if FASTWALK:
+	import qshot.lib.qpath.imseq_fast as qpath_imseq
+else:
+	import qshot.lib.qpath.imseq as qpath_imseq
 import qshot.sql.model as m
 import qshot.thumbnail
 
@@ -42,10 +47,28 @@ FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
 
 EMPTY_DIRS = []
 TOO_SHORT = []
+TIMING = {}
+NEW_FUCKSHITTERS = []
+
+def _timing(func):
+	def wrapper(*args, **kwargs):
+		funcname = str(func).split(' ')[1]
+		tm = time.time()
+		result = func(*args, **kwargs)
+		TIMING.setdefault(funcname, {'calls': 0, 'time': 0})
+		TIMING[funcname]['calls'] += 1
+		TIMING[funcname]['time'] += time.time()-tm
+		return result
+	return wrapper
 
 PRINT(__file__    , flush=False)
 PRINT(sys.argv[1:], flush=True)
 
+def _debug_raise(message):
+	#raise DeprecationWarning(message)
+	warnings.warn(message)
+
+@_timing
 def CODE(projectname, step, shotname, path):
 	path = unicode(path.replace('\\','/'))
 	if step=='[step]':
@@ -72,10 +95,11 @@ def CODE(projectname, step, shotname, path):
 
 ##		if layer=='main' and not versiondir[-1].isdigit()\
 ##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
-##			print  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
+##			pr int  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
 
 	return versiondir, code, layer
 
+@_timing
 def extract_layer_name(projectname, step, shotname, path, versiondir):
 	if step not in ('render','color2d') and versiondir.startswith('v') and len(versiondir)==4:
 		# comp only has v00x as folder name
@@ -150,7 +174,7 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 ##	versions = Version.find(Version.shot_id.in_([25734, 25735, 25729, 25731, 25763, 25730]),
 ##	                        Version.step=='render')
 ##	for v in versions:
-##		print CODE('odd', 'render', v.shotname, v.path_base)
+##		pr int CODE('odd', 'render', v.shotname, v.path_base)
 
 ##if __name__=='__main__':
 ##	versions = Version.find(Version.projectname=='knutsen',
@@ -159,10 +183,10 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 ##		versiondir, code, layer = CODE(v.projectname, v.step, v.code[:13], v.path_base)
 ##
 ##		if v.layer != layer:
-##			print v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
+##			pr int v.shot.code, versiondir.ljust(20), v.layer.ljust(15), '>', layer
 ##			v.layer = layer
 ##		if v.code != code:
-##			print v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
+##			pr int v.shot.code, versiondir.ljust(20), v.code.ljust(15), '>',  code
 ##			v.code != code
 ##	Version.commit()
 
@@ -194,22 +218,27 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 
 # ------------------------------------------------------------------------------
 class SearchShotFolder(object):
+	EMPTY_DIRS = EMPTY_DIRS
+	TOO_SHORT = TOO_SHORT
+	TIMING = TIMING
+	NEW_FUCKSHITTERS = NEW_FUCKSHITTERS
+
 	def __init__(self, step, shot,
 	             projectdir='',
 	             renderdir='',
 	             path_template='',
 	             subdirs=False,
 	             metadata = None,):
-		self.step = step
-		self.shot = shot
-		self.shotname = shot.code
-		self.project = shot.project
-		self.projectname = shot.project.code
-		self.seqname = shot.seqname
-		self.versions = []
-		self.renderdir = ''
+		self.step          = step
+		self.shot          = shot
+		self.shotname      = shot.code
+		self.project       = shot.project
+		self.projectname   = shot.project.code
+		self.seqname       = shot.seqname
+		self.versions      = []
+		self.renderdir     = ''
 		self.path_template = ''
-		self.subdirs = subdirs
+		self.subdirs       = subdirs
 		self.metadata_qube = metadata
 
 		self.metadata = {'projectname':   self.projectname,
@@ -226,11 +255,12 @@ class SearchShotFolder(object):
 			return self.renderdir
 		else:
 			if self.shot.path_root:
-				# removed; it's in scan_folders2
-				# breakpoint 2015-12
-				PRINT('NotImplementedError: Shot.path_root')
+				# TODO: Should we have an option to set the root directly on shots?
+				# Only in use on knerten, but expected by shot_menu.setup_path_actions
+				PRINT('NotImplementedError: Shot.path_root') # breakpoint 2015-12
 			else:
 				if not self.path_template:
+					# Use template system to get the render output path - eg G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/VERSION/q001.0_s004.0_comp_VERSION.%04d.jpeg
 					tpl = qversion.get_path_template(self.projectname,
 					                                 self.seqname,
 					                                 self.shotname,
@@ -238,8 +268,8 @@ class SearchShotFolder(object):
 					                                 projectdir=self.project.path_root)
 					self.path_template = tpl
 				renderdir = self.path_template.replace('\\','/').split('/VERSION/')[0]
-				#if self.step == 'light':
-				#	renderdir = renderdir.replace('output_render','output_light')
+				self.metadata['path_template'] = self.path_template
+				#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		renderdir = Path(renderdir)
 		if not renderdir.exists():
@@ -262,76 +292,96 @@ class SearchShotFolder(object):
 
 
 	def find_versions_on_disk(self,
-	                          cut_in = None,
-	                          cut_out = None,
 	                          minimum_length = 1, # project config
 	                          get_dates=True,
-	                          get_size=True,
-	                          prnt=True):
+	                          get_size=True):
 
 		# find children of the main render folder. This ought to be the versions
 		#renderdir, render_subdirs = self.find_versiondirs()+
 		renderdir = self.get_renderdir()
 		if not renderdir:
 			return None
-		render_subdirs = renderdir.dirs()
+		render_subdirs = renderdir.dirs() # where exactly do we do name matching - maybe have project hooks
 
 		args = locals().copy()
 		del(args['self'])
 
-		self.versions, self.files = find_versions_on_disk(
-		    self.step, metadata=self.metadata, **args)
+		self.versions, self.files = find_versions_on_disk(self.step,
+		                                                  metadata=self.metadata, **args)
 		return self.versions
 
+
+@_timing
 def	find_versions_on_disk(step,
-                             render_subdirs,
-                             metadata=None,
-                             cut_in = None,
-                             cut_out = None,
-                             minimum_length = 1, # project config
-                             get_dates=True,
-                             get_size=True,
-                             prnt=True,
-                             exclude_filetypes=None,
-                             **swallow):
+                          render_subdirs,
+                          metadata=None,
+                          minimum_length = 1, # dbconfig
+                          get_dates=True,
+                          get_size=True,
+                          exclude_filetypes=None,
+                          **swallow):
+	""" For example: ::
+
+	  {'exclude_filetypes': None,
+	   'get_dates': True,
+	   'get_size': True,
+	   'metadata': {'cut_in': 1562,
+	  	            'cut_out': 1650,
+	  	            'path_template': '',
+	  	            'projectname': u'hakkebakke',
+	  	            'seqname': u'q001.0',
+	  	            'shotname': u'q001.0_s004.0',
+	  	            'step': 'comp'},
+	   'minimum_length': 1,
+	   'prnt': True, # not in use
+	   'render_subdirs': [Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/backup'),
+	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001'),
+	  	                  Path(u'G:/hakkebakke/footage/q001.0/shots/q001.0_s004.0/output_comp/v001 - Copy')],
+	   'step': 'comp'}
+	"""
+	for k in ('cut_in','cut_out','prnt'):
+		if swallow.get(k):
+			_debug_raise('Deprecated argument to find_versions_on_disk: %s' % k)
 
 	if not render_subdirs:
 		return [], []
-
 	if isinstance(render_subdirs, basestring):
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
-	fileversions = []
 
+	fileversions = []
 	for i, subdir in enumerate(render_subdirs): # loop through the renderdirs that were discovered by find_versiondirs()
-		PRINT('\nscanning %i of %i subdirs: %s' \
-		    % (i+1, len(render_subdirs), subdir), flush=True)
+		PRINT('    scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir), flush=True)
+
 		if not subdir.exists():
 			PRINT('Missing folder: %s' % subdir, flush=True)
 			continue
-		files = subdir.files()
+
+		tm = time.time()
+		files = get_subdir_files(subdir)
 
 		if not files:
-			# Add to list of too short imseqs. This isnt't returned; deal with it yourself
+			# Add to list of empty folders. This isnt't returned - handle it however you like
 			PRINT('empty: '+subdir, flush=True)
 			EMPTY_DIRS.append(subdir)
 			continue
 
 		# extract image sequences from list of files
 		imseqs = qpath_imseq.extract_sequences(files,
-		                                       minimum_length=minimum_length,
-		                                       get_size=get_size,
-		                                       get_date=get_dates,
-		                                       exclude_filetypes=exclude_filetypes)
+		                                       minimum_length = minimum_length,
+		                                       get_size = get_size,
+		                                       get_date = get_dates,
+		                                       exclude_filetypes = exclude_filetypes)
 
 		if not imseqs:
-			#PRINT('no imseqs found (%i files)'  % len(files)flush=)
+			#PR INT('no imseqs found (%i files)'  % len(files)flush=)
 			continue
 		fileversion = extract_filesystem_version(imseqs, step, metadata)
 
 		if fileversion:
+##			_check_version_errors(fileversion, step)
 			fileversions.append(fileversion)
-			message = ('%i files - fullres: %i, proxy: %i' \
+			message = ('    - %i files - fullres: %i, proxy: %i' \
 			           % (len(files),
 			              fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			              fileversion._proxy   and len(fileversion._proxy[0].files)   or 0))
@@ -353,7 +403,17 @@ def	find_versions_on_disk(step,
 
 	return fileversions, files
 
+@_timing
+def get_subdir_files(subdir):
+	if FASTWALK:
+		import qshot.lib.qpath._scandir.scandir as scandir
+		scanner = scandir.scandir(subdir)
+		files = [x for x in scanner]
+	else:
+		files = subdir.files()
+	return files
 
+##@_timing
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
@@ -367,7 +427,7 @@ def extract_filesystem_version(imseqs, step='',
 	'''
 	# TODO: Handle multiple versions per folder?
 
-	#_debug(str(locals())) unicode!
+##	_debug(str(locals())) unicode!
 	if not imseqs:
 		raise ValueError('no imseqs')
 
@@ -375,7 +435,11 @@ def extract_filesystem_version(imseqs, step='',
 		raise TypeError('imseqs')
 
 	# Make sure that all passed file belong to the same folder
-	parentdirs = [os.path.dirname(imq.files[0]) for imq in imseqs]
+	if FASTWALK:
+		parentdirs = [os.path.dirname(imq.files[0].path) for imq in imseqs]
+	else:
+		parentdirs = [os.path.dirname(imq.files[0]) for imq in imseqs]
+
 	if len(set(parentdirs))>1:
 		raise ValueError('All image sequences must belong to the same folder')
 	del(parentdirs, imq)
@@ -384,7 +448,10 @@ def extract_filesystem_version(imseqs, step='',
 	if isinstance(imseqs[0], basestring):
 		raise TypeError('Expected list of image sequences; got list of strings')
 
-	name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
+	if FASTWALK:
+		name = os.path.basename(os.path.dirname(imseqs[0].files[0].path))
+	else:
+		name = os.path.basename(os.path.dirname(imseqs[0].files[0]))
 
 	if step in ('light', 'render'):
 		if extract_passes:
@@ -399,28 +466,43 @@ def extract_filesystem_version(imseqs, step='',
 			beauty = [imseqs[0]] # damnit
 		version = qversion.FileSystemVersion('code', 'name',
 		                                     beauty, render_passes,
-		                                     metadata=metadata)
+		                                     metadata = metadata,
+		                                     FASTWALK = FASTWALK)
 
 	else:
 		version = qversion.FileSystemVersion('CODE', name, imseqs,
-		                                     metadata=metadata)
+		                                     metadata=metadata,
+		                                     FASTWALK = FASTWALK)
 
-	if not version.equal_length: # all imseqs inside folder are same length
-		# TODO: Missing frames when length mismatch
-		version.errors.append('#1:Fullres/proxy different length')
-##	if version.missing_frames:
-##		version.errors.append('#1:Missing frame (%i)'%len(version.missing_frames))
-	if version.overshoot and 'animatic' not in step: # imseq longer than length specifiedin metadata
-		version.errors.append('#2:Too many frames')
-
-	# solan/pelle hack
-	for i, e in enumerate(version.errors):
-		if e == '#2:Missing proxy':
-			if version.filetypes==['png']:
-				version.errors[i] = '#5:Missing fullres'
 
 	return version
 
+##def _check_version_errors(version, step):
+##	"""Collect SOME of the errors on the ImSeq instance. This Is a mess"""
+##	if not version.equal_length: # all imseqs inside folder are same length
+##		# TODO: Missing frames when length mismatch
+##		version.errors.append('#1:Fullres/proxy different length')
+##
+####	if version.missing_frames:
+####		version.errors.append('#1:Missing %i frames' % len(version.missing_frames))
+##
+##	# version.overshoot tells us imseq is longer than length specified in metadata,
+##	# but that's just gonna give too many errors due to handles etc, so skip it
+####	if version.overshoot and 'animatic' not in step:
+####		version.errors.append('#2:Too many frames')
+##
+##	if version.metadata['projectname']=='hakkebakke' and step=='comp':
+##		# hakkebakke hack
+##		if 'exr' not in version.filetypes:
+##			version.errors.append('#5:Missing exr')
+##	else:
+##		# solan/pelle hack
+##		for i, e in enumerate(version.errors):
+##			if e == '#2:Missing proxy':
+##				if version.filetypes==['png']:
+##					version.errors[i] = '#5:Missing fullres'
+
+@_timing
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	id_passes, render_passes, beauty = None, None, None
@@ -476,6 +558,9 @@ if __name__=='__main__':
 
 ##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
 ##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
+
+
+##@_timing
 def _path_banana(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -495,7 +580,7 @@ def _path_banana(projectdir, path_full):
 	return path_root, path_base
 
 
-
+@_timing
 def save_versions(projectdir,
                   versions_on_disk,
                   db_versions = None,
@@ -509,12 +594,12 @@ def save_versions(projectdir,
                   take = None,
                   master = False,
                   commit = True):
-	# print '\n'.join(v.path_full for v in versions_on_disk)
+	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
 
-	PRINT(u'save_versions(**'+unicode(locals())+')',
-          error_text='save_versions(**UNICODE ERROR)',
-          flush=True)
+##	PRINT(u'save_versions(**'+unicode(locals())+')',
+##          error_text='save_versions(**UNICODE ERROR)',
+##          flush=True)
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -548,17 +633,23 @@ def save_versions(projectdir,
 			if (name,code,layer) == (None, None, None):
 				name, code, layer = CODE(v.metadata['projectname'], step,
 				                         v.metadata['shotname'], v.path_base)
-			db_version = Version(code = code,
-			                     name = name,
-			                     layer = layer,
-			                     step = step,
-			                     project = project,
-			                     sequence = sequence,
-			                     shot = shot,
-			                     take = take)
+			db_version_args = dict(code = code,
+			                       name = name,
+			                       layer = layer,
+			                       step = step,
+			                       project = project,
+			                       sequence = sequence,
+			                       shot = shot,
+			                       take = take)
+			db_version = Version(**db_version_args)
 			db_version.__NEW__ = True
 			db_versions_new.append(db_version)
 			NEW_FUCKSHITTERS.append(db_version)
+
+			print ("CREATE VERSION: code='{code}', layer='{layer}', step='{step}',"
+			       " project='{project.code}', shot='{shot.code}', take={take}").format(**db_version_args)
+			del(db_version_args)
+
 			if commit:
 				Version.session.add(db_version)
 		else:
@@ -593,7 +684,7 @@ def save_versions(projectdir,
 			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
-				#print str(v.dates['newest']).split('.')[0] , str(db_version.newest)
+				#pr int str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
 			if str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
@@ -617,11 +708,12 @@ def save_versions(projectdir,
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				if value:
-					if db_version[key] != ','.join(value):
-						db_version[key] = value
-				elif db_version[key] is not None:
-					db_version[key] = None
+				#if value:
+				if db_version[key] != ','.join(value)\
+				   and not (not db_version[key] and not value):
+					db_version[key] = value
+				#elif db_version[key] is not None:
+				#	db_version[key] = None
 			else:
 				value_db = db_version[key];SARDIN=key,value
 				if value_db != value:
@@ -632,8 +724,9 @@ def save_versions(projectdir,
 
 		if UPDATES and db_version.id:
 			keys_values = ['%s=%s' % (key,value) for (key,value) in sorted(UPDATES)]
-			PRINT('[SCAN_VERSIONS] Updated %s' % db_version, flush=False)
-			PRINT('[SCAN_VERSIONS]     %s' % ', '.join(keys_values), flush=True)
+			if not db_version.__NEW__:
+				PRINT('UPDATED %s' % db_version, flush=False)
+			PRINT('    %s' % ', '.join(keys_values), flush=True)
 
 	versions = db_versions_new + db_versions_updated
 	if not versions:
@@ -644,15 +737,15 @@ def save_versions(projectdir,
 		Version.session.commit()
 	SAVED_NEW.extend(db_versions_new)
 
-	if db_versions_new:
-		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
+##	if db_versions_new:
+##		PRINT('\n'.join(['[SCAN_VERSIONS] Created %s' % v for v in db_versions_new]), flush=True)
 
 	return db_versions_new, db_versions_updated
 
-
+@_timing
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
-		return
+		return # project specific hack - odd
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -660,11 +753,6 @@ def set_master(versions, step, take=None, commit=False):
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-##	if 'q666' in versions[0].code:
-##		return
-	# Why THE FUCK did  do this?
-	#if 'q098.0' in versions[0].code:
-	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')
@@ -689,7 +777,7 @@ def set_master(versions, step, take=None, commit=False):
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			if main_versions:
-				PRINT('set_master: All master layer versions are urge/omit; use last one: %s' % v, flush=True)
+				PRINT('set_master: All master layer versions are purge/omit; use last one: %s' % v, flush=True)
 				# silly man, maybe there ISNT any main folder - knutsen q087.0_s029.0
 				main_versions[0].master = True
 				if commit:
@@ -811,7 +899,7 @@ q071.0_s005.0_render_main-amandaPass
 ####	versions
 
 
-
+@_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
 	project = api.resolve('Project', projectname)
@@ -854,6 +942,8 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 	return found_versions
 
 MORE_THAN_ONE = []
+
+@_timing
 def scan_shot(project,
               shot,
               step,
@@ -864,6 +954,15 @@ def scan_shot(project,
               metadata = None,
               ):
 	"""Search a single shot for new versions of given step (anim, render, comp) etc"""
+	printdata = locals().copy()
+	for k in ('project', 'shot'):
+		if not isinstance(printdata[k], basestring):
+			try:
+				printdata[k] = printdata[k]['code']
+			except:
+				pass
+	print ("scan_shot(project='{project}', shot='{shot}, step={step})").format(**printdata)
+	# --------------------------------------------------------------------------
 	tm = time.time()
 
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
@@ -880,7 +979,6 @@ def scan_shot(project,
 	# do the scan
 	scanner = SearchShotFolder(step, shot, metadata=metadata)
 	versions_on_disk = scanner.find_versions_on_disk()
-
 
 	if not versions_on_disk:
 		PRINT('No versions on %s' % shot, flush=True)
@@ -909,10 +1007,11 @@ def scan_shot(project,
 	db_versions_new, db_versions_updated = \
 	    save_versions(project.path_root, versions_on_disk, db_versions,
 	                  step=step, project=project, sequence=shot.sequence, shot=shot)
-	for v in db_versions_new + db_versions_updated:
-		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
-	PRINT('Updated Qshot versions on %s %s in %s seconds' \
-	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
+##	for v in db_versions_new + db_versions_updated:
+##		PRINT('%s %s, %s files' % (v, v.newest, v.length), flush=True)
+##
+##	PRINT('Updated Qshot versions on %s %s in %s seconds' \
+##	      % (shot.code, step, round(time.time()-tm,1)), flush=True)
 
 	if callable(callback_after):
 		callback_after(shot, db_versions)
