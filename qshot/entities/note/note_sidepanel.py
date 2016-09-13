@@ -38,6 +38,8 @@ def qvBoxLayout(parent, objectName):
 	return lay
 
 class NoteEngineSomething(object):
+	"""This is set on App as self._notes"""
+	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteEngineSomething'
 
 	def __init__(self, app):
@@ -99,6 +101,14 @@ class NoteEngineSomething(object):
 		note.commit()
 		return note.extract()
 
+	def paste_note(self, linked_entity, data,
+	               callback=None, error_callback=None):
+		# should use context for this maybe?
+		import qshot.api.note as api_note
+
+		data[linked_entity['entity_type'].lower()+'s'] = [linked_entity]
+		note = api_note.create(**data)
+		return note
 
 
 class NoteWidget(note_widgets._NoteWidget):

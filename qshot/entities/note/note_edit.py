@@ -35,6 +35,7 @@ def _hideEvent_(class_, slef, event):
 	event.ignore()
 
 
+
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -202,109 +203,57 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def copy_note(self):
 		self._log.info('')
-		import socket
-		alvaro = socket.gethostname().lower() in ('sm05', 'stasjon70')
 
-		def do_it():
-			if not self._note_values:
-				QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
-								              QtGui.QMessageBox.Ok)
-				return
-			self._copied_note = {
-				'subject': self.gui.f_subject_edit.text(),
-				'content': self.gui.f_content_edit.toPlainText(),
-				'type':   'todo',
-				'author': qshot.LoggedInUser.name.capitalize(),
-				'step':   self.gui.combo_step.get_value(),
-				'attachments': self._note_values['attachment']}
+		if not self._note_values:
+			QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
+		                                  QtGui.QMessageBox.Ok)
+			return
 
-			if self.gui.button_type_sticky.isChecked():
-				self._copied_note['type'] = 'sticky'
-			elif self.gui.button_type_info.isChecked():
-				self._copied_note['type'] = 'comment'
+		data = dict((x, self._note_values.get(x))
+	                for x in ('subject','content','type', 'step', 'attachments'))
 
-			try:
-				clipboard = QtGui.QApplication.clipboard()
-				text = u'{subject}\n{content}'.format(**self._copied_note)
-				clipboard.setText(text)
-			except:
-				if alvaro:
-					QtGui.QMessageBox.information(self, 'Goddamn',
-										          'Tell Jo that the clipboard error ocurred',
-										          QtGui.QMessageBox.Ok)
+		clipboard = QtGui.QApplication.clipboard()
+		text = u'{subject}\n{content}'.format(**data)
+		clipboard.setText(text)
 
-			from qshot import Path
-			copied_note = self._copied_note.copy()
-			if copied_note['step'] and not isinstance(copied_note['step'], basestring):
-				# FIXED THAT GODDAMN COPY/PASTE BUG (i hope)
-				copied_note['step'] = copied_note['step'].code
-			pastefile = Path.gettempdir().mkfile('qshot_note_paste')\
-				.write(copied_note, pickle=True)
+		from qshot import Path
+		#copied_note = self._copied_note.copy()
+		if not isinstance(data['step'], basestring):
+			copied_note['step'] = copied_note['step']['code']
 
-			check_paste = pastefile.read(pickle=True)
-			if check_paste != copied_note:
-				qshot.DEBUG['copy_note'] = copied_note
-				print Exception('saved paste doesnt match copied note')
-		try:
-			do_it()
-		except Exception as err:
-			if alvaro:
-				qshot.lib.debug.show_stacktrace(self, err)
+		pastefile = Path.gettempdir().mkfile('qshot_note_paste').write(data, pickle=True)
+
+		check_paste = pastefile.read(pickle=True)
+		if check_paste != data:
+			raise qshot.QshotError('saved paste doesnt match copied note')
 
 
 	def paste_note(self):
 		self._log.info('')
-		import qshot.sql.model as m # lazy import
+		import note_sidepanel
+		isinstance(self.APP.notes, note_sidepanel.NoteEngineSomething)
 
-		def do_it():
-			from qshot import Path, DEBUG
-			debughack = []
+		paste = Path.gettempdir() / 'qshot_note_paste'
+		if not paste.exists():
+			QtGui.QMessageBox.warning(self, 'Paste what?',
+		                              'Could not find any paste data',
+		                              QtGui.QMessageBox.Ok)
+			return
+		data = paste.read(pickle=True)
 
-			paste = Path.gettempdir() / 'qshot_note_paste'
-			debughack.append(0)
-			if not paste.exists():
-				QtGui.QMessageBox.warning(self, 'Paste what?',
-								          'Could not find any paste data',
-								          QtGui.QMessageBox.Ok)
-				return
-			data = paste.read(pickle=True)
-			debughack.append(1); DEBUG['paste_note']= locals()
+		attachments = data.pop('attachments')
+		# linked_entity, data, step, callback=None, error_callback
+		note = self.APP.notes.paste_note(self.linked_entity, data)
+		self.JUST_SHUT_THE_FUCK_UP = True
+		self._reload_grid_after_save(creating_new=True, note=note, step=note.step)
+		self.JUST_SHUT_THE_FUCK_UP = False
 
-			import qshot.api.note as api_note
-			attachments = data.pop('attachments')
-			debughack.append(2); DEBUG['paste_note']=locals()
+		if attachments:
+			for att in attachments:
+				path = att[-1]['thumbnail_source']
+				self._on_received_drop(path)
 
-			data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
-			debughack.append(3); DEBUG['paste_note']=locals()
-
-			note = api_note.create(**data)
-			debughack.append(4); DEBUG['paste_note']=locals()
-
-			m.Note.commit()
-			debughack.append(5); DEBUG['paste_note']=locals()
-
-			step = ''
-			if hasattr(self, '_copied_note'):
-				step = self._copied_note['step']
-			self._reload_grid_after_save(True, note, step)
-			debughack.append(6); DEBUG['paste_note']=locals()
-
-			if attachments:
-				for att in attachments:
-					path = att[-1]['thumbnail_source']
-					self._on_received_drop(path)
-					debughack.append(7); DEBUG['paste_note']=locals()
-
-			self.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
-			debughack.append(8); DEBUG['paste_note']=locals()
-
-		try:
-			do_it()
-		except Exception as err:
-			qshot.lib.debug.show_stacktrace(self, err)
-
-
-	def __gui():pass
+		self.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
@@ -421,8 +370,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._log.debug('')
 		if self.JUST_SHUT_THE_FUCK_UP:
 			return
-		self.isCreating()
-		self.isEditing()
+		__isCreating = self.isCreating()
+		__isEditing = self.isEditing()
+		__isCreating = self.isCreating()
+		__isEditing = self.isEditing()
 		if self.isCreating() or self.isEditing():
 			reply = QtGui.QMessageBox.question(self,
 						                       'Unsaved changes',
