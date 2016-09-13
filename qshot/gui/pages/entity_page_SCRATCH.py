@@ -91,7 +91,7 @@ if 1:
 		if self.note_widget and self.note_widget.width() > 10:
 			self._loadManager.loadNotes(sourcedata)
 
-		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
+		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self._loadManager.loadCutInfo(sourcedata)
 
 		if self.movie_view and self.movie_view.isVisible():
@@ -220,11 +220,11 @@ def addActivityTab(page, TAB, showDuplicateButton=True):
 		import qshot.apps.activity.activity_gui as gui
 		reload(gui)
 		if showDuplicateButton:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
 			                         config_page=page.config_page,
 			                         app=page.APP)
 		else:
-			widget = gui.ActivityTab(TAB, addTabCallback=addTab, 
+			widget = gui.ActivityTab(TAB, addTabCallback=addTab,
 			                         config_page=page.config_page,
 			                         app=page.APP)
 

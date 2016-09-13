@@ -280,6 +280,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def current_page(self):
 		return self.page
+	currentPage = current_page
 
 
 def standaloneCutlist():
@@ -308,9 +309,9 @@ def standaloneCutlist():
 
 
 
-import _qshot_core
-class ConformApp(_qshot_core.Application):
-	__id__ = ('qshot', 'ConformApp')
+import qshot.application
+class ConformApp(qshot.application.QshotApp):
+	__id__ = ('qshot', 'ConformApp-2')
 ##	def __init__(self, app, widget, project, what,
 ##	             seqs=None, shots=None):
 ##		self._initial_args = {'project':project,

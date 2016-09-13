@@ -25,7 +25,6 @@ class ToolBar(ToolBar):
 		self.add_spacer(20,1,False)
 		self.add_play_button(None, self.mainLayout, label='Play All')
 		self.add_play_selected_button(None, self.mainLayout, label='Play Selected')
-		#self.add_play_quicktime_button(None, self.mainLayout, label='Play Quicktime')
 
 		if 'qshot-dev' in __file__:
 			import qshot.gui.misc as misc
@@ -33,11 +32,6 @@ class ToolBar(ToolBar):
 			layout.addWidget(reloadButtn)
 			wingButtn = self.APP.build_wing_button()
 			layout.addWidget(wingButtn)
-##		self.play_button = q.QPushButton('Play Selected')
-##		self.play_button.setIcon(qicons.film.play_smallArrow_darktheme.getQIcon())
-##		layout.addWidget(self.play_button)
-##		self.play_button.clicked.connect(lambda x: self.play.emit())
-
 
 		self.add_spacer(20,1,False)
 		self.playQuicktimeCheckBox = q.QCheckBox('Play Quicktime')
@@ -173,26 +167,18 @@ q001*_s001*""")
 
 		lay.addWidget(self.searchLine)
 
-		self.cb_all       = QtGui.QRadioButton('All ')
-		self.cb_ok        = QtGui.QRadioButton('Ok ')
-		self.cb_errors    = QtGui.QRadioButton('Errors ')
-		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
-		self.cb_all.setChecked(True)
-		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
-
-		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
-			lay.addWidget(cb)
-			#cb.setChecked(True)
-			cb.setFocusPolicy(Qt.NoFocus)
-			cb.clicked.connect(self.emitChanged)
-
-##		lay.addWidget(QtGui.QLabel('Filter This'))
-##		lay.addWidget(QtGui.QComboBox())
-##		lay.addWidget(QtGui.QLabel('Filter That'))
-##		lay.addWidget(QtGui.QComboBox())
-##		lay.addWidget(QtGui.QLabel('Ding Dong Daddy'))
-##		lay.addWidget(QtGui.QComboBox())
-
+##		self.cb_all       = QtGui.QRadioButton('All ')
+##		self.cb_ok        = QtGui.QRadioButton('Ok ')
+##		self.cb_errors    = QtGui.QRadioButton('Errors ')
+##		self.cb_not_fin   = QtGui.QRadioButton('Not Final ')
+##		self.cb_all.setChecked(True)
+##		#self.cb_head_tail = QtGui.QCheckBox('Head/Tail ')
+##
+##		for cb in (self.cb_all, self.cb_ok, self.cb_errors, self.cb_not_fin):#, self.cb_head_tail):
+##			lay.addWidget(cb)
+##			#cb.setChecked(True)
+##			cb.setFocusPolicy(Qt.NoFocus)
+##			cb.clicked.connect(self.emitChanged)
 		qth.createSpacer(lay, 1, 1, True)
 
 	def emitChanged(self, *x):
