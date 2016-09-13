@@ -119,7 +119,8 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-def filterData(page, ok, errors, not_fin, text, **swallow):
+def filterData(page, text, **swallow):
+	ok, errors, not_fin = False,False,False
 	if not page._orig_data:
 		return
 	from qshot.api.shot import shot_searchstring
