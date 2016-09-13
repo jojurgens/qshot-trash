@@ -293,7 +293,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		sel = current_selection[0]
 

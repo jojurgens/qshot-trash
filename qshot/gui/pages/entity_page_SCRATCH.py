@@ -116,7 +116,7 @@ if 1:
 
 		self.loadManager.loadWhatever(sourcedata)
 
-		if self.page_type == 'Cut':## and self.panels['cutInfo'].isVisible():
+		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
 			self.loadManager.loadCutInfo(sourcedata)
 		if self.panels['movieView'] and self.panels['movieView'].isVisible():
 			self.loadManager.loadMoviePanel(sourcedata)

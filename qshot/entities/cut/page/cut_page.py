@@ -7,7 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 import qshot
-from qshot.qt import QtGui, QtCore
+from qshot.qt import QtGui, QtCore, set_windows_app_id
 from qshot import Path
 
 import time
@@ -92,19 +92,16 @@ class Page(shot_page.Page):
 	def set_step(self, x):
 		pass
 
-	# 2.6.3
-	"""
-		def filterData(self, filters):
-		self.load(filters=None, caller='filterData')
-		return
-		import qshot.entities.cut.page.cut_page as kuk
-		reload(kuk)
-		filtered = kuk.filterData(self, **filters)
+
+	def filterData(self, filters):
+		#self.load(filters=None, caller='filterData')
+
+		filtered = filterData(self, **filters)
 		if filtered is not False:
 			self.GRID._afterLoad(filtered,
 			                     caller='filterData',
 			                     emit_selection_changed=False)
-	"""
+	""" 3.0 filterData
 	def filterData(self, filters):
 		import qshot.entities.cut.page.cut_page as kuk
 		edl = filters.pop('edl')
@@ -132,6 +129,7 @@ class Page(shot_page.Page):
 				                     emit_selection_changed = False)
 		self.GUI.pathWidget.setText(self.currentEdl)
 		#self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
+	"""
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -190,6 +188,7 @@ class Page(shot_page.Page):
 
 		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
 		gui.filterBar.filters_changed.connect(self.filterData) # emit something
+		self.filterBar.loadEdl.connect(self.load)
 
 		layout = gui.page_layout.grid_mainLayout
 		layout.insertWidget(0, sep.Separator(self.widget, active=70))
@@ -215,32 +214,33 @@ class Page(shot_page.Page):
 
 
 import fnmatch
-#from qshot.api.scratch import expand_shotname
-ALLLLLLLLLLL = all # fuckwit
-def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
+def filterData(page, ok, errors, not_fin, text, **swallow):
+	if not page._orig_data:
+		return
+	from qshot.api.shot import shot_searchstring
 	if not any([ok, errors, not_fin, text]):
 		return page._orig_data
 	filtered1 = []
-	shotname = expand_shotname(text)
+	shotname = shot_searchstring(text)
+	print shotname
 	if text:
-		for d in page._orig_data:
-			if ALLLLLLLLLLL([x.isdigit() for x in text]):
-				if len(text) < 3:
-					return False
+		for i, d in enumerate(page._orig_data):
+			if all([x.isdigit() for x in text]) and len(text) > 3:
+				# cant search for edit_in under 999, but doesnt matter for hakkebakke
 				digit = int(text)
-				if d['edit_in'] == digit:
+##				if i>0:
+##					prev_shot = page._orig_data[i-1]
+##					this_shot = d
+##					next_shot = page._orig_data[i+1]
+				if d['edit_in'] <= digit and d['edit_out']>=digit:
 					filtered1.append(d)
-			elif ':' in text:
-				if text in d['edit_in_tc']:
-					filtered1.append(d)
-			elif '*' in text:
-				if text.startswith('q') and not text.endswith('*'):
-					text += '*'
-				if fnmatch.fnmatch(d['shotname'], text):
+##			elif ':' in text:
+##				if text in d['edit_in_tc']:
+##					filtered1.append(d)
+			elif '*' in shotname:
+				if fnmatch.fnmatch(d['shotname'], shotname):
 					filtered1.append(d)
 			elif d['shotname'] == shotname:
-				filtered1.append(d)
-			elif text in d['shotname']:
 				filtered1.append(d)
 
 	if any([ok, errors, not_fin]):
@@ -248,15 +248,8 @@ def filterData(page, all=True, ok=False, errors=False, not_fin=False, text=''):
 		filtered2 = []
 		for d in data:
 			comp_task = [t for t in d['tasks'] if t['step']=='comp']
-			offline_task = [t for t in d['tasks'] if t['step']=='offline']
 			if not_fin:
-				if comp_task and comp_task[0]['status'] not in ('fin','apr','omt'):
-					filtered2.append(d)
-			elif ok:
-				if comp_task and comp_task[0]['status'] in ('fin','apr','omt'):
-					filtered2.append(d)
-			elif errors:
-				if offline_task and offline_task[0]['status'] == 'SOME KIND OF STATUS':
+				if comp_task and comp_task[0]['status'] != 'fin':
 					filtered2.append(d)
 			else:
 				filtered2.append(d)
@@ -323,14 +316,22 @@ class CutListWindow(QtGui.QMainWindow):
 		self.APP = app
 		tm = time.time()
 		self.config_global = main_config.GuiConfig(self, APP=app)
-		print 'load config', round(time.time()-tm, 3)
 		self.build()
 		self.setWindowTitle('Qshot Conform - %s' % qshot.__detailed_version__)
 		self.setWindowIcon(qicons.qshot.cut.QIcon)
+		set_windows_app_id('CutListWindow')
 		self.CHILD_WINDOWS_this_is_it_FUCK_YEAH_dictDAMNIT = {'task_history':[]}
-
-		#import qshot.qt.darkscheme as scheme
-		#scheme.applyScheme(self)
+		self._actions = {}
+		self._actions['playSelected'] = QtGui.QAction(self)
+		self._actions['playSelected'].setShortcut("Space")
+		self._actions['playSelected'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=True))
+		self._actions['playAll'] = QtGui.QAction(self)
+		self._actions['playAll'].setShortcut("Ctrl+Space")
+		self._actions['playAll'].triggered.connect(
+		    lambda: self.page.cmd_play(slectedOnly=False))
+		self.addAction(self._actions['playSelected'])
+		self.addAction(self._actions['playAll'])
 
 	def build(self):
 		from qshot._config._default_projects import default_projects
@@ -458,6 +459,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def currentPage(self):
 		return self.page
+	currentPage = current_page
 
 def cutlistWindow(SPLASH=None):
 	tm_build = time.time()
@@ -486,9 +488,9 @@ def cutlistWindow(SPLASH=None):
 
 
 
-import _qshot_core
-class ConformApp(_qshot_core.Application):
-	__id__ = ('qshot', 'ConformApp')
+import qshot.application
+class ConformApp(qshot.application.QshotApp):
+	__id__ = ('qshot', 'ConformApp-2')
 ##	def __init__(self, app, widget, project, what,
 ##	             seqs=None, shots=None):
 ##		self._initial_args = {'project':project,

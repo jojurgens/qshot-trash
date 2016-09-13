@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-__all__ = ['SideBar']
+
+__all__ = ['Box_FilterRows']
 
 import os, sys, time
 import datetime as dt

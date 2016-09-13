@@ -34,6 +34,8 @@ class NukeActions(QtCore.QObject):
 
 
 	def refresh(self, entity):
+		if entity['entity_type']=='Cut': # CutPage hack 38292
+			entity = entity['shot']
 		if entity['entity_type'] == 'Shot':
 			self.shot = dict((str(k),v) for k,v in entity.items())
 		else:

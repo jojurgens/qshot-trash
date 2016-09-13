@@ -1,3 +1,4 @@
+import warnings
 import qshot
 from qshot.qt import Qt, QtGui
 import qshot.qt.qthelpers as qth
@@ -35,10 +36,12 @@ if 1:
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
-		if state in ('no_notes', 'no_entity'):
-			self.DADDY.show_closed_notes_checkBox.hideHack(True)
+		if hasattr(self.DADDY, 'show_closed_notes_checkBox'):
+			self.DADDY.show_closed_notes_checkBox.hideHack(state in ('no_notes', 'no_entity'))
 		else:
-			self.DADDY.show_closed_notes_checkBox.hideHack(False)
+			warnings.warn('Missing show_closed_notes_checkBox')
+
+		if state not in ('no_notes', 'no_entity'):
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):

@@ -1,12 +1,31 @@
-3.0-beta17x
-3.0-beta17x
-doc:3.0-beta11
-released:2025-xx-xx
+2.6.3
+2.6.3
+doc:2.6
+released:2016-09-13
+
+==================================================
+
+2.6.3
+
+Restored, upgraded CutPage
+hack 38292 - show most of ShotMenu in Cut page
+CutPage filter by reel framenumber or shotname
+Rv play Quicktimes hack (Cut Page) - playback hotkey in CutWindow
+QUERY: Added contains (like) when value is single item list (hack)
+Version sidebar ERROR FilterBox
+Hakke scan - better error detection, cleaning
+fixpaths - set_project_root() completely change to relative paths everywhere
+Search/replace path on Assetfiles; relative paths on projects, lots of fixing
+SCAN VERSIONS - SCANDIR REFACTOR - giganormous upgrade - TEN TIME FASTER
+Hakke footage scan - removed imseq.group_ranges(), range_str() - only use the one in qlib helpers
+Hakke footage scan - improving Version errors; show in gui
+Doing Gallery FileBrowser - not released
+Embed ImageViewer in MainWindow
+Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
+
 
 3.0-beta17 
 
-
-So much shit since Qshot 2.6.1
 * Merged whole Note branch - totally gigantic redesign of Note panel
 * Hiero conform
 * Activity panel
@@ -14,18 +33,26 @@ So much shit since Qshot 2.6.1
 
 * API
   - Improved EntityList.to_dict()
-  - Refactor - completely removed SOLAN_QUCKLINK_HACK - it's being passed as normal filters now
-  - refactor: Cleaning do_condition; extracted single predicate (when condition argument is list) to new function
-  - query_condition cleaning:  - adding SingleCondition() class - not fully implemented  - Moved shotdata_get_filters() to sidebar_filters.Box_SmShotData__getCondition
+  - Refactor - completely removed SOLAN_QUCKLINK_HACK
+               it's being passed as normal filters now
+  - Refactor do_condition; extracted single predicate (when condition argument 
+    is list) to new function
+  - Refactor - merge fetch_one_to_many methods
+  - query_condition cleaning  adding SingleCondition() class - not fully implemented
+  - Moved shotdata_get_filters() to sidebar_filters.Box_SmShotData__getCondition
   - Moved annoying QuerySet debug checking of arguments to separate function
   - Totally refactoring _fetch_many_to_many()
-  - Ugly errors when getting m2m by using relational table, if one side is retired but connection not broken, and THEN another error when running set_sm_animator_dop() on solan2
+  - Ugly errors when getting m2m by using relational table
+    if one side is retired but connection not broken, and THEN another error when
+    running set_sm_animator_dop() on solan2
   - fetch_one_to_many() - cleanup and careful unittest
   - Moved Entity._is_one_to_many() to sql.util.introspect
   - Query.do_condition - doing m2m filters
-  - query: Pass `query_magic` argument *like if we want to apply project specific options, but not include project in query filters)
-  - mega refactor Entity._fetch_one_to_many(); inspect - get_relationship_type() -- using a lot more introspection to get Entity relationships to work smoothly
-  - REFACTOR - merge fetch_one_to_many methods
+  - query: Pass `query_magic` argument *like if we want to apply project specific 
+    options, but not include project in query filters)
+  - mega refactor Entity._fetch_one_to_many(); 
+  - inspect - get_relationship_type() -- using a lot more introspection to get 
+     Entity relationships to work smoothly
   - Move/rename methods
   - gallery.folder_hierarchy()
   - Hacky Load2 Sequence - fetch tasks hack
@@ -37,20 +64,24 @@ So much shit since Qshot 2.6.1
   - remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
   - Move SM maintenace stuff to maintenance_sm
   - Lazy load replies on notes
-  - Doing maintenance on maintenance - cleanup_task_users(), cleanup_projectname(), task_set_note_count(), task_set_thumbnail_shot()
+  - Doing maintenance on maintenance - cleanup_task_users(), cleanup_projectname(),
+    task_set_note_count(), task_set_thumbnail_shot()
   - set_seq_tasks failing when saving Activity - unkniwn column 'asset_id'
 
 * QGRID
   - setGlobalGridOption(), _setEditTriggers()
   - Pass app to Controller, View
   - Grouping uses RowStore for childItems
-  - Mega store refactor: TreeItem.childItems is RowStore, not list. Grouping not implemented
-  - New model test; added ImageColumn/ImageCell - very simple hack to show images by path
+  - Mega store refactor: TreeItem.childItems is RowStore, not list. 
+    Grouping not implemented
+  - New model test
+  - added ImageColumn/ImageCell - very simple hack to show images by path
   - store: Extracted _FlatGroupList() with methods _createGroupEntry(), getGroupValue()
   - Clean Store; remove useless sorting on groups
   - FilmStrip commented out most timing stuff
   - mousePressed signal
-  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin to delegates_filmstrip.py
+  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin 
+    to delegates_filmstrip.py
 
 * GUI
   - AutoSizeTextEdit plasceHolder text
@@ -59,7 +90,7 @@ So much shit since Qshot 2.6.1
   - color config cleaning
 * MISC 
   - fixpaths - set_project_root() completely change to relative paths everywhere
-  - Thumbnail maintenance; some error debug; option to skip rollbar - it's just not used anyway
+  - Thumbnail maintenance; some error debug; option to skip rollbar 
   - Cleaning set_seq_tasks
   - Move all of Sm QuickFilters to single file - also refactored in 2.6.3
   - Total _fetch_many_to_many() refactor - removed old stuff
@@ -178,215 +209,13 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
   PUBLISH 3.0-beta15b hotfix
   QLOAD: Register files directly without dialog when outside Maya (merge from dev branch)
 
-
-
-3.0-beta16
-------------------------------
-Sync with 2.6.1n
-
-* TRIPLETEX GIGA REFACTOR
-* Import edl stuff
-* IPython
-* Stylesheet & colors
-* QLOAD: Doing multi-load
-
-**MAYA** Playblasting: - set range to each shot while blasting; fix progressbar
-
-**QLOAD**
- - Doing multi load
- - Register files directly without dialog when outside Maya
-
-**SQL MAINTENANCE**
- - Fixed `sm_set_hakke_shoot_week()`, `refresh_take_data`, `set_shoot_dates`
- - Restored `set_seq_tasks` to 2.6 version; updated slightly for compatibility
- - Fixed `task_set_thumbnail_asset()`, `task_set_thumbnail_shot()` - more or less
-
-**API**
- - Clean `merge_parents_children()`, `set_relationship_attr()`; 
- - dont pass column names with underscore to `set_relationship_attr()`
- - Clean return from `sb._update_declarative()`
-
-**SQL**
- * Added `Task.master_task`
- * Fix EventLog record in separate file
- * Raise exceptions on session commits if dev
- * dont try/except and model reconnect when commit() fails (should be debug config)
- * qshot.ASSETFILE - replace all use of 'Assetfile'
-    
-**GUI**
- * Deprecated show_info_popup methods and signals; added Application.showPopupThing()
- * EntityPage drag/drop - actions.DragDropToAsset - WITH UNDO
- * toolbar DebugMenu	 
- * Clean/bugfix SideBar SeqList
- * Cleanup header buttons; LinkMenu
- * Removed SolanAnimaticTab
- * Restored memoryInfo to statusBar
- * ProjectPage bugfixes; updated reloading/injecting grid
- * **EntityPage_Gui PANE:**
-   - added `_paneContainers()`, `_paneContainer()`
-   - `hidePane()`, `showPane()`, `paneVisible()` 
-   - `hasPane()`, `togglePane()`
- * **COLORS/STYLESHEET:**
-  - Cleaning grid colors, make settable by gui
-  - Added `App.set_widget_stylesheet()`; fixing css gui (slider thing)
-
-**MISC**
- * Logging: Cleanup warnings; deprecated self.__critical,error,warn, remove self.__signal									  
- * Refactor/clean grid._afterLoad - select rows, Grid.scrollTo();
- * Refactor/clean set_seq_tasks
- * SeqListBox returne dict, not ProjectEntity - probably fixes lots of preference saving errors - added CachedEntity._ID
- * qrender.submit.renderargs sys.path hack
- * removed thumbnail.all; deprecated thumbnail.thumb_hacks
- * scan_folders4.scan_shot() fix thumbnail
- * thumbnail refresh/seq thumbs works
- * warnings cleanup
- 
- 
-3.0-beta15 - 2016-06-30 
----------------------------
-*2.6.1 is current release - sync with 2.6.2*
-
-**QLOAD beta 2**
- * Faster startup
- * Asset search box
- * Added Shapes
- * 1:1, free aspect ratio on thumbnails
- *  Auto-add file to db when creating new one
- * Referencing
-     - Reference ma or mb
-     - fixed referencing rig.mb
-     - Save activity for references
- * Added Import
- * Working on AssetToc multi_select (disabled in this version)
- * Some ProjectFilePage load cleaning & refactor
- * Add delete from db command
- * Get default asset paths from Context
- * Re-fetch asset from db when changing AssetToc selection
- * Fix Application.find() methods
- * Application._execute_with_catch()
-
-**QCut and scene_setup improvements**
- * IPython import animatic
- * Imported Elias seqs 1-3, 7-10
- * IPython scripts
- * Refactored audio offset - Connect Cut.startFrame to Audio.offset.
- * Export Audio - save activity
- * Apply_final_maya_cleanup_2016() - set imageFormat, resolution, cam.renderable
- * scene_setup refactor: made it a class - SetupScene
- * Camera naming (removed naespaces)
- * Maya getShotData() also get connected audio
- * Backwards compatibility fixes for pelle knutsen odd olsen
- * Set fileInfo data and qshot node in Maya scene
-     edl.EditList.serialize()
- * Doing QWav app; refactored from Dragon export_audio. Not done
- * FUCK THIS, I'm never touching QCut again. It's bloody final!
-
-**Stop Motion**
-* Mega clean refresh_take_data, set_shoot_dates
-
-**API**
- * EntityList.repr(), repr_object()
- * EntityList.fetch_tasks() - waring if passing filters.  
- * When already have the project entity, don't use a cached project instance.
- * Tasks: _fetch_linked_tasks() takes step, status arguments
- * Allow None or '' instead of '$NULL' in filters
-
-**MISC**
- * Tripletex: Better error message when missing employee_id
- * Activity lots of fixing, mainly in 2.5.2
- * Fixed saving thumb with no aspect ratio (free)
- * refresh.py - Skip refreshing some modules (pymel etc)
- * LoggedInUser,id shortname properties
- * Enable RollBar
- * Optional disable printing - qshot.PRINTING; qshot.PRINT
- * Path.ext2 - The file extension, without the initial dot
- * doing refactored CutList (from Dragon)
- * Rename selected_entities() to selectedEntities()
- * SeqListWidget cleanup arguments; 
-   - returns all data w sequence; 
-   - fix calling SmCuts.load(0 with only sequences
-   - reader.get_seqnames() inject project into sequence data
- * Fixing Qt orphan widgets
- * Cleaned ProcessWidget a bit - awww yeah, ffmepg works
- * Added ProjectMenu_SeqList widget - ProjectButton refactor
- * QGrid: 
-   - Always keep alive older models (ugly but safe) - probably be PySide only
-   - Dont parent bottomBar; is buggy (QLoad EventLog tab)
-
 --------------------------------------------------------------------------------
 
-3.0-beta14 - 2016-06-15
-* beta14b: Maya  - Elias audio fix (linking audio to startFrame, not custom attr)
-* Tripletex
-  - Total refactor of Tripletex import (Georg's new system)
-  - Added User.employee_id - Import Tripletex userlist
-* Fixed inject_task()
-* api.task.create_or_update() returns entities
-* SpiceWorks sync button in ComputerPage toolbar
-* API cleaning - qq_linked, qq_group_by arguments; query_name
-* clean api imports
-* All tests passed
-* Django refurbish, remove fancy admin modules
-* QCUT:
-  - Mega cleaning
-  - Works in Maya
-  - Deprecated set_image_sequence
-  - Toolbar: added seqCombo, ProjectMenu
-  - Clean up setting project
-  - Added Application
+2.6.2 
 
-
-3.0-beta13 - 2016-06-07
-* Catch errors on Nuke dpx/exr callback (Alvaro's corrupt file)
-* Olsenbanden rvio 25 fps hack
-* Lots of QCut fixes - works in Maya; almost works w Olsen
-* Fix Shotgun garbage collection crash
-* Doing Georg's Tripletex redesign
-* Basic Linux suppport
-* Doing ScanDir
-* Fixed Shotgun garbage collection bug that was crashing Maya
-* Cleanup programs/maya/scene.py; extracted read functions to read_ascii.py
-
-
-3.0-beta12 - 2016-05-23
-Qgrid 2 MEGA FUCKING UPDATE (though disabled). Exr happiness
-Released to everyone (by accident)
-
-3.0-beta11 - 2016-05-19
-NUKE EXR replace fix for Hakkebakke
-
-3.0-beta10
-First QLoad release to Raymond, Arnfinn, Randi
-
-3.0 alpha 7 - 2016-05-04
-GIGANTIC update - QLoad and shit
-Works with Qshot 2.6; Olsenbanden
-
-3.0 alpha 7 - 2016-05-02
-Hakke scan denoise footage
-
-3.0 alpha 6 - 2016-02-08
-Published to EVERYONE - works with Qshot 2.5.4
-* Export Movie bugfixes; works with Hakkebakke
-* PLAYBLAST Use scan_folders4 - Maya refresh Qshot was broken
-* Shitty thumbnail/scan_versions bugfixes
-
-3.0 alpha 5 - 2016-02-08
-Published to EVERYONE - works with Qshot 2.5.4
-
-3.0 alpha 4 - 2016-01-14
-Published to EVERYONE - works with Qscripts 2
-
-3.0 alpha 3 - 2016-01-07
-Released to Morten, Yaprak
-
-3.0 alpha 2 - 2015-11-25
-Released to Eva, Carl and all of Grini - Hakkebakke Qread and comp submit
-
-
-==================================================
-
-2.6.2
+2.6.2c
+* Restore animatic as step on Elias
+* Hide Playlist header button 
 
 2.6.2b
 * Funky asset path replace gui

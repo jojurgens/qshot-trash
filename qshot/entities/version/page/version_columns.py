@@ -87,6 +87,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('comment',        '',                'str',    True,     {'wordwrap': True,
 					                                                   'hidden': False,
 					                                                   'lineBreaks': True}),
+		    ('errors',         'Errors',          'str',    DEV,      {'hidden': False,
+		                                                               'wordwrap': True,
+		                                                               'cellClass': version_cell2.VersionErrorCell}),
 
 		    ('_html_summary_dates', 'Dates',      'str',    False,    {'html': True}),
 		    ('_html_summary_frames','Frames',     'str',    False,    {'html': True}),
@@ -109,9 +112,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                                                               'private': 'qshot-dev' not in __file__}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True}),
-		    ('errors',         'Errors',          'str',    DEV,      {'hidden': False,
-		                                                               'wordwrap': True,
-		                                                               'cellClass': version_cell2.VersionErrorCell}),
 		    #('equal_length',  'Equal Length',    'str',    False,    {'hidden': True}),
 		    #('overshoot',     'Overshoot',       'str',    False,    {'hidden': True}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
@@ -120,11 +120,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		    ('path_base',      '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('movie_path',     'Movie',      'str',    True,     {'wordwrap': True,
 		                                                               'hidden': True})]
-##		if 'jj' in __file__:
-##			_columns_config.insert(12, VersionErrorsColumn('errors',
-##			                                               'Render Errors',
-##			                                               {'hidden': True},
-##			                                               gridConfig=gridConfig))
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,
@@ -132,7 +127,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid_entities.grid
 		                 'audio': 143,
 		                 'audio_offset': 43,
 		                 'code': 228,
-		                 'comment': 100,
+		                 'comment': 75,
 		                 'days': 45,
 		                 'errors': 134,
 		                 'hack': 0,

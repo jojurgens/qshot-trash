@@ -151,8 +151,14 @@ class PlaybackMixin(object):
 				return
 		except:
 			pass
+		if self.page_type=='Cut':
+			quicktime_TEMP_HACK2 = self.toolBar.playQuicktimeCheckBox.isChecked()
+		else:
+			quicktime_TEMP_HACK2 = False
+
 		rrvv = do_rv(self.page_type, entities,
 		             step = getattr(self, 'step', None),
+		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 	                 playback_settings = self.config_global['playback'],
 	                 error_callback = self.show_error) # step arg is 2.4
 		if rrvv:
@@ -693,7 +699,8 @@ class StepCombo(QtGui.QComboBox):
 
 RV_PUSH_TAG = None
 
-def do_playlist(entity_type, entities, playback_settings, error_callback):
+def do_playlist(entity_type, entities, playback_settings, error_callback,
+                quicktime_TEMP_HACK2=False):
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
 	self = 1
@@ -708,6 +715,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback):
 	else:
 		options, playlist = rv.get_playlist_from_shotlist(None, entities,
 		                                                  PAGE_TYPE=entity_type,
+		                                                  quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 		                                                  OPTIONS=playback_settings)
 	if playlist in (None, (None,None), False, (False, False)):
 		return False, False
@@ -789,7 +797,8 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 		return 'djv'
 	return 'rv'
 
-def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
+def do_rv(entity_type, entities, playback_settings, error_callback, step='',
+          quicktime_TEMP_HACK2=False):
 	import qshot.programs.rv.rv as rv
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
@@ -804,7 +813,8 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step=''):
 ##			                            inject=True, all_columns=True)
 		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
 
-	options, playlist = do_playlist(entity_type, entities, playback_settings, error_callback)
+	options, playlist = do_playlist(entity_type, entities, playback_settings,
+	                                error_callback, quicktime_TEMP_HACK2=quicktime_TEMP_HACK2)
 	if not playlist:
 		return False
 

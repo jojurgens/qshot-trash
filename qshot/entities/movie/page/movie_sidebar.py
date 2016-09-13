@@ -1,6 +1,6 @@
 import qshot
 import qshot.gui.pages.sidebar as sidebar
-from qshot.entities.shot.page.shot_sidebar import *
+import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.config_tasks as cnf_tasks
 from qshot.lib.dicts import odict
 import qshot.loggers as loggers
@@ -8,7 +8,7 @@ import qshot.loggers as loggers
 import qshot.config as CONFIG
 
 # Shot
-class SideBar(SideBar):
+class SideBar(shot_sidebar.SideBar):
 	page_type = 'Movie'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
 

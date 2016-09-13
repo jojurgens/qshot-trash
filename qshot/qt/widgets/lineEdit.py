@@ -38,6 +38,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 
 	textEditedDelayed = QtCore.pyqtSignal(unicode)
 	textEditedUndelayed = QtCore.pyqtSignal(unicode)
+	enterKeyPressed = QtCore.pyqtSignal(unicode)
 	#textEditedDelayed = QtCore.pyqtSignal(unicode)
 
 	def __init__(self, parent):
@@ -98,7 +99,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 		if len(text) < self._minimumLength and all([x.isdigit() for x in text])\
 		   or len(text) >= self._minimumLength:
 			self.updateClearButton(text)
-			self.textEditedDelayed.emit(text)
+			self.textEditedUndelayed.emit(text)
 
 ##	def onTextEditedDelayed(self, text):
 ##		self.updateClearButton(text[0])
@@ -115,6 +116,7 @@ class ClearableLineEdit(QtGui.QLineEdit):
 			self.clear()
 		if event.key() in (Qt.Key_Enter, Qt.Key_Return):
 			self.textEditedUndelayed.emit(self.text())
+			self.enterKeyPressed.emit(self.text())
 ##			self.pressedEnter.emit(self.text())
 			self._emit_textEditDone() # will emit _emit_textEditDone
 		return super(ClearableLineEdit, self).keyPressEvent(event)

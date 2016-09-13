@@ -708,12 +708,12 @@ def save_versions(projectdir,
 
 		for key, value in version_args.items():
 			if key in ('_errors', '_filetypes'):
-				if value:
-					if db_version[key] != ','.join(value):
-						db_version[key] = value
-						print
-				elif db_version[key] is not None:
-					db_version[key] = None
+				#if value:
+				if db_version[key] != ','.join(value)\
+				   and not (not db_version[key] and not value):
+					db_version[key] = value
+				#elif db_version[key] is not None:
+				#	db_version[key] = None
 			else:
 				value_db = db_version[key];SARDIN=key,value
 				if value_db != value:
@@ -745,7 +745,7 @@ def save_versions(projectdir,
 @_timing
 def set_master(versions, step, take=None, commit=False):
 	if step=='color2d':
-		return
+		return # project specific hack - odd
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -753,11 +753,6 @@ def set_master(versions, step, take=None, commit=False):
 
 	versions = sorted(versions, key=lambda x: x.code)
 	versions.reverse()
-##	if 'q666' in versions[0].code:
-##		return
-	# Why THE FUCK did  do this?
-	#if 'q098.0' in versions[0].code:
-	#	return
 
 	if step == 'render':
 		exclude = ('purge','purged','omt','missing')

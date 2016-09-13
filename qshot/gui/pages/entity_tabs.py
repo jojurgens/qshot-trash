@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import os, time
-
+import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -958,7 +958,10 @@ class NoteTab(EntityTab):
 			main Note page.'''
 			#super(Page, self)._build_note_panel()
 			noteWidget.GRID.CONTROLLER.gridView.hide() # need a method for this
-			noteWidget._set_show_closed_notes_visibility(False)
+			if hasattr(noteWidget, 'show_closed_notes_checkBox'):
+				noteWidget._set_show_closed_notes_visibility(False)
+			else:
+				warnings.warn('Missing show_closed_notes_checkBox')
 
 			def request_reload(ids, caller):
 				print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
