@@ -24,6 +24,94 @@ Embed ImageViewer in MainWindow
 Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
 
 
+3.0-beta17 
+
+* Merged whole Note branch - totally gigantic redesign of Note panel
+* Hiero conform
+* Activity panel
+* Conform page
+
+* API
+  - Improved EntityList.to_dict()
+  - Refactor - completely removed SOLAN_QUCKLINK_HACK
+               it's being passed as normal filters now
+  - Refactor do_condition; extracted single predicate (when condition argument 
+    is list) to new function
+  - Refactor - merge fetch_one_to_many methods
+  - query_condition cleaning  adding SingleCondition() class - not fully implemented
+  - Moved shotdata_get_filters() to sidebar_filters.Box_SmShotData__getCondition
+  - Moved annoying QuerySet debug checking of arguments to separate function
+  - Totally refactoring _fetch_many_to_many()
+  - Ugly errors when getting m2m by using relational table
+    if one side is retired but connection not broken, and THEN another error when
+    running set_sm_animator_dop() on solan2
+  - fetch_one_to_many() - cleanup and careful unittest
+  - Moved Entity._is_one_to_many() to sql.util.introspect
+  - Query.do_condition - doing m2m filters
+  - query: Pass `query_magic` argument *like if we want to apply project specific 
+    options, but not include project in query filters)
+  - mega refactor Entity._fetch_one_to_many(); 
+  - inspect - get_relationship_type() -- using a lot more introspection to get 
+     Entity relationships to work smoothly
+  - Move/rename methods
+  - gallery.folder_hierarchy()
+  - Hacky Load2 Sequence - fetch tasks hack
+  - do_condition() - rename field to attr (InstrumentedAttribute)
+   - DBCONFIG refactor - started api.config2.Config2.py() for compatibility w 2.6x
+
+* SQL
+  - Version.pathXX() filetypes fix
+  - remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
+  - Move SM maintenace stuff to maintenance_sm
+  - Lazy load replies on notes
+  - Doing maintenance on maintenance - cleanup_task_users(), cleanup_projectname(),
+    task_set_note_count(), task_set_thumbnail_shot()
+  - set_seq_tasks failing when saving Activity - unkniwn column 'asset_id'
+
+* QGRID
+  - setGlobalGridOption(), _setEditTriggers()
+  - Pass app to Controller, View
+  - Grouping uses RowStore for childItems
+  - Mega store refactor: TreeItem.childItems is RowStore, not list. 
+    Grouping not implemented
+  - New model test
+  - added ImageColumn/ImageCell - very simple hack to show images by path
+  - store: Extracted _FlatGroupList() with methods _createGroupEntry(), getGroupValue()
+  - Clean Store; remove useless sorting on groups
+  - FilmStrip commented out most timing stuff
+  - mousePressed signal
+  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin 
+    to delegates_filmstrip.py
+
+* GUI
+  - AutoSizeTextEdit plasceHolder text
+  - NoteCountLabel refactor
+  - Tweaking colors; added gui.layoutPrefs
+  - color config cleaning
+* MISC 
+  - fixpaths - set_project_root() completely change to relative paths everywhere
+  - Thumbnail maintenance; some error debug; option to skip rollbar 
+  - Cleaning set_seq_tasks
+  - Move all of Sm QuickFilters to single file - also refactored in 2.6.3
+  - Total _fetch_many_to_many() refactor - removed old stuff
+  - Unittest - add users to tasks
+  - Schedule - Added happy Elias statitics IPython script for Anja
+  - Stupid fix QSettings QVariant errors
+  - QTEST bugfixes
+  - Config2 get_projects_with() - seq_has_tasks
+  - Pass APP to CreateEntity, CreateAsset - use dbconfig
+  - HAKKE: Cleanup duplicate shoot versions
+  - Moved stylesheets to qss files
+  - Lazy import model/api
+  - dbconfig bugfix; add to App
+  - APP saveSettings/restoreSettings - save window geo/state
+  - ACTIVITY: Doing asset tasks
+  - qshot.config.debug['sql_ignore_error_and_reconnect']
+  - UnitTest cleaning, SqLite stupidity
+
+
+--------------------------------------------------------------------------------
+
 2.6.2 
 
 2.6.2c

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmQuickFilters', 'Box_SmShoot',
+__all__ = ['Box_FilterRows', 'Box_Knutsen', 'Box_SmShoot',
            'Box_SmShotData', 'Box_SmVfx', 'Box_SolanOffline', 'ClearableComboWidget',
            'DateEdit',  'Separator', 'SideBar']
 
