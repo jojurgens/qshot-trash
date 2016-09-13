@@ -1064,11 +1064,22 @@ class EntityList(_List_BaseClass, _basebase):
 				values.append(value)
 		return values
 
-	def to_dict(self, key='code'):
-		# just make sure key is present in all members, and is unique
-		if len(self.collate(key)) != len(set(self.collate(key))):
-			raise KeyError("More than one entity in list has same value for key '%s'" % key)
-		data = dict((x[key],x) for x in self)
+	def to_dict(self, key='code', use_list=False, sort_by='code'):
+		# just make sure key is present in all members, and is unique - or group into lists if none-unique
+		if use_list:
+			data = {}
+			for x in self:
+				data.setdefault(x[key], [])
+				data[x[key]].append(x)
+			if sort_by:
+				for k in data.keys():
+					data[k] = sorted(data[k], key=lambda x: x[sort_by])
+		else:
+			if sort_by:
+				warnings.warn("The 'sort_by' argument is only used when 'use_list' is True")
+			if len(self.collate(key)) != len(set(self.collate(key))):
+				raise KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % key)
+			data = dict((x[key],x) for x in self)
 		return data
 
 	def _fetch_or_return_fetched(self, key):
