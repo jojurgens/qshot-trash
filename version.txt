@@ -4,6 +4,152 @@ doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta17 
+
+
+So much shit since Qshot 2.6.1
+* Merged whole Note branch - totally gigantic redesign of Note panel
+* Hiero conform
+* Activity panel
+* Conform page
+
+* API
+  - Improved EntityList.to_dict()
+  - Refactor - completely removed SOLAN_QUCKLINK_HACK - it's being passed as normal filters now
+  - refactor: Cleaning do_condition; extracted single predicate (when condition argument is list) to new function
+  - query_condition cleaning:  - adding SingleCondition() class - not fully implemented  - Moved shotdata_get_filters() to sidebar_filters.Box_SmShotData__getCondition
+  - Moved annoying QuerySet debug checking of arguments to separate function
+  - Totally refactoring _fetch_many_to_many()
+  - Ugly errors when getting m2m by using relational table, if one side is retired but connection not broken, and THEN another error when running set_sm_animator_dop() on solan2
+  - fetch_one_to_many() - cleanup and careful unittest
+  - Moved Entity._is_one_to_many() to sql.util.introspect
+  - Query.do_condition - doing m2m filters
+  - query: Pass `query_magic` argument *like if we want to apply project specific options, but not include project in query filters)
+  - mega refactor Entity._fetch_one_to_many(); inspect - get_relationship_type() -- using a lot more introspection to get Entity relationships to work smoothly
+  - REFACTOR - merge fetch_one_to_many methods
+  - Move/rename methods
+  - gallery.folder_hierarchy()
+  - Hacky Load2 Sequence - fetch tasks hack
+  - do_condition() - rename field to attr (InstrumentedAttribute)
+   - DBCONFIG refactor - started api.config2.Config2.py() for compatibility w 2.6x
+
+* SQL
+  - Version.pathXX() filetypes fix
+  - remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
+  - Move SM maintenace stuff to maintenance_sm
+  - Lazy load replies on notes
+  - Doing maintenance on maintenance - cleanup_task_users(), cleanup_projectname(), task_set_note_count(), task_set_thumbnail_shot()
+  - set_seq_tasks failing when saving Activity - unkniwn column 'asset_id'
+
+* QGRID
+  - setGlobalGridOption(), _setEditTriggers()
+  - Pass app to Controller, View
+  - Grouping uses RowStore for childItems
+  - Mega store refactor: TreeItem.childItems is RowStore, not list. Grouping not implemented
+  - New model test; added ImageColumn/ImageCell - very simple hack to show images by path
+  - store: Extracted _FlatGroupList() with methods _createGroupEntry(), getGroupValue()
+  - Clean Store; remove useless sorting on groups
+  - FilmStrip commented out most timing stuff
+  - mousePressed signal
+  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin to delegates_filmstrip.py
+
+* GUI
+  - AutoSizeTextEdit plasceHolder text
+  - NoteCountLabel refactor
+  - Tweaking colors; added gui.layoutPrefs
+  - color config cleaning
+* MISC 
+  - fixpaths - set_project_root() completely change to relative paths everywhere
+  - Thumbnail maintenance; some error debug; option to skip rollbar - it's just not used anyway
+  - Cleaning set_seq_tasks
+  - Move all of Sm QuickFilters to single file - also refactored in 2.6.3
+  - Total _fetch_many_to_many() refactor - removed old stuff
+  - Unittest - add users to tasks
+  - Schedule - Added happy Elias statitics IPython script for Anja
+  - Stupid fix QSettings QVariant errors
+  - QTEST bugfixes
+  - Config2 get_projects_with() - seq_has_tasks
+  - Pass APP to CreateEntity, CreateAsset - use dbconfig
+  - HAKKE: Cleanup duplicate shoot versions
+  - Moved stylesheets to qss files
+  - Lazy import model/api
+  - dbconfig bugfix; add to App
+  - APP saveSettings/restoreSettings - save window geo/state
+  - ACTIVITY: Doing asset tasks
+  - qshot.config.debug['sql_ignore_error_and_reconnect']
+  - UnitTest cleaning, SqLite stupidity
+
+* TOTAL NOTE REDESIGN/REFACTOR
+
+  - Notes kind'a works in Rv
+  - Pretty delegate 
+  - Note grid look
+  - Fixed check_for_unsaved_changes()
+  - Hacky show/hide closedNotes checbox
+  - Deprecate set_mode()
+  - Fixed show Save button when editing note
+  - Move note config stuff to entities/note/__init__.py
+  - NoteDemo app/widget w asset toc
+  - Cleaner load after save
+  - qgrid fixed highlight row
+  - press enter key to save
+  - Variable grid row height
+  - Step/Type menus in Note grid
+  - Reply boxes left offset
+  - save replies
+  - Clean drag/drop
+  - Thumbnail use original aspect ratio - no transparent background
+  - load()/get_user_count() cleaning
+  - Deprecated old Note copy/paste denbug hack (alvaro's bug)
+  - Use QshotApp for note demo; remove NoteApp - app uses NoteEngineSomething for queries
+  - Clean isEditing(), _onEditingStuff()
+  - Fix check_for_unsaved_changes()
+  - Clean save_note()
+  - Deprecated find_note() - moved to app
+  - gui cleaning
+  - Removed _DEBUG, _DEBUG_C)OLORS
+  - Renamed widgets
+  - App.build_wing_button()
+  - logging
+  - Added Application and Requests classes;moved/cleaned find_notes_by_linked_entity()
+  - Taking out the trash - DELETED note_widgets_scratch, notepanel_scratch;added qt.widgets.dialogs
+  - branch - cleaning, logging
+  - NoteWidget.setEntity()
+  - Fixed auto-set step
+  - NoteSubjectLineEdit fix 40 char popup; improve popup function
+  - Show todo icon in Summary cell; better painting text
+  - Taking out the trash
+  - Hide whole editPanel on initial show (when no entity loaded)
+  - Deprecated all old shitty height hacking - auto resize height works (I think)
+  - Fixed save attachment, remove attachments
+  - doing visibility, re[lies, saving etc
+  - Saving works
+  - Fix popup on step missing
+  - visibility pretty good, pretty good
+  - state_combo
+  - clean gui; fixed attachment picture boxes
+  - Fixed save Note attachment/thumbnail
+  - Create note/Cancel visibility switching
+  - isCreating(), isEditing(), debug colors, visibility fixes,
+  - Renamed edit note text fields to f_subject_edit, f_content_edit
+  - Removed all pre UI4/redesign code, remove commented code; remove several visibility methods and a lot of code
+  - Delete _note_edit_scratch.py, _note_sidepanel_scratch.py, _note_widgets_scratch.py
+  - Refactored visibility switching - everything ggoes through set_create_note_mode()
+  - Moved _check_subject_text() to NewNoteLineEdit; show_popup_message() to note_widgets
+  - Total refactor set_create_note_mode(); temp moved from note_edit to notepanel_vis
+  - Renamed a lot of note widgets; using note_widgets QtGui override widgets (for debug)
+  - REDESIGN UI4
+  - Fixing show/hide NoteEdit; cleaning; lots of stuff
+  - Lots of redesign refactor, mainly create/cancel Note gui state
+  - New AddNoteWidget, BottomWidget
+  - Cleanup widget classes - moved outside main NoteWidget class
+  - Cleanup note_columns; show only summary in junior grid
+  - EMAIL - starting work
+  - Moved note_widgets_scratch stuff
+  - Moved note_sidepanel_scratch methods into note_sidepanel
+  - GIGA REFACTOR XXXX - moved all of note_edit_scratch.py into note_edit.py
+
+
+
 MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 
 * 3.0_beta:
@@ -31,64 +177,6 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
   PUBLISH 3.0-beta15c - scan_versions thumbnail fail
   PUBLISH 3.0-beta15b hotfix
   QLOAD: Register files directly without dialog when outside Maya (merge from dev branch)
-  
-MERGED NOTE REFACTOR BRANCH - Qshot 3.0 b 17x
-  Reply boxes left offset
-  GUI: AutoSizeTextEdit plasceHolder text
-  save replies
-  colors
-  Clean drag/drop
-  Thumbnail use original aspect ratio - no transparent background
-  Use QshotApp for note demo; remove NoteApp - app uses NoteEngineSomething for queries
-  Clean isEditing(), _onEditingStuff()
-  Fix check_for_unsaved_changes()
-  Clean save_note()
-  Deprecated find_note() - moved to app
-  gui cleaning
-  Removed _DEBUG, _DEBUG_C)OLORS
-  Renamed widgets
-  BRANCH: App.build_wing_button()
-  Fixed show Save button when editing note
-  Move note config stuff to entities/note/__init__.py
-  logging
-  NoteDemo app/widget w asset toc
-  APP saveSettings/restoreSettings - save window geo/state
-  Added Application and Requests classes;moved/cleaned find_notes_by_linked_entity()
-  Taking out the trash - DELETED note_widgets_scratch, notepanel_scratch;added qt.widgets.dialogs
-  branch - cleaning, logging
-  NoteWidget.setEntity()
-  Fixed auto-set step
-  NoteSubjectLineEdit fix 40 char popup; improve popup function
-  Show todo icon in Summary cell; better painting text
-  Hide whole editPanel on initial show (when no entity loaded)
-  Deprecated all old shitty height hacking - auto resize height works (I think)
-  Fixed save attachment, remove attachments
-  Doing visibility, re[lies, saving etc
-  Saving works
-  Fix popup on step missing
-  clean gui; fixed attachment picture boxes
-  Fixed save Note attachment/thumbnail
-  Create note/Cancel visibility switching
-  visibility pretty good, pretty good
-  state_combo
-  isCreating(), isEditing(), debug colors, visibility fixes,
-  Renamed edit note text fields to f_subject_edit, f_content_edit
-  Removed all pre UI4/redesign code, remove commented code; remove several visibility methods and a lot of code
-  Delete _note_edit_scratch.py, _note_sidepanel_scratch.py, _note_widgets_scratch.py
-  Refactored visibility switching - everything ggoes through set_create_note_mode()
-  Moved _check_subject_text() to NewNoteLineEdit; show_popup_message() to note_widgets
-  Total refactor set_create_note_mode(); temp moved from note_edit to notepanel_vis
-  Renamed a lot of note widgets; using note_widgets QtGui override widgets (for debug)
-  Redesign ui4
-  Fixing show/hide NoteEdit; cleaning; lots of stuff
-  Lots of redesign refactor, mainly create/cancel Note gui state
-  New AddNoteWidget, BottomWidget
-  Cleanup widget classes - moved outside main NoteWidget class
-  Cleanup note_columns; show only summary in junior grid
-  EMAIL - starting work
-  Moved note_widgets_scratch stuff
-  Moved note_sidepanel_scratch methods into note_sidepanel
-  REFACTOR XXXX - moved all of note_edit_scratch.py into note_edit.py
 
 
 
