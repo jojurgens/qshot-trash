@@ -14,15 +14,14 @@ print 'Qshot:         ', qshot
 print '.'*80
 from qshot import Path
 import qshot.api._base as api
-from qshot.api.find import fancyfind
 import qshot.programs.dragon.paths as takepaths
 
 # Logging is off by default, since we use Qube
 ##ROBOCOPY_LOGGING = False
 
 def move(projectname, seqname, shotname):
-	shot = fancyfind('Shot', project=projectname, code=shotname,
-	                 joinedload=['takes']).records[0]
+	shot = api.find('Shot', project=projectname, code=shotname,
+	                joinedload=['takes']).records[0]
 	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
 
 	local_paths = takepaths.get_paths(projectname=projectname,
@@ -154,7 +153,7 @@ if __name__=='__main__':
                      ['step', 'is', 'shoot']],
  [shots>', 'is': [[]]]
 """
-##shots = fancyfind('Shot',
+##shots = api.find('Shot',
 ##				  linked = {
 ##                      'Task': {'conditions': [
 ##                          {'conditions': [
@@ -171,7 +170,7 @@ if __name__=='__main__':
 ##	tasks_by_week[shot.shoot_week].append(s)
 
 def get_takes_by_week():
-	takes = fancyfind('Take',
+	takes = api.find('Take',
 		              projectname = 'solan2',
 		              local_shoot = True,
 		              moved = False,
@@ -200,8 +199,8 @@ def get_takes_by_week():
 ##	            dragon_only = False)
 
 """ CHECK SHOTS BAABBA
-from qshot.api.find import fancyfind, m
-takes = fancyfind('Take', m.Take.status!='planned', project=projectname)
+from qshot.api.find import api.find, m
+takes = api.find('Take', m.Take.status!='planned', project=projectname)
 takes_by_shot = {}
 for t in takes:
 	takes_by_shot[t.shots[0].code

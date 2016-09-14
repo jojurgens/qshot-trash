@@ -18,10 +18,16 @@ sys.path.pop(0)
 # import qb
 # sys.path.pop(0)
 """
-qrender = imp.load_source('qrender', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\__init__.py')
-rconfig = imp.load_source('rconfig', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\config.py')
+# FIX THIS, YOU MORON
+sys.path.insert(0, _QSCRIPTS+'\packages\qrender\qrender_2_3')
+import qrender
+import qrender.config as rconfig
+sys.path.pop(0)
+#qrender = imp.load_source('qrender', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\__init__.py')
+#rconfig = imp.load_source('rconfig', _QSCRIPTS+'\packages\qrender\qrender_2_3\qrender\config.py')
 
 import qshot
+import qshot as _qshot
 import qshot.programs.dragon.paths as take_paths
 from qshot import Path
 
@@ -234,6 +240,7 @@ def _get_frameranges(take, paths):
 
 
 def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False):
+	take = _qshot._entity_dict(take)
 	if not exposures:
 		if take['exposures']:
 			exposures = [x+1 for x in range(take['exposures'])]
@@ -258,7 +265,7 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 	        'prod_shot':      str(take['shotname']),
 	        'prod_dept':      'denoise',
 	        'prod_custom3':   'Take:%i' % take['id'],
-	        'prod_custom4':   'Shot:%i' % take.get('Shot>id')}}
+	        'prod_custom4':   'Shot:%i' % take.get('Shot>id', -1)}}
 
 	jobs = []
 ##	nuke = False
