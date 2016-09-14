@@ -4,7 +4,7 @@ QSHOT_3 = False
 import os as _os
 import sys as _sys
 
-from _qshot_core import QT_VERSION
+from _qshot_core import QT_VERSION, connect_to_app
 import datetime as _datetime
 STARTED = _datetime.datetime.now()
 
@@ -127,28 +127,29 @@ GALLERY = 'files'
 
 # ==============================================================================
 def __EXCEPTIONS(): pass
-
-class ArgumentError(Exception):
+class QshotError(Exception):
 	pass
-class ResolveError(Exception):
+class ArgumentError(QshotError):
 	pass
-class FilterError(Exception):
+class ResolveError(QshotError):
 	pass
-class DatabaseError(Exception):
+class FilterError(QshotError):
 	pass
-class UniqueNameError(Exception):
+class DatabaseError(QshotError):
 	pass
-class UserError(Exception):
+class UniqueNameError(QshotError):
 	pass
-class ShotgunError(Exception):
+class UserError(QshotError):
 	pass
-class QueryError(Exception):
+class ShotgunError(QshotError):
 	pass
-class FindOneError(Exception):
+class QueryError(QshotError):
 	pass
-class FUCK_THIS_SHIT(Exception):
+class FindOneError(QshotError):
 	pass
-class SchemaError(Exception):
+class FUCK_THIS_SHIT(QshotError):
+	pass
+class SchemaError(QshotError):
 	pass
 
 def swallow(func):
