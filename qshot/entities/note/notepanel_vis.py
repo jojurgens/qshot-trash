@@ -35,10 +35,13 @@ if 1:
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
 
-		if state in ('no_notes', 'no_entity'):
-			self.DADDY.show_closed_notes_checkBox.hideHack(True)
-		else:
-			self.DADDY.show_closed_notes_checkBox.hideHack(False)
+		if self.config_page['page_type'] != 'Note':
+			if state in ('no_notes', 'no_entity'):
+				self.DADDY.show_closed_notes_checkBox.hideHack(True)
+			else:
+				self.DADDY.show_closed_notes_checkBox.hideHack(False)
+
+		if state not in ('no_notes', 'no_entity'):
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):
@@ -51,7 +54,7 @@ if 1:
 				getattr(gui, k).setVisible(state!='create_note')
 
 		if state=='create_note':
-			self.APP.hidePopupThing()
+			self.NoteApp.hidePopupThing()
 			self.DADDY.newNoteBox.startedEditing('', doAddNoteSjhit=False)
 			self.DADDY.newNoteBox.f_subject.setFocus()
 			self.gui.f_subject_edit.setText('', blockSignals=True)

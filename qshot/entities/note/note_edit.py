@@ -39,13 +39,15 @@ def _hideEvent_(class_, slef, event):
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
+	note_signal = QtCore.Signal(str)
 
 	def __init__(self, parent, daddy, config_page, MEGA, widgets, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
 		self._log.debug('')
 		self.setObjectName('NoteEditArea')
 
-		self.APP = MEGA
+		self.NoteApp = qshot.connect_to_app(self, MEGA)
+
 		self.config_page = config_page
 		self.DADDY = daddy
 		self.DEMO = DEMO
@@ -56,10 +58,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.popups = {'step': None,
 		               'subject_length_warning': None}
 
-		import qshot.application
+		import note_application
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.is_note_page = not isinstance(self.DADDY, note_sidepanel.NoteWidget)
-		isinstance(self.APP, qshot.application.QshotApp)
+		isinstance(self.NoteApp, note_application.NoteGuiApp)
 
 		self.creating_something = None
 		self.editing_something = None
@@ -142,10 +144,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		gui.button_reload = self.APP.build_reload_button()
+		gui.button_reload = self.NoteApp.build_reload_button(self)
 		gui._scrollAreaWidgetContents3.layout().insertWidget(0, gui.button_reload)
 
-		gui.button_wing = self.APP.build_wing_button()
+		gui.button_wing = self.NoteApp.build_wing_button(self)
 		gui._scrollAreaWidgetContents3.layout().insertWidget(1, gui.button_wing)
 
 		fuckyouButt = QtGui.QPushButton('x')
@@ -184,76 +186,23 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def _addCopyPasteButton(self):
 		self._log.debug2('')
-		#self._copyPaste = note_scratch.CopyPasteNote(self)
+
 		class CopyPasteMenu(QtGui.QMenu):
-			copy_note = QtCore.pyqtSignal()
-			paste_note = QtCore.pyqtSignal()
 			def __init__(self, parent):
 				super(CopyPasteMenu, self).__init__(parent)
-				qth.makeAction(self, 'Copy Note', self.copy_note)
-				qth.makeAction(self, 'Paste as New Note', self.paste_note)
+				qth.makeAction(self, 'Copy Note',
+				               lambda: parent.note_signal.emit('copy_note'))
+				qth.makeAction(self, 'Paste as New Note',
+				               lambda: parent.note_signal.emit('paste_note'))
+				qth.makeAction(self, 'Refresh App',
+				               lambda: parent.note_signal.emit('restart_app'))
+
+
 
 		menu = CopyPasteMenu(self)
-		menu.copy_note.connect(self.copy_note)
-		menu.paste_note.connect(self.paste_note)
 		self.gui.button_toolsMenu.setMenu(menu)
 		self.gui.button_toolsMenu.setFlat(True)
 		self.gui.button_toolsMenu.setIcon(qicons.actions.hammer_wrench.getQIcon())
-
-
-	def copy_note(self):
-		self._log.info('')
-
-		if not self._note_values:
-			QtGui.QMessageBox.information(self, 'Nope', 'No note selected',
-		                                  QtGui.QMessageBox.Ok)
-			return
-
-		data = dict((x, self._note_values.get(x))
-	                for x in ('subject','content','type', 'step', 'attachments'))
-
-		clipboard = QtGui.QApplication.clipboard()
-		text = u'{subject}\n{content}'.format(**data)
-		clipboard.setText(text)
-
-		from qshot import Path
-		#copied_note = self._copied_note.copy()
-		if not isinstance(data['step'], basestring):
-			copied_note['step'] = copied_note['step']['code']
-
-		pastefile = Path.gettempdir().mkfile('qshot_note_paste').write(data, pickle=True)
-
-		check_paste = pastefile.read(pickle=True)
-		if check_paste != data:
-			raise qshot.QshotError('saved paste doesnt match copied note')
-
-
-	def paste_note(self):
-		self._log.info('')
-		import note_sidepanel
-		isinstance(self.APP.notes, note_sidepanel.NoteEngineSomething)
-
-		paste = Path.gettempdir() / 'qshot_note_paste'
-		if not paste.exists():
-			QtGui.QMessageBox.warning(self, 'Paste what?',
-		                              'Could not find any paste data',
-		                              QtGui.QMessageBox.Ok)
-			return
-		data = paste.read(pickle=True)
-
-		attachments = data.pop('attachments')
-		# linked_entity, data, step, callback=None, error_callback
-		note = self.APP.notes.paste_note(self.linked_entity, data)
-		self.JUST_SHUT_THE_FUCK_UP = True
-		self._reload_grid_after_save(creating_new=True, note=note, step=note.step)
-		self.JUST_SHUT_THE_FUCK_UP = False
-
-		if attachments:
-			for att in attachments:
-				path = att[-1]['thumbnail_source']
-				self._on_received_drop(path)
-
-		self.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 
 	def set_create_note_mode(self, state, caller='', hide_reply_boxes=False):
@@ -463,7 +412,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		if note.get('reply_count') and 'replies' not in note:
 			reply_count = note['reply_count']
-			note = self.APP.notes.find_one(note['id'], joinedload=['replies'])
+			note = self.NoteApp.find_one(note['id'], joinedload=['replies'])
 			note = note.extract()
 			note['reply_count'] = reply_count
 
@@ -668,7 +617,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			DEBUG.append(1)
 			# MOVE THIS!
 			# get the Note record
-			note = self.APP.notes.find_one(self._note_values.get('id'))
+			note = self.NoteApp.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
 			# this method may be called when user changes the type, status or
@@ -897,7 +846,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 						    content = reply_text,
 						    author = qshot.LoggedInUser.name.capitalize())
 
-			note = self.APP.notes.find_one(note_id)
+			note = self.NoteApp.find_one(note_id)
 			note.replies.append(reply)
 			reply.commit()
 			return reply.id
@@ -1025,7 +974,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.setCursor(Qt.BusyCursor)
 
-		note = self.APP.notes.find_one(note_id)
+		note = self.NoteApp.find_one(note_id)
 
 		attachment = note.attachment or []
 		if attachment: # if note has existing attachments, add this one to the list
@@ -1055,7 +1004,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# append it to the end of the list
 		self.setCursor(Qt.BusyCursor)
 		note_id = self._note_values['id']
-		note = self.APP.notes.find_one(note_id)
+		note = self.NoteApp.find_one(note_id)
 
 		all_attachments = eval(note.attachment)
 		specific_attachment_to_update = attachment
