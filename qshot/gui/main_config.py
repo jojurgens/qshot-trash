@@ -278,7 +278,9 @@ class GuiConfig(object):
 
 		if not self._standalone:
 			SAVE['initial_page'] = self.APP.page().page_type
-			SAVE['initial_project'] = self._parent.project['code']
+			if hasattr(self._parent.project):
+				SAVE['initial_project'] = (self._parent.project['code']
+				                           if self._parent.project else '')
 
 			if self._parent._unMaximisedSize:
 				self._parent.hide()

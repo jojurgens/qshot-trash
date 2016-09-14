@@ -556,7 +556,7 @@ class Application(object):
 		self.window.setCursor(Qt.ArrowCursor)
 
 	# FOUND THIS IN A STASH #834937
-	"""def __logging(self): pass
+	'''def __logging(self): pass
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
@@ -572,7 +572,7 @@ class Application(object):
 		args = locals().copy()
 		del(args['self'])
 		self.engine.errorlogger.report_rollbar_message(**args)
-	"""
+	'''
 
 
 
@@ -1170,7 +1170,7 @@ def background_import():
 		return thread
 
 # FOUND THIS IN A STASH #834937
-"""
+'''
 class ErrorLogger(object):
 	_rollbar = None
 	_original_sys_stdout = None
@@ -1281,7 +1281,7 @@ class ErrorLogger(object):
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
 		self.rollbar.report_message(message, level, request, extra_data, payload_data)
-"""
+'''
 
 
 if __name__=='__main__':

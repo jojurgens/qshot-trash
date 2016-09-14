@@ -144,7 +144,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		gui.button_reload = self.NoteApp.build_reload_button(self)
+		gui.button_reload = self.NoteApp.build_reload_button()
 		gui._scrollAreaWidgetContents3.layout().insertWidget(0, gui.button_reload)
 
 		gui.button_wing = self.NoteApp.build_wing_button(self)

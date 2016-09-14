@@ -101,35 +101,6 @@ class Page(shot_page.Page):
 			self.GRID._afterLoad(filtered,
 			                     caller='filterData',
 			                     emit_selection_changed=False)
-	""" 3.0 filterData
-	def filterData(self, filters):
-		import qshot.entities.cut.page.cut_page as kuk
-		edl = filters.pop('edl')
-		projectname = filters.pop('projectname')
-		if edl != self.currentEdl:
-			self.currentEdl = edl
-			self.projectname = projectname
-			if not edl:
-				self.clear()
-			else:
-				reload(load_edl)
-				data = load_edl.load(projectname,
-				                     edl,
-				                     load_tasks = True,
-				                     step = 'date')
-				self.GRID._afterLoad(data,
-								          caller='CutPage.filterData',
-								          emit_selection_changed=False)
-				self._orig_data = self.ENTITY_LIST2
-		if any([x for x in filters.values()]):
-			filtered = kuk.filterData(self, **filters)
-			if filtered:
-				self.GRID._afterLoad(filtered,
-				                     caller = 'filterData',
-				                     emit_selection_changed = False)
-		self.GUI.pathWidget.setText(self.currentEdl)
-		#self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
-	"""
 
 	def _get_quicktime(self):
 		for x in ('.mov','.mp4','m4v','avi'):
@@ -213,13 +184,48 @@ class Page(shot_page.Page):
 
 
 
+
+""" 3.0 filterData
+def filterData(self, filters):
+	import qshot.entities.cut.page.cut_page as kuk
+	edl = filters.pop('edl')
+	projectname = filters.pop('projectname')
+	if edl != self.currentEdl:
+		self.currentEdl = edl
+		self.projectname = projectname
+		if not edl:
+			self.clear()
+		else:
+			reload(load_edl)
+			data = load_edl.load(projectname,
+								 edl,
+								 load_tasks = True,
+								 step = 'date')
+			self.GRID._afterLoad(data,
+									  caller='CutPage.filterData',
+									  emit_selection_changed=False)
+			self._orig_data = self.ENTITY_LIST2
+	if any([x for x in filters.values()]):
+		filtered = kuk.filterData(self, **filters)
+		if filtered:
+			self.GRID._afterLoad(filtered,
+								 caller = 'filterData',
+								 emit_selection_changed = False)
+	self.GUI.pathWidget.setText(self.currentEdl)
+	#self.GUI.toolBar.play_quicktime_button.setEnabled(self._get_quicktime() != '')
+"""
+
+
+
 import fnmatch
-def filterData(page, ok, errors, not_fin, text, **swallow):
+def filterData(page, text='', **swallow):
 	if not page._orig_data:
-		return
-	from qshot.api.shot import shot_searchstring
-	if not any([ok, errors, not_fin, text]):
+		return False
+	if not text:
 		return page._orig_data
+	from qshot.api.shot import shot_searchstring
+##	if not any([ok, errors, not_fin, text]):
+##		return page._orig_data
 	filtered1 = []
 	shotname = shot_searchstring(text)
 	print shotname
@@ -243,17 +249,17 @@ def filterData(page, ok, errors, not_fin, text, **swallow):
 			elif d['shotname'] == shotname:
 				filtered1.append(d)
 
-	if any([ok, errors, not_fin]):
-		data = filtered1 or page._orig_data
-		filtered2 = []
-		for d in data:
-			comp_task = [t for t in d['tasks'] if t['step']=='comp']
-			if not_fin:
-				if comp_task and comp_task[0]['status'] != 'fin':
-					filtered2.append(d)
-			else:
-				filtered2.append(d)
-		return filtered2
+##	if any([ok, errors, not_fin]):
+##		data = filtered1 or page._orig_data
+##		filtered2 = []
+##		for d in data:
+##			comp_task = [t for t in d['tasks'] if t['step']=='comp']
+##			if not_fin:
+##				if comp_task and comp_task[0]['status'] != 'fin':
+##					filtered2.append(d)
+##			else:
+##				filtered2.append(d)
+##		return filtered2
 	return filtered1
 
 
@@ -305,6 +311,8 @@ def injectWidget_notePanel(page, widget, separator=True):
 	return layout
 
 
+
+
 class CutListWindow(QtGui.QMainWindow):
 	# hacks for making GuiConfig work
 	project = None
@@ -325,11 +333,11 @@ class CutListWindow(QtGui.QMainWindow):
 		self._actions['playSelected'] = QtGui.QAction(self)
 		self._actions['playSelected'].setShortcut("Space")
 		self._actions['playSelected'].triggered.connect(
-		    lambda: self.page.cmd_play(slectedOnly=True))
+		    lambda: self._page.cmd_play(slectedOnly=True))
 		self._actions['playAll'] = QtGui.QAction(self)
 		self._actions['playAll'].setShortcut("Ctrl+Space")
 		self._actions['playAll'].triggered.connect(
-		    lambda: self.page.cmd_play(slectedOnly=False))
+		    lambda: self._page.cmd_play(slectedOnly=False))
 		self.addAction(self._actions['playSelected'])
 		self.addAction(self._actions['playAll'])
 
@@ -337,17 +345,17 @@ class CutListWindow(QtGui.QMainWindow):
 		from qshot._config._default_projects import default_projects
 
 		tm = TM = time.time()
-		self.page = Page(None,
+		self._page = Page(None,
 		                 projectname='hakkebakke',
 		                 project=default_projects['hakkebakke'],
 		                 MEGA = self.APP,
 		                 config_global = self.config_global)
-		scheme.applyScheme(self.page.widget)
-		self.page.build()
-		self.setCentralWidget(self.page.widget)
+		scheme.applyScheme(self._page.widget)
+		self._page.build()
+		self.setCentralWidget(self._page.widget)
 
 		self._setupHotkeys()
-		notePanel = self.page.notePanel()
+		notePanel = self._page.notePanel()
 		if notePanel:
 			notePanel.setDisabled(True)
 
@@ -359,14 +367,14 @@ class CutListWindow(QtGui.QMainWindow):
 			self.restoreState(self.config_global.main_window['state'], 1)
 		except:
 			print 'Restoring window geometry failed'
-		#self.page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
+		#self._page.sidebar_right_tabwidget.parent().setMaximumWidth(300)
 		super(CutListWindow, self).show()
-		#self.page.sidePane.parent().setMaximumWidth(2300)
-		#self.page.sidebar_right_tabwidget.setMaximumWidth(1300)
+		#self._page.sidePane.parent().setMaximumWidth(2300)
+		#self._page.sidebar_right_tabwidget.setMaximumWidth(1300)
 
 		# 3.0
 		try:
-			notePanel = self.page.notePanel()
+			notePanel = self._page.notePanel()
 			if notePanel:
 				tabWidget = notePanel.parent().parent()
 				widget    = notePanel.parent().parent().parent().parent()
@@ -378,9 +386,9 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
-		self.page.GUI.filterBar.reel_combo.saveSettings()
+		self._page.GUI.filterBar.reel_combo.saveSettings()
 
-		tabWidget = self.page.notePanel().parent().parent().parent().parent()
+		tabWidget = self._page.notePanel().parent().parent().parent().parent()
 		splitter  = tabWidget.parent().parent()
 
 		qsettings.setValue('splitter_geo', splitter.saveGeometry())
@@ -398,7 +406,7 @@ class CutListWindow(QtGui.QMainWindow):
 		print 'restoreSettings() disabled'
 		return
 		#self.config_global.restore()
-		tabWidget = self.page.notePanel().parent().parent().parent().parent()
+		tabWidget = self._page.notePanel().parent().parent().parent().parent()
 		splitter  = tabWidget.parent().parent()
 		qsettings = QtCore.QSettings(*self._app_id)
 		if qsettings.value('window_geo'):
@@ -455,11 +463,13 @@ class CutListWindow(QtGui.QMainWindow):
 			self.currentPage()._set_thumbnail_size(sz)
 
 	def cmd_play(self, slectedOnly):
-		self.page.cmd_play(slectedOnly)
+		self._page.cmd_play(slectedOnly)
 
 	def currentPage(self):
-		return self.page
-	current_page = currentPage
+		return self._page
+	page = currentPage
+
+
 
 def cutlistWindow(SPLASH=None):
 	tm_build = time.time()
@@ -474,7 +484,7 @@ def cutlistWindow(SPLASH=None):
 	tm_build = round(time.time()-TM_TOTAL, 3)
 
 	tm_load = time.time()
-	gui.page.load()
+	gui._page.load()
 	gui.show()
 	if SPLASH:
 		SPLASH.hide()

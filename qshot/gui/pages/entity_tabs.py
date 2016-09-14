@@ -907,13 +907,25 @@ class NoteTab(EntityTab):
 		super(NoteTab, self).__init__(parent, 'NoteTab', config_page)
 
 	def build(self):
-		if self.parent_page_config.page_type == 'Cut':
+		pageType = self.parent_page_config.page_type
+		if pageType == 'Cut':
 			# the cut page shows notes for shots
 			config_page = self.parent_page_config.copy()
 			config_page['page_type'] = 'Shot'
 		else:
 			config_page = self.parent_page_config
 
+		tm = time.time()
+
+		import qshot.entities.note.note_application as note_application
+		noteApp = note_application.NoteGuiApp(config_page = config_page,
+	                                          parent_app = None,
+	                                          widget = None)
+		noteWidget = noteApp.build(self)
+		#loggers.time_build(tm, 'note widget')
+
+
+		"""
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		noteWidget = note_sidepanel.NoteWidget(self, config_page, self.APP)
 ##		_loggers.timing('Build', 'note widget', tm)
@@ -949,13 +961,13 @@ class NoteTab(EntityTab):
 ##			pass
 ##		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
 ##		#return noteWidget
+		"""
 		self.content = noteWidget
 
 		if self.parent_page_config.page_type == 'Note':
-			'''Extends ``EntityPage._build_note_panel``. Hides the grid that is normally shown
-			in the Note sidebar and rearranges the furniture slightly. This is just a
-			quick hack to get the NodeSideBar to work with the minuimum of fuzz on the
-			main Note page.'''
+			'''Hides the grid that is normally shown in the Note sidebar and
+			rearrange the furniture slightly. This is just a quick hack to get the
+			NodeSideBar to work with the minuimum of fuzz on the main Note page.'''
 			#super(Page, self)._build_note_panel()
 			noteWidget.GRID.CONTROLLER.gridView.hide() # need a method for this
 			if hasattr(noteWidget, 'show_closed_notes_checkBox'):
