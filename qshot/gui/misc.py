@@ -581,6 +581,10 @@ def on_saved_bug_report(mainwindow, note_id):
 
 
 def show_database_connections(parent):
+	# FOUND THIS IN A STASH #834937
+	# APP = qshot._get_app_from_parent(parent)
+	# APP.engine.errorlogger.report_rollbar_message('go fuck yourself, mama bear')
+
 	import database_config
 	if database_config.DATABASE=='sqlite':
 		return

@@ -64,6 +64,7 @@ class Engine(object):
 
 		if errorlogger=='rollbar':
 			import qshot
+			# from stash: self.errorlogger = ErrorLogger()
 			self.errorlogger = qshot.attach_rollbar(swallow_stdout=False)
 		else:
 			self.errorlogger = None
@@ -505,6 +506,25 @@ class Application(object):
 	def setArrowCursor(self):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
+
+	# FOUND THIS IN A STASH #834937
+	"""def __logging(self): pass
+
+	def report_exception(self, exc_info=None, extra_data=None,
+		                 request=None, payload_data=None, level=None,
+	                     print_=False, ignore_if_attached=True):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
+		args = locals().copy()
+		del(args['self'])
+		self.engine.errorlogger.report_rollbar_exception(**args)
+
+	def report_message(self, message, level='debug', extra_data=None,
+	                   request=None, payload_data=None):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
+		args = locals().copy()
+		del(args['self'])
+		self.engine.errorlogger.report_rollbar_message(**args)
+	"""
 
 
 
@@ -1100,6 +1120,121 @@ def background_import():
 		thread.start()
 		_BACKGROUND_IMPORTS = True
 		return thread
+
+# FOUND THIS IN A STASH #834937
+"""
+class ErrorLogger(object):
+	_rollbar = None
+	_original_sys_stdout = None
+	_original_sys_stderr = None
+
+	def _get_rollbar(cls):
+		if cls._rollbar is None:
+			cls.init_rollbar()
+		return cls._rollbar
+	_get_rollbar=classmethod(_get_rollbar)
+
+	class _ClassProperty(property):
+		def __get__(self, cls, owner):
+			return self.fget.__get__(None, owner)()
+
+	rollbar = _ClassProperty(_get_rollbar, None)
+
+	@classmethod
+	def init_rollbar(cls):
+		if cls._rollbar:
+			raise RuntimeError('Rollbar already inited')
+		import qshot
+		try:
+			version = __version__
+
+			if qshot.ROOT_EXTERNAL not in sys.path:
+				sys.path.append(qshot.ROOT_EXTERNAL)
+			import rollbar
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+			cls._rollbar = rollbar
+		except Exception as err:
+			print repr(err)
+			cls._rollbar = False
+
+	def attach_rollbar(self, swallow_stdout=False):
+		import qshot
+		if self._rollbar is False:
+			raise RuntimeError("Rollbar wasn't inited correctly")
+		if self.__class__._original_sys_stdout:
+			raise RuntimeError('Rollbar already attached')
+
+##		def excepthook(exctype, value, traceback):
+##			print '-'*100
+##			print 'FAIL'
+##			print exctype, value, traceback
+##			print '-'*100
+##			print self.report_rollbar_exception((exctype, value, traceback))
+##			print '-'*100
+
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+
+		if swallow_stdout:
+			self.__class__._original_sys_stdout = sys.stdout
+			sys.stdout = SwallowStdOut()
+
+		self.__class__._original_sys_stderr = sys.stderr
+		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
+
+
+	def report_rollbar_exception(self, exc_info=None, extra_data=None,
+	                             request=None, payload_data=None, level=None,
+	                             print_=False, ignore_if_attached=False):
+		"""
+		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+		exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
+		request: optional, a WebOb or Werkzeug-based request object.
+		extra_data: optional, will be included in the 'custom' section of the payload
+		payload_data: optional, dict that will override values in the final payload
+					  (e.g. 'level' or 'fingerprint')
+		kw: provided for legacy purposes; unused.
+
+		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
+		try:
+			do_something()
+		except:
+			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
+	    """
+		if ignore_if_attached and self._original_sys_stderr is not None:
+			return
+		if print_:
+			print '-'*100
+			print 'FAIL'
+			print exc_info
+			print '-'*100
+
+		if not extra_data:
+			import qshot
+			extra_data=qshot.get_environment()
+		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+
+
+	def report_rollbar_message(self, message, level='debug', extra_data=None,
+	                           request=None, payload_data=None):
+		"""
+		Reports an arbitrary string message to Rollbar.
+
+		message: the string body of the message
+		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		request: the request object for the context of the message
+		extra_data: dictionary of params to include with the message. 'body' is reserved.
+		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+		"""
+		self.rollbar.report_message(message, level, request, extra_data, payload_data)
+"""
+
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
