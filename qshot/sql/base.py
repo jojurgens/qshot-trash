@@ -333,12 +333,13 @@ class Base(object):
 	def __session(): pass
 
 	@classmethod
-	def commit(cls, auto_reconnect=True, quiet=False):
+	def commit(cls, auto_reconnect=True, quiet=False,
+	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS):
 		'''Shortcut to ``session.commit``.'''
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
 
-		if qshot.config.debug['sql_ignore_error_and_reconnect']:
+		if not catch_errors:
 			cls.session.commit()
 		else:
 			try:
@@ -689,7 +690,7 @@ class Base(object):
 
 
 	@classmethod
-	def instrumented_attributes(class_):
+	def _instrumented_attributes(class_):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
@@ -699,20 +700,20 @@ class Base(object):
 
 
 	@classmethod
-	def get_column_info(cls, column=None, detailed=False, print_=False):
+	def _get_column_info(cls, column=None, detailed=False, print_=False):
 		'''
 		Returns dict with various info about each column on the table, or for
 		one specific column. ::
 
-			>>> m.Asset.get_column_info('code')
+			>>> m.Asset._get_column_info('code')
 			{'name': 'code', 'type': 'String'}
 			...
-			>>> m.Asset.get_column_info('shots')
+			>>> m.Asset._get_column_info('shots')
 			{'name': 'shots',
 			'primaryjoin': ['Asset.id', 'x_Shot_Asset.Asset_id'],
 			'type': 'many_to_many'}
 			...
-			>>> m.Asset.get_column_info('shots', detailed=True)
+			>>> m.Asset._get_column_info('shots', detailed=True)
 			{'collection': 'list',
 			'default': None,
 			'many_to_many': True,

@@ -106,20 +106,18 @@ if 1:
 				sourcedata = rows[0].sourcedata
 			else:
 				sourcedata = rows[0]
-		else:
-			sourcedata = None
+		if self.note_widget and self.note_widget.width() > 10:
+			if sourcedata:
+				# 2.6 if not sourcedata: self.note_widget.clearNotes()
+				self._loadManager.loadNotes(sourcedata)
+			else:
+				self.note_widget.clearNotes()
 
-		# todo: register sidepanels same place as subtabs, so all loading is done automatically *implemented manually on CVonfigPage)
-		if self.notePanel() and self.notePanel().width() > 10:
-			# how to know is visible ASK FOR CURRENT TAB BITCH
-			self.loadManager.loadNotes(sourcedata)
+		if self.page_type == 'Cut':# and self.cutInfoPanel.isVisible():
+			self._loadManager.loadCutInfo(sourcedata)
 
-		self.loadManager.loadWhatever(sourcedata)
-
-		if self.page_type == 'Cut' and self.cutInfoPanel.isVisible():
-			self.loadManager.loadCutInfo(sourcedata)
-		if self.panels['movieView'] and self.panels['movieView'].isVisible():
-			self.loadManager.loadMoviePanel(sourcedata)
+		if self.movie_view and self.movie_view.isVisible():
+			self._loadManager.loadMoviePanel(sourcedata)
 
 
 	def _on_received_drop(self, view, cell, dropped): # anchor
