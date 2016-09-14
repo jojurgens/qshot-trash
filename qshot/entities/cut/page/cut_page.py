@@ -188,7 +188,7 @@ class Page(shot_page.Page):
 
 		gui.filterBar = cut_toolbar.FilterWidget(self.widget, self.APP)
 		gui.filterBar.filters_changed.connect(self.filterData) # emit something
-		self.filterBar.loadEdl.connect(self.load)
+		gui.filterBar.loadEdl.connect(self.load)
 
 		layout = gui.page_layout.grid_mainLayout
 		layout.insertWidget(0, sep.Separator(self.widget, active=70))
@@ -459,7 +459,7 @@ class CutListWindow(QtGui.QMainWindow):
 
 	def currentPage(self):
 		return self.page
-	currentPage = current_page
+	current_page = currentPage
 
 def cutlistWindow(SPLASH=None):
 	tm_build = time.time()

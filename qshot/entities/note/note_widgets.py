@@ -566,7 +566,7 @@ class ThumbnailButton(QtGui.QPushButton):
 	def show_scribble_window(self):
 		import qshot.qt.scribble as scribble
 		sourcefile = self.THUMBNAIL[-1]['thumbnail_source']#self.THUMBNAIL[-1].get('source', self.THUMBNAIL[-1]['path'])
-		self.scribbleWindow = scribble.ScribbleWindow(None, sourcefile, doSaveFile=False)
+		self.scribbleWindow = scribble.ScribbleWindow(self, sourcefile, doSaveFile=False)
 		self.scribbleWindow.show()
 		self.scribbleWindow.signal_saveFile.connect(self.save_annotated_image)
 
@@ -579,7 +579,8 @@ class ThumbnailButton(QtGui.QPushButton):
 class EllideLabel(QtGui.QLabel):
 	"""http://stackoverflow.com/a/11764662/378409"""
 	_log = register_logger(_LOGNAME+'.')
-	def __init__(self, parent=None):
+	def __init__(self, parent):
+		assert parent is not None
 		super(EllideLabel, self).__init__(parent)
 		self.TEXT = ''
 

@@ -189,10 +189,10 @@ q001*_s001*""")
 		return {
 		    'projectname':projectname,
 		    'edl':     edl,
-			'all':     self.cb_all.isChecked(),
-			'ok':      self.cb_ok.isChecked(),
-			'errors':  self.cb_errors.isChecked(),
-			'not_fin': self.cb_not_fin.isChecked(),
+##			'all':     self.cb_all.isChecked(),
+##			'ok':      self.cb_ok.isChecked(),
+##			'errors':  self.cb_errors.isChecked(),
+##			'not_fin': self.cb_not_fin.isChecked(),
 			'text':     self.searchLine.text()
 		}
 		self.filters_changed.emit(filters)
