@@ -257,7 +257,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def resizeEvent(self, event):
 		super(ToolBar, self).resizeEvent(event)
-		if 1:#CONFIG.VIEWBUTTONS_VERSION > 0 and self.view_buttons:
+		if hasattr(self, 'view_buttons'): # why wouldnt it, but got this error on some machines
 			if not QtGui.qt5:
 				buttRow = self.view_buttons
 				menuButt = self.view_buttons_menuButton

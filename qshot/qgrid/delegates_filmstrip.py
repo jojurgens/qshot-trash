@@ -610,7 +610,10 @@ if 1:
 			if item._sourceData_['entity_type'] == 'Version':
 				text = item.getValue('code')
 			else:
-				text = (item.getCell('name') or item.get('code'))['value']
+				if item._sourceData_['entity_type'] == 'Note':
+					text = (item.getCell('subject') or item.get('content'))['value']
+				else:					
+					text = (item.getCell('name') or item.get('code'))['value']
 		elif 'imseq_name' in item._sourceData_:
 			# moviedrop hack
 			text = item.getValue('code')

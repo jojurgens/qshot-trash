@@ -117,7 +117,7 @@ class MovieView(QtWebKit.QWebView):
 		skip = 'Language;Title;Complete name;Scan type;Bit depth;'.split(';')
 
 		for k in first_rows:
-			if k in entity['info']:
+			if k in entity.get('info', {}):
 				info.append('<tr><td align=right width=150px><b>%s:</b> </td><td> %s</td></tr>' \
 			                % (k,entity['info'][k]))
 		info.append('<tr><td><br></b> </td><td></td></tr>')

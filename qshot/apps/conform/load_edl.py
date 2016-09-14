@@ -7,7 +7,6 @@ from qshot.sql.helpers import execute
 import qshot.config as CONFIG
 from UserList import UserList
 import qshot.reader2 as read2
-import qshot.reader_new as read3
 
 
 
