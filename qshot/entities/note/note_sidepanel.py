@@ -12,7 +12,7 @@ import qshot.configg.gui as qgui
 import qshot.entities.note.note_edit as note_edit
 import qshot.entities.note.note_widgets as note_widgets
 import qshot.gui.pages.entity_grid as grid
-import qshot.icons2 as qicons2
+import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.entities.note as _note
 import qshot.entities.note.note_sidepanel__refactor as fuckfactor
@@ -39,6 +39,8 @@ def qvBoxLayout(parent, objectName):
 	return lay
 
 class NoteEngineSomething(object):
+	"""This is set on App as self._notes"""
+	# how to do this whole app, engine controller structure
 	__id__ = qshot.__id__[0], qshot.__id__[1]+'-NoteEngineSomething'
 
 	def __init__(self, app):
@@ -103,10 +105,13 @@ class NoteEngineSomething(object):
 
 
 
+
 class NoteWidget(note_widgets._NoteWidget):
 	signal_note_saved = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
+
+	note_signal = QtCore.Signal(str)
 
 	_log = register_logger(_LOGNAME+'.NoteWidget')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
@@ -117,8 +122,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.name = config_page['name']+'/NoteWidget'
 		self.setObjectName(self.name+'-kwu78')
 
-		assert MEGA not in (None, False, True)
-		self.APP = MEGA
+		self.NoteApp = qshot.connect_to_app(self, MEGA)
 
 		self.DICT = self.__dict__
 		self.widgets = sdict()
@@ -173,7 +177,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = self.APP.notes.find_notes_by_linked_entity(link_type, linked_entity)
+		notes = self.NoteApp.find_notes_by_linked_entity(link_type, linked_entity)
 
 		if notes:
 			self.GRID.load_notes(notes)
@@ -247,7 +251,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
 		note = self.box._note_values
-		self.APP.notes.close_note(note)
+		self.NoteApp.close_note(note)
 		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
 
 		# emit signal_note_closed. If this is the main Note page, it will be picked
@@ -270,7 +274,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self._log.debug('')
 		self.setUpdatesEnabled(False)
 		note = self.box._note_values
-		self.APP.notes.open_note(note)
+		self.NoteApp.open_note(note)
 		self.reloadNotes(note['id'], 'NoteWidget.openNote')
 		self.signal_note_opened.emit([note['id']], 'NoteWidget.openNote')
 		self.setUpdatesEnabled(True)
@@ -323,7 +327,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		notes = self.APP.notes.find_notes_by_linked_entity(self.linked_entity['entity_type'],
+		notes = self.NoteApp.find_notes_by_linked_entity(self.linked_entity['entity_type'],
 		                                                   self.linked_entity,
 		                                                   caller='PANEL_reload_all',
 		                                                   replies=True)
@@ -395,9 +399,10 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.box.gui._mainWidget.layout().insertWidget(0, self.newNoteBox)
 		self.edit_area.set_create_note_mode('no_entity', 'NoteWidget.build')
 
-		self.widgets.update({
-				'button_close_note': self.box.gui.button_close_note,
-				'button_reopen_note': self.box.gui.button_reopen_note})
+##		for thing in (self.__dict__, self.box, self.box.gui, self.widgets):
+##			thing.update({
+##			    'newNote_subject': self.newNoteBox.f_subject,
+##				'newNote_content': self.newNoteBox.f_content})
 
 		if self.config_page['page_type'] == 'Note':
 			self.mainLayout.addWidget(self.headerWidget)
@@ -424,7 +429,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _build_grid(self): # gui
 		self._log.debug('')
 		args = dict(DADDY          = self,
-				    MEGA           = self.APP,
+				    MEGA           = self.NoteApp,
 				    parent_widget  = self,
 				    page_type      = 'Note',
 				    projectname    = 'bolla',
@@ -460,7 +465,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	def _build_editbox(self): # gui
 		self._log.debug2('')
 		noteEditArea = note_edit.NoteEditArea(self, self, self.config_page,
-		                                      self.APP, self.widgets)
+		                                      self.NoteApp, self.widgets)
 		noteEditArea.signal_request_reload.connect(lambda *x: self.reloadNotes(*x))
 		return noteEditArea
 
@@ -549,8 +554,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def _debug_info(self, detailed=True):
 		errlog = {
-		    'ERRLOG:parent_page':     self.APP.page(),
-		    'ERRLOG:parent_project':  self.APP.page().projectname,
+		    'ERRLOG:parent_page':     self.NoteApp.page(),
+		    'ERRLOG:parent_project':  self.NoteApp.page().projectname,
 		}
 		if detailed:
 			errlog.update(self.edit_area._debug_info(detailed=False))
@@ -580,7 +585,7 @@ class NotePanelHeader(note_widgets._NoteWidget):
 		self.tearoffButton = QtGui.QPushButton('')
 		self.tearoffButton.setFixedSize(QtCore.QSize(20,20))
 		self.tearoffButton.setFlat(True)
-		self.tearoffButton.setIcon(qicons2.gui.open_in_new_window.QIcon)
+		self.tearoffButton.setIcon(qicons.gui.open_in_new_window.QIcon)
 		self.tearoffButton.hide() # not working
 
 		layout.addWidget(self.titleLabel)
@@ -682,16 +687,16 @@ class NoteDemo(QtGui.QWidget):
                    }
 	def __init__(self, parent):
 		super(NoteDemo, self).__init__(parent)
-		self.APP = QshotApp(widget=self)
+		self.NoteApp = QshotApp(widget=self)
 		self.addToc()
 		self.addNoteWidget()
 
 		lay = QtGui.QHBoxLayout(self)
 		lay.addWidget(self.tocWidget)
 		lay.addWidget(self.noteWidget)
-		self.APP.restoreSettings()
+		self.NoteApp.restoreSettings()
 		self.setWindowTitle('Note Browser')
-		self.setWindowIcon(qicons2.qshot.note_blue2_cc.QIcon)
+		self.setWindowIcon(qicons.qshot.note_blue2_cc.QIcon)
 
 		for hotkey, callback in [
 	        ('Ctrl+S',      'Save Note'),
@@ -715,7 +720,7 @@ class NoteDemo(QtGui.QWidget):
 
 	def addNoteWidget(self):
 		widget = self.noteWidget = NoteWidget(self,
-	                                          MEGA = self.APP,
+	                                          MEGA = self.NoteApp,
 	                                          config_page = self.config_page,
 	                                          DEMO = False)
 

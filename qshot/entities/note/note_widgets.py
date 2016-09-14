@@ -1,3 +1,7 @@
+__all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'ButtonMenu', 'DroppableFrame',
+           'ClosedNotesCheckBox', '_Splitter', '_NoteScrollArea _NoteWidget',
+           '_NoteButton', '_NoteRadioButton', '_NoteComboBox', 'show_popup_message',
+           '_widgetOrQGroup_GROUP', '_widgetOrQGroup_WIDGET']
 import os
 import qshot
 import qshot.qt
@@ -290,11 +294,11 @@ class DroppableFrame(QtGui.QFrame):
 ##		#	print 'DroppableFrame.resizeEvent() > Resizing thumbnail failed', repr(err)
 
 
-class ThumbnailMenu(QtGui.QMenu):
+class _ThumbnailMenu(QtGui.QMenu):
 	_log = register_logger(_LOGNAME+'.')
 
 	def __init__(self, parent):
-		super(ThumbnailMenu, self).__init__(parent)
+		super(_ThumbnailMenu, self).__init__(parent)
 		from qshot import Path
 		self._log.debug('')
 
@@ -349,7 +353,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		self.imageViewer = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
-		#self.menu = ThumbnailMenu(self)
+		#self.menu = _ThumbnailMenu(self)
 		#self.setMenu
 		here = os.path.dirname(__file__)
 		self.pixmap = QtGui.QPixmap(here+'/ui/icons/Paintbrush.png')
@@ -364,7 +368,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def contextMenuEvent(self, event):
 		self._log.debug('')
-		self.menu = ThumbnailMenu(self)
+		self.menu = _ThumbnailMenu(self)
 		self.menu.exec_(event.globalPos())
 
 ##		self.contextMenu = QtGui.QMenu(self)
@@ -738,43 +742,24 @@ class _NoteLabel(QtGui.QLabel):
 		super(_NoteLabel, self).setVisible(state)
 
 
-def show_popup_message(parent, what, lines, timeout=4000, move_to=None):
-	#LOG('')
-	from qshot.qt.gpl.message import PopupMessageWidget
-	popup = parent.popups[what]
-	if popup:
-		# todo: reset timer instead of hiding
-		popup.hide()
-		popup.deleteLater()
+def show_popup_message(parent, what, lines, timeout=4000):
+	popupParent = parent
+	popup = parent.NoteApp.showPopupThing('Step not set', parent=popupParent,
+	                                  point=False, closable=True)
 
-	parent.popups[what] = show_popup_message2(parent, what, lines, timeout, move_to)
-	return parent.popups[what]
+	subjectLine = parent.DADDY.newNoteBox.f_subject
+	posSubjectLineGlobal = subjectLine.mapToGlobal(subjectLine.pos())
+	#print 'subjectLine global',posSubjectLineGlobal
 
+	posSubjectLineLocal = popupParent.mapFromGlobal(posSubjectLineGlobal)
+	#print 'subjectLine mapped to popupParent',posSubjectLineLocal
 
-def show_popup_message2(parent, what, lines, timeout=4000, move_to=None):#, move_to2=None):
-	#LOG('')
-	from qshot.qt.gpl.message import PopupMessageWidget
-	if isinstance(lines, basestring):
-		lines = [lines]
+	pos_x = posSubjectLineLocal.x() + subjectLine.width() -10 - popup.width()
+	#print 'pos_x', pos_x
+	pos = QtCore.QPoint(pos_x, posSubjectLineLocal.y()+15)
+	#print 'pos', pos
 
-	popup = PopupMessageWidget(parent)
-
-	pos_x = (parent.width()/2) - (popup.width()/2)
-	pos_y = 40 # parent.height() - (popup.width()/2)
-
-	if move_to is not None:
-		popup.updatePosition(QtCore.QPoint(move_to.x(), move_to.y() + move_to.height()+10))
-# bug #993823: can't position stepCombo popup correctly
-##	elif move_to2 is not None:
-##		pos1 = move_to2.mapToGlobal(move_to2.pos())
-##		pos2 = pos1#parent.mapFromGlobal(pos1)
-##		popup.updatePosition(QtCore.QPoint(pos2.x(),
-##		                                   pos2.y() + move_to2.height()+10))
-##		popup.showMessage('@%s<br>%s' % (pos1,pos2), timeout=timeout)
-	else:
-		popup.updatePosition(QtCore.QPoint(pos_x, pos_y))
-
-	popup.showMessage('<br>'.join(lines), timeout=timeout)
+	popup.updatePosition(point=pos)
 	return popup
 
 

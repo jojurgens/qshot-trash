@@ -97,10 +97,11 @@ def create(
 	    assetfiles = base.resolve_entities('Assetfile', assetfiles, project))
 	del(assets, sequences, shots, takes, versions, assetfiles)
 	tasks = base.resolve_entities('Task',  tasks, project)
+
+	# Each shot may only have a single sticky note
 	#if type=='sticky':
 	#	_check_sticky_count(assets, shots, tasks)
 
-	#for name, things in [('asset',assets), ('shot',shots),('tasks',tasks)]:
 	for typ, entries in linked.items():
 		if len(entries)>1:
 			raise qshot.SchemaError(
@@ -228,6 +229,7 @@ def _check_sticky_count(assets, shots, tasks, error_callback=None):
 		entity_notes = assets[0].notes
 		if any([n.type=='sticky' for n in entity_notes]):
 			raise Exception('Each shot may only have a single sticky note')
+
 
 def set_step(notes, step, commit=True):
 	if not isinstance(notes, (list, tuple)):

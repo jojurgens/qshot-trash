@@ -33,7 +33,7 @@ import qconfig
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
 # Python, change this here
-from _qshot_core import QT_VERSION
+from _qshot_core import QT_VERSION, connect_to_app
 _PYSIDE_CRASH = QT_VERSION == 'PySide'
 ##if _PYSIDE_CRASH:
 ##	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
@@ -91,27 +91,29 @@ GALLERY_FILES = 'files'
 # ==============================================================================
 def __EXCEPTIONS(): pass
 
-class ArgumentError(Exception):
+class QshotError(Exception):
 	pass
-class ResolveError(Exception):
+class ArgumentError(QshotError):
 	pass
-class FilterError(Exception):
+class ResolveError(QshotError):
 	pass
-class DatabaseError(Exception):
+class FilterError(QshotError):
 	pass
-class UniqueNameError(Exception):
+class DatabaseError(QshotError):
 	pass
-class UserError(Exception):
+class UniqueNameError(QshotError):
 	pass
-class QueryError(Exception):
+class UserError(QshotError):
 	pass
-class SchemaError(Exception):
+class QueryError(QshotError):
 	pass
-class FindOneError(Exception):
+class SchemaError(QshotError):
 	pass
-class FUCK_THIS_SHIT(Exception):
+class FindOneError(QshotError):
 	pass
-class QueryRefactor(Exception):
+class FUCK_THIS_SHIT(QshotError):
+	pass
+class QueryRefactor(QshotError):
 	pass
 
 

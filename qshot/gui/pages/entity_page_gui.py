@@ -517,18 +517,20 @@ class EntityPage_Gui(object):
 
 
 	def _build_note_panel(self):
-		'''Todo: Make this page and project dependent'''
-		self.__log.debug('')
+		# TOTAL GODDAMN REFACTOR 2016-09-14
 		tm = ttm()
-		if self.page_type == 'Cut':# 2.37 CutPage
+		if self.page_type == 'Cut':
 			# the cut page shows notes for shots
 			config_page = self.config_page.copy()
 			config_page['page_type'] = 'Shot'
 		else:
 			config_page = self.config_page
 
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		self.note_widget = note_sidepanel.NoteWidget(self.widget, config_page, self.APP)
+		import qshot.entities.note.note_application as note_application
+		noteApp = note_application.NoteGuiApp(config_page = config_page,
+		  									  parent_app = None,
+		                            		  widget = None)
+		self.note_widget = noteApp.build(self.widget)
 		loggers.time_build(tm, 'note widget')
 		return self.note_widget
 

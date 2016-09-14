@@ -107,16 +107,61 @@ class Engine(object):
 		sys.stdout = SwallowStdOut()
 
 
+
+class AppRegistry(object):
+	def __init__(self, app):
+		self.app = app
+
+
+
+def restart_app(current):
+	import qshot.entities.note.note_application as note_application
+	reload(note_application)
+	app = note_application.NoteGuiApp()
+	for k in app._preserve_attrs:
+		setattr(app, k, getattr(current, k))
+	current.window.NoteApp = app
+	current.form.NoteApp = app
+
+	if app._parent_widget:
+		app._parent_widget.APP = app
+
+	for widget in app._connected_widgets:
+		if hasattr(widget, 'note_signal'):
+			widget.note_signal.disconnect()
+			widget.note_signal.connect(lambda x: app.execute_command(x))
+	current.__dict__ = {}
+
+	return app
+
+
+def connect_to_app(widget, app, mega=None):
+	if not app:
+		import qshot
+		qshot._get_app_from_parent(widget)
+	app._connected_widgets.append(widget)
+	if mega:
+		assert app is mega
+	return app
+
+
 class Application(object):
 	__version__ = __detailed_version__
 	__id__ = None #qshot.__id__[0], qshot.__id__[1]+'-PublishedWindow3'
 	#_log = loggers.register_logger(_LOGNAME+'.Application')
+
 
 	def __init__(self, app=None, widget=None, projectname='',
 				 engine=None, errorlogger='',
 	             save_settings_on_close=False):
 		if not self.__id__:
 			raise Exception('Application.__id__ not set')
+
+		self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
+		                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
+		                        '_styled_widgets', 'window', 'project',
+		                        '_connected_widgets']
+
 		if app:
 			self._parent_app = app
 			self.engine = engine or app.engine
@@ -137,7 +182,7 @@ class Application(object):
 		self.APP_WIDGETS = {}
 		self.window = None
 		self._styled_widgets = {}
-		self._dbconfig = None
+		self._connected_widgets = []
 		self._dbconfig = None
 
 		self.api = ApiConnector(self)
@@ -227,6 +272,9 @@ class Application(object):
 
 		elif self._commands and operation in self._commands._commands:
 			self._execute_with_catch(self._commands._execute_command, operation, **args)
+
+		elif operation == 'restart_app':
+			restart_app(self)
 		else:
 			self._execute_with_catch(self.engine.execute_command, operation, args, self)
 
@@ -433,7 +481,7 @@ class Application(object):
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
-	                   closable=False, undoable=False, undo_callback=None, *x, **xx):
+	                   closable=False, undoable=False, undo_callback=None):
 		# Moved from Qshot MainWindow
 		#self._log.debug('')
 		from qshot.qt import QtCore
