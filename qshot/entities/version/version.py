@@ -137,14 +137,16 @@ class FileSystemVersion(object):
 ##		#MUST_HAVE_PROXY = True
 ##		#ONE_IMSEQ_PER_TYPE = True
 
-		version_numbers = extract_version_number(self.path_full, False)
-		if not isinstance(version_numbers, int):
-			if not version_numbers:
-				print '    Missing version number', self.path_full
-				self.errors.append('#3:Missing version number')
-			elif len(version_numbers) > 1:
-				print '    Version number mismatch', self.path_full
-				self.errors.append('#1:Version number mismatch')
+		if not self.metadata.get('projectname')=='hakkebakke' \
+		   and self.metadata.get('step')=='shoot':
+			version_numbers = extract_version_number(self.path_full, False)
+			if not isinstance(version_numbers, int):
+				if not version_numbers:
+					print '    Missing version number', self.path_full
+					self.errors.append('#3:Missing version number')
+				elif len(version_numbers) > 1:
+					print '    Version number mismatch', self.path_full
+					self.errors.append('#1:Version number mismatch')
 
 		if self.args['requires_fullres'] and not self._fullres:
 			print '    Missing fullres', self.path_full
@@ -376,7 +378,7 @@ def extract_version_number(name, raise_if_not_single_number=True):
 ##	splits = (os.path.splitext(name)[0].replace('/','@')\
 ##	          .replace('\\','@').replace('_','@').split('@'))
 
-	splat = re.split(r'[\W_]+', name)
+	splat = [x for x in re.split(r'[\W_]+', name) if x]
 	version_numbers = []
 	for token in splat:
 		if token[0]=='v' and [x.isdigit() for x in token[1:]]:

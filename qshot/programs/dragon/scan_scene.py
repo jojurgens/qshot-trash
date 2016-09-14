@@ -211,7 +211,8 @@ def scan_takedir(takedata,
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 ##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
 
-	if length_take_before_scan != len(files_fullres):
+	if length_take_before_scan != len(files_fullres)\
+	   or len(files_fullres) and not TAKE.versions:
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
 		TAKE.commit()
