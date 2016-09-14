@@ -1,3 +1,4 @@
+import time
 import warnings
 import qshot
 import _qshot_core
@@ -83,29 +84,17 @@ class NoteApplication(_qshot_core.Application):
 
 
 class NoteGuiApp(NoteApplication):
-	"""Extracting a lot of stuff so that the current NoteEditArea class only
-	contains strictly gui related stuff. Might want to move a lot of this to
-	App"""
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
-	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
-                   'gridConfig': {'enableDragXXX': True,
-                                  'initialView': '',
-                                  'thumbnailRatio': 1.7777777699999999},
-                   'name': 'NotePanel',
-                   'page_type': 'Shot',
-                   'projectname': 'knutsen'
-                   }
 
-##	def __init__(self, *args, **kwargs):
-##		super(NoteGuiApp, self).__init__(*args, **kwargs)
-##		self.__reload_booger = _ReloadHack(self)
-	def __init__(self, parent_app=None, widget=None):
+	def __init__(self, config_page=None, parent_app=None, widget=None):
 		super(NoteGuiApp, self).__init__(parent_app, widget)
-		self._preserve_attrs.append('form')
+		self._preserve_attrs.extend(['form','config_page'])
+		self.config_page = config_page
 
 	def build(self, parent):
+		tm = time.time()
 		import qshot.entities.note.note_sidepanel as note_sidepanel
 		self.window = note_sidepanel.NoteWidget(parent,
 		                                        MEGA = self,
@@ -113,6 +102,7 @@ class NoteGuiApp(NoteApplication):
 		self.window.note_signal.connect(lambda x: self.execute_command(x))
 		self.window.box.note_signal.connect(lambda x: self.execute_command(x))
 		self.form = self.window.box
+		print 'Built Notepanel in',round(time.time()-tm, 3)
 		return self.window
 
 	def execute_command(self, what, *args, **kwargs):
@@ -127,7 +117,7 @@ class NoteGuiApp(NoteApplication):
 
 	def copy_note(self):
 		self._log.info('')
-		print 'FITTE', self, id(self)
+		print 'sdsdsdsdds', self, id(self)
 		from qshot.qt import QtGui,QtCore,Qt
 
 		form = self.form
@@ -181,8 +171,26 @@ class NoteGuiApp(NoteApplication):
 		form.set_create_note_mode(False, 'paste_note', hide_reply_boxes=True)
 
 	def restart_app(self):
-		_qshot_core.restart_app(self)
+		current = self
+		import qshot.entities.note.note_application as note_application
+		reload(note_application)
 
+		app = note_application.NoteGuiApp()
+		for k in app._preserve_attrs:
+			setattr(app, k, getattr(current, k))
+		current.window.NoteApp = app
+		current.form.NoteApp = app
+
+		if app._parent_widget:
+			app._parent_widget.APP = app
+
+		for widget in app._connected_widgets:
+			if hasattr(widget, 'note_signal'):
+				widget.note_signal.disconnect()
+				widget.note_signal.connect(lambda x: app.execute_command(x))
+		current.__dict__ = {}
+
+		return app
 
 
 
@@ -192,6 +200,15 @@ def demoWindow():
 	import qshot.qt.qthelpers as qth
 	from qshot.application import QshotApp
 	import qshot.icons2 as qicons
+
+	config_page = {'app_id': ('qScripts', 'qShot_2.3'),
+               'gridConfig': {'enableDragXXX': True,
+                              'initialView': '',
+                              'thumbnailRatio': 1.7777777699999999},
+               'name': 'NotePanel',
+               'page_type': 'Shot',
+               'projectname': 'knutsen'
+               }
 
 	class _NoteDemoDialog(QtGui.QDialog):
 		def __init__(self, parent=None):
@@ -205,7 +222,7 @@ def demoWindow():
 	class NoteDemoWindow(QtGui.QWidget):
 		def __init__(self, parent=None, app=None):
 			super(NoteDemoWindow, self).__init__(parent)
-			self.APP = NoteGuiApp(widget=self)
+			self.APP = NoteGuiApp(widget=self, config_page=config_page)
 			self.addToc()
 			self.noteWidget = self.APP.build(self)
 
