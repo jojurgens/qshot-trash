@@ -109,7 +109,7 @@ class NoteWidget(note_widgets._NoteWidget):
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
 
-	note_signal = QtCore.Signal(str)
+	note_signal = QtCore.Signal(str, dict)
 
 	_log = register_logger(_LOGNAME+'.NoteWidget')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x

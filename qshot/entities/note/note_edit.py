@@ -39,7 +39,7 @@ def _hideEvent_(class_, slef, event):
 class NoteEditArea(_base_classes._NoteEditArea_base):
 	_log = register_logger(_LOGNAME+'.NoteEditArea')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
-	note_signal = QtCore.Signal(str)
+	note_signal = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, daddy, config_page, MEGA, widgets, DEMO=False):
 		super(NoteEditArea, self).__init__(parent)
@@ -191,13 +191,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			def __init__(self, parent):
 				super(CopyPasteMenu, self).__init__(parent)
 				qth.makeAction(self, 'Copy Note',
-				               lambda: parent.note_signal.emit('copy_note'))
+				               lambda: parent.note_signal.emit('copy_note', {}))
 				qth.makeAction(self, 'Paste as New Note',
-				               lambda: parent.note_signal.emit('paste_note'))
+				               lambda: parent.note_signal.emit('paste_note', {}))
 				qth.makeAction(self, 'Refresh App',
-				               lambda: parent.note_signal.emit('restart_app'))
-
-
+				               lambda: parent.note_signal.emit('restart_app', {}))
 
 		menu = CopyPasteMenu(self)
 		self.gui.button_toolsMenu.setMenu(menu)
@@ -359,7 +357,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 	def _setStepFromSubject(self, text):
 		self._log.info('')
 		stepCombo = self.gui.combo_step
-		firstword, step = note_scratch.get_step_from_text(text, stepCombo.data)
+		firstword, step = self.NoteApp._get_step_from_text(text, stepCombo.data)
 
 		if step and stepCombo.currentText().lower() != step['code']:
 			stepCombo.set_value(step['code'], blockSignals=True)
@@ -593,17 +591,13 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		import qshot.sql.model as m # lazy import
 		DEBUG = []
 		DEBUG_LOCALS = locals()
+		data = {'type': type,
+		        'step': step}
 
 		gui = self.gui
-		# Get available steps for current note. This changes depending on what linked entity is.Shoyuld move this to app
-		steps = gui.combo_step.data
-		def strip_step_from_subject(subject):
-			# 2.6 autostep - doing this here is absurd
-			firstword, step = note_scratch.get_step_from_text(subject, steps)
-			if step:
-				if subject.lower().startswith(firstword+':'):
-					subject = subject[len(firstword)+1:].strip()
-			return subject
+		# Get available steps for current note. This changes depending on what linked entity is.
+		# Should move this to app
+		all_steps_hack = gui.combo_step.data
 
 		if creating_new in (True, False):
 			# we shouldnt actually need the creating_new argument, so this is just for double checking
@@ -617,93 +611,46 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			DEBUG.append(1)
 			# MOVE THIS!
 			# get the Note record
-			note = self.NoteApp.find_one(self._note_values.get('id'))
+			####note = self.NoteApp.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
 			# this method may be called when user changes the type, status or
 			# step menus, or when editing the subject and/or content
 			if type is not qshot.NULL:
-				note.type = type
+				data['type'] = type
 			elif status is not qshot.NULL:
-				note.status = status
+				data['status'] = status
 			elif step is not qshot.NULL:
-				note.step = step
+				data['step'] = step
 			else:
-				DEBUG.append(3)
-				note.subject = self.gui.f_subject_edit.text()
-				note.content = self.gui.f_content_edit.toPlainText()
-			DEBUG.append(4)
+				data['subject'] = self.gui.f_subject_edit.text()
+				data['content'] = self.gui.f_content_edit.toPlainText()
+			note = self.NoteApp.save(**data)
 
 		else:
-			subject = self.DADDY.newNoteBox.f_subject.text()
-			subject = strip_step_from_subject(subject)
-			content = self.DADDY.newNoteBox.f_content.toPlainText()
+			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
+			             'link_type': self.linked_entity['entity_type'],
+			             'link_ids':  self.linked_entity['id'],
+			             'subject':   self.DADDY.newNoteBox.f_subject.text(),
+			             'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
+			             'step':      gui.combo_step.get_value()})
 
-
-			if not subject and not content:
+			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",
 								          "Please enter some text", QtGui.QMessageBox.Ok)
-				DEBUG.append(6)
 				return
-			DEBUG.append(5)
-
-
-			ARGS = {'subject': subject,
-					'content': content,
-					'author': qshot.LoggedInUser.name.capitalize(),
-			        # Dec 2, 2015
-			        ##	'linked_entity': self.linked_entity['id'],
-			        'auto_create_tasks': True,
-			        'commit': False}
-			DEBUG.append(7)
 
 			# Get status, type, step from gui combo/radioButtons
 			# These widgets are only visible when creating new notes
 			if gui.button_type_sticky.isChecked():
-				ARGS['type'] = 'sticky'
+				data['type'] = 'sticky'
 			elif gui.button_type_info.isChecked():
-				ARGS['type'] = 'comment'
+				data['type'] = 'comment'
 			else:
-				ARGS['type'] = 'todo'
-			DEBUG.append(8)
-# Dec 2, 2015
-## Set ARGS['assets/shots/tasks']
-## 3.0 DIFF, DONT KNOW WHAT IT WAS FOR
-##			if self.linked_entity['entity_type']:
-##				ARGS['shots'] = [self.linked_entity['shot']]
-##			else:
+				data['type'] = 'todo'
 
-			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
-			DEBUG.append(9)
-
-# Dec 2, 2015
-##			if self.linked_entity['entity_type'] == 'Asset':
-##				ARGS['assets'] = [self.linked_entity]
-##			elif self.linked_entity['entity_type'] == 'Shot':
-##				ARGS['shots'] = [self.linked_entity]
-##			elif self.linked_entity['entity_type'] == 'Task':
-##				ARGS['tasks'] = [self.linked_entity]
-
-			step = gui.combo_step.get_value()
-			DEBUG.append(10)
-
-			if step:
-				ARGS['step'] = step['code']
-
-			import qshot.api.note as api_note
-			DEBUG.append(11)
-			note = api_note.create(**ARGS)
-			DEBUG.append(12)
-
-			# hide reply box
-##			gui._frame_add_reply.hi de()
-##			DEBUG.append(13)
-
-		if not self.DEMO:
-			m.Note.commit()
-			DEBUG.append(14)
-
-		DEBUG.append(15)
+			note = self.NoteApp.save(auto_create_tasks=True,
+			                         all_steps_hack=all_steps_hack, **data)
 
 # Dec 2, 2015
 ##		# Usually we always load the saved note, but if user is leaving...
@@ -740,7 +687,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.setUpdatesEnabled(True)
 		self.JUST_SHUT_THE_FUCK_UP = False
-		DEBUG.append(17)
 
 
 	def _reload_grid_after_save(self, creating_new, note, step):

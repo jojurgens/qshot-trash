@@ -4,7 +4,7 @@ import qshot
 import _qshot_core
 import qshot.application
 from qshot import Path
-import __init__ as _note
+import qshot.entities.note.__init__ as _note
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -17,9 +17,67 @@ class NoteApplication(_qshot_core.Application):
 	def __init__(self, parent_app=None, widget=None):
 		super(NoteApplication, self).__init__(parent_app, widget)
 
+
 	def find_one(self, note_id, joinedload=None):
 		from qshot.sql.model import Note
 		return Note.find_one(Note.id==note_id, joinedload=joinedload)
+
+
+	def create(self, **kwargs):
+		if kwargs.get('id'):
+			raise qshot.ArgumentError('Why are you passing id when creating a new note?')
+		return self.save(**kwargs)
+
+
+	def save(self, id=None, link_type='', link_ids=None,
+	         subject='', content='', status='', step='', type='', author='',
+	         auto_create_tasks = True, all_steps_hack=None):
+
+		def _strip_step_from_subject(subject, steps):
+			firstword, step = self._get_step_from_text(subject, all_steps_hack)
+			if step:
+				if subject.lower().startswith(firstword+':'):
+					subject = subject[len(firstword)+1:].strip()
+			return subject
+
+		creating_new = id is not None
+		loc = locals()
+		args = dict((x, loc[x]) for x in loc
+		            if x not in ('creating_new','self', 'id', 'link_type', 'all_steps_hack', 'loc',
+		                         'link_ids', 'auto_create_tasks', '_strip_step_from_subject'))
+		if link_ids:
+			args[link_type.lower()+'s'] = link_ids
+			args['subject'] = _strip_step_from_subject(args['subject'], all_steps_hack)
+
+			import qshot.api.note as api_note
+			note = api_note.create(auto_create_tasks=auto_create_tasks, **args)
+		else:
+			from qshot.sql.model import Note
+			note = Note.find_one(Note.id==id)
+			for k, v in args.items():
+				if v is not qshot.NULL:
+					note[k] = v
+			note.commit()
+		return note
+
+
+	def _get_step_from_text(self, text, steps):
+		if not steps\
+		   or (' ' not in text and ':' not in text):
+			return '', None
+
+		if ' ' not in text and ':' not in text:
+			return '', None
+		firstword = firstword2 = text.strip().split(' ')[0].split(':')[0].lower()
+		if firstword=='clean':
+			firstword2 = 'cleanup'
+		if firstword=='edit':
+			firstword2 = 'editorial'
+
+		if firstword2 in [x['code'] for x in steps]:
+			return firstword, [x for x in steps if x['code']==firstword2][0]
+		return '', None
+
 
 	def find_notes_by_linked_entity(self, link_type, linked_entity,
 	                                caller='', replies=None):
@@ -58,6 +116,7 @@ class NoteApplication(_qshot_core.Application):
 			raise TypeError('notes should be dict')
 		return notes
 
+
 	def open_note(self, note):
 		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
@@ -66,6 +125,7 @@ class NoteApplication(_qshot_core.Application):
 		note.commit()
 		return note.extract()
 
+
 	def close_note(self, note):
 		from qshot.sql.model import Note
 		note_id = note['id'] # rollbar
@@ -73,6 +133,7 @@ class NoteApplication(_qshot_core.Application):
 		note.closed = True
 		note.commit()
 		return note.extract()
+
 
 	def create_note(self, data, callback=None, error_callback=None):
 		# should use context for this maybe?
@@ -99,13 +160,13 @@ class NoteGuiApp(NoteApplication):
 		self.window = note_sidepanel.NoteWidget(parent,
 		                                        MEGA = self,
 		                                        config_page = self.config_page)
-		self.window.note_signal.connect(lambda x: self.execute_command(x))
-		self.window.box.note_signal.connect(lambda x: self.execute_command(x))
+		self.window.note_signal.connect(lambda *x: self.execute_command(*x))
+		self.window.box.note_signal.connect(lambda *x: self.execute_command(*x))
 		self.form = self.window.box
 		print 'Built Notepanel in',round(time.time()-tm, 3)
 		return self.window
 
-	def execute_command(self, what, *args, **kwargs):
+	def execute_command(self, what, args):
 		if what=='copy_note':
 			self.copy_note()
 		elif what=='paste_note':
@@ -187,7 +248,7 @@ class NoteGuiApp(NoteApplication):
 		for widget in app._connected_widgets:
 			if hasattr(widget, 'note_signal'):
 				widget.note_signal.disconnect()
-				widget.note_signal.connect(lambda x: app.execute_command(x))
+				widget.note_signal.connect(lambda *x: app.execute_command(*x))
 		current.__dict__ = {}
 
 		return app
