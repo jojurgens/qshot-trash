@@ -24,7 +24,7 @@ def PRINT(text, do_it=PRINT_TIMING):
 
 def batch_update(entity_type,
                  changes,
-                 activity = '',
+                 activity = None,
                  declarative = True,
                  events = None,
                  callback = None):
@@ -38,13 +38,15 @@ def batch_update(entity_type,
 		result = _update_declarative(entity_type, changes, events, True)
 	else:
 		result = _update_raw(entity_type, changes)
+	#result = {'changed': changes}
 
-	if activity:
+	if result['changed'] and activity:
 		import activity as api_activity
-		if isinstance(activity, (list, tuple)):
-			api_activity.create_batch_update_activity(changes, result, *activity)
-		else:
-			api_activity.create_batch_update_activity(changes, result, **activity)
+		activity = activity.copy()
+		activity.setdefault('data',{})
+		activity['data']['changes'] = sorted(result['changed'].values(),
+		                                     key=lambda x: (x['entity_type'],x['code']))
+		api_activity.create(activity)
 
 	if callback:
 		callback(entity_type=entity_type,  changes=changes,
@@ -81,6 +83,8 @@ def batch_update2(changes,
 	   {'entity_type': 'Shot',
 	    'id': 221,
 		'cut_in': 22}]
+
+	or ``[entity_type, id, key, value]``
 	"""
 	changes_by_type = {}
 	for entry in changes:
@@ -172,18 +176,18 @@ def _update_declarative(entity_type, changes, events, commit):
 			                                         'entity_type': kwargs['entity_type']})
 
 			if colname in result['changed'][record.id]:
-				raise ArithmeticError('got multiple entries for column %i on %s %i' \
-				                      % (colname, kwargs['entity_type'], record.id))
+				raise qshot.ArgumentError('got multiple entries for column %s on %s %i' \
+				                          % (colname, kwargs['entity_type'], record.id))
 
 			result['changed'][record.id][colname] = {'old_value': value_orig,
 			                                         'new_value': value}
 
-	if kwargs['commit'] and result['changed']:
-		current_events_setting = qshot.sql.events.NO_EVENTS2
-		qshot.sql.events.NO_EVENTS2 = kwargs['events'] is False
-		# DO COMMIT
-		table.commit()
-		qshot.sql.events.NO_EVENTS2 = current_events_setting
+##	if kwargs['commit'] and result['changed']:
+##		current_events_setting = qshot.sql.events.NO_EVENTS2
+##		qshot.sql.events.NO_EVENTS2 = kwargs['events'] is False
+##		# DO COMMIT
+##		table.commit()
+##		qshot.sql.events.NO_EVENTS2 = current_events_setting
 	return result
 
 

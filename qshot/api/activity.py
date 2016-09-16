@@ -2,6 +2,7 @@ __all__ = ['get_html']
 
 import time
 import datetime as dt
+import warnings
 import cPickle
 
 if __name__=='__main__':
@@ -92,6 +93,8 @@ ACTIONS = {
     'version_move':      {'icon': qicons.actions.move_files},
 
     'take_create':       {'icon': qicons.film.camera_negative},
+
+    #'update_bid_days'
     # editorial_change_shot_length
     # import_shots
     # maya_create_reference
@@ -123,24 +126,28 @@ UPDATE activity SET `group`='take_created' WHERE `name` LIKE 'Created Take%'
 
 """
 
-def create_batch_update_activity(changes, result, what, uuid='', entities=None):
-	u = username = qshot.LoggedInUser.name.capitalize()
-	p = project = entities[0]['projectname'].capitalize()
-	count = len(set([x['id'] for x in changes]))
-	s = ['','s'][len(entities)>1]
+def create(data):
+	if not isinstance(data, dict):
+		raise TypeError('Activuity data must be dict')
+	if 'group' not in data or not data['group']:
+		raise qshot.ArgumentError("Activity's group not specified")
 
-	entry = ACTIONS.get(what)
+	user = qshot.LoggedInUser.user
+	if user:
+		data['created_by_str'] = user.shortname
+		data['created_by_id'] = user.id
+	else:
+		data['created_by_str'], data['created_by_id'] = '', None
+
+	#count = len(set([x['id'] for x in changes]))
+	#s = ['','s'][len(count)>1]
+	code = data.pop('code', '%s-%s' % (data['group'], dt.datetime.now()))
+
+	entry = ACTIONS.get(data['group'])
 	if not entry:
-		raise qshot.ArgumentError('Unknown activity type: '+what)
-	group, name, description = entry
-
-	name = entry[0].format(**locals())
-	description = entry[1].format(**locals())
-	code = '%s-%s' % (group, dt.datetime.now())
-
-	print '.'*80
-	print '{group} - {code} - {name}\n{description}'.format(**locals())
-	print '.'*80
+		warnings.warn('Unknown data type: '+data['group'])
+	activity = Activity(code, **data)
+	activity.add_to_session(commit=True)
 
 
 def shot_created(projectname=''):
@@ -251,13 +258,13 @@ def shot_renamed(projectname='', events=False):
 			continue
 
 		activity = 	Activity(code,
-				                name           = action['name'],
-				                group          = group,
-				                event_id       = event['id'],
-				                created_by_str = event['user'],
-				                created_at     = event['created_at'],
-				                #created_by_id = event['created_by_id'],
-				                text           = text)
+		                    name           = action['name'],
+		                    group          = group,
+		                    event_id       = event['id'],
+		                    created_by_str = event['user'],
+		                    created_at     = event['created_at'],
+		                    #created_by_id = event['created_by_id'],
+		                    text           = text)
 		data = _add_shot_data(activity, shot)
 
 		activity.add_to_session()
