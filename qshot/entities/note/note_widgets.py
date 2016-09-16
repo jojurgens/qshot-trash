@@ -25,6 +25,9 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 	_log = register_logger(_LOGNAME+'.NoteSubjectLineEdit')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x
 
+##	def setStyleSheet(self, x):
+##		pass
+
 	i = 0
 	def __init__(self, parent):
 		super(NoteSubjectLineEdit, self).__init__(parent)
@@ -102,6 +105,9 @@ class NoteSubjectLineEdit(QtGui.QLineEdit):
 class AutoSizeTextEdit(auto_resizing_text_edit.AutoResizingTextEdit):
 	resized = QtCore.pyqtSignal(int, int)
 	enterKeyPressed = QtCore.Signal()
+
+##	def setStyleSheet(self, x):
+##		pass
 
 	_log = register_logger(_LOGNAME+'.AutoSizeTextEdit')
 	_log.debug2 = _log.debug if _note.LOTSALOG else lambda x: x

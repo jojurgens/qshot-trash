@@ -11,12 +11,26 @@ BETA3 = _qshot.__version__.startswith('3')
 
 import qshot.configg.colors.dark as dark
 if dark.DARKEST:
-	INPUT_WIDGETS_STYLE = ('background-color: rgb(37, 37, 37);'
-                           'border: 1px solid rgb(25,25,25);')
+	INPUT_WIDGETS_COLORS = {
+	    'background': 'rgb(50, 50, 50)',
+	    'border': 'rgb(40,40,40)',
+	    'error': 'red'
+	}
 else:
-	INPUT_WIDGETS_STYLE = ('background-color: rgb(57, 57, 57);'
-		                   'border: 1px solid rgb(50,50,50);')
+	INPUT_WIDGETS_COLORS = {
+	    'background': 'rgb(57, 57, 57);',
+	    'border': 'rgb(50,50,50)',
+	    'error': 'red'
+	}
 
+INPUT_WIDGETS_STYLE_TEMPLATE = ('background-color: {background};'
+                                'border: 1px solid {border};')
+
+INPUT_WIDGETS_STYLE = INPUT_WIDGETS_STYLE_TEMPLATE.format(**INPUT_WIDGETS_COLORS)
+INPUT_WIDGETS_BGCOLOR = 'background-color: %s;' % INPUT_WIDGETS_COLORS['background']
+
+##INPUT_WIDGETS_STYLE = ('background-color: pink;'
+##                       'border: 1px solid yellow;')
 
 def onShitClicked(self, event):
 	v = self.view2()

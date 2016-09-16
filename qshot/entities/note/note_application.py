@@ -4,7 +4,7 @@ import qshot
 import _qshot_core
 import qshot.application
 from qshot import Path
-import __init__ as _note
+import qshot.entities.note.__init__ as _note
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
@@ -16,6 +16,8 @@ class NoteApplication(_qshot_core.Application):
 
 	def __init__(self, parent_app=None, widget=None):
 		super(NoteApplication, self).__init__(parent_app, widget)
+
+	#def create(self
 
 	def find_one(self, note_id, joinedload=None):
 		from qshot.sql.model import Note
@@ -248,7 +250,7 @@ def demoWindow():
 
 		def addToc(self):
 			import qshot.qt.projexui.xtreewidget as xtreewidget
-			self.tocWidget = widget = xtreewidget.assetList('knutsen', cached=True)
+			self.tocWidget = widget = xtreewidget.assetList(self, 'knutsen', cached=True)
 			widget.setMinimumWidth(150)
 			widget.setMaximumWidth(200)
 			widget.itemClicked.connect(self.onTocClicked)

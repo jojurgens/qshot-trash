@@ -922,46 +922,7 @@ class NoteTab(EntityTab):
 	                                          parent_app = None,
 	                                          widget = None)
 		noteWidget = noteApp.build(self)
-		#loggers.time_build(tm, 'note widget')
-
-
-		"""
-		import qshot.entities.note.note_sidepanel as note_sidepanel
-		noteWidget = note_sidepanel.NoteWidget(self, config_page, self.APP)
-##		_loggers.timing('Build', 'note widget', tm)
-
-		#if CONFIG2.note_space:
-		noteWidget.setContentsMargins(5,10,5,5) # ltrb
-		#else:
-		#	noteWidget.setContentsMargins(5,5,5,5) # ltrb
-# / 2.3.8 conflict
-				# reparent the Note header thing to top of layout
-				#rightSideLayout.insertWidget(0, self.note_widget.noteHeaderWidget)
-	##			notewidget.noteHeaderWidget.setFixedHeight(27)
-	##			pixmap = pixmap.transformed( QtGui.QMatrix().rotate(180))
-
-##		self.tabWidget.addTab(noteWidget,
-##		                      qicons.qshot.Note.getQIcon(),
-##		                      'Notes')
-
-##		if hasattr(self.tabWidget,'tearOff'):
-##			noteWidget.tearoffButton.clicked.connect(self.tabWidget.tearOff)
-##		self.tabs['Note']  = noteWidget
-##		self.noteTab = noteWidget
-
-# removed old parent title_label above tabs
-##		# parent the note label to the top of the sidePanel, above the tabWidget
-##		try:
-##			self.layout().insertWidget(0, noteWidget.noteHeaderWidget)
-##			noteWidget.noteHeaderWidget.setMinimumHeight(40)
-##			noteWidget.noteHeaderWidget.setMaximumHeight(40)
-##			noteWidget.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-##			noteWidget.layout().setContentsMargins(SPACE,SPACE,SPACE,SPACE)
-##		except:
-##			pass
-##		#noteWidget.noteHeaderWidget.setStyleSheet('background-color:lightBlue')
-##		#return noteWidget
-		"""
+		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
 
 		if self.parent_page_config.page_type == 'Note':

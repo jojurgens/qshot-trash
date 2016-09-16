@@ -96,6 +96,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.gui = gui = ui.Ui_Form()
 		gui.setupUi(self)
 		self.setContentsMargins(0,0,0,0)
+		self.layout().setContentsMargins(0,0,0,0)
 
 		self.picture_boxes = []
 		gui.noteAttachmentsWidget_placeholder.hide()
@@ -178,8 +179,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 				not_widgets[name] = widget
 
 		# set colors
-		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
+		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
 
 
 	def __copypaste(): pass
@@ -499,7 +500,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			for i in range(len(replies)-len(self.reply_boxes)):
 				#_add_replybox(self)
 				box = note_sidepanel__refactor.ReplyWidget(self)
-				box.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 				lay = self.gui._row8_replyBoxes.layout()
 				lay.addWidget(box)
 				self.reply_boxes.append(box)
@@ -593,13 +593,19 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		import qshot.sql.model as m # lazy import
 		DEBUG = []
 		DEBUG_LOCALS = locals()
+		data = {'type': type,
+		        'status': status,
+		        'step': step,
+		        'author': qshot.LoggedInUser.name.capitalize(),}
 
 		gui = self.gui
-		# Get available steps for current note. This changes depending on what linked entity is.Shoyuld move this to app
-		steps = gui.combo_step.data
+		# Get available steps for current note. This changes depending on what linked entity is.
+		# Should move this to app
+		all_steps = gui.combo_step.data
+
 		def strip_step_from_subject(subject):
 			# 2.6 autostep - doing this here is absurd
-			firstword, step = note_scratch.get_step_from_text(subject, steps)
+			firstword, step = note_scratch.get_step_from_text(subject, all_steps)
 			if step:
 				if subject.lower().startswith(firstword+':'):
 					subject = subject[len(firstword)+1:].strip()
@@ -617,30 +623,30 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			DEBUG.append(1)
 			# MOVE THIS!
 			# get the Note record
-			note = self.NoteApp.find_one(self._note_values.get('id'))
+			####note = self.NoteApp.find_one(self._note_values.get('id'))
 			DEBUG.append(2)
 
 			# this method may be called when user changes the type, status or
 			# step menus, or when editing the subject and/or content
 			if type is not qshot.NULL:
-				note.type = type
+				data['type'] = type
 			elif status is not qshot.NULL:
-				note.status = status
+				data['status'] = status
 			elif step is not qshot.NULL:
-				note.step = step
+				data['step'] = step
 			else:
 				DEBUG.append(3)
-				note.subject = self.gui.f_subject_edit.text()
-				note.content = self.gui.f_content_edit.toPlainText()
+				data['subject'] = self.gui.f_subject_edit.text()
+				data['content'] = self.gui.f_content_edit.toPlainText()
 			DEBUG.append(4)
 
 		else:
-			subject = self.DADDY.newNoteBox.f_subject.text()
-			subject = strip_step_from_subject(subject)
-			content = self.DADDY.newNoteBox.f_content.toPlainText()
+			data['subject'] = self.DADDY.newNoteBox.f_subject.text()
+			data['subject'] = strip_step_from_subject(subject)
+			data['content'] = self.DADDY.newNoteBox.f_content.toPlainText()
 
 
-			if not subject and not content:
+			if not data['subject'] and not data['content']:
 				QtGui.QMessageBox.warning(self, "Nothing to save",
 								          "Please enter some text", QtGui.QMessageBox.Ok)
 				DEBUG.append(6)
@@ -660,11 +666,11 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# Get status, type, step from gui combo/radioButtons
 			# These widgets are only visible when creating new notes
 			if gui.button_type_sticky.isChecked():
-				ARGS['type'] = 'sticky'
+				data['type'] = 'sticky'
 			elif gui.button_type_info.isChecked():
-				ARGS['type'] = 'comment'
+				data['type'] = 'comment'
 			else:
-				ARGS['type'] = 'todo'
+				data['type'] = 'todo'
 			DEBUG.append(8)
 # Dec 2, 2015
 ## Set ARGS['assets/shots/tasks']
@@ -673,7 +679,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##				ARGS['shots'] = [self.linked_entity['shot']]
 ##			else:
 
-			ARGS[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
+			data[self.linked_entity['entity_type'].lower()+'s'] = [self.linked_entity]
 			DEBUG.append(9)
 
 # Dec 2, 2015
@@ -684,15 +690,15 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			elif self.linked_entity['entity_type'] == 'Task':
 ##				ARGS['tasks'] = [self.linked_entity]
 
-			step = gui.combo_step.get_value()
+			data['step'] = gui.combo_step.get_value()
 			DEBUG.append(10)
 
-			if step:
-				ARGS['step'] = step['code']
+##			if step:
+##				ARGS['step'] = step['code']
 
 			import qshot.api.note as api_note
 			DEBUG.append(11)
-			note = api_note.create(**ARGS)
+			note = api_note.create(auto_create_tasks=True, **ARGS)
 			DEBUG.append(12)
 
 			# hide reply box

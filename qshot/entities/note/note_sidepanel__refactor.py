@@ -45,8 +45,8 @@ class NewNoteBox(QtGui.QFrame):
 ##		                  QtGui.QSizePolicy.Minimum)
 		self.setEditingDisabled('__init__')
 
-		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
-		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+		self.f_subject.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
+		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
 
 
 	def reset(self, enable=None, caller=None):
@@ -186,6 +186,8 @@ class ReplyWidget(QtGui.QWidget):
 		replybox = self
 		replybox.gui = reply_ui.Ui_Form()
 		replybox.gui.setupUi(self)
+		self.gui.f_content.setStyleSheet(_note.INPUT_WIDGETS_BGCOLOR)
+
 
 ##		Form = self
 ##		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Preferred, QtGui.QSizePolicy.Minimum)
