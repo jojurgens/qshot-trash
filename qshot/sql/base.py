@@ -329,21 +329,25 @@ class Base(object):
 		return session
 
 	@classmethod
-	def commit(cls, auto_reconnect=True, quiet=False):
+	def commit(cls, auto_reconnect=True, quiet=False,
+	           catch_errors=qshot.config.CATCH_SQL_COMMIT_ERRORS):
 		'''Shortcut to ``session.commit``.'''
 		if hasattr(cls.session, 'DONT_EVEN_THINK_ABOUT_IT'):
 			return
 
-		try:
+		if not catch_errors:
 			cls.session.commit()
-		except Exception as err:
-			import qshot.config
-			if not quiet \
-			   and qshot.config.SESSION_ERROR_CALLBACK \
-			   and EXCEPTION_CALLBACK:
-				EXCEPTION_CALLBACK('commit', err)
-			if auto_reconnect:
-				cls._replace_sessions('commit')
+		else:
+			try:
+				cls.session.commit()
+			except Exception as err:
+				import qshot.config
+				if not quiet \
+				   and qshot.config.SESSION_ERROR_CALLBACK \
+				   and EXCEPTION_CALLBACK:
+					EXCEPTION_CALLBACK('commit', err)
+				if auto_reconnect:
+					cls._replace_sessions('commit')
 		# no point actually committing, since it's a new session
 
 

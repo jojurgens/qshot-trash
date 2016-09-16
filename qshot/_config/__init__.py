@@ -80,6 +80,7 @@ PRINT_TIMING = False
 SESSION_ERROR_CALLBACK = True
 CONNECTION_POOLING = True
 SESSION_EVENTS = True
+CATCH_SQL_COMMIT_ERRORS = 'qshot-dev' not in __file__
 
 # refactor 2.4
 FANCY_EXECUTE = False
