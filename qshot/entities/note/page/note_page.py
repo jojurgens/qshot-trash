@@ -1,5 +1,6 @@
 import time
 import pprint
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.playback
@@ -43,12 +44,42 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		self.note_widget._set_show_closed_notes_visibility(False)
 
 		#self.GRID.view().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		self.toolBar.sig_note_filters_changed.connect(self.load)
+		try:
+			self.toolBar.sig_note_filters_changed.connect(self.load)
+		except Exception as err:
+			warnings.warn(repr(err))
+			tm = time.time()
+			rollbar = qshot.get_rollbar()
+			rollbar.report_message('NotePage sig_note_filters_changed2', 'warning',
+				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
+				                   extra_data = self._debug_info(detailed=True))
+			print 'RULLEBAR', round(time.time()-tm, 3)
+
 
 	def reload(self):
 		filters = self.sidebar.get_filters('reload')
 		#ids = [x['id'] for x in
 		self.load(filters=filters)
+
+##		tm = time.time()
+### try something stupid
+####		from werkzeug.test import create_environ
+####		environ = create_environ('/foo', 'http://localhost:8080/')
+####		from werkzeug.wrappers import Request
+####		request = Request(environ)
+####		data = unicode(re)
+####		request.from_values(
+####		    query_string='foo=bar&blah=blafasel',
+####		    content_length=len(data),
+####		    input_stream=StringIO(data),
+####		    content_type='application/x-www-form-urlencoded',
+####		    method='GET')
+##		rollbar = qshot.get_rollbar()
+##		rollbar.report_message('asdasdasdas23er2er', 'info',
+##		                       extra_data = {'extra_data':23838},
+##	                           payload_data = {'page': self._debug_info(detailed=True),
+##		                                       'toolbar': str(self.toolBar)})
+##		print 'RULLEBAR', round(time.time()-tm, 3)
 
 	def reloadGrid(self, *args, **kwargs):
 		self.load(*args, **kwargs)
