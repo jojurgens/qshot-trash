@@ -278,7 +278,7 @@ class GuiConfig(object):
 
 		if not self._standalone:
 			SAVE['initial_page'] = self.APP.page().page_type
-			if hasattr(self._parent.project):
+			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']
 				                           if self._parent.project else '')
 

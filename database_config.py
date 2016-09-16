@@ -1,9 +1,3 @@
-"""This is the MAIN config, not just the database config. It will be renamed eventually.
-
-This contains settings we want to get hold of BEFORE we actually import Qshot.
-Mainly which Qt version to use, so that we can display splashscreens as quickly
-as possible, and the database host/password, so that it's easy to find."""
-
 import os, sys, socket
 _hostname = socket.gethostname().lower()
 _username = os.getenv('USER', os.getenv('USERNAME')).lower()
@@ -28,6 +22,7 @@ else:
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
+	TEST_DB = False
 
 	if not TEST_DB:
 		# =================================================
