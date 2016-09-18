@@ -79,7 +79,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.dark = 'dark' in qshot._color_scheme()
 
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
-		self._gridPen.setColor(self.cachedColors()['gridLines'].qcolor)
+		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
 
 		#self.destroyed.connect(self.aboutToBeDestroyed)
 		self.closeEditor.connect(self._onCloseEditor) # Prevent crashes due to "delete loops - huh?
@@ -173,7 +173,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		painter.setBrush(Qt.NoBrush)
 
-		pen = QtGui.QPen(self.cachedColors()['gridLines'].qcolor)
+		pen = QtGui.QPen(self.cachedColors('gridLines').qcolor)
 		pen.setWidthF(0.8)
 		painter.setPen(pen)
 
@@ -537,9 +537,9 @@ class BaseDelegate(GridDelegate):
 		elif cell.get('textColor'):
 			fontColor = cell['textColor'].qcolor
 		elif 'Shot>' in cell._columnConfig.code:
-			fontColor = self.cachedColors()['textDimmed']
+			fontColor = self.cachedColors('textDimmed')
 		else:
-			fontColor = self.cachedColors()['fontColor']
+			fontColor = self.cachedColors('fontColor')
 
 		if cell._rowSourceData.get('entity_type')=='Note'\
 	       and 'new_value' not in cell._rowSourceData: # EventLog
@@ -562,22 +562,22 @@ class BaseDelegate(GridDelegate):
 
 		# selected
 		elif self.delegateConfig.get('verticalHighlight') == columnCode:
-			backgroundColor = self.cachedColors()['rowVerticalSelect']#.qbrush
+			backgroundColor = self.cachedColors('rowVerticalSelect')#.qbrush
 
 			if index.row()%2==0:
-				backgroundColor = self.cachedColors()['rowVerticalSelectDark']
+				backgroundColor = self.cachedColors('rowVerticalSelectDark')
 			self.__colorWhere = 1
 
 		elif self.delegateConfig['highlightSelectedRow']\
 	         and (option.state & QtGui.QStyle.State_Selected):
 			if index.row() % 2==0:
-				backgroundColor = self.cachedColors()['rowSelectedDark']
+				backgroundColor = self.cachedColors('rowSelectedDark')
 				if HOVER:
-					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
+					backgroundColor = self.cachedColors('rowSelectedDark_hover')
 			else:
-				backgroundColor = self.cachedColors()['rowSelected']
+				backgroundColor = self.cachedColors('rowSelected')
 				if HOVER:
-					backgroundColor = self.cachedColors()['rowSelected_hover']
+					backgroundColor = self.cachedColors('rowSelected_hover')
 
 			self.__colorWhere = 2
 
@@ -588,9 +588,9 @@ class BaseDelegate(GridDelegate):
 				return fontColor, backgroundColor
 			else:
 				if index.row() % 2==0:
-					backgroundColor = self.cachedColors()['rowHover']
+					backgroundColor = self.cachedColors('rowHover')
 				else:
-					backgroundColor = self.cachedColors()['rowHover']
+					backgroundColor = self.cachedColors('rowHover')
 			self.__colorWhere = 8
 
 		elif cell['backgroundColor']:
@@ -615,13 +615,13 @@ class BaseDelegate(GridDelegate):
 				# alternating light/self.dark rows
 				if index.row()%2==0:
 					# dark/light are wrong!
-					backgroundColor = self.cachedColors()['rowDarkRefactor']
+					backgroundColor = self.cachedColors('rowDarkRefactor')
 					self.__colorWhere = 9
 				else:
-					backgroundColor = self.cachedColors()['rowLightRefactor']
+					backgroundColor = self.cachedColors('rowLightRefactor')
 					self.__colorWhere = 10
 			else:
-				backgroundColor = self.cachedColors()['rowLightRefactor']
+				backgroundColor = self.cachedColors('rowLightRefactor')
 				self.__colorWhere = 11
 
 		if TIMING:
@@ -750,8 +750,8 @@ def _shitty_color_hacks(cell, columnCode, self):
 			    columnCode: True,
 				'rowLightRefactor':        color,
 				'rowDarkRefactor':         color.hsvChange(0, 0, -5),
-##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
+##			        'rowSelected':     self.cachedColors('rowSelected').hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors('rowSelectedDark').hsvChange(-10, 0, 0),
 				'rowHover':        color.hsvChange(0, 15, -10)
 			})
 	elif columnCode.startswith('sched_')\
@@ -764,8 +764,8 @@ def _shitty_color_hacks(cell, columnCode, self):
 			    'Shot>sm_schedule': True,
 				'rowLight':        _solan,
 				'rowDark':         _solan.hsvChange(0, 0, -5),
-##			        'rowSelected':     self.cachedColors()['rowSelected'].hsvChange(10, 0, 0),
-##			        'rowSelectedDark': self.cachedColors()['rowSelectedDark'].hsvChange(-10, 0, 0),
+##			        'rowSelected':     self.cachedColors('rowSelected').hsvChange(10, 0, 0),
+##			        'rowSelectedDark': self.cachedColors('rowSelectedDark').hsvChange(-10, 0, 0),
 				'rowHover':        _solan.hsvChange(0, 15, -10)
 			})
 

@@ -217,25 +217,28 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
 
-
 class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryDelegate').debug
 
-	_colors = {
-	    'grey': None,
-	    'font_QColor': None
-	}
-	def __init__(self, *args, **kwargs):
-		super(TaskSummaryDelegate, self).__init__(*args, **kwargs)
-		if not self._colors['grey']:
-			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
-			self._colors['grey']          = QtGui.QColor(*grey).toRgb()
-			self._colors['font_QColor']    = QtGui.QColor(222,222,222).toRgb()
-			self._colors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
-			self._colors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
+	_taskColors = {}
 
 	def createEditor(self, parent, option, index):
 		pass
+
+	def cachedColors(self, color=''):
+		colors = super(TaskSummaryDelegate, self).cachedColors()
+		colors = colors.copy()
+		if not self._taskColors:
+			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
+			self._taskColors['grey']          = QtGui.QColor(*grey).toRgb()
+			self._taskColors['font_QColor']    = QtGui.QColor(222,222,222).toRgb()
+			self._taskColors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
+			self._taskColors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
+		colors.update(self._taskColors)
+		if color:
+			return colors[color]
+		return colors
+
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
@@ -244,7 +247,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		cell = self.getData(index, True)
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
-
 
 		task = cell.value
 		entity_type = cell._rowSourceData['entity_type']
@@ -315,21 +317,21 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		TIMING['paint-4'] += time.time()-tm1
 		tm1 = time.time()
-
+		grey = self.cachedColors('grey')
 		if r.width() > 30:
 			if status in ('fin','omt'):
-				painter.setPen(self._colors['grey'])
+				painter.setPen(self.cachedColors('grey'))
 			else:
 				GREY_WTG = False
 				try:
 					if status in ('wtg','rdy', '', None) and due != THIS_WEEK[1]:
-						fontColor = self._colors['grey']
+						fontColor = grey
 						GREY_WTG = True
 				except:
 					# TASK DATETIME SCHEMA
 					if due and status =='wtg' \
 					   and due >= dt.datetime.combine(THIS_WEEK[1], dt.datetime.min.time()):
-						fontColor = self._colors['grey']
+						fontColor = grey
 						GREY_WTG = True
 
 				if not GREY_WTG:
@@ -416,7 +418,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)
 		if PAINT_EMPTY and \
 	       (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
-			painter.setPen(self._colors['sillyGeorg'])
+			painter.setPen(self.cachedColors('sillyGeorg'))
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,
 		                     r.width() - 30,
@@ -513,7 +515,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if value.endswith('.0'):
 			value = value[:-2]
 
-		painter.setPen(self._colors['daysRemaining'])
+		painter.setPen(self.cachedColors('daysRemaining'))
 
 		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
 	                     Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))

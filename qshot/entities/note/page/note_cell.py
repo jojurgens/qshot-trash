@@ -368,7 +368,7 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 	def getColors(self, painter, option, index, cell):
 		from qshot.configg.colors.dark import DARKEST
 		columnCode = cell._columnConfig['code']
-		fontColor = self.cachedColors()['fontColor']
+		fontColor = self.cachedColors('fontColor')
 
 		if cell.highlighted:
 			backgroundBrush = QtGui.QBrush(QtGui.QColor(*cell.highlight_color))
@@ -381,21 +381,21 @@ class AllShitDelegate(qgrid_entities.IconTextDelegate):
 		if self.delegateConfig['highlightSelectedRow']\
 		     and (option.state & QtGui.QStyle.State_Selected):
 			if index.row() % 2==0:
-				backgroundColor = self.cachedColors()['rowSelectedDark']
+				backgroundColor = self.cachedColors('rowSelectedDark')
 				if HOVER:
-					backgroundColor = self.cachedColors()['rowSelectedDark_hover']
+					backgroundColor = self.cachedColors('rowSelectedDark_hover')
 			else:
-				backgroundColor = self.cachedColors()['rowSelected']
+				backgroundColor = self.cachedColors('rowSelected')
 				if HOVER:
-					backgroundColor = self.cachedColors()['rowSelected_hover']
+					backgroundColor = self.cachedColors('rowSelected_hover')
 
 			self.__colorWhere = 2
 
 		elif HOVER:
 			if index.row() % 2==0:
-				backgroundColor = self.cachedColors()['rowHover']
+				backgroundColor = self.cachedColors('rowHover')
 			else:
-				backgroundColor = self.cachedColors()['rowHover']
+				backgroundColor = self.cachedColors('rowHover')
 			self.__colorWhere = 8
 
 		else:
