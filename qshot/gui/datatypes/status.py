@@ -41,7 +41,7 @@ class StatusCell(qgrid_data.Cell):
 		tm = time.time()
 
 		data = self._celldata
-		self.value = data
+		self.value = data or 'banankuk'
 		if isinstance(data, basestring):
 			status = data
 		else:

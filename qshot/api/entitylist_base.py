@@ -285,9 +285,10 @@ class Entity(_basebase):
 		if key not in meta['schema'] \
 		   and key not in meta['custom_columns'] \
 		   and key not in meta['extra_shitbang'] \
+		   and not key.startswith('Version>')\
 		   and key not in ('_fuckers','PATH','_path','_inject_debug_data',
 		                   'thumbnail', '_thumbnail', 'source_path'):
-			print '__setattr__', key
+			print 'Entity.__setattr__', key
 		self.__dict__[key] = value
 
 		# fastgrid
@@ -314,7 +315,7 @@ class Entity(_basebase):
 		self.__dict__[key] = value
 		self._KoLuMnS[key] = 'setattr'
 
-	def set_relationship_attr(self, key, value, use_list=False, inject_hack_shit=False):
+	def set_relationship_attr(self, key, value, use_list=False):#, inject_hack_shit=False):
 		if key.startswith('_'):
 			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
 			key = key[1:]
@@ -339,12 +340,13 @@ class Entity(_basebase):
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return elist
 		else:
-			# fastgrid
-			if inject_hack_shit:# @ent_or_dict
-				self.__dict__['_'+key] = value
-				# /fastgrid
-			else:
-				self.__dict__['_'+key] = value
+##			# fastgrid
+##			if inject_hack_shit:# @ent_or_dict
+##				self.__dict__['_'+key] = value
+##				# /fastgrid
+##			else:
+##				self.__dict__['_'+key] = value
+			self.__dict__['_'+key] = value
 			self._KoLuMnS[key] = 'set_relationship_attr'
 			return value
 

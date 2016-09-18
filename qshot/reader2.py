@@ -534,6 +534,7 @@ WHERE Shot.retired = 0
                                     '203: fetched %i assets' % len(assets),
                                     tm, time_load=None, print_=True)
 
+	if assets:
 	callback(assets)
 
 

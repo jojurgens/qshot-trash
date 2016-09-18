@@ -266,44 +266,44 @@ class EntityCell(qgrid_data.Cell):
 		self.value_display = ', '.join(names)
 
 
-class AssetListCell(qgrid_data.Cell):
-	"""Dont't display anything if value is zero or less"""
-	_lazy = False
-
-	def setCellData(self):
-		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
-		names = []
-		for x in self.value:
-			text = x.get('shortname') or x['code']
-			asstype = x['type'].lower()
-			if asstype == 'char':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
-##			elif 'morten' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
-##			elif 'bakery' in asstype:
-##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
-			elif asstype.startswith('prop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
-			elif asstype=='set':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
-			else:
-				text = '<font color=lightgrey>%s</font>' % text
-			names.append(text)
-		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
-		self.value_display = ', '.join(names)
-
-	def get_tooltip(self):
-		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))
-		text = ['<table>']
-		text = []
-		for ass in assets:
-			typ = '<td nowrap style="color:rgb(77,77,77)">{type}</td>'
-			code = '<td nowrap><b>{code}</b></td></tr>'
-			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
-			text.append('<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
-
-		#text.append('</table>')
-		return '<br>'.join(text)
+##class AssetListCell(qgrid_data.Cell):
+##	"""Dont't display anything if value is zero or less"""
+##	_lazy = False
+##
+##	def setCellData(self):
+##		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+##		names = []
+##		for x in self.value:
+##			text = x.get('shortname') or x['code']
+##			asstype = x['type'].lower()
+##			if asstype == 'char':
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+####			elif 'morten' in asstype:
+####				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_morten, text)
+####			elif 'bakery' in asstype:
+####				text = '<font color=%s>%s</font>' % (COLORS.asset.prop_bakery, text)
+##			elif asstype.startswith('prop'):
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+##			elif asstype=='set':
+##				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+##			else:
+##				text = '<font color=lightgrey>%s</font>' % text
+##			names.append(text)
+##		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
+##		self.value_display = ', '.join(names)
+##
+##	def get_tooltip(self):
+##		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))
+##		text = ['<table>']
+##		text = []
+##		for ass in assets:
+##			typ = '<td nowrap style="color:rgb(77,77,77)">{type}</td>'
+##			code = '<td nowrap><b>{code}</b></td></tr>'
+##			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
+##			text.append('<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
+##
+##		#text.append('</table>')
+##		return '<br>'.join(text)
 
 
 ##class DelegateEdit(Editor):

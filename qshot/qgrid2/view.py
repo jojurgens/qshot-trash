@@ -1461,7 +1461,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		AnyKeyPressed	Editing starts when any key is pressed over an item.
 		AllEditTriggers	Editing starts for all above actions.
 		"""
-		if self.APP_HACK:
+		if self.APP_HACK and hasattr(self.APP_HACK, 'global_config'):
 			settings = self.APP_HACK.global_config.savedQsettings.get('qgrid',{})
 			singleClick = settings.get('singleClickEdit', False)
 		else:

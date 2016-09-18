@@ -14,7 +14,7 @@ _BASE = 55
 _WINDOW = 65
 
 if DARKEST:
-	_BASE = 40
+	_BASE = 45
 	_WINDOW = 55
 
 _COLORS = {

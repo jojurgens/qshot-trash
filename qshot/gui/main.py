@@ -94,16 +94,6 @@ class QshotWindow(qtwindow.MainWindow):
 	             junior = False,
 	             **kwargs):
 		self._log.info('START')
-
-		# make sure database connection works. If not, an error message will be
-		# shown, and the mainWindow won't be built
-		if qshot.QT_VERSION != 'PyQt5':
-			check_db = misc.test_database_connection(self)
-			if not check_db:
-				SPLASH.hide()
-				self.DATABASE_ERROR = True
-				return
-
 		tm = time.time()
 		self.APP = APP
 		isinstance(APP, qshot.application.QshotApp)
@@ -162,6 +152,16 @@ class QshotWindow(qtwindow.MainWindow):
 		qtwindow.MainWindow.__init__(self, parent, **kwargs)
 		# show tooltips when hovering, even if window doesn't have focus
 		self.setAttribute(Qt.WA_AlwaysShowToolTips)
+
+
+		# make sure database connection works. If not, an error message will be
+		# shown, and the mainWindow won't be built
+		if qshot.QT_VERSION != 'PyQt5':
+			check_db = misc.test_database_connection(self)
+			if not check_db:
+				SPLASH.hide()
+				self.DATABASE_ERROR = True
+				return
 
 		# BUILD GUI
 		self.build()

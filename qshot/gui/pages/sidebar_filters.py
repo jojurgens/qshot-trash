@@ -187,7 +187,7 @@ if 1:
 		else:
 			filters = {}
 
-		if filters and caller not in ('has_filters','save_settings>setToolTip'):
+		if filters and caller not in ('hasFilters','save_settings>setToolTip'):
 			print 'Box_SmShotData.filters:'
 			import pprint
 			pprint.pprint(filters)

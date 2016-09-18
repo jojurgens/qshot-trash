@@ -158,6 +158,7 @@ class GridLoader(object):
 			self.DADDY.clear()
 			return
 		#-----------------------------------------------------------------------
+
 		# INSTA-LOAD VERSIONS - if number of entities are less than whatever
 		# (default 100). If it's more, we'll load the main entity data into the
 		# grid first
@@ -315,11 +316,6 @@ class GridLoader(object):
 			                                tm, time_load=time_load,
 			                                print_=PRINT_TIMING_OH_YEAH)
 			self._loadlog(message)
-			#parent._log.info(message)
-
-		if self.projectname=='knutsen'\
-		   and all([x is None for x in versions.values()]):
-			versions # breakpoint 2015-07-06 - # bug 387
 
 		if inject:
 			thumbnails = []
@@ -327,14 +323,12 @@ class GridLoader(object):
 				if v and v['_thumbnail']:
 					thumbnails.append([shot_id, 'thumbnail', v['_thumbnail']])
 			parent.inject2(thumbnails)
-##			# pro2cessEvents doesnt seem to make any difference on thumbnails showing up
-##			tm = time.time()
-##			QtGui.QApplication.pro2cessEvents()
-##			print 'thumbnails pro2cessEvents', round(time.time()-tm, 3)
+
 			parent.inject_column('version_latest', versions)
 			PRTIME('loadProgressive versions inject 1', self.pageType,
 			       'inject %i versions'  % len(versions), tm, time_build=time_build)
 		else:
+			raise Exception('okay, gottit')
 			shots_by_id = dict((e['id'],e) for e in entity_list)
 			for shot_id, version in versions.items():
 				shots_by_id[shot_id]['version_latest'] = version

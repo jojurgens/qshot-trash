@@ -339,9 +339,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 class BaseDelegate(GridDelegate):
 	def getData(self, index, cellOnly=False):
-# fastgrid----------------------------------------------------------------------
-		"""Equivalent to
-		``data = data or index.internalPointer().itemData[index.column()]``,
+		"""Similar to ``data = data or index.internalPointer().itemData[index.column()]``,
 		but also replaces placeHolder cells."""
 		item = index.internalPointer()
 		if item.isGroupingRow:
