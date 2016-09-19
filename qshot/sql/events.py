@@ -281,6 +281,10 @@ def append(target, value, initiator):
 
 
 def _set_ids_names(event, entity):
+	try:
+		print '_set_ids_names', entity, event.description
+	except:
+		pass
 	event.entity_id   = entity.id
 	event.entity_name = entity.code
 	if hasattr(entity, 'projectname'):
@@ -312,17 +316,15 @@ def after_commit(session):
 	dirty = EventLog.session.dirty
 
 	for event in pending_events['create']:
-		entity = event.ENTITY
 		#code = entity.code or '(no code)'
 		if entity.code:
 			event.description = event.description.replace('ENTITY_NAME', entity.code)
-		_set_ids_names(event, entity)
+		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['update']:
-		entity = event.ENTITY
 		if not event.entity_id:
-			if entity:
-				_set_ids_names(event, entity)
+			if event.ENTITY:
+				_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['set_one2many']:
 		if 'unlinked' in event.description:
@@ -334,22 +336,22 @@ def after_commit(session):
 				# extra trouble with shot.scene = None - but only on Shot side
 				#print 'old child is entity (%s)' % event.OLD_CHILD
 				event.ENTITY = event.OLD_CHILD
-
 		else:
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		_set_ids_names(event, entity)
+		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['append_many2many']:
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
-		_set_ids_names(event, entity)
+		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['remove_many2many']:
 		event.description = event.description \
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
 		# remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
-		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
+		# 2.6.3 _set_ids_names(event, event.ENTITY)
+		_set_iXXXXXXds_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
 
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}

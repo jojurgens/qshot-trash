@@ -7,6 +7,7 @@ from qshot.qt import Qt
 QtCore, QtGui = Qc, Qu
 
 import qshot
+import qshot.lib.helpers as h
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 import qshot.help as qhelp
@@ -960,6 +961,11 @@ class CopyMenu(QtGui.QMenu):
 		           lambda *x: self.copyNames())
 		makeAction(self, 'Copy %s Names (comma separated)' % self.page_type,
 		           lambda *x: self.copyNames(True))
+		if self.page_type in ('Version','Take','Movie'):
+			makeAction(self, 'Copy Shot Names',
+				       lambda *x: self.copyNames2('shotname'))
+			makeAction(self, 'Copy Shot Names (comma separated)',
+				       lambda *x: self.copyNames2('shotname', True))
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data',
 		           lambda *x: view.CONTROLLER.copyData(view, setClipboard=True))
@@ -1029,6 +1035,21 @@ class CopyMenu(QtGui.QMenu):
 		if x['entity_type'] == 'Cut':
 			for i,c in enumerate(codes):
 				codes[i] = c.split('- ')[1]
+		if comma_separated:
+			self.setClipBoard(', '.join(codes))
+		else:
+			self.setClipBoard('\n'.join(codes))
+		#self.showPopupMessage(' You can now paste the names wherever. ')
+
+	def copyNames2(self, key, comma_separated=False):
+		codes = [x[key] for x in self.getData()]
+		try:
+			# get rid of u'unicode indicators'
+			codes = map(str, codes)
+		except:
+			# guess this has unicode - so keep it as is
+			pass
+		codes = h.list_unique(codes)
 		if comma_separated:
 			self.setClipBoard(', '.join(codes))
 		else:

@@ -835,7 +835,10 @@ line('centerImageOffset', kw['centerImageOffset']),
 				                  imageHeight + 2)
 
 		item = index.internalPointer()
-		text = item.getRowCellValue('code')
+		if item._sourceData_['entity_type'] == 'Note':
+			text = (item.getRowCellValue('subject') or item.getRowCellValue('content'))
+		else:
+			text = item.getRowCellValue('code')
 		# fastgrid: Removed Rulletrappen hack
 
 		painter.drawText(x, y, w, h,

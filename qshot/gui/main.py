@@ -692,28 +692,32 @@ class QshotWindow(qtwindow.MainWindow):
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			shot_actions.after_shoot_finished(self)
 
-		elif what == 'jump_to':
+		elif what  in ('jump_to', 'jump_to2'):
 			if self.currentPage().page_type == 'Shot':
-				page = self.currentPage()
+				page = self.self.currentPage()
 			else:
-				page = self.setPage(self.project, 'Shot',
-					                 setProject = True,
+				page = self.set_page(self.project, 'Shot',
+					                 set_project = True,
 					                 processEvents = False,
 					                 clear = True,
 				                     after_switch_args = {'cancel_initial_load': True})
 
-			seqs = [q for q in args['sequences']]
-			page.sidebar.clear()
-			page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
+			if what=='jump_to':
+				seqs = [q for q in args['sequences']]
+				page.sidebar.clear()
+				page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
-			page.sidebar.boxes['seqlist'].content.selectEntListShit(seqs)
-			page.load(caller='jump_to')
-			if args.get('shot_ids'):
-				page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
-				                                           emit_selection_changed = True,
-				                                           highlight = 1000,
-				                                           highlightColor = (56,132,54))
-				modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
+				page.sidebar.boxes['seqlist'].content.select_items(seqs)
+				page.load(caller='jump_to')
+				if args.get('shot_ids'):
+					page.CONTROLLER.viewManager.selectRowsById(args['shot_ids'],
+						                                       emit_selection_changed = True,
+						                                       highlight = 1000,
+						                                       highlightColor = (56,132,54))
+					modelIndexes = page.CONTROLLER.VIEW.getSelectedIndexes()
+			else:
+				ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
+				page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok
 

@@ -1,5 +1,6 @@
 import time
 import pprint
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
@@ -10,6 +11,20 @@ import qshot.entities.note.page.note_toolbar as note_toolbar
 import qshot.gui.pages.playback
 _LOGNAME = get_logname(__file__)
 
+"""
+2.6.3 rollbar reporting
+
+		try:
+			self.toolBar.sig_note_filters_changed.connect(self.load)
+		except Exception as err:
+			warnings.warn(repr(err))
+			tm = time.time()
+			rollbar = qshot.get_rollbar()
+			rollbar.report_message('NotePage sig_note_filters_changed2', 'warning',
+				                   payload_data = {'PAYLOAD': 123,'PAYLOAD2':3939},
+				                   extra_data = self._debug_info(detailed=True))
+			print 'RULLEBAR', round(time.time()-tm, 3)
+"""
 
 class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 

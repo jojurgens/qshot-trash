@@ -818,6 +818,17 @@ class EntityPage(object):
 		sbar.accordion_widget.setEnabled(False)
 		sbar._emit_filters_changed()
 
+	def setCustomSearch(self, text):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
+		bar.custom_search_checkbox.setVisible(True)
+		bar.custom_search.setText(text)
+		bar.custom_search_checkbox.setText('Custom Filter')
+		bar.custom_search_checkbox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
+
 	def setUrl(self, url):
 		sbar = self.sidebar
 		if not sbar or not hasattr(sbar, 'customSearch'):
@@ -1287,7 +1298,7 @@ class EntityPage(object):
 
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
-		if what == 'jump_to':
+		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
 
 		elif what=='rename_shots':

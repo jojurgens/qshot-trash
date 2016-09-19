@@ -346,6 +346,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if isinstance(cell, basestring):
 					return cell
 			_timing('data', tm) if TIMING else None
+			
+			# The actual text that will be shown in the field
+			if cell._columnConfig.code=='thumbnail':
+				# rollbar
+				wtf_columnConfig =  cell._columnConfig.__dict__
+				wtf_id = data._rowSourceData.get("ID")
+				wtf_data = data._rowSourceData
+				raise Exception('Model.data() trying to get thumbnail value')
+
 			return cell.value_display
 
 		elif role == Qt.EditRole:

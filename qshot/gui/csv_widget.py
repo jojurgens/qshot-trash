@@ -3,6 +3,14 @@
 import csv
 csv.register_dialect('google', delimiter='\t', quotechar='"')
 
+def unicode_csv_reader(utf8_data, dialect='google', **kwargs):
+    """http://stackoverflow.com/questions/904041/reading-a-utf8-csv-file-with-python"""
+    csv_reader = csv.reader(utf8_data, dialect=dialect, **kwargs)
+    for row in csv_reader:
+        yield [unicode(cell, 'utf-8') for cell in row]
+
+	
+
 from qshot.qt import QtGui, QtCore, Qt
 
 class MyWindow(QtGui.QWidget):
@@ -34,35 +42,38 @@ class MyWindow(QtGui.QWidget):
         self.loadCsv(fileName)
 
     def loadCsv(self, fileName):
-        with open(fileName, "rb") as fileInput:
-            rows = [x for x in csv.reader(fileInput, dialect='google')]
-            headers = rows[0]#[0].split('\t')
-            rows = rows[1:]
+        reader = unicode_csv_reader(open(fileName))
 
-            self.table.setColumnCount(len(headers))
-            self.table.setRowCount(len(rows))
+        rows = [x for x in reader]
+        headers = rows[0]#[0].split('\t')
+        rows = rows[1:]
 
-            for rownum, rowdata in enumerate(rows):
-                rowdata = rowdata
-                for colnum, entry in enumerate(rowdata):
-                    newitem = QtGui.QTableWidgetItem(entry)
-                    self.table.setItem(rownum, colnum, newitem)
-                self.table.setRowHeight(rownum, 25)
+        self.table.setColumnCount(len(headers))
+        self.table.setRowCount(len(rows))
 
-            self.table.setHorizontalHeaderLabels(headers)
-            self.table.setVerticalHeaderLabels([str(i) for i,x in enumerate(rows)]);
-            for i, name in enumerate(headers):
-                #self.table.setHeaderData(i, Qt.Horizontal, name)
-                if self.entity_type == 'Asset':
-                    self.table.setCellWidget(0, i, assetCombo(self))
-                elif self.entity_type == 'Sequence':
-                    self.table.setCellWidget(0, i, seqCombo(self))
-                else:
-                    self.table.setCellWidget(0, i, takeCombo(self))
-            self.headers = headers
+        for rownum, rowdata in enumerate(rows):
+            rowdata = rowdata
+            for colnum, entry in enumerate(rowdata):
+                newitem = QtGui.QTableWidgetItem(entry)
+                self.table.setItem(rownum, colnum, newitem)
+            self.table.setRowHeight(rownum, 25)
+
+        self.table.setHorizontalHeaderLabels(headers)
+        self.table.setVerticalHeaderLabels([str(i) for i,x in enumerate(rows)]);
+        for i, name in enumerate(headers):
+            #self.table.setHeaderData(i, Qt.Horizontal, name)
+            if self.entity_type == 'Asset':
+                self.table.setCellWidget(0, i, assetCombo(self))
+            elif self.entity_type == 'Sequence':
+                self.table.setCellWidget(0, i, seqCombo(self))
+            elif self.entity_type == 'Task':
+                self.table.setCellWidget(0, i, taskCombo(self))
+            else:
+                self.table.setCellWidget(0, i, takeCombo(self))
+        self.headers = headers
 
 
-    def loadShotgunCsv(self, fileName):
+    def __loadShotgunCsv(self, fileName):
         with open(fileName, "rb") as fileInput:
             rows = [x for x in csv.reader(fileInput)]
             #headers = rows[0][0].split('\t')
@@ -89,6 +100,21 @@ class MyWindow(QtGui.QWidget):
             self.headers = headers
 
     def getData(self, fileName):
+        rows = []
+        model = self.table.model()
+        for rowNumber in range(self.table.rowCount()):
+            columns = []
+            for colNum in range(self.table.columnCount()):
+                columns.append(model.data(model.index(rowNumber, colNum),
+                                          QtCore.Qt.DisplayRole))
+            rowdict = dict(zip(self.headers, columns))
+            import time
+            rowdict['code'] += str(time.time())
+            rows.append(rowdict)
+        return rows
+
+
+    def __saveCsv(self, fileName):
         rows = []
         model = self.table.model()
         with open(fileName, "wb") as fileOutput:
