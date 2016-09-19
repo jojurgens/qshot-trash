@@ -139,17 +139,24 @@ def add_master_version_to_shot(entities, step,
 			from qshot.config_tasks import STEPS3
 			for shot_versions in versions_by_shot.values():
 				by_step = []
+
+				# First we sort by step, then - usually - by newest frame.
+				# But on Hakkebakke we can't do that, because reasons
+				secondary_sort_key = 'newest'
+				if v['projectname'] == 'hakkebakke':
+					secondary_sort_key = 'code'
+
 				for v in shot_versions:
 					# no step, or steps we dont really want. Put them at end of list, so they're
 					# only played if nothing else exists
 					if v['step'] in (None,'', 'vfx'):
-						by_step.append((-1, v['step'], v['newest'], v))
+						by_step.append((-1, v['step'], v[secondary_sort_key], v))
 					else:
 						if not STEPS3['Shot'].get(v['step']):
-							by_step.append((666, v['step'], v['newest'], v))
+							by_step.append((666, v['step'], v[secondary_sort_key], v))
 						else:
 							step = STEPS3['Shot'][v['step']]
-						by_step.append((step.weight, v['step'], v['newest'], v))
+						by_step.append((step.weight, v['step'], v[secondary_sort_key], v))
 				try:
 					# this was in 2.3; probably not needed
 					versions.append(sorted(by_step)[-1][-1])
