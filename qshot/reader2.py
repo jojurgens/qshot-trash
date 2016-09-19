@@ -535,7 +535,7 @@ WHERE Shot.retired = 0
                                     tm, time_load=None, print_=True)
 
 	if assets:
-	callback(assets)
+		callback(assets)
 
 
 

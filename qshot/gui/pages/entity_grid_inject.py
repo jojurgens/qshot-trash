@@ -323,88 +323,87 @@ class GridInject(object):
 		               'assets',
 		               'shot_count',
 		               'location'):
-			key # breakpoint
+			raise Exception('kaboohm')
 
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
 		for ent in self.ENTITY_LIST2:
-			ID = ent['id']
-			if ID not in data.keys():
-				print "Can't inject",ID
+			CODE, id =  ent['code'], ent['id']
+			assert not isinstance(ent, dict)
+
+			if id not in data.keys():
+				try:
+					print u"Nothing to inject for '%s' on %s %s/%s" % (key, ent['entity_type'], ent['id'], ent['code'])
+				except:
+					print u"Nothing to inject for '%s' on %s %s" % (key, ent['entity_type'], ent['id'])
 				continue
-			if ID not in rows_by_id:
+
+			if id not in rows_by_id:
 				# The entity we're supposed to inject into no longer exists
 				# That's probably because the grid contents have changed in the
 				# meantime, so just pretend like nothing happened and move on
-				ID # breakpoint 2016-04-22
+				# breakpoint 2016-04-22
 				continue
 
-			value = data.get(ID, [])
-			row     = rows_by_id[ID]
+			inject_data = data.get(id, [])
+			row   = rows_by_id[id]
+			cell  = row.rowGetCell(key, None)
+
+			"""
+			2016-09-17 - Okay, so inject the new values into corresponding entities.
+			Most of the time with asset, version and task loading, this is all we
+			need, since the cell's setData method will be called until the data has
+			been injected, at which point the cell's value and value_display
+			attributes will be set delete cell's values, which will force QGrid to run
+			setData again"""
+			if cell and cell not in ('deferred_load', 'deferred_asset')\
+			   and cell.__class__.__name__ != 'PlaceHolder':
+				for k in ('value','value_display','value_sort','value_edit'):
+					#if hasattr(cell, k):
+					cell.__dict__.pop(k, None)
+				for k in cell.__dict__.keys():
+					if k.startswith('value_'):
+						raise Exception(k)
+
+			sourcedata = row._rowSourceData
+			assert sourcedata['id'] == ent.id
+			assert sourcedata is ent
+			assert ent.id in data
+
 			if key=='tasks':
-				cell = None
-			else:
-				cell = row.rowGetCell(key, None)
-
-			if not cell and key != 'tasks':
-				# If cell is None, we'll just assume that the row for given entity
-				# has been removed - deal w later
-				# Dont check for this in task summary columns, because the `tasks`
-				# entry itself ha no column in the grtid
-				try:
-					print 'No cell for',ent
-				except UnicodeEncodeError:
-					pass
+				for task in inject_data:
+					ent.set_relationship_attr(key, inject_data, use_list=False)
+				continue
+			elif key=='assets':
+				# only inject into entity, not cell
+				# Need inject into cell, not really
+				ent.set_relationship_attr(key, inject_data, use_list=False)
 				continue
 
-			# todo 2015-12-05 - how to know if we're setting a relationship column,
-			# or just boring text/number/bool
-			if not qshot.QGRID_ENTITY: # @ent_or_dict
-				# Using plain dicts, not Entity - havent quite decided yet
-				assert isinstance(ent, dict)
-				ent[key]= data.get(ID)
 			else:
-				assert not isinstance(ent, dict)
-				if key == 'tasks':
-					ent.set_relationship_attr(key, data.get(ID), use_list=False)
-				elif key == 'assets':
-					ent.set_relationship_attr(key, data.get(ID),
-						                      use_list=False, inject_hack_shit=True)
-				else:
-					ent[key]= data.get(ID)
+				if key != 'tasks':
+					#sourcedata = row._rowSourceData
+					#assert sourcedata['id'] == ent.id
+					#assert sourcedata is ent
+					#print 'Placeholder cell for %s on %s' % (key,ent)
+					# just inject into source entity
+					if ent.id in data:
+						# stupid relation tem[ hac - this is done in a very dificulkt way in
+						# order to debug shit properly
+						ent[key] = data[id]
+					continue
+
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' \
 			   and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
-				version = data.get(ID, [])
+				version = data.get(id, [])
 				cell.inject(version)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
 					self._inject_versiondata(row, version)
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(ID, []))
-			# should we just disable this? doesnt work with assets
-			##else:
-			##	__current_value = row.rowGet(key)
-			##	value = data.get(ID, [])
-			##	row[key] = value
-
-			if key=='tasks':
-				# inject the task values into each task cell. The display_value
-				# will only be set when requested by a delegate, but we need to
-				# set the value, in order for the sorting and grouping to work
-				row['titfuckers'] = value
-				for task in row['titfuckers']:
-					# Cant't be sure grid columns are defined for all tasks that
-					# exist in db - so do nothing of no corresponding cell found
-					taskcell = row.rowGet('task:'+task['step'], None)
-					if taskcell:
-						taskcell.setCellData(task)
-			else:
-				# If cell is None, we'll just assume that the row for given entity
-				# has been removed - deal w later
-				#print 'No cell for',ent
-				cell.inject(value, self.model(), highlight)
+				cell.inject_take_shitbang(data.get(id, []))
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
@@ -412,63 +411,3 @@ class GridInject(object):
 
 	def _debug_info(self):
 		return {'ERRLOG': 'not implemented'}
-
-
-##	def inject_column_BETA_BITCH(self, key, data, load_id=None):
-##		'''Applies updated data on specific columns, for example task and version
-##		columns in shotlist.
-##
-##		Used all the time by:
-##
-##		  * Shot.version_latest
-##		  * Task.version_latest
-##		  tasks
-##		'''
-##		if key not in ('version_latest','tasks'):
-##			key # breakpoint
-##		entities_by_id = dict((int(e['id']),e) for e in self.ENTITY_LIST2)
-##		#id = entities_by_id.keys()[0]
-##		#assert entities_by_id[id]
-##		rows_by_id     = dict((int(e['id']['value']),e) for e in self.data())
-##		#print len(entities_by_id), len(rows_by_id), len(self.ENTITY_LIST2)
-##		for e in self.ENTITY_LIST2:
-##			e[key] = data.get(e['id'], [])
-##			row = rows_by_id[e['id']]
-##			cell = rows_by_id[e['id']].get(key)
-##
-##			row_values = [v for v in row.values() if v and not isinstance(v, basestring)]
-##			if not row.values()[0] or isinstance(row.values()[0], basestring):
-##				# todo 2.4 - why is row.values()[0] suddenly None on Asset page
-##				print 'Asset 2.4 fuck'
-##			if row_values[0]._rowSourceData is not e:
-##				print 'data mismatch 3930'
-##
-##			if load_id and load_id != self.LOAD_ID:
-##				print 'load_id mismatch 3930'
-##
-##			if CONFIG.VIEW_GROUPING and key=='version_latest' and e['entity_type'] != 'Take':
-##				# grouping trouble #4934
-##				version = data.get(e['id'], [])
-##				cell.inject(version)
-##				if CONFIG.VERSIONS_IN_SHOTLIST:
-##					self._inject_versiondata(row, version)
-##			elif e['entity_type'] == 'Take':
-##				# THIS IS BROKEN - or is it?
-##				cell.inject_take_shitbang(data.get(e['id'], []))
-##			else:
-##				__current_value = row.rowGet(key)
-##				value = data.get(e['id'], [])
-##				row[key] = value
-##
-##			if key=='tasks':
-##				# inject the task values into each task cell. The display_value
-##				# will only be set when requested by a delegate, but we need to
-##				# set the value, in order for the sorting and grouping to work
-##				for task in row['tasks']:
-##					taskcell = row.rowGet('task:'+task['step'])
-##					if taskcell:
-##						taskcell.setCellData(task)
-##
-##			data = {}
-##			print '.CONTROLLER.signal_injectedColumn 2015-02-06'
-##		self.CONTROLLER.signal_injectedColumn.emit(key, data)

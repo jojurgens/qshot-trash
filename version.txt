@@ -24,7 +24,7 @@ Embed ImageViewer in MainWindow
 Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
 
 
-3.0-beta17 
+3.0-beta17
 
 * Merged whole Note branch - totally gigantic redesign of Note panel
 * Hiero conform
@@ -35,7 +35,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - Improved EntityList.to_dict()
   - Refactor - completely removed SOLAN_QUCKLINK_HACK
                it's being passed as normal filters now
-  - Refactor do_condition; extracted single predicate (when condition argument 
+  - Refactor do_condition; extracted single predicate (when condition argument
     is list) to new function
   - Refactor - merge fetch_one_to_many methods
   - query_condition cleaning  adding SingleCondition() class - not fully implemented
@@ -48,10 +48,10 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - fetch_one_to_many() - cleanup and careful unittest
   - Moved Entity._is_one_to_many() to sql.util.introspect
   - Query.do_condition - doing m2m filters
-  - query: Pass `query_magic` argument *like if we want to apply project specific 
+  - query: Pass `query_magic` argument *like if we want to apply project specific
     options, but not include project in query filters)
-  - mega refactor Entity._fetch_one_to_many(); 
-  - inspect - get_relationship_type() -- using a lot more introspection to get 
+  - mega refactor Entity._fetch_one_to_many();
+  - inspect - get_relationship_type() -- using a lot more introspection to get
      Entity relationships to work smoothly
   - Move/rename methods
   - gallery.folder_hierarchy()
@@ -72,7 +72,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - setGlobalGridOption(), _setEditTriggers()
   - Pass app to Controller, View
   - Grouping uses RowStore for childItems
-  - Mega store refactor: TreeItem.childItems is RowStore, not list. 
+  - Mega store refactor: TreeItem.childItems is RowStore, not list.
     Grouping not implemented
   - New model test
   - added ImageColumn/ImageCell - very simple hack to show images by path
@@ -80,7 +80,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - Clean Store; remove useless sorting on groups
   - FilmStrip commented out most timing stuff
   - mousePressed signal
-  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin 
+  - Moved FilmStripDelegate, ImageDelegate, HtmlBoxDelegate, FilmStripMixin
     to delegates_filmstrip.py
 
 * GUI
@@ -88,9 +88,9 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - NoteCountLabel refactor
   - Tweaking colors; added gui.layoutPrefs
   - color config cleaning
-* MISC 
+* MISC
   - fixpaths - set_project_root() completely change to relative paths everywhere
-  - Thumbnail maintenance; some error debug; option to skip rollbar 
+  - Thumbnail maintenance; some error debug; option to skip rollbar
   - Cleaning set_seq_tasks
   - Move all of Sm QuickFilters to single file - also refactored in 2.6.3
   - Total _fetch_many_to_many() refactor - removed old stuff
@@ -112,7 +112,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
 * TOTAL NOTE REDESIGN/REFACTOR
 
   - Notes kind'a works in Rv
-  - Pretty delegate 
+  - Pretty delegate
   - Note grid look
   - Fixed check_for_unsaved_changes()
   - Hacky show/hide closedNotes checbox
@@ -211,11 +211,11 @@ MERGE 3.0 BETA BRANCH (QLoad) into 3.0 beta 17
 
 --------------------------------------------------------------------------------
 
-2.6.2 
+2.6.2
 
 2.6.2c
 * Restore animatic as step on Elias
-* Hide Playlist header button 
+* Hide Playlist header button
 
 2.6.2b
 * Funky asset path replace gui

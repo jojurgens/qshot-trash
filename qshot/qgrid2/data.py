@@ -144,6 +144,7 @@ class Cell(DictMixin):
 
 	_required_keys = ('backgroundColor','foregroundColor')
 	_pixmaps = {}
+	_setCellDataRefactor = False
 
 	def __init__(self,
 		         rowNum,
@@ -173,11 +174,12 @@ class Cell(DictMixin):
 		self._rowSourceData = rowSourceData
 		self.highlighted = False
 
-		self.value = rowSourceData.get(key,
-				                       CONFIG.missing_celldata_placeholder)
+		if not self._setCellDataRefactor:
+			self.value = rowSourceData.get(key,
+			                               CONFIG.missing_celldata_placeholder)
 
-		if not self._lazySetData or self._setDataForSorting:
-			self.setCellData()
+			if not self._lazySetData or self._setDataForSorting:
+				self.setCellData()
 
 	def __repr__(self):
 		return "<%s('%s') at %s>" % (self.__class__.__name__,

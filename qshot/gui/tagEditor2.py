@@ -322,7 +322,10 @@ class AssetListCell(qgrid_data.Cell):
 	_lazy = False
 
 	def setCellData(self):
-		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
+		if not self.value or self.value=='deferred_assets':
+			self.value = self._rowSourceData.get('_assets', 'deferred_assets')
+		if self.value=='deferred_assets':
+			return 'deferred_assets'
 		names = []
 		for x in self.value:
 			text = x.get('shortname') or x['code']

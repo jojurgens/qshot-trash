@@ -48,20 +48,20 @@ PAINT_EMPTY = True
 ##def set_date(self):
 ##	reloax(timedate)
 ##	data = self._rowSourceData.get(self._columnConfig.code)
-##	self.value = data and data or ''
-##	self.value_sort = self.value
-##	if self.value:
-##		self.value_display = '%s\n%s' %\
-##		    (self.value.strftime('%B %d'), timedate.pretty_day(self.value))
-##		if self.value == dt.date.today():
+##	self.cockValue = data and data or ''
+##	self.value_sort = self.cockValue
+##	if self.cockValue:
+##		self.cockValue_display = '%s\n%s' %\
+##		    (self.cockValue.strftime('%B %d'), timedate.pretty_day(self.cockValue))
+##		if self.cockValue == dt.date.today():
 ##			self.pixmap = qicons.icons.calendar12.getQPixmap()
-##		elif self.value < dt.date.today():
+##		elif self.cockValue < dt.date.today():
 ##			self.pixmap = qicons.arrow.thin_left_8.getQPixmap()
 ##		else:
 ##			self.pixmap = qicons.arrow.thin_right_8.getQPixmap()
 ##
 ##	else:
-##		self.value_display = ''
+##		self.cockValue_display = ''
 
 
 
@@ -119,54 +119,60 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	"""
 	_setDataForSorting = False
 	_cellTimeTotal = 0
+	_setCellDataRefactor = True
 
 	if qshot.loggers.annoying_logging['Model.sort']:
 		__debug = qshot.loggers.register_logger(_LOGNAME+'.TaskSummaryCell')
 	else:
 		__debug = unicode
 
-	def __init__(self, *args, **kwargs):
-		super(TaskSummaryCell, self).__init__(*args, **kwargs)
-		tasks = self._rowSourceData.get('tasks')
-		if not tasks:
-			return
+##	def __init__(self, *args, **kwargs):
+##		super(TaskSummaryCell, self).__init__(*args, **kwargs)
+##		# Status cell sets self.cockValue, which it shouldnt cause that stops
+##		# setCellData from being called after value has been injected
+##		del(self.cockValue, self.cockValue_display, self.value_edit, self.value_sort)
+##
+####		if not tasks:
+####			return
+####
+######		"""
+####		Tasks are usually loaded separately, after the main entities.
+####		If entity.tasks is set to 'deferred_load', that means we're still waiting
+####		for the task data to arrive.
+####		"""
+####		if tasks and tasks != 'deferred_load':
+####			step = self._columnConfig.step
+####			tasks_by_step = dict((t['step'], t) for t in tasks)
+####			task = tasks_by_step.get(step)
+####			self.cockValue = task
+####			self.setCellData(task)
 
-		"""
-		Tasks are usually loaded separately, after the main entities.
-		If entity.tasks is set to 'deferred_load', that means we're still waiting
-		for the task data to arrive.
-		"""
-		if tasks and tasks != 'deferred_load':
-			step = self._columnConfig.step
-			tasks_by_step = dict((t['step'], t) for t in tasks)
-			task = tasks_by_step.get(step)
-			self.value = task
-			self.setCellData(task)
 
+	def value(self):
+		raise Exception('faen')
 
-	def setCellData(self, task=None):
+	def setCellData(self):
 		tm = time.time()
-		if not task: # injectColumn passes Task
-			if qshot.QGRID_ENTITY: # fastgrid
-				if '_tasks' not in self._rowSourceData:
-					self.value = None
-					return
-				# fastgrid//
-			else:
-				if not self._rowSourceData['tasks']:
-					self.value = None
-					return
-		self.value = task
-		if CONFIG.FASTGRID:
-			if 	task:
-				self.__dict__['value_display'] = task['code']
-			else:
-				self.__dict__['value_display'] = 'no shitfuck'
-				return
-		elif task:
-			self.value_display = task['code']
-		else:
+		if '_tasks' not in self._rowSourceData\
+		   or not self._rowSourceData['_tasks']:
+			for k in ('value_display', 'value_edit', 'value_sort'):
+				if hasattr(self, k):
+					raise Exception('no, ysou cock')
 			return
+		else:
+			tasks = dict((x['step'],x) for x in self._rowSourceData['_tasks'])
+			task = tasks.get(self._columnConfig.step)
+
+		if not task:
+			self.cockValue = None
+			self.cockValue_display = ''
+			self.value_sort = 'zzzzz'
+			self._cellTime = time.time()-tm
+			self.__class__._cellTimeTotal +=  time.time()-tm
+			return
+
+		self.cockValue = task
+		self.cockValue_display = task['code']
 
 		if task['status'] == 'wtg': # dbconfig
 			self.pixmap = None
@@ -183,6 +189,11 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 ##		TIMING['setCellData'] += self._cellTime
 
 
+	def __getattr__(self, key):
+		if key=='cockValue':
+			return self.setCellData()
+		super(TaskSummaryCell, self).__getattr__(key)
+
 	def set_tooltip(self, task):
 		if not task:
 			return ''
@@ -193,24 +204,24 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	def get_tooltip(self):
 		#if 'tooltip' in self.__dict__ and self.tooltip:
 		#	return self.tooltip
-		return self.set_tooltip(self.value)
+		return self.set_tooltip(self.cockValue)
 
 
 	def get_sort_value(self, what, default=''):
 		tm = time.time()
-		if not self.value:
+		if not self.cockValue:
 			return default
 
 		if what=='assignees':
 			what = 'usernames'
-			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
-			if self.value['usernames']:
-				return self.value['usernames']#[0]['name']
+			print self._rowSourceData['code'], self.cockValue['usernames'], '#03kd'
+			if self.cockValue['usernames']:
+				return self.cockValue['usernames']#[0]['name']
 			return default
 
 		elif what=='status':
-			if self.value['status']:
-				return '%02d' % config_tasks.STATUSES[self.value['status']].weight
+			if self.cockValue['status']:
+				return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
 			else:
 				return '666' # show last
 		else:
@@ -222,23 +233,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	_taskColors = {}
 
-	def createEditor(self, parent, option, index):
-		pass
-
-	def cachedColors(self, color=''):
-		colors = super(TaskSummaryDelegate, self).cachedColors()
-		colors = colors.copy()
-		if not self._taskColors:
-			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
-			self._taskColors['grey']          = QtGui.QColor(*grey).toRgb()
-			self._taskColors['font_QColor']    = QtGui.QColor(222,222,222).toRgb()
-			self._taskColors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
-			self._taskColors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
-		colors.update(self._taskColors)
-		if color:
-			return colors[color]
-		return colors
-
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
@@ -248,7 +242,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if cell.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		task = cell.value
+		task = cell.cockValue
 		entity_type = cell._rowSourceData['entity_type']
 		TIMING['paint-1b'] += time.time()-tm1
 		tm1 = time.time()
@@ -290,16 +284,16 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##		if not TASK_DISPLAY['show_all_tasks']:
 ##			if not show_time_range and status == 'wtg':
 ##				if not (TASK_DISPLAY['show_assigned_waiting']\
-##						and cell['value']['usernames'])\
+##						and cell['cockValue']['usernames'])\
 ##				   or (not TASK_DISPLAY['show_unassigned_waiting']\
-##					   and not cell['value']['usernames']):
+##					   and not cell['cockValue']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
 ##			elif not show_time_range and status == 'omt':
 ##				if not (TASK_DISPLAY['show_assigned_omit']\
-##						and cell['value']['usernames'])\
+##						and cell['cockValue']['usernames'])\
 ##				   or (not TASK_DISPLAY['show_unassigned_omit']\
-##					   and not cell['value']['usernames']):
+##					   and not cell['cockValue']['usernames']):
 ##					self.drawGrid(painter, option, index)
 ##					return
 		"""
@@ -345,37 +339,37 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			tm1 = time.time()
 
 			has_notes = True if task['note_count'] else False
-			if cell['value']['step'] == 'shoot'\
-			   and cell['value']['usernames']\
+			if cell.cockValue['step'] == 'shoot'\
+			   and cell.cockValue['usernames']\
 			   and r.height() > 30:
-				splat = cell['value']['usernames'].split(', ')
+				splat = cell.cockValue['usernames'].split(', ')
 				painter.drawText(r.x() + name_offset,
-								 r.y() + 2,
-								 r.width() - [2,30][has_notes],
-								 r.y() + 20,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 splat[0])
+				                 r.y() + 2,
+				                 r.width() - [2,30][has_notes],
+				                 r.y() + 20,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 splat[0])
 				if len(splat)>1:
 					painter.drawText(r.x() + name_offset,
-									 r.y() + 22,
-									 r.width() - 2,
-									 r.y() + 40,
-									 Qt.AlignLeft | Qt.AlignTop,
-									 splat[1])
+					                 r.y() + 22,
+					                 r.width() - 2,
+					                 r.y() + 40,
+					                 Qt.AlignLeft | Qt.AlignTop,
+					                 splat[1])
 			elif r.height() < notes_new_line and has_notes:
 				painter.drawText(r.x() + name_offset,
-								 r.y() + 2,
-								 r.width() - 30,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 cell['value']['usernames'])
+				                 r.y() + 2,
+				                 r.width() - 30,
+				                 r.height() - 2,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 cell.cockValue['usernames'])
 			else:
 				painter.drawText(r.x() + name_offset,
-								 r.y() + 2,
-								 r.width() - 6,
-								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
-								 cell['value']['usernames'])
+				                 r.y() + 2,
+				                 r.width() - 6,
+				                 r.height() - 2,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 cell.cockValue['usernames'])
 
 			TIMING['paint-6'] += time.time()-tm1
 			tm1 = time.time()
@@ -395,8 +389,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
 		elif PAINT_DAYS_REMAINING\
-		   and (status not in ('wtg','omt','') \
-		        or task['projectname']=='olsenbanden_2016'):
+		     and (status not in ('wtg','omt','') \
+		          or task['projectname']=='olsenbanden_2016'):
 			self._paint_days_remaining(painter, option, task, r)
 
 		tm1 = time.time()
@@ -417,24 +411,24 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def paintEmptyCell(self, painter, option, index, cell, r):
 		super(TaskSummaryDelegate, self).paintEmptyCell(painter, option, index, cell)
 		if PAINT_EMPTY and \
-	       (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
+		   (CONFIG.IS_DEV or qshot.USERNAME in ('jo','joju','georg')):
 			painter.setPen(self.cachedColors('sillyGeorg'))
 			painter.drawText(r.x() + 5,
-		                     r.y() + 2,
-		                     r.width() - 30,
-		                     r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     'None')
+			                 r.y() + 2,
+			                 r.width() - 30,
+			                 r.height() - 2,
+			                 Qt.AlignLeft | Qt.AlignTop,
+			                 'None')
 
 	def _paintStatusIcon(self, cell, r, option, painter):
-			if cell.get('pixmap'):
-				if r.width() > 30:
-					painter.drawPixmap((option.rect.left() + 2),
-									   option.rect.y()+2, cell['pixmap'])
-				else:
-					# draw icon centered
-					painter.drawPixmap((option.rect.left() + 6),
-									   option.rect.y()+2, cell['pixmap'])
+		if cell.get('pixmap'):
+			if r.width() > 30:
+				painter.drawPixmap((option.rect.left() + 2),
+				                   option.rect.y()+2, cell['pixmap'])
+			else:
+				# draw icon centered
+				painter.drawPixmap((option.rect.left() + 6),
+				                   option.rect.y()+2, cell['pixmap'])
 
 	def _paint_notes_icon(self, task, r, notes_new_line, option, painter):
 		#count = randint(1,10)
@@ -449,7 +443,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 			if r.height() < notes_new_line:
 				painter.drawPixmap((r.x()+option.rect.width() - 9),
-			                       option.rect.y()+3, note_icon)
+				                   option.rect.y()+3, note_icon)
 
 ##
 ##				painter.drawText(r.x(),
@@ -460,19 +454,19 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##					             str(task['note_count']))
 			else:
 				painter.drawPixmap((r.x()+5),
-			                       option.rect.y()+23, note_icon)
+				                   option.rect.y()+23, note_icon)
 				painter.drawText(r.x()+name_offset,
-			                     r.y() + 20,
-			                     r.width() - 1,
-			                     r.height() - 2,
-			                     Qt.AlignLeft | Qt.AlignTop,
-			                     '2/'+str(task['note_count'])+' notes')
+				                 r.y() + 20,
+				                 r.width() - 1,
+				                 r.height() - 2,
+				                 Qt.AlignLeft | Qt.AlignTop,
+				                 '2/'+str(task['note_count'])+' notes')
 
 	def _paint_id_on_empty_tasks(self, task, painter, cell, r):
 		if CONFIG.IS_DEV:
 			has_data = False
 			for k in ('duration_str', 'start_date', 'due_date',
-		              'usernames', 'status', 'worked'):
+			          'usernames', 'status', 'worked'):
 				if task.get(k):
 					has_data = True
 					break
@@ -484,7 +478,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 ##			                     r.width() - 30,
 ##			                     r.height() - 2,
 ##			                     Qt.AlignLeft | Qt.AlignTop,
-##			                     str(cell['value']['id']))
+##			                     str(cell.cockValue['id']))
 				return True
 
 
@@ -518,7 +512,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		painter.setPen(self.cachedColors('daysRemaining'))
 
 		painter.drawText(r.x()+4, r.y() + 18, r.width() - 1, r.height() - 2,
-	                     Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
+		                 Qt.AlignLeft | Qt.AlignTop, '%sd %s'%(value,what))
 		TIMING['paint_days_remaining'] += time.time()-tm
 
 
@@ -546,7 +540,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 	##	if DURATION_STR:
 	##		if duration:
-	##			#text = '%sd' % round(data.value['duration'], 1)
+	##			#text = '%sd' % round(data.cockValue['duration'], 1)
 	##			if date:
 	##				date = '%s - %s' % (date, duration)
 	##			else:
@@ -554,7 +548,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	##
 	##	else:
 	##		if duration:
-	##			#text = '%sd' % round(data.value['duration'], 1)
+	##			#text = '%sd' % round(data.cockValue['duration'], 1)
 	##			if date:
 	##				date = '%s - %s' % (duration, date)
 	##			else:
@@ -568,15 +562,15 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		date_color = None
 		DUE_BEFORE = {
-	        'default': (255,76,76),
-	        'blue': (255,76,76),
-	        'blueSelected': (255,111,111),
-	    }
+		    'default': (255,76,76),
+		    'blue': (255,76,76),
+		    'blueSelected': (255,111,111),
+		}
 		DUE_NOW = {
-	        'default': (249,227,107),
-	        'blue': (249,227,107),
-	        'blueSelected': (255,255,1)
-	    }
+		    'default': (249,227,107),
+		    'blue': (249,227,107),
+		    'blueSelected': (255,255,1)
+		}
 
 		scheme = 'default'
 		DATE_RED = (255,76,76)
@@ -608,7 +602,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 
 	##			if due < dt.date.today()\
-	##			   and data.value['status'] not in ('',None,'omt','fin','cmpt','wtg'):
+	##			   and data.cockValue['status'] not in ('',None,'omt','fin','cmpt','wtg'):
 	##				fontColor = QtGui.QColor(255,76,76)
 	##				painter.setPen(fontColor.toRgb())
 	##			else:
@@ -619,18 +613,35 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	##				               option.rect.y()+line_height+2, icon.getQPixmap())
 
 		painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
-	                     Qt.AlignLeft | Qt.AlignTop, date)
+		                 Qt.AlignLeft | Qt.AlignTop, date)
 		painter.drawText(r.x()+2, r.y() + (line_height*2), r.width() - 1, r.height() - 2,
-	                     Qt.AlignLeft | Qt.AlignTop, date_pretty)
+		                 Qt.AlignLeft | Qt.AlignTop, date_pretty)
 
 		TIMING['paint_dates'] += time.time()-tm
 		#sourcedata = data.sourceData
 
-	##	if data.value['link_type'] == 'Sequence':
+	##	if data.cockValue['link_type'] == 'Sequence':
 	##		painter.drawText(r.x()+40, r.y() + line_height, r.width() - 1, r.height() - 2,
-	##			             Qt.AlignLeft | Qt.AlignTop, data.value['_metadata'])
+	##			             Qt.AlignLeft | Qt.AlignTop, data.cockValue['_metadata'])
 
 
+
+	def createEditor(self, parent, option, index):
+		pass
+
+	def cachedColors(self, color=''):
+		colors = super(TaskSummaryDelegate, self).cachedColors()
+		colors = colors.copy()
+		if not self._taskColors:
+			grey = qshot.configg.gui.look['colors']['taskSummary']['textGrey']
+			self._taskColors['grey']          = QtGui.QColor(*grey).toRgb()
+			self._taskColors['font_QColor']    = QtGui.QColor(222,222,222).toRgb()
+			self._taskColors['sillyGeorg']    = QtGui.QColor(32,95,66).toRgb()
+			self._taskColors['daysRemaining'] = QtGui.QColor(150,150,150).toRgb()
+		colors.update(self._taskColors)
+		if color:
+			return colors[color]
+		return colors
 
 
 
