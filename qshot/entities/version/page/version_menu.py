@@ -61,9 +61,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
-		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
-		self.signal_command.emit('jump_to', {'what': 'Shot',
+		shot_ids     = [q.sourcedata['shot_id']     for q in self.selected]
+		shotnames    = [q.sourcedata['shotname']    for q in self.selected]
+		self.signal_command.emit('jump_to2', {'what': 'Shot',
 		                                     'shot_ids': shot_ids,
+		                                     'shotnames': shotnames,
 		                                     'sequences': sequence_ids})
 
 
