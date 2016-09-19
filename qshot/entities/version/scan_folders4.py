@@ -515,7 +515,7 @@ def extract_render_passes(imseqs):
 		beauty = []
 
 		for imq in imseqs:
-			chunks = imq['files'][0].split('.')
+			chunks = imq['files'][0].name.split('.')
 			passname = chunks[-3].split('-')[-1]
 			if passname=='beauty':
 				beauty.append(imq)
@@ -530,7 +530,7 @@ def extract_render_passes(imseqs):
 		beauty = []
 
 		for imq in imseqs:
-			chunks = imq['files'][0].split('.')
+			chunks = imq['files'][0].name.split('.')
 			passname = chunks[-3].split('-')[-1]
 			if passname=='beauty':
 				beauty.append(imq)
