@@ -947,7 +947,7 @@ class Controller(QtCore.QObject):
 					elif value is False:
 						value = '"no"'
 
-					elif isinstance(value, list) and isinstance(value[0], dict):
+					elif isinstance(value, list) and value and isinstance(value[0], dict):
 						try:
 							value = '"%s"' % ', '.join([x['code'] for x in value])
 						except:
