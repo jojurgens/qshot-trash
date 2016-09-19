@@ -22,7 +22,7 @@ else:
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
-	TEST_DB = False
+	TEST_DB = False#_hostname == 'stasjon70'
 
 	if not TEST_DB:
 		# =================================================

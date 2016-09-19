@@ -1,4 +1,5 @@
 
+from __future__ import division
 import csv
 csv.register_dialect('google_pasted', delimiter='\t', quotechar='"')
 csv.register_dialect('google_csv', delimiter=',', quotechar='"')
@@ -47,14 +48,16 @@ def map_rows(entity_type, rows, mapping=None, datatypes=None):
 ##			if typ=='int':
 ##				row[k] = int(row[k]) if row[k] else
 
-def auto_map_types(data):
+def auto_map_types(data, divide_by=1):
 	digits = list('0123456789.')
 	for row in data:
 		for k,v in row.items():
-			if all([x.isdigit() for x in v]):
+			if k =='id':
 				row[k] = int(v)
-			elif all([x in digits for x in v]):
-				row[k] = float(row[k])
+			elif v and all([x.isdigit() for x in v]):
+				row[k] = int(v) / DIVIDE_BY
+			elif v and all([x in digits for x in v]):
+				row[k] = float(row[k]) / DIVIDE_BY
 	return data
 
 
@@ -67,16 +70,13 @@ def task_bid_days(link_type, data, csv_path=''):
 	entities.tasks
 	entities = dict((x.id,x) for x in entities)
 
-
-	#data = [dict(x.id,x) for x in entities)]
-
 	updates = []
-	#print_updates = {}
 	updates_text = []
 	for i, row in enumerate(data):
 		entity = entities.get(row['id'])
 		tasks_by_step = {}
 		if entity:
+			projectname, project_id = entity.projectname, entity.project_id
 			for t in entity.tasks:
 				if t.step in tasks_by_step:
 					raise Exception('More than one task with step %s on %s' % (t.step, entity))
@@ -84,7 +84,8 @@ def task_bid_days(link_type, data, csv_path=''):
 
 		for step, t in tasks_by_step.items():
 			if step in row:
-				if t.bid_days != row[step]:
+				if t.bid_days is None \
+				   or round(t.bid_days, 4) != round(row[step], 4):
 					print t, t.bid_days, '>', row[step]
 					updates.append(['Task', t.id, 'bid_days', row[step]])
 
@@ -94,13 +95,13 @@ def task_bid_days(link_type, data, csv_path=''):
 
 	scriptfile = Path(__file__.replace('.pyc','.py'))
 	activity = {
-	    'projectname': entity.projectname,
-	    'data': {'script': scriptfile.str,
-	             'script_date': scriptfile.modified().datetime,
-	             'qshot_version': qshot.__detailed_version__},
-	    'project_id': entity.id,
-	    'group': 'update_bid_days',
-	    'name': 'Update asset bid days on Elias'
+		'projectname': projectname,
+		'data':        {'script': scriptfile.str,
+		                'script_date': scriptfile.modified().datetime,
+		                'qshot_version': qshot.__detailed_version__},
+		'project_id':  project_id,
+		'group':       'update_bid_days',
+		'name':        'Update asset bid days on Elias'
 	}
 	if csv_path:
 		activity['data'].update({'csv_path': csv_path,
@@ -110,9 +111,10 @@ def task_bid_days(link_type, data, csv_path=''):
 
 
 if __name__=='__main__':
+	DIVIDE_BY = 7.5 # set to 7.5 if original numbers are hours, not days
 	csvdir = r'c:\qvisten_pipeline\qshot-dev\qshot\apps\csv_import'
-	csvpath = csvdir+'\\elias_tasks_biddays.csv'
+	csvpath = csvdir+'\\elias_tasks_biddays_props.csv'
 	data = read_csv(csvpath, 4)
 	map_rows('Asset', data)
-	auto_map_types(data)
+	auto_map_types(data, DIVIDE_BY)
 	dodingding = task_bid_days('Asset', data, csvpath)

@@ -319,8 +319,6 @@ class Entity(_basebase):
 		if key.startswith('_'):
 			warnings.warn('Entity.set_relationship_attr() - key shouldnt start with underscore')
 			key = key[1:]
-		if use_list and inject_hack_shit: # fastgrid
-			raise Exception('use_list and inject_hack_shit')
 
 		if use_list:
 			if not value:
