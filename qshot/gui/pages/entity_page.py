@@ -788,6 +788,17 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		bar.accordion_widget.setEnabled(False)
 		bar._emit_filters_changed()
 
+	def setCustomSearch(self, text):
+		bar = self.sidebar
+		if not bar or not hasattr(bar, 'custom_search_checkbox'):
+			return
+		bar.custom_search_checkbox.setVisible(True)
+		bar.custom_search.setText(text)
+		bar.custom_search_checkbox.setText('Custom Filter')
+		bar.custom_search_checkbox.setChecked(True)
+		bar.accordion_widget.setEnabled(False)
+		bar._emit_filters_changed()
+
 	def setUrl(self, url):
 		bar = self.sidebar
 		if not bar or not hasattr(bar, 'custom_search_checkbox'):
@@ -1281,7 +1292,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
-		if what == 'jump_to':
+		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
 
 		elif what == 'hiero:build_reel':# 2.37 CutPage

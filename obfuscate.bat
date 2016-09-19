@@ -1,33 +1,33 @@
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\db.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\find.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\query.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\query_condition.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\retire.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\shot.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\api\task.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\header.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_page_SCRATCH.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_page_gui.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_tabs.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\page_layout.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\playback.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\programs\rv\rv.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\qgrid\delegates.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\qgrid\model.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\qgrid\view.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\sql\base.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\sql\helpers.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\sql\model.py
-REM C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\details.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\convert.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_filmstrip.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_filmstrip3.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_thumbnail.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\entity_types.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\modify_thumbnail.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\thumb_hacks.py
-C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\widgets.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\db.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\find.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\query.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\query_condition.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\retire.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\shot.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\api\task.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\header.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_page_SCRATCH.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_page_gui.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\entity_tabs.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\page_layout.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\playback.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\programs\rv\rv.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\qgrid\delegates.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\qgrid\model.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\qgrid\view.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\sql\base.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\sql\helpers.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\sql\model.py
+REM C:\python27\python.exe  C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\gui\pages\details.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\convert.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_filmstrip.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_filmstrip3.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\create_thumbnail.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\entity_types.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\modify_thumbnail.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\thumb_hacks.py
+C:\python27\python.exe    C:\qvisten_pipeline\qshot-dev\external\pyobfuscate.py -k  --allpublic C:\qvisten_pipeline\qshot-dev\qshot\thumbnail\widgets.py

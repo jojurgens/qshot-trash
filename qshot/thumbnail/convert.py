@@ -6,7 +6,7 @@ from qshot.loggers import get_logname, register_logger
 _logger = register_logger(get_logname(__file__))
 LOG = _logger.debug
 
-ERROR_HANDLING = 'report'
+ERROR_HANDLING = 'ignore'
 class ImageMagickError(Exception):
 	pass
 

@@ -98,6 +98,9 @@ def submit_denoise(take, paths, exposure=1, default_args=None, five_k=False):
 		            'qshot_version':      qshot.__detailed_version__,
 		            },
 		}
+		if 'rotate90' in take['comment']:
+			args['env'].update({'NUKE_ROTATE': '1',
+			                    'NUKE_ENABLE_NODES': 'TURN'})
 
 		args['notes'] = ('{NUKE_INPUT}\n\n'
 		                 'OUTPUT:\n{NUKE_OUTPUT_EXR}\n\n'

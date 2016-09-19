@@ -102,6 +102,27 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        lambda *x: self.submit_denoise(True),
 				        icon = qicons2.apps.qube_noise,
 		                tooltip = qshot.help.take_submit_denoise_5k)
+
+		menu = QtGui.QMenu('Submit Special Denoise', self)
+		self.addAction(menu.menuAction())
+
+##		if menu:
+##			makeAction(menu, 'Submit Nuke 5k Denoise',
+##			           lambda *x: self.submit_denoise(five_k=True),
+##			           icon = qicons2.apps.qube_noise,
+##			           tooltip = qshot.help.take_submit_denoise_5k)
+##
+##			makeAction(menu, 'Submit Nuke Denoise - Rotate 90',
+##				       lambda *x: self.submit_denoise(five_k=False, rotate=90),
+##				       icon = qicons2.apps.qube_noise,
+##				       tooltip = qshot.help.take_submit_denoise_5k)
+##
+##			makeAction(menu, 'Submit Nuke 5k Denoise - Rotate 90',
+##				       lambda *x: self.submit_denoise(five_k=True, rotate=90),
+##				       icon = qicons2.apps.qube_noise,
+##				       tooltip = qshot.help.take_submit_denoise_5k)
+
+
 		if TAKE_RESIZE:
 			self.makeAction('Compare Resize/Denoise',
 						    self.rv_compare,
@@ -190,9 +211,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def jump_to_shotlist(self, *x):
 		sequence_ids = [q.sourcedata['sequence_id'] for q in self.selected]
 		shot_ids = [q.sourcedata['Shot>id'] for q in self.selected]
-		self.signal_command.emit('jump_to', {'what': 'Shot',
-				                             'shot_ids': shot_ids,
-				                             'sequences': sequence_ids})
+		self.signal_command.emit('jump_to2', {'what': 'Shot',
+		                                      'shot_ids': shot_ids,
+		                                      'sequences': sequence_ids})
 	def get_paths(self):
 		take = self.first.sourcedata
 		import qshot.programs.dragon.paths as dragpaths

@@ -30,6 +30,7 @@ def PRINT(x):
 	except:
 		pass # suddenly getting 'Bad File Descriptor' exceptions
 
+ERROR_HANDLING = 'ignore'
 class CreateThumbnailFilmstrip(object):
 	def __init__(self, entity,
 	             refresh = False,
@@ -302,14 +303,15 @@ class CreateThumbnailFilmstrip(object):
 		if not source:
 			# bug hooker - N:\Odd\footage\q004.0\shots\q004.0_s001.0\output_comp\v002
 			# folder contains v001 png but v002 exr
-			try:
-				raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
-			except:
-				for k,v in self._extract_error_data(locals()).items():
-					locals()[k] = v
-				del(k);del(v)
-				rollbar = qshot.get_rollbar()
-				rollbar.report_exc_info(sys.exc_info())
+			if ERROR_HANDLING!='ignore':
+				try:
+					raise qshot.FUCK_THIS_SHIT('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
+				except:
+					for k,v in self._extract_error_data(locals()).items():
+						locals()[k] = v
+					del(k);del(v)
+					rollbar = qshot.get_rollbar()
+					rollbar.report_exc_info(sys.exc_info())
 			return
 		return source
 
@@ -472,7 +474,7 @@ def extract_movie_frames(movie, frames, scale='', whole_shitbang=False):
 		communicate = process.communicate()
 		result.append([outfile, command, round(time.time()-tm, 3)])
 		if not whole_shitbang:
-			PRINT('    Frame %i (%i/%i) - %s sec (%s)' 
+			PRINT('    Frame %i (%i/%i) - %s sec (%s)'
 			      % (num, i+1, len(frames), round(time.time()-tm, 3), Path(outfile).stem))
 
 	PRINT('    Exctracted movie frames: %s sec' % round(time.time()-TM, 3))
