@@ -447,18 +447,17 @@ if __name__=='__main__':
 	print sys.argv
 	print '-'*80
 	FLUSH()
-	if 0:
-		# edit these arguments to run manually
-		PROJECT = 'odd'
-		STEPS = ['layout']
-		SEQNAMES = []
-		SHOTNAMES = []
-		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
-	else:
-		# when am i going to learn argparse?
-		#if len(sys.argv)==2:
-		args = eval(sys.argv[1])
-		result = main(**args)
+##	if len(sys.argv)==1:
+##		# edit these arguments to run manually
+##		PROJECT = 'odd'
+##		STEPS = ['layout']
+##		SEQNAMES = []
+##		SHOTNAMES = []
+##		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
+##	else:
+	# when am i going to learn argparse?
+	args = eval(sys.argv[1])
+	result = main(**args)
 ##		else:
 ##			project, steps, seqs, shots, create, update, overwrite = sys.argv[1:]
 ##			create = create in ('1','True')
@@ -481,6 +480,6 @@ if __name__=='__main__':
 
 """
 C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
-{'project': u'hakkebakke', 'overwrite_unchanged': False, 'steps': ['denoise'], 'output_dir': '', 'shots': [u'q001.0_s024.0', u'q001.0_s025.0', u'q001.0_s028.0', u'q001.0_s031.0', u'q001.0_s033.0', u'q003.0_s001.0', u'q004.0_s009.0', u'q006.0_s001.0', u'q006.0_s002.0', u'q006.0_s004.0', u'q006.0_s006.0', u'q006.0_s007.0', u'q006.0_s008.0', u'q006.0_s011.0', u'q006.0_s013.0', u'q006.0_s015.0', u'q006.0_s016.0', u'q006.0_s018.0', u'q006.0_s019.0', u'q006.0_s020.0', u'q006.0_s022.0', u'q006.0_s023.0', u'q006.0_s028.0', u'q006.0_s030.0', u'q007.0_s002.0', u'q007.0_s003.0', u'q007.0_s004.0', u'q007.0_s005.5', u'q007.0_s007.0', u'q007.0_s008.0', u'q007.0_s009.0', u'q007.0_s011.0', u'q007.0_s012.0', u'q007.0_s013.0', u'q007.0_s016.0', u'q007.0_s019.0', u'q007.0_s020.0', u'q008.0_s001.0', u'q008.0_s002.0', u'q008.0_s004.0', u'q008.0_s009.0', u'q008.0_s021.0', u'q008.3_s022.0', u'q008.3_s024.0', u'q008.3_s025.0', u'q008.3_s026.0', u'q008.3_s028.0', u'q008.3_s029.0', u'q008.3_s031.0', u'q008.3_s037.0', u'q008.7_s046.0', u'q008.7_s057.0', u'q008.7_s063.0', u'q009.0_s005.0', u'q009.0_s009.0', u'q009.0_s011.0', u'q009.0_s024.7', u'q009.3_s025.0', u'q009.3_s029.0', u'q009.3_s032.0', u'q009.3_s035.0', u'q009.3_s036.0', u'q009.3_s038.0', u'q009.3_s039.5', u'q009.3_s042.0', u'q009.3_s044.0', u'q009.3_s045.0', u'q009.5_s056.0', u'q009.5_s061.5', u'q009.7_s067.0', u'q009.7_s070.0', u'q011.7_s054.0', u'q012.0_s010.0', u'q012.0_s016.0', u'q012.0_s022.0', u'q012.5_s036.5', u'q012.5_s043.0', u'q013.0_s013.0', u'q013.0_s016.5', u'q013.0_s024.0', u'q013.0_s028.0', u'q014.0_s013.0', u'q015.0_s002.0', u'q015.0_s007.0', u'q017.0_s001.0', u'q017.0_s005.0', u'q017.0_s007.0', u'q017.0_s009.0', u'q017.0_s011.0', u'q017.0_s013.0', u'q017.0_s015.5', u'q018.0_s026.0', u'q018.0_s044.0', u'q018.0_s045.3', u'q018.0_s047.0', u'q019.0_s004.0', u'q019.0_s005.0', u'q019.0_s007.0', u'q019.0_s009.0', u'q019.0_s011.0', u'q019.0_s013.0', u'q019.0_s017.1', u'q019.0_s017.2', u'q019.0_s017.6', u'q019.0_s018.0', u'q019.0_s019.0', u'q019.0_s021.0', u'q019.0_s022.0', u'q019.0_s031.0', u'q019.0_s032.0', u'q019.0_s037.0', u'q020.0_s004.0', u'q020.0_s005.0', u'q021.0_s004.0', u'q021.0_s007.0', u'q021.0_s008.0', u'q021.0_s040.0', u'q021.0_s043.0', u'q021.0_s047.0', u'q021.0_s049.0', u'q021.0_s050.0', u'q200.0_s006.0', u'q200.0_s006.5', u'q200.0_s007.0', u'q200.0_s007.5', u'q200.0_s008.0', u'q200.0_s008.5', u'q200.0_s008.7', u'q200.0_s009.0', u'q200.0_s009.5', u'q300.0_s001.0', u'q300.0_s002.0', u'q300.0_s003.0', u'q300.0_s004.0', u'q300.0_s005.0'], 'seqs': None, 'update_changed': True, 'create_new': True}
+"{'project': u'hakkebakke', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q001.0_s024.0', u'q001.0_s025.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
 
 """

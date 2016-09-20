@@ -1,17 +1,35 @@
 import datetime as dt
 import sys
+import pprint
+
 sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
+sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
 import qb
 #sys.path.pop(0) # maybe it's pyd path
 import qshot
 from qrender import config as rconfig
 from qshot import Path
 
+DELETE_EXISTING = """
 
-BATCH_TEMPLATE = """import sys, subprocess, pprint, datetime, os
+def delete_existing_files(entry):
+    files = Path(entry['parent_dir']).files(entry['match'])
+    for f in files:
+        try:
+            f.remove()
+            print 'Delete', f
+        except Exception as err:
+            print 'ERROR deleting', f
+"""
+
+BATCH_TEMPLATE_QUBE = """# -*- coding: utf-8-*-
+
+import sys, subprocess, pprint, datetime, time, os
+sys.path.append(r'C:\qvisten_pipeline\qshot')
+from qshot import Path
 
 BATCH_COMMANDS = {0}
+DELETE_EXISTING
 
 if __name__=='__main__':
     print 'SYS.ARGV:', sys.argv
@@ -21,11 +39,14 @@ if __name__=='__main__':
     print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
 
     entry = BATCH_COMMANDS[index]
+    if entry['delete_existing']:
+        delete_existing_files(entry['delete_existing'])
+
     pprint.pprint(entry)
     print '-'*80
-    print 'Writing '+entry['movie']
+    print 'Writing '+entry['output']
 
-    parentdir = os.path.dirname(entry['movie'])
+    parentdir = os.path.dirname(entry['output'])
     if not os.path.exists(parentdir):
         os.mkdir(parentdir)
 
@@ -35,198 +56,207 @@ if __name__=='__main__':
     print '-'*80
     print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
     print 'COMMAND:', entry['command']
-    print entry['movie']
-    sys.exit(0)"""
+    print entry['output']
+    sys.exit(0)""".replace('DELETE_EXISTING',DELETE_EXISTING)
 
-BATCH_TEMPLATE_STANDALONE = """import sys, subprocess, pprint, datetime, time
+BATCH_TEMPLATE_STANDALONE = """# -*- coding: utf-8-*-
+
+import sys, subprocess, pprint, datetime, time, os
+sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
 
 BATCH_COMMANDS = {0}
+DELETE_EXISTING
 
 if __name__=='__main__':
-	tm = time.time()
-	for i, entry in enumerate(BATCH_COMMANDS):
-		movie = Path(entry['movie'])
-		if movie.exists():
-			print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), movie)
-		else:
-			movie.parent.mkdir()
-			#movie.parent.startfile()
-			print '-'*80
-			pprint.pprint(entry)
-			print '-'*80
-			print 'Writing '+entry['movie']
-			process = subprocess.Popen(entry['command'])
-			print 'RESULT:', process.communicate()
-			print '-'*80
-			print 'Finished %i of %i' % (i+1, len(BATCH_COMMANDS))
-			print entry['command']
-			print entry['movie']
-	print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
-	                                                 round((time.time()-tm)/60, 1))"""
+    tm = time.time()
+    for i, entry in enumerate(BATCH_COMMANDS):
+        output = Path(entry['output'])
+        if not entry.get('overwrite') and output.exists(): # this gonna fail on imseq %04d etc
+            print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), output)
+        else:
+            if entry['delete_existing']:
+                delete_existing_files(entry['delete_existing'])
+            output.parent.mkdir()
+            #output.parent.startfile()
+            print '-'*80
+            pprint.pprint(entry)
+            print '-'*80
+            print 'Writing '+entry['output']
+            process = subprocess.Popen(entry['command'])
+            print 'RESULT:', process.communicate()
+            print '-'*80
+            print 'Finished %i of %i' % (i+1, len(BATCH_COMMANDS))
+            print entry['command']
+            print entry['output']
+    print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
+                                                     round((time.time()-tm)/60, 1))
+""".replace('DELETE_EXISTING',DELETE_EXISTING)
 
 def add_timeout(args):
-	args.update({
-	    'callbacks': [{'language': 'qube',
-	                   'triggers': 'timeout-work-self-*',
-	                   'code': 'fail-work-self'}],
-	    'agendatimeout': 1
-	})
+    args.update({
+        'callbacks': [{'language': 'qube',
+                       'triggers': 'timeout-work-self-*',
+                       'code': 'fail-work-self'}],
+        'agendatimeout': 1
+    })
 
 def submit_batch_command(what='create', projectname='', qube=False, entries=None):
-	if not entries:
-		print 'WARNING: No jobs defined. Aborting.'
-		return None, None, None
-	import pprint
-	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
-	if qube:
-		batchfile.write(BATCH_TEMPLATE.format(pprint.pformat(entries)))
-	else:
-		batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
-	#import os
-	#os.system(batchfile)
-	if len(entries)==1:
-		range_str = '0'
-	else:
-		range_str = '%i-%i' % (0, len(entries)-1)
-	instances = [len(entries), 5][len(entries)>5]
+    if not entries:
+        print 'WARNING: No jobs defined. Aborting.'
+        return None, None, None
+    # backw compatibility fix
+    for entry in entries:
+        if 'movie' in entry:
+            entry['output'] = entry.pop('movie')
 
-	if projectname:
-		projectname += ': '
+    batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
+    if qube:
+        batchfile.write(BATCH_TEMPLATE_QUBE.format(pprint.pformat(entries)))
+    else:
+        batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
+    #import os
+    #os.system(batchfile)
+    if len(entries)==1:
+        range_str = '0'
+    else:
+        range_str = '%i-%i' % (0, len(entries)-1)
+    instances = [len(entries), 5][len(entries)>5]
 
-	if qube:
-		ARGS = {
-			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-			         % (projectname, qshot.LoggedInUser.name, what, len(entries))),
-##			'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
-			'agenda':    qb.genchunks(1, range_str),
-			'agenda_timeout': 60,
-	    ##	    'retrysubjob':    5,
-	    ##	    'retrywork':      5,
-##			'prod_shot':     entry['shot_code'],
-##			'prod_dept':     'comp',
-##			'label':         UUID,
-			#'hosts': 'rb25,Stasjon78',
-			'cpus':           instances,
-			'prototype':     'cmdrange',
-			'priority':      20,
-			'prod_show':     projectname,
-	    #'prod_shot':     entry['shot_code'],
-	    #'label':         UUID,
-			'groups':        'rvio',
-			'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
-			'kind':          'rvio',
-			'notes':         '\n'.join([x['movie'] for x in entries]),
-	    #'hosts': 'rb25,Stasjon78',
-			'reservations':  'host.processors=1+,global.rvio=1',
-			'package' : {
-			    'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
-			    'prototype':       'cmdrange',
-			    #'instances':        instances,
-			    'priority':         30,
-			    'padding':          0,
-			    'range':            range_str,
-			    'regex_errors':     rconfig.get_regex_errors('rvio'),
-			    'regex_highlights': rconfig.regex_highlights['rvio'],
-			    'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-			    }
-		}
-		job = qb.submit(ARGS)[0]
-		return entries, batchfile, job
-	else:
-		return entries, batchfile, None
+    if projectname:
+        projectname += ': '
+
+    if qube:
+        ARGS = {
+            'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
+                     % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+            #'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
+            'agenda':    qb.genchunks(1, range_str),
+            'agenda_timeout': 60,
+            #'retrysubjob':    5,
+            #'retrywork':      5,
+            #'prod_shot':     entry['shot_code'],
+            #'prod_dept':     'comp',
+            #'label':         UUID,
+            'cpus':           instances,
+            'prototype':     'cmdrange',
+            'priority':      20,
+            'prod_show':     projectname,
+            #'prod_shot':     entry['shot_code'],
+            #'label':         UUID,
+            'groups':        'rvio',
+            'omitgroups':    ['sm','hq'][projectname=='hakkebakke: '],# yeah yeah watev
+            'kind':          'rvio',
+            'notes':         '\n'.join([x['output'] for x in entries]),
+            'reservations':  'host.processors=1+,global.rvio=1',
+            'package' : {
+                'cmdline':          str(batchfile)+' QB_FRAME_NUMBER fleskebolla',
+                'prototype':        'cmdrange',
+                #'instances':        instances,
+                'priority':         30,
+                'padding':          0,
+                'range':            range_str,
+                'regex_errors':     rconfig.get_regex_errors('rvio'),
+                'regex_highlights': rconfig.regex_highlights['rvio'],
+                'regex_outputPaths':rconfig.regex_outputPaths['rvio'],
+            }
+        }
+        job = qb.submit(ARGS)[0]
+        return entries, batchfile, job
+    else:
+        return entries, batchfile, None
 
 
 def submit_rvio_to_qube(projectname, cmd):
-	output = cmd.split('"')[-2]
-	name = Path(output).stem
-	Path(output).parent.mkdir()
+    output = cmd.split('"')[-2]
+    name = Path(output).stem
+    Path(output).parent.mkdir()
 
-	command = str(cmd)
-##	if '.dpx' in cmd:
-##		# solan dpx hack
-##		command = command.replace('\\','/')
-##		command = command.replace('.mov', '-dpx.mov')
-##		#command = command.replace('/sequences/','/dpx/')
+    command = str(cmd)
+##    if '.dpx' in cmd:
+##        # solan dpx hack
+##        command = command.replace('\\','/')
+##        command = command.replace('.mov', '-dpx.mov')
+##        #command = command.replace('/sequences/','/dpx/')
 
-	ARGS = {
-	    'name': '%s-%s-(rvio)' % (projectname, name),
-	    'cpus':         1, # ?
-	    'groups':       'rvio',
-	    'omitgroups':   ['sm','hq'][projectname=='solan2'],# yeah yeah watev
-	    'prototype':    'cmdline',
-	    'priority':     20,
-	    'reservations': 'host.processors=1+,global.rvio=1',
-	    'callbacks':    [{'language': 'qube',
-	                      'triggers': 'timeout-work-self-*',
-	                      'code': 'fail-work-self'}],
-	    'agendatimeout': 1,
-	    'prod_show': projectname,
-	    #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
-	    'package': {'-o':         cmd.split('"')[-2],
-	                '-codec':     cmd.codec,
-	                '-quality':   cmd.quality,
-	                '-outfps':    cmd.outfps,
-	                #'-overlay':   self._get_overlay(frameburn),# temp hack
-	                '-rthreads':  cmd.rthreads,
-	                '-outgamma':  cmd.outgamma,
-	                #'-outres':    cmd.outres,
-	                '-v': 1,  # verbose
-	                'cmdline': command,
-	                'executable':        cmd.executable,
-	                #'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
-	                'rangeExecution':    'individual',
-	                'simpleCmdType':     'RV (rvio)',
-	                'regex_errors':      rconfig.get_regex_errors('rvio'),
-	                'regex_highlights':  rconfig.regex_highlights['rvio'],
-	                'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
-	                #'agendatimeout': 44,
-	                }}
-	# retrysubjob retrywork retrywork_delay
-	try:
-		# eventually we'll make it possible to resubmit these jobs in qube, but it
-		# doesnt work yet
-		ARGS['resize'] = cmd.outres.strip()[8:]
-	except:
-		pass
-	for k, v in ARGS.items():
-		if isinstance(v, unicode):
-			ARGS[k] = str(v)
-	for k, v in ARGS['package'].items():
-		if isinstance(v, unicode):
-			ARGS['package'][k] = str(v)
+    ARGS = {
+        'name': '%s-%s-(rvio)' % (projectname, name),
+        'cpus':         1, # ?
+        'groups':       'rvio',
+        'omitgroups':   ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+        'prototype':    'cmdline',
+        'priority':     20,
+        'reservations': 'host.processors=1+,global.rvio=1',
+        'callbacks':    [{'language': 'qube',
+                          'triggers': 'timeout-work-self-*',
+                          'code': 'fail-work-self'}],
+        'agendatimeout': 1,
+        'prod_show': projectname,
+        #'agenda':   None, # qb.genchunks(1, '1'), # don't split job
+        'package': {'-o':         cmd.split('"')[-2],
+                    '-codec':     cmd.codec,
+                    '-quality':   cmd.quality,
+                    '-outfps':    cmd.outfps,
+                    #'-overlay':   self._get_overlay(frameburn),# temp hack
+                    '-rthreads':  cmd.rthreads,
+                    '-outgamma':  cmd.outgamma,
+                    #'-outres':    cmd.outres,
+                    '-v': 1,  # verbose
+                    'cmdline': command,
+                    'executable':        cmd.executable,
+                    #'input':             '[%s]' % cmd.split('[ ')[1].split(' ]')[0],
+                    'rangeExecution':    'individual',
+                    'simpleCmdType':     'RV (rvio)',
+                    'regex_errors':      rconfig.get_regex_errors('rvio'),
+                    'regex_highlights':  rconfig.regex_highlights['rvio'],
+                    'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+                    #'agendatimeout': 44,
+                    }}
+    # retrysubjob retrywork retrywork_delay
+    try:
+        # eventually we'll make it possible to resubmit these jobs in qube, but it
+        # doesnt work yet
+        ARGS['resize'] = cmd.outres.strip()[8:]
+    except:
+        pass
+    for k, v in ARGS.items():
+        if isinstance(v, unicode):
+            ARGS[k] = str(v)
+    for k, v in ARGS['package'].items():
+        if isinstance(v, unicode):
+            ARGS['package'][k] = str(v)
 
-	job = qb.submit(ARGS)[0]
+    job = qb.submit(ARGS)[0]
 
-	return job
+    return job
 
 if __name__=='__main__':
-	entries = [{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58041f0-5557-11e5-b998-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s007.0_animatic.mov"',
-	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s007.0_animatic.mov',
-	            'movie_date': None,
-	            'shot_code': u'q022.0_s007.0',
-	            'shot_id': 25643L,
-	            'version_code': u'q022.0_animatic1_v001',
-	            'version_id': 38640L},
-	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5815361-5557-11e5-a12c-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s008.0_animatic.mov"',
-	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s008.0_animatic.mov',
-	            'movie_date': None,
-	            'shot_code': u'q022.0_s008.0',
-	            'shot_id': 25644L,
-	            'version_code': u'q022.0_animatic1_v001',
-	            'version_id': 38641L},
-	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58264cf-5557-11e5-a8f8-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s009.0_animatic.mov"',
-	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s009.0_animatic.mov',
-	            'movie_date': None,
-	            'shot_code': u'q022.0_s009.0',
-	            'shot_id': 25645L,
-	            'version_code': u'q022.0_animatic1_v001',
-	            'version_id': 38642L},
-	           {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5837640-5557-11e5-b6a0-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s010.0_animatic.mov"',
-	            'movie': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s010.0_animatic.mov',
-	            'movie_date': None,
-	            'shot_code': u'q022.0_s010.0',
-	            'shot_id': 25646L,
-	            'version_code': u'q022.0_animatic1_v001',
-	            'version_id': 38643L}]
-	submit_batch_command('create', 'hakkebakke', True, entries)
+    entries = [{'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58041f0-5557-11e5-b998-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s007.0_animatic.mov"',
+                'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s007.0_animatic.mov',
+                'movie_date': None,
+                'shot_code': u'q022.0_s007.0',
+                'shot_id': 25643L,
+                'version_code': u'q022.0_animatic1_v001',
+                'version_id': 38640L},
+               {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5815361-5557-11e5-a12c-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s008.0_animatic.mov"',
+                'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s008.0_animatic.mov',
+                'movie_date': None,
+                'shot_code': u'q022.0_s008.0',
+                'shot_id': 25644L,
+                'version_code': u'q022.0_animatic1_v001',
+                'version_id': 38641L},
+               {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a58264cf-5557-11e5-a8f8-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s009.0_animatic.mov"',
+                'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s009.0_animatic.mov',
+                'movie_date': None,
+                'shot_code': u'q022.0_s009.0',
+                'shot_id': 25645L,
+                'version_code': u'q022.0_animatic1_v001',
+                'version_id': 38642L},
+               {'command': '"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" S:\\pipeline\\qube\\temp\\rv_jo\\2015-09-07\\13\\a5837640-5557-11e5-b6a0-d4bed993c8ff.rv  -outfps 24  -codec "avc1"  -quality 0.9  -outgamma 0.8  -rthreads 6   -v  -o "\\\\qfiLe01\\feature\\hakkebakke\\editorial\\sequences\\q022.0\\shots\\animatic\\q022.0_s010.0_animatic.mov"',
+                'output': 'N:/hakkebakke/editorial/sequences/q022.0/shots/animatic/q022.0_s010.0_animatic.mov',
+                'movie_date': None,
+                'shot_code': u'q022.0_s010.0',
+                'shot_id': 25646L,
+                'version_code': u'q022.0_animatic1_v001',
+                'version_id': 38643L}]
+    submit_batch_command('create', 'hakkebakke', True, entries)
