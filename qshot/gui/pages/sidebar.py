@@ -463,18 +463,19 @@ class FilterBox(Box):
 	# same as Box2
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		import qshot.gui.pages.sidebar_filters as epl; reload(epl)
-		return epl.Box_FilterRows__getCondition(self, caller,
-		                                    ignore=ignore, returnEmpty=returnEmpty)
+		return epl.Box_FilterRows__getCondition(self, caller, ignore=ignore,
+		                                        returnEmpty=returnEmpty)
 
 	def join_path(self):
 		return None
 
 	def getGuiValues(self):
+		filter_operator = getattr(self, '_filter_operator', 'is')
 		return {self.what: {'code': self.what,
 		                    'enabled': True,
 		                    'negate': False,
-		                    'operator': 'is',
-		                    'value': [x.text() for x in self.listWidget.selectedItems()]
+		                    'operator': filter_operator,
+		                    'value': self.selectedText()
 		                    }}
 
 	def set_box_dirty(self, state=None):
@@ -487,6 +488,9 @@ class FilterBox(Box):
 	def hasFilters(self):
 		self._debug('')
 		return len(self.listWidget.selectedItems())>0
+
+	def selectedText(self):
+		return [x.text() for x in self.listWidget.selectedItems()]
 
 	def build(self):
 		self._debug('1')

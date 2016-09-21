@@ -110,8 +110,9 @@ class SideBar(shot_sidebar.SideBar):
 
 		# errors
 		errors = ErrorBox.fetchValues(self.config_page['project']['id'])
-		box = ErrorBox(self, values=errors,
-		                                      objectName = self._WIDGETNAMEX+'/box/errors',)
+		box = ErrorBox(self, '_errors', values=errors,
+		               objectName = self._WIDGETNAMEX+'/box/errors',
+		               setHeightFromItemCount=True)
 		box.listWidget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
 		accordions['errors'] = ADD('errors', 'Errors', box, False)
 		self.boxes['errors'] = box
@@ -120,8 +121,9 @@ class SideBar(shot_sidebar.SideBar):
 
 		# filetype
 		filetypes = FileTypeBox.fetchValues(self.config_page['project']['id'])
-		self.boxes['filetypes'] = FileTypeBox(self, values=filetypes,
-	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',)
+		self.boxes['filetypes'] = FileTypeBox(self, '_filetypes', values=filetypes,
+	                                          objectName = self._WIDGETNAMEX+'/box/filetypes',
+		                                      setHeightFromItemCount=True)
 		accordions['filetypes'] = ADD('filetypes', 'File Types', boxes['filetypes'], False)
 
 		# ----------------------------------------------------------------------
@@ -293,16 +295,14 @@ class FileTypeBox(sidebar.FilterBox):
 
 
 class ErrorBox(sidebar.FilterBox):
-	def get_filters(self):
-		values = [x.text() for x in self.listWidget.selectedItems()]
-		if values:
-			for i, x in enumerate(values):
-				if x == 'Missing Frames':
-					values[i] = 'Missing%Frames'
-			return {'conditions': [['_errors', 'contains', values]],
-			        'operator': 'any'}
-		else:
-			return {}
+	_filter_operator = 'contains'
+
+	def selectedText(self):
+		text = super(ErrorBox, self).selectedText()
+		for i, tx in enumerate(text):
+			if tx == 'Missing Frames':
+				text[i] = 'Missing%Frames'
+		return text
 
 	@classmethod
 	def fetchValues(self, project_id):

@@ -27,12 +27,15 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
 3.0-beta17
 
 * Merged whole Note branch - totally gigantic redesign of Note panel
+* Restartable apps
+* qshot_core ErrorLogger class (not in use)
 * Hiero conform
 * Activity panel
 * Conform page
 
 * API
   - Improved EntityList.to_dict()
+  - Activity - improved a lot, added create_batch_update_activity()
   - Refactor - completely removed SOLAN_QUCKLINK_HACK
                it's being passed as normal filters now
   - Refactor do_condition; extracted single predicate (when condition argument
@@ -108,6 +111,13 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - ACTIVITY: Doing asset tasks
   - qshot.config.debug['sql_ignore_error_and_reconnect']
   - UnitTest cleaning, SqLite stupidity
+  - MASTER Hakkebakke file date error - only play by step and sort by name, not newest
+  - GIGA REFACTOR inject_column() lazy load Tasks, Versions, Assets - 
+    fixed initially displayed task cells remaining empty
+  - QGRID cachedColors
+  - 3.0: Beautiful csv import w Activity (Task bid days)
+  - qshot.config.CATCH_SQL_COMMIT_ERRORS option
+  - 3.0 Fixing Take submit move/denoise jobs
 
 * TOTAL NOTE REDESIGN/REFACTOR
 
