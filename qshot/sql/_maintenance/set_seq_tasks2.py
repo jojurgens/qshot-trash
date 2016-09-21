@@ -515,6 +515,7 @@ def run(projectname, seqname=None):
 
 if __name__=='__main__':
 	#import sys
+	run('hakkebakke')
 	run('elias')
 
 

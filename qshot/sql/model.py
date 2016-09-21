@@ -946,8 +946,11 @@ class Note(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		elif n.shots:
 			if n.versions:
 				n._thumbnail = n.versions[0]._thumbnail
-			elif n.shots[0]._thumbnail:
-				n._thumbnail = n.shots[0]._thumbnail
+			else:
+				n
+			# if shot has thumbnails
+			#elif n.shots[0]._thumbnail:
+			#	n._thumbnail = n.shots[0]._thumbnail
 		elif n.assets:
 			if n._thumbnail != n.assets[0]._thumbnail:
 				n._thumbnail = n.assets[0]._thumbnail

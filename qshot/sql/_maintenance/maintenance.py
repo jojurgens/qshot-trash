@@ -107,19 +107,18 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	tm = time.time()
 	if projectname:
 		tasks = m.Task.find(m.Task.projectname==projectname,
-			                 #m.Task.usernames != None,
-			                 #m.Task.usernames != '',
-			                joinedload=['users'])
+				            #m.Task.usernames != '',
+				            joinedload=['users'])
 		task2  = api.find('Task', [['projectname','is',projectname]])
 	else:
 		tasks = m.Task.find(m._not(m.Task.projectname.in_(SKIP_PROJECTS)),
-			                 #m.Task.usernames != None,
-			                 #m.Task.usernames != '',
-			                joinedload=['users'])
+				            #m.Task.usernames != None,
+				            #m.Task.usernames != '',
+				            joinedload=['users'])
 		task2  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
 ##	print 'Found %i tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3))
 
-	task2._fetch_many_to_many('User', JUST_REDO_THIS_FUCKING_HACK=True)
+	task2._fetch_many_to_many('User')
 	users = m.User.find(precommit=False)
 	users = dict((usr.shortname.lower(), usr) for usr in users)
 
@@ -135,21 +134,24 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 	changed = []
 	errors = []
 	for i, t in enumerate(tasks):
+		task_usernames = t.usernames.lower()
+		task_user_records = t.users
+		#usr_0_shortname = t.users[0].shortname.lower()
 		if t.usernames and ',' in t.usernames:
 			continue
-		if t.users: # if t.usernames.lower()=='ola.haldor'
+		if t.users: # if task_usernames=='ola.haldor'
 			if t.usernames != t.users[0].shortname:
-				if t.usernames.lower() == t.users[0].shortname.lower():
+				if task_usernames == t.users[0].shortname.lower():
 					t.usernames = t.users[0].shortname # (u'ola.haldor', u'Ola.Haldor')
 				elif t.usernames:
-					if t.usernames.lower() not in users:
+					if task_usernames not in users:
 						prent('UNKNOWN username: %s %s' % (t.projectname, t.usernames))
 						errors.append(t)
 					else:
-						if t.usernames.lower() != t.users[0].shortname.lower():
+						if task_usernames != t.users[0].shortname.lower():
 							prent('MISMATCH: %s %s %s - was %s'\
-								  % (t.projectname, t.usernames, users.get(t.usernames).shortname, t.users))
-						user_records = users.get(t.usernames)
+								  % (t.projectname, t.usernames, users.get(task_usernames).shortname, t.users))
+						user_records = users.get(task_usernames)
 						if user_records and t.users != [user_records]:
 							t.users = [user_records]
 						elif t.users != []:
@@ -161,14 +163,14 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 		elif t.usernames:
 			if 'Day' in t.usernames or t.step=='shoot':
 				continue
-			user = users.get(t.usernames.lower())
+			user = users.get(task_usernames)
 
 			if user:
 				qshot.PRINT("FIX %s/%s - usernames:'%s' user:%s - was %s"
-			                % (t.projectname, t, t.usernames, user, t.users))
+							% (t.projectname, t, t.usernames, user, t.users))
 			else:
 				qshot.PRINT("SKIP %s/%s - usrnames:'%s' - User record not found"
-			                % (t.projectname, t, t.usernames))
+							% (t.projectname, t, t.usernames))
 
 ##					print 'SKIP', t.projectname, t, (u"'%s'" % t.usernames), 'User record not found'
 ##			#except:
@@ -198,8 +200,8 @@ def cleanup_projectname(events=False, commit=True):
 		if table.__tablename__ == 'media':
 			return
 		result = api.find(table.__tablename__,
-		                  table.projectname == None,
-		                  m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
+				          table.projectname == None,
+				          m._not(table.project_id.in_(SKIP_PROJECT_IDS)))
 		entities = result.execute()
 		#entities = table.find(m._not(table.projectname.in_(SKIP_PROJECTS)))
 		#print 'cleanup_projectname', table.__tablename__, len(entities)
@@ -210,8 +212,8 @@ def cleanup_projectname(events=False, commit=True):
 			if e['project']:
 				if e['projectname'] != e['project']['code']:
 					print "%s('%s', %s) - '%s'/'%s'" \
-					      % (e['entity_type'], e['code'][:20], e['id'],
-					         e['projectname'], e['project']['code'])
+						  % (e['entity_type'], e['code'][:20], e['id'],
+							 e['projectname'], e['project']['code'])
 					CHANGED.append([e['entity_type'], e['project']['code'], e['id']])
 
 		if CHANGED:
@@ -219,7 +221,7 @@ def cleanup_projectname(events=False, commit=True):
 			statements = []
 			for entity_type, projectname, id in CHANGED:
 				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i" \
-				                  % (entity_type, projectname, id))
+								  % (entity_type, projectname, id))
 			print '\n'.join(statements)
 			if commit:
 				db.execute('\n'.join(statements))
@@ -236,10 +238,10 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 	# fetch all tasks for active projects
 	if not tasks:
 		projects_query, projects, project_ids = \
-		    project_tasks_query('', precommit=precommit)
+			_project_tasks_query('', precommit=precommit)
 		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
-			                joinedload=['notes'],
-			                precommit=False)
+				            joinedload=['notes'],
+				            precommit=False)
 
 	tm = TM = time.time()
 	changed = []
@@ -253,20 +255,23 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 		closed_notes = [n for n in t.notes if n.closed]
 		open_notes = [n for n in t.notes if not n.closed]
 		count = {
-		    'closed': len(closed_notes),
-		    'open': len(open_notes),
-		    'open_todo': len([n for n in open_notes if n.type=='todo']),
-		    'open_sticky': len([n for n in open_notes if n.type=='sticky']),
-		    'open_comment': len([n for n in open_notes if n.type=='comment'])}
+			'closed': len(closed_notes),
+			'open': len(open_notes),
+			'open_todo': len([n for n in open_notes if n.type=='todo']),
+			'open_sticky': len([n for n in open_notes if n.type=='sticky']),
+			'open_comment': len([n for n in open_notes if n.type=='comment'])}
 
 		if t.note_count:
 			if all([count[k]==t.note_count[k]\
-		        for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
+					for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]):
 				continue
 ##		 [(count[k], t.note_count[k]) for k in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 
+		print t.projectname,t.code
+		if t.note_count and count:
+			print [t.note_count[x] for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
+			print [count[x]        for x in ('closed', 'open', 'open_todo', 'open_sticky', 'open_comment')]
 		t._note_count = str(count)
-		print repr(t), t._note_count
 ##		if prnt:
 ##			try:
 ##				prinxt t, count
@@ -287,18 +292,18 @@ def task_set_note_count(tasks=None, prnt=True, commit=True, events=False, precom
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-def project_tasks_query(projectname, precommit=True):
+def _project_tasks_query(projectname, precommit=True):
 	projects_query = ('SELECT Project.project_type, Project.name, Project.code, Project.id,'
-	                  '\nCOUNT(Task.id) AS task_count, Project.status'
-	                  '\nFROM Task'
-	                  '\nINNER JOIN Project ON Task.project_id = Project.id'
-	                  '\nGROUP BY Project.name ORDER BY Project.name')
+		              '\nCOUNT(Task.id) AS task_count, Project.status'
+		              '\nFROM Task'
+		              '\nINNER JOIN Project ON Task.project_id = Project.id'
+		              '\nGROUP BY Project.name ORDER BY Project.name')
 	if projectname:
 		projects_query = projects_query.replace('GROUP BY',
-		                        "WHERE projectname='%s'\n\tGROUP BY"%projectname)
+				                                "WHERE projectname='%s'\n\tGROUP BY"%projectname)
 	else:
 		projects_query = projects_query.replace('GROUP BY',
-		                        "WHERE projectname NOT IN (%s)\n\tGROUP BY" % str(SKIP_PROJECTS)[1:-1])
+				                                "WHERE projectname NOT IN (%s)\n\tGROUP BY" % str(SKIP_PROJECTS)[1:-1])
 
 	projects = db.execute(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
@@ -310,7 +315,7 @@ def get_projects(projectname='', skip_projects=None):
 		projects = m.Project.find(m.Project.code==projectname)
 	elif skip_projects:
 		projects = m.Project.find(m.Project.status == 'Active',
-		                          m.Project.code.notin_(skip_projects))
+				                  m.Project.code.notin_(skip_projects))
 	else:
 		projects = m.Project.find(m.Project.status == 'Active') #uc
 	return projects # [p.code for p in projects]
@@ -320,21 +325,17 @@ def get_projects(projectname='', skip_projects=None):
 @timing
 def task_set_thumbnail_asset(projectname='', commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
-	projects_query, projects, project_ids = project_tasks_query(projectname)
+	projects_query, projects, project_ids = _project_tasks_query(projectname)
 
-	#tasks = m.Task.find(m.Task.project_id.in_(project_ids), precommit=False)
 	assets = m.Asset.find(m.Asset.project_id.in_(project_ids),
-	                      #m.Asset.projectname!='knutsen',
-	                      #m.Asset.code == 'fish_box',
-	                      joinedload=['tasks'],
-	                      precommit=False)
+		                  joinedload=['tasks'],
+		                  precommit=False)
 	for ass in assets:
 		for t in ass.tasks:
-			#print 	t.projectname, t
 			if t._thumbnail != ass._thumbnail:
 				t._thumbnail = ass._thumbnail
 				try:
-					print t, ass, ass.thumbnail['thumbnail_path']
+					print t.code, ass.thumbnail['thumbnail_path']
 				except:
 					print t.id
 
@@ -354,7 +355,7 @@ def task_set_thumbnail_shot(projectname = '',
                             return_records = False):
 ##	qshot.sql.events.NO_EVENTS2 = not events
 	# old style: only gets projects that have tasks
-##	projects_query, projects, project_ids = project_tasks_query(projectname)
+##	projects_query, projects, project_ids = _project_tasks_query(projectname)
 
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
@@ -392,7 +393,7 @@ def task_set_thumbnail_shot(projectname = '',
 	# --------------------------------------------------------------------------
 
 	def eval_thumbstr(text):
-		if text:
+		if text not in (None,'','None'):
 			try:
 				thumb = eval(text)
 			except:
@@ -433,11 +434,11 @@ def task_set_thumbnail_shot(projectname = '',
 				if not (task_thumb and version_thumb)\
 				   or  task_thumb.get('thumbnail_created_at') != version_thumb.get('thumbnail_created_at'):
 					CHANGES.append({'id': task['id'],
-					                '__code': task['code'],
-					                '__projectname': task['projectname'],
-##					                '__hello': 'a',
-##					                '__record': task,
-##					                '_thumbnail_old': task['_thumbnail'],
+									'__code': task['code'],
+									'__projectname': task['projectname'],
+					                #'__hello': 'a',
+					                #'__record': task,
+					                #'_thumbnail_old': task['_thumbnail'],
 					                '_thumbnail': str(version_thumb)})
 					if printt:
 						print 'Set version thumbnail on', api.repr_(task)
@@ -473,11 +474,11 @@ def task_set_thumbnail_shot(projectname = '',
 
 	if CHANGES and (declarative or commit or execute_raw_sql):
 		update('Task', CHANGES,
-		       declarative = declarative,
-		       execute_raw_sql = execute_raw_sql,
-		       events = False,
-		       return_records = return_records,
-		       commit = True)
+			   declarative = declarative,
+			   execute_raw_sql = execute_raw_sql,
+			   events = False,
+			   return_records = return_records,
+			   commit = True)
 
 	return CHANGES
 
@@ -500,17 +501,10 @@ def note_set_thumbnail(notes=None,
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
 		project_ids = [x.id for x in get_projects(projectname, skip_projects)]
-		notes = api.find('Note',
-		                 #m.Note.projectname=='big_buck_bunny',
-		                 m.Note.project_id.in_(project_ids),
-		                 joinedload=['tasks','assets','shots'])
-	tm = time.time()
-	tm
-	note_records = notes.records
-	print 'note_set_thumbnail', round(time.time()-tm, 3)
-	#return
+		notes = m.Note.find(m.Note.project_id.in_(project_ids),
+				            joinedload=['tasks','assets','shots'])
 	att = []
-	for n in note_records:
+	for n in notes:
 		n.set_thumbnail()
 
 	if commit:
@@ -518,12 +512,12 @@ def note_set_thumbnail(notes=None,
 	qshot.sql.events.NO_EVENTS2 = False
 
 @timing
-def cleanup_files(projectname, commit=True, events=False):
+def __cleanup_files(projectname, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
 	assets = m.Asset.find(m.Asset.projectname==projectname,
-	                    #Asset.path_root.like('%World Rigs%'),
-	                    order_by=[m.Asset.type, m.Asset.code])
+		                  #Asset.path_root.like('%World Rigs%'),
+		                  order_by=[m.Asset.type, m.Asset.code])
 	ass_by_code = dict((a.code, a) for a in assets)
 	MISS = []
 	PATHS = []
@@ -600,14 +594,14 @@ def note_set_links(projectname='', skip_projects=None,
 	projects = get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(
-	    m.Note.type != 'bug',
-	    m.Note.project_id.in_([p.id for p in projects]),
-	    joinedload=['tasks','shots','assets'])
+		m.Note.type != 'bug',
+		m.Note.project_id.in_([p.id for p in projects]),
+		joinedload=['tasks','shots','assets'])
 
 	if projectname:
 		print 'GIGA QUERY - %i notes, %s sec - projects: %s' \
-		      % (len(notes), round(time.time()-tm, 3),
-		         ' '.join([p.code for p in projects]))
+			  % (len(notes), round(time.time()-tm, 3),
+				 ' '.join([p.code for p in projects]))
 
 	# find notes that are missing links
 	no_entity,no_tasks,no_project = [], [], []
@@ -684,8 +678,8 @@ def _link_note_to_task(linked_type, note, print_=True): # move to api?
 		# this fires an absolutely horrible shitload of queries when running maintenance
 		link_attr = getattr(m.Task, '%s_id'%linked_type.lower())
 		tasks = m.Task.find(m.Task.link_type==linked_type,
-	                        link_attr.in_(linked_entitities),
-	                        m.Task.step==note.step)
+				            link_attr.in_(linked_entitities),
+				            m.Task.step==note.step)
 		if not tasks:
 			if print_:
 				print 'WARNING: No tasks exist for parent entity'
@@ -717,14 +711,14 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 		if has_frames:
 			if seq.cut_duration != framecount:
 				print 'Change frame_count on %s/%s from %s to %s' \
-				      % (seq.projectname, seq.code, seq.cut_duration, framecount)
+					  % (seq.projectname, seq.code, seq.cut_duration, framecount)
 				seq.cut_duration = framecount
 				seq.seconds = str(int(framecount/24))
 
 		shot_count = len(seq.shots)
 		if seq.shot_count != shot_count:
 			print 'Change shot_count on %s/%s from %s to %s' \
-			      % (seq.projectname, seq.code, seq.shot_count, shot_count)
+				  % (seq.projectname, seq.code, seq.shot_count, shot_count)
 			seq.shot_count = len(seq.shots)
 		#print seq, seq.shot_count, seq.frame_count
 
@@ -734,7 +728,7 @@ def update_sequence_summaries(projectname, commit=True, events=False):
 
 
 @timing
-def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
+def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 	from qshot.entities.version.version import get_latest_version
 
@@ -779,9 +773,10 @@ def shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fals
 	qshot.sql.events.NO_EVENTS2 = False
 
 
-# version_set_shotseqname
+@timing
 def version_set_shotseqname(projectname):
-	shots = m.Shot.find(joinedload=['versions'])
+	shots = m.Shot.find(m.Shot.projectname==projectname,
+	                    joinedload=['versions'])
 	for s in shots:
 		for v in s.versions:
 			if s.seqname != v.seqname or s.code!=v.shotname:
@@ -790,8 +785,6 @@ def version_set_shotseqname(projectname):
 				v.seqname = s.seqname
 	m.Shot.commit()
 
-##if __name__=='__main__':
-##	version_set_shotseqname('hakkebakke')
 
 
 ##	versions = m.Version.query().filter(m.Version.projectname=='solan2',
@@ -808,9 +801,9 @@ def version_set_shotseqname(projectname):
 ##	_commit()
 
 def __find_dupe_tasks():
-	projects_query, projects, project_ids = project_tasks_query('')
+	projects_query, projects, project_ids = _project_tasks_query('')
 	all_tasks = api.find('Task', m.Task.shot_id != None,
-	                     project_id=project_ids).execute()
+		                 project_id=project_ids).execute()
 	tasks = {}
 	for t in all_tasks:
 		key = (t['shot_id'], t['step'])
@@ -893,10 +886,10 @@ def _update_raw(changes, columns, table, commit):
 				continue
 			if k in columns:
 				statement = ('UPDATE {tablename} SET '
-			                 '{column}="{value}" '
-			                 'WHERE id={id};').format(tablename=table.__tablename__,
-			                                          column=k, value=value,
-			                                          id=change['id'])
+							 '{column}="{value}" '
+							 'WHERE id={id};').format(tablename=table.__tablename__,
+								                      column=k, value=value,
+								                      id=change['id'])
 			statements.append(statement)
 	#print '\n'.join(statements)
 	if commit:
@@ -939,16 +932,15 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	cleanup_task_users('elias')
-	#note_set_thumbnail(projectname='solan2')
-	#note_set_thumbnail(projectname='knutsen')
-	#note_set_thumbnail(skip_projects=['knutsen','solan2'])
+	for prj in ('elias','hakkebakke'):
+		cleanup_task_users(prj)
+		note_set_thumbnail(projectname=prj)
+		task_set_thumbnail_asset(prj)
+		task_set_thumbnail_shot(prj) # slow
+		update_sequence_summaries(prj)
+		note_set_links('elias') # slow
+		version_set_shotseqname(prj) # fuck slow
 
-##	changes = task_set_thumbnail_shot('solan2',
-##		                              return_records=True,
-##		                              execute_raw_sql=True)
-	#update('Task', changes)
-
-##	note_set_links(projectname='solan2', print_=False)
-##	note_set_links(projectname='knutsen', print_=False)
-##	note_set_links(skip_projects=['knutsen','solan2'], print_=False)
+cleanup_projectname() # fast
+task_set_note_count() # slow but important
+##	#cleanup_files() # skip this
