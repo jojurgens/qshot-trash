@@ -98,6 +98,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		#self.setEntity(linked_entity)
 		self.linked_entity = linked_entity
 		self.box.linked_entity = linked_entity
+		self.CONTEXT = linked_entity
 
 		# Populate the StepCombo
 		self.edit_area.fillStepCombo(linked_entity)
@@ -108,7 +109,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = self.NoteApp.find_notes_by_linked_entity(link_type, linked_entity)
+		notes = self.CONTEXT.notes()
 
 		if notes:
 			self.GRID.load_notes(notes)

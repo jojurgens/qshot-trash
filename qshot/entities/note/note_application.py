@@ -5,8 +5,23 @@ import _qshot_core
 import qshot.application
 from qshot import Path
 import qshot.entities.note.__init__ as _note
+import qshot.entities.note.note_sidepanel as note_sidepanel
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
+
+
+class Context(_qshot_core.Context):
+	def __init__(self, app, entity, notes=None, current_note=None):
+		super(Context, self).__init__(entity, entity['project'])
+		self._notes = notes
+		self._current_note = None
+		self.app = app
+
+	def notes(self):
+		if not self._notes:
+			self._notes = self.app.find_notes_by_linked_entity(self.entity_type, self.entity)
+		return self._notes
+
 
 
 class NoteApplication(_qshot_core.Application):
@@ -17,6 +32,26 @@ class NoteApplication(_qshot_core.Application):
 	def __init__(self, parent_app=None, widget=None):
 		super(NoteApplication, self).__init__(parent_app, widget)
 
+
+	def set_context(self, entity, current_note=None):
+		#self._log.debug('set_context %s' % entity)
+		#self.logEntry('set_context')
+		isinstance(self.window, note_sidepanel.NoteWidget)
+		previous_context = self.context
+		if not previous_context or previous_context.entity['id'] != entity['id']\
+		   or previous_context.entity_type != entity['entity_type']:
+			self.context = Context(self, entity)
+
+			# hacky backw compatibility
+			self.context.code = entity['code']
+			self.context.id = entity['id']
+			self.context.projectname = entity['projectname']
+			#self.context.linked_type = self.context.entity_type
+
+			if self.window:
+				self.window.load(self.context.entity_type, self.context)
+		print self.context
+		return self.context
 
 	def find_one(self, note_id, joinedload=None):
 		from qshot.sql.model import Note
@@ -317,7 +352,7 @@ def demoWindow():
 		def onTocClicked(self, item, colnum):
 			print item.text(colnum)
 			entity = item.data(0, 0)
-			self.noteWidget.load(entity['entity_type'], entity)
+			self.APP.set_context(entity)
 
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

@@ -19,6 +19,7 @@ import qshot.gui.widgets as entity_widgets
 import qshot.icons2 as qicons
 import qshot.lib.debug
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.dialogs as qt_dialogs
 import qshot.entities.note.notepanel_vis as vis
 import qshot.entities.note.note_sidepanel__refactor as note_sidepanel__refactor
@@ -74,6 +75,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.build()
 		self._emailer = Emailer(self)
 		self._connectSignals()
+
+	@property
+	def CONTEXT(self):
+		return self.NoteApp.context
 
 
 	def _connectSignals(self):
@@ -144,12 +149,6 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			lambda x: self.set_create_note_mode(state = qth.getComboValue(gui.combo_state),
 				                                caller = 'gui.combo_state.currentIndexChanged'))
 
-		gui.button_reload = self.NoteApp.build_reload_button(self)
-		gui._scrollAreaWidgetContents3.layout().insertWidget(0, gui.button_reload)
-
-		gui.button_wing = self.NoteApp.build_wing_button(self)
-		gui._scrollAreaWidgetContents3.layout().insertWidget(1, gui.button_wing)
-
 		fuckyouButt = QtGui.QPushButton('x')
 		fuckyouButt.setFixedSize(16,16)
 		gui._scrollAreaWidgetContents3.layout().insertWidget(2, fuckyouButt)
@@ -180,6 +179,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# set colors
 		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
+
+		_debugWidget(self, self.NoteApp)
 
 
 	def __copypaste(): pass
@@ -416,6 +417,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self._note_values = note
 		self._last_shown_note_values = note
+		self.CONTEXT.current_note = note
 # Dec 2, 2015
 ##		self.check_for_unsaved_changes()
 
@@ -1106,6 +1108,32 @@ def _equal(a,b):
 	a = a or ''
 	b = b or ''
 	return a==b
+
+
+
+def _debugWidget(parent, app):
+	dbw = parent.debugWidget = QtGui.QWidget(parent)
+	parent.gui._scrollAreaWidgetContents.layout().insertWidget(0, dbw)
+	lay = QtGui.QHBoxLayout(dbw)
+	dbw.setContentsMargins(0,0,0,0)
+	lay.setContentsMargins(0,0,0,0)
+	dbw.setFixedHeight(20)
+
+	dbw.button_reload = parent.NoteApp.build_reload_button(dbw)
+	lay.addWidget(dbw.button_reload)
+
+	dbw.button_wing = parent.NoteApp.build_wing_button(dbw)
+	lay.addWidget(dbw.button_wing)
+
+	dbw.button_restart = \
+        qtw.PushButton(parent, flat=True, fixedSize=(30, 16),
+                       icon = qicons.actions.undo_grey_16.getQIcon(),
+                       clicked = lambda: parent.note_signal.emit('restart_app', {}),
+                       APP = app)
+	lay.addWidget(dbw.button_restart)
+
+	lay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+                                  QtGui.QSizePolicy.Minimum))
 
 if __name__=='__main__':
 	import qshot.entities.note.note_sidepanel as panel
