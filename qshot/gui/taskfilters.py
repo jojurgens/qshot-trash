@@ -336,10 +336,11 @@ class TaskFilterRow(QtGui.QWidget):
 		self.artist_combo.setCurrentIndex(0)
 		self.artist_combo.blockSignals(False)
 		self.status_combo.blockSignals(True)
-		self.status_combo.setValues3([])
+		self.status_combo.setValues3([], blockSignals=True, hidePopup=None)
 		self.status_combo.blockSignals(True)
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
+
 
 	def setValues(self, artist=qshot.NO_VALUE, status=qshot.NO_VALUE,
 	              operator=qshot.NO_VALUE,
@@ -356,7 +357,7 @@ class TaskFilterRow(QtGui.QWidget):
 			qth.setValue(self.artist_combo, artist_text, blockSignals)
 		if status != qshot.NO_VALUE:
 			status = status or ''
-			self.status_combo.setValues2(status, blockSignals=blockSignals)
+			self.status_combo.setValues3(status, blockSignals=blockSignals)
 		if operator != qshot.NO_VALUE:
 			self.is_not = operator=='is_not'
 			self.operatorButton.setChecked(operator=='is_not')
@@ -364,9 +365,10 @@ class TaskFilterRow(QtGui.QWidget):
 
 
 	def setStatus(self, status, blockSignals=False, setClearButton=True):
-		self.status_combo.setValues2(status, blockSignals=blockSignals)
+		self.status_combo.setValues3(status, blockSignals=blockSignals)
 		if setClearButton:
 			self.setClearButtonVisibility()
+
 
 	def status(self):
 		value = self.status_combo.getCheckedData()
@@ -393,46 +395,9 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _buildStatusCombo(self, step):
 		self.__debug('')
-		statuses = qshot.config_tasks.get_statuses('Task',
-		                                           self.projectname, step)
-		statuses = statuses[:]
-
-		if CONFIG.MORE_TASKFILTERS_OPTIONS:
-			class Bobby:
-				def __init__(self, name):
-					self.name = name
-					self.code = name
-					self.icon = qicons2.arrow.thin_right_8
-					self.checkBox = False
-				def __getitem__(self, key):
-					return self.__dict__[key]
-
-			if step not in ('xsheet','editorial','convert'):
-				i = 0
-				#statuses.insert(i, Bobby('')); i+= 1
-				statuses.insert(i, Bobby('Not started')); i+= 1
-				statuses.insert(i, Bobby('Working'));     i+= 1
-				statuses.insert(i, Bobby('Work/Apr'));   i+= 1
-				statuses.insert(i, Bobby('Work/Apr/Final'));   i+= 1
-				statuses.insert(i, Bobby('Approval'));    i+= 1
-				statuses.insert(i, Bobby('Not Final'));   i+= 1
-				statuses.insert(i, Bobby('Apr/Final'));  i+= 1
-				statuses.insert(i, Bobby(''))
-				#statuses[0].icon = None
-				statuses[i].icon = None
-
-		if self.useBoringCombo:
-			combo = qshot.gui.widgets.EntityCombo2(self, statuses, 'code')
-			combo.signal_combo_changed.connect(
-			    lambda thing: self._on_something_selected('status', thing))
-		else:
-			combo = qshot.gui.widgets.statusCombo.IconCheckBoxCombo(self, statuses)
-			combo.finishedEditing.connect(
-				        lambda *x: self.task_filters_changed.emit())
+		combo = StatusCombo(self, self.projectname, step)
+		combo.finishedEditing.connect(lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)
-		combo.view().setMinimumWidth(140)
-		combo.view().setMinimumHeight(len(statuses)*16)
-		combo.setEnabled(len(statuses)>0)
 		return combo
 
 
@@ -463,6 +428,88 @@ class TaskFilterRow(QtGui.QWidget):
 		self.__debug('')
 		print 'Missing signal: TaskFilterRow.signal_something_changed2'
 		#self.signal_something_changed2.emit(what, self.step, thing)
+
+
+class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
+
+	shortcuts = ('Not started', 'Working', 'Approval', 'Work/Apr',
+                 'Work/Apr/Final', 'Not Final', 'Apr/Final')
+	def __init__(self, parent, projectname, step):
+		self.statuses = qshot.config_tasks.get_statuses('Task', projectname, step)
+		statuses = self.statuses[:]
+
+		class Bobby:
+			def __init__(self, name):
+				self.name = name
+				self.code = name
+				self.icon = qicons2.arrow.thin_right_8
+				self.checkBox = False
+
+			def __getitem__(self, key):
+				return self.__dict__[key]
+
+		if step not in ('xsheet','editorial','convert'): # dbconfig
+			i = 0
+			for shrt in self.shortcuts:
+				statuses.insert(i, Bobby(shrt)); i+= 1
+			statuses.insert(i, None)
+
+		super(StatusCombo, self).__init__(parent, statuses)
+
+		self.view().setMinimumWidth(140)
+		self.view().setMinimumHeight(len(statuses)*16)
+		self.setEnabled(len(self.statuses)>0)
+
+	def onClicked(self, index, caller=''):
+		rowNum = index.row()
+		item = self.children[rowNum]
+		setChecked = self._setCheckedFromShortCuts
+
+		if item.text() == 'Not started':
+			setChecked('Not started', 'in', ['Not Ready','Ready','On Hold'])
+
+		elif item.text() == 'Working':
+			setChecked('Working', 'in', ['In Progress','View','Rejected','TechFix'])
+
+		elif item.text() == 'Approval':
+			setChecked('Approval', 'in', ['View', 'View', 'To Approval', 'Approved',
+			                              'Rejected', 'TechCheck'])
+
+		elif item.text() == 'Work/Apr':
+			setChecked('Work/Apr', 'not_in', ['Not Ready', 'Ready', 'Wishlist', 'Final', 'Omit'])
+
+		elif item.text() == 'Work/Apr/Final':
+			setChecked('Work/Apr/Final', 'not_in', ['Not Ready', 'Ready', 'Omit'])
+
+		elif item.text() == 'Apr/Final':
+			setChecked('Apr/Final', 'in', ['Wishlist', 'Approved','Final','Omit'])
+
+		elif item.text() == 'Not Final':
+			setChecked('Not Final', 'not_in', ['Final','Wishlist', 'Omit'])
+
+		else:
+			super(StatusCombo, self).onClicked(index, caller)
+
+	def _setCheckedFromShortCuts(	self, what, operator, selectStatuses):
+		for it in self.children:
+			text = it.text()
+			if text:
+				#text_in_selectStatuses
+				if text==what\
+				   or (text not in self.shortcuts
+					   and ((operator =='in' and text in selectStatuses)\
+					        or (operator =='not_in' and text not in selectStatuses))):
+					it.setData(Qt.Checked, Qt.CheckStateRole)
+				else:# not in self.shortcuts:
+					it.setData(Qt.Unchecked, Qt.CheckStateRole)
+		self.setValues3(self.getCheckedItems(), blockSignals=False, setCheckState=False)
+
+	def getCheckedItems(self):
+		items = super(StatusCombo, self).getCheckedItems()
+		items = [it for it in items if it.text() not in self.shortcuts]
+		return items
+
+
 
 
 
