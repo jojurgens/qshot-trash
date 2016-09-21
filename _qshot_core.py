@@ -128,6 +128,7 @@ class Application(object):
 
 		self.window = None
 
+		self.api = ApiConnector(self)
 		self.project = self._startup_get_project(projectname)
 
 		self.context = None
@@ -454,6 +455,52 @@ class Application(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
+	# FOUND THIS IN A STASH #834937
+	# 3.0 downport
+	def __logging(self): pass
+
+	def report_exception(self, exc_info=None, extra_data=None,
+		                 request=None, payload_data=None, level=None,
+	                     print_=False, ignore_if_attached=True):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
+		args = locals().copy()
+		del(args['self'])
+		self.engine.errorlogger.report_rollbar_exception(**args)
+
+	def report_message(self, message, level='debug', extra_data=None,
+	                   request=None, payload_data=None):
+		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
+		args = locals().copy()
+		del(args['self'])
+		self.engine.errorlogger.report_rollbar_message(**args)
+
+
+
+	def __data(): pass
+	# Not quite sure if these belong here, or should be on QshotApp class
+	# QLoadApp needs ``set_value``
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		return self.api.set_value(entity_type, ids, key, value)
+
+	def select(self, *args, **kwargs): # deprecate?
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		return self.api.select(*args, **kwargs)
+
+	def execute_query(self, *args, **kwargs):
+		"""Execute an Sql query"""
+		return self.api.execute(*args, **kwargs)
+
+	def find(self, *args, **kwargs):
+		return self.api.find(*args, **kwargs)
+
+	def find_one(self, *args, **kwargs):
+		return self.api.find_one(*args, **kwargs)
+
+	def validate(self, *args, **kwargs):
+		"""Data validator. Must be implemented in child class"""
+		return True
 
 
 	def __settings(): pass
@@ -481,12 +528,15 @@ class Application(object):
 	def restoreSettings(self):
 		from qshot.qt import QtCore
 		qsettings = QtCore.QSettings(*self.__id__)
-		settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
-		if 'main_window' in settings:
-			if hasattr(self.window, 'restoreGeometry'):
-				self.window.restoreGeometry(settings['main_window']['geometry'])
-			else:
-				raise NotImplementedError('skdskdjksjdksjkdj')
+		try:
+			settings = dict((k,qsettings.value(k)) for k in qsettings.allKeys())
+			if 'main_window' in settings:
+				if hasattr(self.window, 'restoreGeometry'):
+					self.window.restoreGeometry(settings['main_window']['geometry'])
+				else:
+					warnings.warn('restoreSettings not implemented')
+		except Exception as err:
+			warnings.warn(repr(err))
 
 
 	def _startup_get_project(self, projectname):
@@ -494,7 +544,10 @@ class Application(object):
 		qsettings = QtCore.QSettings(*self.__id__)
 		if not projectname:
 			if qsettings.value('app'):
-				projectname = qsettings.value('app')['projectname']
+				try:
+					projectname = qsettings.value('app')['projectname']
+				except TypeError: # PySide QVariant
+					projectname = ''
 
 		self.project = None
 		if isinstance(projectname, basestring):
@@ -587,6 +640,46 @@ class Application(object):
 		import qshot.lib.debug
 		return qshot.lib.debug.build_wing_button(parent or self.window)
 
+
+
+# 3.0 downport
+class ApiConnector(object):
+	data_source = 'api'
+	def __init__(self, app):
+		self.app = app
+		self._registry_find = []
+		self._registry_set_value = []
+
+	def select(self, table, columns, where, group_by='', order_by='code'):
+		"""Execute an Sql query - table, columns, where, group_by, order_by"""
+		import qshot.api as api
+		return api.requests.select(table, columns, where,
+		                           group_by, order_by, _secret_arg='3jkedjeie')
+
+	def set_value(self, entity_type, ids, key, value):
+		"""Set value on given column on one or many rows"""
+		self._registry_set_value.append([entity_type, ids, key, value])
+		import qshot.api as api
+		return api.requests.set_value(entity_type, ids, key, value,
+		                                   _secret_arg='3jkedjeie')
+
+	def find(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find(*args, **kwargs)
+
+
+	def find_one(self, *args, **kwargs):
+		self._registry_find.append([args, kwargs])
+		kwargs['_secret_arg'] = '3jkedjeie'
+		import qshot.api as api
+		return api.find_one(*args, **kwargs)
+
+##	def execute_query(self, *args, **kwargs):
+##		import qshot.sql.helpers as sqh
+##		kwargs['_secret_arg'] = '3jkedjeie'
+##		sqh.execute(*args, **kwargs)
 
 
 class Commands(object):
@@ -715,23 +808,44 @@ class Context(object):
 			data['version'] = []
 
 		#if html:
-		text = "<b>Project</b>: {0}/{1}".format(self.project['code'],
-	                                                self.project['id'])
+		text = u"<b>Project</b>: {0}/{1}".format(self.project['code'],
+		                                         self.project['id'])
 		if self.entity:
-			text += "<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
+			text += u"<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
 		                                                self.entity['code'],
 		                                                self.entity['id'])
 		if self.task:
-			text += "<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
+			text += u"<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
 		                                                        self.task['id'],
 		                                                        self.task['step'],
 		                                                        self.task['status'])
-		text += "<br><b>Step</b>: %s" % self.step
+		text += u"<br><b>Step</b>: %s" % self.step
 		if not html:
 			text = text.replace('<br>', ' - ')
 			for x in ('<b>','</b>'):
 				text = text.replace(x, '')
 		return text
+
+	# 3.0 downport
+	def get_default_paths(self, what='master', steps=None):
+		#self._log.debug('')
+		if self.entity_type=='Asset':
+			import qshot.projectpaths.assetpath as asspth
+			paths = asspth.get_all(self.project, self.entity,
+			                       flatten=True, qshot_gui_hack=True)
+			if what=='master':
+				paths = [f for f in paths if f['master']]
+			elif what=='public':
+				paths = [f for f in paths if f['category'].lower()=='public']
+
+			if steps:
+				if isinstance(steps, basestring):
+					steps = [steps]
+				paths = [f for f in paths if f['step'] in steps]
+		else:
+			raise NotImplementedError(self.entity_type)
+		return paths
+
 
 
 class Cache(object):
@@ -842,6 +956,122 @@ def show_splashscreen(filename):
 		qapp.SPLASH_SCREEN_FUCK = True
 	return SPLASH
 
+
+
+
+# FOUND THIS IN A STASH #834937
+# 3.0 downport
+
+class ErrorLogger(object):
+	_rollbar = None
+	_original_sys_stdout = None
+	_original_sys_stderr = None
+
+	def _get_rollbar(cls):
+		if cls._rollbar is None:
+			cls.init_rollbar()
+		return cls._rollbar
+	_get_rollbar=classmethod(_get_rollbar)
+
+	class _ClassProperty(property):
+		def __get__(self, cls, owner):
+			return self.fget.__get__(None, owner)()
+
+	rollbar = _ClassProperty(_get_rollbar, None)
+
+	@classmethod
+	def init_rollbar(cls):
+		if cls._rollbar:
+			raise RuntimeError('Rollbar already inited')
+		import qshot
+		try:
+			version = __version__
+
+			if qshot.ROOT_EXTERNAL not in sys.path:
+				sys.path.append(qshot.ROOT_EXTERNAL)
+			import rollbar
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+			cls._rollbar = rollbar
+		except Exception as err:
+			print repr(err)
+			cls._rollbar = False
+
+	def attach_rollbar(self, swallow_stdout=False):
+		import qshot
+		if self._rollbar is False:
+			raise RuntimeError("Rollbar wasn't inited correctly")
+		if self.__class__._original_sys_stdout:
+			raise RuntimeError('Rollbar already attached')
+
+##		def excepthook(exctype, value, traceback):
+##			print '-'*100
+##			print 'FAIL'
+##			print exctype, value, traceback
+##			print '-'*100
+##			print self.report_rollbar_exception((exctype, value, traceback))
+##			print '-'*100
+
+		class SwallowStdOut:
+			def write(self, string):
+				pass
+			def close(self):
+				pass
+			def flush(self):
+				pass
+
+		if swallow_stdout:
+			self.__class__._original_sys_stdout = sys.stdout
+			sys.stdout = SwallowStdOut()
+
+		self.__class__._original_sys_stderr = sys.stderr
+		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
+
+
+	def report_rollbar_exception(self, exc_info=None, extra_data=None,
+	                             request=None, payload_data=None, level=None,
+	                             print_=False, ignore_if_attached=False):
+		"""
+		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+		exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
+		request: optional, a WebOb or Werkzeug-based request object.
+		extra_data: optional, will be included in the 'custom' section of the payload
+		payload_data: optional, dict that will override values in the final payload
+					  (e.g. 'level' or 'fingerprint')
+		kw: provided for legacy purposes; unused.
+
+		rollbar.init(access_token='YOUR_PROJECT_ACCESS_TOKEN')
+		try:
+			do_something()
+		except:
+			rollbar.report_exc_info(sys.exc_info(), request, {'foo': 'bar'}, {'level': 'warning'})
+	    """
+		if ignore_if_attached and self._original_sys_stderr is not None:
+			return
+		if print_:
+			print '-'*100
+			print 'FAIL'
+			print exc_info
+			print '-'*100
+
+		if not extra_data:
+			import qshot
+			extra_data=qshot.get_environment()
+		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
+
+
+	def report_rollbar_message(self, message, level='debug', extra_data=None,
+	                           request=None, payload_data=None):
+		"""
+		Reports an arbitrary string message to Rollbar.
+
+		message: the string body of the message
+		level: level to report at. One of: 'critical', 'error', 'warning', 'info', 'debug'
+		request: the request object for the context of the message
+		extra_data: dictionary of params to include with the message. 'body' is reserved.
+		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
+		"""
+		self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 
 if __name__=='__main__':
