@@ -50,7 +50,7 @@ class IconLineEdit(QtGui.QLineEdit):
 			if not text:
 				if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 					text = self.WHY_DOESNT_FIRST_CLICK_WORK
-			statuses = [s.strip() for s in text.split(' ')]
+			statuses = [s.strip() for s in text.split(self.separator)]
 			icons = []
 			painter = QtGui.QPainter(self)
 			i = 0
@@ -62,10 +62,11 @@ class IconLineEdit(QtGui.QLineEdit):
 				icon_width -= 1
 
 			for s in statuses:
-				status = dict((d.code, d) for d in self.values if d).get(s)
-				if status and status.icon:
-					painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
-					i += 1
+				if s:
+					status = dict((d.code, d) for d in self.values if d).get(s)
+					if status and status.icon:
+						painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
+						i += 1
 
 
 	def mousePressEvent(self,event):
@@ -139,8 +140,6 @@ def demo():
 	 'jpg', 'ma', 'mb', 'mov', 'nk', 'png', 'psd', 'py', 'pyc', 'rar', 'tga',
 	 'tif', 'tree', 'wav', 'xls']
 
-
-
 	class Entry(object):
 		def __init__(self, code, name, icon):
 			self.code = code
@@ -155,6 +154,9 @@ def demo():
 
 
 	ICONS = [
+	    '',
+	    #'Nada',
+	    #{'name':'Fuck YOU', 'icon': qicons.filetypes.wav},
 		Entry('wav', 'Audio file', qicons.filetypes.wav),
 		Entry('jpg', 'Jpeg Image', qicons.filetypes.jpg),
 		Entry('ma',  'Maya Ascii', qicons.filetypes.ma),
@@ -188,7 +190,8 @@ def demo():
 			verticalLayout.addWidget(label2)
 
 			combo = IconCheckBoxCombo(widget, ICONS)
-			#combo.setChecked(['baboon', 'aardvark'])
+			# setting values still unspported when passing strings
+			combo.setValues3(['ma', 'jpg'], True, False)
 			verticalLayout.addWidget(combo)
 			verticalLayout.addWidget(QtGui.QPushButton('anal'))
 
