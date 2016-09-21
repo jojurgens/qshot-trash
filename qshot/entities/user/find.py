@@ -1,6 +1,6 @@
 import time
 import qshot.configg.gui as CONFIG2
-import qshot.sql.helpers as sqh
+import qshot.api.db as db
 from qshot.loggers import register_logger, get_logname
 _debug = register_logger(get_logname(__file__)).debug
 
@@ -16,8 +16,8 @@ class CachedQueries(object):
 	def get_users(self):
 		#tm = time.time()
 		query = "SELECT id, name, active, location, shortname, email, assign_tasks FROM User ORDER BY code"
-		users = sqh.execute(query, print_query=CONFIG2.print_calls['startup'],
-			                    caller='user.find.CachedQueries')
+		users = db.execute(query,
+		                   query_name = 'q::user.find.CachedQueries')
 
 		#if CONFIG2.print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
@@ -44,6 +44,7 @@ class CachedQueries(object):
 
 def get_step_users(entity_type='', projectname='', step='', count=False,
                    thumbnail=False, print_timing=False):
+	# TODO: custom_task
 	_debug('%s, %s, %s' % (entity_type, projectname, step))
 	tt = '\t\t'
 	count = ('', 'COUNT(User.id) AS "task_count", ')[count]
@@ -69,7 +70,8 @@ ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
 
-	result = sqh.execute(query, print_query=False, print_timing=print_timing)
+	result = db.execute(query,
+	                    query_name = 'q::user.find.get_step_users')
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
@@ -100,7 +102,7 @@ ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
 
-	result = sqh.execute(query, print_query=False, print_timing=print_timing)
+	result = db.execute(query, print_query=False, print_timing=print_timing)
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
@@ -132,7 +134,7 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 
 if __name__=='__main__':
 	print 'first query:',
-	sqh.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
+	db.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
 
 	users = [
 	    get_user_task_count_by_step('Asset', 'pelle2', print_timing=True),

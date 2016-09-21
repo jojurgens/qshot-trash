@@ -11,30 +11,38 @@ SEQNAMES = ['q001.0']
 SHOTNAMES =  ['q001.0_s004.0']
 SEQNAMES = []
 SHOTNAMES =  []
+STEPS = ['comp']
+
+joinedload = ['versions','sequence']
+if 'denoise' in STEPS or 'cleanup' in STEPS:
+	joinedload.append('takes')
+
 
 if SEQNAMES:
 	shots = Shot.find(Shot.seqname.in_(SEQNAMES),
 	                  Shot.projectname=='hakkebakke',
-	                  joinedload=['takes'])
+	                  joinedload=joinedload)
 elif SHOTNAMES:
 	shots = Shot.find(Shot.code.in_(SHOTNAMES),
 	                  Shot.projectname=='hakkebakke',
-	                  joinedload=['takes'])
+	                  joinedload=joinedload)
 else:
 	shots = Shot.find(Shot.projectname=='hakkebakke',
-	                  joinedload=['takes'])
+	                  joinedload=joinedload)
 
 project = shots[0].project
 for i, shot in enumerate(shots):
 	print '=' * 100
 	print shot
-	for y, take in enumerate(shot.takes):
-		print '-' * 100
-		print '%s (shot %i of %i - take %i of %i)' % (take.code, i+1, len(shots), y+1, len(shot.takes))
-		args = {'projectname': project, 'refresh_thumbnail': None, 'commit': True}
-		smscan.scan_platedir(take, five_k=False, **args)
-		smscan.scan_platedir(take, five_k=True, print_nothing=True, **args)
-	vscan.scan_shot(project, shot, 'comp')
+	if 'denoise' in STEPS or 'cleanup' in STEPS:
+		for y, take in enumerate(shot.takes):
+			print '-' * 100
+			print '%s (shot %i of %i - take %i of %i)' % (take.code, i+1, len(shots), y+1, len(shot.takes))
+			args = {'projectname': project, 'refresh_thumbnail': None, 'commit': True}
+			smscan.scan_platedir(take, five_k=False, **args)
+			smscan.scan_platedir(take, five_k=True, print_nothing=True, **args)
+	if 'comp' in STEPS:
+		vscan.scan_shot(project, shot, 'comp')
 
 print 'FINISHED SCAN IN', round(time.time()-tm, 3)
 
