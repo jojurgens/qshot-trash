@@ -297,7 +297,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 			if guiConfig.fancy_tooltip2:
 				self.areaTip.showItemTip(self.VIEW, index)
 			elif guiConfig.fancy_tooltip2:
-				if data['_columnConfig']['showTooltip']:
+				if data._columnConfig['showTooltip']:
 					return data['tooltip']
 			elif data['tooltip']:
 				return data['tooltip']
@@ -306,12 +306,17 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.DisplayRole:
 			# The actual text that will be shown in the field
-			if data['_columnConfig']['code']=='thumbnail':
-				# rollbar
-				wtf_columnConfig =  data['_columnConfig'].__dict__
-				wtf_id = data._rowSourceData.get("ID")
-				wtf_data = data._rowSourceData
-				raise Exception('Model.data() trying to get thumbnail value')
+			try:
+				colConfig = data._columnConfig
+			except:
+				colConfig = None
+			if colConfig:
+				if colConfig['code']=='thumbnail':
+					# rollbar
+					wtf_columnConfig =  colConfig.__dict__
+					wtf_id = data._rowSourceData.get("ID")
+					wtf_data = data._rowSourceData
+					raise Exception('Model.data() trying to get thumbnail value')
 			return data['value_display']
 
 		if role == Qt.EditRole:

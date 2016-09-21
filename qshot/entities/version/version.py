@@ -142,9 +142,9 @@ class FileSystemVersion(object):
 					wrong_date = True
 					break
 			if wrong_date:
-				self.errors.append('#6:Unknown dates')
+				self.errors.append('#6:Date unknown')
 			else:
-				self.errors.append('#6:Correct dates')
+				self.errors.append('#6:Date ok')
 
 ##		#MUST_HAVE_FULLRES = True
 ##		#MUST_HAVE_PROXY = True
