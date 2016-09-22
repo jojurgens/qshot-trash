@@ -209,6 +209,7 @@ def SummaryCell_setDATA(self):
 	         '{f}Added By:{ff} {created_by_str}<br>').format(**data)
 	self.value = data['code']
 	self.value_display = text
+	self.value_sort = '{type}{name}'.format(**data)
 	return text
 
 
@@ -240,6 +241,7 @@ def RenderSummaryCell_setDATA(self):
 
 	self.value = data['id']
 	self.value_display = text
+	self.value_display = str(time2)
 	return text
 
 
@@ -252,6 +254,7 @@ def TAKE_CODE_setDATA(self):
 	        '<font color=#cf6>{take}</font>_'
 	        '<font color=#e589ea>{exposure}</font>').format(**locals())
 	self.value_display = text
+	self.value_sort = '{shot}{layer}{take}{exposure}'.format(**locals())
 	return text
 
 
@@ -371,4 +374,5 @@ def CODE_setDATA(self):
 	text = text.replace('FONTCOLOR', 'font color')\
 	           .replace('[LITEBLUE]', 'lightblue')
 	self.value_display = text
+	self.value_sort = text
 	return text

@@ -208,7 +208,7 @@ class TaskNoteCountCell(qshot.qgrid.data.Cell):
 		if self.value:
 			self.value_sort = self.value['open']
 		else:
-			self.value_sort = 999999999
+			self.value_sort = 'zzzzzz'
 
 class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):

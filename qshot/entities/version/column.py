@@ -247,6 +247,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 			self.value = VERSION
 
 		self._time = time.time()-tm
+		self.value_sort = self.value_display.lower()
 		return self.value_display
 	setGridDatax = set_data
 

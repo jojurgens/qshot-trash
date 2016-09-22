@@ -128,6 +128,7 @@ class AssetCell(qshot.qgrid.data.Cell):
 			text = '<font color=lightgrey>%s</font>' % text
 
 		self.value_display = text
+		self.value_sort = self.value or 'zzzzzz'
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 

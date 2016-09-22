@@ -133,6 +133,7 @@ class CutDataCell(qshot.qgrid.data.Cell):
 				self.value_display = ''
 		else:
 			self.value_display = ''
+		self.value_sort = self.value_display
 
 
 # too much magic to figure out

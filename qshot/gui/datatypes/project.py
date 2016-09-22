@@ -101,10 +101,9 @@ class ProjectTypeCell(Cell):
 	def set_data(self):
 		tm = time.time()
 		data = self._celldata
-		self.value = data and data or ''
-		self.value_sort = self.value
-		self.value_display = self.value
-
+		self.value = self.value_display = self.value_sort = data or ''
+		if self.value is None:
+			self
 		icons = self._columnConfig.icons()
 		img = icons.get(self.value.lower().replace(' ','_').replace('/','_'))
 		if img:
