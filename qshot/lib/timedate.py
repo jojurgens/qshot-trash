@@ -241,7 +241,24 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 
 	text = ''
 	if days:
-		if h:
+		count_weeks = {}
+		for i in range(10):
+			for d in range(i*7, (i+1)*7):
+				count_weeks[d] = i
+
+		if days < 21:
+			text = str_days
+		#elif days >= 14 and days < 21:
+		#	text = '2 weeks'
+		elif days >= 21 and days < 62:
+			text = '%i weeks' % count_weeks[days]
+		elif days >= 62:
+			years = (days / 31) / 12.0
+			if years >= 2:
+				text = '%s years' % round(years, 1)
+			else:
+				text = '%i months' % (days / 31)
+		elif h:
 			text = '%s, %s' % (str_days, str_hours)
 		else:
 			text = str_days
@@ -317,11 +334,27 @@ def get_days_in_month(year=None, month=None, offset=0):
 	days = calendar.monthrange(year,month+offset)
 	return dt.datetime(year, month+offset, days[0]), dt.date(year, month+offset, days[1])
 
-def is_this_week(day):
+def _not_at_all(day, max_diff, today):
+	today = today or dt.datetime.now()
+	time_diff = (dt.datetime.now() - day).days
+	return (time_diff > max_diff or time_diff < max_diff)
+
+def is_this_week(day, today):
+	today = today or dt.datetime.now()
+	if _not_at_all(day, 7, today):
+		return False
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
-def is_last_week(day):
+
+def is_last_week(day, today):
+	today = today or dt.datetime.now()
+	if _not_at_all(day, 14, today):
+		return False
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
-def is_next_week(day):
+
+def is_next_week(day, today):
+	today = today or dt.datetime.now()
+	if _not_at_all(day, 14, today):
+		return False
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]+1
 
 
