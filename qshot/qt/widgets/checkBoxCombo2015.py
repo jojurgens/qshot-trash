@@ -6,7 +6,6 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
-from qshot.lib.debug import ANIMALS
 import qshot.loggers
 _logname = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
@@ -556,6 +555,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	return combo
 
 def comboDemo(parent, data):
+	from qshot.lib.debug import ANIMALS
 	import qshot.icons2 as qicons
 	app = QtGui.QApplication(sys.argv)
 

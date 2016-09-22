@@ -7,7 +7,6 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
-from qshot.lib.debug import ANIMALS
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
@@ -278,7 +277,7 @@ class CheckBoxCombo(QComboBox):
 
 	def hidePopup(self):
 		self.__debug2('')
-		if getattr(lineEdit, 'MOUSE_WAS_JUST_PRESSED', False):
+		if getattr(self.lineEdit(), 'MOUSE_WAS_JUST_PRESSED', False):
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
 		super(CheckBoxCombo, self).hidePopup()
@@ -417,7 +416,8 @@ class CheckBoxCombo(QComboBox):
 		v.setMinimumHeight(h<maxHeight and h or maxHeight)
 
 def comboDemo():
-	app = QtGui.QApplication(sys.argv)
+	from qshot.lib.debug import ANIMALS
+	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
 
@@ -435,7 +435,7 @@ def comboDemo():
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	comboDemo()
