@@ -207,8 +207,6 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		elif isinstance(self.value, (dt.date, dt.datetime)):
 			if not colConfig.datatype in ('date','datetime'):
 				raise TypeError('datetime')
-			#self.value_display = str(self.value) + ' fuckYEAH'
-			#self.value_sort = str(self.value)
 			import qshot.entities.prettydate as fucka
 			fucka.nicestDateSetterEver(self)
 

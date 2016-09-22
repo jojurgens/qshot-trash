@@ -18,9 +18,9 @@ import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
 import task_summary
-import qshot.entities.prettydate as prdate
-from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
-from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
+##import qshot.entities.prettydate as prdate
+##from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
+##from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
 COLORS = QGRID_CONFIG2.colors
 
 import qshot.loggers

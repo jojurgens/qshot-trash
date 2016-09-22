@@ -59,12 +59,16 @@ if 1:
 					groupValue = row[GROUP_COLNAME].get('value_grouping')\
 					    or row[GROUP_COLNAME]['value_display']
 
-					if colConfig.datatype == 'datetime':
-						groupValue = groupValue.split(' ')[0]
-						SET_GROUP_VALUE = 5.1
+##					if colConfig.datatype == 'datetime':
+##						groupValue = groupValue.split(' ')[0]
+##						SET_GROUP_VALUE = 5.1
 					SET_GROUP_VALUE = 5.2
 
-					groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
+					if 'value_group_sort' in row[GROUP_COLNAME]:
+						groupSortValue = row[GROUP_COLNAME].value_group_sort
+					else:
+						groupSortValue = row[GROUP_COLNAME].get('value_sort')  or groupValue
+
 					if colConfig.datatype == 'int':
 						if groupSortValue:
 							try:
