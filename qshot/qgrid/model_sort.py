@@ -230,55 +230,57 @@ if 1:
 
 		for i, item in enumerate(items):
 			data = item.itemData # list of row's Cell instances
+			cell = data[numcol]
 			# todo: sort value getter function
 			if is_summary_column:
 				# task sort TODO: improve this
-				if self.modelSortConfig.get('taskSort') in (None, 'status'):
-					value = data[numcol].get_sort_value('status', '')
+				if not cell.value:
+					sortValue = u'zzzzzzXXXzzzzzzzz %s' % cell.sourceData[0].get('code', 'xxx').lower()
+				elif self.modelSortConfig.get('taskSort') in (None, 'status'):
+					if not cell.value:
+						sortValue = 'zzzzzzXXX' % cell.sourceData[0].get('code', 'xxx').lower()
+					else:
+						sortValue = cell.get_sort_value('status', 'zzzzzz')
 				else:
-					value = data[numcol].get_sort_value('assignees', '')
+					sortValue = cell.get_sort_value('assignees', 'zzzzzz')
 			else:
-				# this fails if set_data hasn't run yet:
-				## value = data[numcol].get('value_sort', data[numcol]['value'])
-				# let's assume that value_sort is always set, not sure if it is
-				value = data[numcol].get('value_sort')
-				#print value, data[numcol]['value'], data[numcol]['value_display']
+				sortValue = cell.value_sort
 
-				if column['name'] == 'version_latest' and value is None: # hach hack hack
-					value = ''
+				if column['name'] == 'version_latest' and sortValue is None: # hach hack hack
+					sortValue = ''
 
 			# todo: list of ok datatypes, html fields need datatype too
-			if isinstance(value, basestring):
+			if isinstance(sortValue, basestring):
 				# sort strings lowercase
-				value = value.lower()
-			elif value in ([],{},()):
-				value = ''
-			elif isinstance(value, (list, tuple)):
+				sortValue = sortValue.lower() or 'zzzzzz'
+			elif sortValue in ([],{},()):
+				sortValue = ''
+			elif isinstance(sortValue, (list, tuple)):
 				print '\n\n\n\nERROR: SORT VALUE IS LIST\n\n\n\n'
 				pass
-			elif isinstance(value, (int, float, long)):
+			elif isinstance(sortValue, (int, float, long)):
 				pass
-			elif isinstance(value, dict):
-				if 'FilmStripCell' in str(data[numcol]):
+			elif isinstance(sortValue, dict):
+				if 'FilmStripCell' in str(cell):
 					# breakpoint
 					# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
 					# not called yet. At least known to happen when loading MANY versions
-					value = data[numcol].friendly_sort_hack()
+					sortValue = cell.friendly_sort_hack()
 				else:
 					try:
 						print '\n\n\n\nERROR: SORT VALUE IS DICT IS DICT\n\n\n\n'
-						value = str(value)
+						sortValue = str(sortValue)
 					except:
-						value = 'faen i helvete'
-##			elif isinstance(value, (dt.date, dt.datetime)):
+						sortValue = 'faen i helvete'
+##			elif isinstance(sortValue, (dt.date, dt.datetime)):
 ##				pass
-##				#value = str(value)  # nononono
-			elif value is None:
+##				#sortValue = str(sortValue)  # nononono
+			elif sortValue is None:
 				pass
 			else:
-				value = str(value)
+				sortValue = str(sortValue)
 
-			sortedItems[value, i] = item
+			sortedItems[sortValue, i] = item
 
 		keys = sorted(sortedItems.keys())
 
@@ -288,35 +290,41 @@ if 1:
 		sortedList = []
 		sortedList_None = []
 
-		if column['datatype'] in('task','task2')\
-		   and self.modelSortConfig.get('taskSort')=='status':
-			# hacky status sorting
-			for i, (key, num) in enumerate(keys):
-				if key in config_tasks.STATUSES.keys():
-					keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
-				else:
-					keys[i] = ((666, key, num))
+##		if column['datatype'] in('task','task2')\
+##		   and self.modelSo	tConfig.get('taskSort')=='status':
+##			# hacky status sorting
+##			for i, (key, num) in enumerate(keys):
+##				if key in config_tasks.STATUSES.keys():
+##					keys[i] = ((config_tasks.STATUSES[key].weight, key, num))
+##				else:
+##					keys[i] = ((666, key, num))
+##
+##			keys = sorted(keys)
+##			if direction == Qt.DescendingOrder:
+##				keys.reverse()
+##
+##			for k in keys:
+##				if k[1] in (None, ''):
+##					# push rows with no value to bottom
+##					sortedList_None.append(sortedItems[(k[1],k[2])])
+##				else:
+##					sortedList.append(sortedItems[(k[1],k[2])])
+##
+##		else:
 
-			keys = sorted(keys)
-			if direction == Qt.DescendingOrder:
-				keys.reverse()
+		for k in keys:
+			if k[0].startswith('zzzzzz'):
+				# push rows with no value to bottom
+				sortedList_None.append((k, sortedItems[k]))
+			else:
+				sortedList.append(sortedItems[k])
 
-			for k in keys:
-				if k[1] in (None, ''):
-					# push rows with no value to bottom
-					sortedList_None.append(sortedItems[(k[1],k[2])])
-				else:
-					sortedList.append(sortedItems[(k[1],k[2])])
 
-		else:
-			for k in keys:
-				if k[0] in (None, ''):
-					# push rows with value to bottom
-					sortedList_None.append(sortedItems[k])
-				else:
-					sortedList.append(sortedItems[k])
+		# rows with no value in sort column will be shown at the bottom, but sort hose by code
+		#sortedList_None = sorted(sortedList_None, key=lambda x: x.itemData[0]._rowSourceData['code'])
+		sortedList_None.sort()
+		sortedList.extend([x[1] for x in sortedList_None])
 
-		sortedList.extend(sortedList_None)
 		return sortedList
 
 	def _doSort(self, parent, numcol, direction, is_summary_column=False):
