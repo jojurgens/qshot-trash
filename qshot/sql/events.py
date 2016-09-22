@@ -298,7 +298,7 @@ def after_commit(session):
 
 	for event in pending_events['create']:
 		#code = entity.code or '(no code)'
-		event.description = event.description.replace('ENTITY_NAME', entity.code)
+		event.description = event.description.replace('ENTITY_NAME', event.ENTITY.code)
 		_set_ids_names(event, event.ENTITY)
 
 	for event in pending_events['update']:

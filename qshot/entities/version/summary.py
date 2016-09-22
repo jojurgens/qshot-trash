@@ -165,12 +165,11 @@ def get_tooltip(task):
 
 
 	#data['imageWidth'] = 0#self.imageWidth > 100 and self.imageWidth or 100
+	#if '_html_summary_dates' in data:
 	data['summary_dates'] = data['_html_summary_dates']\
-	    .replace('</font>','')\
-	    .replace('<font color="#808080">','')\
-	    .replace('<font color=#C0C0C0>','')
-
-	#summary_dates = get_summary_dates2(data)
+        .replace('</font>','')\
+        .replace('<font color="#808080">','')\
+        .replace('<font color=#C0C0C0>','')
 
 	data['summary_frames'] = data['_html_summary_frames']\
 	    .replace('</font>','')\

@@ -111,7 +111,7 @@ class TaskFilters(QtGui.QWidget):
 		self.__debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
-			row.status_combo.setValues('', blockSignals=True)
+			row.status_combo.setValues3('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()

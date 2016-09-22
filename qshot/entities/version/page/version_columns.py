@@ -247,14 +247,23 @@ def RenderSummaryCell_setDATA(self):
 
 def TAKE_CODE_setDATA(self):
 	data = self._rowSourceData
-	code = data['code']
-	seq, shot, layer, take, exposure = code.split('_')
-	text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
-	        '<font color=#3c6>{layer}</font>_'
-	        '<font color=#cf6>{take}</font>_'
-	        '<font color=#e589ea>{exposure}</font>').format(**locals())
+	tokens = data['code'].split('_')
+	if len(tokens)==4:
+		seq, shot, layer, take = tokens
+		text = ('<font color=grey><font color=lightblue>{seq}_<b>{shot}</b></font>_'
+			    '<font color=#3c6>{layer}</font>_'
+			    '<font color=#cf6>{take}</font>').format(**locals())
+	##         '<font color=#e589ea>{exposure}</font>').format(**locals())
+	else:
+		try:
+			if tokens[0][0]+tokens[0][4] + tokens[1][0]+tokens[1][4]==u'q.s.':
+				text = ('<font color=lightblue>{0}_<b>{1}</b></font><font color=#cf6>_{2}</font>'
+				        .format(tokens[0], tokens[1], '_'.join(tokens[2:])))
+		except:
+			text = data['code']
+
 	self.value_display = text
-	self.value_sort = '{shot}{layer}{take}{exposure}'.format(**locals())
+	self.value_sort = data['code']
 	return text
 
 
@@ -374,5 +383,5 @@ def CODE_setDATA(self):
 	text = text.replace('FONTCOLOR', 'font color')\
 	           .replace('[LITEBLUE]', 'lightblue')
 	self.value_display = text
-	self.value_sort = text
+	self.value_sort = data['code']
 	return text
