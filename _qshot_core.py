@@ -6,6 +6,11 @@ import database_config
 import UserDict
 import warnings
 
+"""
+C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-multi-importcut\v1.0.33\python\tk_multi_importcut\edl_cut.py
+C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python\tank\context.py
+"""
+
 # ------------------------------------------------------------------------------
 # Set the default Qt version. This will be switched automatically to PySide
 # inside Maya/Nuke when Qt is imported. To force using PySide with standalone
@@ -63,9 +68,7 @@ class Engine(object):
 		self._applications = []
 
 		if errorlogger=='rollbar':
-			import qshot
-			# from stash: self.errorlogger = ErrorLogger()
-			self.errorlogger = qshot.attach_rollbar(swallow_stdout=False)
+			self._add_errorlogger()
 		else:
 			self.errorlogger = None
 
@@ -94,6 +97,12 @@ class Engine(object):
 	def reload_scripts(self, *x):
 		import qshot.lib.debug
 		qshot.lib.debug.reload_scripts()
+
+	def _add_errorlogger(self, attach=False):
+		self.errorlogger = ErrorLogger()
+		if attach:
+			self.errorlogger.attach_rollbar()
+
 
 	def _swallow_stdout(self):
 		class SwallowStdOut:
@@ -555,8 +564,8 @@ class Application(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	# FOUND THIS IN A STASH #834937
-	'''def __logging(self): pass
+
+	def __rollbar(self): pass
 
 	def report_exception(self, exc_info=None, extra_data=None,
 		                 request=None, payload_data=None, level=None,
@@ -567,12 +576,16 @@ class Application(object):
 		self.engine.errorlogger.report_rollbar_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
-	                   request=None, payload_data=None):
+	                   request=None, payload_data=None, test=False):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])
+		if not self.engine.errorlogger:
+			self.engine._add_errorlogger('rollbar')
+		if args.pop('test'):
+			args.update({'extra_data': {'extra_data':123},
+			            'payload_data': {'payload_data':123}})
 		self.engine.errorlogger.report_rollbar_message(**args)
-	'''
 
 
 
@@ -1169,8 +1182,7 @@ def background_import():
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-# FOUND THIS IN A STASH #834937
-'''
+
 class ErrorLogger(object):
 	_rollbar = None
 	_original_sys_stdout = None
@@ -1194,19 +1206,18 @@ class ErrorLogger(object):
 			raise RuntimeError('Rollbar already inited')
 		import qshot
 		try:
-			version = __version__
-
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
+
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
+			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
 			cls._rollbar = rollbar
 		except Exception as err:
 			print repr(err)
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
-		import qshot
+		##import qshot
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:
@@ -1265,7 +1276,7 @@ class ErrorLogger(object):
 
 		if not extra_data:
 			import qshot
-			extra_data=qshot.get_environment()
+			extra_data = qshot.get_environment()
 		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
@@ -1281,7 +1292,6 @@ class ErrorLogger(object):
 		payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
 		"""
 		self.rollbar.report_message(message, level, request, extra_data, payload_data)
-'''
 
 
 if __name__=='__main__':

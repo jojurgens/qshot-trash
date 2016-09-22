@@ -542,18 +542,18 @@ def extract_render_passes(imseqs):
 
 	return render_passes, beauty
 
-if __name__=='__main__':
-	imseqs = [
-	    {'name': 'render_v001-beauty',
-	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
-	    {'name': 'render_v001-zdepth',
-	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
-	    {'name': 'render_v001-aov',
-	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
-	]
-	render_passes, beauty = extract_render_passes(imseqs)
-	assert len(render_passes)==2
-	assert len(beauty)==1
+##if __name__=='__main__':
+##	imseqs = [
+##	    {'name': 'render_v001-beauty',
+##	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
+##	    {'name': 'render_v001-zdepth',
+##	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
+##	    {'name': 'render_v001-aov',
+##	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
+##	]
+##	render_passes, beauty = extract_render_passes(imseqs)
+##	assert len(render_passes)==2
+##	assert len(beauty)==1
 
 
 ##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
@@ -658,7 +658,7 @@ def save_versions(projectdir,
 
 		version_args = dict(days         = len(v.dates['days']),
 		                    source_out   = v.end, # clean up!
-		                    equal_length = v.equal_length,
+		                    #equal_length = v.equal_length,
 		                    _errors      = v.errors,
 		                    _filetypes   = v.filetypes, #!!!
 		                    length       = v.length, #!
@@ -667,7 +667,8 @@ def save_versions(projectdir,
 		                    path_base    = v.path_base,
 		                    source_in    = v.start,
 		                    size         = v.size,
-		                    master       = [False, True][master is True],
+		                    # why did I do this
+		                    #master       = [False, True][master is True],
 		                    age_difference = v.dates['age_difference'].seconds)
 
 		UPDATES = []
@@ -817,7 +818,8 @@ def set_master(versions, step, take=None, commit=False):
 			#if 'anim1' in versions[0].code or step=='comp':
 			#	versions[0].master = True
 		else:
-			versions[0].master = True # hnggggh, takes
+			if not versions[0].master:
+				versions[0].master = True # hnggggh, takes
 	if commit:
 		Version.commit()
 
@@ -1036,6 +1038,7 @@ def _VERSION_DROP_HACK_(shot, dropped):
 
 
 if __name__=='__main__':
+	# sys.argv hakkebakke  'q001.0_s003.0' comp
 	#scan_shot('rulletrappen', 'render', 'q003.0_s001.0', None, True, True)
 	# scan_shot('solan2', 'q009.0_s020.0', 'resize')
 	# olsenbanden_2016 comp 'q004.0_s005.0

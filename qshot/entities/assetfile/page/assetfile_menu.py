@@ -265,7 +265,8 @@ def set_type(self, typ):
 def set_status(self, status):
 	debug(status)
 	entities = get_db_entities_from_selection(self)
-	for ent in entities:
-		ent.status = status.code
-	ent.commit()
-	self.signal__reload_data.emit()
+	if entities:
+		for ent in entities:
+			ent.status = status.code
+		ent.commit()
+		self.signal__reload_data.emit()

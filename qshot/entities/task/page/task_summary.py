@@ -157,7 +157,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		   or not self._rowSourceData['_tasks']:
 			for k in ('value_display', 'value_edit', 'value_sort'):
 				if hasattr(self, k):
-					raise Exception('no, ysou cock')
+					print Exception('TaskSummary.setCellData, you cock')
 			return
 		else:
 			tasks = dict((x['step'],x) for x in self._rowSourceData['_tasks'])

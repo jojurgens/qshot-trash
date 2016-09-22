@@ -151,7 +151,7 @@ PROGRAMS  = {
                         r'"%s\qshot_main.pyw"' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.launcher.qshot,
                          r'"%s\gui\main.py log"' % qshot.ROOT],
-        'Qshot 3 Alpha':[qicons.launcher.qshot,
+        'Qshot 3 beta':[qicons.launcher.qshot,
                          r'"C:\qvisten_pipeline\qshot_beta\qshot\MAIN.pyw"'],
         'Qshot Dev':    [qicons.launcher.qshot,
                          r'"C:\qvisten_pipeline\qshot-dev\qshot\MAIN.pyw"'],
@@ -272,12 +272,11 @@ class QLaunch(_base):
 	def _setup_qshot_menu(self):
 		# qshot
 		self.menu_qshot = QtGui.QMenu(self)
-		qshot_versions = ['Qshot', '-', 'Qshot Debug',
-		                  'Qshot 2.5.6',]
+		qshot_versions = ['Qshot', '-', 'Qshot Debug', 'Qshot 3 beta']
 
 		if Path('c:/qvisten_pipeline/qshot_beta').exists()\
 		   and qshot.USERNAME in ('jo','joju'):
-			qshot_versions.insert(2, 'Qshot 3 Alpha')
+			qshot_versions.insert(2, 'Qshot 3 beta')
 
 		if Path('c:/qvisten_pipeline/qshot-dev').exists()\
 		   and qshot.USERNAME in ('jo','joju'):

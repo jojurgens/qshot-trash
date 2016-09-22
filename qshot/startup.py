@@ -319,7 +319,7 @@ def get_environment(sys_path=True):
 	            mysql_host            = database_config.mysql_hostname,
 	            #connection_id         = SESSION._CONNECTION_ID,
 	            hostname              = _SESSION['hostname'],
-	            rollbar               = qshot.ROLLBAR,
+	            #rollbar               = qshot.ROLLBAR,
 	            username              = qshot.USERNAME)
 ##	if EVENTLOG_SESSION:
 ##		data['eventlog_connection_id'] = EVENTLOG_SESSION._CONNECTION_ID
@@ -327,6 +327,7 @@ def get_environment(sys_path=True):
 ##		data['eventlog_connection_id'] = None
 
 	#'Error Log: {error_log}\n'
+	#'Rollbar: {rollbar}\n'
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
 	           'Released: {released}\n'
@@ -334,7 +335,6 @@ def get_environment(sys_path=True):
 	           '\n'
 	           'Host Name: {hostname}\n'
 	           'User Name: {username}\n'
-	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'

@@ -459,6 +459,10 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
 
+		qth.makeAction(submenu, 'Send RollBar Message',
+		               lambda *x: self.APP.report_message('hello', test=True),
+		               qicons.icons.firebug)
+
 		qth.makeAction(submenu, 'Show StackTrace',
 		               lambda *x: self.showStackTrace(),
 		               qicons.icons.firebug)

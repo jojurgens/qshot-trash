@@ -25,14 +25,8 @@ class ToolBar(tb3.ToolBar):
 
 	def add_items(self):
 		self.__debug('')
-		#try:
-		# haha, what a joke
-##		try:
-##			is_shot = self.parent().parent().parent().config_page['page_type'] == 'Shot'
-##		except:
-##			is_shot = False
 
-		self.screenGrab = FlatHoverButt(self, width = 20,
+		self.screenGrab = widgets.FlatHoverButt(self, width = 20,
 		            icon = qicons2.shotgun.tank_camera.getQIcon(),
 		            tip = 'Create Gallery item from screengrab')
 		self.screenGrab.clicked.connect(lambda *x:
@@ -74,6 +68,7 @@ class ToolBar(tb3.ToolBar):
 
 		self._on_link_type_changed('')
 
+
 	def _add_entity_type_combo(self):
 		if not self.config_page['is_subtab']:
 			self.link_type = QtGui.QComboBox(self)
@@ -102,13 +97,24 @@ class ToolBar(tb3.ToolBar):
 
 
 	def _add_status_combo(self):
-		self.status_combo = combos.EntityCombo2(self,
-	                                    config_tasks.GALLERY_STATUSES.statuses())
-		self.status_combo.signal_combo_changed.connect(self._emit_filters_changed)
-		self.status_combo.setMaximumWidth(40)
+		statuses = config_tasks.GALLERY_STATUSES.statuses()
+		self.status_combo = GalleryStatusCombo(self, statuses)
+		def setComboWidth():
+			c = self.status_combo
+			values = c.getCheckedData()
+			width = len(values) * 20
+			if width < 50:
+				width = 50
+			c.setFixedWidth(width)
+
+		#self.status_combo = widgets.EntityCombo2(self, statuses)
+		self.status_combo.finishedEditing.connect(setComboWidth)
+		self.status_combo.finishedEditing.connect(self._emit_filters_changed)
+		self.status_combo.setFixedWidth(50)
 		self.status_combo.view().setMinimumWidth(100)
 		self.status_combo.view().setMinimumHeight(100)
 
+		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
 
 	def _add_seq_shot_combos(self):
 		# SEQ/SHOT
@@ -203,7 +209,7 @@ class ToolBar(tb3.ToolBar):
 
 	def get_filters(self, caller='?'):
 		type = self.filter_type.get_value()
-		status = self.status_combo.get_value()
+		status = self.status_combo.getCheckedData()
 		if type:
 			type = type['name']
 			type = type.split(' ')
@@ -213,7 +219,7 @@ class ToolBar(tb3.ToolBar):
 			del(self.filter_type.FUCK_THIS_SHIT_HAAAAAAAAAAAAAAAAAKK)
 
 		if status:
-			status = status['code']
+			status = [x['code'] for x in status]
 		date_added = None
 		if self.date_added_checkbox.isChecked():
 			date_added = self.date_added_edit.date().toPyDate()
@@ -291,7 +297,7 @@ class ToolBar(tb3.ToolBar):
 ##		if settings.get('link_type')=='Shot':
 ##			self.show_latest_version.show()
 		if settings.get('status'):
-			self.status_combo.set_value(settings['status'], True)
+			self.status_combo.setValues3(settings['status'], True)
 
 		qth.setValue(self.text_search_path, settings.get('path',''), True)
 		qth.setValue(self.text_search_code, settings.get('comment',''), True)
@@ -389,6 +395,21 @@ def knutsen_shots_w_gallery(project_id):
 		shot_ids.setdefault(key, [])
 		shot_ids[key].append(q['Shot.id'])
 	return sequence_names, shot_ids
+
+from qshot.gui.widgets.statusCombo import IconCheckBoxCombo
+class GalleryStatusCombo(IconCheckBoxCombo):
+	def setValues3(self, items, blockSignals=False, **kwargs):
+		self.fitCombo(items)
+		super(GalleryStatusCombo, self).setValues3(items, blockSignals, **kwargs)
+
+	def fitCombo(self, values):
+		#c = self.status_combo
+		#values = c.getCheckedData()
+		width = len(values) * 20
+		if width < 50:
+			width = 50
+		self.setFixedWidth(width)
+
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])

@@ -263,12 +263,12 @@ def submit(take, nuke=True, rvio=True, qshot=True, exposures=None, five_k=False)
 ##	                   'language': 'qube',
 ##	                   'triggers': 'timeout-work-self-*'}],
 	    'package_defaults': {
-	        'prod_show':      str(take['projectname']),
-	        'prod_seq':       str(take['seqname']),
-	        'prod_shot':      str(take['shotname']),
+	        'prod_show':      str(take.get('projectname','')),
+	        'prod_seq':       str(take.get('seqname','')),
+	        'prod_shot':      str(take.get('shotname','')),
 	        'prod_dept':      'denoise',
-	        'prod_custom3':   'Take:%i' % take['id'],
-	        'prod_custom4':   'Shot:%i' % take.get('Shot>id', -1)}}
+	        'prod_custom3':   'Take:%i' % take.get('id',''),
+	        'prod_custom4':   'Shot:%i' % take.get('Shot>id', '')}}
 
 	jobs = []
 ##	nuke = False

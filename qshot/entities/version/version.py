@@ -127,7 +127,9 @@ class FileSystemVersion(object):
 			return super(FileSystemVersion, self).__repr__()
 
 	def _detect_errors(self):
-		if self.missing_frames and self.metadata.get('step') not in ('cleanup','denoise'):
+		HAKKEBAKKE = self.metadata.get('projectname')=='hakkebakke'
+		step = self.metadata.get('step')
+		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
 			miss = len(self.missing_frames)
 			print '    Missing frames', self.path_full
@@ -135,12 +137,22 @@ class FileSystemVersion(object):
 			                   % (miss, ('','s')[miss>1]))
 			del(miss)
 
+		if HAKKEBAKKE and step=='comp':
+			wrong_date = False
+			for imq in self.imseqs:
+				if '2016-09-13' in imq.dates['days'] or '2016-09-12' in imq.dates['days']:
+					wrong_date = True
+					break
+			if wrong_date:
+				self.errors.append('#6:Date unknown')
+			else:
+				self.errors.append('#6:Date ok')
+
 ##		#MUST_HAVE_FULLRES = True
 ##		#MUST_HAVE_PROXY = True
 ##		#ONE_IMSEQ_PER_TYPE = True
 
-		if not self.metadata.get('projectname')=='hakkebakke' \
-		   and self.metadata.get('step')=='shoot':
+		if not HAKKEBAKKE and step=='shoot':
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:
@@ -158,8 +170,7 @@ class FileSystemVersion(object):
 			print '    Missing proxy', self.path_full
 			self.errors.append('#2:Missing proxy')
 
-		if self.metadata.get('projectname')=='hakkebakke' \
-		   and self.metadata.get('step')=='comp':
+		if HAKKEBAKKE and step=='comp':
 			# hakkebakke hack
 			if 'exr' not in self.filetypes:
 				print '    Missing exr', self.path_full
@@ -170,7 +181,7 @@ class FileSystemVersion(object):
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
-			if self.metadata.get('projectname')!='hakkebakke':
+			if not HAKKEBAKKE:
 				if len(self._fullres)>1:
 					print '    More than one fullres image sequence', self.path_full
 					self.errors.append('#1:More than one fullres image sequence')
@@ -179,13 +190,20 @@ class FileSystemVersion(object):
 					self.errors.append('#1:More than one proxy image sequence')
 
 		# Compare length only checks first - should check all
-		# But if multiple imseqs, comparing lengths just get hard
-		if len(self._fullres)==1 and len(self._proxy)==1:
-			len_fullres, len_proxy = len(self._fullres[0].files), len(self._proxy[0].files)
-			if len_fullres != len_proxy:
-				print '    Fullres/proxy different lengths', self.path_full
-				self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
-				                   % (len_fullres, len_proxy))
+		# But if multiple imseqs, comparing lengths just gets hard
+		if HAKKEBAKKE and step=='comp':
+			lengths = []
+			for imq in self.imseqs:
+				lengths.append(len(imq.files))
+			if len(set(lengths)) > 1:
+				self.errors.append('#1:ImSeqs with different lengths')
+		else:
+			if len(self._fullres)==1 and len(self._proxy)==1:
+				len_fullres, len_proxy = len(self._fullres[0].files), len(self._proxy[0].files)
+				if len_fullres != len_proxy:
+					print '    Fullres/proxy different lengths', self.path_full
+					self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
+						               % (len_fullres, len_proxy))
 
 		# check date mismatch
 		# this won't work properly on Hakkebakke due to rerenders
@@ -309,6 +327,8 @@ class FileSystemVersion(object):
 		# todo: only assert equal length on beauty/proxy?
 		length = self.imseqs[0].length
 		#if self._fullr
+		# deprecate equal_length? That's covered by error messages
+		# Not including it in db Versions any longer
 		self.equal_length = all([imq.length==length for imq in self.imseqs[1:]])
 
 		self.overshoot = None
