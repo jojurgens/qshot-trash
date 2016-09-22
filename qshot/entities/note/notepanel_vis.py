@@ -6,6 +6,7 @@ if 1:
 	def set_create_note_mode(self, state, hide_reply_boxes):
 		"""Renamed from scratch.set_create_note_mode"""
 		#self.__debug('')
+		print 'set_create_note_mode', state
 		panel, gui = self.parent().parent(), self.gui
 		isNotePage = self.config_page['page_type']=='Note'
 
@@ -15,14 +16,14 @@ if 1:
 		if not isinstance(state, basestring):
 			return
 		if state not in ('no_notes', 'no_entity', 'create_note', 'read_note',
-		                 'edit_note', 'add_reply'):
+		                 'edit_note', 'add_reply', 'no_visible'):
 			raise qshot.ArgumentError('state=%s' % state)
 		qth.setComboValue(gui.combo_state, state, True)
 
 		self.DADDY.newNoteBox.setVisible(state!='no_entity' and not isNotePage)
 
 		# no entity loaded, or entity has no notes
-		if state in ('no_notes', 'no_entity'):
+		if state in ('no_notes', 'no_entity', 'no_visible'):
 			for k in ('_row3_authorDateStatus',    '_row1_typeRadioButtons',
 			          '_row3_saveCancel_newNote',  '_row4_noteTextWidgets',
 			          '_row5_saveCancel_editNote', '_row2_saveCancel_createNote',
@@ -30,7 +31,7 @@ if 1:
 				getattr(self.gui, k).hide()
 
 		# scroll bar visibility
-		if state in ('no_notes', 'no_entity', 'create_note'):
+		if state in ('no_notes', 'no_entity', 'create_note', 'no_visible'):
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		else:
 			self.gui._scrollArea.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
@@ -41,7 +42,7 @@ if 1:
 			else:
 				self.DADDY.show_closed_notes_checkBox.hideHack(False)
 
-		if state not in ('no_notes', 'no_entity'):
+		if state not in ('no_notes', 'no_entity', 'no_visible'):
 			# stuff ony visible while writing new note
 			for k in ('_row1_typeRadioButtons',
 				      '_row2_saveCancel_createNote', '_row3_saveCancel_newNote'):

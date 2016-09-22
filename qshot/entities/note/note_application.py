@@ -10,17 +10,38 @@ from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
 
-class Context(_qshot_core.Context):
-	def __init__(self, app, entity, notes=None, current_note=None):
-		super(Context, self).__init__(entity, entity['project'])
+"""
+ToDo: Close Note - shouldnt just reload context. Wont work well in NotePage
+Show/hide closed - shhoud just filyter grid
+Context always return all notes for now, filter out closed in gui
+"""
+class NoteContext(_qshot_core.Context):
+	def __init__(self, entity, notes=None, current_note=None, app=None):
+		super(NoteContext, self).__init__(entity, entity['project'])
 		self._notes = notes
-		self._current_note = None
+		self.current_note = None
 		self.app = app
 
-	def notes(self):
-		if not self._notes:
+	def __repr__(self):
+		note_ids = [n['id'] for n in self.notes(True)]
+		currr = self.current_note['id'] if self.current_note else None
+		text = "%s(%s, [%s notes], %s)" \
+		    % (self.__class__.__name__, self._ID['entity'], len(note_ids), currr)
+		return text
+
+	def notes(self, closed=False):
+		if self._notes is None:
 			self._notes = self.app.find_notes_by_linked_entity(self.entity_type, self.entity)
 		return self._notes
+##		if closed:
+##			return self._notes
+##		else:
+##			return [n for n in self._notes if not n['closed']]
+
+	def set_current_note(self, note):
+		if note['id'] not in [n['id'] for n in self._notes]:
+			raise qshot.ArgumentError('Note %i is not among the currently loaded notes' % note['id'])
+		self.current_note = note
 
 
 
@@ -32,26 +53,28 @@ class NoteApplication(_qshot_core.Application):
 	def __init__(self, parent_app=None, widget=None):
 		super(NoteApplication, self).__init__(parent_app, widget)
 
-
-	def set_context(self, entity, current_note=None):
+	def set_context(self, entity, current_note=None, creating_new_note=False):
 		#self._log.debug('set_context %s' % entity)
 		#self.logEntry('set_context')
 		isinstance(self.window, note_sidepanel.NoteWidget)
 		previous_context = self.context
-		if not previous_context or previous_context.entity['id'] != entity['id']\
-		   or previous_context.entity_type != entity['entity_type']:
-			self.context = Context(self, entity)
+##		if not previous_context or previous_context.entity['id'] != entity['id']\
+##		   or previous_context.entity_type != entity['entity_type']:
+		self.context = NoteContext(entity, app=self)
 
-			# hacky backw compatibility
-			self.context.code = entity['code']
-			self.context.id = entity['id']
-			self.context.projectname = entity['projectname']
-			#self.context.linked_type = self.context.entity_type
+		# hacky backw compatibility
+		self.context.code = entity['code']
+		self.context.id = entity['id']
+		self.context.projectname = entity['projectname']
+		#self.context.linked_type = self.context.entity_type
 
-			if self.window:
-				self.window.load(self.context.entity_type, self.context)
+		if self.window:
+			self.window.load(self.context)
 		print self.context
 		return self.context
+
+	def refresh_context(self):
+		self.set_context(self.context.entity, self.context.current_note)
 
 	def find_one(self, note_id, joinedload=None):
 		from qshot.sql.model import Note
@@ -93,6 +116,8 @@ class NoteApplication(_qshot_core.Application):
 				if v is not qshot.NULL:
 					note[k] = v
 			note.commit()
+
+		self.set_context(self.context.entity, note.extract())
 		return note
 
 
@@ -158,16 +183,20 @@ class NoteApplication(_qshot_core.Application):
 		note = Note.find_one(Note.id==note_id)
 		note.closed = False
 		note.commit()
-		return note.extract()
+		self.set_context(self.context.entity, note.extract())
+		return note#.extract()
 
 
-	def close_note(self, note):
+	def close_note(self, note=None):
 		from qshot.sql.model import Note
+		if not note:
+			note = self.context.current_note
 		note_id = note['id'] # rollbar
 		note = Note.find_one(Note.id==note_id)
 		note.closed = True
 		note.commit()
-		return note.extract()
+		self.set_context(self.context.entity, note.extract())
+		return note
 
 
 	def create_note(self, data, callback=None, error_callback=None):

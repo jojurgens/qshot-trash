@@ -67,18 +67,16 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.creating_something = None
 		self.editing_something = None
 		self.reply_boxes = []
-		self._note_values = {}
 		self._last_shown_note_values = None
 		self.DICT = self.__dict__
 		self.JUST_SHUT_THE_FUCK_UP = False
-		self.linked_entity = None
 		self.build()
 		self._emailer = Emailer(self)
 		self._connectSignals()
 
 	@property
-	def CONTEXT(self):
-		return self.NoteApp.context
+	def linked_entity(self):
+		return self.NoteApp.context.entity
 
 
 	def _connectSignals(self):
@@ -303,7 +301,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def isEditing(self):
 		self._log.debug('')
-		gui, note = self.gui, self._note_values
+		gui, note = self.gui, self.NoteApp.context.current_note
 		if note and (not _equal(gui.f_subject_edit.text(), note['subject'])  \
 		             or not _equal(gui.f_content_edit.toPlainText(), note['content'])):
 			gui.xx_label_dirty.setText('dirty')
@@ -377,10 +375,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 	def load_note_in_form(self, note, caller=''):
 		try:
-			print u'load_note_in_form: %i - %s' %(note['id'], note['subject'])
+			print u'\nload_note_in_form: %i - %s' %(note['id'], note['subject'])
 			self._log.info(u'load_note_in_form: %i - %s' %(note['id'], note['subject']))
 		except:
-			print 'load_note_in_form: %i' %(note['id'])
+			print '\nload_note_in_form: %i' %(note['id'])
 			self._log.info('load_note_in_form: %i' %(note['id']))
 
 		self.gui._row7_sendMail.hide()
@@ -415,9 +413,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			note = note.extract()
 			note['reply_count'] = reply_count
 
-		self._note_values = note
 		self._last_shown_note_values = note
-		self.CONTEXT.current_note = note
+		self.NoteApp.context.set_current_note(note)
 # Dec 2, 2015
 ##		self.check_for_unsaved_changes()
 
@@ -482,6 +479,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		self.setUpdatesEnabled(True)
 
+	@property
+	def _note_values(self):
+		return self.NoteApp.context.current_note
 
 	def load_replies(self, replies):
 		self._log.info('')
@@ -520,24 +520,31 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			gui.f_content.setPlainText(reply['content'])
 
 
-	def clearNoteEdit(self, totally=True):
+	def clearNoteEdit(self):
 		self._log.debug('')
 		if not self.JUST_SHUT_THE_FUCK_UP:
 			self.check_for_unsaved_changes()
-		self._note_values = {}
-		if totally:
-			self._last_shown_note_values = {}
-		else:
-			raise Exception('totally')
+
+		context = self.NoteApp.context
+		if context.notes():
+			if any([not x['closed'] for x in context.notes()]):
+				raise Exception('context has notes')
+
+		self._last_shown_note_values = {}
+
 		for k, v in self.gui.__dict__.items():
 			if k.startswith('f_'):
-				qth.setValue(v, None)
+				qth.setValue(v, None, blockSignals=True)
 
-		if self.linked_entity:
-			qth.setValue(self.gui.f_task_id, self.linked_entity['id'])
-			self.set_create_note_mode('no_notes', 'NoteEditArea.clearNoteEdit 1')
+		if context.entity:
+			qth.setValue(self.gui.f_task_id, context.id, blockSignals=True)
+			if context._notes:
+				# no notes shown in gui, but does in fact have closed notes
+				self.set_create_note_mode('no_visible', 'NoteEditArea.clearNoteEdit 1')
+			else:
+				self.set_create_note_mode('no_notes', 'NoteEditArea.clearNoteEdit 1')
 		else:
-			qth.setValue(self.gui.f_task_id, '')
+			qth.setValue(self.gui.f_task_id, '', blockSignals=True)
 			self.set_create_note_mode('no_entity', 'NoteEditArea.clearNoteEdit 1')
 		self.load_replies([])
 
@@ -614,6 +621,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			# MOVE THIS!
 			# get the Note record
 			####note = self.NoteApp.find_one(self._note_values.get('id'))
+			data['id'] = self._note_values['id']
 			DEBUG.append(2)
 
 			# this method may be called when user changes the type, status or
@@ -651,6 +659,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 			else:
 				data['type'] = 'todo'
 
+			self.setUpdatesEnabled(False)
+			self.JUST_SHUT_THE_FUCK_UP = True
+
 			note = self.NoteApp.save(auto_create_tasks=True,
 			                         all_steps_hack=all_steps_hack, **data)
 
@@ -670,10 +681,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			return
 
 
-		self.setUpdatesEnabled(False)
-		self.JUST_SHUT_THE_FUCK_UP = True
-		self._reload_grid_after_save(creating_new, note, step)
-		DEBUG.append(16)
+##		self._reload_grid_after_save(creating_new, note, step)
+##		DEBUG.append(16)
 
 		#self.signal
 		self.set_create_note_mode(False, 'NoteEditArea.save_note', hide_reply_boxes=True)
@@ -684,6 +693,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.DADDY.newNoteBox.f_subject.setFocus()
 		if creating_new:
 			self.DADDY.newNoteBox.f_subject.setFocus()
+			self._after_save_new_note()
 		else:
 			self.DADDY.set_focus_to_grid()
 
@@ -691,10 +701,9 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.JUST_SHUT_THE_FUCK_UP = False
 
 
-	def _reload_grid_after_save(self, creating_new, note, step):
+	def _after_save_new_note(self):
+		#def _reload_grid_after_save(self, creating_new, note, step):
 		"""
-		Renamed from NOTEEDIT_reload_grid_after_save
-
 		Add the note that was created to those displayed
 		TODO: Should use standardized inject method"""
 		self._log.info('')

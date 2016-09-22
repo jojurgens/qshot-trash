@@ -71,12 +71,12 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def __LOAD(): pass
 
-	def load(self, link_type, linked_entity):
+	def load(self, context):
 		"""Renamed from PANEL_load_notes
 
 		ONLY called by entity_page.LoadManager.loadNotes()
 		"""
-		self._log.info('LOAD %s/%s' % (link_type, linked_entity))
+		self._log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
 		# nothing was selected in main grid, we want to show it again and
@@ -93,24 +93,24 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.box.check_for_unsaved_changes()
 
 		# Now start the actual loading
-		self._setHeaderTitle(link_type, linked_entity) # maybe after setting entity?
+		self._setHeaderTitle(context.entity_type, context.entity) # maybe after setting entity?
 
-		#self.setEntity(linked_entity)
-		self.linked_entity = linked_entity
-		self.box.linked_entity = linked_entity
-		self.CONTEXT = linked_entity
+		#self.setEntity(context)
+
+		# only for debug, the code gets the context from the app (thats the plan at this point, anyway)
+		self._CONTEXT = context
+		self.box._CONTEXT = context
 
 		# Populate the StepCombo
-		self.edit_area.fillStepCombo(linked_entity)
-		self.edit_area.gui.xx_label_enity.setText(linked_entity['entity_type'])
-		self.edit_area.gui.f_entity_id.setText('%05d'%linked_entity['id'])
+		self.edit_area.fillStepCombo(context.entity)
+		self.edit_area.gui.xx_label_enity.setText(context.entity_type)
+		self.edit_area.gui.f_entity_id.setText('%05d' % context.id)
 
-		if not self.linked_entity:
+		if not context.entity:
 			self.box.set_create_note_mode('no_entity', 'NoteWidget.load 1')
 			return
 
-		notes = self.CONTEXT.notes()
-
+		notes = context.notes()
 		if notes:
 			self.GRID.load_notes(notes)
 		else:
@@ -118,7 +118,7 @@ class NoteWidget(note_widgets._NoteWidget):
 			self.GRID.load_notes([])
 			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 			#self.showhide_all('load>clear')
-		self.box.gui.f_task_id.setText(str(linked_entity['id']))
+		self.box.gui.f_task_id.setText(str(context['id']))
 
 	def _setHeaderTitle(self, link_type, linked_entity):
 		self._log.debug2('')
@@ -139,6 +139,9 @@ class NoteWidget(note_widgets._NoteWidget):
 			label.setText("Notes on %s \n'%s'" % (linked_entity['entity_type'],
 			                                      linked_entity['code']))
 
+
+	def notes(self):
+		return self.NoteApp.context.notes(self.showClosed())
 
 	def __actions(self): pass
 
@@ -182,13 +185,12 @@ class NoteWidget(note_widgets._NoteWidget):
 
 	def closeNote(self, notedata): # 2.5/3.0 sync 2015-09-03
 		self._log.debug('')
-		note = self.box._note_values
-		self.NoteApp.close_note(note)
-		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
+		self.NoteApp.close_note()
+##		self.reloadNotes(note['id'], 'NoteWidget.closeNote')
 
-		# emit signal_note_closed. If this is the main Note page, it will be picked
-		# up by note_page.Page. _onNoteOpenCloseSave()
-		self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
+		# emit signal_note_closed. If this is the main Note page, it will be
+		# picked up by note_page.Page. _onNoteOpenCloseSave()
+		##self.signal_note_closed.emit([note['id']], 'NoteWidget.closeNote')
 
 # 2015-09-01: This doesn't work
 ##		if self.box._note_values:
@@ -259,12 +261,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		if self.config_page.get('page_type') == 'Ticket':
 			return
 
-		notes = self.NoteApp.find_notes_by_linked_entity(self.linked_entity['entity_type'],
-		                                                   self.linked_entity,
-		                                                   caller='PANEL_reload_all',
-		                                                   replies=True)
-		self.clearNotes()
-		self.GRID.load_notes(notes, selectRows=current_note_id)
+		self.NoteApp.refresh_context()
 		self.setBusy(False)
 
 		# todo: What if reloading after closing notes and closed notes aren't
@@ -351,6 +348,8 @@ class NoteWidget(note_widgets._NoteWidget):
 
 		self.GRID._setupMenus(self.box)
 
+	def showClosed(self):
+		return self.show_closed_notes_checkBox.isChecked()
 
 	def _build_header(self): # gui
 		self._log.debug('')
