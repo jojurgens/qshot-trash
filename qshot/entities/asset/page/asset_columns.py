@@ -137,6 +137,7 @@ class AssetCell(qgrid_data.Cell):
 			text = '<font color=lightgrey>%s</font>' % text
 
 		self.value_display = text
+		self.value_sort = self.value or 'zzzzzz'
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'path_root'

@@ -126,8 +126,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 	else:
 		__debug = unicode
 
-##	def __init__(self, *args, **kwargs):
-##		super(TaskSummaryCell, self).__init__(*args, **kwargs)
+	def __init__(self, *args, **kwargs):
+		super(TaskSummaryCell, self).__init__(*args, **kwargs)
 ##		# Status cell sets self.cockValue, which it shouldnt cause that stops
 ##		# setCellData from being called after value has been injected
 ##		del(self.cockValue, self.cockValue_display, self.value_edit, self.value_sort)
@@ -156,7 +156,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		if '_tasks' not in self._rowSourceData\
 		   or not self._rowSourceData['_tasks']:
 			for k in ('value_display', 'value_edit', 'value_sort'):
-				if hasattr(self, k):
+				if k in self.__dict__:
 					print Exception('TaskSummary.setCellData, you cock')
 			return
 		else:
@@ -166,7 +166,7 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 		if not task:
 			self.cockValue = None
 			self.cockValue_display = ''
-			self.value_sort = 'zzzzz'
+			self.value_sort = 'zzzzzz'
 			self._cellTime = time.time()-tm
 			self.__class__._cellTimeTotal +=  time.time()-tm
 			return
@@ -184,15 +184,8 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 
 		self._cellTime = time.time()-tm
 		self.__class__._cellTimeTotal +=  time.time()-tm
+		return self.cockValue
 
-##		TIMING['setCellData_calls'] += 1
-##		TIMING['setCellData'] += self._cellTime
-
-
-	def __getattr__(self, key):
-		if key=='cockValue':
-			return self.setCellData()
-		super(TaskSummaryCell, self).__getattr__(key)
 
 	def set_tooltip(self, task):
 		if not task:
@@ -220,10 +213,18 @@ class TaskSummaryCell(qshot.gui.datatypes.status.StatusCell):
 			return default
 
 		elif what=='status':
-			if self.cockValue['status']:
-				return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
+			# 2.6.4
+			status = self.value['status']
+			if status in ('',None,'wtg'):
+				return default
 			else:
-				return '666' # show last
+				return '%02d' % config_tasks.STATUSES[status].weight
+			# 3.0
+			#if self.cockValue['status']:
+			#	return '%02d' % config_tasks.STATUSES[self.cockValue['status']].weight
+            #
+			#else:
+			#	return '666' # show last
 		else:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 
@@ -243,13 +244,14 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return self.paintGroupRow(painter, option, index, cell)
 
 		task = cell.cockValue
-		entity_type = cell._rowSourceData['entity_type']
-		TIMING['paint-1b'] += time.time()-tm1
-		tm1 = time.time()
 
 		if not task:
 			self.paintEmptyCell(painter, option, index, cell, r)
 			return
+
+		entity_type = cell._rowSourceData['entity_type']
+		TIMING['paint-1b'] += time.time()-tm1
+		tm1 = time.time()
 
 		TIMING['paint-1c'] += time.time()-tm1
 		tm1 = time.time()

@@ -164,6 +164,14 @@ class Project(_b.EntityBase, DeclarativeBase):
 			value = value[0].upper() + value[1:]
 		return value
 
+	@sq.orm.validates('fps')
+	def _validate_fps(self, key, value): return self._validate_int(key, value)
+	@sq.orm.validates('size')
+	def _validate_size(self, key, value): return self._validate_int(key, value)
+	@sq.orm.validates('year')
+	def _validate_year(self, key, value):
+		return self._validate_int(key, value)
+
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):

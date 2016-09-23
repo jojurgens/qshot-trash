@@ -71,7 +71,7 @@ class Row(DictMixin):
 			key = self._columns._columns_[key].code
 
 		if key=='tasks' and 'tasks' not in self.__dict__:
-			print "key=='tasks' and 'tasks' not in self.__dict__"
+			#print "key=='tasks' and 'tasks' not in self.__dict__"
 			return None
 		cell = self.__dict__[key]
 		if isinstance(cell, PlaceHolderCell):
@@ -102,15 +102,21 @@ class Row(DictMixin):
                          sourceData = c['sourceData'],
                          controller = c['controller'])
 		self[c['key']] = cell
-		#if 'PlaceHolderCell' in str(self.__dict__[cell.num]):
-		if not cell.num:
-			if not self._hackColumnWarning:
-				warnings.warn('some bug with the hackcolumn not being set properly')
-				self.__class__._hackColumnWarning = True
-		else:
-			if str(self.__dict__[cell.num]) is None:
-				raise Exception('already set to None')
-			self[cell.num] = None
+
+		# 2016-09-23 this failed, and doesnt seem to serve any purpose
+##		if not cell.num:
+##			if not self._hackColumnWarning:
+##				warnings.warn('some bug with the hackcolumn not being set properly')
+##				self.__class__._hackColumnWarning = True
+##		else:
+##			if str(self.__dict__[cell.num]) is None:
+##				raise Exception('already set to None')
+##			self[cell.num] = None
+
+		# what the fuck, man
+		##if not cell._columnConfig.num:
+		##	warnings.warn('some bug with the hackcolumn not being set properly')
+		##	self[cell._columnConfig.num] = None
 
 ##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
 ##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
@@ -208,7 +214,18 @@ class Cell(DictMixin):
 
 
 	def __getattr__(self, key):
-		if key=='value_display':
+		if key == 'cockValue':
+			faenihelvete = self.setCellData()
+			if faenihelvete:
+				self.requestRefreshCallback()
+			return faenihelvete
+			if 'value_display' in self.__dict__:
+				return self.value_display
+			else:
+				if self.value == 'deferred_load':
+					return ''
+				return self.value
+		elif key == 'value_display':
 			self.setCellData()
 			self.requestRefreshCallback()
 			if 'value_display' in self.__dict__:

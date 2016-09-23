@@ -743,6 +743,11 @@ class Base(object):
 			data[c] = cls.get_column_info(c)
 		return data
 
+	def _validate_int(self, key, value):
+		if value in (-1,0):
+			return None
+		return value
+
 
 class EntityBase(Base):
 	_auto_set_code = True

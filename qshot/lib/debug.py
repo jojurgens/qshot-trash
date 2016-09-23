@@ -190,3 +190,25 @@ if __name__=='__main__':
 ####	import qshot.lib.helpers as h
 ####	print sorted([k for k,x in globals().items()
 ####	              if not k.startswith('_') and callable(x) and k not in ('Path','ProjectCache')])
+
+# various data used when debugging stuff
+
+ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
+	badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
+	canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
+	coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
+	elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
+	gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
+	hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
+	jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
+	llama lovebird lynx mandrill mare mink mole mongoose monkey moose
+	mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
+	newt ocelot opossum orangutan otter ox panda panther parakeet parrot
+	peccary pig platypus polar pony porcupine porpoise prairie@dog puma
+	puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
+	sheep silver@fox skunk sloth snake springbok squirrel stallion steer
+	tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
+	wolf wolverine wombat woodchuck'''
+ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
+ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
+

@@ -1,5 +1,5 @@
 import os, sys, time
-from datetime import datetime, timedelta
+import datetime as dt
 import pprint
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
@@ -147,7 +147,7 @@ class Cell(DictMixin):
 				                       CONFIG.missing_celldata_placeholder)
 
 		if not self._lazySetData or self._setDataForSorting:
-			self.setCellData()
+			self.set_data()
 
 	def __repr__(self):
 		return "<%s('%s') at %s>" % (self.__class__.__name__,
@@ -176,58 +176,111 @@ class Cell(DictMixin):
 
 
 	def __getattr__(self, key):
-		if key=='value_display':
+		if key=='value_grouping':
+			return self.value_display
+		if key=='value_sort':
+			self.__dict__['value_sort'] = self.value_display
+			return self.value_sort
+		if key in ('value', 'value_display'):
 			self.setCellData()
-			#if 'value_display' not in self.__dict__:
-			#	raise Exception("self.setCellData() did not set the 'value_display' attribute")
-			self.requestRefreshCallback()
-			if 'value_display' in self.__dict__:
-				return self.value_display
-			else:
-				if self.value == 'deferred_load':
-					return ''
-				return self.value
+			if 'value_display' not in self.__dict__:
+				self.set_data()
+				raise Exception("self.set_data() did not set the 'value_display' attribute")
+			if key == 'value_display':
+				self.requestRefreshCallback()
 
-		if key=='tooltip': # lazy setting
+			if key == 'value_sort':
+				return self.__dict__['value_sort']
+			else:
+				return self.__dict__['value_display']
+
+		elif key=='tooltip': # lazy setting
 			self.tooltip = self.get_tooltip()
 			return self.tooltip
+		elif key in ('foregroundColor',):
+			return None
+		else:
+			raise KeyError(key)
+
 
 
 	def __getitem__(self, key):
-		if key in self.__dict__:
-			return self.__dict__[key]
-		else:
-			return getattr(self, key)
+		if key =='_column':
+			return self._column
+		if key =='_celldata':
+			return self._celldata
+		if key =='_cell':
+			return self._cell
+		if key =='_row_sourcedata':
+			return self._row_sourcedata
+
+		if key == 'tooltip':
+			self.tooltip = self.get_tooltip()
+			return self.tooltip
+
+		return getattr(self, key) # must use getattr, in case we need to init lazy values
 
 
-	def setCellData(self):
+	def set_data(self):
 		tm = time.time()
+		colConfig = self._columnConfig
 		self.value_edit = self.value
+		if colConfig.code=='sequences' and self.value: # hnggh, when do we use this?
+			values = []
+			# VERY TEMP HACK!!! asset page sequence field
+			for seq in self.value:
+				code = seq['code']
+				if code.endswith('.0'):
+					seq['name'] = 'q'+str(int(code[1:4]))
+				else:
+					seq['name'] = 'q'+str(float(code[1:]))
 
-		if isinstance(self.value,basestring):
-			self.value_display = self.value
-		elif self.value is None:
+		if self.value in (None,''):
 			# set value display to empty string when value is nada
 			self.value_display = ''
+			self.value_sort = 'zzzzzz'
+
+		elif colConfig.datatype=='bool':
+			self.value_display = 'yes' if self.value in (True,1,'1') else 'no'
+			self.value_sort = 'a' if self.value in (True,1,'1') else 'b'
+
+		elif colConfig.datatype in ('float','id','int'):
+			self.value_display = str(self.value)
+			self.value_sort = self.value
+
+		elif isinstance(self.value, basestring):
+			self.value_display = self.value
+			self.value_display = self.value.lower()
+
+		elif isinstance(self.value, (dt.date, dt.datetime)):
+			if not colConfig.datatype in ('date','datetime'):
+				raise TypeError('datetime')
+			import qshot.entities.prettydate as fucka
+			fucka.nicestDateSetterEver(self)
+
+		elif isinstance(self.value, dict):
+			if 'code' in self.value:
+				self.value_display = self.value['code']
+				self.value_sort = self.value_display
+			else:
+				self.value_display = str(self.value)
+				self.value_sort = self.value_display
 		else:
-			# any other data types (int, float, list, tuple, date, etc) are displayed as string
-			self.value_display = unicode(self.value)
+			# any other data types are displayed as string
+			self.value_display = str(self.value)
+			self.value_sort = self.value_display
 
-		self._cellTime = time.time()-tm
-
-	def cachedPixmap(self, image):
-		if str(image) not in self._pixmaps:
-			self._pixmaps[str(image)] = image.getQPixmap()
-		return self._pixmaps[str(image)]
+		self._time = time.time()-tm
+	setGridDatax = set_data
 
 
 	def inject(self, value, model=None, highlight=False):
 		#self.__debug('')
 		self.value = value
 		try:
-			self.setCellData(value) # if is task, hack clean up
+			self.set_data(value) # if is task, hack clean up
 		except:
-			self.setCellData()
+			self.set_data()
 		if highlight:
 			self.highlightCell(model)
 

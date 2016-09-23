@@ -110,7 +110,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('Shot>vfx_cg',             'Cg',               'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
 		    ('Shot>vfx_roto',           'Roto',             'bool',     False,  {'hidden': True,  'columnGroup': 'Shot/Vfx', 'tooltip':shot_tip, 'private':K4}),
 
-		    ('name',                    '',                 'str',      True,   {}),
+		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
+		                                                                         'html': True,
+		                                                                         'cellClass': version_column.TakeCodeCell,
+		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                        }),
 		    ('code',                    '',                 'str',      False,  {'hidden': not K4,
 		                                                                         'html': True,
 		                                                                         'cellClass': version_cell.TakeCodeCell,
@@ -163,8 +167,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('moved',                   '',                 'bool',     True,   {'hidden':False, 'private': K4}),
 		    ('machine',                 '',                 'str',      True,   {'hidden':False, 'private': K4}),
 		    ('local_purged',            '',                 'bool',     True,   {'hidden':True,  'private': K4}),
-		    ('finished',                '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
-		    ('started',                 '',                 'datetime', DEV,    {'cellClass': prdate.TaskDateCell2, 'private': K4}),
+		    ('finished',                '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
+		    ('started',                 '',                 'datetime', DEV,    {'private': K4}), #'cellClass': prdate.TaskDateCell2,
 
 		    version_cell.VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig, hidden=True),
 ##		    ('comment_shot',            'Shot Comments',     'str',      True,  {'wordwrap': True, 'lineBreaks': True, 'private': not K4}),

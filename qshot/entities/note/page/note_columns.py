@@ -84,7 +84,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('reply_count',   'Replies',   'int',    False,   {'hidden': True,
 		                                                       'cellClass': note_cell.ReplyCell}),
 
-			('created_at',    'Date',      'str',    False,   {'cellClass': note_cell.DateCell,
+			('created_at',    'Date',      'datetime', False, {'cellClass': note_cell.DateCell,
 		                                                       'hidden': True}),
 
 			('subject',       '',          'str',    True,    {'hidden': showHide('subject')}),

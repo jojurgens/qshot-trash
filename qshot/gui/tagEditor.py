@@ -257,6 +257,8 @@ class Cell(qgrid_data.Cell):
 	def setCellData(self):
 		self.value = self._rowSourceData.get(self._columnConfig.code) or ''
 		self.value_display = ', '.join(self.value.split('#'))
+		self.value_sort = self.value_display
+		return self.value_display
 
 class EntityCell(qgrid_data.Cell):
 

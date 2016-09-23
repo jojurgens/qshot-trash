@@ -13,9 +13,9 @@ import qshot.gui.datatypes.status
 import qshot.entities.qgrid_entities as qgrid_entities
 import qshot.entities.task.page.task_menu as task_menu
 import task_summary
-import qshot.entities.prettydate as prdate
-from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
-from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
+#import qshot.entities.prettydate as prdate
+#from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
+#from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
 if qshot.QGRID1:
 	import qshot.qgrid.data as qgrid_data
 	import qshot.qgrid.delegates as qgrid_delegates
@@ -272,7 +272,7 @@ class TaskNoteCountCell(qgrid_data.Cell):
 		if self.value:
 			self.value_sort = self.value['open']
 		else:
-			self.value_sort = 999999999
+			self.value_sort = 'zzzzzz'
 
 class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):

@@ -50,10 +50,10 @@ class FilmStripCell(qgrid_data.Cell):
 ##		if self._rowSourceData.get('entity_type')=='Assetfisle':
 ##			self.setCellData()
 ##		elif self._rowSourceData.get('_thumbnail'):
-	def __getattr__(self, key):
-		if key=='value':
-			return self.setCellData()
-		super(FilmStripCell, self).__getattr__(key)
+	#def __getattr__(self, key):
+	#	if key=='value':
+	#		return self.setCellData()
+	#	super(FilmStripCell, self).__getattr__(key)
 
 	def __getitem__(self, key):
 		if key in self.__dict__:
@@ -76,7 +76,7 @@ class FilmStripCell(qgrid_data.Cell):
 		#	return None
 
 		if not value:
-			self.value, self.value_display, self.value_sort = {},'',''
+			self.value, self.value_display, self.value_sort = {},'','zzzzzz'
 			return {}
 		else:
 			tmx = time.time() if TIMING else None

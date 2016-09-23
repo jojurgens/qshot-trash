@@ -25,6 +25,7 @@ class CutDataCell(qgrid_data.Cell):
 				self.value_display = ''
 		else:
 			self.value_display = ''
+		self.value_sort = self.value_display
 
 
 # too much magic to figure out

@@ -68,6 +68,7 @@ class _PixmapThread(QtCore.QThread):
 		super(_PixmapThread, self).__init__(parent)
 
 	def run(self):
+		return
 		while 1:
 			if self.PENDING:
 				try:

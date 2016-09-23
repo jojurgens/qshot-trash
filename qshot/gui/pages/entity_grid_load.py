@@ -148,7 +148,7 @@ class GridLoader(object):
 			e['  _loadProgressively 1'] = {entity_list.__class__.__name__: '%s - %s' % (id(entity_list),h.address(entity_list)),
 			                               e.__class__.__name__:  '%s - %s' % (id(e),h.address(e))}
 
-		tm, time_load, message = PRTIME('loadProgressive 1', self.pageType,
+		tm, time_load, message = PRTIME('bgLoad 1', self.pageType,
 		                                '_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
 		                                tm, time_load=time_load, print_=PRINT_TIMING_OH_YEAH)
 		self._loadlog(message)
@@ -190,7 +190,7 @@ class GridLoader(object):
 				for e in entity_list:
 					e['tasks'] =  tasks.get(e['id'])
 
-				tm, time_load, message = PRTIME('loadProgressive instaTasks', self.pageType,
+				tm, time_load, message = PRTIME('bgLoad instaTasks', self.pageType,
 				                                '_loadProgressively-2: %i tasks' % len(entity_list),
 				                                tm, time_load=time_load,
 				                                print_=PRINT_TIMING_OH_YEAH)
@@ -211,7 +211,7 @@ class GridLoader(object):
 		QtGui.QApplication.processEvents()
 
 
-		tm, time_build, message = PRTIME('loadProgressive build',
+		tm, time_build, message = PRTIME('bgLoad build',
 		                                 self.pageType, 'build %i rows'
 		                                 % len(entity_list), tm, time_build=time_build)
 		self._loadlog(message)
@@ -232,7 +232,7 @@ class GridLoader(object):
 				tasks = read._fetch_linked_tasks(entity_type, entity_list, # fastgrid dont copy entity_list
 				                                 caller='Grid._loadProgressively')
 
-				tm, time_load, msg = PRTIME('loadProgressive lazyTasks', self.pageType,
+				tm, time_load, msg = PRTIME('bgLoad lazyTasks (%s)'%caller, self.pageType,
 				                            '_loadProgressively-3: %i tasks' % tasks['count'],
 				                            tm, time_load=time_load,
 				                            print_=PRINT_TIMING_OH_YEAH)
@@ -240,7 +240,7 @@ class GridLoader(object):
 				# inject tasks
 				parent.inject_column('tasks', tasks['tasks_by_entity'])
 
-				tm, time_build, message = PRTIME('loadProgressive injected tasks', self.pageType,
+				tm, time_build, message = PRTIME('bgLoad injected tasks', self.pageType,
 				                                 'inject %i tasks' % tasks['count'], tm, time_build=time_build)
 				self._loadlog(message)
 
@@ -311,7 +311,7 @@ class GridLoader(object):
 			return
 
 		if LOAD_LOGGING:
-			tm, time_load, message = PRTIME('loadProgressive versions', self.pageType,
+			tm, time_load, message = PRTIME('bgLoad versions', self.pageType,
 			                                'fetch %i versions'  % len(versions),
 			                                tm, time_load=time_load,
 			                                print_=PRINT_TIMING_OH_YEAH)
@@ -325,7 +325,7 @@ class GridLoader(object):
 			parent.inject2(thumbnails)
 
 			parent.inject_column('version_latest', versions)
-			PRTIME('loadProgressive versions inject 1', self.pageType,
+			PRTIME('bgLoad versions inject 1', self.pageType,
 			       'inject %i versions'  % len(versions), tm, time_build=time_build)
 		else:
 			raise Exception('okay, gottit')
@@ -345,7 +345,7 @@ class GridLoader(object):
 				else:
 					shots_by_id[shot_id]['_thumbnail'] = 'no damn version'
 
-				PRTIME('loadProgressive versions inject 2', self.pageType,
+				PRTIME('bgLoad versions inject 2', self.pageType,
 				       'inject %i versions'  % len(versions), tm, time_build=time_build)
 			self._log.info(message)
 
