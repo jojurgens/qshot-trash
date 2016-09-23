@@ -114,7 +114,7 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 	    #'prod_shot':     entry['shot_code'],
 	    #'label':         UUID,
 			'groups':        'rvio',
-			'omitgroups':    ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+			'omitgroups':    'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
 			'kind':          'rvio',
 			'notes':         '\n'.join([x['movie'] for x in entries]),
 	    #'hosts': 'rb25,Stasjon78',
@@ -153,7 +153,7 @@ def submit_rvio_to_qube(projectname, cmd):
 	    'name': '%s-%s-(rvio)' % (projectname, name),
 	    'cpus':         1, # ?
 	    'groups':       'rvio',
-	    'omitgroups':   ['sm','hq'][projectname=='solan2'],# yeah yeah watev
+	    'omitgroups':   'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
 	    'prototype':    'cmdline',
 	    'priority':     20,
 	    'reservations': 'host.processors=1+,global.rvio=1',

@@ -308,6 +308,7 @@ def submit_nuke(nukefile = '',
 
 	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
 	               else 'sm')
+	_omitgroups = 'sm'
 	for i in (1,2): # why running this twice?
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
