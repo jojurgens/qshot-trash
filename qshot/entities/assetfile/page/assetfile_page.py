@@ -280,13 +280,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			img = row['path']
 			if Path(img).filetype != 'image':
 				continue
-			if img==sel['path']:
+			if row['path']==sel['path']:
 				startAt = len(images)
-			images.append(img)
+			images.append(row)
 
-		import qshot.qt.imageviewer as imageviewer
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		self.__debug('load %i images in ImageViewer' % len(images))
-		imageviewer.load(self, self, images, startAt)
+		viewer.load(self, self, images, startAt)
 
 ##	def _load_imageViewer(self, images, startAt):
 ##		if not self.imageViewer:

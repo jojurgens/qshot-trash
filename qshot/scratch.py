@@ -27,6 +27,17 @@ import qshot.icons2 as qicons2
 
 
 
+def setGalleryStatus(self, status):
+	print status
+	self.DICT = self.__dict__
+	parent = self.parent()
+	parent.DICT = parent.__dict__
+	currentEntity = parent.currentEntity
+	import qshot.sql.model as m
+	record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
+
+	self.signal_setStatus.emit(status.code, 0)
+
 
 if 1:
 	def CompleterDelegate_createEditor(self, parent, option, index):
