@@ -148,9 +148,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	_config_overrides = {}
 	_defaults = {}
 	_column_config = None
-	_PAGE_IDS = {}
 	_loadManagerClass = LoadManager
-	_PAGES_BY_NAMES = {}
 
 	# def _setCustomTabOrder(self):
 	# def focused(self):
@@ -180,6 +178,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			self.APP = MEGA
 		else:
 			self.APP = qshot._get_app_from_parent(parent)
+		page_key = self.page_type
 
 		if app_id and app_id != self.APP.__id__:
 			raise qshot.ArgumentError('app_id')
@@ -190,14 +189,14 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		isinstance(self.APP, qshot.application.QshotApp) # WingIDE
 		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
-		self._PAGE_IDS[len(self._PAGE_IDS)] = self
-		self._PAGE_ID = len(self._PAGE_IDS)
 		self._parentPage = parentPage
 		self._initial_load_done = False
 		self._loadManager  = self._loadManagerClass(self)
 		self._pageWindows = {}
 
 		self._setObjectName(project, projectname, widget_name)
+		self._setPageId(projectname)
+		self.APP.PAGES_COMPLETE[self._pageId] = self
 
 		if not app_id:
 			raise ValueError('app_id')
@@ -523,15 +522,27 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	def _setObjectName(self, project, projectname, widget_name):
 		if project:
 			self._NAME = '%s-%s' % (projectname, self.page_type)
+			pageId = [self.page_type, projectname]
 		else:
 			self._NAME = 'x-%s' % (self.page_type)
-		#if widget_name:
-		#	print 'widget_name passed',widget_name
+			pageId = [self.page_type, None]
 
-		if self._NAME in self._PAGES_BY_NAMES:
-			print 'widget name %s already registered'
-		else:
-			self._PAGES_BY_NAMES[self._NAME] = self
+		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+		                if x[0]==pageId[0] and x[1]==pageId[1]]
+		pageId.append(len(siblingPages))
+		self._pageId = tuple(pageId)
+		self.APP.PAGES_COMPLETE[self._pageId] = self
+
+	def _setPageId(self, projectname=None):
+		if not projectname:
+			self
+		pageId = [self.page_type, projectname]
+		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+		                if x[0]==pageId[0] and x[1]==pageId[1]]
+		pageId.append(len(siblingPages))
+		self._pageId = tuple(pageId)
+		return self._pageId
+
 
 	def objectName(self):
 		return self._NAME
@@ -936,11 +947,11 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		selected = selected[0]
 		page_or_tab = ['page','subtab'][self.sub_tabs is not None]
 		self.LOAD_ID = '%s/%i(%s) %s/%s/%s %s' % (self.config_page['page_type'],
-		                                       self._PAGE_ID, page_or_tab,
-		                                       selected['entity_type'],
-		                                       selected['id'],
-		                                       selected['code'],
-		                                       datetime.datetime.now())
+		                                          self._pageId, page_or_tab,
+		                                          selected['entity_type'],
+		                                          selected['id'],
+		                                          selected['code'],
+		                                          datetime.datetime.now())
 
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
@@ -1395,7 +1406,8 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
 			if self.isSubTab():
-				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take'):
+				if what in ('copyLink','popupMessage', 'show_info_popup', 'import_take',
+				            'set_task_value'):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
 				else:
