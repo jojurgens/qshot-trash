@@ -234,6 +234,9 @@ class QshotApp(_qshot_core.Application):
 		"""Set value on given column on one or many rows"""
 		return self.api.set_value(entity_type, ids, key, value)
 
+	def set_task_value(self, link_type, link_id, step, **kwargs):
+		return self.api.set_task_value(link_type, link_id, step, **kwargs)
+
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
 
@@ -429,3 +432,18 @@ class ApiConnector(object):
 		kwargs['_secret_arg'] = '3jkedjeie'
 		return find.find(*args, **kwargs)
 
+	def set_task_value(self, link_type, link_id, step, **kwargs):
+		from qshot.sql.model import Task
+		link_column = getattr(Task, link_type.lower()+'_id')
+		tasks = Task.find(link_column==link_id, Task.step==step)
+		if not tasks:
+			import qshot.api.task as api_task
+			task = api_task.create({'entity_type': link_type, 'id': link_id},
+			                       step = step, **kwargs)
+			return [task]
+		else:
+			for t in tasks:
+				for k,v in kwargs.items():
+					setattr(t, k, v)
+			tasks[0].commit()
+			return tasks

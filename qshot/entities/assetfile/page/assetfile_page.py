@@ -307,6 +307,21 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		text = super(Page, self).get_info()
 		return text.replace('assetfile', 'item')
 
+	def _command_delegator(self, what, args):
+		#self.__log.debug(what)
+		if what=='set_task_value':
+			self._set_task_value(**args)
+		else:
+			super(Page, self)._command_delegator(what, args)
+
+	def _set_task_value(self, **kwargs):
+		#super(Page, self)._command_delegator('set_task_value', kwargs)
+		saved_tasks = self.APP.set_task_value(**kwargs)
+		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
+			page = self.HACKSHIT_EntityTabWidget_Page
+			page.GRID.inject_task(saved_tasks, kwargs['step'], 'status', kwargs['status'])
+			page.view2().model().layoutChanged.emit()
+
 
 if __name__=='__main__':
 	from qshot.sql.model import Assetfile

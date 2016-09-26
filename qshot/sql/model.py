@@ -1202,6 +1202,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
+			if not isinstance(value, basestring):
+				if isinstance(value, dict):
+					value = value['code']
+				elif hasattr(value, 'code'):
+					value = value.code
+				else:
+					raise TypeError('step - expected string')
 			value = value.lower()
 		return value
 
