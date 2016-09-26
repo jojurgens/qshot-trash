@@ -67,7 +67,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.addSeparator()
 
-		self.makeAction('View', lambda x: view(self))
+##		self.makeAction('View', lambda x: view(self))
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
 		                icon=qicons.filetypes.folder)
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
@@ -227,9 +227,9 @@ def view(self):
 			startAt = i
 		images.append(img)
 
-	import qshot.qt.imageviewer as imageviewer
-	self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-	                                     closeOnEscapePressed=True)
+	import qshot.entities.assetfile.page.gallery_viewer as imageviewer
+	self.imageViewer = imageviewer.MainWindow(self, images, startAt,
+	                                          closeOnEscapePressed=True)
 	self.imageViewer.show()
 
 

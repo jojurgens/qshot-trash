@@ -775,6 +775,8 @@ class ImageViewer(QtGui.QFrame):
 
 import qshot.qt.qthelpers as qth
 class ToolBar(QtGui.QToolBar):
+	wheelChange = QtCore.pyqtSignal(int)
+
 	def __init__(self, parent, viewer, mainWindow=None):
 		super(ToolBar, self).__init__(parent)
 		self._mainWindow = mainWindow
@@ -785,15 +787,20 @@ class ToolBar(QtGui.QToolBar):
 		self.setMaximumHeight(30)
 		if self._mainWindow:
 			self._addQshotButton()
+			self.addSeparator()
 		self._addNavButtons()
+		self.addSeparator()
+		self._addZoomButtons()
 
 	def _addNavButtons(self):
 		viewer = self._viewer
 		parent = self.parent()
 		qth.makeAction(self, 'Previous', lambda: parent.switchImage(0), ICONDIR+'previous.png', 'Select previous image (use scroll wheel to browse images quickly)')
 		qth.makeAction(self, 'Next', lambda: parent.switchImage(1),     ICONDIR+'next.png',     'Select next image (use scroll wheel to browse images quickly)' )
-		self.addSeparator()
 
+	def _addZoomButtons(self):
+		viewer = self._viewer
+		parent = self.parent()
 		qth.makeAction(self, 'Zoom In',  viewer.zoomIn,  ICONDIR+'zoom_in.png',  'Zoom In - Shortcut: +, or drag image with right mouse button')
 		qth.makeAction(self, 'Zoom Out', viewer.zoomOut, ICONDIR+'zoom_out.png', 'Zoom In - Shortcut: -, or drag image with right mouse button')
 		qth.makeAction(self, 'Actual Size', viewer.actualSize, None, 'Shortcut: A')
@@ -811,6 +818,9 @@ class ToolBar(QtGui.QToolBar):
 		butt.clicked.connect(lambda: parent._restoreMainWindow())
 		butt.setStyleSheet(qshot.configg.gui.blueButton)
 		self.addWidget(butt)
+
+	def wheelEvent(self, wheelEvent):
+		self.wheelChange.emit((1,0)[wheelEvent.delta()>0])
 
 
 class MainWindow(QtGui.QWidget):
@@ -836,9 +846,7 @@ class MainWindow(QtGui.QWidget):
 		self.setLayout(layout)
 
 		self.readSettings()
-
-		self._imageViewer = ImageViewer(self, self.imagePath(startAt), "View 1",
-		                                parentedToMainWindow=mainWindow is not None)
+		self._buildImageViewer(startAt)
 		self._addToolBar()
 
 		self.setWindowTitle(os.path.basename(self.imagePath(startAt)))
@@ -849,6 +857,7 @@ class MainWindow(QtGui.QWidget):
 		self._imageViewer.transformChanged.connect(self.transformChanged)
 		self._imageViewer.scrollChanged.connect(self.scrollChanged)
 		self._imageViewer._view.wheelChange.connect(self.switchImage)
+		self.toolbar.wheelChange.connect(self.switchImage)
 
 		#self.
 		#self._imageViewer.enableScrollBars(True)
@@ -860,11 +869,9 @@ class MainWindow(QtGui.QWidget):
 		self.eventCounter = 0
 		self._imageViewer.enableHandDrag(True)
 
-	def imagePath(self, num):
-		img = self.images[num]
-		if isinstance(img, basestring):
-			return img
-		return img['path']
+	def _buildImageViewer(self, startAt):
+		self._imageViewer = ImageViewer(self, self.imagePath(startAt), "View 1",
+		                                parentedToMainWindow=self._mainWindow is not None)
 
 	# ------------------------------------------------------------------
 	def _attachToMainWindow(self):
@@ -886,32 +893,36 @@ class MainWindow(QtGui.QWidget):
 		self._mainWindow.gui.widget.hide()
 		self.show()
 
+	def imagePath(self, num):
+		img = self.images[num]
+		if isinstance(img, basestring):
+			return img
+		return img['path']
+
 	def setImage(self, path): # hmm
 		self._imageViewer.pixmap = QtGui.QPixmap(path)
 		self._imageViewer.fitToWindow(force=True)
 		self.setWindowTitle(os.path.basename(path))
 
 	def switchImage(self, direction):
-		num = 0
+		newImage = 0
 		if direction==0:
-			num = self.currentImage - 1
+			newImage = self.currentImage - 1
 		else:
-			num = self.currentImage + 1
+			newImage = self.currentImage + 1
 
-		if num > -1 and num < len(self.images):
+		if newImage > -1 and newImage < len(self.images):
 			#self._imageViewer.deleteLater()
-			self._imageViewer.pixmap = QtGui.QPixmap(self.imagePath(num))
-			#prinxt(num, self.imagePath(num))
-			self.currentImage = num
-			self.currentEntity = self.images[num]
-			self.setWindowTitle(os.path.basename(self.imagePath(num)))
-			print(self.currentEntity['ID'])
+			self._imageViewer.pixmap = QtGui.QPixmap(self.images[newImage])
+			#prinxt(newImage, self.images[newImage])
+			self.currentImage = newImage
+			self.setWindowTitle(os.path.basename(self.images[newImage]))
 
 	def jumpTo(self, num):
 		if num > -1 and num < len(self.images):
 			self.currentImage = num
-			self._imageViewer.pixmap = QtGui.QPixmap(self.imagePath(num))
-			self.setWindowTitle(os.path.basename(self.imagePath(num)))
+			self._imageViewer.pixmap = QtGui.QPixmap(self.images[num])
+			self.setWindowTitle(os.path.basename(self.images[num]))
 
 	@QtCore.pyqtSlot(list)
 	def sceneChanged(self, rects):

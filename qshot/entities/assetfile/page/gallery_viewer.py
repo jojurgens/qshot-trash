@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -5,9 +6,90 @@ import qshot.qt.imageviewer as imageviewer
 import qshot.config_tasks as config_tasks
 
 class MainWindow(imageviewer.MainWindow):
+	def __init__(self, *args, **kwargs):
+		super(MainWindow, self).__init__(*args, **kwargs)
+		self._STATUS_CHANGED = []
+		self._doSetImage_2016(kwargs['startAt'])
+
+	def _buildImageViewer(self, startAt):
+		self._imageViewer = imageviewer.ImageViewer(self, '', "View 1",
+		                                            parentedToMainWindow=True)
 
 	def _addToolBar(self):
 		self.toolbar = ToolBar(self, self._imageViewer, self)
+
+	def imagePath(self, num):
+		img = self.images[num]
+		if isinstance(img, basestring):
+			return img
+		return img['path']
+
+	def switchImage(self, direction):
+		num = 0
+		if direction==0:
+			num = self.currentImage - 1
+		else:
+			num = self.currentImage + 1
+
+		if num > -1 and num < len(self.images):
+			#self._imageViewer.deleteLater()
+			self._doSetImage_2016(num)
+
+	def jumpTo(self, num):
+		if num > -1 and num < len(self.images):
+			self._doSetImage_2016(num)
+
+	def _doSetImage_2016(self, num):
+		self.currentImage = num
+		self.currentEntity = self.images[num]
+
+		imageFormats = map(str, QtGui.QImageReader.supportedImageFormats())
+		path = self.imagePath(num)
+		ext = os.path.splitext(path)[-1][1:]
+		if ext.lower() not in imageFormats or self.currentEntity['format']=='imseq':
+			pix1 = QtGui.QPixmap("S:\pipeline\qshot_storage2\misc\placeholders\gallery_fileformat.jpg")
+			pix2 = QtGui.QPixmap(self.currentEntity['thumbnail']['thumbnail_path'])
+			painter = QtGui.QPainter(pix1)
+			scale = 1.5
+			painter.drawPixmap(30, 30,
+			                   (pix2.width() * scale) +30,
+			                   (pix2.height() * scale) +30,
+			                   pix2)
+			painter.end()
+			self._imageViewer.pixmap = pix1
+		else:
+			self._imageViewer.pixmap = QtGui.QPixmap(path)
+		#prinxt(num, self.imagePath(num))
+		self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
+		name = os.path.basename(self.imagePath(num))
+		#self.setWindowTitle(name)
+		if self._mainWindow:
+			self._mainWindow.setStatusTip(name)
+			self._mainWindow.setWindowTitle(name)
+		#print(self.currentEntity['ID'])
+
+	def hideEvent(self, event):
+		super(MainWindow, self).hideEvent(event)
+		if self._mainWindow:
+			self._mainWindow.setWindowTitle(self._mainWindow._windowTitle)
+			if self._STATUS_CHANGED:
+				app = qshot._get_app_from_parent(self)
+				app.page().reloadGrid()
+			self._STATUS_CHANGED = []
+
+	def openFile(self, rv=False):
+		import qshot.scratch
+		reload(qshot.scratch)
+		launch, path = qshot.scratch.openFileComand2016(self.currentEntity, rv=rv,
+		                                                force_external_app=True)
+		if launch=='missing':
+			import qshot.gui.widgets.filepath_widgets as filepath_widgets
+			filepath_widgets.show_missing_file_warning(self, path,
+			                                           self.currentEntity['format'],
+			                                           showing_cache=False)
+
+
+
 
 class ToolBar(imageviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
@@ -16,35 +98,53 @@ class ToolBar(imageviewer.ToolBar):
 		if self._mainWindow:
 			self._addQshotButton()
 		self._addNavButtons()
+		self.addSeparator()
 		self._addQshotButtons()
+		self._addZoomButtons()
 
 	def _addQshotButtons(self):
 		statuses = config_tasks.GALLERY_STATUSES
-		spacer = QtGui.QWidget(self)
-		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,
-		                     QtGui.QSizePolicy.Expanding)
-		self.addWidget(spacer)
 		self._statusActions = {}
 		for status, shortcut in (('ign','i'), ('rev','t'),('view','v'),
-		                         ('vwd','d'),('apr','a')):
+		                         ('vwd','d'),('rej','x'), ('apr','a')):
 			status = statuses[status]
-			tooltip = status.name + ' (Alt+%s)' % shortcut.capitalize()
+			tooltip = status.name
+			#tooltip = status.name + ' (Alt+%s)' % shortcut.capitalize()
 			self._statusActions[status.code] = \
 			    qth.makeAction(self, status.name,
-			                   lambda st=status: self.setStatus(status),
-			                   status.icon, tooltip=tooltip, checkable=True)
+			                   lambda x, st=status: self.setStatus(st),
+			                   status.icon,
+			                   tooltip=tooltip,
+			                   checkable=True,
+			                   shortcut = 'Alt+%s' % shortcut)
 		self._statusActions['rev'].setChecked(True)
 		self._actionGroup = QtGui.QActionGroup(self)
 		for st in self._statusActions.values():
 			self._actionGroup.addAction(st)
-		self.setStyleSheet("""
-		QToolButton:checked {background-color:rgb(100,100,100)}""")
+		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
+		spacer = QtGui.QWidget(self)
+		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
+		self.addWidget(spacer)
+
+		qth.makeAction(self, 'Open', lambda *x: self._mainWindow.openFile(),
+		               icon=None, tooltip='Open in default Application. Shortcut: V', shortcut='v')
+		qth.makeAction(self, 'Rv', lambda *x: self._mainWindow.openFile(rv=True),
+		               icon=None, tooltip='Open in Rv. Shortcut: R', shortcut='r')
+
+	def setCheckedStatusButton(self, status):
+		if not status:
+			for ac in self._statusActions.values():
+				ac.setChecked(False)
+		else:
+			if not isinstance(status, basestring):
+				status = status['code']
+			self._statusActions[status].setChecked(True)
 
 	def setStatus(self, status):
 		import qshot.scratch
 		reload(qshot.scratch)
+		self.setCheckedStatusButton(status)
 		qshot.scratch.setGalleryStatus(self, status)
-
 
 
 
@@ -55,7 +155,8 @@ if imageviewer.PARENT_TO_MAIN_WINDOW:
 		app = qshot._get_app_from_parent(parent)
 		window = app.window
 		if not hasattr(window, '_imageViewer'):
-			imageViewer = MainWindow(window, images, startAt,
+			imageViewer = MainWindow(window, images,
+			                         startAt = startAt,
 			                         mainWindow = window,
 			                         closeOnEscapePressed=closeOnEscapePressed,
 			                         launchNewOnDoubleClick=launchNewOnDoubleClick)

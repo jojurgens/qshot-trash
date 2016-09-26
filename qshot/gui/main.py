@@ -74,6 +74,7 @@ _LOGNAME = get_logname(__file__)
 
 class QshotWindow(qtwindow.MainWindow):
 	windowIcon = qicons.film.clapper_blue
+	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 
 	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
 
@@ -176,7 +177,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowTitle(self._windowTitle)
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')

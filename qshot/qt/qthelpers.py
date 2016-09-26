@@ -38,7 +38,7 @@ def makeAction2(parent, text, shortcut=None, icon=None, tip=None,
 
 def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
                checkable=False, checked=False, visible=True, actionGroup=None,
-               actionName = None):
+               actionName = None, shortcut = None):
 	action = QtGui.QAction(parent)
 	action._actionName = actionName
 	action.setText(label)
@@ -75,6 +75,9 @@ def makeAction(parent, label, callback=None, icon='', tooltip='', enabled=True,
 
 	if actionGroup:
 		actionGroup.addAction(action)
+
+	if shortcut:
+		action.setShortcut(shortcut)
 
 	parent.addAction(action)
 	return action

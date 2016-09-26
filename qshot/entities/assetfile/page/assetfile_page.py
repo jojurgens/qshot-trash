@@ -4,6 +4,7 @@ import os
 import subprocess
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
 import qshot.gui.pages.entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
@@ -243,7 +244,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def on_double_clicked(self, view, index):
-		from qshot import Path
 		if self.CONTROLLER.viewManager.currentViewType == 'gridView':
 			# dont show ImageViewer when double clicking editable cells
 			col = index.internalPointer().columnConfig(index)
@@ -254,39 +254,37 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		current_selection = self.get_selected_entities()
 		sel = current_selection[0]
 
-		if sel['format'] == 'document'\
-		   or (sel['format']=='movie' \
-		       and self.config_global['playback']['quicktime_in_rv']==False):
-			self.__debug('open file')
-			os.startfile(sel['path'])
+		import qshot.scratch
+		reload(qshot.scratch)
+		launch, path = qshot.scratch.openFileComand2016(sel, force_external_app=False)
+		if launch=='missing':
+			filepath_widgets.show_missing_file_warning(self.widget, path,
+			                                           sel['format'], showing_cache=False)
+			return
+		elif launch:
 			return
 
-		if str(sel['format']) in ('imseq','movie'):
-			self.__debug('start rv')
-			import qconfig.environment as qenv
-			rv = qenv.get_rv()
-
-			path = fix_paths.join_projectdir(sel['project'], sel['path_origin'])
-
-			if Path(path).exists():
-				subprocess.Popen('"%s" "%s"' % (rv, path))
-			else:
-				filepath_widgets.show_missing_file_warning(self.widget, path, sel['format'])
-				subprocess.Popen('"%s" "%s"' % (rv, sel['path']))
-			return
 
 		images, startAt = [], 0
 		for i, row in enumerate(self.GRID.ENTITY_LIST2):
 			img = row['path']
-			if Path(img).filetype != 'image':
-				continue
+			#if Path(img).filetype != 'image':
+			#	continue
 			if row['path']==sel['path']:
 				startAt = len(images)
 			images.append(row)
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		self.__debug('load %i images in ImageViewer' % len(images))
+
+##		self.sub_tabs._SAVE_HACKETI = {
+##		    'tabs_geo': self.sub_tabs.saveGeometry(),
+##		    'splitter': self.page_layout._splitter_center,
+##		    'splitter_geo': self.page_layout._splitter_center.saveGeometry(),
+##		    'splitter_state': self.page_layout._splitter_center.saveState(),}
+
 		viewer.load(self, self, images, startAt)
+		self.APP.window.settingsWrite()
 
 ##	def _load_imageViewer(self, images, startAt):
 ##		if not self.imageViewer:
@@ -311,7 +309,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 if __name__=='__main__':
-	from qshot import Path
 	from qshot.sql.model import Assetfile
 	#files = Assetfile.find(Assetfile.path.like('%/design/%'))
 

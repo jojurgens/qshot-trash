@@ -25,7 +25,55 @@ import qshot.icons2 as qicons2
 ##import qshot.qt.projexui.xmultitagedit as xmultitagedit
 ##class DelegateTagEditor(xmultitagedit.XMultiTagEdit)
 
+def openFileComand2016(entity, force_external_app=False, rv=False):
+	import os
+	import subprocess
+	from qshot import Path
+	import qshot.projectpaths.fix_paths as fix_paths
+	import qconfig.environment as qenv
 
+	path = Path(entity['path'])
+
+	if rv or str(entity['format']) == 'imseq':
+		rv = qenv.get_rv()
+		if str(entity['format']) == 'imseq':
+			path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+		if Path(path).exists():
+			if str(entity['format']) == 'imseq':
+				path = Path(path).splitnum('%', join=True)
+			print ('"%s" "%s"' % (rv, path))
+			subprocess.Popen('"%s" "%s"' % (rv, path))
+			return True, path
+		else:
+			return 'missing', path
+
+	elif entity['format'] == 'movie':
+		#path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])
+		if not path.exists():
+			if not entity['path_origin']:
+				return 'missing', path
+
+			path = Path(fix_paths.join_projectdir(entity['project'], entity['path_origin']))
+			if not path.exists():
+				return 'missing', path
+
+		for vlc in (r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
+		            r"S:\pipeline\programfiles\video\VideoLAN\vlc.exe"):
+			if Path(vlc).exists():
+				#--fullscreen
+				cmd = '"%s" "%s" --loop' % (vlc, unicode(path).replace('/','\\'))
+				#bat = Path().tempfile('qshot_vlc', '.bat').write(cmd)
+				process = subprocess.Popen(cmd)
+				print cmd
+				#prinxt process.communicate()
+				#bat.remove()
+				return True, path
+
+	elif force_external_app:
+		os.startfile(path)
+		return True, path
+
+	return False, path
 
 def setGalleryStatus(self, status):
 	print status
@@ -33,10 +81,12 @@ def setGalleryStatus(self, status):
 	parent = self.parent()
 	parent.DICT = parent.__dict__
 	currentEntity = parent.currentEntity
+	currentEntity['status'] = status
 	import qshot.sql.model as m
 	record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
-
+	record.status = status.code
 	self.signal_setStatus.emit(status.code, 0)
+	self._mainWindow._STATUS_CHANGED.append([currentEntity['id'], status])
 
 
 if 1:
