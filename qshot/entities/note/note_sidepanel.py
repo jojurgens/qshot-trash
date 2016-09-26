@@ -58,7 +58,7 @@ class NoteWidget(note_widgets._NoteWidget):
 		self.DICT = self.__dict__
 		self.widgets = sdict()
 		self.state = ''
-		self.linked_entity = None
+		#self.context.entity = None
 		self.DEMO = DEMO
 		self.config_page = config_page
 
@@ -72,10 +72,6 @@ class NoteWidget(note_widgets._NoteWidget):
 	def __LOAD(): pass
 
 	def load(self, context):
-		"""Renamed from PANEL_load_notes
-
-		ONLY called by entity_page.LoadManager.loadNotes()
-		"""
 		self._log.info('LOAD %s' % context)
 
 		# Check visibility state of panel. If it's been hidden because
@@ -114,11 +110,19 @@ class NoteWidget(note_widgets._NoteWidget):
 		if notes:
 			self.GRID.load_notes(notes)
 		else:
-			self.box.clearNoteEdit(self.box)
+			self.box.clearNoteEdit()
 			self.GRID.load_notes([])
 			self.box.set_create_note_mode('no_notes', 'NoteWidget.load 2')
 			#self.showhide_all('load>clear')
 		self.box.gui.f_task_id.setText(str(context['id']))
+
+	@property
+	def context(self):
+		return self.NoteApp.context
+
+	def notes(self):
+		return self.NoteApp.context.notes(self.showClosed())
+
 
 	def _setHeaderTitle(self, link_type, linked_entity):
 		self._log.debug2('')
@@ -140,15 +144,13 @@ class NoteWidget(note_widgets._NoteWidget):
 			                                      linked_entity['code']))
 
 
-	def notes(self):
-		return self.NoteApp.context.notes(self.showClosed())
 
 	def __actions(self): pass
 
 	def add_note(self):
 		"""Set gui mode to CreateNew (hide some and show other widgets)"""
 		self._log.debug('')
-		if not self.isVisible() or self.width() < 40 and not self.linked_entity:
+		if not self.isVisible() or self.width() < 40 and not self.context.entity:
 			QtGui.QMessageBox.warning(self, "This is a stupid bug",
 			                          'Note panel not visible',
 			                          QtGui.QMessageBox.Ok)
@@ -163,7 +165,7 @@ class NoteWidget(note_widgets._NoteWidget):
 						               QtGui.QMessageBox.Ok)
 			return
 
-		if not self.linked_entity:
+		if not self.context.entity:
 			typ = self.config_page['page_type'].lower()
 			a_an = ('a','an')[any([typ.startswith(x) for x in ('a','e','i','o')])]
 			QtGui.QMessageBox.critical(self, "Nothing selected",
@@ -172,8 +174,8 @@ class NoteWidget(note_widgets._NoteWidget):
 			return
 
 		self.headerWidget.titleLabel.setText(
-			"Create Note on %s \n'%s'" % (self.linked_entity['entity_type'],
-				                          self.linked_entity['code']))
+			"Create Note on %s \n'%s'" % (self.context.entity['entity_type'],
+				                          self.context.entity['code']))
 
 		view = self.GRID.view()
 		view.blockSignals(True)

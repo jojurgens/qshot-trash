@@ -455,9 +455,9 @@ class EntityPage_Gui(object):
 			config_page = self.config_page
 
 		import qshot.entities.note.note_application as note_application
-		note_application.NoteGuiApp(config_page = config_page,
-		                            parent_app = None,
-		                            widget = None)
+		self.noteApp = note_application.NoteGuiApp(config_page = config_page,
+		                                           parent_app = None,
+		                                           widget = None)
 		self.note_widget = self.noteApp.build(self.widget)
 		#note_sidepanel.NoteWidget(self.APP, config_page, self.APP)
 		loggers.time_build(tm, 'note widget')

@@ -75,8 +75,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self._connectSignals()
 
 	@property
-	def linked_entity(self):
-		return self.NoteApp.context.entity
+	def context(self):
+		return self.NoteApp.context
 
 
 	def _connectSignals(self):
@@ -178,7 +178,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui._row4_noteTextWidgets.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 		gui._frame_add_reply.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
-		_debugWidget(self, self.NoteApp)
+		if 'NoteDemoWindow' in str(self.parent().parent()):
+			_debugWidget(self, self.NoteApp)
 
 
 	def __copypaste(): pass
@@ -210,7 +211,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		if not state:
 			if self._note_values:
 				state = 'read_note'
-			elif self.linked_entity:
+			elif self.context.entity:
 				state = 'no_notes'
 			else:
 				state = 'no_entity'
@@ -639,8 +640,8 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 		else:
 			data.update({'author':    qshot.LoggedInUser.name.capitalize(),
-			             'link_type': self.linked_entity['entity_type'],
-			             'link_ids':  self.linked_entity['id'],
+			             'link_type': self.context.entity_type,
+			             'link_ids':  self.context['id'],
 			             'subject':   self.DADDY.newNoteBox.f_subject.text(),
 			             'content':   self.DADDY.newNoteBox.f_content.toPlainText(),
 			             'step':      gui.combo_step.get_value()})
@@ -693,7 +694,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 ##			self.DADDY.newNoteBox.f_subject.setFocus()
 		if creating_new:
 			self.DADDY.newNoteBox.f_subject.setFocus()
-			self._after_save_new_note()
+			self._after_save_new_note(creating_new)
 		else:
 			self.DADDY.set_focus_to_grid()
 
@@ -701,7 +702,59 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		self.JUST_SHUT_THE_FUCK_UP = False
 
 
-	def _after_save_new_note(self):
+	def _after_save_new_note(self, creating_new=None):
+		#def _reload_grid_after_save(self, creating_new, note, step):
+		"""
+		Add the note that was created to those displayed
+		TODO: Should use standardized inject method"""
+		self._log.info('')
+		current_notes = self.DADDY.GRID.ENTITY_LIST2
+		assert current_notes == self.contentsMargins
+		if creating_new:
+			# add new note to grid
+			if current_notes:
+				current_notes.append(note.extract())
+			else:
+				current_notes = [note.extract()]
+			self._note_values = current_notes[-1]
+		else:
+			for i, note_data in enumerate(current_notes):
+				if note_data['id'] == note.id:
+					current_notes[i] = note.extract()
+					self._note_values = current_notes[i]
+# Dec 2, 2015
+##		if self.is_note_page or self.config_page['page_type']=='Note':
+##		 reload notes in main grid
+##		self.DADDY.GRID.reload()
+##		self.signal_note_saved.emit([note.id], '_reload_grid_after_save')
+##	else:
+##			 reload notes sin Note Panel's grid
+##			if self.config_page['page_type']=='Note':
+##				self.signal_request_parentgrid_reload.emit(note.id)
+##			else:
+		self.DADDY.newNoteBox.reset()
+		self.DADDY.GRID.load_notes(current_notes, selectRows=[note.id])
+##		if not self.JUST_SHUT_THE_FUCK_UP:
+##			self.DADDY.GRID.select_rows_by_id([note.id])
+
+		if creating_new and not note.step:
+			self._highlightStepNotSet(note)
+
+
+		if step not in (None, -1):
+			# hide step warning if it happens to be showing
+			if self.popups['step']\
+			   and self.popups['step'].text()=='Warning: Pipeline step (task) not set':
+				self.popups['step'].hide()
+				self.popups['step'].deleteLater()
+				self.popups['step'] = None
+
+		# no need, this is done when self.DADDY.GRID.load_notes selects
+		# a note and signal is emitted:
+		##self.load_note_in_form(note.extract())
+
+	'''
+	def _after save new note(self, creating_new=None):
 		#def _reload_grid_after_save(self, creating_new, note, step):
 		"""
 		Add the note that was created to those displayed
@@ -750,7 +803,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		# no need, this is done when self.DADDY.GRID.load_notes selects
 		# a note and signal is emitted:
 		##self.load_note_in_form(note.extract())
-
+	'''
 
 	def _highlightStepNotSet(self, note):
 		self._log.debug('')
@@ -1130,7 +1183,7 @@ def _debugWidget(parent, app):
 
 	dbw.button_reload = parent.NoteApp.build_reload_button(dbw)
 	lay.addWidget(dbw.button_reload)
-
+	# parent.parent().parent() <qshot.gui.pages._stuff.EntityPage_mainWidget object at 0x0D1D87B0>
 	dbw.button_wing = parent.NoteApp.build_wing_button(dbw)
 	lay.addWidget(dbw.button_wing)
 

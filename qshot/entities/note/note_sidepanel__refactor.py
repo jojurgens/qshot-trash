@@ -49,17 +49,18 @@ class NewNoteBox(QtGui.QFrame):
 		self.f_content.setStyleSheet(_note.INPUT_WIDGETS_STYLE)
 
 
-	def reset(self, enable=None, caller=None):
+	def reset(self, enable=False, caller=None):
 		self._log.debug('caller=%s'%caller)
 		if self._disableReset:
 			return
 		f_subject = self.f_subject
 
-		enable = enable or self.notePanel.linked_entity is not None
+		context = self.notePanel.context
+		enable = enable or (context and context.entity is not None)
 
 		self.f_subject.setText('')
 		self.f_subject._currentValue = ''
-		self.f_subject.setEnabled(enable)
+		self.f_subject.setEnabled(True if enable else False)
 		self.f_subject.setPlaceholderText(['','Write Note...'][enable])
 		self.f_subject.setStyleSheet('')
 
