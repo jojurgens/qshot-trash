@@ -265,7 +265,7 @@ def submit_from_nuke(nukefile = '',
 	logfile = nukefile.replace('.nk','.log')
 	license = '-ix' if gui_license else '-x'
 	cmdline = [r'"{nuke_exe}" ',
-	           '-t -faen_i_helvete ',             # terminal only (no gui); if <script> is a .py file it will be executed
+	           '-t -m 8 ',             # terminal only (no gui); if <script> is a .py file it will be executed
 	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
 	           '--Pf "{logfile}"', # set filename to write performance profile to after render. This will turn on measurement of performance metrics
@@ -279,9 +279,8 @@ def submit_from_nuke(nukefile = '',
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
-
-		#'hosts':     'stasjon70',
 		'package' : {
+	        '-m':             8,
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
 		    'simpleCmdType':  'Nuke (cmdline)',
