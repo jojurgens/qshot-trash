@@ -33,9 +33,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    }
 	}
 
-	__debug = register_logger(_LOGNAME+'.Page').debug
-	__signal = register_logger(_LOGNAME+'.Page.signals').warn
-	__critical = register_logger(_LOGNAME+'.Page').critical
+	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		self.subtab = kwargs.pop('subtab', None)
@@ -56,7 +54,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	         caller='Assetfile-page',
 	         step='',
 	         LOAD_ID = 'not implemented'):
-		self.__critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
+		self.__log.debug("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
@@ -114,7 +112,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def	_set_toolbar(self):
-		self.__debug('')
+		self.__log.debug('')
 		toolbar = super(Page, self)._set_toolbar()
 		toolbar.signal_assetfile_filters_changed.connect(
 		    lambda: self.load(self.current_entities,
@@ -196,9 +194,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Nope, can\'t do, sorry')
 			return
 		try:
-			self.__signal(unicode(dropped))
+			self.__log.debug(unicode(dropped))
 		except:
-			self.__signal('')
+			self.__log.debug('')
 		# todo: receive cell or index?
 
 		if link_type=='Project':
@@ -250,7 +248,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			if col.editable or col.code=='path_origin':
 				return
 
-		self.__signal('%i/%i' % (index.row(),index.column()))
+		self.__log.debug('%i/%i' % (index.row(),index.column()))
 		current_selection = self.get_selected_entities()
 		sel = current_selection[0]
 
@@ -275,32 +273,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			images.append(row)
 
 		import qshot.entities.assetfile.page.gallery_viewer as viewer
-		self.__debug('load %i images in ImageViewer' % len(images))
-
-##		self.sub_tabs._SAVE_HACKETI = {
-##		    'tabs_geo': self.sub_tabs.saveGeometry(),
-##		    'splitter': self.page_layout._splitter_center,
-##		    'splitter_geo': self.page_layout._splitter_center.saveGeometry(),
-##		    'splitter_state': self.page_layout._splitter_center.saveState(),}
-
+		self.__log.debug('load %i images in ImageViewer' % len(images))
 		viewer.load(self, self, images, startAt)
 		self.APP.window.settingsWrite()
-
-##	def _load_imageViewer(self, images, startAt):
-##		if not self.imageViewer:
-##			import qshot.qt.imageviewer as imageviewer
-##
-##			self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-##				                                      closeOnEscapePressed=True)
-##			self.imageViewer.show()
-##		else:
-##			#self.imageViewer.jumpTo(startAt)
-##			self.imageViewer.images = images
-##			self.imageViewer.startAt = startAt
-##			self.imageViewer.jumpTo(startAt)
-##			self.imageViewer.raise_()
-##			self.imageViewer._imageViewer.fitToWindow(force=True)
-##			self.imageViewer.show()
 
 
 	def get_info(self):

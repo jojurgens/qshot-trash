@@ -1085,7 +1085,7 @@ class LinkedTasksTab(EntityTab):
 		extract = [e.extract() for e in records]
 		extract = config_tasks.sort_tasks_by_step(extract)
 		for i, e in enumerate(extract):
-			e['SORT_FIELD'] = i
+			e['SORT_FIELD'] = str(i)
 
 		if CONFIG.TASK_TOTAL:
 			from qshot.reader2 import QueryResult

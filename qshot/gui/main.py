@@ -910,12 +910,6 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-##		elif what=='copyLink':
-##			self.APP.copy_link(**args)
-##
-##		elif what=='pasteLink':
-##			self.APP.paste_link(**args)
-
 		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
 			page = self.page()
 			entities = page.ENTITY_LIST2
@@ -926,10 +920,6 @@ class QshotWindow(qtwindow.MainWindow):
 			page = self.page()
 			controller = page.CONTROLLER
 			headers, data, x = controller.copyData(setClipboard=False)
-##			import qshot.apps.print_list.export_excel as export_excel
-##			for row in data:
-##				for i, col in enumerate(row):
-##					row[i] = col[1:-1]
 
 			import qshot.commands
 			def callback(x):

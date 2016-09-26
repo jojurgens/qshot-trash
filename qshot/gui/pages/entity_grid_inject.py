@@ -93,6 +93,8 @@ class GridInject(object):
 
 	def inject_task(self, saved_tasks, step, key, value):
 		self.__debug('inject_task; %s %s %s (%s)' % (step, key, value, len(saved_tasks)))
+		if step and not isinstance(step, basestring):
+			step = str(step)
 		task_records = []
 		if self.page_type=='Task':
 			if key=='artist':
@@ -123,7 +125,7 @@ class GridInject(object):
 			# look for any new tasks
 			displayed_tasks = [t['id'] for t in e['tasks']]
 			for t in saved_tasks.values():
-				#if t['link_type']=='Shot':
+##				if t['link_type']=='Shot':
 				primary_key = t['link_type'].lower()+'_id'
 				entity = [e for e in self.ENTITY_LIST2 if e['id'] == t[primary_key]]
 				if entity:
