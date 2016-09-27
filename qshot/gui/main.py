@@ -134,6 +134,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self._shown = False
+		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
 		self.pasteBuffer = {}
 
 		# DEPRECATED
@@ -425,8 +426,10 @@ class QshotWindow(qtwindow.MainWindow):
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
-			if hasattr(self, '_imageViewer') and self._imageViewer.isVisible():
-				self._imageViewer._restoreMainWindow()
+			for k in ('gallery','note'):
+				imgViewer = self._imageViewers[k]
+				if imgViewer and imgViewer.isVisible():
+					imgViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
 
@@ -669,6 +672,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self.__debug('')
+		for k in ('gallery','note'):
+			imgViewer = self._imageViewers[k]
+			if imgViewer and imgViewer.isVisible():
+				imgViewer._restoreMainWindow()
+				event.ignore()
+				return
+
 		self.settingsWrite()
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()

@@ -63,15 +63,15 @@ class MainWindow(imageviewer.MainWindow):
 		self.toolbar.setCheckedStatusButton(self.currentEntity['status'])
 		name = os.path.basename(self.imagePath(num))
 		#self.setWindowTitle(name)
-		if self._mainWindow:
-			self._mainWindow.setStatusTip(name)
-			self._mainWindow.setWindowTitle(name)
+		if self._qshotWindow:
+			self._qshotWindow.setStatusTip(name)
+			self._qshotWindow.setWindowTitle(name)
 		#print(self.currentEntity['ID'])
 
 	def hideEvent(self, event):
 		super(MainWindow, self).hideEvent(event)
-		if self._mainWindow:
-			self._mainWindow.setWindowTitle(self._mainWindow._windowTitle)
+		if self._qshotWindow:
+			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
 			if self._STATUS_CHANGED:
 				app = qshot._get_app_from_parent(self)
 				app.page().reloadGrid()
@@ -93,14 +93,15 @@ class MainWindow(imageviewer.MainWindow):
 
 class ToolBar(imageviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
+
 	def build(self):
 		self.setMaximumHeight(30)
-		if self._mainWindow:
-			self._addQshotButton()
+		self._addQshotButton()
 		self._addNavButtons()
 		self.addSeparator()
 		self._addQshotButtons()
 		self._addZoomButtons()
+		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _addQshotButtons(self):
 		statuses = config_tasks.GALLERY_STATUSES
@@ -151,19 +152,22 @@ class ToolBar(imageviewer.ToolBar):
 
 
 if imageviewer.PARENT_TO_MAIN_WINDOW:
-	def load(parent, owner, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
+	def load(parent, images, startAt, closeOnEscapePressed=True, launchNewOnDoubleClick=False):
 		app = qshot._get_app_from_parent(parent)
-		window = app.window
-		if not hasattr(window, '_imageViewer'):
-			imageViewer = MainWindow(window, images,
+		qshotWindow = app.window
+		import time;tm = time.time()
+		qshotWindow._imageViewers['gallery'] = None
+		if not qshotWindow._imageViewers['gallery']:
+			imageViewer = MainWindow(qshotWindow, images,
 			                         startAt = startAt,
-			                         mainWindow = window,
+			                         qshotWindow = qshotWindow,
 			                         closeOnEscapePressed=closeOnEscapePressed,
 			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
 			imageViewer._attachToMainWindow()
-			window._imageViewer = imageViewer
+			qshotWindow._imageViewers['gallery'] = imageViewer
+			print('------------------------IMAGEVIEWER', round(time.time()-tm, 3))
 		else:
-			imageViewer = window._imageViewer
+			imageViewer = qshotWindow._imageViewers['gallery']
 			#self.imageViewer.jumpTo(startAt)
 			imageViewer.images = images
 			imageViewer.startAt = startAt
