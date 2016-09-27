@@ -24,6 +24,9 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 
 
 def set_value(entity_type, ids, key, value, _secret_arg=None):
+	if entity_type=='Version' and key=='errors':
+		key = '_errors' # fuckit
+
 	if _secret_arg != '3jkedjeie':
 		print 'api.requedst.select called' # breakpoint 2016-03-12
 	assert isinstance(entity_type, basestring), 'entity_type: expected string'
@@ -40,6 +43,9 @@ def set_value(entity_type, ids, key, value, _secret_arg=None):
 
 def _set_single_value(entity_type, entity_id, key, value):
 	__debug(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
+	if entity_type=='Version' and key=='errors':
+		key = '_errors' # fuckit
+
 	#print(u'_set_single_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
@@ -61,6 +67,8 @@ def _set_multi_value(entity_type, ids, key, value):#, append=False, separator=''
 	``append`` adds to string or adds entities etc"""
 	__debug(u'set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
 	#print('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+	if entity_type=='Version' and key=='errors':
+		key = '_errors' # fuckit
 
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
