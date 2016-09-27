@@ -86,11 +86,16 @@ def get_version_summary2(v):
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
+
+	newest = oldest = 'ERROR'
+	if v['oldest']:
+		oldest = v['oldest'].strftime('%b %d, %y')
+	if v['newest']:
+		newest = v['newest'].strftime('%b %d, %y')
 	summary_dates = [
                 table_row('Age', v['_html_summary_data']['age']),
-                table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y')),
-                table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'))
-                ]
+                table_row('Oldest', '%s' % oldest),
+                table_row('Newest', '%s' % newest)]
 	v['_html_summary_dates'] = '<table>%s</table>' % '\n'.join(summary_dates)
 
 	return v

@@ -687,7 +687,8 @@ def save_versions(projectdir,
 			   and v.dates['newest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
-			elif db_version.newest and str(v.dates['newest']).split('.')[0] != str(db_version.newest):
+			elif not db_version.newest \
+			     or v.dates['newest'] != db_version.newest:
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
 				#pr int str(v.dates['newest']).split('.')[0] , str(db_version.newest)
@@ -698,9 +699,10 @@ def save_versions(projectdir,
 			   and v.dates['oldest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
 				if '#6:Wrong Date' not in version_args['_errors']:
 					version_args['_errors'].append('#6:Wrong Date')
-			elif str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
+			elif not db_version.oldest \
+			     or v.dates['oldest'] != db_version.oldest:
 				db_version.oldest = v.dates['oldest']
-				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
+				#str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 				UPDATES.append(('oldest', v.dates['oldest']))
 
 		if 'solan2' not in v.path_base:
