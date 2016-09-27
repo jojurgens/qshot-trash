@@ -5,6 +5,18 @@ released:2016-09-13
 
 ==================================================
 
+2.6.3 b-f
+* SQL set Version._errors hack
+* That FUCKING date error on Elias as well - fix for preserving dates
+* Cheap G/W drive hack
+* Hakke scan folders detect date errors
+* Swallow thumbnail errors
+* Improve/repair Jump to ShotList comand - just use custom search
+* Hakkebakke file date error - only play by step and sort by name, not newest
+* rotate90 denoise takes
+* Take version scanning had died
+
+
 2.6.3
 
 Restored, upgraded CutPage

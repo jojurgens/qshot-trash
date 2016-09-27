@@ -278,6 +278,8 @@ def get_paths(projectname = '',
 	args['nuke_comp_template']    = "G:/hakkebakke/footage/templates/hakkebakke_comp_template_v001.nk"
 
 	for k,v in args.items():
+		if isinstance(v, basestring) and '.dgn' in v and 'G:' in v:
+			args[k] = v.replace('G:','W:')
 		if isinstance(v, str) and '/' in v:
 			args[k] = Path(v)
 
