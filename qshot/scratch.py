@@ -81,12 +81,12 @@ def setGalleryStatus(self, status):
 	parent = self.parent()
 	parent.DICT = parent.__dict__
 	currentEntity = parent.currentEntity
-	currentEntity['status'] = status
+	currentEntity['status'] = str(status)
 	import qshot.sql.model as m
 	record = m.Assetfile.find_one(m.Assetfile.id==parent.currentEntity['id'])
 	record.status = status.code
 	self.signal_setStatus.emit(status.code, 0)
-	self._mainWindow._STATUS_CHANGED.append([currentEntity['id'], status])
+	self._qshotWindow._STATUS_CHANGED.append([currentEntity['id'], status])
 
 
 if 1:

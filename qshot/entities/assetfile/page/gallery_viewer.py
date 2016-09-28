@@ -2,6 +2,8 @@ import os
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets as qtw
+import qshot.icons2 as qicons
 import qshot.qt.imageviewer as imageviewer
 import qshot.config_tasks as config_tasks
 
@@ -119,17 +121,23 @@ class ToolBar(imageviewer.ToolBar):
 			                   checkable=True,
 			                   shortcut = 'Alt+%s' % shortcut)
 		self._statusActions['rev'].setChecked(True)
+
 		self._actionGroup = QtGui.QActionGroup(self)
 		for st in self._statusActions.values():
 			self._actionGroup.addAction(st)
-		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
+
+		taskButton = qtw.PushButton(self, 'Set Task Status',
+		                            icon=qicons.shotgun.Task.getQIcon())
+
+
+
 		spacer = QtGui.QWidget(self)
 		spacer.setSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Expanding)
 		self.addWidget(spacer)
 
-		qth.makeAction(self, 'Open', lambda *x: self._mainWindow.openFile(),
+		qth.makeAction(self, 'Open', lambda *x: self._qshotWindow.openFile(),
 		               icon=None, tooltip='Open in default Application. Shortcut: V', shortcut='v')
-		qth.makeAction(self, 'Rv', lambda *x: self._mainWindow.openFile(rv=True),
+		qth.makeAction(self, 'Rv', lambda *x: self._qshotWindow.openFile(rv=True),
 		               icon=None, tooltip='Open in Rv. Shortcut: R', shortcut='r')
 
 	def setCheckedStatusButton(self, status):

@@ -36,6 +36,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
+		self.__log.debug('')
 		self.subtab = kwargs.pop('subtab', None)
 		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
 		self.current_entities = []
@@ -153,8 +154,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _taskpage_bugfix(self):
-		"""Dropping on Gallery panel in Task page is broken - and in diffenent
+		"""Dropping on Gallery panel in Task page is broken - and in different
 		ways too in 2x and 3. Not sure how it used to work"""
+		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
 			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
@@ -163,6 +165,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
+		self.__log.debug('')
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 

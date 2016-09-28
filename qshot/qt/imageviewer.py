@@ -824,7 +824,8 @@ class ToolBar(QtGui.QToolBar):
 
 class MainWindow(QtGui.QWidget):
 	"""Sample app to test the :class:`ImageViewer` class."""
-	closed = QtCore.pyqtSignal()
+	closed = QtCore.Signal()
+	signal_command = QtCore.Signal(str, object)
 
 	def __init__(self, parent, images, startAt=0,
 	             qshotWindow = None,

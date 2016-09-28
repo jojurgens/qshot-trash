@@ -502,7 +502,11 @@ def function_and_class_names_in_file(file_name):
             >>> refresh.function_and_class_names_in_file('foo.py')
             [], ['Foo', 'Bar']
     """
-    mod_ast = compiler.parseFile(file_name)
+    try:
+        mod_ast = compiler.parseFile(file_name)
+    except SyntaxError as err:
+        raise SyntaxError(file_name + ' - ' + str(err))
+
 
     class_names = []
     function_names = []

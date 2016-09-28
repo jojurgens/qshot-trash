@@ -206,6 +206,7 @@ def open_sourcefile(self, parentdir=False):
 
 class TaskStatusMenu(QtGui.QMenu):
 	signal_set_task_value = QtCore.Signal(dict)
+
 	def __init__(self, parent, selected):
 		super(TaskStatusMenu, self).__init__(parent)
 		self._selected = selected
