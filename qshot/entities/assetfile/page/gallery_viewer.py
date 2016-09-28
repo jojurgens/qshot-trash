@@ -6,6 +6,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.icons2 as qicons
 import qshot.qt.imageviewer as imageviewer
 import qshot.config_tasks as config_tasks
+import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 
 class MainWindow(imageviewer.MainWindow):
 	def __init__(self, *args, **kwargs):
@@ -19,6 +20,8 @@ class MainWindow(imageviewer.MainWindow):
 
 	def _addToolBar(self):
 		self.toolbar = ToolBar(self, self._imageViewer, self)
+#		self.toolbar.signal_set_task_value.connect(
+#	   	 	lambda x: self.signal_command.emit('set_task_value', x))
 
 	def imagePath(self, num):
 		img = self.images[num]
@@ -95,6 +98,7 @@ class MainWindow(imageviewer.MainWindow):
 
 class ToolBar(imageviewer.ToolBar):
 	signal_setStatus = QtCore.Signal(str, int)
+#	signal_set_task_value = QtCore.Signal(dict)
 
 	def build(self):
 		self.setMaximumHeight(30)
@@ -103,6 +107,8 @@ class ToolBar(imageviewer.ToolBar):
 		self.addSeparator()
 		self._addQshotButtons()
 		self._addZoomButtons()
+#		self.setStyleSheet("QToolButton:checked {background-color:rgb(200,100,100);"
+#		                   "                     border: 1px solid rgb:33,33,33)}")
 		self.setStyleSheet("QToolButton:checked {background-color:rgb(100,100,100)}")
 
 	def _addQshotButtons(self):
@@ -126,9 +132,11 @@ class ToolBar(imageviewer.ToolBar):
 		for st in self._statusActions.values():
 			self._actionGroup.addAction(st)
 
-		taskButton = qtw.PushButton(self, 'Set Task Status',
+		self._taskButton = qtw.PushButton(self, 'Set Task Status  ',
 		                            icon=qicons.shotgun.Task.getQIcon())
-
+		self._taskMenu = TaskStatusMenu(self, None)
+		self._taskButton.setMenu(self._taskMenu)
+		self.addWidget(self._taskButton)
 
 
 		spacer = QtGui.QWidget(self)
@@ -156,6 +164,11 @@ class ToolBar(imageviewer.ToolBar):
 		qshot.scratch.setGalleryStatus(self, status)
 
 
+class TaskStatusMenu(assetfile_menu.TaskStatusMenu):
+	def showEvent(self, event):
+		window = self.parent().parent()
+		self._selected = window.currentEntity
+		super(TaskStatusMenu, self).showEvent(event)
 
 
 
@@ -164,6 +177,7 @@ if imageviewer.PARENT_TO_MAIN_WINDOW:
 		app = qshot._get_app_from_parent(parent)
 		qshotWindow = app.window
 		import time;tm = time.time()
+		print('make new ImageViewer')
 		qshotWindow._imageViewers['gallery'] = None
 		if not qshotWindow._imageViewers['gallery']:
 			imageViewer = MainWindow(qshotWindow, images,
@@ -173,6 +187,8 @@ if imageviewer.PARENT_TO_MAIN_WINDOW:
 			                         launchNewOnDoubleClick=launchNewOnDoubleClick)
 			imageViewer._attachToMainWindow()
 			qshotWindow._imageViewers['gallery'] = imageViewer
+#			imageViewer.signal_command.connect(
+#			    lambda *x: qshotWindow._command_delegator(*x))
 			print('------------------------IMAGEVIEWER', round(time.time()-tm, 3))
 		else:
 			imageViewer = qshotWindow._imageViewers['gallery']
