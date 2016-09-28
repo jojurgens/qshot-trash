@@ -234,8 +234,10 @@ class QshotApp(_qshot_core.Application):
 		"""Set value on given column on one or many rows"""
 		return self.api.set_value(entity_type, ids, key, value)
 
-	def set_task_value(self, link_type, link_id, step, **kwargs):
-		return self.api.set_task_value(link_type, link_id, step, **kwargs)
+	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
+		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
+		if callback:
+			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
 
 	def find(self, *args, **kwargs):
 		return self.api.find(self, *args, **kwargs)
