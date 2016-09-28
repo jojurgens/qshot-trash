@@ -682,13 +682,23 @@ def save_versions(projectdir,
 			del(version_args['sequence'])
 
 		if v.dates['newest']: # str(v.dates['newest']).split('.')[0], str(db_version.newest)
-			if str(v.dates['newest']).split('.')[0] != str(db_version.newest):
+			if not db_version.__NEW__\
+			   and project.code=='elias'\
+			   and v.dates['newest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
+				if '#6:Wrong Date' not in version_args['_errors']:
+					version_args['_errors'].append('#6:Wrong Date')
+			elif db_version.newest and str(v.dates['newest']).split('.')[0] != str(db_version.newest):
 				db_version.newest = v.dates['newest']
 				UPDATES.append(('newest', v.dates['newest']))
 				#pr int str(v.dates['newest']).split('.')[0] , str(db_version.newest)
 
 		if v.dates['oldest']: # str(v.dates['oldest']).split('.')[0], str(db_version.oldest)
-			if str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
+			if not db_version.__NEW__\
+			   and project.code=='elias'\
+			   and v.dates['oldest'].date() in (dt.date(2016, 9, 26), dt.date(2016, 9, 27)):
+				if '#6:Wrong Date' not in version_args['_errors']:
+					version_args['_errors'].append('#6:Wrong Date')
+			elif str(v.dates['oldest']).split('.')[0] != str(db_version.oldest):
 				db_version.oldest = v.dates['oldest']
 				str(v.dates['oldest']).split('.')[0] , str(db_version.oldest)
 				UPDATES.append(('oldest', v.dates['oldest']))

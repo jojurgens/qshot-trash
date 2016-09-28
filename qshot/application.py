@@ -27,8 +27,7 @@ class QshotApp(_qshot_core.Application):
 		                    'tagCombo': {},
 		                    'tagListWidget': {}})
 		self.APPS = {'BatchGuiApp':[]}
-
-		self.reader = DataReader(self)
+		self.PAGES_COMPLETE = {}
 
 		# WingIDE helpers
 		import qshot.gui.main
@@ -239,6 +238,11 @@ class QshotApp(_qshot_core.Application):
 				return False
 		return True
 
+
+	def set_task_value(self, link_type, link_id, step, callback=None, **kwargs):
+		result = self.api.set_task_value(link_type, link_id, step, **kwargs)
+		if callback:
+			callback(result, link_type=link_type, link_id=link_id, step=step, **kwargs)
 	def load(self, *args, **kwargs):
 		return self.reader.load(*args, **kwargs)
 
@@ -590,6 +594,24 @@ class EntityWindow(QtGui.QMainWindow):
 	def shot(cls):
 		import qshot.entities.shot.page.shot_page as page
 		cls.launch(page.Page)
+
+class FuckYourFace:
+	def set_task_value(self, link_type, link_id, step, **kwargs):
+		from qshot.sql.model import Task
+		link_column = getattr(Task, link_type.lower()+'_id')
+		tasks = Task.find(link_column==link_id, Task.step==step)
+		if not tasks:
+			import qshot.api.task as api_task
+			task = api_task.create({'entity_type': link_type, 'id': link_id},
+			                       step = step, **kwargs)
+			return [task]
+		else:
+			for t in tasks:
+				for k,v in kwargs.items():
+					setattr(t, k, v)
+			tasks[0].commit()
+			return tasks
+
 
 if __name__=='__main__':
 	import time

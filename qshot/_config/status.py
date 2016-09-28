@@ -189,19 +189,19 @@ class Statuses(sdict):
 		weight = 666
 
 	_none = _NoneStatus()
-
-	_statuses_ = STATUS_CODES_NAMES
 	_projects = {}
 	_tasks = []
 	_inited = []
 
 	def __init__(self, statuses=None, version=1):
-
-		self._statuses = statuses or self.__class__._statuses_
+		self._statuses = statuses or self._default_statuses()
 		self._version = version
 
+	def _default_statuses(self):
+		return STATUS_CODES_NAMES
+
 	def _init(self):
-		statuses = self._statuses
+		statuses = self._default_statuses()
 		self._status_by_code, self._status_by_name, self._status_by_weight = {}, {}, []
 		for i, s in enumerate(statuses):
 			kwargs = len(s)==3 and s[2] or {}
@@ -233,7 +233,7 @@ class Statuses(sdict):
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
-		if not self._inited:
+		if not self._inited or '_status_by_code' not in self.__dict__: # some fucking bug
 			self._init()
 		if default is None:
 			default = self._none
@@ -243,17 +243,29 @@ class Statuses(sdict):
 
 
 class GalleryStatuses(Statuses):
-	_gallery_statuses = ['rev',
-	                     'view',
-	                     'vwd',
-	                     'apr',
-	                     'rej',
-	                     'ign']
-	def statuses(self):
-		statuses = []
-		for k in self._gallery_statuses:
-			statuses.append(STATUSES.get(k))
+	def _init(self):
+		super(GalleryStatuses, self)._init()
+
+	def _default_statuses(self):
+		statuses = ['rev',
+		            'view',
+		            'vwd',
+		            'apr',
+		            'rej',
+		            'ign']
+		statuses = [x for x in STATUS_CODES_NAMES if x[0] in statuses]
 		return statuses
+
+	def statuses(self):
+		if not self._inited:
+			self._init()
+		statuses = []
+		for code, name in self._statuses:
+			statuses.append(STATUSES.get(code))
+		return statuses
+
+	def __getitem__(self, key):
+		return self.get(key)
 
 import time
 ##STATUS_TOTAL_TIME = 0
@@ -438,7 +450,8 @@ def get_status_name_icon_weight(status, imgsrc=False):
 	return statusobj.name, status_icon, statusobj.weight
 
 if __name__=='__main__':
-
+	galsta = GalleryStatuses()
+	galsta['ign']
 	sta = get_statuses('Task','odd','projection')
 
 	task_statuses_knutsen  = get_statuses('Task', 'knutsen')

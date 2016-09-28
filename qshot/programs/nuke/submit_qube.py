@@ -181,6 +181,7 @@ def submit_from_nuke(nukefile = '',
                      submitted_from = '',
                      show_submit_gui = IS_NUKE,
                      show_result_dialog = False,
+                     gui_license = False,
                      UNITTEST = False):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
@@ -262,9 +263,10 @@ def submit_from_nuke(nukefile = '',
 ##	#"%(writeNodes_str)s -X "
 	# "S:/pipeline/programfiles/applications/Nuke9Current/Nuke9.0.exe" -t -x -m 1 -- QB_CONVERT_PATH(G:/hakkebakke/footage/q022.0/shots/q022.0_s012.0/comp/q022.0_s012.0_comp_v003_alv.nk)  QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP
 	logfile = nukefile.replace('.nk','.log')
+	license = '-ix' if gui_license else '-x'
 	cmdline = [r'"{nuke_exe}" ',
-	           '-t ',             # terminal only (no gui); if <script> is a .py file it will be executed
-	           '-x "{nukefile}"', # execute the script (rather than edit it)
+	           '-t -m 8 ',             # terminal only (no gui); if <script> is a .py file it will be executed
+	           '{license} "{nukefile}"', # execute the script (rather than edit it)
 	           '--X "{nukefile}"',
 	           '--Pf "{logfile}"', # set filename to write performance profile to after render. This will turn on measurement of performance metrics
 	           'QB_FRAME_START,QB_FRAME_END,QB_FRAME_STEP']
@@ -277,8 +279,6 @@ def submit_from_nuke(nukefile = '',
 		'name':      name,
 		'prototype': 'cmdrange',
 		'env':       env,
-
-		#'hosts':     'stasjon70',
 		'package' : {
 		    'executable':     nuke_exe,
 		    'cmdline':        cmdline,
@@ -294,6 +294,11 @@ def submit_from_nuke(nukefile = '',
 		    #'regex_outputPaths': r'Writing (.*) took [0-9.\-]+ seconds'
 		}
 	}
+	if gui_license:
+		qube_args['name'] += ' gui_license'
+		qube_args['prototype'] = 'pyCmdrange'
+		del(qube_args['package']['simpleCmdType'])
+
 	for k, v in qrender_config1.qube_defaults.items():
 		if k not in qube_args:
 			qube_args[k] = qrender_config1.qube_defaults[k]
@@ -301,11 +306,14 @@ def submit_from_nuke(nukefile = '',
 
 	_omitgroups = ('hq' if ('solan2' in nukefile or 'hakkebakke' in nukefile)
 	               else 'sm')
+	_omitgroups = 'sm'
 	for i in (1,2): # why running this twice?
 		qube_args.update({'priority':     qrender_config2.get_setting(jobtype, 'priority', **qube_args)})
 		qube_args.update({'groups':       'nuke'}) # qrender_config2.get_setting(jobtype, 'groups', **qube_args)
 		qube_args.update({'omitgroups':   _omitgroups})
 		qube_args.update({'reservations': qrender_config2.get_setting(jobtype, 'reservations', **qube_args)})
+	if gui_license:
+		qube_args['reservations'] = qube_args['reservations'].replace('nuke_r','nuke_i')
 
 	for k,v in qube_args.items():
 		if isinstance(v, unicode):
@@ -499,7 +507,7 @@ def get_framerange(start=None, end=None, UNITTEST=False):
 def get_meta(submitted_from):
 	import socket
 	writenodes = nuke.allNodes('Write')
-	write_path = writenodes and writenodes[0]['file'].value() or ''
+	write_path = writenodes and writenodes[0]['file'].value() or 'unknown'
 
 	meta = {
 		'submitted_from': submitted_from,

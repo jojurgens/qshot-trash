@@ -9,6 +9,9 @@ __debug = register_logger('qshot.sql.save').debug
 def set_value(entity_type, entity_id, key, value):
 	tm = time.time()
 	__debug('set_value: %s(%s).%s = %s' % (entity_type, entity_id, key, value))
+	if entity_type=='Version' and key=='errors':
+		key = '_errors' # fuckit
+
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)
@@ -28,6 +31,9 @@ def set_multi_value(entity_type, ids, key, value, append=False, separator=''):
 	given ``value`` on ``entity_type``'s table *same* value on several records at once.
 	If ``append`` adds to string or adds entities etc"""
 	__debug('set_multi_value: %s(%s).%s = %s' % (entity_type, ids, key, value))
+	if entity_type=='Version' and key=='errors':
+		key = '_errors' # fuckit
+
 	import qshot.sql.model as model
 	cls = model.TABLES[entity_type]
 	#prinxt 'SELECT id, code, %s FROM `%s` WHERE id=%s' % (key, entity_type, entity_id)

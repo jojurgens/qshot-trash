@@ -339,19 +339,19 @@ def _not_at_all(day, max_diff, today):
 	time_diff = (dt.datetime.now() - day).days
 	return (time_diff > max_diff or time_diff < max_diff)
 
-def is_this_week(day, today):
+def is_this_week(day, today=None):
 	today = today or dt.datetime.now()
 	if _not_at_all(day, 7, today):
 		return False
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]
 
-def is_last_week(day, today):
+def is_last_week(day, today=None):
 	today = today or dt.datetime.now()
 	if _not_at_all(day, 14, today):
 		return False
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]-1
 
-def is_next_week(day, today):
+def is_next_week(day, today=None):
 	today = today or dt.datetime.now()
 	if _not_at_all(day, 14, today):
 		return False

@@ -5,6 +5,7 @@ import subprocess
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
 import qshot.gui.pages.entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
@@ -141,6 +142,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	__log = register_logger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
+		self.__log.debug('')
 		self.subtab = kwargs.pop('subtab', None)
 		self.config_page = kwargs.pop('config_page', None) # fix stupid hack
 		self.current_entities = []
@@ -200,8 +202,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _taskpage_bugfix(self):
-		"""Dropping on Gallery panel in Task page is broken - and in diffenernt
+		"""Dropping on Gallery panel in Task page is broken - and in different
 		ways too in 2x and 3. Not sure how it used to work"""
+		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
 			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
@@ -210,7 +213,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _on_received_drop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
-		# todo 2015-06-18: Extract this; shouldnt be grid dependent
+		self.__log.debug('')
 		import qshot.config as CONFIG
 		import qshot.api.gallery as api_gallery
 
@@ -242,9 +245,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.show_error(message, 'Nope, can\'t do, sorry')
 			return
 		try:
-			self.__log.info(unicode(dropped))
+			self.__signal(unicode(dropped))
 		except:
-			self.__log.info('')
+			self.__signal('')
 		# todo: receive cell or index?
 
 		if link_type=='Project':
@@ -297,64 +300,51 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		current_selection = self.get_selected_entities()
 		sel = current_selection[0]
 
-		if sel['format'] == 'document'\
-		   or (sel['format']=='movie' \
-		       and self.config_global['playback']['quicktime_in_rv']==False):
-			self.__debug('open file')
-			os.startfile(sel['path'])
+		import qshot.scratch
+		reload(qshot.scratch)
+		launch, path = qshot.scratch.openFileComand2016(sel, force_external_app=False)
+		if launch=='missing':
+			filepath_widgets.show_missing_file_warning(self.widget, path,
+			                                           sel['format'], showing_cache=False)
+			return
+		elif launch:
 			return
 
-		if str(sel['format']) in ('imseq','movie'):
-			self.__debug('start rv')
-			import qconfig.environment as qenv
-			rv = qenv.get_rv()
-
-			path = fix_paths.join_projectdir(sel['project'], sel['path_origin'])
-
-			if Path(path).exists():
-				subprocess.Popen('"%s" "%s"' % (rv, path))
-			else:
-				filepath_widgets.show_missing_file_warning(self.widget, path, sel['format'])
-				subprocess.Popen('"%s" "%s"' % (rv, sel['path']))
-			return
 
 		images, startAt = [], 0
 		for i, row in enumerate(self.GRID.ENTITY_LIST2):
 			img = row['path']
-			if Path(img).filetype != 'image':
-				continue
-			if img==sel['path']:
+			#if Path(img).filetype != 'image':
+			#	continue
+			if row['path']==sel['path']:
 				startAt = len(images)
-			images.append(img)
+			images.append(row)
 
-		import qshot.qt.imageviewer as imageviewer
+		import qshot.entities.assetfile.page.gallery_viewer as viewer
 		self.__log.debug('load %i images in ImageViewer' % len(images))
-		imageviewer.load(self, self, images, startAt)
-
-##	def _load_imageViewer(self, images, startAt):
-##		if not self.imageViewer:
-##			import qshot.qt.imageviewer as imageviewer
-##
-##			self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-##				                                      closeOnEscapePressed=True)
-##			self.imageViewer.show()
-##		else:
-##			#self.imageViewer.jumpTo(startAt)
-##			self.imageViewer.images = images
-##			self.imageViewer.startAt = startAt
-##			self.imageViewer.jumpTo(startAt)
-##			self.imageViewer.raise_()
-##			self.imageViewer._imageViewer.fitToWindow(force=True)
-##			self.imageViewer.show()
+		viewer.load(self, images, startAt)
+		self.APP.window.settingsWrite()
 
 
 	def get_info(self):
 		text = super(Page, self).get_info()
 		return text.replace('assetfile', 'item')
 
+	def _command_delegator(self, what, args):
+		self.__log.debug(what)
+		if what=='set_task_value':
+			args['callback'] = self._on_imgviewer_set_task_value
+		super(Page, self)._command_delegator(what, args)
+
+	def _on_imgviewer_set_task_value(self, result, **kwargs):
+		self.__log.debug('')
+		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page'):
+			page = self.HACKSHIT_EntityTabWidget_Page
+			page.GRID.inject_task(result, kwargs['step'], 'status', kwargs['status'])
+			page.view2().model().layoutChanged.emit()
+
 
 if __name__=='__main__':
-	from qshot import Path
 	from qshot.sql.model import Assetfile
 	#files = Assetfile.find(Assetfile.path.like('%/design/%'))
 

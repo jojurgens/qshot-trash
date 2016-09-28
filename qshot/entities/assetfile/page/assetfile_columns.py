@@ -87,7 +87,7 @@ class ColumnConfig(object):#import qshot.qgrid.grid_delegate as delegate
 		    ('type',          '',          'str',      True   , {'hidden':True}),
 		    ('version',       '',          'str',      True   , {'hidden':projectname!='knutsen'}),
 		    ('status',        '',          'str',      False  , {'hidden':True}),
-		    ('status_changed','',          'str',      False  , {'hidden':True}),
+		    ('status_changed','',          'datetime', False  , {'hidden':True}),
 		    ('format',        '',          'str',      True   , {'hidden':True}),
 		    ('file_modified', 'Modified',  'datetime', False  , {'hidden':True}),
 		    ('file_size_pretty', 'Size',   'datetime', False  , {'hidden':True}),

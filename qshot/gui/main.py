@@ -68,6 +68,7 @@ _loggers.timing('Startup', 'Main Imports', _tm)
 # ==============================================================================
 
 class QshotWindow(qtwindow.MainWindow):
+	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 	_log = _loggers.register_logger(_LOGNAME+'.QshotWindow')
 
 	# Signals that are connected to and fired from children - ONLY used by the
@@ -116,6 +117,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self.BUILDING_WINDOW = True
+		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
 		self.pasteBuffer = {}
 
 		# DEPRECATED
@@ -184,7 +186,7 @@ class QshotWindow(qtwindow.MainWindow):
 			self.setProject(setPage=False)
 			self.pageLoader._setInitialPage()
 
-		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowTitle(self._windowTitle)
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 		SPLASH.showMessage('QshotWindow: %s seconds' % round(time.time()-tm, 4))
 
@@ -380,8 +382,10 @@ class QshotWindow(qtwindow.MainWindow):
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
-			if hasattr(self, '_imageViewer') and self._imageViewer.isVisible():
-				self._imageViewer._restoreMainWindow()
+			for k in ('gallery','note'):
+				imgViewer = self._imageViewers[k]
+				if imgViewer and imgViewer.isVisible():
+					imgViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
 
@@ -532,6 +536,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self._log.debug('')
+		for k in ('gallery','note'):
+			imgViewer = self._imageViewers[k]
+			if imgViewer and imgViewer.isVisible():
+				imgViewer._restoreMainWindow()
+				event.ignore()
+				return
+
 		self.settingsWrite()
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()

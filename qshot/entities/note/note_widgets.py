@@ -356,7 +356,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		self._log.debug('')
 ##		self.clicked[bool].connect(self.onClicked)
 		self.DICT = self.__dict__
-		self.imageViewer = None
 		self.THUMBNAIL = None
 		self.mouseIsOver = False
 		#self.menu = _ThumbnailMenu(self)
@@ -385,7 +384,8 @@ class ThumbnailButton(QtGui.QPushButton):
 	def setIcon(self, pixmap):
 		self._log.debug('')
 		super(ThumbnailButton, self).setIcon(pixmap)
-		if self.imageViewer:
+		import qshot.qt.imageviewer as imageviewer
+		if not imageviewer.PARENT_TO_MAIN_WINDOW and self.imageViewer:
 			self.imageViewer.setImage(self.THUMBNAIL[-1]['thumbnail_path'])
 
 	@qshot.swallow
@@ -526,8 +526,8 @@ class ThumbnailButton(QtGui.QPushButton):
 			images.append(img[-1]['thumbnail_source'])
 
 		import qshot.qt.imageviewer as imageviewer
-		self.imageViewer = imageviewer.load(self, self, images, startAt,
-			                                closeOnEscapePressed=True)
+		self.imageViewer = imageviewer.load('note', self, images, startAt,
+		                                    closeOnEscapePressed=True)
 
 # draw a dark rectangle under attachment iconButtons
 ##	def removeAnnotationRect(self, event, rect):

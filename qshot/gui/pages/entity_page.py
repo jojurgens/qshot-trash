@@ -9,6 +9,7 @@ ttm = time.time
 
 import qshot
 from qshot import Path
+import qshot.application
 import qshot.config as CONFIG
 import qshot.configg.gui as CONFIG2
 from qshot.qt import QtCore, QtGui
@@ -302,6 +303,9 @@ class EntityPage(object):
 		else:
 			self.APP = qshot._get_app_from_parent(parent)
 
+		# WingIDE helpers
+		isinstance(self.APP, qshot.application.QshotApp)
+
 		if app_id and app_id != self.APP.__id__:
 			raise qshot.ArgumentError('app_id')
 		if config_global and config_global is not self.APP.global_config:
@@ -318,21 +322,10 @@ class EntityPage(object):
 
 		self._pageWindows = {}
 
-		if objectName:
-			raise Exception('pageObjectName - not objectName')
-		if pageObjectName:
-			self._NAME = pageObjectName # breakpoint? 2016-02-02
-			if self._NAME in self._PAGES_BY_NAMES:
-				raise Exception('pageObjectName %s already registered')
-		elif project:
-			self._NAME = '%s-%s' % (projectname, self.page_type)
-			if self._NAME in self._PAGES_BY_NAMES:
-				print 'widget name %s already registered' # breakpoint 2016-02-02
-			else:
-				self._PAGES_BY_NAMES[self._NAME] = self
-		else:
-			self._NAME = 'x-%s' % (self.page_type)
+		self._setObjectName(objectName, pageObjectName, project, projectname)
+		self._setPageId(projectname)
 
+		self.APP.PAGES_COMPLETE[self._pageId] = self
 		self._app_id = app_id or config_global['app_id']
 		self.project = project
 		self.projectname = projectname
@@ -362,6 +355,50 @@ class EntityPage(object):
 		self._internal['built'] = False
 		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
+	def _setObjectName(self, objectName, pageObjectName, project, projectname):
+		# trashy merge mess SHIT
+		if objectName:
+			raise Exception('pageObjectName - not objectName')
+		if pageObjectName:
+			self._NAME = pageObjectName # breakpoint? 2016-02-02
+			if self._NAME in self._PAGES_BY_NAMES:
+				raise Exception('pageObjectName %s already registered')
+		elif project:
+			self._NAME = '%s-%s' % (projectname, self.page_type)
+			if self._NAME in self._PAGES_BY_NAMES:
+				print 'widget name %s already registered' # breakpoint 2016-02-02
+			else:
+				self._PAGES_BY_NAMES[self._NAME] = self
+		else:
+			self._NAME = 'x-%s' % (self.page_type)
+
+##		# 2.6 _setObjectName(self, project, projectname, widget_name):
+##		if project:
+##			self._NAME = '%s-%s' % (projectname, self.page_type)
+##			pageId = [self.page_type, projectname]
+##		else:
+##			self._NAME = 'x-%s' % (self.page_type)
+##			pageId = [self.page_type, None]
+##
+##		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+##		                if x[0]==pageId[0] and x[1]==pageId[1]]
+##		pageId.append(len(siblingPages))
+##		self._pageId = tuple(pageId)
+##		self.APP.PAGES_COMPLETE[self._pageId] = self
+
+	def _setPageId(self, projectname=None):
+		if not projectname:
+			self
+		pageId = [self.page_type, projectname]
+		siblingPages = [x for x in self.APP.PAGES_COMPLETE.keys()
+		                if x[0]==pageId[0] and x[1]==pageId[1]]
+		pageId.append(len(siblingPages))
+		self._pageId = tuple(pageId)
+		return self._pageId
+
+
+	def objectName(self):
+		return self._NAME
 
 
 	def build(self):
@@ -540,11 +577,6 @@ class EntityPage(object):
 				return self
 			else:
 				return self.tab_details
-
-
-	def objectName(self):
-		return self._NAME
-
 
 	def __data():pass
 
@@ -985,7 +1017,7 @@ class EntityPage(object):
 		selected = selected[0]
 		page_or_tab = ['page','subtab'][self.GUI.sub_tabs is not None]
 		self.LOAD_ID = '%s/%i(%s) %s/%s %s' % (self.config_page['page_type'],
-		                                       self._PAGE_ID, page_or_tab,
+		                                       self._pageId, page_or_tab,
 		                                       selected['entity_type'],
 		                                       selected['id'],
 		                                       ttm())
@@ -1417,7 +1449,7 @@ class EntityPage(object):
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
 			if self.isSubTab():
-				if what in ('copyLink','popupMessage','import_take'):
+				if what in ('copyLink','popupMessage','import_take','set_task_value'):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
 				else:
