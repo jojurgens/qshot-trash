@@ -16,6 +16,9 @@ import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
+
+import qshot.api as api
+
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.entities.cut.page.cut_menu as cut_menu
@@ -283,9 +286,8 @@ class TagEditPanel(QtGui.QWidget):
 		lay.addWidget(tagWidget)
 
 		# tags completer
-		import qshot.api.cache as api_cache
 		project_id = 409 # self.DADDY.config_page['project']['id']
-		tags = api_cache.Tags.get('Shot', project_id)
+		tags = api.cache.Tags.get('Shot', project_id)
 
 		tagWidget.setCompleter(
 			self._DictionaryCompleter(tags, self, MEGA, 'Shot'))
@@ -360,7 +362,6 @@ class CutListWindow(QtGui.QMainWindow):
 			notePanel.setDisabled(True)
 
 
-
 	def show(self):
 		try:
 			self.restoreGeometry(self.config_global.main_window['geometry'])
@@ -384,40 +385,45 @@ class CutListWindow(QtGui.QMainWindow):
 		super(CutListWindow, self).show()
 		self.restoreSettings()
 
+
+	def _sidePanel(self):
+		tabWidget = self._page.notePanel()
+		if tabWidget:
+			tabWidget = tabWidget.parent().parent().parent().parent()
+			splitter  = tabWidget.parent().parent()
+			return tabWidget, splitter
+		return None, None
+
 	def closeEvent(self, event):
 		qsettings = self.config_global.save()
 		self._page.GUI.filterBar.reel_combo.saveSettings()
-
-		tabWidget = self._page.notePanel().parent().parent().parent().parent()
-		splitter  = tabWidget.parent().parent()
-
-		qsettings.setValue('splitter_geo', splitter.saveGeometry())
-		qsettings.setValue('splitter_state', splitter.saveState())
-		qsettings.setValue('tabWidget_geo', tabWidget.saveGeometry())
-		#qsettings.setValue('tabWidget_state', tabWidget.saveState())
 		qsettings.setValue('window_geo', self.saveGeometry())
 		qsettings.setValue('window_state', self.saveState())
-		qsettings.setValue('splitterSizes', splitter.sizes())
-		#super(CutListWindow, self).closeEvent(event)
+		tabWidget, splitter = self._sidePanel()
+		if tabWidget:
+			qsettings.setValue('splitter_geo', splitter.saveGeometry())
+			qsettings.setValue('splitter_state', splitter.saveState())
+			qsettings.setValue('tabWidget_geo', tabWidget.saveGeometry())
+			#qsettings.setValue('tabWidget_state', tabWidget.saveState())
+			qsettings.setValue('splitterSizes', splitter.sizes())
+			#super(CutListWindow, self).closeEvent(event)
 		sys.exit(0)
 
 	@qshot.swallow
 	def restoreSettings(self):
-		print 'restoreSettings() disabled'
-		return
-		#self.config_global.restore()
-		tabWidget = self._page.notePanel().parent().parent().parent().parent()
-		splitter  = tabWidget.parent().parent()
-		qsettings = QtCore.QSettings(*self._app_id)
+		qsettings = QtCore.QSettings(*self.APP.__id__)
 		if qsettings.value('window_geo'):
-			splitter.restoreGeometry(qsettings.value('splitter_geo'))
-			splitter.restoreState(qsettings.value('splitter_state'))
-			tabWidget.restoreGeometry(qsettings.value('tabWidget_geo'))
+			tabWidget, splitter = self._sidePanel()
+			if tabWidget:
+				splitter.restoreGeometry(qsettings.value('splitter_geo'))
+				splitter.restoreState(qsettings.value('splitter_state'))
+				tabWidget.restoreGeometry(qsettings.value('tabWidget_geo'))
 			#tabWidget.restoreState(qsettings.value('tabWidget_state'))
 			self.restoreGeometry(qsettings.value('window_geo'))
 			self.restoreState(qsettings.value('window_state'), 1)
 			#splitter.setSizes(qsettings.value('splitterSizes'))
 			self.FUCKING_SPLITTER_SIZE = qsettings.value('splitterSizes')
+
 
 	def _setupHotkeys(self):
 		# we just use functions instead of lambdas a few places so we can set breakpoint

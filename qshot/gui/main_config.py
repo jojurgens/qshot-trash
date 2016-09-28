@@ -97,20 +97,10 @@ class GuiConfig(object):
 
 		self._parent = parent
 		self._standalone = standalone
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
-		if APP:
-			if not qshot.MEGA:
-				raise RuntimeError('MEGA')
-			self.APP = APP
-			self.APP.global_config = self
-			self.app_id = APP.__id__
-			self.app_id_REFACTOR_2015 = APP.__id__
-		else:
-			if qshot.MEGA:
-				raise RuntimeError('MEGA')
-			self.app_id = app_id or qshot.__id__
-			self.app_id_REFACTOR_2015 = self.app_id
-		#-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+
+		self.APP = APP
+		self.APP.global_config = self
+		self.app_id = APP.__id__
 
 		if clear_settings:
 			self.savedQsettings = {}
@@ -121,8 +111,8 @@ class GuiConfig(object):
 		self.savedQsettings['playback']['audio_offset'] = 0
 
 	def __repr__(self):
-		return ('Config(None, app_id=%s, app_id_REFACTOR_2015=%s'
-		        % (self.app_id, self.app_id_REFACTOR_2015))
+		return ('Config(None, app_id=%s, app_id=%s'
+		        % (self.app_id, self.app_id))
 
 	def get(self, key, default = _marker):
 		if default != _marker:

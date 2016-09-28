@@ -7,22 +7,8 @@ from qshot.sql.helpers import execute
 import qshot.config as CONFIG
 from UserList import UserList
 import qshot.reader2 as read2
+import qshot.reader_new as read3
 
-
-
-
-##def load(projectname, edlpath,
-##         filters=None,
-##         load_versions=True,
-##         load_tasks=False,
-##         fallback=None,
-##         step=None,
-##         use_proxy=True):
-##	args = locals()
-##	return QshotEdl(**args)
-##
-##class QshotEdl(UserList):
-##	def __init__(s)
 
 def load(projectname, edlpath,
          filters = None,
