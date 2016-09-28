@@ -1,6 +1,7 @@
 import os
 from qshot import loggers
 from qshot import Path
+from qshot.lib.qpath import qpath
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
@@ -130,6 +131,13 @@ class ExportMovies(object):
 
 				output = os.path.join(s['output_dir'], s['output_name'])
 
+				try:
+					source = Path(s['image_sequence'])
+					# hacjk bugfix 2016
+					if source.exists() and source.ext[1:].lower() not in qpath.FILETYPES_MOVIE:
+						s['image_sequence'] = source.splitnum('%', join=True).str
+				except:
+					pass
 				#Path(s['output_dir']).mkdir() # just to be on the safe side
 				RV = rv.Rv(INPUT=[s],
 				           rvio_overlay=self.args['OVERLAY'],

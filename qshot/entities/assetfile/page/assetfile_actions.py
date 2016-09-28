@@ -1,3 +1,4 @@
+from qshot import Path
 
 def export_quicktime(self, rows):
 	import qshot.apps.export_movie.gui as export
@@ -47,7 +48,8 @@ def export_quicktime(self, rows):
 	#cache.write(cutlist, pickle=True)
 	#cutlist = cache.read(pickle=True)
 
-	ARGS = dict(projectname=data['project']['code'],
+	ARGS = dict(parent = self,
+	            projectname=data['project']['code'],
 	            #seqname='q019.0',
 	            shots=cutlist,
 	            #step='light',

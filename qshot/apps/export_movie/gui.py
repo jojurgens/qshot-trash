@@ -147,6 +147,7 @@ class ExportMovieWindow(MainWindow):
 
 	def __init__(self, parent = None,
 		         projectname = 'PROJECT',
+	             MEGA = None,
 		         #seqname = 'SEQ',
 		         #step = 'STEP',
 		         shots = None,
@@ -165,6 +166,11 @@ class ExportMovieWindow(MainWindow):
 	             output = '', # default custom same parent common dailies
 		         **kwargs):
 		set_windows_app_id('MovieDrop')
+		if MEGA:
+			self.APP = MEGA
+		elif parent:
+			self.APP = parent.APP
+
 		self.DICT = self.__dict__
 		self.config_global = config_global or {}
 		self.config_global['playback'] = {
@@ -242,7 +248,8 @@ class ExportMovieWindow(MainWindow):
 		#self.view_layout = self.CONTROLLER.views.setupLayout(None)
 		#self.layout_views.addLayout(self.view_layout)
 
-		self.toolbar = ToolBar(self.gui.centralwidget,
+		self.toolbar = ToolBar(self,
+		                       MEGA = self.APP,
 		                       config_global = self.config_global,
 		                       config_page = self.config_page,
 		                       view_controller=self.CONTROLLER)
@@ -1406,9 +1413,10 @@ class DisplayData(qshot.qgrid.data.DisplayData):
 
 		return row
 
-def main(splashscreen=None):
+def main(splashscreen=None, MEGA=None):
 	ExportMovieWindow.launch(standalone=True,
 	                         dark=True,
+	                         MEGA = MEGA,
 	                         splashscreen=splashscreen)
 
 ##def motif():
