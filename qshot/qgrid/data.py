@@ -1,6 +1,7 @@
 import os, sys, time
 import datetime as dt
 import pprint
+import warnings
 from _import_modules import *
 import _import_modules as CONFIG
 import qshot.config as qshotConfig
@@ -11,26 +12,8 @@ from qshot.qt.color import Color2 # temp backw compatible hack
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-##class Rows(UserList):
-##	pass
 class Row(DictMixin):
 	pass
-##	def __init__(self, parent):
-##		self._parent = parent
-##	def __setitem__(self, key, value):
-##		self.__dict__[key] = value
-##	def __getitem__(self, key):
-##		return self.__dict__[key]
-##
-##	def __len__(self):
-##		return len(self.__dict__)
-##
-##	def get(self, x, default=-666):
-##		if k not in self.__dict__ and default==-666:
-##			raise KeyError(x)
-##		return self.__dict__.get(x, default)
-
-
 
 class Cell(DictMixin): # TODO: base dict; not sdict
 	_lazy = False
@@ -135,9 +118,10 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			return self.value_sort
 		if key in ('value', 'value_display'):
 			self.set_data()
-			if 'value_display' not in self.__dict__:
+			if 'value_display' not in self.__dict__\
+			   and self.value != 'deferred_load':
+				warnings.warn("self.set_data() did not set the 'value_display' attribute")
 				self.set_data()
-				raise Exception("self.set_data() did not set the 'value_display' attribute")
 			if key == 'value_display':
 				self.requestRefreshCallback()
 

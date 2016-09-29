@@ -1,4 +1,5 @@
 import time
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import get_logname, register_logger
@@ -86,7 +87,7 @@ class GridInject(object):
 		if hasattr(self.DADDY, 'tab_details') \
 		   and hasattr(self.DADDY.tab_details, 'GRID'):
 			# goddamn cheap bugfix for loading thumbnails in secondary grid
-			self.DADDY.tab_details.setThumbnail(None)
+			self.DADDY.tab_details.setThumbnail(None, secretArgument=938398383)
 
 		self.CONTROLLER.signal_injectedColumn.emit('thumbnail', {})
 
@@ -239,10 +240,10 @@ class GridInject(object):
 			ent[key]= data.get(ID)
 
 			if row.values()[0]._rowSourceData is not ent:
-				print 'data mismatch 3930' # breakpoint 2015-08-21
+				warnings.warn('data mismatch 3930') # breakpoint 2015-08-21
 
 			if load_id and load_id != self.LOAD_ID:
-				print 'load_id mismatch 3930'
+				warnings.warn('load_id mismatch 3930')
 
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
