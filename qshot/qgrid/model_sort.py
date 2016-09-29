@@ -317,7 +317,8 @@ if 1:
 ##		else:
 
 		for k in keys:
-			if k[0].startswith('zzzzzz'):
+			#if isinstance(k[0],()
+			if column.datatype not in ('int','id','float') and k[0].startswith('zzzzzz'):
 				# push rows with no value to bottom
 				sortedList_None.append((k, sortedItems[k]))
 			else:
