@@ -31,7 +31,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 class StatusCell(qshot.qgrid.data.Cell):
 	_lazy = True
 	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
+	                 for st in qshot.config_tasks.get_all_statuses())
 	_pixmaps = {}
 
 	def set_data(self):
