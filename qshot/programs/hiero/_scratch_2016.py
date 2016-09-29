@@ -1,4 +1,4 @@
-EDL = r'G:\hakkebakke\editorial\publish\reel\2016-09-05_hakkebakke_v076 comp.edl'
+EDL = r"G:\hakkebakke\editorial\publish\reel\hakkebakke v088 REEL1.edl"
 
 import qshot.apps.conform.load_edl as load_edl
 import qshot.programs.hiero.build_reel as hbuild

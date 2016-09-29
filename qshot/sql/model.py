@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 __all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBase', 'Base',
-           'func',
+           'func', '_or', '_not', '_and',
            'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Computer', 'Config', 'Media',
            'Movie', 'Note', 'Playlist', 'Playlistentry', 'Project', 'ProjectFile',
            'PublishEvent', 'Recipient', 'Reply', 'Retired', 'Scene', 'Sequence', 'Shot',

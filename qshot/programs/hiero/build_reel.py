@@ -49,6 +49,7 @@ CLIPS = hhiero.CLIPS
 PRINT_CODE = False
 
 def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False, steps=None):
+	ERRORS = []
 	tm = time.time()
 	result = {'trackItems':[],'clips':[],'mediaSources':[]}#, 'qshot_rows': []}
 	#project, sequence, subBin = hiero.selectedItems
@@ -88,29 +89,46 @@ def build_reel(cutlist, project=None, sequence=None, proxy=True, comp_only=False
 			prent = '%s\n%s' % ('#' + ('-' * 80),
 			                    '# %i/%i - %s' %  (i+1, len(cutlist), cut['code']))
 
-			mediaSource, clip, trackItem = createClip(cut, footage, bin1, tracks, prent)
+			mediaSource, clip, trackItem = createClip(cut, footage, bin1, tracks, prent, ERRORS)
+
+	if ERRORS:
+		print '-'*100
+		print '\n'.join(ERRORS)
+		print '-'*100
 
 	print '# Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3))
 	return project, sequence
 
 
 
-def createClip(cut, footage, subBin, tracks, prent=''):
+def createClip(cut, footage, subBin, tracks, prent, ERRORS=None):
 	#print cut['code'], footage#if 'anim' in footage:
 	track = tracks.get(cut['step'])
 	if not track:
 		return None, None, None
 	if prent:
 		print prent
+
 	if footage in CLIPS:
 		mediaSource = CLIPS[footage]
 	else:
-		mediaSource = hc.MediaSource(footage)
-		CLIPS[footage] = mediaSource
+		try:
+			mediaSource = hc.MediaSource(footage)
+			CLIPS[footage] = mediaSource
+		except Exception as err:
+			ERRORS.append('Error creating MediaSource of "%s"'%footage)
+			return None, None, None
+
+
 	if PRINT_CODE:
 		print "mediaSource = hc.MediaSource(r'%s')" % footage
 
-	clip = hc.Clip(mediaSource)
+	try:
+		clip = hc.Clip(mediaSource)
+	except Exception as err:
+		ERRORS.append('Error creating Clip of "%s"'%footage)
+		return None, None, None
+
 	if PRINT_CODE:
 		print "clip = hc.Clip(mediaSource)"
 

@@ -281,58 +281,59 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 
 
 def _extract_error_list(version):
-	if not version._errors:
+	if not version['_errors']:
 		return []
-	err = sorted(version.errors.split(';;'))
+	err = sorted(version['_errors'].split(';;'))
 	for i, e in enumerate(err):
 		if e.startswith('#'):
 			err[i] = e[3:]
 	return err
 
+"""
+def pathXX(self, fullres=False):
+    # todo: misc overriding project root location though env vars
+    if not self.project:
+        return ''
+    project_root = self.project.path_root
+    if self.path_root and self.projectname=='solan2' \
+       and 'animatic' in self.path_root:
+        #2014-08-20 solan hack
+        project_root = self.path_root
 
-	def pathXX(self, fullres=False):
-		# todo: misc overriding project root location though env vars
-		if not self.project:
-			return ''
-		project_root = self.project.path_root
-		if self.path_root and self.projectname=='solan2' \
-		   and 'animatic' in self.path_root:
-			#2014-08-20 solan hack
-			project_root = self.path_root
+    if self.path_root and self.projectname=='solan2' \
+       and self.path_base and (self.path_base.startswith('//')
+                               or self.path_base.startswith('\\\\')):
+        # local_shooting HACK - oh man, how ugly
+        project_root = ''
 
-		if self.path_root and self.projectname=='solan2' \
-		   and self.path_base and (self.path_base.startswith('//')
-		                           or self.path_base.startswith('\\\\')):
-			# local_shooting HACK - oh man, how ugly
-			project_root = ''
+    if not self.path_base:
+        return ''
 
-		if not self.path_base:
-			return ''
+    if ':' in self.path_base:
+        path = self.path_base
+    else:
+        path = os.path.normpath(os.path.join(project_root, self.path_base))
 
-		if ':' in self.path_base:
-			path = self.path_base
-		else:
-			path = os.path.normpath(os.path.join(project_root, self.path_base))
+    splitext = os.path.splitext(path)[0] + '.'
+    if fullres:
+        if 'dpx' in self._filetypes:
+            return splitext+'dpx'
+        if 'exr' in self._filetypes:
+            return splitext+'exr'
 
-		splitext = os.path.splitext(path)[0] + '.'
-		if fullres:
-			if 'dpx' in self._filetypes:
-				return splitext+'dpx'
-			if 'exr' in self._filetypes:
-				return splitext+'exr'
+    elif 'jpg' in self._filetypes:
+        return splitext + 'jpg'
+    elif 'jpeg' in self._filetypes:
+        return splitext + 'jpeg'
+    elif 'png' in self._filetypes:
+        return splitext + 'png'
+    elif self._filetypes:
+        # couldnt find any proxy image format; just use whatever is there
+        # todo: what if there are several fullres formats - exr AND dpx
+        return splitext + self.filetypes[0]
 
-		elif 'jpg' in self._filetypes:
-			return splitext + 'jpg'
-		elif 'jpeg' in self._filetypes:
-			return splitext + 'jpeg'
-		elif 'png' in self._filetypes:
-			return splitext + 'png'
-		elif self._filetypes:
-			# couldnt find any proxy image format; just use whatever is there
-			# todo: what if there are several fullres formats - exr AND dpx
-			return splitext + self.filetypes[0]
-
-		return ''
+    return ''
+"""
 
 
 def pathXX(version, fullres=False):
