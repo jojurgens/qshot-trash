@@ -350,8 +350,9 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 				self._paint_dates(painter, option, index, r,
 				                  task.get('step'), duration, status, due, cell)
 		elif PAINT_DAYS_REMAINING\
-		   and (status not in ('wtg','omt','') \
+		   and (status not in (None,'omt','') \
 		        or task['projectname']=='olsenbanden_2016'):
+			# DRAW DAYS REMAINING
 			self._paint_days_remaining(painter, option, task, r)
 
 		#painter.restore()
@@ -448,7 +449,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		fontColor = QtGui.QColor(150,150,150)
 		if task['status'] == 'fin':
 			if task['worked']:
-				value = str(task['worked'])
+				value = '{0:.1f}'.format(task['worked'])
 				what = 'worked'
 				if task['bid_days']:
 					what += ' of %s' % round(task['bid_days'],1)
