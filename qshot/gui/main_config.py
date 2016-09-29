@@ -239,9 +239,6 @@ class Config(DictMixin):
 		self.initial_page = self._parent.current_page().page_type
 		self.initial_project = self._parent.project
 
-		if self._parent._unMaximisedSize:
-			self._parent.hide()
-			self._parent.toggleMaximize()
 		self.main_window['geometry'] = self._parent.saveGeometry()
 		self.main_window['state'] = self._parent.saveState(1)
 

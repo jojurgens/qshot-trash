@@ -679,6 +679,10 @@ class QshotWindow(qtwindow.MainWindow):
 				event.ignore()
 				return
 
+		if self.isMaximized():
+			self.showNormal()
+			self.hide()
+
 		self.settingsWrite()
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
