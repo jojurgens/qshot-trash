@@ -446,6 +446,7 @@ class ApiConnector(object):
 		else:
 			for t in tasks:
 				for k,v in kwargs.items():
+					print 'set_task_value', t,k,v
 					setattr(t, k, v)
 			tasks[0].commit()
 			return tasks

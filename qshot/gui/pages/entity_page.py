@@ -554,7 +554,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 	         maintain_selection=True, caller='EntityPage', **kwargs):
 		self.__log.critical("%s.load() - caller: %s" % (self.__class__.__name__, caller))
 		self.CONTROLLER.signal_load_called.emit(self, filters or {})
-
+		self._current_filters = filters
 		if hasattr(self, 'step'):
 			self.GRID.STEPSTEPSTEP = self.step
 		filters = filters or self.get_filters('load')
@@ -567,7 +567,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
-		self.GRID.reload(*args, **kwargs)
+		self.load(self._current_filters)
 
 	def _onDataLoaded(self, sourceData):
 		if self.hasMainTabs():

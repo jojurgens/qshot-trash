@@ -288,8 +288,22 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _command_delegator(self, what, args):
 		self.__log.debug(what)
 		if what=='set_task_value':
-			args['callback'] = self._on_imgviewer_set_task_value
-		super(Page, self)._command_delegator(what, args)
+			self.setTaskStatus(**args)
+		else:
+			super(Page, self)._command_delegator(what, args)
+
+
+	def setTaskStatus(self, step, status, entity=None):
+		#ent = self.selectedEntities()[0]
+		#assert ent is entity
+		args = {'link_type': entity['link_type'],
+		        'link_id':   entity[entity['link_type'].lower()+'_id'],
+		        'step':      step,
+		        'status':    status.code,
+				'callback':  self._on_imgviewer_set_task_value}
+
+		super(Page, self)._command_delegator('set_task_value', args)
+
 
 	def _on_imgviewer_set_task_value(self, result, **kwargs):
 		self.__log.debug('')
@@ -297,6 +311,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			page = self.HACKSHIT_EntityTabWidget_Page
 			page.GRID.inject_task(result, kwargs['step'], 'status', kwargs['status'])
 			page.view2().model().layoutChanged.emit()
+		else:
+			# guess this is the main Gallery page, so attempt to reload contents
+			# of 'Related Tasks' tab
+			self.sub_tabs.tabs['Task'].content.reloadGrid()
 
 
 if __name__=='__main__':
