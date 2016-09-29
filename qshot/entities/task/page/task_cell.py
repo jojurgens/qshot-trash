@@ -18,9 +18,9 @@ import qshot.configg.gui as QCONFIG2
 import qshot.config_tasks as config_tasks
 import qshot.qgrid.config as QGRID_CONFIG2
 import task_summary
-import qshot.entities.prettydate as prdate
-from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
-from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
+##import qshot.entities.prettydate as prdate
+##from qshot.entities.prettydate import task_cell_pretty_date1 as prettydate
+##from qshot.entities.prettydate import task_cell_pretty_date2 as pretty_date2
 COLORS = QGRID_CONFIG2.colors
 
 import qshot.loggers
@@ -31,7 +31,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 class StatusCell(qshot.qgrid.data.Cell):
 	_lazy = True
 	_listOfShit = dict((st.code, st) \
-	                 for st in qshot.config_tasks.get_statuses('Task', '',  ''))
+	                 for st in qshot.config_tasks.get_all_statuses())
 	_pixmaps = {}
 
 	def set_data(self):
@@ -208,7 +208,7 @@ class TaskNoteCountCell(qshot.qgrid.data.Cell):
 		if self.value:
 			self.value_sort = self.value['open']
 		else:
-			self.value_sort = 999999999
+			self.value_sort = 'zzzzzz'
 
 class TaskNoteCountDelegate(qshot.qgrid.delegates.BaseDelegate):
 	def paint(self, painter, option, index):

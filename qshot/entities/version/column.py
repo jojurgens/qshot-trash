@@ -80,10 +80,11 @@ class TakeCodeCell(qshot.qgrid.data.Cell):
 	def set_data(self):
 		tm = time.time()
 		import qshot.entities.version.page.version_columns as kuk
-		#reload(kuk)
+		kuk.TAKE_CODE_setDATA(self)
 		try:
 			kuk.TAKE_CODE_setDATA(self)
 		except:
+
 			self.value_display = self._rowSourceData['code']
 
 		self._time = time.time()-tm
@@ -247,6 +248,7 @@ class VersionErrorsCell(qshot.qgrid.data.Cell):
 			self.value = VERSION
 
 		self._time = time.time()-tm
+		self.value_sort = self.value_display.lower()
 		return self.value_display
 	setGridDatax = set_data
 

@@ -7,26 +7,6 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
-
-ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
-	badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-	canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-	coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-	elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-	gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
-	hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-	jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-	llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-	mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
-	newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-	peccary pig platypus polar pony porcupine porpoise prairie@dog puma
-	puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-	sheep silver@fox skunk sloth snake springbok squirrel stallion steer
-	tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-	wolf wolverine wombat woodchuck'''
-ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
-
 import qshot.loggers
 NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
 
@@ -107,8 +87,7 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).__init__(parent)
 		self.__debug('')
 
-		# don't animate combo dropdown
-		# this clashes with lineEdit click open
+		# Disable combo dropdown animation (this clashes with lineEdit click open)
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
 		self.children = []
@@ -130,6 +109,7 @@ class CheckBoxCombo(QComboBox):
 		self.setEditable(False)
 
 		if self.completion:
+			# I dont think completer is working
 			self.completer = QCompleter(self)
 			# always show all completions
 			self.completer.setCompletionMode(QCompleter.UnfilteredPopupCompletion)
@@ -144,11 +124,9 @@ class CheckBoxCombo(QComboBox):
 		self.setView(ComboView(self))
 		#if self.completion:
 		view = self.view()
-		#else:
-		#	view = self.view()
 
 		if items:
-			self.addItems(items)
+			self.addItems()
 
 		if self.completion:
 			# none of this shit works
@@ -165,66 +143,52 @@ class CheckBoxCombo(QComboBox):
 				print 'CURRENT INDEX CHANGED', mid
 			self.currentIndexChanged.connect(fisk)
 
-##			self.view().clicked.connect(
-##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
 		self.view().tabKeyPressed.connect(self.onTabKeyPressed)
 		self.view().enterKeyPressed.connect(self.onEnterKey)
 		self.view().hideView.connect(self.onViewHide)
+		# Trying to make combo open when clicking lineEdit. Not working
+		'''
 
+##			self.view().clicked.connect(
+##			    lambda QModelIndex: self.onClicked(QModelIndex, 'self.view.clicked'))
 
-##		#self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
-####		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
+##		self.connect(view, QtCore.SIGNAL("tabPressed"), self.onTabKeyPressed)
+##		self.connect(view, QtCore.SIGNAL("enterKeyPressed"), self.onEnterKey)
 ##		self.editTextChanged.connect(self.onEditTextChanged)
-##		#self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
+##		self.connect(self, QtCore.SIGNAL("editTextChanged(QString)"), self.onEditTextChanged)
 
+
+##		ed = self.lineEdit()
+##		ed.filter = mouseoverEvent(ed)
+##		ed.installEventFilter(ed.filter)
+##		self.connect(ed.filter, QtCore.SIGNAL("QtCore.QEvent.MouseButtonDblClick"),
+##		             self.onLineEditDoubleClicked)
+##		ed.expandOnDoubleClick = self.expandOnDoubleClick
+##		ed.stupidHack = self.onLineEditDoubleClicked
 		'''
-		ed = self.lineEdit()
-		ed.filter = mouseoverEvent(ed)
-		ed.installEventFilter(ed.filter)
-		self.connect(ed.filter, QtCore.SIGNAL("QtCore.QEvent.MouseButtonDblClick"),
-		             self.onLineEditDoubleClicked)
-		ed.expandOnDoubleClick = self.expandOnDoubleClick
-		ed.stupidHack = self.onLineEditDoubleClicked
-		'''
-
-
-
-##	def setChecked(self, checked):
-##		self.__debug('')
-##		self.CHECKED = checked
-##		self.setCheckState(checked)
-##		self.setEditText(self.separator.join(checked))
-
 
 	def getCheckedItems(self):
 		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
-		#self.__debug(','.join([it.code for it in checked]))
 		return checked
 
 	def getCheckedData(self, key=''):
 		self.__debug2('')
 		items = self.getCheckedItems()
 		if key:
-			cock = []
+			checked = []
 			for item in items:
-				if not hasattr(item.DATA, 'silly_billy'):
-					cock.append(item.DATA[key])
-			return cock
-			#return [item.DATA[key] for item in items
-			#        if not hasattr(item.DATA, 'silly_billy')]
+				if item.text() and not hasattr(item.DATA, 'silly_billy'):
+					checked.append(item.DATA[key])
+			return checked
 		return [item.DATA for item in items]
 
 
-	def addItems(self, data):
+	def addItems(self):
 		self.__debug2('')
-		#self.ModelChildren = self.model().childItems
 		if not self.orig_data:
-			self.orig_data = data
-
-		if data is not self.DATA:
-			raise Exception('clap face')
+			self.orig_data = self.DATA
 
 		item = QtGui.QStandardItem('')
 		item.setFlags(Qt.ItemIsEnabled)
@@ -236,217 +200,50 @@ class CheckBoxCombo(QComboBox):
 		for row in self.DATA[1:]:
 			if not row:
 				item = QtGui.QStandardItem('')
-				self.children.append(item)
-				self.model().appendRow(item)
 			else:
-				item = QtGui.QStandardItem(row.name)
-				item.DATA = row
-				row.ITEM = item
-				row.item = item
-				if row.icon:
-					item.setIcon(row.icon.getQIcon())
-				if hasattr(row, 'checkBox') and not row.checkBox:
-					item.setFlags(Qt.ItemIsEnabled)
+				if isinstance(row, basestring):
+					item = QtGui.QStandardItem(row)
+					item.DATA = row
+				elif isinstance(row, dict):
+					item = QtGui.QStandardItem(row['name'])
+					item.DATA = row
+					if row['icon']:
+						# support path and QIcon here
+						item.setIcon(row['icon'].getQIcon())
 				else:
-					item.setData(Qt.Unchecked, Qt.CheckStateRole)
-					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-				self.children.append(item)
-				self.model().appendRow(item)
+					item = QtGui.QStandardItem(row.name)
+					item.DATA = row
+					row.ITEM = item
+					row.item = item
+					if row.icon:
+						item.setIcon(row.icon.getQIcon())
+					if hasattr(row, 'checkBox') and not row.checkBox:
+						item.setFlags(Qt.ItemIsEnabled)
+					elif item.text():
+						item.setData(Qt.Unchecked, Qt.CheckStateRole)
+						item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+			self.children.append(item)
+			self.model().appendRow(item)
 
 		self.model().childItems = self.children
 		self.fitHeight()
 
 
 	def onClicked(self, index, caller=''):
-		checkBox = self.view().CLICKED_CHECKBOX
-		# move this to StausCOmbo childclass
-		#prinxt ['clicked (single line)', 'clicked (checkBox)'][checkBox]
-		#prinxt('onClicked (checkBox: %s) checkBox: %s' % (index, checkbox))
-		self.__info('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
-		#print('onClicked(%s, %s) checkBox: %s' % (index, caller, checkBox))
+		clickedCheckBox = self.view().CLICKED_CHECKBOX
+		self.__info('onClicked(%s, %s) clickedCheckBox: %s' % (index, caller, clickedCheckBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
-		helppperthings = ('Not started','Working','Approval','Work/Apr','Not Final', 'Apr/Final', '')
-
-		if item.text() == 'Not started':
-			for it in self.children:
-				if it.text() in ('Not Ready','Ready','On Hold'):
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Working':
-			for it in self.children:
-				if it.text() in ('In Progress','View','Rejected','TechFix'):
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Approval':
-			for it in self.children:
-				if it.text() in ('View', 'View', 'To Approval',
-				                'Approved', 'Rejected', 'TechCheck'):
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Work/Apr':
-			for it in self.children:
-				if it.text() not in ('Not Ready', 'Ready', 'Wishlist', 'Final', 'Omit')\
-				   and it.text() not in helppperthings:
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Work/Apr/Final':
-			for it in self.children:
-				if it.text() not in ('Not Ready', 'Ready', 'Omit')\
-				   and it.text() not in helppperthings:
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Apr/Final':
-			for it in self.children:
-				if it.text() in ('Wishlist', 'Approved','Final','Omit'):
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-		if item.text() == 'Not Final':
-			for it in self.children:
-				if it.text() not in ('Final','Wishlist', 'Omit')\
-				   and it.text() not in helppperthings:
-					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif it.text() not in helppperthings:
-					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-			self.setValues(self.getCheckedItems(), False)
-			return
-
-		if rowNum==0:
-			self.setValues([], True)
-			#return
-			#self.setCheckState([])
-			#self.setEditText('')
-
-
-##		return
-##
-##		item = self.children[index.row()]
-##		checkState = item.checkState()
-##
-####		self.__debug('onClicked - key:%s, state:%s, current: %s'\
-####		             % (key, checkState, self.CHECKED))
-
-
-		elif not checkBox:
-			#checked = self.getCheckedItems()
-
-			self.setValues([item], True)
-
-##			name = index.data()
-##			item = [it for it in self.children if it.name==name][0]
-##			if not isinstance(checked, basestring):
-##				checked = unicode(checked.toString()) # PyQt Api 1
-
-			#self.setValues([item], True)
-
-		else:
-
+		if clickedCheckBox:
 			checked = self.getCheckedItems()
-##			if item in checked:
-##				checked.remove(item)
-##			else:
-##				checked.append(item)
-
-			self.setValues(checked, False)
-
-##			#prinxt 'onClicked - %s: %s (%s), checked: %s' \
-##			#% (row, key, [False,'hngh',True][checkState], checked)
-##
-##			#if not self.completion:
-##			#	self.setEditTextFromValues(force=True)
-##			#else:
-##			self.blockSignals(True)
-##			text = self.separator.join(self.CHECKED)
-##			self.setEditText(text)
-##			self.setCheckState(self.CHECKED)
-##			self.blockSignals(False)
-##
-##			self.changed.emit(self.CHECKED)
-#else:
-##
-##			self.setChecked([checked])
-##			self.CHECKED = [checked]
-##			self.setEditText(checked)
-##			self.changed.emit(self.CHECKED)
-##			self.finishedEditing.emit([checked])
-
-
-##	def setValues(self, items, singleLine):
-##		prinxt '   setValues', values, singleLine
-##		#self.setEditText(str(values))
-##		if singleLine:
-##			# if lineEdit_showCode
-##			if values[0] and values[0] not in self.values_by_code:
-##				values[0] = self.values_by_name[values[0]].code
-##
-##			self.lineEdit().setText(self.separator.join(values))
-##			self.setCheckState(values)
-##			self.changed.emit([v.DATA for v in values])
-##			self.hidePopup()
-##
-##		else:
-##			sep = [self.separator+' ', self.separator][self.separator==' ']
-##			text = sep.join([it.DATA.code.strip() for it in items])
-##			self.lineEdit().setText(text)
-##			self.changed.emit([v.DATA for v in values])
-
-
-	def setValues(self, items, singleLine=-1, blockSignals=False):
-		self.__debug2('')
-		values = items and [it.DATA for it in items] or []
-
-		#prinxt '   setValues', values, singleLine
-
-		if not items or singleLine:
-			if items:
-				self.lineEdit().setText(items[0].DATA.code)
-			else:
-				self.lineEdit().setText('')
-
-			self.setCheckState(items)
-			self.hidePopup()
-
-##		elif singleLine:
-####			# if lineEdit_showCode
-####			if values[0] and values[0] not in self.values_by_code:
-####				values[0] = self.values_by_name[values[0]].code
-##
-##			self.lineEdit().setText(rows[0].code)
-##			self.setCheckState(items)
-##			self.hidePopup()
-
+			self.setValues3(checked, blockSignals=False, hidePopup=False)
 		else:
-			sep = [self.separator+' ', self.separator][self.separator==' ']
-			text = sep.join([v.code.strip() for v in values if v not in ('',None)])
-			self.lineEdit().setText(text)
+			# todo: should we hide popup if clicking first, empty row
+			self.setValues3([item], blockSignals=True, hidePopup=True)
 
-		if not blockSignals:
-			self.checkStateChanged.emit(values)
 
-##		for i, value in enumerate(values):
-##			self.setCheckState(values)
-
-	def setValues2(self, items, singleLine=-1, blockSignals=False):
-		""" Accepts code string"""
+	def setValues3(self, items, blockSignals, hidePopup=False, setCheckState=True):
 		self.__debug2('')
 		values = []
 		for it in items:
@@ -456,43 +253,15 @@ class CheckBoxCombo(QComboBox):
 					values.append(entries[0])
 			else:
 				values.append(it.DATA)
-
-		if not values or singleLine:
-			if values:
-				self.lineEdit().setText(values[0].code)
-			else:
-				self.lineEdit().setText('')
-
-			self.setCheckState2(values)
-			self.hidePopup()
-
-		else:
-			sep = [self.separator+' ', self.separator][self.separator==' ']
-			text = sep.join([v.code.strip() for v in values])
-			self.lineEdit().setText(text)
-
-		if not blockSignals:
-			self.checkStateChanged.emit(values)
-
-
-	def setValues3(self, items, singleLine=-1, blockSignals=False):
-		""" Accepts code string.
-
-		This does NOT take singleLine as an argument. No idea what that was for"""
-		self.__debug2('')
-		values = []
-		for it in items:
-			if isinstance(it, basestring):
-				entries = [e for e in self.DATA if e and e.code==it]
-				if entries:
-					values.append(entries[0])
-			else:
-				values.append(it.DATA)
-
+		values = [x for x in values if x]
 		sep = [self.separator+' ', self.separator][self.separator==' ']
 		text = sep.join([v.code.strip() for v in values])
+
 		self.lineEdit().setText(text)
-		self.setCheckState2(values)
+		if setCheckState:
+			self.setCheckState2(values)
+		if hidePopup:
+			self.hidePopup()
 
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
@@ -502,80 +271,57 @@ class CheckBoxCombo(QComboBox):
 		self.__debug2('')
 		checked = self.getCheckedData()
 		self._lastEmit = checked
+		self.__debug('emit finishedEditing')
 		self.finishedEditing.emit(checked)
 
 
 	def hidePopup(self):
 		self.__debug2('')
-		if self.lineEdit().MOUSE_WAS_JUST_PRESSED:
+		if getattr(self.lineEdit(), 'MOUSE_WAS_JUST_PRESSED', False):
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
 		super(CheckBoxCombo, self).hidePopup()
-
-
-	def __onEditTextChanged(self, text):
-		self.__debug('')
-		return
-		previousSelection = self.CHECKED[:]
-
-		children = [x[0].lower() for x in self.children]
-		items  = [str(x).strip() for x in unicode(text).split(self.separator)]
-		items = [x for x in items if x!='' and x.lower() in children]
-
-		self.CHECKED = sorted(set(items))
-		self.setCheckState(self.CHECKED)
-
-##		if previousSelection != self.CHECKED:
-##			self.changed.emit(self.CHECKED)
-
-
-##	def setEditText(self, text):
-##		#'''Sets editText and updates the checkState of combo items'''
-##		prinxt 'setEditText', text
-##		self.__debug(text)
-##		sep = self.separator
-##		text = text.replace(sep+sep, sep) # avoid double
-##		self.__debug(text)
-##		#super(CheckBoxCombo, self).setEditText(text.replace(sep+sep, sep))
-##		self.lineEdit().setText(text)
-##		self.texts.append(text)
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
 
 
-	def setCheckStateFromText(self, text=''):
-		'''Set check state on items based on editText'''
-		self.__debug2('')
-		self.setCheckState(text.split(self.separator))
+##	def setCheckStateFromText(self, text=''):
+##		'''Set check state on items based on editText'''
+##		self.__debug2('')
+##		self.setCheckState(text.split(self.separator))
+##
+##
+##	def setCheckState(self, checkedItems):
+##		self.__debug2('')
+##		self.blockSignals(True)
+##		checkedItems = checkedItems or []
+##
+##		for item in self.children:
+##			if item.text():
+##				if item in checkedItems:
+##					item.setData(Qt.Checked, Qt.CheckStateRole)
+##				else:
+##					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+##		self.blockSignals(False)
 
 
-	def setCheckState(self, checkedItems):
-		self.__debug2('')
-		self.blockSignals(True)
-		checkedItems = checkedItems or []
-
-		for item in self.children[1:]:
-			if item in checkedItems:
-				item.setData(Qt.Checked, Qt.CheckStateRole)
-			else:
-				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
-		self.blockSignals(False)
-
-
-	def setCheckState2(self, checkedItems):
+	def setCheckState2(self, checkedItems, blockSignals=True):
 		"""Takes code strings"""
 		self.__debug2('')
-		self.blockSignals(True)
+		if blockSignals:
+			self.blockSignals(True)
 
 		for i, item in enumerate(checkedItems):
 			if not isinstance(item, basestring):
 				checkedItems[i] = item.code
 
-		for item in self.children[1:]:
-			if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
-				item.setData(Qt.Checked, Qt.CheckStateRole)
-			else:
-				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
-		self.blockSignals(False)
+		for item in self.children:
+			if item.text():
+				if hasattr(item, 'DATA') and item.DATA.code in checkedItems:
+					item.setData(Qt.Checked, Qt.CheckStateRole)
+				elif item.text():
+					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+		if blockSignals:
+			self.blockSignals(False)
 
 
 	def keyPressEvent(self, event): # blahhrgh
@@ -615,68 +361,8 @@ class CheckBoxCombo(QComboBox):
 		one; and to uncheck items when hitting enter over checked ones.'''
 		self.__debug2('')
 		self.setCurrentIndex(0)
-		self.setValues([], True)
-####		self.changed.
-####		return
-####		prinxt 'CheckBoxCombo.onEnterKey', args, self.lineEdit().text(), '***', self.texts[-1]
-####		# Cheap hack to avoid having enter key make the active list the ONLY selected one
-####		previousValue = map(unicode, self.texts[-1].split(self.separator))
-####		currentValue = unicode(self.lineEdit().text())
-####
-####		try:
-####			# qshot statusmenu hack
-####			if currentValue not in self.statuses:
-####				FUCK_HACK = dict((st.name, st) for st in self.statuses.values())
-####				if currentValue in FUCK_HACK:
-####					currentValue  = FUCK_HACK[currentValue].code
-####				self.setCurrentIndex(0)
-####		except:
-####			pass
-####
-####		if currentValue in previousValue:
-####			# item was chekced, so enter key should uncheck it
-####			previousValue.remove(currentValue)
-####			values = previousValue
-####		else:
-####			# add new value to previous items
-####			previousValue.append(currentValue)
-####			values = sorted(previousValue)
-####			#values = (self.seppreviousValue + self.separator + currentValue).split(self.separator)
-####		text = self.separator.join(values)
-####		self.blockSignals(True)
-####		# refactor this so we set the code, not the text
-######		self.lineEdit().setText(text)
-######		self.texts.append(text)
-######		self.setCheckStateFromText(text)
-####		self.lineEdit().setText(text)
-####		self.setCheckStateFromText(text)
-####
-######		for key, item in self.children:
-######			if key in values:
-######				item.setData(Qt.Checked, Qt.CheckStateRole)
-######			else:
-######				item.setData(Qt.Unchecked, Qt.CheckStateRole)
-####
-####		#self.setEditText(text)
-####		self.blockSignals(False)
-####		prinxt text
+		self.setValues3([], True)
 
-
-
-##	def onExpanded(self, *args):
-##		self.__debug('')
-##		pass
-##
-##
-##	def onEntered(self, *args):
-##		self.__debug('')
-##		pass
-
-	'''
-	def onLineEditDoubleClicked(self):
-		if self.expandOnDoubleClick:
-			self.showPopup()
-	'''
 
 	def setModel(self, model):
 		self.__debug2('')
@@ -729,18 +415,9 @@ class CheckBoxCombo(QComboBox):
 		h = len(self.children)*13
 		v.setMinimumHeight(h<maxHeight and h or maxHeight)
 
-def checkBoxCombo(parent, data, **kwargs):
-	'''Helper function to build a CompleterCombo, set the model and add combo items.
-	Returns the combo object.'''
-	model = ComboModel()
-	combo = CheckBoxCombo(parent, **kwargs)
-	combo.setModel(model)
-	combo.setModelColumn(0)
-	combo.addItems(data)
-	return combo
-
 def comboDemo():
-	app = QtGui.QApplication(sys.argv)
+	from qshot.lib.debug import ANIMALS
+	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
 	dialog.resize(200, 50)
 
@@ -749,8 +426,8 @@ def comboDemo():
 	label = QtGui.QLabel(dialog)
 	verticalLayout.addWidget(label)
 
-	combo = checkBoxCombo(dialog, ANIMALS, separator=',')
-	#combo.setChecked(['baboon', 'aardvark'])
+	combo = CheckBoxCombo(dialog, ANIMALS, separator=',')
+	combo.setCheckState2(['baboon', 'aardvark'])
 	verticalLayout.addWidget(combo)
 
 	def onCheckStateChanged(values):
@@ -758,7 +435,7 @@ def comboDemo():
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
-	sys.exit(app.exec_())
+	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
 	comboDemo()

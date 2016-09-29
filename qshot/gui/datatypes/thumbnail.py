@@ -33,18 +33,13 @@ class FilmStripCell(qshot.qgrid.data.Cell):
 		   and self._rowSourceData.get('entity_type') != 'Task':
 			del(self.value)
 
-	def __getattr__(self, key):
-		if key=='value':
-			return self.set_data()
-		raise AttributeError(key)
-
 	def set_data(self):
 		value = self._row_sourcedata.get('_thumbnail')
 		#if value=='deferred':
 		#	return None
 
 		if not value:
-			self.value, self.value_display, self.value_sort = {},'',''
+			self.value, self.value_display, self.value_sort = {},'','zzzzzz'
 			return {}# super(FilmStripCell, self).set_data()
 		else:
 			self.value = value = base.extract_thumbnail(value, force=True)

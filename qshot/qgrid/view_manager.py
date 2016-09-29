@@ -378,7 +378,7 @@ class ViewManager(object):
 					                   duration=highlight)
 
 		view.clearSelection(blockSignals=True)
-		if limit is None or indexes <= limit:
+		if limit is None or len(indexes) <= limit:
 			view.selectRows(indexes, blockSignals=not emit_selection_changed)
 
 

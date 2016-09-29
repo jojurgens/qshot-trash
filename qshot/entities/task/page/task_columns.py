@@ -93,7 +93,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    TaskCodeColumn(gridConfig=gridConfig),
 		    TaskNoteCountColumn(gridConfig=gridConfig),
 		    TaskStatusColumn(gridConfig=gridConfig),
-		    ('status_changed',   '',   'str',      False  , {'hidden':True}),
+		    ('status_changed',   '',   'date',      False  , {'hidden':True}),
 		    TaskUserColumn(gridConfig=gridConfig),
 
 		    ('priority',     '',                'int',     True  , {}),
@@ -115,7 +115,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		    ('worked',     'Worked Days',     'float',   True  , {'tip': TIP}),
 		    ('remaining',  'Remaining Days',  'float',   True  , {'tip': TIP}),
 
-			('start_date',    '',          'str',        False,
+			('start_date',    '',          'datetime',        False,
 		            {'wordwrap': True,
 		             'cellClass': prdate.TaskDateCell,
 		             'hidden': True,
@@ -124,7 +124,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 		             'showMenuOnDoubleClick': True
 		             }),
 
-			('due_date',      'Deadline',          'entitylist', False,
+			('due_date',      'Deadline',          'datetime', False,
 		            {'wordwrap': True,
 		             'cellClass': prdate.TaskDateCell,
 		             'cellDelegateClass': qshot.entities.qgrid.IconTextDelegate,

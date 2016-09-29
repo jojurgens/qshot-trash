@@ -132,6 +132,14 @@ class Project(_b.EntityBase, DeclarativeBase):
 			value = value.replace('Tape_','')
 		return value
 
+	@sq.orm.validates('fps')
+	def _validate_fps(self, key, value): return self._validate_int(key, value)
+	@sq.orm.validates('size')
+	def _validate_size(self, key, value): return self._validate_int(key, value)
+	@sq.orm.validates('year')
+	def _validate_year(self, key, value):
+		return self._validate_int(key, value)
+
 # ==============================================================================
 
 class User(_b.EntityBase, DeclarativeBase):
@@ -1194,6 +1202,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
+			if not isinstance(value, basestring):
+				if isinstance(value, dict):
+					value = value['code']
+				elif hasattr(value, 'code'):
+					value = value.code
+				else:
+					raise TypeError('step - expected string')
 			value = value.lower()
 		return value
 

@@ -6,7 +6,6 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
-
 import qshot.loggers
 _logname = qshot.loggers.get_logname(__file__)
 NAG = qshot.loggers.annoying_logging['qt.widgets.CheckBoxCombo']
@@ -318,34 +317,6 @@ class CheckBoxCombo(QComboBox):
 			print 'MOUSE_WAS_JUST_PRESSED'
 			return
 		super(CheckBoxCombo, self).hidePopup()
-
-
-	def __onEditTextChanged(self, text):
-		self.__debug('')
-		return
-		previousSelection = self.CHECKED[:]
-
-		children = [x[0].lower() for x in self.children]
-		items  = [str(x).strip() for x in unicode(text).split(self.separator)]
-		items = [x for x in items if x!='' and x.lower() in children]
-
-		self.CHECKED = sorted(set(items))
-		self.setCheckState(self.CHECKED)
-
-##		if previousSelection != self.CHECKED:
-##			self.changed.emit(self.CHECKED)
-
-
-##	def setEditText(self, text):
-##		#'''Sets editText and updates the checkState of combo items'''
-##		prinxt 'setEditText', text
-##		self.__debug(text)
-##		sep = self.separator
-##		text = text.replace(sep+sep, sep) # avoid double
-##		self.__debug(text)
-##		#super(CheckBoxCombo, self).setEditText(text.replace(sep+sep, sep))
-##		self.lineEdit().setText(text)
-##		self.texts.append(text)
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
 
 
@@ -445,23 +416,6 @@ class CheckBoxCombo(QComboBox):
 ####		self.blockSignals(False)
 ####		prinxt text
 
-
-
-##	def onExpanded(self, *args):
-##		self.__debug('')
-##		pass
-##
-##
-##	def onEntered(self, *args):
-##		self.__debug('')
-##		pass
-
-	'''
-	def onLineEditDoubleClicked(self):
-		if self.expandOnDoubleClick:
-			self.showPopup()
-	'''
-
 	def setModel(self, model):
 		self.__debug2('')
 		super(CheckBoxCombo, self).setModel(model)
@@ -533,7 +487,7 @@ class MyMagicLineEdit(QtGui.QLineEdit):
 
 	def verySpecialSetTextMethod(self, values, separator=', '):
 		"""Hacky setText method that will try to sequeeze as much text as
-		possible into the lineEdit - by reduicing the font size, removing spaces,
+		possible into the lineEdit - by reducing the font size, removing spaces,
 		and then removing more and more vowels until the whole thing becomes
 		unreadable."""
 		tm = time.time()
@@ -601,6 +555,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	return combo
 
 def comboDemo(parent, data):
+	from qshot.lib.debug import ANIMALS
 	import qshot.icons2 as qicons
 	app = QtGui.QApplication(sys.argv)
 
@@ -643,25 +598,6 @@ def comboDemo(parent, data):
 
 	dialog.show()
 	sys.exit(app.exec_())
-
-ANIMALS = '''angry_aardvark albino_alligator antsy_anteater antelope ape armadillo ass baboon
-        badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-        canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-        coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-        elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-        gopher gorilla grizzly_bear ground_hog guanaco guinea_pig hamster hare
-        hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-        jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-        llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-        mountain_goat mouse mule musk_deer musk_ox muskrat mustang mynah_bird
-        newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-        peccary pig platypus polar pony porcupine porpoise prairie_dog puma
-        puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-        sheep silver_fox skunk sloth snake springbok squirrel stallion steer
-        tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-        wolf wolverine wombat woodchuck'''
-ANIMALS = ANIMALS.replace('\n', ' ').split(' ')
-ANIMALS = sorted([w.strip().replace('@',' ') for w in ANIMALS if w], key=str.lower)
 
 ASSETS = """(CROW TREE),/BLACKBERRY CLAUS/,/HAT CLAUS/,/HAT MARVIN/,0,acorn,AnyProp,basket for cookies 2,
     Basket Squirrel,birch tree,Blackberry,bone,broom,Cake ,Cake Box Bruised Ripped off,Cake Box C-O,Cake Box Close,

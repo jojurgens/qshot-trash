@@ -160,45 +160,6 @@ def swallow(func):
 	return wrapper
 
 
-def attach_rollbar(swallow_stdout=True):
-	global ROLLBAR
-	ROLLBAR = True
-	try:
-		environment = get_environment()
-		version = __version__
-
-		if ROOT_EXTERNAL not in _sys.path:
-			_sys.path.append(ROOT_EXTERNAL)
-		import rollbar
-		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
-	except Exception as err:
-		print repr(err)
-		rollbar = None
-		ROLLBAR = None
-
-	def excepthook(exctype, value, traceback):
-		print '-'*100
-		print 'FAIL'
-		print exctype, value, traceback
-		print '-'*100
-		print rollbar.report_exc_info((exctype, value, traceback),
-		                              extra_data=environment)
-		print '-'*100
-
-	if rollbar:
-		class SwallowStdOut:
-			def write(self, string):
-				pass
-			def close(self):
-				pass
-			def flush(self):
-				pass
-
-		if swallow_stdout:
-			_sys.stdout = SwallowStdOut()
-		_sys.excepthook = excepthook
-	return rollbar
-
 def get_rollbar():
 	global ROLLBAR
 	if ROLLBAR:

@@ -255,6 +255,7 @@ class Cell(qshot.qgrid.data.Cell):
 			names.append(text)
 		#self.value_display = '<font color=lightgrey>,</font> '.join(names)
 		self.value_display = ', '.join(names)
+		self.value_sort = self.value_display
 
 	def get_tooltip(self):
 		assets = sorted(self.value, key=lambda x: (x['type'],x['code'].lower()))

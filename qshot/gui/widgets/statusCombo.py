@@ -50,7 +50,7 @@ class IconLineEdit(QtGui.QLineEdit):
 			if not text:
 				if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 					text = self.WHY_DOESNT_FIRST_CLICK_WORK
-			statuses = [s.strip() for s in text.split(' ')]
+			statuses = [s.strip() for s in text.split(self.separator)]
 			icons = []
 			painter = QtGui.QPainter(self)
 			i = 0
@@ -62,10 +62,11 @@ class IconLineEdit(QtGui.QLineEdit):
 				icon_width -= 1
 
 			for s in statuses:
-				status = dict((d.code, d) for d in self.values if d).get(s)
-				if status and status.icon:
-					painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
-					i += 1
+				if s:
+					status = dict((d.code, d) for d in self.values if d).get(s)
+					if status and status.icon:
+						painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
+						i += 1
 
 
 	def mousePressEvent(self,event):
@@ -131,104 +132,6 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 		self.setLineEdit(IconLineEdit(self, values, self.separator))
 		# if SINGLE CLICK
 		self.lineEdit().clicked.connect(self.showPopup)
-##
-####	def onClicked(self, index, caller=''):
-####		super(IconCheckBoxCombo, self).onClicked(index, caller)
-####		self.__debug('(after super)')
-####		#self.lineEdit().repaint()
-##
-####	def setCurrentIndex(self, index):
-####		super(IconCheckBoxCombo, self).setCurrentIndex(index)
-####		self.__debug('(after super)')
-####		if index==0:
-####			self.finishedEditing.emit([])
-##
-##	def focusOutEvent(self,event):
-##		self.__debug('')
-##		#self.finishedEditing.emit(self.CHECKED)
-##		super(IconCheckBoxCombo, self).focusOutEvent(event)
-##
-####	def setCheckState(self, values):
-####		super(IconCheckBoxCombo, self).setCheckState(values)
-####		self.__debug('(after super)')
-######		if not values:
-######			self.finishedEditing.emit([])
-##
-####	def setCurrentIndex(self, index):
-####		super(IconCheckBoxCombo, self).setCurrentIndex(index)
-####		self.__debug('(after super)')
-####		if index==0:
-####			self.finishedEditing.emit([])
-##
-####
-####	def setEditText(self, text):
-####		'''Sets editText and updates the checkState of combo items'''
-####		self.__debug(text)
-####		sep = self.separator
-####
-####		# The combo has Status.name, but we want to set Status.code as the final value
-####		# When user selects the combo view's text, the name is passed here,
-####		# whereas code is passed when selecting a checkbox
-####		# Dirty hack, I know
-####		if text in self.values_by_name:
-####			text = self.values_by_name[text].code
-####		text = text.replace(sep+sep, sep) # avoid double
-####		text = sep.join(sorted(set(text.split(self.separator))))
-####		#prinxt text
-####		#self.__debug(text)
-####		#super(IconCheckBoxCombo, self).setEditText(text.replace(sep+sep, sep))
-####		self.texts.append(text)
-####		self.lineEdit().setText(text)
-
-
-
-##	def on_changed(self, idx):
-##		if idx == 0:
-##			self.__debug("emit changed('')")
-##			self.changed.emit('')
-##		else:
-##			self.__debug('emit changed(%s)' % self.values[idx].code)
-##			self.changed.emit(self.values[idx].code)
-##
-##	def get_value(self, code=True):
-##		self.__debug('') # who got here
-##		status = self.values[self.currentIndex()]
-##		if status==('',''):
-##			return ''
-##		return (status.name, status.code)[code]
-##
-##	def set_value(self, value, blockSignals=False):
-##		self.blockSignals(blockSignals)
-##		if not value:
-##			qth.setValue(self, '')
-##		else:
-##			name = [x for x in self.values if (x!=('','') and x.name==value)]
-##			code = [x for x in self.values if (x!=('','') and x.code==value)]
-##			if name:
-##				qth.setValue(self, name[0].name)
-##			elif code:
-##				qth.setValue(self, code[0].name)
-##			else:
-##				raise ValueError(value)
-##		if blockSignals:
-##			self.blockSignals(False)
-##
-##
-##	def get_valuex(self, code=True, name=False):
-##		self.__debug('')
-##		if code and name:
-##			raise ValueError('code and name')
-##		status = self.values[self.currentIndex()]
-##		if status == ('',''):
-##			return None
-##		if code or name:
-##			return (status.name, status.code)[code]
-##		return status
-
-
-#def setup_status_combo(parent):
-
-
 
 
 def demo():
@@ -236,8 +139,6 @@ def demo():
 	['aiff', 'avi', 'csv', 'document', 'excel', 'exr', 'folder', 'folders',
 	 'jpg', 'ma', 'mb', 'mov', 'nk', 'png', 'psd', 'py', 'pyc', 'rar', 'tga',
 	 'tif', 'tree', 'wav', 'xls']
-
-
 
 	class Entry(object):
 		def __init__(self, code, name, icon):
@@ -253,6 +154,9 @@ def demo():
 
 
 	ICONS = [
+	    '',
+	    #'Nada',
+	    #{'name':'Fuck YOU', 'icon': qicons.filetypes.wav},
 		Entry('wav', 'Audio file', qicons.filetypes.wav),
 		Entry('jpg', 'Jpeg Image', qicons.filetypes.jpg),
 		Entry('ma',  'Maya Ascii', qicons.filetypes.ma),
@@ -286,7 +190,8 @@ def demo():
 			verticalLayout.addWidget(label2)
 
 			combo = IconCheckBoxCombo(widget, ICONS)
-			#combo.setChecked(['baboon', 'aardvark'])
+			# setting values still unspported when passing strings
+			combo.setValues3(['ma', 'jpg'], True, False)
 			verticalLayout.addWidget(combo)
 			verticalLayout.addWidget(QtGui.QPushButton('anal'))
 

@@ -107,6 +107,7 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 				self.value = None
 				return
 		self.value = task
+		self.value_sort = 'zzzzzz'
 		if not task:
 			return
 
@@ -118,6 +119,7 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 			self.PIXMAP(status_icon)
 		else:
 			self.pixmap = None
+		self.value_sort
 
 		#self.set_tooltip(task) # no, lazy
 
@@ -136,22 +138,23 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 		return self.set_tooltip(self.value)
 
 
-	def get_sort_value(self, what, default=''):
+	def get_sort_value(self, what, default=None):
 		tm = time.time()
 		if not self.value:
 			return default
 		if what=='assignees':
 			what = 'usernames'
-			print self._rowSourceData['code'], self.value['usernames'], '#03kd'
+			#print self._rowSourceData['code'], self.value['usernames'], '#03kd'
 			if self.value['usernames']:
 				return self.value['usernames']#[0]['name']
 			return default
 
 		elif what=='status':
-			if self.value['status']:
-				return '%02d' % config_tasks.STATUSES[self.value['status']].weight
+			status = self.value['status']
+			if status in ('',None,'wtg'):
+				return default
 			else:
-				return '666' # show last
+				return '%02d' % config_tasks.STATUSES[status].weight
 		else:
 			raise KeyError('TaskSummaryCell.get_sort_value(%s)' % what)
 

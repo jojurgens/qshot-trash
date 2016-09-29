@@ -642,7 +642,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if not isinstance(childItem, TreeItem):
 			message = 'WTF - childItem type: %s %s %s' \
 				% (type(childItem), id(childItem), childItem)
-			self.__critical(message)
+			#self.__critical(message)
 			print 'TreeModelCore.parent', message
 			return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------

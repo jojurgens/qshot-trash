@@ -18,6 +18,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 '''
+2016-09
+sqlalchemy.orm.exc.DetachedInstanceError:
+ Parent instance <Asset at 0xe132e10> is not bound to a Session; lazy load
+ operation of attribute 'project' cannot proceed
+
+--
+
 Lost connection to MySQL server during query
 Can't reconnect until invalid transaction is rolled back
 

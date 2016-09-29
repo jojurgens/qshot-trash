@@ -74,6 +74,7 @@ _LOGNAME = get_logname(__file__)
 
 class QshotWindow(qtwindow.MainWindow):
 	windowIcon = qicons.film.clapper_blue
+	_windowTitle = 'Qshot %s' % qshot.__detailed_version__.replace('_', ' ')
 
 	__debug = register_logger(_LOGNAME+'.QshotWindow').debug
 
@@ -133,6 +134,7 @@ class QshotWindow(qtwindow.MainWindow):
 		self._hotkeyActions = None
 		self._unMaximisedSize = None
 		self._shown = False
+		self._imageViewers = {'gallery':None, 'note':None, 'explorer': None}
 		self.pasteBuffer = {}
 
 		# DEPRECATED
@@ -176,7 +178,7 @@ class QshotWindow(qtwindow.MainWindow):
 			return
 
 		# window things
-		self.setWindowTitle('Qshot %s' % qshot.__detailed_version__.replace('_', ' '))
+		self.setWindowTitle(self._windowTitle)
 
 		if config_gui.SCHEME=='motif':
 			self.setStyleSheet('font-weight:bold')
@@ -424,8 +426,10 @@ class QshotWindow(qtwindow.MainWindow):
 		def escPressed(*x):
 			if self.gui.launcher and self.gui.launcher.isVisible():
 				self.gui.launcher.hide()
-			if hasattr(self, '_imageViewer') and self._imageViewer.isVisible():
-				self._imageViewer._restoreMainWindow()
+			for k in ('gallery','note'):
+				imgViewer = self._imageViewers[k]
+				if imgViewer and imgViewer.isVisible():
+					imgViewer._restoreMainWindow()
 			else:
 				hotkey_pressed('esc')
 
@@ -668,6 +672,13 @@ class QshotWindow(qtwindow.MainWindow):
 
 	def closeEvent(self, event):
 		self.__debug('')
+		for k in ('gallery','note'):
+			imgViewer = self._imageViewers[k]
+			if imgViewer and imgViewer.isVisible():
+				imgViewer._restoreMainWindow()
+				event.ignore()
+				return
+
 		self.settingsWrite()
 		if 'python' not in qshot.EXECUTABLE:
 			event.ignore()
@@ -909,12 +920,6 @@ class QshotWindow(qtwindow.MainWindow):
 		elif what == 'setFontSize':
 			self.setFontSize(args)
 
-##		elif what=='copyLink':
-##			self.APP.copy_link(**args)
-##
-##		elif what=='pasteLink':
-##			self.APP.paste_link(**args)
-
 		elif what in ('export_entity_gallery_webpage', 'export_entitylist_webpage'):
 			page = self.page()
 			entities = page.ENTITY_LIST2
@@ -925,10 +930,6 @@ class QshotWindow(qtwindow.MainWindow):
 			page = self.page()
 			controller = page.CONTROLLER
 			headers, data, x = controller.copyData(setClipboard=False)
-##			import qshot.apps.print_list.export_excel as export_excel
-##			for row in data:
-##				for i, col in enumerate(row):
-##					row[i] = col[1:-1]
 
 			import qshot.commands
 			def callback(x):

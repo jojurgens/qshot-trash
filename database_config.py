@@ -18,7 +18,7 @@ else:
 	mysql_test_database = False
 
 	TEST_DB = os.getenv('QSHOT_TEST_DATABASE', False)
-
+	TEST_DB = True
 	if not TEST_DB:
 		# =================================================
 		# Change TEST_DB here to manually override env vars

@@ -1,4 +1,5 @@
 import os
+from functools import partial
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -19,11 +20,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = register_logger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
 		self.__debug('')
+		self.addSeparator()
 
 		self.status_menu = QtGui.QMenu(self)
-		self.status_menu.setTitle('Set Status')
+		self.status_menu.setTitle('Set Image Status')
 		self.status_menu.setIcon(qicons.shotgun.Task.getQIcon())
 		self.addMenu(self.status_menu)
+
+		self.taskStatus_menu = TaskStatusMenu(self, self.first.sourcedata)
+		self.taskStatus_menu.signal_set_task_value.connect(
+		    lambda args: self.signal_command.emit('set_task_value', args))
+		self.taskStatus_menu.setTitle('Set Task Status')
+		self.taskStatus_menu.setIcon(qicons.shotgun.Task.getQIcon())
+		self.addMenu(self.taskStatus_menu)
 
 		#statuses = ('rev', 'view', 'vwd', 'apr', 'rej', 'ign')
 		statuses = [x[0] for x in config_tasks.GALLERY_STATUSES._statuses]
@@ -32,9 +41,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self.status_menu, status.name,
 				           lambda x, t=status: set_status(self, t),
 				           status.icon)
-
-		#submenu = assetfile_types.TypeMenu(self)
-		#submenu.setTitle('Set Type')
 
 		first_selected = self.selected[0].sourcedata
 		self.type_menu = assetfile_types.TypeMenu(self,
@@ -58,16 +64,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                icon = qicons.apps.quicktime)
 
 		self._addThumbnailMenu()
-
-
-	##	#submenu.setTitle('Set Status')
-	##	#self.addMenu(submenu)
-	##	for typ in ('Concept', 'Design', 'Turnaround', 'RenderTest', 'Reference'):
-	##		qth.makeAction(submenu, typ, lambda x, t=typ: set_type(self, t))
-
 		self.addSeparator()
 
-		self.makeAction('View', lambda x: view(self))
 		self.makeAction("Open Parent Folder", lambda x: open_sourcefile_parent(self),
 		                icon=qicons.filetypes.folder)
 		self.makeAction("Open Original File", lambda x: open_sourcefile(self),
@@ -206,13 +204,41 @@ def open_sourcefile(self, parentdir=False):
 		f.startfile()
 
 
+class TaskStatusMenu(QtGui.QMenu):
+	signal_set_task_value = QtCore.Signal(dict)
 
+	def __init__(self, parent, selected):
+		super(TaskStatusMenu, self).__init__(parent)
+		self._selected = selected
+		self.subMenus = []
 
-##	for row in self.selected:
-##		path = Path(row.sourcedata['path'])
-##		if path.exists():
-##			path.startfile()
+	def showEvent(self, event):
+		#[self.removeAction(x) for x in self.actions()]
+		for c in self.subMenus:
+			if not qshot.qt.isdeleted(c):
+				c.deleteLater()
+		self.subMenus = []
+		ent = self._selected
+		steps = config_tasks.get_steps3(ent['link_type'], ent['projectname'])
+		for step in steps:
+			men = QtGui.QMenu(self)
+			men.setTitle(step.name.capitalize())
+			men.setIcon(step.icon.QIcon)
+			self.addMenu(men)
+			self.subMenus.append(men)
 
+			statuses = config_tasks.get_statuses('Task', ent['projectname'], step.code)
+			for status in statuses:
+				qth.makeAction(men, status.name,
+				               #lambda x, status=status: self.setStatus(st),
+				               partial(self.setStatus, step=step, status=status),
+				               icon = status.icon.QIcon)
+
+	def setStatus(self, step, status):
+		ent = self._selected
+		self.signal_set_task_value.emit({'step': step,
+		                                 'status': status,
+		                                 'entity': self._selected})
 
 def view(self):
 	debug('')
@@ -227,9 +253,9 @@ def view(self):
 			startAt = i
 		images.append(img)
 
-	import qshot.qt.imageviewer as imageviewer
-	self.imageViewer = imageviewer.MainWindow(None, images, startAt,
-	                                     closeOnEscapePressed=True)
+	import qshot.entities.assetfile.page.gallery_viewer as imageviewer
+	self.imageViewer = imageviewer.MainWindow(self, images, startAt,
+	                                          closeOnEscapePressed=True)
 	self.imageViewer.show()
 
 

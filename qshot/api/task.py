@@ -259,7 +259,7 @@ def create(entity,
 		# already exist for given entity/step?
 		if pipeline_task:
 			# auto set code on pipeline tasks
-			code = entity.code+'_'+step.lower()
+			code = entity.code+'_'+str(step).lower()
 		else:
 			raise qshot.ArgumentError('Task.code missing')
 
@@ -352,8 +352,8 @@ def update(tasks,
 					setattr(task, key, value)
 					updated.append(task)
 
-		if not isinstance(status, basestring) and status not in (NULL, None,-1):
-			status = status['code']
+		if status:# isinstance(status, basestring) and status not in (NULL, None,-1):
+			status = str(status)#['code']
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
 		set_value(task, 'bid_days', bid_days)

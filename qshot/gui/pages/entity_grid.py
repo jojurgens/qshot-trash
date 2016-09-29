@@ -626,10 +626,7 @@ class Grid(entity_grid_inject.GridInject,
 			self.RECEIVED.append(bugfixwhore)
 		_stupid_hack()
 		# ----------------------------------------------------------------------
-		if isinstance(column, dict):
-			column_code = column['code'] # save tag from Details bug
-		else:
-			column_code = column['code']
+		column_code = column['code']
 
 		# ASSET VALIDATE HACK
 		if self.page_type=='Asset' and column_code == 'code':

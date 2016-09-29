@@ -49,7 +49,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                                 'align':'right'}),
 		    ('size_bytes',     'Size Bytes',       'int',      False,   {'hidden': True}),
 		    ('date_friendly',  'File Date',        'str',      False,   {'cellClass': prdate.MovieDateFriendlyCell}),
-		    ('date_exact',     'Exact File Date',  'str',      False,   {'hidden': True,
+		    ('date_exact',     'Exact File Date',  'datetime', False,   {'hidden': True,
 		                                                                 'cellClass': prdate.MovieDateCell}),
 		    ('age',            '',                 '',         False,   {'hidden': True,
 		                                                                 'private': 'qshot-dev' not in __file__}),

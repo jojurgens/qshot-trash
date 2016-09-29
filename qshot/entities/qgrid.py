@@ -298,7 +298,7 @@ class SecondsCell(qshot.qgrid.data.Cell):
 		if rowdata['cut_duration']:
 			self.value_sort = '%05d' % rowdata['cut_duration']
 		else:
-			self.value_sort = 'zzzz'
+			self.value_sort = 'zzzzzz'
 		self._cellTime = time.time()-tm
 
 

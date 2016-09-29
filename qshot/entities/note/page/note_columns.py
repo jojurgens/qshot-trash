@@ -68,8 +68,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##			('tasks',      '',    'str',    False,    {'hidden':True}),
 
 		    task_columns.TaskStepColumn(gridConfig=666, width=(20,20)[junior]),
-		    ('author',        '',          'str',    False,    {}),
-			('created_at',    'Date',      'str',    False,    {'cellClass': note_cell.DateCell}),
+		    ('author',        '',          'str',     False,    {}),
+			('created_at',    'Date',      'datetime',False,   {'cellClass': note_cell.DateCell}),
 
 			('status',        '',          'str',    False,    {'hidden': True,
 		                                                        'cellClass': note_cell.NoteIconCell,

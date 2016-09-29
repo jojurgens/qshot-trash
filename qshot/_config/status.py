@@ -1,7 +1,8 @@
-__all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses',
+__all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
-           'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL']
+           'WAITING', 'WORKING', 'FINAL', 'NOT_FINAL',
+           'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
@@ -14,6 +15,8 @@ WORKING = ['ip', 'tchk', 'tfix', 'rev', 'apr', 'rej']
 FINAL = ['fin','omt']
 NOT_FINAL = WAITING + WORKING + ['rev']
 
+STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL = \
+    (WAITING, WORKING, FINAL, NOT_FINAL)
 
 class Status(sdict):
 	entity_type = 'Status'
@@ -236,6 +239,9 @@ class GalleryStatuses(Statuses):
 import time
 ##STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
+def get_all_statuses():
+	return get_statuses('ALL','ALL')
+
 def get_statuses(entity_type, projectname, step='', caller=''):
 ##	global STATUS_TOTAL_TIME
 	tm = time.time()
@@ -295,7 +301,10 @@ def _get_cached_statuses(entity_type, projectname):
 	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
 	if status_list:
 		return status_list
-	status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	if projectname=='ALL':
+		status_list = STATUSES._status_by_weight
+	else:
+		status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 	# was in get_statuses
 	#status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 	if status_list:
