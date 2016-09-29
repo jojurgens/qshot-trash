@@ -118,7 +118,9 @@ class SideBar(sidebar.SideBar):
 		selected_types = self.boxes['assetType2'].listWidget.selectedItems()
 		selected_types = [x.text() for x in selected_types]
 		self.boxes['asset_subtype'].load(selected_types)
-		self.sidebar_filters_changed.emit()
+		# double load bug
+		# why would we want to emit shit
+		## self.sidebar_filters_changed.emit()
 
 ##		for code, box in self.boxes.items():
 ##			box.signal_box_changed_2015.connect(
