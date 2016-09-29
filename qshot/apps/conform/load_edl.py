@@ -7,6 +7,7 @@ from qshot.sql.helpers import execute
 import qshot.config as CONFIG
 from UserList import UserList
 import qshot.reader2 as read2
+import qshot.entities.version.model as vmodel
 
 
 
@@ -36,8 +37,8 @@ def load(projectname, edlpath,
 	cutlist = edl.EditList(edlpath)
 	#cutlist = cutlist[:20]
 	data = []
-	if qshot.EXECUTABLE=='hiero':
-		step = 'comp'
+	#if qshot.EXECUTABLE=='hiero':
+	step = step or 'step' # hakke date fuck
 
 	shotnames = []
 	for cut in cutlist: # cut = cutlist[0]
@@ -187,12 +188,16 @@ def load(projectname, edlpath,
 			    'version_in':  version['source_in'],
 			    'version_out': version['source_out'],
 			    'length_version': version['length'],
-			    'errors':      version['_errors'],
+			    '_errors':      version['_errors'],
 			    'rendered':    version['newest'],
 			    'version_latest': version,
 			    'step':        version['step'],
 			    'version_age': h.time_ago(version['newest'], suffix='')
 			})
+			#if isinstance(entry['errors'],basestring):
+			entry['errors'] = vmodel._extract_error_list(entry)
+
+
 			if not entry['movie']:
 				entry['movie'] = 'G:/hakkebakke/editorial/sequences/%s/shots/comp/%s_comp.mov' \
 				    % (entry['seqname'], entry['shotname'])

@@ -7,6 +7,7 @@ from qshot.qt.color import Color2
 import qshot.entities.task.page.task_cell as task_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.entities.version.column as version_cell
+import qshot.entities.version.page.version_cell as version_cell2
 import qshot.entities.prettydate as prdate
 import qshot.entities.qgrid
 import qshot.qgrid.delegates
@@ -118,7 +119,8 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                       hidden = False,
 		                                       gridConfig = gridConfig),
 
-		            ('errors',          'Footage\nErrors',      'str', False,   {'hidden':False, 'columnGroup':'Version'}),
+		            ('errors',          'Footage\nErrors',      'str', False,   {'hidden':False, 'columnGroup':'Version',
+		                                                                         'cellClass': version_cell2.VersionErrorCell}),
 
 		            ('edit_in_tc',      'Edit In\nTimeCode',    'str', False,   {'hidden': False, 'columnGroup': 'Reel Cut Data'}),
 		            ('edit_out_tc',     'Edit Out\nTimeCode',   'str', False,   {'hidden': True,  'columnGroup': 'Reel Cut Data'}),
@@ -141,7 +143,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		            ('length_version',  'Version\nLength',      'int', False, {'hidden': True, 'columnGroup': 'Version', 'textColor': lengthColor}),
 
 		            ('version_age',     'Version\nAge',         'str', False, {'hidden': False, 'columnGroup':'Version'}),
-		            ('rendered',        'Version\nNewest Frame','str', False, {'hidden': False, 'columnGroup':'Version'}),
+		            ('rendered',        'Version\nNewest Frame','datetime', False, {'hidden': False, 'columnGroup':'Version'}),
 		            ('footage',         '\nFootage',            'str', False, {'hidden': False, 'columnGroup':'Version'}),
 		            ('movie',           '\nMovie',              'str', False, {'hidden': True,  'columnGroup':'Version'})]
 

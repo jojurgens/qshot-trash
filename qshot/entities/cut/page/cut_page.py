@@ -166,9 +166,6 @@ def filterData(page, text, **swallow):
 
 
 
-
-
-
 class TagEditPanel(QtGui.QWidget):
 	from qshot.gui.tagEditor2 import TagEditor as _TagWidget
 	from qshot.gui.tagEditor2 import TagCompleter as _DictionaryCompleter
