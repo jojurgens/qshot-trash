@@ -296,6 +296,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def setTaskStatus(self, step, status, entity=None):
 		#ent = self.selectedEntities()[0]
 		#assert ent is entity
+		from qshot.sql.model import Asset
+		ass = Asset.find_one(Asset.id==entity[entity['link_type'].lower()+'_id'])
+		print 'SET TASK STATUS ON', ass
 		args = {'link_type': entity['link_type'],
 		        'link_id':   entity[entity['link_type'].lower()+'_id'],
 		        'step':      step,
@@ -314,7 +317,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
-			self.sub_tabs.tabs['Task'].content.reloadGrid()
+			self.sub_tabs.tabs['Task'].reload()
 
 
 if __name__=='__main__':

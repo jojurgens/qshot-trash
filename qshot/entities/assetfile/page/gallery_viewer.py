@@ -80,9 +80,11 @@ class MainWindow(imageviewer.MainWindow):
 		super(MainWindow, self).hideEvent(event)
 		if self._qshotWindow:
 			self._qshotWindow.setWindowTitle(self._qshotWindow._windowTitle)
+			page = qshot._get_app_from_parent(self).page()
 			if self._STATUS_CHANGED:
-				app = qshot._get_app_from_parent(self)
-				app.page().reloadGrid()
+				page.reloadGrid()
+			page.GRID.select_rows_by_id([self.currentEntity['id']],
+			                            emit_selection_changed=True)
 			self._STATUS_CHANGED = []
 
 	def openFile(self, rv=False):

@@ -1032,11 +1032,13 @@ class LinkedTasksTab(EntityTab):
 		self.__debug('')
 		self._WIDGETNAMEX = parent._WIDGETNAMEX + '/LinkedTasksTab'
 		self.__debug(self._WIDGETNAMEX)
+		self._last_loaded_data = None
 		super(LinkedTasksTab, self).__init__(parent, 'Task', config_page,
 				                             initialView='gridView', sortBy='SORT_FIELD')
 
 	def load(self, data):
 		self.__debug(self._WIDGETNAMEX)
+		self._last_loaded_data = data
 		from qshot.sql.model import Task, or_
 		ids = [e['id'] for e in data]
 		page_type = self.parent_page_config['page_type']
@@ -1096,6 +1098,9 @@ class LinkedTasksTab(EntityTab):
 			self.content.GRID._afterLoad(result, caller='LinkedTasksTab.load')
 		else:
 			self.content.GRID._afterLoad(extract, caller='LinkedTasksTab.load')
+
+	def reload(self):
+		self.load(self._last_loaded_data)
 
 
 class TabBar(QtGui.QTabBar):

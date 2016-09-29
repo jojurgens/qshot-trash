@@ -238,7 +238,7 @@ class TaskStatusMenu(QtGui.QMenu):
 		ent = self._selected
 		self.signal_set_task_value.emit({'step': step,
 		                                 'status': status,
-		                                 'menuEntity': self._selected})
+		                                 'entity': self._selected})
 
 def view(self):
 	debug('')
