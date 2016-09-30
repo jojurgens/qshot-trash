@@ -369,7 +369,7 @@ class TreeModelCore(QtCore.QAbstractItemModel):
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 4'
 
-		if cellData['value_edit'] == newValue:
+		if cellData.get('value_edit', cellData.value) == newValue:
 			return False
 		if qsconfig.PRINT_SETTING_DATA:
 			print '$edit: model.setData 5'

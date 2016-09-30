@@ -567,7 +567,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		self.widget.setCursor(Qt.ArrowCursor)
 
 	def reloadGrid(self, *args, **kwargs):
-		self.load(self._current_filters)
+		self.load(self._current_filters, force=True)
 
 	def _onDataLoaded(self, sourceData):
 		if self.hasMainTabs():

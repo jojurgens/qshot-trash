@@ -30,7 +30,7 @@ class Engine(object):
 		self._applications = []
 
 		if errorlogger=='rollbar':
-			self._add_errorlogger()
+			self._add_errorlogger(attach=True)
 		else:
 			self.errorlogger = None
 
