@@ -116,12 +116,15 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 		if key=='value_sort':
 			self.__dict__['value_sort'] = self.value_display
 			return self.value_sort
+
 		if key in ('value', 'value_display'):
 			self.set_data()
-			if 'value_display' not in self.__dict__\
-			   and self.value != 'deferred_load':
+			if 'value_display' not in self.__dict__:
+				if self.value == 'deferred_load':
+					return ''
 				warnings.warn("self.set_data() did not set the 'value_display' attribute")
 				self.set_data()
+
 			if key == 'value_display':
 				self.requestRefreshCallback()
 
