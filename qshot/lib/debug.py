@@ -47,18 +47,15 @@ def show_logwindow():
 
 
 def build_reload_button(parent):
-	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tip = ('Reload all scripts that have been changed since %s was started. '
            'Please note that this quite often will not work, and may cause '
            'errors that will require a restart')
-	button = QtGui.QPushButton()
-	button.setIcon(qicons.actions.refresh.getQIcon())
-	button.setFlat(True)
-	button.resize(30, 16)
-	button.setToolTip(tip)
-	button.setStatusTip(tip)
-	button.clicked[bool].connect(reload_scripts)
+	button = qtw.FlatHoverButt2(parent, icon=qicons.actions.refresh.getQIcon(),
+	                            flat=True, fixedSize=(30, 16),
+	                            tip = tip,
+	                            clicked = reload_scripts)
 	return button
 
 

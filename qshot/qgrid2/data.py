@@ -419,6 +419,7 @@ class DisplayData(QtCore.QObject):
 			print 'TUPLE TIME', self.TUPLETIME
 			print 'UGLY WAY', self.ROWTIME + self.CELLTIME
 			print 'NEW WAY ', self.ROWTIME + self.TUPLETIME
+
 		if qshotConfig.debug['print_load_time']:
 			print '$     ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
 			                                                    self.CELL_COUNT,
