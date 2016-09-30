@@ -15,6 +15,7 @@ import _import_modules as CONFIG
 import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
+LAZY_TUPLES = False
 
 # fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
@@ -118,8 +119,8 @@ class Row(DictMixin):
 		##	warnings.warn('some bug with the hackcolumn not being set properly')
 		##	self[cell._columnConfig.num] = None
 
-##		qshot.loggers.TIMING['qgrid.data']['delayed init Cell'] += time.time()-tm
-##		qshot.loggers.TIMING['qgrid.data']['delayed cellCount'] += 1
+##		TIMING['delayed init Cell'] += time.time()-tm
+##		TIMING['delayed cellCount'] += 1
 		return cell
 
 if qshotConfig.MULTI_GROUPING:
@@ -402,20 +403,26 @@ class DisplayData(QtCore.QObject):
 			sourceData = self.sourceData._raw # api.QueryResult - hacky bananaman
 		self._dataLength = len(sourceData)
 
+		self.ROWTIME = 0
+		self.CELLTIME = 0
+		self.TUPLETIME = 0
+
 		for i, row in enumerate(sourceData):
 			if self.DIE:
 				return
 			self.rows.append(self.setRowData(i, row))
 
+		if LAZY_TUPLES:
+			print 'SIZE:', sum([sys.getsizeof(x._lazyColumns) for x in self.rows])
+			print 'ROW TIME', self.ROWTIME
+			print 'CELL TIME', self.CELLTIME
+			print 'TUPLE TIME', self.TUPLETIME
+			print 'UGLY WAY', self.ROWTIME + self.CELLTIME
+			print 'NEW WAY ', self.ROWTIME + self.TUPLETIME
 		if qshotConfig.debug['print_load_time']:
-			print 'ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
-						                                  self.CELL_COUNT,
-						                                  round(self.ROW_TIME,3))
-
-##	@property
-##	def data(self):
-##		print 'DEPRECTAED: DisplayData.data'
-##		return self.rows
+			print '$     ADD %i ROWS/%i CELLS in %s seconds' % (self.length,
+			                                                    self.CELL_COUNT,
+			                                                    round(self.ROW_TIME,3))
 
 	def clear(self):
 		self.rows = []
@@ -502,7 +509,6 @@ class DisplayData(QtCore.QObject):
 	CELL_COUNT = 0
 
 	def setRowData(self, i, rowdata):
-		TM = tm = time.time()
 
 		row = rowdata#.copy()
 ####		row['  copy of orig rowdata'] = (h.address(rowdata), h.address(row))
@@ -510,17 +516,19 @@ class DisplayData(QtCore.QObject):
 ##		row['  copy of orig rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 ##		rowdata['  ORIGINAL rowdata'] = {'rowdata': id(rowdata), 'row': id(row)}
 		#if SPEEDY_GONZALES:
+		TM = ROWTIME = time.time()
 		row = Row(row, self.columns) # fastgrid
-		TIMING['rowdata.copy'] += time.time()-tm
+		qshot.loggers.TIMING['qgrid.data']['Row init'] += time.time()-ROWTIME
+		self.ROWTIME += time.time()-ROWTIME
 
 		for i, cn in enumerate(self.columnNames): # blahhhrggh, refactor this, bitch
 			# get column config (directly from Column class __dict__,
 			# to avoid a *lot* of calls to Columns.__getitems__
-			tm = time.time()
 			columnConfig = self.columns.__dict__[cn]
 			cellClass = columnConfig.cellClass or Cell
 
 			row.__dict__[cn] = PLACEHOLDER
+			CELLTIME = time.time()
 			row._lazyColumns[cn] = {'class': cellClass,
 		                            'rowNum': i,
 		                            'key': cn,
@@ -531,10 +539,16 @@ class DisplayData(QtCore.QObject):
 		                            'gridConfig': self.gridConfig,
 		                            'sourceData':  self.sourceData,
 		                            'controller': self.controller}
+			qshot.loggers.TIMING['qgrid.data']['row lazy cell count'] += 1
+			qshot.loggers.TIMING['qgrid.data']['row set lazy columns'] += time.time()-CELLTIME
+			self.CELLTIME += time.time()-CELLTIME
+
 			row.LAZY.append(row._lazyColumns[cn])
 
-			qshot.loggers.TIMING['qgrid.data']['initial init Cell'] += time.time()-tm
-			qshot.loggers.TIMING['qgrid.data']['initial cellCount'] += 1
+			if LAZY_TUPLES:
+				TUPLETIME = time.time()
+				pikken = (i, cn)
+				self.TUPLETIME += time.time()-TUPLETIME
 
 		if isinstance(rowdata, dict):
 			for v in rowdata.values():
