@@ -189,7 +189,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 		elif isinstance(self.value, basestring):
 			self.value_display = self.value
-			self.value_display = self.value.lower()
+			self.value_sort = self.value.lower()
 
 		elif isinstance(self.value, (dt.date, dt.datetime)):
 			if not colConfig.datatype in ('date','datetime'):
