@@ -263,6 +263,7 @@ def _fetch_linked_tasks(link_type,
                         inject = False,
                         columns = None,
                         caller = '',
+                        prnt = False,
                         _return_locals = False):
 	# used by EntityGrid._load_progressively()
 	tm = time.time()
@@ -331,7 +332,7 @@ def _fetch_linked_tasks(link_type,
 	tm = time.time()
 	tasks = db.execute(query,
 	                   query_name = 'q::reader._fetch_linked_tasks #348239')
-	if CONFIG.debug['print_query_timing']:
+	if prnt:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
 	tasks_by_entity = {}

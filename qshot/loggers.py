@@ -17,7 +17,7 @@ if 'maya' in sys.executable.lower():
 elif 'nuke' in sys.executable.lower():
 	LOGGING = True
 else:
-	LOGGING = qshot.LOG_TO_FILE# or qshot.USERNAME in ('jo','joju')
+	LOGGING = qshot.LOG_TO_FILE #or qshot.USERNAME in ('jo','joju')
 
 ##if qshot.QT_VERSION=='PyQt5':
 ##	LOGGING = False # Getting weird QApplication AttributeEror
@@ -57,10 +57,10 @@ TIMING = {
         'print': False
     },
     'qgrid.data': {
-        'rowdata.copy': 0,
+        'Row init': 0,
         'init Cell': 0, # 3.0
-        'initial init Cell': 0,
-        'delayed init Cell': 0,
+        'row set lazy columns': 0,
+        'row lazy cell count': 0,
         'initial cellCount': 0,
         'delayed cellCount': 0,
         'row total': 0

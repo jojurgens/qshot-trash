@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import time
+import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers import get_logname, register_logger
@@ -332,10 +333,8 @@ class GridInject(object):
 			assert not isinstance(ent, dict)
 
 			if id not in data.keys():
-				try:
-					print u"Nothing to inject for '%s' on %s %s/%s" % (key, ent['entity_type'], ent['id'], ent['code'])
-				except:
-					print u"Nothing to inject for '%s' on %s %s" % (key, ent['entity_type'], ent['id'])
+##				warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
+##			                  % (key, ent['entity_type'], ent['id'], ent['code']))
 				continue
 
 			if id not in rows_by_id:

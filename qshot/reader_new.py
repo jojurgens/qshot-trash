@@ -70,7 +70,8 @@ def add_master_version_to_shot(entities, step,
                                inject=False,
                                inject_thumbnail=None,
                                columns = False,
-                               caller = ''):
+                               caller = '',
+                               prnt = False):
 	"""Called by find_shots"""
 	tm = time.time()
 
@@ -189,7 +190,7 @@ def add_master_version_to_shot(entities, step,
 	if all([x is None for x in versions_by_shot_id.values()]):# breakpoint
 		print Exception('all versions are None') # bug 38721 breakpoint
 
-	if CONFIG.debug['print_query_timing']:
+	if prnt:
 		print '* Linked versions query', round(time.time()-tm, 3)
 	return versions
 
