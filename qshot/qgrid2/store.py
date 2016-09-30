@@ -83,9 +83,14 @@ class RowStore(object):
 			This is keyed by sortValue and row number"""
 			items = args['parent'].childItems # recurse here
 			sortDict = {}
+			if len(items) == 1:
+				return
 			for i, item in enumerate(items): # i,item = 0, items[0]
+				#if isinstance(item, qgrid_model.GroupItem):
+				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
 				cell = row.rowGetCell(args['numcol'], eager=True)
+
 				# todo: sort value getter function
 				if args['is_summary_column']:
 					if not args['sortConfigRefactoring']:
@@ -190,6 +195,8 @@ class RowStore(object):
 			args['parent'].childItems = sortedList
 
 
+class GroupedRowsStore(RowStore):
+	pass
 
 class SimpleStore(object):
 	def __init__(self, displayData, rootItem, columns, lazy=False):
@@ -262,7 +269,8 @@ class GroupingStore(object):
 		if not self.mainStore:
 			raise DepracationCheck('not self.mainStore')
 		if self.modelGroupBy2:
-			return
+			for store in self.flatGroupList.storeBangers:
+				store.sort(*args, **kwargs)
 		self.mainStore.sort(*args, **kwargs)
 		return True
 
@@ -323,7 +331,8 @@ class GroupingStore(object):
 ##				groupItem.appendChild(c)# = groupEntry['children'].values()
 
 			if qshot.STORE_REFACTOR:
-				store_hack = RowStore(groupEntry['children'].values(), None, self.COLUMNS)
+				store_hack = GroupedRowsStore(groupEntry['children'].values(), None, self.COLUMNS)
+				self.flatGroupList.storeBangers.append(store_hack)
 				groupItem.setStore(store_hack)
 			else:
 				groupItem.childItems = groupEntry['children'].values()
@@ -410,6 +419,7 @@ class _FlatGroupList(object):
 		self._modelGroupBy2 = modelGroupBy2
 		self._columns = columns
 		self.groups = {}
+		self.storeBangers = []
 
 		for item in items:
 			self._createGroupEntry(0, item, '')
