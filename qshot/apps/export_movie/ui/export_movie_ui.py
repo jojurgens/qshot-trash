@@ -256,6 +256,15 @@ class Ui_MainWindow(object):
 		self.verticalLayout_8.addWidget(self.field_subdir)
 		self.horizontalLayout_13.addLayout(self.verticalLayout_8)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_13)
+
+
+
+		self.field_prefix_parentdir = QtGui.QCheckBox("Add Parent Folder's Name  to File Name",MainWindow)
+		self.verticalLayout_2.addWidget(self.field_prefix_parentdir)
+
+
+
+
 		self.widget_outputDir = QtGui.QWidget(self.groupBox_outputWhere)
 		self.widget_outputDir.setEnabled(False)
 		self.widget_outputDir.setObjectName(_fromUtf8("widget_outputDir"))

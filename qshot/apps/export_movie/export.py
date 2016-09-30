@@ -264,10 +264,10 @@ class ExportMovies(object):
 				if isinstance(v, unicode):
 					ARGS['package'][k] = str(v)
 
-			# SUBMIT
-			py = Path(r'N:\rulletrappen\editorial\rv\%s.py'%name.split(' ')[1])
-			import pprint
-			py.write('SHOTS = ' + pprint.pformat(ARGS))
+##			# SUBMIT
+##			py = Path(r'N:\rulletrappen\editorial\rv\%s.py'%name.split(' ')[1])
+##			import pprint
+##			py.write('SHOTS = ' + pprint.pformat(ARGS))
 
 			job = apps.qube.submit(ARGS)[0]
 			jobs.append(job)

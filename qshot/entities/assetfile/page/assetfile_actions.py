@@ -48,7 +48,8 @@ def export_quicktime(self, rows):
 	#cache.write(cutlist, pickle=True)
 	#cutlist = cache.read(pickle=True)
 
-	ARGS = dict(parent = self,
+	ARGS = dict(#parent = self,
+	            MEGA = self.APP,
 	            projectname=data['project']['code'],
 	            #seqname='q019.0',
 	            shots=cutlist,
