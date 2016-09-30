@@ -104,7 +104,7 @@ class TaskHistory(QtGui.QWidget):
 				#('id', 'int', True),
 				#('code', 'str', True),
 				('user', 'str', False),
-				('created_at', 'str', False),
+				('created_at', 'datetime', False),
 				('time_ago', 'str', False),
 				#('event_type', 'str', True),
 				#('entity_type', 'str', True),

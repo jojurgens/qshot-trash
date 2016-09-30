@@ -190,7 +190,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 
 		elif isinstance(self.value, (dt.date, dt.datetime)):
 			if not colConfig.datatype in ('date','datetime'):
-				raise TypeError('datetime')
+				if 'qshot-dev' in __file__:
+					raise TypeError('datetime')
+
 			import qshot.entities.prettydate as fucka
 			fucka.nicestDateSetterEver(self)
 
