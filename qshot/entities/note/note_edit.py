@@ -184,7 +184,7 @@ class NoteEditArea(QtGui.QScrollArea):
 
 	def copy_note(self):
 		import socket
-		alvaro = socket.gethostname().lower() in ('sm05', 'stasjon70')
+		alvaro = socket.gethostname().lower() in ('sm01', 'stasjon70')
 
 		def do_it():
 			if not self._note_values:

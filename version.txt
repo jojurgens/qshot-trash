@@ -1,9 +1,20 @@
 2.6.4
-2.6.4
+2.6.4b
 doc:2.6
 released:2016-09-29
 
 ==================================================
+
+2.6.4b
+  * QGRID: Maybe fixed bug on VersionSummaryCell.__getattr__ when still deferred load
+  * MOVIEDROP - lots of fixes. Works now. Improve file names
+  * Qgrid - Dont raise TypeError when date columns have datatype 'str'. (Once again, Alvaro has to discover stupid bugs)
+  * CutPage fixes
+  * Paint days remaining when no status
+  * Fixed Asset page double load
+  * oops, sorting int was failwhale
+  * Restore maximized before saving prefs when closing
+  * submit_from_nuke **swallow
 
 2.6.4
 

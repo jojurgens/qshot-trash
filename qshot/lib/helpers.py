@@ -211,13 +211,12 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 	import string
 	safe_chars = string.ascii_letters + string.digits + allow
 
-
 	for bof in (', ', ' - ', '. ', '; ', ': '):
 		text = text.replace(bof, replace+replace)
 	text = text.replace('  ', replace)
 	#text = text = replace(' ', '_')
 
-	text = strip_silly(text)
+	text = strip_silly(text, scandinavian=scandinavian)
 	safe_text = []
 	for c in text:
 		if c in safe_chars:
@@ -227,13 +226,14 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 
 	# py25 only?
 	# text=''.join([char if char in safe_chars else replace for char in text])
-	return ''.join(safe_text)
-
+	safe_text = ''.join(safe_text)
+	safe_text = safe_text.replace('__','_')
+	return safe_text
 
 ##assert str_safe('abc') == 'abc'
 ##assert str_safe('abc def') == 'abc_def'
-##assert str_safe('abc, def') == 'abc__def'
-##assert str_safe(u'Elkjøp').lower() == 'elkjop'
+##assert str_safe('abc, def') == 'abc_def'
+##assert str_safe(u'Elkjøp') == 'Elkjop'
 ##assert str_safe(u'Elkjøp', scandinavian=True).lower() == 'elkjoep'
 
 def unicode_hack(text, replace='#'):
