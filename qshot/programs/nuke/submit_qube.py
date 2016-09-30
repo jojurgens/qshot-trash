@@ -182,7 +182,8 @@ def submit_from_nuke(nukefile = '',
                      show_submit_gui = IS_NUKE,
                      show_result_dialog = False,
                      gui_license = False,
-                     UNITTEST = False):
+                     UNITTEST = False,
+                     **swallow):
 	if not submitted_from and UNITTEST:
 		submitted_from = 'unittest'
 
