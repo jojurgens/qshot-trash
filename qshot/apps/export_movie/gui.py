@@ -121,7 +121,7 @@ del(c)
 class ExportMovieWindow(MainWindow):
 
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
-	windowIcon = qicons.icons.monkey128
+	windowIcon = qicons.Icon(qicons._ROOT,'launcher/QuickTime.png')
 	#windowIcon = Path(__file__).parent / 'ui/buggy_icon.png'
 
 	__logname = 'apps.export_movie.gui.ExportMovieWindow'
@@ -732,6 +732,7 @@ class ExportMovieWindow(MainWindow):
 						path[k] = path[k].replace('_v006','')
 						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
+			self.shots[i]['movieDrop'] = True
 			self.shots[i]['movie_exists'] = path['_full_path'].exists()
 			self.shots[i]['entity_type'] = 'Shot' # delegates expect this
 			self.shots[i]['faen i fitta'] = True # delegates expect this
@@ -1069,6 +1070,7 @@ class ExportMovieWindow(MainWindow):
 			#data = [],
 			dark = DARK,
 			acceptDropXXX = True,
+		    enableDragXXX = True,
 	        thumbnailRatio = 1.77777777,
 			classes = {
 				'view': View,

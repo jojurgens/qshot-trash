@@ -272,6 +272,10 @@ class DragDropMixin(QtCore.QObject):
 				mimeData.setData('note_id', sourcedata['id'])
 				mimeData.setText("  ### Please drop this note on a shot ###")
 
+			elif sourcedata.get('movieDrop'):
+				mimeData.setData('movieDrop', str('true'))
+				view_drag_drop.dragFile('movieDrop', {}, slected, mimeData)
+
 			elif sourcedata['entity_type'] == 'Shot':
 				mimeData.setData('shot_id', str(sourcedata['id']))
 				if dragOptions['Shot']=='nukeReadNode':
