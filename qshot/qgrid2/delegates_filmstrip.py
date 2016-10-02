@@ -689,8 +689,8 @@ TCNF = qshot.config.qt_thumbnail_config()
 if TCNF['testScaling']:
 	TCNF['single'] = True
 
-TEST_IMAGE = r"S:\pipeline\qshot_storage\thumbnails\Note\8\thumbnail_320.jpg"
-TEST_IMAGE2 = "S:\pipeline\qshot_storage\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
+TEST_IMAGE = r"S:\pipeline\qshot_storage2\thumbnails\Note\8\thumbnail_320.jpg"
+TEST_IMAGE = "S:\pipeline\qshot_storage2\placeholders\IndianHeadTestPattern16x9_redBorder_290.png"
 TRANSPARENT = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 REPLACE_IMAGE = False
 LOCAL_CACHE = False #if HOSTNAME in ('qlap01','knut'):

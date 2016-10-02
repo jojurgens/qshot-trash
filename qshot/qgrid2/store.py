@@ -75,17 +75,24 @@ class RowStore(object):
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
 		args = locals().copy()
-		del(args['self'])
+		del(args['self'], args['parent'])
+		del(numcol, direction, is_summary_column, sortConfigRefactoring)
+
 		column = self.columns.get(args['numcol'])
 
-		def _sortRows(args, column):
+
+		#-----------------------------------------------------------------------
+		def _sortRows(self, args, column):
 			""" First sort the items by adding them to sortDict.
 			This is keyed by sortValue and row number"""
-			items = args['parent'].childItems # recurse here
+##			# parent is RootItem or GroupingItem
+##			items = parent.childItems # recurse here
+##			assert parent.childItems == self.items
+			if len(self.items) == 1:
+				return self.items
+
 			sortDict = {}
-			if len(items) == 1:
-				return
-			for i, item in enumerate(items): # i,item = 0, items[0]
+			for i, item in enumerate(self.items): # i,item = 0, items[0]
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
@@ -135,11 +142,15 @@ class RowStore(object):
 				elif not isinstance(value, (type(None), int, long, float)):
 					#value = unicode(value)
 					raise TypeError('Cannot sort row of type %s' \
-									% str(type(value)).split("'")[1])
+				                    % str(type(value)).split("'")[1])
 
 				sortDict[value, i] = item
 			return sortDict
-		sortDict = _sortRows(args, column)
+		#-----------------------------------------------------------------------
+
+
+
+		sortDict = _sortRows(self, args, column)
 
 		keys = sorted(sortDict.keys())
 		if args['direction'] == Qt.DescendingOrder:
@@ -194,6 +205,8 @@ class RowStore(object):
 		else:
 			args['parent'].childItems = sortedList
 
+class MainRowStore(RowStore):
+	pass
 
 class GroupedRowsStore(RowStore):
 	pass
@@ -251,7 +264,7 @@ class GroupingStore(object):
 
 
 	def load(self):
-		self.mainStore = RowStore(None, self.DATA, self.COLUMNS)
+		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS)
 
 		if not self.modelGroupBy2:
 			if qshot.STORE_REFACTOR:
@@ -265,14 +278,24 @@ class GroupingStore(object):
 		self
 
 
-	def sort(self, *args, **kwargs):
+	def sort(self, parent, numcol, direction, is_summary_column=False,
+		     sortConfigRefactoring=None):
 		if not self.mainStore:
 			raise DepracationCheck('not self.mainStore')
+		assert parent is self.rootItem
 		if self.modelGroupBy2:
-			for store in self.flatGroupList.storeBangers:
-				store.sort(*args, **kwargs)
-		self.mainStore.sort(*args, **kwargs)
+			#for store in self.flatGroupList.storeBangers:
+			#	store.sort(*args, **kwargs)
+			self._sortGroups(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
+		else:
+			assert self.mainStore.items == parent.childItems
+			self.mainStore.sort(parent, numcol, direction, is_summary_column, sortConfigRefactoring)
 		return True
+
+	def _sortGroups(self, parent, numcol, direction, is_summary_column, sortConfigRefactoring):
+		items = parent.childItems
+		for it in items:
+			it._store.sort(parent, numcol, direction, is_summary_column)
 
 
 ##	def setupNoGrouping(self):

@@ -24,10 +24,10 @@ def _demo(standalone=False):
 	    {'group': 'b',  'number':  4,    'date': dtm(2001,1,1), 'text': 'd'},
 	    {'group': 'c',  'number':  3,    'date': dtm(2012,2,2), 'text': 'h'},
 	    {'group': 'c',  'number':  9,    'date': dtm(2013,3,3), 'text': 'c'},
-	    {'group': None, 'number':  None, 'date': None,          'text': None},
+	    {'group': 'x', 'number':  None, 'date': None,          'text': None},
 	]
 	for i, row in enumerate(DATA):
-		row['thumbnail'] = r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640-1x1.png"
+		row['thumbnail'] = r"C:\qvisten_pipeline\qshot-dev\icons\BigBuckBunny_640-1x1.jpg"
 		row['id'] = i
 
 	grid = Controller(None,
@@ -36,7 +36,7 @@ def _demo(standalone=False):
 	                  #grouping_NEW_CONFIG = 'a',
 	                  app_id_REFACTOR_2015 = ['gsgsdhw', 'gs2gsdhw'],
 	                  columnConfig = [{'code': ' ',  'nicename':'...','width':20},
-	                                  ImageColumn(width=20),
+	                                  ImageColumn(width=30),
 	                                  {'code': 'id',     'nicename':'ID', 'width':30},
 	                                  {'code': 'group',  'nicename':'Group', 'width':30},
 	                                  {'code': 'number', 'nicename':'Number', 'width':30},
@@ -58,7 +58,7 @@ def _demo(standalone=False):
 ##	m.ModelTest(grid.model())
 
 	# Set grouping AFTER installing ModelTest
-	grid.setGroupingNEW('group')
+	#grid.setGroupingNEW('group')
 
 	l.addLayout(grid.mainLayout)
 
