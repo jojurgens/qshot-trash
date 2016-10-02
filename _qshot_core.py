@@ -55,7 +55,7 @@ class Engine(object):
 	def _add_errorlogger(self, attach=False):
 		self.errorlogger = ErrorLogger()
 		if attach:
-			self.errorlogger.attach_rollbar()
+			self.errorlogger.attach_rollbar(swallow_stdout=True)
 
 
 
@@ -836,7 +836,7 @@ class ErrorLogger(object):
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
-		##import qshot
+##		import qshot
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:

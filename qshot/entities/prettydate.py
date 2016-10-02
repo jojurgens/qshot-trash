@@ -159,11 +159,9 @@ def task_cell_pretty_date1(date, date_format='%B %d'):
 	return date_display, icon
 
 
-
-
 def nicestDateSetterEver(cell):
 	tm = time.time()
-	cell.value = cell._rowSourceData[cell._columnConfig.code]
+	cell.value = cell._rowSourceData.get(cell._columnConfig.code)
 	cell.value_sort = str(cell.value)
 	if cell.value:
 		cell.value_display  = NEW_DATE_FORMATTER_2016(cell.value)
@@ -176,7 +174,6 @@ def nicestDateSetterEver(cell):
 
 	cell._time = time.time()-tm
 	return cell.value_display
-
 
 
 def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
