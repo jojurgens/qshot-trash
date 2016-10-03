@@ -55,6 +55,7 @@ PROGRAMS  = {
                       'Nuke 10 (no scripts/plugins)',
                       '-',
                       'Nuke Studio',
+                      'HieroPlayer',
                       '-',
                       'Nuke 9/Qshot 3 beta', 'NukeX 9/Qshot 3 beta', 'Nuke 9 Assist/Qshot 3 beta',
                       '-',
@@ -101,6 +102,12 @@ PROGRAMS  = {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
             'execute': NUKE_BAT + ' nuke10 --studio'},
+
+
+        'HieroPlayer': {
+            'buttonLabel': 'Hiero Pl',
+            'icon': qicons.logos.hiero,
+            'execute': NUKE_BAT + ' nuke10 --player'},
 
         'Nuke 9/Qshot 3 beta': {
             'buttonLabel': 'N9-beta',

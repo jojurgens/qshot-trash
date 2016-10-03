@@ -1,9 +1,14 @@
 2.6.4
-2.6.4b
+2.6.4c
 doc:2.6
 released:2016-09-29
 
 ==================================================
+264c
+Fixed text display was lowercase
+Rollbar swallow stdout
+Add HieroPlayer to Qtray
+
 
 2.6.4b
   * QGRID: Maybe fixed bug on VersionSummaryCell.__getattr__ when still deferred load
