@@ -265,11 +265,11 @@ def qshot():
 
 
 def moviedrop(startfile=True):
-	import qshot.apps.export_movie.gui as gui
+	import qshot.apps.export_movie.gui as export_movie_gui
 	if startfile:
-		_os.startfile(gui.__file__)
+		_os.startfile(export_movie_gui.__file__)
 	else:
-		gui.main()
+		export_movie_gui.main()
 
 
 def log(level, text):

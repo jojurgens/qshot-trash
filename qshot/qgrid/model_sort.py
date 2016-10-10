@@ -235,6 +235,12 @@ if 1:
 		for i, item in enumerate(items):
 			data = item.itemData # list of row's Cell instances
 			cell = data[numcol]
+
+			_DEBUG = {'ID': cell._rowSourceData.get('ID'),
+				      'colName': cell.colName,
+				      'value': cell.value,
+				      'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
+
 			# todo: sort value getter function
 			if is_summary_column:
 				# task sort TODO: improve this

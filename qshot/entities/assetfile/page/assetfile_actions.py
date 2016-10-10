@@ -1,7 +1,7 @@
 from qshot import Path
 
 def export_quicktime(self, rows):
-	import qshot.apps.export_movie.gui as export
+	import qshot.apps.export_movie.gui as export_movie_gui
 	cutlist = []
 	for row in rows:
 		data = row['sourcedata']
@@ -63,6 +63,6 @@ def export_quicktime(self, rows):
 	            rv_outfps = 27,
 	            project_root = data['project']['path_root'],
 	            dark=True)
-	reload(export)
-	self.export_gui = export.ExportMovieWindow(**ARGS)
+
+	self.export_gui = export_movie_gui.ExportMovieWindow(**ARGS)
 	self.export_gui.show()

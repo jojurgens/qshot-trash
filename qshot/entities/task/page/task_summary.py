@@ -140,6 +140,10 @@ class TaskSummaryCell(_base_classes._base_TaskSummaryCell):
 
 	def get_sort_value(self, what, default=None):
 		tm = time.time()
+		_DEBUG = {'ID': self._rowSourceData.get('ID'),
+		          'colName': self.colName,
+		          'value': self.value,
+		          'value_display': self.__dict__.get('value_display', '<NOT SET>')}
 		if not self.value:
 			return default
 		if what=='assignees':

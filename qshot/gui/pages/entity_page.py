@@ -6,6 +6,7 @@ ttm = time.time
 from copy import deepcopy
 _now = datetime.datetime.now
 import socket
+import warnings
 
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -227,7 +228,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		except:
 			pass
 
-		self._current_filters = qshot.NO_VALUE
+		self._current_filters = qshot.NULL
 		self.note_widget = None
 		self.movie_view = None
 		self._is_loading = False
@@ -1161,7 +1162,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 		(signal_window_shown signal)"""
 		if self.page_type=='Assetfile' \
 		   and 'qshot.gui.main_pages.PageManager' in str(self.widget.parent()):
-			print 'Gallery load - ugliest hack of the week'
+			warnings.warn('Gallery load - ugliest hack of the week')
 			self.load(None, projectname=self.projectname,
 			          caller='_initialLoad()')
 

@@ -487,10 +487,10 @@ class DirView(QTreeView):
 		try:
 			if osp.isfile(fname):
 				misc.remove_file(fname)
-				self.parent_widget.removed.emit(fname)
+				#self.parent_widget.removed.emit(fname)
 			else:
 				self.remove_tree(fname)
-				self.parent_widget.removed_tree.emit(fname)
+				#self.parent_widget.removed_tree.emit(fname)
 			return yes_to_all
 		except EnvironmentError as error:
 			action_str = _('delete')

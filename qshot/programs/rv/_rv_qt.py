@@ -50,8 +50,8 @@ class NotesDemo(QtGui.QDockWidget):
 class ExportGui(QtGui.QDockWidget):
 	def __init__(self):
 		QtGui.QDockWidget.__init__(self, None)
-		import qshot.apps.export_movie.gui as gui
-		self.window = gui.ExportMovieWindow()
+		import qshot.apps.export_movie.gui as export_movie_gui
+		self.window = export_movie_gui.ExportMovieWindow()
 		self.setWidget(self.window.gui.scrollAreaWidgetContents)
 
 class SimpleGrid(QtGui.QDockWidget):

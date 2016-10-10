@@ -1,5 +1,5 @@
 import sys
-from qshot.apps.export_movie.gui import ExportMovieWindow
+import qshot.apps.export_movie.gui as export_movie_gui
 from qshot.sql.model import Shot
 
 if __name__=='__main__':
@@ -51,4 +51,4 @@ if __name__=='__main__':
 	            output = 'default',
 	            allow_drop = False,
 	            dark=True)
-	ExportMovieWindow.launch(**ARGS)
+	export_movie_gui.ExportMovieWindow.launch(**ARGS)

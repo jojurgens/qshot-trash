@@ -54,6 +54,7 @@ class TornOffPanelWindow(QtGui.QMainWindow):
 	signal_closed = QtCore.pyqtSignal()
 	def __init__(self, parent, name, defaultSize=None, defaultPosition=None):
 		super(TornOffPanelWindow, self).__init__(parent)
+		self.APP = qshot._get_app_from_parent(parent)
 		self.DICT = self.__dict__
 		self._WIDGETNAMEX = name+'/TearOffWindow'
 		self._defaultSize = defaultSize

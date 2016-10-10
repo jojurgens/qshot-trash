@@ -11,6 +11,7 @@ import imp
 from copy import deepcopy
 _now = datetime.datetime.now
 import socket
+import warnings
 
 from qshot.qt import QtCore, QtGui#, QtWebKit
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -77,7 +78,7 @@ if 1:
 		try:
 			self.set_load_id()
 		except Exception as err:
-			print 'Failed to set load_id', repr(err)
+			warnings.warn('Failed to set load_id: %s' % repr(err))
 			self.LOAD_ID = None
 		if self.sub_tabs:
 			self._loadManager.loadSubtabs(rows, self.LOAD_ID)
