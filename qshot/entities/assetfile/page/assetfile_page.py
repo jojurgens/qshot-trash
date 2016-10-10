@@ -45,6 +45,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.step = ''
 
 
+	@qshot.catch_errors
 	def load(self,
 	         entities=None,
 	         projectname='',
@@ -59,8 +60,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		# Current entities are whichever entities were selected in the parent grid.
 		# If this is on the task page, it'll be the linked entity; not the task itself.
+		if entities==qshot.NULL:
+			raise Exception('qshot.NULL')
+		if entities==qshot.NULL:
+			raise Exception('qshot.NULL')
 
-		if entities:
+		elif entities and entities != qshot.NO_VALUE:
 			if entities[0]['entity_type']=='Task':
 				self.step = entities[0]['step']
 				self.current_entities = []
@@ -94,6 +99,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['code']
 			else:
 				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
+
+
+	def reloadGrid(self, *args, **kwargs):
+		self.load(self.current_entities, force=True)
 
 
 	def _onDataLoaded(self, sourcedata):
