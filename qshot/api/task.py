@@ -352,8 +352,9 @@ def update(tasks,
 					setattr(task, key, value)
 					updated.append(task)
 
-		if status:# isinstance(status, basestring) and status not in (NULL, None,-1):
-			status = str(status)#['code']
+		if not isinstance(status, basestring) and status not in (NULL, None,-1, qshot.NULL):
+			# maybe this solves the status set to NULL issue
+			status = status['code']
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
 		set_value(task, 'bid_days', bid_days)
