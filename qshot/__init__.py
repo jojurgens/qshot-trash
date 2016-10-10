@@ -318,6 +318,7 @@ def get_environment(sys_path=True):
 	import sqlalchemy
 	import database_config
 	from qshot.lib.helpers import time_ago
+	import _qshot_core
 
 	syspath= sorted([p for p in sys.path if 'python2' not in p.lower()
 	                  and p.lower() not in ('c:/','c:\\')])
@@ -333,11 +334,11 @@ def get_environment(sys_path=True):
 
 	data = dict(qshot_version_string = version1,
 	            qscripts_version      = __qscripts_version__,
-	            released              = __release_date__,
+	            #released              = __release_date__,
 	            started               = STARTED,
 	            uptime                = (_datetime.datetime.now() - STARTED).seconds,
 	            uptime_pretty         = time_ago(STARTED, suffix=''),
-	            qshot_version_details = version2,
+	            qshot_version_details = version2.strip(),
 	            #error_log             = ERROR_LOG,
 	            sqlalchemy_version    = sqlalchemy.__version__,
 	            pysideqt_version      = qshot.qt.__version__[0],
@@ -350,28 +351,26 @@ def get_environment(sys_path=True):
 	            #env = env,
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            session_id            = SESSION_ID,
+	            #session_id            = SESSION_ID,
 	            mysql_host            = database_config.mysql_hostname,
-	            connection_id         = SESSION._CONNECTION_ID,
-	            eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
+	            #connection_id         = SESSION._CONNECTION_ID,
+	            #eventlog_connection_id= EVENTLOG_SESSION._CONNECTION_ID,
 	            hostname              = HOSTNAME,
-	            rollbar               = ROLLBAR,
-	            username              = USERNAME)
+	            rollbar               = _qshot_core.ErrorLogger._rollbar is not None,
+	            username              = USERNAME,
+	            user                  = LoggedInUser.user.name)
 
 	message = ('qshot {qshot_version_string} ({qscripts_version})\n'
 	           '{qshot_version_details}\n'
-	           'Released: {released}\n'
 	           '\n'
 	           'Host Name: {hostname}\n'
 	           'User Name: {username}\n'
+	           'Logged in User: {user}\n'
 	           'Rollbar: {rollbar}\n'
 	           'Started: {started}\n'
 	           'Uptime: {uptime_pretty} ({uptime} seconds)\n'
 	           '\n'
 	           'Database Server: {mysql_host}\n'
-	           'Main Connection id: {connection_id}\n'
-	           'EventLog Connection id: {eventlog_connection_id}\n'
-	           'Qshot Session id: {session_id}\n'
 	           '\n'
 	           '\n%s {pysideqt_version} (Qt {qt_version})\n'
 	           'SqlAlchemy {sqlalchemy_version}\n'
@@ -381,6 +380,8 @@ def get_environment(sys_path=True):
 	           '{pyqt_path}\n'
 	           '{mysqldb_path}\n'
 	           '{sqlalchemy_path}\n\n'
+	           'SYS.PATH\n'
+	           '{syspath2}\n\n'
 	           ).format(**data)
 	if sys_path:
 		message += 'SYS.PATH:\n{syspath}'.format(**data)
