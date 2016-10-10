@@ -1,13 +1,20 @@
 2.6.4
-2.6.4c
+2.6.4d
 doc:2.6
 released:2016-09-29
 
 ==================================================
-264c
-Fixed text display was lowercase
-Rollbar swallow stdout
-Add HieroPlayer to Qtray
+2.6.4d
+* Status.datatype should be int, not 'status'
+* Deprecating svn
+* Fixed Gallery.reload issue - qshot.NO_VALUE
+* Maybe fixed tasks being set to qshot.NULL
+
+
+2.6.4c
+* Fixed text display was lowercase
+* Rollbar swallow stdout
+* Add HieroPlayer to Qtray
 
 
 2.6.4b
