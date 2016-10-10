@@ -342,9 +342,9 @@ class Application(object):
 
 		if not message:
 			# just keep popup hidden
-				return None
+			return None
 		if dev and 'qshot-dev' not in __file__:
-			return
+			return # huh?
 
 		if timeout<100:
 			warnings.warn('popup timeout is in microseconds')
@@ -406,8 +406,6 @@ class Application(object):
 		from qshot.qt import Qt
 		self.window.setCursor(Qt.ArrowCursor)
 
-	# FOUND THIS IN A STASH #834937
-	# 3.0 downport
 	def __logging(self): pass
 
 	def report_exception(self, exc_info=None, extra_data=None,
@@ -416,7 +414,13 @@ class Application(object):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
-		self.engine.errorlogger.report_rollbar_exception(**args)
+		if not self.engine.errorlogger:
+			self.engine._add_errorlogger(attach=True)
+		if isinstance(exc_info[1], basestring):
+			# How to extract traceback object? Might actually be really hard
+			raise exc_info[0](exc_info[1])
+		else:
+			self.engine.errorlogger.report_rollbar_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
@@ -896,6 +900,12 @@ class ErrorLogger(object):
 		if not extra_data:
 			import qshot
 			extra_data = qshot.get_environment()
+			for k in ('mysqldb_path','pyqt_path','pysideqt_version', 'syspath',
+			          'qshot_version_string','qt_version','uptime', 'rollbar',
+			          'sqlalchemy_path', 'sqlalchemy_version'):
+				extra_data.pop(k,'')
+			extra_data['qshot_version'] = extra_data.pop('qshot_version_details')
+			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
@@ -913,9 +923,15 @@ class ErrorLogger(object):
 		self.rollbar.report_message(message, level, request, extra_data, payload_data)
 
 
+##if __name__=='__main__':
+##	context = Context(['Project', u'elias', 1001],
+##	                  ['Asset', u'big_blinky', 6632], [], [],
+##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
+##	assert context.__repr__() == context2.__repr__()
 if __name__=='__main__':
-	context = Context(['Project', u'elias', 1001],
-	                  ['Asset', u'big_blinky', 6632], [], [],
-	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-	assert context.__repr__() == context2.__repr__()
+	import qshot_main
+	import _qshot_core as core
+	QtCore, QtGui, Qt, qapp = core._init_qt()
+	qshot_main.qshot_main()
+	sys.exit(qapp.exec_())

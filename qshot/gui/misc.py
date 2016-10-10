@@ -434,7 +434,11 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.raiseException(),
 		               qicons.icons.firebug)
 
-		qth.makeAction(submenu, 'Send RollBar Message',
+		qth.makeAction(submenu, 'Rollbar: Report Exception',
+		               lambda *x: self.reportException(),
+		               qicons.icons.firebug)
+
+		qth.makeAction(submenu, 'RollBar: Send Message',
 		               lambda *x: self.APP.report_message('hello', test=True),
 		               qicons.icons.firebug)
 
@@ -476,7 +480,10 @@ class DebugMenu(QtGui.QMenu):
 		shot.commit(auto_reconnect=False)
 
 	def raiseException(self):
-		raise OverflowError('Oh my GODD!')
+		raise OverflowError('Oh my GODD3!')
+
+	def reportException(self):
+		self.APP.report_exception((qshot.FUCK_THIS_SHIT, 'fittehelvete'))
 
 	def showStackTrace(self):
 		try:
