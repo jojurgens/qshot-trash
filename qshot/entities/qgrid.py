@@ -152,7 +152,7 @@ def __status(): pass
 
 class StatusColumn(qshot.qgrid.columns.Column):
 	_defaults = {
-	    'datatype': 'status',
+	    'datatype': 'int', # we'll be sorting by status weight
 	    'name': 'status',
 	    'nicename': 'Status',
 	    'cellClass': 123, # defined below
