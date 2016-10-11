@@ -277,7 +277,10 @@ class QCodeEdit(QtGui.QPlainTextEdit):
                 "\t", " " * self.settings.value("tabLength"))
         self.__filePath = filePath
         self.__fileEncoding = encoding
-        self.setPlainText(content)
+        try:
+            self.setPlainText(content)
+        except:
+            pass
         self.dirty = False
 
     @QtCore.Slot()

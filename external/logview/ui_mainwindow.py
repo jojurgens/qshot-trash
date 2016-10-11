@@ -8,7 +8,8 @@
 # WARNING! All changes made in this file will be lost!
 import sys
 from _qt import QtCore, QtGui
-
+PCEF = False
+PYQODE = not PCEF
 
 class Ui_MainWindow(object):
 	def setupUi(self, MainWindow):
@@ -137,11 +138,14 @@ class Ui_MainWindow(object):
 		# jj fix: use tabwidget and add pcef editor
 		bottomTabs = QtGui.QTabWidget(self.mSplit)
 
-		editorWidget = self.setupEditor()
-		#except:
-		#	self.editor = QtGui.QPlainTextEdit()
+		if PCEF:
+			self.editorPanel = self.setupPcef()
+		elif PYQODE:
+			self.editor = self.setupPyqode()
+		else:
+			self.editor = QtGui.QPlainTextEdit()
 
-		bottomTabs.addTab(editorWidget, 'Code')
+		bottomTabs.addTab(self.editorPanel, 'Code')
 		bottomTabs.addTab(self.detail, 'Details')
 
 
@@ -180,9 +184,10 @@ class Ui_MainWindow(object):
 		MainWindow.setTabOrder(self.search, self.master)
 		MainWindow.setTabOrder(self.master, self.detail)
 
-	def setupEditor(self):
+	def setupPcef(self):
 		import os
 		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'/pcef')
+		from pcef.core import QGenericCodeEdit
 		from pcef.core import QGenericCodeEdit
 		self.editor = QGenericCodeEdit()
 		self.pathLineEdit = QtGui.QLineEdit(self)
@@ -197,6 +202,54 @@ class Ui_MainWindow(object):
 		layout = QtGui.QVBoxLayout(self)
 		layout.addLayout(layout1)
 		layout.addWidget(self.editor)
+		editorWidget.setLayout(layout)
+		return editorWidget
+
+	def setupPyqode(self):
+		import os
+		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.qt')
+		sys.path.append(os.path.dirname(os.path.dirname(__file__))+'\\pyqode.core')
+
+		from pyqode.core import api
+		from pyqode.core import modes
+		from pyqode.core import panels
+		from pyqode.qt import QtWidgets
+
+		api.CodeEdit._DEFAULT_FONT = 'Courier'
+		editor = api.CodeEdit()
+		editor.use_spaces_instead_of_tabs = False
+
+		# start the backend as soon as possible
+		editor.backend.start('server.py')
+
+		# append some modes and panels
+		editor.modes.append(modes.CodeCompletionMode())
+		editor.modes.append(modes.CaretLineHighlighterMode())
+		editor.modes.append(modes.IndenterMode())
+
+		syntax = editor.modes.append(modes.PygmentsSyntaxHighlighter(editor.document()))
+		syntax.fold_detector = api.IndentFoldDetector()
+
+		editor.panels.append(panels.SearchAndReplacePanel(),
+			                 api.Panel.Position.BOTTOM)
+
+		editor.panels.append(panels.LineNumberPanel())
+		editor.panels.append(panels.FoldingPanel())
+
+		#from pcef.core import QGenericCodeEdit
+		self.editorPanel = editor
+		self.pathLineEdit = QtGui.QLineEdit(self)
+		self.openDirButton = QtGui.QPushButton('Open Parent Folder')
+
+		layout1 = QtGui.QHBoxLayout()
+		layout1.addWidget(self.pathLineEdit)
+		layout1.addWidget(self.openDirButton)
+
+		editorWidget = QtGui.QWidget(self)
+
+		layout = QtGui.QVBoxLayout(self)
+		layout.addLayout(layout1)
+		layout.addWidget(self.editorPanel)
 		editorWidget.setLayout(layout)
 		return editorWidget
 

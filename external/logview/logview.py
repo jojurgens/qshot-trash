@@ -4,7 +4,17 @@
 """
 A program to view logs sent via TCP and UDP sockets.
 """
-from qt import QtCore, QtGui, Qt
+JJ = True
+if JJ:
+	import os, sys, time
+	import qtpy
+	os.environ.setdefault('QT_API', 'pyqt4')
+
+	#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
+	from _qt import QtCore, QtGui, Qt
+	sys.path.insert(0, os.path.dirname(__file__))
+else:
+	from qt import QtCore, QtGui, Qt
 from ui_mainwindow import Ui_MainWindow
 
 import about
@@ -181,6 +191,8 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		self._columns = columns
 		self.font = parent.font()
 		self._capacity = capacity
+		if JJ:
+			self.time_passed = None # jj
 
 	def columnCount(self, index):
 		if index.isValid():
@@ -238,12 +250,24 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		return result
 
 	def add_record(self, record):
+		if JJ and record.name.startswith('pyqode'):
+			return
 		pos = len(self._records)
 		if self._capacity and pos >= self._capacity:
 			self.beginRemoveRows(invindex, 0, 0)
 			self._records.popleft()
 			self.endRemoveRows()
 			pos -= 1
+
+		if JJ:
+			# add time passed since LAST record was added
+			tm = time.time()
+			if self.time_passed:
+				record.time_passed = tm-self.time_passed
+			else:
+				record.time_passed = 0
+			self.time_passed = tm
+
 		self.beginInsertRows(invindex, pos, pos)
 		self._records.append(record)
 		self.endInsertRows()
@@ -302,7 +326,10 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 	record = property(_get_record, _set_record)
 
 	def columnCount(self, index):
-		return 2
+		if JJ:
+			return 2
+		else:
+			return 3
 
 	def rowCount(self, index):
 		return len(self._keys)
@@ -311,7 +338,10 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 		result = None
 		if orientation == Qt.Horizontal and role == Qt.DisplayRole:
 			try:
-				result = ('Name', 'Value')[section]
+				if JJ:
+					result = ('Name', 'Value')[section]
+				else:
+					result = ('Name', 'Value', '')[section]
 			except IndexError:
 				pass
 		return result
@@ -386,6 +416,8 @@ def get_addr(s, default_port):
 
 
 class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
+	# jj
+	_classes = {'LogRecordModel': LogRecordModel}
 
 	DEFAULT_COLUMNS = [
 		Column('asctime', 'Creation time'),
@@ -469,7 +501,9 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			capacity = 0
 		else:
 			capacity = self.options.capacity
-		self.lmodel = lmodel = LogRecordModel(self, self.records, self.columns,
+
+		class_ = self._classes['LogRecordModel']
+		self.lmodel = lmodel = class_(self, self.records, self.columns,
 				                              capacity)
 		if self.background_map:
 			lmodel.background_map = self.background_map
@@ -483,19 +517,17 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.pmodel = PropertySheetModel(self)
 		self.detail.setModel(self.pmodel)
 
-		h = self.stretch_last(self.detail)
+		h = self.stretch_last(self.master)
 		h.setMovable(True)
 
-##		h = self.detail.horizontalHeader()
-##		h.setResizeMode(1, QHeaderView.Stretch)
-##		h.setResizeMode(2, QHeaderView.Fixed)
-##		h.resizeSection(2, 30)
-##		h.resizeSection(0, 120)
+		h = self.detail.horizontalHeader()
+		h.setResizeMode(1, QHeaderView.Stretch)
+		h.setResizeMode(2, QHeaderView.Fixed)
+		h.resizeSection(2, 30)
+		h.resizeSection(0, 120)
 ##		#self.tbmaster.hide()
 
 
-		h = self.stretch_last(self.detail)
-		h.setMovable(True)
 
 
 		self.tbtree.hide()
