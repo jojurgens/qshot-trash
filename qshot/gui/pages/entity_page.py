@@ -183,14 +183,11 @@ class LoadManager(object):
 		                                             thisSuckerIsCalledByDetailsTab=True)
 
 	def loadSubtabs(self, rows):
-		return
 		self.__log.info('call load on subtabs')
 		self._loadlog('call load on subtabs')
 		if not rows:
 			self.page.sub_tabs.clearTabs()
 			return
-		#if doMegaLoad:
-		#	print 'loadSubtabs megaLoad
 		self.setLoadId('loadSubtabs')
 		#self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 
@@ -501,8 +498,8 @@ class EntityPage(object):
 			if CONFIG.EMIT_DATA:
 				self.CONTROLLER.signal_selectionChanged_DATA.connect(
 				    lambda *x: self._on_grid_selection_changed_DATA(*x))
-				self.CONTROLLER.signal_selectionChanged_DATA.connect(
-				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
+##				self.CONTROLLER.signal_selectionChanged_DATA.connect(
+##				    lambda *x: self.widget.signal_view_selection_changed_DATA.emit(self, *x))
 				self.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
 				    lambda *x: self.widget.signal_after_view_selection_changed_DATA.emit(self, *x))
 			if CONFIG.EMIT_INDEXES:
@@ -686,7 +683,7 @@ class EntityPage(object):
 		tm = time.time()
 		if not hasattr(self, 'GRID') or not self.sourceDataX(True):
 			return ''
-		count_all = self.length()
+		count_all = len(self.ENTITY_LIST2)#self.length()
 		items = self.get_selected_entities()
 		count_selected = len(items)
 
@@ -1004,9 +1001,15 @@ class EntityPage(object):
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
 			self.__log.debug('call self.GUI.details.set_values')
 			self.GUI.details.set_values(sourceRows) # breakpoint 2016-05-02
+
 		if self.toolBar:
 			self.toolBar.gridSelectionChanged(sourceRows)
-		#if self.loadManager.loadSubtabs(sourceRows)
+
+		if not self.isSubTab():
+			# todo: eventually implement loading in right panel when selecting stuff in bottom pabel
+			self.loadManager.loadSubtabs(sourceRows)
+
+		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
 
 
 	def set_load_id(self):
