@@ -351,7 +351,7 @@ def after_commit(session):
 		    % {'parent': event.PARENT_ENTITY, 'child': event.CHILD_ENTITY}
 		# remove_many2many event fail. Fixed but not tested (event.CHILD_ENTITY)
 		# 2.6.3 _set_ids_names(event, event.ENTITY)
-		_set_iXXXXXXds_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
+		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
 
 	#events['previous_commits'] = {'update': events['update'],
 	#	                          'create': events['create']}

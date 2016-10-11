@@ -65,6 +65,7 @@ class SideBar(stateful.StatefulScrollArea):
 
 	__debug2 = qshot.loggers.register_logger(_LOGNAME+'.SideBar').debug  \
 	    if NAG else lambda x: x
+
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		self.DICT = self.__dict__
 		self.LOAD_IDS = []
@@ -134,10 +135,10 @@ class SideBar(stateful.StatefulScrollArea):
 	def _set_box_height(self, caller=None):
 		self._debug3('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
-			self._debug(str(box))
+			self._debug3(str(box))
 			if hasattr(box, 'set_height'):
 				box.set_height()
-		self._debug('_set_box_height end')
+		self._debug3('_set_box_height end')
 
 
 	def __load_and_filters(): pass

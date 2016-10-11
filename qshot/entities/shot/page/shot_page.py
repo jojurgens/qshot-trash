@@ -125,7 +125,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			return 'Error 3ieie'
 		if not self.ENTITY_LIST2:
 			return ''
-		count_all = self.length()
+		count_all = len(self.ENTITY_LIST2)#self.length()
 		items = self.get_selected_entities()
 		count_selected = len(items)
 

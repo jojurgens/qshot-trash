@@ -97,12 +97,12 @@ class OperatorButton(qtw.PushButton):
 ##		super(OperatorButton, self).__init__(parent)
 
 	def mouseReleaseEvent(self, event):
-		self._debug('')
+		self._debug3('')
 		super(OperatorButton, self).mouseReleaseEvent(event)
 		self.setShit()
 
 	def setShit(self, force=False):
-		self._debug('')
+		self._debug3('')
 		if self.isChecked():
 			self.setIcon(qicons.view.equal_not.QIcon)
 		elif force:
@@ -269,7 +269,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
 		"""This from some 2.6.2 stash: Not sure what
-		
+
 		if value:
 			# new style asset combo - 2.5.3: setComboValue bugfix
 			try:

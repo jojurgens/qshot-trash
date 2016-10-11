@@ -127,14 +127,14 @@ def replace_sessions(caller='', exception=None):
 	print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
 	                                    session.SESSION, session.EVENTLOG_SESSION)
 
-	if exception:
-		message = 'sql reconnect: %s' % repr(exception)
-	else:
-		message = 'sql reconnect' % repr(exception)
+	if qshot.HOSTNAME != 'knut': # jo@home
+		if exception:
+			message = 'sql reconnect: %s' % repr(exception)
+		else:
+			message = 'sql reconnect'
 
-	errorlogger.report_message('sql reconnect: %s' % repr(exception),
-                               'warning',
-                               extra_data = qshot.get_environment())
+			errorlogger.report_message('sql reconnect: %s' % repr(exception),
+					                   'warning', extra_data = qshot.get_environment())
 
 	return session.SESSION
 
