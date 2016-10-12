@@ -34,7 +34,7 @@ def doIt(ui, py):
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
 	icondir = icondir.replace('qshot-dev','qshot')
-	command = ('%s "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
+	command = ('c:\python27\python.exe "%s" "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
 	os.system(command)
 
 	script = open(py, 'r').read()
@@ -85,7 +85,6 @@ class ''' + script[1]
 
 			code.append(line)
 	code = '\n'.join(code)
-	code = code.replace('../S:/pipeline/qScripts/qScripts_jj2/qscripts/packages/', '../../../')
 
 	FILE = open(py, 'w')
 	FILE.write(code)

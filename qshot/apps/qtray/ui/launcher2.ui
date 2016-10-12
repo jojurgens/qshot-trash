@@ -468,7 +468,7 @@
         <number>3</number>
        </property>
        <item>
-        <widget class="FilmStripButton" name="button_shoot">
+        <widget class="QPushButton" name="button_shoot">
          <property name="minimumSize">
           <size>
            <width>41</width>
@@ -2012,13 +2012,6 @@ QPushButton::pressed {
    </layout>
   </widget>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>FilmStripButton</class>
-   <extends>QPushButton</extends>
-   <header>qshot.qt.widgets.filmstrip</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections>
   <connection>
