@@ -858,7 +858,7 @@ class SidebarRight(EntityTabWidget):
 			if config['has_movie'] and not config['is_subtab']:
 				self.TABS.append(['Movie', self._addMovieTab])
 
-			if config.projectname in ('solan2','hakkebakke'):
+			if config.projectname in ('solan2','solan3','hakkebakke'):
 				self.TABS.append(['QTake', self._addQTakeTab])
 ##				if qshot.LoggedInUser.name.lower() in ('jo','angel','hugo','carl'):
 ##					import qshot.gui.pages.entity_page_SCRATCH as SCRATCH

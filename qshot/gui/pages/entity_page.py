@@ -192,13 +192,13 @@ class LoadManager(object):
 		#self.page.widget.signal_command.emit('megaLoad', {'id': self.loadId})
 
 ##		print '---- subtabs load %s %s' % (self.pageConfig.page_type, self.loadId)
-
 		if 'sourcedata' in rows[0]:
 			rows = [r.sourcedata for r in rows]
 
-		self.page.sub_tabs.clearTabs()
-		self.page.sub_tabs.load(rows,
-		                        self.page.projectname, seqname='', what='')
+		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
+			self.page.sub_tabs.clearTabs()
+			self.page.sub_tabs.load(rows,
+				                    self.page.projectname, seqname='', what='')
 
 		try:
 			self.page.sidePanel.load(rows)
@@ -548,20 +548,13 @@ class EntityPage(object):
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
-	def isSubTab(self):
-		return hasattr(self, 'HACKSHIT_EntityTab')
 
-
-	def subTabParent(self):
-		if not self.isSubTab():
-			return
-		return self.HACKSHIT_EntityTabWidget_Page
 
 
 	def __currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
 			return self.PARENT_DETAILS_PAGE.DADDY.currentMainTab()
-		if not self.hasMainTabs():
+		if not self.GUI.hasMainTabs():
 			if errors=='ignore':
 				return self
 			else:
@@ -991,21 +984,34 @@ class EntityPage(object):
 		MainWindow.on_view_selection_changed_DATA"""
 		self.__log.debug('_on_grid_selection_changed_DATA start')
 		sourceRows = [r.sourcedata for r in items if r.sourcedata]
-		if self.GUI.details and self.GUI.details.isVisible()\
-		   and self.page_type!='Project': # Project form has same name as newer Shot Details
+		if not sourceRows:
+			self.PARENT_DETAILS_PAGE.clear()
+			return
+##		if self.GUI.details and self.GUI.details.isVisible()\
+##		   and self.page_type!='Project': # Project form has same name as newer Shot Details
+##			# This probably is never reached - project switching is done in
+##			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
+##			# Project form has same name as newer Shot Details
+##			# should do this in _after_grid_selection_changed()
+##			# if details loading loads more data from db
+##			# should do this in _after_grid_selection_changed() if details loading loads more data from db
+##			self.__log.debug('call self.GUI.details.set_values')
+##			self.GUI.details.set_values(sourceRows) # breakpoint 2016-05-02
+
+		if self.GUI.isFormTab():
 			# This probably is never reached - project switching is done in
 			# entity_scratch._after_grid_selection_changed_DATA, and should be done in project_page
 			# Project form has same name as newer Shot Details
 			# should do this in _after_grid_selection_changed()
 			# if details loading loads more data from db
 			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-			self.__log.debug('call self.GUI.details.set_values')
-			self.GUI.details.set_values(sourceRows) # breakpoint 2016-05-02
+			self.__log.debug('load form')
+			self.PARENT_DETAILS_PAGE.load(sourceRows[0]) # breakpoint 2016-05-02
 
 		if self.toolBar:
 			self.toolBar.gridSelectionChanged(sourceRows)
 
-		if not self.isSubTab():
+		if not self.GUI.isSubTab() and self.sub_tabs:
 			# todo: eventually implement loading in right panel when selecting stuff in bottom pabel
 			self.loadManager.loadSubtabs(sourceRows)
 
@@ -1386,8 +1392,8 @@ class EntityPage(object):
 			                                  [e[1] for e in entities], key, args['value'])
 			if self.page_type == 'Take' and key=='main':
 				self.reloadGrid('saved Take.main')
-				if self.subTabParent():
-					self.subTabParent().reloadGrid()
+				if self.GUI.subTabParent():
+					self.GUI.subTabParent().reloadGrid()
 
 			else:
 				self.GRID.inject_update_records(key, changed_records)
@@ -1451,7 +1457,7 @@ class EntityPage(object):
 			# Signals emitted from subtabs arent sent up to MainWindow.
 			# Not sure if we won't get double calls in places, if we just fix it,
 			# so only do it for stuff we really need
-			if self.isSubTab():
+			if self.GUI.isSubTab():
 				if what in ('copyLink','popupMessage','import_take','set_task_value'):
 					mainWindow = self.config_global['mainwindow_instance']
 					mainWindow._command_delegator(what, args)
@@ -1559,7 +1565,8 @@ class EntityPage(object):
 	def _debug_info(self, detailed=True):
 		errlog = {'-pageType':    self.page_type,
 		          '-projectname': self.projectname,
-		          '-is_subtab':   self.isSubTab()}
+		          '-is_subtab':   self.GUI.isSubTab(),
+		          '-is_subtab':   self.GUI.isFormTab()}
 		if detailed:
 			errlog.update({'-current_filters': self.GRID._current_filters,
 			               '-entitylist': [x.get('ID') for x in self.GRID.ENTITY_LIST2],
@@ -1722,7 +1729,7 @@ class Wrapper(object):
 
 		if p.APP:
 			key = '%s/%s' % (p.projectname, p.page_type)
-			if p.isSubTab():
+			if p.GUI.isSubTab():
 				p.APP.SUBPAGES[key] = p, self
 			else:
 				p.APP.PAGES[key] = p, self

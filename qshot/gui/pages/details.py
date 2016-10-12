@@ -48,7 +48,7 @@ class Details(QtGui.QWidget):
 	def __init__(self, parent, MEGA, project, DADDY, standalone=False):
 		self.__debug('')
 		self.DICT = self.__dict__
-		super(Details, self).__init__(parent)
+		super(Details, self).__init__(parent) # reload fail
 		self.project = project
 		self.projectname = project['code']
 		self._standalone = standalone
@@ -207,6 +207,8 @@ class Details(QtGui.QWidget):
 		for w in self.gui.__dict__.values():
 			if isinstance(w, QtGui.QWidget):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
+			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
+				w.setStyleSheet('background-color: rgb(60, 60, 60);')
 
 		import qshot.configg.gui
 		if qshot.configg.gui.SCHEME == 'light':
@@ -219,6 +221,13 @@ class Details(QtGui.QWidget):
 					if 'rgb(57, 57, 57);' in styleSheet:
 						w.setStyleSheet(
 							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
+		else:
+			for w in self.gui.__dict__.values():
+				if hasattr(w, 'styleSheet'):
+					if 'rgb(70, 70, 70)' in w.styleSheet():
+						w.setStyleSheet('background-color: rgb(60, 60, 60);')
+					if 'rgb(57, 57, 57)' in w.styleSheet():
+						w.setStyleSheet('background-color: rgb(50, 50, 50);')
 
 		return self.gui
 
@@ -270,7 +279,8 @@ class Details(QtGui.QWidget):
 		    'name':  self.config_page['page_type']+'/DetailsPage',
 		    'has_notes': False,
 		    'has_sidebar': False,
-		    'has_subtabs': False
+		    'has_subtabs': False,
+		    'hello': 'e39urde3w9u8e3'
 		})
 
 		args = dict(
@@ -280,6 +290,7 @@ class Details(QtGui.QWidget):
 	            config_global  = self.config_page['config_global'],
 	            config_page    = config_page,
 		        parentPage     = self.DADDY,
+		        is_subtab      = True,
 		        pageObjectName = self.config_page['projectname']+'/ShotForm-ShotSubPage'
 	            )
 
@@ -396,7 +407,7 @@ QPushButton::menu-indicator {
 
 # 2015-12-06 - shot entities dont have thumbnail
 		#if UI2 and hasattr(self.gui, 'thumbSucker23') and entity['_thumbnail']:
-		self.setThumbnail__HACK(entity)
+		self.setThumbnail(entity, secretArgument=938398383)
 		self.form.load([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -418,17 +429,17 @@ QPushButton::menu-indicator {
 	def showThumbnail(self):
 		self.thumbController.show()
 
-	def setThumbnail__HACK(self, entity):
-		# goddamn bizarrro bug 2015-09-21
-		if not entity['thumbnail'] and entity['_thumbnail']:
-			try:
-				import qshot.sql.base as base
-				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
-			except:
-				entity = None
-
-		self.setThumbnail(entity, secretArgument=938398383)
-		#self.showThumbnail()
+##	def setThumbnail__HACK(self, entity):
+####		# goddamn bizarrro bug 2015-09-21
+####		if not entity['thumbnail'] and entity['_thumbnail']:
+####			try:
+####				import qshot.sql.base as base
+####				entity['thumbnail'] = base.extract_thumbnail(entity['_thumbnail'], force=True)
+####			except:
+####				entity = None
+##
+##		self.setThumbnail(entity, secretArgument=938398383)
+##		#self.showThumbnail()
 
 	def setThumbnail(self, entity, secretArgument=None):
 		if secretArgument!=938398383:
@@ -523,7 +534,7 @@ QPushButton::menu-indicator {
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
 		if colname=='thumbnail' and self.current_entity:
-			self.setThumbnail__HACK(self.current_entity)
+			self.setThumbnail(self.current_entity)
 		else:
 			self.GRID.inject_column(colname, data)
 
@@ -1208,8 +1219,9 @@ class Form(_FormBase):
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
+			data = qshot._entity_dict(sourcedata[0])
 			self.gui.label_length.setText(
-				'{cut_duration} fr/{seconds}'.format(**sourcedata[0]))
+				'{cut_duration} fr/{seconds}'.format(**data))
 		else:
 			self.gui.label_length.hide()
 		self.DADDY.setting_initial_values = None

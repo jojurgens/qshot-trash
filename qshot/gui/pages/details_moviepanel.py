@@ -278,9 +278,9 @@ class ThumbnailController(object):
 			self.__debug('Set thumbnail - no entity')
 			panel.gui.thumbSucker23.setSource(None, None, None)
 			return
-		entity = entity or panel.current_entity
+##		entity = entity or panel.current_entity
 ##		if hasattr(panel.gui, 'thumbSucker'):
-		if entity['_thumbnail']:
+		if entity.thumbnail:
 ##			#panel.gui.thumbSucker.setSource(entity['thumbnail']['thumbnail'],
 ##			                              entity['thumbnail']['filmstrip'])
 			if entity['thumbnail'] in ('deferred',{},None) and entity.get('_thumbnail'):

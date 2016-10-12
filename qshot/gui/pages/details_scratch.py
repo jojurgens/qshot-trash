@@ -12,8 +12,8 @@ import qshot.sql.model as m
 import qshot.gui.pages.details_widgets as details_widgets
 import pprint
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot.loggers import register_logger
+_LOGNAME = 'gui.pages.details.scratch'
 LOG = register_logger(_LOGNAME).debug
 
 import qshot.config as CONFIG
@@ -330,7 +330,7 @@ def save(self, widget, colname, value):
 ##		_entity = self.current_entity['ID']
 ##		vaffel = dict((k,v) for k,v in self.__dict__.items()
 ##					  if isinstance(v, (basestring, int, long, float, bool)))
-		del(k,v)
+##		del(k,v)
 ##		raise SaveError, '%s (%s)' % (err.args[0], err.__class__.__name__), sys.exc_info()[2]
 
 

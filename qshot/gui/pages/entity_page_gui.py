@@ -284,7 +284,7 @@ class EntityPage_Gui(object):
 		return self.sidePanel
 
 
-	@qshot.catch_errors # window load will die if initial page fails
+	#@qshot.catch_errors # window load will die if initial page fails
 	def build(self):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
@@ -326,8 +326,7 @@ class EntityPage_Gui(object):
 		# this too must be done after, which is silly and should be changed
 		if self.page_type=='Asset' and self.projectname=='hakkebakke':
 			tab = self._addShitTab()
-		if self.hasMainTabs()\
-		     and not self.config_page['is_subtab']:
+		if self.hasMainTabs() and not self.isFormTab():
 			tab = self._build_details_tab()
 		self._hide_stuff()
 
@@ -467,9 +466,10 @@ class EntityPage_Gui(object):
 
 
 	def _build_details_tab(self):
-		self.__log.debug('')
+		self.__log.info('')
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
+			self.__log.debug('lazy build details tab')
 			tm = ttm()
 			module = self._get_module(self.projectname, 'details')
 			tab_details = module.DetailsTab(self.widget, self.APP,
@@ -777,14 +777,26 @@ class EntityPage_Gui(object):
 
 	def __QUERY_GUI(): pass
 
-	def hasMainTabs(self):
-		return self.page_type=='Shot'\
-			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','hakkebakke', 'odd',
-		                                'hakkebakke_purgatory')
+	def subTabParent(self):
+		if not self.isSubTab():
+			return
+		return self.HACKSHIT_EntityTabWidget_Page
+
+	def isSubTab(self):
+		return hasattr(self, 'HACKSHIT_EntityTab')
 
 	def isMainTab(self):
-		return not hasattr(self, 'PARENT_DETAILS_PAGE')
+		return not self.config_page['is_subtab']
+
+	def isFormTab(self):
+		return self.config_page['is_subtab']
+
+	def hasMainTabs(self):
+		return True
+		return self.page_type=='Shot'\
+			   and not self.config_page['is_subtab']\
+		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
+		                                'hakkebakke_purgatory')
 
 	def currentMainTab(self, errors='ignore'):
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
