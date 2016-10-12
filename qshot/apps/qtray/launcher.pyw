@@ -179,10 +179,9 @@ PROGRAMS  = {
         'qWiki':      [qicons.logos.wiki, 'http://qwiki/index.php?title=Main_Page'],
         'Install':    [qicons.actions.install, 'http://install'],
         'Licenses':   [qicons.icons.info_12, 'http://license_usage/'],
-        'Nuke Licenses': [qicons.icons.info_12, 'http://license_usage/details.php?listing=0&server=5'],
         'Elias Wiki': [qicons.qvisten.elias, 'https://sites.google.com/a/qvisten.no/elias-wiki/']
     },
-    'webpages': ['qWiki','Install','Licenses','Nuke Licenses','Elias Wiki']
+    'webpages': ['qWiki','Install','Licenses','Elias Wiki']
 }
 
 if os.path.exists(r"C:\qvisten_pipeline\qshot_alpha\qshot_main.pyw"):
@@ -273,7 +272,6 @@ class QLaunch(_base):
 				func = partial(self._launch_application, what=thing)
 				button.clicked.connect(func)
 			except Exception as err:
-				print 'Fail:', thing, err
 				pass
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
@@ -470,7 +468,6 @@ class QLaunch(_base):
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
 			            'moviedrop', 'create_project', 'qsubmit','qsend',):
-				print "self.launch_something(%s))" % what
 				self.launch_something(what)
 			else:
 				if hasattr(self, '_launch_'+ what):
@@ -493,7 +490,6 @@ class QLaunch(_base):
 		else:
 			version = self.versions[what]
 			puke = self.config[what][version]
-			print puke['execute']
 			startfile(puke['execute'], write_bat=True)
 		if POPUPWIDGET:
 			self.hide()
@@ -554,7 +550,6 @@ class QLaunch(_base):
 
 
 	def _on_shot_selected(self, shot):
-		print 'SHOTS SELECTED', shot
 		self.current_shot = shot
 
 	def keyPressEvent(self, event):
@@ -755,7 +750,7 @@ def main(cx_freeze=False):
 	window = QLaunch(cx_freeze=cx_freeze)
 	#window.setWindowIcon(qicons.launcher.launch.QIcon)
 	window.show()
-	print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
+	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	app.exec_()
 	sys.exit(0)
 
