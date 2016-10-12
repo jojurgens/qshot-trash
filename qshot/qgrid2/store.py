@@ -149,7 +149,6 @@ class RowStore(object):
 		#-----------------------------------------------------------------------
 
 
-
 		sortDict = _sortRows(self, args, column)
 
 		keys = sorted(sortDict.keys())

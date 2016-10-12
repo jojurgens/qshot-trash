@@ -1,3 +1,4 @@
+import warnings
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
@@ -292,9 +293,12 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.combo.setCheckState(words)
 		else:
 			if value:
+				if isinstance(value, basestring):
+					warnings.warn('ClearableCOmboWidget value given as string')
+				else:
+					value = value.get('name', value['code'])
 				# new style asset combo - 2.5.3: setComboValue bugfix
-				qth.setComboValue(self.combo,
-					              value.get('name', value['code']),
+				qth.setComboValue(self.combo, value,
 					              blockSignals,
 					              addMissing = False)
 			else:

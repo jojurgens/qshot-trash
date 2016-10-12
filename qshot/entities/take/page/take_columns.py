@@ -15,7 +15,7 @@ from qshot.entities.version.page.version_cell import VersionErrorsColumn, Entity
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_cell as task_cell
 if qshot.QGRID1:
-	import qshot.qgrid.delegates as qgrid_delegates
+	import qgrid_delegates as qgrid_delegates
 	import qshot.qgrid.columns as qgrid_columns
 else:
 	import qshot.qgrid2.delegates as qgrid_delegates
@@ -112,8 +112,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		    ('name',                    '',                 'str',      True,   {'hidden': not K4,
 		                                                                         'html': True,
-		                                                                         'cellClass': version_column.TakeCodeCell,
-		                                                                         'cellDelegateClass':qshot.qgrid.delegates.HtmlDelegate,
+		                                                                         'cellClass': version_cell.TakeCodeCell,
+		                                                                         'cellDelegateClass':qgrid_delegates.HtmlDelegate,
 		                                                                        }),
 		    ('code',                    '',                 'str',      False,  {'hidden': not K4,
 		                                                                         'html': True,

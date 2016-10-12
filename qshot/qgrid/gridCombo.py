@@ -160,7 +160,7 @@ class GridSelectCombo(QtGui.QWidget):
 	def setValue(self, value, blockSignals=True):
 		self.__debug('')
 		currentSeqIndex = 0
-		if value!='':
+		if value!='' and self.items:
 			for i, q in enumerate(self.items):
 				if q==value:
 					currentSeqIndex = i + self.firstEmpty # ugly bugly
@@ -266,9 +266,10 @@ def connectComboToGrid(grid, combo, key='code'):
 			selected = None
 		combo.fill(selected, values)
 
-	data = grid.DATA.sourceData
-	items = [row[key] for row in grid.DATA.sourceData]
-	combo.fill(None, items)
+	if grid.DATA:
+		items = [row[key] for row in grid.DATA.sourceData]
+		combo.fill(None, items)
+
 	# huh?
 	"""
 

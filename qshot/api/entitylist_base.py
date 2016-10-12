@@ -462,6 +462,8 @@ class Entity(_basebase):
 	@property
 	def thumbnail(self):
 		if not hasattr(self, '_thumbnail_decoded'):
+			if not hasattr(self,'_thumbnail'):
+				return {}
 			if self._thumbnail:
 				from qshot import Path
 				import datetime

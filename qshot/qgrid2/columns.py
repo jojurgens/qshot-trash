@@ -507,7 +507,7 @@ class ColumnList(DictMixin):
 	def isHidden(self, name):
 		self.__debug('')
 		if not isinstance(name, basestring):
-			print 'Expected string, got '+str(type(name)).split("'")[1]
+			raise TypeError('Expected string, got '+str(type(name)).split("'")[1])
 		return self.get(name)['hidden']
 		#return name not in [c['name'] for c in self.getHidden()]
 
