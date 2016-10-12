@@ -38,6 +38,7 @@ import menus
 import delegates
 from config import SIGNALS, CLICK, DOUBLECLICK, DELEGATES, CONTEXT_SIGNALS
 from model import TreeModel
+import columns
 import methods
 
 CHECKBOX_BETA = False
@@ -1214,7 +1215,6 @@ class _ViewBase(_DragDropMixin):
 		menu.setupMenu(colname)
 
 		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
-		menu.sig_showHideColumn.connect(lambda x: self.showHideColumn(x))
 		menu.sig_setGlobalGridOption.connect(lambda *x: self.setGlobalGridOption(*x))
 
 		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
@@ -1760,7 +1760,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 
 	def columns(self):
-		return self.CONTROLLER.COLUMNS
+		columnList = self.CONTROLLER.COLUMNS
+		isinstance(columnList, columns.ColumnList)
+		return columnList
 
 
 	def data(self):
@@ -1770,8 +1772,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	def __columns(): pass
 
 	def showHideColumn(self, name):
-		name = str(name) #sip
-		#self.__debug('')
 		if self.columns().isVisible(name):
 			self.hideColumn(name)
 		else:
@@ -1780,8 +1780,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			self.model().layoutChanged.emit()
 
 	def showHideColumns(self, showHide, names):
-		#name = str(name) #sip
-		#self.__debug('')
 		for name in names:
 			if showHide=='show':
 				self.showColumn(name)
@@ -1802,7 +1800,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	def showColumn(self, name):
 		"""http://doc.qt.io/qt-4.8/qtreeview.html#showColumn"""
-		self.__debug('')
 		col = self.columns().show(name)
 		self.__debug('%i - show %s/%s (v: %i)' % (id(self), name, col['num'], self.header().visualIndex(col['num'])))
 		super(TreeView, self).showColumn(col['num'])
