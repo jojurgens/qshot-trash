@@ -236,9 +236,6 @@ class FilmStripDelegate(_FilmStripMixin):
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index, cell)
 
-		# draw grid
-		#self.paintBackground(painter, option, index, cell, drawTopGridLine=True)
-		# We only realy need to paint the background for kwjkkdjkwjdkj
 		fontColor, backgroundColor = self.getColors(painter, option, index, cell)
 		painter.fillRect(option.rect, backgroundColor)
 
@@ -771,13 +768,13 @@ if 1:
 						img = QtImageClass(TRANSPARENT)
 		else:
 			# Used in widget; no threaded image loading
-			if path_template and QCONFIG.THUMBNAIL_PROXY:
-				if '%' in path_template:
-					img = QtImageClass(path_template % 64)
-				else:
-					img = QtImageClass(path_template)
+			if QCONFIG.THUMBNAIL_PROXY \
+			   and path_template and '%' in path_template:
+				img = QtImageClass(path_template % 64)
+			elif '%' in path_template:
+				img = QtImageClass(path_template % thumbOrigWidth)
 			else:
-				img = QtImageClass(TRANSPARENT)
+				img = QtImageClass(path_template) # os.path.exists(path_template)
 
 ##		if ___t:
 ##			TIMING_PIXMAPS['init_pixmap'] += ttime()-tm
@@ -826,6 +823,7 @@ if 1:
 ##			_times['tm_a'] = ttime()
 
 		RECT = option.rect
+
 		if SOLAN:
 			RECT = QtCore.QRect(RECT.x()+10, RECT.y()+10,
 				                RECT.width()-20, RECT.height()-20)
@@ -888,8 +886,8 @@ if 1:
 ##			TIMING['B'] += ttime()-_times['tm_b']
 ##			_times['tm_scale'] = ttime()
 
-		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
-			pixmap = QtImageClass(TEST_IMAGE) # deprecate
+##		if QIMAGE and isinstance(pixmap, QtGui.QPixmap):
+##			raise Exception(pixmap = QtImageClass(TEST_IMAGE) # deprecate
 		if not pixmap or REPLACE_IMAGE:
 			pixmap = QtImageClass(TEST_IMAGE2)
 
@@ -937,19 +935,15 @@ if 1:
 				                     y + borderY,
 				                     pixmap_width - borderX2,
 				                     imageHeight)
+
 			painter.setClipRect(clipRect)
 ##			if ___t:
 ##				TIMING['C'] += ttime() - _times['tm_c']
 ##				_times['tm_c'] = ttime()
 
-			if QIMAGE:
-				if isinstance(pixmap, QtGui.QPixmap):
-					print 'what the fuck man'
-					painter.drawImage(imageRect, QtGui.QImage(r'D:\Google Drive\pix_SATAN\_phun\Flip-the-frog.jpg'))
-				else:
-					painter.drawImage(imageRect, pixmap)
-			else:
-				painter.drawPixmap(imageRect, pixmap)
+##			if QIMAGE:
+			painter.drawImage(imageRect, pixmap)
+##			else: painter.drawPixmap(imageRect, pixmap)
 ##			if ___t:
 ##				TIMING['drawPixmap'] += ttime() - _times['tm_c']
 ##				_times['tm_c'] = ttime()
@@ -989,16 +983,16 @@ if 1:
 			ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
 			doc.documentLayout().draw(painter, ctx)
 
-		"""if index:
-				if VIEW_TYPE=='boxView' \
-				   and rowSourceData.get('entity_type') == 'Shot'\
-				   and QCONFIG.NEW_STYLE_STATUSES:
-					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
-						reload(qshot.scratch)
-					qshot.scratch.draw_progress_bar(painter,
-													item.get('status'),
-													66,
-													x, y, w, -1, RECT)"""
+##		"""if index:
+##				if VIEW_TYPE=='boxView' \
+##				   and rowSourceData.get('entity_type') == 'Shot'\
+##				   and QCONFIG.NEW_STYLE_STATUSES:
+##					if qshot.scratch.RELOAD_CURRENTSTEP_PAINT:
+##						reload(qshot.scratch)
+##					qshot.scratch.draw_progress_bar(painter,
+##													item.get('status'),
+##													66,
+##													x, y, w, -1, RECT)"""
 		painter.restore()
 
 		if index:
@@ -1163,7 +1157,10 @@ if 1:
 	def _get_thumbnail_ShizeSHIT(self, index, RECT, thumbnail):
 ##		if ___t:
 ##			tm = ttime()
-		thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
+		try:
+			thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
+		except:
+			thumbOrigWidth, thumbOrigHeight = _getSizeFromThumbnailEntity(self, RECT, thumbnail)
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
@@ -1209,18 +1206,25 @@ if 1:
 				thumbOrigWidth = thumbnail['sizes'][0][0]
 				thumbOrigHeight = thumbnail['sizes'][0][1]
 
-		for size in thumbnail['sizes']:
-			if isinstance(size, int):
-				# 2.3 style: Storing only width. Are we gonna store both?
-				# TEMP UGLY BUD
-				width = size
-				height = None
+		if RECT.width() > thumbnail['sizes'][-1]:
+			if isinstance(thumbnail['sizes'][-1], int):
+				thumbOrigWidth = thumbnail['sizes'][-1]
+				thumbOrigHeight = None
 			else:
-				width, height = size
-			if width >= currentWidth:
-				thumbOrigWidth = width
-				thumbOrigHeight = height
-				break
+				thumbOrigWidth, thumbOrigHeight = thumbnail['sizes'][-1]
+		else:
+			for size in thumbnail['sizes']:
+				if isinstance(size, int):
+					# 2.3 style: Storing only width. Are we gonna store both?
+					# TEMP UGLY BUD
+					width = size
+					height = None
+				else:
+					width, height = size
+				if width >= currentWidth:
+					thumbOrigWidth = width
+					thumbOrigHeight = height
+					break
 
 		if not thumbOrigHeight:
 			if thumbOrigWidth:
@@ -1421,11 +1425,11 @@ if 1:
 		debug_text = [
 			line('thumbOrig', '%sx%s' % (kw['thumbOrigWidth'], kw['thumbOrigHeight'])),
 			line('imageHeight', int(kw['imageHeight'])),
-##			    line('crop', '%ix%i %ix%i'%kw['crop']),
-line('scaleFactor', kw['scaleFactor']),
-line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
-line('centerImageOffset', kw['centerImageOffset']),
-''
+			## line('crop', '%ix%i %ix%i'%kw['crop']),
+			line('scaleFactor', kw['scaleFactor']),
+		    line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
+		    line('centerImageOffset', kw['centerImageOffset']),
+		    ''
 		]
 ##		for k in sorted(kw['cropLocals'].keys()):
 ##			debug_text.append(line(k, kw['cropLocals'][k]))
