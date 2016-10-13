@@ -1,9 +1,12 @@
 2.6.4
-2.6.4e
+2.6.4f
 doc:2.6
 released:2016-09-29
 
 ==================================================
+2.6.4f
+* Fixed Knerten takes
+
 2.6.4e
 * QLaunch - add Houdini, cleaning, combine launch methods; fix ui building
 * Clean get_environment()
