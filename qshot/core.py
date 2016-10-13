@@ -2,7 +2,6 @@ from lib.qpath.qpath import Path
 from lib.qpath.qpath import FILETYPES_IMAGE, FILETYPES_MOVIE, FILETYPES_DOCUMENT
 from config import FEATURE, COMMERCIAL
 
-
 import qshot._config.status as status
 status.get_statuses
 

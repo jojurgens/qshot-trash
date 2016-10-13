@@ -61,6 +61,7 @@ if 1:
 				print "Explorer, set step to '%s'" % step
 		else:
 			print "Explorer, step already set to '%s'" % step
+
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
 		elif entity_type=='Asset':
