@@ -277,9 +277,9 @@ def qshot(*args, **kwargs):
 	import qshot.gui.main
 	return gui.main.main(*args, **kwargs)
 
-def qload(*x):
-	import apps.published.application
-	apps.published.application.launch_in_maya()
+def qload():
+	import qshot.core
+	qshot.core.show_qload_gui()
 
 def wing():
 	import os, sys

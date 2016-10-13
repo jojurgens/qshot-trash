@@ -20,3 +20,20 @@ import apps.published.core as qload
 
 import qt.core as qt
 from qt import QtGui, QtCore, Qt
+
+from __init__ import qshot as show_qshot_gui
+
+
+import apps.published.core as qload
+def show_qload_gui():
+	gui = qload.gui()
+	import _qshot_core
+	if _qshot_core.MAYA:
+		gui.show()
+	else:
+		gui.exec_()
+
+
+if __name__=='__main__':
+	import qshot
+	qshot.qload()

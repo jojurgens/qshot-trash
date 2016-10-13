@@ -77,7 +77,7 @@ import toolbar
 import published_window_scratch as winscratch
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
-print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
+##print 'TIME imports',round(time.time()-TIME_TOTAL, 3)
 
 
 class PublishedWindow(qshot.qt.window.MainWindow):
