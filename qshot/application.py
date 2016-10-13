@@ -40,7 +40,6 @@ class QshotApp(_qshot_core.Application):
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
 		import qshot.apps.footage.scan_footage as scan_footage
-		reload(scan_footage)
 
 		project = {'id':entities[0]['project']['id'],
 		           'code':entities[0]['project']['code'],
