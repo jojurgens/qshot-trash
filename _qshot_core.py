@@ -149,13 +149,17 @@ class Application(object):
 
 
 	def set_context(self, entity, project=None, task=None, version=None,
-	                step='', filepath='', **swallow):
+	                step='', path='', **swallow):
 		self._log.debug('set_context %s' % entity)
+		if not path and 'filepath' in swallow:
+			warnings.warn('set_context() passed filepath instead of path')
+			path = swallow['filepath']
 		#self.logEntry('set_context')
 		if entity is None:
 			self.context = None
 		else:
-			self.context = Context(entity, project, task, version, step, filepath)
+			from qshot.context import Context
+			self.context = Context(entity, project, task, version, step, path)
 
 		if self.window:
 			self.window.context = self.context
@@ -287,6 +291,8 @@ class Application(object):
 		return style
 
 	def exec_(self, exit_on_close=True, dark_scheme=True, plastique=True, splashscreen=None):
+		if MAYA:
+			raise RuntimeError('Cannot call QApplication.exec_() in Maya')
 		qapp = self.qapplication()
 		if not self.window:
 			self.build_gui()
@@ -670,165 +676,28 @@ class ApiConnector(object):
 class Commands(object):
 	_commands = {}
 
-
-class Context(object):
-	def __init__(self, entity, project=None, task=None, version=None, step='', filepath=''):
-		from qshot import Path
-
-		if entity and isinstance(entity, list):
-			entity = {'entity_type': entity[0], 'code': entity[1], 'id': entity[2]}
-		if project and isinstance(project, list):
-			project = {'entity_type': project[0], 'code': project[1], 'id': project[2]}
-		if task and isinstance(task, list):
-			task = {'entity_type': task[0], 'code': task[1], 'id': task[2]}
-		if version and isinstance(version, list):
-			version = {'entity_type': version[0], 'code': version[1], 'id': version[2]}
-##		if not step and task:
-##			step = task['step']
-
-		self.entity_type = entity['entity_type']
-		self.entity = entity
-
-		if project:
-			self.project = project
-		else:
-			self.project = entity['project']
-
-		if 'path_root' in self.project:
-			self.project_root = Path(self.project['path_root']).fslash
-		else:
-			# hm, should we raise, lookup db, use cache?
-			self.project_root = None
-
-		self.task = task
-		if step:
-			try:
-				self.step = step['code']
-			except:
-				self.step = step or ''
-		elif task:
-			self.step = task['step']
-		else:
-			self.step = None
-
-		self.version = version
-		self.filepath = filepath or ''
-
-		#-----------------------------------------------------------------------
-		self._ID = {
-		    'project': ['Project', self.project['code'], int(self.project['id'])],
-		    'entity':  [self.entity_type, self.entity['code'],
-		                int(self.entity['id']) if self.entity['id'] else None]}
-		if self.task:
-			self._ID['task'] = ['Task', self.task['code'], int(self.task['id'])],
-			self._ID['step'] = self.task['step']
-		else:
-			self._ID.update({'task':[], 'step':''})
-		if self.version:
-			self._ID['version'] = ['Version', self.version['code'], int(self.version['id'])],
-		else:
-			self._ID['version'] = []
-
-		#print self.__repr__()
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	def __repr__(self):
-		text = "Context(%s, %s, %s, %s, '%s', '%s')" \
-		    % (self._ID['entity'], self._ID['project'],
-		       self._ID['task'], self._ID['version'],
-		       self.step, self.filepath)
-		return text
-
-##		for k in 'entity': ['Asset', u'brasi', 6639],
-## 'project': ['Project', u'elias', 1001],
-## 'step': '',
-## 'task': [],
-## 'version': []}
-##			text += self._ID['project
+##	tm = time.time()
+##	import qshot.projectpaths.resolve_path2 as resolve
+##	from qshot.api import find, find_one
 ##
-##		text = ("Context({project}, {entity}, {task}, "
-##		        "{version}, step='{step}'").format(**self._ID)
-##		data = {
-##		    'project': ['Project', self.project['code'], self.project['id']),
-##		    'entity':  [self.entity_type, self.entity['code'], self.entity['id'])}
-##		if self.task:
-##			data['task'] = ['Task', self.task['code'], self.task['id'])
-##			data['step'] = self.task['step']
-##		else:
-##			data.update({'task':[], 'step':''})
-##		if self.version:
-##			data['version'] = ['Version', self.version['code'], self.version['id'])
-##		else:
-##			data['version'] = []
+##	if not resolve.is_asset(path):
+##		#_handle_error(errors, 'this aint no asset, man')
+##		return None
+##
+##	asset = resolve.asset(path)
+##	project = resolve.project(path)
+##
+##	entity = find_one('Asset', projectname=project, code=asset)
+####	step = resolve.asset_step(path, project, errors='warn')
+####	if step:
+####		tasks  = find('Task', asset_id=entity.id, step=step)
+####	else:
+####		tasks = None
+##
+##	print 'RESOLVED',caller, round(time.time()-tm, 3), step, entity, tasks
+##	return entity
 
 
-##		text = "Context(<Project {0}/{1}>".format(self.project['code'],
-##		                                            self.project['id'])
-##		if self.entity:
-##			text += ", <{0} {1}/{2}>".format(self.entity_type,
-##			                                 self.entity['code'],
-##			                                 self.entity['id'])
-##		if self.task:
-##			text += ", <Task {0}/{1} ({2}/{3})>".format(self.task['code'],
-##			                                            self.task['id'],
-##			                                            self.task['step'],
-##			                  	                          self.task['status'])
-##		text += ')'
-		return text
-
-	def info(self, html=False):
-		data = {
-		    'project': ['Project', self.project['code'], self.project['id']],
-		    'entity':  [self.entity_type, self.entity['code'], self.entity['id']]}
-		if self.task:
-			data['task'] = ['Task', self.task['code'], self.task['id']]
-			data['step'] = self.task['step']
-		else:
-			data.update({'task':[], 'step':''})
-		if self.version:
-			data['version'] = ['Version', self.version['code'], self.version['id']]
-		else:
-			data['version'] = []
-
-		#if html:
-		text = u"<b>Project</b>: {0}/{1}".format(self.project['code'],
-		                                         self.project['id'])
-		if self.entity:
-			text += u"<br><b>Entity</b>: {0} {1}/{2}".format(self.entity_type,
-		                                                self.entity['code'],
-		                                                self.entity['id'])
-		if self.task:
-			text += u"<br><b>Task</b>: {0}/{1} ({2}/{3})".format(self.task['code'],
-		                                                        self.task['id'],
-		                                                        self.task['step'],
-		                                                        self.task['status'])
-		text += u"<br><b>Step</b>: %s" % self.step
-		if not html:
-			text = text.replace('<br>', ' - ')
-			for x in ('<b>','</b>'):
-				text = text.replace(x, '')
-		return text
-
-	def get_default_paths(self, what='master', steps=None):
-		#self._log.debug('')
-		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath as asspth
-			paths = asspth.get_all(self.project, self.entity,
-			                       flatten=True, qshot_gui_hack=True)
-			if what=='master':
-				paths = [f for f in paths if f['master']]
-			elif what=='public':
-				paths = [f for f in paths if f['category'].lower()=='public']
-
-			if steps:
-				if isinstance(steps, basestring):
-					steps = [steps]
-				paths = [f for f in paths if f['step'] in steps]
-		else:
-			raise NotImplementedError(self.entity_type)
-		return paths
 
 
 class Cache(object):
@@ -989,15 +858,14 @@ def show_splashscreen(filename):
 
 def _show_splashscreen(filename):
 	QtCore, QtGui, Qt, qapp = _init_qt()
-
-	#print 'Import Qt', round(time.time()-tm, 3)
 	SPLASH = None
-	#qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	splash_pix_path = '%s/splashscreens/%s' % (os.path.dirname(__file__), filename)
+	splash_pix_path = r'%s\splashscreens\%s' % (os.path.dirname(__file__), filename)
+	print os.path.exists(splash_pix_path), splash_pix_path
+
 	splash_pix = QtGui.QPixmap(splash_pix_path)
 	SPLASH = QtGui.QSplashScreen(splash_pix)
-	#print 'SHOW SPLASH'
 	SPLASH.show()
+
 	QtGui.QApplication.processEvents()
 	return SPLASH
 
@@ -1053,10 +921,3 @@ if __name__=='__main__':
 	thread2 = background_import()
 	print 234
 	app.exec_()
-
-##if __name__=='__main__':
-##	context = Context(['Project', u'elias', 1001],
-##	                  ['Asset', u'big_blinky', 6632], [], [],
-##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
-##	assert context.__repr__() == context2.__repr__()

@@ -143,8 +143,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-##		self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
-##		self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
+		if 'qshot-dev' in __file__:
+			self.contextLabel = qtw.EllideLabel('Context:', self, maximumHeight=20)
+			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
 		self.fileList.GRID.CONTROLLER.\
 		    signal_afterSelectionChanged_DATA.connect(lambda *x: self._onFileListClicked(*x))
@@ -237,6 +238,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
+
 	def _onAssetListSelectionChanged(self, entities):
 		"""
 		Called when selection is changed in the sidebar's Asset list. Clears or
@@ -254,6 +256,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self.loadFileList(entities)
 		else:
 			self.fileList.clear()
+
 
 	def _onAssetListClicked(self, widget, item, column):
 		"""
@@ -281,6 +284,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.fileList.clear()
 
+
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
@@ -303,7 +307,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 
 	def _onFileListClicked(self, view, itemData):
-		reload(winscratch)
 		winscratch._onFileListClicked(self, view, itemData)
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
@@ -318,6 +321,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.logEntry('set_context', {'filepath': self.context.filepath,
 		#                              'context': self.context})
 		#print self.context
+		if 'qshot-dev' in __file__ and self.context.filepath:
+			import qshot.context
+			#reload(qshot.context)
+			tm = time.time()
+			context = qshot.context.context_from_path(self.context.filepath)
+			print round(time.time()-tm, 3), '\n',context
+
 		if hasattr(self, 'contextLabel'):
 			if self.context:
 				self.contextLabel.setText(self.context.info(html=False))

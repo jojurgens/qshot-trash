@@ -68,3 +68,5 @@ import actions
 import application
 PublishApp = application.PublishApp
 import integrator
+
+from qshot.context import entity_from_path, context_from_path
