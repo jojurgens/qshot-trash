@@ -310,7 +310,7 @@ def _project_tasks_query(projectname, precommit=True):
 	return projects_query, projects, project_ids
 
 
-def get_projects(projectname='', skip_projects=None):
+def _get_projects(projectname='', skip_projects=None):
 	if projectname:
 		projects = m.Project.find(m.Project.code==projectname)
 	elif skip_projects:
@@ -358,7 +358,7 @@ def task_set_thumbnail_shot(projectname = '',
 ##	projects_query, projects, project_ids = _project_tasks_query(projectname)
 
 	# new style, just get specified or active minus skip_projects
-	project_ids = [x.id for x in get_projects(projectname, skip_projects)]
+	project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 
 	shots = api.find('Shot', project_id=project_ids)
 	shots.tasks
@@ -500,7 +500,7 @@ def note_set_thumbnail(notes=None,
 			notes = [notes]
 		notes = api.resolve('Note', notes, precommit=False)
 	else:
-		project_ids = [x.id for x in get_projects(projectname, skip_projects)]
+		project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 		notes = m.Note.find(m.Note.project_id.in_(project_ids),
 				            joinedload=['tasks','assets','shots'])
 	att = []
@@ -589,9 +589,9 @@ def note_set_links(projectname='', skip_projects=None,
 ##	                       as_dict=False)
 ##	event_id = event_id.fetchone()[0]
 
-	import qshot.entities.note.note_edit_scratch as notescratch
+	#import qshot.entities.note.note_edit_scratch as notescratch
 	tm = time.time()
-	projects = get_projects(projectname, skip_projects)
+	projects = _get_projects(projectname, skip_projects)
 
 	notes = m.Note.find(
 		m.Note.type != 'bug',
@@ -941,6 +941,6 @@ if __name__=='__main__':
 		note_set_links('elias') # slow
 		version_set_shotseqname(prj) # fuck slow
 
-cleanup_projectname() # fast
-task_set_note_count() # slow but important
-##	#cleanup_files() # skip this
+	cleanup_projectname() # fast
+	task_set_note_count() # slow but important
+	##	#cleanup_files() # skip this

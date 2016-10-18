@@ -517,6 +517,7 @@ if __name__=='__main__':
 	#import sys
 	run('hakkebakke')
 	run('elias')
+	run('odd')
 
 
 """

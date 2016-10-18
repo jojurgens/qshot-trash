@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from qshot import PRINT
+import qshot.api as api
 import qshot.sql.model as m
 from qshot.entities.version.version import get_latest_version
 import qshot.sql.model as m
@@ -238,21 +239,30 @@ def knutsen_descr2note():
 	qshot.sql.events.NO_EVENTS = False
 
 
-def task_cleanup_code(projectname):
+def task_cleanup_code(projectname, entity_types=None):
+	types = entity_types or ['Asset','Sequence','Shot']
+	types = [x.lower() for x in types]
+
+	tasks2 = api.find('Task', projectname=projectname)
+	assets = tasks2.assets
+	seqs = tasks2.sequences
+	shots = tasks2.shots
+
 	tasks = m.Task.find(m.Task.projectname==projectname,
 	                    m.Task.custom_task==False,
-	                    joinedload=['asset','sequence','shot'])
+	                    joinedload=types)
 	for t in tasks:
-		if t.asset:
-			code = '%s_%s' % (t.asset.code, t.step)
-			if t.code != code:
-				PRINT(t.code.ljust(60,'.') + code)
-			if t.link_type!='Asset':
-				PRINT(u'link_type %s' % t)
-	for t in tasks:
-		if t.asset:
-			code = '%s_%s' % (t.asset.code, t.step)
-			t.code = code
+		for typ in types:
+			link = getattr(t, typ)
+			link_type = typ.capitalize()
+			if link:
+				code = '%s_%s' % (link.code, t.step)
+				if t.code != code:
+					PRINT(link_type.ljust(10) + t.code.ljust(60,'.') + code)
+					t.code = code
+					if t.link_type != link_type:
+						PRINT(u'link_type %s=%s' % (t, link_type))
+						t.link_type = link_type
 	m.Task.commit()
 
 
@@ -264,7 +274,7 @@ def task_cleanup_retired(projectname):
 			qshot.PRINT(t)
 
 if __name__=='__main__':
-	task_cleanup_code('elias')
+	task_cleanup_code('odd')
 	#task_set_thumbnail_asset()
 
 	#knutsen_asset_descr2note()
