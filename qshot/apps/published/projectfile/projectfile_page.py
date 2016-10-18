@@ -39,7 +39,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def load(self, parentEntities, context, selectFirstRow=True,
 	         emit_selection_changed=True):
 		self._loadArguments_hack = (parentEntities, context)
-		reload(projectfile_scratch)
+
 		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
 		files = projectfile_scratch.load(self, parentEntities, context,
@@ -55,6 +55,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		if selectFirstRow and not self.GRID.CONTROLLER.selectedItems():
 			self.GRID.view().selectRows(0)
 
+
 	def reloadGrid(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		if not isinstance(caller, basestring):
 			raise TypeError('caller')
@@ -66,6 +67,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self.CONTROLLER.viewManager\
 	        .selectRowsByKey('code', selectedCodes,
 	                         blockSignals=False, highlight=highlight)
+
 
 	def _command_delegator(self, what, args):
 		# cheap hack, should use signals and fanciness

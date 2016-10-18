@@ -39,6 +39,8 @@ def load(self, entities, loadWhat, filters):
 	files2 = files[:]
 	del(files)
 	default_paths = get_default_paths(entities)
+	#default_paths2 = self.APP.context.get_default_paths()
+
 	for f in default_paths:
 		if 'step' in filters and f['step'] != filters['step']:
 			continue
@@ -145,16 +147,46 @@ def _get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 def get_default_paths(entities):
 	"""Same as ``Context.get_default_paths()``"""
+	from qshot.core import get_steps
+	#steps = get_steps(entities[0]['entity_type'], entities[0]['projectname'])
 	paths = []
 	for entity in entities:
 		if entity.entity_type=='Asset':
 			import qshot.projectpaths.assetpath as asspth
 			entity_paths = asspth.get_all(entity.project, entity,
 			                              flatten=True, qshot_gui_hack=True)
-			for x in entity_paths:
-				if x['master']:
-					x['entity'] = entity
-					paths.append(x)
+			for f in entity_paths:
+				f_exists = f.exists()
+				if f_exists:
+					f_date = f.modified().str
+				else:
+					f_date = ''
+				entry ={
+				    'entity_type': 'ProjectFile',
+				    'code':        f.str,
+				    'name':        f.stem,
+				    'id':          None,
+				    'step':        f.step,
+				    'master':      '.ma' in f, # hacketi
+				    'public':      '.mb' in f, # hop
+				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
+				    'type':        'File'   if f.isfile    else ('Folder' if f.isdir else ''),
+				    'path':         f,
+				    'obj':          f}
+
+				if f.isfile:
+					# fuck me, what a hack - faen3812
+					# set file_exists, file_created, etc for dev file
+					#data[-1]['file_type'] = f.ext[1:]
+					entry['dev'] = qshot.api.publish.get_fucking_filedata(f)
+
+					# same for published file
+					f = f.replace('/dev/','/').replace('.ma','.mb')
+					entry['pub'] = qshot.api.publish.get_fucking_filedata(f)
+
+				if entry['master']:
+					entry['entity'] = entity
+					paths.append(entry)
 		else:
 			raise NotImplementedError(entity.entity_type)
 	return paths

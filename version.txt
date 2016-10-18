@@ -1,10 +1,12 @@
-3.0-beta16e
-3.0-beta16e
+3.0-beta16f
+3.0-beta16f
 doc:3.0-beta11
 released:2025-xx-xx
 
 3.0-beta16
 ------------------------------
+DING DANG DONG
+
 Sync with 2.6.1n
 
 * TRIPLETEX GIGA REFACTOR

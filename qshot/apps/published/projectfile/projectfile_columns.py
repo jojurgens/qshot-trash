@@ -29,7 +29,6 @@ class PublishFileDelegate(qgrid_delegates.BaseDelegate):
 
 class PublishFileSummaryCell(qgrid_data.Cell):
 	def setCellData(self):
-		reload(projectfile_scratch)
 		return projectfile_scratch.summaryCell_setCelldata(self)
 
 
