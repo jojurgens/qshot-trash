@@ -74,6 +74,7 @@ def add_timeout(args):
 	})
 
 def submit_batch_command(what='create', projectname='', qube=False, entries=None):
+	"""Write a batch file for rendering multiple movies with just one Qube job"""
 	if not entries:
 		print 'WARNING: No jobs defined. Aborting.'
 		return None, None, None
@@ -83,8 +84,7 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 		batchfile.write(BATCH_TEMPLATE.format(pprint.pformat(entries)))
 	else:
 		batchfile.write(BATCH_TEMPLATE_STANDALONE.format(pprint.pformat(entries)))
-	#import os
-	#os.system(batchfile)
+
 	if len(entries)==1:
 		range_str = '0'
 	else:
@@ -98,29 +98,30 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 		ARGS = {
 			'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
 			         % (projectname, qshot.LoggedInUser.name, what, len(entries))),
-##			'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
+			#'name': 'pyCmdrange_test_%s' % dt.datetime.now(),
 			'agenda':    qb.genchunks(1, range_str),
 			'agenda_timeout': 60,
-	    ##	    'retrysubjob':    5,
-	    ##	    'retrywork':      5,
-##			'prod_shot':     entry['shot_code'],
-##			'prod_dept':     'comp',
-##			'label':         UUID,
+	        #'retrysubjob':    5,
+	        #'retrywork':      5,
+			#'prod_shot':     entry['shot_code'],
+			#'prod_dept':     'comp',
+			#'label':         UUID,
 			#'hosts': 'rb25,Stasjon78',
 			'cpus':           instances,
-			'prototype':     'cmdrange',
+			'prototype':     'pyCmdrange',
 			'priority':      20,
 			'prod_show':     projectname,
-	    #'prod_shot':     entry['shot_code'],
-	    #'label':         UUID,
+		    #'prod_shot':     entry['shot_code'],
+		    #'label':         UUID,
 			'groups':        'rvio',
 			'omitgroups':    'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
 			'kind':          'rvio',
 			'notes':         '\n'.join([x['movie'] for x in entries]),
-	    #'hosts': 'rb25,Stasjon78',
+		    #'hosts': 'rb25,Stasjon78',
 			'reservations':  'host.processors=1+,global.rvio=1',
 			'package' : {
-			    'cmdline':         str(batchfile)+' QB_FRAME_NUMBER tissefanten',
+			    'cmdline':          str(('%s %s QB_FRAME_NUMBER extra_argument_test'
+		                                 % (qshot.PYTHON,batchfile))),
 			    'prototype':       'cmdrange',
 			    #'instances':        instances,
 			    'priority':         30,
@@ -129,6 +130,8 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 			    'regex_errors':     rconfig.get_regex_errors('rvio'),
 			    'regex_highlights': rconfig.regex_highlights['rvio'],
 			    'regex_outputPaths': rconfig.regex_outputPaths['rvio'],
+		        '_SUBMITTED_FROM': str(__file__),
+		        '_QSHOT_VERSION': str(qshot.__detailed_version__)
 			    }
 		}
 		job = qb.submit(ARGS)[0]
@@ -138,6 +141,7 @@ def submit_batch_command(what='create', projectname='', qube=False, entries=None
 
 
 def submit_rvio_to_qube(projectname, cmd):
+	"""Submit individual Rvio jobs to Qube:"""
 	output = cmd.split('"')[-2]
 	name = Path(output).stem
 	Path(output).parent.mkdir()
@@ -150,7 +154,7 @@ def submit_rvio_to_qube(projectname, cmd):
 ##		#command = command.replace('/sequences/','/dpx/')
 
 	ARGS = {
-	    'name': '%s-%s-(rvio)' % (projectname, name),
+	    'name':        '%s-%s-(rvio)' % (projectname, name),
 	    'cpus':         1, # ?
 	    'groups':       'rvio',
 	    'omitgroups':   'sm',#['sm','hq'][projectname=='solan2'],# yeah yeah watev
