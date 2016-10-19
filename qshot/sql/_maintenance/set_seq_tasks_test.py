@@ -12,8 +12,9 @@ if __name__=='__main__':
 	for step_entry in result1['_debug_data']:
 		if step_entry['changes']:
 			changes1[step_entry['step']] = step_entry['changes']
+
 	for step_entry in result2['_debug_data']:
-		if step_entry['changes']:
+		if step_entry.get('changes'):
 			changes2[step_entry['step']] = step_entry['changes']
 
 	assert changes1 == changes2

@@ -30,8 +30,36 @@ import qshot.lib.prettytable as pretty
 SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
 """
 
-
-
+"""
+def fix_retired_tasks(entities):
+	fuckdirty = False
+	for x in entities:
+		#tasks.extend(s.tasks)
+		for t in x.tasks:
+			if t.retired:
+				if t._metadata:
+					metadata = eval(t._metadata)
+				else:
+					metadata = {}
+				metadata.update({'retire_error': {'link_type': t.link_type,
+				                                  'project':   t.project_id,
+				                                  'asset':     t.asset_id,
+				                                  'sequence':  t.sequence_id,
+				                                  'shot':      t.shot_id,
+				                                  'notes':     [x.id for x in t.notes]}})
+				print t
+				print metadata
+				print
+				t.project = None
+				t.shot = None
+				t.asset = None
+				t.sequence = None
+				if t.notes:
+					t.notes = []
+					print 'task has notes:', [x.id for x in t.notes]
+				fuckdirty = True
+	return fuckdirty
+"""
 
 
 
@@ -49,42 +77,33 @@ SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence
 
 
 def find_tasks(projectname, seqname=None):
+	def __PRINT(x):
+		print x
+	TM = tm = time.time()
 	seqs = api.find('Sequence', projectname=projectname)
-	tm = time.time()
-	seqs = api.find('Sequence', projectname=projectname)
-	len(seqs)
-	print '\nseqs2 timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f}'.format(**seqs._timing)
-	print '      total: %s sec, %i seqs' % (round(time.time()-tm, 3), len(seqs))
-	shots = seqs.shots
-	len(shots)
-	shots._timing['pikk'] = shots._timing['execute']['time_total'] + shots._timing['init entities']
-	print '\nshots2 timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing)
-	print '       total', round(time.time()-tm, 3)
-	shots2_tasks = shots.tasks
-	print 'API QUERY', round(time.time()-tm, 3)
+
+##	__PRINT('\nseqs timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f}'.format(**seqs._timing))
+##	__PRINT('     total: %s sec, %i seqs' % (round(time.time()-tm, 3), len(seqs)))
 
 ##	tm = time.time()
-##	query_seq = Sequence.query(joinedload=['shots', 'tasks'],
-##	                           precommit=False)\
-##	                           .filter(Sequence.projectname==projectname)
-##	query_shot = Shot.query(joinedload=['sequence', 'tasks'], precommit=False)\
-##	                       .filter(Shot.projectname==projectname)
-##	if seqname:
-##		query_seq  = query_seq.filter(Sequence.code==seqname)
-##		query_shot = query_shot.filter(Shot.seqname==seqname)
-##
-##	seqs_records = query_seq.all()
-##	shots_records = query_shot.all()
-##	print 'ALCH QUERY', round(time.time()-tm, 3)
-##	#raise Exception ('sdlksldk')
+	shots = seqs.shots
+
+##	shots._timing['pikk'] = shots._timing['execute']['time_total'] + shots._timing['init entities']
+##	__PRINT('\nshots timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing))
+##	__PRINT('      total: %s sec' % round(time.time()-tm, 3))
+
+##	tm = time.time()
+	tasks = shots.tasks
+##	tasks._timing['pikk'] = tasks._timing['execute']['time_total'] + tasks._timing['init entities']
+##	PRINT('\ntasks timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing))
+##	__PRINT('fetch tasks: %s sec' % round(time.time()-tm, 3))
+##	__PRINT('API QUERY total: %s sec' % round(time.time()-TM, 3))
 
 	TASKS = {}
 	all_tasks = []
 	for q in seqs:
 		TASKS[q.code] = {}
 		for s in q.shots:
-			#if s.code!='q001.0_s005.0':
-			#	continue
 			for t in s.tasks:
 				all_tasks.append(t)
 				TASKS[q.code].setdefault(t.step, {'status':[],
@@ -196,6 +215,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				_debug_data[-1]['seq_task'] = seqtask
 			else:
 				_debug_data[-1]['seq_task'] = None
+				_debug_data[-1]['changes'] = {}
 				print 'NO TASK FOR', seqname, step_code
 				continue
 			del(step_code, seq_stepdata)
@@ -515,9 +535,9 @@ def run(projectname, seqname=None):
 
 if __name__=='__main__':
 	#import sys
-	run('hakkebakke')
+	#run('hakkebakke')
 	run('elias')
-	run('odd')
+	#run('odd')
 
 
 """
