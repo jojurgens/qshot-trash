@@ -1,3 +1,5 @@
+# -*- coding: utf-8-*-
+
 import qshot.lib.helpers as _h
 from _base import m as _m
 from _base import UniqueNameError
@@ -69,6 +71,28 @@ def create(firstname, lastname='', code='', assert_unique=True, commit=True, **k
 		usrfind.CachedQueries().clear()
 
 	return entity
+
+
+def get_user(arg, users):
+	"""Trying to make a single function here to get hold of a user from given list
+	of users. ``args`` may be Qshot username, shortname, employee id, emial or Windows login."""
+	arg = arg.lower()
+	users_by_code       = dict((usr['code'].lower(), usr) for usr in users)
+	users_by_shortname  = dict((usr['shortname'].lower(), usr) for usr in users)
+	users_by_name       = dict((usr['name'].lower(), usr) for usr in users)
+	users_by_firstname  = dict((unicode(usr['firstname']).lower(), usr) for usr in users)
+
+	# --------------------------------------------------------------------------
+	# Qvisten hacks
+	if arg.lower() == 'otto':
+		return users_by_shortname['Svein.Otto']
+	elif arg in users_by_code:
+		return users_by_code[arg]
+	elif arg in users_by_name:
+		return users_by_code[arg]
+	elif arg in users_by_firstname:
+		return users_by_firstname[arg]
+	# --------------------------------------------------------------------------
 
 
 
