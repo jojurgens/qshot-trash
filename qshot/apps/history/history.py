@@ -1,3 +1,5 @@
+__all__ = ['TaskHistory', 'EditorialHistory', 'show_history']
+
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -32,7 +34,7 @@ SELECT * FROM EventLog WHERE
 """
 class TaskHistory(QtGui.QWidget):
 	def __init__(self, parent, what='Task', projectname=''):
-		assert parent is not None
+		#assert parent is not None
 		super(TaskHistory, self).__init__(parent)
 		self.what = what
 		self.TASK_ID = None
@@ -109,7 +111,7 @@ class TaskHistory(QtGui.QWidget):
 				#('id', 'int', True),
 				#('code', 'str', True),
 				('user', 'str', False),
-				('created_at', 'str', False),
+				('created_at', 'datetime', False),
 				('time_ago', 'str', False),
 				#('event_type', 'str', True),
 				#('entity_type', 'str', True),
@@ -235,7 +237,7 @@ WHERE
 	EventLog.created_at >= '2014-05-15' AND EventLog.projectname = 'knutsen' ORDER BY EventLog.created_at DESC
 """
 
-class EventLog(TaskHistory):
+class __EventLog(TaskHistory):
 	def query(self, **kwargs):
 		kwargs['user'] = "AND USER != 'jo'"
 		if 'AND projectname' in kwargs['projectname']:

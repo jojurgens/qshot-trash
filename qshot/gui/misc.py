@@ -261,7 +261,7 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(schedule, 'Microsoft Project Sync...',
 		               lambda *x: run_script('/apps/schedule/msproject_sync_gui.py'),
 		               icon=qicons.apps.msproject,
-		               enabled=False)
+		               enabled=True)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Export Assets to MsProject Csv',
 		               lambda *x: run_script('/apps/schedule/export_qshot_asset_csv.py'),

@@ -17,8 +17,8 @@ from qshot import __version__
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
 import qshot.qt.widgets.pathWidget2 as pathWidget2
-from qshot.gui.history import TaskHistory
-import qshot.apps.schedule.msproject_sync as msproject_sync
+from qshot.apps.history import TaskHistory
+import msproject_sync
 if qshot.QGRID1:
 	from qshot.qgrid.controller import Controller
 else:
@@ -50,7 +50,6 @@ class ChangeList(QtGui.QMainWindow):
 			self.setCursor(Qt.ArrowCursor)
 
 
-
 	def build(self):
 		self.centralwidget = widget = QtGui.QWidget(self)
 		lay = QtGui.QVBoxLayout(widget)
@@ -73,7 +72,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		lay.addWidget(self.filterBar)
 
-		self.taskHistory = TaskHistory()
+		self.taskHistory = TaskHistory(self)
 
 		mainArea = QtGui.QSplitter(QtCore.Qt.Horizontal)
 		mainArea.addWidget(self.grid.gridView)
@@ -323,7 +322,6 @@ class ChangeList(QtGui.QMainWindow):
 
 
 def main(parent=None, standalone=True):
-
 	if standalone:
 		qapp = QtGui.QApplication([])
 		qapp.dark = True

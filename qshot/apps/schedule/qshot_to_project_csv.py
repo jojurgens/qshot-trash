@@ -2,6 +2,7 @@ import qshot
 from qshot import sdict
 from qshot.sql.model import Task, User
 from qshot.config_tasks import Steps3
+from qshot.api.user import get_user
 
 STATUS = {
     'omt':	0,
@@ -16,6 +17,7 @@ STATUS = {
     'tchk':	'99%',
     'fin':	100}
 
+
 def get_steps(entity_type):
 	STEPS = {}
 	if entity_type == 'Asset':
@@ -26,11 +28,15 @@ def get_steps(entity_type):
 	for _i, _step in enumerate(step_codes):
 		STEPS[_step] = '%02d %s' % (_i, _step)
 	return STEPS
+
 STEPS = get_steps('Shot')
+IGNORE_STEPS = ('edit','editorial', 'focus')
 PROJECTNAME = 'knutsen'
 CUSTOM_FIELDS = False
 OMNICODE = '666'
 CATEGORY = False
+
+
 class TaskList(object):
 
 	def __init__(self, entity_type):
@@ -45,27 +51,28 @@ class TaskList(object):
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.asset_id != None,
 				              joinedload=['asset'],
-				              order_by=[Task.code],
-				              )
+				              order_by=[Task.code])
+			#
 		else:
 			tasks = Task.find(Task.projectname==PROJECTNAME,
 				              Task.shot_id != None,
 				              joinedload=['shot'],
-				              order_by=[Task.code],
-				              )
+				              order_by=[Task.code])
+			#
 
 		#print '\t'.join('Name Task Status Artist Duration'.split(' '))
 		#self.TEXT.append('\t'.join('Name Task Status Artist Duration'.split(' ')))
 		rows = sdict()
 		for t in tasks:
-			if t.step in ('fur','sim'):
+			if t.step in ('fur','sim'): # global config
 				continue
 			username = ''
 			if t.usernames:
-				if t.usernames == 'Otto':
-					username = users['Svein.Otto'].name
-				else:
-					username = users[t.usernames].name
+				username = get_user(t.usernames, users.values())
+##				if t.usernames == 'Otto': # knutsen hack
+##					username = users['Svein.Otto'].name
+##				else:
+##					username = users[t.usernames].name
 
 			project_id  = str(t.project.project_id)
 			#entity_type = t.link_type
@@ -155,6 +162,7 @@ class TaskList(object):
 		#for t in self.iter_tasks():
 		#	prinxt t['task'], t['step']
 
+
 	def __getitem__(self, key):
 		return self.tasks[key]
 
@@ -208,6 +216,11 @@ class TaskList(object):
 			if self.entity_type == 'Shot':
 				t['asset_type'] = ''
 			step = t['step']
+			if step in IGNORE_STEPS:
+				return
+			if step not in STEPS:
+				print 'UNSUPPORTED STEP', step, t
+				return
 			row = [t['task'],           # Name
 			       STEPS[t['step']],    # Text1
 			       t['status_text'],    # Text2

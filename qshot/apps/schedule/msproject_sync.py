@@ -23,6 +23,7 @@ STATUS_BY_NAME = {
     'tfix':	'96%',
     'tchk':	'99%',
     'fin':	'100%'}
+
 STATUS_BY_PERCENTAGE = {
     '0%': 'wtg/omt/hld',
     '80%': 'rej',
@@ -346,7 +347,6 @@ class MsToQshot(TaskList):
 					self._do_attr('ms>db', ms_task, 'Work',           db_task, 'duration')
 
 		else:
-
 			for name, (ms_task, db_task) in self.matches.items():
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					db_task.start_date, db_task.due_date, db_task.usernames]
@@ -543,7 +543,6 @@ class MsToQshot(TaskList):
 
 
 class QshotToMs(TaskList):
-
 	def parse(self):
 		self.changes = []
 		headers = self.omni_headers[:]
