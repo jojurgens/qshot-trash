@@ -194,7 +194,6 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 
 @timing
 def cleanup_projectname(events=False, commit=True):
-	commit = False
 	def clean(table):
 		changed = 0
 		if table.__tablename__ == 'media':
@@ -220,11 +219,12 @@ def cleanup_projectname(events=False, commit=True):
 			print '-' * 80
 			statements = []
 			for entity_type, projectname, id in CHANGED:
-				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i" \
+				statements.append("UPDATE %s SET projectname='%s' WHERE id=%i;" \
 								  % (entity_type, projectname, id))
 			print '\n'.join(statements)
 			if commit:
-				db.execute('\n'.join(statements))
+				for statement in statements:
+					db.execute(statement)
 
 	for table in m._PROJECTABLE:
 		clean(table)
@@ -774,16 +774,26 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 
 
 @timing
-def version_set_shotseqname(projectname):
+def version_set_shotseqname(projectname, events=False):
+	qshot.sql.events.NO_EVENTS2 = not events
 	shots = m.Shot.find(m.Shot.projectname==projectname,
 	                    joinedload=['versions'])
 	for s in shots:
 		for v in s.versions:
-			if s.seqname != v.seqname or s.code!=v.shotname:
-				print "UPDATE Version set seqname='%s', shotname='%s' where id=%i;" % (s.seqname, s.code, v.id)
-				v.shotname = s.code
+			if v.seqname != s.seqname:# or s.code!=v.shotname:
+				#print "UPDATE Version SET seqname='%s' where id=%i;" % (s.seqname, v.id)
+				print "Version.seqname: %s - '%s' > '%s'" % (v.code, v.seqname, s.seqname)
 				v.seqname = s.seqname
+			if v.shotname != s.code:
+				#print "UPDATE Version SET shotname='%s' where id=%i;" % (s.code, v.id)
+				print "Version.shotname: %s - '%s' > '%s'" % (v.code, v.shotname, s.code)
+				v.shotname = s.code
+			if v.projectname != s.projectname:
+				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
+				print "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname)
+				v.projectname = s.projectname
 	m.Shot.commit()
+	qshot.sql.events.NO_EVENTS2 = False
 
 
 
@@ -932,15 +942,16 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	for prj in ('elias','hakkebakke'):
-		cleanup_task_users(prj)
-		note_set_thumbnail(projectname=prj)
-		task_set_thumbnail_asset(prj)
-		task_set_thumbnail_shot(prj) # slow
-		update_sequence_summaries(prj)
-		note_set_links('elias') # slow
-		version_set_shotseqname(prj) # fuck slow
+	version_set_shotseqname('elias')
+	#for prj in ('elias','hakkebakke'):
+	#	cleanup_task_users(prj)
+	#	note_set_thumbnail(projectname=prj)
+	#	task_set_thumbnail_asset(prj)
+	#	task_set_thumbnail_shot(prj) # slow
+	#	update_sequence_summaries(prj)
+	#	note_set_links('elias') # slow
+	#	version_set_shotseqname(prj) # fuck slow
 
 	cleanup_projectname() # fast
-	task_set_note_count() # slow but important
+	#task_set_note_count() # slow but important
 	##	#cleanup_files() # skip this
