@@ -31,7 +31,7 @@ def get_steps(entity_type):
 
 STEPS = get_steps('Shot')
 IGNORE_STEPS = ('edit','editorial', 'focus')
-PROJECTNAME = 'knutsen'
+PROJECTNAME = 'elias'
 CUSTOM_FIELDS = False
 OMNICODE = '666'
 CATEGORY = False
@@ -69,12 +69,12 @@ class TaskList(object):
 			username = ''
 			if t.usernames:
 				username = get_user(t.usernames, users.values())
-##				if t.usernames == 'Otto': # knutsen hack
+##				if t.usernames == 'Otto': # elias hack
 ##					username = users['Svein.Otto'].name
 ##				else:
 ##					username = users[t.usernames].name
 
-			project_id  = str(t.project.project_id)
+			project_id  = '666'#str(t.project.project_id)
 			#entity_type = t.link_type
 			if entity_type=='Asset':
 				category    = t.asset.type.split(' ')[0]
@@ -83,7 +83,7 @@ class TaskList(object):
 				category    = t.shot.seqname
 				entity      = t.shot.code
 
-			task        ='%s-%s' % (project_id, t.code)
+			task        = '%s-%s' % (project_id, t.code)
 			status      = t.status or ''
 			duration    = t.duration or ''
 			if duration:
@@ -103,23 +103,26 @@ class TaskList(object):
 				rows[project_id][self.entity_type].setdefault(entity, [])
 
 			entry = {
-				'project':     t.project,
-				'project_code':t.project.code,
-				'project_id':  t.project.project_id,
-				'entity_type': self.entity_type,
-				'task':       '%s-%s' % (project_id, t.code),
-				'weight':      steps[t.step].weight,
-				'step':        t.step,
-				'status':      str(status_int),
-				'status_text': status,
-				'start_date':  t.start_date,
-				'due_date':    t.due_date,
-				'status_text': status,
-				'duration':    duration,
-				'usernames':   username,
-				'entity_type':   'Asset',
-			    'task_id':     t.id
+				'project':      t.project,
+				'project_code': t.project.code,
+				'project_id':   t.project.project_id,
+				'entity_type':  self.entity_type,
+				'task':         '%s-%s' % (project_id, t.code),
+				'weight':       666,
+				'step':         t.step,
+				'status':       str(status_int),
+				'status_text':  status,
+				'start_date':   t.start_date,
+				'due_date':     t.due_date,
+				'status_text':  status,
+			    'duration':     duration,
+				'usernames':    username,
+				'entity_type':    'Asset',
+			    'task_id':      t.id
 			}
+			if t.step in steps:
+				entry['weight'] = steps[t.step]
+
 			if entity_type=='Asset':
 				entry.update({
 				    'key': (project_id, entity_type, category, entity),

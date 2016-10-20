@@ -1,5 +1,4 @@
 import fnmatch
-from qshot.api.scratch import expand_shotname
 
 def refresh(self):
 	show_start_date = self.show_start_date.isChecked()
@@ -9,6 +8,7 @@ def refresh(self):
 	show_user = self.show_user.isChecked()
 	text = self.f_text.text()
 	if text:
+		from qshot.api.scratch import expand_shotname
 		text = expand_shotname(text.replace('*','%'))
 		text = text.replace('%','*')
 

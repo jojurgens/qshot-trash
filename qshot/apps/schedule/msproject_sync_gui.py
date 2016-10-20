@@ -27,7 +27,7 @@ else:
 #TESTFILE = ['', (r"C:\Users\joju\Downloads\18.feb_Knutsen.csv")]['jxj' in __file__]
 
 class ChangeList(QtGui.QMainWindow):
-	def __init__(self, parent, standalone=True, lazy=True):
+	def __init__(self, parent, standalone=True, lazy=False):
 		super(ChangeList, self).__init__(parent)
 		set_windows_app_id('MsProjectSync')
 
@@ -118,6 +118,7 @@ class ChangeList(QtGui.QMainWindow):
 		layout = QtGui.QHBoxLayout(groupBox)
 
 		self.whatCombo = QtGui.QComboBox(groupBox)
+		self.whatCombo.addItem('elias Asset')
 		self.whatCombo.addItem('')
 		self.whatCombo.addItem('knutsen Shot')
 		self.whatCombo.addItem('knutsen Asset')
@@ -169,82 +170,80 @@ class ChangeList(QtGui.QMainWindow):
 
 
 	def _add_grid(self):
-			columns = []
-			column_widths = {'attribute': 202,
-			                 'direction': 93,
-			                 'old_value': 110,
-			                 'new_value': 110,
-			                 'ms_key': 84,
-			                 'db_key': 100,
-			                 'ms_task_name': 163,
-			                 'qshot_task_name': 163}
+		columns = []
+		column_widths = {'attribute': 202,
+	                     'direction': 93,
+	                     'old_value': 110,
+	                     'new_value': 110,
+	                     'ms_key': 84,
+	                     'db_key': 100,
+	                     'ms_task_name': 163,
+	                     'qshot_task_name': 163}
 
-			for code, typ, width in [
-				('attribute', 'str', True),
-				('direction', 'str', False),
-			    ('ms_task_name', 'str', False),
-			    ('qshot_task_name', 'str', False),
-				('ms_key',    'str', False),
-				('db_key',    'str', True),
-				('old_value', 'str', True),
-				('new_value', 'str', True),
-				('comment',   'str', True)
-				]:
-				name = ' '.join([x.capitalize() for x in code.split('_')])
-				columns.append({
-					'code': code,
-					'nicename': name,
-					'name': name,
-					'datatype': typ,
-					'hidden': code == 'attribute',
-					'width': column_widths.get(code, 50)
-				})
+		for code, typ, width in [
+	        ('attribute', 'str', True),
+	        ('direction', 'str', False),
+	        ('ms_task_name', 'str', False),
+	        ('qshot_task_name', 'str', False),
+	        ('ms_key',    'str', False),
+	        ('db_key',    'str', True),
+	        ('old_value', 'str', True),
+	        ('new_value', 'str', True),
+	        ('comment',   'str', True)
+	        ]:
+			name = ' '.join([x.capitalize() for x in code.split('_')])
+			columns.append({
+		        'code': code,
+		        'nicename': name,
+		        'name': name,
+		        'datatype': typ,
+		        'hidden': code == 'attribute',
+		        'width': column_widths.get(code, 50)
+		    })
 
-			self.grid = Controller(None,
-			                  lazy = False,
-			                  name = 'qshot_eventlog',
-			                  app_id = ['qshot', 'eventlog'],
-			                  columnConfig = columns)
+		self.grid = Controller(None,
+	                      lazy = False,
+	                      name = 'qshot_eventlog',
+	                      app_id = ['qshot', 'eventlog'],
+	                      columnConfig = columns)
 
 	def load(self, *x):
 		what = self.whatCombo.currentText()
+		if not what:
+			self.grid.clear()
+			return
+
 		project, entity_type = what.split(' ')
 		direction = self.directionCombo.currentText()
 
 		if direction == 'Project > Qshot':
 			reload(msproject_sync)
 			self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
-			try:
-				self.tasklist.connect()
-			except AttributeError:
-				QtGui.QMessageBox.critical(self, 'Error',
-				                ('Could not connect to Microsoft Project. '
-				                 'It may not be running, no project is loaded '
-				                 'in it,  or a dialog box is open in it. '
-				                 'Please fix, then restart this window'),
-								QtGui.QMessageBox.Ok)
-				return
-			except Exception as err:
-				QtGui.QMessageBox.critical(self, 'Error',
-				                ('Something didn\'t work when trying to connect to MsProject:\n%s - %s' % (err.__class__.__name__,err)),
-								QtGui.QMessageBox.Ok)
-				return
-
-			self.tasklist.main()
-
 		else:
-			raise NotImplementedError("self.tasklist = merge_csv.OmniToQshot(entity_type, project, self.pathWidget2.text())")
+			reload(msproject_sync)
+			self.tasklist = msproject_sync.QshotToMs(entity_type, project, lazy=True)
+
+		try:
+			self.tasklist.connect()
+		except AttributeError:
+			QtGui.QMessageBox.critical(self, 'Error',
+		                    ('Could not connect to Microsoft Project. '
+		                     'It may not be running, no project is loaded '
+		                     'in it,  or a dialog box is open in it. '
+		                     'Please fix, then restart this window'),
+		                    QtGui.QMessageBox.Ok)
+			return
+		except Exception as err:
+			QtGui.QMessageBox.critical(self, 'Error',
+		                    ('Something didn\'t work when trying to connect to MsProject:\n%s - %s' % (err.__class__.__name__,err)),
+		                    QtGui.QMessageBox.Ok)
+			return
+
+		#if 'qshot-dev' in __file__:
+		self.tasklist.main()
+		self.tasklist.diff()
 
 		data = []
-		TASKS = self.tasklist
-
-		#try:
-		TASKS.diff()
-##		except Exception as err:
-##			QtGui.QMessageBox.critical(self, 'Error',
-##			        ('An error ocurred while t:\n%s - %s' % (err.__class__.__name__,err)),
-##								QtGui.QMessageBox.Ok)
-##				return
 		for change in self.tasklist.changes:
 			row = change.copy()
 			#if direction=='qshot>omni' and not row['
@@ -269,9 +268,7 @@ class ChangeList(QtGui.QMainWindow):
 			                              QtGui.QMessageBox.Ok)
 			#message.button(QtGui.QMessageBox.Ok).setButtonText('Whatever')
 			return
-		self._load_grid(data)
 
-	def _load_grid(self, data):
 		self.data = data
 		self.grid.updateView(data)
 

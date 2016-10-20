@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import division
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -9,6 +10,21 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
+
+# Lookup Qshot column names to corresponding internal Project column name
+COLUMNS = {
+    'step': 'Text4',
+    'entity_id': 'Text1',
+    'task_id': 'WBS'
+}
+
+STEPS = {'01 MODEL':    'model',
+         '02 TEXTURE':  'texture',
+         '03 LOOK':     'look',
+         '04 RIG':      'rig',
+         '05 SHAPES':   'shapes',
+         '06 SETDRESS': 'setdress',
+         '07 FUR':      'fur'}
 
 
 STATUS_BY_NAME = {
@@ -31,12 +47,14 @@ STATUS_BY_PERCENTAGE = {
     '90%': 'rev',
     '95%': 'apr',
     '100%': 'fin'}
+
 DATE_FORMAT = '%Y-%m-%d %H:%M'
 DATE_FORMAT2 = '%Y-%m-%d'
 API = True
 VERBOSITY = 1
 SKIP_INACTIVE = True
 SAVEPOINTS = r'S:\pipeline\qscripts\savepoints'
+KNUTSEN = False
 
 import time
 import datetime as dt
@@ -100,31 +118,148 @@ class MsTask(object):
 	_date_format = '%m/%d/%y %H:%M:%S' # 2014-2-5 9:00:00 AM # USE REPR!
 	def __init__(self, task, date_format=DATE_FORMAT):
 		self.date_format = date_format
-		self._task = task
-		self.Name = task.Name
-		self.Work = task.Work
-		self.ResourceNames = task.ResourceNames
-		if 'verlie' in self.ResourceNames:
-			self.ResourceNames = 'Morten Overlie'
-		if 'Tangseth' in self.ResourceNames:
-			self.ResourceNames = 'Oyvind Tangseth'
-		self.Active = task.Active
+		#self._task = task
+		self.obj = task
+		self.entity_type = 'Asset'
 
-		try:
-			self.Start = self.get('Start')#dt.datetime.strptime(str(task.Start), date_format)
-			self.Finish = self.get('Finish')#dt.datetime.strptime(str(task.Finish), date_format)
-		except Exception as err:
-			print 'date parse error', repr(err)
+	def __getstate__(self):
+		data = self.__dict__.copy()
+		del(data['obj'])
+		return data
 
-		self.work_hours = round(self.Work / 60, 2)
-		self.work_days  = round(self.Work / 60 / 7.5,  2)
+	def __setstate__(self, memo):
+		#obj = self.__class__(self, task=None, entity_type=None)
+		self.__dict__.update(memo)
 
-##		for qshot_column, ms_column in TEXT_FIELDS.items():
-##			setattr(self, qshot_column, getattr(task, ms_column))
+
+	def _get_cached_attr(self, key, datatype=None):
+		attr = '_'+key.lower()
+		if not hasattr(self, attr):
+			value = getattr(self.obj, key)
+			if datatype:
+				value = datatype(value)
+			setattr(self, attr, value)
+			return value
+		return getattr(self, attr)
+
+
+	def _get_date(self, key):
+		value = self._get_cached_attr(key, int)
+		if 'PyTime' in repr(value):
+			#value = dt.datetime.strptime(str(value), self.date_format)
+			"""The pywin32 extensions package includes an external PyTime type to
+			handle time values coming back from COM objects. It was built before the
+			Python standard library had the datetime types. If your datetime value is
+			"sane" (ie is anywhere between 1970 and 2038) you can use the datetime's
+			.from_timestamp constructor method. If not, you'll have to use PyTime's
+			individual properties to construct the datetime object.
+			http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
+			"""
+			value = dt.datetime.fromtimestamp(int(value))
+			attr = '_'+key.lower()
+			setattr(self, attr, value)
+		return value
+
+	@property
+	def Active(self):
+		return self._get_cached_attr('Active')
+
+	@property
+	def Name(self):
+		return self._get_cached_attr('Name')
+
+	@property
+	def Work(self):
+		return self._get_cached_attr('Work')
+
+	@property
+	def Start(self):
+		return self._get_date('Start')
+
+	@property
+	def Finish(self):
+		return self._get_date('Finish')
+
+	@property
+	def ResourceNames(self):
+		value = self._get_cached_attr('ResourceNames')
+		# qvisten hacks
+		if 'verlie' in value:
+			value = 'Morten Overlie'
+		if 'Tangseth' in value:
+			value = 'Oyvind Tangseth'
+		return value
+
+
+	# qvisten/qshot specific methods:
+	@property
+	def taskname(self):
+		self._code = '%s_%s' % (self.Name, self.step)
+		return self._code
+
+	@property
+	def task_id(self):
+		return self._get_cached_attr(COLUMNS['task_id'], int)
+
+	@property
+	def step(self):
+		step = self._get_cached_attr(COLUMNS['step'])
+		if step in STEPS:
+			step = STEPS[step]
+		self._step = step
+		return step
+
+	@property
+	def entity(self):
+		data = {'entity_type': self.entity_type,
+		        'code':        self.Name,
+		        'id':          self._get_cached_attr(COLUMNS['entity_id'], int)}
+		self._entity = data
+		return data
+
+	@property
+	def task(self):
+		data = {'entity_type': 'Task',
+		        'code':         self.taskname,
+		        'id':           self.task_id}
+		self._task = data
+		return data
+
+
+	@property
+	def work_hours(self):
+		hours = round(self.Work / 60, 2)
+		self._work_hours = hours
+		return hours
+
+	@property
+	def work_days(self):
+		hours = round(self.Work / 60 / 7.5,  2)
+		self._work_days = hours
+		return hours
+
+
+##	@property
+##	def Text10(self):
+##		return getattr(self.obj, 'Text10')
+##	@Text10.setter
+##	def Text10(self, value):
+##		setattr(self.obj, 'Text10', value)
+##
+##	@property
+##	def ID(self):
+##		return int(self.obj.ID)
+##
+##	@property
+##	def Priority(self):
+##		return int(self.obj.Priority)
+##	@Priority.setter
+##	def Priority(self, value):
+##		self.obj.Priority = value
 
 
 	def get(self, key):
-		value = getattr(self._task, key)
+		value = getattr(self.obj, key)
 		if 'PyTime' in repr(value):
 			#value = dt.datetime.strptime(str(value), self.date_format)
 			"""The pywin32 extensions package includes an external PyTime type to
@@ -140,8 +275,8 @@ class MsTask(object):
 	__getitem__ = get
 
 	def set(self, key, value):
-		if key in self.task._prop_map_get_.keys():
-			setattr(self._task, key, value)
+		if key in self.obj._prop_map_get_.keys():
+			setattr(self.obj, key, value)
 			if key in self.__dict__.keys():
 				self.__dict__[key] = value
 		else:
@@ -158,14 +293,20 @@ class TaskList(object):
 		self.date_format = date_format
 		self.verbosity = 5
 		self.start_time = start_time
+		self._app = None
+		self._ms_project_file = None
+
 		if not lazy:
 			self.connect()
 			self.main()
 
 	def connect(self):
-		self._app, self.PROJECT = connect(self.verbosity, self.start_time)
+		self._app, self._ms_project_file = connect(self.verbosity, self.start_time)
+
 
 	def main(self):
+		if not self._app:
+			self.connect()
 
 		# get tasks from MsProject
 		self.ms_tasks = self.get_ms_tasks()
@@ -175,49 +316,46 @@ class TaskList(object):
 
 		# match up with task records
 		self.matches, self.orphans_ms, self.orphans_db = self.match_tasks()
-
-		# not in use yet
-		self.orphans_db_by_step = {}
-		self.orphans_ms_by_step = {}
-		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
-		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
-		for code, task in self.orphans_db.items():
-			self.orphans_db_by_step.setdefault(task.step, [])
-			if task.status!='omt':# or task.asset.type==1:
-				self.orphans_db_by_step[task.step].append(task.code)
-		for code, task in self.orphans_ms.items():
-			self.orphans_ms_by_step.setdefault(task.step, [])
-			self.orphans_ms_by_step[task.step].append(code)
 		self
+##		# not in use yet
+##		self.orphans_db_by_step = {}
+##		self.orphans_ms_by_step = {}
+##		self.orphans_db_xomt = dict((t.code, t) for t in self.orphans_db.values() if t.status!='omt')
+##		self.orphans_db_xomt_usr = dict(((t.code,t.usernames), t) for t in self.orphans_db.values() if t.status!='omt')
+##		for code, task in self.orphans_db.items():
+##			self.orphans_db_by_step.setdefault(task.step, [])
+##			if task.status!='omt':# or task.asset.type==1:
+##				self.orphans_db_by_step[task.step].append(task.code)
+##		for code, task in self.orphans_ms.items():
+##			self.orphans_ms_by_step.setdefault(task.step, [])
+##			self.orphans_ms_by_step[task.step].append(code)
+##		self
 
 
 	def get_ms_tasks(self, skip_inactive=SKIP_INACTIVE):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
-		ms_tasks = sdict()
-		tasks = self.PROJECT.Tasks
-		for t in tasks:
-			if not t:
+		ms_tasks = {}
+		tasks = self._ms_project_file.Tasks
+
+		for i,obj in enumerate(tasks):
+			# t is a COMObject/CDispatch object
+			if i > 20:
+				break
+			if not obj:
 				print 'task is None'
 				continue
-			if not t.Active and skip_inactive:
+			if skip_inactive and not obj.Active:
 				continue
-			if '-' not in t.Name:
-				continue
-			# qvisten specfic: We expect the task name to start with project _id and hyphen
-			code = t.Name.partition('-')[2]
-			mstask = MsTask(t)
 
-			mstask.code = code
-			ms_tasks[code] = mstask
+			mstask = MsTask(obj)
+			ms_tasks[mstask.task_id] = mstask
 
-			# qvisten specfic: We expect the task name to end with underscore + step
-			mstask.entity = '_'.join(code.split('_')[:-1])
-			mstask.step = mstask.code.split('_')[-1]
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
 		return ms_tasks
+
 
 	def log(self, level, message):
 		_log('', 1, message, self.verbosity, self.start_time, -4)
@@ -226,11 +364,11 @@ class TaskList(object):
 	def get_db_records(self, entity_type, projectname):
 		tm = time.time()
 		self.log(1, 'Find Qshot tasks')
-		db_tasks = Task.find(Task.projectname==projectname,
-		                     Task.link_type==entity_type,
+		task_ids = self.ms_tasks.keys()
+		db_tasks = Task.find(Task.id.in_(task_ids),
 		                     joinedload = ['users'],#,'asset'],
 		                     precommit = False)
-		db_tasks = dict((t.code, t) for t in db_tasks)
+		db_tasks = dict((t.id, t) for t in db_tasks)
 		db_tasks = sdict(db_tasks)
 		db_users = dict((usr.name, usr) for usr in User.find(precommit=False))
 		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
@@ -248,22 +386,14 @@ class TaskList(object):
 
 		i = 0
 
-		for i, (code, ms_task) in enumerate(self.ms_tasks.items()):
-			if '5003' not in ms_task.Name:
-				self.log(5, 'Skip '+ms_task.Name)
-				continue
+		for i, (task_id, ms_task) in enumerate(self.ms_tasks.items()):
 			if self.entity_type=='Shot':
-				if '5003s' not in ms_task.Name:
-					print '    skip asset', ms_task.Name
-					continue
-				# do the sequence dance
-				# QVISTEN SPECIFIC HACKADOODLE
-
+				#raise NotImplementedError('shot')
 				if '(' in ms_task.entity:
 					shotnames = []
-##					print id(shotnames)
+					##print id(shotnames)
 					shotnames = resolve_shot_range(ms_task.entity, None, shotnames)
-##					print id(shotnames)
+					##print id(shotnames)
 
 					db_tasks = []
 					ms_task.SEQUENCE_SHOT_TASKS = []
@@ -288,18 +418,18 @@ class TaskList(object):
 						db_task.ms_tasks = ms_task
 						matches[db_task.code] = (ms_task, db_task)
 			else:
-				if '5003s' in ms_task.Name:
-					print '    skip shot', ms_task.Name
-					continue
-				db_task = self.db_tasks.get(code.lower())
+				#if '5003s' in ms_task.Name:
+				#	print '    skip shot', ms_task.Name
+				#	continue
+				db_task = self.db_tasks.get(task_id)
 
 				if db_task:
 					ms_task.db_task = db_task
 					db_task.ms_task = ms_task
-					matches[code] = (ms_task, db_task)
+					matches[task_id] = (ms_task, db_task)
 				else:
 					ms_task.db_task = None
-					orphans_ms[code] = ms_task
+					orphans_ms[task_id] = ms_task
 
 			for t in self.db_tasks.values():
 				if not hasattr(t, 'ms_task'):
@@ -317,7 +447,6 @@ class TaskList(object):
 
 
 class MsToQshot(TaskList):
-
 	def diff(self):
 
 		self.changes = []
@@ -347,7 +476,8 @@ class MsToQshot(TaskList):
 					self._do_attr('ms>db', ms_task, 'Work',           db_task, 'duration')
 
 		else:
-			for name, (ms_task, db_task) in self.matches.items():
+			for task_id, (ms_task, db_task) in self.matches.items():
+				# task_id = self.matches.keys()[0]; ms_task, db_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					db_task.start_date, db_task.due_date, db_task.usernames]
 
@@ -384,7 +514,7 @@ class MsToQshot(TaskList):
 			else:
 				db_value = None
 		else:
-			db_value = db_task.get(db_key) #
+			db_value = db_task[db_key]#
 
 		if ms_key=='Work':
 			ms_value = ms_task.work_days
@@ -413,11 +543,11 @@ class MsToQshot(TaskList):
 
 		# hackadoodledey
 		if ms_value==u'Morten Øverlie':
-			ms_value = 'Morten Overlie'
+			raise Exception('Morten Overlie')
 		if ms_value==u'Øyvind Tangseth':
-			ms_value = 'Oyvind Tangseth'
+			raise Exception('Oyvind Tangseth')
 
-		# hackadoodledey
+		# compare dates regardless of timezone haaaaack
 		if isinstance(db_value, dt.datetime) or isinstance(ms_value, dt.datetime):
 			if isinstance(db_value, dt.datetime):
 				db_value = db_value.strftime('%Y-%m-%d %H:%M:%S')
@@ -430,8 +560,10 @@ class MsToQshot(TaskList):
 
 
 		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,db_key),
-		           'ms_task_name': ms_task.Name,
+		           'ms_task_name': ms_task.taskname,
+		           'ms_task_id': ms_task.task_id,
 		           'qshot_task_name': db_task.code,
+		           'qshot_task_id': db_task.id,
 	               'direction': direction,
 		           'db_task':   db_task,
 	               'ms_task':   ms_task,
@@ -543,7 +675,7 @@ class MsToQshot(TaskList):
 
 
 class QshotToMs(TaskList):
-	def parse(self):
+	def diff(self):
 		self.changes = []
 		headers = self.omni_headers[:]
 		headers.append('qshot_id')
@@ -755,12 +887,30 @@ def resolve_shot_range(text, seqname=None, shotnames=None):
 ##		print t.code, t.status, t.estimate_str, '>', t.duration_str
 ##
 ##Task.commit()
+##{'date_format': None,
+## 'entity_type': u'Asset',
+## 'lazy': True,
+## 'projectname': u'elias',
+## 'self': <msproject_sync.MsToQshot object at 0x059AA4F0>,
+## 'start_time': None,
+## 'verbosity': 1}
 
 if __name__=='__main__':
 	#tasks = MsToQshot('Asset', 'aukrust_maaneferd')
 	start_time = time.time()
 	_log(2, 'Start', 3, start_time)
-	tasks = MsToQshot('Shot', 'knutsen', verbosity=VERBOSITY, start_time=start_time)
+	tasks = MsToQshot('Asset', 'elias',
+	                  verbosity=VERBOSITY,
+	                  start_time=start_time)
+
+##	# need to actually get data from MsProject in order to pickle shit
+##	for t in tasks.ms_tasks.values():
+##		data = (t.Active, t.Name, t.Start, t.Finish, t.ResourceNames,
+##		       t.entity, t.step, t.task)
+##	from qshot import Path
+##	pickle = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\msproject_sync.pcl')
+##	pickle.write(tasks.ms_tasks, pickle=True)
+##	tits = pickle.read(pickle=True)
 	tasks.diff()
 	if 1:
 		tasks.save()
