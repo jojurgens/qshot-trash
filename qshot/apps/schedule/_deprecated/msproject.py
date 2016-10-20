@@ -1,4 +1,194 @@
 
+
+"""
+##class QshotToMs(TaskList):
+##	def omnishit(self):
+##		self.changes = []
+##		headers = self.omni_headers[:]
+##		headers.append('qshot_id')
+##		headers.append('qshot_status')
+##		self.write_omni_rows = []
+##
+####		for omni_row in self.omni_rows[1:]:
+####			qs_task = omni_row['_record']
+####			#prinxt qs_task, qs_task.status
+####			rewrite = omni_row.copy()
+####			if qs_task:
+####				rewrite['qshot_id'] = qs_task.id
+####				status = qs_task.status
+####				if status not in ('',None,-1,'-1'):
+####					rewrite['%Done'] = STATUS_BY_NAME[status]
+####					rewrite['qshot_status'] = status
+####				else:
+####					rewrite['%Done'] = ''
+####					rewrite['qshot_status'] = ''
+####			self.write_omni_rows.append(rewrite)
+##
+##		for omni_row in self.omni_rows[1:]:
+##			omni_row = omni_row.copy()
+##			qs_task = omni_row['_record']
+##
+##			if not qs_task:
+##				#prinxt 'NO MATCHING TASK', omni_row['Title']
+##				self.write_omni_rows.append(omni_row)
+##				continue
+##
+##			# STATUS
+##			omni_status = omni_row['%Done']
+##			qshot_status = qs_task.status
+##			change_status = {'qs_task': qs_task,
+##			                 'omni_row':  omni_row,
+##			                 'direction': 'qshot>omni',
+##			                 'ms_task_name': omni_row['Title'],
+##			                 'ms_key':  '%Done',
+##			                 'qs_key': 'status',
+##			                 'old_value': omni_status,
+##			                 'new_value': '',
+##			                 'comment': '',
+##			                 'changed': False}
+##
+##			if qshot_status in ('',None,-1,'-1'):
+##				if omni_status != '0%':
+##					change_status['changed'] = True
+##					change_status['new_value'] = '0%'
+##					change_status['comment'] = 'Remove status'
+##
+##			else:
+##				qshot_status = STATUS_BY_NAME[qshot_status]
+##				if qshot_status != omni_status:
+##					change_status.update({
+##				        'changed': True,
+##				        'new_value': qshot_status})
+##					if omni_status:
+##						change_status['comment'] = 'Change status'
+##					else:
+##						change_status['comment'] = 'Add status'
+##
+##			self.changes.append(change_status)
+##
+##
+##			# --------------------------------------------------------------
+##			# USER
+##			omni_user = omni_row['Assigned']
+##			qshot_user = qs_task.users
+##			if qshot_user:
+##				qshot_user = qshot_user[0].name
+##
+##			change_user = {'qs_task': qs_task,
+##		                   'omni_row':  omni_row,
+##		                   'direction': 'qshot>omni',
+##		                   'ms_task_name': omni_row['Title'],
+##
+##		                   'ms_key':  'Assigned',
+##		                   'qs_key': 'users',
+##		                   'old_value': omni_user,
+##		                   'new_value': '',
+##		                   'comment': None,
+##		                   'changed': False}
+##
+##			if not qshot_user:
+##				if omni_user:
+##					change_user['changed'] = True
+##					change_user['new_value'] = None
+##					change_user['comment'] = 'Remove user'
+##
+##			else:
+##				if qshot_user != omni_user:
+##					change_user.update({
+##				        'changed': True,
+##				        'new_value': qshot_user})
+##					if omni_user:
+##						change_user['comment'] = 'Change user'
+##					else:
+##						change_user['comment'] = 'Add user'
+##
+##			self.changes.append(change_user)
+##
+##			# update the data that will be written to new omniplan csv
+##			write_omni_row = omni_row.copy()
+##			if change_user['changed']:
+##				write_omni_row['Assigned'] = change_user['new_value']
+##			if change_status['changed']:
+##				write_omni_row['%Done'] = change_status['new_value']
+##
+##			self.write_omni_rows.append(write_omni_row)
+##
+##
+##	def save(self):
+##		from qshot.sql.util.write_csv import write_csv
+##		p = self.csv_path.splitext()
+##		self.csv_write_path = Path(p[0] + '_merge_from_qshot.csv').append_date(now=True)
+##		cleaned = []
+##		for row in self.write_omni_rows:
+##			entry = odict()
+##			for k,v in row.items():
+##				if not k.startswith('_'):
+##					entry[k] = v
+##			cleaned.append(entry)
+##		new_csv = write_csv(cleaned[0].keys(),
+##		                    cleaned,
+##		                    self.csv_write_path,
+##		                    delimiter=',')
+##		for row in new_csv:
+##			print '\t'.join(row)
+##
+##		return 'Wrote %i tasks to %s' \
+##		       % (len(self.write_omni_rows), self.csv_write_path)
+##"""
+####				# STATUS
+####				omni_user = omni_row['Assigned']
+####				qshot_user = qs_task.users
+####
+####				if not qshot_user:
+####					change.update({
+####					    'changed': False,
+####					    'ms_key':  'Assigned',
+####					    'qs_key': 'users',
+####					    'old_value': omni_row['Assigned'],
+####					    'new_value': ''})
+####					if omni_user != '':
+####						change['changed'] = True
+####						change['comment'] = 'Change user')
+####
+####				else:
+####					qshot_user = qshot_user[0]
+####
+####					qshot_status = STATUS_BY_NAME[qshot_status]
+####					if qshot_user != omni_user:
+####						change.update({
+####						    'changed': True,
+####						    'ms_key':  '%Done',
+####						    'qs_key': 'status',
+####						    'old_value': omni_row['%Done'],
+####						    'new_value': qshot_status})
+####						change['comment'] = 'Change status')
+####					else:
+####						change.update({
+####						    'changed': False,
+####						    'ms_key':  '%Done',
+####						    'qs_key': 'status',
+####						    'old_value': omni_row['%Done'],
+####						    'new_value': omni_row['%Done']})
+##
+##
+##
+##
+##			#else:
+##			#	change['comment'] = ['No matching qShot task']
+##
+##
+##			# change the row that will be written to new csv
+##			#omni_row['%Done'] = change['new_value']
+##
+##			#self.write_omni_rows.append(omni_row)
+##
+##		#self.save_csv()
+##"""
+
+
+
+
+
 ##for k in sorted(t._prop_map_get_.keys()):
 ##	if k.startswith('Enterprise'):
 ##		continue

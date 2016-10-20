@@ -1,4 +1,12 @@
 # -*- coding: utf-8-*-
+"""
+**Project VBA reference:**
+https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
+
+**Task**:
+https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
+"""
+
 from __future__ import division
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -108,8 +116,14 @@ def connect(verbosity=3, start_time=None):
 	_log('', 1, 'Connect to MsProject', verbosity, start_time, -2)
 	import win32com.client
 	import pythoncom
-	application = win32com.client.Dispatch('MSProject.Application')
-	project = application.ActiveProject
+	try:
+		application = win32com.client.Dispatch('MSProject.Application')
+	except:
+		raise RuntimeError('Coul not connect to Project application')
+	try:
+		project = application.ActiveProject
+	except:
+		raise RuntimeError('Could not find active project document')
 	_log('', 1, 'Connected to MsProject', verbosity, start_time, -2)
 	return application, project
 
@@ -172,12 +186,20 @@ class MsTask(object):
 	def Work(self):
 		return self._get_cached_attr('Work')
 
+	@Work.setter
+	def Work(self, value):
+		if value is None:
+			value = 0
+		self.obj.Work = value
+
 	@property
 	def Start(self):
+		return None
 		return self._get_date('Start')
 
 	@property
 	def Finish(self):
+		return None
 		return self._get_date('Finish')
 
 	@property
@@ -337,10 +359,14 @@ class TaskList(object):
 		self.log(1, 'Find Ms tasks')
 		ms_tasks = {}
 		tasks = self._ms_project_file.Tasks
-
+		ROW_RANGE = (200, 300)
+		ROW_RANGE = None
 		for i,obj in enumerate(tasks):
 			# t is a COMObject/CDispatch object
-			if i > 20:
+			if ROW_RANGE and i < ROW_RANGE[0]+1:
+				continue
+			if ROW_RANGE and i > ROW_RANGE[1]-2:
+				ROW_RANGE
 				break
 			if not obj:
 				print 'task is None'
@@ -403,9 +429,9 @@ class TaskList(object):
 							#print '#', ms_task.entity,  t.code
 							db_tasks.append(t)
 					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for db_task in db_tasks:
-						db_task.ms_tasks = ms_task
-						matches[db_task.code] = (ms_task, db_task)
+					for qs_task in db_tasks:
+						qs_task.ms_tasks = ms_task
+						matches[qs_task.code] = (ms_task, qs_task)
 
 				else:
 					# get all shot tasks for current sequence
@@ -414,21 +440,21 @@ class TaskList(object):
 						if t.code.startswith(ms_task.entity) and t.step==ms_task.step:
 							db_tasks.append(t)
 					ms_task.SEQUENCE_SHOT_TASKS = sorted(db_tasks, key=lambda x: x['code'])
-					for db_task in db_tasks:
-						db_task.ms_tasks = ms_task
-						matches[db_task.code] = (ms_task, db_task)
+					for qs_task in db_tasks:
+						qs_task.ms_tasks = ms_task
+						matches[qs_task.code] = (ms_task, qs_task)
 			else:
 				#if '5003s' in ms_task.Name:
 				#	print '    skip shot', ms_task.Name
 				#	continue
-				db_task = self.db_tasks.get(task_id)
+				qs_task = self.db_tasks.get(task_id)
 
-				if db_task:
-					ms_task.db_task = db_task
-					db_task.ms_task = ms_task
-					matches[task_id] = (ms_task, db_task)
+				if qs_task:
+					ms_task.qs_task = qs_task
+					qs_task.ms_task = ms_task
+					matches[task_id] = (ms_task, qs_task)
 				else:
-					ms_task.db_task = None
+					ms_task.qs_task = None
 					orphans_ms[task_id] = ms_task
 
 			for t in self.db_tasks.values():
@@ -436,7 +462,7 @@ class TaskList(object):
 					orphans_db[t.code] = t
 
 			if i%10 == 0:
-				self.log(3, 'Extracted %i of %i Ms tasks' % (i, len(self.ms_tasks)))
+				self.log(3, 'Matched %i of %i Ms tasks' % (i, len(self.ms_tasks)))
 
 		message = 'Found %i matches, %s ms orphans, %i db orphans in %s seconds'\
 		    % (len(matches), len(orphans_ms), len(orphans_db), round(time.time()-tm, 1))
@@ -465,26 +491,26 @@ class MsToQshot(TaskList):
 			for ms_task in self.ms_tasks.values():
 				if not hasattr(ms_task, 'SEQUENCE_SHOT_TASKS'):
 					continue
-				for db_task in ms_task.SEQUENCE_SHOT_TASKS:
-					#print ms_task.code, ms_task.ResourceNames, '---', db_task.code, db_task.usernames, db_task.step
+				for qs_task in ms_task.SEQUENCE_SHOT_TASKS:
+					#print ms_task.code, ms_task.ResourceNames, '---', qs_task.code, qs_task.usernames, qs_task.step
 
 					SOME_FUCKED_UP_EVENTS_BUG = [
-						db_task.start_date, db_task.due_date, db_task.usernames]
-					self._do_attr('ms>db', ms_task, 'Start',          db_task, 'start_date')
-					self._do_attr('ms>db', ms_task, 'Finish',         db_task, 'due_date')
-					self._do_attr('ms>db', ms_task, 'ResourceNames',  db_task, 'users')
-					self._do_attr('ms>db', ms_task, 'Work',           db_task, 'duration')
+						qs_task.start_date, qs_task.due_date, qs_task.usernames]
+					self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
+					self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
+					self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
+					self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
 
 		else:
-			for task_id, (ms_task, db_task) in self.matches.items():
-				# task_id = self.matches.keys()[0]; ms_task, db_task =self.matches[task_id]
+			for task_id, (ms_task, qs_task) in self.matches.items():
+				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
-					db_task.start_date, db_task.due_date, db_task.usernames]
+					qs_task.start_date, qs_task.due_date, qs_task.usernames]
 
-				self._do_attr('ms>db', ms_task, 'Start',          db_task, 'start_date')
-				self._do_attr('ms>db', ms_task, 'Finish',         db_task, 'due_date')
-				self._do_attr('ms>db', ms_task, 'ResourceNames',  db_task, 'users')
-				self._do_attr('ms>db', ms_task, 'Work',           db_task, 'duration')
+				self._do_attr('ms>db', ms_task, 'Start',          qs_task, 'start_date')
+				self._do_attr('ms>db', ms_task, 'Finish',         qs_task, 'due_date')
+				self._do_attr('ms>db', ms_task, 'ResourceNames',  qs_task, 'users')
+				self._do_attr('ms>db', ms_task, 'Work',           qs_task, 'duration')
 
 				### set duration
 				##start = dt.datetime.strptime(ms_task['Start'], DATE_FORMAT)
@@ -492,29 +518,29 @@ class MsToQshot(TaskList):
 				##duration =  (end - start).seconds / 60.0 / 60.0
 				##prinxt ms_task['Title'], ms_task['Effort'], duration
 				##
-				##if duration != db_task.duration:
-				##	self.changes.append({'db_task': db_task,
+				##if duration != qs_task.duration:
+				##	self.changes.append({'qs_task': qs_task,
 				##                    'omni_ms_task': ms_task,
 				##                    'direction': 'ms>db',
 				##                    'ms_task_name': ms_task['Title'],
 				##                    'ms_key': 'Effort',
-				##                    'db_key': 'duration',
-				##                    'old_value': db_task.duration,
+				##                    'qs_key': 'duration',
+				##                    'old_value': qs_task.duration,
 				##                    'new_value': duration
 				##                    })
-		self
+		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
 ##		for c in self.changes:
-##			print c['ms_task'].code, c['db_task'].code
+##			print c['ms_task'].code, c['qs_task'].code
 
 
-	def _do_attr(self, direction, ms_task, ms_key, db_task, db_key):
-		if db_key == 'users':
-			if db_task.users:
-				db_value = db_task.users[0].name
+	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key):
+		if qs_key == 'users':
+			if qs_task.users:
+				db_value = qs_task.users[0].name
 			else:
 				db_value = None
 		else:
-			db_value = db_task[db_key]#
+			db_value = qs_task[qs_key]#
 
 		if ms_key=='Work':
 			ms_value = ms_task.work_days
@@ -522,7 +548,7 @@ class MsToQshot(TaskList):
 			ms_value = ms_task[ms_key]
 
 		if ms_value == 0.0 and db_value==None:
-			#self._same[db_key][db_task.code] = (ms_value, db_value)
+			#self._same[qs_key][qs_task.code] = (ms_value, db_value)
 			return
 
 		if ms_value == '':
@@ -531,15 +557,15 @@ class MsToQshot(TaskList):
 		if db_value == ms_value\
 		   or (ms_value=='' and db_value==None)\
 		   or (ms_value==None and db_value==''):
-			self._same[db_key][db_task.code] = (ms_value, db_value)
+			self._same[qs_key][qs_task.code] = (ms_value, db_value)
 			return
 
-		if db_key == 'usernames':
+		if qs_key == 'usernames':
 			db_user = self.db_users.get(ms_value)
 			if db_user and db_user.shortname == ms_value:
 				ms_value = 'X '+db_user
 
-		self._different[db_key][db_task.code] = (ms_value, db_value)
+		self._different[qs_key][qs_task.code] = (ms_value, db_value)
 
 		# hackadoodledey
 		if ms_value==u'Morten Øverlie':
@@ -559,31 +585,32 @@ class MsToQshot(TaskList):
 			return
 
 
-		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,db_key),
-		           'ms_task_name': ms_task.taskname,
+		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
+		           'ms_task_name': ms_task.Name,
 		           'ms_task_id': ms_task.task_id,
-		           'qshot_task_name': db_task.code,
-		           'qshot_task_id': db_task.id,
+		           'qshot_task_name': qs_task.code,
+		           'qshot_task_id': qs_task.id,
 	               'direction': direction,
-		           'db_task':   db_task,
+		           'step':      qs_task.step,
+		           'qs_task':   qs_task,
 	               'ms_task':   ms_task,
 	               'ms_key':    ms_key,
-	               'db_key':    db_key,
-		           'old_value': db_value,
-		           'new_value': ms_value,
+	               'qs_key':    qs_key,
+		           'qs_value': db_value,
+		           'ms_value': ms_value,
 		           'comment':   ''}
 
-		if db_key == 'usernames' and ms_value:
+		if qs_key == 'usernames' and ms_value:
 			if ',' in ms_value:
-				raise ValueError("Multiple users not supported ('%s' on task '%s')"%(ms_value, db_task.code))
-			db_task.users
+				raise ValueError("Multiple users not supported ('%s' on task '%s')"%(ms_value, qs_task.code))
+			qs_task.users
 			user = self.db_users.get(ms_value)
 			if not user:
 				raise Exception("Qshot has no user named '%s'"%ms_value)
 
 		self.changes.append(change)
 
-##		if db_key=='usernames':
+##		if qs_key=='usernames':
 ##			if ms_value and db_value:
 ##				change.update({'old_value': db_value,
 ##			                   'new_value': ''})
@@ -623,20 +650,71 @@ class MsToQshot(TaskList):
 			for change in self.changes:
 				entry = change.copy()
 				del(entry['comment'])
-				entry['db_task'] = entry['db_task'].id
+				entry['qs_task'] = entry['qs_task'].id
 				entry['ms_task'] = entry['ms_task'].get('Guid')
 				pickleable.append(entry)
 			import pprint
-			fullname = Path(self.PROJECT.FullName)
+			fullname = Path(self._ms_project_file.FullName)
 			modified = fullname.modified().format('%Y-%m-%d_%H.%M.%S')
 			savepoint = Path(fullname.parent, 'savepoints',
 			                 fullname.stem + '_' + modified + '.py')
 			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
+			print savepoint
 		except Exception as err:
 			print 'SAVEPOINT ERROR', err
 
 
-	def save(self):
+	def sync_to_project(self):
+		tm = time.time()
+		import qshot.api as api
+		print 'GO_BABY_GO'
+		taskchanges = odict()
+		TASKS = []
+		self.savepoint()
+		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
+
+##		if self.entity_type=='Shot':
+##			# not sue waht all tat assset saving stuff is good for
+##			return
+
+##		for entry in self.changes:
+##			taskchanges.setdefault(entry['qshot_task_name'], [])
+##			taskchanges[entry['qshot_task_name']].append(entry)
+
+		for i, entry in enumerate(self.changes):
+			#changeset = {}
+			ms_task, qs_task = entry['ms_task'], entry['qs_task']
+			#for entry in task:
+			if entry['ms_key'] == 'Work':
+				ms_task.Work = entry['qs_value']
+				text = ('bid_days: {bid_days}, duration: {duration}, '
+			            'remaining: {remaining}, status: {status}').format(**qs_task.DATA)
+				ms_task.obj.Text11 = daterstr
+				ms_task.obj.Text10 = text
+
+			if i%10 == 0:
+				self.log(3, 'Matched %i of %i properties' % (i+1, len(self.changes)))
+
+##				key = entry['qs_key']
+##				value = entry['new_value']
+##				if key=='users':
+##					key = 'artist'
+##					if not value:
+##						value = []
+##					else:
+##						value = value
+##
+##				changeset[key] = value
+##			TASKS.append((entry['qs_task'], changeset))
+##		for task, changes in TASKS:
+##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+##
+##		Task.commit()
+##		return 'Updated %i values on %i tasks' \
+##		       % (len(self.changes), len(taskchanges))
+
+
+	def sync_to_qshot(self):
 		tm = time.time()
 		import qshot.api as api
 		print 'GO_BABY_GO'
@@ -655,7 +733,7 @@ class MsToQshot(TaskList):
 		for task in taskchanges.values():
 			changeset = {}
 			for entry in task:
-				key = entry['db_key']
+				key = entry['qs_key']
 				value = entry['new_value']
 				if key=='users':
 					key = 'artist'
@@ -665,7 +743,7 @@ class MsToQshot(TaskList):
 						value = value
 
 				changeset[key] = value
-			TASKS.append((entry['db_task'], changeset))
+			TASKS.append((entry['qs_task'], changeset))
 		for task, changes in TASKS:
 			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
 
@@ -674,189 +752,6 @@ class MsToQshot(TaskList):
 		       % (len(self.changes), len(taskchanges))
 
 
-class QshotToMs(TaskList):
-	def diff(self):
-		self.changes = []
-		headers = self.omni_headers[:]
-		headers.append('qshot_id')
-		headers.append('qshot_status')
-		self.write_omni_rows = []
-
-##		for omni_row in self.omni_rows[1:]:
-##			db_task = omni_row['_record']
-##			#prinxt db_task, db_task.status
-##			rewrite = omni_row.copy()
-##			if db_task:
-##				rewrite['qshot_id'] = db_task.id
-##				status = db_task.status
-##				if status not in ('',None,-1,'-1'):
-##					rewrite['%Done'] = STATUS_BY_NAME[status]
-##					rewrite['qshot_status'] = status
-##				else:
-##					rewrite['%Done'] = ''
-##					rewrite['qshot_status'] = ''
-##			self.write_omni_rows.append(rewrite)
-
-		for omni_row in self.omni_rows[1:]:
-			omni_row = omni_row.copy()
-			db_task = omni_row['_record']
-
-			if not db_task:
-				#prinxt 'NO MATCHING TASK', omni_row['Title']
-				self.write_omni_rows.append(omni_row)
-				continue
-
-			# STATUS
-			omni_status = omni_row['%Done']
-			qshot_status = db_task.status
-			change_status = {'db_task': db_task,
-			                 'omni_row':  omni_row,
-			                 'direction': 'qshot>omni',
-			                 'ms_task_name': omni_row['Title'],
-			                 'ms_key':  '%Done',
-			                 'db_key': 'status',
-			                 'old_value': omni_status,
-			                 'new_value': '',
-			                 'comment': '',
-			                 'changed': False}
-
-			if qshot_status in ('',None,-1,'-1'):
-				if omni_status != '0%':
-					change_status['changed'] = True
-					change_status['new_value'] = '0%'
-					change_status['comment'] = 'Remove status'
-
-			else:
-				qshot_status = STATUS_BY_NAME[qshot_status]
-				if qshot_status != omni_status:
-					change_status.update({
-				        'changed': True,
-				        'new_value': qshot_status})
-					if omni_status:
-						change_status['comment'] = 'Change status'
-					else:
-						change_status['comment'] = 'Add status'
-
-			self.changes.append(change_status)
-
-
-			# --------------------------------------------------------------
-			# USER
-			omni_user = omni_row['Assigned']
-			qshot_user = db_task.users
-			if qshot_user:
-				qshot_user = qshot_user[0].name
-
-			change_user = {'db_task': db_task,
-		                   'omni_row':  omni_row,
-		                   'direction': 'qshot>omni',
-		                   'ms_task_name': omni_row['Title'],
-
-		                   'ms_key':  'Assigned',
-		                   'db_key': 'users',
-		                   'old_value': omni_user,
-		                   'new_value': '',
-		                   'comment': None,
-		                   'changed': False}
-
-			if not qshot_user:
-				if omni_user:
-					change_user['changed'] = True
-					change_user['new_value'] = None
-					change_user['comment'] = 'Remove user'
-
-			else:
-				if qshot_user != omni_user:
-					change_user.update({
-				        'changed': True,
-				        'new_value': qshot_user})
-					if omni_user:
-						change_user['comment'] = 'Change user'
-					else:
-						change_user['comment'] = 'Add user'
-
-			self.changes.append(change_user)
-
-			# update the data that will be written to new omniplan csv
-			write_omni_row = omni_row.copy()
-			if change_user['changed']:
-				write_omni_row['Assigned'] = change_user['new_value']
-			if change_status['changed']:
-				write_omni_row['%Done'] = change_status['new_value']
-
-			self.write_omni_rows.append(write_omni_row)
-
-
-	def save(self):
-		from qshot.sql.util.write_csv import write_csv
-		p = self.csv_path.splitext()
-		self.csv_write_path = Path(p[0] + '_merge_from_qshot.csv').append_date(now=True)
-		cleaned = []
-		for row in self.write_omni_rows:
-			entry = odict()
-			for k,v in row.items():
-				if not k.startswith('_'):
-					entry[k] = v
-			cleaned.append(entry)
-		new_csv = write_csv(cleaned[0].keys(),
-		                    cleaned,
-		                    self.csv_write_path,
-		                    delimiter=',')
-		for row in new_csv:
-			print '\t'.join(row)
-
-		return 'Wrote %i tasks to %s' \
-		       % (len(self.write_omni_rows), self.csv_write_path)
-"""
-##				# STATUS
-##				omni_user = omni_row['Assigned']
-##				qshot_user = db_task.users
-##
-##				if not qshot_user:
-##					change.update({
-##					    'changed': False,
-##					    'ms_key':  'Assigned',
-##					    'db_key': 'users',
-##					    'old_value': omni_row['Assigned'],
-##					    'new_value': ''})
-##					if omni_user != '':
-##						change['changed'] = True
-##						change['comment'] = 'Change user')
-##
-##				else:
-##					qshot_user = qshot_user[0]
-##
-##					qshot_status = STATUS_BY_NAME[qshot_status]
-##					if qshot_user != omni_user:
-##						change.update({
-##						    'changed': True,
-##						    'ms_key':  '%Done',
-##						    'db_key': 'status',
-##						    'old_value': omni_row['%Done'],
-##						    'new_value': qshot_status})
-##						change['comment'] = 'Change status')
-##					else:
-##						change.update({
-##						    'changed': False,
-##						    'ms_key':  '%Done',
-##						    'db_key': 'status',
-##						    'old_value': omni_row['%Done'],
-##						    'new_value': omni_row['%Done']})
-
-
-
-
-			#else:
-			#	change['comment'] = ['No matching qShot task']
-
-
-			# change the row that will be written to new csv
-			#omni_row['%Done'] = change['new_value']
-
-			#self.write_omni_rows.append(omni_row)
-
-		#self.save_csv()
-"""
 
 def resolve_shot_range(text, seqname=None, shotnames=None):
 	seqname = seqname or text.split('(')[0]
@@ -912,5 +807,6 @@ if __name__=='__main__':
 ##	pickle.write(tasks.ms_tasks, pickle=True)
 ##	tits = pickle.read(pickle=True)
 	tasks.diff()
+	tasks
 	if 1:
-		tasks.save()
+		tasks.sync_to_project()
