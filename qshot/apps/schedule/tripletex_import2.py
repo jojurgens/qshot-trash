@@ -936,8 +936,10 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				if not dbtask.bid_days or round(dbtask.bid_days, 4) != round(bid_days, 4):
 					ADD_BATCH(dbtask, 'bid_days', bid_days)
 ##				dbtask.bid_days = bid_days
+			else:
+				bid_days = dbtask.bid_days
 
-
+			print dbtask, bid_days, dbtask.worked
 			if bid_days and dbtask.worked:
 				# Calculate work remaining on task. This is done by taking the
 				# logged days and subtracting it from the bid days. If the number
@@ -1076,10 +1078,23 @@ def copy_seq_to_shot(projectname, commit=True):
 	return UPDATES
 
 
+
+def set_default_remaining_days():
+	tasks = m.Task.find(m.Task.projectname=='elias',
+	                    m.Task.remaining==None,
+	                    m.Task.bid_days!=None)
+	for t in tasks:
+		t.remaining = t.bid_days
+	m.Task.commit()
+
+
+if __name__=='__main__':
+	set_default_remaining_days()
+
 RAW_INPUT = True
 def main():
 	set_seq_length()
-	reader = TripletexReader('elias', CSV_DIR + '/tripletex_elias.csv')
+	reader = TripletexReader('elias', CSV_DIR + '/Timeoversikt - f.o.m.- 2013-01-01.csv')
 
 	updates = update_db_tasks('', reader.tasks,
                               commit = True,
