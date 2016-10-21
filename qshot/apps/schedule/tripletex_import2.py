@@ -42,7 +42,7 @@ Each ``TimeLogEntry`` represents one TripleTask, and may contain entries for mul
    '_entity_type': 'Sequence',
    '_hours': 3.75,
    '_step': 'anim',
-   '_task_entries': [<TaskTimeLog>, <TaskTimeLog>],
+   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>],
    '_tasks': [{'code':u u'q002.0_anim', 'id': 65260L, 'link_type': u'Sequence', 'step': u'anim'},
               {'code':u u'q003.0_anim', 'id': 65261L, 'link_type': u'Sequence', 'step': u'anim'}],
    '_user': {'employee_id': 16,
@@ -58,13 +58,13 @@ Each ``TimeLogEntry`` represents one TripleTask, and may contain entries for mul
    ...}
 
 
-For each ``TimeLogEntry``, we create one or more ``TaskTimeLog`` instances.
-Each ``TaskTimeLog`` represents one Qshot task. Again, each ``TimeLogEntry``
+For each ``TimeLogEntry``, we create one or more ``TaskWithTimeLog`` instances.
+Each ``TaskWithTimeLog`` represents one Qshot task. Again, each ``TimeLogEntry``
 may contain multiple entities, so if a ``TimeLogEntry`` for the step *model*
-refers to three assets, we create three separate ``TaskTimeLog`` instances.
+refers to three assets, we create three separate ``TaskWithTimeLog`` instances.
 
 Since the artists usually work on one task for several days, there will be
-multiple ``TaskTimeLog`` instances per task, one for each day. The last step is to sum up the complete number of hours worked on each task. This is set on ``TripletexReader.tasks``, where each entry contains the data that will be saved to one task in Qshot. It looks more or less like this: ::
+multiple ``TaskWithTimeLog`` instances per task, one for each day. The last step is to sum up the complete number of hours worked on each task. This is set on ``TripletexReader.tasks``, where each entry contains the data that will be saved to one task in Qshot. It looks more or less like this: ::
 
     {'code': u'q003.0_anim',
      'id': 65261L,
@@ -129,7 +129,8 @@ COMMENT       = 'kommentar'
 EMPLOYEE_ID   = 'ansattnummer'
 DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
-SEC_PER_DAY = {'layout': 40}
+SEC_PER_DAY = {'layout': 40,
+               'anim': 5}
 #CSV_DIR       = 'C:/qvisten_pipeline/qshot-dev/qshot/apps/schedule/_testfiles'
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = 'qshot-dev' not in __file__
@@ -144,8 +145,10 @@ IGNORE = [
     ['Frode Mohrsen','2016-02-01'],
     ['Frode Mohrsen','2016-02-02'],
     ['Frode Mohrsen','2016-03-17'],]
-NAME_CAN_START_WITH = ('asset','seq','sequence','shot','char:','prop:','set:')
+
+NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','prop:','set:')
 MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
+
 DIGITS = list('0123456789,.')
 
 if RAW_INPUT:
@@ -190,7 +193,7 @@ if __name__=='__main__':
 		print '-'*50
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(dupes)
-		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete them manually from Qshot.\nPress Enter to continue')
+		#raw_input('Found duplicate tasks. Please tell Jo immediately, and delete them manually from Qshot.\nPress Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
@@ -262,7 +265,7 @@ class TripletexReader(object):
 				                  '_user': logentry._user,
 				                  '_curent_value_remaining': task['_curent_value_remaining'],
 				                  '_curent_value_remaining': task['_curent_value_remaining']})
-				ttimelog = TaskTimeLog(task_data)
+				ttimelog = TaskWithTimeLog(task_data)
 				self._task_timelogs.append(ttimelog)
 				logentry._task_entries.append(ttimelog)
 				del(ttimelog, task_data, task)
@@ -444,6 +447,42 @@ class TripletexReader(object):
 
 
 class TimeLogEntry(sdict):
+	"""
+	The original TripleTex entries (TripleTasks) look like this:
+
+	...............   ..........  .......   ........................................
+	Aktivitet navn    ansatt      timer     kommentar
+	===============   ==========  =======   ========================================
+	SEQ: 01 Layout    Frode       7.5       q001.0
+	SEQ: 01 Layout    Frode       5         q001.0,q002.0
+	SEQ: 03 Anim      Frode       5.6       q002.0
+	SEQ: 03 Anim      Frode       7         q001.0,q002.0,q003.0
+	===============   ==========  =======   ========================================
+
+	We use the names of Tripletex tasks to figure out which rows should be matched
+	to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
+	*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
+	asset or sequence worked on in the Tripletex task's comment field.
+
+	Each ``TimeLogEntry`` represents one TripleTask, and may contain entries for
+	multiple entities:
+
+	  {'_entities': ['q002.0', 'q003.0'],
+	   '_entity_type': 'Sequence',
+	   '_hours': 3.75,
+	   '_step': 'anim',
+	   '_task_entries': [<TaskWithTimeLog>, <TaskWithTimeLog>], # added by TripletexReader
+	   '_tasks': [{'code':u u'q002.0_anim', 'id': 65260L, 'link_type': u'Sequence', 'step': u'anim'},
+				  {'code':u u'q003.0_anim', 'id': 65261L, 'link_type': u'Sequence', 'step': u'anim'}],
+	   '_user': {'employee_id': 16, 'id': 45, 'shortname': 'Frode'},
+	   'aktivitet navn': 'SEQUENCE: 02 Anim',
+	   'ansatt': 'Frode Mohrsen',
+	   'ansattnummer': 16,
+	   'dato': '2016-05-26',
+	   'kommentar': 'q002.0,q003.0,q004.0',
+	   'timer': 7.5
+	   ...}
+	   """
 
 	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
 		self._critical_errors = []
@@ -470,6 +509,7 @@ class TimeLogEntry(sdict):
 		self._set_row_step_etype(import_steps)
 		self._set_user(users)
 		self._set_hours()
+		self
 
 	def __repr__(self):
 		return "<TimeLogEntry({tasks} - {user}, {date}) at {address}>"\
@@ -573,7 +613,10 @@ class TimeLogEntry(sdict):
 			                    'date': self.data[DATE]})
 			if task_code in all_tasks.keys():
 				self._tasks[-1].update(all_tasks[task_code])
-		self
+			print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+		if ',' in self.kommentar:
+			print
+
 
 	def _highlight_comment_words(self):
 		# Hack to highlight unresolved words in Ipython table
@@ -592,6 +635,7 @@ class TimeLogEntry(sdict):
 		self._wordstring = self[COMMENT] + '<br>' + ' '.join(fy_faen)
 		self._wordstring = ' '.join(fy_faen)
 		return self._wordstring
+
 
 	def _set_row_step_etype(self, steps):
 		# eg 'ASSET: 02 Model'
@@ -638,6 +682,7 @@ class TimeLogEntry(sdict):
 			message = ('Could not find matching user for %semployee id %s.') % (username, self.ansattnummer)
 			self._critical_errors.append(message)
 
+
 	def _cast_to_int_or_float(self, data):
 		data_updates = {}
 		for k,v in data.items():
@@ -653,11 +698,35 @@ class TimeLogEntry(sdict):
 
 
 
-class TaskTimeLog(sdict):
+class TaskWithTimeLog(sdict):
+	"""Wraps a ``TimeLogEntry``, with additional Qshot specific info.
+
+	For each ``TimeLogEntry``, we create *any number of* ``TaskWithTimeLog`` instances.
+	Each ``TaskWithTimeLog`` represents one Qshot task. Again, each ``TimeLogEntry``
+	may contain multiple entities, so if a ``TimeLogEntry`` for the step *model*
+	refers to three assets, we create three separate ``TaskWithTimeLog`` instances.
+
+	Since the artists usually work on one task for several days, there will be
+	multiple ``TaskWithTimeLog`` instances per task, one for each day.
+
+	Todo: this is probably what we'll use for Sql records
+
+	  {'_critical_errors': [],
+	   '_curent_value_remaining': None,
+	   '_curent_value_worked': 1.13,
+	   '_timelog_entry': <TimeLogEntry(duppe_look - Steven, 2016-09-07) at 0x6039870>,
+	   '_user': {'code': u'Steven_Elvesaeter', 'employee_id': 9L, 'id': 249, 'shortname': u'Steven'},
+	   'code': u'duppe_look',
+	   'date': '2016-09-07',
+	   'entity': 'duppe',
+	   'entity_type': 'Asset',
+	   'hours': 7.0,
+	   'id': 61994L,
+	   'link_type': u'Asset',
+	   'step': 'look'}
+	"""
 	def __init__(self, *args, **kwargs):
-		sdict
-		super(TaskTimeLog, self).__init__(*args, **kwargs)
-		self.fuck = 1
+		super(TaskWithTimeLog, self).__init__(*args, **kwargs)
 
 
 class TaskData(sdict):
@@ -689,6 +758,7 @@ class TaskData(sdict):
 
 	def _repr_html_(self):
 		return _tripletex_import_repr.TaskData_repr_html(self)
+
 
 class TaskList(UserList):
 	def __init__(self, data):
@@ -728,7 +798,6 @@ class TaskList(UserList):
 			if change:
 				tasks.append(task)
 		return TaskList(tasks)
-
 
 
 def set_seq_length():
@@ -1026,14 +1095,16 @@ def main():
 
 if __name__=='__main__':
 	import time
-	main()
-	try:
+	if 'qshot-dev' in __file__:
 		main()
-	except Exception as err:
-		print repr(err)
-		raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
-		import time
-		time.sleep(2)
-		print 'I said I was sorry, okay?'
-		time.sleep(2)
-		sys.exit(0)
+	else:
+		try:
+			main()
+		except Exception as err:
+			print repr(err)
+			raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
+			import time
+			time.sleep(2)
+			print 'I said I was sorry, okay?'
+			time.sleep(2)
+			sys.exit(0)
