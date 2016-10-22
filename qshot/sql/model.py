@@ -1150,17 +1150,18 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
-	duration    = sq.Column(sq.Float, nullable=True)
 	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
-	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)
 	link_type   = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
+
+	duration_str=sq.Column(sq.String(32)) # 48471 deprecate Task.duration/duration_str
+	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
 
 	if _INCLUDE_DEPRECATED:
 		comment      = sq.Column(sq.Unicode(750), nullable=True) # solan 1 takes (i think)

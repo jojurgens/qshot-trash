@@ -4,6 +4,7 @@ S = Shot
 import time
 TM = time.time()
 tits = []
+# 48471 deprecate Task.duration/duration_str
 TASK_COLUMNS = (Task.id,Task.code, Task._thumbnail, Task.sg, Task.retired,
                 Task.created_by_str, Task.updated_by_str, Task.created_at, Task.updated_at,
                 Task.step, Task.status, Task.usernames, Task.start_date,

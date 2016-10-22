@@ -288,8 +288,8 @@ def update(tasks,
            artist     = NULL,
            status     = NULL,
            bid_days   = NULL,
-           duration   = NULL,
-           duration_str = NULL,
+           duration   = NULL,  # 48471 deprecate Task.duration/duration_str
+           duration_str = NULL,# 48471 deprecate Task.duration/duration_str
            progress   = NULL,
            worked     = NULL,
            start_date = NULL,
@@ -358,7 +358,7 @@ def update(tasks,
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
 		set_value(task, 'bid_days', bid_days)
-		#set_value(task, 'duration_str', duration_str)
+		#set_value(task, 'duration_str', duration_str)# 48471 deprecate Task.duration/duration_str
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)
 		set_value(task, 'custom_task', custom_task)
@@ -398,7 +398,7 @@ def update(tasks,
 
 	return list(set(updated))
 
-# SATAN
+# SATAN # 48471 deprecate Task.duration/duration_str
 if SET_TASK_DURATION:
 	def __set_task_duration(task, commit=True):
 		import qshot.lib.helpers as h
@@ -417,7 +417,7 @@ if SET_TASK_DURATION:
 		else:
 			duration = h.time_pretty(task.due_date-task.start_date,
 				                     shortnames=True, h=False, m=False, s=False)
-		task.duration_str = duration
+		task.duration_str = duration # 48471 deprecate Task.duration/duration_str
 
 		if commit:
 			task.commit()

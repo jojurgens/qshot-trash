@@ -23,7 +23,7 @@ _LOGNAME = qshot.loggers.get_logname(__file__)
 TIMING = qshot.loggers.TIMING_DELEGATES['task_summary']
 
 COLORS = QGRID_CONFIG2.colors
-DURATION_STR = True
+DURATION_STR = True # 48471 deprecate Task.duration/duration_str
 DONT_CREATE_IF_NO_TASK = False
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
@@ -203,6 +203,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		show_time_range = None
 
 		if PAINT_DATES or entity_type=='Asset':
+			# 48471 deprecate Task.duration/duration_str
 			if DURATION_STR:
 				duration = task.get('duration_str')
 			else:
@@ -431,6 +432,7 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 
 	def _paint_id_on_empty_tasks(self, task, painter, cell, r):
 		has_data = False
+		# 48471 deprecate Task.duration/duration_str
 		for k in ('duration_str', 'start_date', 'due_date',
 	              'usernames', 'status', 'worked'):
 			if task.get(k):
@@ -485,18 +487,19 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 	def _paint_dates(self, painter, option, index, r, step, duration, status, due, data=None):
 		tm = time.time()
 		#text = ''
-	##	if not DURATION_STR:
-	##		if duration:
-	##			if duration < 1:
-	##				duration = '%ih' % (duration * 8.0)
-	##			else:
-	##				duration = str(round(duration, 1)) + 'd'
-	##				if duration.endswith('.0d'):
-	##					duration = str(int(duration))+'d'
-	##		else:
-	##			duration = ''
-	##			##			if '.' in duration:
-	##			##				duration = str(round(duration,
+		# 48471 deprecate Task.duration/duration_str
+		##	if not DURATION_STR:
+		##		if duration:
+		##			if duration < 1:
+		##				duration = '%ih' % (duration * 8.0)
+		##			else:
+		##				duration = str(round(duration, 1)) + 'd'
+		##				if duration.endswith('.0d'):
+		##					duration = str(int(duration))+'d'
+		##		else:
+		##			duration = ''
+		##			##			if '.' in duration:
+		##			##				duration = str(round(duration,
 
 		datestr, icon = prdate.task_summary_pretty_date(due, '%b %d')
 		if due:
@@ -504,21 +507,22 @@ class TaskSummaryDelegate(_base_classes._base_TaskSummaryDelegate):
 		else:
 			date, date_pretty = '', ''
 
-	##	if DURATION_STR:
-	##		if duration:
-	##			#text = '%sd' % round(data.value['duration'], 1)
-	##			if date:
-	##				date = '%s - %s' % (date, duration)
-	##			else:
-	##				date = '%s' % duration
-	##
-	##	else:
-	##		if duration:
-	##			#text = '%sd' % round(data.value['duration'], 1)
-	##			if date:
-	##				date = '%s - %s' % (duration, date)
-	##			else:
-	##				date = '%s' % duration
+		# 48471 deprecate Task.duration/duration_str
+		##	if DURATION_STR:
+		##		if duration:
+		##			#text = '%sd' % round(data.value['duration'], 1)
+		##			if date:
+		##				date = '%s - %s' % (date, duration)
+		##			else:
+		##				date = '%s' % duration
+		##
+		##	else:
+		##		if duration:
+		##			#text = '%sd' % round(data.value['duration'], 1)
+		##			if date:
+		##				date = '%s - %s' % (duration, date)
+		##			else:
+		##				date = '%s' % duration
 
 		#else:
 		#	text = ''

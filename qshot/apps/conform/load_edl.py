@@ -246,6 +246,7 @@ def _load_tasks(shots):
 
 	for x, tasks in tasks.items():
 		for t in tasks:
+			# 48471 deprecate Task.duration/duration_str
 			for k in ('_metadata start_date due_date duration_str duration '
 		              'bid_days _note_count worked remaining').split(' '):
 				t[k] = None
