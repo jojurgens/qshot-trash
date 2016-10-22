@@ -338,7 +338,11 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 
 	@sq.orm.validates('type')
 	def _validate_type(self, key, value):
-		return value.lower().capitalize()
+		value = value.capitalize()
+		for t in self.tasks:
+			# will this fire a commit?
+			t.asset_type = value
+		return value
 
 
 	@sq.orm.validates('path_root')
@@ -1150,11 +1154,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
-	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
-	remaining   = sq.Column(sq.Float, nullable=True)
+	days_adjust = sq.Column(sq.Float, nullable=True)
 	worked      = sq.Column(sq.Float, nullable=True)
+	remaining   = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
+	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
@@ -1229,6 +1235,11 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		if (value or self.status)\
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
+		return value
+
+	@sq.orm.validates('asset')
+	def validate_asset(self, key, value):
+		self.asset_type = value.type if value else ''
 		return value
 
 
