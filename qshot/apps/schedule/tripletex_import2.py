@@ -193,7 +193,8 @@ if __name__=='__main__':
 		print '-'*50
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(dupes)
-		#raw_input('Found duplicate tasks. Please tell Jo immediately, and delete them manually from Qshot.\nPress Enter to continue')
+		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete'
+		          ' them manually from Qshot.\nPress Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 
@@ -613,9 +614,9 @@ class TimeLogEntry(sdict):
 			                    'date': self.data[DATE]})
 			if task_code in all_tasks.keys():
 				self._tasks[-1].update(all_tasks[task_code])
-			print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
-		if ',' in self.kommentar:
-			print
+##			print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._step
+##		if ',' in self.kommentar:
+##			print
 
 
 	def _highlight_comment_words(self):
