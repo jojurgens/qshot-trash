@@ -1195,15 +1195,45 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		return value
 
 	@sq.orm.validates('duration', 'bid_days', 'worked')
-	def _validate_worked(self, key, value):
+	def _validate_float(self, key, value):
+		if not value:
+			return 0
 		if isinstance(value, basestring) and ',' in value:
 			return value.replace(',','.')
 		return value
 
-	@sq.orm.validates('')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
+
+	def _set_days(self, bid_days, days_adjust, worked):
+		bid_days    = self._validate_float(bid_days)
+		days_adjust = self._validate_float(days_adjust)
+		worked      = self._validate_float(worked)
+		self.remaining = (bid_days + value) - worked_days
+
+	@sq.orm.validates('bid_days')
+	def _validate_days_adjust(self, key, value):
+		self._set_remaining
+		value = self._validate_float(value)
+		bid_days = value or 0
+		worked_days = self.worked
+		self.remaining = (bid_days + value) - worked_days
+		return value
+
+	@sq.orm.validates('worked')
+	def _validate_days_adjust(self, key, value):
+		value = self._validate_float(value)
+		bid_days = self.bid_days or 0
+		worked_days = value
+		self.remaining = (bid_days + value) - worked_days
+		return value
+
+	@sq.orm.validates('days_adjust')
+	def _validate_days_adjust(self, key, value):
+		value = self._validate_float(value)
+
+		bid_days = self.bid_days or 0
+		worked_days = self.worked or 0
+		self.remaining = (bid_days + value) - worked_days
+
 		return value
 
 	@sq.orm.validates('step')
