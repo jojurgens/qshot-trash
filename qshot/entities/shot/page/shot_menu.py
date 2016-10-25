@@ -30,8 +30,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__signal = qshot.loggers.register_logger(__logname+'.signals').warn
 
 
-
-
 	def add_items(self):
 		self.__debug('')
 ##		self.addSeparator()
@@ -342,6 +340,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			    ('Render Output',        'output_render',   '', shotSelected),
 			    ('Comp Output ',         'output_comp',     '', shotSelected)
 		    ])
+			if slected[0]['projectname']=='elias': # dbconfig
+				actions.insert(len(actions)-2,
+				               ('Water Output','output_water_dir','',shotSelected))
+
 
 		for name, key, path, enable in actions:
 			if not name:

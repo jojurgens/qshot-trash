@@ -93,6 +93,7 @@ tpl['animatic']       = Entry('self.editorial/animatic', 'project')
 tpl['storyboard']     = Entry('self.animatic/storyboard', 'project')
 tpl['element']        = Entry('self.projectdir/element', 'project')
 tpl['footage']        = Entry('self.projectdir/footage', 'project')
+tpl['output']         = Entry('self.projectdir/output', 'project')
 tpl['online']         = Entry('self.projectdir/online', 'project')
 tpl['preproduction']  = Entry('self.projectdir/preproduction', 'project')
 tpl['promotion']      = Entry('self.projectdir/promotion_presentation', 'project')
@@ -109,6 +110,10 @@ tpl['lightdir']  = Entry('self.seqdir/light', 'shot') # feature film
 tpl['compdir']   = Entry('self.shotdir/comp', 'shot')
 tpl['compfile']  = Entry('self.compdir/SHOT_comp_VERSION.nk', 'shot')
 tpl['platedir']  = Entry('self.shotdir/plate', 'shot')
+
+
+tpl['output_water_dir'] = Entry('self.output/water/SEQ/shots/SHOT', 'shot')
+
 
 tpl['comp_template_project'] = Entry('self.footage/templates/%(projectname)s_comp_template.nk', 'comp')
 tpl['comp_template_seq']     = Entry('self.shot_root/templates/SEQ_comp_template.nk', 'comp')
