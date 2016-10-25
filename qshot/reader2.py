@@ -514,7 +514,7 @@ def _fetch_linked_tasks(entity_type, entity_list, steps='', columns='', inject=F
 	if not columns:
 		# 48471 deprecate Task.duration/duration_str
 		columns = ('id, code, projectname, step, status, usernames, %s, _metadata, '
-		           'start_date, due_date, duration_str, duration, bid_days, '
+		           'start_date, due_date, duration_str, duration, bid_days, days_adjust, '
 		           '_note_count, worked, remaining, status_changed') % link_id_column
 	query = ('SELECT {columns} '
 	         'FROM `Task` '

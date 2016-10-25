@@ -288,6 +288,7 @@ def update(tasks,
            artist     = NULL,
            status     = NULL,
            bid_days   = NULL,
+           days_adjust= NULL,
            duration   = NULL,  # 48471 deprecate Task.duration/duration_str
            duration_str = NULL,# 48471 deprecate Task.duration/duration_str
            progress   = NULL,
@@ -358,6 +359,7 @@ def update(tasks,
 		set_value(task, 'status', status)
 		set_value(task, 'duration', duration)
 		set_value(task, 'bid_days', bid_days)
+		set_value(task, 'days_adjust', days_adjust)
 		#set_value(task, 'duration_str', duration_str)# 48471 deprecate Task.duration/duration_str
 		set_value(task, 'worked', worked)
 		set_value(task, 'progress', progress)

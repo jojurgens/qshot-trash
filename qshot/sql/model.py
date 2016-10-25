@@ -133,12 +133,14 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return value
 
 	@sq.orm.validates('fps')
-	def _validate_fps(self, key, value): return self._validate_int(key, value)
+	def _validate_fps(self, key, value): 
+		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('size')
-	def _validate_size(self, key, value): return self._validate_int(key, value)
+	def _validate_size(self, key, value): 
+		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
-		return self._validate_int(key, value)
+		return self._validate_int(key, value, set_zero_to_none=True)
 
 # ==============================================================================
 
@@ -1166,7 +1168,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
-	duration_str=sq.Column(sq.String(32)) # 48471 deprecate Task.duration/duration_str
+	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
 	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
 
 	if _INCLUDE_DEPRECATED:
@@ -1180,7 +1182,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	@property
 	def note_count(self):
 		if self._note_count:
-			return eval(self._note_count)
+			try:
+				return eval(self._note_count)
+			except:
+				return{}
 		else:
 			return {}
 
@@ -1194,46 +1199,13 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.link_type = entity_type
 		return value
 
-	@sq.orm.validates('duration', 'bid_days', 'worked')
-	def _validate_float(self, key, value):
-		if not value:
-			return 0
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
-		return value
-
-
-	def _set_days(self, bid_days, days_adjust, worked):
-		bid_days    = self._validate_float(bid_days)
-		days_adjust = self._validate_float(days_adjust)
-		worked      = self._validate_float(worked)
-		self.remaining = (bid_days + value) - worked_days
-
-	@sq.orm.validates('bid_days')
-	def _validate_days_adjust(self, key, value):
-		self._set_remaining
+	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
+	def _set_days(self, key, value):
 		value = self._validate_float(value)
-		bid_days = value or 0
-		worked_days = self.worked
-		self.remaining = (bid_days + value) - worked_days
-		return value
-
-	@sq.orm.validates('worked')
-	def _validate_days_adjust(self, key, value):
-		value = self._validate_float(value)
-		bid_days = self.bid_days or 0
-		worked_days = value
-		self.remaining = (bid_days + value) - worked_days
-		return value
-
-	@sq.orm.validates('days_adjust')
-	def _validate_days_adjust(self, key, value):
-		value = self._validate_float(value)
-
-		bid_days = self.bid_days or 0
-		worked_days = self.worked or 0
-		self.remaining = (bid_days + value) - worked_days
-
+		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
+		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
+		worked      = value if key=='worked'      else (self.worked or 0)
+		self.remaining = (bid_days + days_adjust) - worked	
 		return value
 
 	@sq.orm.validates('step')
