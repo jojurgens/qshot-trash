@@ -669,9 +669,23 @@ class Base(object):
 		else:
 			return data
 
-	def _validate_int(self, key, value):
-		if value in (-1,0):
-			return None
+	def _validate_int(self, key, set_zero_to_none=False):
+		if not value:
+			if set_zero_to_none:
+				return None
+			return 0
+		if isinstance(value, basestring):
+			value = int(value)
+		return value
+
+
+	def _validate_float(self, value, set_zero_to_none=False):
+		if not value:
+			if set_zero_to_none:
+				return None
+			return 0
+		if isinstance(value, basestring):
+			return float(value.replace(',','.'))
 		return value
 
 
@@ -747,6 +761,7 @@ class EntityBase(Base):
 	@property
 	def thumbnail(self):
 		return extract_thumbnail(self._thumbnail)
+
 
 import qshot.config as qconfig
 def extract_thumbnail(thumbnail_string, force=False):
