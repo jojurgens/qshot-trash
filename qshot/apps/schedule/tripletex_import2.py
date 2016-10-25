@@ -883,7 +883,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##			GODDAMN_PRINTING(txtask)
 			UPDATES[dbtask.id] = {'entity_type': 'Task',
 			                      '__code': dbtask.code,
-						          'id': dbtask.id}
+						          'id': dbtask.id} # deprecate
 ##			tasksum = task['metadata']
 
 			# total_hours is the sum of all timelog entries per task
@@ -893,7 +893,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			if worked != dbtask.worked:
 				updates_text.append("{0:<20} Change 'worked' from {1} to {2}"\
 								    .format(dbtask.code+':', dbtask.worked, worked))
-				UPDATES[dbtask.id]['worked'] = worked
+				UPDATES[dbtask.id]['worked'] = worked # deprecate
 				ADD_BATCH(dbtask, 'worked', worked)
 				dbtask.worked = worked
 
@@ -905,7 +905,6 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 ##				dbtask # breakpoint 2016-06-01
 ##				continue
 
-			bid_days = None
 			if dbtask.link_type=='Sequence':
 				# Just set seq bid_days right away if needed and fuck all,
 				# since seq length may have changed since last time
@@ -920,21 +919,24 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			else:
 				bid_days = dbtask.bid_days
 
-			print dbtask, bid_days, dbtask.worked
-			if bid_days and dbtask.worked:
+			##print dbtask, bid_days, dbtask.worked
+			days_adjust = dbtask.days_adjust or 0
+			worked      = dbtask.worked or 0
+
+			if bid_days and (days_adjust or worked):
 				# Calculate work remaining on task. This is done by taking the
 				# logged days and subtracting it from the bid days. If the number
 				# of days exceed the bid days, it means the task is overdue and
 				# it will be marked as such in the gui
-				remaining = round(bid_days - dbtask.worked, ROUND)
+				remaining = round((bid_days + days_adjust - worked), ROUND)
 
-				if dbtask.remaining != remaining:
+				if round(dbtask.remaining, ROUND) != remaining:
 ##					updates_text.append("{0:<20} Change 'remaining' from {1} to {2}" \
 ##										.format(dbtask.code+':', dbtask.remaining, remaining))
 ##					#GODDAMN_PRINTING('<Task %s>.remaining = %s' % (dbtask.code, )
 ##					GODDAMN_PRINTING(updates_text[-1])
 					ADD_BATCH(dbtask, 'remaining', remaining)
-					UPDATES[dbtask.id]['remaining'] = remaining
+					UPDATES[dbtask.id]['remaining'] = remaining # deprecate
 
 			metadata = {'total_hours': txtask['total_hours'],
 						'days': txtask['days'],
@@ -950,12 +952,12 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 			# Do not do this if the task is final/omit - usually this happens with
 			# tasks that were finished before we started logging hours on each
 			# seq/step in Tripletex
-			if dbtask.remaining != dbtask.bid_days \
+			if round(dbtask.remaining, ROUND) != bid_days \
 			   and dbtask.status not in ('fin','omt'):
-				step_changes.append('Copy bid_days to remaining (%s)' % dbtask.bid_days)
+				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
 				UPDATES.append({'entity_type': 'Task',
 								'id': dbtask.id,
-								'remaining': dbtask.bid_days})
+								'remaining': bid_days + days_adjust}) # deprecate
 
 			if step_changes:
 				task_code = dbtask.code[:6]+'_'+dbtask.step
@@ -963,7 +965,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
 
-	UPDATES = [x for x in UPDATES.values() if len(x)>2]
+	UPDATES = [x for x in UPDATES.values() if len(x)>2] # deprecate
 
 	updates_text = []
 	for key in sorted(BATCH_UPDATES.keys()):
@@ -972,8 +974,9 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 
 	if not updates_text:
 		print '\n' + '-'*80
-		print 'No changes to save'
+		print 'No changes to save on asset or sequence tasks'
 		if raw_input_ and not entity_type:
+			copy_seq_to_shot('elias') # HACK
 			raw_input('Press Enter to quit')
 			sys.exit(0)
 		elif print_changes:
@@ -1022,6 +1025,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 
 
 def copy_seq_to_shot(projectname, commit=True):
+	print 'Updating shots'
 	if not commit:
 		import warnings
 		warnings.warn('commit is False, so no changes will be applied')
@@ -1040,16 +1044,18 @@ def copy_seq_to_shot(projectname, commit=True):
 		if len(seqtasks)==1\
 			and (shottask['worked'] != seqtasks[0].worked\
 		         or shottask['bid_days'] != seqtasks[0].bid_days\
+		         #or shottask['days_adjust'] != seqtasks[0].days_adjust\
 		         or shottask['worked'] != seqtasks[0].worked\
 		         or shottask['remaining'] != seqtasks[0].remaining):
 			UPDATES.append({'entity_type': 'Task',
 			                'id':        shottask.id,
 			                'bid_days':  seqtasks[0].bid_days,
+			                #'days_adjust':  seqtasks[0].days_adjust,
 			                '_metadata':  seqtasks[0]._metadata,
 			                'worked':    seqtasks[0].worked,
 			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
-		print 'No changes'
+		print 'No changes to shot tasks'
 	elif commit and UPDATES:
 		print 'Update %i shots' % len(UPDATES)
 		result = db.batch_update2(UPDATES)
@@ -1063,17 +1069,18 @@ def set_default_remaining_days():
 	                    m.Task.remaining==None,
 	                    m.Task.bid_days!=None)
 	for t in tasks:
+		print 'set remaining', t, t.bid_days
 		t.remaining = t.bid_days
 	m.Task.commit()
 
 
-if __name__=='__main__':
-	set_default_remaining_days()
+##if __name__=='__main__':
+##	set_default_remaining_days()
 
 RAW_INPUT = True
 def main():
 	set_seq_length()
-	reader = TripletexReader('elias', CSV_DIR + '/Timeoversikt - f.o.m.- 2013-01-01.csv')
+	reader = TripletexReader('elias', CSV_DIR + '/tripletex_Elias.csv')
 
 	updates = update_db_tasks('', reader.tasks,
                               commit = True,
