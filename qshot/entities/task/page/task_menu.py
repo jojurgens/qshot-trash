@@ -482,7 +482,7 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 		if self._initialValues['bid_days'] != self.f_bid_days.value():
 			values['bid_days'] = self.f_bid_days.value()
 		if self._initialValues['days_adjust'] != self.f_days_adjust.value():
-			values['bid_days'] = self.f_days_adjust.value()
+			values['days_adjust'] = self.f_days_adjust.value()
 
 		return values
 

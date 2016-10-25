@@ -180,12 +180,33 @@ def NEW_DATE_FORMATTER_2016(date, date_format='%b %d', today=None):
 	"""This is gonna be the one and only, man!"""
 	if not date:
 		return ''
+	if isinstance(date, dt.datetime):
+		ddate = date.date()
+	elif isinstance(date, dt.date):
+		ddate = date
+		date = dt.datetime.combine(date, dt.datetime.min.time())
+	else:
+		raise TypeError('date must be instance of datetime.date or datetime.datetime - got %s' \
+		                % str(type(date)).split("'")[1])
+
+##	if isinstance(date, dt.datetime):
+##		ddate = date.date()
+##	elif isinstance(date, dt.date):
+##		ddate = date
+##	else:
+##		warnings.warn('date must be instance of datetime.date or datetime.datetime - got %s' \
+##		              % str(type(date)).split("'")[1])
+##		if isinstance(date, basestring):
+##			return date
+##		else:
+##			raise TypeError('date')
+
 	#return date.strftime('%b %d')
 	pretty = ''
 	datestring = date.strftime('%Y-%m-%d')
 	datetimestr = date.strftime('%Y-%m-%d %H.%M.%S')
 	today = today or dt.datetime.now().date()
-	ddate = date.date()
+
 	time_ago = ''
 	if ddate == today:
 		datestring = datetimestr
@@ -211,28 +232,29 @@ if __name__=='__main__':
 	today = dt.date(2016, 9, 22)
 	for goodtime in (
 	    #dt.datetime(2016, 9, 22,  14, 8, 30),
-	    dt.datetime(2014, 5, 5,  14, 8, 30),
-	    dt.datetime(2016, 9, 21,  14, 8, 30),
-##	    dt.datetime(2016, 9, 20,  14, 8, 30),
-##	    dt.datetime(2016, 9, 19,  14, 8, 30),
-##	    dt.datetime(2016, 9, 18,  14, 8, 30),
-##	    dt.datetime(2016, 9, 12,  14, 8, 30),
-##	    dt.datetime(2016, 9, 11,  14, 8, 30),
-##	    dt.datetime(2016, 9, 8,   14, 8, 30),
-##	    dt.datetime(2016, 9, 2,   14, 7, 30),
-##	    dt.datetime(2016, 9, 1,   14, 7, 30),
-##	    dt.datetime(2016, 8, 25,  14, 7, 30),
-##	    dt.datetime(2016, 8, 18,  14, 7, 30),
-##	    dt.datetime(2016, 8, 11,  14, 7, 30),
-##	    dt.datetime(2016, 8, 4,   14, 7, 30),
-##	    dt.datetime(2016, 7, 28,  14, 7, 30),
-##	    dt.datetime(2016, 7, 25,  14, 7, 30),
-##	    dt.datetime(2016, 7, 24,  14, 7, 30),
-##	    dt.datetime(2016, 7, 23,  14, 7, 30),
-##	    dt.datetime(2016, 7, 22,  14, 7, 30),
-##	    dt.datetime(2016, 7, 21,  14, 7, 30),
-	    dt.datetime(2016, 7, 14,  14, 7, 30),
-	    dt.datetime(2013, 7, 14,  14, 7, 30),
+	    dt.date(2016, 10, 21),
+	    dt.datetime(2016, 10, 21,  14, 8, 30),
+	    dt.datetime(2016, 10, 20,  14, 8, 30),
+	    dt.datetime(2016, 10, 19,  14, 8, 30),
+	    dt.datetime(2016, 10, 18,  14, 8, 30),
+	    dt.datetime(2016, 10, 12,  14, 8, 30),
+	    dt.datetime(2016, 10, 11,  14, 8, 30),
+	    dt.datetime(2016, 10,  8,  14, 8, 30),
+	    dt.datetime(2016, 10,  2,  14, 7, 30),
+	    dt.datetime(2016, 10,  1,  14, 7, 30),
+	    dt.datetime(2016,  9, 25,  14, 7, 30),
+	    dt.datetime(2016,  9, 18,  14, 7, 30),
+	    dt.datetime(2016,  9, 11,  14, 7, 30),
+	    dt.datetime(2016,  9,  4,  14, 7, 30),
+	    dt.datetime(2016,  8, 28,  14, 7, 30),
+	    dt.datetime(2016,  8, 25,  14, 7, 30),
+	    dt.datetime(2016,  8, 24,  14, 7, 30),
+	    dt.datetime(2016,  8, 23,  14, 7, 30),
+	    dt.datetime(2016,  8, 22,  14, 7, 30),
+	    dt.datetime(2016,  8, 21,  14, 7, 30),
+	    dt.datetime(2016,  8, 14,  14, 7, 30),
+	    dt.datetime(2014,  5,  5,  14, 8, 30),
+	    dt.datetime(2013,  7, 14,  14, 7, 30),
 	    ):
 		print NEW_DATE_FORMATTER_2016(goodtime, today).replace('\n', ' - ')
 
