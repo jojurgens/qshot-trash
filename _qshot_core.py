@@ -735,7 +735,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename):
+def show_splashscreen(filename='qshot_2.6.5.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -754,7 +754,7 @@ def show_splashscreen(filename):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, filename='qshot_2.6.5.jpg'):
+		def __init__(self, parent, filename=filename):
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 

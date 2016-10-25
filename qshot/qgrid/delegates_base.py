@@ -337,7 +337,11 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				data = item.itemData[index.column()] = data[0](*data[1])
 		else:
 			data = data or index.internalPointer().itemData[index.column()]
-
+		if not data['isGroupingRow']:
+			_debug_id = data._rowSourceData.get('ID')
+		else:
+			_debug_id =  'isGroupingRow'
+		_debug_info = self._debug_info()
 # 2014-07-12 grouping repair
 ##		if isinstance(data,  dict):
 ##			return None  # grouping trouble #4934
@@ -814,3 +818,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 
+	def _debug_info(self, detailed=True):
+		errlog = self.parent()._debug_info()
+		return errlog

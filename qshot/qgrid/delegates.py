@@ -553,6 +553,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 
 ##		rect = QtCore.QRect(rect.left(), rect.top(), 111, 88)
 		sourcedata = item.cell(index)._rowSourceData
+		_debug_id = sourcedata['ID']
 		imageColumns = [c for c in model.COLUMNS if c['datatype'] in ('image','filmstrip')]
 
 		img = item.getCell(imageColumns[0]['name'])['value'] or ''

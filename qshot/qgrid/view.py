@@ -1265,6 +1265,7 @@ class ViewBase(DragDropMixin):
 		    'ERRLOG:entities': [x.get('ID') for x in self.CONTROLLER.sourceData()],
 		    'ERRLOG:selected': [x.get('ID') for x in self.CONTROLLER.selectedData()],
 		    'ERRLOG:grouping': self.CONTROLLER.grouping()}
+		return errlog
 
 
 
