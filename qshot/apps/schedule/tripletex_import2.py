@@ -173,10 +173,6 @@ import qshot._ipython
 import qshot.config_tasks as config_tasks
 import _tripletex_import_repr
 
-##import database_config
-##if database_config.mysql_hostname=='localhost':
-##	warnings.warn(database_config.mysql_url)
-
 # ------------------------------------------------------------------------------
 # Check for duplicate tasks. Old Qshot bug
 if __name__=='__main__':
@@ -258,7 +254,6 @@ class TripletexReader(object):
 			logentry._task_entries = []
 			for task in logentry._tasks:
 				task_data = task.copy()
-				#task_data.update(task_data.pop('task'))
 				task_data.update({'entity_type': logentry._entity_type,
 				                  'step': logentry._step,
 				                  '_critical_errors': logentry._critical_errors,
@@ -348,7 +343,6 @@ class TripletexReader(object):
 							'text':  ('{0} - {1}: {2} hours'\
 								      .format(task_timelog.date, username,
 				                              round(task_timelog.hours, ROUND)))}
-				#row_data['_uuid'] = id(row_data)
 
 				tasksum_data['users'][username]['days'].append(row_data)
 				tasksum_data['users'][username]['total_hours'] += task_timelog.hours
@@ -575,12 +569,7 @@ class TimeLogEntry(sdict):
 				self._words_unresolved.append(w)
 				self._entities_unresolved.append(entity)
 
-##		# Hhack to highlight unresolved words in Ipython table
-##		# I'm so sorry for this being ugly
-##		"""
-##		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
-##		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
-##		"""
+		# Hhack to highlight unresolved words in Ipython table
 		self._wordstring = self._highlight_comment_words()
 
 		# Hook up tasks
@@ -851,7 +840,8 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 		                           .format(code = entity.code+':',
 		                                   column = column,
 		                                   old = getattr(entity, column),
-		                                   new = value))	#assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
+		                                   new = value))
+			# assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
 
 ##	changes = {}
 ##	# Fetch shots and tasks from database.
@@ -920,17 +910,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 				# Just set seq bid_days right away if needed and fuck all,
 				# since seq length may have changed since last time
 				seq = dbtask.sequence
-##				seq_length = sum([s.cut_duration for s in seq.shots
-##				                  if s.cut_duration and not s.retired])
-##				if seq_length != seq.cut_duration:
-####					print 'seq length', seq_length, seq.cut_duration
-####					updates_text.append("{0:<20} Set 'cut_duration' to {1}" \
-####						                .format(seq.code+':', seq_length))
-####					GODDAMN_PRINTING(updates_text[-1])
-##					ADD_BATCH(seq, 'cut_duration', seq_length)
-####					seq.cut_duration = seq_length
-
-				bid_days = seq.cut_duration / 24 / SEC_PER_DAY['layout']
+				bid_days = seq.cut_duration / 24 / SEC_PER_DAY.get(dbtask.step, 'anim')
 ##				updates_text.append("{0:<20} Set 'bid_days' to {1}" \
 ##			                        .format(dbtask.code+':', remaining))
 ##				GODDAMN_PRINTING(updates_text[-1])
@@ -983,9 +963,7 @@ def update_db_tasks(entity_type, task_entries, commit=False, csv_path='', raw_in
 					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
 				changes[task_code] = step_changes
 
-
 	UPDATES = [x for x in UPDATES.values() if len(x)>2]
-
 
 	updates_text = []
 	for key in sorted(BATCH_UPDATES.keys()):
@@ -1102,7 +1080,6 @@ def main():
                               csv_path = reader._csv_path,
                               raw_input_= RAW_INPUT,
                               print_changes = True)
-##		if updates:
 	# todo: pass changed sequences to this function
 	copy_seq_to_shot('elias')
 
