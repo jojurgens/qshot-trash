@@ -1122,24 +1122,30 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	usernames   = sq.Column(sq.Unicode(128), default=u'')
 	start_date  = sq.Column(sq.DateTime, nullable=True)
 	due_date    = sq.Column(sq.DateTime, nullable=True)
-	duration    = sq.Column(sq.Float, nullable=True)
-	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
-	remaining   = sq.Column(sq.Float, nullable=True)
-	duration_str=sq.Column(sq.String(32))
+	days_adjust = sq.Column(sq.Float, nullable=True)
 	worked      = sq.Column(sq.Float, nullable=True)
+	remaining   = sq.Column(sq.Float, nullable=True)
+	priority    = sq.Column(sq.Integer, default=0)
 	link_type   = sq.Column(sq.String(32), default='')
+	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
 	_thumbnail  = sq.Column(sq.VARCHAR(1500), info={'no_events': True})
 	_note_count = sq.Column(sq.Integer, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
+	duration_str=sq.Column(sq.String(32))            # 48471 deprecate Task.duration/duration_str
+	duration    = sq.Column(sq.Float, nullable=True) # 48471 deprecate Task.duration/duration_str
+
 
 	@property
 	def note_count(self):
 		if self._note_count:
-			return eval(self._note_count)
+			try:
+				return eval(self._note_count)
+			except:
+				return{}
 		else:
 			return {}
 
@@ -1152,21 +1158,25 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.link_type = entity_type
 		return value
 
-	@sq.orm.validates('duration', 'bid_days', 'worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
-		return value
-
-	@sq.orm.validates('worked')
-	def _validate_worked(self, key, value):
-		if isinstance(value, basestring) and ',' in value:
-			return value.replace(',','.')
+	@sq.orm.validates('bid_days', 'days_adjust', 'worked')
+	def _set_days(self, key, value):
+		value = self._validate_float(value)
+		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
+		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
+		worked      = value if key=='worked'      else (self.worked or 0)
+		self.remaining = (bid_days + days_adjust) - worked	
 		return value
 
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
+			if not isinstance(value, basestring):
+				if isinstance(value, dict):
+					value = value['code']
+				elif hasattr(value, 'code'):
+					value = value.code
+				else:
+					raise TypeError('step - expected string')
 			value = value.lower()
 		return value
 
@@ -1186,6 +1196,10 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			self.status_changed = dt.datetime.now()
 		return value
 
+	@sq.orm.validates('asset')
+	def validate_asset(self, key, value):
+		self.asset_type = value.type if value else ''
+		return value
 
 # ==============================================================================
 
