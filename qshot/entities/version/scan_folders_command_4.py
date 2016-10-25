@@ -36,10 +36,7 @@ def go_baby(projects, steps=None, shotnames=None,
 			#project = resolve('Project', projectname)
 			for step in steps:
 				PRINT('\n\n'+('-'*80))
-				#if shotnames:
 				# dont use resolve; it fires separate queries for each entry
-				##shots = resolve('Shot', shotnames, project=project,
-				##                joinedload=['versions'])
 				shotquery = m.Shot.query(joinedload=['versions','sequence'])\
 			        .filter(m.Shot.projectname==projectname)
 				if shotnames:

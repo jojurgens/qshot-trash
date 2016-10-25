@@ -754,7 +754,7 @@ def show_splashscreen(filename):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, filename=''):
+		def __init__(self, parent, filename='qshot_2.6.5.jpg'):
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
 
