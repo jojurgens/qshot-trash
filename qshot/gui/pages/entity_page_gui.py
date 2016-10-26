@@ -577,7 +577,7 @@ class EntityPage_Gui(object):
 	def hasMainTabs(self):
 		return self.page_type=='Shot'\
 			   and not self.config_page['is_subtab']\
-		       and self.projectname in ('solan2','hakkebakke', 'odd',
+		       and self.projectname in ('solan2','solan3','hakkebakke', 'odd',
 		                                'hakkebakke_purgatory')
 
 	def isMainTab(self):
