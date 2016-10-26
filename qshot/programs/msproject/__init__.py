@@ -22,6 +22,7 @@ class MsTask(object):
 		#self._task = task
 		self.obj = task
 		self.entity_type = 'Asset'
+		self._cached = {}
 
 	def __getstate__(self):
 		data = self.__dict__.copy()
@@ -39,13 +40,36 @@ class MsTask(object):
 			value = getattr(self.obj, key)
 			if datatype:
 				value = datatype(value)
+			elif 'PyTime' in repr(value):
+				##value = dt.datetime.strptime(str(value), self.date_format)
+				# The pywin32 extensions package includes an external PyTime
+				# type to handle time values coming back from COM objects.
+				# It was built before the Python standard library had the datetime
+				# types. If your datetime value is "sane" (ie is anywhere between
+				# 1970 and 2038) you can use the datetime's .from_timestamp
+				# constructor method. If not, you'll have to use PyTime's individual
+				# properties to construct the datetime object.
+				# http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
+				value = dt.datetime.fromtimestamp(int(value))
+			attr = '_'+key.lower()
 			setattr(self, attr, value)
+			setattr(self, attr, value)
+			self._cached[key] = (value, datatype)
 			return value
 		return getattr(self, attr)
 
 
 	def _get_date(self, key):
 		value = self._get_cached_attr(key, int)
+		return value
+
+
+	def get(self, key, datatype=None, use_cache=True):
+		if not use_cache and hasattr(self, '_'+key.lower()):
+			delattr(self, '_'+key.lower())
+
+		value = self._get_cached_attr(key)
+
 		if 'PyTime' in repr(value):
 			#value = dt.datetime.strptime(str(value), self.date_format)
 			"""The pywin32 extensions package includes an external PyTime type to
@@ -57,9 +81,17 @@ class MsTask(object):
 			http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
 			"""
 			value = dt.datetime.fromtimestamp(int(value))
-			attr = '_'+key.lower()
-			setattr(self, attr, value)
 		return value
+	__getitem__ = get
+
+	def set(self, key, value):
+		if key in self.obj._prop_map_get_.keys():
+			setattr(self.obj, key, value)
+			if key in self.__dict__.keys():
+				self.__dict__[key] = value
+		else:
+			raise AttributeError("MsProject.Task has no attribute named '%s'"%key)
+	__setitem__ = set
 
 	@property
 	def Active(self):
@@ -165,32 +197,6 @@ class MsTask(object):
 ##	@Priority.setter
 ##	def Priority(self, value):
 ##		self.obj.Priority = value
-
-
-	def get(self, key):
-		value = getattr(self.obj, key)
-		if 'PyTime' in repr(value):
-			#value = dt.datetime.strptime(str(value), self.date_format)
-			"""The pywin32 extensions package includes an external PyTime type to
-			handle time values coming back from COM objects. It was built before the
-			Python standard library had the datetime types. If your datetime value is
-			"sane" (ie is anywhere between 1970 and 2038) you can use the datetime's
-			.from_timestamp constructor method. If not, you'll have to use PyTime's
-			individual properties to construct the datetime object.
-			http://timgolden.me.uk/python/win32_how_do_i/use-a-pytime-value.html
-			"""
-			value = dt.datetime.fromtimestamp(int(value))
-		return value
-	__getitem__ = get
-
-	def set(self, key, value):
-		if key in self.obj._prop_map_get_.keys():
-			setattr(self.obj, key, value)
-			if key in self.__dict__.keys():
-				self.__dict__[key] = value
-		else:
-			raise AttributeError("MsProject.Task has no attribute named '%s'"%key)
-	__setitem__ = set
 
 
 def connect(verbosity=3, start_time=None):
