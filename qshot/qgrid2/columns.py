@@ -380,6 +380,10 @@ class Column(DictMixin):
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
 
+	def _customHeaderActions(self, headerMenu):
+		"""Insert extra actions at the top of the header contextMenu"""
+		pass
+
 
 
 class ColumnList(DictMixin):
