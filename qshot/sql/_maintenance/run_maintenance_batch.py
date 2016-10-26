@@ -68,7 +68,7 @@ if __name__=='__main__':
 		print ('-' * 80), '\n', cmd.upper(), '\n', pycmd
 		os.system(pycmd)
 
-	for prj in ('elias','hakkebakke'):
+	for prj in ('elias','solan3'):
 		for cmd in PROJECT_COMMANDS:
 			pycmd = '{run_maintenance} "{cmd}" "{prj}"'.format(**locals())
 			print ('-' * 80), '\n', cmd.upper(), prj, '\n', pycmd

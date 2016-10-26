@@ -792,6 +792,11 @@ def version_set_shotseqname(projectname, events=False):
 				#print "UPDATE Version SET projectname='%s' where id=%i;" % (s.projectname, v.id)
 				print "Version.projectname: %s - '%s' > '%s'" % (v.code, v.projectname, s.projectname)
 				v.projectname = s.projectname
+			if projectname=='solan3' and v.step=='animatic':
+				v.code = v.shotname + '_animatic3'
+				v.name = 'animatic3'
+				v.layer = 'animatic3'
+
 	m.Shot.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 
@@ -942,7 +947,7 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	version_set_shotseqname('elias')
+	version_set_shotseqname('solan3')
 	#for prj in ('elias','hakkebakke'):
 	#	cleanup_task_users(prj)
 	#	note_set_thumbnail(projectname=prj)
@@ -952,6 +957,6 @@ if __name__=='__main__':
 	#	note_set_links('elias') # slow
 	#	version_set_shotseqname(prj) # fuck slow
 
-	cleanup_projectname() # fast
+	#cleanup_projectname() # fast
 	#task_set_note_count() # slow but important
 	##	#cleanup_files() # skip this

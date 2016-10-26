@@ -1,5 +1,37 @@
 
 
+STEPS = {'01 MODEL':    'model',
+         '02 TEXTURE':  'texture',
+         '03 LOOK':     'look',
+         '04 RIG':      'rig',
+         '05 SHAPES':   'shapes',
+         '06 SETDRESS': 'setdress',
+         '07 FUR':      'fur'}
+
+
+STATUS_BY_NAME = {
+    'omt':	'0%',
+    'wtg':	'0%',
+    'hld':	'0%',
+    'rdy':	'0%',
+    'rej':	'80%',
+    'ip':	'50%',
+    'rev':	'90%',
+    'apr':	'95%',
+    'tfix':	'96%',
+    'tchk':	'99%',
+    'fin':	'100%'}
+
+STATUS_BY_PERCENTAGE = {
+    '0%': 'wtg/omt/hld',
+    '80%': 'rej',
+    '50%': 'ip',
+    '90%': 'rev',
+    '95%': 'apr',
+    '100%': 'fin'}
+
+
+
 """
 ##class QshotToMs(TaskList):
 ##	def omnishit(self):
