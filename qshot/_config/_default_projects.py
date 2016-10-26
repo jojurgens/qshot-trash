@@ -24,6 +24,16 @@ default_projects = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'solan3': {
+        'code': 'solan3',
+        'id': 1000,
+        'name': 'Solan og Ludvig 3',
+        'technique': 'Stop Motion',
+        'project_type': 'Feature Film',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
     'hakkebakke': {
         'code': 'hakkebakke',
         'id': 958,

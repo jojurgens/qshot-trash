@@ -260,10 +260,10 @@ def append(target, value, initiator):
 
 
 def _set_ids_names(event, entity):
-	try:
-		print '_set_ids_names', entity, event.description
-	except:
-		pass
+##	try:
+##		print '_set_ids_names', entity, event.description
+##	except:
+##		pass
 	event.entity_id   = entity.id
 	event.entity_name = entity.code
 	if hasattr(entity, 'projectname'):

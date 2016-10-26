@@ -299,9 +299,12 @@ class SearchShotFolder(object):
 
 		# Find children of the main render folder. This ought to be the versions
 		if self.step=='water' and self.projectname=='elias':
-			shithack = (r'N:\elias\output\water\{0}\shots\{1}'
-			            .format(self.seqname, self.shotname))
-			render_subdirs = Path(shithack).dirs('preview*')
+			shithack = Path(r'N:\elias\output\water\{0}\shots\{1}'
+			                .format(self.seqname, self.shotname))
+			if shithack.exists():
+				render_subdirs = Path(shithack).dirs('preview*')
+			else:
+				render_subdirs = []
 		else:
 			renderdir = self.get_renderdir()
 			if not renderdir:

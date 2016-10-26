@@ -38,7 +38,7 @@ for process in c.Win32_Process ():
 """
 
 def command_help(arg_error=False):
-	if not arg_error and sys.argv[2] not in ('help','h', '-h','-help','--h','--help', '?'):
+	if not arg_error and sys.argv[1] not in ('help','h', '-h','-help','--h','--help', '?'):
 		return True
 
 	print '-'*80
@@ -68,20 +68,23 @@ For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 	return False
 
 def main():
-	if sys.argv[2] in ('swedish_it', 'swedish'):
+	print sys.argv
+	arg = sys.argv[1]
+	if arg in ('swedish_it', 'swedish'):
 		print '\nOh, no!'
 		return
-	if not command_help(arg_error=len(sys.argv)==2):
-		print 'nada bing'
-		return
-	if len(sys.argv)==2:
-		return
+
+##	if not command_help(arg_error=len(sys.argv)==2):
+##		print 'nada bing'
+##		return
+
+##	if len(sys.argv)==2:
+##		return
 	for k1, k2 in [('launch','launcher'),
                    ('qshot','gui'),
                    ('load','loader')]:
 		COMMANDS[k1] = COMMANDS[k2]
 
-	arg = sys.argv[2]
 
 	if arg == 'maya':
 		run_maya(sys)
@@ -101,7 +104,7 @@ def main():
 		import webbrowser
 		webbrowser.open_new_tab(arg)
 
-	elif arg in COMMANDS:
+	elif earg in COMMANDS:
 		print "Execute '%s'" % COMMANDS[arg]
 		os.startfile(COMMANDS[arg])
 
