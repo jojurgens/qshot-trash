@@ -396,6 +396,7 @@ class EditPaths(sdict):
 				              'date_'+extra: files[extra].modified().datetime})
 		else:
 			paths.update({extra: '', 'date_'+extra: None})
+		paths['audio'] = paths['wav']
 
 		if custom_edit_name:
 			paths['edit_version'] = custom_edit_name

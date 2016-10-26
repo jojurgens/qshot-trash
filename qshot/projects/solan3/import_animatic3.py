@@ -1,6 +1,6 @@
 DO_IT = 1 # Set DO_IT to True to actually save anything to Qshot
 
-SEQNAME = 'q000.0'
+SEQNAME = 'q900.0'
 ARGS = {
     'project':          'solan3',
     'sequence':         SEQNAME,
@@ -27,5 +27,5 @@ if __name__=='__main__':
 
     importer.execute(overwrite_data = True,
                      auto_name_shots = True,
-                     dry_run = True,
+                     dry_run = False,
                      create_thumbnails=False)
