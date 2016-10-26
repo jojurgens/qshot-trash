@@ -50,7 +50,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			('project_id',     '',          'int',      DEV,     {'hidden': True,
 		                                                         'private':  not DEV,
 		                                                         'columnGroup': 'Main'}),
-		    ('shotgroup_id',   '',          'id',      False,   {'hidden': True}),
+		    ('shotgroup_id',   '',          'id',      True,   {'hidden': True}),
 			('scenename',      'Scene',     'str',     True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'private': SM,

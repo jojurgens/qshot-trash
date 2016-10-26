@@ -136,10 +136,17 @@ class ShotGroupDialogController(object):
 		self.widget.signal_entity_added.emit(collection, shot)
 
 
+##	def _addCurrentEntity(self, *x):
+##		self.__debug('')
+##		shot = self.detailsFormCheapHack.DADDY.current_entity
+##		self.addEntity(shot)
+
 	def _addCurrentEntity(self, *x):
 		self.__debug('')
-		shot = self.detailsFormCheapHack.DADDY.current_entity
-		self.addEntity(shot)
+		v = self.detailsFormCheapHack.DADDY.GRID.view()
+		selected = v.getSelectedItems()
+		for sel in selected:
+			self.addEntity(sel._sourceData_)
 
 
 	def _removeEntity(self, *x):
