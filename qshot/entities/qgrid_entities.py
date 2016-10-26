@@ -420,7 +420,6 @@ class DateCell(qgrid_data.Cell):
 
 
 class SecondsCell(qgrid_data.Cell):
-
 	def setCellData(self):
 		tm = time.time()
 		rowdata = self._rowSourceData
@@ -431,6 +430,68 @@ class SecondsCell(qgrid_data.Cell):
 		else:
 			self.value_sort = 'zzzz'
 		self._cellTime = time.time()-tm
+
+
+
+class FrameNumberCell(qgrid_data.Cell):
+	def __init__(self, *args, **kwargs):
+		super(FrameNumberCell, self).__init__(*args, **kwargs)
+
+	def setCellData(self):
+		tm = time.time()
+		rowdata = self._rowSourceData
+		self.value = rowdata[self.colName]
+		if self._columnConfig.showTimeCode:
+			from qshot.lib.edl import f2t
+			self.value_display = f2t(self.value)
+		elif self.value is None:
+			self.value_display = ''
+		else:
+			self.value_display = str(self.value)
+		self._cellTime = time.time()-tm
+
+
+
+class FrameNumberDelegate(qgrid_delegates.BaseDelegate):
+	pass
+##	def paint(self, painter, option, index):
+##		super(FrameNumberDelegate, self).paint(painter, option, index)
+
+
+class FrameNumberColumn(qgrid_columns.Column):
+	showTimeCode = True
+	_defaults = {
+	    'datatype': 'int',
+	    #'name': 'current_step',
+	    #'nicename': 'Current Step',
+	    'cellClass': FrameNumberCell,
+	    'cellDelegateClass': FrameNumberDelegate, # defined below
+	    #'cellContextMenu': 123, # defined below,
+	    #'showMenuOnDoubleClick': True,
+	    #'width': 25,
+	    #'copyable': False,
+	    #'progressBar': True
+	}
+
+	def _customHeaderActions(self, headerMenu):
+		from qshot.qt import QtGui, Qt, QtCore
+		from qshot.qt.qthelpers import makeAction
+		actionGroup = QtGui.QActionGroup(headerMenu, enabled=True)
+		makeAction(headerMenu, 'Show Frame Numbers',
+		           lambda: self.toggleTimecodeDisplay(headerMenu, False),
+		           actionGroup = actionGroup,
+		           checkable = True,
+		           checked = not self.showTimeCode)
+		makeAction(headerMenu, 'Show Timecode',
+		           lambda: self.toggleTimecodeDisplay(headerMenu, True),
+		           actionGroup = actionGroup,
+		           checkable = True,
+		           checked = self.showTimeCode)
+
+	def toggleTimecodeDisplay(self, headerMenu, state):
+		self.__class__.showTimeCode = state
+		v = headerMenu.parent().parent()
+		v.showPopupMessage('Reload for changes to take effect')
 
 
 
