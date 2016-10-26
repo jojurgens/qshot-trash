@@ -20,15 +20,14 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 SYNC_COLUMNS = [
-    # direction  qshot         ms
-    ('to_ms',    'status',     'Text6'),
-    ('both',     'bid_days',   'Work'),
-    ('to_ms',    'worked',     'ActualWork'),
-    ('to_ms',    'remaining',  'RemainingWork'),
-
-    #('both',     'priority',   'Priority'),
+    # direction  qshot         ms key         label    shortlabel
+    ('to_ms',    'status',     'Text6',        'Status',        'stat'),
+    ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
+    ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
+    ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
+    ('both',     'priority',   'Priority',     'Priority',      'pri'),
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
-    #('to_ms',    'usernames',  'Text5'), # qShot Name
+    ('to_ms',    'usernames',  'Text5',        'Username',      'usr'), # qShot Name
     #('to_ms',    'id',         'WBS'),
     #('to_ms',    (link_code)     'Name'),
     #('to_ms',    asset_type     'Type'),
@@ -261,7 +260,7 @@ class MsToQshot(TaskList):
 				# task_id = self.matches.keys()[0]; ms_task, qs_task =self.matches[task_id]
 				SOME_FUCKED_UP_EVENTS_BUG = [
 					qs_task.start_date, qs_task.due_date, qs_task.usernames]
-				for direction, qs_key, ms_key in SYNC_COLUMNS:
+				for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
 					self._do_attr(direction, ms_task, ms_key,       qs_task, qs_key)
 ##				self._do_attr('ms>db', ms_task, 'Priority',       qs_task, 'priority')Asset-ID
 ##

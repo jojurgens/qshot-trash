@@ -16,6 +16,7 @@ import qshot
 from qshot import __version__
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
+import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 from qshot.apps.history import TaskHistory
@@ -163,32 +164,23 @@ class ChangeList(QtGui.QMainWindow):
 		layout.addWidget(self.whatCombo)
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
-		self.directionCombo = QtGui.QComboBox(groupBox)
-		self.directionCombo.addItem('Project > Qshot')
-		self.directionCombo.addItem('Qshot > Project')
-		layout.addWidget(QtGui.QLabel('Direction: '))
-		layout.addWidget(self.directionCombo)
-
-		self.show_start_date = _add_checkbox('Start', False)
-		self.show_due_date   = _add_checkbox('End', False)
-		self.show_duration   = _add_checkbox('Duration')
-		self.show_status     = _add_checkbox('Status')
-		self.show_user       = _add_checkbox('User')
-		self.show_all        = QtGui.QPushButton('Show All')
-		self.show_status.setDisabled(True)
-
 		layout.addWidget(QtGui.QLabel('    Show: '))
-		layout.addWidget(self.show_start_date)
-		layout.addWidget(self.show_due_date)
-		layout.addWidget(self.show_duration)
-		layout.addWidget(self.show_status)
-		layout.addWidget(self.show_user)
-		layout.addWidget(self.show_all)
+		checkBoxData = [{'code':x[0],
+		                 'name': x[3],
+		                 'checked': True,
+		                 'shorttext': x[4]}
+		                for x in msproject_sync.SYNC_COLUMNS]
+		self.filterCombo = checkBoxCombo2015.setup(self, checkBoxData)
+		self.filterCombo.setMinimumWidth(220)
+		layout.addWidget(self.filterCombo)
 
-		self.show_status.hide()
-		self.show_all.hide()
+##		self.filterBoxes = {}
+##		for direction, qs_key, ms_key, label, shortname in msproject_sync.SYNC_COLUMNS:
+##			cb = self.filterBoxes[qs_key] = _add_checkbox(label)
+##			layout.addWidget(cb)
 
 		self.f_text = QtGui.QLineEdit()
+		self.f_text.setPlaceholderText('Search...')
 		self.b_search = QtGui.QPushButton('Search')
 		self.b_search.setToolTip('Search task name/values')
 		self.b_search.clicked.connect(self.filterRows)
@@ -252,14 +244,9 @@ class ChangeList(QtGui.QMainWindow):
 			return
 
 		project, entity_type = what.split(' ')
-		direction = self.directionCombo.currentText()
 
-		#if direction == 'Project > Qshot':
 		reload(msproject_sync)
 		self.tasklist = msproject_sync.MsToQshot(entity_type, project, lazy=True)
-		#else:
-		#	reload(msproject_sync)
-		#	self.tasklist = msproject_sync.QshotToMs(entity_type, project, lazy=True)
 
 		try:
 			self.tasklist.connect()
@@ -284,8 +271,6 @@ class ChangeList(QtGui.QMainWindow):
 		data = []
 		for change in self.tasklist.changes:
 			row = change.copy()
-			#if direction=='qshot>omni' and not row['
-			#	continue
 			data.append(row)
 ##			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
 ##				if row['old_value']:
@@ -322,36 +307,38 @@ class ChangeList(QtGui.QMainWindow):
 ##			self.orphans.setPlainText('')
 
 	def filterRows(self, *x):
-		show_start_date = self.show_start_date.isChecked()
-		show_due_date = self.show_due_date.isChecked()
-		show_duration = self.show_duration.isChecked()
-		show_status = self.show_status.isChecked()
-		show_user = self.show_user.isChecked()
-		text = self.f_text.text()
-		if text:
-			from qshot.api.scratch import expand_shotname
-			text = expand_shotname(text.replace('*','%'))
-			text = text.replace('%','*')
+##		show_start_date = self.show_start_date.isChecked()
+##		show_due_date   = self.show_due_date.isChecked()
+##		show_duration   = self.show_duration.isChecked()
+##		show_status     = self.show_status.isChecked()
+##		show_user       = self.show_user.isChecked()
+##		text = self.f_text.text()
+##
+##		data = self.data[:]
+##		filtered = []
+##		for row in self.data:
+##			if text:
+##				from qshot.api.shot import shot_searchstring
+##				text = expand_shotname(text.replace('*','%'))
+##				text = text.replace('%','*')
+##				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
+##					        for x in ('qshot_task_name','ms_value','qs_value')]):
+##					continue
+##
+##			if row['qs_key']=='start_date' and show_start_date:
+##				filtered.append(row)
+##			elif row['qs_key']=='due_date' and show_due_date:
+##				filtered.append(row)
+##			elif row['qs_key']=='status' and show_status:
+##				filtered.append(row)
+##			elif row['qs_key']=='users' and show_user:
+##				filtered.append(row)
+##			elif row['qs_key']=='duration' and show_duration:
+##				filtered.append(row)
+##			else:
+##				filtered.append(row)
 
-		data = self.data[:]
-		filtered = []
-		for row in self.data:
-			if text:
-				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
-					        for x in ('qshot_task_name','old_value','new_value')]):
-					continue
-			if row['qs_key']=='start_date' and show_start_date:
-				filtered.append(row)
-			elif row['qs_key']=='due_date' and show_due_date:
-				filtered.append(row)
-			elif row['qs_key']=='status' and show_status:
-				filtered.append(row)
-			elif row['qs_key']=='users' and show_user:
-				filtered.append(row)
-			elif row['qs_key']=='duration' and show_duration:
-				filtered.append(row)
-
-		self.grid.updateView(filtered)
+		self.grid.updateView(self.data)
 
 
 	def keyPressEvent(self, event):
@@ -368,7 +355,6 @@ class ChangeList(QtGui.QMainWindow):
 			message = ('This will update Qshot with values from the currently open '
 			           'Microsoft Project. Changes can NOT be undone. Are you sure you want to continue?')
 
-		#if self.directionCombo.currentText()=='Project > Qshot':
 		reply = QtGui.QMessageBox.question(self, 'You sure about this?', message,
 	                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 	                        QtGui.QMessageBox.Yes)
@@ -387,6 +373,8 @@ class ChangeList(QtGui.QMainWindow):
 	def show(self):
 		super(ChangeList, self).show()
 		self.raise_()
+
+#class FilterCombo(checkBoxCombo2015.CheckBoxCombo)
 
 
 def main(parent=None, standalone=True):
