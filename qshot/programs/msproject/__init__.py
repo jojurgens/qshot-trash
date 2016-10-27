@@ -58,6 +58,10 @@ class MsTask(object):
 			return value
 		return getattr(self, attr)
 
+##	def _set_cached_attr(self, key, value, datatype):
+##		attr = '_'+key.lower()
+##		setattr(self, attr, value)
+
 
 	def _get_date(self, key):
 		value = self._get_cached_attr(key, int)
@@ -104,12 +108,32 @@ class MsTask(object):
 	@property
 	def Work(self):
 		return self._get_cached_attr('Work')
-
 	@Work.setter
 	def Work(self, value):
 		if value is None:
 			value = 0
 		self.obj.Work = value
+
+
+	@property
+	def ActualWork(self):
+		return self._get_cached_attr('ActualWork')
+##	@ActualWork.setter
+##	def ActualWork(self, value):
+##		if value is None:
+##			value = 0
+##		self.obj.ActualWork = value
+##
+##
+	@property
+	def RemainingWork(self):
+		return self._get_cached_attr('RemainingWork')
+##	@RemainingWork.setter
+##	def RemainingWork(self, value):
+##		if value is None:
+##			value = 0
+##		self.obj.RemainingWork = value
+
 
 	@property
 	def Start(self):

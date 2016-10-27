@@ -21,13 +21,13 @@ del(imp, startup)
 
 SYNC_COLUMNS = [
     # direction  qshot         ms key         label    shortlabel
-    ('to_ms',    'status',     'Text6',        'Status',        'stat'),
-    ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
+    #('to_ms',    'status',     'Text6',        'Status',        'stat'),
     ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
     ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
-    ('both',     'priority',   'Priority',     'Priority',      'pri'),
+    ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
+    #('both',     'priority',   'Priority',     'Priority',      'pri'),
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
-    ('to_ms',    'usernames',  'Text5',        'Username',      'usr'), # qShot Name
+    #('to_ms',    'usernames',  'Text5',        'Username',      'usr'), # qShot Name
     #('to_ms',    'id',         'WBS'),
     #('to_ms',    (link_code)     'Name'),
     #('to_ms',    asset_type     'Type'),
@@ -420,6 +420,11 @@ class MsToQshot(TaskList):
 		except Exception as err:
 			print 'SAVEPOINT ERROR', err
 
+	def days_to_minutes(self, days):
+		if not days:
+			return 0
+		return days * 60 * 7.5
+
 
 	def sync_to_project(self):
 		tm = time.time()
@@ -438,37 +443,41 @@ class MsToQshot(TaskList):
 ##			taskchanges.setdefault(entry['qshot_task_name'], [])
 ##			taskchanges[entry['qshot_task_name']].append(entry)
 
+		ta = {}
 		for i, entry in enumerate(self.changes):
-			#changeset = {}
-			ms_task, qs_task = entry['ms_task'], entry['qs_task']
-			#for entry in task:
-			if entry['ms_key'] == 'Work':
-				ms_task.Work = entry['qs_value']
-				text = ('bid_days: {bid_days}, duration: {duration}, '
-			            'remaining: {remaining}, status: {status}').format(**qs_task.DATA)
-				ms_task.obj.Text11 = daterstr
-				ms_task.obj.Text10 = text
-
-			if i%10 == 0:
-				self.log(3, 'Matched %i of %i properties' % (i+1, len(self.changes)))
-
-##				key = entry['qs_key']
-##				value = entry['new_value']
-##				if key=='users':
-##					key = 'artist'
-##					if not value:
-##						value = []
-##					else:
-##						value = value
+			ms_task, ms_key, qs_value = entry['ms_task'], entry['ms_key'], entry['qs_value']
+			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
+				qs_value = self.days_to_minutes(qs_value)
+			setattr(ms_task.obj, ms_key, 450)
+			#pikk = ms_task.obj.ActualWork
+			#ms_task.obj.__setattr__('ActualWork', 3600)
+			#getattr(ms_task, entry[ms_key], qs_value)
+##			#for entry in task:
+##			if entry['ms_key'] == 'Act':
+##				ms_task.Work = entry['qs_value']
+##				ms_task.obj.Text11 = daterstr
+##				ms_task.obj.Text10 = text
 ##
-##				changeset[key] = value
-##			TASKS.append((entry['qs_task'], changeset))
-##		for task, changes in TASKS:
-##			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+##			if i%10 == 0:
+##				self.log(3, 'Matched %i of %i properties' % (i+1, len(self.changes)))
 ##
-##		Task.commit()
-##		return 'Updated %i values on %i tasks' \
-##		       % (len(self.changes), len(taskchanges))
+####				key = entry['qs_key']
+####				value = entry['new_value']
+####				if key=='users':
+####					key = 'artist'
+####					if not value:
+####						value = []
+####					else:
+####						value = value
+####
+####				changeset[key] = value
+####			TASKS.append((entry['qs_task'], changeset))
+####		for task, changes in TASKS:
+####			api.task.update(task,  user_records=self.db_users.values(), commit=False, **changes)
+####
+####		Task.commit()
+####		return 'Updated %i values on %i tasks' \
+####		       % (len(self.changes), len(taskchanges))
 
 
 	def sync_to_qshot(self):
