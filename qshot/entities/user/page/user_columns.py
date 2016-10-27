@@ -26,6 +26,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid.grid_delegate
 			('name',          '',             'str',  True,     None),
 		    ('code',          '',             'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
 		    ('shortname',     'Short Name',   'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
+		    ('ms_project_name','',            'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    #('signature',     'Signature',    'str',  True,     {'hidden': not IS_DEV, 'multiEdit':False}),
 			('login',         'Windows Login','str',  True,     {'multiEdit':True}),
 			('email',         '',            'str',   True,     {'multiEdit':True}),

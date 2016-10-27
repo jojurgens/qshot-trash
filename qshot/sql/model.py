@@ -155,6 +155,7 @@ class User(_b.EntityBase, DeclarativeBase):
 	firstname     = sq.Column(sq.String(64), nullable=True)
 	lastname      = sq.Column(sq.Unicode(64), nullable=True)
 	shortname     = sq.Column(sq.Unicode(64), nullable=True)
+	ms_project_name=sq.Column(sq.Unicode(64), nullable=True)
 	login         = sq.Column(sq.String(256), nullable=True)
 	employee_id   = sq.Column(sq.Integer)
 	name          = sq.Column(sq.Unicode(77), nullable=True)
