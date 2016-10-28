@@ -3,6 +3,9 @@
 **Project VBA reference:**
 https://msdn.microsoft.com/en-us/library/office/ee861523.aspx
 
+**Application**
+https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
+
 **Task**:
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
@@ -21,18 +24,19 @@ del(imp, startup)
 
 SYNC_COLUMNS = [
     # direction  qshot         ms key         label    shortlabel
-    #('to_ms',    'status',     'Text6',        'Status',        'stat'),
-    ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
-    ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
-    ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
-    #('both',     'priority',   'Priority',     'Priority',      'pri'),
+    # ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
+    # ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
+    # ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
+    # ('to_ms',    'status',     'Text6',        'Status',        'status'),
+    # ('both',     'priority',   'Priority',     'Priority',      'prio'),
+    ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
-    #('to_ms',    'usernames',  'Text5',        'Username',      'usr'), # qShot Name
     #('to_ms',    'id',         'WBS'),
     #('to_ms',    (link_code)     'Name'),
     #('to_ms',    asset_type     'Type'),
     #('to_ms',    'step',       'Step'),
 ]
+SKIP_EMPTY = True
 
 VERBOSITY = 1
 SKIP_INACTIVE = True
@@ -44,6 +48,7 @@ import datetime as dt
 from qshot import Path, sdict, odict, LoggedInUser
 LoggedInUser.set_user('MsProject')
 
+import qshot.api as api
 from qshot.api._base import resolve_entity
 import qshot.programs.msproject as msproject
 
@@ -66,8 +71,10 @@ def query_callback(statement_str, statement, parameters, result):
 ##    'QshotName': 'Text26'
 ##}
 
-
-
+#def _get_users():
+users = api.find('User', [['ms_project_name','is_not','']])
+users_by_ms_name = users.to_dict('ms_project_name')
+users_by_shortname = users.to_dict('shortname')
 
 class TaskList(object):
 	"""Fetches tasks from MsProject and Qshot and matches them"""
@@ -84,6 +91,7 @@ class TaskList(object):
 		if not lazy:
 			self.connect()
 			self.main()
+
 
 	def connect(self):
 		self._app, self._ms_project_file = msproject.connect(self.verbosity, self.start_time)
@@ -114,14 +122,21 @@ class TaskList(object):
 ##		for code, task in self.orphans_ms.items():
 ##			self.orphans_ms_by_step.setdefault(task.step, [])
 ##			self.orphans_ms_by_step[task.step].append(code)
-##		self
 
+	def get_ms_tasks(self, filtered=True, skip_inactive=SKIP_INACTIVE):
 
-	def get_ms_tasks(self, skip_inactive=SKIP_INACTIVE):
 		tm = time.time()
 		self.log(1, 'Find Ms tasks')
 		ms_tasks = {}
-		tasks = self._ms_project_file.Tasks
+		if filtered:
+			# Project loop through filtered tasks
+			# http://answers.microsoft.com/en-us/msoffice/forum/msoffice_project-mso_winother/project-loop-through-filtered-tasks/a364cd55-0b16-4f8c-bc1a-9b6192c96179
+			skip_inactive = False
+			self._app.SelectAll()
+			tasks = [x for x in self._app.ActiveSelection.Tasks]
+		else:
+			tasks = self._ms_project_file.Tasks
+		#print [(t.Name, t.Text3, t.ResourceNames) for t in tasks]
 		ROW_RANGE = (200, 300)
 		ROW_RANGE = None
 		for i,obj in enumerate(tasks):
@@ -158,7 +173,7 @@ class TaskList(object):
 		                     precommit = False)
 		db_tasks = dict((t.id, t) for t in db_tasks)
 		db_tasks = sdict(db_tasks)
-		db_users = dict((usr.name, usr) for usr in User.find(precommit=False))
+		db_users = [] # dict((usr.name, usr) for usr in User.find(precommit=False))
 		message = 'Found %i Qshot tasks/%i users in %s seconds' % (len(db_tasks), len(db_users), round(time.time()-tm, 1))
 		self.log(1, message)
 		return db_users, db_tasks
@@ -291,114 +306,117 @@ class MsToQshot(TaskList):
 
 
 	def _do_attr(self, direction, ms_task, ms_key, qs_task, qs_key):
+		direction = 'to_ms'
+		STRIP_IF_OTHER_SIDE_EMPTY = True
+
 		if qs_key == 'users':
-			if qs_task.users:
-				db_value = qs_task.users[0].name
-			else:
-				db_value = None
-		else:
-			db_value = qs_task[qs_key]#
+			raise Exception("qs_key == 'users'")
 
-		if ms_key=='Work':
-			ms_value = ms_task.work_days
-		else:
-			ms_value = ms_task[ms_key]
+		qs_value = qs_task[qs_key]#
 
-		if ms_value == 0.0 and db_value==None:
-			#self._same[qs_key][qs_task.code] = (ms_value, db_value)
+		#if ms_key=='Work':
+		#	ms_value = ms_task.work_days
+		#else:
+		ms_value     = ms_task[ms_key]
+		ms_value_old = ms_value
+
+
+		if ms_value in (0, '') and qs_value==None:
+			#self._same[qs_key][qs_task.code] = (ms_value, qs_value)
 			return
 
-		if ms_value == '':
-			ms_value = None
+##		if ms_value == '':
+##			ms_value = None
 
-		if db_value == ms_value\
-		   or (ms_value=='' and db_value==None)\
-		   or (ms_value==None and db_value==''):
-			self._same[qs_key][qs_task.code] = (ms_value, db_value)
+		if qs_value in (None, '') and SKIP_EMPTY:
+			return
+		if qs_key=='prority' and qs_value == 0 and SKIP_EMPTY:
 			return
 
-		if qs_key == 'usernames':
-			db_user = self.db_users.get(ms_value)
-			if db_user and db_user.shortname == ms_value:
-				ms_value = 'X '+db_user
-
-		self._different[qs_key][qs_task.code] = (ms_value, db_value)
-
-		# hackadoodledey
-		if ms_value==u'Morten Øverlie':
-			raise Exception('Morten Overlie')
-		if ms_value==u'Øyvind Tangseth':
-			raise Exception('Oyvind Tangseth')
+		if qs_value == ms_value\
+		   or (ms_value=='' and qs_value==None)\
+		   or (ms_value==None and qs_value==''):
+			self._same[qs_key][qs_task.code] = (ms_value, qs_value)
+			return
 
 		# compare dates regardless of timezone haaaaack
-		if isinstance(db_value, dt.datetime) or isinstance(ms_value, dt.datetime):
-			if isinstance(db_value, dt.datetime):
-				db_value = db_value.strftime('%Y-%m-%d %H:%M:%S')
+		if isinstance(qs_value, dt.datetime) or isinstance(ms_value, dt.datetime):
+			if isinstance(qs_value, dt.datetime):
+				qs_value = qs_value.strftime('%Y-%m-%d %H:%M:%S')
 
 			if isinstance(ms_value, dt.datetime):
 				ms_value = ms_value.strftime('%Y-%m-%d %H:%M:%S')
 
-		if ms_value	== db_value:
+		elif qs_key == 'usernames':
+			if ms_value=='False':
+				ms_value = ''
+			user = self._sync_users(direction, ms_value, qs_task, qs_value)
+			if isinstance(user, int):
+				return
+			else:
+				ms_value = user
+		else:
+			ms_value = qs_value
+
+
+##		# hackadoodledey
+##		if ms_value==u'Morten Øverlie':
+##			raise Exception('Morten Overlie')
+##		if ms_value==u'Øyvind Tangseth':
+##			raise Exception('Oyvind Tangseth')
+
+		if ms_value	== ms_value_old:
+			return
+
+		if ms_key in ('ActualWork', 'RemainingWork', 'Work')\
+		   and ms_value_old == self.days_to_minutes(ms_value):
 			return
 
 
+		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
 		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
 		           'ms_task_name': ms_task.Name,
 		           'ms_task_id': ms_task.task_id,
 		           'qshot_task_name': qs_task.code,
 		           'qshot_task_id': qs_task.id,
-	               'direction': direction,
-		           'step':      qs_task.step,
-		           'qs_task':   qs_task,
-	               'ms_task':   ms_task,
-	               'ms_key':    ms_key,
-	               'qs_key':    qs_key,
-		           'qs_value': db_value,
-		           'ms_value': ms_value,
+	               'direction':     direction,
+		           'step':          qs_task.step,
+		           'qs_task':       qs_task,
+	               'ms_task':       ms_task,
+	               'ms_key':        ms_key,
+	               'qs_key':        qs_key,
+		           'qs_value':      qs_value,
+		           'ms_value':      ms_value,
+		           'ms_value_old':  ms_value_old,
 		           'comment':   ''}
 
-		if qs_key == 'usernames' and ms_value:
-			if ',' in ms_value:
-				raise ValueError("Multiple users not supported ('%s' on task '%s')"%(ms_value, qs_task.code))
-			qs_task.users
-			user = self.db_users.get(ms_value)
-			if not user:
-				raise Exception("Qshot has no user named '%s'"%ms_value)
+		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
+			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
 
 		self.changes.append(change)
 
-##		if qs_key=='usernames':
-##			if ms_value and db_value:
-##				change.update({'old_value': db_value,
-##			                   'new_value': ''})
-##				self.changes.append(change)
-##				change = change.copy()
-##
-##				return change
-##			elif ms_value:
-##				#user = resolve_entity('User', ms_value, records=self.db_users)
-##				user = self.db_users.get(ms_value)
-##				if not user:
-##					raise Exception("qShot has no user named '%s'"%ms_value)
-##				if not db_value or user != db_value[0]:
-##					change.update({'old_value': db_value,
-##				                   'new_value': [user]})
-##					self.changes.append(change)
-##					return change
-##			return None
-##
-####		if direction == 'ms>db' and ms_key=='Time':
-####			change.update({'old_value': None,
-####		                   'new_value': ms_value,
-####		                   })
-####			self.changes.append(change)
-##		if direction == 'ms>db' and ms_value != db_value:
-##			change.update({'old_value': db_value,
-##		                   'new_value': ms_value})
-##			self.changes.append(change)
-##			return change
-##		else:
-##			return None
+	def _sync_users(self, direction, ms_value, qs_task, qs_value):
+		if direction=='to_ms':
+			if ',' in ms_value:
+				print("ERROR: Multiple users not supported ('%s' on task '%s')" % (ms_value, qs_task.code))
+				return 1
+
+			if not qs_value:
+				if SKIP_EMPTY and ms_value != '':
+					return ''
+				else:
+					return 2
+			else:
+				db_user = users_by_shortname.get(qs_value)
+
+				if db_user:
+					if ms_value == db_user.ms_project_name:
+						return 3
+					else:
+						return db_user.ms_project_name
+				else:
+					print 'MISSING USER', ms_value
+					return 4
 
 
 	def savepoint(self):
@@ -435,20 +453,34 @@ class MsToQshot(TaskList):
 		self.savepoint()
 		daterstr = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 
-##		if self.entity_type=='Shot':
-##			# not sue waht all tat assset saving stuff is good for
-##			return
+		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
+		changes_by_task['all'] = []
+		for entry in self.changes:
+			entry2 = entry.copy()
+##			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
+##				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
+##				#if entry2['ms_value'] is not None:
+##				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
+##				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
+			changes_by_task['all'].append(
+		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry2))
+			changes_by_task[entry2['qs_key']].append(changes_by_task['all'][-1])
+		#print '\n'.join(changes_by_task)
+		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
+			print '\n', '-' * 80
+			print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
+			print '\n'.join(changes_by_task[qs_key])
+		print '\n'.join(changes_by_task['all'])
 
-##		for entry in self.changes:
-##			taskchanges.setdefault(entry['qshot_task_name'], [])
-##			taskchanges[entry['qshot_task_name']].append(entry)
 
-		ta = {}
+
 		for i, entry in enumerate(self.changes):
-			ms_task, ms_key, qs_value = entry['ms_task'], entry['ms_key'], entry['qs_value']
+			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
+			#if ms_key == 'ResourceNames':
+			#	qs_value
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
-				qs_value = self.days_to_minutes(qs_value)
-			setattr(ms_task.obj, ms_key, 450)
+				ms_value = self.days_to_minutes(ms_value)
+			setattr(ms_task.obj, ms_key, ms_value)
 			#pikk = ms_task.obj.ActualWork
 			#ms_task.obj.__setattr__('ActualWork', 3600)
 			#getattr(ms_task, entry[ms_key], qs_value)

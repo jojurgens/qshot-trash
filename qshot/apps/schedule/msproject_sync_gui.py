@@ -202,9 +202,10 @@ class ChangeList(QtGui.QMainWindow):
 		                 'comment': 155,
 		                 'ms_key': 101,
 		                 'ms_task_name': 163,
-		                 'ms_value': 142,
+		                 'ms_value': 100,
+		                 'ms_value_old': 100,
 		                 'qs_key': 63,
-		                 'qs_value': 126,
+		                 'qs_value': 100,
 		                 'qshot_task_name': 163,
 		                 'step': 50}
 
@@ -217,7 +218,8 @@ class ChangeList(QtGui.QMainWindow):
 	        ('ms_key',          '', 'str', False),
 	        ('qs_key',          '', 'str', True),
 	        ('qs_value',        '', 'str', True),
-	        ('ms_value',        '', 'str', True),
+	        ('ms_value_old',    '', 'str', True),
+	        ('ms_value',        'Ms Value New', 'str', True),
 	        ('comment',         '', 'str', True)
 	        ]:
 			if not name:

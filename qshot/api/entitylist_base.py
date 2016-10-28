@@ -1077,7 +1077,7 @@ class EntityList(_List_BaseClass, _basebase):
 				for k in data.keys():
 					data[k] = sorted(data[k], key=lambda x: x[sort_by])
 		else:
-			if sort_by:
+			if sort_by not in (None,'','code'):
 				warnings.warn("The 'sort_by' argument is only used when 'use_list' is True")
 			if len(self.collate(key)) != len(set(self.collate(key))):
 				raise KeyError("More than one entity in list has same value for key '%s'. Pass 'use_list=True' for that to work." % key)
