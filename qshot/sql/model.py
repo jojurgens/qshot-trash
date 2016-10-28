@@ -4,7 +4,7 @@ __all__ = ['NOT', 'OR', 'TABLES', 'TASKABLE_ENTITIES', 'Version', 'DeclarativeBa
            'Activity', 'Asset', 'Assetfile', 'Audiofile', 'Computer', 'Config', 'Media',
            'Movie', 'Note', 'Playlist', 'Playlistentry', 'Project', 'ProjectFile',
            'PublishEvent', 'Recipient', 'Reply', 'Retired', 'Scene', 'Sequence', 'Shot',
-           'Shotgroup', 'Take', 'Task', 'User', 'Versionfiles', 'commit']
+           'Shotgroup', 'Take', 'Task', 'User',  'commit']
 
 
 """
@@ -1451,20 +1451,20 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
-class Versionfiles(DeclarativeBase):
-	__tablename__ = 'Versionfiles'
-	id = sq.Column(sq.Integer, primary_key=True)
-	path_root = sq.Column(sq.String(128), default='')
-	path_base = sq.Column(sq.String(256), default='')
-	code      = sq.Column(sq.String(128), default='')
-	created   = sq.Column(sq.DateTime)
-	modified  = sq.Column(sq.DateTime)
-	filetype  = sq.Column(sq.String(16), default='')
-	size      = sq.Column(sq.Integer)
-	size_mb   = sq.Column(sq.Float)
-	last_seen = sq.Column(sq.DateTime)
-
-sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
+##class Versionfiles(DeclarativeBase):
+##	__tablename__ = 'Versionfiles'
+##	id = sq.Column(sq.Integer, primary_key=True)
+##	path_root = sq.Column(sq.String(128), default='')
+##	path_base = sq.Column(sq.String(256), default='')
+##	code      = sq.Column(sq.String(128), default='')
+##	created   = sq.Column(sq.DateTime)
+##	modified  = sq.Column(sq.DateTime)
+##	filetype  = sq.Column(sq.String(16), default='')
+##	size      = sq.Column(sq.Integer)
+##	size_mb   = sq.Column(sq.Float)
+##	last_seen = sq.Column(sq.DateTime)
+##
+##sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
 
 
 class Retired(_b.EntityBase, DeclarativeBase):
@@ -1661,7 +1661,7 @@ TABLES = {
     'PublishEvent': PublishEvent,
     'Media':  Media,
     'Version': Version,
-    'Versionfiles': Versionfiles,
+    #'Versionfiles': Versionfiles,
     'Retired': Retired,
     'Activity': Activity,
 }
