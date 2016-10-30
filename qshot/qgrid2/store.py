@@ -74,6 +74,8 @@ class RowStore(object):
 
 	def sort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
+		if len(self.items)==1:
+			return
 		args = locals().copy()
 		del(args['self'], args['parent'])
 		del(numcol, direction, is_summary_column, sortConfigRefactoring)
@@ -89,9 +91,10 @@ class RowStore(object):
 ##			items = parent.childItems # recurse here
 ##			assert parent.childItems == self.items
 			if len(self.items) == 1:
-				return self.items
+				raise Exception('Cant sort just one row')
 
 			sortDict = {}
+			PENIS = 0
 			for i, item in enumerate(self.items): # i,item = 0, items[0]
 				#if isinstance(item, qgrid_model.GroupItem):
 				#	return self.sort(self, parent, numcol, direction
@@ -105,10 +108,13 @@ class RowStore(object):
 					# task sort TODO: improve this
 					if args['sortConfigRefactoring'].get('taskSort') in (None, 'status'):
 						value = cell.get_sort_value('status', '')
+						PENIS = 1
 					else:
 						value = cell.get_sort_value('assignees', '')
+						PENIS = 2
 				else:
 					value = cell.get('value_sort', cell.value)
+					PENIS = 3
 
 					if column['name'] == 'version_latest' and value is None: # hach hack hack
 						raise Exception("value = ''")
@@ -117,8 +123,10 @@ class RowStore(object):
 				if isinstance(value, basestring):
 					# sort strings lowercase
 					value = value.lower()
+					PENIS = 4
 				elif value in ([],{},()):
 					value = ''
+					PENIS = 5
 				elif isinstance(value, (list, tuple)):
 					raise Exception('SORT VALUE IS LIST')
 				elif isinstance(value, dict):
@@ -127,17 +135,21 @@ class RowStore(object):
 						# some kind of goddamn bug here - FilmStripCell.friendly_sort_hack
 						# not called yet. At least known to happen when loading MANY versions
 						value = row[args['numcol']].friendly_sort_hack()
+						PENIS = 6
 					else:
 						try:
 							raise Exception('SORT VALUE IS DICT IS DICT')
 						except:
 							value = 'faen i helvete'
+							PENIS = 7
 				elif isinstance(value, (dt.date, dt.datetime)):
 					# Just convert date and datetime to str - which is a pretty ugly hack,
 					# but otherwise we just get problems if mixing date and datetime,
 					# or if some of the values are None
 					value = str(value)
+					PENIS = 8
 				elif value is None:
+					PENIS = 9
 					pass
 				elif not isinstance(value, (type(None), int, long, float)):
 					#value = unicode(value)
@@ -145,11 +157,11 @@ class RowStore(object):
 				                    % str(type(value)).split("'")[1])
 
 				sortDict[value, i] = item
-			return sortDict
+			return sortDict, PENIS
 		#-----------------------------------------------------------------------
 
 
-		sortDict = _sortRows(self, args, column)
+		sortDict, PENIS = _sortRows(self, args, column)
 
 		keys = sorted(sortDict.keys())
 		if args['direction'] == Qt.DescendingOrder:
