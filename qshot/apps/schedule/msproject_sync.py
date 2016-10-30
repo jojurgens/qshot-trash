@@ -27,8 +27,8 @@ SYNC_COLUMNS = [
     # ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
     # ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
     # ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
-    # ('to_ms',    'status',     'Text6',        'Status',        'status'),
-    # ('both',     'priority',   'Priority',     'Priority',      'prio'),
+    ('to_ms',    'status',     'Text6',        'Status',        'status'),
+    ('both',     'priority',   'Priority',     'Priority',      'prio'),
     ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
     #('to_ms',    'id',         'WBS'),
@@ -301,6 +301,8 @@ class MsToQshot(TaskList):
 				##                    'new_value': duration
 				##                    })
 		self.changes = sorted(self.changes, key=lambda x: x['qshot_task_name'])
+		for i, change in enumerate(self.changes):
+			change[i] = i
 ##		for c in self.changes:
 ##			print c['ms_task'].code, c['qs_task'].code
 
@@ -444,10 +446,11 @@ class MsToQshot(TaskList):
 		return days * 60 * 7.5
 
 
-	def sync_to_project(self):
+	def sync_to_project(self, columns=None):
 		tm = time.time()
 		import qshot.api as api
 		print 'GO_BABY_GO'
+		columns = columns or [x[1] for x in SYNC_COLUMNS]
 		taskchanges = odict()
 		TASKS = []
 		self.savepoint()
@@ -456,6 +459,8 @@ class MsToQshot(TaskList):
 		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
 		changes_by_task['all'] = []
 		for entry in self.changes:
+			if entry['qs_key'] not in columns:
+				continue
 			entry2 = entry.copy()
 ##			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
 ##				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)

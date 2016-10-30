@@ -82,6 +82,7 @@ class ChangeList(QtGui.QMainWindow):
 		butt2.setStyleSheet(guiconfig.blueButton)
 		butt2.setIcon(qicons.launcher.film_clapper_black.QIcon)
 		butt2.clicked.connect(lambda: self.save('ms_to_qs'))
+		butt2.setEnabled(False)
 
 		self._guiStuff['buttonLayout'] = lay2 = QtGui.QHBoxLayout()
 		lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
@@ -165,13 +166,14 @@ class ChangeList(QtGui.QMainWindow):
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
-		checkBoxData = [{'code':x[0],
+		checkBoxData = [{'code':x[1],
 		                 'name': x[3],
 		                 'checked': True,
 		                 'shorttext': x[4]}
 		                for x in msproject_sync.SYNC_COLUMNS]
 		self.filterCombo = checkBoxCombo2015.setup(self, checkBoxData)
 		self.filterCombo.setMinimumWidth(220)
+		self.filterCombo.checkStateChanged.connect(lambda *x: self.filterRows())
 		layout.addWidget(self.filterCombo)
 
 ##		self.filterBoxes = {}
@@ -209,18 +211,20 @@ class ChangeList(QtGui.QMainWindow):
 		                 'qshot_task_name': 163,
 		                 'step': 50}
 
-		for code, name, typ, width in [
-	        ##('attribute',       '', 'str', True),
-	        ##('direction',       '', 'str', False),
-	        ('ms_task_name',    '', 'str', False),
-	        ('qshot_task_name', '', 'str', False),
-	        ('step',            '', 'str', False),
-	        ('ms_key',          '', 'str', False),
-	        ('qs_key',          '', 'str', True),
-	        ('qs_value',        '', 'str', True),
-	        ('ms_value_old',    '', 'str', True),
-	        ('ms_value',        'Ms Value New', 'str', True),
-	        ('comment',         '', 'str', True)
+		for code, name, typ, editable, hidden in [
+	        ('id',              '', 'str', False, True),
+	        ('attribute',       '', 'str', False, True),
+	        #('direction',      '', 'str', False),
+	        ('ms_task_name',    '', 'str', False, False),
+	        ('qshot_task_name', '', 'str', False, False),
+	        ('step',            '', 'str', False, False),
+	        ('ms_key',          '', 'str', False, False),
+	        ('qs_key',          '', 'str', False, False),
+	        ('qs_value',        '', 'str', True,  False),
+	        ('ms_value_old',    '', 'str', False, False),
+	        ('ms_value',        'Ms Value New',
+		                            'str', True,  False),
+	        #('comment',         '', 'str', False, False)
 	        ]:
 			if not name:
 				name = '' + ' '.join([x.capitalize() for x in code.split('_')])
@@ -229,7 +233,8 @@ class ChangeList(QtGui.QMainWindow):
 		        'nicename': name,
 		        'name': name,
 		        'datatype': typ,
-		        'hidden': code == 'attribute',
+		        'hidden': hidden,
+		        'editable': editable,
 		        'width': column_widths.get(code, 50)
 		    })
 
@@ -350,6 +355,7 @@ class ChangeList(QtGui.QMainWindow):
 		super(ChangeList, self).keyPressEvent(event)
 
 	def save(self, direction):
+
 		if direction == 'qs_to_ms':
 			message = ('This will update the currently open Microsoft Project '
 			           'file with values from Qshot. Are you sure you want to continue?')
@@ -364,7 +370,7 @@ class ChangeList(QtGui.QMainWindow):
 			return
 
 		tm = time.time()
-		result = self.tasklist.save(direction)
+		result = self.tasklist.sync_to_project()
 		tm = time.time()-tm
 
 		#message = 'Updated %i tasks in %i seconds' % (len(result), tm)
