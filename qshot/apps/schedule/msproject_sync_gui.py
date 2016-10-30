@@ -87,6 +87,13 @@ class ChangeList(QtGui.QMainWindow):
 		self._guiStuff['buttonLayout'] = lay2 = QtGui.QHBoxLayout()
 		lay2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 		                               QtGui.QSizePolicy.Minimum))
+
+		import qshot.lib.debug as debug
+		wingButton = debug.build_wing_button(self)
+		reloadButton = debug.build_reload_button(self)
+
+		lay2.addWidget(wingButton)
+		lay2.addWidget(reloadButton)
 		lay2.addWidget(butt1)
 		lay2.addWidget(butt2)
 

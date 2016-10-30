@@ -1,6 +1,19 @@
 import os, sys, time
 
+"""
+maintenace.py:
 
+cleanup_task_users
+cleanup_projectname
+task_set_note_count
+task_set_thumbnail_asset
+task_set_thumbnail_shot
+note_set_thumbnail
+note_set_links
+update_sequence_summaries
+version_set_shotseqname
+__find_dupe_tasks
+"""
 COMMANDS = [
     #'refresh_takes_in_progress',
     'cleanup_projectname', # fast
@@ -9,12 +22,13 @@ COMMANDS = [
 
 PROJECT_COMMANDS = [
     'cleanup_task_users',
-    'update_sequence_summaries',
-    'note_set_thumbnail',
-    'note_set_links', # slow
     'task_set_thumbnail_asset',
     'task_set_thumbnail_shot',
-    'version_set_shotseqname', # fuck slow
+    'note_set_thumbnail',
+    'note_set_links', # slow
+    'update_sequence_summaries',
+    'version_set_shotseqname',# fuck slow
+    'set_seq_tasks',
 ]
 
 

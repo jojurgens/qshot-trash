@@ -68,4 +68,5 @@ if __name__=='__main__':
 	go_baby('odd')
 	go_baby('olsenbanden_2016')
 	go_baby('hakkebakke')
+	go_baby('solan3')
 	print 'Done'

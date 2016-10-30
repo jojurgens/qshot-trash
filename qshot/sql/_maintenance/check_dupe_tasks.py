@@ -13,7 +13,7 @@ import qshot.sql.model as m
 
 if __name__=='__main__':
 	check_dupes = db.execute(("SELECT COUNT(CODE), CODE FROM  task "
-	                           "WHERE projectname='knutsen' AND LINK_TYPE='Shot' "
+	                           "WHERE projectname='elias' AND LINK_TYPE='Shot' "
 	                           "AND shot_id IS NOT NULL "
 	                           "GROUP BY CODE"))
 	dupes = []

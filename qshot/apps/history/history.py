@@ -40,8 +40,8 @@ class TaskHistory(QtGui.QWidget):
 		self.TASK_ID = None
 		self.projectname = projectname
 
-		widget = QtGui.QWidget(self)
-		self._layout = QtGui.QVBoxLayout(widget)
+		#widget = QtGui.QWidget(self)
+		self._layout = QtGui.QVBoxLayout(self)
 		self.setLayout(self._layout)
 		#self.setCentralWidget(widget)
 		self.build()

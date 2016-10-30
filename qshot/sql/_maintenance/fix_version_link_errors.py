@@ -1,7 +1,8 @@
 from qshot.api import find, execute, batch_update
 
 if __name__=='__main__':
-	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired FROM Version WHERE retired=0')
+	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired'
+	                  ' FROM Version WHERE retired=0 AND project_id != 869')
 	seqs = execute('SELECT id,projectname,project_id,code,retired FROM Sequence')
 	shots = execute('SELECT id, projectname,sequence_id,project_id, code,retired FROM Shot')
 	#versions = dict((x['id'],x) for x in versions)
@@ -12,6 +13,7 @@ if __name__=='__main__':
 	MISMATCH2 = []
 	VERSION_NO_SHOT = []
 	PROJECT_MISMATCH = []
+	SHOTS_NO_SEQ = []
 	TOTALFUCK = {'version_shot__Project_mismatch':[],
 		         'version_seq__Project_mismatch':[], }
 

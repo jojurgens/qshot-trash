@@ -184,7 +184,7 @@ class CheckBoxCombo(QComboBox):
 		self.__debug2('')
 		checked = [item for item in self.children if item.checkState()]
 		return checked
-
+	checkedItems = getCheckedItems
 
 	def getCheckedData(self, key=''):
 		self.__debug2('')
@@ -198,6 +198,7 @@ class CheckBoxCombo(QComboBox):
 			#return [item.DATA[key] for item in items
 			#        if not hasattr(item.DATA, 'silly_billy')]
 		return [item.DATA for item in items]
+	checkedData = getCheckedData
 
 
 	def addItems(self, data):
@@ -528,38 +529,39 @@ class _LineEdit(QtGui.QLineEdit):
 
 		if notEnough(font, text):
 			# first removing spaces and similar between words
-			for i,w in enumerate(words):
-				words[i] = w.replace(' ','').replace('-','').replace('_','')
-				text = ','.join(words)
+			##for i,w in enumerate(words):
+			words = [w.replace(' ','').replace('-','').replace('_','')
+			         for w in words]
+			text = ','.join(words)
+
+			if notEnough(font, text):
+				# reduce font size
+				font.setPointSize(7)
+				self.setFont(font)
 
 				if notEnough(font, text):
-					# reduce font size
-					font.setPointSize(7)
-					self.setFont(font)
+					# lowercase
+					words = [w.lower() for w in words]
 
 					if notEnough(font, text):
-						# lowercase
-						words = [w.lower() for w in words]
+						# remove the letter A
+						words = [w[0]+w[1:].replace('a','') for w in words]
+						text = ','.join(words)
 
 						if notEnough(font, text):
-							# remove the letter A
-							words = [w[0]+w[1:].replace('a','') for w in words]
+							# remove E
+							words = [w[0]+w[1:].replace('e','') for w in words]
 							text = ','.join(words)
 
 							if notEnough(font, text):
-								# remove E
-								words = [w[0]+w[1:].replace('e','') for w in words]
+								# remove O
+								words = [w[0]+w[1:].replace('o','') for w in words]
 								text = ','.join(words)
 
 								if notEnough(font, text):
-									# remove O
-									words = [w[0]+w[1:].replace('o','') for w in words]
+									# Remove I
+									words = [w[0]+w[1:].replace('i','') for w in words]
 									text = ','.join(words)
-
-									if notEnough(font, text):
-										# Remove I
-										words = [w[0]+w[1:].replace('i','') for w in words]
-										text = ','.join(words)
 		self.setText(text)
 		print 'setText', round(time.time()-tm, 3)
 
@@ -682,8 +684,8 @@ def comboDemo(parent, data):
 
 if __name__ == "__main__":
 	DINGBATS = [{'name': 'Bobby Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
-		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben'},
-		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil'},
+		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
+		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]
 	qshot.loggers.register_logger('bobby bang boom').debug('CLEAR_LOGVIEW')
 	comboDemo(None, DINGBATS)

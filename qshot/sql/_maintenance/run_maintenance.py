@@ -164,11 +164,13 @@ if __name__=='__main__':
 ##		maint.solan_set_master()
 
 
-##	if 'set_seq_tasks' in what:# or what==['all']:
-##		import qshot.sql._maintenance.set_seq_tasks as set_seq_tasks
-##		projectname = what[1]
-##		#LOG('set_seq_tasks: '+projectname)
-##		set_seq_tasks.run(projectname)
+	if 'set_seq_tasks' in what:# or what==['all']:
+		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
+		projectname = what[1]
+		if projectname=='solan3':
+			print 'No seq tasks on solan3 yet'
+		#LOG('set_seq_tasks: '+projectname)
+		set_seq_tasks2.run(projectname)
 
 ##	if 'refresh_takes_in_progress' in what:
 ##		import qshot.apps.sm_footage.refresh_take_data as refresh
