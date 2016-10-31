@@ -2,12 +2,15 @@ import datetime as dt
 
 def SmSidebar__getClearableComboFilters(self, entries):
 	entries_cleaned = []
+	puppet_count = None
 	if entries:
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
-			# hugo's happy refactor
-			if entry[1] in ('is', 'contains'):
+			if entry[0]=='sm_puppet_count':
+				puppet_count = entry
+			# hugo's happy refactor (no idea what it was)
+			elif entry[1] in ('is', 'contains'):
 				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
 					assets_contains.extend(entry[2])
 				else:
@@ -23,7 +26,7 @@ def SmSidebar__getClearableComboFilters(self, entries):
 		if assets_not_contains:
 			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
 	#print '\n'.join(map(str, entries_cleaned))
-	return entries_cleaned
+	return entries_cleaned, puppet_count
 
 
 

@@ -133,10 +133,10 @@ class Project(_b.EntityBase, DeclarativeBase):
 		return value
 
 	@sq.orm.validates('fps')
-	def _validate_fps(self, key, value): 
+	def _validate_fps(self, key, value):
 		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('size')
-	def _validate_size(self, key, value): 
+	def _validate_size(self, key, value):
 		return self._validate_int(key, value, set_zero_to_none=True)
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
@@ -690,6 +690,8 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 			value = None
 		return value
 
+
+
 ##	@sq.orm.validates('shotgroup_id')
 ##	def _validate_shots(self, key, value):
 ##		import qshot.scratch
@@ -1206,7 +1208,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		bid_days    = value if key=='bid_days'    else (self.bid_days or 0)
 		days_adjust = value if key=='days_adjust' else (self.days_adjust or 0)
 		worked      = value if key=='worked'      else (self.worked or 0)
-		self.remaining = (bid_days + days_adjust) - worked	
+		self.remaining = (bid_days + days_adjust) - worked
 		return value
 
 	@sq.orm.validates('step')

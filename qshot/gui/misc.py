@@ -291,6 +291,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()
+
 		self.addSeparator()
 
 		fontMenu = FontSizeMenu(self)
@@ -380,7 +381,6 @@ class ConfigMenu(QtGui.QMenu):
 
 
 
-
 class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent, MEGA):
 		super(DebugMenu, self).__init__(parent)
@@ -392,6 +392,14 @@ class DebugMenu(QtGui.QMenu):
 		submenu.setTearOffEnabled(True)
 
 		parent.addAction(submenu.menuAction())
+
+
+		qth.makeAction(submenu, 'Run Database Maintenance',
+		               lambda *x: parent.signal_command.emit('run_database_maintenance',
+		                                                     {'caller': 'shot toolbar'}),
+		               qicons.icons.medicine)
+		submenu.addSeparator()
+
 		qth.makeAction(submenu, 'Page Test',
 		               lambda: runPageTest(parent.parent()))
 

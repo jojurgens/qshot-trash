@@ -181,6 +181,9 @@ class Application(object):
 		#self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
 
+	def run_database_maintenance(self, *args, **kwargs):
+		import qshot
+		os.startfile(qshot.ROOT + '/sql/_maintenance/maintenance_2_6_x.py')
 
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""

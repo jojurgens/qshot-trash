@@ -109,6 +109,14 @@ def before_insert(mapper, connection, target):
 	"""
 
 	if isinstance(target, EventLog):
+		"""
+		if target.project_id==1000\
+		   and target.attribute_name=='assets' \
+		   and target.ENTITY.__tablename__=='Shot'\
+		   and target.PARENT_ENTITY.__tablename__=='Asset':
+			# This SERIOUSLY belongs somewhere else, but I couldnt figure it out
+			set_puppet_count(target.ENTITY)
+		"""
 		return
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
@@ -234,6 +242,10 @@ def set(target, new_value, old_value, initiator):
 	return new_value
 
 
+def __set_puppet_count(shot):
+	count = len([x for x in shot.assets if x.type.lower()=='char'])
+	if count != shot.sm_puppet_count:
+		shot.sm_puppet_count = count
 
 def append(target, value, initiator):
 	if NO_EVENTS2:

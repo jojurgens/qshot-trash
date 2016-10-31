@@ -213,9 +213,9 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		                       hidden = not SOLAN2,
 ##		                       progressBar=False),
 
-		    ('lut',           '',              'str',   True,   {'hidden':  not SM,
-		                                                         'private': not SM,
-		                                                         'columnGroup': 'Vfx'}),
+##		    ('lut',           '',              'str',   True,   {'hidden':  not SM,
+##		                                                         'private': not SM,
+##		                                                         'columnGroup': 'Vfx'}),
 ##		    ('sm_anim2',     'Anim 2',         'bool',  True,   {'hidden':  True,
 ##		                                                         'private': not SOLAN2,
 ##		                                                         'columnGroup': 'Offline'}),
@@ -383,7 +383,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	def add_sm_columns(self, SM, SOLAN2): #
 		for code in (
 		    #'sm_puppet',
-		    #'sm_puppet_count',
+		    'sm_puppet_count',
 		    'sm_anim',
 		    'sm_set',
 		    #'sm_prop_anim',
@@ -416,10 +416,10 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 				cellClass = [None, ListOfThings][code in
 			                    ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
-				hidden = code not in ('sm_puppet','sm_puppet_count',)
+				#hidden = code not in ('sm_puppet','sm_puppet_count',)
 				self._columns_config.append([code, name, datatype, True,
 			                                 {'private': not SM,
-			                                  'hidden': hidden,
+			                                  'hidden': True,
 			                                  'wordwrap': code in ('sm_puppet',),
 			                                  'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                                  #'cellContextMenu': contextmenus.get(code),

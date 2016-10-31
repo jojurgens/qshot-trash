@@ -377,11 +377,13 @@ def relational_clause(entity_type, shot_query, condition):
 def shotdata_get_filters(self, caller):
 	import qshot.qt.qthelpers as qth
 	if 1:
-		entries = self._getClearableComboFilters()
+		entries, puppet_count = self._getClearableComboFilters()
 		if entries \
 		   and caller not in ('has_filters','save_settings>setToolTip'):
 			# should have and/or toggle here
 			entries = m2m_query_hack(entries, self._project_id)
+		if puppet_count:
+			entries.append(puppet_count)
 
 		searchText = self.textSearch.text()
 		if searchText:
