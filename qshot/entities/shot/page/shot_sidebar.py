@@ -386,6 +386,7 @@ class Box_FilterRows(sidebar_box2.Box):
 		height = len(values)*14
 		if height > 666:
 			height = 666
+		combo.setFixedWidth(170)
 		combo.view().setMinimumHeight(height)
 		combo.currentIndexChanged.connect(lambda *x: self.onChanged())
 		return combo
