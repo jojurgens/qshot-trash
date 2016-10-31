@@ -1159,6 +1159,7 @@ class Task(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	duration    = sq.Column(sq.Float, nullable=True)
 	priority    = sq.Column(sq.Integer, default=0)
 	bid_days    = sq.Column(sq.Float, nullable=True)
+	days_adjust = sq.Column(sq.Float, nullable=True)
 	remaining   = sq.Column(sq.Float, nullable=True)
 	duration_str=sq.Column(sq.String(32))
 	worked      = sq.Column(sq.Float, nullable=True)

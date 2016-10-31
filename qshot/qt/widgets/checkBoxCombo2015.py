@@ -493,7 +493,7 @@ class _LineEdit(QtGui.QLineEdit):
 
 
 	def setFittableText(self, values, separator=', '):
-		"""Hacky setText method that will try to sequeeze as much text as
+		"""Hacky setText method that will try to squeeze as much text as
 		possible into the lineEdit - by reducing the font size, removing spaces,
 		and then removing more and more vowels until the whole thing becomes
 		unreadable."""
@@ -620,11 +620,13 @@ class Bobby:
 
 
 def setup(parent, data):
-	data = map(Bobby, data)
+	if data:
+		data = map(Bobby, data)
 	combo = CheckBoxCombo(parent, None)#, completion=True)
 	lineEdit = _LineEdit(parent)
 	combo.setLineEdit(lineEdit)
-	combo.addItems(data)
+	if data:
+		combo.addItems(data)
 	return combo
 
 def comboDemo(parent, data):

@@ -16,8 +16,10 @@ import qshot
 from qshot import __version__
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.icons2 as qicons
+import qshot.lib.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import qshot.configg.gui as guiconfig
+import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.pathWidget2 as pathWidget2
 from qshot.apps.history import TaskHistory
 import msproject_sync
@@ -153,7 +155,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		def _add_checkbox(label, checked=True):
 			cb = QtGui.QCheckBox(label+'  ')
-			cb.clicked.connect(self.filterRows)
+			cb.clicked.connect(self._loadFilteredRows)
 			cb.setChecked(checked)
 			return cb
 
@@ -172,15 +174,26 @@ class ChangeList(QtGui.QMainWindow):
 		layout.addWidget(self.whatCombo)
 		self.whatCombo.currentIndexChanged.connect(self.load)
 
+		self.reloadButton = qtw.PushButton(self,
+		                                   icon=ima.icon('reload'),
+		                                   flat=True,
+		                                   clicked=self.load,
+		                                   fixedSize=None)
+		layout.addWidget(self.reloadButton)
+
 		layout.addWidget(QtGui.QLabel('    Show: '))
 		checkBoxData = [{'code':x[1],
 		                 'name': x[3],
 		                 'checked': True,
 		                 'shorttext': x[4]}
 		                for x in msproject_sync.SYNC_COLUMNS]
-		self.filterCombo = checkBoxCombo2015.setup(self, checkBoxData)
+		self._filterCombo_setData_afterShow = checkBoxData
+		self.filterCombo = checkBoxCombo2015.setup(self, None)
 		self.filterCombo.setMinimumWidth(220)
-		self.filterCombo.checkStateChanged.connect(lambda *x: self.filterRows())
+		#QtGui.QApplication.pr
+		checkBoxData = map(checkBoxCombo2015.Bobby, checkBoxData)
+		self.filterCombo.addItems(checkBoxData)
+		self.filterCombo.checkStateChanged.connect(lambda *x: self._loadFilteredRows())
 		layout.addWidget(self.filterCombo)
 
 ##		self.filterBoxes = {}
@@ -192,7 +205,11 @@ class ChangeList(QtGui.QMainWindow):
 		self.f_text.setPlaceholderText('Search...')
 		self.b_search = QtGui.QPushButton('Search')
 		self.b_search.setToolTip('Search task name/values')
-		self.b_search.clicked.connect(self.filterRows)
+		self.b_search.clicked.connect(self._loadFilteredRows)
+		self.f_text.hide()
+		self.b_search.hide()
+		layout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		                                 QtGui.QSizePolicy.Minimum))
 
 		layout.addWidget(self.f_text)
 		layout.addWidget(self.b_search)
@@ -246,10 +263,16 @@ class ChangeList(QtGui.QMainWindow):
 		    })
 
 		self.grid = Controller(None,
-	                      lazy = False,
-	                      name = 'qshot_eventlog',
-	                      app_id = ['qshot', 'eventlog'],
-	                      columnConfig = columns)
+		                       classes = {
+		                           'GridContextMenuX': ViewContextMenu,},
+		                       lazy = False,
+		                       name = 'qshot_eventlog',
+		                       app_id = ['qshot', 'eventlog'],
+		                       columnConfig = columns)
+		def signal_command(what, x):
+			if what=='sync_to_project':
+				self.save(direction='qs_to_ms', selectedOnly=True)
+		self.grid.signal_command_view.connect(signal_command)
 
 	def load(self, *x):
 		what = self.whatCombo.currentText()
@@ -284,8 +307,8 @@ class ChangeList(QtGui.QMainWindow):
 
 		data = []
 		for change in self.tasklist.changes:
-			row = change.copy()
-			data.append(row)
+			#row = change.__s
+			data.append(change)
 ##			if row['qs_key']=='users' and not isinstance(row['new_value'], basestring):
 ##				if row['old_value']:
 ##					row['old_value'] = row['old_value'][0]['name']
@@ -308,7 +331,7 @@ class ChangeList(QtGui.QMainWindow):
 
 		self.data = data
 		#self.grid.updateView(data)
-		self.filterRows()
+		self._loadFilteredRows()
 
 ##		if self.tasklist.orphan_records_by_step:
 ##			text = []
@@ -320,49 +343,38 @@ class ChangeList(QtGui.QMainWindow):
 ##		else:
 ##			self.orphans.setPlainText('')
 
-	def filterRows(self, *x):
-##		show_start_date = self.show_start_date.isChecked()
-##		show_due_date   = self.show_due_date.isChecked()
-##		show_duration   = self.show_duration.isChecked()
-##		show_status     = self.show_status.isChecked()
-##		show_user       = self.show_user.isChecked()
-##		text = self.f_text.text()
-##
-##		data = self.data[:]
-##		filtered = []
-##		for row in self.data:
-##			if text:
-##				from qshot.api.shot import shot_searchstring
-##				text = expand_shotname(text.replace('*','%'))
-##				text = text.replace('%','*')
-##				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
-##					        for x in ('qshot_task_name','ms_value','qs_value')]):
-##					continue
-##
-##			if row['qs_key']=='start_date' and show_start_date:
-##				filtered.append(row)
-##			elif row['qs_key']=='due_date' and show_due_date:
-##				filtered.append(row)
-##			elif row['qs_key']=='status' and show_status:
-##				filtered.append(row)
-##			elif row['qs_key']=='users' and show_user:
-##				filtered.append(row)
-##			elif row['qs_key']=='duration' and show_duration:
-##				filtered.append(row)
-##			else:
-##				filtered.append(row)
+	def _loadFilteredRows(self, *x):
+		rows = self.filteredRows()
+		self.grid.updateView(rows)
 
-		self.grid.updateView(self.data)
+	def filteredRows(self):
+		columns = [x.code for x in self.filterCombo.checkedData()]
+		text = self.f_text.text()
 
+		filtered = []
+		for row in self.data:
+			if text:
+				from qshot.api.shot import shot_searchstring
+				text = expand_shotname(text.replace('*','%'))
+				text = text.replace('%','*')
+				if not any([fnmatch.fnmatch(str(row[x]), '*'+text.lower()+'*') \
+					        for x in ('qshot_task_name','ms_value','qs_value')]):
+					continue
+
+			if row['qs_key'] not in columns:
+				continue
+
+			filtered.append(row)
+		return filtered
 
 	def keyPressEvent(self, event):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == keyPress and event.key() in (Qt.Key_Enter, Qt.Key_Return):
-			self.filterRows()
+			self._loadFilteredRows()
 		super(ChangeList, self).keyPressEvent(event)
 
-	def save(self, direction):
 
+	def save(self, direction, selectedOnly=False):
 		if direction == 'qs_to_ms':
 			message = ('This will update the currently open Microsoft Project '
 			           'file with values from Qshot. Are you sure you want to continue?')
@@ -377,7 +389,11 @@ class ChangeList(QtGui.QMainWindow):
 			return
 
 		tm = time.time()
-		result = self.tasklist.sync_to_project()
+		if selectedOnly:
+			filteredRows = self.grid.selectedData()
+		else:
+			filteredRows = self.filteredRows()
+		result = self.tasklist.sync_to_project(filteredRowsHack=filteredRows)
 		tm = time.time()-tm
 
 		#message = 'Updated %i tasks in %i seconds' % (len(result), tm)
@@ -405,6 +421,14 @@ def main(parent=None, standalone=True):
 		qapp.exec_()
 	else:
 		return gui
+
+import qshot.gui.menus
+class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+
+	def add_items_first(self):
+		self.makeAction('Sync to Project',# % conf.nicename,
+		                lambda *x: self.signal_command.emit('sync_to_project', {}),
+		                icon = qicons.logos.MicrosoftProject.QIcon)
 
 
 if __name__=='__main__':

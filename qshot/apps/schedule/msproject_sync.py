@@ -24,12 +24,18 @@ del(imp, startup)
 
 SYNC_COLUMNS = [
     # direction  qshot         ms key         label    shortlabel
-    # ('both',     'bid_days',   'Work',         'Work/Bid Days', 'work'),
-    # ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
-    # ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
+    #('both',     'bid_days',   'Number1',      'Bid Days',      'bid'),
+    ('both',     'days_adjust','Number2',      'Days Adjust',   'adjust'),
+
+    ('to_ms',    'worked',     'ActualWork',   'Actual Work',   'actual'),
+    ('to_ms',    'remaining',  'RemainingWork','Remaining',     'remain'),
+    #('to_ms',    'bid_days',   'Work',         'Actual Work',   'actual'),
+    ('to_ms',    'bid/adjust',   'Work',        'Work',   'bid'),
+
     ('to_ms',    'status',     'Text6',        'Status',        'status'),
-    ('both',     'priority',   'Priority',     'Priority',      'prio'),
+    #('both',     'priority',   'Priority',     'Priority',      'prio'),
     ('to_ms',    'usernames',  'ResourceNames',  'ResourceNames', 'user'), # qShot Name
+
     #('to_ms',    'asset_id',   'Text1'), # Asset-ID
     #('to_ms',    'id',         'WBS'),
     #('to_ms',    (link_code)     'Name'),
@@ -314,7 +320,12 @@ class MsToQshot(TaskList):
 		if qs_key == 'users':
 			raise Exception("qs_key == 'users'")
 
-		qs_value = qs_task[qs_key]#
+		if qs_key=='bid/adjust':
+			bid = qs_task.bid_days or 0
+			adj = qs_task.days_adjust or 0
+			qs_value = bid + adj
+		else:
+			qs_value = qs_task[qs_key]#
 
 		#if ms_key=='Work':
 		#	ms_value = ms_task.work_days
@@ -377,6 +388,7 @@ class MsToQshot(TaskList):
 
 		self._different[qs_key][qs_task.code] = (ms_value, qs_value)
 		change =  {'atttribute': '%s %s > %s' % (ms_task.Name,ms_key,qs_key),
+		           'entity_type': 'MsSyncEntry',
 		           'ms_task_name': ms_task.Name,
 		           'ms_task_id': ms_task.task_id,
 		           'qshot_task_name': qs_task.code,
@@ -395,7 +407,9 @@ class MsToQshot(TaskList):
 		if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 			change['ms_value_old'] = round(ms_value_old / 60 / 7.5, 2)
 
+		change = ChangeEntry(**change)
 		self.changes.append(change)
+
 
 	def _sync_users(self, direction, ms_value, qs_task, qs_value):
 		if direction=='to_ms':
@@ -446,7 +460,7 @@ class MsToQshot(TaskList):
 		return days * 60 * 7.5
 
 
-	def sync_to_project(self, columns=None):
+	def sync_to_project(self, columns=None, filteredRowsHack=None):
 		tm = time.time()
 		import qshot.api as api
 		print 'GO_BABY_GO'
@@ -458,18 +472,18 @@ class MsToQshot(TaskList):
 
 		changes_by_task = dict((x[1], []) for x in SYNC_COLUMNS)
 		changes_by_task['all'] = []
-		for entry in self.changes:
-			if entry['qs_key'] not in columns:
-				continue
-			entry2 = entry.copy()
+		for entry in filteredRowsHack:
+			#if entry['qs_key'] not in columns:
+			#	continue
+##			entry2 = entry.copy()
 ##			if entry2['ms_key'] in ('ActualWork', 'RemainingWork', 'Work'):
 ##				entry2['ms_value_old'] = round(entry2['ms_value_old'] / 60 / 7.5, 2)
 ##				#if entry2['ms_value'] is not None:
 ##				#	entry2['ms_value'] = round(entry2['ms_value'] / 60 / 7.5, 2)
 ##				#entry['ms_value_old'] = self.days_to_minutes(entry['ms_value_old'])
 			changes_by_task['all'].append(
-		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry2))
-			changes_by_task[entry2['qs_key']].append(changes_by_task['all'][-1])
+		        '{qshot_task_name} - {qs_key}: {ms_value_old} > {ms_value}'.format(**entry))
+			changes_by_task[entry['qs_key']].append(changes_by_task['all'][-1])
 		#print '\n'.join(changes_by_task)
 		for direction, qs_key, ms_key, x, xx in SYNC_COLUMNS:
 			print '\n', '-' * 80
@@ -477,12 +491,15 @@ class MsToQshot(TaskList):
 			print '\n'.join(changes_by_task[qs_key])
 		print '\n'.join(changes_by_task['all'])
 
-
-
-		for i, entry in enumerate(self.changes):
+		for i, entry in enumerate(filteredRowsHack):
 			ms_task, ms_key, ms_value = entry['ms_task'], entry['ms_key'], entry['ms_value']
-			#if ms_key == 'ResourceNames':
-			#	qs_value
+			if ms_key=='Work':
+##				ms_value = entry['qs_task'].bid_days + entry['qs_task'].days_adjust
+				ms_task.obj.Text10 = 'work:'+str(ms_value)
+			if ms_key=='RemainingWork':
+				ms_task.obj.Text11 = 'remaining:'+str(ms_value)
+##			if ms_key == 'ResourceNames':
+##				qs_value
 			if ms_key in ('ActualWork', 'RemainingWork', 'Work'):
 				ms_value = self.days_to_minutes(ms_value)
 			setattr(ms_task.obj, ms_key, ms_value)
@@ -555,6 +572,8 @@ class MsToQshot(TaskList):
 		       % (len(self.changes), len(taskchanges))
 
 
+class ChangeEntry(sdict):
+	pass
 
 def resolve_shot_range(text, seqname=None, shotnames=None):
 	seqname = seqname or text.split('(')[0]
