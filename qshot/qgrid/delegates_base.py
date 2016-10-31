@@ -341,7 +341,7 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			_debug_id = data._rowSourceData.get('ID')
 		else:
 			_debug_id =  'isGroupingRow'
-		_debug_info = self._debug_info()
+
 # 2014-07-12 grouping repair
 ##		if isinstance(data,  dict):
 ##			return None  # grouping trouble #4934

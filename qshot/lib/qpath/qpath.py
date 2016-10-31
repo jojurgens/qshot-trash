@@ -199,7 +199,7 @@ class PathStr(_base):
 		return _base.__new__(class_, newpath)
 
 	def __init__(self, *args, **kwargs):
-		if str(type(args[0])) == "<type 'scandir.DirEntry'>":
+		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
 			self._scandir = args[0]
 		if kwargs:
 			self.__dict__.update(kwargs)
