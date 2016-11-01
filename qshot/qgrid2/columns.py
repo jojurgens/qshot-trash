@@ -376,6 +376,12 @@ class Column(DictMixin):
 		if not self.nicename:
 			self.nicename = self._get_nicename(self.code)
 
+		if self.textColor:
+			if isinstance(self.textColor, (list,tuple)):
+				from qshot.qt.color import Color2
+				self.textColor = Color2(self.textColor)
+
+
 
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])

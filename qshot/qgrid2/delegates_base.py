@@ -128,7 +128,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 				  #'rowHover':        Color2(gridColors['rowHover']),
 				  'rowHover':        Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
 				  'fontColor':       Color2(gridColors['text']).qcolor.toRgb(),
-				  'font_QColor':     Color2(gridColors['text']).qcolor,
+				  'font_QColor':     QtGui.QColor(255,0,255),
 				  'textDimmed':      QtGui.QColor(175,175,175),
 
 				  'rowLightRefactor': Color2(gridColors['rowLight']),
@@ -448,7 +448,13 @@ class BaseDelegate(GridDelegate):
 		height = rect.height()
 
 		painter.save()
-		painter.setPen(self.cachedColors('font_QColor'))
+		if cell.textColor:
+			# this is kinda sucky and should be cleaned up a bit
+			painter.setPen(fontColor)
+		elif fontColor:
+			painter.setPen(fontColor.toRgb())
+		else:
+			painter.setPen(self.cachedColors('font_QColor'))
 
 		#if cell._rowSourceData.get('entity_type')=='Note'\
 		#   and cell._columnConfig['code']=='subject':

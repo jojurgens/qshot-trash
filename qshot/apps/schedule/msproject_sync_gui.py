@@ -261,6 +261,13 @@ class ChangeList(QtGui.QMainWindow):
 		        'editable': editable,
 		        'width': column_widths.get(code, 50)
 		    })
+			from qshot.qt.color import namedColors
+			if code.startswith('qs'):
+				columns[-1]['textColor'] = namedColors.sky_blue_light
+			elif code == 'ms_value_old':
+				columns[-1]['textColor'] = namedColors.lawn_green
+			elif code.startswith('ms'):
+				columns[-1]['textColor'] = namedColors.viridian_light
 
 		self.grid = Controller(None,
 		                       classes = {
