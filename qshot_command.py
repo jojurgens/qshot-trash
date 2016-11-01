@@ -69,7 +69,11 @@ For example: `qshot maya elias`""" % ('    ' + '\n    '.join(mayas))
 
 def main():
 	print sys.argv
-	arg = sys.argv[1]
+	if len(sys.argv)==1:
+		print 'Error: No arguments'
+		arg = ''
+	else:
+		arg = sys.argv[1]
 	if arg in ('swedish_it', 'swedish'):
 		print '\nOh, no!'
 		return
@@ -104,7 +108,7 @@ def main():
 		import webbrowser
 		webbrowser.open_new_tab(arg)
 
-	elif earg in COMMANDS:
+	elif arg in COMMANDS:
 		print "Execute '%s'" % COMMANDS[arg]
 		os.startfile(COMMANDS[arg])
 
