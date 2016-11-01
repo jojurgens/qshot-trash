@@ -119,7 +119,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelWidth = labelText
 		self._labelText = labelText
 		self._labelText = labelText
-		self._checkableCombo = labelText in ('Puppet','Prop')#,'Animator','Unit','Shoot Week')
+		self._checkableCombo = labelText in ('Puppet','Not Puppet','Prop')#,'Animator','Unit','Shoot Week')
 
 		self.setObjectName('%s-ClearableComboWidget' % objectName)
 		self.is_not = False
@@ -220,7 +220,7 @@ class ClearableComboWidget(QtGui.QWidget):
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):#, skipMissing=False):
 		"""This from some stash: Not sure what
-		
+
 		if value:
 			# new style asset combo - 2.5.3: setComboValue bugfix
 			try:

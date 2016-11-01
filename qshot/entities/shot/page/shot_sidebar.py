@@ -566,6 +566,7 @@ class Box_SmShotData(Box_FilterRows):
 			comboWidget = self._buildComboWidget(*entry)
 			comboWidget.combo.view().setMinimumWidth(200)
 
+
 	def entries(self):
 		"""Config for what combos to show in box"""
 		if self._projectname=='elias':
@@ -573,17 +574,20 @@ class Box_SmShotData(Box_FilterRows):
 				['sm_puppet',      'Chars',      ['contains','not_contains'], self.dconfig.PUPPETS2]]
 		else:
 			entries =  [
-				['location',       'Set',         ['is','is_not'],             self.dconfig.SETS2],
-				['sm_puppet',      'Puppet',      ['contains','not_contains'], self.dconfig.PUPPETS2],
-				['sm_prop_anim',   'Prop',        ['contains','not_contains'], self.dconfig.PROPS2],
+				['location',       'Set',         ['is','is_not'],                 self.dconfig.SETS2],
+				['sm_puppet',      'Puppet',      ['contains','not_contains'],     self.dconfig.PUPPETS2],
+				['sm_puppet',      'Not Puppet',  ['not_contains','not_contains'], self.dconfig.PUPPETS2],
+				['sm_prop_anim',   'Prop',        ['contains','not_contains'],     self.dconfig.PROPS2],
 				['sm_puppet_count','Pup. Count',  ['is','is_not'],             map(str, range(0,15))],
 			]
 			#['time_of_day',    'Time of Day', ['is','is_not'],             self.dconfig.TIME_OF_DAY]]
 		return entries # self._add_any_none_to_entries(entries)
 
+
 	def _getClearableComboFilters(self):
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
 		return scratch.SmSidebar__getClearableComboFilters(self, entries)
+
 
 	def get_filters(self, caller='?'):
 		import qshot.api.query_condition as qcond
