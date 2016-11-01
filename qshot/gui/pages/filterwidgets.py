@@ -1,7 +1,7 @@
 import warnings
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-import qshot.qt.widgets.checkBoxCombo2015 as cb
+import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo
 import qshot.qt.qthelpers as qth
 import qshot.loggers as loggers
 import qshot.icons2 as qicons
@@ -39,41 +39,41 @@ class SecretClickLabel(QtGui.QLabel):
 			self.setStyleSheet('')
 
 
-class Bobby:
-	"""Temp hack, gonna refactor"""
-	_none = object
-	def __init__(self, data):
-		if isinstance(data, basestring):
-			data = {'code': data}
-		self.data = data
-		self.code = data['code']
-		if 'name' not in data:
-			self.name = ' '.join([x.capitalize()
-		                          for x in self.code.split('_')])
-		else:
-			self.name = data['name']
-		self.code = data['code']
-		self.icon = None # qicons.arrow.thin_right_8
-		self.checkBox = True
-		self.id = data.get('id')
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	def get(self, key, default=_none):
-		if default != self._none:
-			return self.__dict__.get(key, default)
-		return self.__dict__[key]
-
-
-	def __getstate__(self):
-		# using a class for this is just silly, so when pickling while saving
-		# qsettings, just save the dict
-		data = self.__dict__.copy()
-		data.pop('ITEM', None)
-		data.pop('item', None)
-		data.pop('data', None)
-		return data
+##class Bobby:
+##	"""Temp hack, gonna refactor"""
+##	_none = object
+##	def __init__(self, data):
+##		if isinstance(data, basestring):
+##			data = {'code': data}
+##		self.data = data
+##		self.code = data['code']
+##		if 'name' not in data:
+##			self.name = ' '.join([x.capitalize()
+##		                          for x in self.code.split('_')])
+##		else:
+##			self.name = data['name']
+##		self.code = data['code']
+##		self.icon = None # qicons.arrow.thin_right_8
+##		self.checkBox = True
+##		self.id = data.get('id')
+##
+##	def __getitem__(self, key):
+##		return self.__dict__[key]
+##
+##	def get(self, key, default=_none):
+##		if default != self._none:
+##			return self.__dict__.get(key, default)
+##		return self.__dict__[key]
+##
+##
+##	def __getstate__(self):
+##		# using a class for this is just silly, so when pickling while saving
+##		# qsettings, just save the dict
+##		data = self.__dict__.copy()
+##		data.pop('ITEM', None)
+##		data.pop('item', None)
+##		data.pop('data', None)
+##		return data
 
 
 
@@ -225,11 +225,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
-			# Build a CheckBoxCombo
-			data = map(Bobby, comboValues)
-			combo = cb.CheckBoxCombo(self, data)#, completion=True)
-			lineEdit = cb.MyMagicLineEdit(combo)
-			combo.setLineEdit(lineEdit)
+			combo = checkBoxCombo.setup(self, comboValues)
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
@@ -287,7 +283,7 @@ class ClearableComboWidget(QtGui.QWidget):
 				              blockSignals,
 				              addMissing = False)
 		"""
-		if isinstance(self.combo, cb.CheckBoxCombo):
+		if isinstance(self.combo, checkBoxCombo.CheckBoxCombo):
 			value = value or []
 			words = [x.get('name', x['code']) for x in value]
 			self.combo.setCheckState(words)

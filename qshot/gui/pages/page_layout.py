@@ -23,10 +23,10 @@ _DEBUG_COLORS = False
 if _DEBUG:
 	from qshot.qt.widgets.misc import RotatedLabel
 
-import qshot.qt.color as c
+from qshot.qt.color import namedColors as nc
 _COLORS = {
-    'colors': [c.blue, c.dodger_blue, c.beige, c.blue_medium, c.brown_ochre,
-		       c.burnt_sienna, c.cadet, c.green_dark, c.orchid_dark],
+    'colors': [nc.blue, nc.dodger_blue, nc.beige, nc.blue_medium, nc.brown_ochre,
+               nc.burnt_sienna, nc.cadet, nc.green_dark, nc.orchid_dark],
 	'color_index': 0
 }
 SPACE_ABOVE = 10
