@@ -99,6 +99,12 @@ deleted at some point during production. They will *not* be
 archived on tape"""[1:]
 
 #--------------------------------------------------
+version_duplicate = """
+Create a copy of the selected version and assign it to a shot.
+You may need to edit the Source In/Out values on the new version
+to make it match the parent shot"""[1:]
+
+#--------------------------------------------------
 delete_entity = """
 Remove the selected entities from the database. Files on
 disk are not affected. This can NOT be undone.

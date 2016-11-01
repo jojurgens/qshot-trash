@@ -634,6 +634,21 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	dialogue           = sq.Column(sq.Unicode(1000), nullable=True)
 	dialogue_english   = sq.Column(sq.Unicode(1000), nullable=True)
 
+	_duplicate = {
+	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
+	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
+	                'id','project_id','projectname','retired','shortname','seqname',
+	                'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
+	                'title','updated_at','updated_by_id','updated_by_str',
+	                'xsheet_audio_offset','xsheet_created'],
+	    'merge': ['description','dialogue','dialogue_english','has_dialogue','location',
+	              'path_root','rotate','scene_id','scenename','sched_anim','sched_date',
+	              'sched_dop','sched_unit','shoot_finished','shoot_started','shoot_week',
+	              'shotgroup_id','sm_anim','sm_camera','sm_mattepaint','sm_moco','sm_notes',
+	              'sm_passes','sm_rig','sm_set','sm_vfx','status','tagstr','time_of_day',],
+	    'anytrue': ['vfx_5k','vfx_backdrop','vfx_cg','vfx_chromakey','vfx_comp','vfx_deflicker','vfx_mattepainting','vfx_prep',
+	                'vfx_rigremoval','vfx_roto','vfx_setextension','vfx_tracking']}
+
 	@sq.orm.validates('audio')
 	def _validate_audio(self, key, value):
 		if value in (-1,'-1',None):

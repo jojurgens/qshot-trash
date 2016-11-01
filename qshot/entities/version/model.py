@@ -76,6 +76,13 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 	#_missing_frames = sq.Column(sq.String(2048), info={'join': ','})
 	missing_frameranges = sq.Column(sq.String(1000))
 
+
+	_duplicate = {
+	    'exclude': ['id','created_at','created_by_id','created_by_str',
+	                'updated_at','updated_by_id','updated_by_str',],
+	    'merge': [],
+	    'anytrue': []}
+
 	__debug = qshot.loggers.register_logger('qshot.entities.version.model.Version').debug
 
 
@@ -148,7 +155,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 ##		return value
 
 
-	@sq.orm.validates('shots')
+	@sq.orm.validates('shots') # huh?
 	def _validate_shots(self, key, value):
 		if not self.project and value:
 			if isinstance(value, Shot):
@@ -156,6 +163,23 @@ class Version(_base.EntityBase, _base.DeclarativeBase, _base.ProjectLink_mixin):
 			else:
 				self.project = value[0].project
 		return value
+
+	@sq.orm.validates('shot')
+	def _validate_shot(self, key, value):
+		if value:
+			self.shotname = value.code
+		else:
+			self.shotname = ''
+		return value
+
+	@sq.orm.validates('sequence')
+	def _validate_sequence(self, key, value):
+		if value:
+			self.seqname = value.code
+		else:
+			self.seqname = ''
+		return value
+
 
 	@classmethod
 	def find(cls, *filters, **kwargs):
