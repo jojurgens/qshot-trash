@@ -176,8 +176,8 @@ def get_rollbar():
 		ROLLBAR = True
 	return rollbar
 
-_DIE_ON_ALL  = False #USERNAME in ('jo','joju')
-_DIE_ON_ALL2 = False #USERNAME in ('jo','joju')
+_DIE_ON_ALL  = 'qshot-dev' in __file__ #USERNAME in ('jo','joju')
+_DIE_ON_ALL2 = 'qshot-dev' in __file__ #USERNAME in ('jo','joju')
 def catch_errors(func):
 	def wrapper(*args, **kw):
 		if _DIE_ON_ALL:

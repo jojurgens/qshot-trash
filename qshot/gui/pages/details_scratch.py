@@ -201,6 +201,11 @@ def load_shitbang(self, data):
 
 def save_assets(self, widget, colname, value):
 	LOG('')
+	if not self.gui.f_id.text():
+		QtGui.QMessageBox.warning(widget, 'Has hecho algo mal',
+		                          '-     No shot selected     -',
+		                          QtGui.QMessageBox.Ok)
+		return
 ##	if self.GRID.CONTROLLER.viewManager.currentView.hasFocus():
 ##		print 'GONNA CRASH NOW BABY'
 ##		return
@@ -239,7 +244,7 @@ def save_assets(self, widget, colname, value):
 
 	if created_new:
 		# Add assets that were created to completers
-		self.form._setup_completers(refresh=True)
+		self.form._setupCompleters(refresh=True)
 		# todo: Restore previous, eh, no
 		#self.reloadPanels(reloadGrid=True)
 	_tagEditor_setFocus(widget)
