@@ -3,8 +3,7 @@ __all__ = [ 'AND' , 'Activity' , 'Asset' , 'Assetfile' , 'Audiofile' , 'Base' , 
             'Config' , 'DeclarativeBase' , 'Media' , 'Movie' , 'NOT' , 'Note' , 'OR' ,
             'Playlist' , 'Playlistentry' , 'Project' , 'Recipient' , 'Reply' , 'Retired' ,
             'Scene' , 'Sequence' , 'Shot' , 'Shotgroup' , 'Take' , 'Task' , 'User' ,
-            'Version' , 'Versionfiles' , 'TABLES' , '_PROJECTABLE',
-            'func' ]
+            'Version' , 'TABLES' , '_PROJECTABLE', 'func' ]
 
 
 
@@ -141,6 +140,27 @@ class Project(_b.EntityBase, DeclarativeBase):
 	@sq.orm.validates('year')
 	def _validate_year(self, key, value):
 		return self._validate_int(key, value, set_zero_to_none=True)
+
+
+	@sq.orm.validates('code')
+	def _validate_code(self, key, value):
+		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		from qshot.sql.schema import SCHEMA
+		import qshot.sql.events as ev
+		events = ev.NO_EVENTS2
+		ev.NO_EVENTS2 = True
+		projectschema = SCHEMA['Project']
+		for key, data in SCHEMA['Project'].items():
+			if key in ('created_by','updated_by'):
+				continue
+			if data['type']=='RelationshipProperty':
+				entities = getattr(self, key)
+				if entities and hasattr(entities[0], 'projectname'):
+					[setattr(x, 'projectname', value) for x in entities]
+					print 'Update projectname on %i %ss' \
+					      % (len(entities), entities[0].entity_type.lower())
+		ev.NO_EVENTS2 = events
+		return value
 
 # ==============================================================================
 
@@ -373,7 +393,6 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		self.set_path_meta(path_ref=value)
 
 		return value
-
 
 # ==============================================================================
 
@@ -1353,21 +1372,21 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 
 
 
-class Versionfiles(DeclarativeBase):
-	__tablename__ = 'Versionfiles'
-	id = sq.Column(sq.Integer, primary_key=True)
-	path_root = sq.Column(sq.String(128), default='')
-	path_base = sq.Column(sq.String(256), default='')
-	code      = sq.Column(sq.String(128), default='')
-	created   = sq.Column(sq.DateTime)
-	modified  = sq.Column(sq.DateTime)
-	filetype  = sq.Column(sq.String(16), default='')
-	size      = sq.Column(sq.Integer)
-	size_mb   = sq.Column(sq.Float)
-	last_seen = sq.Column(sq.DateTime)
-	if _INCLUDE_DEPRECATED:
-		seqname = _DEFERRED(sq.Column(sq.String(44)))
-sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
+##class Versionfiles(DeclarativeBase):
+##	__tablename__ = 'Versionfiles'
+##	id = sq.Column(sq.Integer, primary_key=True)
+##	path_root = sq.Column(sq.String(128), default='')
+##	path_base = sq.Column(sq.String(256), default='')
+##	code      = sq.Column(sq.String(128), default='')
+##	created   = sq.Column(sq.DateTime)
+##	modified  = sq.Column(sq.DateTime)
+##	filetype  = sq.Column(sq.String(16), default='')
+##	size      = sq.Column(sq.Integer)
+##	size_mb   = sq.Column(sq.Float)
+##	last_seen = sq.Column(sq.DateTime)
+##	if _INCLUDE_DEPRECATED:
+##		seqname = _DEFERRED(sq.Column(sq.String(44)))
+##sqh.setup_one_to_many(Version,  Versionfiles, print_=False, backref='files')
 
 
 class Retired(_b.EntityBase, DeclarativeBase):
@@ -1606,7 +1625,7 @@ TABLES = {
     'Movie': Movie,
     'Media':      Media,
     'Version': Version,
-    'Versionfiles': Versionfiles,
+    #'Versionfiles': Versionfiles,
     'Retired':    Retired,
     'Activity':   Activity,
 }
@@ -1633,12 +1652,10 @@ TABLE_IDS = {
     'Movie':         19,
     'Media':         20,
     'Version':       21,
-    'Versionfiles':  22,
+    #'Versionfiles':  22,
     'Retired':       23,
     'Activity':      24,
 }
-
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
 
 
 # ------------------------------------------------------------------------------
