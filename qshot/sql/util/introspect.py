@@ -1,6 +1,7 @@
 import time
 import qshot.sql.model as m
 from sqlalchemy import inspect
+import sqlalchemy.sql.schema
 from sqlalchemy.orm import class_mapper, ColumnProperty, RelationshipProperty
 
 def get_column_metadata(class_, colname, detailed=True):
@@ -40,8 +41,9 @@ def get_column_metadata(class_, colname, detailed=True):
 		uselist = False
 		collection = None
 		proptype = type(prop)
-		primaryjoin = {}
+		primaryjoin_str = ''
 		relationship = {}
+
 		if proptype is ColumnProperty:
 			coltype = type(prop.columns[0].type).__name__
 			default = prop.columns[0].default # this failed for a while. Then it didn't
@@ -64,6 +66,7 @@ def get_column_metadata(class_, colname, detailed=True):
 						default = default.arg(None)
 			"""
 			nullable = prop.columns[0].nullable
+
 		elif proptype is RelationshipProperty:
 			coltype = RelationshipProperty.__name__
 			m2m = prop.secondary is not None
@@ -84,13 +87,33 @@ def get_column_metadata(class_, colname, detailed=True):
 			uselist = prop.uselist
 
 			#children = prop.primaryjoin.get_children(){
-			primaryjoin = map(str, prop.primaryjoin.get_children())
+			primaryjoin = prop.primaryjoin.get_children()
+			assert len(primaryjoin) == 2
+
+			if primaryjoin[0].table.key == class_.__tablename__:
+				primary_join_first = [primaryjoin[0].table.key, primaryjoin[0].key]
+			else:
+				primary_join_first= [primaryjoin[1].table.key, primaryjoin[1].key]
+
+			if primaryjoin[1].table.key == class_.__tablename__:
+				primary_join_second = [primaryjoin[0].table.key, primaryjoin[0].key]
+			else:
+				primary_join_second = [primaryjoin[1].table.key, primaryjoin[1].key]
+
+			primaryjoin_str = '%s.%s>%s.%s' % (primary_join_first[0], primary_join_first[1],
+			                                   primary_join_second[0], primary_join_second[1])
+
 			relationship = {
-				'primaryjoin': prop.primaryjoin.get_children(),
-				'backref': prop.backref,
-				'back_populates': prop.backref,
-				'secondary': prop.secondary
+				'primaryjoin': [primary_join_first, primary_join_second],
+				'_primaryjoin': str(primaryjoin_str),
+				'backref': None,
+				'back_populates': str(prop.back_populates) if prop.back_populates else None,
+				'secondary': str(prop.secondary) if prop.secondary is not None else None
 			}
+			if isinstance(prop.backref, tuple):
+				relationship['backref'] = prop.backref[0]
+			elif prop.backref:
+				relationship['backref'] = prop.backref
 
 			if prop.collection_class is not None:
 				collection = type(prop.collection_class()).__name__
@@ -98,33 +121,28 @@ def get_column_metadata(class_, colname, detailed=True):
 				collection = "list"
 		else:
 			return None
-		#if coltype=='RelationshipProperty
-		if detailed:
-			info = {'type': coltype,
-					'name': str(name),
-					'default':default,
-					'many_to_many':m2m,
-					'primaryjoin':primaryjoin,
-					'doc':prop.__doc__,
-					'nullable':nullable,
-					'uselist':uselist,
-					'collection':collection}
-			if coltype != 'RelationshipProperty':
-				info['info'] = prop.columns[0].info
-				try:
-					info['length'] = prop.columns[0].type.length
-				except:
-					info['length'] = None
-			else:
-				info.update({'info':{}, 'length': None})
-			return info
+
+		info = {'type':        coltype,
+	            'name':        str(name),
+	            'default':     default,
+	            'many_to_many':m2m,
+	            'relationship':relationship,
+	            'primaryjoin': primaryjoin_str,
+	            'doc':         prop.__doc__,
+	            'nullable':    nullable,
+	            'uselist':     uselist,
+
+	            'collection':  collection}
+		if coltype != 'RelationshipProperty':
+			info['info'] = prop.columns[0].info
+			try:
+				info['length'] = prop.columns[0].type.length
+			except:
+				info['length'] = None
 		else:
-			data = {'type': coltype,
-					'name': str(name)}
-			if coltype=='RelationshipProperty':
-				data['type'] = ['one_to_many','many_to_many'][m2m]
-				data['primaryjoin'] = primaryjoin
-			return data
+			info.update({'info':{}, 'length': None})
+
+		return info
 
 	#prop = class_mapper(class_).get_property(colname)
 	md = _get_column_metadata(class_, colname)
@@ -135,7 +153,7 @@ def get_column_metadata(class_, colname, detailed=True):
 def get_table_metadata(table, detailed=True):
 	result = {}
 	for column_name in table.columns():
-		result[column_name] = get_column_metadata(table, column_name)
+		result[column_name] = get_column_metadata(table, column_name, detailed)
 	return result
 
 
@@ -203,14 +221,88 @@ def table(schema):
 ##	x.add_row(["Melbourne", 1566, 3806092, 646.9])
 ##	x.add_row(["Perth", 5386, 1554769, 869.4])
 
+def cleanup(data):
+	for col,entry in data.items():
+		#if entry['doc'].startswith('Describes an object attribute that corresponds'):
+		del(entry['doc'])
+		if entry['info'] == {}:
+			del(entry['info'])
+		if entry['nullable'] is True:
+			del(entry['nullable'])
+		if entry['many_to_many'] is False:
+			del(entry['many_to_many'])
+		if entry['uselist'] is False:
+			del(entry['uselist'])
+		if not entry['relationship']:
+			del(entry['relationship'])
+		if not entry['primaryjoin']:
+			if entry['type'] == 'RelationshipProperty':
+				entry
+		else:
+			for k,v in entry['relationship'].items():
+				if v is None:
+					del(entry['relationship'][k])
+		del(entry['primaryjoin'])
+
+		for k,v in entry.items():
+			if v is None:
+				del(entry[k])
+	return data
+
 if __name__=='__main__':
 	import qshot.sql.model as m
 	tm = time.time()
 	asset = get_table_metadata(m.Asset)
 	print 'introspect Asset', round(time.time()-tm, 3)
-	table(asset)
-	shot = get_table_metadata(m.Shot)
-	task = get_table_metadata(m.Task)
+	#table(asset)
+	data = {}
+	for t in sorted(m.TABLES):
+		if t == 'Recipient':
+			continue
+		if 1:
+			entry = get_table_metadata(m.TABLES[t])
+			data[t] = cleanup(entry)
+	import pprint
+	from qshot import Path
+	text = ('# Run qshot.sql.util.introspect to update this file\n\n' +\
+	        'SCHEMA = ' +\
+	        pprint.pformat(data) +\
+"""\n
+if __name__ == '__main__':
+	import sys
+	def print_schema(schema):
+		from qshot.lib.prettytable import PrettyTable
+		headers = 'name type length info uselist collection many_to_many primaryjoin'.split(' ')
+		tbl = PrettyTable(headers)
+		tbl.sortby = "name"
+		for h in headers:
+			tbl.align[h] = 'l'
+		tbl.align['length'] = 'r'
+
+		for x in schema.values():
+			row = [x.get(k, '') for k in headers[:-1]]
+			for i, c in enumerate(row):
+				if c in (None,{},False):
+					row[i] = ''
+				if c is True:
+					row[i] = 'x'
+				if c=='RelationshipProperty':
+					row[i] = 'Relationship'
+			if x['type'] == 'RelationshipProperty':
+				row.append(x['relationship']['primaryjoin'])
+			else:
+				row.append('')
+
+			tbl.add_row(row)
+		print(tbl)
+	if len(sys.argv)>1:
+		print_schema(SCHEMA[sys.argv[1]])
+	else:
+		for k in sorted(SCHEMA.keys()):
+			print_schema(SCHEMA[k])""")
+	print Path(Path(__file__).up(2), 'schema.py').write(text)
+##	shot = get_table_metadata(m.Shot)
+##	task = get_table_metadata(m.Task)
 
 ##		import pprint
 ##		print pprint.pformat(get_column_metadata(m.Asset, 'code'))
