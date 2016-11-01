@@ -76,7 +76,7 @@ import qshot.sql.model as m
 import qshot.sql.events
 
 ##SKIP_PROJECTS = SELECT COUNT(projectname), projectname FROM task GROUP BY projectname
-SKIP_PROJECTS = ('knutsen solan2 pelle2 rulletrappen solan knerten_02 knerten_03 '
+SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerten_02 knerten_03 '
                  'amnesty_international aukrust_maaneferd idun_mindre_sukker '
                  'kongsberg_ics kongsberg_kda kongsberg_uae solan2_animatic4 solan_temp '
                  'big_buck_bunny dmt assetlib_demo hakkebakke_purgatory '
@@ -802,41 +802,75 @@ def version_set_shotseqname(projectname, events=False):
 
 
 
-##	versions = m.Version.query().filter(m.Version.projectname=='solan2',
-##	                          m.Version.layer!='anim1',
-##	                          m.Version.master==True,
-##	                          m.Version.step!='animatic').order_by(m.Version.code)
-##	for v in versions.all():
-##		if v.master:
-##			if v.comment in ('main','master'):
-##				print 'master',v.code, v.step, v.layer
-##			elif v.master:
-##				print v.code, v.step, v.layer
-##				v.master = False
-##	_commit()
-
-def __find_dupe_tasks():
+def find_dupe_tasks():
 	projects_query, projects, project_ids = _project_tasks_query('')
-	all_tasks = api.find('Task', m.Task.shot_id != None,
+	all_tasks = api.find('Task',
 		                 project_id=project_ids).execute()
 	tasks = {}
 	for t in all_tasks:
-		key = (t['shot_id'], t['step'])
-		tasks.setdefault(key, [])
-		tasks[key].append(t)
+		if not t.custom_task:
+			key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
+			tasks.setdefault(key, [])
+			tasks[key].append(t)
 
 	dupes = []
-	for tt in tasks.values():
+	dupes_dict = {}
+	for key, tt in tasks.items():
 		if len(tt)>1:
 			dupes.append(tt)
+			dupes_dict[key] = tt
 
 	dupe_ids = {}
-	for dupe_set in dupes:
-		for t in dupe_set:
-			key = (t['projectname'], t['code'], t['step'])
-			dupe_ids.setdefault(key, [])
-			dupe_ids[key].append(t)
+	if dupes:
+		print 'Found duplicate tasks'
+		for dupe_set in dupes:
+			print dupe_set
+			for t in dupe_set:
+				key = (t['projectname'], t['code'], t['step'])
+				dupe_ids.setdefault(key, [])
+				dupe_ids[key].append(t)
+	else:
+		print 'Found no dupe tasks'
 
+	# Delete dupes
+	ids = []
+	for x, y in dupes:
+		ids.append(y.id)
+	recs = m.Task.find(m.Task.id.in_([...]))
+	import qshot.api.retire as ret
+	for rec in recs:
+		ret.retire_task(rec)
+
+	# Alternative solution:
+	"""
+	check_dupes = db.execute(("SELECT COUNT(CODE), CODE FROM  task "
+	                           "WHERE projectname='elias' AND LINK_TYPE='Shot' "
+	                           "AND shot_id IS NOT NULL "
+	                           "GROUP BY CODE"))
+	dupes = []
+	for c in check_dupes:
+		if c['COUNT(CODE)'] > 1:
+			dupes.append(str(c['CODE']))
+	shots = m.Task.find(m.Task.projectname=='elias', m.Task.code.in_(dupes))
+	if dupes:
+		print '-'*50
+		print 'DUPLICATE TASKS:'
+		print '\n'.join(dupes)
+		raise Exception('Found duplicate tasks')
+	else:
+		print 'No dupes'
+		#
+
+	from qshot.lib.gmail import GMail, Message
+	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	message = Message(to = 'jo@qvisten.no,jojurgens@gmail.com', subject = 'QSHOT ERROR: Duplicate Tasks',
+		              text = ('This is an auto generated massage from your friend Python.\n\n' 'There are duplicate tasks in the database. Please do something!\n\n'+\
+	                          '\n'.join(dupes)), sender = 'Qshot <qshotmail@gmail.com>')
+	gmail.send(message)
+	"""
+
+if __name__=='__main__':
+	find_dupe_tasks()
 
 def _commit():
 	m.Project.commit()
@@ -947,7 +981,8 @@ def _update_declarative(changes, entity_type, columns, result, commit, events):
 ##print [r._thumbnail for r in result['records']]
 
 if __name__=='__main__':
-	version_set_shotseqname('solan3')
+	1
+	#version_set_shotseqname('solan3')
 	#for prj in ('elias','hakkebakke'):
 	#	cleanup_task_users(prj)
 	#	note_set_thumbnail(projectname=prj)

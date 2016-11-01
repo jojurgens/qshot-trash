@@ -1,8 +1,10 @@
+import pprint
 from qshot.api import find, execute, batch_update
 
-if __name__=='__main__':
+
+def fix_version_sequence_link():
 	versions = execute('SELECT id, projectname, code,sequence_id,project_id, shot_id,retired'
-	                  ' FROM Version WHERE retired=0 AND project_id != 869')
+	                  ' FROM Version WHERE retired=0 AND project_id NOT IN (869,409)')
 	seqs = execute('SELECT id,projectname,project_id,code,retired FROM Sequence')
 	shots = execute('SELECT id, projectname,sequence_id,project_id, code,retired FROM Shot')
 	#versions = dict((x['id'],x) for x in versions)
@@ -49,14 +51,21 @@ if __name__=='__main__':
 		#	MISMATCH2.append((v, version_seq, shot_seq))
 
 	updates = []
+	ids = []
+	if MISMATCH:
+		print 'Found % versions with sequence/shot mismatch' % len(MISMATCH)
 	for mis in MISMATCH:
-		#print 'code: %s, proj: %s, shot: %s, seq: %s
-		updates.append({'id': mis['version']['id'],
+		#print 'proj: shot_seq[projectname]}, shot: %s, seq: %s, version: %s'
+		updates.append({'__x': [mis['shot_seq']['projectname'],mis['shot_seq']['code'],mis['version']['code']],
+		                'id': mis['version']['id'],
 			            'sequence_id': mis['version_shot']['sequence_id']})
+		ids.append(mis['version']['id'])
 
-	batch_update('Version', updates)
+##	from qshot.sql.model import Version
+##	versions = Version.find(Version.id.in_(ids), joinedload=['shot','sequence'])
+##	versions
+	#batch_update('Version', updates)
 
-#all_version =
-#from qshot.sql.model import Version
 
-#versions = m.Version
+if __name__=='__main__':
+	fix_version_sequence_link()

@@ -16,6 +16,7 @@ __find_dupe_tasks
 """
 COMMANDS = [
     #'refresh_takes_in_progress',
+    'find_dupe_tasks',
     'cleanup_projectname', # fast
     'task_set_note_count', # slow but important
 ]

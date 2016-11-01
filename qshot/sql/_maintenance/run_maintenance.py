@@ -40,6 +40,7 @@ def LOG(text):
 
 COMMANDS = [
     #'refresh_takes_in_progress',
+    'find_dupe_tasks',
     'cleanup_projectname',
 
     'task_set_thumbnail_asset',
@@ -86,6 +87,9 @@ if __name__=='__main__':
 ##			projectname = what[1]
 ##		maint.task_set_thumbnail_shot(projectname, events=False, printt=True)#['rulletrappen', 'solan2', 'hakkebakke_pilot']
 
+	if 'find_dupe_tasks' in what or what==['all']:
+		LOG('find_dupe_tasks')
+		maint.find_dupe_tasks()
 
 	if 'cleanup_projectname' in what or what==['all']:
 		LOG('cleanup_projectname')

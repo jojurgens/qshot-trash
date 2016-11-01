@@ -38,14 +38,15 @@ def timing(func):
 		return result
 	return wrapper
 
-def _print(what, key, project, path):
-	try:
-		print ' '.join([what, key, project.code, path])
-	except:
-		print ' '.join([what, key, str(project.id)])
 
 @timing
 def cleanup_project_paths():
+	def _print(what, key, project, path):
+		try:
+			print ' '.join([what, key, project.code, path])
+		except:
+			print ' '.join([what, key, str(project.id)])
+
 	projects = m.Project.find()
 	for pr in projects:
 ##		if pr.path_online:
