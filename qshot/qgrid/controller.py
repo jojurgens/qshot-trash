@@ -780,6 +780,9 @@ class Controller(QtCore.QObject):
 			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
 			columnsWidth_saved.update(columnsWidth_current)
+			for col in self.COLUMNS:
+				if not col.saveWidth:
+					columnsWidth_saved.pop(col.code,None)
 
 			qsettings.setValue('currentView',    self.viewManager.currentViewType),
 			qsettings.setValue('columnsWidth',   columnsWidth_saved)

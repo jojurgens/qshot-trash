@@ -131,6 +131,7 @@ class Column(DictMixin):
 	**hidden**                 bool       False      Column is hidden by default.
 	**private**                bool       False      Column is invisible.
 	**width**                  int        50         Column width.
+	**saveWidth**              bool       True       Save column width to preferences.
 	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
 	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
@@ -165,6 +166,7 @@ class Column(DictMixin):
 	    'hidden': False,
 	    'private': False,
 	    'width': 50,
+	    'saveWidth': True,
 	    'datatype': 'text',
 	    'icon': '',
 	    'tooltip': '',
@@ -335,7 +337,7 @@ class ColumnList(DictMixin):
 		self.__debug('')
 		for name, width in columnsWidth.items():
 			if hasattr(self, name):
-				getattr(self, name)['width'] = width
+				getattr(self, name).width = width
 
 
 	def setColumnOrder(self, columnOrder):

@@ -35,6 +35,7 @@ import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import delegates
 from model import TreeModel
+import columns as _columns
 import menus
 
 CHECKBOX_BETA = False
@@ -1808,11 +1809,13 @@ class TreeView(QtGui.QTreeView, ViewBase, GroupingMixin, ResizeImage_mixin):
 
 
 	def columns(self):
-		return self.CONTROLLER.COLUMNS
+		x = self.CONTROLLER.COLUMNS
+		isinstance(x, _columns.ColumnList)
+		return x
 
 
 	def data(self):
-		return self.CONTROLLER.COLUMNS
+		return self.CONTROLLER.COLUMNS # huh
 
 
 	def __columns(): pass
