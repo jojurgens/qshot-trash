@@ -246,17 +246,20 @@ class GridLoader(object):
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def inject_assets_callback(data):
-				self.inject_column('assets', data)
-				locations = {}
-				for id, shotassets in data.items():
-					sets = [x for x in shotassets if x['type'].lower()=='set']
-					if sets:
-						locations[id] = sets[0]['code']
-					#else:
-					#	location['id'] =
-					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-				self.inject_column('location', locations)
-				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
+				if 'qshot-dev' in __file__:
+					raise Exception('skjdksjdkjsd')
+				else:
+					self.inject_column('assets', data)
+					locations = {}
+					for id, shotassets in data.items():
+						sets = [x for x in shotassets if x['type'].lower()=='set']
+						if sets:
+							locations[id] = sets[0]['code']
+						#else:
+						#	location['id'] =
+						#dict((x['id'], x['code']) for x in data if x['type']=='set')
+					self.inject_column('location', locations)
+					self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
 		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5

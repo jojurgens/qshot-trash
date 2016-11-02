@@ -87,9 +87,11 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		    qgrid.StatusColumn(gridConfig = gridConfig, hidden=True),
 		    tagEditor.Column(),
 		    titsEditor.Column('assets'),
-			('location',       'Location',       'str',      not SM,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
-		                                                                'textColor': Color2(look.colors.asset.set2) if SM else None,
-		                                                                'multiEdit': not SM}),
+
+			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
+			('location',       'Location',       'str',      True,    {'hidden': not SM,
+		                                                               'multiEdit': True}),
 
 ##			('assets',         '',          'str',      DEV,     {'hidden': not DEV,
 ##		                                                          'private':  not DEV,
@@ -309,7 +311,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 	            'sm_mattepaint':   det.AssetContextMenu ,
-	            'location':        det.AssetContextMenu ,
+	            #'location':        det.AssetContextMenu ,
 	            'time_of_day':     det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
 			    'lut':             det.AssetContextMenu,
@@ -382,6 +384,12 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 	def add_sm_columns(self, SM, SOLAN2): #
+		for char in ('Re','So','SoSu','Lu','LuSu','Vi','ViSu','Wid','Plo','Em'):
+			self._columns_config.append([char, char, 'bool', False,
+			                             {'columnGroup': 'Puppets',
+			                              'cellDelegateClass': AssetCheckBoxDelegate,
+			                              'width': 30}])
+
 		for code in (
 		    'sm_puppet_count',
 		    'sm_anim',
@@ -725,9 +733,25 @@ class ListOfThings(qshot.qgrid.data.Cell):
 			value = '\n'.join([x.strip() for x in value.split(',') if x])
 		return True, value, ''
 
+import qshot.qgrid.delegates
+##class AssetCheckBoxDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+##	_icons = {}
+##
+##	def paint(self, painter, option, index):
+##		data = index.internalPointer().itemData[index.column()]
+##		step = (data._rowSourceData['step'] \
+##		        if data._rowSourceData['master'] else 'none')
+##		if step not in self._icons:
+##			self._icons[step] = _get_master_icon(step)
+##
+##		# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
+##		qshot.qgrid.delegates.ImageDelegate.paint(self, painter, option, index,
+##		                                          data, self._icons[step] )
 
 
-
+class AssetCheckBoxDelegate(qshot.qgrid.delegates.CheckBoxDelegate):
+	iconOn  = qicons.gui.checkbox_12_grey
+	iconOff = qicons.gui.transparent
 
 if __name__=='__main__':
 	from qshot.qt import QtGui

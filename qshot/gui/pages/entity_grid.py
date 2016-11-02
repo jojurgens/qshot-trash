@@ -333,7 +333,8 @@ class Grid(entity_grid_inject.GridInject,
 			def inject_assets_callback(data):
 				self.inject_column('assets', data)
 				locations = {}
-				puppets = {}
+				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
+				                                'Vi','ViSu','Wid','Plo','Em'))
 				for id, shotassets in data.items():
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
@@ -342,13 +343,25 @@ class Grid(entity_grid_inject.GridInject,
 					#else:
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
+					if self.projectname=='solan3':
+						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
+							puppets[sn][id] = sn if sn in shortnames else ''
+							#puppets[sn][id] = sn in shortnames
+
+				if self.projectname=='solan3':
+					for sn, values in puppets.items():
+						self.inject_column(sn, values)
+
 				self.inject_column('set', locations)
+
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
 		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5
 			def inject_shot_count_callback(data):
-				self.inject_column('shot_count', data)
+				for col, values in data.items():
+					if col in self.CONTROLLER.COLUMNS.getColumnNames():
+						self.inject_column(col, values)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
 
