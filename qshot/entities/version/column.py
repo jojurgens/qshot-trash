@@ -179,7 +179,9 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 ##			return 'tooltip error:' + str(err)
 
 
-	def inject(self, value, *NOT_IMPLEMENTED):
+	def cellInject(self, value, model, highlight, log_inject):
+		if log_inject:
+			self.__debug(value)
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
 ##		try:
 ##			self.__debug('inject version: %s %s' % (value['code'], value['id']))
@@ -189,9 +191,11 @@ class VersionSummaryCell(qshot.qgrid.data.Cell):
 		#self.value = value
 		#self.set_data(value)
 
-	def inject_take_shitbang(self, value):
+
+	def inject_take_shitbang(self, value, log_inject=False):
 		# todo 2013: inject source data elsewhere! NO, self._rowSourceData is a COPY!
-		self.__debug(value)
+		if log_inject:
+			self.__debug(value)
 		self._rowSourceData['version_latest'] = value
 		self.value = value
 		if self._lazy:

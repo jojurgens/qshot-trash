@@ -16,6 +16,7 @@ class Row(DictMixin):
 	pass
 
 class Cell(DictMixin): # TODO: base dict; not sdict
+	__debug = register_logger(_LOGNAME+'.Cell').debug
 	_lazy = False
 	_inherit_from_columnConfig = (
 	    'textColor', 'cellContextMenu', 'isGroupingRow')
@@ -215,8 +216,9 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 	setGridDatax = set_data
 
 
-	def inject(self, value, model=None, highlight=False):
-		#self.__debug('')
+	def cellInject(self, value, model, highlight, log_inject):
+		if log_inject:
+			self.__debug('')
 		self.value = value
 		try:
 			self.set_data(value) # if is task, hack clean up
@@ -224,6 +226,7 @@ class Cell(DictMixin): # TODO: base dict; not sdict
 			self.set_data()
 		if highlight:
 			self.highlightCell(model)
+
 
 ##	highlight_color = (91,131,177)
 ##	highlight_color = (128,159,195)

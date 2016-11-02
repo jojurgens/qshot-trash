@@ -22,7 +22,7 @@ class GridInject(object):
 			row  = rows_by_id[int(ID['id'])]
 			cell = row.get(key)
 			if cell:
-				cell.inject(value, self.model())
+				cell.cellInject(value, self.model(), False, False)
 
 
 	def INJECT_NEW_PROJECT_LALALA(self, new):
@@ -65,7 +65,7 @@ class GridInject(object):
 		for grid in grids:
 			entities_by_id = dict((int(e['id']),e) for e in grid.ENTITY_LIST2)
 			rows_by_id     = dict((int(e['id']['value']),e) for e in grid.data())
-
+			log_inject = True
 			for ID, key, value in changed:
 				if not isinstance(ID, (int, long)):
 					ID = ID['id']
@@ -82,7 +82,8 @@ class GridInject(object):
 				row  = rows_by_id[int(ID)]
 				cell = row.get(key)
 				if cell:
-					cell.inject(value, self.model())
+					cell.cellInject(value, self.model(), False, log_inject)
+				log_inject = False
 
 		if hasattr(self.DADDY, 'tab_details') \
 		   and hasattr(self.DADDY.tab_details, 'GRID'):
@@ -181,11 +182,12 @@ class GridInject(object):
 ##			text = u', '.join(txt)
 ##			self.show_info_popup(text, closable=True)
 
-	def _inject_versiondata(self, row, version):
+	def _inject_versiondata(self, row, version, log_inject=False):
 		#import qshot.scratch
 		#reload(qshot.scratch)
 		#qshot.scratch._inject_versiondata(self, row, version)
-		self.__debug('_inject_versiondata')
+		if log_inject:
+			self.__debug('_inject_versiondata')
 		try:
 			if version:
 				for k, cell in row.items():
@@ -230,6 +232,7 @@ class GridInject(object):
 			key # breakpoint
 		rows_by_id     = dict((int(ent['id']['value']), ent) for ent in self.data())
 
+		log_inject = True
 		for ent in self.ENTITY_LIST2:
 			ID = ent['id']
 			if ID not in data.keys():
@@ -248,12 +251,12 @@ class GridInject(object):
 			if CONFIG.VIEW_GROUPING and key=='version_latest' and ent['entity_type'] != 'Take':
 				# grouping trouble #4934
 				version = data.get(ID, [])
-				cell.inject(version)
+				cell.cellInject(value, self.model(), highlight, log_inject)
 				if CONFIG.VERSIONS_IN_SHOTLIST:
-					self._inject_versiondata(row, version)
+					self._inject_versiondata(row, version, log_inject=log_inject)
 			elif ent['entity_type'] == 'Take':
 				# THIS IS BROKEN - or is it?
-				cell.inject_take_shitbang(data.get(ID, []))
+				cell.inject_take_shitbang(data.get(ID, []), log_inject=log_inject)
 # should we just disable this? it cocks up assets
 ##			else:
 ##				__current_value = row.get(key)
@@ -268,9 +271,14 @@ class GridInject(object):
 				for task in row['tasks']:
 					taskcell = row.get('task:'+task['step'])
 					if taskcell:
+						if log_inject:
+							self.__debug('inject task')
 						taskcell.set_data(task)
 			else:
-				cell.inject(value, self.model(), highlight)
+				cell.cellInject(value, self.model(), highlight, log_inject)
+
+			# Normally logging only the first call to inject methods
+			log_inject = False
 
 		self._emit_layoutChanged()
 		self.CONTROLLER.signal_injectedColumn.emit(key, data)
