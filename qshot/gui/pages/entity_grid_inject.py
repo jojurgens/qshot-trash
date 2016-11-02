@@ -134,7 +134,7 @@ class GridInject(object):
 					entity[0]['tasks'].append(t)
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
-					cell.inject(t, self.model())
+					cell.cell(t, self.model())
 
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):
@@ -150,6 +150,7 @@ class GridInject(object):
 			_debug = self.ENTITY_LIST2, sourceData
 			print 'WARNING 8751: Controller data mismatch'
 
+		log_inject = True
 		for record in records:
 			entity = [e for e in sourceData if e['id']==record['id']][0]
 			row = self.data().find_one('id', record['id']) # WHAT THE FUCK - NOOOOOO
@@ -158,8 +159,7 @@ class GridInject(object):
 			entity[colname] = record[colname]
 			cell = row.get(colname) # cell data
 			if cell:
-				cell.inject(record[colname], self.model(),
-				            highlight=highlight)
+				cell.cellInject(record[colname], self.model(), highlight, log_inject)
 
 			if update_others:
 				# Look for any other cells that may have changed and update those.
@@ -173,9 +173,11 @@ class GridInject(object):
 					   and entity[c] != record[c]:
 						cell = row.get(c) # cell data
 						if cell and cell._columnConfig.datatype in ('thumbnail','filmstrip'):
-								continue
-						cell.inject(record[c], self.model(), False)
+							continue
+						cell.cellInject(record[c], self.model(), highlight, log_inject)
 						entity[c] = record[c]
+			log_inject = False
+
 
 ##		if colname == 'tagstr':
 ##			txt = [x[colname] for x in records]

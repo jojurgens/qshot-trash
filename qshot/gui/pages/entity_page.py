@@ -1357,7 +1357,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 					self.subTabParent().reloadGrid()
 
 			else:
-				self.GRID.inject_update_records(key, changed_records)
+				self.GRID.inject_update_records(key, changed_records, highlight=True)
 
 
 		elif what == 'create_xsheet':
