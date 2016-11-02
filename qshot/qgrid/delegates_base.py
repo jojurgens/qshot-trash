@@ -798,6 +798,23 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
 
+
+			#-------------------------------------------------------------------
+			# groupColSummary
+			view = self.parent()
+			header = view.header()
+			item = index.internalPointer()
+			for col, sumValue in item.itemData[0]['groupColSummary'].items():
+				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+				if colNum is not None:
+					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+						                header.sectionSize(colNum), 20)
+
+					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+					pen.setWidthF(0.6)
+					painter.setPen(pen)
+					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+
 			painter.restore()
 
 

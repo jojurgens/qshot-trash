@@ -181,3 +181,14 @@ def _obfuscate_ShotDetails__connect_editSignal_to_setDirty(self, DADDY):
                   (self.gui.rb_dialogueYes, True)]:
 		rb.clicked.connect(lambda w=rb, v=value, *x:
 	                           scratch.save(DADDY, w, 'has_dialogue', v))
+
+
+def doGroupColSummary(columnNames, ROWDATA):
+	result = {}
+	if len(ROWDATA)==1:
+		return {}
+	if 'bid_days' in columnNames:
+		for k in ('bid_days','days_adjust','worked','remaining'):
+			result[k] = sum([x[k ].value for x in ROWDATA if x[k ].value])
+			result[k] = round(result[k], 1)
+	return result

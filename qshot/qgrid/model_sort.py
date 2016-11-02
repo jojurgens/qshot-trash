@@ -4,6 +4,7 @@ from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
 import qshot.config_tasks as config_tasks
+import qshot._shameful_hacks as shame
 
 GROUPING_REFACTOR = False
 
@@ -117,7 +118,7 @@ if 1:
 		else:
 			GROUP_COLNAME = self.modelGroupBy['columns'][0]
 
-		frames_seconds = _groupHeader_calculateLength(columnNames, ROWDATA)
+		frames_seconds, frames, seconds = _groupHeader_calculateLength(columnNames, ROWDATA) # groupColSummary
 
 		itemType = _groupHeader_entity_type(ROWDATA)
 		if groupValue not in self.rows:
@@ -139,13 +140,12 @@ if 1:
 
 				groupText = icon and ('<img src="%s"> '%icon) or ''
 				groupText += '%(step)s %(what)s: %(status_icon)s<b>%(value)s</b> - %(count)s %(type)s' \
-				    % {
-				        'status_icon': status_icon,
-				        'step': step.capitalize(),
-				        'what': what.capitalize(),
-				        'value': groupValue,
-				        'count': count,
-				        'type': itemType}
+				    % {'status_icon': status_icon,
+				       'step': step.capitalize(),
+				       'what': what.capitalize(),
+				       'value': groupValue,
+				       'count': count,
+				       'type': itemType}
 			else:
 				groupByname = GROUP_COLNAME.capitalize()
 				colNiceName = self.COLUMNS.get(GROUP_COLNAME).nicename
@@ -156,8 +156,14 @@ if 1:
 			groupText += frames_seconds
 
 			# add the row
+			groupColSummary = {
+			            'cut_duration': frames,
+			            'seconds': seconds,
+			        }
+			groupColSummary.update(shame.doGroupColSummary(columnNames, ROWDATA))
 			groupCellData = {
 		            'isGroupingRow': True,
+			        'groupColSummary': groupColSummary,
 		            'name': groupText,
 			        # mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
 			        # todo: implement ALL data thats found on normal rows
@@ -422,22 +428,25 @@ if 1:
 ##		itemType = str_plural(itemType)
 
 	def _groupHeader_calculateLength(columnNames, ROWDATA):
-			frames_seconds = ''
-			if 'cut_duration' in columnNames:
-				try:
-					if 'cut_duration' in columnNames:
-						frames = 0
-						for row in ROWDATA:
-							cut_dur = row.cut_duration.value
-							if cut_dur:
-								frames += cut_dur
-					if frames:
-						# dearest alvaro
-						frames_seconds = ' - %i fr/%s sec'\
-							% (frames, int(frames / 24))
-				except:
-					pass
-			return frames_seconds
+		frames_seconds, frames, seconds = '', None, None # groupColSummary
+		if 'cut_duration' in columnNames:
+			try:
+				if 'cut_duration' in columnNames:
+					frames = 0
+					for row in ROWDATA:
+						cut_dur = row.cut_duration.value
+						if cut_dur:
+							frames += cut_dur
+				if frames:
+					# dearest alvaro
+					frames_seconds = ' - %i fr/%s sec'\
+				        % (frames, int(frames / 24))
+			except:
+				pass
+		if frames_seconds:
+			return frames_seconds, frames, int(frames / 24)
+		else:
+			return '', None, None
 
 	def __debug_print_1(groupedRows, i):
 			try:
