@@ -122,6 +122,7 @@ class FuckYouShortcutDelegate(qshot.qgrid.delegates.BaseDelegate):
 
 
 class CutDataCell(qshot.qgrid.data.Cell):
+	"""Only used on Solan 2, probably deprecate"""
 	def set_data(self):
 		from qshot.lib.edl.timecode import f2t
 		if self.value:

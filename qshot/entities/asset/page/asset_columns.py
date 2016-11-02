@@ -133,8 +133,8 @@ class AssetCell(qshot.qgrid.data.Cell):
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, projectname='', gridConfig=None, **swallow):
-		HAKKE = projectname=='hakkebakke'
-		HAKKE_ODD = projectname in ('hakkebakke','odd')
+		SM = projectname in ('hakkebakke','solan3')
+		SM_ODD = projectname in ('hakkebakke','odd','solan3')
 		_columns_config = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			ThumbnailColumn(gridConfig=gridConfig),
@@ -144,12 +144,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
 		                                                        'html':True,
 		                                                        'wordwrap': True}),
-			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
+			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
-		    #('status',        '',          'str',      True,   {'hidden': not HAKKE}),
+		    #('status',        '',          'str',      True,   {'hidden': not SM}),
 		    qgrid.StatusColumn(gridConfig=gridConfig,
 		                       progressBar=False,
-		                       hidden=not HAKKE_ODD),
+		                       hidden=not SM_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,
@@ -165,12 +165,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		        }
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
-			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
-			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
-			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
+			('description',   '',           'str',      True,  {'hidden': not SM}),
+			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
+			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
 		    tagEditor2.Column(),
-		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
+		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not SM_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qshot.qgrid.delegates.CompleterDelegate,

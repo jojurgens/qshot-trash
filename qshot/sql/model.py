@@ -264,7 +264,8 @@ class Asset(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	_thumbnail  = sq.Column(sq.VARCHAR(2048))
 	_path_meta  = sq.Column(sq.VARCHAR(2048), doc='Decrepating')
 	animatable  = sq.Column(sq.String(256), default=False)
-	track_shots = sq.Column(sq.Boolean, default=True)
+	track_shots = _DEFERRED(sq.Column(sq.Boolean, default=True))
+
 	def ppaths(self):
 		from qshot import Path
 		class AssetPath(object):
@@ -574,7 +575,7 @@ Scene.sequence_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Sequence.id')))
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 
-	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
+	#projectname = sq.Column(sq.String(64), nullable=True)
 	seqname     = sq.Column(sq.String(64), nullable=True)
 	scenename   = sq.Column(sq.String(256),nullable=True)
 	shortname   = sq.Column(sq.String(16), nullable=True)
@@ -589,41 +590,39 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
 	has_dialogue = sq.Column(sq.Boolean, default=0)
-	screenplay   = sq.Column(sq.Unicode(9999), default=u'')
+	screenplay   = _DEFERRED(sq.Column(sq.Unicode(9999), default=u''))
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
 
-	# ALTER TABLE `qshot4`.`shot` ADD COLUMN `play_in` INT(16) DEFAULT 0 NULL AFTER `edit_out`, ADD COLUMN `play_out` INT(16) DEFAULT 0 NULL AFTER `play_in`;
 	play_in       = sq.Column(sq.Integer, default=0)
 	play_out      = sq.Column(sq.Integer, default=0)
 
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)
-	cut_data     = sq.Column(sq.PickleType)
-	fps          = sq.Column(sq.Integer, default=0)
+	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
+	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	path_root    = sq.Column(sq.Unicode(256), nullable=True) # only in use on knerten, but expected by shot_menu.setup_path_actions
+	path_root    = _DEFERRED(sq.Column(sq.Unicode(256), nullable=True)) # only in use on knerten, but expected by shot_menu.setup_path_actions
 	_thumbnail   = sq.Column(sq.VARCHAR(1500))
 
-	# SELECT sm_prop_anim, sm_prop_special, sm_puppet, sm_puppet_count FROM Shot WHERE projectname='hakkebakke'
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
 	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
 	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
 	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
-	sm_prop_special    = sq.Column(sq.Unicode(256),  default=u'')
-	sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
+	#sm_puppet          = sq.Column(sq.Unicode(256),  default=u'')
 	sm_puppet_count    = sq.Column(sq.Integer,       default=0)
 	sm_rig             = sq.Column(sq.Unicode(1600), default=u'', info={'name': 'Rig notes'})
 	sm_camera          = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Camera notes'})
 	sm_moco            = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Moco'})
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
+
 	vfx_chromakey      = sq.Column(sq.Boolean, default=False)
 	vfx_mattepainting  = sq.Column(sq.Boolean, default=False)
 	vfx_backdrop       = sq.Column(sq.Boolean, default=False)
@@ -645,7 +644,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	shoot_started      = sq.Column(sq.DateTime)
 	shoot_finished     = sq.Column(sq.DateTime)
 	shoot_week         = sq.Column(sq.Integer)
-	comp_week          = sq.Column(sq.Integer)
+	comp_week          = _DEFERRED(sq.Column(sq.Integer))
 	audio_created      = _DEFERRED(sq.Column(sq.Date))
 	xsheet_created     = _DEFERRED(sq.Column(sq.Date))
 	xsheet_audio_offset= _DEFERRED(sq.Column(sq.Integer))
@@ -657,7 +656,7 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	    'exclude': ['_thumbnail','code','created_at','created_by_id','created_by_str',
 	                'cut_duration','cut_in','cut_order','cut_out', 'edit_in','edit_out',
 	                'id','project_id','projectname','retired','shortname','seqname',
-	                'sequence_id','sm_prop_anim','sm_prop_special','sm_puppet','sm_puppet_count',
+	                'sequence_id','sm_prop_anim','sm_puppet_count',
 	                'title','updated_at','updated_by_id','updated_by_str',
 	                'xsheet_audio_offset','xsheet_created'],
 	    'merge': ['description','dialogue','dialogue_english','has_dialogue','location',

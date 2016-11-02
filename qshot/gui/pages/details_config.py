@@ -59,11 +59,6 @@ CONFIG = {
         'name': 'Animated Prop list',
         'help': u'General props',
     },
-    'f_sm_prop_special':{
-        'hotkey': 'Alt+L',
-        'name': 'Special Prop list',
-        'help': 'Expensive props',
-    },
     'f_sm_puppet':{
         'hotkey': 'Alt+P',
         'name': 'Puppet list',

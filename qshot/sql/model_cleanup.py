@@ -46,7 +46,7 @@ class Project(_b.EntityBase, DeclarativeBase):
 
 
 	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
-	
+
 	if _INCLUDE_DEPRECATED:
 		# still in use (Overview)
 		path_thumbnail = sq.Column(sq.String(256),  nullable=True)
@@ -213,7 +213,7 @@ class Scene(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	__tablename__ =  cap('Shot')
 	projectname = sq.Column(sq.String(64), nullable=True, info={'abcde':1234})
-	
+
 	xsheet_created     = sq.Column(sq.Date)
 	xsheet_audio_offset= sq.Column(sq.Integer)
 
@@ -249,10 +249,9 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		sm_anm_source	  = _DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
 		sm_breakdown_status=_DEFERRED(sq.Column(sq.Unicode(256), nullable=True))
 		sm_crop           = _DEFERRED(sq.Column(sq.String(16), default=''))
-		sm_cheese         = _DEFERRED(sq.Column(sq.String(256), default=''))
 		sm_exposures      = _DEFERRED(sq.Column(sq.Integer, nullable=True))
 		sm_schedule       = _DEFERRED(sq.Column(sq.Unicode(32), nullable=True))
-		sm_special_props  = _DEFERRED(sq.Column(sq.Unicode(1), nullable=True))
+		#sm_special_props  = _DEFERRED(sq.Column(sq.Unicode(1), nullable=True))
 		splitscreen       = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
 		sm_match          = _DEFERRED(sq.Column(sq.Unicode(64), nullable=True))
 		sm_take_count     = _DEFERRED(sq.Column(sq.Integer, nullable=True))
@@ -734,7 +733,7 @@ _PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin
 ##	X = Project
 ##
 ##	entities = X.query()
-##	x = X(u'æøåÆØÅü', name=u'æøåÆØÅü')
+##	x = X(u'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½', name=u'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
 ##	x.session.add(x)
 ##	x.session.commit()
 ##

@@ -464,13 +464,15 @@ class ColumnList(DictMixin):
 		return self.getColumnNames()[colNum]
 
 
-	def getColNum(self, colName):
+	def getColNum(self, colName, errors='strict'):
 		self.__debug('')
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):
 			if name==colName:
 				return i
+		if errors=='ignore':
+			return None
 		raise ColumnError("No column named %s found" % colName)
 
 
