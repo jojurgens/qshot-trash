@@ -188,32 +188,6 @@ def addDragonframeTab(page, TAB):
 	addTab()
 
 
-def addScreenplayTab(page, TAB):
-	def addTab(*x):
-		widget = ScreenplayTab(TAB)
-		TAB.addTab(widget,
-			       qicons.filetypes.txt.QIcon, 'Screenplay')
-
-		page.GRID.CONTROLLER.signal_afterSelectionChanged_DATA.connect(
-			lambda view, rows: widget.load(view, rows))
-		return widget
-	addTab()
-
-
-class ScreenplayTab(QtGui.QWidget):
-	def __init__(self, parent, **kwargs):
-		super(ScreenplayTab, self).__init__(parent)
-		lay = QtGui.QVBoxLayout(self)
-		self.setLayout(lay)
-		self.textEdit = QtGui.QPlainTextEdit(self)
-		lay.addWidget(self.textEdit)
-
-##		self.textEdit.setStyleSheet('font: 8pt "courier";')
-		self.textEdit.setWordWrapMode(QtGui.QTextOption.NoWrap)
-
-	def load(self, view, rows):
-		text = [x.sourcedata['screenplay'] for x in rows]
-		self.textEdit.setPlainText('\n\n'.join(text))
 
 
 def addActivityTab(page, TAB, showDuplicateButton=True):
