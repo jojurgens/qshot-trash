@@ -209,6 +209,8 @@ def SmSidebar__getClearableComboFilters(self, entries):
 		for i, entry in enumerate(entries):
 			if entry[0]=='sm_puppet_count':
 				puppet_count = entry
+			elif entry[0] == 'sm_puppet_not':
+				assets_not_contains.extend(entry[2])
 			# hugo's happy refactor (no idea what it was)
 			elif entry[1] in ('is', 'contains'):
 				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
@@ -224,6 +226,6 @@ def SmSidebar__getClearableComboFilters(self, entries):
 		if assets_contains:
 			entries_cleaned.append(['assets', 'contains', assets_contains])
 		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
+			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
 	#print '\n'.join(map(str, entries_cleaned))
 	return entries_cleaned, puppet_count
