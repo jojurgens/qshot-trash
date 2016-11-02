@@ -200,7 +200,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##		    ('scenes',        '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
 ##			('shots',         '',            'entitylist', EDIT , {'wordwrap': True, 'hidden': not IS_DEV}),
 
-			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
+		]
+
+
+		if projectname=='solan3':
+			import qconfig.naming as nam
+			for q in [u'q001.0', u'q003.0', u'q004.0', u'q005.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q011.0', u'q012.0', u'q013.0', u'q014.0', u'q015.0', u'q016.0', u'q017.0', u'q018.0', u'q019.0', u'q020.0', u'q021.0', u'q022.0', u'q024.0', u'q025.0', u'q026.0']:
+				seqnum = nam._seqshot_num('Sequence',q, False)
+				from qshot.qt.color import Color2
+				_columns_config.append((q, str(seqnum),  'int', False,
+				                        {'columnGroup':'Sequences',
+				                         'cellClass':  AssetSeqCountCell,
+				                         'textColor': Color2([188,188,188]),
+				                         'saveWidth': False,
+				                         'width':      20}))
+
+
+		_columns_config.extend([
+		    ('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'cellContextMenu': AssetPathMenu,
 		                                                           'cellClass': AssetPathCell}),
@@ -213,7 +230,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                           'hidden':True}),
 
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
-		]
+		])
 		steps3 = config_tasks.get_steps3('Asset', projectname)
 
 		# find index of column after which we'll insert the task columns
@@ -228,6 +245,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			                                editable = False,
 			                                width = 30,
 			                                step = step.code,
+			                                columnGroup = 'Tasks',
 			                                gridConfig = gridConfig,
 			                                headerIcon = headerIcon)
 			if projectname=='elias' and step.code=='fur':
@@ -319,3 +337,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				v = v.replace('  ', ' ')
 			tooltips[k] = v
 		return tooltips
+
+class AssetSeqCountCell(qshot.qgrid.data.Cell):
+	def get_tooltip(self):
+		return self._column.code

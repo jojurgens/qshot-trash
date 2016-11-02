@@ -923,20 +923,22 @@ def asset_fetch_shotcount(assets, callback):
 	tm = time.time()
 
 	query = """
-SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shotcount
-FROM Shot, x_Shot_Asset
-WHERE x_Shot_Asset.Asset_id IN (%s)
-AND Shot.id = x_Shot_Asset.Shot_id
-GROUP BY x_Shot_Asset.Asset_id""" % ids
+	SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shot_count, Shot.seqname AS seqname
+	 FROM Shot, x_Shot_Asset
+	WHERE x_Shot_Asset.Asset_id IN (%s)
+	AND Shot.id = x_Shot_Asset.Shot_id
+	GROUP BY x_Shot_Asset.Asset_id, Shot.seqname""" % ids
 
-	shotcounts = sqh.execute(query)#, inject={'entitytype': 'Asset'})
-	shotcounts = dict((x['Asset_id'], x['shotcount']) for x in shotcounts)
+	query_result = sqh.execute(query)#, inject={'entitytype': 'Asset'})
+	shotcounts = dict((x['Asset_id'],0) for x in query_result)
+	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
+	result = {'shot_count': dict((ass['id'],0) for ass in assets)}
 
-	result = {}
-	for x in assets:
-		result[x['id']] = shotcounts.get(x['id'],0)
-		#x['shot_count'] = result.get(x['id'],0)
+	for row in query_result:
+		id = row['Asset_id']
+		result['shot_count'][id] += row['shot_count']
+		result.setdefault(row['seqname'], {})
+		result[row['seqname']][id] = row['shot_count']
 	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 
 	callback(result)
-
