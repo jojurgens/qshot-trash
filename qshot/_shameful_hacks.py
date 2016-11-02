@@ -3,7 +3,9 @@ import qshot.sql.model as m
 from qshot import Path
 import qshot.lib.helpers as h
 
-
+import qshot.loggers as _loggers
+_logger = _loggers.register_logger('shame')
+_DEBUG = _logger.debug
 
 def is_local(f):
 	if f.lower().startswith('c:/qvisten/solan')\
@@ -15,6 +17,7 @@ def is_local(f):
 
 def thumbnail_path_2015(entity_type, projectname, id,
                         source='', filename='', annotated=False):
+	_DEBUG('')
 	storage = qshot.storage(projectname)
 
 	assert entity_type in m.TABLES.keys()
@@ -52,6 +55,7 @@ def thumbnail_path_2015(entity_type, projectname, id,
 
 
 def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotated=False):
+	_DEBUG('')
 	if entity_type=='Version':
 		return None
 	assert entity_type in m.TABLES.keys()
@@ -80,6 +84,7 @@ def thumbnail_source_backup(entity_type, projectname, entity_id, source, annotat
 
 
 def copy_source_image_th25(entity_type, projectname, entity_id, source):
+	_DEBUG('')
 	thumbpaths = thumbnail_path_2015(entity_type, projectname, entity_id, source)
 	#LOG('%s, %s, %s' % (entity_type, id, source))
 	source = Path(source)
@@ -192,3 +197,33 @@ def doGroupColSummary(columnNames, ROWDATA):
 			result[k] = sum([x[k ].value for x in ROWDATA if x[k ].value])
 			result[k] = round(result[k], 1)
 	return result
+
+
+def SmSidebar__getClearableComboFilters(self, entries):
+	_DEBUG(unicode(entries))
+	entries_cleaned = []
+	puppet_count = None
+	if entries:
+		assets_contains = []
+		assets_not_contains = []
+		for i, entry in enumerate(entries):
+			if entry[0]=='sm_puppet_count':
+				puppet_count = entry
+			# hugo's happy refactor (no idea what it was)
+			elif entry[1] in ('is', 'contains'):
+				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
+					assets_contains.extend(entry[2])
+				else:
+					assets_contains.append(entry[2])
+			else:
+				if entry[0] in ('sm_puppet', 'sm_prop_anim'):
+					assets_not_contains.extend(entry[2])
+				else:
+					assets_not_contains.append(entry[2])
+
+		if assets_contains:
+			entries_cleaned.append(['assets', 'contains', assets_contains])
+		if assets_not_contains:
+			entries_cleaned.append(['assets', 'not_contains', assets_not_contains])
+	#print '\n'.join(map(str, entries_cleaned))
+	return entries_cleaned, puppet_count

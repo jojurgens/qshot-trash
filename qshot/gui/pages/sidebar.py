@@ -232,10 +232,9 @@ class SideBar(stateful.StatefulScrollArea):
 	def _set_box_height(self, caller=None):
 		self.__debug2('_set_box_height start - called from %s'%caller)
 		for box in self.boxes.values():
-			self.__debug(str(box))
 			if isinstance(box, task_sidebar_box.TaskFilterBox):
 				box.set_height()
-		self.__debug('_set_box_height end')
+		self.__debug2('_set_box_height end')
 
 
 	@qshot.swallow

@@ -585,11 +585,13 @@ class Box_SmShotData(Box_FilterRows):
 
 
 	def _getClearableComboFilters(self):
+		self.__debug('')
 		entries = super(Box_SmShotData, self)._getClearableComboFilters()
-		return scratch.SmSidebar__getClearableComboFilters(self, entries)
+		return shame.SmSidebar__getClearableComboFilters(self, entries)
 
 
 	def get_filters(self, caller='?'):
+		self.__debug('')
 		import qshot.api.query_condition as qcond
 		reload(qcond)
 		return qcond.shotdata_get_filters(self, caller)
@@ -612,6 +614,7 @@ class Box_SmShotData(Box_FilterRows):
 		self.widgets.append(self.textSearch)
 
 		def onChangeSearchColumn(*x):
+			self.__debug('')
 			if self.textSearch.text():
 				self.onChanged()
 		self.textSearchCombo.currentIndexChanged.connect(onChangeSearchColumn)
