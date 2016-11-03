@@ -543,9 +543,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
-		   or columnCode == 'comp_week'\
 		   or data._columnConfig.columnGroup == 'Qshot Cut Data':
 			_solan = Color2((69, 67, 100))
+			#or columnCode == 'comp_week'\
 			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
 				    'Shot>sm_schedule': True,

@@ -85,7 +85,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 ##		    ('Shot>sched_unit',         'Unit',             'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 ##		    ('Shot>sched_date',         'Shoot Date',       'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>shoot_week',         'Week Shoot',       'int',      False,  {'hidden': False, 'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
-		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
+##		    ('Shot>comp_week',          'Week Comp',        'int',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
 		    ('Shot>location',           'Location',         'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip, 'private': K4}),
 ##		    ('Shot>time_of_day',        'Time of Day',      'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),
 		    ('Shot>tagstr',             'Tags',             'str',      False,  {'hidden': True,  'columnGroup': 'Shot', 'tooltip':shot_tip}),

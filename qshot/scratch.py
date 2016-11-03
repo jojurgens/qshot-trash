@@ -628,12 +628,13 @@ def load_takes(self, projectname, filters, step, load_id):
 			if shoot_task:
 				take['Shoot Status'] = shoot_task[0]['status']
 				for k in ('id seqname title tagstr '
-						  'shoot_week comp_week location cut_duration '
+						  'shoot_week location cut_duration '
 						  'sm_camera sm_moco sm_mattepaint sm_vfx '
 						  'vfx_chromakey vfx_mattepainting vfx_setextension '
 						  'vfx_rigremoval vfx_tracking vfx_cg vfx_roto '
 						  'vfx_prep vfx_comp').split(' '):
-					take['Shot>'+k] = take['shots'][0][k]
+					if k in take['shots'][0]:
+						take['Shot>'+k] = take['shots'][0][k]
 
 	__tm_load_shot = time.time()
 	self._afterLoad(result_takes.data,
