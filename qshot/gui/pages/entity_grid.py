@@ -266,8 +266,6 @@ class Grid(entity_grid_inject.GridInject,
 			tm, time_build, message = self._print_timing2(
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
-##		if len(skrekk)==1:
-##			skrekk ## tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
@@ -368,11 +366,6 @@ class Grid(entity_grid_inject.GridInject,
 						self.inject_column(col, values)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
-
-		"""
-		SELECT id, CODE, TYPE
-		FROM Asset, x_Shot_Asset
-		WHERE x_Shot_Asset.Shot_id IN (21995, 22080) AND Asset.id = x_Shot_Asset.Asset_id"""
 
 
 

@@ -42,6 +42,9 @@ class GridLoader(object):
 			SPLASH.showMessage('Loading data', True)
 		self.LOAD_ID = LOAD_ID or time.time() # eh...
 
+		if filters in (None, qshot.NO_VALUE):
+			filters = {}
+
 ##		if self.auto_load and not filters:
 ##			# hack to ensure that this is only touched once, even if the changed
 ##			# signals are fired multiple times
@@ -62,14 +65,18 @@ class GridLoader(object):
 		else:
 			self._current_filters = filters
 
+		# why the hell did this suddenly happen 2016-01-13
+		if isinstance(filters, dict):
+			filters.pop('uid', None)
+		if filters  and filters == {'custom_search_filter': False, 'text_search': u''}:
+			self.DADDY.clear()
+			return
+
 		self._before_load(clear=clear,
 		                  maintain_selection=maintain_selection,
 		                  clear_subtabs=clear_subtabs,
 		                  new_rows=select_rows)
 		self.current_load_id = time.time()
-
-		if filters==qshot.NO_VALUE:
-			filters = {}
 
 		if CONFIG.debug['print_query_timing']:
 			print ('-'*80) + '# 8787'
@@ -90,18 +97,12 @@ class GridLoader(object):
 		else:
 			tm = time.time()
 			if self.page_type == 'Sequence':
-				# @project_config.has_tasks
-				if self.projectname in ('big_buck_bunny', 'elkjop_2010_jul',
-				                        'knutsen', 'solan2','hakkebakke','odd',
-				                        'kongsberg_kda', 'solan2_animatic3',
-				                        'kutoppen', 'pelle2', 'pelle2_animatic1',
-				                        'slipphaminn', 'elias'): # dbconfig
-					# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
+				seq_has_tasks = self.APP.dbconfig.get_projects_with('sequence_has_tasks', True)
+				if self.projectname in seq_has_tasks: # dbconfig
+					# bug 8986: Sequence task query is very slow if the sequences have no tasks! 2014-05-02
 					entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])#, 'versions'
 				else:
 					entity_list2 = self.GET_FUCKSHIT(filters)
-##					for e in entity_list:
-##						e['tasks'] = []
 
 ##			elif self.page_type == 'Asset':
 ##				entity_list2 = self.GET_FUCKSHIT(filters, joinedload=['tasks'])
@@ -147,12 +148,18 @@ class GridLoader(object):
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
 		def instaLoadTasks():
+			import qshot.configg.step_status_config as cnf
+			if self.projectname in cnf.NO_TASKS:
+				return None
 			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
 			if grouping and any([c.startswith('task') for c in grouping['columns']]):
 				return True
+			return False
 
-		if instaLoadTasks(): # end 2.3 > 2.4
-			self.__debug('fetch tasks right away; sorting by '+ self.model().modelSortConfig['name'].split(':')[-1])
+		if instaLoadTasks() is True: # end 2.3 > 2.4
+			msg = ('fetch tasks right away; sorting by '+\
+			       self.model().modelSortConfig['name'].split(':')[-1])
+			self.__debug(msg)
 
 			tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 			for e in entity_list:
@@ -177,8 +184,6 @@ class GridLoader(object):
 			tm, time_build, message = self._print_timing2(
 			    'build %i rows' % len(entity_list), tm, time_build=time_build)
 			self.__info(message)
-##		if len(skrekk)==1:
-##			skrekk ## tm, time_build = skrekk
 
 		# Load tasks and versions AFTER loading shots (unless sorting or
 		# grouping by a task column), to speed up the initial load.
@@ -211,7 +216,7 @@ class GridLoader(object):
 					    'inject %i versions'  % len(versions), tm, time_build=time_build)
 					self.__info(message)
 
-			if not instaLoadTasks():
+			if instaLoadTasks() not in (None, True):
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 
@@ -246,33 +251,39 @@ class GridLoader(object):
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
 			def inject_assets_callback(data):
-				if 'qshot-dev' in __file__:
-					raise Exception('skjdksjdkjsd')
-				else:
-					self.inject_column('assets', data)
-					locations = {}
-					for id, shotassets in data.items():
-						sets = [x for x in shotassets if x['type'].lower()=='set']
-						if sets:
-							locations[id] = sets[0]['code']
-						#else:
-						#	location['id'] =
-						#dict((x['id'], x['code']) for x in data if x['type']=='set')
-					self.inject_column('location', locations)
-					self.CONTROLLER.signal_delayedLoad.emit('assets', data)
+				self.inject_column('assets', data)
+				locations = {}
+				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
+				                                'Vi','ViSu','Wid','Plo','Em'))
+				for id, shotassets in data.items():
+					sets = [x for x in shotassets if x['type'].lower()=='set']
+					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
+					if sets:
+						locations[id] = sets[0]['code']
+					#else:
+					#	location['id'] =
+					#dict((x['id'], x['code']) for x in data if x['type']=='set')
+					if self.projectname=='solan3':
+						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
+							puppets[sn][id] = sn if sn in shortnames else ''
+							#puppets[sn][id] = sn in shortnames
+
+				if self.projectname=='solan3':
+					for sn, values in puppets.items():
+						self.inject_column(sn, values)
+
+				self.inject_column('set', locations)
+
+				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
 		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke', 'odd'): # 2.5
 			def inject_shot_count_callback(data):
-				self.inject_column('shot_count', data)
+				for col, values in data.items():
+					if col in self.CONTROLLER.COLUMNS.getColumnNames():
+						self.inject_column(col, values)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
-
-		"""
-		SELECT id, CODE, TYPE
-		FROM Asset, x_Shot_Asset
-		WHERE x_Shot_Asset.Shot_id IN (21995, 22080) AND Asset.id = x_Shot_Asset.Asset_id"""
-
 
 
 
@@ -324,11 +335,8 @@ class GridLoader(object):
 		if busyCursor:
 			self.view2().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
-		filters = filters or self._current_filters
-		if filters==qshot.NO_VALUE:
-			filters
-		# _current_filters isnt set on Note page
 
+		filters = filters or self._current_filters
 
 		if not filters or filters==qshot.NO_VALUE and self.ENTITY_LIST2:
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
@@ -359,7 +367,7 @@ class GridLoader(object):
 			self._selected_rows = new_rows
 		elif maintain_selection:
 			self._selected_rows = [x.treeItemx.get('id')['value']\
-						          for x in self.view().getSelected()\
+						          for x in self.view2().getSelected()\
 						          if not x.treeItemx.isGroupingRow]
 		else:
 			self._selected_rows = []
@@ -422,9 +430,12 @@ class GridLoader(object):
 					id_page2 = id(self.DADDY.ENTITY_LIST2)
 					id_cont2 = id(self.CONTROLLER.DATA.sourceData)
 					if not (x is id_grid for x in [id_page,id_cont,id_grid2,id_page2,id_cont2]):
-							print 'data mismatch after clear'
+						print 'data mismatch after clear'
 				else:
 					self.CONTROLLER.clear()
+					# 2016 this so goddamn buggy. poor coding from 2014
+					# self.DADDY.ENTITY_LIST2 is property method
+					self.ENTITY_LIST2 = self.CONTROLLER.DATA.sourceData
 				return
 
 
