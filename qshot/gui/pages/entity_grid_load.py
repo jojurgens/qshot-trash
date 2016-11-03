@@ -173,7 +173,7 @@ class GridLoader(object):
 					e['tasks'] =  'deferred_load'
 
 		if not entity_list:
-			print '386734 No result - clear grid'
+			self.__debug('No result - clear grid')
 			self.DADDY.clear()
 			return
 

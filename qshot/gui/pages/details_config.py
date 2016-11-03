@@ -239,14 +239,14 @@ MOCO = [w for w in MOCO if w]
 PASSES = ['foreground', 'background', 'checkerboard']
 
 TEXTSEARCH_COLUMNS = [
-    ['Title',     'title'],
-    ['Notes',     'sm_notes'],
-    ['Animation', 'sm_anim'],
-    ['Layers',    'sm_passes'],
-    ['Set Comments', 'sm_set'],
-    ['Puppets',   'sm_puppet'],
-    ['Rig',       'sm_rig'],
-    ['Props',     'sm_prop_anim'],
-    ['Camera',    'sm_camera'],
-    ['Camera Move','sm_moco']
+    ['Title',         'title'],
+    ['Notes',         'sm_notes'],
+    ['Animation',     'sm_anim'],
+    ['Layers',        'sm_passes'],
+    ['Set Comments',  'sm_set'],
+    ['Location',      'location'],
+    ['Camera',        'sm_camera'],
+    ['Camera Move',   'sm_moco'],
+    ['Dialogue Norw', 'dialogue'],
+    ['Dialogue Eng',  'dialogue_english']
 ]

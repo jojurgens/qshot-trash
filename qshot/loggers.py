@@ -3,7 +3,7 @@ import time, sys, os, socket, types
 import qshot
 import qshot.config as CONFIG
 
-LOGGING = qshot.LOG_TO_FILE # or os.getenv('USERNAME') in ('jo','joju')
+LOGGING = qshot.LOG_TO_FILE or os.getenv('USERNAME') in ('jo','joju')
 LOCALS = False
 LOG_TO_STDOUT = False
 LOGLEVEL = 1
@@ -89,7 +89,6 @@ def print_timing(what, page_type, text, tm, bugfix='', time_build=None, time_loa
 	if CONFIG.debug['print_query_timing']:
 		print message
 	TIMING_LOAD.append(message)
-
 
 	if time_build:
 		return time.time(), time_build, message

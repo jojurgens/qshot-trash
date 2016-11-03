@@ -370,7 +370,8 @@ class GetShotPath(object):
 	        'seqname': self.seqname,
 	        'shotname': self.shotname,
 	        'projectdir': data[0]['project']['path_root'],
-	        'shotdir': data[0]['path_root']}
+	        #'custom_shotdir': data[0].get('path_root') # 39265 custom_shotdir - deprecated in sql.model)
+		}
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
 		if step:# and not self.what:

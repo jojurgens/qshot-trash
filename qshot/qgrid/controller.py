@@ -743,6 +743,14 @@ class Controller(QtCore.QObject):
 
 		settings['columnsHidden']   = h.list_unique(settings.get('columnsHidden', []))
 		settings['columnsVisible']  = h.list_unique(settings.get('columnsVisible', []))
+
+		if self.APP.page().projectname=='solan3' \
+		   and not settings.get('2.6.3 hide columns hack'):
+			for c in ('dialogue','dialogue_english', 'sched_unit', 'sched_date',
+			          'task:xsheet','play_out','play_in'):
+				if c in settings['columnsVisible']:
+					settings['columnsVisible'].pop(settings['columnsVisible'].index(c))
+					settings['columnsHidden'].append(c)
 		#if self._name=='elias-Shot/elias'
 
 		settings['columnsWidth']    = settings.get('columnsWidth', {})

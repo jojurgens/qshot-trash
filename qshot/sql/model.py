@@ -605,7 +605,10 @@ class Shot(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	path_root    = _DEFERRED(sq.Column(sq.Unicode(256), nullable=True)) # only in use on knerten, but expected by shot_menu.setup_path_actions
+	# path_root: 39265 custom_shotdir - deprecated in sql.model
+	# only in use on knerten, but expected by shot_menu.setup_path_actions
+	# but some gui code still expects it
+	path_root    = sq.Column(sq.Unicode(256), nullable=True)
 	_thumbnail   = sq.Column(sq.VARCHAR(1500))
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
