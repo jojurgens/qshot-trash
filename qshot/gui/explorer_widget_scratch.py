@@ -174,6 +174,8 @@ if 1:
 	             projectpaths=None, change_shot=True, step='', caller=''):
 		if projectpaths:
 			raise Exception('projectpaths fuck you')
+		if projectname=='solan3':
+			return
 		if projectname in ('solan2','hakkebakke'):
 			path = set_shot_solan2(self, what, data, projectname, seqname, shotname,
 			                       projectpaths, change_shot, step, caller)
