@@ -113,8 +113,8 @@ class ViewContextMenu(QtGui.QMenu):
 		if 'ListView' in str(self.parent()):
 			if self.first.sourcedata['entity_type'] in ('Asset', 'User', 'Shot', 'Take'):
 				self.makeAction('Edit Tags...', # show tag edit gui
-				                lambda *x: self.show_multi_edit_gui('tags'),
-				                icon=qicons.actions.pencil_outline)
+				                lambda *x: self.show_multi_edit_gui('tags', 'tagstr'),
+				                icon=qicons2.qshot.Tag)
 		elif conf.datatype == 'bool' and conf.editable:
 			import qshot.ui.icons_gui.gui_qrc
 			self.makeAction('Check',# % conf.nicename,
@@ -294,13 +294,13 @@ class ViewContextMenu(QtGui.QMenu):
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
-	def show_multi_edit_gui(self, dataType=''):
+	def show_multi_edit_gui(self, dataType='', columnName=''):
 		self.__debug('')
 		import qshot.gui.tagEditor2 as tagEditor2
 		if dataType=='tags':
 			#reload(qshot.gui.tagEditor)
 			tagEditor2.showTagDialog(self, self.selectedEntities(),
-			                         self.first.columnConfig.code,
+			                         columnName or self.first.columnConfig.code,
 			                         'show_multi_edit_gui')
 		else:
 			import qshot.scratch
