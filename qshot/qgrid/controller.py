@@ -781,6 +781,9 @@ class Controller(QtCore.QObject):
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
 			columnsWidth_saved.update(columnsWidth_current)
 			for col in self.COLUMNS:
+				if col.saveWidthMinimum \
+				   and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
+					columnsWidth_saved[col.code] = col.saveWidthMinimum
 				if not col.saveWidth:
 					columnsWidth_saved.pop(col.code,None)
 

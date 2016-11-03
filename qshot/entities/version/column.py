@@ -39,6 +39,7 @@ class VersionColumn(qshot.qgrid.columns.Column):
 	    'editable':   False,
 	    'FANCY_NEW':  True,
 	    'width':      230,
+	    'saveWidthMinimum': 100,
 	    'showTooltip':True
 	    #` 'cellDelegateClass': qshot.qgrid.delegates.HtmlDelegate
 	}
