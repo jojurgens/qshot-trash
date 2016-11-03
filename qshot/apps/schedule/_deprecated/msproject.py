@@ -2097,3 +2097,5 @@ class Task(object):
 	@property
 	def WorkVariance(self):
 		return getattr(self._task, 'WorkVariance')
+
+

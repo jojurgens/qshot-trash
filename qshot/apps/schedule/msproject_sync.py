@@ -9,7 +9,6 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 **Task**:
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
-
 from __future__ import division
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -163,7 +162,15 @@ class TaskList(object):
 
 		message = 'Found %i Ms tasks in %s seconds' % (len(ms_tasks), round(time.time()-tm, 1))
 		self.log(1, message)
+		self.get_all_shitfuckers(ms_tasks)
 		return ms_tasks
+
+##	def get_all_shitfuckers(self, tasks):
+##		for t in tasks.values():
+##			name = t.obj.Name + '_' + t.obj.Text4
+##			for c in COLUMNS:
+##				print name, c, ' - ', getattr(t.obj, c)
+
 
 
 	def log(self, level, message):
