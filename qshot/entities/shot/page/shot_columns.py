@@ -286,7 +286,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 	                'gridConfig': gridConfig or {},
 	                'no_grouping': ['id','project_id', 'sequence_id',
 		                #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
-		                'screenplay', 'shortname',
+		                'shortname',
 		                'sm_notes', 'sm_passes', 'sm_anim', 'sm_camera', 'sm_moco', 'sm_notes',
 		                 'sm_rig', 'sm_vfx',
 		                'version_latest'],

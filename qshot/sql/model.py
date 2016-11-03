@@ -485,11 +485,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 class Sequence(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 	"""Sequences are made up of shots, and (optionally) scenes.
 
-	The Sequence table has only a limited number of unique attributes, including
-	``screenplay`` and ``title``.
-
+	The Sequence table has only a limited number of unique attributes.
 	It also has a number of attributes that *can* be set on a sequence basis,
-	but where it may be preferable to set them on each individdual shot. These
+	but where it may be preferable to set them on each individual shot. These
 	include ``time_of_day``, ``location``, and ``status``.
 
 	Finally, each sequence has several summary attributes that are set automatically
