@@ -595,7 +595,7 @@ class QshotWindow(qtwindow.MainWindow):
 		                           clear=clear, processEvents=processEvents,
 		                           after_switch_args = after_switch_args)
 		if set_project:
-			self.set_project()
+			self.set_project(project, set_page=False)
 		return page
 
 	def set_page2(self, project, page_type, set_project=True):

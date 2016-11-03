@@ -230,11 +230,15 @@ class Grid(entity_grid_inject.GridInject,
 		# Tasks are USUALLY loaded after main entity data, but if user is
 		# sorting or grouping by a task column, we need it right away
 		def instaLoadTasks():
+			import qshot.configg.step_status_config as cnf
+			if self.projectname in cnf.NO_TASKS:
+				return None
 			grouping, sorting = self.CONTROLLER.grouping(), "self.CONTROLLER.sorting()"
 			if grouping and any([c.startswith('task') for c in grouping['columns']]):
 				return True
+			return False
 
-		if instaLoadTasks(): # end 2.3 > 2.4
+		if instaLoadTasks() is True: # end 2.3 > 2.4
 			msg = ('fetch tasks right away; sorting by '+\
 			       self.model().modelSortConfig['name'].split(':')[-1])
 			self.__debug(msg)
@@ -296,7 +300,7 @@ class Grid(entity_grid_inject.GridInject,
 					    'inject %i versions'  % len(versions), tm, time_build=time_build)
 					self.__info(message)
 
-			if not instaLoadTasks():
+			if instaLoadTasks() not in (None, True):
 				tm = time.time()
 				tasks = read._fetch_linked_tasks(entity_type, entity_list[:])
 

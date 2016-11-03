@@ -343,11 +343,12 @@ CONFIG = _(
     ) # end tasks
 )
 
-NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarig',
-            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',]
+NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
+            'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
+            'qvisten_assets','qvisten_characters']
 for prj in NO_TASKS:
 	CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
-del(NO_TASKS, prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
+del(prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
 
