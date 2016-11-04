@@ -502,6 +502,21 @@ def find_playlist(filters):
 def shot_fetch_assets(shots, callback):
 	shot_ids = ','.join([str(x['id']) for x in shots])
 	tm = time.time()
+##	query = """
+##SELECT Asset_1.id AS "Asset.id",
+##       Asset_1.code AS "Asset.code",
+##       Asset_1.type AS "Asset.type",
+##       Shot.id AS "Shot.id",
+##       Shot.code AS "Shot.code"
+##FROM Shot
+##LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
+##                 INNER JOIN Asset AS Asset_1
+##                     ON Asset_1.id = x_Shot_Asset_1.Asset_id)
+##	        ON Shot.id = x_Shot_Asset_1.Shot_id
+##WHERE Shot.retired = 0
+##  AND Asset_1.retired = 0
+##  AND Shot.id IN (%s) """ % shot_ids
+
 	query = """
 SELECT Asset_1.id AS "Asset.id",
        Asset_1.code AS "Asset.code",
@@ -511,6 +526,7 @@ SELECT Asset_1.id AS "Asset.id",
 FROM Shot
 LEFT OUTER JOIN (x_Shot_Asset AS x_Shot_Asset_1
                  INNER JOIN Asset AS Asset_1
+
                      ON Asset_1.id = x_Shot_Asset_1.Asset_id)
 	        ON Shot.id = x_Shot_Asset_1.Shot_id
 WHERE Shot.retired = 0
@@ -518,18 +534,18 @@ WHERE Shot.retired = 0
   AND Shot.id IN (%s)
   ORDER BY Asset_1.type, Asset_1.code""" % shot_ids
 
-	result = db.execute(query, query_name = 'q::shot_fetch_assets')#, inject={'entitytype': 'Asset'})'
+	result = db.execute(query)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
 	for x in result:
 		assets.setdefault(x['Shot.id'], [])
 		assets[x['Shot.id']].append({
 		    'entity_type': 'Asset',
-		    'hello':       'w30ejke309',
-		    'id':           x['Asset.id'],
-		    'code':         x['Asset.code'],
-		    'shortname':    x['Asset.shortname'],
-		    'type':         x['Asset.type']})
+		    'hello': 'w30ejke309',
+		    'id': x['Asset.id'],
+		    'code': x['Asset.code'],
+		    'shortname': x['Asset.shortname'],
+		    'type': x['Asset.type']})
 
 	tm, time_load, message = PRTIME('shot_fetch_assets', 'Shot',
                                     '203: fetched %i assets' % len(assets),
@@ -539,25 +555,27 @@ WHERE Shot.retired = 0
 		callback(assets)
 
 
-
 def asset_fetch_shotcount(assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()
 
 	query = """
-SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shotcount
-FROM Shot, x_Shot_Asset
-WHERE x_Shot_Asset.Asset_id IN (%s)
-AND Shot.id = x_Shot_Asset.Shot_id
-GROUP BY x_Shot_Asset.Asset_id""" % ids
+	SELECT x_Shot_Asset.Asset_id, COUNT(Shot.id) AS shot_count, Shot.seqname AS seqname
+	 FROM Shot, x_Shot_Asset
+	WHERE x_Shot_Asset.Asset_id IN (%s)
+	AND Shot.id = x_Shot_Asset.Shot_id
+	GROUP BY x_Shot_Asset.Asset_id, Shot.seqname""" % ids
 
-	shotcounts = db.execute(query)#, inject={'entitytype': 'Asset'})
-	shotcounts = dict((x['Asset_id'], x['shotcount']) for x in shotcounts)
+	query_result = db.execute(query)#, inject={'entitytype': 'Asset'})
+	shotcounts = dict((x['Asset_id'],0) for x in query_result)
+	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
+	result = {'shot_count': dict((ass['id'],0) for ass in assets)}
 
-	result = {}
-	for x in assets:
-		result[x['id']] = shotcounts.get(x['id'],0)
-		#x['shot_count'] = result.get(x['id'],0)
+	for row in query_result:
+		id = row['Asset_id']
+		result['shot_count'][id] += row['shot_count']
+		result.setdefault(row['seqname'], {})
+		result[row['seqname']][id] = row['shot_count']
 	print './----/-/-/-/-   Asset>shotcount threaded query', round(time.time()-tm, 3)
 
 	callback(result)

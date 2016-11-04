@@ -323,7 +323,8 @@ class GridInject(object):
 		               'tasks',
 		               'assets',
 		               'shot_count',
-		               'location'):
+		               'location')\
+		   and not key.startswith('q'):
 			raise Exception('kaboohm')
 
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())

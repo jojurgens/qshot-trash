@@ -22,6 +22,7 @@ if qshot.QGRID1:
 else:
 	import qshot.qgrid2.data as qgrid_data
 	import qshot.qgrid2.columns as qgrid_columns
+	import qshot.qgrid2.delegates as qgrid_delegates
 
 DEV = qshot.USERNAME.lower() in ('carl','hugo','jo','joju')
 
@@ -57,7 +58,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('project_id',        '',           'int',      DEV,    {'hidden': True,
 		                                                             'private':  not DEV,
 		                                                             'columnGroup': 'Main'}),
-		    ('shotgroup_id',      '',           'id',       False,  {'hidden': True}),
+		    ('shotgroup_id',      '',           'id',       True,   {'hidden': True,
+		                                                             'private': SM,}),
 		    ('scenename',         'Scene',      'str',      True,   {'hidden': not _MAYA,
 		                                                             'wordwrap': WORDWRAP,
 		                                                             'private': SM,
@@ -79,10 +81,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                     nicename='Assets',
 		                     cellClass = tagEditor.AssetListCell),
 
-		    ('location',          'Location',   'str',     not SM,  {'hidden': not SM  and projectname not in ('elias','dbconfig'),
-		                                                             'textColor': Color2(look.colors.asset.set2) if SM else None,
-		                                                             'multiEdit': not SM}),
-
+			('set',       'Set',       'str',      False,    {'hidden': not SM  and projectname not in ('elias','dbconfig'),
+		                                                      'textColor': Color2(look.colors.asset.set2) if SM else None}),
+			('location',       'Location',       'str',      True,    {'hidden': not SM,
+		                                                               'multiEdit': True}),
 		    ('cut_duration',      'Frames',     'int',     True,    {'align': 'right',
 		                                                            'columnGroup': 'Editorial'}),
 		    ('seconds',           'Seconds',    'str',     False,   {'hidden': True,
@@ -116,12 +118,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##                                                         'cellDelegateClass': shot_cell.PlayInOutDelegate,,
 			##('cut_order',         '',           'int',     True,    {'hidden': True,
 		    ##                                                         'columnGroup': 'Editorial'}),
-		    ('cut_data',          '',           'str',     True,    {'hidden': True,
-		                                                         'private': not SOLAN2,
-		                                                             'html': True,
-		                                                             'wordwrap': True,
-		                                                             'cellClass': shot_cell.CutDataCell,
-		                                                         'clumnGroup': 'Editorial'}),
+		    # Only used on Solan 2, probably deprecate:
+		    ##('cut_data',          '',           'str',     True,    {'hidden': True,
+		    ##                                                     'private': not SOLAN2,
+		    ##                                                         'html': True,
+		    ##                                                         'wordwrap': True,
+		    ##                                                         'cellClass': shot_cell.CutDataCell,
+		    ##                                                     'clumnGroup': 'Editorial'}),
 		    ('rotate',            '',           'int',     True,    {'hidden': True,
 		                                                             'private': not SM,
 		                                                             'cellClass': qgrid_entities.HideZeroCell,
@@ -136,11 +139,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('audio_offset',      '',           'int',     True,    {'hidden':True,
 		                                                             'columnGroup': 'Editorial'}),
 
-		    ('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
-		                                                             'width':250,
-		                                                             'lineBreaks': True,
-		                                                             'showTooltip': True}),
-
+		    ##('screenplay',        '',           'str',     edit,    {'private': projectname != 'elias',
+		    ##                                                         'width':250,
+		    ##                                                         'lineBreaks': True,
+		    ##                                                         'showTooltip': True}),
+            ##
 		    ('description',       '',           'str',     edit,    {'hidden': projectname not in ('bug_buck_bunny','sintel',
 		                                                                                           'knerten_02','dmt','elias','dbconfig'),
 		                                                             'lineBreaks': True,
@@ -153,9 +156,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                  'Latest Version',
 		                                  gridConfig=gridConfig),
 
-		    ('lut',               '',           'str',     True,   {'hidden':  not SM,
-		                                                            'private': not SM,
-		                                                            'columnGroup': 'Vfx'}),
+		    ##('lut',               '',           'str',     True,   {'hidden':  not SM,
+		    ##                                                        'private': not SM,
+		    ##                                                        'columnGroup': 'Vfx'}),
 		]
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			import qshot.entities.version.page.version_cell as version_cell2
@@ -199,10 +202,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.gui.pages.details_widgets as det
 			contextmenus = {
 			    'sm_mattepaint':   det.AssetContextMenu ,
-			    'location':        det.AssetContextMenu ,
+			    #'location':        det.AssetContextMenu ,
 			    'time_of_day':     det.AssetContextMenu ,
 			    'sm_breakdown_status': det.AssetContextMenu,
-			    'lut':             det.AssetContextMenu,
+			    #'lut':             det.AssetContextMenu,
 			    #'sm_prop_anim':    det.AssetContextMenu,
 			    #'sm_prop_special': det.AssetContextMenu
 			}
@@ -265,7 +268,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			hidden = code not in ('sm_puppet','sm_puppet_count',)
 			self._columns_config.append([code, name, datatype, True,
 			                             {'hidden': hidden,
-			                              'wordwrap': code in ('sm_puppet',),
+			                              'wordwrap': False,
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              'lineBreaks': code.startswith('sm_'),
 			                              'width': 50}])
@@ -273,7 +276,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def __add_sm_columns(self, SM, SOLAN2):
 		"""Add columns that are only used on stop motion projects"""
-		for code in ('sm_anim',
+		for char in ('Re','So','SoSu','Lu','LuSu','Vi','ViSu','Wid','Plo','Em'):
+			self._columns_config.append([char, char, 'bool', False,
+			                             {'columnGroup': 'Puppets',
+			                              'cellDelegateClass': AssetCheckBoxDelegate,
+			                              'width': 30}])
+		for code in ('sm_puppet_count',
+		             'sm_anim',
 		             'sm_set',
 		             'sm_rig',
 		             'sm_camera',
@@ -304,11 +313,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			cellClass = [None, ListOfThings][code in
 			                                 ('sm_prop_anim', 'sm_prop_special', 'sm_puppet')]
-			hidden = code not in ('sm_puppet','sm_puppet_count',)
 			self._columns_config.append([code, name, datatype, True,
 			                             {'private': not SM,
-			                              'hidden': hidden,
-			                              'wordwrap': code in ('sm_puppet',),
+			                              'hidden': True,
+			                              'wordwrap': False,
 			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
 			                              #'cellContextMenu': contextmenus.get(code),
 			                              'lineBreaks': code.startswith('sm_'),
@@ -322,6 +330,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
+		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
+                                                  'private': not SM,
+                                                  'columnGroup': 'Editorial'}),
+
 		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not SM,
 		                                                                         'private': not SM,
 		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
@@ -609,6 +621,9 @@ class ListOfThings(qgrid_data.Cell):
 		return True, value, ''
 
 
+class AssetCheckBoxDelegate(qgrid_delegates.CheckBoxDelegate):
+	iconOn  = qicons.gui.checkbox_12_grey
+	iconOff = qicons.gui.transparent
 
 
 

@@ -253,23 +253,53 @@ class GridLoader(object):
 				# # self._loadlog(koj30+'TOTAL: %s' % round(time.time()-TM, 3))
 
 		if entity_type=='Shot' and self.projectname != 'knutsen': # 2.5
-			def callback(data):
-				self.parent.inject_column('assets', data)
+			##def callback(data):
+			##	self.parent.inject_column('assets', data)
+			##	locations = {}
+			##	for id, shotassets in data.items():
+			##		sets = [x for x in shotassets if x['type'].lower()=='set']
+			##		if sets:
+			##			locations[id] = sets[0]['code']
+			##		#else:
+			##		#	location['id'] =
+			##		#dict((x['id'], x['code']) for x in data if x['type']=='set')
+			##	self.parent.inject_column('location', locations)
+			##	self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
+			##assets = read.shot_fetch_assets(entity_list, callback)
+
+			def inject_assets_callback(data):
+				print "self.inject_column('assets', data) FAEN"
+				self.inject_column('assets', data)
 				locations = {}
+				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
+						                        'Vi','ViSu','Wid','Plo','Em'))
 				for id, shotassets in data.items():
 					sets = [x for x in shotassets if x['type'].lower()=='set']
+					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
 					if sets:
 						locations[id] = sets[0]['code']
 					#else:
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
-				self.parent.inject_column('location', locations)
-				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
-			assets = read.shot_fetch_assets(entity_list, callback)
+					if self.projectname=='solan3':
+						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
+							puppets[sn][id] = sn if sn in shortnames else ''
+							#puppets[sn][id] = sn in shortnames
 
-		if entity_type=='Asset' and self.projectname in ('solan2', 'hakkebakke'): # 2.5
+				if self.projectname=='solan3':
+					for sn, values in puppets.items():
+						self.inject_column(sn, values)
+
+				self.parent.inject_column('set', locations)
+				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
+
+			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
+
+		if entity_type=='Asset' and self.projectname in ('solan2', 'solan3', 'hakkebakke'):
 			def callback(data):
-				self.parent.inject_column('shot_count', data)
+				for col, values in data.items():
+					if col in self.parent.CONTROLLER.COLUMNS.getColumnNames():
+						self.parent.inject_column(col, data)
 				self.parent.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, callback)
 

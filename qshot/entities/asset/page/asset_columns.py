@@ -144,8 +144,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.projectname, self.gridConfig
-		HAKKE = projectname=='hakkebakke'
-		HAKKE_ODD = projectname in ('hakkebakke','odd')
+		SM = projectname=='hakkebakke'
+		SM_ODD = projectname in ('hakkebakke','odd')
 
 		columns = [
 			('hack',          '.',         'str',      False, {'width':15, 'hidden':True, 'private':True}),
@@ -156,11 +156,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('code',          'Name',       'str',      True,  {'cellClass': AssetCell,
 		                                                        'html':True,
 		                                                        'wordwrap': True}),
-			('shortname',     'Short Name', 'str',      True,  {'hidden':not HAKKE}),
+			('shortname',     'Short Name', 'str',      True,  {'hidden':not SM}),
 		    #                                                    'cellDelegateClass': EntityCodeDelegate}),
 		    qgrid_entities.StatusColumn(gridConfig=gridConfig,
 		                                progressBar=False,
-		                                hidden=not HAKKE_ODD),
+		                                hidden=not SM_ODD),
 
 		    ('type', 'Type', 'str',  True, {
 		        #'cellClass': AssetCell,
@@ -176,12 +176,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		        }
 		    }),
 		    ('subtype',  'SubType',  'str', True,  {'hidden':True}),
-			('description',   '',           'str',      True,  {'hidden': not HAKKE}),
-			('animatable',    '',           'str',      True,  {'hidden': not HAKKE, 'private': not HAKKE}),
-			('track_shots',   'Track Shots','bool', True,  {'hidden': not HAKKE}),
+			('description',   '',           'str',      True,  {'hidden': not SM}),
+			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
+			#('track_shots',   'Track Shots','bool', True,  {'hidden': not SM}),
 
 		    tagEditor2.Column(),
-		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not HAKKE_ODD}),
+		    ('shot_count',  'Shot Count',  'int', False,  {'hidden':not SM_ODD}),
 
 ##		    ('subtype', 'SubType', 'str',  True, {
 ##		        'cellDelegateClass': qgrid_delegates.CompleterDelegate,
@@ -206,6 +206,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		        'hidden': True
 		    }),
 
+		]
+
+
+		if projectname=='solan3':
+			import qconfig.naming as nam
+			for q in [u'q001.0', u'q003.0', u'q004.0', u'q005.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q011.0', u'q012.0', u'q013.0', u'q014.0', u'q015.0', u'q016.0', u'q017.0', u'q018.0', u'q019.0', u'q020.0', u'q021.0', u'q022.0', u'q024.0', u'q025.0', u'q026.0']:
+				seqnum = nam._seqshot_num('Sequence',q, False)
+				from qshot.qt.color import Color2
+				columns.append((q, str(seqnum),  'int', False,
+				                {'columnGroup':'Sequences',
+				                 'cellClass':  AssetSeqCountCell,
+				                 'textColor': Color2([188,188,188]),
+				                 'saveWidth': False,
+				                 'width':      20}))
+
+
+		columns.extend([
 			('path_root',     'Root Folder', 'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'cellContextMenu': AssetPathMenu,
@@ -217,9 +234,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),
-
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
-		]
+		])
 		return columns
 
 	def getSettingsData(self):
@@ -300,3 +316,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				v = v.replace('  ', ' ')
 			tips[k] = v
 		return tips
+
+
+class AssetSeqCountCell(qshot.qgrid.data.Cell):
+	def get_tooltip(self):
+		return self._column.code
