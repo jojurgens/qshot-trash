@@ -836,7 +836,7 @@ def find_dupe_tasks():
 	ids = []
 	for x, y in dupes:
 		ids.append(y.id)
-	recs = m.Task.find(m.Task.id.in_([...]))
+	recs = m.Task.find(m.Task.id.in_(ids))
 	import qshot.api.retire as ret
 	for rec in recs:
 		ret.retire_task(rec)
@@ -992,6 +992,6 @@ if __name__=='__main__':
 	#	note_set_links('elias') # slow
 	#	version_set_shotseqname(prj) # fuck slow
 
-	#cleanup_projectname() # fast
+	cleanup_projectname() # fast
 	#task_set_note_count() # slow but important
 	##	#cleanup_files() # skip this
