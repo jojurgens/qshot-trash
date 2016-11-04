@@ -10,13 +10,13 @@ FONT_SIZES = {
 SIZE = 'tiny'
 # width: 0 is middle of screen, knutsen 0.925 is outer edge
 POSITION = {
-    'default-right': {'medium': [0.72, -0.50],
-                      'small':  [0.77, -0.50],
-                      'tiny':   [0.81, -0.50]},
+    'default-right': {'medium': [0.72, -0.49],
+                      'small':  [0.77, -0.49],
+                      'tiny':   [0.81, -0.49]},
 
-    'default-left':  {'medium': [-0.91, -0.50],
-                      'small':  [-0.91, -0.50],
-                      'tiny':   [-0.91, -0.50]},
+    'default-left':  {'medium': [-0.91, -0.49],
+                      'small':  [-0.91, -0.49],
+                      'tiny':   [-0.91, -0.49]},
 
     'maya-right':    {'medium': [0.75, -0.46], # compensate for text in maya hud
                       'small':  [0.80, -0.46],
@@ -24,7 +24,11 @@ POSITION = {
 
     'maya-left':     {'medium': [-0.91, -0.46],# compensate for text in maya hud
                       'small':  [-0.91, -0.46],
-                      'tiny':   [-0.91, -0.46]}
+                      'tiny':   [-0.91, -0.46]},
+
+    'animatic':      {'medium': [-0.88, -0.49],# compensate for text in maya hud
+                      'small':  [-0.88, -0.49],
+                      'tiny':   [-0.88, -0.49]}
 }
 
 SIZE_BETA = True
@@ -49,7 +53,7 @@ class Huds(object):
 		    'metadata': self.get_metadata(options),
 		    'hud_bottom_left': self.get_bottom_left(),
 		    'hud_bottom_right': self.get_bottom_right(),
-		    'positions': self.get_positions()
+		    'positions': self.get_positions() # not in use, i think
 		}
 		self
 
@@ -103,6 +107,8 @@ class Huds(object):
 		d['pos'] = POSITION['default-left']
 		if self.step in ('layout','block','anim'):
 			d['pos'] = POSITION['maya-left'] # compensate for text in maya hud
+		if self.step == 'animatic':
+			d['pos'] = POSITION['animatic'] # solan3
 ##		elif self.step in ('shoot',):#'denoise','cleanup'):
 ##			d['pos'] = '-0.85,-0.49'
 
@@ -111,13 +117,15 @@ class Huds(object):
 			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
 		else:
 			d['Step']  = self.step
-		d['Version'] = self.version.get('code', self.entity['code'])
+		#d['Version'] = self.version.get('code', self.entity['code'])
 		d['Render_Date'] = self._datestring(self.version)
 
 		text = self.compile('hud_bottom_left', d)
 		return text
 
 	def get_bottom_right(self):
+		if self.projectname=='solan3':
+			return ''
 		d = self.hud_bottom_right = odict()
 		d['pos'] = POSITION['default-right']
 
