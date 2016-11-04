@@ -1,4 +1,4 @@
-__all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses',
+__all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'STATUS_COLORS',
            'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
@@ -270,6 +270,9 @@ class GalleryStatuses(Statuses):
 import time
 ##STATUS_TOTAL_TIME = 0
 # todo: gettings task statuses over and over again. Need to chache it
+def get_all_statuses(): # 2.6.5
+	return get_statuses('ALL','ALL')
+
 def get_statuses(entity_type, projectname, step='', caller=''):
 	if not STATUSES._inited:
 		STATUSES._init()
@@ -334,7 +337,10 @@ def _get_cached_statuses(entity_type, projectname):
 	status_list = cached_statuses.get(projectname, {}).get(entity_type, [])
 	if status_list:
 		return status_list
-	status_list = CONFIG.status.get(projectname, {}).get(entity_type)
+	if projectname=='ALL':
+		status_list = STATUSES._status_by_weight # 2.6.5
+	else:
+		status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 	# was in get_statuses
 	#status_list = CONFIG.status.get(projectname, {}).get(entity_type)
 	if status_list:

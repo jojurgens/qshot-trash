@@ -41,7 +41,6 @@ class QshotApp(_qshot_core.Application):
 	def _show_shabang_kaboohm(self, operation, args):
 		entities = args['entities']
 		import qshot.apps.footage.scan_footage as scan_footage
-		reload(scan_footage)
 
 		project = {'id':entities[0]['project']['id'],
 		           'code':entities[0]['project']['code'],
@@ -608,6 +607,7 @@ class FuckYourFace:
 		else:
 			for t in tasks:
 				for k,v in kwargs.items():
+					print 'set_task_value', t,k,v
 					setattr(t, k, v)
 			tasks[0].commit()
 			return tasks

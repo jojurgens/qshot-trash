@@ -529,9 +529,9 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 				})
 		elif columnCode.startswith('sched_')\
 		   or columnCode.startswith('shoot_')\
-		   or columnCode == 'comp_week'\
 		   or cell._columnConfig.columnGroup == 'Qshot Cut Data':
 			_solan = Color2((69, 67, 100))
+			#or columnCode == 'comp_week'\
 			if 'Shot>sm_schedule' not in self._CACHED_COLORS:
 				self._CACHED_COLORS.update({
 				    'Shot>sm_schedule': True,
@@ -782,6 +782,23 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
 
+
+			#-------------------------------------------------------------------
+			# groupColSummary
+			view = self.parent()
+			header = view.header()
+			item = index.internalPointer()
+			for col, sumValue in item.itemData[0]['groupColSummary'].items():
+				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+				if colNum is not None:
+					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+						                header.sectionSize(colNum), 20)
+
+					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+					pen.setWidthF(0.6)
+					painter.setPen(pen)
+					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+
 			painter.restore()
 
 
@@ -802,3 +819,6 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 ##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
 
+	def _debug_info(self, detailed=True):
+		errlog = self.parent()._debug_info()
+		return errlog

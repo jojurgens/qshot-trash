@@ -213,7 +213,9 @@ class Column(DictMixin):
 	**grouping**               bool       True       Grouping enabled for this column.
 	**hidden**                 bool       False      Column is hidden by default.
 	**private**                bool       False      Column is invisible.
-	#**width**                 int        50         Column width.
+	**width**                  int        50         Column width.
+	**saveWidth**              bool       True       Save column width to preferences.
+	**saveWidthMinimum**       int                   Enforce minimum column width when saving widths.
 	**icon**                   str                   Path to icon to display in each cell. Proably deprecated.
 	**tooltip**                str                   Tooltip to display in column header. Individual tooltips for each cell are set by the cell class.
 	**backgroundColor**        mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
@@ -251,6 +253,8 @@ class Column(DictMixin):
 	    'hidden': False,
 	    'private': False,
 	    #'width': 50,
+	    'saveWidth': True,
+	    'saveWidthMinimum': None,
 	    'datatype': 'text',
 	    'icon': '',
 	    'tooltip': '',
@@ -421,7 +425,7 @@ class ColumnList(DictMixin):
 		self.__debug('')
 		for name, width in columnsWidth.items():
 			if hasattr(self, name):
-				getattr(self, name)['width'] = width
+				getattr(self, name).width = width
 
 
 	def setColumnOrder(self, columnOrder):
@@ -567,13 +571,15 @@ class ColumnList(DictMixin):
 		return self.getColumnNames()[colNum]
 
 
-	def getColNum(self, colName):
+	def getColNum(self, colName, errors='strict'):
 		self.__debug('')
 		if not isinstance(colName, basestring):
 			raise TypeError('Expected string, got %s' % str(type(colName)).split("'")[1])
 		for i, name in enumerate(self.getColumnNames()):
 			if name==colName:
 				return i
+		if errors=='ignore':
+			return None
 		raise ColumnError("No column named %s found" % colName)
 
 

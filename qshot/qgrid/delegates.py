@@ -876,6 +876,7 @@ class HtmlBoxDelegate(_FilmStripMixin):
 		self._TIMING['calls'] += 1
 		tm_total = time.time()
 		item, cell = self.getData(index)
+		_debug_id = sourcedata.get('ID')
 
 		if item.isGroupingRow:
 			self._paintGroupRow(option, painter)

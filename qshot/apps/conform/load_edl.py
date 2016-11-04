@@ -24,7 +24,7 @@ def load(projectname, edlpath,
 	#cutlist = cutlist[:20]
 	data = []
 	#if qshot.EXECUTABLE=='hiero':
-	step = 'comp' # hakke date fuck
+	step = step or 'step' # hakke date fuck
 
 	shotnames = []
 	for cut in cutlist: # cut = cutlist[0]
@@ -232,6 +232,7 @@ def _load_tasks(shots):
 
 ##	for x, tasks in tasks['tasks_by_entity'].items():
 ##		for t in tasks:
+# 48471 deprecate Task.duration/duration_str
 ##			for k in ('_metadata start_date due_date duration_str duration '
 ##		              'bid_days _note_count worked remaining').split(' '):
 ##				t[k] = None

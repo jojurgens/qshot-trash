@@ -833,15 +833,13 @@ class Controller(QtCore.QObject):
 		settings['columnsHidden']   = settings.get('columnsHidden', [])
 		settings['columnsVisible']  = settings.get('columnsVisible', [])
 
-##		if self._name=='HACK SHIT-Task/HACK SHIT'\
-##		   and 'code' not in settings['columnsVisible']:
-##			settings
-
-		if self._name=='elias-Shot/elias'\
-		   and 'location' not in settings['columnsVisible']:
-			# goodamn elias hack
-			settings['columnsHidden']   = []
-			settings['columnsVisible']  = []
+		if self.APP.page().projectname=='solan3' \
+		   and not settings.get('2.6.3 hide columns hack'):
+			for c in ('dialogue','dialogue_english', 'sched_unit', 'sched_date',
+			          'task:xsheet','play_out','play_in'):
+				if c in settings['columnsVisible']:
+					settings['columnsVisible'].pop(settings['columnsVisible'].index(c))
+					settings['columnsHidden'].append(c)
 			
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
@@ -878,6 +876,12 @@ class Controller(QtCore.QObject):
 			columnsWidth_current = dict((k,v) for k,v in columnsWidth_current if v>0)
 			columnsWidth_saved = self.savedSettings.get('columnsWidth', {})
 			columnsWidth_saved.update(columnsWidth_current)
+			for col in self.COLUMNS:
+				if col.saveWidthMinimum \
+				   and columnsWidth_saved.get(col.code, 9999)<col.saveWidthMinimum:
+					columnsWidth_saved[col.code] = col.saveWidthMinimum
+				if not col.saveWidth:
+					columnsWidth_saved.pop(col.code,None)
 
 			qsettings.setValue('currentView',    self.viewManager.currentViewType),
 			qsettings.setValue('columnsWidth',   columnsWidth_saved)

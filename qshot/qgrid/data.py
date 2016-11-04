@@ -1,6 +1,7 @@
 import os, sys, time
 import datetime as dt
 import pprint
+import warnings
 import qshot.config as qshotConfig
 from qshot.lib.dicts import DictMixin
 import qshot.lib.helpers as h
@@ -13,7 +14,6 @@ import qshot.loggers
 from qshot.loggers import get_logname, register_logger
 _LOGNAME = get_logname(__file__)
 
-# fastgrid----------------------------------------------------------------------
 class Row(DictMixin):
 	def __init__(self, data, columns):
 		if isinstance(data, dict):
@@ -108,6 +108,7 @@ class GroupingRow(DictMixin):
 TIMING = qshot.loggers.TIMING['qgrid.data']
 
 class Cell(DictMixin):
+	__debug = register_logger(_LOGNAME+'.Cell').debug
 	_lazySetData = False
 	_inherit_from_columnConfig = (
 		'textColor', 'cellContextMenu', 'isGroupingRow')
@@ -250,11 +251,13 @@ class Cell(DictMixin):
 
 		elif isinstance(self.value, basestring):
 			self.value_display = self.value
-			self.value_display = self.value.lower()
+			self.value_sort = self.value.lower()
 
 		elif isinstance(self.value, (dt.date, dt.datetime)):
 			if not colConfig.datatype in ('date','datetime'):
-				raise TypeError('datetime')
+				if 'qshot-dev' in __file__:
+					warnings.warn('column %s is datetime, has type %s' % (colConfig.code, colConfig.datatype))
+
 			import qshot.entities.prettydate as fucka
 			fucka.nicestDateSetterEver(self)
 
@@ -274,8 +277,9 @@ class Cell(DictMixin):
 	setGridDatax = set_data
 
 
-	def inject(self, value, model=None, highlight=False):
-		#self.__debug('')
+	def cellInject(self, value, model, highlight, log_inject):
+		if log_inject:
+			self.__debug('')
 		self.value = value
 		try:
 			self.set_data(value) # if is task, hack clean up
@@ -283,6 +287,7 @@ class Cell(DictMixin):
 			self.set_data()
 		if highlight:
 			self.highlightCell(model)
+
 
 ##	highlight_color = (91,131,177)
 ##	highlight_color = (128,159,195)

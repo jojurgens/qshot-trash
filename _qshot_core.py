@@ -68,7 +68,7 @@ class Engine(object):
 		self._applications = []
 
 		if errorlogger=='rollbar':
-			self._add_errorlogger()
+			self._add_errorlogger(attach=True)
 		else:
 			self.errorlogger = None
 
@@ -101,7 +101,7 @@ class Engine(object):
 	def _add_errorlogger(self, attach=False):
 		self.errorlogger = ErrorLogger()
 		if attach:
-			self.errorlogger.attach_rollbar()
+			self.errorlogger.attach_rollbar(swallow_stdout=True)
 
 
 	def _swallow_stdout(self):
@@ -310,6 +310,9 @@ class Application(object):
 		#self.__log.error(repr(err))
 		raise type(err), err, sys.exc_info()[2]
 
+	def run_database_maintenance(self, *args, **kwargs):
+		import qshot
+		os.startfile(qshot.ROOT + '/sql/_maintenance/maintenance_2_6_x.py')
 
 	def _something_happened(self, operation, data):
 		"""Implement in subclass"""
@@ -500,9 +503,9 @@ class Application(object):
 
 		if not message:
 			# just keep popup hidden
-				return None
+			return None
 		if dev and 'qshot-dev' not in __file__:
-			return
+			return # huh?
 
 		if timeout<100:
 			warnings.warn('popup timeout is in microseconds')
@@ -573,7 +576,13 @@ class Application(object):
 		"""Helper method for calling ``Engine.errorlogger.report_rollbar_exception``"""
 		args = locals().copy()
 		del(args['self'])
-		self.engine.errorlogger.report_rollbar_exception(**args)
+		if not self.engine.errorlogger:
+			self.engine._add_errorlogger(attach=True)
+		if isinstance(exc_info[1], basestring):
+			# How to extract traceback object? Might actually be really hard
+			raise exc_info[0](exc_info[1])
+		else:
+			self.engine.errorlogger.report_rollbar_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
@@ -1015,7 +1024,7 @@ def _init_qt():
 	return QtCore, QtGui, Qt, qapp
 
 
-def show_splashscreen(filename):
+def show_splashscreen(filename='qshot_2.6.5.jpg'):
 	with open(_version_txt, 'r') as f:
 		_text = f.read().split('\n')
 		version	 = _text[0]
@@ -1034,7 +1043,7 @@ def show_splashscreen(filename):
 
 	class Splash(QtGui.QSplashScreen):
 		VISIBLE = True
-		def __init__(self, parent, filename=''):
+		def __init__(self, parent, filename=filename):
 			assert parent is not None
 			super(Splash, self).__init__(parent)
 			self.time_passed = None
@@ -1217,7 +1226,7 @@ class ErrorLogger(object):
 			cls._rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
-		##import qshot
+##		import qshot
 		if self._rollbar is False:
 			raise RuntimeError("Rollbar wasn't inited correctly")
 		if self.__class__._original_sys_stdout:
@@ -1277,6 +1286,12 @@ class ErrorLogger(object):
 		if not extra_data:
 			import qshot
 			extra_data = qshot.get_environment()
+			for k in ('mysqldb_path','pyqt_path','pysideqt_version', 'syspath',
+			          'qshot_version_string','qt_version','uptime', 'rollbar',
+			          'sqlalchemy_path', 'sqlalchemy_version'):
+				extra_data.pop(k,'')
+			extra_data['qshot_version'] = extra_data.pop('qshot_version_details')
+			extra_data['started'] = extra_data['started'].strftime('%Y-%m-%d %H.%M.%S')
 		self.rollbar.report_exc_info(exc_info, extra_data=extra_data)
 
 
@@ -1311,3 +1326,9 @@ if __name__=='__main__':
 ##	                  'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
 ##	context2 = eval("Context(['Project', u'elias', 1001], ['Asset', u'big_blinky', 6632], [], [], 'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')")
 ##	assert context.__repr__() == context2.__repr__()
+if __name__=='__main__':
+	import qshot_main
+	import _qshot_core as core
+	QtCore, QtGui, Qt, qapp = core._init_qt()
+	qshot_main.qshot_main()
+	sys.exit(qapp.exec_())

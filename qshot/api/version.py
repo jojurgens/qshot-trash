@@ -188,5 +188,26 @@ def sort_by_step(versions, master_only=False):
 	return response
 
 
+	return v
+
+def duplicate_version(version, shot, commit=True):
+	from qshot.api._base import resolve
+	from qshot.sql.model import Version
+	version = resolve('Version', version)
+	shot    = resolve('Shot', shot)
+
+	new_version = Version(version.code+'_duplicate')
+	for c in Version.columns(relationships=False):
+		if c not in Version._duplicate['exclude']:
+			new_version[c] = version[c]
+
+	new_version.code = version.code+'_duplicate'
+	new_version.shot = shot
+	new_version.project = shot.project
+	new_version.sequence = shot.sequence
+
+	if commit:
+		new_version.commit()
+	return new_version
 
 
