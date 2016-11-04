@@ -131,6 +131,7 @@ class WebView(QtWebKit.QWebView):
 		           bgcolor = #414141
 		           autoplay={auto_play}></embed>
 		    </body></html>""".format(**args)
+			html = 'xxx'
 			self._currentMovie = movie_path # wheres this supposed to be set?
 			self.WEBVIEW.setHtml(html)
 			self.WEBVIEW.show()

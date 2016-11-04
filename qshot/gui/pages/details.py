@@ -403,6 +403,7 @@ QPushButton::menu-indicator {
 	set_entity = load
 
 	def showWebView(self, rows=None):
+		return
 		if UI2:
 			self.__debug('DetailsTab.showWebView')
 			rows = rows or self.initial_values

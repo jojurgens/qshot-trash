@@ -51,6 +51,7 @@ class Huds(object):
 		    'hud_bottom_right': self.get_bottom_right(),
 		    'positions': self.get_positions()
 		}
+		self
 
 	def compile(self, name, values):
 		properties = [

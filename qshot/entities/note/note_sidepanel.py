@@ -511,7 +511,7 @@ class NoteWidget(_widgetOrQGroup):
 
 
 	def resizeEvent(self, event):
-		self.__debug('')
+		self.__debug('A')
 		super(NoteWidget, self).resizeEvent(event)
 		if self.edit_area:
 			self.edit_area.gui.f_content.fitHeight()

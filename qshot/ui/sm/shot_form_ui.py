@@ -1276,7 +1276,7 @@ class Ui_Form(object):
 
 		self.thumbnailContainer = QtGui.QFrame(self.filmStripAndWebView_scrollAreaWidgetContents)
 		self.thumbnailContainer.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(60, 66, 66);"))
+		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(60, 60, 60);"))
 		self.thumbnailContainer.setFrameShape(QtGui.QFrame.NoFrame)
 		self.thumbnailContainer.setFrameShadow(QtGui.QFrame.Raised)
 		self.thumbnailContainer.setObjectName(_fromUtf8("thumbnailContainer"))
