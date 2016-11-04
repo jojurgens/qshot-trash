@@ -724,6 +724,23 @@ class BaseDelegate(GridDelegate):
 			dl = self._doc.documentLayout()
 			self._doc.documentLayout().draw(painter, ctx)
 
+
+			#-------------------------------------------------------------------
+			# groupColSummary
+			view = self.parent()
+			header = view.header()
+			item = index.internalPointer()
+			for col, sumValue in item.itemData.groupColSummary.items():
+				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
+				if colNum is not None:
+					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
+						                header.sectionSize(colNum), 20)
+
+					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+					pen.setWidthF(0.6)
+					painter.setPen(pen)
+					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
+
 			painter.restore()
 
 
@@ -743,6 +760,10 @@ class BaseDelegate(GridDelegate):
 	def sizeHint_groupRow(self, option, index): # deprecate - use super calls
 ##		print 'sizeHint_groupRow', self._groupRow_height
 		return QtCore.QSize(1, self._groupRow_height)
+
+	def _debug_info(self, detailed=True):
+		errlog = self.parent()._debug_info()
+		return errlog
 
 
 def _shitty_color_hacks(cell, columnCode, self):

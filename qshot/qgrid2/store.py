@@ -8,13 +8,16 @@ import warnings
 from qshot.qt import Qt
 from qshot.lib.dicts import sdict
 import qshot.loggers
+import qshot._shameful_hacks as shame
 import qshot.config_tasks as config_tasks
 import qshot.config as qsconfig
 import model as qgrid_model
+
 SKIP_QSHOT_CRAP = True
 FASTFUCK = False
+
 class DepracationCheck(Exception):
-	"""If this is raised, it means soomething is till in use"""
+	"""If this is raised, it means something is still in use"""
 
 class RowStore(object):
 	def __init__(self, items, displayData, columns):
@@ -30,9 +33,6 @@ class RowStore(object):
 		self.columnNames = self.columns.getColumnNames()
 
 		if items:
-			# items: pass existing items and reuse them instead of creating
-			# from scratch all the time. Not implemented, I think
-			#raise DepracationCheck('gottit')
 			self.items = items
 		else:
 			self.items = self.createItems()
@@ -100,6 +100,11 @@ class RowStore(object):
 				#	return self.sort(self, parent, numcol, direction
 				row = item.rowObject # list of row's Cell instances
 				cell = row.rowGetCell(args['numcol'], eager=True)
+
+				_DEBUG = {'ID': cell._rowSourceData.get('ID'),
+					      'colName': cell.colName,
+					      'value': cell.value,
+					      'value_display': cell.__dict__.get('value_display', '<NOT SET>')}
 
 				# todo: sort value getter function
 				if args['is_summary_column']:
@@ -390,10 +395,10 @@ class GroupingStore(object):
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
 		if SKIP_QSHOT_CRAP:
-			frames_seconds = ''
+			frames_seconds, frames, seconds = '',None,None
 			itemType = 'things'
 		else:
-			frames_seconds = _groupHeader_calculateLength(columnNames, childItems)
+			frames_seconds, frames, seconds = _groupHeader_calculateLength(columnNames, ROWDATA) # groupColSummary
 			itemType = _groupHeader_entity_type(childItems)
 
 		if groupKey not in self.rows:
@@ -414,8 +419,17 @@ class GroupingStore(object):
 			path = groupKey.split('|')
 			path = [x.split('-')[0] for x in groupKey.split('|')]
 			path = ' @ '.join([x.split('-')[0] for x in groupKey.split('|') if x]).replace('>','.').replace('@','>')
+
+			groupColSummary = {
+				'cut_duration': frames,
+				'seconds': seconds,
+			}
+			entitiesInGroup = [x.itemRowSourceData for x in childItems]
+			groupColSummary.update(shame.doGroupColSummary(columnNames, entitiesInGroup))
+
 			groupCellData = {
 				'isGroupingRow': True,
+			    'groupColSummary': groupColSummary,
 				'name': groupText,
 				# mouseMoveEvent expects _columnConfig['datatype'],['singleClick']
 				# todo: implement ALL data thats found on normal rows
@@ -571,6 +585,31 @@ class _FlatGroupList(object):
 			groupValue = 'none'
 			SET_GROUP_VALUE = 7
 		return groupValue, groupSortValue
+
+"""
+
+
+	def _groupHeader_calculateLength(columnNames, ROWDATA):
+		frames_seconds, frames, seconds = '', None, None # groupColSummary
+		if 'cut_duration' in columnNames:
+			try:
+				if 'cut_duration' in columnNames:
+					frames = 0
+					for row in ROWDATA:
+						cut_dur = row.cut_duration.value
+						if cut_dur:
+							frames += cut_dur
+				if frames:
+					# dearest alvaro
+					frames_seconds = ' - %i fr/%s sec'\
+				        % (frames, int(frames / 24))
+			except:
+				pass
+		if frames_seconds:
+			return frames_seconds, frames, int(frames / 24)
+		else:
+			return '', None, None
+"""
 
 if __name__=='__main__':
 	from model import _demo
