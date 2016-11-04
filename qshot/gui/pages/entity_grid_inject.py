@@ -106,6 +106,7 @@ class GridInject(object):
 			updated = []
 			saved_tasks = dict((t['id'], t) for t in saved_tasks)
 			highlight = len(saved_tasks)>1
+			log_inject = True
 			for e in self.CONTROLLER.sourceData():
 				# if updating more than one row, color highlight the cells
 				for t in e['tasks']:
@@ -121,8 +122,10 @@ class GridInject(object):
 
 						# inject the updated task into grid, and highlight if
 						# more than one is being updated
-						cell.inject(t, self.model(), highlight=highlight)
+						cell.cellInject(t, self.model(), highlight=highlight,
+						                log_inject=log_inject)
 						del(saved_tasks[t['id']])
+						log_inject = False
 
 			# look for any new tasks
 			displayed_tasks = [t['id'] for t in e['tasks']]
