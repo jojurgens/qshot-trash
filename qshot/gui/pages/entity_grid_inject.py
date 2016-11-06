@@ -319,13 +319,9 @@ class GridInject(object):
 				26293L: <VersionEntity q001.0_s005.0_comp_v001 (odd/47069)>}
 		'''
 		self.__log.debug('inject_column %s: %i rows' % (key, len(data)))
-		if key not in ('version_latest',
-		               'tasks',
-		               'assets',
-		               'shot_count',
-		               'location')\
-		   and not key.startswith('q'):
-			raise Exception('kaboohm')
+##		if key not in ('version_latest', 'tasks', 'assets', 'shot_count', 'location')\
+##		   and not key.startswith('q'):
+##			raise Exception('kaboohm')
 
 		rows_by_id = dict((row.rowGetCellValue('id'), row) for row in self.data())
 
@@ -350,16 +346,16 @@ class GridInject(object):
 			cell  = row.rowGetCell(key, None)
 
 			"""
+			Delete cell's values, which will force QGrid to run setData again
+
 			2016-09-17 - Okay, so inject the new values into corresponding entities.
 			Most of the time with asset, version and task loading, this is all we
 			need, since the cell's setData method will be called until the data has
-			been injected, at which point the cell's value and value_display
-			attributes will be set delete cell's values, which will force QGrid to run
-			setData again"""
+			been injected, at which point the cell's value attributes will be set
+			"""
 			if cell and cell not in ('deferred_load', 'deferred_asset')\
 			   and cell.__class__.__name__ != 'PlaceHolder':
 				for k in ('value','value_display','value_sort','value_edit'):
-					#if hasattr(cell, k):
 					cell.__dict__.pop(k, None)
 				for k in cell.__dict__.keys():
 					if k.startswith('value_'):
@@ -388,8 +384,10 @@ class GridInject(object):
 					#print 'Placeholder cell for %s on %s' % (key,ent)
 					# just inject into source entity
 					if ent.id in data:
-						# stupid relation tem[ hac - this is done in a very dificulkt way in
+						# stupid relation temp hac - this is done in a very difficult way in
 						# order to debug shit properly
+						if cell:
+							cell.value = data[id]
 						ent[key] = data[id]
 					continue
 

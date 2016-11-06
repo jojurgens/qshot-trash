@@ -268,8 +268,7 @@ class GridLoader(object):
 			##assets = read.shot_fetch_assets(entity_list, callback)
 
 			def inject_assets_callback(data):
-				print "self.inject_column('assets', data) FAEN"
-				self.inject_column('assets', data)
+				self.parent.inject_column('assets', data)
 				locations = {}
 				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
 						                        'Vi','ViSu','Wid','Plo','Em'))
@@ -284,11 +283,10 @@ class GridLoader(object):
 					if self.projectname=='solan3':
 						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
 							puppets[sn][id] = sn if sn in shortnames else ''
-							#puppets[sn][id] = sn in shortnames
 
 				if self.projectname=='solan3':
 					for sn, values in puppets.items():
-						self.inject_column(sn, values)
+						self.parent.inject_column(sn, values)
 
 				self.parent.inject_column('set', locations)
 				self.parent.CONTROLLER.signal_delayedLoad.emit('assets', data)
