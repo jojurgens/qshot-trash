@@ -129,6 +129,7 @@ class GridInject(object):
 
 			# look for any new tasks
 			displayed_tasks = [t['id'] for t in e['tasks']]
+			inject_grid = True
 			for t in saved_tasks.values():
 ##				if t['link_type']=='Shot':
 				primary_key = t['link_type'].lower()+'_id'
@@ -137,7 +138,8 @@ class GridInject(object):
 					entity[0]['tasks'].append(t)
 					row = self.data().find_one('id', entity[0]['id'])
 					cell = row['task:'+step]
-					cell.cell(t, self.model())
+					cell.cellInject(t, self.model(), None, inject_grid)
+					inject_grid = False
 
 
 	def inject_update_records(self, colname, records, update_others=True, highlight=False):

@@ -476,6 +476,8 @@ class DebugMenu(QtGui.QMenu):
 	                lambda x: parent.resize_window(1366,738))
 		qth.makeAction(submenu, 'Resize 1680x1000',
 		               lambda x: parent.resize_window(1680,1000))
+		qth.makeAction(submenu, 'Resize 1920x1160',
+		               lambda x: parent.resize_window(1920, 1160))
 
 		submenu.addSeparator()
 		qth.makeAction(submenu, 'Set Gui Colors',
