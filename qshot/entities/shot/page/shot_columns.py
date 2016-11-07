@@ -384,7 +384,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 
 
 	def add_sm_columns(self, SM, SOLAN2): #
-		for char in ('Re','So','SoSu','Lu','LuSu','Vi','ViSu','Wid','Plo','Em'):
+		for char in CONFIG.SOLAN3_PUPPET_COUNT:
 			self._columns_config.append([char, char, 'bool', False,
 			                             {'columnGroup': 'Puppets',
 			                              'cellDelegateClass': AssetCheckBoxDelegate,

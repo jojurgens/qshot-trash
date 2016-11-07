@@ -335,8 +335,7 @@ class Grid(entity_grid_inject.GridInject,
 			def inject_assets_callback(data):
 				self.inject_column('assets', data)
 				locations = {}
-				puppets = dict((x,{}) for x in ('So','SoSu','Lu','LuSu','Re',
-				                                'Vi','ViSu','Wid','Plo','Em'))
+				puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 				for id, shotassets in data.items():
 					sets = [x for x in shotassets if x['type'].lower()=='set']
 					shortnames = [x['shortname'] for x in shotassets if x['shortname']]
@@ -346,7 +345,7 @@ class Grid(entity_grid_inject.GridInject,
 					#	location['id'] =
 					#dict((x['id'], x['code']) for x in data if x['type']=='set')
 					if self.projectname=='solan3':
-						for sn in ('So','SoSu','Lu','LuSu','Re','Vi','ViSu','Wid','Plo','Em'):
+						for sn in CONFIG.SOLAN3_PUPPET_COUNT:
 							puppets[sn][id] = sn if sn in shortnames else ''
 							#puppets[sn][id] = sn in shortnames
 
@@ -356,6 +355,7 @@ class Grid(entity_grid_inject.GridInject,
 
 				self.inject_column('set', locations)
 
+				self.CONTROLLER.refreshGrouping()
 				self.CONTROLLER.signal_delayedLoad.emit('assets', data)
 			assets = read.shot_fetch_assets(entity_list, inject_assets_callback)
 
