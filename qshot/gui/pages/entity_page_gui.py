@@ -520,6 +520,7 @@ class EntityPage_Gui(object):
 		if 'enableDragXXX' not in gridConfig and self.config_page['has_notes']:
 			print 'WARNING: Forcing dragEnabled on page with Notes'
 			gridConfig['enableDragXXX'] = True
+		gridConfig['subtabNameHack'] = subtabNameHack
 
 		args = dict(DADDY          = self,
 		            MEGA           = self.APP,
@@ -529,8 +530,7 @@ class EntityPage_Gui(object):
 		            app_id         = self.config_page['app_id'],
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig,
-		            subtabNameHack = subtabNameHack
+		            gridConfig     = gridConfig
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()

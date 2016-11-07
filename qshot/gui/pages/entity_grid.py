@@ -88,7 +88,6 @@ class Grid(entity_grid_inject.GridInject,
 		                        parent = self._parent_widget,
 		                        classes = self._classes,
 		                        columnConfig = columnconfig.columns,
-		                        subtabNameHack = self._subtabNameHack,
 		                        **self.gridConfig
 		)
 		self._views = self.CONTROLLER.viewManager
