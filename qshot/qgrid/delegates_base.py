@@ -804,15 +804,19 @@ class BaseDelegate(GridDelegate, EditDelegate_mixin):
 			view = self.parent()
 			header = view.header()
 			item = index.internalPointer()
+			scrollOffset = view.horizontalScrollBar().value()
+
 			for col, sumValue in item.itemData[0]['groupColSummary'].items():
 				colNum = view.CONTROLLER.COLUMNS.getColNum(col, errors='ignore')
 				if colNum is not None:
-					rect = QtCore.QRect(header.sectionViewportPosition(colNum)-16, 5,
-						                header.sectionSize(colNum), 20)
+					offset_x = header.sectionViewportPosition(colNum)-16+scrollOffset
+					rect = QtCore.QRect(offset_x, 5,
+						                header.sectionSize(colNum)-3, 20)
 
 					pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
 					pen.setWidthF(0.6)
 					painter.setPen(pen)
+					# text = '%ix%i %i' % (rect.x(),rect.y(),rect.width())
 					painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +
 
 			painter.restore()
