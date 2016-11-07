@@ -175,6 +175,8 @@ class Controller(QtCore.QObject):
 
 		self._app_id = app_id
 		self._name = name
+		self.gridView = None
+		self.boxView = None
 
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
@@ -248,21 +250,26 @@ class Controller(QtCore.QObject):
 		self.__debug('')
 		tm = time.time()
 
+		self.gridView = None
+		self.boxView = None
+		self.cardView = None
+
 		self._setupViews(self.parent())
 
 		self.gridView = self.views.gridView
 		self.boxView = self.views.boxView
-		self.cardView = None
 
 		if guiConfig.fancy_tooltip:
 			import _dependencies.areatips as areatips
 			self.MODEL.areaTip = areatips.AreaTip(self.gridView)
 			self.MODEL.VIEW = self.gridView
 
-		# todo: data is set in different ways when doing initial construction and
-		# updating later, so silly grouping shit has to happen in tow places
-		if QCONFIG.VIEW_GROUPING:
-			self.doGroupingShit()
+##		# todo: data is set in different ways when doing initial construction and
+##		# updating later, so silly grouping shit has to happen in tow places
+##		if QCONFIG.VIEW_GROUPING:
+##			grouping = self.grouping()
+##			if grouping:
+##				self.setGroupingNEW(grouping)
 
 		# Apply column widths, order etc from saved settings (resorts to defaults if not saved)
 		# Todo: move to Columns?
@@ -512,7 +519,9 @@ class Controller(QtCore.QObject):
 		self.views.updateViews(self.MODEL)#, modelGroupBy)#, groupBy, sortBy, sortBy_default, sort, **kwargs)
 
 		if QCONFIG.VIEW_GROUPING:
-			self.doGroupingShit()
+			grouping = self.grouping()
+			if grouping:
+				self.setGroupingNEW(grouping)
 		else:
 ##			modelGroupBy = self.MODEL.modelGroupBy
 ##			if modelGroupBy:
@@ -670,11 +679,11 @@ class Controller(QtCore.QObject):
 		return self._grouping
 
 
-	def doGroupingShit(self):
-		if self.gridConfig['grouping_NEW_CONFIG']:
-			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
-		elif self.savedSettings.get('grouping_NEW_CONFIG'):
-			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
+##	def doGroupingShit(self):
+##		if self.gridConfig['grouping_NEW_CONFIG']:
+##			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
+##		elif self.savedSettings.get('grouping_NEW_CONFIG'):
+##			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
 
 
 	def setTaskGrouping(self, step, what):
@@ -691,11 +700,12 @@ class Controller(QtCore.QObject):
 	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
 		self.__debug(str(grouping_NEW_CONFIG))
 		caller += 'Ctr.setGroupingNEW > '
-
-		if not hasattr(self, 'gridView'):
-			# 2014-08-16 grouping: This may be called by viewManager during build,
-			# at which point view doesnt exist yet
+		if not self.gridView:
 			return
+##		if not self.gridView:
+##			# 2014-08-16 grouping: This may be called by viewManager during build,
+##			# at which point view doesnt exist yet
+##			return
 		if self.viewManager.currentViewType in ('cardView', 'boxView'):
 			return
 
