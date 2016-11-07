@@ -5,7 +5,6 @@ TIME_OF_DAY = time_of_day('solan3')
 
 ANIMATORS= get_animators('solan3')
 ASSETS   = get_assets('solan3')
-ASSETS   = get_assets('solan3')
 SETS     = get_sets('solan3', assets=ASSETS)
 SETS2    = get_sets('solan3', assets=ASSETS, newStyle=True)
 PUPPETS  = get_puppets('solan3', assets=ASSETS)
@@ -14,7 +13,16 @@ PROPS    = get_props('solan3', assets=ASSETS)
 PROPS2   = get_props('solan3', assets=ASSETS, newStyle=True)
 
 
+import qshot.config as CONFIG
+pu1,pu2 = [],[]
+for x in PUPPETS2:
+	if x['shortname'] in CONFIG.SOLAN3_PUPPET_COUNT:
+		pu1.append(x)
+	else:
+		pu2.append(x)
+	PUPPETS2 = pu1 + [{'code': '', 'id': None, 'shortname': '', 'type': ''}] + pu2
 
+del(x, pu1,pu2)
 
 NOTE = '''Dept: Anim
 Dept: Art
