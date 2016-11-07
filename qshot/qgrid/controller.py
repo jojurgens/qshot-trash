@@ -667,27 +667,22 @@ class Controller(QtCore.QObject):
 
 	def grouping(self):
 		# 2014-08-16 grouping
-		if not hasattr(self, '_grouping'):
-			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
-			if self._grouping:
-				print 'SAVED GROUPING', self.name, self._grouping
-		grouping = self._grouping
-		if grouping:
-			if isinstance(grouping, basestring):
-				grouping = {
-				    'columns': [grouping],
-				    'sortGroups': [['a','asc']],
-				    'sortRows': [['a','asc'], ['b','desc']]
-				}
-			self._grouping = grouping
-		return self._grouping
+		if hasattr(self, '_grouping'):
+			return self._grouping
+		grouping = self.savedSettings.get('grouping2016')
+		if not grouping:
+			grouping = self._setGrouingBooba(self.args.get('grouping2016'))
+		return grouping
 
-
-##	def doGroupingShit(self):
-##		if self.gridConfig['grouping_NEW_CONFIG']:
-##			self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'])
-##		elif self.savedSettings.get('grouping_NEW_CONFIG'):
-##			self.setGroupingNEW(self.savedSettings['grouping_NEW_CONFIG'])
+	def _setGrouingBooba(self, grouping):
+		groouping = grouping or ''
+		if grouping and isinstance(grouping, basestring):
+			grouping = {
+		        'columns': [grouping],
+		        'sortGroups': [['x','asc']],
+		        'sortRows': [['x','asc'], ['y','desc']]}
+		self._grouping = grouping
+		return grouping
 
 
 	def setTaskGrouping(self, step, what):
@@ -695,10 +690,10 @@ class Controller(QtCore.QObject):
 
 
 	def refreshGrouping(self): # 2016-11
-		if not self.gridConfig['grouping_NEW_CONFIG']:
+		grouping = self.grouping()
+		if not grouping:
 			return
-		self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'],
-		                    'refreshGrouping')
+		self.setGroupingNEW(grouping, 'refreshGrouping')
 
 
 	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
@@ -716,32 +711,28 @@ class Controller(QtCore.QObject):
 		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
 			self.gridConfig['grouping_NEW_CONFIG'] = None
 			self.savedSettings['grouping_NEW_CONFIG'] = None
-			# stupid twat storing this in way too many ways
-			if 'group' in self.savedSettings:
-				self.savedSettings['group'] = ''
-			if 'groupBy' in self.args:
-				self.args['groupBy'] = ''
 			self._grouping = None
 			self.model().setGrouping(None)
 			self.gridView.setGroupingOff2(secretArgument=2383823)
 			self.updateView(self.sourceData(), emit_layout_changed=False)
 
 		elif not grouping_NEW_CONFIG and self.model().modelGroupBy: # huh
-			self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
-
-			self.model().setGrouping(None)
-			self.gridView.setGroupingOff2(secretArgument=2383823)
-			self.updateView(self.sourceData(), emit_layout_changed=False)
+			raise Exception('shitnag')
+			##self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
+            ##
+			##self.model().setGrouping(None)
+			##self.gridView.setGroupingOff2(secretArgument=2383823)
+			##self.updateView(self.sourceData(), emit_layout_changed=False)
 
 		elif grouping_NEW_CONFIG:
-			if isinstance(grouping_NEW_CONFIG, basestring):
-				grouping_NEW_CONFIG = {
-				    'columns': [grouping_NEW_CONFIG],
-				    'sortGroups': [['a','asc']],
-				    'sortRows': [['a','asc'], ['b','desc']]
-				}
-				self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
-
+			##if isinstance(grouping_NEW_CONFIG, basestring):
+			##	grouping_NEW_CONFIG = {
+			##	    'columns': [grouping_NEW_CONFIG],
+			##	    'sortGroups': [['a','asc']],
+			##	    'sortRows': [['a','asc'], ['b','desc']]
+			##	}
+			##	self.gridConfig['grouping_NEW_CONFIG'] = grouping_NEW_CONFIG
+			grouping = self._setGrouingBooba(grouping)
 			self.model().setGrouping(grouping_NEW_CONFIG['columns'][0], caller='')
 			self.gridView.setGrouping(grouping_NEW_CONFIG['columns'][0], secretArgument=2383823)
 			self._grouping = grouping_NEW_CONFIG
@@ -789,12 +780,10 @@ class Controller(QtCore.QObject):
 		#if self._name=='elias-Shot/elias'
 
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
-		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
-		if not settings['grouping_NEW_CONFIG'] \
-		   and self.gridConfig['defaultGrouping'] \
-		   and not settings.get('grouping_applied_default'):
-			settings['grouping_NEW_CONFIG'] = self.gridConfig['defaultGrouping']
-			settings['group']               = self.gridConfig['defaultGrouping']
+		settings['grouping2016'] = settings.get('grouping2016')
+		if not settings['grouping2016'] \
+		   and self.gridConfig['defaultGrouping']:
+			settings['grouping2016'] = self.gridConfig['defaultGrouping']
 
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
@@ -844,10 +833,6 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
 
-			if not self.MODEL.modelGroupBy and self.gridConfig['grouping_NEW_CONFIG']:
-				print 'CUNT CUCKOO'
-			elif self.MODEL.modelGroupBy:
-				print 'SAVE GROUP',self.name, self.MODEL.modelGroupBy
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
 				if all([isinstance(x, (int,long)) for x in slected]):
@@ -856,8 +841,8 @@ class Controller(QtCore.QObject):
 			except Exception as err:
 				print 'Saving grid selection failed:', repr(err)
 
-		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
-		qsettings.setValue('grouping_applied_default', 1)
+		qsettings.setValue('grouping2016', self.grouping())
+
 		if self._name=='HACK SHIT-Note/HACK SHIT':
 			qsettings.setValue('2.6.2 hack', 'fuck you')
 
