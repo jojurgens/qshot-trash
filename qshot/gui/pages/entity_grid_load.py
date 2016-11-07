@@ -281,7 +281,7 @@ class GridLoader(object):
 			def inject_shot_count_callback(data):
 				for col, values in data.items():
 					if col in self.CONTROLLER.COLUMNS.getColumnNames():
-						self.inject_column(col, values)
+						self.inject_column('shotcount_seq_'+col, values)
 				self.CONTROLLER.signal_delayedLoad.emit('shot_count', data)
 			assets = read.asset_fetch_shotcount(entity_list, inject_shot_count_callback)
 
