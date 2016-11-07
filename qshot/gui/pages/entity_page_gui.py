@@ -226,7 +226,7 @@ class EntityPage_Gui(object):
 
 
 	@qshot.catch_errors
-	def build(self):
+	def build(self, subtabNameHack=None):
 		tm = ttm()
 		self.__log.critical('Build %sPage' % self.page_type)
 		self.main_layoutX = QtGui.QHBoxLayout(self.widget)
@@ -234,7 +234,7 @@ class EntityPage_Gui(object):
 		self.main_layoutX.setSpacing(0)
 
 		# add qgrid views
-		self._add_view()
+		self._add_view(subtabNameHack)
 
 		self._build_pagelayout()
 		self.page_layout_widget = self.page_layout
@@ -509,7 +509,7 @@ class EntityPage_Gui(object):
 		return toolbar
 
 
-	def _add_view(self):
+	def _add_view(self, subtabNameHack=None):
 		self.__log.debug('')
 		module = self._get_module(self.projectname, 'grid')
 		if not module:
@@ -529,7 +529,8 @@ class EntityPage_Gui(object):
 		            app_id         = self.config_page['app_id'],
 		            parent_widget  = self.widget,
 		            classes        = self.config_page['classes2'],
-		            gridConfig     = gridConfig
+		            gridConfig     = gridConfig,
+		            subtabNameHack = subtabNameHack
 		            )
 		self.GRID = module.Grid(**args)
 		self.GRID.add_view()

@@ -809,7 +809,7 @@ class EntityTab(qshot.qt.widgets.stateful.StatefulSplitter):
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget
 		self.content.HACKSHIT_EntityTab = self
 
-		self.content.build()
+		self.content.build(subtabNameHack=True)
 ##		self.setContentsMargins(0,0,0,0)
 ##		self.content.widget.setContentsMargins(0,0,0,0)
 ##		self.content.widget.layout().setContentsMargins(0,0,0,0)
@@ -1325,7 +1325,7 @@ class ProjectUsersTab(QtGui.QWidget):
 
 		# build the BASIC version of the user page. This is so hacky that it hurts
 		self.content = ProjectUserTabGui(self, **kwargs)
-		self.content.build()
+		self.content.build(subtabNameHack=True)
 
 		layout = QtGui.QVBoxLayout(self)
 		self.setLayout(layout)

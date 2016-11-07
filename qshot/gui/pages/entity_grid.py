@@ -35,7 +35,8 @@ class Grid(entity_grid_inject.GridInject,
 	             parent_widget = None,
 	             classes = None,
 	             gridConfig = None,
-	             MEGA = None
+	             MEGA = None,
+	             subtabNameHack = None
 	             ):
 		#del(fiskefett) #debug
 		assert MEGA is not None
@@ -57,6 +58,7 @@ class Grid(entity_grid_inject.GridInject,
 		self.RECEIVED = []
 		self._current_filters = qshot.NO_VALUE
 		self._selected_rows = None
+		self._subtabNameHack = subtabNameHack
 
 
 	def add_view(self):
@@ -81,12 +83,13 @@ class Grid(entity_grid_inject.GridInject,
 					                                  junior=self.gridConfig.get('junior', False))
 
 		self.CONTROLLER = qshot.qgrid.controller.Controller(
-			name = '%s/%s' % (self._name, self.projectname),
-			app_id = self._app_id,
-			parent = self._parent_widget,
-			classes = self._classes,
-			columnConfig = columnconfig.columns,
-		    **self.gridConfig
+			                    name = '%s/%s' % (self._name, self.projectname),
+		                        app_id = self._app_id,
+		                        parent = self._parent_widget,
+		                        classes = self._classes,
+		                        columnConfig = columnconfig.columns,
+		                        subtabNameHack = self._subtabNameHack,
+		                        **self.gridConfig
 		)
 		self._views = self.CONTROLLER.viewManager
 

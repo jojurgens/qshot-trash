@@ -88,6 +88,7 @@ class Controller(QtCore.QObject):
 		         parent=None,
 		         classes = None,
 		         name='',
+	             subtabNameHack = None,
 		         app_id = None,
 
 	             MEGA = None,
@@ -175,6 +176,7 @@ class Controller(QtCore.QObject):
 
 		self._app_id = app_id
 		self._name = name
+		self._subtabNameHack = subtabNameHack
 		self.gridView = None
 		self.boxView = None
 
@@ -666,7 +668,7 @@ class Controller(QtCore.QObject):
 		if not hasattr(self, '_grouping'):
 			self._grouping = self.savedSettings.get('group', self.args.get('groupBy'))
 			if self._grouping:
-				print 'SAVED GROUPING', self._name, self._grouping
+				print 'SAVED GROUPING', self.name, self._grouping
 		grouping = self._grouping
 		if grouping:
 			if isinstance(grouping, basestring):
@@ -712,6 +714,12 @@ class Controller(QtCore.QObject):
 		if grouping_NEW_CONFIG == 'turnOffMotherFucker':
 			self.gridConfig['grouping_NEW_CONFIG'] = None
 			self.savedSettings['grouping_NEW_CONFIG'] = None
+			# stupid twat storing this in way too many ways
+			if 'group' in self.savedSettings:
+				self.savedSettings['group'] = ''
+			if 'groupBy' in self.args:
+				self.args['groupBy'] = ''
+			self._grouping = None
 			self.model().setGrouping(None)
 			self.gridView.setGroupingOff2(secretArgument=2383823)
 			self.updateView(self.sourceData(), emit_layout_changed=False)
@@ -739,10 +747,16 @@ class Controller(QtCore.QObject):
 
 	def __settings(self):pass
 
+	@property
+	def name(self):
+		name = 'views:'+self._name
+		if self._subtabNameHack:
+			name += '-subtab'
+		return name
 
 	def _qsettings(self):
 		settings = QtCore.QSettings(*qshot.__id__)
-		settings.beginGroup('views:'+self._name)
+		settings.beginGroup(self.name)
 		return settings
 
 
@@ -790,7 +804,7 @@ class Controller(QtCore.QObject):
 
 
 	def settingsSave(self): # move to qtlib_window
-		self.__debug('write settings to views:'+self._name)
+		self.__debug('write settings to views:'+self.name)
 
 		if hasattr(self, '_RESTORED_DEFAULTS'):
 			# The user has just restored defaults, so don't write the
@@ -824,7 +838,7 @@ class Controller(QtCore.QObject):
 			if not self.MODEL.modelGroupBy and self.gridConfig['grouping_NEW_CONFIG']:
 				print 'CUNT CUCKOO'
 			elif self.MODEL.modelGroupBy:
-				print 'SAVE GROUP',self._name, self.MODEL.modelGroupBy
+				print 'SAVE GROUP',self.name, self.MODEL.modelGroupBy
 			try:
 				slected = [x.sourcedata['id'] for x in self.VIEW.getSelected()]
 				if all([isinstance(x, (int,long)) for x in slected]):

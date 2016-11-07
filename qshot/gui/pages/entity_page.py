@@ -1098,7 +1098,7 @@ class EntityPage(entity_page_gui.EntityPage_Gui):
 			# this messes up with load - initial load is always a pain
 			# todo: autoload yeah no
 			tm = ttm()
-			self.build()
+			self.build(subtabNameHack=False)
 
 			loggers.time_build(tm, '%s %s' % (self.projectname,
 			                                  self.config_page['page_type']))
