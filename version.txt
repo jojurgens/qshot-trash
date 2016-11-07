@@ -1,34 +1,80 @@
 2.6.5
-2.6.5-beta15
+2.6.5-beta16
 doc:2.6
-released:2016-09-29
+released:2016-11-07
 
 ==================================================
-2.6.4f
+
+2.6.5
+========
+
+* groupColSummary (frames, seconds, biddays, etc)
+* Completely removed Quicktime support
+* WATER scan/playback
+* Hacky add water to Exdplorer, FolderMenu
+
+**Solan 3**
+* Export_breakdown_shotlist
+* Shot>Asset assignment columns (So Lu Re etc)
+* AssetPage shot count per seq columns
+* 'Not Puppet' filter
+* Multi add to ShotCollection
+
+**API/SQL**
+* Duplicate_version() - duplicate gui
+* Project._validate_code() - 
+  Update ``projectname`` value on all entitities linked to project being changed
+* SQL added User.ms_project_name
+* Days adjust works - model & Gui
+* SQL Task:
+  Added Task.days_adjust/asset_type; 
+  Asset.type>Task.asset_type validator
+ 'set remaining days' validators
+  deprecate Task.duration/duration_str
+
+**Bugfixes**
+* Repair Rv overlay
+* Fixed TagEditor in thumbnail view
+* qshot_command mostly works
+* Ignore HtmlBox thumbnail not decoded bug
+* Shot sidebar tagCombo width
+
+**Behind the scenes**
+* QPATH - store scandir.DirEntry on Path object
+* Copy entity_grid.py > entity_grid_load.py
+* Fix loading Asset Library page; dont load tasks on NO_TASKS projects
+* SQL deprecate/defer columns sm_prop_special, sm_puppet, sm_cheese, 
+* comp_week, cut_data, screenplay etc 
+* Removed Elias Shots screenPlay tab
+
+
+2.6.4
+=====
+
+**2.6.4f**
 * Fixed Knerten takes
 
-2.6.4e
+**2.6.4e**
 * QLaunch - add Houdini, cleaning, combine launch methods; fix ui building
 * Clean get_environment()
 * Hacky report_exception()
 
-2.6.4d
+**2.6.4d**
 * Status.datatype should be int, not 'status'
 * Deprecating svn
 * Fixed Gallery.reload issue - qshot.NO_VALUE
 * Maybe fixed tasks being set to qshot.NULL
 
-
-2.6.4c
+**2.6.4c**
 * Fixed text display was lowercase
 * Rollbar swallow stdout
 * Add HieroPlayer to Qtray
 
-
-2.6.4b
+**2.6.4b**
   * QGRID: Maybe fixed bug on VersionSummaryCell.__getattr__ when still deferred load
   * MOVIEDROP - lots of fixes. Works now. Improve file names
-  * Qgrid - Dont raise TypeError when date columns have datatype 'str'. (Once again, Alvaro has to discover stupid bugs)
+  * Qgrid - Dont raise TypeError when date columns have datatype 'str'. 
+   (Once again, Alvaro has to discover stupid bugs)
   * CutPage fixes
   * Paint days remaining when no status
   * Fixed Asset page double load
@@ -36,18 +82,18 @@ released:2016-09-29
   * Restore maximized before saving prefs when closing
   * submit_from_nuke **swallow
 
-2.6.4
+**2.6.4**
 
-  * Gallery:
+  * **Gallery:**
     - Checkable combo to search by status
     - Set Task Status - menu/contexmenu in viewer and page
     - Set image status from viewer toolbar
     - Only close viewer when closing Qshot window
     - Open unsupported filetypes in external program
-  * APP
+  * **APP**
     - set_task_value()
     - Store PAGES_COMPLETE list; Page._setPageId()
-  * QGRID
+  * **QGRID**
     - Mega improve date display
     - Mega refactor sorting - really seriously works - including on lazy cells
   * timedate.time_ago() - show 'long ago' dates as months, years
@@ -60,7 +106,7 @@ released:2016-09-29
   * SQL: Fixed EventLog bugs with _set_ids_names() on set_one2many, append_many2many, remove_many2many
 
 
-2.6.3 b-f
+**2.6.3 b-f**
 * SQL set Version._errors hack
 * That FUCKING date error on Elias as well - fix for preserving dates
 * Cheap G/W drive hack
@@ -75,6 +121,7 @@ released:2016-09-29
 --------------------------------------------------------------------------------
 
 2.6.3
+=======
 
 Restored, upgraded CutPage
 hack 38292 - show most of ShotMenu in Cut page
