@@ -124,8 +124,8 @@ class Huds(object):
 		return text
 
 	def get_bottom_right(self):
-		if self.projectname=='solan3':
-			return ''
+		#if self.projectname=='thishackwontworkyet':
+		#	return ''
 		d = self.hud_bottom_right = odict()
 		d['pos'] = POSITION['default-right']
 
@@ -141,7 +141,7 @@ class Huds(object):
 			d['Master'] = e['master']
 			return self.compile('hud_bottom_right', d)
 
-		elif self.projectname in ('solan2','hakkebakke'):
+		elif self.projectname in ('solan2','solan3','hakkebakke'):
 			return self.get_bottom_right_stopmotion()
 
 		tasks = self.entity.get('tasks', [])
