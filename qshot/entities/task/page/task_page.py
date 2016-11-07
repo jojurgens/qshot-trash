@@ -29,6 +29,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        #'main_area_tabs': False,
 	        'fiksbolle': 30903903993,
 	        'gridConfig': {
+	            'defaultGrouping': 'link',
 	            'thumbnailRatio': 1.77777777
 	        }
 	    }
@@ -78,10 +79,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.CONTROLLER.VIEW.showColumn('code')
 			else:
 				self.CONTROLLER.VIEW.hideColumn('code')
-		
 
 
-	# 3.0 only	
+
+	# 3.0 only
 	def onControllerLoaded(self, sourceData):
 		# Show @Load All@ link on on Takwe page. Really stupid to do this here
 		if CONFIG.TASK_TOTAL:# and self.config_page['page_type']=='Task':

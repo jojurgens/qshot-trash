@@ -31,7 +31,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'config overrides hello': __file__,
 	        'sidebar_width': 280,
 	        'gridConfig': {
-	            'thumbnailRatio': 1.77777777
+	            'thumbnailRatio': 1.77777777,
+	            'defaultGrouping': 'seqname'
 	        }
 	    }
 	}

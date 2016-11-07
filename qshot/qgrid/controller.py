@@ -108,6 +108,7 @@ class Controller(QtCore.QObject):
 		         enableDragXXX =  False,
 	             enableGrouping = QCONFIG.VIEW_GROUPING,
 	             grouping_NEW_CONFIG = None,
+	             defaultGrouping = None,
 		         thumbnailRatio = 1,
 
 		         alternatingRowColors = qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -188,6 +189,7 @@ class Controller(QtCore.QObject):
 			'hasBoxes':   True,
 			'enableGrouping':  enableGrouping,
 		    'grouping_NEW_CONFIG': grouping_NEW_CONFIG,
+	        'defaultGrouping': defaultGrouping,
 			'sortable':   False,
 			'editable':   None,
 
@@ -788,6 +790,12 @@ class Controller(QtCore.QObject):
 
 		settings['columnsWidth']    = settings.get('columnsWidth', {})
 		settings['grouping_NEW_CONFIG'] = settings.get('grouping_NEW_CONFIG')
+		if not settings['grouping_NEW_CONFIG'] \
+		   and self.gridConfig['defaultGrouping'] \
+		   and not settings.get('grouping_applied_default'):
+			settings['grouping_NEW_CONFIG'] = self.gridConfig['defaultGrouping']
+			settings['group']               = self.gridConfig['defaultGrouping']
+
 		self.__warn('Read settings in %s seconds' % round(time.time()-tm, 3))
 		return settings
 
@@ -835,6 +843,7 @@ class Controller(QtCore.QObject):
 			qsettings.setValue('columnOrder',    [c['name'] for c in self.gridView.getColumnOrder()])
 			qsettings.setValue('sort',           self.MODEL.modelSortConfig)
 			qsettings.setValue('group',          self.MODEL.modelGroupBy)
+
 			if not self.MODEL.modelGroupBy and self.gridConfig['grouping_NEW_CONFIG']:
 				print 'CUNT CUCKOO'
 			elif self.MODEL.modelGroupBy:
@@ -848,6 +857,7 @@ class Controller(QtCore.QObject):
 				print 'Saving grid selection failed:', repr(err)
 
 		qsettings.setValue('grouping_NEW_CONFIG', self.gridConfig['grouping_NEW_CONFIG'])
+		qsettings.setValue('grouping_applied_default', 1)
 		if self._name=='HACK SHIT-Note/HACK SHIT':
 			qsettings.setValue('2.6.2 hack', 'fuck you')
 
