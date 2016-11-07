@@ -679,6 +679,13 @@ class Controller(QtCore.QObject):
 		self.setGroupingNEW('task:%s/%s'%(step, what))
 
 
+	def refreshGrouping(self): # 2016-11
+		if not self.gridConfig['grouping_NEW_CONFIG']:
+			return
+		self.setGroupingNEW(self.gridConfig['grouping_NEW_CONFIG'],
+		                    'refreshGrouping')
+
+
 	def setGroupingNEW(self, grouping_NEW_CONFIG, caller=''):
 		self.__debug(str(grouping_NEW_CONFIG))
 		caller += 'Ctr.setGroupingNEW > '
