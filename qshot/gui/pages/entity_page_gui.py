@@ -344,7 +344,7 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK,
 			             saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
-		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
+##		print 'BUILD SIDEBAR', round(ttm()-tm, 3)
 
 		if CONFIG.IS_MAYA:
 			sidebar.hide()

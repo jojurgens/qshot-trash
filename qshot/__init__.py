@@ -427,7 +427,7 @@ def _save_session_info():
 		print 'Save db session error:',repr(err)
 		print '   '+statement
 		return
-	print round(time.time()-tm, 3), result.lastrowid, statement
+##	print round(time.time()-tm, 3), result.lastrowid, statement
 
 	global SESSION_ID
 	SESSION_ID = result.lastrowid

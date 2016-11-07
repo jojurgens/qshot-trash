@@ -61,7 +61,7 @@ class _Base(object):
 			self.setFixedSize(*fixedSize)
 
 		if APP:
-			print 'ADD APP WIDGET', self, self.objectName()
+##			print 'ADD APP WIDGET', self, self.objectName()
 			APP.THINGS[objectName] = self
 
 		if DRAW_OBJECTNAME:
@@ -180,7 +180,7 @@ class LineEdit(q.QLineEdit, _Base):
 
 	def setValue(self, value, blockSignals=False):
 		self.setText(value)
-	
+
 
 class DateEdit(q.QDateEdit, _Base):
 	def __init__(self, parent = None,
